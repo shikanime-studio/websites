@@ -1,8 +1,8 @@
+import type { FileItem } from "@shikanime-studio/fs";
 import type { ExifDataView, ExifTagEntry } from "./exif";
-import type { FileItem } from "./fs";
+import { scanDirectory } from "@shikanime-studio/fs";
 import { Effect } from "effect";
 import { family, make } from "effect/reactivity/Atom";
-import { scanDirectory } from "./fs";
 import { gpuDeviceAtom } from "./gpu-graph";
 import { computeHistogram } from "./histogram";
 import { createImageDataView } from "./img";

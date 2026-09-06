@@ -1,0 +1,21 @@
+{
+  "name": "@shikanime-studio/fs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "file-type": "catalog:runtime"
+  },
+  "devDependencies": {
+    "@tsconfig/node-lts": "catalog:types",
+    "@types/wicg-file-system-access": "catalog:types",
+    "typescript": "catalog:types"
+  }
+}

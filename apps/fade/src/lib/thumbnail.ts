@@ -1,4 +1,4 @@
-import type { FileItem } from "./fs";
+import type { FileItem } from "@shikanime-studio/fs";
 
 export interface ThumbnailInput {
   device: GPUDevice | null;

@@ -1,4 +1,4 @@
-import type { FileItem } from "./fs";
+import type { FileItem } from "@shikanime-studio/fs";
 import { Effect } from "effect";
 import { isSuccess } from "effect/reactivity/AsyncResult";
 import { make, writable } from "effect/reactivity/Atom";
