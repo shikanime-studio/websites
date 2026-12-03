@@ -8,6 +8,7 @@ packages:
   - apps/accounts
   - apps/www
   - apps/transfert
+  - apps/sorties
 catalogs:
   build:
     "@astrojs/cloudflare": ^14.4.2

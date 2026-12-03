@@ -30,6 +30,10 @@ export default Alchemy.Stack(
         name: "transfert",
         primaryLocationHint: "weur",
       }),
+      sorties: yield* Cloudflare.D1.Database("sorties", {
+        name: "sorties",
+        primaryLocationHint: "weur",
+      }),
     };
 
     return {
@@ -37,6 +41,7 @@ export default Alchemy.Stack(
         accounts: databases.accounts.databaseId,
         hikari: databases.hikari.databaseId,
         reiya: databases.reiya.databaseId,
+        sorties: databases.sorties.databaseId,
         transfert: databases.transfert.databaseId,
       },
     };
