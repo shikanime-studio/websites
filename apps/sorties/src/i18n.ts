@@ -10,6 +10,7 @@ export const MESSAGES = {
     sorties: "Sorties",
     newSortie: "New sortie",
     signIn: "Sign in",
+    signingIn: "Signing in…",
     signOut: "Sign out",
     account: "Account",
   },
@@ -21,7 +22,7 @@ export const MESSAGES = {
     body:
       "Pick a place, connect a calendar, and see the first hour that actually works for the whole group. One link for everyone, one event at the end.",
     cta: "Start a sortie",
-    note: "Sign in with Google. Availability only — never your event titles.",
+    note: "One studio sign-in. Availability only — never your event titles.",
     step1: "Name the outing and drop a pin.",
     step2: "Everyone connects a calendar.",
     step3: "Pick the slot the grid says is clear.",
@@ -67,7 +68,9 @@ export const MESSAGES = {
     mapOpen: "Open in Maps",
     yourCalendar: "Your calendar",
     connected: "Connected",
-    connect: "Connect calendar",
+    connect: "Connect Google Calendar",
+    connectBody:
+      "Sorties reads free/busy and writes the one event. It never sees what is on your calendar.",
     reconnecting: "Reconnecting…",
     demoSource: "sample data",
     demoNote:
@@ -81,12 +84,16 @@ export const MESSAGES = {
     joinTitle: "You are not on the list yet.",
     joinBody: "Join to add your calendar and see when the group is free.",
     join: "Join this sortie",
+    joined: "You are on the list.",
     joining: "Joining…",
-    signInToJoin: "Sign in with Google to join",
+    signInToJoin: "Continue with Shikanime Studio to join",
     leave: "Leave",
     bestFor: "Best windows",
     bestHint: "First hour that clears for everyone. Earlier first.",
-    noWindow: "No window clears for everyone in this range. Widen the days or drop someone.",
+    noWindow:
+      "No window clears for everyone in this range. Widen the days or drop someone.",
+    nothingToShow:
+      "No timings are listed because no calendar has been read yet. Once one person connects theirs, the windows that work appear here.",
     pickThis: "Pick",
     picked: "Picked",
     confirm: "Lock it in and create the event",
@@ -121,9 +128,9 @@ export const MESSAGES = {
     errorTitle: "Something broke.",
     errorBody: "The page could not finish loading. Try again.",
     retry: "Try again",
-    signInTitle: "Sign in to plan",
+    signInTitle: "Continue with Shikanime Studio",
     signInBody:
-      "Sorties needs a Google account for one reason: to read free/busy and write the final event.",
+      "One sign-in for every studio app. Your calendar is connected separately, and only ever read as free or busy.",
     copyLink: "Copy link",
     copied: "Link copied",
     share: "Share",

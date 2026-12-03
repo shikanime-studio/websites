@@ -1,11 +1,10 @@
-import { Button } from "@astryxdesign/core/Button";
 import { useAtomSuspense } from "@effect/atom-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Suspense } from "react";
-import { ArrowRight, CalendarIcon, MapPin, SortiesMark } from "../components/marks";
+import { StudioSignInButton } from "../components/AuthButtons";
+import { ArrowRight, MapPin, SortiesMark } from "../components/marks";
 import { MESSAGES } from "../i18n";
 import { sortiesAtom } from "../lib/atoms";
-import { authClient } from "../lib/auth-client";
 import { formatDay } from "../lib/sortie";
 
 export const Route = createFileRoute("/")({
@@ -41,7 +40,7 @@ function Landing() {
         </h1>
         <p className="so-lede mt-8">{MESSAGES.landing.body}</p>
         <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
-          <SignInButton />
+          <StudioSignInButton callbackURL="/" />
           <span className="text-[12px] text-[var(--so-ink-faint)]">
             {MESSAGES.landing.note}
           </span>
@@ -84,23 +83,6 @@ function Landing() {
         </span>
       </section>
     </div>
-  );
-}
-
-function SignInButton() {
-  return (
-    <Button
-      label={MESSAGES.nav.signIn}
-      variant="primary"
-      size="lg"
-      icon={<CalendarIcon size={16} />}
-      onClick={() => {
-        void authClient.signIn.social({
-          provider: "google",
-          callbackURL: "/",
-        });
-      }}
-    />
   );
 }
 

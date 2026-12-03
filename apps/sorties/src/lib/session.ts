@@ -5,11 +5,13 @@ import { createAuth } from "./auth";
 import { createD1Database } from "./db";
 
 /**
- * Resolves the signed-in user from the request cookies, plus whether the
- * Google account carries the calendar grant. The second half matters: a user
- * who signed in before the scopes were requested has an account row without
- * them, and the UI has to offer "connect calendar" instead of pretending the
- * grid is live.
+ * Resolves the signed-in user from the request cookies, plus whether a Google
+ * calendar grant is attached.
+ *
+ * Identity and capability are separate rows now: `accounts` says who, `google`
+ * says whether the grid can be drawn. A user can be perfectly signed in with
+ * no calendar at all, and the UI has to offer to connect one rather than
+ * pretend the absence of data is availability.
  */
 export async function getSessionUser(
   request: Request,
@@ -23,7 +25,7 @@ export async function getSessionUser(
   if (!session?.user) {
     return null;
   }
-  const accounts = await db
+  const google = await db
     .select({ id: schema.accounts.id, scope: schema.accounts.scope })
     .from(schema.accounts)
     .where(
@@ -35,13 +37,12 @@ export async function getSessionUser(
   // Google may answer with the broader `.../auth/calendar` when the user
   // already granted it, so the test is "any calendar scope", not an exact
   // string match on the two we ask for.
-  const scope = accounts[0]?.scope ?? "";
-  const calendarConnected = scope.includes("googleapis.com/auth/calendar");
+  const scope = google[0]?.scope ?? "";
   return {
     id: session.user.id,
     name: session.user.name,
     email: session.user.email,
     image: session.user.image ?? null,
-    calendarConnected,
+    calendarConnected: scope.includes("googleapis.com/auth/calendar"),
   };
 }

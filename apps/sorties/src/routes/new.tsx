@@ -9,7 +9,7 @@ import { PlaceField  } from "../components/PlaceField";
 import { MESSAGES } from "../i18n";
 import { createSortie } from "../lib/atoms";
 import { DEFAULTS } from "../lib/config";
-import { dateRange } from "../lib/sortie";
+import { dateRange, formatDuration } from "../lib/sortie";
 
 export const Route = createFileRoute("/new")({
   component: NewSortie,
@@ -152,7 +152,7 @@ function NewSortie() {
                       : "border-[var(--so-line-strong)] text-[var(--so-ink-soft)] hover:border-[var(--so-ink-soft)]",
                   ].join(" ")}
                 >
-                  {minutes < 60 ? `${String(minutes)}m` : `${String(minutes / 60)}h${minutes % 60 ? String(minutes % 60) : ""}`}
+                  {formatDuration(minutes)}
                 </button>
               ))}
             </div>

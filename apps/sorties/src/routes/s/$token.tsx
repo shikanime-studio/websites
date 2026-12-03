@@ -4,6 +4,7 @@ import { useAtomRefresh, useAtomSuspense } from "@effect/atom-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { Suspense, useEffect, useMemo, useState } from "react";
+import { ConnectCalendarButton, StudioSignInButton } from "../../components/AuthButtons";
 import { AvailabilityGrid } from "../../components/AvailabilityGrid";
 import {
   Alert,
@@ -23,7 +24,6 @@ import {
   sortieAtom,
   syncAvailability,
 } from "../../lib/atoms";
-import { authClient } from "../../lib/auth-client";
 import {
   buildGrid,
   calendarTemplateUrl,
@@ -120,7 +120,7 @@ function SharePage() {
           onChanged={refreshSortie}
         />
       ) : (
-        <SignInBand />
+        <SignInBand token={sortie.shareToken} />
       )}
     </div>
   );
@@ -354,7 +354,7 @@ function ScheduledBand({ sortie }: { sortie: SortieView }) {
   );
 }
 
-function SignInBand() {
+function SignInBand({ token }: { token: string }) {
   return (
     <section className="mt-14 border-t border-[var(--so-line)] pt-10">
       <p className="so-display text-[clamp(1.4rem,3vw,2rem)]">
@@ -362,17 +362,7 @@ function SignInBand() {
       </p>
       <p className="so-lede mt-2">{MESSAGES.common.signInBody}</p>
       <div className="mt-6">
-        <Button
-          label={MESSAGES.nav.signIn}
-          variant="primary"
-          icon={<GoogleMark size={15} />}
-          onClick={() => {
-            void authClient.signIn.social({
-              provider: "google",
-              callbackURL: `/s/${window.location.pathname.split("/").pop() ?? ""}`,
-            });
-          }}
-        />
+        <StudioSignInButton callbackURL={`/s/${token}`} />
       </div>
     </section>
   );
@@ -498,14 +488,20 @@ function Planner({
     [people],
   );
 
+  // With nobody's calendar readable there is no free time to report. A window
+  // list computed from zero people would be a fabricated answer: every slot is
+  // "free" when there is no data, which is the one claim this app must never
+  // make.
   const windows = useMemo(
     () =>
-      findWindows({
+      people.length === 0
+        ? []
+        : findWindows({
         grid: visibleGrid,
         requiredIds,
         minSlots: Math.max(1, Math.ceil(sortie.durationMinutes / 30)),
       }),
-    [visibleGrid, requiredIds, sortie.durationMinutes],
+    [visibleGrid, requiredIds, sortie.durationMinutes, people.length],
   );
 
   function join(): void {
@@ -598,19 +594,11 @@ function Planner({
               {MESSAGES.share.connected}
             </span>
           ) : (
-            <button
-              type="button"
-              onClick={() => {
-                void authClient.signIn.social({
-                  provider: "google",
-                  callbackURL: `/s/${sortie.shareToken}`,
-                });
-              }}
-              className="flex items-center gap-1.5 text-[11.5px] tracking-[0.06em] text-[var(--so-accent)] uppercase"
-            >
-              <GoogleMark size={12} />
-              {MESSAGES.share.connect}
-            </button>
+            <ConnectCalendarButton
+              size="sm"
+              callbackURL={`/s/${sortie.shareToken}`}
+              onError={setError}
+            />
           )}
           <button
             type="button"
@@ -645,8 +633,10 @@ function Planner({
 
       <div className="mt-10">
         {windows.length === 0 ? (
-          <p className="m-0 text-[13px] text-[var(--so-ink-soft)]">
-            {MESSAGES.share.noWindow}
+          <p className="m-0 max-w-[52ch] text-[13px] leading-relaxed text-[var(--so-ink-soft)]">
+            {people.length === 0
+              ? MESSAGES.share.nothingToShow
+              : MESSAGES.share.noWindow}
           </p>
         ) : (
           <ul className="m-0 list-none p-0">
