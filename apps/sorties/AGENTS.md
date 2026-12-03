@@ -12,17 +12,33 @@ TanStack Start (React 19) on Cloudflare Workers, D1 + Drizzle, better-auth,
 Astryx components under a per-app theme, `@shikanime-studio/design` for the
 page shell. One app per `apps/*`, one `wrangler.jsonc` per app.
 
-## Why Google sign-in and not the Accounts Center
+## Identity is the Accounts Center; Google is a capability
 
-Every other studio app federates identity through `accounts.shikanime.studio`.
-Sorties does not, on purpose: availability comes from Google Calendar, so the
-Google consent has to be requested anyway. Routing identity through Accounts
-Center first would mean a second consent for the calendar — two clicks to reach
-the same grant. One consent, one click.
+Two providers, deliberately different in kind:
 
-Consequence to respect: the `account` row carries the calendar scopes, and
-`lib/session.ts` decides `calendarConnected` from `account.scope`. If the
-accounts flow is ever introduced here, that check has to follow the new row.
+- `accounts` — who you are. OIDC through `accounts.shikanime.studio`, client
+  id `sorties`, PKCE, exactly as hikari and reiya do it. This is the only
+  sign-in path.
+- `google` — a grant, not an identity. Linked _after_ sign-in through
+  `authClient.linkSocial({ provider: "google", scopes: [...] })`, purely to
+  read free/busy and write the final event.
+
+Three consequences to keep in mind:
+
+1. **`disableSignUp: true` on Google is load-bearing.** Linking a calendar must
+   never mint a second user row. If it did, a person's sorties would split
+   across two identities with no way to notice.
+2. `lib/session.ts` reads `calendarConnected` from the **google** account row's
+   `scope`, not from the session. Signing in and being able to read a calendar
+   are independent facts, and the UI has to treat them that way.
+3. A user can be perfectly signed in with no calendar at all. That state is
+   painted as _unknown_, never as free — see below.
+
+`ACCOUNTS_SITE` defaults to the deployed Accounts Center even in development,
+because OIDC discovery is fetched on cold start and a missing local IdP takes
+the whole `accounts` provider down with "network connection lost". Override
+with `VITE_ACCOUNTS_SITE=http://localhost:3101` only when working on accounts
+itself.
 
 ## The product rule: least clicks
 
@@ -81,10 +97,15 @@ production.
 
 - D1 database `sorties` — create it, then put its id in `wrangler.jsonc` and
   add it to `alchemy.run.ts` next to the other databases.
-- Secrets: `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_SECRET`.
+- Secrets: `BETTER_AUTH_SECRET`, `ACCOUNTS_CLIENT_SECRET`,
+  `GOOGLE_CLIENT_SECRET`.
+- Register the OAuth client on the Accounts Center (its
+  `scripts/register-client.mjs`), redirect
+  `https://sorties.shikanime.studio/api/auth/oauth2/callback/accounts`.
 - Vars: `VITE_PUBLIC_GOOGLE_CLIENT_ID`, `VITE_SITE`.
 - Google OAuth client: add
-  `https://sorties.shikanime.studio/api/auth/callback/google`.
+  `https://sorties.shikanime.studio/api/auth/callback/google` (this is the
+  link-social callback, not a sign-in callback).
 - `calendar.freebusy` and `calendar.events` are **sensitive** scopes. In
   Google Cloud "testing" mode this works for up to 100 named test users. Open
   signup needs app verification, which is a follow-up, not a code change.
