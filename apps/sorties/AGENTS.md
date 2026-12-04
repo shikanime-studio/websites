@@ -86,8 +86,35 @@ pnpm dev -- --port 3103      # accounts/hikari expect 3103+; keep sorties at 310
 pnpm db:migrate:local        # apply D1 migrations to local state
 pnpm check                   # tsc --noEmit
 pnpm lint                    # eslint
-pnpm test                    # slot maths self-check (no browser)
+pnpm test                    # unit + component (Vitest, jsdom)
+pnpm test:e2e                # browser story (Playwright, starts its own server)
 ```
+
+## Test layers, and why they do not overlap
+
+Three layers, each answering a different question. Adding a test to the wrong
+layer is how a suite becomes slow and still misses the bug.
+
+| Layer | Command | Question it answers |
+| --- | --- | --- |
+| Unit | `pnpm test` → `src/lib/*.test.ts` | Is the slot maths right? DST, boundaries, ranking, invites, token shape. |
+| Component | `pnpm test` → `src/components/*.test.tsx` | Does the markup encode the right decisions? Heat-map levels, the three calendar states, which words each button uses. |
+| Browser | `pnpm test:e2e` | Would a person actually get through it? Sign-in redirects, join, persistence, 390px. |
+
+Rules that keep them honest:
+
+- **No server in the unit and component layers.** Vitest runs in jsdom with no
+  D1 and no network. If a test needs data, it builds it with `buildGrid`, which
+  is why that function takes its `people` as an argument.
+- **The browser layer owns every click.** A component test may assert that a
+  button says "Connect Google Calendar"; only Playwright may assert that
+  pressing it starts a Google grant.
+- **Both layers stay green together.** They caught different bugs: the unit
+  layer found the `trimmedHours` off-by-one on a partially elapsed day, the
+  component layer found that the studio mark's "S" joined the button's
+  accessible name and a screen reader announced "S Continue with Shikanime
+  Studio".
+
 
 Dev builds enable better-auth's email/password provider so an automated pass
 can become a real user without a Google consent screen. It is compiled out of

@@ -13,10 +13,19 @@ import { CALENDAR_SCOPES } from "../lib/config";
  * later, instead of being asked for free/busy before they even have a name.
  */
 
-/** The mark the studio uses for its own identity, not a Google product. */
+/**
+ * The mark the studio uses for its own identity, not a Google product.
+ *
+ * `aria-hidden` matters here: without it the letter joins the accessible name
+ * and a screen reader announces "S Continue with Shikanime Studio". The glyph
+ * is decoration; the label is the word.
+ */
 function StudioMark() {
   return (
-    <span className="flex size-4 items-center justify-center rounded-[3px] border border-current text-[9px] font-semibold">
+    <span
+      aria-hidden="true"
+      className="flex size-4 items-center justify-center rounded-[3px] border border-current text-[9px] font-semibold"
+    >
       S
     </span>
   );
