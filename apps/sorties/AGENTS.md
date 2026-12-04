@@ -95,11 +95,11 @@ pnpm test:e2e                # browser story (Playwright, starts its own server)
 Three layers, each answering a different question. Adding a test to the wrong
 layer is how a suite becomes slow and still misses the bug.
 
-| Layer | Command | Question it answers |
-| --- | --- | --- |
-| Unit | `pnpm test` → `src/lib/*.test.ts` | Is the slot maths right? DST, boundaries, ranking, invites, token shape. |
+| Layer     | Command                                   | Question it answers                                                                                                   |
+| --------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Unit      | `pnpm test` → `src/lib/*.test.ts`         | Is the slot maths right? DST, boundaries, ranking, invites, token shape.                                              |
 | Component | `pnpm test` → `src/components/*.test.tsx` | Does the markup encode the right decisions? Heat-map levels, the three calendar states, which words each button uses. |
-| Browser | `pnpm test:e2e` | Would a person actually get through it? Sign-in redirects, join, persistence, 390px. |
+| Browser   | `pnpm test:e2e`                           | Would a person actually get through it? Sign-in redirects, join, persistence, 390px.                                  |
 
 Rules that keep them honest:
 
@@ -114,7 +114,6 @@ Rules that keep them honest:
   component layer found that the studio mark's "S" joined the button's
   accessible name and a screen reader announced "S Continue with Shikanime
   Studio".
-
 
 Dev builds enable better-auth's email/password provider so an automated pass
 can become a real user without a Google consent screen. It is compiled out of
