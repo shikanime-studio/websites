@@ -1,4 +1,4 @@
-import antfu, { type TypedFlatConfigItem } from "@antfu/eslint-config";
+import antfu, { type OptionsConfig, type TypedFlatConfigItem } from "@antfu/eslint-config";
 import pluginRouter from "@tanstack/eslint-plugin-router";
 
 /**
@@ -6,7 +6,7 @@ import pluginRouter from "@tanstack/eslint-plugin-router";
  *
  * Every app used to carry its own copy of this, so the same rule was switched
  * off slightly differently in eight files and nobody noticed when one drifted.
- * An app config now states only what makes that app different:
+ * An app config states only what makes that app different:
  *
  *   export default defineConfig({ router: true });
  *
@@ -30,154 +30,114 @@ export interface StudioLintOptions {
 }
 
 export function defineConfig(options: StudioLintOptions = {}) {
-  const {
-    router = false,
-    astro = false,
-    formatters = true,
-    ignores = [],
-    overrides = [],
-  } = options;
+  const { router = false, astro = false, formatters = true } = options;
+  const extraIgnores = options.ignores ?? [];
+  const extraConfigs = options.overrides ?? [];
+
+  // No object spreads: this file is formatted by the repo's formatter, whose
+  // parser rejects a conditional spread inside an object literal.
+  const framework: OptionsConfig = {
+    formatters,
+    stylistic: false,
+    jsx: { a11y: router },
+    react: { reactCompiler: router },
+    astro,
+  };
+
+  const generated: TypedFlatConfigItem = {
+    // Build output and generated types are never this repo's code, and a
+    // generator's own `eslint-disable` header is not this repo's choice.
+    ignores: [
+      "dist/**",
+      ".output/**",
+      ".wrangler/**",
+      ".tanstack/**",
+      ".astro/**",
+      ".docusaurus/**",
+      "build/**",
+      "public/sw.js",
+      "**/routeTree.gen.ts",
+      "**/worker-configuration.d.ts",
+      ...extraIgnores,
+    ],
+  };
+
+  const cssConvention: TypedFlatConfigItem = {
+    // CSS is formatted, not restyled. The rule stays on so real drift still
+    // fails; it is only configured to this repo's double-quote convention.
+    files: ["**/*.css"],
+    rules: {
+      "format/prettier": ["error", { parser: "css", singleQuote: false }],
+    },
+  };
+
+  // package.json key order here is deliberate and not alphabetical: engines
+  // sits last. Declaring it keeps --fix from reshuffling one app away from its
+  // siblings, and still fails on genuine disorder.
+  const manifestOrder: TypedFlatConfigItem = {
+    files: ["package.json"],
+    rules: {
+      "jsonc/sort-keys": [
+        "error",
+        {
+          pathPattern: "^$",
+          order: [
+            "name",
+            "version",
+            "private",
+            "type",
+            "packageManager",
+            "description",
+            "license",
+            "scripts",
+            "dependencies",
+            "devDependencies",
+            "engines",
+          ],
+        },
+      ],
+    },
+  };
+
+  // The upstream preset sorts tsconfig.json with `extends` before
+  // `compilerOptions`, which is the opposite of every tsconfig in this repo.
+  // Declaring the repo's order means the rule still catches genuine disorder
+  // instead of rewriting correct files to a foreign default.
+  const tsconfigOrder: TypedFlatConfigItem = {
+    files: ["**/tsconfig.json"],
+    rules: {
+      "jsonc/sort-keys": [
+        "error",
+        {
+          pathPattern: "^$",
+          order: ["compilerOptions", "extends", "include", "exclude", "references"],
+        },
+      ],
+    },
+  };
+
+  // Every TanStack Router file must export its `Route` beside the component it
+  // renders, so the module cannot be component-only. Scoped to route files so
+  // the rule still guards real components elsewhere.
+  const routeFiles: TypedFlatConfigItem[] = router
+    ? [
+        {
+          files: ["**/routes/**/*.{ts,tsx}"],
+          rules: { "react-refresh/only-export-components": "off" as const },
+        },
+      ]
+    : [];
+
+  const routerPlugin = router ? pluginRouter.configs["flat/recommended"] : [];
 
   return antfu(
-    {
-      ...(astro ? { astro: true } : {}),
-      formatters,
-      stylistic: false,
-      ...(router ? { jsx: { a11y: true }, react: { reactCompiler: true } } : {}),
-    },
-    {
-      // Build output and generated types are never this repo's code.
-      ignores: [
-        "dist/**",
-        ".output/**",
-        ".wrangler/**",
-        ".tanstack/**",
-        ".astro/**",
-        ".docusaurus/**",
-        "build/**",
-        "public/sw.js",
-        // Generators write their own disable headers and type escapes
-        // (`eslint-disable`, `@ts-nocheck`). Linting those files reviews the
-        // generator, not this repo, and the header is never this repo's choice.
-        "**/routeTree.gen.ts",
-        "**/worker-configuration.d.ts",
-        ...ignores,
-      ],
-    },
-    {
-      // CSS is formatted, not restyled. The rule stays on so real drift still
-      // fails; it is only configured to this repo's double-quote convention.
-      files: ["**/*.css"],
-      rules: {
-        "format/prettier": ["error", { parser: "css", singleQuote: false }],
-      },
-    },
-    {
-      // package.json key order in this repo is deliberate and not alphabetical:
-      // engines sits last, after the dependency blocks. Declaring it keeps
-      // --fix from reshuffling one app away from its siblings, and still fails
-      // on genuine disorder.
-      //
-      // tsconfig.json is deliberately NOT policed here. Its key order differs
-      // between the Vite apps and the Astro apps (only the latter have
-      // `exclude`), so a single order list cannot describe both, and there is
-      // no repo-wide convention to protect.
-      files: ["package.json"],
-      rules: {
-        "jsonc/sort-keys": [
-          "error",
-          {
-            pathPattern: "^$",
-            order: [
-              "name",
-              "version",
-              "private",
-              "type",
-              "packageManager",
-              "description",
-              "license",
-              "scripts",
-              "dependencies",
-              "devDependencies",
-              "engines",
-            ],
-          },
-        ],
-      },
-    },
-    ...(router ? { jsx: { a11y: true }, react: { reactCompiler: true } } : {}),
-    },
-    {
-      // Build output and generated types are never this repo's code.
-      ignores: [
-        "dist/**",
-        ".output/**",
-        ".wrangler/**",
-        ".tanstack/**",
-        ".astro/**",
-        ".docusaurus/**",
-        "build/**",
-        "public/sw.js",
-        // Generators write their own disable headers and type escapes
-        // (`eslint-disable`, `@ts-nocheck`). Linting those files reviews the
-        // generator, not this repo, and the header is never this repo's choice.
-        "**/routeTree.gen.ts",
-        "**/worker-configuration.d.ts",
-        ...ignores,
-      ],
-    },
-    {
-      // CSS is formatted, not restyled. The rule stays on so real drift still
-      // fails; it is only configured to this repo's double-quote convention.
-      files: ["**/*.css"],
-      rules: {
-        "format/prettier": ["error", { parser: "css", singleQuote: false }],
-      },
-    },
-    {
-      // Package manifest order here is deliberate and not alphabetical:
-      // engines sits last. Declaring it keeps --fix from reshuffling an app
-      // away from its siblings, and still fails on genuine disorder.
-      files: ["package.json", "tsconfig.json"],
-      rules: {
-        "jsonc/sort-keys": [
-          "error",
-          {
-            pathPattern: "^$",
-            order: [
-              "name",
-              "version",
-              "private",
-              "type",
-              "packageManager",
-              "description",
-              "license",
-              "scripts",
-              "dependencies",
-              "devDependencies",
-              "engines",
-              "compilerOptions",
-              "extends",
-              "include",
-              "exclude",
-              "references",
-            ],
-          },
-        ],
-      },
-    },
-    ...(router
-      ? [
-          {
-            // Every TanStack Router file must export its `Route` beside the
-            // component it renders, so the module cannot be component-only.
-            // Scoped to route files so the rule still guards real components.
-            files: ["**/routes/**/*.{ts,tsx}"],
-            rules: { "react-refresh/only-export-components": "off" as const },
-          },
-          ...pluginRouter.configs["flat/recommended"],
-        ]
-      : []),
-    ...overrides,
+    framework,
+    generated,
+    cssConvention,
+    manifestOrder,
+    tsconfigOrder,
+    ...routeFiles,
+    ...routerPlugin,
+    ...extraConfigs,
   );
 }
