@@ -1,50 +1,15 @@
-import antfu from "@antfu/eslint-config";
-import pluginRouter from "@tanstack/eslint-plugin-router";
+import { defineConfig } from "../../eslint.config.base.ts";
 
-export default antfu(
-  {
-    formatters: true,
-    stylistic: false,
-    jsx: {
-      a11y: true,
+export default defineConfig({
+  router: true,
+  overrides: [
+    {
+      files: ["**/*.ts", "**/*.tsx"],
+      rules: {
+        // Hex literals in this app are byte-level colour values, written in the
+        // case the source data uses. Re-casing them obscures the mapping.
+        "unicorn/number-literal-case": "off",
+      },
     },
-    react: {
-      reactCompiler: true,
-    },
-  },
-  {
-    ignores: [
-      "dist/**",
-      ".wrangler/**",
-      ".tanstack/**",
-      "playwright-report/**",
-      "test-results/**",
-    ],
-  },
-  {
-    files: ["**/*.css", "**/*.json", "**/*.jsonc"],
-    rules: {
-      "format/prettier": "off",
-      "jsonc/sort-keys": "off",
-    },
-  },
-  {
-    files: ["**/*.ts", "**/*.tsx"],
-    rules: {
-      "unicorn/number-literal-case": "off",
-    },
-  },
-  {
-    files: ["**/routeTree.gen.ts"],
-    rules: {
-      "eslint-comments/no-unlimited-disable": "off",
-    },
-  },
-  {
-    files: ["**/routes/**/*.{ts,tsx}"],
-    rules: {
-      "react-refresh/only-export-components": "off",
-    },
-  },
-  ...pluginRouter.configs["flat/recommended"],
-);
+  ],
+});
