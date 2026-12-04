@@ -5,19 +5,27 @@ import { expect, test } from "@playwright/test";
  * sign-in has crept back in, the identity story has regressed.
  */
 test("the landing page sells the studio sign-in, not a Google one", async ({
-  page,
+  browser,
 }) => {
+  // A fresh context: a signed-in cookie from another spec would show the
+  // dashboard instead of the landing page, and the test would be measuring the
+  // wrong screen.
+  const context = await browser.newContext();
+  const page = await context.newPage();
   const response = await page.goto("/");
 
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle(/Sorties/);
+  // The landing sits behind a Suspense boundary that resolves the session, so
+  // wait for the heading rather than for the document to stop loading.
   await expect(
     page.getByRole("heading", { level: 1, name: /everyone is free/i }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 20_000 });
   await expect(
     page.getByRole("button", { name: "Continue with Shikanime Studio" }),
   ).toBeVisible();
   await expect(page.getByText("Sign in with Google")).toHaveCount(0);
+  await context.close();
 });
 
 test("the composer asks four questions and nothing more", async ({ page }) => {

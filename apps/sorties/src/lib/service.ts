@@ -6,10 +6,15 @@ import type {
   SortieView,
 } from "./types";
 import { and, asc, desc, eq, inArray, or } from "drizzle-orm";
+import { Effect } from "effect";
 import * as schema from "../schema";
 import { SITE, SYNC_TTL_MS } from "./config";
 import { createD1Database } from "./db";
 import { demoBusyFor } from "./demo";
+import {
+  EventCreationFailed,
+  SortieNotFound,
+} from "./errors";
 import {
   fetchFreeBusy,
   googleAccessToken,
@@ -17,11 +22,6 @@ import {
 } from "./google";
 import { createShareToken, dateRange, zonedHour } from "./sortie";
 
-/**
- * The one place that reads and writes a sortie. Handlers stay thin: resolve
- * the session, call this, return JSON. Keeping the queries here means the
- * rules about who can see what are in one file instead of five.
- */
 
 export interface CreateInput {
   title: string;
@@ -133,11 +133,6 @@ export async function listSorties(userId: string): Promise<SortieSummary[]> {
   });
 }
 
-/**
- * One sortie as one person sees it. `viewerId` is null for a shared link
- * opened while signed out: the place and the link are public, the calendar
- * data is not, so a signed-out reader gets participants without availability.
- */
 export async function getSortieView(
   shareToken: string,
   viewerId: string | null,
@@ -362,39 +357,110 @@ export async function leaveSortie(
     );
 }
 
-/**
- * Reads every participant's calendar for this sortie's window and stores the
- * result. Anything that used to be free and now is not becomes a conflict row
- * — that is the whole "who is not available any more" feature.
- */
-export async function syncAvailability(input: {
+type SyncOutcome = "synced" | "failed" | "skipped";
+
+interface SyncOneInput {
+  db: ReturnType<typeof createD1Database>;
+  sortie: typeof schema.sorties.$inferSelect;
+  row: {
+    participant: typeof schema.sortieParticipants.$inferSelect;
+    scope: string | null | undefined;
+  };
+  now: number;
+  timeMin: number;
+  timeMax: number;
+}
+
+const syncOne = (input: SyncOneInput): Effect.Effect<SyncOutcome> =>
+  Effect.gen(function* () {
+    const { db, sortie, row, now, timeMin, timeMax } = input;
+    const participant = row.participant;
+
+    if (participant.userId === null) {
+      return "skipped" as const;
+    }
+    if (row.scope?.includes("googleapis.com/auth/calendar") !== true) {
+      yield* Effect.promise(() =>
+        db
+          .update(schema.sortieParticipants)
+          .set({ syncError: "No calendar grant on this account." })
+          .where(eq(schema.sortieParticipants.id, participant.id)),
+      );
+      return "skipped" as const;
+    }
+
+    const read = Effect.gen(function* () {
+      const accessToken = yield* googleAccessToken(participant.userId as string);
+      return yield* fetchFreeBusy({
+        accessToken,
+        timeMin,
+        timeMax,
+        timeZone: sortie.timezone,
+      });
+    });
+
+    return yield* read.pipe(
+      Effect.flatMap((intervals) =>
+        Effect.gen(function* () {
+          yield* Effect.promise(() =>
+            persistBusy(sortie.id, participant.id, intervals, now),
+          );
+          yield* Effect.promise(() =>
+            db
+              .update(schema.sortieParticipants)
+              .set({ syncedAt: now, syncError: null })
+              .where(eq(schema.sortieParticipants.id, participant.id)),
+          );
+          return "synced" as const;
+        }),
+      ),
+      Effect.catch((failure) =>
+        Effect.gen(function* () {
+          yield* Effect.promise(() =>
+            db
+              .update(schema.sortieParticipants)
+              .set({ syncError: failure.message })
+              .where(eq(schema.sortieParticipants.id, participant.id)),
+          );
+          return "failed" as const;
+        }),
+      ),
+    );
+  });
+
+export const syncAvailability = (input: {
   sortieId: number;
   requesterId: string;
   force?: boolean;
-}): Promise<{ synced: number; failed: number }> {
+}): Effect.Effect<{ synced: number; failed: number }> =>
+  Effect.gen(function* () {
   const db = createD1Database();
-  const [sortie] = await db
-    .select()
-    .from(schema.sorties)
-    .where(eq(schema.sorties.id, input.sortieId))
-    .limit(1);
+  const [sortie] = yield* Effect.promise(() =>
+    db
+      .select()
+      .from(schema.sorties)
+      .where(eq(schema.sorties.id, input.sortieId))
+      .limit(1),
+  );
   if (!sortie) {
     return { synced: 0, failed: 0 };
   }
-  const rows = await db
-    .select({
-      participant: schema.sortieParticipants,
-      scope: schema.accounts.scope,
-    })
-    .from(schema.sortieParticipants)
-    .leftJoin(
-      schema.accounts,
-      and(
-        eq(schema.accounts.userId, schema.sortieParticipants.userId),
-        eq(schema.accounts.providerId, "google"),
-      ),
-    )
-    .where(eq(schema.sortieParticipants.sortieId, sortie.id));
+  const rows = yield* Effect.promise(() =>
+    db
+      .select({
+        participant: schema.sortieParticipants,
+        scope: schema.accounts.scope,
+      })
+      .from(schema.sortieParticipants)
+      .leftJoin(
+        schema.accounts,
+        and(
+          eq(schema.accounts.userId, schema.sortieParticipants.userId),
+          eq(schema.accounts.providerId, "google"),
+        ),
+      )
+      .where(eq(schema.sortieParticipants.sortieId, sortie.id)),
+  );
 
   const timeMin = zonedHour(sortie.horizonStart, 0, sortie.timezone);
   const lastDay = dateRange(sortie.horizonStart, sortie.horizonDays).at(-1);
@@ -405,63 +471,29 @@ export async function syncAvailability(input: {
   ) + 60 * 60 * 1000;
 
   const now = Date.now();
-  let synced = 0;
-  let failed = 0;
-
-  for (const row of rows) {
+  const due = rows.filter((row) => {
     const participant = row.participant;
-    if (!participant.userId) {
-      continue;
+    if (participant.userId === null) {
+      return false;
     }
     const fresh =
       participant.syncedAt !== null
       && now - participant.syncedAt < SYNC_TTL_MS;
-    if (fresh && !input.force) {
-      continue;
-    }
-    if (!row.scope?.includes("googleapis.com/auth/calendar")) {
-      // No grant: leave the demo row in place, but say so.
-      await db
-        .update(schema.sortieParticipants)
-        .set({
-          syncError: "No calendar grant on this account.",
-        })
-        .where(eq(schema.sortieParticipants.id, participant.id));
-      continue;
-    }
-    try {
-      const accessToken = await googleAccessToken(participant.userId);
-      const intervals = await fetchFreeBusy({
-        accessToken,
-        timeMin,
-        timeMax,
-        timeZone: sortie.timezone,
-      });
-      await persistBusy(sortie.id, participant.id, intervals, now);
-      await db
-        .update(schema.sortieParticipants)
-        .set({ syncedAt: now, syncError: null })
-        .where(eq(schema.sortieParticipants.id, participant.id));
-      synced += 1;
-    } catch (cause) {
-      failed += 1;
-      await db
-        .update(schema.sortieParticipants)
-        .set({
-          syncError:
-            cause instanceof Error ? cause.message : "Calendar read failed.",
-        })
-        .where(eq(schema.sortieParticipants.id, participant.id));
-    }
-  }
+    return input.force === true || !fresh;
+  });
 
-  return { synced, failed };
-}
+  const results = yield* Effect.forEach(
+    due,
+    (row) => syncOne({ db, sortie, row, now, timeMin, timeMax }),
+    { concurrency: 4 },
+  );
 
-/**
- * Replaces a participant's busy set, and records what the change costs the
- * group. Called inside the sync loop, one person at a time.
- */
+  return {
+    synced: results.filter((outcome) => outcome === "synced").length,
+    failed: results.filter((outcome) => outcome === "failed").length,
+  };
+});
+
 async function persistBusy(
   sortieId: number,
   participantId: number,
@@ -526,92 +558,104 @@ async function persistBusy(
   }
 }
 
-/** Locks a slot and writes the event to the organizer's Google Calendar. */
-export async function scheduleSortie(input: {
+export const scheduleSortie = (input: {
   shareToken: string;
   requesterId: string;
   startsAt: number;
-}): Promise<{
-  eventId: string;
-  eventLink: string | null;
-  templateUrl: string;
-}> {
-  const db = createD1Database();
-  const [sortie] = await db
-    .select()
-    .from(schema.sorties)
-    .where(eq(schema.sorties.shareToken, input.shareToken))
-    .limit(1);
-  if (!sortie) {
-    throw new Error("This sortie no longer exists.");
-  }
-
-  const endsAt = input.startsAt + sortie.durationMinutes * 60 * 1000;
-  const rows = await db
-    .select({
-      participant: schema.sortieParticipants,
-      email: schema.users.email,
-    })
-    .from(schema.sortieParticipants)
-    .leftJoin(
-      schema.users,
-      eq(schema.users.id, schema.sortieParticipants.userId),
-    )
-    .where(eq(schema.sortieParticipants.sortieId, sortie.id));
-
-  const guests = rows
-    .map((row) => row.email ?? row.participant.email)
-    .filter((email) => Boolean(email))
-    .map((email) => ({ email }));
-
-  const recapUrl = `${SITE}/s/${sortie.shareToken}`;
-
-  // Best effort: the event is created by whoever locked the slot, so the
-  // organizer is not blocked on being online.
-  let eventId: string | null = null;
-  let eventLink: string | null = null;
-  let failure: string | null = null;
-  try {
-    const accessToken = await googleAccessToken(input.requesterId);
-    const created = await insertSortieEvent({
-      accessToken,
-      title: sortie.title,
-      note: sortie.note,
-      placeName: sortie.placeName || sortie.placeQuery,
-      startsAt: input.startsAt,
-      endsAt,
-      timeZone: sortie.timezone,
-      guests,
-      recapUrl,
-    });
-    eventId = created.eventId;
-    eventLink = created.htmlLink;
-  } catch (cause) {
-    failure =
-      cause instanceof Error ? cause.message : "Calendar event creation failed.";
-  }
-
-  await db
-    .update(schema.sorties)
-    .set({
-      proposedStart: input.startsAt,
-      status: eventId ? "scheduled" : "planning",
-      eventId,
-      eventLink,
-      updatedAt: new Date(),
-    })
-    .where(eq(schema.sorties.id, sortie.id));
-
-  if (failure) {
-    throw new Error(
-      `${failure} The slot is saved; the event still needs to be created from a connected calendar.`,
+}): Effect.Effect<
+  { eventId: string; eventLink: string | null; templateUrl: string },
+  SortieNotFound | EventCreationFailed
+> =>
+  Effect.gen(function* () {
+    const db = createD1Database();
+    const [sortie] = yield* Effect.promise(() =>
+      db
+        .select()
+        .from(schema.sorties)
+        .where(eq(schema.sorties.shareToken, input.shareToken))
+        .limit(1),
     );
-  }
+    if (!sortie) {
+      return yield* new SortieNotFound({
+        message: "This sortie no longer exists.",
+      });
+    }
 
-  return {
-    eventId: eventId ?? "",
-    eventLink,
-    templateUrl: `${SITE}/s/${sortie.shareToken}`,
-  };
-}
+    const endsAt = input.startsAt + sortie.durationMinutes * 60 * 1000;
+    const rows = yield* Effect.promise(() =>
+      db
+        .select({
+          participant: schema.sortieParticipants,
+          email: schema.users.email,
+        })
+        .from(schema.sortieParticipants)
+        .leftJoin(
+          schema.users,
+          eq(schema.users.id, schema.sortieParticipants.userId),
+        )
+        .where(eq(schema.sortieParticipants.sortieId, sortie.id)),
+    );
 
+    const guests = rows
+      .map((row) => row.email ?? row.participant.email)
+      .filter((email) => Boolean(email))
+      .map((email) => ({ email }));
+
+    const recapUrl = `${SITE}/s/${sortie.shareToken}`;
+
+    const created = yield* Effect.gen(function* () {
+      const accessToken = yield* googleAccessToken(input.requesterId);
+      return yield* insertSortieEvent({
+        accessToken,
+        title: sortie.title,
+        note: sortie.note,
+        placeName: sortie.placeName || sortie.placeQuery,
+        startsAt: input.startsAt,
+        endsAt,
+        timeZone: sortie.timezone,
+        guests,
+        recapUrl,
+      });
+    }).pipe(
+      Effect.mapError(
+        (failure) =>
+          new EventCreationFailed({
+            message: failure.message,
+            slotSaved: true,
+          }),
+      ),
+      Effect.tapError(() =>
+        Effect.promise(() =>
+          db
+            .update(schema.sorties)
+            .set({
+              proposedStart: input.startsAt,
+              status: "planning",
+              eventId: null,
+              eventLink: null,
+              updatedAt: new Date(),
+            })
+            .where(eq(schema.sorties.id, sortie.id)),
+        ),
+      ),
+    );
+
+    yield* Effect.promise(() =>
+      db
+        .update(schema.sorties)
+        .set({
+          proposedStart: input.startsAt,
+          status: "scheduled",
+          eventId: created.eventId,
+          eventLink: created.htmlLink,
+          updatedAt: new Date(),
+        })
+        .where(eq(schema.sorties.id, sortie.id)),
+    );
+
+    return {
+      eventId: created.eventId,
+      eventLink: created.htmlLink,
+      templateUrl: `${SITE}/s/${sortie.shareToken}`,
+    };
+  });

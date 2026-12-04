@@ -378,9 +378,15 @@
     border-radius: 1.5px;
   }
 
-  .so-legend__swatch--l0 { background: var(--so-heat-0); }
-  .so-legend__swatch--l2 { background: var(--so-heat-2); }
-  .so-legend__swatch--l4 { background: var(--so-heat-4); }
+  .so-legend__swatch--l0 {
+    background: var(--so-heat-0);
+  }
+  .so-legend__swatch--l2 {
+    background: var(--so-heat-2);
+  }
+  .so-legend__swatch--l4 {
+    background: var(--so-heat-4);
+  }
   .so-legend__swatch--picked {
     background: transparent;
     outline: 2px solid var(--so-accent);
@@ -409,7 +415,9 @@
     background: none;
     text-align: left;
     cursor: pointer;
-    transition: padding 0.18s ease, background-color 0.18s ease;
+    transition:
+      padding 0.18s ease,
+      background-color 0.18s ease;
   }
 
   .so-window:hover {
