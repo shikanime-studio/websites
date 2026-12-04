@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signUp, uniqueEmail } from "./helpers";
+import { signUp, uniqueEmail, waitForHydration } from "./helpers";
 
 const SHARE_URL = /\/s\/[0-9a-f]{32}$/;
 
@@ -39,11 +39,9 @@ test("connecting a calendar is a Google grant, not a studio sign-in", async ({
 }) => {
   await signUp(page, uniqueEmail("grant"), "Grant Person");
   await page.goto("/new", { waitUntil: "load" });
-  const title = page.getByLabel("What is it?");
-  await title.waitFor({ state: "visible", timeout: 30_000 });
-  await title.fill("Grant check");
   const submit = page.getByRole("button", { name: "Create and get link" });
-  await submit.waitFor({ state: "visible", timeout: 30_000 });
+  await waitForHydration(submit);
+  await page.getByLabel("What is it?").fill("Grant check");
   await submit.click();
   await page.waitForURL(SHARE_URL, { timeout: 40_000 });
 
