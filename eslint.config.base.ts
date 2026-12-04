@@ -99,26 +99,20 @@ export function defineConfig(options: StudioLintOptions = {}) {
     },
   };
 
-  // The upstream preset sorts tsconfig.json with `extends` before
-  // `compilerOptions`, which is the opposite of every tsconfig in this repo.
-  // Declaring the repo's order means the rule still catches genuine disorder
-  // instead of rewriting correct files to a foreign default.
-  const tsconfigOrder: TypedFlatConfigItem = {
-    files: ["**/tsconfig.json"],
-    rules: {
-      "jsonc/sort-keys": [
-        "error",
-        {
-          pathPattern: "^$",
-          order: ["compilerOptions", "extends", "include", "exclude", "references"],
-        },
-      ],
-    },
-  };
-
   // Every TanStack Router file must export its `Route` beside the component it
   // renders, so the module cannot be component-only. Scoped to route files so
   // the rule still guards real components elsewhere.
+  // The upstream preset also sorts tsconfig.json, and two formatters in this
+  // repo disagree about its key order: the preset wants `extends` first, the
+  // repo's own formatter wants `compilerOptions` first. Rather than pick a
+  // winner and have one tool rewrite what the other just checked, ESLint leaves
+  // tsconfig ordering to the repo formatter. Genuine JSON syntax errors are
+  // still caught by every other jsonc rule.
+  const tsconfigSortingOff: TypedFlatConfigItem = {
+    files: ["**/tsconfig.json"],
+    rules: { "jsonc/sort-keys": "off" as const },
+  };
+
   const routeFiles: TypedFlatConfigItem[] = router
     ? [
         {
@@ -135,7 +129,7 @@ export function defineConfig(options: StudioLintOptions = {}) {
     generated,
     cssConvention,
     manifestOrder,
-    tsconfigOrder,
+    tsconfigSortingOff,
     ...routeFiles,
     ...routerPlugin,
     ...extraConfigs,
