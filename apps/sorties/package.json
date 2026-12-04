@@ -17,7 +17,8 @@
     "preview": "vite preview",
     "start": "vite dev",
     "test": "tsx src/lib/sortie.check.ts",
-    "types": "wrangler types src/worker-configuration.d.ts"
+    "types": "wrangler types src/worker-configuration.d.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@astryxdesign/core": "catalog:",
@@ -45,6 +46,7 @@
     "@antfu/eslint-config": "catalog:lint",
     "@e18e/eslint-plugin": "catalog:lint",
     "@eslint-react/eslint-plugin": "catalog:lint",
+    "@playwright/test": "catalog:test",
     "@tanstack/devtools-vite": "catalog:build",
     "@tanstack/eslint-plugin-router": "catalog:lint",
     "@tsconfig/node-lts": "catalog:types",
