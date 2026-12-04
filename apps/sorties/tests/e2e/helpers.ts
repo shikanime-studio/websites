@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 const SHARE_URL = /\/s\/[0-9a-f]{32}$/;
 
@@ -33,13 +34,26 @@ export async function signUp(page: Page, email: string, name: string) {
 
 /**
  * A server-rendered button paints before React attaches its handler, so a click
- * that lands too early is silently swallowed. Waiting for the title field to
- * hold a value proves hydration ran: the field is controlled.
+ * that lands too early is swallowed with no error — the page simply does not
+ * move. Waiting for the field to exist or to accept typed text does not prove
+ * hydration: `fill()` writes the DOM directly and succeeds either way.
+ *
+ * React tags the nodes it owns with a `__reactProps$…` key. That key appears
+ * only once hydration has run and the click handler is attached, which makes it
+ * the one reliable signal. Waiting on state alone is not enough — the key can
+ * land a beat later — so this polls until the handler is really there.
  */
-async function expectSubmitHydrated(submit: ReturnType<Page["getByRole"]>) {
+export async function waitForHydration(submit: ReturnType<Page["getByRole"]>) {
   await submit.waitFor({ state: "visible", timeout: 30_000 });
-  await submit.scrollIntoViewIfNeeded();
-  await new Promise((resolve) => setTimeout(resolve, 300));
+  await expect
+    .poll(
+      async () =>
+        submit.evaluate((node) =>
+          Object.keys(node).some((key) => key.startsWith("__reactProps")),
+        ),
+      { timeout: 30_000, intervals: [50, 100, 250, 500] },
+    )
+    .toBe(true);
 }
 
 /** A unique address per test run, so reruns never collide on the unique index. */
@@ -57,10 +71,10 @@ export async function createSortie(
   input: { title: string; place?: string; people?: string; duration?: string },
 ): Promise<string> {
   await page.goto("/new", { waitUntil: "load" });
+  const submit = page.getByRole("button", { name: "Create and get link" });
+  await waitForHydration(submit);
   const title = page.getByLabel("What is it?");
-  await title.waitFor({ state: "visible", timeout: 30_000 });
   await title.fill(input.title);
-  await title.inputValue();
   if (input.place) {
     await page.getByLabel("Where?").fill(input.place);
     // The suggestion list is debounced; wait for it rather than sleeping.
@@ -74,8 +88,6 @@ export async function createSortie(
   if (input.people) {
     await page.getByLabel("Who?").fill(input.people);
   }
-  const submit = page.getByRole("button", { name: "Create and get link" });
-  await expectSubmitHydrated(submit);
   await submit.click();
   await page.waitForURL(SHARE_URL, { timeout: 40_000 });
   return page.url();
