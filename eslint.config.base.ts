@@ -73,6 +73,68 @@ export function defineConfig(options: StudioLintOptions = {}) {
       },
     },
     {
+      // package.json key order in this repo is deliberate and not alphabetical:
+      // engines sits last, after the dependency blocks. Declaring it keeps
+      // --fix from reshuffling one app away from its siblings, and still fails
+      // on genuine disorder.
+      //
+      // tsconfig.json is deliberately NOT policed here. Its key order differs
+      // between the Vite apps and the Astro apps (only the latter have
+      // `exclude`), so a single order list cannot describe both, and there is
+      // no repo-wide convention to protect.
+      files: ["package.json"],
+      rules: {
+        "jsonc/sort-keys": [
+          "error",
+          {
+            pathPattern: "^$",
+            order: [
+              "name",
+              "version",
+              "private",
+              "type",
+              "packageManager",
+              "description",
+              "license",
+              "scripts",
+              "dependencies",
+              "devDependencies",
+              "engines",
+            ],
+          },
+        ],
+      },
+    },
+    ...(router ? { jsx: { a11y: true }, react: { reactCompiler: true } } : {}),
+    },
+    {
+      // Build output and generated types are never this repo's code.
+      ignores: [
+        "dist/**",
+        ".output/**",
+        ".wrangler/**",
+        ".tanstack/**",
+        ".astro/**",
+        ".docusaurus/**",
+        "build/**",
+        "public/sw.js",
+        // Generators write their own disable headers and type escapes
+        // (`eslint-disable`, `@ts-nocheck`). Linting those files reviews the
+        // generator, not this repo, and the header is never this repo's choice.
+        "**/routeTree.gen.ts",
+        "**/worker-configuration.d.ts",
+        ...ignores,
+      ],
+    },
+    {
+      // CSS is formatted, not restyled. The rule stays on so real drift still
+      // fails; it is only configured to this repo's double-quote convention.
+      files: ["**/*.css"],
+      rules: {
+        "format/prettier": ["error", { parser: "css", singleQuote: false }],
+      },
+    },
+    {
       // Package manifest order here is deliberate and not alphabetical:
       // engines sits last. Declaring it keeps --fix from reshuffling an app
       // away from its siblings, and still fails on genuine disorder.
