@@ -1,7 +1,9 @@
 import type { SortieSummary, SortieView } from "./types";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
+import { Effect } from "effect";
 import { z } from "zod";
+import { notSignedIn } from "./errors";
 import {
   createSortie,
   getSortieView,
@@ -14,12 +16,6 @@ import {
 import { getSessionUser } from "./session";
 import { isShareToken, parseInvitees } from "./sortie";
 
-/**
- * The wire layer. Every function resolves the caller from the request cookie
- * and then hands off to `service.ts`; no business rule lives here, and no
- * database handle escapes it.
- */
-
 export interface SessionPayload {
   id: string;
   name: string;
@@ -28,21 +24,43 @@ export interface SessionPayload {
   calendarConnected: boolean;
 }
 
+const requireUser = Effect.fnUntraced(function* () {
+  const user = yield* Effect.promise(() => getSessionUser(getRequest()));
+  if (!user) {
+    return yield* notSignedIn();
+  }
+  return user;
+});
+
+const run = <A, E>(effect: Effect.Effect<A, E>): Promise<A> =>
+  Effect.runPromise(
+    effect.pipe(
+      Effect.mapError((failure: E) => {
+        throw failure instanceof Error ? failure : new Error(String(failure));
+      }),
+    ),
+  );
+
 export const getSessionFn = createServerFn().handler(
-  async (): Promise<SessionPayload | null> => {
-    const user = await getSessionUser(getRequest());
-    return user;
-  },
+  async (): Promise<SessionPayload | null> => getSessionUser(getRequest()),
 );
 
+/**
+ * An anonymous visitor is not an error: the landing page is what an empty list
+ * renders as. Requiring a session here turned every signed-out page load into
+ * the error boundary.
+ */
 export const listSortiesFn = createServerFn().handler(
-  async (): Promise<SortieSummary[]> => {
-    const user = await getSessionUser(getRequest());
-    if (!user) {
-      return [];
-    }
-    return listSorties(user.id);
-  },
+  async (): Promise<SortieSummary[]> =>
+    run(
+      Effect.gen(function* () {
+        const user = yield* Effect.promise(() => getSessionUser(getRequest()));
+        if (!user) {
+          return [];
+        }
+        return yield* Effect.promise(() => listSorties(user.id));
+      }),
+    ),
 );
 
 export const getSortieFn = createServerFn()
@@ -71,96 +89,102 @@ const createInputSchema = z.object({
 
 export const createSortieFn = createServerFn({ method: "POST" })
   .validator(createInputSchema)
-  .handler(async ({ data }) => {
-    const user = await getSessionUser(getRequest());
-    if (!user) {
-      throw new Error("Sign in first.");
-    }
-    const { invitees } = parseInvitees(data.people);
-    const created = await createSortie(
-      { id: user.id, name: user.name, email: user.email },
-      {
-        title: data.title,
-        note: data.note,
-        placeName: data.placeName,
-        placeQuery: data.placeQuery || data.placeName,
-        placeLat: data.placeLat,
-        placeLng: data.placeLng,
-        timezone: data.timezone,
-        horizonStart: data.horizonStart,
-        horizonDays: data.horizonDays,
-        durationMinutes: data.durationMinutes,
-        invitees,
-      },
-    );
-    return created;
-  });
+  .handler(async ({ data }) =>
+    run(
+      Effect.gen(function* () {
+        const user = yield* requireUser();
+        const { invitees } = parseInvitees(data.people);
+        return yield* Effect.promise(() =>
+          createSortie(
+            { id: user.id, name: user.name, email: user.email },
+            {
+              title: data.title,
+              note: data.note,
+              placeName: data.placeName,
+              placeQuery: data.placeQuery || data.placeName,
+              placeLat: data.placeLat,
+              placeLng: data.placeLng,
+              timezone: data.timezone,
+              horizonStart: data.horizonStart,
+              horizonDays: data.horizonDays,
+              durationMinutes: data.durationMinutes,
+              invitees,
+            },
+          ),
+        );
+      }),
+    ),
+  );
 
 export const joinSortieFn = createServerFn({ method: "POST" })
   .validator((token: string) => z.string().trim().parse(token))
-  .handler(async ({ data: token }) => {
-    const user = await getSessionUser(getRequest());
-    if (!user) {
-      throw new Error("Sign in first.");
-    }
-    return joinSortie(token, {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-    });
-  });
+  .handler(async ({ data: token }) =>
+    run(
+      Effect.gen(function* () {
+        const user = yield* requireUser();
+        return yield* Effect.promise(() =>
+          joinSortie(token, {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+          }),
+        );
+      }),
+    ),
+  );
 
 export const leaveSortieFn = createServerFn({ method: "POST" })
   .validator((id: number) => z.coerce.number().int().positive().parse(id))
-  .handler(async ({ data: id }) => {
-    const user = await getSessionUser(getRequest());
-    if (!user) {
-      throw new Error("Sign in first.");
-    }
-    await leaveSortie(id, user.id);
-    return { ok: true };
-  });
+  .handler(async ({ data: id }) =>
+    run(
+      Effect.gen(function* () {
+        const user = yield* requireUser();
+        yield* Effect.promise(() => leaveSortie(id, user.id));
+        return { ok: true };
+      }),
+    ),
+  );
 
 export const syncAvailabilityFn = createServerFn({ method: "POST" })
-  .validator(
-    (input: { id: number; force?: boolean }) =>
-      z
-        .object({
-          id: z.coerce.number().int().positive(),
-          force: z.boolean().optional(),
-        })
-        .parse(input),
+  .validator((input: { id: number; force?: boolean }) =>
+    z
+      .object({
+        id: z.coerce.number().int().positive(),
+        force: z.boolean().optional(),
+      })
+      .parse(input),
   )
-  .handler(async ({ data }) => {
-    const user = await getSessionUser(getRequest());
-    if (!user) {
-      throw new Error("Sign in first.");
-    }
-    return syncAvailability({
-      sortieId: data.id,
-      requesterId: user.id,
-      force: data.force ?? false,
-    });
-  });
+  .handler(async ({ data }) =>
+    run(
+      Effect.gen(function* () {
+        const user = yield* requireUser();
+        return yield* syncAvailability({
+          sortieId: data.id,
+          requesterId: user.id,
+          force: data.force ?? false,
+        });
+      }),
+    ),
+  );
 
 export const scheduleSortieFn = createServerFn({ method: "POST" })
-  .validator(
-    (input: { token: string; startsAt: number }) =>
-      z
-        .object({
-          token: z.string().trim(),
-          startsAt: z.number().int().positive(),
-        })
-        .parse(input),
+  .validator((input: { token: string; startsAt: number }) =>
+    z
+      .object({
+        token: z.string().trim(),
+        startsAt: z.number().int().positive(),
+      })
+      .parse(input),
   )
-  .handler(async ({ data }) => {
-    const user = await getSessionUser(getRequest());
-    if (!user) {
-      throw new Error("Sign in first.");
-    }
-    return scheduleSortie({
-      shareToken: data.token,
-      requesterId: user.id,
-      startsAt: data.startsAt,
-    });
-  });
+  .handler(async ({ data }) =>
+    run(
+      Effect.gen(function* () {
+        const user = yield* requireUser();
+        return yield* scheduleSortie({
+          shareToken: data.token,
+          requesterId: user.id,
+          startsAt: data.startsAt,
+        });
+      }),
+    ),
+  );

@@ -38,9 +38,13 @@ test("connecting a calendar is a Google grant, not a studio sign-in", async ({
   page,
 }) => {
   await signUp(page, uniqueEmail("grant"), "Grant Person");
-  await page.goto("/new", { waitUntil: "networkidle" });
-  await page.getByLabel("What is it?").fill("Grant check");
-  await page.getByRole("button", { name: "Create and get link" }).click();
+  await page.goto("/new", { waitUntil: "load" });
+  const title = page.getByLabel("What is it?");
+  await title.waitFor({ state: "visible", timeout: 30_000 });
+  await title.fill("Grant check");
+  const submit = page.getByRole("button", { name: "Create and get link" });
+  await submit.waitFor({ state: "visible", timeout: 30_000 });
+  await submit.click();
   await page.waitForURL(SHARE_URL, { timeout: 40_000 });
 
   // The page offers the calendar connection by name.

@@ -1,5 +1,7 @@
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { Button } from "@astryxdesign/core/Button";
+import { InternationalizationProvider } from "@astryxdesign/core/i18n";
+import { LinkProvider } from "@astryxdesign/core/Link";
 import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
 import { ToastViewport } from "@astryxdesign/core/Toast";
 import { RegistryProvider } from "@effect/atom-react";
@@ -13,8 +15,27 @@ import {
 } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
 import { SortiesMark } from "../components/marks";
-import { MESSAGES } from "../i18n";
+import { MESSAGES, MESSAGES_BY_LOCALE } from "../i18n";
 import { sortiesTheme } from "../theme/sorties";
+
+/**
+ * Astryx components render links through `LinkProvider`; this is the adapter
+ * that routes them through TanStack Router instead of a full page load.
+ */
+function RouterLink({
+  href,
+  ...rest
+}: {
+  href: string;
+  className?: string;
+  children: React.ReactNode;
+  "aria-label"?: string;
+  "aria-current"?: "page";
+  target?: string;
+  rel?: string;
+}) {
+  return <Link to={href} {...rest} />;
+}
 
 export const Route = createRootRoute({
   head: () => ({
@@ -51,37 +72,49 @@ export const Route = createRootRoute({
 function RootComponent() {
   return (
     <RegistryProvider>
-      <AstryxTheme mode="system" theme={sortiesTheme}>
-        <ToastViewport position="bottomEnd" maxVisible={3} />
-        <div className="flex min-h-dvh flex-col">
-          <Header />
-          <main className="grow">
-            <Outlet />
-          </main>
-          <StudioFooter
-            brand={{
-              name: "Shikanime Studio",
-              href: "https://shikanime.studio",
-              mark: (
-                <span className="flex size-6 items-center justify-center text-[10px] font-semibold">
-                  S
-                </span>
-              ),
-            }}
-            links={[
-              { href: "https://shikanime.studio", label: "Studio ↗", external: true },
-              { href: "https://reiya.shikanime.studio", label: "Reiya ↗", external: true },
-            ]}
-            note={`© ${String(new Date().getFullYear())} Shikanime Studio`}
-          />
-        </div>
-      </AstryxTheme>
+      <InternationalizationProvider locale="en" messages={MESSAGES_BY_LOCALE}>
+        <LinkProvider component={RouterLink}>
+          <AstryxTheme mode="system" theme={sortiesTheme}>
+            <ToastViewport position="bottomEnd" maxVisible={3} />
+            <div className="flex min-h-dvh flex-col">
+              <Header />
+              <main className="grow">
+                <Outlet />
+              </main>
+              <StudioFooter
+                brand={{
+                  name: "Shikanime Studio",
+                  href: "https://shikanime.studio",
+                  mark: (
+                    <span className="flex size-6 items-center justify-center text-[10px] font-semibold">
+                      S
+                    </span>
+                  ),
+                }}
+                links={[
+                  {
+                    href: "https://shikanime.studio",
+                    label: "Studio ↗",
+                    external: true,
+                  },
+                  {
+                    href: "https://reiya.shikanime.studio",
+                    label: "Reiya ↗",
+                    external: true,
+                  },
+                ]}
+                note={`© ${String(new Date().getFullYear())} Shikanime Studio`}
+              />
+            </div>
+          </AstryxTheme>
+        </LinkProvider>
+      </InternationalizationProvider>
     </RegistryProvider>
   );
 }
 
 function Header() {
-  return (
+    return (
     <header className="sticky top-0 z-40 border-b border-[var(--so-line)] bg-[color-mix(in_oklab,var(--so-canvas)_90%,transparent)] backdrop-blur-md">
       <div className="studio-shell flex h-[var(--so-header)] items-center justify-between gap-6">
         <Link
@@ -105,7 +138,7 @@ function Header() {
 }
 
 function RootError({ reset }: ErrorComponentProps) {
-  return (
+    return (
     <AstryxTheme mode="system" theme={sortiesTheme}>
       <div className="studio-shell flex min-h-[70vh] flex-col justify-center py-24">
         <p className="so-eyebrow">{MESSAGES.common.errorTitle}</p>
@@ -125,7 +158,7 @@ function RootError({ reset }: ErrorComponentProps) {
 }
 
 function NotFound() {
-  return (
+    return (
     <div className="studio-shell flex min-h-[62vh] flex-col justify-center py-24">
       <p className="so-eyebrow">404</p>
       <h1 className="so-display mt-4 text-[clamp(2rem,5vw,3rem)]">

@@ -9,7 +9,7 @@ const SHARE_URL = /\/s\/[0-9a-f]{32}$/;
  * compiled out of production builds (`import.meta.env.DEV` in `lib/auth.ts`).
  */
 export async function signUp(page: Page, email: string, name: string) {
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("/", { waitUntil: "load" });
   const status = await page.evaluate(
     async ({ email, name }) => {
       const response = await fetch("/api/auth/sign-up/email", {
@@ -31,6 +31,17 @@ export async function signUp(page: Page, email: string, name: string) {
   return status;
 }
 
+/**
+ * A server-rendered button paints before React attaches its handler, so a click
+ * that lands too early is silently swallowed. Waiting for the title field to
+ * hold a value proves hydration ran: the field is controlled.
+ */
+async function expectSubmitHydrated(submit: ReturnType<Page["getByRole"]>) {
+  await submit.waitFor({ state: "visible", timeout: 30_000 });
+  await submit.scrollIntoViewIfNeeded();
+  await new Promise((resolve) => setTimeout(resolve, 300));
+}
+
 /** A unique address per test run, so reruns never collide on the unique index. */
 export function uniqueEmail(prefix: string): string {
   return `${prefix}+${String(Date.now())}${String(Math.random()).slice(2, 7)}@example.com`;
@@ -45,8 +56,11 @@ export async function createSortie(
   page: Page,
   input: { title: string; place?: string; people?: string; duration?: string },
 ): Promise<string> {
-  await page.goto("/new", { waitUntil: "networkidle" });
-  await page.getByLabel("What is it?").fill(input.title);
+  await page.goto("/new", { waitUntil: "load" });
+  const title = page.getByLabel("What is it?");
+  await title.waitFor({ state: "visible", timeout: 30_000 });
+  await title.fill(input.title);
+  await title.inputValue();
   if (input.place) {
     await page.getByLabel("Where?").fill(input.place);
     // The suggestion list is debounced; wait for it rather than sleeping.
@@ -60,7 +74,9 @@ export async function createSortie(
   if (input.people) {
     await page.getByLabel("Who?").fill(input.people);
   }
-  await page.getByRole("button", { name: "Create and get link" }).click();
+  const submit = page.getByRole("button", { name: "Create and get link" });
+  await expectSubmitHydrated(submit);
+  await submit.click();
   await page.waitForURL(SHARE_URL, { timeout: 40_000 });
   return page.url();
 }

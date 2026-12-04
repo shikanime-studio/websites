@@ -13,9 +13,12 @@ test("a sortie cannot claim timings before any calendar is read", async ({
   page,
 }) => {
   await signUp(page, uniqueEmail("nocai"), "No Calendar");
-  await page.goto("/new", { waitUntil: "networkidle" });
+  await page.goto("/new", { waitUntil: "load" });
+  await page.getByLabel("What is it?").waitFor({ state: "visible", timeout: 30_000 });
   await page.getByLabel("What is it?").fill("Nothing read yet");
-  await page.getByRole("button", { name: "Create and get link" }).click();
+  const submit = page.getByRole("button", { name: "Create and get link" });
+  await submit.waitFor({ state: "visible", timeout: 30_000 });
+  await submit.click();
   await page.waitForURL(SHARE_URL, { timeout: 40_000 });
   await page.waitForTimeout(2500);
 
@@ -33,10 +36,13 @@ test("the share page hides everyone's calendar from a signed-out visitor", async
   browser,
 }) => {
   await signUp(page, uniqueEmail("owner"), "Owner Person");
-  await page.goto("/new", { waitUntil: "networkidle" });
+  await page.goto("/new", { waitUntil: "load" });
+  await page.getByLabel("What is it?").waitFor({ state: "visible", timeout: 30_000 });
   await page.getByLabel("What is it?").fill("Guests not allowed");
   await page.getByLabel("Who?").fill("friend@example.com");
-  await page.getByRole("button", { name: "Create and get link" }).click();
+  const submit = page.getByRole("button", { name: "Create and get link" });
+  await submit.waitFor({ state: "visible", timeout: 30_000 });
+  await submit.click();
   await page.waitForURL(SHARE_URL, { timeout: 40_000 });
   const shareUrl = page.url();
 
@@ -60,9 +66,12 @@ test("a guest joins from the link and their membership persists", async ({
   browser,
 }) => {
   await signUp(page, uniqueEmail("host"), "Host Person");
-  await page.goto("/new", { waitUntil: "networkidle" });
+  await page.goto("/new", { waitUntil: "load" });
+  await page.getByLabel("What is it?").waitFor({ state: "visible", timeout: 30_000 });
   await page.getByLabel("What is it?").fill("Membership check");
-  await page.getByRole("button", { name: "Create and get link" }).click();
+  const submit = page.getByRole("button", { name: "Create and get link" });
+  await submit.waitFor({ state: "visible", timeout: 30_000 });
+  await submit.click();
   await page.waitForURL(SHARE_URL, { timeout: 40_000 });
   const shareUrl = page.url();
 
@@ -96,9 +105,12 @@ test("a guest joins from the link and their membership persists", async ({
 
 test("the page holds together at 390px", async ({ page }) => {
   await signUp(page, uniqueEmail("mobile"), "Mobile Person");
-  await page.goto("/new", { waitUntil: "networkidle" });
+  await page.goto("/new", { waitUntil: "load" });
+  await page.getByLabel("What is it?").waitFor({ state: "visible", timeout: 30_000 });
   await page.getByLabel("What is it?").fill("Mobile check");
-  await page.getByRole("button", { name: "Create and get link" }).click();
+  const submit = page.getByRole("button", { name: "Create and get link" });
+  await submit.waitFor({ state: "visible", timeout: 30_000 });
+  await submit.click();
   await page.waitForURL(SHARE_URL, { timeout: 40_000 });
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -115,9 +127,12 @@ test("creating the event without a calendar grant fails honestly", async ({
   page,
 }) => {
   await signUp(page, uniqueEmail("nogrant"), "No Grant");
-  await page.goto("/new", { waitUntil: "networkidle" });
+  await page.goto("/new", { waitUntil: "load" });
+  await page.getByLabel("What is it?").waitFor({ state: "visible", timeout: 30_000 });
   await page.getByLabel("What is it?").fill("Event refusal");
-  await page.getByRole("button", { name: "Create and get link" }).click();
+  const submit = page.getByRole("button", { name: "Create and get link" });
+  await submit.waitFor({ state: "visible", timeout: 30_000 });
+  await submit.click();
   await page.waitForURL(SHARE_URL, { timeout: 40_000 });
   await page.waitForTimeout(2500);
 

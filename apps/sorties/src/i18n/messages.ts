@@ -137,4 +137,29 @@ export const MESSAGES = {
   },
 } as const;
 
-export type Messages = typeof MESSAGES;
+type Leaves<T, Prefix extends string = ""> = {
+  [K in keyof T & string]: T[K] extends string
+    ? `${Prefix}${K}`
+    : Leaves<T[K], `${Prefix}${K}.`>;
+}[keyof T & string];
+
+export type MessageKey = Leaves<typeof MESSAGES>;
+
+const flatten = (
+  node: Record<string, unknown>,
+  prefix = "",
+): Record<string, string> =>
+  Object.entries(node).reduce<Record<string, string>>((flat, [key, value]) => {
+    const path = `${prefix}${key}`;
+    return typeof value === "string"
+      ? { ...flat, [path]: value }
+      : { ...flat, ...flatten(value as Record<string, unknown>, `${path}.`) };
+  }, {});
+
+/** Flat, dotted catalog in the shape Astryx's provider expects. */
+export const CATALOG = Object.fromEntries(
+  Object.entries(flatten(MESSAGES)).map(([key, defaultMessage]) => [
+    key,
+    { defaultMessage },
+  ]),
+);
