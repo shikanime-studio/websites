@@ -7,10 +7,10 @@ sidebar_position: 3
 [`shikanime-labs/machines`](https://github.com/shikanime-labs/machines) is
 the source of truth for every host. Layout:
 
-- `hosts/<name>/configuration.nix` — per-host NixOS definition
-- `hosts/telsha/darwin-configuration.nix` — the nix-darwin host
-- `hosts/<name>/users/<user>/home-configuration.nix` — per-host Home Manager
-- `hosts/<name>/facter.json` — hardware facts from `nixos-facter`
+- `modules/nixos/hosts/<name>/configuration.nix` — per-host NixOS definition
+- `modules/darwin/hosts/<name>/darwin-configuration.nix` — the nix-darwin host
+- `modules/nixos/users/<user>.nix` — per-user Home Manager wiring
+- `modules/nixos/hosts/<name>/facter.json` — hardware facts from `nixos-facter`
 - `modules/nixos/` — shared Linux profiles: `base`, `workstation`,
   `follower`, `distributed`, `nishir`, `ai`
 - `modules/darwin/`, `modules/home/`, `modules/flake/` — darwin, Home

@@ -10,8 +10,8 @@ Every repository in both orgs, grouped by layer.
 
 | Repo         | Purpose                                                        |
 | ------------ | -------------------------------------------------------------- |
-| `machines`   | Source of truth for all 11 hosts: NixOS, nix-darwin, Home Manager, sops secrets; deploys via comin |
-| `manifests`  | All cluster state: Kustomize trees for 32 apps / 20 operators, reconciled by Flux onto nishir/telsha |
+| `machines`   | Source of truth for all 10 hosts: NixOS, nix-darwin, Home Manager, sops secrets; deploys via comin |
+| `manifests`  | All cluster state: Kustomize trees for 32 apps / 20 operators, reconciled by Flux onto nishir |
 | `tailnet`    | GitOps for the tailnet ACL (`policy.hujson`, HuJSON) — tests on PR, apply on merge, no stored keys |
 | `knix`       | Opinionated NixOS module set that bootstraps the RKE2 cluster (`services.knix.*`: rke2, canal, coredns, flux, longhorn, multus) |
 | `wharf`      | Go CLI building OCI images from Nix flakes; multi-platform + registry push; the Skaffold custom builder |
