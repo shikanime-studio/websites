@@ -11,7 +11,7 @@
     "@fontsource-variable/bricolage-grotesque": "catalog:runtime"
   },
   "peerDependencies": {
-    "react": "^19.0.0"
+    "react": "catalog:runtime"
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",

@@ -30,25 +30,6 @@ catalogs:
     lightningcss:
       specifier: ^1.33.0
       version: 1.33.0
-  default:
-    '@astryxdesign/core':
-      specifier: ^0.5.2
-      version: 0.5.2
-    '@astryxdesign/theme-neutral':
-      specifier: ^0.5.2
-      version: 0.5.2
-    '@better-auth/oauth-provider':
-      specifier: ^1.7.2
-      version: 1.7.12
-    '@effect/atom-react':
-      specifier: 4.1.2
-      version: 4.1.2
-    '@stylexjs/stylex':
-      specifier: ^0.19.0
-      version: 0.19.0
-    effect:
-      specifier: 4.1.2
-      version: 4.1.2
   format:
     prettier-plugin-astro:
       specifier: ^0.14.1
@@ -98,6 +79,15 @@ catalogs:
     '@astrojs/sitemap':
       specifier: ^3.7.4
       version: 3.7.4
+    '@astryxdesign/core':
+      specifier: ^0.5.2
+      version: 0.5.2
+    '@astryxdesign/theme-neutral':
+      specifier: ^0.5.2
+      version: 0.5.2
+    '@better-auth/oauth-provider':
+      specifier: ^1.7.2
+      version: 1.7.12
     '@better-auth/passkey':
       specifier: ^1.7.3
       version: 1.7.12
@@ -122,6 +112,9 @@ catalogs:
     '@docusaurus/types':
       specifier: 3.10.2
       version: 3.10.2
+    '@effect/atom-react':
+      specifier: 4.1.2
+      version: 4.1.2
     '@fontsource-variable/bricolage-grotesque':
       specifier: ^5.3.0
       version: 5.3.0
@@ -137,6 +130,9 @@ catalogs:
     '@openfeature/server-sdk':
       specifier: ^1.23.0
       version: 1.23.0
+    '@stylexjs/stylex':
+      specifier: ^0.19.0
+      version: 0.19.0
     '@tanstack/react-router':
       specifier: 1.170.41
       version: 1.170.41
@@ -164,6 +160,9 @@ catalogs:
     drizzle-seed:
       specifier: ^0.3.1
       version: 0.3.1
+    effect:
+      specifier: 4.1.2
+      version: 4.1.2
     file-type:
       specifier: ^21.3.4
       version: 21.3.4
@@ -331,25 +330,25 @@ importers:
         specifier: 2.0.0-beta.85
         version: 2.0.0-beta.85(@effect/platform-node@4.1.2(effect@4.1.2)(redis@6.3.1(@opentelemetry/api@1.9.0)))(@types/react@19.2.18)(effect@4.1.2)(vite@8.3.5(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))(ws@8.22.2)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
 
   apps/accounts:
     dependencies:
       '@astryxdesign/core':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@astryxdesign/theme-neutral':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@astryxdesign/core@0.5.2(@stylexjs/stylex@0.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)
       '@better-auth/oauth-provider':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 1.7.12(07b3c7921271c53e5ec73fa0f1b9577d)
       '@cloudflare/vite-plugin':
         specifier: catalog:build
         version: 1.54.3(@types/node@22.20.1)(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))(wrangler@4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@22.20.1))
       '@effect/atom-react':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
       '@fontsource-variable/bricolage-grotesque':
         specifier: catalog:runtime
@@ -358,7 +357,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/design
       '@stylexjs/stylex':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.19.0
       '@tailwindcss/vite':
         specifier: catalog:build
@@ -382,7 +381,7 @@ importers:
         specifier: catalog:runtime
         version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       lucide-react:
         specifier: catalog:runtime
@@ -567,16 +566,16 @@ importers:
   apps/fade:
     dependencies:
       '@astryxdesign/core':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@astryxdesign/theme-neutral':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@astryxdesign/core@0.5.2(@stylexjs/stylex@0.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)
       '@cloudflare/vite-plugin':
         specifier: catalog:build
         version: 1.54.3(@types/node@22.20.1)(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))(wrangler@4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@22.20.1))
       '@effect/atom-react':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
       '@fontsource-variable/inter':
         specifier: catalog:runtime
@@ -585,7 +584,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/design
       '@stylexjs/stylex':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.19.0
       '@tailwindcss/vite':
         specifier: catalog:build
@@ -606,7 +605,7 @@ importers:
         specifier: catalog:runtime
         version: 1.0.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       file-type:
         specifier: catalog:runtime
@@ -745,10 +744,10 @@ importers:
   apps/hikari:
     dependencies:
       '@astryxdesign/core':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@astryxdesign/theme-neutral':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@astryxdesign/core@0.5.2(@stylexjs/stylex@0.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)
       '@cloudflare/flagship':
         specifier: catalog:runtime
@@ -757,7 +756,7 @@ importers:
         specifier: catalog:build
         version: 1.54.3(@types/node@22.20.1)(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))(wrangler@4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@22.20.1))
       '@effect/atom-react':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
       '@fontsource-variable/bricolage-grotesque':
         specifier: catalog:runtime
@@ -772,7 +771,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/flags
       '@stylexjs/stylex':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.19.0
       '@tailwindcss/vite':
         specifier: catalog:build
@@ -796,7 +795,7 @@ importers:
         specifier: catalog:runtime
         version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       leaflet:
         specifier: catalog:runtime
@@ -1005,10 +1004,10 @@ importers:
   apps/reiya:
     dependencies:
       '@astryxdesign/core':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@astryxdesign/theme-neutral':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@astryxdesign/core@0.5.2(@stylexjs/stylex@0.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)
       '@better-auth/passkey':
         specifier: catalog:runtime
@@ -1017,7 +1016,7 @@ importers:
         specifier: catalog:build
         version: 1.54.3(@types/node@22.20.1)(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))(wrangler@4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@22.20.1))
       '@effect/atom-react':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
       '@fontsource-variable/bricolage-grotesque':
         specifier: catalog:runtime
@@ -1026,7 +1025,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/design
       '@stylexjs/stylex':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.19.0
       '@tailwindcss/vite':
         specifier: catalog:build
@@ -1056,7 +1055,7 @@ importers:
         specifier: catalog:runtime
         version: 0.3.1(drizzle-orm@0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7))
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       lucide-react:
         specifier: catalog:runtime
@@ -1319,16 +1318,16 @@ importers:
   apps/sorties:
     dependencies:
       '@astryxdesign/core':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@astryxdesign/theme-neutral':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@astryxdesign/core@0.5.2(@stylexjs/stylex@0.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)
       '@cloudflare/vite-plugin':
         specifier: catalog:build
         version: 1.54.3(@types/node@22.20.1)(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))(wrangler@4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@22.20.1))
       '@effect/atom-react':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
       '@fontsource-variable/bricolage-grotesque':
         specifier: catalog:runtime
@@ -1337,7 +1336,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/design
       '@stylexjs/stylex':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.19.0
       '@tailwindcss/vite':
         specifier: catalog:build
@@ -1361,7 +1360,7 @@ importers:
         specifier: catalog:runtime
         version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       lucide-react:
         specifier: catalog:runtime
@@ -1576,7 +1575,7 @@ importers:
         specifier: catalog:runtime
         version: 5.3.0
       react:
-        specifier: ^19.0.0
+        specifier: catalog:runtime
         version: 19.2.8
     devDependencies:
       '@antfu/eslint-config':
