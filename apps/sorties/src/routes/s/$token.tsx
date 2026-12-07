@@ -3,18 +3,17 @@ import { Button } from "@astryxdesign/core/Button";
 import { useAtomRefresh, useAtomSuspense } from "@effect/atom-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Effect } from "effect";
+import {
+  Check,
+  CircleAlert,
+  Clock,
+  Link as LinkGlyph,
+  MapPin,
+} from "lucide-react";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { ConnectCalendarButton, StudioSignInButton } from "../../components/AuthButtons";
 import { AvailabilityGrid } from "../../components/AvailabilityGrid";
-import {
-  Alert,
-  Check,
-  Clock,
-  GoogleMark,
-  LinkIcon,
-  MapPin,
-  SortiesMark,
-} from "../../components/marks";
+import { GoogleMark, ICON_STROKE, SortiesMark } from "../../components/marks";
 import { MESSAGES } from "../../i18n";
 import {
   joinSortie,
@@ -152,7 +151,11 @@ function ShareLink({ token }: { token: string }) {
         }}
         className="flex items-center gap-2 border border-[var(--so-line-strong)] px-3 py-1.5 text-[12px] text-[var(--so-ink-soft)] transition-colors hover:border-[var(--so-ink-soft)] hover:text-[var(--so-ink)]"
       >
-        {copied ? <Check size={13} /> : <LinkIcon size={13} />}
+        {copied ? (
+          <Check size={13} strokeWidth={ICON_STROKE} />
+        ) : (
+          <LinkGlyph size={13} strokeWidth={ICON_STROKE} />
+        )}
         {copied ? MESSAGES.common.copied : MESSAGES.common.copyLink}
       </button>
     </div>
@@ -165,14 +168,14 @@ function MetaBand({ sortie }: { sortie: SortieView }) {
       <div className="so-meta__item">
         <dt className="so-meta__label">{MESSAGES.share.where}</dt>
         <dd className="so-meta__value m-0 flex items-center gap-1.5">
-          <MapPin size={14} />
+          <MapPin size={14} strokeWidth={ICON_STROKE} />
           {sortie.placeName || sortie.placeQuery || "Not chosen"}
         </dd>
       </div>
       <div className="so-meta__item">
         <dt className="so-meta__label">{MESSAGES.share.when}</dt>
         <dd className="so-meta__value m-0 flex items-center gap-1.5">
-          <Clock size={14} />
+          <Clock size={14} strokeWidth={ICON_STROKE} />
           {sortie.proposedStart
             ? formatSpan(
                 sortie.proposedStart,
@@ -272,7 +275,7 @@ function ConflictBand({
   return (
     <section className="mt-10 border-l-2 border-[var(--so-accent)] bg-[var(--so-accent-soft)] px-5 py-4">
       <p className="m-0 flex items-center gap-2 text-[13px] font-medium text-[var(--so-ink)]">
-        <Alert size={14} />
+        <CircleAlert size={14} strokeWidth={ICON_STROKE} />
         {MESSAGES.share.conflictsTitle}
       </p>
       <p className="m-0 mt-1 text-[12.5px] text-[var(--so-ink-soft)]">

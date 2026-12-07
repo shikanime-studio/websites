@@ -1,29 +1,24 @@
 import type { SVGProps } from "react";
 
-type IconProps = SVGProps<SVGSVGElement> & { size?: number };
+/**
+ * Brand marks only. Everything else is a stock icon from `lucide-react`, which
+ * this app already depended on; hand-drawing a check or an arrow was upkeep
+ * with no payoff. These two stay drawn because no icon set ships them: the
+ * sorties mark is the studio's own, and Google's mark is trademarked and must
+ * keep its exact geometry and colours.
+ */
 
-function Svg({ size = 20, children, ...props }: IconProps) {
-  return (
-    <svg
-      aria-hidden="true"
-      fill="none"
-      height={size}
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={1.5}
-      viewBox="0 0 24 24"
-      width={size}
-      {...props}
-    >
-      {children}
-    </svg>
-  );
-}
+type MarkProps = SVGProps<SVGSVGElement> & { size?: number };
+
+/**
+ * Hairline weight for stock icons. Lucide defaults to 2, which at 13–14px reads
+ * as heavy next to 300-weight text; 1.5 matches the marks drawn in this file and
+ * keeps the page's weight contrast.
+ */
+export const ICON_STROKE = 1.5;
 
 /**
  * The sorties mark: two arcs crossing, the moment two calendars agree.
- * Drawn, not imported — it costs 300 bytes and stays crisp at 16px.
  */
 export function SortiesMark({ size = 22 }: { size?: number }) {
   return (
@@ -45,93 +40,18 @@ export function SortiesMark({ size = 22 }: { size?: number }) {
   );
 }
 
-export function ArrowUpRight(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path d="M7 17 17 7" />
-      <path d="M8 7h9v9" />
-    </Svg>
-  );
-}
-
-export function ArrowRight(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path d="M4 12h16" />
-      <path d="m14 6 6 6-6 6" />
-    </Svg>
-  );
-}
-
-export function Check(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path d="m4.5 12.5 5 5L20 6.5" />
-    </Svg>
-  );
-}
-
-export function MapPin(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path d="M20 10.5c0 5.2-8 11-8 11s-8-5.8-8-11a8 8 0 1 1 16 0Z" />
-      <circle cx="12" cy="10.5" r="2.6" />
-    </Svg>
-  );
-}
-
-export function CalendarIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <rect height="16" rx="2.5" width="18" x="3" y="5" />
-      <path d="M8 3v4M16 3v4M3 10h18" />
-    </Svg>
-  );
-}
-
-export function Clock(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M12 7.5V12l3 2" />
-    </Svg>
-  );
-}
-
-export function LinkIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path d="M10 13.5a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7L11.5 6.3" />
-      <path d="M14 10.5a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.3-1.3" />
-    </Svg>
-  );
-}
-
-export function Alert(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M12 7.5v5" />
-      <path d="M12 16.2v.1" />
-    </Svg>
-  );
-}
-
-export function Spinner(props: IconProps) {
-  return (
-    <Svg {...props} className="animate-spin">
-      <path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5" />
-    </Svg>
-  );
-}
-
-export function GoogleMark({ size = 16 }: { size?: number }) {
+/**
+ * Google's mark, at the geometry and colours Google requires. Kept here rather
+ * than duplicated per caller so the two sizes cannot drift apart.
+ */
+export function GoogleMark({ size = 16, ...props }: MarkProps) {
   return (
     <svg
       aria-hidden="true"
       height={size}
       viewBox="0 0 48 48"
       width={size}
+      {...props}
     >
       <path
         d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.4 17.6 9.5 24 9.5Z"

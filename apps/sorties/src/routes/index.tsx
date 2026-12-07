@@ -1,8 +1,9 @@
 import { useAtomSuspense } from "@effect/atom-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, MapPin } from "lucide-react";
 import { Suspense } from "react";
 import { StudioSignInButton } from "../components/AuthButtons";
-import { ArrowRight, MapPin, SortiesMark } from "../components/marks";
+import { ICON_STROKE, SortiesMark  } from "../components/marks";
 import { MESSAGES } from "../i18n";
 import { sortiesAtom } from "../lib/atoms";
 import { formatDay } from "../lib/sortie";
@@ -136,7 +137,7 @@ function Dashboard({
                 <p className="m-0 mt-1 flex items-center gap-1.5 text-[12.5px] text-[var(--so-ink-soft)]">
                   {sortie.placeName ? (
                     <>
-                      <MapPin size={13} />
+                      <MapPin size={13} strokeWidth={ICON_STROKE} />
                       {sortie.placeName}
                     </>
                   ) : (
@@ -159,6 +160,7 @@ function Dashboard({
                     : MESSAGES.home.planning}
                   <ArrowRight
                     size={14}
+                    strokeWidth={ICON_STROKE}
                     className="transition-transform group-hover:translate-x-0.5"
                   />
                 </span>
