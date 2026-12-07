@@ -1,0 +1,25 @@
+{
+  "name": "@shikanime-studio/eslint-config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@antfu/eslint-config": "catalog:lint",
+    "@tanstack/eslint-plugin-router": "catalog:lint"
+  },
+  "peerDependencies": {
+    "eslint": "catalog:lint"
+  },
+  "devDependencies": {
+    "eslint": "catalog:lint",
+    "typescript": "catalog:types"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  }
+}

@@ -13,6 +13,7 @@
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",
+    "@shikanime-studio/eslint-config": "workspace:*",
     "eslint": "catalog:lint",
     "typescript": "catalog:types",
     "vitest": "catalog:test"

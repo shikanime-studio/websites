@@ -48,6 +48,7 @@
     "@e18e/eslint-plugin": "catalog:lint",
     "@eslint-react/eslint-plugin": "catalog:lint",
     "@playwright/test": "catalog:test",
+    "@shikanime-studio/eslint-config": "workspace:*",
     "@tanstack/devtools-vite": "catalog:build",
     "@tanstack/eslint-plugin-router": "catalog:lint",
     "@testing-library/dom": "catalog:test",

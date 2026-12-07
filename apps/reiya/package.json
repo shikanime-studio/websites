@@ -55,6 +55,7 @@
     "@eslint-react/eslint-plugin": "catalog:lint",
     "@faker-js/faker": "catalog:script",
     "@playwright/test": "catalog:test",
+    "@shikanime-studio/eslint-config": "workspace:*",
     "@tanstack/devtools-vite": "catalog:build",
     "@tanstack/eslint-plugin-router": "catalog:lint",
     "@testing-library/dom": "catalog:test",

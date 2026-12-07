@@ -37,6 +37,7 @@
     "@docusaurus/tsconfig": "catalog:runtime",
     "@docusaurus/types": "catalog:runtime",
     "@playwright/test": "catalog:test",
+    "@shikanime-studio/eslint-config": "workspace:*",
     "@testing-library/jest-dom": "catalog:test",
     "eslint": "catalog:lint",
     "jsdom": "catalog:test",

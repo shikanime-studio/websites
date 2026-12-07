@@ -15,6 +15,7 @@
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",
+    "@shikanime-studio/eslint-config": "workspace:*",
     "@types/react": "catalog:types",
     "eslint": "catalog:lint",
     "typescript": "catalog:types"

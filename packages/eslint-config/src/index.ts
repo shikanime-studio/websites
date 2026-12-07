@@ -1,4 +1,5 @@
-import antfu, { type OptionsConfig, type TypedFlatConfigItem } from "@antfu/eslint-config";
+import type {OptionsConfig, TypedFlatConfigItem} from "@antfu/eslint-config";
+import antfu from "@antfu/eslint-config";
 import pluginRouter from "@tanstack/eslint-plugin-router";
 
 /**
@@ -8,12 +9,15 @@ import pluginRouter from "@tanstack/eslint-plugin-router";
  * off slightly differently in eight files and nobody noticed when one drifted.
  * An app config states only what makes that app different:
  *
+ *   import { defineConfig } from "@shikanime-studio/eslint-config";
  *   export default defineConfig({ router: true });
  *
  * Something an app must genuinely override (a rule that is wrong for its
  * framework, an extra generated directory) goes in its own `overrides`.
  */
 export interface StudioLintOptions {
+  /** React app: enables the JSX and React rules. */
+  readonly react?: boolean;
   /** TanStack Router app: adds the route plugin and its consequences. */
   readonly router?: boolean;
   /** Astro app. */
@@ -23,6 +27,11 @@ export interface StudioLintOptions {
    * because its Markdown tables are hand-aligned for reading in source.
    */
   readonly formatters?: boolean;
+  /**
+   * Which package.json layout this project uses. Apps put `scripts` before
+   * their dependencies; library packages put it last and add `exports`.
+   */
+  readonly manifest?: "app" | "library";
   /** Extra generated directories this app must skip. */
   readonly ignores?: readonly string[];
   /** App-specific config appended after the shared blocks. */
@@ -30,7 +39,15 @@ export interface StudioLintOptions {
 }
 
 export function defineConfig(options: StudioLintOptions = {}) {
-  const { router = false, astro = false, formatters = true } = options;
+  const {
+    react = false,
+    router = false,
+    astro = false,
+    formatters = true,
+    manifest = "app",
+  } = options;
+  // A router app is always a React app, so callers should not have to say both.
+  const usesReact = react || router;
   const extraIgnores = options.ignores ?? [];
   const extraConfigs = options.overrides ?? [];
 
@@ -39,8 +56,8 @@ export function defineConfig(options: StudioLintOptions = {}) {
   const framework: OptionsConfig = {
     formatters,
     stylistic: false,
-    jsx: { a11y: router },
-    react: { reactCompiler: router },
+    jsx: { a11y: usesReact },
+    react: { reactCompiler: usesReact },
     astro,
   };
 
@@ -71,37 +88,41 @@ export function defineConfig(options: StudioLintOptions = {}) {
     },
   };
 
-  // package.json key order here is deliberate and not alphabetical: engines
-  // sits last. Declaring it keeps --fix from reshuffling one app away from its
-  // siblings, and still fails on genuine disorder.
-  const manifestOrder: TypedFlatConfigItem = {
+  // Apps put `scripts` before their dependencies; library packages put it last
+  // and add `exports`. That is a real difference between the two halves of the
+  // repo, not drift, so it is declared by the project instead of inferred: ESLint
+  // runs per project, so a manifest is always just `package.json` from where it
+  // stands and no directory glob can tell the two apart.
+  const manifestOrder = manifest === "library"
+    ? [
+        "name",
+        "version",
+        "private",
+        "type",
+        "exports",
+        "dependencies",
+        "peerDependencies",
+        "devDependencies",
+        "scripts",
+      ]
+    : [
+        "name",
+        "version",
+        "private",
+        "type",
+        "scripts",
+        "dependencies",
+        "devDependencies",
+        "engines",
+      ];
+
+  const manifestKeyOrder: TypedFlatConfigItem = {
     files: ["package.json"],
     rules: {
-      "jsonc/sort-keys": [
-        "error",
-        {
-          pathPattern: "^$",
-          order: [
-            "name",
-            "version",
-            "private",
-            "type",
-            "packageManager",
-            "description",
-            "license",
-            "scripts",
-            "dependencies",
-            "devDependencies",
-            "engines",
-          ],
-        },
-      ],
+      "jsonc/sort-keys": ["error", { pathPattern: "^$", order: manifestOrder }],
     },
   };
 
-  // Every TanStack Router file must export its `Route` beside the component it
-  // renders, so the module cannot be component-only. Scoped to route files so
-  // the rule still guards real components elsewhere.
   // The upstream preset also sorts tsconfig.json, and two formatters in this
   // repo disagree about its key order: the preset wants `extends` first, the
   // repo's own formatter wants `compilerOptions` first. Rather than pick a
@@ -128,7 +149,7 @@ export function defineConfig(options: StudioLintOptions = {}) {
     framework,
     generated,
     cssConvention,
-    manifestOrder,
+    manifestKeyOrder,
     tsconfigSortingOff,
     ...routeFiles,
     ...routerPlugin,
