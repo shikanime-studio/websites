@@ -60,12 +60,12 @@ flowchart TB
 
 ## Memory dataflow, layer by layer
 
-1. **Weights arrive** via an init prefetch into a local-path PVC
-   (`cache-huggingface`, 128–256 GiB) — `qwen38-flash-next-w4b.hgn`
+1. **Weights arrive** engine-side: `HALOGEN_DOWNLOAD=peonist-ai/halogen-qwen3.8-flash-next`
+   makes the engine fetch the checkpoint itself — the StatefulSet has
+   no init prefetch container (that pattern belongs to llama-cpp's
+   `model-prefetch`). `qwen38-flash-next-w4b.hgn`
    is 115.5 GiB including the multi-token-prediction MTP sidecar and
-   tokenizer. The engine
-   container itself makes **no outbound connections**. No runtime
-   downloads happen. The cache claim is mounted at the default HF path.
+   tokenizer. The cache claim is mounted at the default HF path.
 2. **Vision tower** runs inside the same engine: the StatefulSet sets
    `HALOGEN_VISION_TOWER=1`, so the qwen3.8-flash engine serves image
    inputs alongside text.
