@@ -94,6 +94,24 @@
             imagemagick
             taze
           ];
+          # `test` is opt-in on the pnpm/integration action and the generated
+          # workspace job passes only `recursive = true`, so a package's tests
+          # never run unless asked for. Declared here rather than edited into
+          # .github/workflows/javascript.yaml because that file is generated and
+          # a hand edit is overwritten on the next shell entry.
+          #
+          # Known upstream wart: devlib merges this one option into the two jobs
+          # differently — `build` receives it as its whole `with:` block, while
+          # `build-workspace` merges it at step level. So `with:` is the only
+          # shape that reaches the workspace job at all, and the price is that
+          # the plain `build` job also becomes recursive. That costs duplicate
+          # CI minutes; it does not disable anything. The clean fix belongs in
+          # devlib (`// optionalAttrs (cfg.settings.integration != { }) { "with"
+          # = cfg.settings.integration; }` on the workspace step too).
+          github.settings.workflows.javascript.settings.integration."with" = {
+            recursive = true;
+            stages = "[\"check\",\"lint\",\"test\",\"build\"]";
+          };
           treefmt.config = {
             programs = {
               sqlfluff = {

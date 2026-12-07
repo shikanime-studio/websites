@@ -23,6 +23,9 @@ jobs:
     - id: direnv
       uses: shikanime-labs/actions/direnv@v9
     - uses: shikanime-labs/actions/pnpm/integration@v9
+      with:
+        recursive: true
+        stages: '["check","lint","test","build"]'
   build-workspace:
     name: Build (Workspace)
     runs-on: ubuntu-latest
@@ -47,9 +50,6 @@ jobs:
     - uses: shikanime-labs/actions/pnpm/integration@v9
       with:
         recursive: true
-        # `test` is opt-in on the action and defaults to check/lint/build only,
-        # so a package's tests never run unless asked for. Every app that has
-        # them now does.
         stages: '["check","lint","test","build"]'
 name: JavaScript
 'on':
