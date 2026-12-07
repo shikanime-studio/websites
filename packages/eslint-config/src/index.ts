@@ -122,12 +122,12 @@ export function defineConfig(options: StudioLintOptions = {}) {
   // rule and antfu's preset wires the plugin; enabling it here makes it a
   // contract of this repo rather than an incidental default.
   const catalogEnforcement: TypedFlatConfigItem = {
-    files: ["package.json"],
+    files: ["**/package.json"],
     rules: { "pnpm/json-enforce-catalog": "error" },
   };
 
   const manifestKeyOrder: TypedFlatConfigItem = {
-    files: ["package.json"],
+    files: ["**/package.json"],
     rules: {
       "jsonc/sort-keys": ["error", { pathPattern: "^$", order: manifestOrder }],
     },
