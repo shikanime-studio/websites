@@ -15,15 +15,16 @@ Every repository in both orgs, grouped by layer.
 | `tailnet`    | GitOps for the tailnet ACL (`policy.hujson`, HuJSON) — tests on PR, apply on merge, no stored keys |
 | `knix`       | Opinionated NixOS module set that bootstraps the RKE2 cluster (`services.knix.*`: rke2, canal, coredns, flux, longhorn, multus) |
 | `wharf`      | Go CLI building OCI images from Nix flakes; multi-platform + registry push; the Skaffold custom builder |
-| `niximgs`    | Bitnami-style image registry from nixpkgs → `ghcr.io/shikanime/<app>` for jellyfin, postgresql, radarr, sonarr, syncthing, vaultwarden, whisparr, and mlflow |
-| `dashboards` | Grafana dashboard JSON pulled by grafana-operator at pinned tags for blackbox, blocky, halogen-flash, and llama-cpp |
+| `console`    | Cloud Pi Native management console (shikanime-org mirror of `cloud-pi-native/console`) |
+| `cloud-pi-native-console` | Cloud Pi Native management console (shikanime-org copy) |
+| `dashboards` | Grafana dashboard JSON pulled by grafana-operator at pinned tags for blackbox, blocky, comin, halogen-flash, honcho, inference, llama-cpp, power, and security |
 | `identities` | Persona data — name, email, signing keys — in sops; emits git includes + jj conf.d fragments for 3 personas: shikanime, gouv, automata |
 
 ## Products — shikanime-studio
 
 | Repo       | Purpose                                                          |
 | ---------- | ---------------------------------------------------------------- |
-| `websites` | The pnpm monorepo: www, links, reiya, fade, docs, plus accounts in flight, on Cloudflare Workers — see [Products](../products/web-properties) |
+| `websites` | The pnpm monorepo: www, links, reiya, fade, hikari, docs, plus accounts in flight, on Cloudflare Workers — see [Products](../products/web-properties) |
 | `hakurei`  | The Touhou MMO: deterministic Rust core, authoritative gRPC server, Bevy thin client — see [Hakurei](../products/hakurei) |
 | `tailscale-gateway` | Kubernetes controller wiring Gateway API → Tailscale Serve |
 
@@ -47,6 +48,8 @@ Every repository in both orgs, grouped by layer.
 | `algorithm` | Algorithm challenges in C++/Elixir/JS/OCaml/Python              |
 | `gitignore` | .gitignore templates for Astro, Devenv, MLflow, Wrangler, and LaTeX |
 | `.github` (×2) | Org profiles and community health files for both orgs        |
+| `template`   | devenv template with default settings                          |
+| `tmp-refine-472-probe`, `tmp-refine-472-probe2`, `tpl-scratch-472` | Scratch probe repos (ephemeral, created 2026-12-04) |
 
 ## The dependency spine
 
@@ -55,8 +58,7 @@ flowchart BT
   DEVLIB[devlib] --> WS[websites] & MACHINES[machines]
   ID[identities] --> MACHINES
   KNIX[knix] --> MACHINES
-  WHARF[wharf] --> NIXIMG[niximgs]
-  NIXIMG -- "ghcr.io images" --> MAN[manifests]
+  WHARF[wharf] --> MAN[manifests]
   MACHINES -- "RKE2 hosts" --> MAN
   MAN -- "GrafanaDashboard CRs" --> DASH[dashboards]
   DASH -- "dashboards by tag" --> MAN
