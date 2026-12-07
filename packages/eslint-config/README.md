@@ -31,6 +31,10 @@ export default defineConfig({ router: true });
 - CSS keeps double quotes, matching every `@import` in the repo.
 - `package.json` key order is declared rather than left to the preset, whose
   order is a VS Code extension manifest's.
+- Dependencies must reference the catalog. `pnpm/json-enforce-catalog` runs on
+  every `package.json`, so a version typed by hand — or a merge that reintroduced
+  one — fails lint instead of drifting from the catalog silently. pnpm's own
+  `catalogMode` only governs `pnpm add`, so it cannot catch that.
 - `tsconfig.json` key order is left alone: the preset and the repo's formatter
   disagree about it, and letting either win means one rewrites what the other
   just checked.

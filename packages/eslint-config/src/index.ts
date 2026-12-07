@@ -116,6 +116,16 @@ export function defineConfig(options: StudioLintOptions = {}) {
         "engines",
       ];
 
+  // Dependencies belong in the catalog, not pinned per manifest. pnpm's
+  // `catalogMode` only governs `pnpm add`, so the guarantee that a manifest
+  // references the catalog has to come from lint. eslint-plugin-pnpm ships the
+  // rule and antfu's preset wires the plugin; enabling it here makes it a
+  // contract of this repo rather than an incidental default.
+  const catalogEnforcement: TypedFlatConfigItem = {
+    files: ["package.json"],
+    rules: { "pnpm/json-enforce-catalog": "error" },
+  };
+
   const manifestKeyOrder: TypedFlatConfigItem = {
     files: ["package.json"],
     rules: {
@@ -149,6 +159,7 @@ export function defineConfig(options: StudioLintOptions = {}) {
     framework,
     generated,
     cssConvention,
+    catalogEnforcement,
     manifestKeyOrder,
     tsconfigSortingOff,
     ...routeFiles,
