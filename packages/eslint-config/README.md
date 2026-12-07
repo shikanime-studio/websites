@@ -12,15 +12,15 @@ export default defineConfig({ router: true });
 
 ## Options
 
-| Option | Meaning |
-| --- | --- |
-| `router` | TanStack Router app: adds the route plugin and its two consequences. Implies `react`. |
-| `react` | React app: enables the JSX a11y and React Compiler rules. |
-| `astro` | Astro app. |
-| `manifest` | `"app"` (default) or `"library"`. The two layouts order `scripts` differently. |
-| `formatters` | Prettier-backed formatting for CSS/JSON/Markdown. On by default. |
-| `ignores` | Extra generated directories this project must skip. |
-| `overrides` | Project-specific config appended last. |
+| Option       | Meaning                                                                               |
+| ------------ | ------------------------------------------------------------------------------------- |
+| `router`     | TanStack Router app: adds the route plugin and its two consequences. Implies `react`. |
+| `react`      | React app: enables the JSX a11y and React Compiler rules.                             |
+| `astro`      | Astro app.                                                                            |
+| `manifest`   | `"app"` (default) or `"library"`. The two layouts order `scripts` differently.        |
+| `formatters` | Prettier-backed formatting for CSS/JSON/Markdown. On by default.                      |
+| `ignores`    | Extra generated directories this project must skip.                                   |
+| `overrides`  | Project-specific config appended last.                                                |
 
 ## What it decides for you
 
