@@ -7,6 +7,12 @@
     ".": "./src/index.ts",
     "./server": "./src/server.ts"
   },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run"
+  },
   "dependencies": {
     "@cloudflare/flagship": "catalog:runtime",
     "@openfeature/server-sdk": "catalog:runtime"
@@ -17,11 +23,5 @@
     "eslint": "catalog:lint",
     "typescript": "catalog:types",
     "vitest": "catalog:test"
-  },
-  "scripts": {
-    "check": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "test": "vitest run"
   }
 }

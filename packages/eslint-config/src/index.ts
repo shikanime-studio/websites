@@ -88,48 +88,53 @@ export function defineConfig(options: StudioLintOptions = {}) {
     },
   };
 
-  // Apps put `scripts` before their dependencies; library packages put it last
-  // and add `exports`. That is a real difference between the two halves of the
-  // repo, not drift, so it is declared by the project instead of inferred: ESLint
-  // runs per project, so a manifest is always just `package.json` from where it
-  // stands and no directory glob can tell the two apart.
-  const manifestOrder = manifest === "library"
-    ? [
-        "name",
-        "version",
-        "private",
-        "type",
-        "exports",
-        "dependencies",
-        "peerDependencies",
-        "devDependencies",
-        "scripts",
-      ]
-    : [
-        "name",
-        "version",
-        "private",
-        "type",
-        "scripts",
-        "dependencies",
-        "devDependencies",
-        "engines",
-      ];
-
   // Dependencies belong in the catalog, not pinned per manifest. pnpm's
   // `catalogMode` only governs `pnpm add`, so the guarantee that a manifest
-  // references the catalog has to come from lint. eslint-plugin-pnpm ships the
-  // rule and antfu's preset wires the plugin; enabling it here makes it a
-  // contract of this repo rather than an incidental default.
+  // references the catalog has to come from lint.
   const catalogEnforcement: TypedFlatConfigItem = {
     files: ["**/package.json"],
     rules: { "pnpm/json-enforce-catalog": "error" },
   };
 
+  // Key order here is not a style choice: it is whatever the repo's formatter
+  // (`oxfmt`, run by treefmt before lint in CI) produces. Declaring the same
+  // order is the only way both tools can agree. The layouts genuinely differ:
+  // apps put `scripts` before `dependencies`; library packages put `scripts`
+  // right after `type`, and list `devDependencies` before `peerDependencies`.
+  const MANIFEST_ORDER = {
+    app: [
+      "name",
+      "version",
+      "private",
+      "type",
+      "scripts",
+      "dependencies",
+      "devDependencies",
+      "engines",
+      "packageManager",
+    ],
+    library: [
+      "name",
+      "version",
+      "private",
+      "type",
+      "exports",
+      "scripts",
+      "dependencies",
+      "devDependencies",
+      "peerDependencies",
+      "engines",
+      "packageManager",
+    ],
+  } as const;
+
   const manifestKeyOrder: TypedFlatConfigItem = {
     files: ["**/package.json"],
     rules: {
-      "jsonc/sort-keys": ["error", { pathPattern: "^$", order: manifestOrder }],
+      "jsonc/sort-keys": [
+        "error",
+        { pathPattern: "^$", order: [...MANIFEST_ORDER[manifest]] },
+      ],
     },
   };
 

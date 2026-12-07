@@ -6,20 +6,20 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  },
   "dependencies": {
     "@antfu/eslint-config": "catalog:lint",
     "@tanstack/eslint-plugin-router": "catalog:lint"
-  },
-  "peerDependencies": {
-    "eslint": "catalog:lint"
   },
   "devDependencies": {
     "eslint": "catalog:lint",
     "typescript": "catalog:types"
   },
-  "scripts": {
-    "check": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+  "peerDependencies": {
+    "eslint": "catalog:lint"
   }
 }

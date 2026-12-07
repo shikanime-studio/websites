@@ -7,11 +7,13 @@
     ".": "./src/index.ts",
     "./styles.css": "./src/styles.css"
   },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "catalog:runtime"
-  },
-  "peerDependencies": {
-    "react": "catalog:runtime"
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",
@@ -20,9 +22,7 @@
     "eslint": "catalog:lint",
     "typescript": "catalog:types"
   },
-  "scripts": {
-    "check": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+  "peerDependencies": {
+    "react": "catalog:runtime"
   }
 }
