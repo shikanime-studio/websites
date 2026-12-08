@@ -1,9 +1,5 @@
 import { relations } from "drizzle-orm";
-import {
-  integer,
-  sqliteTable,
-  text,
-} from "drizzle-orm/sqlite-core";
+import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable("user", {
   id: text("id").primaryKey(),
@@ -147,9 +143,7 @@ export const oauthAccessTokens = sqliteTable("oauth_access_token", {
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   revoked: integer("revoked", { mode: "timestamp" }),
   confirmation: text("confirmation", { mode: "json" }),
-  scopes: text("scopes", { mode: "json" })
-    .notNull()
-    .$type<Array<string>>(),
+  scopes: text("scopes", { mode: "json" }).notNull().$type<Array<string>>(),
 });
 
 export const oauthRefreshTokens = sqliteTable("oauth_refresh_token", {
@@ -178,9 +172,7 @@ export const oauthRefreshTokens = sqliteTable("oauth_refresh_token", {
   }),
   authTime: integer("auth_time", { mode: "timestamp" }),
   confirmation: text("confirmation", { mode: "json" }),
-  scopes: text("scopes", { mode: "json" })
-    .notNull()
-    .$type<Array<string>>(),
+  scopes: text("scopes", { mode: "json" }).notNull().$type<Array<string>>(),
 });
 
 export const oauthConsents = sqliteTable("oauth_consent", {
@@ -194,9 +186,7 @@ export const oauthConsents = sqliteTable("oauth_consent", {
   requestedUserInfoClaims: text("requested_user_info_claims", {
     mode: "json",
   }).$type<Array<string>>(),
-  scopes: text("scopes", { mode: "json" })
-    .notNull()
-    .$type<Array<string>>(),
+  scopes: text("scopes", { mode: "json" }).notNull().$type<Array<string>>(),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });
@@ -218,10 +208,9 @@ export const oauthResources = sqliteTable("oauth_resource", {
     Array<string>
   >(),
   customClaims: text("custom_claims", { mode: "json" }),
-  dpopBoundAccessTokensRequired: integer(
-    "dpop_bound_access_tokens_required",
-    { mode: "boolean" },
-  ).default(false),
+  dpopBoundAccessTokensRequired: integer("dpop_bound_access_tokens_required", {
+    mode: "boolean",
+  }).default(false),
   disabled: integer("disabled", { mode: "boolean" }).default(false),
   createdAt: integer("created_at", { mode: "timestamp" }),
   updatedAt: integer("updated_at", { mode: "timestamp" }),

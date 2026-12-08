@@ -21,7 +21,9 @@ test("unknown routes render the not-found page", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("the account center asks anonymous visitors to sign in", async ({ page }) => {
+test("the account center asks anonymous visitors to sign in", async ({
+  page,
+}) => {
   await page.goto("/settings");
 
   await expect(page).toHaveURL(/\/login$/);

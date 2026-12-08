@@ -1,7 +1,8 @@
 import { Effect } from "effect";
 import { make } from "effect/reactivity/Atom";
 import { authClient } from "./auth-client";
-import { listAuthorizedClients } from "./oauth-clients";
+
+export { authorizedClientsAtom } from "../rpc/client";
 
 export interface SessionUser {
   name: string;
@@ -55,12 +56,5 @@ export const accountsAtom = make(
       return (data ?? []) as LinkedAccount[];
     },
     catch: () => [] as LinkedAccount[],
-  }),
-);
-
-export const authorizedClientsAtom = make(
-  Effect.tryPromise({
-    try: () => listAuthorizedClients(),
-    catch: () => [],
   }),
 );

@@ -4,7 +4,7 @@ The Shikanime Studio identity provider: one sign-in for every studio
 application. better-auth serves OpenID Connect from Cloudflare Workers
 with D1 as the store, so an app never talks to Google directly.
 
-**Live:** https://accounts.shikanime.studio
+**Live:** <https://accounts.shikanime.studio>
 
 ## What it does
 
