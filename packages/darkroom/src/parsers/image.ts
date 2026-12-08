@@ -78,7 +78,13 @@ function parseJpeg(data: DataView): ImageDimensions | null {
     offset += segmentLength;
 
     // SOF0, SOF1, SOF2, SOF3, SOF5, SOF6, SOF7, SOF9, SOF10, SOF11
-    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+    if (
+      marker >= 0xc0 &&
+      marker <= 0xcf &&
+      marker !== 0xc4 &&
+      marker !== 0xc8 &&
+      marker !== 0xcc
+    ) {
       // SOF frame
       const bitDepth = data.getUint8(offset + 2);
       const height = data.getUint16(offset + 3);

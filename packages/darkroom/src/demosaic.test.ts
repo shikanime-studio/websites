@@ -136,7 +136,7 @@ describe("demosaic", () => {
       // R(0)      G(0) R(0xffff) G(0)
       // G(0)      B(0) G(0)    B(0)
       const cfa = new Uint16Array(16);
-      cfa[0] = 0xffff;       // R at (0,0)
+      cfa[0] = 0xffff; // R at (0,0)
       cfa[2 * 4 + 2] = 0xffff; // R at (2,2)
       const result = demosaic(cfa, 4, 4, CfaPattern.Rggb, 16);
 

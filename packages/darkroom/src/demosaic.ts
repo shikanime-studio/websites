@@ -43,10 +43,10 @@ export interface DemosaicResult {
 function normalizeRaw(value: number, bitDepth: number): number {
   if (value <= 0) return 0;
   if (bitDepth >= 16) {
-    return Math.min(255, (value >> 8) | (value >> 8 >> 8));
+    return Math.min(255, (value >> 8) | ((value >> 8) >> 8));
   } else if (bitDepth > 8) {
     const shift = bitDepth - 8;
-    return Math.min(255, (value >> shift) | (value >> shift >> shift));
+    return Math.min(255, (value >> shift) | ((value >> shift) >> shift));
   }
   return Math.min(255, value);
 }
@@ -59,14 +59,26 @@ function idx(x: number, y: number, width: number): number {
   return y * width + x;
 }
 
-function inBounds(x: number, y: number, width: number, height: number): boolean {
+function inBounds(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+): boolean {
   return x >= 0 && x < width && y >= 0 && y < height;
 }
 
 /**
  * Get a CFA value or fall back to the center pixel.
  */
-function getPix(cfa: Uint16Array, x: number, y: number, width: number, height: number, fallback: number): number {
+function getPix(
+  cfa: Uint16Array,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  fallback: number,
+): number {
   if (inBounds(x, y, width, height)) {
     return Number(cfa[idx(x, y, width)]);
   }

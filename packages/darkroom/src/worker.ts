@@ -9,12 +9,24 @@
  */
 
 import { parseRaf } from "./parsers/raf";
-import { ExifDataView, JpegDataView, PngDataView, WebPDataView, TiffDataView, ExifTagId } from "./parsers/exif";
+import {
+  ExifDataView,
+  JpegDataView,
+  PngDataView,
+  WebPDataView,
+  TiffDataView,
+  ExifTagId,
+} from "./parsers/exif";
 import { getImageDimensions, detectFormat, ImageFormat } from "./parsers/image";
 import { demosaic, detectCfaPattern } from "./demosaic";
-import type { MainToWorkerMessage, WorkerToMainMessage } from "./protocol";
+import type {
+  MainToWorkerMessage,
+  WorkerToMainMessage,
+  ExifTagEntry,
+} from "./protocol";
 
-const ctx: DedicatedWorkerGlobalScope = self as unknown as DedicatedWorkerGlobalScope;
+const ctx: DedicatedWorkerGlobalScope =
+  self as unknown as DedicatedWorkerGlobalScope;
 
 ctx.addEventListener("message", (event: MessageEvent<MainToWorkerMessage>) => {
   const message = event.data;
@@ -27,32 +39,60 @@ ctx.addEventListener("message", (event: MessageEvent<MainToWorkerMessage>) => {
     case "parseRaw": {
       const result = handleParseRaw(message.data);
       if (result) {
-        postMessage({ type: "rawParsed", requestId: message.requestId, frame: result } satisfies WorkerToMainMessage);
+        postMessage({
+          type: "rawParsed",
+          requestId: message.requestId,
+          frame: result,
+        } satisfies WorkerToMainMessage);
       } else {
-        postMessage({ type: "error", requestId: message.requestId, message: "Failed to parse raw image" } satisfies WorkerToMainMessage);
+        postMessage({
+          type: "error",
+          requestId: message.requestId,
+          message: "Failed to parse raw image",
+        } satisfies WorkerToMainMessage);
       }
       break;
     }
 
     case "getExif": {
       const tags = handleExif(message.data);
-      postMessage({ type: "exifParsed", requestId: message.requestId, tags } satisfies WorkerToMainMessage);
+      postMessage({
+        type: "exifParsed",
+        requestId: message.requestId,
+        tags,
+      } satisfies WorkerToMainMessage);
       break;
     }
 
     case "demosaic": {
       const result = handleDemosaic(message.data);
       if (result) {
-        postMessage({ type: "demosaiced", requestId: message.requestId, width: result.width, height: result.height, pixels: result.pixels } satisfies WorkerToMainMessage);
+        postMessage({
+          type: "demosaiced",
+          requestId: message.requestId,
+          width: result.width,
+          height: result.height,
+          pixels: result.pixels,
+        } satisfies WorkerToMainMessage);
       } else {
-        postMessage({ type: "error", requestId: message.requestId, message: "Failed to demosaic image" } satisfies WorkerToMainMessage);
+        postMessage({
+          type: "error",
+          requestId: message.requestId,
+          message: "Failed to demosaic image",
+        } satisfies WorkerToMainMessage);
       }
       break;
     }
   }
 });
 
-function handleParseRaw(data: ArrayBuffer): { width: number; height: number; bitDepth: number; cfa: Uint16Array; make: string | null } | null {
+function handleParseRaw(data: ArrayBuffer): {
+  width: number;
+  height: number;
+  bitDepth: number;
+  cfa: Uint16Array;
+  make: string | null;
+} | null {
   // Try RAF first
   const rafResult = parseRaf(data);
   if (rafResult) {
@@ -78,7 +118,7 @@ function handleParseRaw(data: ArrayBuffer): { width: number; height: number; bit
   };
 }
 
-function handleExif(data: ArrayBuffer): any[] {
+function handleExif(data: ArrayBuffer): ExifTagEntry[] {
   try {
     const view = new DataView(data);
     let exifView: ExifDataView | null = null;
@@ -115,12 +155,21 @@ function handleExif(data: ArrayBuffer): any[] {
   }
 }
 
-function handleDemosaic(data: ArrayBuffer): { width: number; height: number; pixels: Uint8ClampedArray } | null {
+function handleDemosaic(
+  data: ArrayBuffer,
+): { width: number; height: number; pixels: Uint8ClampedArray } | null {
   // Try RAF
   const rafResult = parseRaf(data);
   if (rafResult && rafResult.cfa.length > 0) {
     const pattern = detectCfaPattern(rafResult.make);
-    const result = demosaic(rafResult.cfa, rafResult.width, rafResult.height, pattern, rafResult.bitDepth, rafResult.make);
+    const result = demosaic(
+      rafResult.cfa,
+      rafResult.width,
+      rafResult.height,
+      pattern,
+      rafResult.bitDepth,
+      rafResult.make,
+    );
     return result;
   }
 

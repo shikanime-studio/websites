@@ -13,9 +13,24 @@ export type { ExifTagEntry } from "./parsers/exif";
 
 export type MainToWorkerMessage =
   | { action: "init" }
-  | { action: "parseRaw"; requestId: string; data: ArrayBuffer; mimeType: string }
-  | { action: "getExif"; requestId: string; data: ArrayBuffer; mimeType: string }
-  | { action: "demosaic"; requestId: string; data: ArrayBuffer; mimeType: string };
+  | {
+      action: "parseRaw";
+      requestId: string;
+      data: ArrayBuffer;
+      mimeType: string;
+    }
+  | {
+      action: "getExif";
+      requestId: string;
+      data: ArrayBuffer;
+      mimeType: string;
+    }
+  | {
+      action: "demosaic";
+      requestId: string;
+      data: ArrayBuffer;
+      mimeType: string;
+    };
 
 // ── Worker → Main ────────────────────────────────────────────────
 
@@ -23,7 +38,13 @@ export type WorkerToMainMessage =
   | { type: "ready" }
   | { type: "rawParsed"; requestId: string; frame: RawFrameInfo }
   | { type: "exifParsed"; requestId: string; tags: ExifTagEntry[] }
-  | { type: "demosaiced"; requestId: string; width: number; height: number; pixels: Uint8ClampedArray }
+  | {
+      type: "demosaiced";
+      requestId: string;
+      width: number;
+      height: number;
+      pixels: Uint8ClampedArray;
+    }
   | { type: "error"; requestId?: string; message: string };
 
 // ── Shared data types ────────────────────────────────────────────

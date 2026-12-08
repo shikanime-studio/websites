@@ -2,16 +2,9 @@
  * Filesystem abstraction layer.
  *
  * Provides a uniform interface for file operations that can be backed by
- * different implementations:
- * - Local: File System Access API (browser)
- * - Remote: HTTP/WebDAV endpoints
- * - Cloud: S3, Google Cloud Storage, etc.
- *
- * Currently implements the Local provider. Remote/Cloud providers
- * can be added by implementing the FileSystem interface.
- *
- * Architecture: vfs → dataviewer → xxxdataviewer → metadata cache → canvas engine
- * Single buffer, zero-copy data flow.
+ * different implementations. Currently implements the Local provider via
+ * the File System Access API (browser); further providers can be added by
+ * implementing the FileSystem interface when one actually exists.
  */
 
 import { fileTypeFromBlob } from "file-type";
@@ -26,15 +19,6 @@ export interface FileItem {
   sidecars: Array<FileItem>;
   /** The underlying storage handle — used by the provider */
   handle: FileSystemFileHandle;
-}
-
-/** A directory entry that lists files */
-export interface DirectoryEntry {
-  name: string;
-  path: string;
-  isDirectory: boolean;
-  size?: number;
-  lastModified?: number;
 }
 
 /** Result of a file read operation */
@@ -52,65 +36,27 @@ export interface FileData {
  * Implementations provide access to different storage backends.
  */
 export interface FileSystem {
-  /** Open a directory and return file items */
-  scanDirectory(directoryPath?: string): Promise<Array<FileItem>>;
+  /** Ask the browser for a directory and return its file items */
+  scanDirectory(): Promise<DirectoryScan>;
 
   /** Read a file's contents as ArrayBuffer */
   readFile(fileItem: FileItem): Promise<FileData>;
-
-  /** Read a file's contents as a stream */
-  readFileStream(fileItem: FileItem): AsyncIterable<Uint8Array>;
-
-  /** Create a blob URL from file data */
-  createObjectURL(fileItem: FileItem): Promise<string>;
-
-  /** Get the display name for this filesystem */
-  getDisplayName(): string;
-
-  /** Check if this filesystem is read-only */
-  isReadOnly(): boolean;
 }
 
 /**
  * Local filesystem provider using the File System Access API.
  */
 export class LocalFileSystem implements FileSystem {
-  async scanDirectory(_directoryPath?: string): Promise<Array<FileItem>> {
-    const dirHandle = await (window as any).showDirectoryPicker();
-    return scanDirectoryFromHandle(dirHandle);
+  async scanDirectory(): Promise<DirectoryScan> {
+    const picked = await pickDirectory();
+    if (!picked.ok) return picked;
+    return { ok: true, items: await scanDirectory(picked.handle) };
   }
 
   async readFile(fileItem: FileItem): Promise<FileData> {
     const file = await fileItem.handle.getFile();
     const data = await file.arrayBuffer();
     return { data, mimeType: fileItem.mimeType, name: fileItem.name };
-  }
-
-  async *readFileStream(fileItem: FileItem): AsyncIterable<Uint8Array> {
-    const file = await fileItem.handle.getFile();
-    const reader = file.stream().getReader();
-    try {
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        yield new Uint8Array(value);
-      }
-    } finally {
-      reader.releaseLock();
-    }
-  }
-
-  async createObjectURL(fileItem: FileItem): Promise<string> {
-    const file = await fileItem.handle.getFile();
-    return URL.createObjectURL(file);
-  }
-
-  getDisplayName(): string {
-    return "Local";
-  }
-
-  isReadOnly(): boolean {
-    return true;
   }
 }
 
@@ -148,7 +94,8 @@ export async function scanDirectory(
   const groups = new Map<string, Array<FileItem>>();
   for (const item of items) {
     const lastDotIndex = item.name.lastIndexOf(".");
-    const basename = lastDotIndex === -1 ? item.name : item.name.substring(0, lastDotIndex);
+    const basename =
+      lastDotIndex === -1 ? item.name : item.name.substring(0, lastDotIndex);
     let group = groups.get(basename);
     if (!group) {
       group = [];
@@ -164,7 +111,8 @@ export async function scanDirectory(
     for (const item of groupItems) {
       // Score: image/video > other
       const score =
-        item.mimeType?.startsWith("image/") || item.mimeType?.startsWith("video/")
+        item.mimeType?.startsWith("image/") ||
+        item.mimeType?.startsWith("video/")
           ? 2
           : 1;
       if (score > bestScore) {
@@ -184,15 +132,19 @@ export async function scanDirectory(
   return result;
 }
 
-export function scanDirectoryFromHandle(
-  directoryHandle: FileSystemDirectoryHandle,
-): Promise<Array<FileItem>> {
-  return scanDirectory(directoryHandle);
-}
-
 export type DirectoryPick =
   | { readonly ok: true; readonly handle: FileSystemDirectoryHandle }
-  | { readonly ok: false; readonly reason: "unsupported" | "aborted" | "failed" };
+  | {
+      readonly ok: false;
+      readonly reason: "unsupported" | "aborted" | "failed";
+    };
+
+export type DirectoryScan =
+  | { readonly ok: true; readonly items: Array<FileItem> }
+  | {
+      readonly ok: false;
+      readonly reason: "unsupported" | "aborted" | "failed";
+    };
 
 /**
  * Ask the browser for a directory. Cancellation is a normal outcome, not an
@@ -206,7 +158,8 @@ export async function pickDirectory(): Promise<DirectoryPick> {
     const handle = await window.showDirectoryPicker();
     return { ok: true, handle };
   } catch (error) {
-    const aborted = error instanceof DOMException && error.name === "AbortError";
+    const aborted =
+      error instanceof DOMException && error.name === "AbortError";
     return { ok: false, reason: aborted ? "aborted" : "failed" };
   }
 }
@@ -221,8 +174,4 @@ export function getFileSystem(): FileSystem {
     currentFs = new LocalFileSystem();
   }
   return currentFs;
-}
-
-export function setFileSystem(fs: FileSystem): void {
-  currentFs = fs;
 }

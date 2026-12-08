@@ -16,7 +16,7 @@ function getWorkerClient() {
 
 export function useFile(fileItem: FileItem | null) {
   const { data: file } = useSuspenseQuery({
-    queryKey: ["file", fileItem?.name],
+    queryKey: ["file", fileItem?.name, fileItem?.lastModified],
     queryFn: async () => {
       if (!fileItem) return null;
       const fs = getFileSystem();
@@ -59,7 +59,7 @@ export function usePreview(fileItem: FileItem | null) {
 
 export function useExif(fileItem: FileItem | null) {
   const { data } = useSuspenseQuery({
-    queryKey: ["exif", fileItem?.name],
+    queryKey: ["exif", fileItem?.name, fileItem?.lastModified],
     queryFn: async (): Promise<Array<ExifTagEntry> | null> => {
       if (!fileItem) return null;
 
@@ -84,7 +84,7 @@ export function useExif(fileItem: FileItem | null) {
 
 export function useRawImage(fileItem: FileItem | null) {
   return useSuspenseQuery({
-    queryKey: ["raw-image", fileItem?.name],
+    queryKey: ["raw-image", fileItem?.name, fileItem?.lastModified],
     queryFn: async () => {
       if (!fileItem) return null;
 
@@ -110,9 +110,11 @@ export function useRawImage(fileItem: FileItem | null) {
   });
 }
 
-export function demosaicImage(
-  fileItem: FileItem,
-): Promise<{ width: number; height: number; pixels: Uint8ClampedArray } | null> {
+export function demosaicImage(fileItem: FileItem): Promise<{
+  width: number;
+  height: number;
+  pixels: Uint8ClampedArray;
+} | null> {
   const client = getWorkerClient();
   return client.init().then(() => {
     const fs = getFileSystem();

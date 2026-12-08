@@ -12,8 +12,8 @@ export function useDirectory() {
   const toast = useToast();
   const handle = useAtom(directoryHandleAtom)[0];
   const setHandle = useAtomSet(directoryHandleAtom);
-  const isSupported
-    = typeof window !== "undefined" && "showDirectoryPicker" in window;
+  const isSupported =
+    typeof window !== "undefined" && "showDirectoryPicker" in window;
 
   const select = useCallback(async () => {
     const picked = await pickDirectory();

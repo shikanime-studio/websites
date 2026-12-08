@@ -16,7 +16,9 @@ export interface RawImageDataView {
 /**
  * Parse a raw file into a RawImageDataView.
  */
-export function createRawImageDataView(data: ArrayBuffer): RawImageDataView | null {
+export function createRawImageDataView(
+  data: ArrayBuffer,
+): RawImageDataView | null {
   const rafFrame = parseRaf(data);
   if (rafFrame) {
     const cfaBuffer = new Uint8Array(rafFrame.cfa.buffer);
@@ -33,12 +35,4 @@ export function createRawImageDataView(data: ArrayBuffer): RawImageDataView | nu
   // Fallback: ARW (Sony) — TIFF-based raw
   // parseArw would go here if implemented
   return null;
-}
-
-/**
- * Create a RawImageDataView from a file buffer.
- * Auto-detects format (RAF, ARW, etc.) and CFA pattern.
- */
-export function createRawImageView(data: ArrayBuffer): RawImageDataView | null {
-  return createRawImageDataView(data);
 }

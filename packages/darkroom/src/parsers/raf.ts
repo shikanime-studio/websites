@@ -42,7 +42,9 @@ const EOI = 0xffd9;
  * RAF files typically store a JPEG thumbnail near the beginning.
  * Uses JPEG SOI (0xFFD8) + EOI (0xFFD9) marker scanning from offset 0.
  */
-export function extractJpegFromRaf(data: ArrayBuffer): Uint8ClampedArray | null {
+export function extractJpegFromRaf(
+  data: ArrayBuffer,
+): Uint8ClampedArray | null {
   const view = new DataView(data);
   let soiOffset = -1;
 
@@ -88,7 +90,9 @@ function isRAF(data: DataView): boolean {
   return false;
 }
 
-function getTiffInfo(data: DataView): { littleEndian: boolean; firstIfdOffset: number } | null {
+function getTiffInfo(
+  data: DataView,
+): { littleEndian: boolean; firstIfdOffset: number } | null {
   const bom = data.getUint16(TIFF_HEADER_OFFSET, true);
   const littleEndian = bom === 0x4949;
   const tiffMagic = data.getUint16(TIFF_HEADER_OFFSET + 2, littleEndian);
@@ -96,12 +100,20 @@ function getTiffInfo(data: DataView): { littleEndian: boolean; firstIfdOffset: n
   if (tiffMagic !== 42 && tiffMagic !== 0x4352) return null;
 
   const firstIfdOffset = data.getUint32(TIFF_HEADER_OFFSET + 4, littleEndian);
-  if (firstIfdOffset < 8 || TIFF_HEADER_OFFSET + firstIfdOffset + 2 > data.byteLength) return null;
+  if (
+    firstIfdOffset < 8 ||
+    TIFF_HEADER_OFFSET + firstIfdOffset + 2 > data.byteLength
+  )
+    return null;
 
   return { littleEndian, firstIfdOffset };
 }
 
-function readTagValue(data: DataView, tagOffset: number, littleEndian: boolean): {
+function readTagValue(
+  data: DataView,
+  tagOffset: number,
+  littleEndian: boolean,
+): {
   tagId: number;
   type: number;
   count: number;
@@ -126,9 +138,7 @@ function getExifValue(
   const tiffBase = TIFF_HEADER_OFFSET;
   switch (type) {
     case ExifType.SHORT:
-      return count === 1
-        ? data.getUint16(tagOffset + 8, littleEndian)
-        : null;
+      return count === 1 ? data.getUint16(tagOffset + 8, littleEndian) : null;
     case ExifType.LONG:
       return count === 1
         ? data.getUint16(tagOffset + 8, littleEndian)
@@ -176,36 +186,45 @@ export function parseRaf(data: ArrayBuffer): RafRawFrame | null {
     const tagOffset = ifd0Offset + 2 + i * 12;
     if (tagOffset + 12 > view.byteLength) break;
 
-    const { tagId, type, count, valueOffset } = readTagValue(view, tagOffset, littleEndian);
+    const { tagId, type, count, valueOffset } = readTagValue(
+      view,
+      tagOffset,
+      littleEndian,
+    );
 
     switch (tagId) {
       case 0x0100: // ImageWidth
-        width = count === 1 && type === ExifType.LONG
-          ? view.getUint32(tagOffset + 8, littleEndian)
-          : view.getUint16(tagOffset + 8, littleEndian);
+        width =
+          count === 1 && type === ExifType.LONG
+            ? view.getUint32(tagOffset + 8, littleEndian)
+            : view.getUint16(tagOffset + 8, littleEndian);
         break;
       case 0x0101: // ImageLength
-        height = count === 1 && type === ExifType.LONG
-          ? view.getUint32(tagOffset + 8, littleEndian)
-          : view.getUint16(tagOffset + 8, littleEndian);
+        height =
+          count === 1 && type === ExifType.LONG
+            ? view.getUint32(tagOffset + 8, littleEndian)
+            : view.getUint16(tagOffset + 8, littleEndian);
         break;
       case 0x0102: // BitsPerSample
-        bitDepth = type === ExifType.SHORT
-          ? view.getUint16(tagOffset + 8, littleEndian)
-          : 14;
+        bitDepth =
+          type === ExifType.SHORT
+            ? view.getUint16(tagOffset + 8, littleEndian)
+            : 14;
         break;
       case ExifTagId.ExifOffset: // Exif IFD pointer (0x8769)
         exifIfdOffset = valueOffset;
         break;
       case 0x0111: // StripOffsets
-        rawImageOffset = count === 1 && type === ExifType.LONG
-          ? view.getUint32(tagOffset + 8, littleEndian)
-          : valueOffset;
+        rawImageOffset =
+          count === 1 && type === ExifType.LONG
+            ? view.getUint32(tagOffset + 8, littleEndian)
+            : valueOffset;
         break;
       case 0x0116: // StripByteCounts
-        rawImageLength = count === 1 && type === ExifType.LONG
-          ? view.getUint32(tagOffset + 8, littleEndian)
-          : valueOffset;
+        rawImageLength =
+          count === 1 && type === ExifType.LONG
+            ? view.getUint32(tagOffset + 8, littleEndian)
+            : valueOffset;
         break;
     }
   }
@@ -222,16 +241,34 @@ export function parseRaf(data: ArrayBuffer): RafRawFrame | null {
       const tagOffset = exifIfdOffsetAbs + 2 + i * 12;
       if (tagOffset + 12 > view.byteLength) break;
 
-      const { tagId, type, count, valueOffset } = readTagValue(view, tagOffset, littleEndian);
+      const { tagId, type, count, valueOffset } = readTagValue(
+        view,
+        tagOffset,
+        littleEndian,
+      );
 
       switch (tagId) {
         case ExifTagId.Make: {
-          const val = getExifValue(view, tagOffset, littleEndian, type, count, valueOffset);
+          const val = getExifValue(
+            view,
+            tagOffset,
+            littleEndian,
+            type,
+            count,
+            valueOffset,
+          );
           if (typeof val === "string" && val.length > 0) make = val;
           break;
         }
         case ExifTagId.Model: {
-          const val = getExifValue(view, tagOffset, littleEndian, type, count, valueOffset);
+          const val = getExifValue(
+            view,
+            tagOffset,
+            littleEndian,
+            type,
+            count,
+            valueOffset,
+          );
           if (typeof val === "string" && val.length > 0) model = val;
           break;
         }
@@ -241,7 +278,10 @@ export function parseRaf(data: ArrayBuffer): RafRawFrame | null {
 
   // If we didn't find raw data in IFD0, check IFD1 (thumbnail/next IFD)
   if (rawImageOffset === 0 || rawImageLength === 0) {
-    const nextIfdOffset = view.getUint32(ifd0Offset + 2 + entryCount * 12, littleEndian);
+    const nextIfdOffset = view.getUint32(
+      ifd0Offset + 2 + entryCount * 12,
+      littleEndian,
+    );
     if (nextIfdOffset > 0 && tiffBase + nextIfdOffset + 2 <= view.byteLength) {
       const ifd1Offset = tiffBase + nextIfdOffset;
       const ifd1Count = view.getUint16(ifd1Offset, littleEndian);
@@ -256,13 +296,15 @@ export function parseRaf(data: ArrayBuffer): RafRawFrame | null {
         const valueOffset = view.getUint32(tagOffset + 8, littleEndian);
 
         if (tagId === 0x0111) {
-          rawImageOffset = count === 1 && type === ExifType.LONG
-            ? view.getUint32(tagOffset + 8, littleEndian)
-            : valueOffset;
+          rawImageOffset =
+            count === 1 && type === ExifType.LONG
+              ? view.getUint32(tagOffset + 8, littleEndian)
+              : valueOffset;
         } else if (tagId === 0x0116) {
-          rawImageLength = count === 1 && type === ExifType.LONG
-            ? view.getUint32(tagOffset + 8, littleEndian)
-            : valueOffset;
+          rawImageLength =
+            count === 1 && type === ExifType.LONG
+              ? view.getUint32(tagOffset + 8, littleEndian)
+              : valueOffset;
         }
       }
     }

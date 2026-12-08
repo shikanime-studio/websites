@@ -18,7 +18,11 @@ let resources: RenderResources | null = null;
 let textureWidth = 0;
 let textureHeight = 0;
 
-function createResources(device: any, width: number, height: number): RenderResources {
+function createResources(
+  device: any,
+  width: number,
+  height: number,
+): RenderResources {
   const pipeline = device.createRenderPipeline({
     layout: "auto",
     vertex: {
@@ -48,7 +52,10 @@ function createResources(device: any, width: number, height: number): RenderReso
   const texture = device.createTexture({
     size: { width, height },
     format: "bgra8unorm",
-    usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
+    usage:
+      GPUTextureUsage.TEXTURE_BINDING |
+      GPUTextureUsage.COPY_DST |
+      GPUTextureUsage.RENDER_ATTACHMENT,
   });
 
   const stagingBuffer = device.createBuffer({
@@ -67,7 +74,11 @@ function createResources(device: any, width: number, height: number): RenderReso
   };
 }
 
-async function ensureResources(device: any, width: number, height: number): Promise<RenderResources> {
+async function ensureResources(
+  device: any,
+  width: number,
+  height: number,
+): Promise<RenderResources> {
   if (resources && textureWidth === width && textureHeight === height) {
     return resources;
   }
@@ -84,12 +95,7 @@ async function ensureResources(device: any, width: number, height: number): Prom
 }
 
 // Full-screen quad vertex data (two triangles via triangle-strip)
-const VERTICES = new Float32Array([
-  -1, -1,
-  1, -1,
-  -1, 1,
-  1, 1,
-]);
+const VERTICES = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
 
 export async function renderDemosaic(
   device: any,
@@ -101,14 +107,7 @@ export async function renderDemosaic(
 
   const res = await ensureResources(device, width, height);
 
-  const uniformData = new Float32Array([
-    width,
-    height,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-  ]);
+  const uniformData = new Float32Array([width, height, 0.0, 0.0, 0.0, 0.0]);
   device.queue.writeBuffer(res.uniformBuffer, 0, uniformData);
 
   const rowBytes = width * 2;
@@ -139,12 +138,14 @@ export async function renderDemosaic(
   device.queue.writeBuffer(vertexBuffer, 0, VERTICES);
 
   const renderPass = res.commandEncoder.beginRenderPass({
-    colorAttachments: [{
-      view: textureView,
-      clearValue: { r: 0, g: 0, b: 0, a: 1 },
-      loadOp: "load",
-      storeOp: "store",
-    }],
+    colorAttachments: [
+      {
+        view: textureView,
+        clearValue: { r: 0, g: 0, b: 0, a: 1 },
+        loadOp: "load",
+        storeOp: "store",
+      },
+    ],
   });
 
   renderPass.setPipeline(res.pipeline);

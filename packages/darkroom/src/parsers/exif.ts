@@ -71,11 +71,7 @@ export class ExifDataView<T extends ArrayBufferLike = ArrayBufferLike> {
   readonly byteOffset: number;
   readonly byteLength: number | undefined;
 
-  constructor(
-    buffer: T,
-    byteOffset: number = 0,
-    byteLength?: number,
-  ) {
+  constructor(buffer: T, byteOffset: number = 0, byteLength?: number) {
     this.buffer = buffer;
     this.byteOffset = byteOffset;
     this.byteLength = byteLength;
@@ -210,11 +206,7 @@ export class JpegDataView<T extends ArrayBufferLike = ArrayBufferLike> {
   readonly byteOffset: number;
   readonly byteLength: number | undefined;
 
-  constructor(
-    buffer: T,
-    byteOffset: number = 0,
-    byteLength?: number,
-  ) {
+  constructor(buffer: T, byteOffset: number = 0, byteLength?: number) {
     this.buffer = buffer;
     this.byteOffset = byteOffset;
     this.byteLength = byteLength;
@@ -277,11 +269,7 @@ export class PngDataView<T extends ArrayBufferLike = ArrayBufferLike> {
   readonly byteOffset: number;
   readonly byteLength: number | undefined;
 
-  constructor(
-    buffer: T,
-    byteOffset: number = 0,
-    byteLength?: number,
-  ) {
+  constructor(buffer: T, byteOffset: number = 0, byteLength?: number) {
     this.buffer = buffer;
     this.byteOffset = byteOffset;
     this.byteLength = byteLength;
@@ -326,11 +314,7 @@ export class WebPDataView<T extends ArrayBufferLike = ArrayBufferLike> {
   readonly byteOffset: number;
   readonly byteLength: number | undefined;
 
-  constructor(
-    buffer: T,
-    byteOffset: number = 0,
-    byteLength?: number,
-  ) {
+  constructor(buffer: T, byteOffset: number = 0, byteLength?: number) {
     this.buffer = buffer;
     this.byteOffset = byteOffset;
     this.byteLength = byteLength;

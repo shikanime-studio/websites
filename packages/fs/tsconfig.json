@@ -1,20 +1,20 @@
 {
   "compilerOptions": {
+    "esModuleInterop": true,
+    "jsx": "react-jsx",
     "lib": ["dom", "dom.iterable", "esnext"],
-    "types": ["wicg-file-system-access"],
     "module": "esnext",
     "moduleResolution": "bundler",
-    "strict": true,
+    "noEmit": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "noImplicitOverride": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUncheckedIndexedAccess": true,
-    "jsx": "react-jsx",
-    "esModuleInterop": true,
-    "target": "es2022",
     "skipLibCheck": true,
-    "noEmit": true
+    "strict": true,
+    "target": "es2022",
+    "types": ["wicg-file-system-access"]
   },
   "extends": ["@tsconfig/node-lts/tsconfig.json"],
   "include": ["src"]
