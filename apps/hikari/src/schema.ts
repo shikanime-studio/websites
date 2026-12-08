@@ -1,5 +1,12 @@
 import { sql } from "drizzle-orm";
-import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import {
+  index,
+  integer,
+  real,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
 
 /** Who someone is on a shoot: the roles a group commission can hold. */
 export type CommissionRole = "photographer" | "cosplayer" | "assistant";
@@ -290,17 +297,14 @@ export const rateLimits = sqliteTable("rate_limits", {
   lastRequest: integer("last_request", { mode: "number" }),
 });
 
-export const userPreferences = sqliteTable(
-  "user_preferences",
-  {
-    userId: text("user_id")
-      .notNull()
-      .primaryKey()
-      .references(() => users.id),
-    locale: text("locale").$type<Locale>(),
-    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
-  },
-);
+export const userPreferences = sqliteTable("user_preferences", {
+  userId: text("user_id")
+    .notNull()
+    .primaryKey()
+    .references(() => users.id),
+  locale: text("locale").$type<Locale>(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+});
 
 export const photographerProfiles = sqliteTable(
   "photographer_profiles",

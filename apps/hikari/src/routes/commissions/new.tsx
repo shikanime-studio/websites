@@ -8,19 +8,26 @@ import { useTranslator } from "@astryxdesign/core/i18n";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
-import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Cause, Effect, Exit } from "effect";
+import { Cause, Exit } from "effect";
 import { isFailure, isInitial } from "effect/reactivity/AsyncResult";
 import { useEffect, useState } from "react";
 import { CastEditor } from "../../components/CastEditor";
 import { CharacterPicker } from "../../components/CharacterPicker";
-import { ArrowLeft, Bell, CalendarIcon, Camera, Images } from "../../components/icons";
+import {
+  ArrowLeft,
+  Bell,
+  CalendarIcon,
+  Camera,
+  Images,
+} from "../../components/icons";
 import { LocationField } from "../../components/LocationField";
-import { ApiError, createCommission } from "../../lib/api";
-import { commissionsAtom, flagsAtom } from "../../lib/atoms";
+import { flagsAtom } from "../../lib/atoms";
 import { normalizeCast, normalizeCharacters } from "../../lib/cast";
 import { parseInviteeInput } from "../../lib/sharing";
+import { Client } from "../../rpc/client";
+import { ApiError } from "../../rpc/contract";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@][^\s.@]*\.[^\s@]+$/;
 
@@ -30,7 +37,9 @@ export const Route = createFileRoute("/commissions/new")({
 
 function NewCommissionPage() {
   const navigate = useNavigate();
-  const refreshCommissions = useAtomRefresh(commissionsAtom);
+  const createCommission = useAtomSet(Client.mutation("createCommission"), {
+    mode: "promiseExit",
+  });
   const toast = useToast();
   const t = useTranslator();
   const [title, setTitle] = useState("");
@@ -40,7 +49,10 @@ function NewCommissionPage() {
   const [characters, setCharacters] = useState<CharacterEntry[]>([]);
   const [cast, setCast] = useState<CastDraft[]>([]);
   const [shootingDate, setShootingDate] = useState("");
-  const [location, setLocation] = useState<LocationValue>({ text: "", place: null });
+  const [location, setLocation] = useState<LocationValue>({
+    text: "",
+    place: null,
+  });
   const [inviteesRaw, setInviteesRaw] = useState("");
   // The timezone is assumed, never shown: the studio default on the server,
   // the device zone as soon as we are in the browser. SSR and hydration stay
@@ -59,14 +71,17 @@ function NewCommissionPage() {
   // identical until the binding answers.
   const flags = useAtomValue(flagsAtom);
   const placePin =
-    isInitial(flags) || isFailure(flags) ? true : flags.value.placePin;
+    // eslint-disable-next-line dot-notation -- index signature access required by TS4111
+    isInitial(flags) || isFailure(flags) ? true : flags.value["placePin"];
   const [attempted, setAttempted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const hasEmail = photographerEmail.trim().length > 0;
   const isEmailValid = !hasEmail || EMAIL_PATTERN.test(photographerEmail);
   const titleError =
-    attempted && title.trim().length === 0 ? t("form.fieldRequired") : undefined;
+    attempted && title.trim().length === 0
+      ? t("form.fieldRequired")
+      : undefined;
   const emailError =
     attempted && !isEmailValid ? t("form.fieldRequired") : undefined;
 
@@ -92,8 +107,8 @@ function NewCommissionPage() {
       return;
     }
     setSubmitting(true);
-    const program = Effect.gen(function* () {
-      const commission = yield* createCommission({
+    const exit = await createCommission({
+      payload: {
         title,
         description,
         ...(hasEmail ? { photographerEmail } : {}),
@@ -107,28 +122,23 @@ function NewCommissionPage() {
         locationLng: location.place?.lon ?? undefined,
         timezone,
         invitees: parsedInvitees.invitees,
-      });
-      yield* Effect.sync(() => {
-        refreshCommissions();
-      });
-      yield* Effect.tryPromise({
-        try: () =>
-          navigate({
-            to: "/commissions/$id",
-            params: { id: String(commission.id) },
-          }),
-        catch: () => new ApiError({ message: t("form.createFailed") }),
-      });
-    }).pipe(Effect.ensuring(Effect.sync(() => setSubmitting(false))));
-
-    const exit = await Effect.runPromiseExit(program);
+      },
+      reactivityKeys: ["commissions"],
+    });
+    setSubmitting(false);
     if (Exit.isFailure(exit)) {
       const error = Cause.squash(exit.cause);
       toast({
-        body: error instanceof ApiError ? error.message : t("form.createFailed"),
+        body:
+          error instanceof ApiError ? error.message : t("form.createFailed"),
         type: "error",
       });
+      return;
     }
+    await navigate({
+      to: "/commissions/$id",
+      params: { id: String(exit.value.id) },
+    });
   }
 
   return (
@@ -169,7 +179,9 @@ function NewCommissionPage() {
                   }}
                   placeholder={t("form.fieldTitlePlaceholder")}
                   {...(titleError
-                    ? { status: { type: "error" as const, message: titleError } }
+                    ? {
+                        status: { type: "error" as const, message: titleError },
+                      }
                     : {})}
                   value={title}
                 />
@@ -183,7 +195,9 @@ function NewCommissionPage() {
                   }}
                   placeholder="photographer@example.com"
                   {...(emailError
-                    ? { status: { type: "error" as const, message: emailError } }
+                    ? {
+                        status: { type: "error" as const, message: emailError },
+                      }
                     : {})}
                   type="email"
                   value={photographerEmail}
@@ -207,7 +221,9 @@ function NewCommissionPage() {
                     value={shootingDate as never}
                   />
                   <LocationField
-                    interactivePin={placePin}
+                    {...(placePin === undefined
+                      ? {}
+                      : { interactivePin: placePin })}
                     value={location}
                     onChange={setLocation}
                   />
@@ -241,7 +257,8 @@ function NewCommissionPage() {
                           .map((entry) =>
                             entry.series
                               ? `${entry.name} — ${entry.series}`
-                              : entry.name)
+                              : entry.name,
+                          )
                           .join(", ")
                           .slice(0, 120),
                       );
@@ -314,7 +331,11 @@ function NewCommissionPage() {
           <p className="text-ink-faint border-hairline mt-5 border-t pt-4 text-[11.5px] leading-relaxed">
             {t("form.asideNote")}
           </p>
-          <Card className="mt-5 flex items-center gap-2.5" padding={3} variant="muted">
+          <Card
+            className="mt-5 flex items-center gap-2.5"
+            padding={3}
+            variant="muted"
+          >
             <Camera className="text-ink-soft" size={15} />
             <p className="text-ink-soft text-[11.5px] leading-snug">
               {t("landing.feature4Body")}

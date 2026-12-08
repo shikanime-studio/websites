@@ -56,7 +56,9 @@ export function SignInButton({
         ) : undefined
       }
       isLoading={isLoading}
-      label={isLoading ? t("nav.signingIn") : (label ?? t("landing.ctaPrimary"))}
+      label={
+        isLoading ? t("nav.signingIn") : (label ?? t("landing.ctaPrimary"))
+      }
       size={size}
       variant={ASTRYX_VARIANT[variant]}
     />

@@ -8,8 +8,7 @@ export interface Invitee {
 
 const EMAIL_PATTERN = /^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+$/;
 const INVITE_SPLIT_PATTERN = /[\n,;]+/;
-const SHOOTING_PATTERN =
-  /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/;
+const SHOOTING_PATTERN = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/;
 const DASH_COLON = /[-:]/g;
 const MILLIS = /\.\d{3}Z$/;
 const DASHES = /-/g;
@@ -161,10 +160,7 @@ export function formatShootingDate(
 }
 
 function utcStamp(date: Date): string {
-  return date
-    .toISOString()
-    .replace(DASH_COLON, "")
-    .replace(MILLIS, "Z");
+  return date.toISOString().replace(DASH_COLON, "").replace(MILLIS, "Z");
 }
 
 function dateStamp(date: Date): string {
@@ -329,7 +325,7 @@ export function progressStages(input: {
     state: done
       ? "done"
       : index === (currentIndex === -1 ? steps.length : currentIndex)
-      ? "current"
-      : "upcoming",
+        ? "current"
+        : "upcoming",
   }));
 }

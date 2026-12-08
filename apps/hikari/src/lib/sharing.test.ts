@@ -23,19 +23,21 @@ describe("invitee input", () => {
 
   it("round-trips stored invitees and tolerates junk", () => {
     const stored = serializeInvitees([{ name: "A", email: "a@example.com" }]);
-    expect(parseInvitees(stored)).toEqual([{ name: "A", email: "a@example.com" }]);
+    expect(parseInvitees(stored)).toEqual([
+      { name: "A", email: "a@example.com" },
+    ]);
     expect(parseInvitees("not json")).toEqual([]);
   });
 });
 
 describe("shooting instant", () => {
   it("reads wall time in the commission timezone", () => {
-    expect(shootingInstant("2026-07-01T14:00", "Europe/Paris")?.toISOString()).toBe(
-      "2026-07-01T12:00:00.000Z",
-    );
-    expect(shootingInstant("2026-01-15T14:00", "Europe/Paris")?.toISOString()).toBe(
-      "2026-01-15T13:00:00.000Z",
-    );
+    expect(
+      shootingInstant("2026-07-01T14:00", "Europe/Paris")?.toISOString(),
+    ).toBe("2026-07-01T12:00:00.000Z");
+    expect(
+      shootingInstant("2026-01-15T14:00", "Europe/Paris")?.toISOString(),
+    ).toBe("2026-01-15T13:00:00.000Z");
   });
 
   it("treats a date without time as a 09:00 local start", () => {

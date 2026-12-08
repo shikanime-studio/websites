@@ -19,8 +19,7 @@ const en = {
   "landing.eyebrow": "Cosplay photoshoot commissions",
   "landing.titleTop": "Shoots,",
   "landing.titleAccent": "simplified.",
-  "landing.body":
-    "Find your photographer. Book the date. Get the photos.",
+  "landing.body": "Find your photographer. Book the date. Get the photos.",
   "landing.ctaPrimary": "Start a shoot",
   "landing.note": "Sign in with Google",
   "landing.previewCommission": "Commission #128",
@@ -37,11 +36,8 @@ const en = {
   "landing.stage.deliveredBody":
     "The first upload marks delivery and notifies the client.",
 
-
   "landing.feature4Body":
     "JPEG, PNG, WebP or AVIF up to 25 MiB per photo, stored against the commission.",
-
-
 
   "landing.footerDocs": "Documentation",
   "landing.footerRights": "© {year} Shikanime Studio",
@@ -170,16 +166,20 @@ const en = {
   "landing.step1Title": "Tell us the shoot",
   "landing.step1Body": "Idea, character, references. Two minutes, one form.",
   "landing.step2Title": "Lock the date",
-  "landing.step2Body": "Agree a time and place with your photographer. Everyone gets a calendar invite.",
+  "landing.step2Body":
+    "Agree a time and place with your photographer. Everyone gets a calendar invite.",
   "landing.step3Title": "Follow the edit",
-  "landing.step3Body": "One private link shows progress, previews and the final files.",
+  "landing.step3Body":
+    "One private link shows progress, previews and the final files.",
   "landing.shareTitle": "One link for the whole shoot.",
-  "landing.shareBody": "Your photographer sends one private link. It shows the date, the place, the crew and every preview as it lands — no account needed.",
+  "landing.shareBody":
+    "Your photographer sends one private link. It shows the date, the place, the crew and every preview as it lands — no account needed.",
   "landing.sharePoint1": "Calendar-ready date, time and address",
   "landing.sharePoint2": "Progress from booking to delivery",
   "landing.sharePoint3": "A private gallery that fills up",
   "landing.closingTitle": "Ready when you are.",
-  "landing.closingBody": "Bring the idea. We will handle the date, the place and the photos.",
+  "landing.closingBody":
+    "Bring the idea. We will handle the date, the place and the photos.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -216,11 +216,8 @@ const fr: Record<MessageKey, string> = {
   "landing.stage.deliveredBody":
     "Le premier envoi marque la livraison et prévient le client.",
 
-
   "landing.feature4Body":
     "JPEG, PNG, WebP ou AVIF jusqu'à 25 Mio par photo, stockées avec la commission.",
-
-
 
   "landing.footerDocs": "Documentation",
   "landing.footerRights": "© {year} Shikanime Studio",
@@ -349,18 +346,23 @@ const fr: Record<MessageKey, string> = {
   "landing.howHeading": "Du premier message aux fichiers finaux.",
   "landing.shareEyebrow": "Le lien partagé",
   "landing.step1Title": "Racontez la séance",
-  "landing.step1Body": "Idée, personnage, références. Deux minutes, un formulaire.",
+  "landing.step1Body":
+    "Idée, personnage, références. Deux minutes, un formulaire.",
   "landing.step2Title": "Fixez la date",
-  "landing.step2Body": "Choisissez l'heure et le lieu avec votre photographe. Chacun reçoit l'invitation calendrier.",
+  "landing.step2Body":
+    "Choisissez l'heure et le lieu avec votre photographe. Chacun reçoit l'invitation calendrier.",
   "landing.step3Title": "Suivez le montage",
-  "landing.step3Body": "Un lien privé montre l'avancement, les aperçus et les fichiers finaux.",
+  "landing.step3Body":
+    "Un lien privé montre l'avancement, les aperçus et les fichiers finaux.",
   "landing.shareTitle": "Un lien pour toute la séance.",
-  "landing.shareBody": "Votre photographe envoie un lien privé : date, lieu, équipe et chaque aperçu dès qu'il arrive. Sans compte.",
+  "landing.shareBody":
+    "Votre photographe envoie un lien privé : date, lieu, équipe et chaque aperçu dès qu'il arrive. Sans compte.",
   "landing.sharePoint1": "Date, heure et adresse prêtes pour le calendrier",
   "landing.sharePoint2": "L'avancement, de la réservation à la livraison",
   "landing.sharePoint3": "Une galerie privée qui se remplit",
   "landing.closingTitle": "Quand vous voulez.",
-  "landing.closingBody": "Apportez l'idée. On s'occupe de la date, du lieu et des photos.",
+  "landing.closingBody":
+    "Apportez l'idée. On s'occupe de la date, du lieu et des photos.",
 };
 
 const ja: Record<MessageKey, string> = {
@@ -376,8 +378,7 @@ const ja: Record<MessageKey, string> = {
   "landing.eyebrow": "コスプレ撮影の依頼",
   "landing.titleTop": "撮影を、",
   "landing.titleAccent": "シンプルに。",
-  "landing.body":
-    "撮影者を探す。日付を決める。写真を受け取る。",
+  "landing.body": "撮影者を探す。日付を決める。写真を受け取る。",
   "landing.ctaPrimary": "撮影をはじめる",
   "landing.note": "Google でログイン",
   "landing.previewCommission": "依頼 #128",
@@ -394,11 +395,8 @@ const ja: Record<MessageKey, string> = {
   "landing.stage.deliveredBody":
     "最初のアップロードで納品となり、依頼者に通知されます。",
 
-
   "landing.feature4Body":
     "JPEG・PNG・WebP・AVIF を 1 枚 25MiB まで、依頼に紐づけて保存。",
-
-
 
   "landing.footerDocs": "ドキュメント",
   "landing.footerRights": "© {year} Shikanime Studio",
@@ -488,12 +486,12 @@ const ja: Record<MessageKey, string> = {
   "detail.allCommissions": "すべての依頼",
   "detail.signInToView": "この依頼を見るにはログインしてください。",
   "detail.notFound": "依頼が見つかりません。",
-  "detail.notFoundBody":
-    "削除されたか、別のアカウントのリンクかもしれません。",
+  "detail.notFoundBody": "削除されたか、別のアカウントのリンクかもしれません。",
   "detail.statusChangeFailed": "ステータス変更に失敗しました",
   "detail.uploadFailed": "アップロードに失敗しました",
   "detail.errorTitle": "この依頼を読み込めませんでした",
-  "detail.errorBody": "サーバーから応答がありません。少し後で再試行してください。",
+  "detail.errorBody":
+    "サーバーから応答がありません。少し後で再試行してください。",
 
   "notif.empty": "通知はまだありません。",
   "notif.title": "通知",
@@ -523,28 +521,45 @@ const ja: Record<MessageKey, string> = {
   "landing.howHeading": "最初のメッセージから完成データまで。",
   "landing.shareEyebrow": "共有リンク",
   "landing.step1Title": "撮影を伝える",
-  "landing.step1Body": "アイデア、キャラクター、参考資料。フォームは2分で完了。",
+  "landing.step1Body":
+    "アイデア、キャラクター、参考資料。フォームは 2 分で完了。",
   "landing.step2Title": "日程を決める",
-  "landing.step2Body": "撮影者と時間・場所を決めると、全員にカレンダー招待が届きます。",
+  "landing.step2Body":
+    "撮影者と時間・場所を決めると、全員にカレンダー招待が届きます。",
   "landing.step3Title": "編集を追う",
-  "landing.step3Body": "プライベートリンクで進捗、プレビュー、完成データを確認。",
-  "landing.shareTitle": "撮影のすべてを、1つのリンクで。",
-  "landing.shareBody": "撮影者からプライベートリンクが届きます。日時、場所、参加者、届いたプレビューをアカウントなしで確認できます。",
+  "landing.step3Body":
+    "プライベートリンクで進捗、プレビュー、完成データを確認。",
+  "landing.shareTitle": "撮影のすべてを、1 つのリンクで。",
+  "landing.shareBody":
+    "撮影者からプライベートリンクが届きます。日時、場所、参加者、届いたプレビューをアカウントなしで確認できます。",
   "landing.sharePoint1": "カレンダー登録できる日時と住所",
   "landing.sharePoint2": "予約から納品までの進捗",
   "landing.sharePoint3": "少しずつ増えるプライベートギャラリー",
   "landing.closingTitle": "いつでもどうぞ。",
-  "landing.closingBody": "アイデアをお持ちください。日程、場所、写真はこちらで。",
+  "landing.closingBody":
+    "アイデアをお持ちください。日程、場所、写真はこちらで。",
 };
 
-export const CATALOGS: Record<LanguageCode, Record<MessageKey, { defaultMessage: string }>> = {
+export const CATALOGS: Record<
+  LanguageCode,
+  Record<MessageKey, { defaultMessage: string }>
+> = {
   en: Object.fromEntries(
-    Object.entries(en).map(([key, defaultMessage]) => [key, { defaultMessage }]),
+    Object.entries(en).map(([key, defaultMessage]) => [
+      key,
+      { defaultMessage },
+    ]),
   ) as Record<MessageKey, { defaultMessage: string }>,
   fr: Object.fromEntries(
-    Object.entries(fr).map(([key, defaultMessage]) => [key, { defaultMessage }]),
+    Object.entries(fr).map(([key, defaultMessage]) => [
+      key,
+      { defaultMessage },
+    ]),
   ) as Record<MessageKey, { defaultMessage: string }>,
   ja: Object.fromEntries(
-    Object.entries(ja).map(([key, defaultMessage]) => [key, { defaultMessage }]),
+    Object.entries(ja).map(([key, defaultMessage]) => [
+      key,
+      { defaultMessage },
+    ]),
   ) as Record<MessageKey, { defaultMessage: string }>,
 };

@@ -1,15 +1,13 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
-import { createFileRoute, Link, notFound  } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Camera, Images, MapPin } from "../components/icons";
-import { getPublicProfile } from "../lib/server";
 import { formatShootingDate } from "../lib/sharing";
+import { getPublicProfile } from "../rpc/client";
 
 export const Route = createFileRoute("/$photographer")({
   loader: async ({ params }: { params: { photographer: string } }) => {
-    const profile = await getPublicProfile({
-      data: params.photographer,
-    });
+    const profile = await getPublicProfile(params.photographer);
     if (!profile) {
       throw notFound();
     }
@@ -69,7 +67,9 @@ function PhotographerProfilePage() {
             {profile.name}
           </h1>
           {profile.headline ? (
-            <p className="text-ink-soft mt-1 text-[13.5px]">{profile.headline}</p>
+            <p className="text-ink-soft mt-1 text-[13.5px]">
+              {profile.headline}
+            </p>
           ) : null}
           {profile.location ? (
             <p className="text-ink-soft mt-1.5 flex items-center justify-center gap-1.5 text-[12px]">
@@ -83,11 +83,7 @@ function PhotographerProfilePage() {
           </p>
         ) : null}
         {profile.acceptRequests ? (
-          <Link
-            className="mt-1"
-            search={{}}
-            to="/commissions/new"
-          >
+          <Link className="mt-1" search={{}} to="/commissions/new">
             <Button label="Request a shoot" size="md" variant="primary" />
           </Link>
         ) : (
@@ -182,7 +178,10 @@ function PlanRow({
           {plan.title}
         </p>
         <p className="text-ink-soft truncate text-[11.5px]">
-          {[plan.characterName, formatShootingDate(plan.shootingDate, plan.timezone)]
+          {[
+            plan.characterName,
+            formatShootingDate(plan.shootingDate, plan.timezone),
+          ]
             .filter(Boolean)
             .join(" · ")}
         </p>

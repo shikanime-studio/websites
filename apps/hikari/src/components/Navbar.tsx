@@ -14,7 +14,9 @@ import { SignInButton } from "./SignInButton";
 export function Navbar() {
   const session = getOrElse(useAtomValue(sessionAtom), () => null);
   const t = useTranslator();
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
 
   return (
     <StudioHeader
@@ -44,7 +46,13 @@ export function Navbar() {
       }}
       links={
         session
-          ? [{ href: "/", label: t("nav.commissions"), active: pathname === "/" }]
+          ? [
+              {
+                href: "/",
+                label: t("nav.commissions"),
+                active: pathname === "/",
+              },
+            ]
           : []
       }
       renderLink={({ href, className, children, ...rest }) => (

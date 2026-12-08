@@ -99,11 +99,17 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(networkFirstDocument(request));
     return;
   }
-  if (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/_build/")) {
+  if (
+    url.pathname.startsWith("/assets/") ||
+    url.pathname.startsWith("/_build/")
+  ) {
     event.respondWith(staleWhileRevalidate(request));
     return;
   }
-  if (url.pathname.startsWith("/icon") || STATIC_ASSET_PATTERN.test(url.pathname)) {
+  if (
+    url.pathname.startsWith("/icon") ||
+    STATIC_ASSET_PATTERN.test(url.pathname)
+  ) {
     event.respondWith(cacheFirst(request, IMAGE_CACHE));
   }
 });

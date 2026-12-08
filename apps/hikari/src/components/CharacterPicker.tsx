@@ -1,8 +1,9 @@
 import type { CharacterEntry } from "../lib/cast";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { Effect } from "effect";
+import { useAtomValue } from "@effect/atom-react";
+import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useEffect, useRef, useState } from "react";
-import { searchCharacters } from "../lib/api";
+import { searchCharactersAtom } from "../lib/atoms";
 import { parseCharacterInput } from "../lib/cast";
 
 export interface CharacterRef {
@@ -22,58 +23,37 @@ export function CharacterPicker({
   onChange: (next: CharacterEntry[]) => void;
 }) {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<Array<CharacterRef>>([]);
-  const [open, setOpen] = useState(false);
+  const [debounced, setDebounced] = useState("");
+  const results = getOrElse(
+    useAtomValue(searchCharactersAtom(debounced)),
+    () => [],
+  );
+  const open = debounced.length >= 2;
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    function close(event: MouseEvent) {
-      if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
-    }
-    document.addEventListener("mousedown", close);
-    return () => {
-      document.removeEventListener("mousedown", close);
-    };
-  }, []);
-
-  useEffect(() => {
     const trimmed = query.trim();
-    const controller = new AbortController();
-    // Settling inside the timer keeps the effect free of synchronous state
-    // writes while still clearing stale suggestions as soon as the query goes.
     const timer = setTimeout(
-      () => {
-        if (trimmed.length < 2) {
-          setResults([]);
-          setOpen(false);
-          return;
-        }
-        void Effect.runPromise(
-          Effect.orElseSucceed(searchCharacters(trimmed), () => []),
-        ).then((rows) => {
-          if (controller.signal.aborted) return;
-          setResults(rows);
-          setOpen(true);
-        });
-      },
+      setDebounced,
       trimmed.length < 2 ? 0 : LOOKUP_DEBOUNCE_MS,
+      trimmed,
     );
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
+    return () => clearTimeout(timer);
   }, [query]);
 
   function add(entry: CharacterEntry) {
-    if (value.some((item) => item.name.toLowerCase() === entry.name.toLowerCase()
-      && item.series.toLowerCase() === entry.series.toLowerCase())) {
+    if (
+      value.some(
+        (item) =>
+          item.name.toLowerCase() === entry.name.toLowerCase() &&
+          item.series.toLowerCase() === entry.series.toLowerCase(),
+      )
+    ) {
       setQuery("");
-      setOpen(false);
       return;
     }
     onChange([...value, entry]);
     setQuery("");
-    setOpen(false);
   }
 
   const typed = parseCharacterInput(query);
@@ -112,7 +92,10 @@ export function CharacterPicker({
               </button>
             ))}
             {results.length === 0 && typed ? (
-              <p className="text-secondary/70 px-3 py-2 text-[11.5px]" role="status">
+              <p
+                className="text-secondary/70 px-3 py-2 text-[11.5px]"
+                role="status"
+              >
                 Nothing in the studio list yet — it is added when you send the
                 request.
               </p>
@@ -150,7 +133,9 @@ export function CharacterPicker({
                 {entry.series ? (
                   <span className="text-secondary/70">{entry.series}</span>
                 ) : null}
-                <span aria-hidden className="text-secondary/70">×</span>
+                <span aria-hidden className="text-secondary/70">
+                  ×
+                </span>
               </button>
             </li>
           ))}

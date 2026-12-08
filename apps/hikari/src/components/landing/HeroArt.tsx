@@ -32,7 +32,11 @@ export function HeroArt() {
       {/* sky disc with the event */}
       <div
         className="absolute -right-4 bottom-16 hidden size-24 -rotate-6 items-center justify-center rounded-full border-2 text-[15px] font-black sm:flex sm:size-28 xl:size-32"
-        style={{ background: "var(--hk-candy-sky)", borderColor: OUTLINE, color: INK }}
+        style={{
+          background: "var(--hk-candy-sky)",
+          borderColor: OUTLINE,
+          color: INK,
+        }}
       >
         C108
       </div>
