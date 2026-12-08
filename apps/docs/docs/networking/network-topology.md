@@ -65,6 +65,6 @@ determines reachability via the [ACL](./tailnet).
 ## ACL plane summary
 
 Machine → workstation connections are denied; the automata hub relays
-agent traffic between planes. Workstation ↔ workstation and machine ↔
-machine are allowed within tag groups. Full policy:
-[`tailnet` repo](./tailnet).
+agent traffic between planes. Inbound to `tag:workstation` is limited
+to members on 25565, inference on 1234, and automata on 22. Full
+policy: [`tailnet` repo](./tailnet).

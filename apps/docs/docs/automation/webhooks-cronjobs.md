@@ -5,10 +5,11 @@ sidebar_position: 6
 # Webhooks and cronjobs
 
 The automata agent reacts to GitHub events and runs the fleet's
-recurring audits. Both surfaces are declared in
+recurring audits. Webhook routes are declared in
 `shikanime-labs/machines` under
-`modules/nixos/profiles/automata.nix` — the host filesystem is
-ephemeral, so nothing is registered at runtime. Cron jobs set
+`modules/nixos/profiles/automata.nix`; cron jobs are runtime state on
+the automata host (`~/.hermes/cron/jobs.json`), operator-managed
+through the cron tool. Cron jobs set
 `deliver = "local"` and webhook routes set `deliver = "log"`: run
 output stays in the guest logs (`~/.hermes/logs/gateway.log` and the
 cron run records) and nothing posts to Discord, Matrix, or PR comments
@@ -19,7 +20,7 @@ inside the run.
 
 ```mermaid
 flowchart TD
-    A[Cron timers - 8 jobs] --> G1
+    A[Cron timers] --> G1
     G1[Enumerate: alerts, metrics, CI, notifications, renovate, drift]
     G1 --> D[Dedup ledger: open issues plus previous run output]
     B[Org webhook deliveries] --> F
@@ -61,9 +62,9 @@ and `skills` toolsets.
 | `github-issue` | `issues` | action `opened`, `reopened`, `edited`; payload is not a pull request; sender is `shikanime` or `yorha-operator` | `sks-triage` |
 | `github-refine` | `issues` | action `assigned`; assignee is `yorha-operator`; sender allow-list | `sks-issue-refine` |
 | `github-mention` | `issue_comment`, `pull_request_review_comment` | action `created`, `edited`; body contains `@yorha-operator`; sender is `shikanime` | `sks-triage` |
-| `github-pr` | `pull_request` | action `opened`, `reopened`, `synchronize`, `review_requested`, `edited`; not draft; `mergeable` not false; `yorha-operator` among requested reviewers; sender allow-list | `sks-pr-review` |
+| `github-pr` | `pull_request` | action `opened`, `reopened`, `synchronize`, `review_requested`, `edited`; not draft; `mergeable` not false; `yorha-operator` among requested reviewers; sender allow-list | `sks-review` |
 | `github-pr-land` | `pull_request_review` | review `submitted`; state `approved`, `commented`, or `changes_requested`; PR authored by `yorha-operator`; sender is not `yorha-operator`; reviewer association `COLLABORATOR`, `MEMBER`, or `OWNER` | `sks-land` |
-| `github-project` | `projects_v2_item` | action `edited` only (created carries no `changes` field); a pertinent board's `project_node_id` (Automata `PVT_kwDOEX1U4M4BoW9_`, Nishir `PVT_kwDOEX1U4M4BoW97`); `content_type` Issue; the board's Status field's `field_node_id` changed in `changes.field_value` (`PVTSSF_…zhm3c4U` on Automata, `PVTSSF_…zhm3c00` on Nishir); sender is `shikanime` | `sks-dev` |
+| `github-project` | `projects_v2_item` | action `edited` only (created carries no `changes` field); a pertinent board's `project_node_id` (Automata `PVT_kwDOEX1U4M4BoW9_`); `content_type` Issue; the board's Status field's `field_node_id` changed in `changes.field_value` (`PVTSSF_…zhm3c4U` on Automata); sender is `shikanime` | `sks-dev` |
 
 The `github-project` route is the prioritization stage between refine and
 implementation. Each issue's pertinent project is resolved live from its
@@ -84,21 +85,11 @@ member there — so its coverage is cron polling.
 
 ## Scheduled jobs
 
-Jobs live in VCS: `hermesHomeFiles."cron/jobs.json"` in the automata
-profile, all delivering locally to the Hermes log. Daily jobs sit on
-15-minute staggers from 00:45 through 02:30 guest time, inside the
-inference gateway's measured zero-deferral night window.
-
-| Job | Schedule | Skills | Scope and caps |
-|---|---|---|---|
-| `daily-docs-sync` | `45 0 * * *` | `sks-doc`, `sks-issue`, `sks-commit`, `sks-pr`, `sks-fastlane` | Recent org changes mirrored into the per-repo GitHub wikis, stalest first, at most 2 wiki syncs per run; then docs.shikanime.studio claims verified against manifests and live cluster state, drift filed in this repo. |
-| `weekly-fleet-efficiency-audit` | `0 1 * * 1` | `sks-issue` | Efficiency proposals from A2A peers; top 3 filed as issues in `shikanime-labs/manifests`; proposals only, no PRs. |
-| `daily-fleet-health-audit` | `15 1 * * *` | `sks-audit`, `sks-issue`, `sks-commit`, `sks-pr`, `sks-fastlane` | Every `sks-audit` surface over the whole fleet and all three orgs: security alerts, perimeter redteam, CI failures, firing alerts, Flux health, Kubernetes warning events; max 3 issues; never closes or edits what it audits. |
-| `daily-github-triage` | `30 1 * * *` | `sks-triage`, `sks-issue` | Triage across shikanime-labs, shikanime-studio, and cloud-pi-native. |
-| `daily-github-cleanup` | `45 1 * * *` | `sks-gc` | Cleanup sweep across the three orgs. |
-| `15m-github-notification-sweep` | `2,17,32,47 * * * *` | `sks-github-notif-sweep`, `sks-triage` | Unread notifications for shikanime-labs and shikanime-studio; the slots never coincide with the daily block. |
-| `daily-renovate-landing` | `30 2 * * *` | `sks-maintenance`, `sks-issue`, `sks-land` | Landing pass over open renovate PRs across the three orgs. |
-| `monthly-sdlc-efficiency-audit` | `0 3 1 * *` | `sks-audit`, `sks-issue` | Monthly SDLC efficiency audit over the `sks-audit` SDLC surface: census, untriaged scan, review and merge latency with bot rows split out, merged-PR residue, landing-gate stalls, stale branches; max 3 issues with measured baselines. |
+Jobs are runtime state on the automata host — `~/.hermes/cron/jobs.json`,
+operator-managed through the cron tool, not declared in machines VCS.
+All deliver locally to the Hermes log. The job set changes by editing
+runtime state, so this page documents the mechanism rather than
+enumerating jobs.
 
 The issue-filing jobs share one contract:
 
@@ -143,9 +134,11 @@ against the file at HEAD before reporting.
 
 ## Deployment
 
-Routes and jobs reach the fleet only through a containerdisk rebuild of
-the automata image; editing the live agent changes nothing. The
-`hermes-agent-events-env` sops template injects the webhook port and
+Webhook routes reach the fleet only through a containerdisk rebuild of
+the automata image; editing the live agent changes nothing for routes.
+Cron jobs are runtime state and take effect on save — the scheduler
+picks up `jobs.json` without a restart. The
+`hermes-agent-webhook-env` sops template injects the webhook port and
 secret into the service environment, and a rebuild restarts
 `hermes-agent.service` with the new declarations. Workstation jobs take
 effect on save — the local scheduler picks up `jobs.json` without a

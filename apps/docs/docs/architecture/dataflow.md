@@ -71,7 +71,7 @@ flowchart LR
   IDX["prowlarr<br/>indexer queries"]
   REQ["seerr / sonarr·radarr·whisparr<br/>request → search → grab"]
   IDX --> REQ
-  REQ --> QBT["qbittorrent<br/>downloads to /mnt/patchouli"]
+  REQ --> QBT["qbittorrent<br/>downloads to Longhorn PVC"]
   QBT -->|"import + rename"| ARR["*arr library<br/>Longhorn PVC"]
   XQ[xqbit cleanup<br/>reaps missing/errored] -.-> QBT
   BAQ[bazarr subtitles] -.-> ARR
