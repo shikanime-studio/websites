@@ -40,7 +40,7 @@ the `nishir` cluster:
 | App               | Purpose                                          |
 | ----------------- | ------------------------------------------------ |
 | `inference`       | mTLS inference gateway (Envoy AI Gateway)        |
-| `llama-cpp`       | llama.cpp embedding server (Qwen3-Embedding-8B)  |
+| `llama-cpp`       | llama.cpp embedding server (Qwen3-Embedding-4B)  |
 | `halogen-flash`   | Strix Halo LLM engine running qwen3.8-flash w4b — see [AI infrastructure](./ai-infrastructure) |
 | `honcho`          | Agent memory (`honcho-postgres`, `honcho-deriver`) |
 | `automata`        | Agent VM plane — see [Automation](../automation/hermes) |
