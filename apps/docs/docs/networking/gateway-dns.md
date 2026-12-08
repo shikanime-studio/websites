@@ -14,7 +14,7 @@ by the ACL repo.
 Live state: **40 Gateways**, 39 of them Programmed, and 104 HTTPRoutes.
 The `shikanime` namespace alone hosts 34 per-app gateways — authelia,
 forgejo, immich, jellyfin, the *arr stack, synapse, llama-cpp,
-inference, hermes-agent, honcho, and more — plus gateways for
+inference, honcho, and more — plus gateways for
 Grafana/VictoriaLogs, Longhorn, and Flux.
 
 ```mermaid
@@ -39,18 +39,18 @@ flowchart TB
   [AI infrastructure](../services/ai-infrastructure).
 - **external-dns** manages DNS records; **cert-manager +
   trust-manager** issue TLS for the gateway hostnames
-- The **tailscale-operator** component wires cluster services into the
-  tailnet; the standalone `tailscale-gateway` controller can also
-  expose Gateway API services onto the tailnet via Tailscale Serve
+- The **tailscale-operator** component (`ProxyClass`, `DNSConfig`,
+  `ts-*` proxy pods) wires cluster services into the tailnet — all
+  tailnet exposure runs through it
 
 ## ACL as the perimeter
 
 The ACL file is `policy.hujson` in `shikanime-labs/tailnet`. Push to
 main applies it via workload identity federation — no stored API keys.
 42 tags are in use: `tag:k8s-node`, `tag:server`, `tag:workstation`,
-and per-app tags like `tag:forgejo`, `tag:immich`. Nodes are tagged
-where they are provisioned, in machines/manifests, never by adding
-tagOwners.
+and per-app tags like `tag:forgejo`, `tag:immich`. The policy's
+`tagOwners` block (~40 entries, including `tag:k8s-node` and per-app
+tags owned by `tag:k8s-operator`) declares tag ownership.
 
 Known edges: machine → workstation links are denied, and the automata
 hub relays agent traffic. Matrix clients must use the tailnet name
