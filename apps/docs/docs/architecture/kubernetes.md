@@ -16,9 +16,6 @@ gatekeeper, longhorn, local-path-provisioner, victoria-metrics,
 victoria-logs, grafana-operator, kubevirt, node-feature-discovery,
 tailscale, trust-manager, and external-dns.
 
-`telsha` is the Darwin-side cluster tree. It uses overlay `tailnet` with
-component tailscale.
-
 Controllers/operators are `HelmRelease` resources under
 `infrastructure/<component>/base/hr.yaml`, reconciled by the
 `infrastructure-*` Flux Kustomizations. KubeVirt is the one
