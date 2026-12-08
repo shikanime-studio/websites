@@ -29,7 +29,7 @@ export async function runImageTask<K extends ImageTaskKind>(
   input: ImageWorkerTasks[K]["input"],
 ): Promise<ImageWorkerTasks[K]["output"]> {
   if (typeof Worker === "undefined") {
-    return (await handleImageRequest({ id: 0, kind, input } as never)) as
+    return (await handleImageRequest({ id: 0, kind, input })) as
       ImageWorkerTasks[K]["output"];
   }
   return workerClient().run(kind, input);

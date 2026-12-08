@@ -38,7 +38,7 @@ describe("handleImageRequest", () => {
     );
   });
 
-  it("returns the plain bytes for a non-RAW preview", async () => {
+  it("returns the source file itself for a non-RAW preview (no byte copy)", async () => {
     const file = exifFile();
     const output = await handleImageRequest({
       id: 2,
@@ -46,7 +46,7 @@ describe("handleImageRequest", () => {
       input: { file, mimeType: "image/tiff" },
     });
     expect(output).toMatchObject({ type: "image/tiff" });
-    expect((output as { bytes: ArrayBuffer }).bytes.byteLength).toBe(40);
+    expect((output as { blob: Blob }).blob).toBe(file);
   });
 });
 

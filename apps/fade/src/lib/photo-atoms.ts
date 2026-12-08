@@ -56,7 +56,7 @@ export const previewAtom = family((item: FileItem | null) =>
         }),
       );
       if (!preview) return null;
-      return new Blob([preview.bytes], { type: preview.type });
+      return "blob" in preview ? preview.blob : new Blob([preview.bytes], { type: preview.type });
     }).pipe(Effect.orElseSucceed(() => null)),
   ),
 );
