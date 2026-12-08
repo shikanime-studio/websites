@@ -34,8 +34,9 @@ flowchart LR
 ## Dashboards as code
 
 [`shikanime-labs/dashboards`](https://github.com/shikanime-labs/dashboards)
-holds raw Grafana JSON (currently `blackbox`, `blocky`,
-`halogen-flash`, `llama-cpp`). Conventions that keep the operator happy:
+holds raw Grafana JSON (currently `blackbox`, `blocky`, `comin`,
+`halogen-flash`, `honcho`, `inference`, `llama-cpp`, `power`,
+`security`). Conventions that keep the operator happy:
 
 - stable kebab-case `uid`. Tags include `shikanime` + topic tags.
 - `graphTooltip: 1` for crosshair sync, `editable: true`

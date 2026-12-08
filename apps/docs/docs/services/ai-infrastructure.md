@@ -44,7 +44,7 @@ flowchart TB
     HF -->|"port 8731 OpenAI schema<br/>session-affinity x-sks-session-id"| ENG
   end
   subgraph node["one Strix Halo node"]
-    ENG["engine container<br/>80Gi request<br/>vision tower enabled"]
+    ENG["engine container<br/>88Gi request<br/>vision tower enabled"]
     ENG -->|"w4b checkpoint<br/>~68 GiB locked"| RAM["128 GiB unified GTT"]
     RAM --> WEIGHTS["weights"]
     RAM --> KV["KV pool"]
@@ -70,7 +70,7 @@ flowchart TB
    `HALOGEN_VISION_TOWER=1`, so the qwen3.8-flash engine serves image
    inputs alongside text.
 3. **Weights lock** ~68 GiB of the node's unified memory from the w4b
-   checkpoint plus the KV pool reservation. The k8s memory request is 80 GiB
+   checkpoint plus the KV pool reservation. The k8s memory request is 88 GiB
    so the scheduler reserves practically the whole node. VPA was scoped
    to CPU only in #2711 — memory is pinned, not autoscaled. One engine
    per node: `podAntiAffinity` on `kubernetes.io/hostname` across the
