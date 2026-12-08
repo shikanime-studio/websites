@@ -43,7 +43,7 @@ flowchart TB
   OP -->|git push / jj| LAB & STD
   AG -->|PRs via gh| LAB & STD
   LAB -->|comin pull| FLAKE
-  FLAKE -->|activation| HOSTS["11 hosts"]
+  FLAKE -->|activation| HOSTS["10 hosts"]
   LAB -->|Flux reconcile| FLUX
   STD -->|main push| WORKERS
   CACHE -.->|substitution| FLAKE
@@ -53,7 +53,7 @@ flowchart TB
 
 | Layer         | Technology                          | Source of truth        |
 | ------------- | ----------------------------------- | ---------------------- |
-| Hardware      | 11 hosts, 3 arches                  | [Hardware fleet](./hardware) |
+| Hardware      | 10 hosts, 2 arches                  | [Hardware fleet](./hardware) |
 | Host config   | NixOS / nix-darwin + sops-nix       | [Nix fleet](./nix-fleet) |
 | Kubernetes    | RKE2 via knix, Flux GitOps          | [Kubernetes](./kubernetes) |
 | Ingress       | Envoy Gateway + Tailscale           | [Gateways](../networking/gateway-dns) |

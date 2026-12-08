@@ -24,7 +24,7 @@ The platform runs on ten hosts managed by the
 
 ```mermaid
 flowchart TB
-  subgraph cluster["RKE2 cluster nishir"]
+  subgraph cluster["nishir (one of two clusters)"]
     MAN[manash<br/>control-plane + etcd]
     ASH[ashira<br/>control-plane + etcd]
     NAL[nalsha<br/>control-plane + etcd]

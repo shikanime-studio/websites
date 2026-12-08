@@ -18,7 +18,8 @@ AI agents:
 - **Two GitHub orgs** — Studio for public web, Labs for infrastructure
 - **Eleven Nix-managed hosts** — x86 minis, Raspberry Pis, two Strix Halo
   inference nodes, a laptop, a Mac, one KubeVirt VM
-- **One RKE2 cluster** (`nishir`) declaratively managed by Flux from Git
+- **Two RKE2 clusters** — `nishir` on the fleet and `shana` on Hetzner —
+  declaratively managed by Flux from Git
 - **Dozens of self-hosted services** — media, identity, git forge, Matrix,
   local LLM inference
 - **An agent mesh** — Hermes Agent instances on every host, peered over
