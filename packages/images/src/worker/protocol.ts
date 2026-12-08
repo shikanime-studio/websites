@@ -8,7 +8,7 @@ export interface ImageWorkerTasks {
   };
   preview: {
     input: { file: File; mimeType: string | undefined };
-    output: { bytes: ArrayBuffer; type: string } | null;
+    output: { bytes: ArrayBuffer; type: string } | { blob: Blob; type: string } | null;
   };
 }
 

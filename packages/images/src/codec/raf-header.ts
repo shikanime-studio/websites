@@ -34,11 +34,7 @@ export function analyzeRafHeader(view: DataView): Analysis {
     ["cfaLength", headerField("cfaLength", CfaLength)],
   ]);
 
-  const start = (id: string): number => {
-    const field = fields.get(id);
-    return field ? view.getUint32(field.offset, false) : 0;
-  };
-  const size = (id: string): number => {
+  const u32 = (id: string): number => {
     const field = fields.get(id);
     return field ? view.getUint32(field.offset, false) : 0;
   };
@@ -51,20 +47,20 @@ export function analyzeRafHeader(view: DataView): Analysis {
     segments: [
       {
         id: "jpeg",
-        start: start("jpegImageOffset"),
-        length: size("jpegImageLength"),
+        start: u32("jpegImageOffset"),
+        length: u32("jpegImageLength"),
         lengthField: "jpegImageLength",
       },
       {
         id: "cfaHeader",
-        start: start("cfaHeaderOffset"),
-        length: size("cfaHeaderLength"),
+        start: u32("cfaHeaderOffset"),
+        length: u32("cfaHeaderLength"),
         lengthField: "cfaHeaderLength",
       },
       {
         id: "cfa",
-        start: start("cfaOffset"),
-        length: size("cfaLength"),
+        start: u32("cfaOffset"),
+        length: u32("cfaLength"),
         lengthField: "cfaLength",
       },
     ],

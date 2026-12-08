@@ -3,11 +3,15 @@ import { RafDataView } from "./raf";
 
 /**
  * The bytes the viewer can actually draw: a RAW sidecar resolves to its
- * embedded JPEG, everything else is already viewable.
+ * embedded JPEG, everything else is already viewable. A viewable source comes
+ * back as its own Blob — a Blob crosses postMessage by reference, so no byte
+ * copy; only the extracted RAF JPEG is materialized (and transferable).
  */
 export async function readPreview(
   source: ImageSource,
-): Promise<{ bytes: ArrayBuffer; type: string } | null> {
+): Promise<
+  { bytes: ArrayBuffer; type: string } | { blob: Blob; type: string } | null
+> {
   const file = await source.getFile();
   if (source.mimeType === "image/x-fujifilm-raf") {
     const buffer = await file.arrayBuffer();
@@ -23,5 +27,5 @@ export async function readPreview(
       type: "image/jpeg",
     };
   }
-  return { bytes: await file.arrayBuffer(), type: file.type };
+  return { blob: file, type: file.type };
 }

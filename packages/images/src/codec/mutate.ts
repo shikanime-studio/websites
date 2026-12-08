@@ -1,6 +1,6 @@
 import type { Analysis, Endian, Field } from "./analysis";
 import { Data } from "effect";
-import { fieldWidth } from "./analysis";
+import { fieldWidth, validate } from "./analysis";
 
 /**
  * A value change the UI asks for; it never carries bytes.
@@ -51,6 +51,8 @@ export type Plan = Data.TaggedEnum<{
   kindMismatch: { readonly id: string; readonly expected: Field["kind"]; readonly got: "number" | "ascii" };
   /** The value is longer than the bytes reserved for it: relocate, never truncate. */
   needsRelocation: { readonly id: string; readonly required: number };
+  /** The descriptor itself is unsound (validate() found problems): refuse before any write. */
+  invalidAnalysis: { readonly problems: readonly string[] };
 }>;
 
 // eslint-disable-next-line ts/no-redeclare
@@ -107,6 +109,9 @@ function encodeAscii(value: string, reserved: number): Uint8Array | null {
  * plan) trivially testable.
  */
 export function plan(analysis: Analysis, mutation: Mutation): Plan {
+  const problems = validate(analysis);
+  if (problems.length > 0) return Plan.invalidAnalysis({ problems });
+
   const field = analysis.fields.get(mutation.id);
   if (!field) return Plan.unknownField({ id: mutation.id });
 

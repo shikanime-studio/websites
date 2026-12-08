@@ -166,6 +166,48 @@ describe("plan — kind mismatch", () => {
   });
 });
 
+describe("plan — invalid descriptor", () => {
+  it("refuses to plan against an unsound descriptor", () => {
+    const { analysis } = descriptor("u32");
+    const unsound: Analysis = {
+      ...analysis,
+      fields: new Map([
+        ...analysis.fields,
+        ["bad", {
+          id: "bad",
+          kind: "u32",
+          offset: 0,
+          reserved: 4,
+          endian: "be" as const,
+          segment: "missing",
+        }],
+      ]),
+    };
+    const planned = plan(unsound, { _tag: "number", id: "v", value: 7 });
+    expect(planned._tag).toBe("invalidAnalysis");
+    if (planned._tag !== "invalidAnalysis") return;
+    expect(planned.problems.join("\n")).toContain("unknown segment missing");
+  });
+
+  it("refuses a field that claims a segment it does not lie inside", () => {
+    const { analysis } = descriptor("u32");
+    const base = analysis.fields.get("v");
+    if (!base) throw new Error("fixture missing");
+    const unsound: Analysis = {
+      ...analysis,
+      fields: new Map([
+        ...analysis.fields,
+        ["v", { ...base, segment: "seg" }],
+      ]),
+      segments: [{ id: "seg", start: 8, length: 4 }],
+    };
+    const planned = plan(unsound, { _tag: "number", id: "v", value: 7 });
+    expect(planned._tag).toBe("invalidAnalysis");
+    if (planned._tag !== "invalidAnalysis") return;
+    expect(planned.problems.join("\n")).toContain("outside segment seg");
+  });
+});
+
 describe("apply — atomicity", () => {
   it("writes nothing when a later write is out of range", () => {
     const { analysis, view } = descriptor("u8", "be", 1);

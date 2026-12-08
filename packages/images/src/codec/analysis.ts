@@ -71,11 +71,19 @@ export function validate(analysis: Analysis): readonly string[] {
     if (width > 0 && field.reserved < width) {
       problems.push(`field ${field.id}: reserved ${field.reserved} < width ${width}`);
     }
-    if (
-      field.segment
-      && !analysis.segments.some((segment) => segment.id === field.segment)
-    ) {
+    const segment = field.segment
+      ? analysis.segments.find((s) => s.id === field.segment)
+      : undefined;
+    if (field.segment && !segment) {
       problems.push(`field ${field.id}: unknown segment ${field.segment}`);
+    } else if (
+      segment
+      && (field.offset < segment.start
+        || field.offset + field.reserved > segment.start + segment.length)
+    ) {
+      problems.push(
+        `field ${field.id}: [${field.offset}, ${field.offset + field.reserved}) outside segment ${segment.id} [${segment.start}, ${segment.start + segment.length})`,
+      );
     }
     if (field.offset < 0 || field.offset + field.reserved > analysis.byteLength) {
       problems.push(

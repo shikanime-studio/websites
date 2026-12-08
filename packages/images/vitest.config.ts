@@ -5,8 +5,8 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
-      // Tests, declarations and WGSL sources are not executable TypeScript.
-      exclude: ["src/**/*.test.ts", "src/**/*.d.ts", "src/shaders/**"],
+      // Tests and declarations are not executable TypeScript.
+      exclude: ["src/**/*.test.ts", "src/**/*.d.ts"],
       reporter: ["text"],
     },
   },
