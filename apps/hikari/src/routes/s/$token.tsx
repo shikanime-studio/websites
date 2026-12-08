@@ -1,8 +1,8 @@
+import type { SharedCommissionType } from "../../rpc/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
-import { useAtomValue } from "@effect/atom-react";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { Effect } from "effect";
 import { isFailure, isInitial } from "effect/reactivity/AsyncResult";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -14,26 +14,26 @@ import {
   MapPin,
   Users,
 } from "../../components/icons";
-import { joinByInvite } from "../../lib/api";
 import { sessionAtom } from "../../lib/atoms";
 import { authClient } from "../../lib/auth-client";
 import { isInviteToken, ROLE_LABELS } from "../../lib/cast";
 import { SITE } from "../../lib/config";
-import { getSharedCommission, joinSharedCommission } from "../../lib/server";
 import {
   formatShootingDate,
   progressStages,
   shareCalendarUrl,
   shootingInstant,
 } from "../../lib/sharing";
+import { Client, getSharedCommission } from "../../rpc/client";
 
 export const Route = createFileRoute("/s/$token")({
   validateSearch: (search: { invite?: unknown }): { invite?: string } => {
-    const invite = typeof search.invite === "string" ? search.invite.trim() : "";
+    const invite =
+      typeof search.invite === "string" ? search.invite.trim() : "";
     return isInviteToken(invite) ? { invite } : {};
   },
   loader: async ({ params }) => {
-    const recap = await getSharedCommission({ data: params.token });
+    const recap = await getSharedCommission(params.token);
     if (!recap) {
       throw notFound();
     }
@@ -71,7 +71,10 @@ function SharedShootPage() {
         location: recap.locationName || recap.locationQuery,
         shootingDate: recap.shootingDate,
         timeZone: recap.timezone,
-        invitees,
+        invitees: invitees.map((invitee) => ({
+          name: invitee.name,
+          email: invitee.email,
+        })),
         url: shareUrl,
       })
     : null;
@@ -235,7 +238,8 @@ function SharedShootPage() {
                   .map((character) =>
                     character.series
                       ? `${character.name} (${character.series})`
-                      : character.name)
+                      : character.name,
+                  )
                   .join(", ")}
               </p>
             ) : null}
@@ -329,11 +333,14 @@ function StatusPill({ status }: { status: string }) {
   );
 }
 
-function JoinControls({
-  recap,
-}: {
-  recap: Awaited<ReturnType<typeof getSharedCommission>> & {};
-}) {
+function JoinControls({ recap }: { recap: SharedCommissionType }) {
+  const joinByInvite = useAtomSet(Client.mutation("joinByInvite"), {
+    mode: "promise",
+  });
+  const joinSharedCommission = useAtomSet(
+    Client.mutation("joinSharedCommission"),
+    { mode: "promise" },
+  );
   const { invite } = Route.useSearch();
   const session = useAtomValue(sessionAtom);
   const user = isInitial(session) || isFailure(session) ? null : session.value;
@@ -391,17 +398,19 @@ function JoinControls({
           joining
             ? "Joining…"
             : failed
-            ? "Try again"
-            : invite
-            ? "Accept invitation"
-            : "Join the shoot"
+              ? "Try again"
+              : invite
+                ? "Accept invitation"
+                : "Join the shoot"
         }
         onClick={() => {
           setJoining(true);
           setFailed(false);
           const request = invite
-            ? Effect.runPromise(joinByInvite(recap.shareToken, invite))
-            : joinSharedCommission({ data: recap.shareToken });
+            ? joinByInvite({
+                payload: { shareToken: recap.shareToken, inviteToken: invite },
+              })
+            : joinSharedCommission({ payload: { token: recap.shareToken } });
           void request
             .then(() => {
               window.location.href = `/s/${recap.shareToken}`;
@@ -441,15 +450,9 @@ function timeAgo(iso: string): string {
 }
 
 /** On-shoot location sharing: opt-in, visible to everyone with the link. */
-function LocationSharingCard({
-  recap,
-}: {
-  recap: Awaited<ReturnType<typeof getSharedCommission>> & {};
-}) {
+function LocationSharingCard({ recap }: { recap: SharedCommissionType }) {
   const session = useAtomValue(sessionAtom);
-  const user = isInitial(session) || isFailure(session)
-    ? null
-    : session.value;
+  const user = isInitial(session) || isFailure(session) ? null : session.value;
   const [sharing, setSharing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [locations, setLocations] = useState<SharedLocation[] | null>(null);
@@ -460,7 +463,9 @@ function LocationSharingCard({
     const load = () => {
       fetch(`/api/share/${recap.shareToken}/location`)
         .then(async (response) =>
-          response.ok ? ((await response.json()) as { locations: SharedLocation[] }) : { locations: [] },
+          response.ok
+            ? ((await response.json()) as { locations: SharedLocation[] })
+            : { locations: [] },
         )
         .then((body) => {
           if (!cancelled) setLocations(body.locations);
@@ -528,9 +533,8 @@ function LocationSharingCard({
     });
     setLocations(
       (current) =>
-        current?.filter(
-          (item) => !user || item.name !== (user?.name ?? ""),
-        ) ?? [],
+        current?.filter((item) => !user || item.name !== (user?.name ?? "")) ??
+        [],
     );
   }
 
@@ -572,9 +576,7 @@ function LocationSharingCard({
               variant="ghost"
             />
           ) : null}
-          {error ? (
-            <p className="text-ink-faint text-[11px]">{error}</p>
-          ) : null}
+          {error ? <p className="text-ink-faint text-[11px]">{error}</p> : null}
         </div>
       ) : user ? null : (
         <p className="text-ink-soft mt-3 text-[11.5px]">
@@ -590,7 +592,10 @@ function LocationSharingCard({
               <MapPin size={13} className="text-secondary shrink-0" />
               <span className="text-ink min-w-0 flex-1 truncate text-[12.5px]">
                 {item.name}
-                <span className="text-ink-faint"> · {timeAgo(item.updatedAt)}</span>
+                <span className="text-ink-faint">
+                  {" "}
+                  · {timeAgo(item.updatedAt)}
+                </span>
               </span>
               <a
                 className="text-ink-soft hover:text-ink text-[11px] underline"

@@ -1,4 +1,4 @@
-import type {CommissionStatus} from "../lib/hikari";
+import type { CommissionStatus } from "../lib/hikari";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
@@ -13,7 +13,7 @@ import { Camera, HikariMark, Plus } from "../components/icons";
 import { LandingPage } from "../components/landing/LandingPage";
 
 import { commissionsAtom, sessionAtom } from "../lib/atoms";
-import { COMMISSION_STATUSES  } from "../lib/hikari";
+import { COMMISSION_STATUSES } from "../lib/hikari";
 
 export const Route = createFileRoute("/")({
   component: () => (
@@ -113,9 +113,7 @@ function CommissionsDashboard() {
           <h1 className="hk-display text-[clamp(2rem,4vw,2.85rem)]">
             {t("home.title")}
           </h1>
-          <p className="text-ink-soft mt-2 text-[14px]">
-            {t("home.subtitle")}
-          </p>
+          <p className="text-ink-soft mt-2 text-[14px]">{t("home.subtitle")}</p>
         </div>
         <Button
           icon={<Plus />}
@@ -182,7 +180,10 @@ function CommissionsDashboard() {
             icon={
               <span
                 className="flex size-14 items-center justify-center rounded-full"
-                style={{ background: "var(--hk-accent-soft)", color: "var(--hk-accent-ink)" }}
+                style={{
+                  background: "var(--hk-accent-soft)",
+                  color: "var(--hk-accent-ink)",
+                }}
               >
                 <Camera size={24} />
               </span>

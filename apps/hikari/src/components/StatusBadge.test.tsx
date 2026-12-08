@@ -7,10 +7,7 @@ import { StatusBadge } from "./StatusBadge";
 describe("status badge", () => {
   it("shows the human label for the commission stage", () => {
     render(
-      <InternationalizationProvider
-        locale="en"
-        messages={{ en: CATALOGS.en }}
-      >
+      <InternationalizationProvider locale="en" messages={{ en: CATALOGS.en }}>
         <StatusBadge status="delivered" />
       </InternationalizationProvider>,
     );

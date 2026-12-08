@@ -42,7 +42,9 @@ export interface CharacterEntry {
 }
 
 /** "Hu Tao — Genshin Impact" typed by hand still becomes a usable pair. */
-export function normalizeCharacters(entries: CharacterEntry[]): CharacterEntry[] {
+export function normalizeCharacters(
+  entries: CharacterEntry[],
+): CharacterEntry[] {
   const seen = new Set<string>();
   const out: CharacterEntry[] = [];
   for (const entry of entries) {

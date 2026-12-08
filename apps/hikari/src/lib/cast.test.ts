@@ -78,10 +78,12 @@ describe("invitation links", () => {
 
   it("refuses revoked and expired links but accepts open ones", () => {
     const now = new Date("2026-10-26T12:00:00Z");
-    expect(isInviteUsable({ revokedAt: null, expiresAt: null }, now)).toBe(true);
-    expect(
-      isInviteUsable({ revokedAt: now, expiresAt: null }, now),
-    ).toBe(false);
+    expect(isInviteUsable({ revokedAt: null, expiresAt: null }, now)).toBe(
+      true,
+    );
+    expect(isInviteUsable({ revokedAt: now, expiresAt: null }, now)).toBe(
+      false,
+    );
     expect(
       isInviteUsable(
         { revokedAt: null, expiresAt: new Date("2026-10-25T12:00:00Z") },

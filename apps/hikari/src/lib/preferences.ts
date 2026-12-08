@@ -1,21 +1,17 @@
-import type {AsyncResult} from "effect/reactivity/AsyncResult";
+import type { AsyncResult } from "effect/reactivity/AsyncResult";
+import type { UserPreferencesRowType } from "../rpc/contract";
 import type { Locale } from "../schema";
-import type {UserPreferencesResponse} from "./api";
-import { Effect, Schema } from "effect";
-import {  isSuccess } from "effect/reactivity/AsyncResult";
-import { make } from "effect/reactivity/Atom";
-import {
-  ApiError,
-  fetchUserPreferences,
-  saveUserPreferences
-  
-} from "./api";
+import { Schema } from "effect";
+import { isSuccess } from "effect/reactivity/AsyncResult";
+import { Client, setUserPreferences } from "../rpc/client";
 
 const STORAGE_KEY = "hikari:lang";
 
 const StoredLanguage = Schema.Literals(["en", "fr", "ja"] as const);
 
 const decodeLocale = Schema.decodeUnknownOption(StoredLanguage);
+
+export type UserPreferencesResponse = UserPreferencesRowType | null;
 
 /** Priority chain: account > browser (localStorage) > system (navigator). */
 export interface Preferences {
@@ -42,19 +38,14 @@ function browserLocale(): Locale | undefined {
   return decoded._tag === "Some" ? decoded.value : undefined;
 }
 
-const loadAccount: Effect.Effect<UserPreferencesResponse | null, never> =
-  Effect.catchIf(
-    fetchUserPreferences,
-    (error): error is ApiError => error instanceof ApiError,
-    () => Effect.succeed(null),
-  );
-
 /** Global preferences state; the account slice is unknown while loading. */
-export const preferencesAtom = make(loadAccount);
+export const preferencesAtom = Client.query("getUserPreferences", undefined, {
+  reactivityKeys: ["preferences"],
+});
 
 /** Unwraps the atom's AsyncResult once settled; undefined while loading/failed. */
 export function accountPreferences(
-  result: AsyncResult<UserPreferencesResponse | undefined, ApiError>,
+  result: AsyncResult<UserPreferencesResponse | undefined, unknown>,
 ): Preferences | undefined {
   if (!isSuccess(result)) {
     return undefined;
@@ -67,9 +58,7 @@ export function accountPreferences(
     return { accountLocale: null };
   }
   const decoded = decodeLocale(prefs.locale);
-  return decoded._tag === "Some"
-    ? { accountLocale: decoded.value }
-    : undefined;
+  return decoded._tag === "Some" ? { accountLocale: decoded.value } : undefined;
 }
 
 /** Current locale resolved from the global state. */
@@ -80,9 +69,7 @@ export function resolveLocale(prefs: Preferences): Locale {
 /** Persist a locale change to every store the user has. */
 export function saveLocale(next: Locale): void {
   window.localStorage.setItem(STORAGE_KEY, next);
-  void Effect.runPromise(
-    Effect.as(saveUserPreferences({ locale: next }), undefined),
-  ).catch(() => {});
+  void setUserPreferences(next).catch(() => {});
 }
 
 let activeLocale: Locale = "en";
