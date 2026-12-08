@@ -1,19 +1,20 @@
-import type { ExifDataView, ExifTagEntry } from "./exif";
 import type { FileItem } from "./fs";
+import {
+  computeHistogram,
+  createRawImageDataView,
+  DimensionsTagId,
+  renderThumbnail,
+} from "@shikanime-studio/images";
 import { Effect } from "effect";
 import { family, make } from "effect/reactivity/Atom";
-import { scanDirectory } from "./fs";
+import { imageSource, scanDirectory } from "./fs";
 import { gpuDeviceAtom } from "./gpu-graph";
-import { computeHistogram } from "./histogram";
-import { createImageDataView } from "./img";
+import { runImageTask } from "./image-worker";
 import {
   histogramComputePipelineAtom,
   histogramNormalizePipelineAtom,
   thumbnailPipelineAtom,
 } from "./pipelines";
-import { DimensionsTagId, RafDataView } from "./raf";
-import { createRawImageDataView } from "./raw";
-import { renderThumbnail } from "./thumbnail";
 
 /**
  * Derived resources, one atom per key.
@@ -22,7 +23,9 @@ import { renderThumbnail } from "./thumbnail";
  * dropped once nothing references it (WeakRef + FinalizationRegistry), so a
  * re-render reuses the running query instead of restarting it, and a closed
  * directory can be collected. A load that fails resolves to `null`: a broken
- * preview hides one thumbnail, it does not fail the editor.
+ * preview hides one thumbnail, it does not fail the editor. The atoms own
+ * when a resource is built; the image package (via the worker where the
+ * codec is involved) owns how.
  */
 
 const settledNull = Effect.succeed(null);
@@ -32,8 +35,8 @@ export const fileAtom = family((item: FileItem | null) =>
   make(
     item
       ? Effect.tryPromise(() => item.handle.getFile()).pipe(
-        Effect.orElseSucceed(() => null),
-      )
+          Effect.orElseSucceed(() => null),
+        )
       : settledNull,
   ),
 );
@@ -45,17 +48,15 @@ export const previewAtom = family((item: FileItem | null) =>
       const file = yield* get.result(fileAtom(item));
       if (!file) return null;
 
-      if (item?.mimeType === "image/x-fujifilm-raf") {
-        const buffer = yield* Effect.tryPromise(() => file.arrayBuffer());
-        const view = new RafDataView(buffer);
-        const jpgView = view.getJpegImage();
-        if (!jpgView) return null;
-        return new Blob([jpgView as unknown as BlobPart], {
-          type: "image/jpeg",
-        });
-      }
-
-      return file;
+      // The codec runs in the worker; this thread only wraps the bytes.
+      const preview = yield* Effect.tryPromise(() =>
+        runImageTask("preview", {
+          file,
+          mimeType: item?.mimeType,
+        }),
+      );
+      if (!preview) return null;
+      return "blob" in preview ? preview.blob : new Blob([preview.bytes], { type: preview.type });
     }).pipe(Effect.orElseSucceed(() => null)),
   ),
 );
@@ -65,24 +66,11 @@ export const exifAtom = family((item: FileItem | null) =>
   make(
     item
       ? Effect.gen(function* () {
-        const view = yield* Effect.tryPromise(() => createImageDataView(item));
-        if (!view) return null;
-
-        let exifView: ExifDataView<ArrayBufferLike> | null = null;
-        if (view instanceof RafDataView) {
-          const jpeg = view.getJpegImage();
-          if (jpeg) {
-            exifView = jpeg.getExif();
-          }
-        } else {
-          exifView = view.getExif();
-        }
-
-        return exifView ? exifView.getTagEntries() : null;
-      }).pipe(
-        Effect.orElseSucceed(() => null),
-        Effect.map((entries) => entries as ExifTagEntry[] | null),
-      )
+          const file = yield* Effect.tryPromise(() => item.handle.getFile());
+          return yield* Effect.tryPromise(() =>
+            runImageTask("exif", { file, mimeType: item.mimeType }),
+          );
+        }).pipe(Effect.orElseSucceed(() => null))
       : settledNull,
   ),
 );
@@ -92,28 +80,28 @@ export const rawImageAtom = family((item: FileItem | null) =>
   make(
     item
       ? Effect.gen(function* () {
-        const view = yield* Effect.tryPromise(() =>
-          createRawImageDataView(item),
-        );
-        if (!view) return null;
+          const view = yield* Effect.tryPromise(() =>
+            createRawImageDataView(imageSource(item)),
+          );
+          if (!view) return null;
 
-        const data = view.getCfa();
-        if (!data) return null;
-        const header = view.getCfaHeader();
-        if (!header) return null;
-        const tags = header.getTagEntries();
-        const dimEntry = tags.find(
-          (tag) => tag.tagId === (DimensionsTagId as number),
-        );
+          const data = view.getCfa();
+          if (!data) return null;
+          const header = view.getCfaHeader();
+          if (!header) return null;
+          const tags = header.getTagEntries();
+          const dimEntry = tags.find(
+            (tag) => tag.tagId === (DimensionsTagId as number),
+          );
 
-        let width = 0;
-        let height = 0;
-        if (dimEntry && Array.isArray(dimEntry.value)) {
-          [height, width] = dimEntry.value as [number, number];
-        }
+          let width = 0;
+          let height = 0;
+          if (dimEntry && Array.isArray(dimEntry.value)) {
+            [height, width] = dimEntry.value as [number, number];
+          }
 
-        return { width, height, data };
-      }).pipe(Effect.orElseSucceed(() => null))
+          return { width, height, data };
+        }).pipe(Effect.orElseSucceed(() => null))
       : settledNull,
   ),
 );
@@ -149,7 +137,7 @@ const thumbnailAtoms = family((item: FileItem | null) =>
             device,
             pipeline,
             blob,
-            fileItem: item,
+            mimeType: item?.mimeType,
             width,
             height,
             quality,
@@ -201,8 +189,8 @@ export const galleryAtom = family((handle: FileSystemDirectoryHandle | null) =>
   make(
     handle
       ? Effect.tryPromise(() => scanDirectory(handle)).pipe(
-        Effect.orElseSucceed(() => []),
-      )
+          Effect.orElseSucceed(() => []),
+        )
       : Effect.succeed([] as Array<FileItem>),
   ),
 );
