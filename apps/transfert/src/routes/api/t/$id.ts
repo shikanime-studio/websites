@@ -3,7 +3,7 @@ import { env } from "cloudflare:workers";
 import { eq, sql } from "drizzle-orm";
 import { createAuth } from "../../../lib/auth";
 import { createD1Database } from "../../../lib/db";
-import { contentTypeFor, isImagePath } from "../../../lib/transfert";
+import { contentTypeFor, isImagePath, MAX_UPLOAD_SIZE } from "../../../lib/transfert";
 import { transfers } from "../../../schema";
 
 /** File-body store endpoint. Metadata rides the RPC; bytes ride this route. */
@@ -27,10 +27,16 @@ export const Route = createFileRoute("/api/t/$id")({
         if (!row || row.expiresAt.getTime() < Date.now()) {
           return new Response("not found", { status: 404 });
         }
+        if (row.userId !== session.user.id) {
+          return new Response("forbidden", { status: 403 });
+        }
         const form = await request.formData();
         const file = form.get("file");
         if (!(file instanceof File)) {
           return new Response("missing file", { status: 400 });
+        }
+        if (file.size > MAX_UPLOAD_SIZE || file.size !== row.size) {
+          return new Response("payload too large", { status: 413 });
         }
         await env.BUCKET.put(row.id, file, {
           httpMetadata: { contentType: contentTypeFor(row.filename) },

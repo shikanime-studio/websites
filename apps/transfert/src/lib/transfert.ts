@@ -16,7 +16,6 @@ const IMAGE_EXTENSIONS = new Set([
   "gif",
   "webp",
   "avif",
-  "svg",
   "bmp",
   "ico",
 ]);
@@ -55,7 +54,7 @@ export function contentTypeFor(filename: string): string {
 
 export const TRANSFER_ID_LENGTH = 20;
 
-/** Transfer id: URL-safe base64url, crypto-random. */
+/** Transfer id: URL-safe base36, crypto-random. */
 export function newTransferId(random: () => Uint8Array): string {
   const bytes = random();
   let out = "";

@@ -1,4 +1,5 @@
 import type { SessionUser, TransferRow } from "./contract";
+import { env } from "cloudflare:workers";
 import { and, eq, gt, lt, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { HttpServerRequest } from "effect/http";
@@ -26,6 +27,7 @@ async function sessionUser(headers: Headers): Promise<SessionUser | null> {
     return null;
   }
   return {
+    id: session.user.id,
     name: session.user.name,
     email: session.user.email,
     image: session.user.image ?? null,
@@ -41,8 +43,8 @@ function requireUser(headers: Headers): Promise<SessionUser> {
   });
 }
 
-const liveRows = (email: string) =>
-  and(eq(transfers.userId, email), gt(transfers.expiresAt, new Date()));
+const liveRows = (userId: string) =>
+  and(eq(transfers.userId, userId), gt(transfers.expiresAt, new Date()));
 
 const toInternalServerError = () => new HttpApiError.InternalServerError();
 
@@ -71,15 +73,20 @@ export const TransfertHandlers = HttpApiBuilder.group(
             }
             const db = createD1Database();
             // Expired rows would still count against the quota sum below.
-            await db
+            // Delete their blobs too, or the bucket grows forever.
+            const expired = await db
               .delete(transfers)
-              .where(lt(transfers.expiresAt, new Date()));
+              .where(lt(transfers.expiresAt, new Date()))
+              .returning({ id: transfers.id });
+            for (const row of expired) {
+              await env.BUCKET.delete(row.id);
+            }
             const [used] = await db
               .select({
                 total: sql<number>`coalesce(sum(${transfers.size}), 0)`,
               })
               .from(transfers)
-              .where(liveRows(user.email));
+              .where(liveRows(user.id));
             if ((used?.total ?? 0) + parsed.data.size > USER_QUOTA_BYTES) {
               throw new Error(
                 "Your quota is full. Wait for transfers to expire.",
@@ -93,7 +100,7 @@ export const TransfertHandlers = HttpApiBuilder.group(
               id,
               filename: parsed.data.filename,
               size: parsed.data.size,
-              userId: user.email,
+              userId: user.id,
               createdAt: now,
               expiresAt: expiryDate(now),
             });
@@ -133,7 +140,7 @@ export const TransfertHandlers = HttpApiBuilder.group(
                 expiresAt: transfers.expiresAt,
               })
               .from(transfers)
-              .where(liveRows(user.email));
+              .where(liveRows(user.id));
             const mapped: Array<TransferRow> = rows.map((row) => ({
               id: row.id,
               filename: row.filename,
@@ -154,7 +161,7 @@ export const TransfertHandlers = HttpApiBuilder.group(
             await db
               .update(transfers)
               .set({ downloadSeen: sql`${transfers.downloads}` })
-              .where(eq(transfers.userId, user.email));
+              .where(eq(transfers.userId, user.id));
           }),
         ).pipe(Effect.mapError(toInternalServerError)),
       ),

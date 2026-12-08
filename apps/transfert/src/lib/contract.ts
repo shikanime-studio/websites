@@ -7,6 +7,7 @@ import {
 } from "effect/http-api";
 
 export interface SessionUser {
+  id: string;
   name: string;
   email: string;
   image: string | null;
@@ -24,6 +25,7 @@ export interface TransferRow {
 export class GetSession extends HttpApiEndpoint.get("getSession", "/session", {
   success: Schema.NullOr(
     Schema.Struct({
+      id: Schema.String,
       name: Schema.String,
       email: Schema.String,
       image: Schema.NullOr(Schema.String),
