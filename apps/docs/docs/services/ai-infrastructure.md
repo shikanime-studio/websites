@@ -26,7 +26,7 @@ The 8060S and the CPU share one 128 GiB GTT pool, so "VRAM" is a
 policy decision, not a hardware boundary. A model that fits RAM can be
 served. Anything else must be quantized or routed elsewhere.
 
-## Serving path — live shape, Oct 2026
+## Serving path — live shape, Dec 2026
 
 ```mermaid
 flowchart TB
@@ -38,7 +38,7 @@ flowchart TB
     AIR -->|"header x-ai-eg-model"| SEL["model → backend<br/>selection + failover"]
   end
   SEL --> HF
-  SEL -->|"fallback tier"| REM["nous · openrouter · z-ai"]
+  SEL -->|"fallback tier"| REM["nous · openrouter · remote providers"]
   subgraph hfp["apps/halogen-flash — LLM plane"]
     HF["halogen-flash-0/1<br/>peonist halogen-flash-server"]
     HF -->|"port 8731 OpenAI schema<br/>session-affinity x-sks-session-id"| ENG
@@ -54,7 +54,7 @@ flowchart TB
   SEL --> LC
   subgraph emp["apps/llama-cpp — embeddings"]
     LC["llama-cpp-0<br/>llama-server"]
-    LC -->|"Qwen3-Embedding-8B Q6_K<br/>n-gpu-layers 999"| RAM
+    LC -->|"Qwen3-Embedding-4B Q6_K<br/>n-gpu-layers 999"| RAM
   end
 ```
 
@@ -114,9 +114,9 @@ route for `qwen/qwen3.8-flash` points at halogen with nous/openrouter as
 fallback tiers.
 
 The **llama-cpp residual role, Oct 12 in #2875** scaled it to one
-replica, embeddings only (`qwen/qwen3-embedding-8b`, Q6_K,
-`n-gpu-layers 999` = fully offloaded to the iGPU). LLM serving is
-halogen's job now.
+replica, embeddings only. #3117 shrank the model to
+`qwen/qwen3-embedding-4b` (Q6_K, `n-gpu-layers 999` = fully offloaded
+to the iGPU) on Oct 23. LLM serving is halogen's job now.
 
 The lesson the platform took: on unified-memory APUs the bottleneck is
 prefill bandwidth, not weight capacity — an engine built for the memory
@@ -130,15 +130,25 @@ model beats clustering general-purpose servers.
 keys are NOT client credentials — they 401. TLS client-cert validation
 is configured on the EnvoyProxy listener plane.
 
-`AIGatewayRoute default` maps the `x-ai-eg-model` header to a backend
-chain, each with `modelNameOverride`:
+`AIGatewayRoute` is a multidoc of seven routes: the single route hit
+the 15-rule cap, so #3564 split it per provider and #3565 folded the
+pieces back into one file. The gateway runs the Envoy ai-gateway Helm
+chart at 1.3.0 (#3556). Each rule maps the `x-ai-eg-model` header to a
+backend chain, each with `modelNameOverride`:
 
-- `qwen/qwen3.8-flash` → halogen at priority p0 → nous → openrouter
-- `z-ai/glm-5.3-flash` → z-ai-openai → nous
-- `qwen/qwen3-embedding-8b` → llama-cpp → nous → openrouter
+- `default` — catch-all `.*` → nous → openrouter
+- `mistral` — `mistralai/mistral-large` → mistral → nous → openrouter
+- `qwen` — `qwen3.8-flash` → halogen-flash → nous → openrouter;
+  `qwen3-embedding-4b` → llama-cpp → nous → openrouter; plus
+  `qwen3.6-35b-a3b` and `qwen3.8-27b` on the remote tiers
+- `z-ai` — `glm-5.3-flash` and `glm-5.4` → z-ai-openai → nous →
+  openrouter
+- `google` — four `gemini-4-*` variants → google → nous → openrouter
+- `openai` — four `gpt-6*` variants → openai → nous → openrouter
+- `deepseek` — three `deepseek-*` variants → deepseek → nous →
+  openrouter
 
-A catch-all `.*` route and further model routes for mistral and glm-5.3
-exist — read `aigatewayroute.yaml` for the live table.
+Read `aigatewayroute.yaml` for the live table.
 
 `Backend`/`AIServiceBackend` CRs resolve each tier: halogen via headless
 svc :8731. Remote providers use their own key-injecting
@@ -148,8 +158,11 @@ On timeouts, `AIGatewayRoute` rules set `request: 0s`, disabled, so
 generation length is unbounded at the route. The llama-cpp HTTPRoutes
 carry the 600 s cap instead.
 
-Known edges: `/mcp/z-ai` 500s from an ai-gateway v1.1.0 MCP header gap,
-tracked in manifests#1894. Anthropic-schema backends are only reachable
+Known edges: the ai-gateway MCP proxy cannot handshake with Z.ai's
+Streamable-HTTP servers (manifests#1894, closed not_planned), so
+`/mcp/z-ai/*` bypasses the proxy entirely — the `z-ai-mcp` HTTPRoute
+rewrites each server path straight to api.z.ai with credential
+injection. Anthropic-schema backends are only reachable
 via `/anthropic/v1/messages`. There is no OpenAI-to-Anthropic
 translation.
 
