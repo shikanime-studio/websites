@@ -4,8 +4,9 @@ sidebar_position: 8
 
 # History
 
-Nishir is the cluster everything runs on — but its current shape is the
-result of four years of deliberate migrations, each solving a real
+Nishir is the main cluster everything runs on, next to the second
+cluster shana on Hetzner — but its current shape is the result of four
+years of deliberate migrations, each solving a real
 failure. This page explains both what it is and why it ended up this
 way. It works as a "book and a doc": concepts first, reasons
 underneath.

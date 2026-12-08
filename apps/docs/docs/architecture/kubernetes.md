@@ -16,6 +16,14 @@ gatekeeper, longhorn, local-path-provisioner, victoria-metrics,
 victoria-logs, grafana-operator, kubevirt, node-feature-discovery,
 tailscale, trust-manager, and external-dns.
 
+`shana` is the second cluster, on Hetzner under the same `tailnet`
+overlay. Cluster API stands it up (RKE2 control plane, Hetzner machine
+templates), and it runs 10 components: autoscaler, cert-manager,
+envoy-gateway, gatekeeper, grafana-operator, local-path-provisioner,
+tailscale, trust-manager, victoria-logs, and victoria-metrics. It runs
+no app overlays and no external-dns; its telemetry remote-writes to
+nishir's ingest endpoints.
+
 Controllers/operators are `HelmRelease` resources under
 `infrastructure/<component>/base/hr.yaml`, reconciled by the
 `infrastructure-*` Flux Kustomizations. KubeVirt is the one
