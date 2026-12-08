@@ -13,7 +13,7 @@ agents on every node.
 | Component             | Role                                          |
 | --------------------- | --------------------------------------------- |
 | VictoriaMetrics (operator, vminsert ×2, vmagent, vmalert, vmauth) | metrics store + scraping + alert evaluation |
-| VictoriaLogs (vlinsert, vlselect ×2) | log storage and LogsQL query |
+| VictoriaLogs (vlinsert ×2, vlselect ×2, vlstorage ×2) | log storage and LogsQL query |
 | kube-state-metrics    | cluster-state metrics                         |
 | Grafana + grafana-operator + grafana-image-renderer | dashboards as CRs, image rendering |
 | blackbox              | SLO probes deployed in the `shikanime` ns       |
