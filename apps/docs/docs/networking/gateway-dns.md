@@ -47,12 +47,12 @@ flowchart TB
 
 The ACL file is `policy.hujson` in `shikanime-labs/tailnet`. Push to
 main applies it via workload identity federation — no stored API keys.
-40 tags are in use: `tag:k8s-node`, `tag:server`, `tag:workstation`,
-and per-app tags like `tag:forgejo`, `tag:immich`. The policy's
-`tagOwners` block (40 entries, including `tag:k8s-node` and per-app
-tags owned by `tag:k8s-operator`) declares tag ownership. Nodes are
-tagged where they are provisioned, in machines/manifests, never by
-adding tagOwners.
+The policy declares 40 tags in its `tagOwners` block, including
+`tag:k8s-node` and per-app tags owned by `tag:k8s-operator`; 36 are
+currently attached to devices, among them `tag:k8s-node`,
+`tag:server`, `tag:workstation`, and per-app tags like
+`tag:forgejo`, `tag:immich`. Nodes are tagged where they are
+provisioned, in machines/manifests, never by adding tagOwners.
 
 Known edges: machine → workstation links are denied, and the automata
 hub relays agent traffic. Matrix clients must use the tailnet name
