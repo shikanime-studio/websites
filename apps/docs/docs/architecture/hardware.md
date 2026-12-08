@@ -10,8 +10,8 @@ The platform runs on ten hosts managed by the
 | Host       | Hardware                                    | Arch       | Role                                    |
 | ---------- | ------------------------------------------- | ---------- | --------------------------------------- |
 | `manash`   | Beelink EQ14 mini PC                        | x86_64     | RKE2 control-plane anchor (`/mnt/flandre`) |
-| `ashira`   | Beelink EQ14 mini PC                        | x86_64     | RKE2 worker (`/mnt/patchouli`, XFS)     |
-| `nalsha`   | Beelink EQ14 mini PC                        | x86_64     | RKE2 worker (`/mnt/remilia`, XFS)       |
+| `ashira`   | Beelink EQ14 mini PC                        | x86_64     | RKE2 control-plane + etcd (`/mnt/patchouli`, XFS) |
+| `nalsha`   | Beelink EQ14 mini PC                        | x86_64     | RKE2 control-plane + etcd (`/mnt/remilia`, XFS)  |
 | `fushi`    | Raspberry Pi 4 Model B                      | aarch64    | RKE2 worker (SD-card image, arm builder) |
 | `minish`   | Raspberry Pi 4 Model B                      | aarch64    | RKE2 worker (SD-card image, arm builder) |
 | `nemishi`  | Raspberry Pi 5 (experimental NVMe edge)     | aarch64    | RKE2 worker + experimental edge         |
@@ -25,9 +25,9 @@ The platform runs on ten hosts managed by the
 ```mermaid
 flowchart TB
   subgraph cluster["RKE2 cluster nishir"]
-    MAN[manash<br/>leader + etcd]
-    ASH[ashira]
-    NAL[nalsha]
+    MAN[manash<br/>control-plane + etcd]
+    ASH[ashira<br/>control-plane + etcd]
+    NAL[nalsha<br/>control-plane + etcd]
     KUS[kushira Strix Halo]
     SAS[sashina Strix Halo]
     FUS[fushi RPi4]
