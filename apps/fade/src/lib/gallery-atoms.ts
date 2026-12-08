@@ -1,4 +1,4 @@
-import type { FileItem } from "./fs";
+import type { FileItem } from "@shikanime-studio/fs";
 import { Effect } from "effect";
 import { isSuccess } from "effect/reactivity/AsyncResult";
 import { make, writable } from "effect/reactivity/Atom";
@@ -57,8 +57,8 @@ export const galleryActionAtom = writable(
   (ctx, action: GalleryAction) => {
     const count = ctx.get(galleryFilesAtom).length;
     const current = ctx.get(selectedIndexAtom);
-    const target
-      = action._tag === "select"
+    const target =
+      action._tag === "select"
         ? action.index
         : action._tag === "next"
           ? current + 1

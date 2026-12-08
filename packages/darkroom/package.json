@@ -1,0 +1,26 @@
+{
+  "name": "@shikanime-studio/darkroom",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./react": "./src/react.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@shikanime-studio/fs": "workspace:*",
+    "@tanstack/react-query": "catalog:runtime"
+  },
+  "devDependencies": {
+    "@tsconfig/node-lts": "catalog:types",
+    "@types/react": "catalog:types",
+    "@types/wicg-file-system-access": "catalog:types",
+    "@webgpu/types": "catalog:types",
+    "typescript": "catalog:types",
+    "vitest": "catalog:test"
+  }
+}

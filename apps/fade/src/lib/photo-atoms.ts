@@ -1,8 +1,8 @@
+import type { FileItem } from "@shikanime-studio/fs";
 import type { ExifDataView, ExifTagEntry } from "./exif";
-import type { FileItem } from "./fs";
+import { scanDirectory } from "@shikanime-studio/fs";
 import { Effect } from "effect";
 import { family, make } from "effect/reactivity/Atom";
-import { scanDirectory } from "./fs";
 import { gpuDeviceAtom } from "./gpu-graph";
 import { computeHistogram } from "./histogram";
 import { createImageDataView } from "./img";
@@ -32,8 +32,8 @@ export const fileAtom = family((item: FileItem | null) =>
   make(
     item
       ? Effect.tryPromise(() => item.handle.getFile()).pipe(
-        Effect.orElseSucceed(() => null),
-      )
+          Effect.orElseSucceed(() => null),
+        )
       : settledNull,
   ),
 );
@@ -65,24 +65,26 @@ export const exifAtom = family((item: FileItem | null) =>
   make(
     item
       ? Effect.gen(function* () {
-        const view = yield* Effect.tryPromise(() => createImageDataView(item));
-        if (!view) return null;
+          const view = yield* Effect.tryPromise(() =>
+            createImageDataView(item),
+          );
+          if (!view) return null;
 
-        let exifView: ExifDataView<ArrayBufferLike> | null = null;
-        if (view instanceof RafDataView) {
-          const jpeg = view.getJpegImage();
-          if (jpeg) {
-            exifView = jpeg.getExif();
+          let exifView: ExifDataView<ArrayBufferLike> | null = null;
+          if (view instanceof RafDataView) {
+            const jpeg = view.getJpegImage();
+            if (jpeg) {
+              exifView = jpeg.getExif();
+            }
+          } else {
+            exifView = view.getExif();
           }
-        } else {
-          exifView = view.getExif();
-        }
 
-        return exifView ? exifView.getTagEntries() : null;
-      }).pipe(
-        Effect.orElseSucceed(() => null),
-        Effect.map((entries) => entries as ExifTagEntry[] | null),
-      )
+          return exifView ? exifView.getTagEntries() : null;
+        }).pipe(
+          Effect.orElseSucceed(() => null),
+          Effect.map((entries) => entries as ExifTagEntry[] | null),
+        )
       : settledNull,
   ),
 );
@@ -92,28 +94,28 @@ export const rawImageAtom = family((item: FileItem | null) =>
   make(
     item
       ? Effect.gen(function* () {
-        const view = yield* Effect.tryPromise(() =>
-          createRawImageDataView(item),
-        );
-        if (!view) return null;
+          const view = yield* Effect.tryPromise(() =>
+            createRawImageDataView(item),
+          );
+          if (!view) return null;
 
-        const data = view.getCfa();
-        if (!data) return null;
-        const header = view.getCfaHeader();
-        if (!header) return null;
-        const tags = header.getTagEntries();
-        const dimEntry = tags.find(
-          (tag) => tag.tagId === (DimensionsTagId as number),
-        );
+          const data = view.getCfa();
+          if (!data) return null;
+          const header = view.getCfaHeader();
+          if (!header) return null;
+          const tags = header.getTagEntries();
+          const dimEntry = tags.find(
+            (tag) => tag.tagId === (DimensionsTagId as number),
+          );
 
-        let width = 0;
-        let height = 0;
-        if (dimEntry && Array.isArray(dimEntry.value)) {
-          [height, width] = dimEntry.value as [number, number];
-        }
+          let width = 0;
+          let height = 0;
+          if (dimEntry && Array.isArray(dimEntry.value)) {
+            [height, width] = dimEntry.value as [number, number];
+          }
 
-        return { width, height, data };
-      }).pipe(Effect.orElseSucceed(() => null))
+          return { width, height, data };
+        }).pipe(Effect.orElseSucceed(() => null))
       : settledNull,
   ),
 );
@@ -136,11 +138,11 @@ const thumbnailAtoms = family((item: FileItem | null) =>
         const device = yield* get.result(gpuDeviceAtom);
         const pipeline = yield* get.result(thumbnailPipelineAtom);
         if (
-          !device
-          || !pipeline
-          || !blob
-          || (!blob.type.startsWith("image/")
-            && item?.mimeType !== "image/x-fujifilm-raf")
+          !device ||
+          !pipeline ||
+          !blob ||
+          (!blob.type.startsWith("image/") &&
+            item?.mimeType !== "image/x-fujifilm-raf")
         ) {
           return null;
         }
@@ -165,7 +167,8 @@ export const thumbnailAtom = (
   width: number,
   height: number,
   quality: number,
-) => thumbnailAtoms(item)(`${String(width)}:${String(height)}:${String(quality)}`);
+) =>
+  thumbnailAtoms(item)(`${String(width)}:${String(height)}:${String(quality)}`);
 
 /** Image -> 256-bin channel histograms. Depends on the GPU graph. */
 export const histogramAtom = family((image: HTMLImageElement | null) =>
@@ -201,8 +204,8 @@ export const galleryAtom = family((handle: FileSystemDirectoryHandle | null) =>
   make(
     handle
       ? Effect.tryPromise(() => scanDirectory(handle)).pipe(
-        Effect.orElseSucceed(() => []),
-      )
+          Effect.orElseSucceed(() => []),
+        )
       : Effect.succeed([] as Array<FileItem>),
   ),
 );

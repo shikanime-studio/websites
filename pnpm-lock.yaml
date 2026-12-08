@@ -137,6 +137,9 @@ catalogs:
     '@openfeature/server-sdk':
       specifier: ^1.23.0
       version: 1.23.0
+    '@tanstack/react-query':
+      specifier: ^5.102.8
+      version: 5.108.6
     '@tanstack/react-router':
       specifier: 1.170.41
       version: 1.170.41
@@ -578,6 +581,9 @@ importers:
       '@shikanime-studio/design':
         specifier: workspace:*
         version: link:../../packages/design
+      '@shikanime-studio/fs':
+        specifier: workspace:*
+        version: link:../../packages/fs
       '@stylexjs/stylex':
         specifier: 'catalog:'
         version: 0.19.0
@@ -602,9 +608,6 @@ importers:
       effect:
         specifier: 'catalog:'
         version: 4.1.2
-      file-type:
-        specifier: catalog:runtime
-        version: 21.3.4
       lucide-react:
         specifier: catalog:runtime
         version: 0.577.0(react@19.2.8)
@@ -1389,6 +1392,34 @@ importers:
         specifier: catalog:infra
         version: 4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@26.4.1)
 
+  packages/darkroom:
+    dependencies:
+      '@shikanime-studio/fs':
+        specifier: workspace:*
+        version: link:../fs
+      '@tanstack/react-query':
+        specifier: catalog:runtime
+        version: 5.108.6(@types/react@19.2.18)(react@19.2.8)
+    devDependencies:
+      '@tsconfig/node-lts':
+        specifier: catalog:types
+        version: 24.0.1
+      '@types/react':
+        specifier: catalog:types
+        version: 19.2.18
+      '@types/wicg-file-system-access':
+        specifier: catalog:types
+        version: 2023.10.7
+      '@webgpu/types':
+        specifier: catalog:types
+        version: 0.1.72
+      typescript:
+        specifier: catalog:types
+        version: 5.9.3
+      vitest:
+        specifier: catalog:test
+        version: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@26.4.1)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.5(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))
+
   packages/design:
     dependencies:
       '@fontsource-variable/bricolage-grotesque':
@@ -1432,6 +1463,22 @@ importers:
       vitest:
         specifier: catalog:test
         version: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@26.4.1)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.5(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))
+
+  packages/fs:
+    dependencies:
+      file-type:
+        specifier: catalog:runtime
+        version: 21.3.4
+    devDependencies:
+      '@tsconfig/node-lts':
+        specifier: catalog:types
+        version: 24.0.1
+      '@types/wicg-file-system-access':
+        specifier: catalog:types
+        version: 2023.10.7
+      typescript:
+        specifier: catalog:types
+        version: 5.9.3
 
 packages:
 
@@ -5457,6 +5504,18 @@ packages:
   '@tanstack/history@1.162.4':
     resolution: {integrity: sha512-utTS5L2OkeYUzXGohL1Z8sefu1GLNOJcxe8Hd6iIdc/Xo1K1nDB2JEp4iSFhvYh33xKC9V91TxrS8qfrpoKobQ==}
     engines: {node: '>=20.19'}
+
+  '@tanstack/query-core@5.108.6':
+    resolution: {integrity: sha512-HvF8gQzWHTd3rSQcY/0wa11qeeCXSd5AOiqzJGiE6tSnA81Y61/aEgt9j94FcBPscMNof+ViDnWPBCOOrxW2fw==}
+
+  '@tanstack/react-query@5.108.6':
+    resolution: {integrity: sha512-kPEd8Vx2KoF80G7PhIdTJ3FHGGLtg9lUgIH4E92HlxCCIit8sa3GuKejEo4V2jezU7ebv3rmRuKMinAYXz+jPA==}
+    peerDependencies:
+      '@types/react': ^18 || ^19
+      react: ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   '@tanstack/react-router@1.170.41':
     resolution: {integrity: sha512-Mpvw8Wm5MGDbTqI8Yc9flLKxbOHwoWocv0H2aGKcgw2a017oK5nZWqa954P+DrUx/8fI98YNywnHP5XcD3tQ9w==}
@@ -17379,6 +17438,15 @@ snapshots:
   '@tanstack/history@1.162.1': {}
 
   '@tanstack/history@1.162.4': {}
+
+  '@tanstack/query-core@5.108.6': {}
+
+  '@tanstack/react-query@5.108.6(@types/react@19.2.18)(react@19.2.8)':
+    dependencies:
+      '@tanstack/query-core': 5.108.6
+      react: 19.2.8
+    optionalDependencies:
+      '@types/react': 19.2.18
 
   '@tanstack/react-router@1.170.41(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:

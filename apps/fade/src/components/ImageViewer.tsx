@@ -1,6 +1,6 @@
-import type { FileItem } from "../lib/fs";
+import type { FileItem } from "@shikanime-studio/fs";
 import { Spinner } from "@astryxdesign/core/Spinner";
-import { useAtom, useAtomSuspense  } from "@effect/atom-react";
+import { useAtom, useAtomSuspense } from "@effect/atom-react";
 import { useEffect, useState } from "react";
 import { useModal } from "../hooks/useModal";
 import { useObjectUrl } from "../hooks/useObjectUrl";

@@ -1,4 +1,4 @@
-import type { FileItem } from "../lib/fs";
+import type { FileItem } from "@shikanime-studio/fs";
 import { useAtomSuspense } from "@effect/atom-react";
 import { useRef } from "react";
 import { useLighting } from "../hooks/useLighting";

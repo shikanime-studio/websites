@@ -1,19 +1,19 @@
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom, useAtomSet } from "@effect/atom-react";
+import { pickDirectory } from "@shikanime-studio/fs";
 import { useCallback } from "react";
-import { pickDirectory } from "../lib/fs";
 import { directoryHandleAtom } from "../lib/ui-atoms";
 
 /**
- * React binding only: the picker and its outcomes live in lib/fs, the handle
+ * React binding only: the picker and its outcomes live in @shikanime-studio/fs, the handle
  * lives in the graph. What stays here is the design-system part — the toast.
  */
 export function useDirectory() {
   const toast = useToast();
   const handle = useAtom(directoryHandleAtom)[0];
   const setHandle = useAtomSet(directoryHandleAtom);
-  const isSupported
-    = typeof window !== "undefined" && "showDirectoryPicker" in window;
+  const isSupported =
+    typeof window !== "undefined" && "showDirectoryPicker" in window;
 
   const select = useCallback(async () => {
     const picked = await pickDirectory();
