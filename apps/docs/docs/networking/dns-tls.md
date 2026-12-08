@@ -19,8 +19,9 @@ known edges where they interact badly.
   the `*.i` records — app exposure is fully declarative.
 - **blocky** runs as the fleet's DNS sinkhole for ad/malware blocking,
   with its own Grafana dashboard.
-- The vanity names resolve **inside the tailnet only** — they point at
-  100.x addresses.
+- The `*.i` records are public Cloudflare records that in-cluster
+  external-dns maintains from Gateway/HTTPRoute sources; they point at
+  the gateways' 100.x addresses.
 
 ## TLS
 
@@ -29,7 +30,8 @@ known edges where they interact badly.
 | Cloudflare edge      | Cloudflare (zone cert)    | — |
 | Tailnet service GWs  | Let's Encrypt via cert-manager | `cert-manager-system` + `trust-manager` (CA bundle distribution) |
 | Inference plane      | mTLS (client certs)       | Envoy AI Gateway `BackendSecurityPolicy` |
-| Matrix Synapse       | tailscale cert            | — (tailnet name only) |
+| Matrix Synapse       | internal CA `nishir` (`synapse-tls`) + Let's Encrypt (`studio-shikanime-i-matrix`) via cert-manager | `cert-manager-system` |
+| Forgejo              | internal CA `nishir` (`forgejo-tls`) + Let's Encrypt (`studio-shikanime-i-forgejo`) via cert-manager | `cert-manager-system` |
 
 ## Known edges from verified incidents
 
@@ -49,8 +51,8 @@ known edges where they interact badly.
 ```mermaid
 flowchart LR
   GW["Gateway created<br/>(hostname: forgejo.i...)"] --> CM[cert-manager]
-  CM -->|"ACME HTTP-01 via<br/>gateway route"| LE[Let's Encrypt]
-  LE --> CERT[secret: forgejo-tls]
+  CM -->|"ACME DNS-01 via<br/>Cloudflare"| LE[Let's Encrypt]
+  LE --> CERT[studio-shikanime-i-forgejo<br/>forgejo-tls (nishir CA)]
   CERT --> ENVOY[envoy data plane]
   TM[trust-manager] -->|"bundled CAs to<br/>consumers"| APPS[TLS-verifying apps]
 ```
