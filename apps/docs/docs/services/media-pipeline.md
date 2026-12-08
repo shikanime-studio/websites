@@ -14,7 +14,7 @@ storage.
 | ----------- | ----------------------------------------------------- |
 | Index       | `prowlarr`, the indexer aggregation and proxy layer   |
 | Request     | `seerr` for requests; `sonarr`/`radarr`/`whisparr`/`lidarr` for TV, film, adult, and music |
-| Acquire     | `qbittorrent` + `xqbit` cleanup sidecar               |
+| Acquire     | `qbittorrent` + `qbittorrent-cleanup` CronJob (every 2m) |
 | Enrich      | `bazarr` for subtitles, `metatube` for metadata, `maintainerr` for library hygiene |
 | Serve       | `jellyfin` for media; `immich` with +ml, +postgres, +valkey for photos |
 
@@ -39,22 +39,23 @@ sequenceDiagram
   JF-->>U: streamable
 ```
 
-The *arr apps own the library layout. jellyfin only reads it. Downloads
-land on host paths (`/mnt/patchouli`) while libraries sit on Longhorn
-PVCs. The import step is the boundary between the two.
+The \*arr apps own the library layout. jellyfin only reads it. Downloads
+land on Longhorn PVCs (`longhorn-standard` volumeClaimTemplates on the
+qbittorrent StatefulSet), exposed to the \*arr apps as per-app subPaths;
+libraries sit on Longhorn PVCs too. The import step is the boundary
+between the download and library layouts.
 
-`xqbit` (`qbittorrent-cleanup`) runs as a sidecar loop: it reaps
-`missingFiles` torrents and resumes recoverable errored ones. Config
-comes via `QBT_URL`/`QBT_USER`/`QBT_PASSWORD`.
+`qbittorrent-cleanup` runs as a standalone CronJob every two minutes
+(`concurrencyPolicy: Forbid`): it reaps `missingFiles` torrents and
+resumes recoverable errored ones. Config comes via
+`QBT_URL`/`QBT_USER`/`QBT_PASSWORD`.
 
 ## Images
 
-Most media images come from the org's own registry —
-`ghcr.io/shikanime/<app>` built from nixpkgs via
-[`niximgs`](https://github.com/shikanime-labs/niximgs) (jellyfin,
-radarr, sonarr, whisparr, syncthing, vaultwarden, postgresql, mlflow),
-built with [`wharf`](https://github.com/shikanime-labs/wharf) as the
-Skaffold custom builder. Manifests pin them by digest. Renovate bumps
+Media images are upstream builds, pinned by digest in manifests:
+`jellyfin/jellyfin`, `lscr.io/linuxserver/*` (sonarr, radarr, lidarr,
+prowlarr, bazarr), `ghcr.io/hotio/whisparr`, `ghcr.io/immich-app/*`,
+`vaultwarden/server`, and `syncthing/syncthing`. Renovate bumps them
 via image updates.
 
 ## Photos: immich
