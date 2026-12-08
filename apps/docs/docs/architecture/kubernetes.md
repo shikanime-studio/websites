@@ -10,11 +10,11 @@ holds all cluster state as Kustomize trees, applied by Flux.
 ## Clusters
 
 `nishir` is the main cluster. It runs RKE2 on the Nix fleet under overlay
-`tailnet`, with components kubevirt, longhorn, tailscale, tls, and
-victoriametrics, plus autoscaler, cert-manager, cluster-api, descheduler,
-envoy-gateway, envoy-ai-gateway, external-dns, flux-operator, gatekeeper,
-grafana-operator, local-path-provisioner, node-feature-discovery,
-trust-manager, and victoria-logs.
+`tailnet`, with components autoscaler, cdi, cert-manager, cluster-api,
+cnpg, descheduler, envoy-gateway, envoy-ai-gateway, flux-operator,
+gatekeeper, longhorn, local-path-provisioner, victoria-metrics,
+victoria-logs, grafana-operator, kubevirt, node-feature-discovery,
+tailscale, trust-manager, and external-dns.
 
 `telsha` is the Darwin-side cluster tree. It uses overlay `tailnet` with
 component tailscale.
@@ -45,9 +45,9 @@ flowchart LR
     K[kustomization.yaml]
   end
   CB[clusters/nishir/base<br/>namespaces, PVCs, policies]
-  CC1[components/tls]
+  CC1[components/cert-manager + trust-manager]
   CC2[components/longhorn]
-  CC3[components/victoriametrics]
+  CC3[components/victoria-metrics]
   CC4[components/tailscale]
   CC5[components/kubevirt]
   AB[apps/jellyfin/base<br/>Deployment + HTTPRoute]
@@ -91,10 +91,10 @@ flowchart LR
 
 | Add-on             | Where                                          |
 | ------------------ | ---------------------------------------------- |
-| TLS / trust        | `clusters/<c>/components/tls/` (cert-manager, trust-manager `Bundle`) |
+| TLS / trust        | `clusters/<c>/components/cert-manager/` + `clusters/<c>/components/trust-manager/` (trust-manager `Bundle`) |
 | Tailnet ingress    | `clusters/<c>/components/tailscale/` (Tailscale Operator) |
 | Storage            | `clusters/<c>/components/longhorn/` (Longhorn settings, storage class, recurring jobs) |
-| Observability      | `clusters/<c>/components/victoriametrics/` (VictoriaMetrics + Grafana) + `victoria-logs` |
+| Observability      | `clusters/<c>/components/victoria-metrics/` (VictoriaMetrics + Grafana) + `victoria-logs` |
 | Vertical autoscale | per-app `vpa.yaml` (VPA controller)            |
 | Virtualization     | `infrastructure/kubevirt/` (operator + CR)     |
 | Policy             | `components/gatekeeper` (OPA)                  |
