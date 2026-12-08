@@ -32,7 +32,9 @@ function DetailRow({ label, value, to, icon: Icon }: DetailRowProps) {
       to={to}
       className="hover:bg-surface focus-visible:ring-accent/40 flex items-center gap-3 px-4 py-3 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
     >
-      {Icon ? <Icon size={18} aria-hidden className="text-secondary shrink-0" /> : null}
+      {Icon ? (
+        <Icon size={18} aria-hidden className="text-secondary shrink-0" />
+      ) : null}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <Text size="sm" weight="semibold">
           {label}
@@ -41,7 +43,11 @@ function DetailRow({ label, value, to, icon: Icon }: DetailRowProps) {
           {value}
         </Text>
       </span>
-      <ChevronRight size={18} aria-hidden className="text-secondary/70 shrink-0" />
+      <ChevronRight
+        size={18}
+        aria-hidden
+        className="text-secondary/70 shrink-0"
+      />
     </Link>
   );
 }
@@ -117,11 +123,7 @@ function AccountsCenterPage() {
             to="/settings/profile"
           />
           <Divider />
-          <DetailRow
-            label="Name"
-            value={name}
-            to="/settings/profile"
-          />
+          <DetailRow label="Name" value={name} to="/settings/profile" />
         </Card>
       </Section>
 

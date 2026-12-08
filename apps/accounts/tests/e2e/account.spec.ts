@@ -7,7 +7,11 @@ const NAME = "Playwright User";
 /** Each test gets its own identity so parallel runs never share a session. */
 function identity() {
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  return { email: `playwright-${id}@example.test`, password: PASSWORD, name: NAME };
+  return {
+    email: `playwright-${id}@example.test`,
+    password: PASSWORD,
+    name: NAME,
+  };
 }
 
 /**
@@ -17,27 +21,24 @@ function identity() {
 async function signIn(page: Page): Promise<{ email: string }> {
   const who = identity();
   await page.goto("/login");
-  const result = await page.evaluate(
-    async ({ email, password, name }) => {
-      const post = (path: string, body: unknown) =>
-        fetch(path, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(body),
-        });
-      const signUp = await post("/api/auth/sign-up/email", {
-        email,
-        password,
-        name,
+  const result = await page.evaluate(async ({ email, password, name }) => {
+    const post = (path: string, body: unknown) =>
+      fetch(path, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
       });
-      if (signUp.ok) {
-        return { status: signUp.status, body: "" };
-      }
-      const signIn = await post("/api/auth/sign-in/email", { email, password });
-      return { status: signIn.status, body: await signIn.text() };
-    },
-    who,
-  );
+    const signUp = await post("/api/auth/sign-up/email", {
+      email,
+      password,
+      name,
+    });
+    if (signUp.ok) {
+      return { status: signUp.status, body: "" };
+    }
+    const signIn = await post("/api/auth/sign-in/email", { email, password });
+    return { status: signIn.status, body: await signIn.text() };
+  }, who);
   expect(result.status, result.body).toBe(200);
   return { email: who.email };
 }

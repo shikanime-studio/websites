@@ -44,9 +44,7 @@ export function createAuth(db: DrizzleD1Database<typeof schema>) {
     ],
     // Playwright needs a way to become a real user without Google. The
     // provider is compiled out of production builds.
-    ...(import.meta.env.DEV
-      ? { emailAndPassword: { enabled: true } }
-      : {}),
+    ...(import.meta.env.DEV ? { emailAndPassword: { enabled: true } } : {}),
     secret: env.BETTER_AUTH_SECRET,
     baseURL: SITE,
     // Local Playwright runs sign up from the same origin as baseURL.
@@ -71,4 +69,3 @@ export function createAuth(db: DrizzleD1Database<typeof schema>) {
     },
   });
 }
-

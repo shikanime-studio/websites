@@ -38,7 +38,9 @@ export function OneTap({ onError }: OneTapProps) {
         // provider's continuation (or open the account center) here.
         onSuccess: (ctx) => {
           window.location.assign(
-            oneTapDestination(ctx.data as { redirect?: boolean, url?: string } | undefined),
+            oneTapDestination(
+              ctx.data as { redirect?: boolean; url?: string } | undefined,
+            ),
           );
         },
         onError: (ctx) => {

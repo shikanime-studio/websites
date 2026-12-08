@@ -75,8 +75,7 @@ function ConsentPage() {
         return yield* Effect.fail(new Error(`Consent failed (${res.status})`));
       }
       const body = yield* Effect.tryPromise({
-        try: () =>
-          res.json() as Promise<{ redirect?: boolean; url?: string }>,
+        try: () => res.json() as Promise<{ redirect?: boolean; url?: string }>,
         catch: () => new Error("Invalid consent response"),
       });
       if (body.redirect !== true || typeof body.url !== "string") {
@@ -155,31 +154,25 @@ function ConsentPage() {
             <Text color="secondary" className="text-balance">
               <span className="text-primary font-semibold">
                 {clientId ?? "An application"}
-              </span>
-              {" "}
+              </span>{" "}
               wants to use your Shikanime Studio account.
             </Text>
           </div>
 
-          {permissions.length > 0
-            ? (
-              <ul className="bg-body flex w-full flex-col gap-2 rounded-xl p-4 text-left">
-                {permissions.map((permission) => (
-                  <li
-                    key={permission.value}
-                    className="flex items-start gap-2.5"
-                  >
-                    <Check
-                      size={16}
-                      aria-hidden
-                      className="text-accent mt-0.5 shrink-0"
-                    />
-                    <Text size="sm">{permission.label}</Text>
-                  </li>
-                ))}
-              </ul>
-            )
-            : null}
+          {permissions.length > 0 ? (
+            <ul className="bg-body flex w-full flex-col gap-2 rounded-xl p-4 text-left">
+              {permissions.map((permission) => (
+                <li key={permission.value} className="flex items-start gap-2.5">
+                  <Check
+                    size={16}
+                    aria-hidden
+                    className="text-accent mt-0.5 shrink-0"
+                  />
+                  <Text size="sm">{permission.label}</Text>
+                </li>
+              ))}
+            </ul>
+          ) : null}
 
           <Divider />
 
@@ -188,13 +181,17 @@ function ConsentPage() {
               label="Allow"
               variant="primary"
               isDisabled={pending}
-              onClick={() => { void decide(true); }}
+              onClick={() => {
+                void decide(true);
+              }}
             />
             <Button
               label="Not now"
               variant="secondary"
               isDisabled={pending}
-              onClick={() => { void decide(false); }}
+              onClick={() => {
+                void decide(false);
+              }}
             />
           </div>
         </div>
