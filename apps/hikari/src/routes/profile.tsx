@@ -3,12 +3,12 @@ import { Card } from "@astryxdesign/core/Card";
 import { Switch } from "@astryxdesign/core/Switch";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { useAtomRefresh, useAtomValue  } from "@effect/atom-react";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { isFailure, isInitial } from "effect/reactivity/AsyncResult";
-import { useEffect, useState } from "react";
-import { sessionAtom } from "../lib/atoms";
-import { getMyProfile, saveMyProfile } from "../lib/server";
+import { getOrElse, isFailure, isInitial } from "effect/reactivity/AsyncResult";
+import { useState } from "react";
+import { myProfileAtom, sessionAtom } from "../lib/atoms";
+import { Client } from "../rpc/client";
 
 export const Route = createFileRoute("/profile")({
   component: ProfileEditorPage,
@@ -33,25 +33,31 @@ function ProfileEditorPage() {
   const [instagram, setInstagram] = useState("");
   const [acceptRequests, setAcceptRequests] = useState(true);
   const [links, setLinks] = useState<LinkEntry[]>([]);
-  const refreshSession = useAtomRefresh(sessionAtom);
+  const myProfile = getOrElse(useAtomValue(myProfileAtom), () => null);
+  const saveMyProfile = useAtomSet(Client.mutation("saveMyProfile"), {
+    mode: "promiseExit",
+  });
 
-  useEffect(() => {
-    if (!signedIn) return;
-    void getMyProfile().then((profile) => {
-      setSlug(profile.slug);
-      setHeadline(profile.headline);
-      setBio(profile.bio);
-      setLocation(profile.location);
-      setInstagram(profile.instagram);
-      setLinks(profile.links);
-      setAcceptRequests(profile.acceptRequests);
-    });
-  }, [signedIn]);
+  const [syncedProfile, setSyncedProfile] = useState<typeof myProfile>(null);
+  if (myProfile && myProfile !== syncedProfile) {
+    setSyncedProfile(myProfile);
+    setSlug(myProfile.slug);
+    setHeadline(myProfile.headline);
+    setBio(myProfile.bio);
+    setLocation(myProfile.location);
+    setInstagram(myProfile.instagram);
+    setLinks(
+      myProfile.links.map((link) => ({ label: link.label, url: link.url })),
+    );
+    setAcceptRequests(myProfile.acceptRequests);
+  }
 
   if (!signedIn) {
     return (
       <div className="studio-shell py-16 text-center">
-        <p className="text-ink-soft text-[13px]">Sign in to edit your public profile.</p>
+        <p className="text-ink-soft text-[13px]">
+          Sign in to edit your public profile.
+        </p>
       </div>
     );
   }
@@ -59,22 +65,21 @@ function ProfileEditorPage() {
   async function save() {
     setSaving(true);
     setSaved(false);
-    try {
-      await saveMyProfile({
-        data: {
-          slug,
-          headline,
-          bio,
-          location,
-          instagram: instagram.replace(AT_PREFIX, ""),
-          links: links.filter((link) => link.label && link.url),
-          acceptRequests,
-        },
-      });
+    const exit = await saveMyProfile({
+      payload: {
+        slug,
+        headline,
+        bio,
+        location,
+        instagram: instagram.replace(AT_PREFIX, ""),
+        links: links.filter((link) => link.label && link.url),
+        acceptRequests,
+      },
+      reactivityKeys: ["myProfile"],
+    });
+    setSaving(false);
+    if (exit._tag === "Success") {
       setSaved(true);
-      refreshSession();
-    } finally {
-      setSaving(false);
     }
   }
 
@@ -86,8 +91,8 @@ function ProfileEditorPage() {
           Your page
         </h1>
         <p className="text-ink-soft text-[12.5px]">
-          One link for everything: who you are, what is coming up, and the
-          work you have delivered.
+          One link for everything: who you are, what is coming up, and the work
+          you have delivered.
         </p>
       </header>
 
@@ -159,7 +164,11 @@ function ProfileEditorPage() {
                 isRequired
                 label="Label"
                 onChange={(label) => {
-                  setLinks((current) => current.map((item, i) => (i === index ? { ...item, label } : item)));
+                  setLinks((current) =>
+                    current.map((item, i) =>
+                      i === index ? { ...item, label } : item,
+                    ),
+                  );
                 }}
                 placeholder="Portfolio"
                 value={link.label}
@@ -168,7 +177,11 @@ function ProfileEditorPage() {
                 isRequired
                 label="URL"
                 onChange={(url) => {
-                  setLinks((current) => current.map((item, i) => (i === index ? { ...item, url } : item)));
+                  setLinks((current) =>
+                    current.map((item, i) =>
+                      i === index ? { ...item, url } : item,
+                    ),
+                  );
                 }}
                 placeholder="https://…"
                 value={link.url}
@@ -208,7 +221,9 @@ function ProfileEditorPage() {
           }}
           variant="primary"
         />
-        {saved ? <span className="text-ink-soft text-[12px]">Saved.</span> : null}
+        {saved ? (
+          <span className="text-ink-soft text-[12px]">Saved.</span>
+        ) : null}
         <Link className="text-ink-soft text-[12px] hover:underline" to="/">
           Back to the board
         </Link>

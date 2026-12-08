@@ -1,13 +1,7 @@
 import { useTranslator } from "@astryxdesign/core/i18n";
 import { AccountsSignInButton } from "../AccountsSignInButton";
 import { SiteFooter } from "../Footer";
-import {
-  CalendarIcon,
-  Check,
-  Images,
-  MapPin,
-  Users,
-} from "../icons";
+import { CalendarIcon, Check, Images, MapPin, Users } from "../icons";
 import { SignInButton } from "../SignInButton";
 import { HeroArt } from "./HeroArt";
 

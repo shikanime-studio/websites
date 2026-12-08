@@ -1,0 +1,76 @@
+import type { Locale } from "../schema";
+import { Effect, Layer } from "effect";
+import { layer as FetchHttpClientLayer } from "effect/http/FetchHttpClient";
+import { Service as AtomRpcService } from "effect/reactivity/AtomRpc";
+import { RpcClient, RpcSerialization } from "effect/rpc";
+import { SITE } from "../lib/config";
+import { ApiError, group } from "./contract";
+
+const rpcUrl = typeof window === "undefined" ? `${SITE}/rpc` : "/rpc";
+
+const protocol = RpcClient.layerProtocolHttp({ url: rpcUrl }).pipe(
+  Layer.provideMerge(FetchHttpClientLayer),
+  Layer.provideMerge(RpcSerialization.layerJson),
+);
+
+export const Client = AtomRpcService()("hikari/Rpc", {
+  group,
+  protocol,
+});
+
+const clientLayer = Layer.effect(
+  Client,
+  RpcClient.make(group, { flatten: true }),
+).pipe(Layer.provide(protocol));
+
+/** Imperative call for loaders, which run outside the React atom registry. */
+export const runRpc = <A, E>(
+  effect: Effect.Effect<A, E, unknown>,
+): Promise<A> =>
+  Effect.runPromise(
+    Effect.scoped(
+      (effect as Effect.Effect<A, E, never>).pipe(Effect.provide(clientLayer)),
+    ),
+  );
+
+/** Flat client is callable by tag: c("tag", payload). */
+export const getPublicProfile = (slug: string) =>
+  runRpc(
+    Effect.flatMap(Client, (client) => client("getPublicProfile", { slug })),
+  );
+
+export const getSharedCommission = (token: string) =>
+  runRpc(
+    Effect.flatMap(Client, (client) =>
+      client("getSharedCommission", { token }),
+    ),
+  );
+
+export const setUserPreferences = (locale: Locale) =>
+  runRpc(
+    Effect.flatMap(Client, (client) =>
+      client("setUserPreferences", { locale }),
+    ),
+  );
+
+/** Photo upload is multipart; RPC payloads are schema-encoded JSON, so this stays a plain route. */
+export const uploadCommissionPhoto = (id: number, file: File) => {
+  const form = new FormData();
+  form.append("file", file);
+  return Effect.tryPromise({
+    try: (signal) =>
+      fetch(`/api/commissions/${String(id)}/photos`, {
+        method: "POST",
+        body: form,
+        signal,
+      }).then((res) => {
+        if (!res.ok) {
+          throw new ApiError({ message: res.statusText });
+        }
+      }),
+    catch: (cause) =>
+      cause instanceof ApiError
+        ? cause
+        : new ApiError({ message: "Upload failed" }),
+  });
+};

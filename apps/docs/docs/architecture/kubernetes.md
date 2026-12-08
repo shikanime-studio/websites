@@ -19,18 +19,19 @@ tailscale, trust-manager, and external-dns.
 `telsha` is the Darwin-side cluster tree. It uses overlay `tailnet` with
 component tailscale.
 
-Controllers/operators are installed out-of-band from `bootstraps/` as
-`HelmChart` resources, and Flux reconciles everything else. KubeVirt is
-the one exception to the HelmRelease pattern. It installs from a
-version-pinned operator manifest plus a `KubeVirt` CR under
-`infrastructure/kubevirt/`, because KubeVirt ships no official Helm
-chart.
+Controllers/operators are `HelmRelease` resources under
+`infrastructure/<component>/base/hr.yaml`, reconciled by the
+`infrastructure-*` Flux Kustomizations. KubeVirt is the one
+exception to the HelmRelease pattern: the operator installs from a
+version-pinned manifest under `infrastructure/kubevirt/`, and the
+`KubeVirt` CR from `configs/kubevirt/`, because KubeVirt ships no
+official Helm chart.
 
 ## Repo layout
 
 - `apps/<app>/base/` — resources common everywhere
 - `apps/<app>/components/` — optional Kustomize components such as
-  `tls/`, `ftp/`, and `v4l/`
+  `tls/`, `ftp/`, and `zeroconf/`
 - `apps/<app>/overlays/<cluster>/` — cluster patches
 - `apps/<app>/overlays/<cluster>-tailnet/` — tailnet flavor
 - `clusters/<cluster>/base/` — namespaces, shared PVCs, policies
@@ -96,7 +97,7 @@ flowchart LR
 | Storage            | `clusters/<c>/components/longhorn/` (Longhorn settings, storage class, recurring jobs) |
 | Observability      | `clusters/<c>/components/victoria-metrics/` (VictoriaMetrics + Grafana) + `victoria-logs` |
 | Vertical autoscale | per-app `vpa.yaml` (VPA controller)            |
-| Virtualization     | `infrastructure/kubevirt/` (operator + CR)     |
+| Virtualization     | `infrastructure/kubevirt/` (operator) + `configs/kubevirt/` (CR) |
 | Policy             | `components/gatekeeper` (OPA)                  |
 | Autoscaling        | `components/autoscaler`, `components/descheduler` |
 | DNS                | `components/external-dns`                      |
@@ -112,7 +113,7 @@ sequenceDiagram
   participant F as Flux operator
   participant K as nishir cluster
   G->>F: watch branch/rev
-  F->>G: fetch source (OCI artifact)
+  F->>G: fetch source (GitRepository flux-system)
   F->>F: kustomize build overlay
   F->>K: apply / heal drift
   K-->>F: status conditions
@@ -122,7 +123,7 @@ sequenceDiagram
 ## Notes
 
 VMs need `/dev/kvm` on the node with Intel VT-x or AMD-V support.
-Scheduling keys off the `nodes.kubevirt.io/resource/kvm` label
+Scheduling keys off the `kubevirt.io/schedulable=true` label
 published via node-feature-discovery.
 
 Longhorn PVCs cannot shrink while bound, so size them minimally and

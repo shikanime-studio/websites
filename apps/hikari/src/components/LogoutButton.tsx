@@ -1,11 +1,7 @@
 import { useTranslator } from "@astryxdesign/core/i18n";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { useAtomRefresh } from "@effect/atom-react";
-import {
-  commissionsAtom,
-  notificationsAtom,
-  sessionAtom,
-} from "../lib/atoms";
+import { commissionsAtom, notificationsAtom, sessionAtom } from "../lib/atoms";
 import { authClient } from "../lib/auth-client";
 import { LogOut } from "./icons";
 

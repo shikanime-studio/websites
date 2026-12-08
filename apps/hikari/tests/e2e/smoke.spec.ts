@@ -20,7 +20,9 @@ test("a visitor can open the commission request form", async ({ page }) => {
   await expect(page.getByLabel("Calendar guests")).toBeVisible();
 });
 
-test("the request form hides the timezone and offers characters and cast", async ({ page }) => {
+test("the request form hides the timezone and offers characters and cast", async ({
+  page,
+}) => {
   await page.goto("/commissions/new");
 
   // The timezone is assumed from the device and never rendered.
