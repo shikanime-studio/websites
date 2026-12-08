@@ -73,10 +73,26 @@ function RootComponent() {
               ),
             }}
             links={[
-              { href: "https://shikanime.studio", label: "Studio ↗", external: true },
-              { href: "https://hikari.shikanime.studio", label: "Hikari ↗", external: true },
-              { href: "https://reiya.shikanime.studio", label: "Reiya ↗", external: true },
-              { href: "https://fade.shikanime.studio", label: "Fade ↗", external: true },
+              {
+                href: "https://shikanime.studio",
+                label: "Studio ↗",
+                external: true,
+              },
+              {
+                href: "https://hikari.shikanime.studio",
+                label: "Hikari ↗",
+                external: true,
+              },
+              {
+                href: "https://reiya.shikanime.studio",
+                label: "Reiya ↗",
+                external: true,
+              },
+              {
+                href: "https://fade.shikanime.studio",
+                label: "Fade ↗",
+                external: true,
+              },
             ]}
             note={`© ${String(new Date().getFullYear())} Shikanime Studio`}
           />

@@ -99,21 +99,17 @@ function ProfileSettingsPage() {
             onChange={setDraft}
             onEnter={handleSave}
           />
-          {status === "error"
-            ? (
-              <Text color="accent" size="sm" weight="semibold" role="alert">
-                Could not save. Try again.
-              </Text>
-            )
-            : null}
+          {status === "error" ? (
+            <Text color="accent" size="sm" weight="semibold" role="alert">
+              Could not save. Try again.
+            </Text>
+          ) : null}
           <div className="flex items-center justify-end gap-3">
-            {status === "saved"
-              ? (
-                <Text size="sm" color="secondary">
-                  Saved
-                </Text>
-              )
-              : null}
+            {status === "saved" ? (
+              <Text size="sm" color="secondary">
+                Saved
+              </Text>
+            ) : null}
             <Button
               label={status === "saving" ? "Saving…" : "Save"}
               variant="primary"

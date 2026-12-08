@@ -6,7 +6,7 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
+import { createServerOnlyFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import {
   ChevronRight,
@@ -16,20 +16,14 @@ import {
   SquareArrowOutUpRight,
 } from "lucide-react";
 import { STUDIO_APPS } from "../lib/apps";
-import { createAuth } from "../lib/auth";
-import { createD1Database } from "../lib/db";
+import { callRpc } from "../rpc/client";
 
-const isSignedIn = createServerFn().handler(async (): Promise<boolean> => {
-  const request = getRequest();
-  const db = createD1Database();
-  const auth = createAuth(db);
-  const session = await auth.api.getSession({ headers: request.headers });
-  return Boolean(session?.user);
-});
+const requestHeaders = createServerOnlyFn(() => getRequest().headers);
 
 export const Route = createFileRoute("/")({
   loader: async () => {
-    const signedIn = await isSignedIn();
+    const headers = import.meta.env.SSR ? requestHeaders() : undefined;
+    const signedIn = await callRpc<boolean>("isSignedIn", undefined, headers);
     if (signedIn) {
       throw redirect({ to: "/settings" });
     }
@@ -38,7 +32,7 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-const FEATURES: Array<{ icon: LucideIcon, title: string, body: string }> = [
+const FEATURES: Array<{ icon: LucideIcon; title: string; body: string }> = [
   {
     icon: Fingerprint,
     title: "One sign-in, everywhere",
@@ -56,11 +50,18 @@ const FEATURES: Array<{ icon: LucideIcon, title: string, body: string }> = [
   },
 ];
 
-const PREVIEW_ROWS = ["Personal details", "Password and security", "Apps and websites"];
+const PREVIEW_ROWS = [
+  "Personal details",
+  "Password and security",
+  "Apps and websites",
+];
 
 function AccountPreview() {
   return (
-    <Card padding={0} className="shadow-black/5 w-full overflow-hidden shadow-xl">
+    <Card
+      padding={0}
+      className="shadow-black/5 w-full overflow-hidden shadow-xl"
+    >
       <div className="grid sm:grid-cols-[150px_minmax(0,1fr)]">
         <div className="bg-[var(--studio-cream)] hidden flex-col gap-1 border-r p-4 sm:flex">
           <div className="mb-3 flex items-center gap-2">
@@ -140,7 +141,12 @@ function HomePage() {
             your connected apps, and your security live in one place.
           </Text>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <Button href="/login" label="Continue" variant="primary" size="lg" />
+            <Button
+              href="/login"
+              label="Continue"
+              variant="primary"
+              size="lg"
+            />
             <Button
               href="https://shikanime.studio"
               label="Visit the studio"
