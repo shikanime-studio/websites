@@ -18,6 +18,7 @@ import { Route as ApiNotificationsRouteImport } from './routes/api/notifications
 import { Route as ApiPlacesRouteImport } from './routes/api/places'
 import { Route as CommissionsIdRouteImport } from './routes/commissions/$id'
 import { Route as CommissionsNewRouteImport } from './routes/commissions/new'
+import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as STokenRouteImport } from './routes/s/$token'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiCommissionsIdRouteImport } from './routes/api/commissions/$id'
@@ -72,6 +73,11 @@ const CommissionsIdRoute = CommissionsIdRouteImport.update({
 const CommissionsNewRoute = CommissionsNewRouteImport.update({
   id: '/commissions/new',
   path: '/commissions/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RpcIndexRoute = RpcIndexRouteImport.update({
+  id: '/rpc/',
+  path: '/rpc/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const STokenRoute = STokenRouteImport.update({
@@ -138,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/commissions/$id': typeof CommissionsIdRoute
   '/commissions/new': typeof CommissionsNewRoute
   '/s/$token': typeof STokenRoute
+  '/rpc/': typeof RpcIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/commissions/$id': typeof ApiCommissionsIdRouteWithChildren
   '/api/commissions/$id/photos': typeof ApiCommissionsIdPhotosRouteWithChildren
@@ -159,6 +166,7 @@ export interface FileRoutesByTo {
   '/commissions/$id': typeof CommissionsIdRoute
   '/commissions/new': typeof CommissionsNewRoute
   '/s/$token': typeof STokenRoute
+  '/rpc': typeof RpcIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/commissions/$id': typeof ApiCommissionsIdRouteWithChildren
   '/api/commissions/$id/photos': typeof ApiCommissionsIdPhotosRouteWithChildren
@@ -181,6 +189,7 @@ export interface FileRoutesById {
   '/commissions/$id': typeof CommissionsIdRoute
   '/commissions/new': typeof CommissionsNewRoute
   '/s/$token': typeof STokenRoute
+  '/rpc/': typeof RpcIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/commissions/$id': typeof ApiCommissionsIdRouteWithChildren
   '/api/commissions/$id/photos': typeof ApiCommissionsIdPhotosRouteWithChildren
@@ -204,6 +213,7 @@ export interface FileRouteTypes {
     | '/commissions/$id'
     | '/commissions/new'
     | '/s/$token'
+    | '/rpc/'
     | '/api/auth/$'
     | '/api/commissions/$id'
     | '/api/commissions/$id/photos'
@@ -225,6 +235,7 @@ export interface FileRouteTypes {
     | '/commissions/$id'
     | '/commissions/new'
     | '/s/$token'
+    | '/rpc'
     | '/api/auth/$'
     | '/api/commissions/$id'
     | '/api/commissions/$id/photos'
@@ -246,6 +257,7 @@ export interface FileRouteTypes {
     | '/commissions/$id'
     | '/commissions/new'
     | '/s/$token'
+    | '/rpc/'
     | '/api/auth/$'
     | '/api/commissions/$id'
     | '/api/commissions/$id/photos'
@@ -268,6 +280,7 @@ export interface RootRouteChildren {
   CommissionsIdRoute: typeof CommissionsIdRoute
   CommissionsNewRoute: typeof CommissionsNewRoute
   STokenRoute: typeof STokenRoute
+  RpcIndexRoute: typeof RpcIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiShareTokenCalendarRoute: typeof ApiShareTokenCalendarRoute
   ApiShareTokenLocationRoute: typeof ApiShareTokenLocationRoute
@@ -337,6 +350,13 @@ declare module '@tanstack/react-router' {
       path: '/commissions/new'
       fullPath: '/commissions/new'
       preLoaderRoute: typeof CommissionsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rpc/': {
+      id: '/rpc/'
+      path: '/rpc'
+      fullPath: '/rpc/'
+      preLoaderRoute: typeof RpcIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/s/$token': {
@@ -482,6 +502,7 @@ const rootRouteChildren: RootRouteChildren = {
   CommissionsIdRoute: CommissionsIdRoute,
   CommissionsNewRoute: CommissionsNewRoute,
   STokenRoute: STokenRoute,
+  RpcIndexRoute: RpcIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiShareTokenCalendarRoute: ApiShareTokenCalendarRoute,
   ApiShareTokenLocationRoute: ApiShareTokenLocationRoute,

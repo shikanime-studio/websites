@@ -4,7 +4,5 @@ import { GOOGLE_CLIENT_ID, SITE } from "./config";
 
 export const authClient = createAuthClient({
   baseURL: SITE,
-  plugins: [
-    oneTapClient({ clientId: GOOGLE_CLIENT_ID }),
-  ],
+  plugins: [oneTapClient({ clientId: GOOGLE_CLIENT_ID })],
 });

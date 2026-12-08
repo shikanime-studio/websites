@@ -5,7 +5,12 @@ import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { FileInput } from "@astryxdesign/core/FileInput";
 import { useLocale, useTranslator } from "@astryxdesign/core/i18n";
 import { useToast } from "@astryxdesign/core/Toast";
-import { useAtomRefresh, useAtomSuspense, useAtomValue } from "@effect/atom-react";
+import {
+  useAtomRefresh,
+  useAtomSet,
+  useAtomSuspense,
+  useAtomValue,
+} from "@effect/atom-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Cause, Effect, Exit } from "effect";
 import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
@@ -21,34 +26,28 @@ import {
 import { InvitePanel } from "../../components/InvitePanel";
 import { SignInButton } from "../../components/SignInButton";
 import { StatusBadge } from "../../components/StatusBadge";
-import {
-  ApiError,
-  changeCommissionStatus,
-  uploadCommissionPhoto,
-} from "../../lib/api";
 import { commissionAtom, commissionsAtom, sessionAtom } from "../../lib/atoms";
 import { ROLE_LABELS } from "../../lib/cast";
 import { SITE } from "../../lib/config";
 import { formatShootDate, formatTimestamp } from "../../lib/format";
 import {
-
   COMMISSION_STATUSES,
   mapEmbedUrl,
   mapLinkUrl,
   nextStatuses,
 } from "../../lib/hikari";
 import { parseInvitees, shareCalendarUrl } from "../../lib/sharing";
+import { Client, uploadCommissionPhoto } from "../../rpc/client";
+import { ApiError } from "../../rpc/contract";
 
 export const Route = createFileRoute("/commissions/$id")({
   component: CommissionDetailPage,
 });
 
-
 function CommissionDetailPage() {
   const { id } = Route.useParams();
   const session = getOrElse(useAtomValue(sessionAtom), () => null);
   const t = useTranslator();
-
 
   if (!session) {
     return (
@@ -117,9 +116,19 @@ function CommissionDetailView({
   return <CommissionDetailBody commission={commission} />;
 }
 
-function CommissionDetailBody({ commission }: { commission: CommissionDetail }) {
-  const refreshCommission = useAtomRefresh(commissionAtom(String(commission.id)));
+function CommissionDetailBody({
+  commission,
+}: {
+  commission: CommissionDetail;
+}) {
+  const refreshCommission = useAtomRefresh(
+    commissionAtom(String(commission.id)),
+  );
   const refreshCommissions = useAtomRefresh(commissionsAtom);
+  const changeCommissionStatus = useAtomSet(
+    Client.mutation("changeCommissionStatus"),
+    { mode: "promiseExit" },
+  );
   const t = useTranslator();
   const lang = useLocale();
   const [busy, setBusy] = useState(false);
@@ -127,24 +136,26 @@ function CommissionDetailBody({ commission }: { commission: CommissionDetail }) 
 
   async function changeStatus(next: string) {
     setBusy(true);
-    const exit = await Effect.runPromiseExit(
-      changeCommissionStatus(commission.id, next).pipe(
-        Effect.ensuring(Effect.sync(() => setBusy(false))),
-      ),
-    );
+    const exit = await changeCommissionStatus({
+      payload: {
+        id: commission.id,
+        status: next as CommissionDetail["status"],
+      },
+      reactivityKeys: [{ commission: [String(commission.id)] }, "commissions"],
+    });
+    setBusy(false);
     if (Exit.isFailure(exit)) {
       const error = Cause.squash(exit.cause);
       toast({
-        body: error instanceof ApiError
-          ? error.message
-          : t("detail.statusChangeFailed"),
+        body:
+          error instanceof ApiError
+            ? error.message
+            : t("detail.statusChangeFailed"),
         type: "error",
       });
       return;
     }
     toast({ body: t("detail.statusUpdated"), type: "info" });
-    refreshCommission();
-    refreshCommissions();
   }
 
   async function uploadPhotos(input: File | File[] | null) {
@@ -167,7 +178,8 @@ function CommissionDetailBody({ commission }: { commission: CommissionDetail }) 
     if (Exit.isFailure(exit)) {
       const error = Cause.squash(exit.cause);
       toast({
-        body: error instanceof ApiError ? error.message : t("detail.uploadFailed"),
+        body:
+          error instanceof ApiError ? error.message : t("detail.uploadFailed"),
         type: "error",
       });
       return;
@@ -216,11 +228,12 @@ function CommissionDetailBody({ commission }: { commission: CommissionDetail }) 
               <Sparkle className="text-ink-faint" size={14} />
               {commission.characters.length > 0
                 ? commission.characters
-                  .map((character) =>
-                    character.series
-                      ? `${character.name} (${character.series})`
-                      : character.name)
-                  .join(", ")
+                    .map((character) =>
+                      character.series
+                        ? `${character.name} (${character.series})`
+                        : character.name,
+                    )
+                    .join(", ")
                 : commission.characterName || t("detail.characterTbd")}
             </span>
             <span className="flex items-center gap-1.5">
@@ -339,7 +352,6 @@ function CommissionDetailBody({ commission }: { commission: CommissionDetail }) 
                 value={null}
               />
             </div>
-
           </Card>
         </div>
 
@@ -400,7 +412,9 @@ function CommissionDetailBody({ commission }: { commission: CommissionDetail }) 
                     </div>
                     <div
                       className={
-                        index === COMMISSION_STATUSES.length - 1 ? "pb-0" : "pb-3"
+                        index === COMMISSION_STATUSES.length - 1
+                          ? "pb-0"
+                          : "pb-3"
                       }
                     >
                       <p
@@ -484,7 +498,9 @@ function CommissionDetailBody({ commission }: { commission: CommissionDetail }) 
                       <li key={role}>
                         <p className="text-secondary/70 text-[10px] tracking-[0.08em] uppercase">
                           {ROLE_LABELS[role]}
-                          {people.length > 1 ? ` · ${String(people.length)}` : ""}
+                          {people.length > 1
+                            ? ` · ${String(people.length)}`
+                            : ""}
                         </p>
                         <ul className="mt-1 flex flex-col gap-1">
                           {people.map((member) => (
@@ -547,9 +563,6 @@ function CommissionDetailBody({ commission }: { commission: CommissionDetail }) 
               <InvitePanel
                 commissionId={commission.id}
                 invites={commission.invites}
-                onChanged={() => {
-                  refreshCommission();
-                }}
                 shareToken={commission.shareToken}
               />
             </div>
@@ -558,8 +571,8 @@ function CommissionDetailBody({ commission }: { commission: CommissionDetail }) 
           <Card padding={6}>
             <p className="hk-eyebrow">Share with the shoot</p>
             <p className="text-ink-soft mt-2 text-[12px] leading-snug">
-              A private recap with the date, place, crew and every preview as
-              it lands. No account needed.
+              A private recap with the date, place, crew and every preview as it
+              lands. No account needed.
             </p>
             <div className="mt-3 flex flex-col gap-2">
               <input
