@@ -98,7 +98,7 @@ flowchart LR
   C[client/agent] -->|"mTLS required<br/>bare probe = 000"| EGW["Envoy AI Gateway<br/>AIGatewayRoute"]
   EGW -->|"x-ai-eg-model"| HF["halogen-flash-0/1<br/>one per Halo node"]
   EGW -->|"fallback tier"| REM["nous · openrouter"]
-  EGW -->|embeddings| LC["llama-cpp-0<br/>Qwen3-Embedding-8B"]
+  EGW -->|embeddings| LC["llama-cpp-0<br/>Qwen3-Embedding-4B"]
 ```
 
 Model selection is the x-ai-eg-model header; each route is a backend
