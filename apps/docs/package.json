@@ -23,13 +23,13 @@
     "@docusaurus/core": "catalog:runtime",
     "@docusaurus/preset-classic": "catalog:runtime",
     "@docusaurus/theme-mermaid": "catalog:runtime",
+    "@fontsource-variable/bricolage-grotesque": "catalog:runtime",
     "@mdx-js/react": "catalog:runtime",
     "@mermaid-js/layout-elk": "catalog:runtime",
     "clsx": "catalog:runtime",
     "prism-react-renderer": "catalog:runtime",
     "react": "catalog:runtime",
-    "react-dom": "catalog:runtime",
-    "@fontsource-variable/bricolage-grotesque": "catalog:runtime"
+    "react-dom": "catalog:runtime"
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",
@@ -37,6 +37,7 @@
     "@docusaurus/tsconfig": "catalog:runtime",
     "@docusaurus/types": "catalog:runtime",
     "@playwright/test": "catalog:test",
+    "@shikanime-studio/eslint-config": "workspace:*",
     "@testing-library/jest-dom": "catalog:test",
     "eslint": "catalog:lint",
     "jsdom": "catalog:test",

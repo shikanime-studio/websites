@@ -30,25 +30,6 @@ catalogs:
     lightningcss:
       specifier: ^1.33.0
       version: 1.33.0
-  default:
-    '@astryxdesign/core':
-      specifier: ^0.5.2
-      version: 0.5.2
-    '@astryxdesign/theme-neutral':
-      specifier: ^0.5.2
-      version: 0.5.2
-    '@better-auth/oauth-provider':
-      specifier: ^1.7.2
-      version: 1.7.12
-    '@effect/atom-react':
-      specifier: 4.1.2
-      version: 4.1.2
-    '@stylexjs/stylex':
-      specifier: ^0.19.0
-      version: 0.19.0
-    effect:
-      specifier: 4.1.2
-      version: 4.1.2
   format:
     prettier-plugin-astro:
       specifier: ^0.14.1
@@ -98,6 +79,15 @@ catalogs:
     '@astrojs/sitemap':
       specifier: ^3.7.4
       version: 3.7.4
+    '@astryxdesign/core':
+      specifier: ^0.5.2
+      version: 0.5.2
+    '@astryxdesign/theme-neutral':
+      specifier: ^0.5.2
+      version: 0.5.2
+    '@better-auth/oauth-provider':
+      specifier: ^1.7.2
+      version: 1.7.12
     '@better-auth/passkey':
       specifier: ^1.7.3
       version: 1.7.12
@@ -122,6 +112,9 @@ catalogs:
     '@docusaurus/types':
       specifier: 3.10.2
       version: 3.10.2
+    '@effect/atom-react':
+      specifier: 4.1.2
+      version: 4.1.2
     '@fontsource-variable/bricolage-grotesque':
       specifier: ^5.3.0
       version: 5.3.0
@@ -137,6 +130,9 @@ catalogs:
     '@openfeature/server-sdk':
       specifier: ^1.23.0
       version: 1.23.0
+    '@stylexjs/stylex':
+      specifier: ^0.19.0
+      version: 0.19.0
     '@tanstack/react-router':
       specifier: 1.170.41
       version: 1.170.41
@@ -164,6 +160,9 @@ catalogs:
     drizzle-seed:
       specifier: ^0.3.1
       version: 0.3.1
+    effect:
+      specifier: 4.1.2
+      version: 4.1.2
     file-type:
       specifier: ^21.3.4
       version: 21.3.4
@@ -331,25 +330,25 @@ importers:
         specifier: 2.0.0-beta.85
         version: 2.0.0-beta.85(@effect/platform-node@4.1.2(effect@4.1.2)(redis@6.3.1(@opentelemetry/api@1.9.0)))(@types/react@19.2.18)(effect@4.1.2)(vite@8.3.5(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))(ws@8.22.2)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
 
   apps/accounts:
     dependencies:
       '@astryxdesign/core':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@astryxdesign/theme-neutral':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@astryxdesign/core@0.5.2(@stylexjs/stylex@0.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)
       '@better-auth/oauth-provider':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 1.7.12(07b3c7921271c53e5ec73fa0f1b9577d)
       '@cloudflare/vite-plugin':
         specifier: catalog:build
         version: 1.54.3(@types/node@22.20.1)(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))(wrangler@4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@22.20.1))
       '@effect/atom-react':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
       '@fontsource-variable/bricolage-grotesque':
         specifier: catalog:runtime
@@ -358,7 +357,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/design
       '@stylexjs/stylex':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.19.0
       '@tailwindcss/vite':
         specifier: catalog:build
@@ -382,7 +381,7 @@ importers:
         specifier: catalog:runtime
         version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       lucide-react:
         specifier: catalog:runtime
@@ -412,6 +411,9 @@ importers:
       '@playwright/test':
         specifier: catalog:test
         version: 1.62.1
+      '@shikanime-studio/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
       '@tanstack/devtools-vite':
         specifier: catalog:build
         version: 0.5.5(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))
@@ -539,6 +541,9 @@ importers:
       '@playwright/test':
         specifier: catalog:test
         version: 1.62.1
+      '@shikanime-studio/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
       '@testing-library/jest-dom':
         specifier: catalog:test
         version: 7.0.1(@testing-library/dom@10.4.2)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@26.4.1)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.5(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1)))
@@ -561,16 +566,16 @@ importers:
   apps/fade:
     dependencies:
       '@astryxdesign/core':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@astryxdesign/theme-neutral':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@astryxdesign/core@0.5.2(@stylexjs/stylex@0.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)
       '@cloudflare/vite-plugin':
         specifier: catalog:build
         version: 1.54.3(@types/node@22.20.1)(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))(wrangler@4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@22.20.1))
       '@effect/atom-react':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
       '@fontsource-variable/inter':
         specifier: catalog:runtime
@@ -579,7 +584,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/design
       '@stylexjs/stylex':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.19.0
       '@tailwindcss/vite':
         specifier: catalog:build
@@ -600,7 +605,7 @@ importers:
         specifier: catalog:runtime
         version: 1.0.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       file-type:
         specifier: catalog:runtime
@@ -639,6 +644,9 @@ importers:
       '@playwright/test':
         specifier: catalog:test
         version: 1.62.1
+      '@shikanime-studio/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
       '@tanstack/devtools-vite':
         specifier: catalog:build
         version: 0.5.5(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))
@@ -736,10 +744,10 @@ importers:
   apps/hikari:
     dependencies:
       '@astryxdesign/core':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@astryxdesign/theme-neutral':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@astryxdesign/core@0.5.2(@stylexjs/stylex@0.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)
       '@cloudflare/flagship':
         specifier: catalog:runtime
@@ -748,7 +756,7 @@ importers:
         specifier: catalog:build
         version: 1.54.3(@types/node@22.20.1)(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))(wrangler@4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@22.20.1))
       '@effect/atom-react':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
       '@fontsource-variable/bricolage-grotesque':
         specifier: catalog:runtime
@@ -763,7 +771,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/flags
       '@stylexjs/stylex':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.19.0
       '@tailwindcss/vite':
         specifier: catalog:build
@@ -787,7 +795,7 @@ importers:
         specifier: catalog:runtime
         version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       leaflet:
         specifier: catalog:runtime
@@ -817,6 +825,9 @@ importers:
       '@playwright/test':
         specifier: catalog:test
         version: 1.62.1
+      '@shikanime-studio/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
       '@tanstack/eslint-plugin-router':
         specifier: catalog:lint
         version: 1.162.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
@@ -941,6 +952,9 @@ importers:
       '@playwright/test':
         specifier: catalog:test
         version: 1.62.1
+      '@shikanime-studio/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
       '@testing-library/jest-dom':
         specifier: catalog:test
         version: 7.0.1(@testing-library/dom@10.4.2)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@26.4.1)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.5(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1)))
@@ -990,10 +1004,10 @@ importers:
   apps/reiya:
     dependencies:
       '@astryxdesign/core':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@astryxdesign/theme-neutral':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@astryxdesign/core@0.5.2(@stylexjs/stylex@0.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)
       '@better-auth/passkey':
         specifier: catalog:runtime
@@ -1002,7 +1016,7 @@ importers:
         specifier: catalog:build
         version: 1.54.3(@types/node@22.20.1)(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))(wrangler@4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@22.20.1))
       '@effect/atom-react':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
       '@fontsource-variable/bricolage-grotesque':
         specifier: catalog:runtime
@@ -1011,7 +1025,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/design
       '@stylexjs/stylex':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.19.0
       '@tailwindcss/vite':
         specifier: catalog:build
@@ -1041,7 +1055,7 @@ importers:
         specifier: catalog:runtime
         version: 0.3.1(drizzle-orm@0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7))
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       lucide-react:
         specifier: catalog:runtime
@@ -1077,6 +1091,9 @@ importers:
       '@playwright/test':
         specifier: catalog:test
         version: 1.62.1
+      '@shikanime-studio/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
       '@tanstack/devtools-vite':
         specifier: catalog:build
         version: 0.5.5(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))
@@ -1298,6 +1315,166 @@ importers:
         specifier: catalog:infra
         version: 4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@22.20.1)
 
+  apps/sorties:
+    dependencies:
+      '@astryxdesign/core':
+        specifier: catalog:runtime
+        version: 0.5.2(@stylexjs/stylex@0.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@astryxdesign/theme-neutral':
+        specifier: catalog:runtime
+        version: 0.5.2(@astryxdesign/core@0.5.2(@stylexjs/stylex@0.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)
+      '@cloudflare/vite-plugin':
+        specifier: catalog:build
+        version: 1.54.3(@types/node@22.20.1)(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))(wrangler@4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@22.20.1))
+      '@effect/atom-react':
+        specifier: catalog:runtime
+        version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
+      '@fontsource-variable/bricolage-grotesque':
+        specifier: catalog:runtime
+        version: 5.3.0
+      '@shikanime-studio/design':
+        specifier: workspace:*
+        version: link:../../packages/design
+      '@stylexjs/stylex':
+        specifier: catalog:runtime
+        version: 0.19.0
+      '@tailwindcss/vite':
+        specifier: catalog:build
+        version: 4.3.3(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))
+      '@tanstack/react-router':
+        specifier: catalog:runtime
+        version: 1.170.41(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@tanstack/react-start':
+        specifier: catalog:runtime
+        version: 1.168.60(esbuild@0.28.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.2.15)(rollup@4.63.1)(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))(webpack@5.112.0(esbuild@0.28.2))
+      '@tanstack/router-plugin':
+        specifier: catalog:build
+        version: 1.168.35(@tanstack/react-router@1.170.41(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(esbuild@0.28.2)(rolldown@1.2.15)(rollup@4.63.1)(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))(webpack@5.112.0(esbuild@0.28.2))
+      '@vitejs/plugin-react':
+        specifier: catalog:build
+        version: 5.2.0(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))
+      better-auth:
+        specifier: catalog:runtime
+        version: 1.7.12(@opentelemetry/api@1.9.0)(@tanstack/react-start@1.168.60(esbuild@0.28.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.2.15)(rollup@4.63.1)(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))(webpack@5.112.0(esbuild@0.28.2)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7))(mongodb@7.1.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(solid-js@1.9.11)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1)))
+      drizzle-orm:
+        specifier: catalog:runtime
+        version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7)
+      effect:
+        specifier: catalog:runtime
+        version: 4.1.2
+      lucide-react:
+        specifier: catalog:runtime
+        version: 0.577.0(react@19.2.8)
+      react:
+        specifier: catalog:runtime
+        version: 19.2.8
+      react-dom:
+        specifier: catalog:runtime
+        version: 19.2.8(react@19.2.8)
+      tailwindcss:
+        specifier: catalog:runtime
+        version: 4.3.3
+      zod:
+        specifier: catalog:runtime
+        version: 4.6.7
+    devDependencies:
+      '@antfu/eslint-config':
+        specifier: catalog:lint
+        version: 7.7.3(@eslint-react/eslint-plugin@2.13.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@typescript-eslint/typescript-estree@8.69.0(typescript@5.9.3))(@typescript-eslint/utils@8.69.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.30)(astro-eslint-parser@1.4.0)(eslint-plugin-astro@1.7.0(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-format@2.0.1(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-jsx-a11y@6.10.2(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-react-hooks@7.1.1(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-react-refresh@0.5.6(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))(prettier-plugin-astro@0.14.1)(typescript@5.9.3)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1)))
+      '@e18e/eslint-plugin':
+        specifier: catalog:lint
+        version: 0.3.0(eslint@9.39.5(jiti@2.7.0))
+      '@eslint-react/eslint-plugin':
+        specifier: catalog:lint
+        version: 2.13.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
+      '@playwright/test':
+        specifier: catalog:test
+        version: 1.62.1
+      '@shikanime-studio/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
+      '@tanstack/devtools-vite':
+        specifier: catalog:build
+        version: 0.5.5(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))
+      '@tanstack/eslint-plugin-router':
+        specifier: catalog:lint
+        version: 1.162.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
+      '@testing-library/dom':
+        specifier: catalog:test
+        version: 10.4.2
+      '@testing-library/jest-dom':
+        specifier: catalog:test
+        version: 7.0.1(@testing-library/dom@10.4.2)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1)))
+      '@testing-library/react':
+        specifier: catalog:test
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@testing-library/user-event':
+        specifier: catalog:test
+        version: 14.6.8(@testing-library/dom@10.4.2)
+      '@tsconfig/node-lts':
+        specifier: catalog:types
+        version: 24.0.1
+      '@tsconfig/node-ts':
+        specifier: catalog:types
+        version: 23.6.4
+      '@tsconfig/strictest':
+        specifier: catalog:types
+        version: 2.0.8
+      '@tsconfig/vite-react':
+        specifier: catalog:types
+        version: 7.0.2
+      '@types/node':
+        specifier: catalog:types
+        version: 22.20.1
+      '@types/react':
+        specifier: catalog:types
+        version: 19.2.18
+      '@types/react-dom':
+        specifier: catalog:types
+        version: 19.2.5(@types/react@19.2.18)
+      '@typescript-eslint/eslint-plugin':
+        specifier: catalog:lint
+        version: 8.69.0(@typescript-eslint/parser@8.69.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
+      drizzle-kit:
+        specifier: catalog:script
+        version: 0.31.10
+      eslint:
+        specifier: catalog:lint
+        version: 9.39.5(jiti@2.7.0)
+      eslint-plugin-format:
+        specifier: catalog:lint
+        version: 2.0.1(eslint@9.39.5(jiti@2.7.0))
+      eslint-plugin-import-lite:
+        specifier: catalog:lint
+        version: 0.5.2(eslint@9.39.5(jiti@2.7.0))
+      eslint-plugin-jsx-a11y:
+        specifier: catalog:lint
+        version: 6.10.2(eslint@9.39.5(jiti@2.7.0))
+      eslint-plugin-react-hooks:
+        specifier: catalog:lint
+        version: 7.1.1(eslint@9.39.5(jiti@2.7.0))
+      eslint-plugin-react-refresh:
+        specifier: catalog:lint
+        version: 0.5.6(eslint@9.39.5(jiti@2.7.0))
+      jsdom:
+        specifier: catalog:test
+        version: 30.1.3(@noble/hashes@2.4.0)
+      tsx:
+        specifier: catalog:script
+        version: 4.23.13
+      typescript:
+        specifier: catalog:types
+        version: 5.9.3
+      vite:
+        specifier: ^8.3.5
+        version: 8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1)
+      vitest:
+        specifier: catalog:test
+        version: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.5(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))
+      wrangler:
+        specifier: catalog:infra
+        version: 4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@22.20.1)
+
   apps/www:
     dependencies:
       '@astrojs/check':
@@ -1343,6 +1520,9 @@ importers:
       '@playwright/test':
         specifier: catalog:test
         version: 1.62.1
+      '@shikanime-studio/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
       '@testing-library/jest-dom':
         specifier: catalog:test
         version: 7.0.1(@testing-library/dom@10.4.2)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@26.4.1)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.5(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1)))
@@ -1395,15 +1575,34 @@ importers:
         specifier: catalog:runtime
         version: 5.3.0
       react:
-        specifier: ^19.0.0
+        specifier: catalog:runtime
         version: 19.2.8
     devDependencies:
       '@antfu/eslint-config':
         specifier: catalog:lint
         version: 7.7.3(@eslint-react/eslint-plugin@2.13.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@typescript-eslint/typescript-estree@8.69.0(typescript@5.9.3))(@typescript-eslint/utils@8.69.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.30)(astro-eslint-parser@1.4.0)(eslint-plugin-astro@1.7.0(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-format@2.0.1(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-jsx-a11y@6.10.2(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-react-hooks@7.1.1(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-react-refresh@0.5.6(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))(prettier-plugin-astro@0.14.1)(typescript@5.9.3)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@26.4.1)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.5(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1)))
+      '@shikanime-studio/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
       '@types/react':
         specifier: catalog:types
         version: 19.2.18
+      eslint:
+        specifier: catalog:lint
+        version: 9.39.5(jiti@2.7.0)
+      typescript:
+        specifier: catalog:types
+        version: 5.9.3
+
+  packages/eslint-config:
+    dependencies:
+      '@antfu/eslint-config':
+        specifier: catalog:lint
+        version: 7.7.3(@eslint-react/eslint-plugin@2.13.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@typescript-eslint/typescript-estree@8.69.0(typescript@5.9.3))(@typescript-eslint/utils@8.69.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.30)(astro-eslint-parser@1.4.0)(eslint-plugin-astro@1.7.0(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-format@2.0.1(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-jsx-a11y@6.10.2(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-react-hooks@7.1.1(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-react-refresh@0.5.6(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))(prettier-plugin-astro@0.14.1)(typescript@5.9.3)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@26.4.1)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.5(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1)))
+      '@tanstack/eslint-plugin-router':
+        specifier: catalog:lint
+        version: 1.162.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
+    devDependencies:
       eslint:
         specifier: catalog:lint
         version: 9.39.5(jiti@2.7.0)
@@ -1423,6 +1622,9 @@ importers:
       '@antfu/eslint-config':
         specifier: catalog:lint
         version: 7.7.3(@eslint-react/eslint-plugin@2.13.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@typescript-eslint/typescript-estree@8.69.0(typescript@5.9.3))(@typescript-eslint/utils@8.69.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.30)(astro-eslint-parser@1.4.0)(eslint-plugin-astro@1.7.0(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-format@2.0.1(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-jsx-a11y@6.10.2(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-react-hooks@7.1.1(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-react-refresh@0.5.6(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))(prettier-plugin-astro@0.14.1)(typescript@5.9.3)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@26.4.1)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.5(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1)))
+      '@shikanime-studio/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
       eslint:
         specifier: catalog:lint
         version: 9.39.5(jiti@2.7.0)

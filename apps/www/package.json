@@ -36,6 +36,7 @@
     "@antfu/eslint-config": "catalog:lint",
     "@e18e/eslint-plugin": "catalog:lint",
     "@playwright/test": "catalog:test",
+    "@shikanime-studio/eslint-config": "workspace:*",
     "@testing-library/jest-dom": "catalog:test",
     "@tsconfig/node-lts": "catalog:types",
     "@tsconfig/node-ts": "catalog:types",

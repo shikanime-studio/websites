@@ -14,6 +14,8 @@ workspace monorepo.
   - `reiya` — Merch/community site (`https://reiya.shikanime.studio`)
   - `hikari` — Cosplay photoshoot commission planner
     (`https://hikari.shikanime.studio`)
+  - `sorties` — Group outing planner over Google Calendar free/busy
+    (`https://sorties.shikanime.studio`)
 - Each app has its own `wrangler.jsonc` and deploys to Cloudflare via Wrangler
 
 ## Commit Style
