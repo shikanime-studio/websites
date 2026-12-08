@@ -25,7 +25,7 @@ flowchart TB
     ZONE["zone shikanime.studio<br/>Workers custom domains"]
   end
   subgraph ts["Tailnet taila659a.ts.net"]
-    HUM["workstations<br/>telsha · nixtar"]
+    HUM["workstations<br/>nixtar"]
     SRV["8 server nodes<br/>x86 · Strix Halo · RPi"]
     TSGW["tailscale-operator<br/>cluster ↔ tailnet"]
     AGH["automata VM (A2A hub)"]

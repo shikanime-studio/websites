@@ -60,7 +60,6 @@ flowchart TB
     N3[kushira / sashina — inference]
     N4[fushi / minish / nemishi — ARM]
     N5[nixtar — workstation]
-    N6[telsha — darwin]
   end
 
   subgraph git["GitHub"]

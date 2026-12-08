@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Hardware
 
-The platform runs on eleven hosts managed by the
+The platform runs on ten hosts managed by the
 [`machines`](https://github.com/shikanime-labs/machines) flake.
 
 | Host       | Hardware                                    | Arch       | Role                                    |
@@ -19,7 +19,6 @@ The platform runs on eleven hosts managed by the
 | `sashina`  | Minisforum MS-S1 Max, AMD Strix Halo (gfx1151) | x86_64  | RKE2 node + local LLM inference         |
 | `nixtar`   | Razer Blade 17 (2019), Intel + NVIDIA       | x86_64     | GUI workstation (Hyprland), knix leader |
 | `automata` | NixOS qcow2 as OCI containerdisk            | x86_64     | KubeVirt VM — agent host (6 GiB / 2 vCPU) |
-| `telsha`   | Apple silicon Mac                           | aarch64    | nix-darwin workstation, bootstrap host  |
 
 ## Fleet topology
 
@@ -38,13 +37,11 @@ flowchart TB
   end
   subgraph workstations
     NIXTAR[nixtar<br/>Hyprland + NVIDIA]
-    TELSHA[telsha<br/>darwin]
   end
   MAN --- ASH & NAL
   MAN --- KUS & SAS
   MAN --- FUS & MIN & NEM
   VM -->|schedules on amd64 node| cluster
-  TELSHA -->|bootstraps HelmCharts| MAN
 ```
 
 The x86 server nodes and ARM nodes share the `nishir.nix` cluster profile:
@@ -75,7 +72,6 @@ key off them:
 | `sashina`       | build-x86, k8s-node                            |
 | `nixtar`        | graphical, media, nvidia, k8s-leader           |
 | `automata`      | command, workstation                           |
-| `telsha`        | command, workstation, darwin                   |
 
 ## Distributed builds
 
@@ -88,7 +84,7 @@ vice versa; the Strix Halo nodes advertise `build-x86`.
 
 Hosts pull their configuration via **comin**, a git-pull deployment —
 `nixos-rebuild switch --flake .#<host>` remains available for manual
-switches. Darwin host `telsha` uses `darwin-rebuild switch --flake .#telsha`.
+switches.
 
 ```mermaid
 sequenceDiagram
