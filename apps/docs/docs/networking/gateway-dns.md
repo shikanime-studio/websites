@@ -52,7 +52,8 @@ The policy declares 40 tags in its `tagOwners` block, including
 currently attached to devices, among them `tag:k8s-node`,
 `tag:server`, `tag:workstation`, and per-app tags like
 `tag:forgejo`, `tag:immich`. Nodes are tagged where they are
-provisioned, in machines/manifests, never by adding tagOwners.
+provisioned, in machines/manifests; ownership is declared in the
+policy's `tagOwners` block.
 
 Known edges: machine → workstation links are denied, and the automata
 hub relays agent traffic. Matrix clients must use the tailnet name
