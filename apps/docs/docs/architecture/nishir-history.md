@@ -58,7 +58,7 @@ The rebuild that made the platform declarative end to end:
 
 ## 2025 — the service catalog era
 
-The `apps/` tree grew into the 32-app catalog spanning media,
+The `apps/` tree grew into the 36-app catalog spanning media,
 identity, forge, and Matrix. Ingress was still classic `Ingress`
 resources per app. Inference
 was Ollama on one node — fine for one model, no routing, no auth.
