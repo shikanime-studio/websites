@@ -38,10 +38,7 @@ export const Route = createFileRoute("/api/share/$token/location")({
             .from(schema.commissionAttendees)
             .where(
               and(
-                eq(
-                  schema.commissionAttendees.commissionId,
-                  commission.id,
-                ),
+                eq(schema.commissionAttendees.commissionId, commission.id),
                 eq(schema.commissionAttendees.userId, user.id),
               ),
             )
