@@ -10,14 +10,14 @@ The platform runs on ten hosts managed by the
 | Host       | Hardware                                    | Arch       | Role                                    |
 | ---------- | ------------------------------------------- | ---------- | --------------------------------------- |
 | `manash`   | Beelink EQ14 mini PC                        | x86_64     | RKE2 control-plane anchor (`/mnt/flandre`) |
-| `ashira`   | Beelink EQ14 mini PC                        | x86_64     | RKE2 worker (`/mnt/patchouli`, XFS)     |
-| `nalsha`   | Beelink EQ14 mini PC                        | x86_64     | RKE2 worker (`/mnt/remilia`, XFS)       |
+| `ashira`   | Beelink EQ14 mini PC                        | x86_64     | RKE2 control-plane + etcd (`/mnt/patchouli`, XFS) |
+| `nalsha`   | Beelink EQ14 mini PC                        | x86_64     | RKE2 control-plane + etcd (`/mnt/remilia`, XFS)  |
 | `fushi`    | Raspberry Pi 4 Model B                      | aarch64    | RKE2 worker (SD-card image, arm builder) |
 | `minish`   | Raspberry Pi 4 Model B                      | aarch64    | RKE2 worker (SD-card image, arm builder) |
 | `nemishi`  | Raspberry Pi 5 (experimental NVMe edge)     | aarch64    | RKE2 worker + experimental edge         |
 | `kushira`  | Minisforum MS-S1 Max, AMD Strix Halo (gfx1151) | x86_64  | RKE2 node + local LLM inference         |
 | `sashina`  | Minisforum MS-S1 Max, AMD Strix Halo (gfx1151) | x86_64  | RKE2 node + local LLM inference         |
-| `nixtar`   | Razer Blade 17 (2019), Intel + NVIDIA       | x86_64     | GUI workstation (Hyprland), knix leader |
+| `nixtar`   | Razer Blade 17 (2019), Intel + NVIDIA       | x86_64     | GUI workstation (Niri), knix leader     |
 | `automata` | NixOS qcow2 as OCI containerdisk            | x86_64     | KubeVirt VM — agent host (6 GiB / 2 vCPU) |
 
 ## Fleet topology
@@ -25,9 +25,9 @@ The platform runs on ten hosts managed by the
 ```mermaid
 flowchart TB
   subgraph cluster["RKE2 cluster nishir"]
-    MAN[manash<br/>leader + etcd]
-    ASH[ashira]
-    NAL[nalsha]
+    MAN[manash<br/>control-plane + etcd]
+    ASH[ashira<br/>control-plane + etcd]
+    NAL[nalsha<br/>control-plane + etcd]
     KUS[kushira Strix Halo]
     SAS[sashina Strix Halo]
     FUS[fushi RPi4]
@@ -36,7 +36,7 @@ flowchart TB
     VM[automata VM<br/>KubeVirt, amd64]
   end
   subgraph workstations
-    NIXTAR[nixtar<br/>Hyprland + NVIDIA]
+    NIXTAR[nixtar<br/>Niri + NVIDIA]
   end
   MAN --- ASH & NAL
   MAN --- KUS & SAS
@@ -63,7 +63,6 @@ key off them:
 | Host            | Capabilities                                   |
 | --------------- | ---------------------------------------------- |
 | `manash`        | build, build-x86, k8s-leader                   |
-| `nishir` (net)  | build-x86, k8s-leader                          |
 | `ashira`        | build, build-x86, k8s-follower                 |
 | `nalsha`        | build, build-x86, k8s-follower                 |
 | `fushi`/`minish`| build, build-arm, k8s-node                     |
