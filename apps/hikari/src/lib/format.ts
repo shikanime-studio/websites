@@ -17,8 +17,7 @@ export function formatShootDate(
   style: "short" | "long" = "short",
 ): string {
   const intlLocale =
-    Object.entries(LOCALE_MAP).find(([code]) => code === locale)?.[1] ??
-    locale;
+    Object.entries(LOCALE_MAP).find(([code]) => code === locale)?.[1] ?? locale;
   const hasTime = value.includes("T");
   const date = hasTime ? new Date(value) : new Date(`${value}T12:00:00`);
   if (Number.isNaN(date.getTime())) {
@@ -56,7 +55,8 @@ export function formatRelative(
   locale: string,
   now: number = Date.now(),
 ): string {
-  const timestampMs = timestamp instanceof Date ? timestamp.getTime() : timestamp;
+  const timestampMs =
+    timestamp instanceof Date ? timestamp.getTime() : timestamp;
   const formatter = new Intl.RelativeTimeFormat(locale, {
     numeric: "auto",
   });

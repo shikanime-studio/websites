@@ -4,15 +4,15 @@ import { Button } from "@astryxdesign/core/Button";
 import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
-import { Effect } from "effect";
+import { useAtomSet } from "@effect/atom-react";
 import { useState } from "react";
-import { createInvite, revokeInvite } from "../lib/api";
 import {
   COMMISSION_ROLES,
   inviteUrl,
   isInviteUsable,
   ROLE_LABELS,
 } from "../lib/cast";
+import { Client } from "../rpc/client";
 import { Check, Plus } from "./icons";
 
 const DAY_OPTIONS = [
@@ -29,13 +29,17 @@ export function InvitePanel({
   commissionId,
   shareToken,
   invites,
-  onChanged,
 }: {
   commissionId: number;
   shareToken: string;
-  invites: InviteLink[];
-  onChanged: () => void;
+  invites: readonly InviteLink[];
 }) {
+  const createInvite = useAtomSet(Client.mutation("createInvite"), {
+    mode: "promiseExit",
+  });
+  const revokeInvite = useAtomSet(Client.mutation("revokeInvite"), {
+    mode: "promiseExit",
+  });
   const toast = useToast();
   const [role, setRole] = useState<CommissionRole>("cosplayer");
   const [label, setLabel] = useState("");
@@ -57,34 +61,28 @@ export function InvitePanel({
 
   function create() {
     setBusy(true);
-    void Effect.runPromiseExit(
-      createInvite({
-        commissionId,
-        role,
-        label,
-        days: Number(days),
-      }),
-    ).then((exit) => {
+    void createInvite({
+      payload: { commissionId, role, label, days: Number(days) },
+      reactivityKeys: [{ commission: [String(commissionId)] }],
+    }).then((exit) => {
       setBusy(false);
       if (exit._tag === "Failure") {
         toast({ body: "Could not create the link", type: "error" });
         return;
       }
       setLabel("");
-      onChanged();
     });
   }
 
   function revoke(invite: InviteLink) {
-    void Effect.runPromiseExit(revokeInvite(commissionId, invite.id)).then(
-      (exit) => {
-        if (exit._tag === "Failure") {
-          toast({ body: "Could not revoke the link", type: "error" });
-          return;
-        }
-        onChanged();
-      },
-    );
+    void revokeInvite({
+      payload: { commissionId, inviteId: invite.id },
+      reactivityKeys: [{ commission: [String(commissionId)] }],
+    }).then((exit) => {
+      if (exit._tag === "Failure") {
+        toast({ body: "Could not revoke the link", type: "error" });
+      }
+    });
   }
 
   return (

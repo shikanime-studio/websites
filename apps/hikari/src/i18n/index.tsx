@@ -43,10 +43,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, [refreshPreferences]);
 
   return (
-    <InternationalizationProvider
-      locale={locale}
-      messages={MESSAGES_BY_LOCALE}
-    >
+    <InternationalizationProvider locale={locale} messages={MESSAGES_BY_LOCALE}>
       {children}
     </InternationalizationProvider>
   );

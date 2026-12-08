@@ -1,20 +1,32 @@
-import { family, make } from "effect/reactivity/Atom";
-import {
-  fetchCommission,
-  fetchCommissions,
-  fetchFlags,
-  fetchNotifications,
-  fetchSession,
-} from "./api";
+import { family } from "effect/reactivity/Atom";
+import { Client } from "../rpc/client";
 
-export const sessionAtom = make(fetchSession);
+export const sessionAtom = Client.query("getSession", undefined);
 
-export const flagsAtom = make(fetchFlags);
+export const flagsAtom = Client.query("getFlags", undefined);
 
-export const commissionsAtom = make(fetchCommissions);
+export const commissionsAtom = Client.query("listCommissions", undefined, {
+  reactivityKeys: ["commissions"],
+});
 
-export const notificationsAtom = make(fetchNotifications);
+export const notificationsAtom = Client.query("listNotifications", undefined, {
+  reactivityKeys: ["notifications"],
+});
 
 export const commissionAtom = family((id: string) =>
-  make(fetchCommission(id)),
+  Client.query(
+    "getCommission",
+    { id },
+    {
+      reactivityKeys: [{ commission: [id] }],
+    },
+  ),
+);
+
+export const myProfileAtom = Client.query("getMyProfile", undefined, {
+  reactivityKeys: ["myProfile"],
+});
+
+export const searchCharactersAtom = family((query: string) =>
+  Client.query("searchCharacters", { query }),
 );

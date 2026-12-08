@@ -12,7 +12,8 @@ interface Place {
 const NOMINATIM = "https://nominatim.openstreetmap.org/search";
 const NOMINATIM_REVERSE = "https://nominatim.openstreetmap.org/reverse";
 const COORDINATES = /^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/;
-const GOOGLE_AUTOCOMPLETE = "https://places.googleapis.com/v1/places:autocomplete";
+const GOOGLE_AUTOCOMPLETE =
+  "https://places.googleapis.com/v1/places:autocomplete";
 const GOOGLE_DETAILS = "https://places.googleapis.com/v1/places";
 
 /** Google Places when a key exists, OpenStreetMap otherwise. */
@@ -41,11 +42,16 @@ async function googleAutocomplete(
   return (body.suggestions ?? []).flatMap((item) => {
     const text = item.placePrediction?.text?.text;
     const placeId = item.placePrediction?.placeId;
-    return text ? [{ label: text, lat: null, lon: null, ...(placeId ? { placeId } : {}) }] : [];
+    return text
+      ? [{ label: text, lat: null, lon: null, ...(placeId ? { placeId } : {}) }]
+      : [];
   });
 }
 
-async function googleDetails(placeId: string, key: string): Promise<Place | null> {
+async function googleDetails(
+  placeId: string,
+  key: string,
+): Promise<Place | null> {
   const response = await fetch(
     `${GOOGLE_DETAILS}/${encodeURIComponent(placeId)}?fields=formattedAddress,location`,
     { headers: { "X-Goog-Api-Key": key } },
@@ -92,19 +98,22 @@ async function nominatim(query: string): Promise<Place[]> {
   return rows.flatMap((row) =>
     row.display_name
       ? [
-        {
-          label: row.display_name,
-          lat: row.lat ? Number(row.lat) : null,
-          lon: row.lon ? Number(row.lon) : null,
-          ...(row.place_id ? { placeId: String(row.place_id) } : {}),
-        },
-      ]
+          {
+            label: row.display_name,
+            lat: row.lat ? Number(row.lat) : null,
+            lon: row.lon ? Number(row.lon) : null,
+            ...(row.place_id ? { placeId: String(row.place_id) } : {}),
+          },
+        ]
       : [],
   );
 }
 
 /** "Where am I?" — the browser knows the coordinates, this gives them a name. */
-async function reverseNominatim(lat: number, lon: number): Promise<Place | null> {
+async function reverseNominatim(
+  lat: number,
+  lon: number,
+): Promise<Place | null> {
   const url = new URL(NOMINATIM_REVERSE);
   url.searchParams.set("format", "jsonv2");
   url.searchParams.set("lat", String(lat));
@@ -118,9 +127,7 @@ async function reverseNominatim(lat: number, lon: number): Promise<Place | null>
   });
   if (!response.ok) return null;
   const body = (await response.json()) as { display_name?: string };
-  return body.display_name
-    ? { label: body.display_name, lat, lon }
-    : null;
+  return body.display_name ? { label: body.display_name, lat, lon } : null;
 }
 
 async function reverseGoogle(
@@ -145,17 +152,18 @@ export const Route = createFileRoute("/api/places")({
     handlers: {
       GET: async ({ request }: { request: Request }) => {
         const url = new URL(request.url);
-        const key = (env as { GOOGLE_MAPS_API_KEY?: string }).GOOGLE_MAPS_API_KEY;
+        const key = (env as { GOOGLE_MAPS_API_KEY?: string })
+          .GOOGLE_MAPS_API_KEY;
         const reverse = url.searchParams.get("reverse");
         if (reverse) {
-          const parsed = z
-            .string()
-            .regex(COORDINATES)
-            .safeParse(reverse);
+          const parsed = z.string().regex(COORDINATES).safeParse(reverse);
           if (!parsed.success) {
             return Response.json({ place: null }, { status: 400 });
           }
-          const [lat, lon] = parsed.data.split(",").map(Number) as [number, number];
+          const [lat, lon] = parsed.data.split(",").map(Number) as [
+            number,
+            number,
+          ];
           const place = key
             ? await reverseGoogle(lat, lon, key)
             : await reverseNominatim(lat, lon);

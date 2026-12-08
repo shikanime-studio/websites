@@ -53,17 +53,26 @@ export function LocationField({
         const { latitude, longitude } = position.coords;
         fetch(`/api/places?reverse=${latitude},${longitude}`)
           .then(async (response) =>
-            response.ok ? (await response.json()) as { place?: SelectedPlace } : {},
+            response.ok
+              ? ((await response.json()) as { place?: SelectedPlace })
+              : {},
           )
           .then((body) => {
-            const place = body.place
-              ?? { label: `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`, lat: latitude, lon: longitude };
+            const place = body.place ?? {
+              label: `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`,
+              lat: latitude,
+              lon: longitude,
+            };
             onChange({ text: place.label, place });
           })
           .catch(() => {
             onChange({
               text: `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`,
-              place: { label: "Current location", lat: latitude, lon: longitude },
+              place: {
+                label: "Current location",
+                lat: latitude,
+                lon: longitude,
+              },
             });
           })
           .finally(() => {
@@ -92,7 +101,11 @@ export function LocationField({
 
   useEffect(() => {
     const query = value.text.trim();
-    if (selectingRef.current || query.length < 3 || query === value.place?.label) {
+    if (
+      selectingRef.current ||
+      query.length < 3 ||
+      query === value.place?.label
+    ) {
       setResults([]);
       return;
     }
@@ -195,7 +208,8 @@ export function LocationField({
     }
     let cancelled = false;
     void import("leaflet").then((loaded) => {
-      const L = (loaded as unknown as { default?: typeof loaded }).default ?? loaded;
+      const L =
+        (loaded as unknown as { default?: typeof loaded }).default ?? loaded;
       if (cancelled || !mapHostRef.current) return;
       if (mapRef.current) {
         mapRef.current.setView([pinLat, pinLon], mapRef.current.getZoom());

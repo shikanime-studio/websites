@@ -13,7 +13,8 @@ import {
 
 const enKeys = Object.keys(CATALOGS.en).sort();
 for (const [code, table] of Object.entries(CATALOGS)) {
-  const entries: Array<[string, { defaultMessage: string }]> = Object.entries(table);
+  const entries: Array<[string, { defaultMessage: string }]> =
+    Object.entries(table);
   const keys = entries.map(([key]) => key).sort();
   assert.deepEqual(
     keys,
