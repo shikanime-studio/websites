@@ -27,7 +27,7 @@ flowchart TB
   end
   HP -->|"HTTPS :8000<br/>honcho.i"| HON
   subgraph cluster["nishir — three apps"]
-    HON[honcho server<br/>HPA 1-3, CPU 70%]
+    HON[honcho server<br/>2 replicas + VPA]
     DER[deriver worker]
     PG[(honcho-postgres)]
     HON --> PG
@@ -39,7 +39,8 @@ flowchart TB
 ## The three moving parts
 
 The honcho server stores conversation turns and answers queries on
-port 8000, scaled by an HPA between one and three replicas. An alembic
+port 8000, as a fixed 2-replica Deployment sized by a VPA
+(`apps/honcho/base/vpa.yaml`). An alembic
 init container migrates the Postgres schema before each start, so the
 database shape always matches the running image.
 

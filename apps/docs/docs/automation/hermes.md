@@ -54,7 +54,7 @@ means the hub accepts `ws` connections.
 
 Peers address each other over the tailnet:
 
-- Peer endpoints: `https://<peer>.taila659a.ts.net:8642`
+- Peer endpoints: `http://<peer>.taila659a.ts.net:8642`
 - Hub expose: `https://a2a.automata.i.shikanime.studio`
 
 Ports `9900` and `8642` between tailnet peers are plain HTTP. TLS
@@ -73,7 +73,7 @@ sequenceDiagram
   participant T as tailnet
   participant H as automata hub :8642
   participant W as agent on telsha
-  A->>T: https://telsha...:8642 (denied by ACL)
+  A->>T: http://telsha...:8642 (denied by ACL)
   A->>H: A2A request, bearer own-token
   H->>W: relay over hub trust (ws)
   W-->>H: result
@@ -106,36 +106,16 @@ host.
 
 ## Scheduled jobs
 
-The hub also runs the fleet's background automation: twelve cron jobs
-declared in the same `automata.nix` profile, shipped as
-`<HERMES_HOME>/cron/jobs.json` via the module's `hermesHomeFiles`. Jobs
-live in VCS, not the local cron store — the VM is rebuilt from declared
-config, so any ad-hoc job would die on the next rebuild. Schedules sit in
-a 00:00-02:45 UTC night window, staggered in 15-minute steps, so triage
-writes land while the European working day is asleep. Each run is a
-fresh session with a hard interrupt budget, which is why every prompt
+The hub also runs the fleet's background automation. Cron jobs are
+runtime state on the automata host — `~/.hermes/cron/jobs.json`,
+operator-managed through the cron tool, not declared in machines VCS
+(the automata profile ships only `kubeconfig` and `SOUL.md` via
+`hermesHomeFiles`). Each run is a fresh session with a hard interrupt
+budget, which is why every prompt
 is self-contained: absolute URLs, dedup against `gh issue list`, and
 repo commit conventions restated inline. Output is log-only
 (`deliver = "local"`); findings become GitHub issues and PRs, not
 reports.
-
-```mermaid
-flowchart TB
-  subgraph night1["daily 00:00-00:45 UTC"]
-    A1[alert triage] --> A2[flux triage] --> A3[ci triage]
-    A3 --> A4[docs sync]
-  end
-  subgraph night2["daily 01:15-02:45 UTC"]
-    B1[security audit] --> B2[github triage]
-    B2 --> B3[branch cleanup] --> B4[notif sweep]
-    B4 --> B5[redteam] --> B6[renovate landing]
-    B6 --> B7[k8s events triage]
-  end
-  subgraph weekly["mondays 01:00 UTC"]
-    W1[efficiency audit]
-  end
-  night1 & night2 & weekly --> OUT["issues + PRs"]
-```
 
 Triage jobs (alerts, Flux, CI failures, docs drift, security) all share
 one shape: enumerate findings, dedup against open issues, file one

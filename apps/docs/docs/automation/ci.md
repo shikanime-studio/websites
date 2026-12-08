@@ -19,8 +19,8 @@ run is un-stuck by cancel + empty commit.
 The `websites` repo runs `integration.yaml`, which calls
 `javascript.yaml` for `build` plus recursive `build-workspace` via
 `pnpm/integration`, and `nix.yaml` for flake checks plus packages with
-Cachix `shikanime-studio`. It also runs `commands` and `release`
-workflows. The former `triage` and `cleanup` workflows are gone: the
+Cachix `shikanime-studio`. It also runs the `release`
+workflow. The former `triage` and `cleanup` workflows are gone: the
 automata agent owns triage and branch cleanup as daily cron jobs, so
 per-repo workflows would duplicate it.
 

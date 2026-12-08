@@ -13,11 +13,10 @@ discussion → issue → comments → PR.
 ## Shape
 
 - **47 skills** under `skills/`. The `sks-*` family covers `sks-dev`,
-  `sks-pr`, `sks-issue`, `sks-land`, `sks-nix-authoring`,
-  `sks-sops-secrets-authoring`, and more. The catalog also carries
-  `cpn-release-patch` and `nixpkgs-pr-review`
-- **8 profiles** under `profiles/`: coder, commander, debugger,
-  designer, neuromancer, releaser, researcher, reviewer
+  `sks-pr`, `sks-issue`, `sks-land`, `sks-edit-nix`,
+  `sks-edit-sops-secrets`, and more.
+- **4 profiles** under `profiles/`: coder, commander, designer,
+  neuromancer
 - Bodies are **org-neutral**; per-org facts load on demand from
   `references/shikanime.md` / `references/cloud-pi-native.md` — the
   same skill works in any org
@@ -30,7 +29,7 @@ The same catalog reaches every runtime four ways:
 
 ```mermaid
 flowchart LR
-  CAT["skills repo<br/>47 skills + 8 profiles"] --> NIX["Nix modules<br/>external_dirs"]
+  CAT["skills repo<br/>47 skills + 4 profiles"] --> NIX["Nix modules<br/>external_dirs"]
   CAT --> TAP["hermes skills tap add"]
   CAT --> NPM["npm @shikanime-labs/skills"]
   CAT --> REG["skills.sh registry<br/>npx skills add"]
@@ -66,7 +65,7 @@ dependencies beyond the stdlib belong in the repo's Nix tooling instead.
 
 ## CI
 
-The repo runs the org workflow grammar: `commands`, `integration`,
+The repo runs the org workflow grammar: `integration`,
 `nix`, `release`. The `nix.yaml` workflow runs
 Checks + Packages matrix jobs pushing to the `shikanime-studio` Cachix
 cache. Commits are gitlint-enforced for `Signed-off-by` under rule CC1.
