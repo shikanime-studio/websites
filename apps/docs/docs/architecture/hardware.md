@@ -17,7 +17,7 @@ The platform runs on ten hosts managed by the
 | `nemishi`  | Raspberry Pi 5 (experimental NVMe edge)     | aarch64    | RKE2 worker + experimental edge         |
 | `kushira`  | Minisforum MS-S1 Max, AMD Strix Halo (gfx1151) | x86_64  | RKE2 node + local LLM inference         |
 | `sashina`  | Minisforum MS-S1 Max, AMD Strix Halo (gfx1151) | x86_64  | RKE2 node + local LLM inference         |
-| `nixtar`   | Razer Blade 17 (2019), Intel + NVIDIA       | x86_64     | GUI workstation (Hyprland), knix leader |
+| `nixtar`   | Razer Blade 17 (2019), Intel + NVIDIA       | x86_64     | GUI workstation (Niri), knix leader     |
 | `automata` | NixOS qcow2 as OCI containerdisk            | x86_64     | KubeVirt VM — agent host (6 GiB / 2 vCPU) |
 
 ## Fleet topology
@@ -36,7 +36,7 @@ flowchart TB
     VM[automata VM<br/>KubeVirt, amd64]
   end
   subgraph workstations
-    NIXTAR[nixtar<br/>Hyprland + NVIDIA]
+    NIXTAR[nixtar<br/>Niri + NVIDIA]
   end
   MAN --- ASH & NAL
   MAN --- KUS & SAS
@@ -63,7 +63,6 @@ key off them:
 | Host            | Capabilities                                   |
 | --------------- | ---------------------------------------------- |
 | `manash`        | build, build-x86, k8s-leader                   |
-| `nishir` (net)  | build-x86, k8s-leader                          |
 | `ashira`        | build, build-x86, k8s-follower                 |
 | `nalsha`        | build, build-x86, k8s-follower                 |
 | `fushi`/`minish`| build, build-arm, k8s-node                     |
