@@ -36,9 +36,7 @@ if (!clientId || redirects.length === 0 || !out) {
 }
 
 const secret = randomBytes(32).toString("base64url");
-const hashed = createHash("sha256")
-  .update(secret)
-  .digest("base64url");
+const hashed = createHash("sha256").update(secret).digest("base64url");
 const now = Math.floor(Date.now() / 1000);
 const postLogout = redirects.map((uri) => new URL(uri).origin);
 const json = (value) => `'${JSON.stringify(value)}'`;

@@ -35,13 +35,11 @@ function LoginPage() {
               Sign in to your Shikanime Studio account.
             </Text>
           </div>
-          {error
-            ? (
-              <Text color="accent" size="sm" weight="semibold" role="alert">
-                {error}
-              </Text>
-            )
-            : null}
+          {error ? (
+            <Text color="accent" size="sm" weight="semibold" role="alert">
+              {error}
+            </Text>
+          ) : null}
           <OneTap onError={setError} />
         </div>
       </Card>
