@@ -39,7 +39,7 @@
     "drizzle-kit": "catalog:script",
     "drizzle-orm": "catalog:runtime",
     "effect": "catalog:",
-    "fflate": "catalog:runtime",
+    "fflate": "catalog:",
     "lucide-react": "catalog:runtime",
     "react": "catalog:runtime",
     "react-dom": "catalog:runtime",

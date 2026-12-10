@@ -52,6 +52,9 @@ catalogs:
     effect:
       specifier: 4.1.2
       version: 4.1.2
+    fflate:
+      specifier: 0.8.3
+      version: 0.8.3
   format:
     prettier-plugin-astro:
       specifier: ^0.14.1
@@ -167,9 +170,6 @@ catalogs:
     drizzle-seed:
       specifier: ^0.3.1
       version: 0.3.1
-    fflate:
-      specifier: 0.8.3
-      version: 0.8.3
     file-type:
       specifier: ^21.3.4
       version: 21.3.4
@@ -1236,7 +1236,7 @@ importers:
         specifier: 'catalog:'
         version: 4.1.2
       fflate:
-        specifier: catalog:runtime
+        specifier: 'catalog:'
         version: 0.8.3
       lucide-react:
         specifier: catalog:runtime
