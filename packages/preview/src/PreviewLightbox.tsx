@@ -1,7 +1,7 @@
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { useHotkey } from "@tanstack/react-hotkeys";
 
 interface PreviewLightboxProps {
   /** Navigable image URLs, in gallery order. */
@@ -46,6 +46,9 @@ export function PreviewLightbox({
   });
 
   return createPortal(
+    // Backdrop-click-to-close: Escape and ←/→ already cover keyboard paths
+    // (dialog cancel + hotkeys); a11y rules flag the bare onClick otherwise.
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <dialog
       className="bg-black/90 p-4 backdrop:backdrop-blur-sm"
       onClose={() => onOpen(null)}
@@ -54,6 +57,7 @@ export function PreviewLightbox({
     >
       <div className="relative flex h-full w-full items-center justify-center">
         {isOpen ? (
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
           <img
             alt={alt}
             className="max-h-full max-w-full object-contain"
