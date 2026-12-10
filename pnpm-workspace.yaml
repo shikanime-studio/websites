@@ -171,7 +171,9 @@ trustPolicyExclude:
 catalog:
   "@astryxdesign/core": ^0.5.2
   "@effect/atom-react": 4.1.2
+  "@tanstack/react-hotkeys": ^0.35.0
   effect: 4.1.2
+  fflate: 0.8.3
   "@astryxdesign/theme-neutral": ^0.5.2
   "@docusaurus/core": 3.10.2
   "@docusaurus/module-type-aliases": 3.10.2

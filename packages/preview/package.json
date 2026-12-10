@@ -1,0 +1,29 @@
+{
+  "name": "@shikanime-studio/preview",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@tanstack/react-hotkeys": "catalog:",
+    "lucide-react": "catalog:runtime",
+    "react-dom": "catalog:runtime"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:types",
+    "@types/react-dom": "catalog:types",
+    "typescript": "catalog:types",
+    "eslint": "catalog:lint",
+    "@antfu/eslint-config": "catalog:lint"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  }
+}
