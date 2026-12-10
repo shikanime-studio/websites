@@ -1,6 +1,6 @@
 import type { SessionUser, TransferRow } from "./contract";
-import { env } from "cloudflare:workers";
-import { and, eq, gt, lt, sql } from "drizzle-orm";
+import { env as cloudflareEnv } from "cloudflare:workers";
+import { and, eq, gt, like, lt, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { HttpServerRequest } from "effect/http";
 import { HttpApiBuilder, HttpApiError } from "effect/http-api";
@@ -77,9 +77,9 @@ export const TransfertHandlers = HttpApiBuilder.group(
             const expired = await db
               .delete(transfers)
               .where(lt(transfers.expiresAt, new Date()))
-              .returning({ id: transfers.id });
+              .returning({ id: transfers.id, objectKey: transfers.objectKey });
             for (const row of expired) {
-              await env.BUCKET.delete(row.id);
+              await cloudflareEnv.BUCKET.delete(row.objectKey || row.id);
             }
             const [used] = await db
               .select({
@@ -87,7 +87,11 @@ export const TransfertHandlers = HttpApiBuilder.group(
               })
               .from(transfers)
               .where(liveRows(user.id));
-            if ((used?.total ?? 0) + parsed.data.size > USER_QUOTA_BYTES) {
+            const requested = parsed.data.files.reduce(
+              (sum, file) => sum + file.size,
+              0,
+            );
+            if ((used?.total ?? 0) + requested > USER_QUOTA_BYTES) {
               throw new Error(
                 "Your quota is full. Wait for transfers to expire.",
               );
@@ -96,14 +100,18 @@ export const TransfertHandlers = HttpApiBuilder.group(
               crypto.getRandomValues(new Uint8Array(10)),
             );
             const now = new Date();
-            await db.insert(transfers).values({
-              id,
-              filename: parsed.data.filename,
-              size: parsed.data.size,
-              userId: user.id,
-              createdAt: now,
-              expiresAt: expiryDate(now),
-            });
+            await db.insert(transfers).values(
+              parsed.data.files.map((file, position) => ({
+                id: `${id}/${String(position)}`,
+                filename: file.filename,
+                size: file.size,
+                position,
+                objectKey: `${id}/${String(position)}`,
+                userId: user.id,
+                createdAt: now,
+                expiresAt: expiryDate(now),
+              })),
+            );
             return { url: `/t/${id}` };
           }),
         ).pipe(Effect.mapError(toInternalServerError)),
@@ -111,18 +119,39 @@ export const TransfertHandlers = HttpApiBuilder.group(
       .handle("getTransferMeta", ({ params }) =>
         Effect.promise(async () => {
           const db = createD1Database();
-          const [row] = await db
+          const rows = await db
             .select({
+              id: transfers.id,
               filename: transfers.filename,
+              size: transfers.size,
               expiresAt: transfers.expiresAt,
             })
             .from(transfers)
-            .where(eq(transfers.id, params.id))
-            .limit(1);
-          if (!row || row.expiresAt.getTime() < Date.now()) {
-            return { image: false, live: false };
+            .where(
+              or(
+                eq(transfers.id, params.id),
+                // The link id is the batch prefix: `id` for one file,
+                // `id/0`, `id/1`, ... for a batch.
+                like(transfers.id, `${params.id}/%`),
+              ),
+            );
+          const live = rows.filter(
+            (row) =>
+              row.expiresAt.getTime() >= Date.now() &&
+              (row.id === params.id || row.id.startsWith(`${params.id}/`)),
+          );
+          if (live.length === 0) {
+            return { files: [], live: false };
           }
-          return { image: isImagePath(row.filename), live: true };
+          return {
+            live: true,
+            files: live.map((row) => ({
+              id: row.id,
+              filename: row.filename,
+              size: row.size,
+              image: isImagePath(row.filename),
+            })),
+          };
         }),
       )
       .handle("listMyTransfers", () =>
@@ -162,6 +191,31 @@ export const TransfertHandlers = HttpApiBuilder.group(
               .update(transfers)
               .set({ downloadSeen: sql`${transfers.downloads}` })
               .where(eq(transfers.userId, user.id));
+          }),
+        ).pipe(Effect.mapError(toInternalServerError)),
+      )
+      .handle("revokeTransfer", ({ params }) =>
+        Effect.flatMap(requestHeaders, (headers) =>
+          Effect.tryPromise(async () => {
+            const user = await requireUser(headers);
+            const db = createD1Database();
+            // Batch link = prefix match: revoke kills the whole batch.
+            const rows = await db
+              .delete(transfers)
+              .where(
+                and(
+                  eq(transfers.userId, user.id),
+                  or(
+                    eq(transfers.id, params.id),
+                    like(transfers.id, `${params.id}/%`),
+                  ),
+                ),
+              )
+              .returning({ objectKey: transfers.objectKey });
+            const env = cloudflareEnv;
+            for (const row of rows) {
+              await env.BUCKET.delete(row.objectKey || params.id);
+            }
           }),
         ).pipe(Effect.mapError(toInternalServerError)),
       ),
