@@ -170,6 +170,9 @@ catalogs:
     drizzle-seed:
       specifier: ^0.3.1
       version: 0.3.1
+    fflate:
+      specifier: 0.8.3
+      version: 0.8.3
     file-type:
       specifier: ^21.3.4
       version: 21.3.4
