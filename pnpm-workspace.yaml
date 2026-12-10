@@ -42,7 +42,6 @@ catalogs:
     "@astrojs/react": ^5.0.7
     "@astrojs/sitemap": ^3.7.4
     "@better-auth/passkey": ^1.7.3
-    "fflate": 0.8.3
     "@cloudflare/flagship": ^0.6.0
     "@openfeature/server-sdk": ^1.23.0
     "@fontsource-variable/bricolage-grotesque": ^5.3.0
@@ -170,7 +169,6 @@ trustPolicyExclude:
   - undici-types@6.21.0
   - semver@6.3.1
 catalog:
-  "fflate": 0.8.3
   "@astryxdesign/core": ^0.5.2
   "@effect/atom-react": 4.1.2
   "@tanstack/react-hotkeys": ^0.35.0
