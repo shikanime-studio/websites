@@ -10,7 +10,7 @@
     };
 
     devlib = {
-      url = "github:shikanime-studio/devlib";
+      url = "github:shikanime-labs/devlib";
       inputs = {
         devenv.follows = "devenv";
         nixpkgs.follows = "nixpkgs";
@@ -85,8 +85,8 @@
               "apps/fade/test-results"
             ];
             templates = [
-              "repo:shikanime-studio/gitignore/refs/heads/main/Astro.gitignore"
-              "repo:shikanime-studio/gitignore/refs/heads/main/Wrangler.gitignore"
+              "repo:shikanime-labs/gitignore/refs/heads/main/Astro.gitignore"
+              "repo:shikanime-labs/gitignore/refs/heads/main/Wrangler.gitignore"
             ];
           };
           packages = with pkgs; [
