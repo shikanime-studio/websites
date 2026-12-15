@@ -76,7 +76,6 @@
             devlib.devenvModules.javascript
             devlib.devenvModules.nix
             devlib.devenvModules.shell
-            devlib.devenvModules.shikanime-studio
           ];
           gitignore = {
             content = [
