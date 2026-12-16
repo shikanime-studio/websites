@@ -58,12 +58,14 @@ function legacyEntries(raw: unknown): Array<unknown> | null {
   if (values.length === 0) return null;
   const wrapped = values.every(
     (entry) =>
-      typeof entry === "object"
-      && entry !== null
-      && "versionKey" in entry
-      && "data" in entry,
+      typeof entry === "object" &&
+      entry !== null &&
+      "versionKey" in entry &&
+      "data" in entry,
   );
-  return wrapped ? values.map((entry) => (entry as { data: unknown }).data) : null;
+  return wrapped
+    ? values.map((entry) => (entry as { data: unknown }).data)
+    : null;
 }
 
 function readSettings(): Settings {
@@ -139,7 +141,10 @@ export type SettingAction = {
 export const settingActionAtom = writable(
   (get) => get(settingsAtom),
   (ctx, action: SettingAction) => {
-    const next: Settings = { ...ctx.get(settingsAtom), [action.id]: action.value };
+    const next: Settings = {
+      ...ctx.get(settingsAtom),
+      [action.id]: action.value,
+    };
     persist(SETTINGS_KEY, next);
     ctx.set(settingsAtom, next);
   },

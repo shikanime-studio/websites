@@ -6,24 +6,24 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  },
   "dependencies": {
     "@tanstack/react-hotkeys": "catalog:",
     "lucide-react": "catalog:runtime",
     "react-dom": "catalog:runtime"
   },
-  "peerDependencies": {
-    "react": "^19.0.0"
-  },
   "devDependencies": {
+    "@antfu/eslint-config": "catalog:lint",
     "@types/react": "catalog:types",
     "@types/react-dom": "catalog:types",
-    "typescript": "catalog:types",
     "eslint": "catalog:lint",
-    "@antfu/eslint-config": "catalog:lint"
+    "typescript": "catalog:types"
   },
-  "scripts": {
-    "check": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+  "peerDependencies": {
+    "react": "^19.0.0"
   }
 }

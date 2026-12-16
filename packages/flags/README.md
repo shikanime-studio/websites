@@ -46,8 +46,10 @@ are.
    `remote: true` is required: Flagship's local simulator cannot evaluate and
    answers `Binding FLAGS needs to be run remotely`. Local dev therefore reads
    the real app and needs a Cloudflare login.
+
 2. Create the flag in that app (`wrangler flagship flags create`), keeping the
    key in sync with the registry.
+
 3. Add the fallback that the app should serve when Flagship cannot answer.
 
 ## Rules

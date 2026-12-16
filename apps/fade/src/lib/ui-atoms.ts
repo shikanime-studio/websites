@@ -58,8 +58,8 @@ export const lightingActionAtom = writable(
   (get) => get(lightingAtom),
   (ctx, action: LightingAction) => {
     const current = ctx.get(lightingAtom);
-    const value
-      = action._tag === "set" ? action.value : DEFAULT_LIGHTING[action.key];
+    const value =
+      action._tag === "set" ? action.value : DEFAULT_LIGHTING[action.key];
     ctx.set(lightingAtom, { ...current, [action.key]: value });
   },
 );

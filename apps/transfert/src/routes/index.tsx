@@ -65,7 +65,10 @@ function SignedInArea({ email }: { email: string }) {
   const [transfers, setTransfers] = useState<Array<TransferRow>>([]);
 
   const refresh = () =>
-    client.listMyTransfers().then(setTransfers).catch(() => setTransfers([]));
+    client
+      .listMyTransfers()
+      .then(setTransfers)
+      .catch(() => setTransfers([]));
 
   useEffect(() => {
     refresh();

@@ -4,7 +4,11 @@ import { eq, like, or, sql } from "drizzle-orm";
 import { zipSync } from "fflate";
 import { createAuth } from "../../../lib/auth";
 import { createD1Database } from "../../../lib/db";
-import { contentTypeFor, isImagePath, MAX_UPLOAD_SIZE } from "../../../lib/transfert";
+import {
+  contentTypeFor,
+  isImagePath,
+  MAX_UPLOAD_SIZE,
+} from "../../../lib/transfert";
 import { transfers } from "../../../schema";
 
 /** File-body store endpoint. Metadata rides the RPC; bytes ride this route. */
@@ -53,9 +57,7 @@ export const Route = createFileRoute("/api/t/$")({
           .from(transfers)
           // `/api/t/<batch>` serves the batch zip; `/api/t/<batch>/<pos>`
           // serves one file. An exact-id hit wins over the prefix sweep.
-          .where(
-            or(eq(transfers.id, splat), like(transfers.id, `${splat}/%`)),
-          )
+          .where(or(eq(transfers.id, splat), like(transfers.id, `${splat}/%`)))
           .orderBy(transfers.position);
         const exact = dbRows.find((row) => row.id === splat);
         const rows = (exact ? [exact] : dbRows).filter(

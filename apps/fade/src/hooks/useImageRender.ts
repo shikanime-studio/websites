@@ -4,7 +4,6 @@ import { useEffect, useMemo } from "react";
 import { gpuDeviceAtom, gpuFormatAtom } from "../lib/gpu-graph";
 import { imageRenderPipelineAtom } from "../lib/pipelines";
 
-
 interface LightingParams {
   exposure: number;
   contrast: number;

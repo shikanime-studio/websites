@@ -45,7 +45,6 @@ export const gpuDeviceAtom = make((get) =>
   }),
 );
 
-
 export const gpuFormatAtom = make((get) =>
   Effect.gen(function* () {
     const device = yield* get.result(gpuDeviceAtom);

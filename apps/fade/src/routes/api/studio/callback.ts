@@ -1,8 +1,13 @@
-import type {StudioUser} from "../../../lib/studio-session";
+import type { StudioUser } from "../../../lib/studio-session";
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
-import { ACCOUNTS_SITE, CALLBACK_PATH, SESSION_COOKIE, SITE } from "../../../lib/config";
-import { signSession  } from "../../../lib/studio-session";
+import {
+  ACCOUNTS_SITE,
+  CALLBACK_PATH,
+  SESSION_COOKIE,
+  SITE,
+} from "../../../lib/config";
+import { signSession } from "../../../lib/studio-session";
 
 const FLOW_COOKIE = "fade_studio_flow";
 
@@ -55,20 +60,25 @@ export const Route = createFileRoute("/api/studio/callback")({
         }
         if (!verifier) return fail("missing verifier");
 
-        const tokenResponse = await fetch(`${ACCOUNTS_SITE}/api/auth/oauth2/token`, {
-          method: "POST",
-          headers: { "content-type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({
-            grant_type: "authorization_code",
-            code,
-            redirect_uri: `${SITE}${CALLBACK_PATH}`,
-            client_id: "fade",
-            client_secret: env.ACCOUNTS_CLIENT_SECRET,
-            code_verifier: verifier,
-          }),
-        });
+        const tokenResponse = await fetch(
+          `${ACCOUNTS_SITE}/api/auth/oauth2/token`,
+          {
+            method: "POST",
+            headers: { "content-type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams({
+              grant_type: "authorization_code",
+              code,
+              redirect_uri: `${SITE}${CALLBACK_PATH}`,
+              client_id: "fade",
+              client_secret: env.ACCOUNTS_CLIENT_SECRET,
+              code_verifier: verifier,
+            }),
+          },
+        );
         if (!tokenResponse.ok) {
-          return fail(`token exchange rejected (${String(tokenResponse.status)})`);
+          return fail(
+            `token exchange rejected (${String(tokenResponse.status)})`,
+          );
         }
         const token = (await tokenResponse.json()) as TokenResponse;
         if (!token.access_token) return fail("no access token");

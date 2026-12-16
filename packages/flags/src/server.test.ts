@@ -15,9 +15,10 @@ describe("fallbacks", () => {
 
 describe("resolveFlags", () => {
   it("answers with the fallbacks when no binding is present", async () => {
-    await expect(
-      resolveFlags({ binding: undefined, flags }),
-    ).resolves.toEqual({ placePin: true, newCheckout: false });
+    await expect(resolveFlags({ binding: undefined, flags })).resolves.toEqual({
+      placePin: true,
+      newCheckout: false,
+    });
   });
 
   it("keeps the declared fallbacks when the binding cannot answer", async () => {

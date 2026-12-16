@@ -22,7 +22,9 @@ export function PreviewGallery({ files, columns = 4 }: PreviewGalleryProps) {
   return (
     <div
       className="grid w-full gap-2"
-      style={{ gridTemplateColumns: `repeat(${String(columns)}, minmax(0, 1fr))` }}
+      style={{
+        gridTemplateColumns: `repeat(${String(columns)}, minmax(0, 1fr))`,
+      }}
     >
       {files.map((file) => (
         <button
