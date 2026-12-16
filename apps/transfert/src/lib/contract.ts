@@ -38,8 +38,12 @@ export class CreateTransfer extends HttpApiEndpoint.post(
   "/transfers",
   {
     payload: Schema.Struct({
-      filename: Schema.String,
-      size: Schema.Number,
+      files: Schema.Array(
+        Schema.Struct({
+          filename: Schema.String,
+          size: Schema.Number,
+        }),
+      ),
     }),
     success: Schema.Struct({ url: Schema.String }),
     error: HttpApiError.InternalServerError,
@@ -52,7 +56,14 @@ export class GetTransferMeta extends HttpApiEndpoint.get(
   {
     params: Schema.Struct({ id: Schema.String }),
     success: Schema.Struct({
-      image: Schema.Boolean,
+      files: Schema.Array(
+        Schema.Struct({
+          id: Schema.String,
+          filename: Schema.String,
+          size: Schema.Number,
+          image: Schema.Boolean,
+        }),
+      ),
       live: Schema.Boolean,
     }),
   },
@@ -82,12 +93,25 @@ export class MarkSeen extends HttpApiEndpoint.post(
   { error: HttpApiError.InternalServerError },
 ) {}
 
-export class TransfertGroup extends HttpApiGroup.make("transfert").add(
+export class RevokeTransfer extends HttpApiEndpoint.delete(
+  "revokeTransfer",
+  "/transfers/:id",
+  {
+    params: Schema.Struct({ id: Schema.String }),
+    error: HttpApiError.InternalServerError,
+    success: Schema.Void,
+  },
+) {}
+
+export class TransfertGroup extends HttpApiGroup.make("transfert", {
+  topLevel: true,
+}).add(
   GetSession,
   CreateTransfer,
   GetTransferMeta,
   ListMyTransfers,
   MarkSeen,
+  RevokeTransfer,
 ) {}
 
 export class TransfertApi extends HttpApi.make("transfert").add(

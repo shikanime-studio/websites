@@ -76,6 +76,13 @@ export interface UploadIntent {
 }
 
 export const uploadIntentSchema = z.object({
-  filename: z.string().min(1).max(255),
-  size: z.number().int().positive().max(MAX_UPLOAD_SIZE),
+  files: z
+    .array(
+      z.object({
+        filename: z.string().min(1).max(255),
+        size: z.number().int().positive().max(MAX_UPLOAD_SIZE),
+      }),
+    )
+    .min(1)
+    .max(50),
 });

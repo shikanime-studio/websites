@@ -15,6 +15,10 @@ export const transfers = sqliteTable("transfer", {
   id: text("id").primaryKey(),
   filename: text("filename").notNull(),
   size: integer("size").notNull(),
+  /** Zero-based position within the transfer's file batch. */
+  position: integer("position").notNull().default(0),
+  /** R2 object key; equals the transfer id for single files, `id/pos` for batches. */
+  objectKey: text("object_key").notNull().default(""),
   userId: text("user_id")
     .notNull()
     .references(() => users.id),

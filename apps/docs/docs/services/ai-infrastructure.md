@@ -54,7 +54,7 @@ flowchart TB
   SEL --> LC
   subgraph emp["apps/llama-cpp — embeddings"]
     LC["llama-cpp-0<br/>llama-server"]
-    LC -->|"Qwen3-Embedding-8B Q6_K<br/>n-gpu-layers 999"| RAM
+    LC -->|"Qwen3-Embedding-4B Q6_K<br/>n-gpu-layers 999"| RAM
   end
 ```
 
@@ -114,7 +114,7 @@ route for `qwen/qwen3.8-flash` points at halogen with nous/openrouter as
 fallback tiers.
 
 The **llama-cpp residual role, Oct 12 in #2875** scaled it to one
-replica, embeddings only (`qwen/qwen3-embedding-8b`, Q6_K,
+replica, embeddings only (`qwen/qwen3-embedding-4b`, Q6_K,
 `n-gpu-layers 999` = fully offloaded to the iGPU). LLM serving is
 halogen's job now.
 
@@ -130,15 +130,23 @@ model beats clustering general-purpose servers.
 keys are NOT client credentials — they 401. TLS client-cert validation
 is configured on the EnvoyProxy listener plane.
 
-`AIGatewayRoute default` maps the `x-ai-eg-model` header to a backend
-chain, each with `modelNameOverride`:
+`AIGatewayRoute` is a 7-document multidoc (ai-gateway chart 1.3.0), one
+document per provider family. Each maps the `x-ai-eg-model` header to a
+backend chain, each tier with `modelNameOverride`:
 
-- `qwen/qwen3.8-flash` → halogen at priority p0 → nous → openrouter
-- `z-ai/glm-5.3-flash` → z-ai-openai → nous
-- `qwen/qwen3-embedding-8b` → llama-cpp → nous → openrouter
-
-A catch-all `.*` route and further model routes for mistral and glm-5.3
-exist — read `aigatewayroute.yaml` for the live table.
+- `default` — catch-all `.*` → nous → openrouter
+- `mistral` — `mistralai/mistral-large` → mistral → nous → openrouter
+- `qwen` — `qwen/qwen3.8-flash` → halogen-flash → nous → openrouter;
+  `qwen/qwen3-embedding-4b` → llama-cpp → nous → openrouter;
+  `qwen/qwen3.6-35b-a3b` and `qwen/qwen3.8-27b` → hetzner → nous →
+  openrouter
+- `z-ai` — `z-ai/glm-5.3-flash` and `z-ai/glm-5.4` → z-ai-openai → nous →
+  openrouter
+- `google` — four `google/gemini-4-*` variants → google → nous →
+  openrouter
+- `openai` — four `openai/gpt-6*` variants → openai → nous → openrouter
+- `deepseek` — three `deepseek/deepseek-*` variants → deepseek → nous →
+  openrouter
 
 `Backend`/`AIServiceBackend` CRs resolve each tier: halogen via headless
 svc :8731. Remote providers use their own key-injecting
@@ -148,10 +156,11 @@ On timeouts, `AIGatewayRoute` rules set `request: 0s`, disabled, so
 generation length is unbounded at the route. The llama-cpp HTTPRoutes
 carry the 600 s cap instead.
 
-Known edges: `/mcp/z-ai` 500s from an ai-gateway v1.1.0 MCP header gap,
-tracked in manifests#1894. Anthropic-schema backends are only reachable
-via `/anthropic/v1/messages`. There is no OpenAI-to-Anthropic
-translation.
+Known edges: `/mcp/z-ai` 500s — the gateway's MCP client requires
+HTTP 202 on `notifications/initialized` and Z.ai answers 200 with an
+empty body. The gap is upstream in the ai-gateway MCP proxy; no
+tracker. Anthropic-schema backends are only reachable via
+`/anthropic/v1/messages`. There is no OpenAI-to-Anthropic translation.
 
 ## Observability
 

@@ -5,7 +5,7 @@
 .alchemy/
 
 ###---------------------------------------------------------------------###
-###  Repo: shikanime-studio/gitignore/refs/heads/main/Devenv.gitignore  ###
+###  Repo: shikanime-labs/gitignore/refs/heads/main/Devenv.gitignore  ###
 ###---------------------------------------------------------------------###
 
 .env
@@ -163,13 +163,13 @@ apps/docs/build
 # End of https://www.toptal.com/developers/gitignore/api/node
 
 ###--------------------------------------------------------------------###
-###  Repo: shikanime-studio/gitignore/refs/heads/main/Astro.gitignore  ###
+###  Repo: shikanime-labs/gitignore/refs/heads/main/Astro.gitignore  ###
 ###--------------------------------------------------------------------###
 
 .astro
 
 ###-----------------------------------------------------------------------###
-###  Repo: shikanime-studio/gitignore/refs/heads/main/Wrangler.gitignore  ###
+###  Repo: shikanime-labs/gitignore/refs/heads/main/Wrangler.gitignore  ###
 ###-----------------------------------------------------------------------###
 
 .wrangler/
