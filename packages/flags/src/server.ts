@@ -11,9 +11,7 @@ export interface ResolveFlagsOptions<F extends BooleanFlags> {
 }
 
 /** Declared fallbacks, in the shape the caller expects. */
-export function fallbacks<F extends BooleanFlags>(
-  flags: F,
-): ResolvedFlags<F> {
+export function fallbacks<F extends BooleanFlags>(flags: F): ResolvedFlags<F> {
   return Object.fromEntries(
     Object.entries(flags).map(([name, flag]) => [name, flag.fallback]),
   ) as ResolvedFlags<F>;
@@ -44,7 +42,10 @@ export async function resolveFlags<F extends BooleanFlags>({
   const entries = await Promise.all(
     Object.entries(flags).map(async ([name, flag]) => {
       try {
-        return [name, await client.getBooleanValue(flag.key, flag.fallback)] as const;
+        return [
+          name,
+          await client.getBooleanValue(flag.key, flag.fallback),
+        ] as const;
       } catch {
         return [name, flag.fallback] as const;
       }

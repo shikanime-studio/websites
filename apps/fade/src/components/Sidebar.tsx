@@ -4,18 +4,15 @@ import { Card } from "@astryxdesign/core/Card";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
+import {
+  MetadataList,
+  MetadataListItem,
+} from "@astryxdesign/core/MetadataList";
 import { Slider as AstryxSlider } from "@astryxdesign/core/Slider";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomSuspense, useAtomValue } from "@effect/atom-react";
-import {
-  Camera,
-  ChevronLeft,
-  ChevronRight,
-  Info,
-  Sun,
-} from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, Info, Sun } from "lucide-react";
 import { Activity, Suspense } from "react";
 import { useGallery } from "../hooks/useGallery";
 import { useLighting } from "../hooks/useLighting";

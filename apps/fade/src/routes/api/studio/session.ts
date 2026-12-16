@@ -20,9 +20,12 @@ export const Route = createFileRoute("/api/studio/session")({
           env.STUDIO_SESSION_SECRET,
           cookie(request.headers.get("cookie"), SESSION_COOKIE),
         );
-        return Response.json({ user }, {
-          headers: { "cache-control": "no-store" },
-        });
+        return Response.json(
+          { user },
+          {
+            headers: { "cache-control": "no-store" },
+          },
+        );
       },
     },
   },

@@ -5,12 +5,15 @@ export const Route = createFileRoute("/api/studio/logout")({
   server: {
     handlers: {
       POST: async () =>
-        Response.json({ ok: true }, {
-          headers: {
-            "cache-control": "no-store",
-            "set-cookie": `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`,
+        Response.json(
+          { ok: true },
+          {
+            headers: {
+              "cache-control": "no-store",
+              "set-cookie": `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`,
+            },
           },
-        }),
+        ),
     },
   },
 });

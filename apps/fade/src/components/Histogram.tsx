@@ -1,5 +1,5 @@
 import { Spinner } from "@astryxdesign/core/Spinner";
-import { useAtomSuspense, useAtomValue  } from "@effect/atom-react";
+import { useAtomSuspense, useAtomValue } from "@effect/atom-react";
 import { Suspense } from "react";
 import { histogramAtom } from "../lib/photo-atoms";
 import { imageElementAtom } from "../lib/ui-atoms";

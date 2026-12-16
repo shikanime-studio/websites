@@ -86,7 +86,10 @@ export async function scanDirectory(
 
 export type DirectoryPick =
   | { readonly ok: true; readonly handle: FileSystemDirectoryHandle }
-  | { readonly ok: false; readonly reason: "unsupported" | "aborted" | "failed" };
+  | {
+      readonly ok: false;
+      readonly reason: "unsupported" | "aborted" | "failed";
+    };
 
 /**
  * Ask the browser for a directory. Cancellation is a normal outcome, not an
@@ -100,7 +103,8 @@ export async function pickDirectory(): Promise<DirectoryPick> {
     const handle = await window.showDirectoryPicker();
     return { ok: true, handle };
   } catch (error) {
-    const aborted = error instanceof DOMException && error.name === "AbortError";
+    const aborted =
+      error instanceof DOMException && error.name === "AbortError";
     return { ok: false, reason: aborted ? "aborted" : "failed" };
   }
 }

@@ -3,7 +3,7 @@
 A local-first image viewer for RAW and JPEG workflows, rendered on the
 browser's GPU. Open a directory from disk; nothing is uploaded.
 
-**Live:** https://fade.shikanime.studio
+**Live:** <https://fade.shikanime.studio>
 
 ## What it does
 

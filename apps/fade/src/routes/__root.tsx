@@ -40,18 +40,18 @@ export const Route = createRootRoute({
 function RootComponent() {
   return (
     <MixpanelProvider
-        token={import.meta.env.VITE_MIXPANEL_TOKEN}
-        config={{
-          autocapture: true,
-          record_sessions_percent: 100,
-          api_host: import.meta.env.VITE_MIXPANEL_API_HOST,
-        }}
-      >
-        <ClientOnly>
-          <AstryxSurface />
-          <ToastViewport position="bottomEnd" maxVisible={4} />
-        </ClientOnly>
-      </MixpanelProvider>
+      token={import.meta.env.VITE_MIXPANEL_TOKEN}
+      config={{
+        autocapture: true,
+        record_sessions_percent: 100,
+        api_host: import.meta.env.VITE_MIXPANEL_API_HOST,
+      }}
+    >
+      <ClientOnly>
+        <AstryxSurface />
+        <ToastViewport position="bottomEnd" maxVisible={4} />
+      </ClientOnly>
+    </MixpanelProvider>
   );
 }
 

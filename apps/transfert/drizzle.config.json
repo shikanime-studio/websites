@@ -1,5 +1,1 @@
-{
-  "dialect": "sqlite",
-  "schema": "./src/schema.ts",
-  "out": "./migrations"
-}
+{ "dialect": "sqlite", "out": "./migrations", "schema": "./src/schema.ts" }

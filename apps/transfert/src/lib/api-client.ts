@@ -20,7 +20,10 @@ const rpc = (): Promise<RawApi> =>
           request.url.startsWith("http")
             ? request
             : HttpClientRequest.setUrl(
-                new URL(`/api${request.url}`, window.location.origin).toString(),
+                new URL(
+                  `/api${request.url}`,
+                  window.location.origin,
+                ).toString(),
               )(request),
         ),
       }),
@@ -45,9 +48,9 @@ export const client = {
         payload: { files: [...input.files] },
       }),
     ),
-  getTransferMeta: (
-    input: { id: string },
-  ): Promise<{
+  getTransferMeta: (input: {
+    id: string;
+  }): Promise<{
     files: ReadonlyArray<{
       readonly id: string;
       readonly filename: string;
@@ -57,9 +60,7 @@ export const client = {
     live: boolean;
   }> => withClient((rpc) => rpc.getTransferMeta({ params: input })),
   listMyTransfers: (): Promise<Array<TransferRow>> =>
-    withClient((rpc) => rpc.listMyTransfers()).then((rows) => [
-      ...rows,
-    ]),
+    withClient((rpc) => rpc.listMyTransfers()).then((rows) => [...rows]),
   markSeen: (): Promise<void> => withClient((rpc) => rpc.markSeen()),
   revokeTransfer: (id: string): Promise<void> =>
     withClient((rpc) => rpc.revokeTransfer({ params: { id } })).then(

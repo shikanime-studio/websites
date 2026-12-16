@@ -34,7 +34,6 @@ workspace monorepo.
 
 _Never delete `pnpm-lock.yaml` — use `--no-frozen-lockfile` if needed_
 
-
 ## Environment
 
 This repository ships a `.envrc` for direnv. Run `direnv allow` once after
