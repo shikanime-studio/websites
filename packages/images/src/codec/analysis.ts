@@ -12,6 +12,14 @@ export type PhotoFormat = "raf" | "jpeg" | "tiff" | "png" | "webp";
 
 export type Endian = "le" | "be";
 
+/** What an analyze step needs: a native `DataView` or a `FileDataView`. */
+export interface DataReader {
+  readonly byteLength: number;
+  getUint8: (offset: number) => number;
+  getUint16: (offset: number, littleEndian?: boolean) => number;
+  getUint32: (offset: number, littleEndian?: boolean) => number;
+}
+
 export type FieldKind = "u8" | "u16" | "u32" | "i32" | "ascii";
 
 export interface Field {
@@ -24,6 +32,16 @@ export interface Field {
   readonly endian: Endian;
   /** Segment this value lives in; relocation needs a container to grow into. */
   readonly segment?: string;
+  /** How the container finds this value, patched when the value moves. */
+  readonly reference?: ValueReference;
+}
+
+/** A TIFF entry's own record of its value: a count and a relative pointer. */
+export interface ValueReference {
+  /** What the stored pointer is relative to. */
+  readonly base: number;
+  readonly pointerAt: number;
+  readonly countAt: number;
 }
 
 export interface Segment {

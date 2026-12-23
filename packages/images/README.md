@@ -5,8 +5,9 @@ container, expose its fields, mutate one in place, read EXIF, demosaic RAF,
 render a thumbnail, compute a histogram, and build the WebGPU pipelines that
 do it.
 
-Pure functions and data. No state, no lifecycle, no React, no Effect — the
-caller decides when a pipeline is built, cached or dropped.
+The codec and render layers are pure functions and data: the caller decides
+when a pipeline is built, cached or dropped. Only the worker holds state, in the
+form of open working copies.
 
 ## Layers
 
@@ -56,7 +57,7 @@ export async function runImageTask<K>(
 }
 ```
 
-Today the worker owns the codec (EXIF, preview, container reads). Rendering
+Today the worker owns the codec (EXIF, preview, container reads) and edits. Rendering
 stays on the main thread because it needs the app's `GPUDevice`; moving it means
 creating the device inside the worker and handing back `ImageBitmap`s — the next
 step, not a rewrite.
@@ -116,6 +117,47 @@ A same-width write returns the **same** analysis instance: the descriptor is
 already in sync. A value longer than its reservation is reported as
 `needsRelocation` — never truncated.
 
+## Editing a file like a `DataView`
+
+`FileDataView` has every getter and setter of the native `DataView`, with the
+same arguments, defaults and `RangeError`s, over a file instead of a buffer.
+Each call touches only the bytes it names. An analyze step feeds it a map, and
+fields can then be read and written by name:
+
+```ts
+const view = new FileDataView(await handle.createSyncAccessHandle());
+view.getUint16(0); // 0xffd8, two bytes read
+view.setAnalysis(analyze(view, "image/jpeg"));
+
+view.getField("model"); // "X-T4"
+view.setField("model", "X-T5"); // writes that value's bytes, nothing else
+view.dirty; // the ranges a save has to copy
+```
+
+`analyze` maps JPEG, TIFF and RAF. It only maps tags the file already has.
+
+## Working copies
+
+A browser cannot patch a file the user picked: its writable stream works on a
+temporary copy of the whole file. So the worker edits a private copy in the
+origin private file system, where a write does land at its offset:
+
+```ts
+const { session, fields } = await client.run("open", { file, mimeType });
+await client.run("edit", { session, id: "model", value: "X-T5" });
+await client.run("save", { session, target: fileHandle });
+await client.run("close", { session });
+```
+
+- The photo changes only on `save`, which sends the changed ranges. The browser
+  still rewrites the file behind that call. Ask for write permission first, from
+  the main thread.
+- `save` answers `conflict`, and writes nothing, when the photo changed since it
+  was opened.
+- Unsaved edits are recorded as values. After a crash they are replayed on a
+  new copy, so a half-finished move never reaches the photo.
+- Flushes to disk are debounced, by 250 ms unless `flushDelay` says otherwise.
+
 ## Growing a value
 
 A value wider than its reservation cannot be written in place, and truncating it
@@ -138,6 +180,11 @@ Relocation cuts the old reservation, appends the value at its segment's end, and
 shifts every later field and segment by the difference. The segment's
 `lengthField` is patched in the same plan. `applyRelocation` returns a new
 buffer because the length changed; the `ok` path still writes into yours.
+
+An EXIF value is different: its entry stores a pointer and a count. The value is
+appended to the segment with a little room to spare, the entry is repointed, and
+the old bytes stay behind unused. Cutting them would shift maker notes whose
+offsets are not mapped.
 
 A field with no segment, or in a segment that cannot grow, still answers
 `needsRelocation`. Guessing a location would produce a file that parses and
@@ -173,5 +220,7 @@ what keeps this package free of state.
 
 ## What is not here yet
 
-Relocation planning (grow a value, patch its referrers), checksum recomputation,
-and the writers that would use them.
+- Adding a tag the file does not have.
+- Growing a value in a RAF, which would move the sensor data.
+- Writing PNG and WebP, which need checksums and chunk sizes recomputed.
+- Rendering in the worker.

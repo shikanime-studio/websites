@@ -1,4 +1,10 @@
-import type { Analysis, Endian, Field } from "./analysis";
+import type {
+  Analysis,
+  Endian,
+  Field,
+  Segment,
+  ValueReference,
+} from "./analysis";
 import { Data } from "effect";
 import { fieldWidth, validate } from "./analysis";
 
@@ -160,31 +166,20 @@ export function apply(view: DataView, planned: Planned): DataView {
   return view;
 }
 
-/** Read one field through its descriptor, with no per-format branching. */
-export function read(
-  view: DataView,
-  analysis: Analysis,
-  id: string,
-): number | string | null {
-  const field = analysis.fields.get(id);
-  if (!field) return null;
+/** Decode the bytes a field reserves, with no per-format branching. */
+export function decodeField(bytes: Uint8Array, field: Field): number | string {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const le = field.endian === "le";
-
   switch (field.kind) {
     case "u8":
-      return view.getUint8(field.offset);
+      return view.getUint8(0);
     case "u16":
-      return view.getUint16(field.offset, le);
+      return view.getUint16(0, le);
     case "u32":
-      return view.getUint32(field.offset, le);
+      return view.getUint32(0, le);
     case "i32":
-      return view.getInt32(field.offset, le);
+      return view.getInt32(0, le);
     case "ascii": {
-      const bytes = new Uint8Array(
-        view.buffer,
-        view.byteOffset + field.offset,
-        field.reserved,
-      );
       const end = bytes.indexOf(0);
       return new TextDecoder().decode(
         end === -1 ? bytes : bytes.subarray(0, end),
@@ -193,13 +188,35 @@ export function read(
   }
 }
 
+/** Read one field through its descriptor. */
+export function read(
+  view: DataView,
+  analysis: Analysis,
+  id: string,
+): number | string | null {
+  const field = analysis.fields.get(id);
+  if (!field) return null;
+  return decodeField(
+    new Uint8Array(view.buffer, view.byteOffset + field.offset, field.reserved),
+    field,
+  );
+}
+
 /** Shift every offset at or after `at`, and grow the segment containing it. */
 function shift(analysis: Analysis, at: number, delta: number): Analysis {
+  const move = (offset: number) => (offset >= at ? offset + delta : offset);
   const fields = new Map<string, Field>();
   for (const field of analysis.fields.values()) {
     fields.set(field.id, {
       ...field,
-      offset: field.offset >= at ? field.offset + delta : field.offset,
+      offset: move(field.offset),
+      ...(field.reference && {
+        reference: {
+          base: move(field.reference.base),
+          pointerAt: move(field.reference.pointerAt),
+          countAt: move(field.reference.countAt),
+        },
+      }),
     });
   }
   const segments = analysis.segments.map((segment) => {
@@ -238,6 +255,10 @@ function relocate(
     return Plan.needsRelocation({ id: field.id, required });
   }
 
+  if (field.reference) {
+    return append(analysis, field, field.reference, segment, value, required);
+  }
+
   const bytes = encodeAscii(value, required);
   if (!bytes) return Plan.needsRelocation({ id: field.id, required });
 
@@ -271,6 +292,69 @@ function relocate(
     relocated: {
       analysis: { ...moved, fields },
       removed: { at: field.offset, length: field.reserved },
+      inserted: { at, bytes },
+      writes,
+    },
+  });
+}
+
+/** Room left after a value that moved, so the next few characters fit in place. */
+const Slack = 64;
+
+/**
+ * Move a referenced value to the end of its segment and repoint its entry.
+ *
+ * The old bytes stay behind, unused. Cutting them would shift every other
+ * value in the segment, including maker notes whose offsets are not mapped.
+ */
+function append(
+  analysis: Analysis,
+  field: Field,
+  reference: ValueReference,
+  segment: Segment,
+  value: string,
+  required: number,
+): Plan {
+  const refuse = Plan.needsRelocation({ id: field.id, required });
+  const lengthField = segment.lengthField
+    ? analysis.fields.get(segment.lengthField)
+    : undefined;
+  if (segment.lengthField && !lengthField) return refuse;
+
+  const at = segment.start + segment.length;
+  // TIFF values start on an even offset.
+  const lead = (at - reference.base) % 2;
+  const offset = at + lead;
+  const reserved = Math.ceil(required / Slack) * Slack;
+  const encoded = encodeAscii(value, reserved);
+  const pointer = encodeNumber("u32", field.endian, offset - reference.base);
+  const count = encodeNumber("u32", field.endian, reserved);
+  if (!encoded || !pointer || !count) return refuse;
+
+  const bytes = new Uint8Array(lead + reserved);
+  bytes.set(encoded, lead);
+  const writes: Write[] = [
+    { offset: reference.countAt, bytes: count },
+    { offset: reference.pointerAt, bytes: pointer },
+  ];
+  if (lengthField) {
+    const length = encodeNumber(
+      lengthField.kind,
+      lengthField.endian,
+      segment.length + bytes.length,
+    );
+    // A JPEG segment stops at 64 KiB: past that there is nowhere to grow.
+    if (!length) return refuse;
+    writes.push({ offset: lengthField.offset, bytes: length });
+  }
+
+  const moved = shift(analysis, at, bytes.length);
+  const fields = new Map(moved.fields);
+  fields.set(field.id, { ...field, offset, reserved });
+  return Plan.relocated({
+    relocated: {
+      analysis: { ...moved, fields },
+      removed: { at, length: 0 },
       inserted: { at, bytes },
       writes,
     },

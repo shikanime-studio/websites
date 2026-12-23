@@ -1,6 +1,8 @@
 export * from "./codec/analysis";
+export * from "./codec/analyze";
 export * from "./codec/exif";
 export * from "./codec/exif-read";
+export * from "./codec/file-view";
 export * from "./codec/img";
 export * from "./codec/mutate";
 export * from "./codec/preview";
@@ -8,6 +10,7 @@ export * from "./codec/raf";
 export * from "./codec/raf-header";
 export * from "./codec/raw";
 export * from "./codec/source";
+export * from "./codec/store";
 export * from "./render/histogram";
 export * from "./render/pipelines";
 export * from "./render/thumbnail";

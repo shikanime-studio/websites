@@ -1,4 +1,4 @@
-import type { Analysis, Field } from "./analysis";
+import type { Analysis, DataReader, Field } from "./analysis";
 
 import {
   CfaHeaderLength,
@@ -24,7 +24,7 @@ const headerField = (id: string, offset: number): Field => ({
   endian: "be",
 });
 
-export function analyzeRafHeader(view: DataView): Analysis {
+export function analyzeRafHeader(view: DataReader): Analysis {
   const fields = new Map<string, Field>([
     ["jpegImageOffset", headerField("jpegImageOffset", JpegImageOffset)],
     ["jpegImageLength", headerField("jpegImageLength", JpegImageLength)],

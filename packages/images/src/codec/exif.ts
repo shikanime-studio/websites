@@ -28,7 +28,7 @@ export const FNumberTagId = 0x829d;
 export const ISOTagId = 0x8827;
 export const DateTimeOriginalTagId = 0x9003;
 export const FocalLengthTagId = 0x920a;
-export const LensModelTagId = 0xa433;
+export const LensModelTagId = 0xa434;
 
 export type ExifTagEntry =
   | { tagId: typeof MakeTagId; value: string }

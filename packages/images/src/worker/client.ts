@@ -59,7 +59,8 @@ export function createImageWorkerClient(worker: Worker): ImageWorkerClient {
         resolve: resolve as (value: unknown) => void,
         reject,
       });
-      worker.postMessage({ id, kind, input } satisfies ImageWorkerRequest);
+      // `run` pairs the kind with its input; the union cannot follow a generic.
+      worker.postMessage({ id, kind, input } as ImageWorkerRequest);
     });
 
   return {
