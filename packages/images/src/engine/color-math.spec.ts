@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
-import { d } from "typegpu";
+import { d, std } from "typegpu";
 import { describe, expect, it } from "vitest";
-import { encodeSrgb, hueColor, luma, rotateHue } from "./color-math";
+import { encodeSrgb, hueColor, hueOf, luma, rotateHue } from "./color-math";
 
 const level = fc.double({ min: 0, max: 1, noNaN: true });
 const color = fc.tuple(level, level, level).map((rgb) => d.vec3f(...rgb));
@@ -40,6 +40,34 @@ describe("hueColor", () => {
     expectClose(hueColor(0), d.vec3f(1, 0, 0));
     expectClose(hueColor(1 / 3), d.vec3f(0, 1, 0));
     expectClose(hueColor(2 / 3), d.vec3f(0, 0, 1));
+  });
+});
+
+describe("hueOf", () => {
+  /** How far apart two places on the wheel are. */
+  const apart = (a: number, b: number) => {
+    const away = Math.abs(a - b) % 1;
+    return Math.min(away, 1 - away);
+  };
+
+  it("finds the hue again, however pale or dark the color is", async () => {
+    const some = fc.double({ min: 0.05, max: 1, noNaN: true });
+    await fc.assert(
+      fc.property(turns, some, level, (hue, strength, gray) => {
+        const pale = std.mix(d.vec3f(gray), hueColor(hue), strength);
+        expect(apart(hueOf(pale), hue)).toBeLessThan(0.0001);
+      }),
+    );
+  });
+
+  it("is a place on the wheel for any color", async () => {
+    await fc.assert(
+      fc.property(color, level, (rgb, gray) => {
+        expect(hueOf(rgb)).toBeGreaterThanOrEqual(0);
+        expect(hueOf(rgb)).toBeLessThanOrEqual(1);
+        expect(hueOf(d.vec3f(gray))).toBe(0);
+      }),
+    );
   });
 });
 

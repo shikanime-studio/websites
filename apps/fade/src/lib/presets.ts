@@ -1,0 +1,90 @@
+import type { ModuleSettings } from "@shikanime-studio/images";
+import { BrowserKeyValueStore } from "@effect/platform-browser";
+import { ModuleSettingsSchema } from "@shikanime-studio/images";
+import { Schema } from "effect";
+import { kvs, runtime, writable } from "effect/reactivity/Atom";
+
+/** Settings with a name, to put on any overlay of any photo. */
+export const PresetSchema = Schema.Struct({
+  id: Schema.String,
+  name: Schema.String,
+  modules: ModuleSettingsSchema,
+});
+export type Preset = typeof PresetSchema.Type;
+
+/** What Fade comes with. */
+export const builtinPresets: readonly Preset[] = [
+  {
+    id: "punchy",
+    name: "Punchy",
+    modules: {
+      light: { contrast: 0.15, highlights: -0.3, shadows: 0.2 },
+      color: { vibrance: 0.35 },
+    },
+  },
+  {
+    id: "faded",
+    name: "Faded film",
+    modules: {
+      curve: { allBlacks: 0.08, allShadows: 0.03, allWhites: -0.06 },
+      color: { saturation: -0.2, temperature: 0.1 },
+      colorTone: { shadowsHue: 0.5, shadowsAmount: 0.15 },
+    },
+  },
+  {
+    id: "mono",
+    name: "Black and white",
+    modules: {
+      light: { contrast: 0.2 },
+      color: { saturation: -1 },
+    },
+  },
+  {
+    id: "golden",
+    name: "Golden hour",
+    modules: {
+      color: { temperature: 0.35, vibrance: 0.2 },
+      colorTone: { highlightsHue: 0.11, highlightsAmount: 0.25 },
+    },
+  },
+];
+
+/** The first free name of its kind, so two presets never read the same. */
+export function freeName(name: string, taken: readonly Preset[]): string {
+  const names = new Set(taken.map((preset) => preset.name));
+  const wanted = name.trim() || "Preset";
+  let free = wanted;
+  for (let i = 2; names.has(free); i++) free = `${wanted} ${i}`;
+  return free;
+}
+
+export type PresetAction =
+  | {
+      readonly _tag: "save";
+      readonly name: string;
+      readonly modules: ModuleSettings;
+    }
+  | { readonly _tag: "delete"; readonly id: string };
+
+const storedPresetsAtom = kvs({
+  runtime: runtime(BrowserKeyValueStore.layerLocalStorage),
+  key: "fade-presets",
+  schema: Schema.Array(PresetSchema),
+  defaultValue: (): readonly Preset[] => [],
+});
+
+/** The presets the user made, oldest first. */
+export const presetsAtom = writable(
+  (get) => get(storedPresetsAtom),
+  (ctx, action: PresetAction) => {
+    const presets = ctx.get(storedPresetsAtom);
+    if (action._tag === "delete") {
+      const others = presets.filter(({ id }) => id !== action.id);
+      ctx.set(storedPresetsAtom, others);
+      return;
+    }
+    const name = freeName(action.name, [...builtinPresets, ...presets]);
+    const preset = { id: crypto.randomUUID(), name, modules: action.modules };
+    ctx.set(storedPresetsAtom, [...presets, preset]);
+  },
+);

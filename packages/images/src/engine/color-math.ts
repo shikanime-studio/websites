@@ -14,6 +14,23 @@ export const hueColor = (hue: number): d.v3f => {
   return std.saturate(std.abs(wheel.mul(6).sub(3)).sub(1));
 };
 
+/** Where a color is on the wheel, from 0 to 1. Grays answer 0. */
+export const hueOf = (color: d.v3f): number => {
+  "use gpu";
+  const top = std.max(color.x, color.y, color.z);
+  const chroma = top - std.min(color.x, color.y, color.z);
+  if (chroma <= 0.00001) {
+    return 0;
+  }
+  let sixths = (color.x - color.y) / chroma + 4;
+  if (color.x === top) {
+    sixths = (color.y - color.z) / chroma;
+  } else if (color.y === top) {
+    sixths = (color.z - color.x) / chroma + 2;
+  }
+  return std.fract(sixths / 6);
+};
+
 /** Turn a color around the gray axis, by a fraction of the wheel. */
 export const rotateHue = (color: d.v3f, turns: number): d.v3f => {
   "use gpu";

@@ -78,6 +78,15 @@ const overlay = {
 };
 ```
 
+| Plugin | What it does |
+| --- | --- |
+| `light` | exposure, contrast, highlights, shadows, whites, blacks |
+| `curve` | tone curve through five points, for all channels or one |
+| `color` | temperature, tint, vibrance, saturation, hue |
+| `mixer` | hue, saturation and brightness of eight ranges of color |
+| `colorTone` | tints for shadows, midtones and highlights |
+| `pixelSort` | sorts runs of pixels by brightness |
+
 ### Writing a plugin
 
 A color plugin changes a pixel from its own color. All of them are fused into
@@ -103,7 +112,8 @@ it needs. `src/engine/plugins/pixel-sort.ts` is one. Passes run after the color
 plugins of their overlay.
 
 Give the list to `serveImageWorker(plugins)`. The parameters describe the
-sliders, so a panel can be built from the same list. Defaults must leave the
+sliders, so a panel can be built from the same list; those with the same `group`
+are shown together. Defaults must leave the
 image alone, and a module this build does not know is skipped, not an error.
 
 ### Demosaic
