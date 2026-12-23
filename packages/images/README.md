@@ -86,6 +86,10 @@ const overlay = {
 | `color` | temperature, tint, vibrance, saturation, hue |
 | `mixer` | hue, saturation and brightness of eight ranges of color |
 | `colorTone` | tints for shadows, midtones and highlights |
+| `vignette` | darker or lighter corners, following the crop |
+| `noise` | noise reduction, for brightness and color apart |
+| `presence` | clarity and dehaze |
+| `sharpen` | sharpening, everywhere or on edges only |
 | `pixelSort` | sorts runs of pixels by brightness |
 
 ### Writing a plugin
@@ -110,7 +114,12 @@ export const sepia = defineColorPlugin({
 
 A pass plugin (`definePassPlugin`) sees the whole image and records any GPU work
 it needs. `src/engine/plugins/pixel-sort.ts` is one. Passes run after the color
-plugins of their overlay.
+plugins of their overlay. One that only looks at the few pixels around each is
+shorter as a kernel (`defineKernelPlugin`), such as `sharpen.ts`: a function
+from those pixels to a color, which unit tests can call.
+
+Distances in a pass are in pixels of the drawing, which is smaller on screen
+than in an export. `scale` and `photo` say by how much, so that both look alike.
 
 A frame plugin (`defineFramePlugin`) decides which part of the photo is shown.
 The lowest overlay that has one wins, and its mask and opacity do nothing. Masks

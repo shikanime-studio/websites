@@ -31,6 +31,22 @@ const shows = (page: Page, check: (now: Color[]) => boolean) =>
 const same = (a: readonly Color[], b: readonly Color[]) =>
   JSON.stringify(a) === JSON.stringify(b);
 
+/** What is shown once the frames of the last change have all arrived. */
+async function settled(page: Page) {
+  let last = await colors(page);
+  await expect
+    .poll(
+      async () => {
+        const before = last;
+        last = await colors(page);
+        return same(before, last);
+      },
+      { intervals: [500] },
+    )
+    .toBe(true);
+  return last;
+}
+
 let original: Color[];
 
 test.beforeEach(async ({ page }) => {
@@ -154,6 +170,29 @@ test("a preset can be saved, used on another overlay, and deleted", async ({
   );
   await page.getByRole("button", { name: "Delete preset Gray" }).click();
   await expect(presets.getByRole("button", { name: "Gray" })).toHaveCount(0);
+});
+
+test("a vignette follows the frame, and dehaze deepens the photo", async ({
+  page,
+}) => {
+  const corners = (list: readonly Color[]) =>
+    list.filter((_, i) => grid[i]!.every((at) => at < 0.1 || at > 0.9));
+  const middle = (list: readonly Color[]) =>
+    list.filter((_, i) => grid[i]!.every((at) => at > 0.2 && at < 0.8));
+  await press(page, "Exposure", "ArrowRight", 40);
+  await shows(page, (now) => brightness(now) > brightness(original) + 20);
+  const bright = await settled(page);
+  await press(page, "Vignette", "Home");
+  await shows(page, (now) => brightness(corners(now)) < 5);
+  expect(middle(await settled(page))).toEqual(middle(bright));
+  expect(brightness(corners(bright))).toBeGreaterThan(10);
+
+  await press(page, "Vignette", "ArrowRight", 100);
+  await shows(page, (now) => same(now, bright));
+  await press(page, "Dehaze", "Home");
+  await shows(page, (now) => brightness(now) > brightness(bright) + 20);
+  await press(page, "Dehaze", "End");
+  await shows(page, (now) => brightness(now) < brightness(bright));
 });
 
 test("pixel sort orders the colors of each line", async ({ page }) => {

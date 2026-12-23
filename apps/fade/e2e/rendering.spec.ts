@@ -69,8 +69,13 @@ const pixel = ({ width, data }: Frame, x: number, y: number) =>
 const mean = ({ data }: Frame) =>
   data.reduce((sum, value) => sum + value, 0) / data.length;
 
-/** A small picture without loss, where no two pixels in a row are alike. */
-function bitmapFile(width: number, height: number) {
+/** A picture without loss. */
+function bitmapFile(
+  width: number,
+  height: number,
+  // No two pixels in a row are alike.
+  valueAt = (x: number, y: number) => (x * 37 + y * 101 + x * y) % 200,
+) {
   const row = Math.ceil((width * 3) / 4) * 4;
   const bytes = Buffer.alloc(54 + row * height);
   bytes.write("BM");
@@ -83,7 +88,7 @@ function bitmapFile(width: number, height: number) {
   bytes.writeUInt16LE(24, 28);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width * 3; x++) {
-      bytes[54 + y * row + x] = (x * 37 + y * 101 + x * y) % 200;
+      bytes[54 + y * row + x] = valueAt(x, y);
     }
   }
   return bytes;
@@ -196,4 +201,61 @@ test("a crop shows the same pixels, with masks where they were", async ({
     }
     expect(worst).toBeLessThanOrEqual(1);
   });
+});
+
+test("detail and presence change what varies, and nothing that does not", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const looks: Array<Overlay["modules"]> = [
+    { sharpen: { amount: 1 } },
+    { noise: { brightness: 1, color: 1 } },
+    { presence: { clarity: 1 } },
+    { presence: { dehaze: 1 } },
+  ];
+  const stacks = [[], ...looks.map((modules) => [overlay(modules)])];
+  const flat = await draw(
+    page,
+    bitmapFile(80, 60, () => 0),
+    "image/bmp",
+    stacks,
+  );
+  test.skip(flat === null, "This browser has no WebGPU device");
+  const even = flat!.frames as Frame[];
+  for (const { data } of even) expect(data).toEqual(even[0]!.data);
+
+  // Gray stripes, with a little noise on them.
+  const striped = await draw(
+    page,
+    bitmapFile(80, 60, (x, y) => {
+      const pixel = Math.floor(x / 3);
+      return (pixel % 40 < 20 ? 60 : 140) + ((pixel * 7 + y * 5) % 9);
+    }),
+    "image/bmp",
+    stacks,
+  );
+  const [plain, sharp, clean, clear, hazeless] = striped!.frames as [
+    ...[Frame, Frame, Frame, Frame, Frame],
+  ];
+  /** How different neighbours are inside of a stripe. */
+  const roughness = (frame: Frame) => {
+    let sum = 0;
+    for (let y = 10; y < 50; y++) {
+      for (let x = 5; x < 14; x++) {
+        sum += Math.abs(
+          pixel(frame, x, y)[1]! - pixel(frame, x + 1, y)[1]!,
+        );
+      }
+    }
+    return sum;
+  };
+  const contrast = (frame: Frame) =>
+    pixel(frame, 30, 30)[1]! - pixel(frame, 10, 30)[1]!;
+  expect(roughness(sharp)).toBeGreaterThan(roughness(plain) * 1.3);
+  expect(roughness(clean)).toBeLessThan(roughness(plain) / 2);
+  expect(contrast(clean)).toBeGreaterThan(60);
+  expect(roughness(clear)).toBeGreaterThan(roughness(plain));
+  expect(mean(hazeless)).toBeLessThan(mean(plain) - 10);
 });

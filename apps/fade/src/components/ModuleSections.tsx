@@ -3,6 +3,7 @@ import {
   SegmentedControl,
   SegmentedControlItem,
 } from "@astryxdesign/core/SegmentedControl";
+import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { paramValues } from "@shikanime-studio/images";
 import { SlidersHorizontal } from "lucide-react";
@@ -101,6 +102,11 @@ function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
             onDoubleClick={() => set(param, spec.default)}
           />
         ))}
+        {plugin.hint && (
+          <Text type="supporting" className="opacity-60">
+            {plugin.hint}
+          </Text>
+        )}
       </div>
     </Section>
   );

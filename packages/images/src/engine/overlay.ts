@@ -68,8 +68,11 @@ export function toCoverage({ mask, opacity }: Overlay): Coverage {
   return { ...shape, anchor, extent: mask.position };
 }
 
-/** How much of an overlay shows at a point. */
-export const coverageAt = (coverage: Coverage, at: Point): number => {
+/** How much of an overlay shows at a point of the photo. */
+export const coverageAt = (
+  coverage: Coverage,
+  at: Pick<Point, "uv" | "size">,
+): number => {
   "use gpu";
   const softness = std.max(coverage.softness, 0.0001);
   let amount = d.f32(1);

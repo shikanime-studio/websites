@@ -3,6 +3,7 @@ export * from "./encode";
 export * from "./engine";
 export * from "./framing";
 export * from "./histogram";
+export * from "./kernel-plugin";
 export * from "./overlay";
 export * from "./photo-source";
 export * from "./plan";

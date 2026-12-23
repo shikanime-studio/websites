@@ -5,9 +5,13 @@ import { crop } from "./crop";
 import { curve } from "./curve";
 import { light } from "./light";
 import { mixer } from "./mixer";
+import { noise } from "./noise";
 import { pixelSort } from "./pixel-sort";
+import { presence } from "./presence";
+import { sharpen } from "./sharpen";
+import { vignette } from "./vignette";
 
-export { color, colorTone, crop, curve, light, mixer, pixelSort };
+export { color, colorTone, crop, curve, light, mixer, noise, pixelSort, presence, sharpen, vignette };
 export { frameCrop, SmallestCrop } from "./crop";
 export type { CropParams } from "./crop";
 export { curveAt, CurveChannels, CurveKnots, curveThrough } from "./curve";
@@ -20,5 +24,9 @@ export const builtinPlugins: readonly RenderPlugin[] = [
   color,
   mixer,
   colorTone,
+  vignette,
+  noise,
+  presence,
+  sharpen,
   pixelSort,
 ];
