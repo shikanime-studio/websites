@@ -124,9 +124,9 @@ image alone, and a module this build does not know is skipped, not an error.
 ### Exporting
 
 `photo.export(overlays, { type, quality, longEdge })` draws at full size, or as
-large as asked, and answers with a JPEG, WebP or PNG. A JPEG gets the camera, lens
-and exposure of the original. The rest of its EXIF is left out: its thumbnail
-would show what a crop removed, and its location is private.
+large as asked, and answers with a JPEG, WebP or PNG. A JPEG gets the camera,
+lens and exposure of the original. The rest of its EXIF is left out: its
+thumbnail would show what a crop removed, and its location is private.
 
 ### Demosaic
 
