@@ -140,6 +140,12 @@ that paint or erase, kept as points and drawn on a texture as large as the
 photo, up to 4096 pixels. A stroke that grows is added to what is there. With
 `maskOf`, a frame shows the mask of one overlay as a red veil.
 
+### Spots
+
+An overlay can also have `spots`: places of the photo that are covered with
+another one, before any plugin runs. The colors are bent to meet those around
+the spot, or copied as they are (`clone`). The mask does not apply to them.
+
 ### Drawing a part
 
 `photo.render({ overlays, options: { longEdge, view } })` draws only `view`: a

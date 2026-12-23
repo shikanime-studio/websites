@@ -5,6 +5,7 @@ import { Effect, Stream } from "effect";
 import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
 import { editedSizeAtom } from "./crop-atoms";
 import { shownEditsAtom } from "./edits-atoms";
+import { selectedDrawingAtom } from "./gallery-atoms";
 import { openPhotoAtom, windowLongEdge } from "./photo-atoms";
 import { engineRuntime } from "./photo-engine";
 import { fitScale, placeOf, reduceZoom, viewOf } from "./zoom";
@@ -42,6 +43,12 @@ export const shownScaleAtom = make((get) => {
   return stage && (get(chosenZoomAtom)?.scale ?? fitScale(stage));
 });
 
+/** The height of the whole photo on screen, also of what is cut off. */
+export const shownHeightAtom = make((get) => {
+  const photo = get(selectedDrawingAtom);
+  return (photo?.height ?? 0) * (get(shownScaleAtom) ?? 0);
+});
+
 /** Where the photo lies when zoomed in, and what of it to draw. */
 export const closeUpAtom = make((get) => {
   const zoom = get(chosenZoomAtom);
@@ -53,6 +60,15 @@ export const closeUpAtom = make((get) => {
     ...{ place, scale: zoom.scale, ratio: stage.ratio },
     view: viewOf(place, zoom.scale, stage.viewport),
   };
+});
+
+/** Where the photo lies, zoomed in or not. */
+export const shownPlaceAtom = make((get) => {
+  const stage = get(stageAtom);
+  const closeUp = get(closeUpAtom);
+  if (closeUp || !stage) return closeUp;
+  const whole = { scale: fitScale(stage), x: 0.5, y: 0.5 };
+  return { place: placeOf(whole, stage), ratio: stage.ratio };
 });
 
 /**

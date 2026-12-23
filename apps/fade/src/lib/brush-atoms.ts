@@ -11,12 +11,12 @@ import {
 import {
   editActionAtom,
   isCroppingAtom,
+  isRetouchingAtom,
   overlaysAtom,
   selectedLayerAtom,
 } from "./edits-atoms";
 import { selectedDrawingAtom } from "./gallery-atoms";
 import { plugins } from "./plugins";
-import { shownScaleAtom } from "./zoom-atoms";
 
 /** The brush in hand, for every mask that is painted. */
 export const brushAtom = keepAlive(make<Brush>(defaultBrush));
@@ -24,18 +24,12 @@ export const brushAtom = keepAlive(make<Brush>(defaultBrush));
 /** The mask that dragging over the photo paints, if there is one. */
 const paintedMaskAtom = make((get): BrushMask | null => {
   const { mask, visible } = get(selectedLayerAtom);
-  const canPaint = visible && !get(isCroppingAtom);
+  const isBusy = get(isCroppingAtom) || get(isRetouchingAtom);
+  const canPaint = visible && !isBusy;
   return canPaint && mask.kind === "brush" ? mask : null;
 });
 
 export const isPaintingAtom = make((get) => get(paintedMaskAtom) !== null);
-
-/** The radius of the brush on screen, in its pixels. */
-export const brushRadiusAtom = make((get) => {
-  const photo = get(selectedDrawingAtom);
-  const scale = get(shownScaleAtom);
-  return photo && scale && get(brushAtom).size * photo.height * scale;
-});
 
 export type PaintAction =
   | { readonly _tag: "start"; readonly at: Point; readonly erase: boolean }

@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import type { Overlay, Stroke, View } from "@shikanime-studio/images";
+import type { Overlay, Spot, Stroke, View } from "@shikanime-studio/images";
 import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
@@ -300,7 +300,11 @@ test("a part of a photo is the same as it is in the whole", async ({
     { crop: { left: 0.1, right: 0.05, turns: 1 }, sharpen: { amount: 1 } },
     { noise: { brightness: 1 }, sharpen: { amount: 1 } },
   ];
-  const stacks = looks.map((modules) => [overlay(modules, mask)]);
+  // What covers a spot may be out of view.
+  const spots = [
+    { x: 0.3, y: 0.45, fromX: 0.8, fromY: 0.7, size: 0.1, clone: false },
+  ];
+  const stacks = looks.map((modules) => [{ ...overlay(modules, mask), spots }]);
   const file = bitmapFile(120, 90);
   const whole = await draw(page, file, "image/bmp", stacks);
   test.skip(whole === null, "This browser has no WebGPU device");
@@ -397,4 +401,57 @@ test("a brush covers what its strokes say, also when they grow", async ({
     }
     expect(worst, `frame ${index}`).toBeLessThanOrEqual(2);
   });
+});
+
+test("a spot is covered, with colors that meet those around it", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const [width, height] = [120, 90];
+  const slope = (x: number) => 60 + Math.floor(x / 3) * 0.8;
+  const [left, top] = [40, 45];
+  const isBlemish = (x: number, y: number) =>
+    Math.hypot(Math.floor(x / 3) - left, y - top) < 4;
+  // Rows are stored from the bottom, which this photo looks the same from.
+  const file = bitmapFile(width, height, (x, y) =>
+    isBlemish(x, y) ? 5 : Math.round(slope(x)),
+  );
+  const spot: Spot = {
+    ...{ x: (left + 0.5) / width, y: 0.5, fromX: 0.75, fromY: 0.5 },
+    ...{ size: 0.12, clone: false },
+  };
+  const heal = (spots: Spot[], modules: Overlay["modules"] = {}) => [
+    { ...overlay(modules), spots },
+  ];
+  const turned = { crop: { turns: 1, mirrored: 1 } };
+  const drawn = await draw(page, file, "image/bmp", [
+    [],
+    heal([spot]),
+    heal([{ ...spot, clone: true }]),
+    [overlay(turned)],
+    heal([spot], turned),
+  ]);
+  test.skip(drawn === null, "This browser has no WebGPU device");
+  const [plain, healed, copied, plainTurned, healedTurned] =
+    drawn!.frames as [Frame, Frame, Frame, Frame, Frame];
+  let worst = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const expected = Math.round(slope(x * 3));
+      worst = Math.max(worst, Math.abs(pixel(healed, x, y)[0]! - expected));
+    }
+  }
+  expect(pixel(plain, left, top)[0]).toBe(5);
+  expect(worst).toBeLessThanOrEqual(3);
+  // As it is there, which is lighter than around the spot.
+  const source = pixel(plain, 90, top)[0]!;
+  expect(Math.abs(pixel(copied, left, top)[0]! - source)).toBeLessThan(2);
+  expect(source).toBeGreaterThan(pixel(healed, left, top)[0]! + 30);
+
+  const darkest = ({ data }: Frame) =>
+    Math.min(...data.filter((_, i) => i % 4 === 0));
+  expect(darkest(plainTurned)).toBe(5);
+  expect(darkest(healedTurned)).toBeGreaterThan(50);
 });

@@ -11,6 +11,8 @@ import {
   isPaintingAtom,
   paintActionAtom,
 } from "../lib/brush-atoms";
+import { isRetouchingAtom } from "../lib/edits-atoms";
+import { retouchActionAtom, spotToolAtom } from "../lib/retouch-atoms";
 import {
   closeUpAtom,
   closeUpFrameAtom,
@@ -19,6 +21,7 @@ import {
 } from "../lib/zoom-atoms";
 import { BrushRing } from "./BrushRing";
 import { PhotoCanvas } from "./PhotoCanvas";
+import { SpotMarks } from "./SpotMarks";
 import { ZoomControls } from "./ZoomControls";
 
 interface ZoomablePhotoProps {
@@ -40,6 +43,11 @@ const KeyMoves: Readonly<Record<string, readonly [number, number]>> = {
   ArrowUp: [0, 1],
   ArrowDown: [0, -1],
 };
+
+/** How far a pointer may slip, in pixels of the page, and still be a click. */
+const ClickSlack = 4;
+/** The ring that shows where a spot starts to fade. */
+const SpotSoftness = 0.25;
 
 /** Where a pointer is in an element, in pixels of the screen. */
 function pointIn(
@@ -119,18 +127,23 @@ function placesIn(stage: Element, event: PointerEvent): Point[] {
 
 /**
  * Drag with one pointer to move the photo, or to paint with the brush. Two
- * pinch it.
+ * pinch it. A click heals a spot while retouching.
  */
 function usePointers() {
   const zoom = useAtomSet(zoomActionAtom);
   const paint = useAtomSet(paintActionAtom);
   const isPainting = useAtomValue(isPaintingAtom);
   const { erase } = useAtomValue(brushAtom);
+  const isRetouching = useAtomValue(isRetouchingAtom);
+  const retouch = useAtomSet(retouchActionAtom);
   const isStrokeRef = useRef(false);
+  /** Where a click began, until it turns out to be something else. */
+  const clickRef = useRef<Point>(null);
   const pointersRef = useRef(new Map<number, Point>());
   const forget = ({ pointerId }: PointerEvent) => {
     pointersRef.current.delete(pointerId);
     isStrokeRef.current = false;
+    clickRef.current = null;
   };
   return {
     onPointerDown: (event: PointerEvent) => {
@@ -138,8 +151,11 @@ function usePointers() {
       event.currentTarget.setPointerCapture(event.pointerId);
       const at = pointIn(event.currentTarget, event);
       pointersRef.current.set(event.pointerId, at);
+      const isFirst = pointersRef.current.size === 1;
+      clickRef.current =
+        isRetouching && isFirst ? { x: event.clientX, y: event.clientY } : null;
       if (isStrokeRef.current) paint({ _tag: "undo" });
-      isStrokeRef.current = isPainting && pointersRef.current.size === 1;
+      isStrokeRef.current = isPainting && isFirst;
       if (isStrokeRef.current) {
         const [start] = placesIn(event.currentTarget, event);
         paint({ _tag: "start", at: start!, erase: erase !== event.altKey });
@@ -148,6 +164,13 @@ function usePointers() {
     onPointerMove: (event: PointerEvent) => {
       const pointers = pointersRef.current;
       if (!pointers.has(event.pointerId)) return;
+      const click = clickRef.current;
+      if (click) {
+        const { clientX, clientY } = event;
+        const slip = Math.hypot(clientX - click.x, clientY - click.y);
+        if (slip <= ClickSlack) return;
+        clickRef.current = null;
+      }
       const before = gripOf(pointers)!;
       pointers.set(event.pointerId, pointIn(event.currentTarget, event));
       if (isStrokeRef.current) {
@@ -162,7 +185,14 @@ function usePointers() {
         zoom({ _tag: "by", factor, at: now.at });
       }
     },
-    onPointerUp: forget,
+    onPointerUp: (event: PointerEvent) => {
+      if (clickRef.current) {
+        const at = placesIn(event.currentTarget, event).at(-1)!;
+        const isOnPhoto = Math.min(at.x, at.y) >= 0 && Math.max(at.x, at.y) <= 1;
+        if (isOnPhoto) retouch({ _tag: "add", at });
+      }
+      forget(event);
+    },
     onLostPointerCapture: forget,
   };
 }
@@ -178,6 +208,10 @@ export function ZoomablePhoto({
   const zoom = useAtomSet(zoomActionAtom);
   const isClose = useAtomValue(closeUpAtom) !== null;
   const isPainting = useAtomValue(isPaintingAtom);
+  const isRetouching = useAtomValue(isRetouchingAtom);
+  const brush = useAtomValue(brushAtom);
+  const spot = useAtomValue(spotToolAtom);
+  const hasTool = isPainting || isRetouching;
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const move = KeyMoves[event.key];
@@ -200,10 +234,10 @@ export function ZoomablePhoto({
         role="group"
         aria-label={isClose ? "Photo, zoomed in" : "Photo"}
         tabIndex={isClose ? 0 : -1}
-        className={`relative flex h-full w-full touch-none items-center justify-center ${isClose ? "overflow-hidden" : ""} ${isPainting ? "cursor-none" : isClose ? "cursor-grab active:cursor-grabbing" : ""}`}
+        className={`relative flex h-full w-full touch-none items-center justify-center ${isClose ? "overflow-hidden" : ""} ${hasTool ? "cursor-none" : isClose ? "cursor-grab active:cursor-grabbing" : ""}`}
         {...pointers}
         onKeyDown={onKeyDown}
-        onDoubleClick={isPainting ? undefined : onDoubleClick}
+        onDoubleClick={hasTool ? undefined : onDoubleClick}
       >
         {isClose ? (
           <CloseUp fileItem={fileItem} bitmap={bitmap} />
@@ -214,7 +248,13 @@ export function ZoomablePhoto({
             className="animate-fade-in max-h-full max-w-full rounded-lg object-contain shadow-2xl"
           />
         )}
-        {isPainting && <BrushRing />}
+        {isPainting && <BrushRing size={brush.size} softness={brush.softness} />}
+        {isRetouching && (
+          <>
+            <SpotMarks />
+            <BrushRing size={spot.size} softness={SpotSoftness} />
+          </>
+        )}
       </div>
       <ZoomControls />
     </div>

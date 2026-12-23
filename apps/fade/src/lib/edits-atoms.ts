@@ -1,4 +1,4 @@
-import type { CropParams, ModuleSettings } from "@shikanime-studio/images";
+import type { CropParams, ModuleSettings, Spot } from "@shikanime-studio/images";
 import type {
   Layer,
   LayerPatch,
@@ -19,6 +19,7 @@ import {
   restore,
   setModules,
   setParam,
+  setSpots,
   switchFork,
   systemStamp,
   visibleOverlays,
@@ -53,6 +54,9 @@ export const overlaysAtom = make((get) => visibleOverlays(get(stackAtom)));
 /** Whether the photo is shown with what is cut off, to change that. */
 export const isCroppingAtom = keepAlive(make(false));
 
+/** Whether a click on the photo heals a spot. */
+export const isRetouchingAtom = keepAlive(make(false));
+
 /** Whether the mask of the selected overlay shows as a red veil. */
 export const isMaskShownAtom = keepAlive(make(false));
 
@@ -62,6 +66,7 @@ const shownMaskAtom = make((get): number | undefined => {
   // Until it changes the photo, painting would otherwise show nothing.
   const isBlank = mask.kind === "brush" && Object.keys(modules).length === 0;
   if (mask.kind === "all" || get(isCroppingAtom)) return undefined;
+  if (get(isRetouchingAtom)) return undefined;
   if (!isBlank && !get(isMaskShownAtom)) return undefined;
   const drawn = get(stackAtom).filter(({ visible }) => visible);
   const index = drawn.findIndex((layer) => layer.id === id);
@@ -88,6 +93,7 @@ export type EditAction =
       readonly value: number;
     }
   | { readonly _tag: "crop"; readonly patch: Partial<CropParams> }
+  | { readonly _tag: "heal"; readonly spots: readonly Spot[] }
   | { readonly _tag: "applyModules"; readonly modules: ModuleSettings }
   | {
       readonly _tag: "patchLayer";
@@ -123,6 +129,8 @@ function reduce(
           setParam(all, GlobalLayerId, cropPlugin.id, param, value),
         edits,
       );
+    case "heal":
+      return setSpots(edits, action.spots);
     case "applyModules":
       return setModules(edits, layer.id, action.modules);
     case "patchLayer":
