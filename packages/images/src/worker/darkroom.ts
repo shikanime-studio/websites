@@ -62,7 +62,15 @@ export function createDarkroom(plugins: readonly RenderPlugin[]): Darkroom {
   }
 
   async function decode(on: RenderEngine, entry: Entry): Promise<LoadedPhoto> {
-    return on.load(await readPhoto(entry.file, entry.mimeType));
+    const { file, mimeType } = entry;
+    const source = await readPhoto(file, mimeType, on.largestSide);
+    try {
+      return await on.load(source);
+    } catch (error) {
+      if (source.kind !== "sensor") throw error;
+      // The JPEG in the RAF takes a fraction of the memory.
+      return on.load(await readPhoto(file, mimeType, 0));
+    }
   }
 
   function photoOn(on: RenderEngine, id: number): Promise<LoadedPhoto> {

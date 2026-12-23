@@ -17,7 +17,10 @@ import { checkPlugins, paramValues, WorkingFormat } from "./plugin";
  *     photo -> working size -> overlays, each through its plugins -> bitmap
  */
 export interface RenderEngine {
-  load: (source: PhotoSource) => LoadedPhoto;
+  /** Pixels a sensor may have along its longest side. */
+  readonly largestSide: number;
+  /** Rejects a photo the GPU has no memory for. */
+  load: (source: PhotoSource) => Promise<LoadedPhoto>;
   render: (
     photo: LoadedPhoto,
     overlays: readonly Overlay[],
@@ -157,13 +160,14 @@ export function createRenderEngine(
   const mipLevels = (size: readonly [number, number]) =>
     Math.floor(Math.log2(Math.max(...size))) + 1;
 
-  function load(source: PhotoSource): LoadedPhoto {
+  const largestSide = device.limits.maxTextureDimension2D;
+
+  function upload(source: PhotoSource): LoadedPhoto {
     if (source.kind === "bitmap") {
       const { bitmap } = source;
       const { width, height } = bitmap;
       // Larger than the device can hold: it is scaled on the way in.
-      const limit = device.limits.maxTextureDimension2D;
-      const fitted = fitSize(width, height, limit);
+      const fitted = fitSize(width, height, largestSide);
       const size = [fitted.width, fitted.height] as const;
       const texture = root
         .createTexture({
@@ -270,7 +274,16 @@ export function createRenderEngine(
   }
 
   return {
-    load,
+    largestSide,
+    async load(source) {
+      // Without this, a texture that did not fit in memory would draw black.
+      device.pushErrorScope("out-of-memory");
+      const photo = upload(source);
+      const error = await device.popErrorScope();
+      if (!error) return photo;
+      photo.destroy();
+      throw new Error("The GPU has no memory left for this photo");
+    },
     async render(photo, overlays, { longEdge, histogram }) {
       const { width, height } = fitSize(photo.width, photo.height, longEdge);
       pool.resize(width, height);

@@ -29,12 +29,17 @@ export interface SensorImage {
 
 export type SensorResult =
   | { readonly ok: true; readonly image: SensorImage }
-  | { readonly ok: false; readonly reason: "malformed" | "compressed" };
+  | {
+      readonly ok: false;
+      /** `diagonal`: a SuperCCD, whose pixels do not sit on rows and columns. */
+      readonly reason: "malformed" | "compressed" | "diagonal";
+    };
 
 const HeaderTag = {
   fullSize: 0x100,
   cropOrigin: 0x110,
   croppedSize: 0x111,
+  layout: 0x130,
   pattern: 0x131,
   whiteBalance: 0x2ff0,
 } as const;
@@ -45,6 +50,7 @@ const SensorTag = {
   width: 0xf001,
   height: 0xf002,
   bits: 0xf003,
+  bitOrder: 0xf006,
   offset: 0xf007,
   length: 0xf008,
   black: 0xf00a,
@@ -54,10 +60,17 @@ const SensorTag = {
 const ModelOffset = 28;
 const ModelLength = 32;
 
-/** Red and green over green and blue: every Fujifilm that is not X-Trans. */
-const Bayer = Array.from({ length: 36 }, (_, i) =>
-  (Math.floor(i / 6) % 2) + (i % 2),
-);
+/** What the low two bits of a layout byte stand for. */
+const LayoutColors = [Cfa.blue, Cfa.green, Cfa.red, Cfa.green];
+/** Red and green over green and blue, as cameras without the tag have it. */
+const DefaultLayout = [2, 3, 1, 0];
+
+/** The 6 by 6 pattern of a 2 by 2 sensor, which is any but an X-Trans. */
+const bayerPattern = (layout: readonly number[]): number[] =>
+  Array.from({ length: 36 }, (_, i) => {
+    const cell = (Math.floor(i / 6) % 2) * 2 + (i % 2);
+    return LayoutColors[layout[cell]! & 3]!;
+  });
 
 function readModel(view: DataView): string {
   const bytes = new Uint8Array(view.buffer, view.byteOffset + ModelOffset, ModelLength);
@@ -102,6 +115,8 @@ interface SensorBlock {
   readonly width: number;
   readonly height: number;
   readonly bits: number;
+  /** Packed pixels start at the high bit of each word, not the low one. */
+  readonly highBitFirst: boolean;
   readonly offset: number;
   readonly length: number;
   readonly black: number;
@@ -128,6 +143,7 @@ function readBlock(cfa: DataView, header: DataView): SensorBlock | null {
       width,
       height,
       bits: one(SensorTag.bits) ?? 14,
+      highBitFirst: one(SensorTag.bitOrder) === 1,
       offset,
       length,
       black: blacks.reduce((sum, value) => sum + value, 0) / blacks.length,
@@ -142,12 +158,46 @@ function readBlock(cfa: DataView, header: DataView): SensorBlock | null {
     height: header.getUint16(size),
     width: header.getUint16(size + 2),
     bits: 14,
+    highBitFirst: false,
     offset: 0,
     length: cfa.byteLength,
     black: 0,
     whiteBalance: undefined,
   };
 }
+
+const WordBits = 32;
+
+/** Spread out pixels that share bytes: `bits` each, in little-endian words. */
+export function unpackPixels(
+  packed: DataView,
+  count: number,
+  bits: number,
+  highBitFirst: boolean,
+): Uint16Array<ArrayBuffer> {
+  const pixels = new Uint16Array(count);
+  const mask = 2 ** bits - 1;
+  const last = packed.byteLength - 4;
+  for (let i = 0; i < count; i++) {
+    const position = i * bits;
+    const at = Math.floor(position / WordBits) * 4;
+    const skipped = position % WordBits;
+    const left = WordBits - skipped;
+    const word = packed.getUint32(at, true);
+    // A pixel may end in the next word.
+    const next = left < bits && at < last ? packed.getUint32(at + 4, true) : 0;
+    const value = highBitFirst
+      ? left < bits
+        ? (word << (bits - left)) | (next >>> (WordBits - bits + left))
+        : word >>> (left - bits)
+      : (word >>> skipped) | (left < bits ? next << left : 0);
+    pixels[i] = value & mask;
+  }
+  return pixels;
+}
+
+/** Set in a layout byte when pixels sit on rows and columns. */
+const StraightLayout = 8;
 
 /** Read the sensor data of a RAF. Compressed files are recognised, not read. */
 export function readSensor(view: RafDataView<ArrayBuffer>): SensorResult {
@@ -158,19 +208,37 @@ export function readSensor(view: RafDataView<ArrayBuffer>): SensorResult {
   try {
     const block = readBlock(cfa, header);
     if (!block) return malformed;
-    const { width, height, bits, offset, length } = block;
+    const tags = headerTags(header);
+    const layoutAt = tags.get(HeaderTag.layout);
+    const layout =
+      layoutAt === undefined
+        ? DefaultLayout
+        : [0, 1, 2, 3].map((i) => header.getUint8(layoutAt + i));
+    if (layoutAt !== undefined && !(layout[1]! & StraightLayout)) {
+      return { ok: false, reason: "diagonal" };
+    }
+
+    const { width, height, bits, highBitFirst, offset, length } = block;
     const count = width * height;
-    // Packed and compressed data both take less than two bytes per pixel.
-    if (length < count * 2) return { ok: false, reason: "compressed" };
-    if (offset + count * 2 > cfa.byteLength) return malformed;
+    const packedLength = Math.ceil((count * bits) / WordBits) * 4;
+    const isPacked = length < count * 2;
+    if (length < packedLength) return { ok: false, reason: "compressed" };
+    const byteLength = isPacked ? packedLength : count * 2;
+    if (offset + byteLength > cfa.byteLength) return malformed;
 
     const start = cfa.byteOffset + offset;
-    const data =
-      start % 2 === 0
-        ? new Uint16Array(cfa.buffer as ArrayBuffer, start, count)
-        : new Uint16Array(cfa.buffer.slice(start, start + count * 2) as ArrayBuffer);
+    const buffer = cfa.buffer as ArrayBuffer;
+    const data = isPacked
+      ? unpackPixels(
+          new DataView(buffer, start, byteLength),
+          count,
+          bits,
+          highBitFirst,
+        )
+      : start % 2 === 0
+        ? new Uint16Array(buffer, start, count)
+        : new Uint16Array(buffer.slice(start, start + byteLength));
 
-    const tags = headerTags(header);
     const pair = (tag: number): [number, number] | null => {
       const at = tags.get(tag);
       return at === undefined
@@ -185,7 +253,7 @@ export function readSensor(view: RafDataView<ArrayBuffer>): SensorResult {
     // Stored backwards.
     const pattern =
       patternAt === undefined
-        ? Bayer
+        ? bayerPattern(layout)
         : Array.from({ length: 36 }, (_, i) => header.getUint8(patternAt + 35 - i) & 3);
 
     // Green, red, blue in the sensor block; green, red, green, blue before.

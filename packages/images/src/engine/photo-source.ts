@@ -26,19 +26,24 @@ function quarterTurns(view: RafDataView<ArrayBuffer>): number {
 }
 
 /**
- * Decode a photo. A RAF whose sensor data cannot be read, because it is
- * compressed, falls back to the JPEG the camera put in it.
+ * Decode a photo. A RAF whose sensor data cannot be used, because it is
+ * compressed or wider than `largestSide`, falls back to the JPEG the camera put
+ * in it.
  */
 export async function readPhoto(
   file: Blob,
   mimeType: string | undefined,
+  largestSide = Infinity,
 ): Promise<PhotoSource> {
   if (mimeType !== RafType) {
     return { kind: "bitmap", bitmap: await createImageBitmap(file) };
   }
   const view = new RafView(await file.arrayBuffer());
   const result = readSensor(view);
-  if (result.ok) {
+  if (
+    result.ok &&
+    Math.max(result.image.width, result.image.height) <= largestSide
+  ) {
     return {
       kind: "sensor",
       sensor: result.image,

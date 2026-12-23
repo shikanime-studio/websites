@@ -132,20 +132,35 @@ export function createChromaKernel(
 
 const WindowSize = (2 * Reach + 1) ** 2;
 
+/** Keeps the color of near-black pixels, which is mostly noise, from counting. */
+const Darkest = 0.01;
+
 /** Take the color of a pixel from its surroundings, and keep its brightness. */
 export function createSpeckleKernel(imageAt: (x: number, y: number) => d.v3f) {
+  const brightness = (color: d.v3f): number => {
+    "use gpu";
+    return std.dot(color, d.vec3f(0.25, 0.5, 0.25));
+  };
+
+  /**
+   * How far red and blue are from green, for its brightness: a shadow next to
+   * a light has the same color but a smaller difference.
+   */
+  const colorfulness = (color: d.v3f): d.v2f => {
+    "use gpu";
+    return color.xz.sub(color.y).div(brightness(color) + Darkest);
+  };
+
   return (x: number, y: number): d.v3f => {
     "use gpu";
     const center = imageAt(x, y);
-    // How far red and blue are from green, around the pixel.
     const window = d.arrayOf(d.vec2f, WindowSize)();
-    let low = center.xz.sub(center.y);
-    let high = center.xz.sub(center.y);
+    let low = colorfulness(center);
+    let high = colorfulness(center);
     let count = d.i32(0);
     for (let dy = -Reach; dy <= Reach; dy++) {
       for (let dx = -Reach; dx <= Reach; dx++) {
-        const near = imageAt(x + dx, y + dy);
-        const difference = near.xz.sub(near.y);
+        const difference = colorfulness(imageAt(x + dx, y + dy));
         window[count] = d.vec2f(difference);
         low = std.min(low, difference);
         high = std.max(high, difference);
@@ -164,10 +179,10 @@ export function createSpeckleKernel(imageAt: (x: number, y: number) => d.v3f) {
       low = std.select(middle, low, isLower);
       high = std.select(high, middle, isLower);
     }
-    const median = low.add(high).mul(0.5);
-    const weights = d.vec3f(0.25, 0.5, 0.25);
+    const bright = brightness(center);
+    const median = low.add(high).mul(0.5 * (bright + Darkest));
     const colored = d.vec3f(median.x, 0, median.y);
-    return colored.add(std.dot(center.sub(colored), weights));
+    return colored.add(bright - brightness(colored));
   };
 }
 

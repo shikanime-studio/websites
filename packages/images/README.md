@@ -102,8 +102,10 @@ follow from their difference to green; a median takes out specks of color. White
 balance and black level come from the file, and the color matrix from a table by
 camera model.
 
-Only uncompressed RAFs are read. Compressed ones, lossless included, show the
-JPEG the camera embedded.
+Sensor data is read whether pixels take two bytes each or are packed. A RAF
+shows the JPEG the camera embedded when its data is compressed (lossless
+included), when its pixels sit on diagonals (SuperCCD), or when the sensor is
+larger than the GPU's textures or memory.
 
 ## Worker
 
