@@ -14,6 +14,7 @@
     "@webgpu/types": "catalog:types",
     "eslint": "catalog:lint",
     "typescript": "catalog:types",
+    "unplugin-typegpu": "catalog:build",
     "vitest": "catalog:test"
   },
   "scripts": {
@@ -24,6 +25,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "effect": "catalog:"
+    "effect": "catalog:",
+    "typegpu": "catalog:runtime"
   }
 }

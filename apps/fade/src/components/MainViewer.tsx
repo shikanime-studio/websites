@@ -5,8 +5,8 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
 import { Suspense } from "react";
 import { useGallery } from "../hooks/useGallery";
-import { ImageViewer } from "./ImageViewer";
-import { RawImageViewer } from "./RawImageViewer";
+import { FileViewer } from "./FileViewer";
+import { PhotoViewer } from "./PhotoViewer";
 
 export function MainViewer() {
   const { selectedFile, files, selectedIndex, navigateNext, navigatePrevious } =
@@ -65,9 +65,9 @@ interface MainViewerContentProps {
 }
 
 function MainViewerContent({ fileItem }: MainViewerContentProps) {
-  if (fileItem?.mimeType === "image/x-fujifilm-raf") {
-    return <RawImageViewer fileItem={fileItem} />;
-  }
-
-  return <ImageViewer fileItem={fileItem} />;
+  return fileItem.mimeType?.startsWith("image/") ? (
+    <PhotoViewer fileItem={fileItem} />
+  ) : (
+    <FileViewer fileItem={fileItem} />
+  );
 }

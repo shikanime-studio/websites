@@ -9,7 +9,8 @@ export function useKeymap(command: Command, handler: () => void) {
   const key = keyFor(keymaps, command);
 
   useKeydown((event) => {
-    if (event.key === key) {
+    // An arrow that moved a slider must not also change photo.
+    if (event.key === key && !event.defaultPrevented) {
       event.preventDefault();
       handler();
     }

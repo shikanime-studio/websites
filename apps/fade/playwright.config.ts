@@ -15,6 +15,17 @@ export default defineConfig({
   testDir: "./e2e",
   use: {
     baseURL: "http://localhost:3000",
+    launchOptions: {
+      // Draw with WebGPU in software, so rendering is tested without a GPU.
+      args: [
+        "--enable-unsafe-webgpu",
+        "--enable-unsafe-swiftshader",
+        "--enable-features=Vulkan",
+        "--use-webgpu-adapter=swiftshader",
+        "--use-vulkan=swiftshader",
+        "--use-angle=swiftshader",
+      ],
+    },
   },
   webServer: {
     command: "pnpm dev",

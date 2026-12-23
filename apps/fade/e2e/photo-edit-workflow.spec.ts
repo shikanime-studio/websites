@@ -29,7 +29,7 @@ async function setRangeValue(locator: Locator, value: number) {
 test("imports an image and adjusts lighting controls", async ({
   page,
 }, testInfo) => {
-  testInfo.setTimeout(60000);
+  testInfo.setTimeout(90000);
 
   const fixtureDir = path.resolve(__dirname, "fixtures");
   const fixtureNames = (await readdir(fixtureDir)).filter((name) =>
@@ -127,7 +127,10 @@ test("imports an image and adjusts lighting controls", async ({
 
   await page.goto("/");
 
-  await expect(page.getByText("No files loaded")).toBeVisible();
+  // The first page load of a new dev server compiles the app.
+  await expect(page.getByText("No files loaded")).toBeVisible({
+    timeout: 45000,
+  });
 
   await page.getByRole("button", { name: "Open Folder" }).click();
 
@@ -166,22 +169,24 @@ test("imports an image and adjusts lighting controls", async ({
     await anySelectButton.click();
   }
 
-  await expect(page.getByRole("button", { name: /LIGHTING/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^LIGHT$/i })).toBeVisible();
 
-  const exposureSlider = page.getByRole("slider", { name: "Exposure" });
+  const slider = (name: string) =>
+    page.getByRole("slider", { name, exact: true });
+  const exposureSlider = slider("Exposure");
   await expect(exposureSlider).toBeVisible();
   await setRangeValue(exposureSlider, 1.25);
   await expect(exposureSlider).toHaveAttribute("aria-valuenow", "1.25");
 
-  const temperatureSlider = page.getByRole("slider", { name: "Temperature" });
+  const temperatureSlider = slider("Temperature");
   await setRangeValue(temperatureSlider, 0.5);
   await expect(temperatureSlider).toHaveAttribute("aria-valuenow", "0.5");
 
-  const tintSlider = page.getByRole("slider", { name: "Tint" });
+  const tintSlider = slider("Tint");
   await setRangeValue(tintSlider, -0.3);
   await expect(tintSlider).toHaveAttribute("aria-valuenow", "-0.3");
 
-  const hueSlider = page.getByRole("slider", { name: "Hue" });
+  const hueSlider = slider("Hue");
   await setRangeValue(hueSlider, 0.2);
   await expect(hueSlider).toHaveAttribute("aria-valuenow", "0.2");
 });

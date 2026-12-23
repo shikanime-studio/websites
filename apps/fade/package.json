@@ -73,6 +73,7 @@
     "jsdom": "catalog:test",
     "playwright": "catalog:test",
     "typescript": "catalog:types",
+    "unplugin-typegpu": "catalog:build",
     "vite": "catalog:build",
     "vitest": "catalog:test",
     "web-vitals": "catalog:runtime",

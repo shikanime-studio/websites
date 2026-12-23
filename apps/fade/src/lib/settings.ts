@@ -26,7 +26,10 @@ export const settingsSchema = z.object({
   sidebarCollapsed: z.boolean().optional(),
   filmstripCollapsed: z.boolean().optional(),
   sidebarSectionCollapsedInfo: z.boolean().optional(),
-  sidebarSectionCollapsedLighting: z.boolean().optional(),
+  sidebarSectionCollapsedOverlays: z.boolean().optional(),
+  sidebarSectionCollapsedHistory: z.boolean().optional(),
+  /** Ids of the rendering modules whose section is closed. */
+  collapsedModules: z.array(z.string()).optional(),
   sidebarSectionCollapsedCamera: z.boolean().optional(),
   sidebarSectionCollapsedGroupedFiles: z.boolean().optional(),
 });
