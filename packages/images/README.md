@@ -62,7 +62,14 @@ An overlay names the modules it uses, with their settings, and where it shows:
 ```ts
 const overlay = {
   modules: { light: { exposure: 0.5 }, pixelSort: { length: 0.3 } },
-  mask: { kind: "radial", x: 0.5, y: 0.5, size: 0.4, softness: 0.5, inverted: false },
+  mask: {
+    kind: "radial",
+    x: 0.5,
+    y: 0.5,
+    size: 0.4,
+    softness: 0.5,
+    inverted: false,
+  },
   opacity: 1,
 };
 ```
