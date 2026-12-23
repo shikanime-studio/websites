@@ -133,6 +133,13 @@ image alone, and a module this build does not know is skipped, not an error.
 A pass that also says how far it looks (`reach`) can draw a part of a photo
 without the rest. One that does not is given all of it.
 
+### Masks
+
+A mask is a gradient (`linear`, `radial`) or painted by hand (`brush`): strokes
+that paint or erase, kept as points and drawn on a texture as large as the
+photo, up to 4096 pixels. A stroke that grows is added to what is there. With
+`maskOf`, a frame shows the mask of one overlay as a red veil.
+
 ### Drawing a part
 
 `photo.render({ overlays, options: { longEdge, view } })` draws only `view`: a

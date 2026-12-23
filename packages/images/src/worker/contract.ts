@@ -97,6 +97,7 @@ export class ImageRpcs extends RpcGroup.make(
         longEdge: Schema.Finite,
         view: Schema.optional(ViewSchema),
         histogram: Schema.optional(Schema.Boolean),
+        maskOf: Schema.optional(Schema.Finite),
       }),
     },
     success: Schema.Struct({

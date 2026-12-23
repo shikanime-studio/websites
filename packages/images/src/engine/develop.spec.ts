@@ -6,8 +6,8 @@ import { defineColorPlugin } from "./plugin";
 import { builtinPlugins } from "./plugins";
 
 const compile = (plugins: Parameters<typeof createDevelopShaders>[0]) => {
-  const { develop, composite } = createDevelopShaders(plugins);
-  return tgpu.resolve([develop, composite]);
+  const { develop, composite, reveal } = createDevelopShaders(plugins);
+  return tgpu.resolve([develop, composite, reveal]);
 };
 
 describe("createDevelopShaders", () => {

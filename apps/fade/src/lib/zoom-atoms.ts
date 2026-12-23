@@ -69,7 +69,10 @@ export const closeUpFrameAtom = family((item: FileItem) =>
         if (!closeUp || shown?.key !== key) return null;
         return {
           overlays: shown.overlays,
-          options: { longEdge: windowLongEdge(), view: closeUp.view },
+          options: {
+            ...{ longEdge: windowLongEdge(), view: closeUp.view },
+            maskOf: shown.maskOf,
+          },
         };
       });
       return get.stream(wanted).pipe(

@@ -24,9 +24,23 @@ const point = fc.record({
 
 type At = Parameters<typeof coverageAt>[1];
 const amount = (mask: Mask, at: At, opacity = 1) =>
-  coverageAt(toCoverage({ modules: {}, mask, opacity }), at);
+  coverageAt(toCoverage({ modules: {}, mask, opacity }), at, 0);
 
 describe("coverageAt", () => {
+  it("is what was painted for a brush, and nothing else is", async () => {
+    await fc.assert(
+      fc.property(shaped, point, fraction, fraction, (mask, at, painted, by) => {
+        const of = (mask: Mask, value: number) =>
+          coverageAt(toCoverage({ modules: {}, mask, opacity: by }), at, value);
+        const brush = { kind: "brush", strokes: [], inverted: false } as const;
+        expect(of(brush, painted)).toBeCloseTo(painted * by, 5);
+        const inverted = { ...brush, inverted: true };
+        expect(of(inverted, painted)).toBeCloseTo((1 - painted) * by, 5);
+        expect(of(mask, painted)).toBe(of(mask, 0));
+      }),
+    );
+  });
+
   it("is the opacity everywhere without a mask", async () => {
     await fc.assert(
       fc.property(point, fraction, (at, opacity) => {

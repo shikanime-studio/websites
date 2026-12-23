@@ -53,6 +53,21 @@ export const overlaysAtom = make((get) => visibleOverlays(get(stackAtom)));
 /** Whether the photo is shown with what is cut off, to change that. */
 export const isCroppingAtom = keepAlive(make(false));
 
+/** Whether the mask of the selected overlay shows as a red veil. */
+export const isMaskShownAtom = keepAlive(make(false));
+
+/** Which of the overlays that are drawn to show the mask of. */
+const shownMaskAtom = make((get): number | undefined => {
+  const { id, mask, modules } = get(selectedLayerAtom);
+  // Until it changes the photo, painting would otherwise show nothing.
+  const isBlank = mask.kind === "brush" && Object.keys(modules).length === 0;
+  if (mask.kind === "all" || get(isCroppingAtom)) return undefined;
+  if (!isBlank && !get(isMaskShownAtom)) return undefined;
+  const drawn = get(stackAtom).filter(({ visible }) => visible);
+  const index = drawn.findIndex((layer) => layer.id === id);
+  return index < 0 ? undefined : index;
+});
+
 /** What to draw, and of which photo; `null` until its edits have loaded. */
 export const shownEditsAtom = make((get) => {
   const active = get(activeEditsAtom);
@@ -60,6 +75,7 @@ export const shownEditsAtom = make((get) => {
   const overlays = get(overlaysAtom);
   return {
     key: active.key,
+    maskOf: get(shownMaskAtom),
     overlays: get(isCroppingAtom) ? withoutCut(overlays) : overlays,
   };
 });

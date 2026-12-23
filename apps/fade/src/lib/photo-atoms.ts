@@ -80,11 +80,11 @@ export const drawingAtom = family((item: FileItem) =>
       return get.stream(shownEditsAtom).pipe(
         // The edits of this photo, once they have loaded.
         Stream.filter((shown) => shown?.key === key),
-        Stream.map((shown) => shown!.overlays),
+        Stream.map((shown) => shown!),
         Stream.changes,
-        Stream.map((overlays) => ({
+        Stream.map(({ overlays, maskOf }) => ({
           overlays,
-          options: { longEdge: windowLongEdge(), histogram: true },
+          options: { longEdge: windowLongEdge(), histogram: true, maskOf },
         })),
         frames,
         Stream.map(

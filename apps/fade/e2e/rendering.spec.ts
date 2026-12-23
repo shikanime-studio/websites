@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import type { Overlay, View } from "@shikanime-studio/images";
+import type { Overlay, Stroke, View } from "@shikanime-studio/images";
 import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
@@ -7,6 +7,10 @@ import {
   buildRaf,
   XTrans,
 } from "../../../packages/images/src/codec/raf-fixture";
+import {
+  coverOf,
+  piecesOf,
+} from "../../../packages/images/src/engine/brush";
 import {
   frameCrop,
 } from "../../../packages/images/src/engine/plugins/crop";
@@ -329,4 +333,68 @@ test("a part of a photo is the same as it is in the whole", async ({
   const some = { scale: 1, left: 217, top: 131, width: 90, height: 70 };
   const part = await drawView(some);
   expect(worstOf(part, all, some.left, some.top)).toBeLessThanOrEqual(1);
+});
+
+test("a brush covers what its strokes say, also when they grow", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const [width, height] = [80, 60];
+  const paint = { erase: false, size: 0.2, softness: 0.6 };
+  const strokes: Stroke[] = [
+    { ...paint, points: [0.2, 0.3, 0.5, 0.4, 0.8, 0.8] },
+    { ...paint, erase: true, size: 0.15, points: [0.5, 0.1, 0.5, 0.9] },
+    { ...paint, softness: 0, size: 0.1, points: [0.9, 0.2] },
+  ];
+  const first = strokes[0]!;
+  const grown: Stroke[][] = [
+    [],
+    [{ ...first, points: first.points.slice(0, 2) }],
+    [{ ...first, points: first.points.slice(0, 4) }],
+    [first],
+    strokes.slice(0, 2),
+    strokes,
+    // Undone, so it has to start over.
+    strokes.slice(0, 1),
+  ];
+  const light = { light: { exposure: 2 } };
+  const masks = grown.map((strokes) => ({
+    ...{ kind: "brush" as const, strokes },
+    inverted: false,
+  }));
+  const drawn = await draw(page, bitmapFile(width, height, () => 90), "image/bmp", [
+    [],
+    [overlay(light)],
+    ...masks.map((mask) => [overlay(light, mask)]),
+    // Two at once, on layers of their own.
+    [overlay({}, masks[1]), overlay(light, masks[5])],
+  ]);
+  test.skip(drawn === null, "This browser has no WebGPU device");
+  const [plain, lit, ...frames] = drawn!.frames as [Frame, Frame, ...Frame[]];
+  const [from, to] = [pixel(plain, 0, 0)[0]!, pixel(lit, 0, 0)[0]!];
+  expect(to).toBeGreaterThan(from + 40);
+
+  const covered = (list: readonly Stroke[], x: number, y: number) => {
+    const points = [(x + 0.5) / width, (y + 0.5) / height];
+    const at = piecesOf({ ...first, points }, width / height)[0]!.start;
+    return list.reduce((below, one) => {
+      const covers = piecesOf(one, width / height).map((it) => coverOf(it, at));
+      const most = Math.max(...covers);
+      return one.erase ? Math.min(below, 1 - most) : Math.max(below, most);
+    }, 0);
+  };
+  frames.forEach((frame, index) => {
+    const list = grown[index] ?? strokes;
+    let worst = 0;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const expected = from + (to - from) * covered(list, x, y);
+        const found = pixel(frame, x, y)[0]!;
+        worst = Math.max(worst, Math.abs(found - expected));
+      }
+    }
+    expect(worst, `frame ${index}`).toBeLessThanOrEqual(2);
+  });
 });

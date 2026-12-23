@@ -57,6 +57,8 @@ export interface RenderOptions {
   /** Draw only this, at its own scale, instead of the whole frame. */
   readonly view?: View | undefined;
   readonly histogram?: boolean | undefined;
+  /** Show the mask of the overlay at this index, as a red veil. */
+  readonly maskOf?: number | undefined;
   /** Nothing is drawn at this size again: do not keep textures for it. */
   readonly once?: boolean | undefined;
 }
@@ -311,7 +313,7 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
       width: width / whole.width,
       height: height / whole.height,
     });
-    develop.setOverlays(overlays);
+    develop.setOverlays(overlays, photo);
     for (const step of planSteps(overlays, plugins)) {
       if (step.kind === "color") {
         current = into(current, (output) =>
@@ -344,7 +346,7 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
   async function render(
     photo: LoadedPhoto,
     overlays: readonly Overlay[],
-    { longEdge, view, histogram, once }: RenderOptions,
+    { longEdge, view, histogram, maskOf, once }: RenderOptions,
   ): Promise<Frame> {
     const frame = framingOf(overlays, plugins, photo);
     const whole = view
@@ -365,13 +367,19 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
     const reach = reachOf(overlays, plugins, { photo: drawnPhoto, scale });
     const drawn = growArea(area, reach, whole);
     pool.resize(drawn.width, drawn.height);
-    const image = draw(photo, overlays, {
+    let image = draw(photo, overlays, {
       ...{ frame, whole, scale, drawnPhoto },
       area: drawn,
     });
     const counting = histogram
       ? countHistogram(image, drawn.width, drawn.height)
       : null;
+    if (maskOf !== undefined && maskOf < overlays.length) {
+      const revealed = pool.take();
+      develop.reveal(image, revealed, maskOf);
+      pool.release(image);
+      image = revealed;
+    }
     start.write(d.vec2u(area.left - drawn.left, area.top - drawn.top));
 
     canvas.width = width;

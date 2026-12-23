@@ -18,6 +18,15 @@ const mask = fc.oneof(
     ...{ position: number, ...shape },
   }),
   fc.record({
+    ...{ kind: fc.constant("brush" as const), inverted: fc.boolean() },
+    strokes: fc.array(
+      fc.record({
+        ...{ erase: fc.boolean(), size: number, softness: number },
+        points: fc.array(number),
+      }),
+    ),
+  }),
+  fc.record({
     ...{ kind: fc.constant("radial" as const), x: number, y: number },
     ...{ size: number, ...shape },
   }),
@@ -49,6 +58,7 @@ const payloads: {
     overlays: fc.array(overlay, { maxLength: 3 }),
     options: fc.record({
       ...{ longEdge: number, histogram: fc.boolean() },
+      maskOf: fc.option(fc.nat(), { nil: undefined }),
       view: fc.option(
         fc.record({
           ...{ scale: number, left: number, top: number },

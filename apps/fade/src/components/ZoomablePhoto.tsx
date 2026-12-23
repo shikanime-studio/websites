@@ -7,11 +7,17 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useEffect, useRef } from "react";
 import {
+  brushAtom,
+  isPaintingAtom,
+  paintActionAtom,
+} from "../lib/brush-atoms";
+import {
   closeUpAtom,
   closeUpFrameAtom,
   viewportAtom,
   zoomActionAtom,
 } from "../lib/zoom-atoms";
+import { BrushRing } from "./BrushRing";
 import { PhotoCanvas } from "./PhotoCanvas";
 import { ZoomControls } from "./ZoomControls";
 
@@ -100,12 +106,31 @@ function useStage() {
   return stageRef;
 }
 
-/** Drag with one pointer to move the photo, with two to pinch it. */
+/** Where pointers are on the photo, as fractions of it. */
+function placesIn(stage: Element, event: PointerEvent): Point[] {
+  const photo = stage.querySelector("canvas")!.getBoundingClientRect();
+  // The browser tells of several moves at once, and a curve needs them all.
+  const moves = event.nativeEvent.getCoalescedEvents?.() ?? [];
+  return (moves.length > 0 ? moves : [event]).map(({ clientX, clientY }) => ({
+    x: (clientX - photo.left) / photo.width,
+    y: (clientY - photo.top) / photo.height,
+  }));
+}
+
+/**
+ * Drag with one pointer to move the photo, or to paint with the brush. Two
+ * pinch it.
+ */
 function usePointers() {
   const zoom = useAtomSet(zoomActionAtom);
+  const paint = useAtomSet(paintActionAtom);
+  const isPainting = useAtomValue(isPaintingAtom);
+  const { erase } = useAtomValue(brushAtom);
+  const isStrokeRef = useRef(false);
   const pointersRef = useRef(new Map<number, Point>());
   const forget = ({ pointerId }: PointerEvent) => {
     pointersRef.current.delete(pointerId);
+    isStrokeRef.current = false;
   };
   return {
     onPointerDown: (event: PointerEvent) => {
@@ -113,12 +138,22 @@ function usePointers() {
       event.currentTarget.setPointerCapture(event.pointerId);
       const at = pointIn(event.currentTarget, event);
       pointersRef.current.set(event.pointerId, at);
+      if (isStrokeRef.current) paint({ _tag: "undo" });
+      isStrokeRef.current = isPainting && pointersRef.current.size === 1;
+      if (isStrokeRef.current) {
+        const [start] = placesIn(event.currentTarget, event);
+        paint({ _tag: "start", at: start!, erase: erase !== event.altKey });
+      }
     },
     onPointerMove: (event: PointerEvent) => {
       const pointers = pointersRef.current;
       if (!pointers.has(event.pointerId)) return;
       const before = gripOf(pointers)!;
       pointers.set(event.pointerId, pointIn(event.currentTarget, event));
+      if (isStrokeRef.current) {
+        paint({ _tag: "move", to: placesIn(event.currentTarget, event) });
+        return;
+      }
       const now = gripOf(pointers)!;
       const [x, y] = [now.at.x - before.at.x, now.at.y - before.at.y];
       zoom({ _tag: "pan", x, y });
@@ -142,6 +177,7 @@ export function ZoomablePhoto({
   const pointers = usePointers();
   const zoom = useAtomSet(zoomActionAtom);
   const isClose = useAtomValue(closeUpAtom) !== null;
+  const isPainting = useAtomValue(isPaintingAtom);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const move = KeyMoves[event.key];
@@ -164,10 +200,10 @@ export function ZoomablePhoto({
         role="group"
         aria-label={isClose ? "Photo, zoomed in" : "Photo"}
         tabIndex={isClose ? 0 : -1}
-        className={`relative flex h-full w-full touch-none items-center justify-center ${isClose ? "cursor-grab overflow-hidden active:cursor-grabbing" : ""}`}
+        className={`relative flex h-full w-full touch-none items-center justify-center ${isClose ? "overflow-hidden" : ""} ${isPainting ? "cursor-none" : isClose ? "cursor-grab active:cursor-grabbing" : ""}`}
         {...pointers}
         onKeyDown={onKeyDown}
-        onDoubleClick={onDoubleClick}
+        onDoubleClick={isPainting ? undefined : onDoubleClick}
       >
         {isClose ? (
           <CloseUp fileItem={fileItem} bitmap={bitmap} />
@@ -178,6 +214,7 @@ export function ZoomablePhoto({
             className="animate-fade-in max-h-full max-w-full rounded-lg object-contain shadow-2xl"
           />
         )}
+        {isPainting && <BrushRing />}
       </div>
       <ZoomControls />
     </div>
