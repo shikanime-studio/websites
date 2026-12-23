@@ -29,33 +29,75 @@ const pixelAt = (line: number, position: number): d.v2u => {
   return d.vec2u(position, line);
 };
 
-const isSorted = (cell: number): boolean => {
-  "use gpu";
-  const brightness = d.f32(d.u32(cell) >>> 16) / 65535;
-  const settings = layout.$.settings;
-  return brightness >= settings.low && brightness <= settings.high;
-};
+/** How the sorter reaches a line: a buffer on the GPU, an array in tests. */
+export interface LineCells {
+  readonly read: (index: number) => number;
+  readonly write: (index: number, cell: number) => void;
+  /** Whether a cell may move. One that may not ends the run before it. */
+  readonly isSorted: (cell: number) => boolean;
+}
 
-/** Shell sort of `count` cells, in place: short, and with no recursion. */
-const sortRun = (first: number, count: number) => {
-  "use gpu";
-  let gap = d.u32(count) >>> 1;
-  while (gap > 0) {
-    for (let i = d.u32(gap); i < count; i++) {
-      const cell = layout.$.cells[first + i]!;
-      let j = d.u32(i);
-      while (j >= gap && layout.$.cells[first + j - gap]! > cell) {
-        layout.$.cells[first + j] = layout.$.cells[first + j - gap]!;
-        j -= gap;
+/** Orders each run of a line, of at most `longest` cells, darkest first. */
+export function createLineSorter(cells: LineCells) {
+  /** Shell sort of `count` cells, in place: short, and with no recursion. */
+  const sortRun = (first: number, count: number) => {
+    "use gpu";
+    let gap = d.u32(count) >>> 1;
+    while (gap > 0) {
+      for (let i = d.u32(gap); i < count; i++) {
+        const cell = cells.read(first + i);
+        let j = d.u32(i);
+        while (j >= gap && cells.read(first + j - gap) > cell) {
+          cells.write(first + j, cells.read(first + j - gap));
+          j -= gap;
+        }
+        cells.write(first + j, cell);
       }
-      layout.$.cells[first + j] = cell;
+      gap = gap >>> 1;
     }
-    gap = gap >>> 1;
-  }
-};
+  };
+
+  return (first: number, length: number, longest: number) => {
+    "use gpu";
+    let start = d.u32(0);
+    while (start < length) {
+      let end = d.u32(start);
+      while (
+        end < length &&
+        end - start < longest &&
+        cells.isSorted(cells.read(first + end))
+      ) {
+        end += 1;
+      }
+      if (end > start) {
+        sortRun(first + start, end - start);
+        start = end;
+      } else {
+        start += 1;
+      }
+    }
+  };
+}
+
+const sortCells = createLineSorter({
+  read: (index) => {
+    "use gpu";
+    return layout.$.cells[index]!;
+  },
+  write: (index, cell) => {
+    "use gpu";
+    layout.$.cells[index] = d.u32(cell);
+  },
+  isSorted: (cell) => {
+    "use gpu";
+    const brightness = d.f32(d.u32(cell) >>> 16) / 65535;
+    const settings = layout.$.settings;
+    return brightness >= settings.low && brightness <= settings.high;
+  },
+});
 
 /** One invocation sorts one line. */
-const sortLine = tgpu.computeFn({
+export const sortLine = tgpu.computeFn({
   workgroupSize: [1],
   in: { id: d.builtin.workgroupId },
 })(({ id }) => {
@@ -70,23 +112,7 @@ const sortLine = tgpu.computeFn({
     layout.$.cells[first + i] = (brightness << 16) | i;
   }
 
-  let start = d.u32(0);
-  while (start < length) {
-    let end = d.u32(start);
-    while (
-      end < length &&
-      end - start < layout.$.settings.longest &&
-      isSorted(layout.$.cells[first + end]!)
-    ) {
-      end += 1;
-    }
-    if (end > start) {
-      sortRun(first + start, end - start);
-      start = end;
-    } else {
-      start += 1;
-    }
-  }
+  sortCells(first, length, layout.$.settings.longest);
 
   for (let i = d.u32(0); i < length; i++) {
     const from = layout.$.cells[first + i]! & 0xffff;

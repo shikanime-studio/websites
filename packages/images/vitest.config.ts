@@ -8,7 +8,7 @@ export default defineConfig({
       provider: "v8",
       include: ["src/**/*.ts"],
       // Tests and declarations are not executable TypeScript.
-      exclude: ["src/**/*.test.ts", "src/**/*.d.ts"],
+      exclude: ["src/**/*.spec.ts", "src/**/*.d.ts"],
       reporter: ["text"],
     },
   },

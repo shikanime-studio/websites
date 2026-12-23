@@ -1,0 +1,53 @@
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { checkPlugins } from "../plugin";
+import { anyColor, applyPlugin } from "../plugin-fixture";
+import { builtinPlugins } from "./index";
+
+/** The rules every module follows, whatever it does. */
+describe("builtinPlugins", () => {
+  it("can be loaded together", () => {
+    expect(() => checkPlugins(builtinPlugins)).not.toThrow();
+  });
+
+  it.each(builtinPlugins)("$id has sliders that start in their range", (plugin) => {
+    for (const { default: initial, min, max, step } of Object.values(
+      plugin.params,
+    )) {
+      expect(min).toBeLessThan(max);
+      expect(step).toBeGreaterThan(0);
+      expect(initial).toBeGreaterThanOrEqual(min);
+      expect(initial).toBeLessThanOrEqual(max);
+    }
+  });
+
+  const colorPlugins = builtinPlugins.filter(({ kind }) => kind === "color");
+
+  it.each(colorPlugins)("$id leaves any color alone by default", async (plugin) => {
+    await fc.assert(
+      fc.property(anyColor, (color) => {
+        applyPlugin(plugin, {}, color).forEach((value, i) => {
+          expect(value).toBeCloseTo(color[i]!, 5);
+        });
+      }),
+    );
+  });
+
+  it.each(colorPlugins)("$id gives a number for any setting", async (plugin) => {
+    const settings = fc.record(
+      Object.fromEntries(
+        Object.entries(plugin.params).map(([key, { min, max }]) => [
+          key,
+          fc.double({ min, max, noNaN: true }),
+        ]),
+      ),
+    );
+    await fc.assert(
+      fc.property(anyColor, settings, (color, params) => {
+        for (const value of applyPlugin(plugin, params, color)) {
+          expect(Number.isFinite(value)).toBe(true);
+        }
+      }),
+    );
+  });
+});

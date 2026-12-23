@@ -1,5 +1,6 @@
 import type { Mask, ModuleSettings, Overlay } from "@shikanime-studio/images";
 import { paramValues } from "@shikanime-studio/images";
+import { Equal } from "effect";
 import { z } from "zod";
 import { findPlugin } from "./plugins";
 
@@ -145,8 +146,8 @@ export function history(edits: PhotoEdits): Version[] {
   return result;
 }
 
-const same = (a: unknown, b: unknown): boolean =>
-  JSON.stringify(a) === JSON.stringify(b);
+/** By value, and whatever the order the settings were made in. */
+const same = (a: unknown, b: unknown): boolean => Equal.equals(a, b);
 
 const title = (key: string): string => key[0]!.toUpperCase() + key.slice(1);
 

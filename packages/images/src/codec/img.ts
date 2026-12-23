@@ -27,6 +27,19 @@ export interface ImageDataView extends DataView {
   getExif: () => ExifDataView<ArrayBufferLike> | null;
 }
 
+/** The EXIF at an offset, or as much of it as a file that was cut short has. */
+function exifAt<T extends ArrayBufferLike>(
+  view: DataView<T>,
+  offset: number,
+  length: number,
+): ExifDataView<T> {
+  return new ExifDataView(
+    view.buffer,
+    view.byteOffset + offset,
+    Math.max(0, Math.min(length, view.byteLength - offset)),
+  );
+}
+
 export class JpegDataView<T extends ArrayBufferLike>
   extends DataView<T>
   implements ImageDataView
@@ -48,14 +61,11 @@ export class JpegDataView<T extends ArrayBufferLike>
         if (offset + 1 >= this.byteLength) break;
         const segmentLength = this.getUint16(offset);
         if (
+          offset + 8 <= this.byteLength &&
           this.getUint32(offset + 2) === JpegMarker.ExifHeader &&
           this.getUint16(offset + 6) === JpegMarker.Zero
         ) {
-          return new ExifDataView(
-            this.buffer,
-            this.byteOffset + offset + 8,
-            segmentLength - 8,
-          );
+          return exifAt(this, offset + 8, segmentLength - 8);
         }
         offset += segmentLength;
       } else {
@@ -92,11 +102,7 @@ export class PngDataView<T extends ArrayBufferLike>
 
       // Check for 'eXIf' chunk
       if (this.getUint32(offset + 4) === PngMarker.ExifChunk) {
-        return new ExifDataView(
-          this.buffer,
-          this.byteOffset + offset + 8,
-          chunkLength,
-        );
+        return exifAt(this, offset + 8, chunkLength);
       }
 
       offset += 12 + chunkLength;
@@ -129,11 +135,7 @@ export class WebPDataView<T extends ArrayBufferLike>
 
       // Check for 'EXIF' chunk
       if (chunkId === WebPMarker.Exif) {
-        return new ExifDataView(
-          this.buffer,
-          this.byteOffset + offset + 8,
-          chunkLength,
-        );
+        return exifAt(this, offset + 8, chunkLength);
       }
 
       offset += 8 + chunkLength;

@@ -1,17 +1,26 @@
 import type { ByteStore } from "../codec/store";
-import { readFileSync } from "node:fs";
+import * as fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
+import { buildTiff, wrapJpeg } from "../codec/exif-fixture";
 import { createMemoryStore } from "../codec/store";
 import { createWorkspace } from "./workspace";
 
-const photo = new Uint8Array(
-  readFileSync(
-    new URL(
-      "../../../../apps/fade/e2e/fixtures/_DSC0385.JPG",
-      import.meta.url,
-    ),
-  ),
+const Tags = { make: 0x010f, model: 0x0110, orientation: 0x0112 };
+const Camera = { make: "Fujifilm", model: "X-T4", orientation: 1 };
+type Fields = Record<keyof typeof Camera, string | number>;
+
+/** Stands for the image data: far more bytes than the EXIF before it. */
+const pixels = Uint8Array.from({ length: 5000 }, (_, i) => i % 251);
+const exif = wrapJpeg(
+  buildTiff({
+    littleEndian: true,
+    entries: (["make", "model", "orientation"] as const).map((id) => ({
+      tag: Tags[id],
+      value: Camera[id],
+    })),
+  }),
 );
+const photo = new Uint8Array([...exif, ...pixels]);
 
 const bytesOf = (store: ByteStore) => {
   const bytes = new Uint8Array(store.getSize());
@@ -56,8 +65,8 @@ function fakeDirectory(): FakeDirectory {
 }
 
 /** A photo on the user's disk that records what a save writes. */
-function fakePhoto(bytes: Uint8Array) {
-  let file = new File([new Uint8Array(bytes)], "a.jpg", { lastModified: 1 });
+function fakePhoto(bytes: Uint8Array<ArrayBuffer>) {
+  let file = new File([bytes], "a.jpg", { lastModified: 1 });
   const writes: Array<{ position: number; length: number }> = [];
   const target = {
     getFile: async () => file,
@@ -105,6 +114,103 @@ function setup() {
 
 const Jpeg = "image/jpeg";
 
+type Action =
+  | { readonly kind: "edit"; readonly change: Partial<Fields> }
+  | { readonly kind: "save" | "leave" | "discard" | "crash" };
+
+const text = fc.string({ unit: "grapheme", maxLength: 80 });
+const action: fc.Arbitrary<Action> = fc.oneof(
+  {
+    weight: 3,
+    arbitrary: fc.record({
+      kind: fc.constant("edit"),
+      change: fc.oneof(
+        fc.record({ make: text }),
+        fc.record({ model: text }),
+        fc.record({ orientation: fc.nat(0xffff) }),
+      ),
+    }),
+  },
+  {
+    weight: 2,
+    arbitrary: fc.record({
+      kind: fc.constantFrom("save", "leave", "discard", "crash"),
+    }),
+  },
+);
+
+describe("any series of edits, saves, visits and crashes", () => {
+  it("behaves as two sets of fields: the shown and the saved", async () => {
+    await fc.assert(
+      fc.property(fc.array(action, { maxLength: 12 }), async (actions) => {
+        const { create, copies, disk } = setup();
+        const visit = async () => {
+          const workspace = create();
+          const file = await disk.target.getFile();
+          return { workspace, ...(await workspace.open(file, Jpeg)) };
+        };
+        // The model that the real thing is held against.
+        let saved: Fields = { ...Camera };
+        let shown: Fields = saved;
+        let isEdited = false;
+
+        let now = await visit();
+        const comeBack = async () => {
+          now = await visit();
+          expect(now.status).toBe(isEdited ? "restored" : "fresh");
+          expect(now.fields).toEqual(shown);
+        };
+
+        for (const step of [...actions, { kind: "save" } as const]) {
+          const { workspace, session } = now;
+          const writes = disk.writes.length;
+          switch (step.kind) {
+            case "edit":
+              for (const [id, value] of Object.entries(step.change)) {
+                const result = await workspace.edit(session, id, value);
+                expect(result).toEqual({ ok: true, value });
+              }
+              shown = { ...shown, ...step.change };
+              isEdited = true;
+              break;
+            case "save":
+              expect(await workspace.save(session, disk.target)).toMatchObject({
+                ok: true,
+              });
+              saved = shown;
+              isEdited = false;
+              break;
+            case "crash":
+              // The tab dies in the middle of a move.
+              copies()[0]!.files.get("data")!.truncate(100);
+              await comeBack();
+              break;
+            case "leave":
+              await workspace.close(session);
+              expect(copies()).toHaveLength(isEdited ? 1 : 0);
+              await comeBack();
+              break;
+            case "discard":
+              await workspace.close(session, true);
+              expect(copies()).toHaveLength(0);
+              shown = saved;
+              isEdited = false;
+              await comeBack();
+          }
+          // Only a save touches the user's photo.
+          if (step.kind !== "save") expect(disk.writes).toHaveLength(writes);
+        }
+
+        const file = await disk.target.getFile();
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        expect(bytes.subarray(-pixels.length)).toEqual(pixels);
+        const { fields } = await setup().create().open(file, Jpeg);
+        expect(fields).toEqual(saved);
+      }),
+    );
+  });
+});
+
 describe("a working copy", () => {
   it("leaves the photo alone until a save, then writes only what changed", async () => {
     const { create, disk } = setup();
@@ -114,7 +220,7 @@ describe("a working copy", () => {
       Jpeg,
     );
     expect(status).toBe("fresh");
-    expect(fields.model).toBeTypeOf("string");
+    expect(fields).toEqual(Camera);
 
     expect(await workspace.edit(session, "model", "X")).toEqual({
       ok: true,
@@ -154,27 +260,6 @@ describe("a working copy", () => {
     }
   });
 
-  it("restores unsaved edits, even over a damaged copy", async () => {
-    const { create, copies, disk } = setup();
-    const file = await disk.target.getFile();
-    const first = create();
-    const { session } = await first.open(file, Jpeg);
-    await first.edit(session, "model", "A longer name than the camera's own");
-    // The tab dies here, in the middle of a move.
-    copies()[0]!.files.get("data")!.truncate(1000);
-
-    const second = create();
-    const restored = await second.open(file, Jpeg);
-    expect(restored.status).toBe("restored");
-    expect(restored.fields.model).toBe("A longer name than the camera's own");
-
-    await second.save(restored.session, disk.target);
-    const saved = new Uint8Array(
-      await (await disk.target.getFile()).arrayBuffer(),
-    );
-    expect(saved.subarray(-1000)).toEqual(photo.subarray(-1000));
-  });
-
   it("refuses to save over a photo that changed underneath", async () => {
     const { create, disk } = setup();
     const workspace = create();
@@ -191,34 +276,18 @@ describe("a working copy", () => {
     expect(disk.writes).toEqual([]);
   });
 
-  it("removes a finished copy and keeps an unsaved one", async () => {
-    const { create, copies, disk } = setup();
-    const workspace = create();
-    const file = await disk.target.getFile();
-    const clean = await workspace.open(file, Jpeg);
-    await workspace.close(clean.session);
-    expect(copies()).toHaveLength(0);
-
-    const edited = await workspace.open(file, Jpeg);
-    await workspace.edit(edited.session, "model", "X");
-    await workspace.close(edited.session);
-    expect(copies()).toHaveLength(1);
-
-    const again = await workspace.open(file, Jpeg);
-    expect(again.status).toBe("restored");
-    await workspace.close(again.session, true);
-    expect(copies()).toHaveLength(0);
-  });
-
   it("says why an edit was refused and records nothing", async () => {
     const { create, disk } = setup();
     const workspace = create();
     const file = await disk.target.getFile();
     const { session } = await workspace.open(file, Jpeg);
-    expect(await workspace.edit(session, "nope", 1)).toEqual({
-      ok: false,
-      reason: "unknownField",
-    });
+    // The length of a segment is in the file, but not for the user to change.
+    for (const id of ["nope", "artist", "exifLength"]) {
+      expect(await workspace.edit(session, id, 1)).toEqual({
+        ok: false,
+        reason: "unknownField",
+      });
+    }
     await expect(workspace.open(file, Jpeg)).rejects.toThrow("already open");
     await workspace.close(session);
     expect((await workspace.open(file, Jpeg)).status).toBe("fresh");

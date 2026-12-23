@@ -128,6 +128,7 @@ export class ExifDataView<T extends ArrayBufferLike> extends DataView<T> {
     }
   }
 
+  /** Throws a `RangeError` when the value lies outside of the view. */
   getTagEntry(offset: number, littleEndian?: boolean) {
     const { tagId, type, count } = this.getTagHeader(offset, littleEndian);
     const typeSize = sizeOf(type);
@@ -148,8 +149,11 @@ export class ExifDataView<T extends ArrayBufferLike> extends DataView<T> {
     };
   }
 
+  /** Every tag that can be read; a damaged file has fewer. */
   getTagEntries(): Array<ExifTagEntry> {
     const result: Array<ExifTagEntry> = [];
+
+    if (this.byteLength < 8) return result;
 
     // Check byte order
     const littleEndian = this.isLittleEndian();
@@ -159,23 +163,42 @@ export class ExifDataView<T extends ArrayBufferLike> extends DataView<T> {
     if (firstIfdOffset < 8) return result;
 
     const ifdOffsetsToRead: Array<number> = [firstIfdOffset];
+    const seen = new Set<number>();
 
     while (ifdOffsetsToRead.length > 0) {
       const currentIfdOffset = ifdOffsetsToRead.pop();
       if (currentIfdOffset === undefined) break;
+      // Damaged directories can point at each other in circles.
+      if (seen.has(currentIfdOffset)) continue;
+      seen.add(currentIfdOffset);
+      if (currentIfdOffset + 2 > this.byteLength) continue;
 
       const entryCount = this.getUint16(currentIfdOffset, littleEndian);
       for (let i = 0; i < entryCount; i++) {
         const tagOffset = currentIfdOffset + 2 + i * 12;
-        const tag = this.getTagEntry(tagOffset, littleEndian);
+        if (tagOffset + 12 > this.byteLength) break;
+        const tag = this.#readableTagEntry(tagOffset, littleEndian);
+        if (!tag) continue;
         result.push(tag);
 
-        if (tag.tagId === (ExifOffsetTagId as number)) {
-          ifdOffsetsToRead.push(tag.value as number);
+        // Damage can turn the offset into a fraction, a negative or a text.
+        const { tagId, value } = tag;
+        const isOffset = Number.isInteger(value) && Number(value) >= 8;
+        if (tagId === (ExifOffsetTagId as number) && isOffset) {
+          ifdOffsetsToRead.push(value as number);
         }
       }
     }
 
     return result;
+  }
+
+  #readableTagEntry(offset: number, littleEndian: boolean) {
+    try {
+      return this.getTagEntry(offset, littleEndian);
+    } catch (error) {
+      if (error instanceof RangeError) return null;
+      throw error;
+    }
   }
 }

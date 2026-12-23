@@ -16,32 +16,70 @@ export interface RafFixture {
   readonly height: number;
   readonly crop: { x: number; y: number; width: number; height: number };
   readonly data: Uint16Array;
-  readonly pattern: readonly number[];
+  /** Left out by cameras that are not X-Trans. */
+  readonly pattern?: readonly number[];
   readonly black: number;
   /** Green, red, blue. */
   readonly whiteBalance: readonly [number, number, number];
   readonly jpeg?: Uint8Array;
+  /** How many bits a pixel has; 14 when left out. */
+  readonly bits?: number;
+  /** Share bytes between pixels, from the high or the low bit of each word. */
+  readonly packed?: "high" | "low";
+  /** Which color each pixel of a 2 by 2 cell measures, as cameras store it. */
+  readonly layout?: readonly [number, number, number, number];
+}
+
+/** Write numbers of `bits` bits one after the other, in 32 bit words. */
+function pack(
+  data: Uint16Array,
+  bits: number,
+  order: "high" | "low",
+): Uint8Array {
+  const words = Math.ceil((data.length * bits) / 32);
+  const view = new DataView(new ArrayBuffer(words * 4));
+  const digits = Array.from(data, (value) => {
+    const text = value.toString(2).padStart(bits, "0");
+    return order === "high" ? text : [...text].reverse().join("");
+  }).join("");
+  for (let i = 0; i < words; i++) {
+    const word = digits.slice(i * 32, (i + 1) * 32).padEnd(32, "0");
+    const text = order === "high" ? word : [...word].reverse().join("");
+    view.setUint32(i * 4, Number.parseInt(text, 2), true);
+  }
+  return new Uint8Array(view.buffer);
+}
+
+function spread(data: Uint16Array): Uint8Array {
+  const view = new DataView(new ArrayBuffer(data.length * 2));
+  data.forEach((value, i) => view.setUint16(i * 2, value, true));
+  return new Uint8Array(view.buffer);
 }
 
 export function buildRaf(fixture: RafFixture): Uint8Array<ArrayBuffer> {
-  const { width, height, crop, data, jpeg = new Uint8Array() } = fixture;
+  const { width, height, crop, jpeg = new Uint8Array() } = fixture;
+  const { bits = 14, pattern, layout, packed } = fixture;
+  const pixels = packed
+    ? pack(fixture.data, bits, packed)
+    : spread(fixture.data);
   const JpegAt = 148;
   const headerAt = (JpegAt + jpeg.length + 3) & ~3;
-  const headerLength = 4 + 8 * 3 + (4 + 36) + (4 + 8);
+  const headerLength =
+    4 + 8 * 3 + (layout ? 4 + 4 : 0) + (pattern ? 4 + 36 : 0) + (4 + 8);
   const cfaAt = (headerAt + headerLength + 3) & ~3;
   const PixelsAt = 256;
-  const bytes = new Uint8Array(cfaAt + PixelsAt + data.length * 2);
+  const bytes = new Uint8Array(cfaAt + PixelsAt + pixels.length);
   const view = new DataView(bytes.buffer);
   const text = (at: number, value: string) =>
     bytes.set(new TextEncoder().encode(value), at);
 
   text(0, "FUJIFILMCCD-RAW 0201FF129502");
   text(28, fixture.model ?? "X-T2");
-  [JpegAt, jpeg.length, headerAt, headerLength, cfaAt, PixelsAt + data.length * 2]
+  [JpegAt, jpeg.length, headerAt, headerLength, cfaAt, PixelsAt + pixels.length]
     .forEach((value, i) => view.setUint32(84 + i * 4, value));
   bytes.set(jpeg, JpegAt);
 
-  view.setUint32(headerAt, 5);
+  view.setUint32(headerAt, 4 + Number(!!layout) + Number(!!pattern));
   let at = headerAt + 4;
   const tag = (id: number, length: number) => {
     view.setUint16(at, id);
@@ -56,7 +94,8 @@ export function buildRaf(fixture: RafFixture): Uint8Array<ArrayBuffer> {
   shorts(0x100, height, width);
   shorts(0x110, crop.y, crop.x);
   shorts(0x111, crop.height, crop.width);
-  bytes.set([...fixture.pattern].reverse(), tag(0x131, 36));
+  if (layout) bytes.set(layout, tag(0x130, 4));
+  if (pattern) bytes.set([...pattern].reverse(), tag(0x131, 36));
   const [green, red, blue] = fixture.whiteBalance;
   shorts(0x2ff0, green, red, green, blue);
 
@@ -86,12 +125,13 @@ export function buildRaf(fixture: RafFixture): Uint8Array<ArrayBuffer> {
   directory(32, [
     [0xf001, [width]],
     [0xf002, [height]],
-    [0xf003, [14]],
+    [0xf003, [bits]],
+    [0xf006, [packed === "high" ? 1 : 0]],
     [0xf007, [PixelsAt]],
-    [0xf008, [data.length * 2]],
+    [0xf008, [pixels.length]],
     [0xf00a, [fixture.black, fixture.black, fixture.black, fixture.black]],
     [0xf00e, [green, red, blue]],
   ]);
-  data.forEach((value, i) => tiff.setUint16(PixelsAt + i * 2, value, true));
+  bytes.set(pixels, cfaAt + PixelsAt);
   return bytes;
 }

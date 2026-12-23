@@ -1,0 +1,44 @@
+import * as fc from "fast-check";
+import tgpu from "typegpu";
+import { describe, expect, it } from "vitest";
+import { createDevelopShaders } from "./develop";
+import { defineColorPlugin } from "./plugin";
+import { builtinPlugins } from "./plugins";
+
+const compile = (plugins: Parameters<typeof createDevelopShaders>[0]) => {
+  const { develop, composite } = createDevelopShaders(plugins);
+  return tgpu.resolve([develop, composite]);
+};
+
+describe("createDevelopShaders", () => {
+  it("calls every color plugin it is given, in one pass, and no other", async () => {
+    await fc.assert(
+      fc.property(fc.shuffledSubarray([...builtinPlugins]), (plugins) => {
+        const wgsl = compile(plugins);
+        expect(wgsl.match(/fn develop\w*\(/g)).toHaveLength(1);
+        for (const plugin of builtinPlugins) {
+          const isCalled = wgsl.includes(`(*overlay).${plugin.id},`);
+          const isGiven = plugins.includes(plugin);
+          expect(isCalled).toBe(isGiven && plugin.kind === "color");
+        }
+      }),
+      { numRuns: 20 },
+    );
+  });
+
+  it("compiles the plugins of an app with the built-in ones", () => {
+    const strength = { label: "Strength", default: 0, min: 0, max: 1, step: 0.01 };
+    const invert = defineColorPlugin({
+      id: "invert",
+      label: "Invert",
+      params: { strength },
+      apply: (source, params) => {
+        "use gpu";
+        return source.mul(1 - params.strength * 2).add(params.strength);
+      },
+    });
+    const wgsl = compile([...builtinPlugins, invert]);
+    expect(wgsl).toContain("(*overlay).light");
+    expect(wgsl).toContain("(*overlay).invert");
+  });
+});

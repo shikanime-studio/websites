@@ -181,7 +181,8 @@ export function decodeField(bytes: Uint8Array, field: Field): number | string {
       return view.getInt32(0, le);
     case "ascii": {
       const end = bytes.indexOf(0);
-      return new TextDecoder().decode(
+      // Otherwise a leading U+FEFF would be taken for a byte order mark.
+      return new TextDecoder("utf-8", { ignoreBOM: true }).decode(
         end === -1 ? bytes : bytes.subarray(0, end),
       );
     }

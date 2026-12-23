@@ -70,6 +70,7 @@
     "eslint-plugin-jsx-a11y": "catalog:lint",
     "eslint-plugin-react-hooks": "catalog:lint",
     "eslint-plugin-react-refresh": "catalog:lint",
+    "fast-check": "catalog:test",
     "jsdom": "catalog:test",
     "playwright": "catalog:test",
     "typescript": "catalog:types",
