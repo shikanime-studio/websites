@@ -1,9 +1,12 @@
+import type { CSSProperties } from "react";
 import { useEffect, useRef } from "react";
 
 interface PhotoCanvasProps {
   bitmap: ImageBitmap;
-  label: string;
+  /** Without one it only adds to what another canvas shows. */
+  label?: string;
   className?: string;
+  style?: CSSProperties;
   onDoubleClick?: () => void;
 }
 
@@ -12,6 +15,7 @@ export function PhotoCanvas({
   bitmap,
   label,
   className,
+  style,
   onDoubleClick,
 }: PhotoCanvasProps) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -27,8 +31,10 @@ export function PhotoCanvas({
   return (
     <canvas
       ref={ref}
-      role="img"
+      role={label && "img"}
       aria-label={label}
+      aria-hidden={!label}
+      style={style}
       className={className}
       onDoubleClick={onDoubleClick}
     />

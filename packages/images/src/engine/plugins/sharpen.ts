@@ -39,7 +39,7 @@ export const createSharpenKernel =
 export const sharpen = defineKernelPlugin({
   id: "sharpen",
   label: "Sharpening",
-  hint: "Fine detail shows at full size, such as in an export.",
+  hint: "Judge this at 100%. A photo that is scaled down hides fine detail.",
   params: {
     amount: { label: "Sharpening", default: 0, min: 0, max: 1, step: 0.01 },
     radius: { label: "Radius", default: 1, min: 0.5, max: 2.5, step: 0.1 },
@@ -47,5 +47,6 @@ export const sharpen = defineKernelPlugin({
   },
   settings: ({ amount, radius, masking }, scale) =>
     d.vec4f(amount * 2, Math.max(0.1, radius * scale), masking * 0.1, 0),
+  reach: SharpenReach,
   createKernel: createSharpenKernel,
 });

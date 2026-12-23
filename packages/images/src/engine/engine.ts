@@ -3,6 +3,7 @@ import type { TgpuRoot, TgpuTextureView } from "typegpu";
 import type { Framing, Size } from "./framing";
 import type { Histogram } from "./histogram";
 import type { Overlay } from "./overlay";
+import type { Area, View } from "./part";
 import type { PhotoSource } from "./photo-source";
 import type { PassPlugin, RenderPlugin, WorkingTexture } from "./plugin";
 import { Effect } from "effect";
@@ -12,6 +13,7 @@ import { createDemosaicStage } from "./demosaic";
 import { createDevelopStage } from "./develop";
 import { framingOf } from "./framing";
 import { createHistogramStage } from "./histogram";
+import { clampArea, growArea, partOf, reachOf, scaleSize } from "./part";
 import { fitSize, planSteps } from "./plan";
 import { checkPlugins, paramValues, WorkingFormat } from "./plugin";
 
@@ -50,8 +52,10 @@ interface HeldPhoto extends LoadedPhoto {
 }
 
 export interface RenderOptions {
-  /** The most pixels the frame may have along its longest side. */
+  /** The most pixels the whole frame may have along its longest side. */
   readonly longEdge: number;
+  /** Draw only this, at its own scale, instead of the whole frame. */
+  readonly view?: View | undefined;
   readonly histogram?: boolean | undefined;
   /** Nothing is drawn at this size again: do not keep textures for it. */
   readonly once?: boolean | undefined;
@@ -59,7 +63,19 @@ export interface RenderOptions {
 
 export interface Frame {
   readonly bitmap: ImageBitmap;
+  /** What the bitmap shows, in a drawing of `whole` pixels. */
+  readonly area: Area;
+  readonly whole: Size;
   readonly histogram: Histogram | null;
+}
+
+/** Where a drawing is in the frame, and how large all of it would be. */
+interface Placement {
+  readonly frame: Framing;
+  readonly whole: Size;
+  readonly area: Area;
+  readonly scale: number;
+  readonly drawnPhoto: Size;
 }
 
 type PhotoView = TgpuTextureView<d.WgslTexture2d<d.F32>>;
@@ -89,6 +105,8 @@ export const intake = tgpu.fragmentFn({
 });
 
 const outputLayout = tgpu.bindGroupLayout({
+  /** The first pixel of the image that is shown. */
+  start: { uniform: d.vec2u },
   image: { texture: d.texture2d(d.f32) },
 });
 
@@ -98,24 +116,35 @@ export const present = tgpu.fragmentFn({
   out: d.vec4f,
 })(({ position }) => {
   "use gpu";
-  const pixel = d.vec2u(position.xy);
+  const pixel = d.vec2u(position.xy).add(outputLayout.$.start);
   const color = std.saturate(std.textureLoad(outputLayout.$.image, pixel, 0));
   return d.vec4f(color.xyz.mul(color.w), color.w);
 });
 
-/** Working textures of one size, handed out and taken back. */
+/** The whole photo and the part in view are drawn in turns. */
+const SizesKept = 2;
+
+/** Working textures, handed out and taken back, for the last sizes drawn. */
 function createTexturePool(root: TgpuRoot) {
-  let free: WorkingTexture[] = [];
+  interface Shelf {
+    readonly size: readonly [number, number];
+    readonly free: WorkingTexture[];
+  }
+  let shelves: Shelf[] = [];
   let size: readonly [number, number] = [0, 0];
-  const clear = () => {
-    free.forEach((texture) => texture.destroy());
-    free = [];
-  };
+  let free: WorkingTexture[] = [];
+  const drop = (shelf: Shelf) =>
+    shelf.free.splice(0).forEach((texture) => texture.destroy());
+  const clear = () => shelves.forEach(drop);
   return {
     resize(width: number, height: number) {
-      if (size[0] === width && size[1] === height) return;
-      clear();
-      size = [width, height];
+      const known = shelves.find(
+        (shelf) => shelf.size[0] === width && shelf.size[1] === height,
+      );
+      const shelf = known ?? { size: [width, height], free: [] };
+      shelves = [shelf, ...shelves.filter((other) => other !== shelf)];
+      shelves.splice(SizesKept).forEach(drop);
+      ({ size, free } = shelf);
     },
     take(): WorkingTexture {
       return (
@@ -159,6 +188,7 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
     mipmapFilter: "linear",
   });
   const turn = root.createBuffer(Turn).$usage("uniform");
+  const start = root.createBuffer(d.vec2u).$usage("uniform");
   const develop = createDevelopStage(root, plugins);
   const countHistogram = createHistogramStage(root);
   let demosaic: ReturnType<typeof createDemosaicStage> | undefined;
@@ -236,9 +266,10 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
   function draw(
     photo: LoadedPhoto,
     overlays: readonly Overlay[],
-    framing: Framing,
-    { width, height }: Size,
+    { frame, whole, area, scale, drawnPhoto }: Placement,
   ): WorkingTexture {
+    const { width, height } = area;
+    const framing = partOf(frame, area, whole);
     let current = pool.take();
     // From a place in the upright photo to one as the camera stored it.
     const angle = (photo.quarterTurns * Math.PI) / 2;
@@ -274,9 +305,12 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
       return output;
     };
 
-    develop.setFraming(framing, photo, width);
-    const scale = width / framing.size.width;
-    const whole = { width: photo.width * scale, height: photo.height * scale };
+    develop.setFraming(framing, photo, width, {
+      left: area.left / whole.width,
+      top: area.top / whole.height,
+      width: width / whole.width,
+      height: height / whole.height,
+    });
     develop.setOverlays(overlays);
     for (const step of planSteps(overlays, plugins)) {
       if (step.kind === "color") {
@@ -294,7 +328,8 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
         drawn = into(input, (output) =>
           effectOf(plugin)({
             ...{ input, output, width, height, params },
-            ...{ photo: whole, scale },
+            ...{ photo: drawnPhoto, frame: whole, scale },
+            origin: { x: area.left, y: area.top },
           }),
         );
       }
@@ -309,24 +344,42 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
   async function render(
     photo: LoadedPhoto,
     overlays: readonly Overlay[],
-    { longEdge, histogram, once }: RenderOptions,
+    { longEdge, view, histogram, once }: RenderOptions,
   ): Promise<Frame> {
-    const framing = framingOf(overlays, plugins, photo);
-    const size = fitSize(
-      framing.size.width,
-      framing.size.height,
-      Math.min(longEdge, largestSide),
-    );
-    const { width, height } = size;
-    pool.resize(width, height);
-    const image = draw(photo, overlays, framing, size);
-    const counting = histogram ? countHistogram(image, width, height) : null;
+    const frame = framingOf(overlays, plugins, photo);
+    const whole = view
+      ? scaleSize(frame.size, view.scale)
+      : fitSize(
+          frame.size.width,
+          frame.size.height,
+          Math.min(longEdge, largestSide),
+        );
+    const area = clampArea(view ?? { left: 0, top: 0, ...whole }, whole);
+    const { width, height } = area;
+    const scale = whole.width / frame.size.width;
+    const drawnPhoto = {
+      width: photo.width * scale,
+      height: photo.height * scale,
+    };
+    // What is around the view changes what is in it.
+    const reach = reachOf(overlays, plugins, { photo: drawnPhoto, scale });
+    const drawn = growArea(area, reach, whole);
+    pool.resize(drawn.width, drawn.height);
+    const image = draw(photo, overlays, {
+      ...{ frame, whole, scale, drawnPhoto },
+      area: drawn,
+    });
+    const counting = histogram
+      ? countHistogram(image, drawn.width, drawn.height)
+      : null;
+    start.write(d.vec2u(area.left - drawn.left, area.top - drawn.top));
 
     canvas.width = width;
     canvas.height = height;
     presentPipeline
       .with(
         root.createBindGroup(outputLayout, {
+          start,
           image: image.createView(d.texture2d(d.f32)),
         }),
       )
@@ -335,7 +388,7 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
     const bitmap = canvas.transferToImageBitmap();
     pool.release(image);
     if (once) pool.clear();
-    return { bitmap, histogram: await counting };
+    return { bitmap, area, whole, histogram: await counting };
   }
 
   return {

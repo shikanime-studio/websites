@@ -130,6 +130,16 @@ sliders, so a panel can be built from the same list; those with the same `group`
 are shown together. Defaults must leave the
 image alone, and a module this build does not know is skipped, not an error.
 
+A pass that also says how far it looks (`reach`) can draw a part of a photo
+without the rest. One that does not is given all of it.
+
+### Drawing a part
+
+`photo.render({ overlays, options: { longEdge, view } })` draws only `view`: a
+rectangle of the photo as it is at `view.scale`, where 1 is full size. It is the
+same as that part of the whole, since what the effects need around it is drawn
+too. The frame says what it shows (`area`, in a drawing of `whole` pixels).
+
 ### Exporting
 
 `photo.export(overlays, { type, quality, longEdge })` draws at full size, or as

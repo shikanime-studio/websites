@@ -48,7 +48,7 @@ export const createNoiseKernel =
 export const noise = defineKernelPlugin({
   id: "noise",
   label: "Noise reduction",
-  hint: "Fine detail shows at full size, such as in an export.",
+  hint: "Judge this at 100%. A photo that is scaled down hides fine detail.",
   params: {
     brightness: {
       label: "Brightness noise",
@@ -58,5 +58,6 @@ export const noise = defineKernelPlugin({
   },
   settings: ({ brightness, color }, scale) =>
     d.vec4f(brightness * 0.15, color * 0.3, Math.max(0.1, 2 * scale), 0),
+  reach: Reach,
   createKernel: createNoiseKernel,
 });

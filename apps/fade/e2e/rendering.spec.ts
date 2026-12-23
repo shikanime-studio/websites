@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import type { Overlay } from "@shikanime-studio/images";
+import type { Overlay, View } from "@shikanime-studio/images";
 import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
@@ -46,17 +46,18 @@ const draw = (
   bytes: Uint8Array,
   type: string,
   stacks: Overlay[][],
+  view?: View,
 ) =>
   page.evaluate(
-    async ({ encoded, type, stacks }) => {
+    async ({ encoded, type, stacks, view }) => {
       const path = "/e2e/harness.ts";
       const { draw }: typeof import("./harness") = await import(
         /* @vite-ignore */ path
       );
       const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
-      return draw(new File([bytes], "photo"), type, stacks);
+      return draw(new File([bytes], "photo"), type, stacks, view);
     },
-    { encoded: base64(bytes), type, stacks },
+    { encoded: base64(bytes), type, stacks, view },
   );
 
 interface Frame {
@@ -258,4 +259,74 @@ test("detail and presence change what varies, and nothing that does not", async 
   expect(contrast(clean)).toBeGreaterThan(60);
   expect(roughness(clear)).toBeGreaterThan(roughness(plain));
   expect(mean(hazeless)).toBeLessThan(mean(plain) - 10);
+});
+
+/** The most that a color of the part differs from the same place in `whole`. */
+function worstOf(part: Frame, whole: Frame, left: number, top: number) {
+  let worst = 0;
+  for (let y = 0; y < part.height; y++) {
+    for (let x = 0; x < part.width; x++) {
+      const same = pixel(whole, left + x, top + y);
+      pixel(part, x, y).forEach((value, channel) => {
+        worst = Math.max(worst, Math.abs(value - same[channel]!));
+      });
+    }
+  }
+  return worst;
+}
+
+test("a part of a photo is the same as it is in the whole", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const mask: Overlay["mask"] = {
+    kind: "radial",
+    ...{ x: 0.4, y: 0.6, size: 0.5, softness: 0.5, inverted: false },
+  };
+  const looks: Array<Overlay["modules"]> = [
+    { light: { exposure: 1 } },
+    { vignette: { amount: -1, size: 0.3 } },
+    { sharpen: { amount: 1, radius: 2 } },
+    { noise: { brightness: 1, color: 1 } },
+    { presence: { clarity: 1, dehaze: 0.5 } },
+    { pixelSort: { length: 0.4, low: 0.1, high: 0.9 } },
+    { pixelSort: { length: 1, vertical: 1 } },
+    { crop: { left: 0.1, right: 0.05, turns: 1 }, sharpen: { amount: 1 } },
+    { noise: { brightness: 1 }, sharpen: { amount: 1 } },
+  ];
+  const stacks = looks.map((modules) => [overlay(modules, mask)]);
+  const file = bitmapFile(120, 90);
+  const whole = await draw(page, file, "image/bmp", stacks);
+  test.skip(whole === null, "This browser has no WebGPU device");
+  for (const view of [
+    { scale: 1, left: 23, top: 31, width: 30, height: 20 },
+    { scale: 1, left: 0, top: 60, width: 41, height: 30 },
+  ]) {
+    const part = await draw(page, file, "image/bmp", stacks, view);
+    part!.frames.forEach((frame: Frame, index: number) => {
+      expect([frame.width, frame.height]).toEqual([view.width, view.height]);
+      const worst = worstOf(
+        frame,
+        whole!.frames[index]!,
+        view.left,
+        view.top,
+      );
+      expect(worst, JSON.stringify(looks[index])).toBeLessThanOrEqual(1);
+    });
+  }
+
+  // Large enough for clarity to compare areas of several pixels.
+  const [width, height] = [600, 400];
+  const large = bitmapFile(width, height, (x, y) =>
+    Math.floor(120 + 60 * Math.sin(x / 90) * Math.cos(y / 25) + (x % 7) * 5),
+  );
+  const looked = [[overlay({ presence: { clarity: 1, dehaze: 0.5 } })]];
+  const drawView = async (view: View) =>
+    (await draw(page, large, "image/bmp", looked, view))!.frames[0] as Frame;
+  const all = await drawView({ scale: 1, left: 0, top: 0, width, height });
+  const some = { scale: 1, left: 217, top: 131, width: 90, height: 70 };
+  const part = await drawView(some);
+  expect(worstOf(part, all, some.left, some.top)).toBeLessThanOrEqual(1);
 });

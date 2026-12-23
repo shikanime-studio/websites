@@ -27,6 +27,8 @@ export interface KernelPlugin<P extends Params> {
    * many of those a pixel of the photo takes.
    */
   readonly settings: (params: ParamValues<P>, scale: number) => d.v4f;
+  /** How many pixels on each side it reads. */
+  readonly reach: number;
   /** Makes a pixel out of those around it. */
   readonly createKernel: (
     imageAt: ImageReader,
@@ -52,11 +54,13 @@ export function createKernelShader(
 /** A pass that looks at the few pixels around each. */
 export const defineKernelPlugin = <const P extends Params>({
   settings: settingsOf,
+  reach,
   createKernel,
   ...plugin
 }: KernelPlugin<P>): PassPlugin =>
   definePassPlugin<P>({
     ...plugin,
+    reach: () => ({ width: reach, height: reach }),
     create: (root) => {
       const pipeline = root.createRenderPipeline({
         vertex: common.fullScreenTriangle,

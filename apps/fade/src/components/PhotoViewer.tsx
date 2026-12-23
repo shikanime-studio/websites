@@ -14,6 +14,7 @@ import { FullscreenModal } from "./FullscreenModal";
 import { FullscreenNavigation } from "./FullscreenNavigation";
 import { PhotoCanvas } from "./PhotoCanvas";
 import { UnsupportedFile } from "./UnsupportedFile";
+import { ZoomablePhoto } from "./ZoomablePhoto";
 
 /** A photo of any format, drawn with its edits. */
 export function PhotoViewer({ fileItem }: { fileItem: FileItem }) {
@@ -27,13 +28,13 @@ export function PhotoViewer({ fileItem }: { fileItem: FileItem }) {
       return <PlainPhoto fileItem={fileItem} hasGpu={hasGpu} />;
     },
     onSuccess: ({ value }) => (
-      <EditedPhoto bitmap={value.bitmap} name={fileItem.handle.name} />
+      <EditedPhoto fileItem={fileItem} bitmap={value.bitmap} />
     ),
   });
 }
 
 /** The photo with what is cut off, and a frame around the rest. */
-function CroppingPhoto({ bitmap, name }: EditedPhotoProps) {
+function CroppingPhoto({ fileItem, bitmap }: EditedPhotoProps) {
   const crop = useAtomValue(cropAtom);
   const ratio = useAtomValue(cropRatioAtom);
   const dispatch = useAtomSet(editActionAtom);
@@ -41,7 +42,7 @@ function CroppingPhoto({ bitmap, name }: EditedPhotoProps) {
     <div className="relative h-full w-full">
       <PhotoCanvas
         bitmap={bitmap}
-        label={name}
+        label={fileItem.handle.name}
         className="h-full w-full object-contain"
       />
       <CropFrame
@@ -55,22 +56,21 @@ function CroppingPhoto({ bitmap, name }: EditedPhotoProps) {
 }
 
 interface EditedPhotoProps {
+  fileItem: FileItem;
   bitmap: ImageBitmap;
-  name: string;
 }
 
-function EditedPhoto({ bitmap, name }: EditedPhotoProps) {
+function EditedPhoto({ fileItem, bitmap }: EditedPhotoProps) {
   const isCropping = useAtomValue(isCroppingAtom);
   const { modal, setModal } = useModal();
   const isFullscreen = modal === "fullscreen";
 
-  if (isCropping) return <CroppingPhoto bitmap={bitmap} name={name} />;
+  if (isCropping) return <CroppingPhoto fileItem={fileItem} bitmap={bitmap} />;
   return (
     <>
-      <PhotoCanvas
+      <ZoomablePhoto
+        fileItem={fileItem}
         bitmap={bitmap}
-        label={name}
-        className="animate-fade-in max-h-full max-w-full rounded-lg object-contain shadow-2xl"
         onDoubleClick={() => setModal("fullscreen")}
       />
       <FullscreenModal
@@ -81,7 +81,7 @@ function EditedPhoto({ bitmap, name }: EditedPhotoProps) {
           {isFullscreen && (
             <PhotoCanvas
               bitmap={bitmap}
-              label={name}
+              label={fileItem.handle.name}
               className="max-h-full max-w-full object-contain"
             />
           )}
