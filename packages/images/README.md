@@ -226,8 +226,8 @@ const program = Effect.gen(function* () {
 - The photo changes only on `save`, which sends the changed ranges. The browser
   still rewrites the file behind that call. Ask for write permission first, from
   the main thread.
-- `save` fails with `PhotoChanged`, and writes nothing, when the photo changed since it
-  was opened.
+- `save` fails with `PhotoChanged`, and writes nothing, when the photo changed
+  since it was opened.
 - Unsaved edits are recorded as values. After a crash they are replayed on a
   new copy, so a half-finished move never reaches the photo.
 - Flushes to disk are debounced by 250 ms.
