@@ -1,12 +1,15 @@
 import type { FileItem } from "../lib/fs";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
-import { useAtomSuspense, useAtomValue } from "@effect/atom-react";
+import { useAtomSet, useAtomSuspense, useAtomValue } from "@effect/atom-react";
 import { NoGpu } from "@shikanime-studio/images";
 import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useModal } from "../hooks/useModal";
+import { cropAtom, cropRatioAtom } from "../lib/crop-atoms";
+import { editActionAtom, isCroppingAtom } from "../lib/edits-atoms";
 import { drawingAtom, thumbnailAtom } from "../lib/photo-atoms";
+import { CropFrame } from "./CropFrame";
 import { FullscreenModal } from "./FullscreenModal";
 import { FullscreenNavigation } from "./FullscreenNavigation";
 import { PhotoCanvas } from "./PhotoCanvas";
@@ -29,10 +32,39 @@ export function PhotoViewer({ fileItem }: { fileItem: FileItem }) {
   });
 }
 
-function EditedPhoto({ bitmap, name }: { bitmap: ImageBitmap; name: string }) {
+/** The photo with what is cut off, and a frame around the rest. */
+function CroppingPhoto({ bitmap, name }: EditedPhotoProps) {
+  const crop = useAtomValue(cropAtom);
+  const ratio = useAtomValue(cropRatioAtom);
+  const dispatch = useAtomSet(editActionAtom);
+  return (
+    <div className="relative h-full w-full">
+      <PhotoCanvas
+        bitmap={bitmap}
+        label={name}
+        className="h-full w-full object-contain"
+      />
+      <CropFrame
+        size={bitmap}
+        crop={crop}
+        ratio={ratio}
+        onChange={(patch) => dispatch({ _tag: "crop", patch })}
+      />
+    </div>
+  );
+}
+
+interface EditedPhotoProps {
+  bitmap: ImageBitmap;
+  name: string;
+}
+
+function EditedPhoto({ bitmap, name }: EditedPhotoProps) {
+  const isCropping = useAtomValue(isCroppingAtom);
   const { modal, setModal } = useModal();
   const isFullscreen = modal === "fullscreen";
 
+  if (isCropping) return <CroppingPhoto bitmap={bitmap} name={name} />;
   return (
     <>
       <PhotoCanvas

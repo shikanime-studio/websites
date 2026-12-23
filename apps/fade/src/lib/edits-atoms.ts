@@ -1,11 +1,13 @@
-import type { ModuleSettings } from "@shikanime-studio/images";
+import type { CropParams, ModuleSettings } from "@shikanime-studio/images";
 import type {
   Layer,
   LayerPatch,
   NewLayerKind,
   PhotoEdits,
 } from "./edits";
+import { crop as cropPlugin } from "@shikanime-studio/images";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
+import { withoutCut } from "./crop";
 import {
   addLayer,
   commit,
@@ -48,6 +50,20 @@ export const selectedLayerAtom = make((get): Layer => {
 
 export const overlaysAtom = make((get) => visibleOverlays(get(stackAtom)));
 
+/** Whether the photo is shown with what is cut off, to change that. */
+export const isCroppingAtom = keepAlive(make(false));
+
+/** What to draw, and of which photo; `null` until its edits have loaded. */
+export const shownEditsAtom = make((get) => {
+  const active = get(activeEditsAtom);
+  if (!active) return null;
+  const overlays = get(overlaysAtom);
+  return {
+    key: active.key,
+    overlays: get(isCroppingAtom) ? withoutCut(overlays) : overlays,
+  };
+});
+
 export type EditAction =
   | {
       readonly _tag: "adjust";
@@ -55,6 +71,7 @@ export type EditAction =
       readonly param: string;
       readonly value: number;
     }
+  | { readonly _tag: "crop"; readonly patch: Partial<CropParams> }
   | { readonly _tag: "applyModules"; readonly modules: ModuleSettings }
   | {
       readonly _tag: "patchLayer";
@@ -82,6 +99,13 @@ function reduce(
         action.module,
         action.param,
         action.value,
+      );
+    case "crop":
+      // A photo has one crop, whichever overlay is being edited.
+      return Object.entries(action.patch).reduce(
+        (all, [param, value]) =>
+          setParam(all, GlobalLayerId, cropPlugin.id, param, value),
+        edits,
       );
     case "applyModules":
       return setModules(edits, layer.id, action.modules);

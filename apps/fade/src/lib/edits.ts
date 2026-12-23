@@ -134,8 +134,12 @@ function changedParams(before: ModuleSettings, after: ModuleSettings) {
     const plugin = findPlugin(id);
     if (!plugin) return [];
     const [old, now] = [before, after].map((m) => paramValues(plugin, m));
-    return Object.entries(plugin.params)
-      .filter(([param]) => old![param] !== now![param])
+    const changed = Object.entries(plugin.params).filter(
+      ([param]) => old![param] !== now![param],
+    );
+    // Its numbers are pulled at together, and say little on their own.
+    if (plugin.kind === "frame") return changed.length > 0 ? [plugin.label] : [];
+    return changed
       .map(([param, { label }]) => `${label} ${now![param]!.toFixed(2)}`);
   });
 }
@@ -285,13 +289,26 @@ export const setParam = (
     modules: withParam(layer.modules, module, param, value),
   }));
 
-/** Give an overlay these settings, in place of the ones it has. */
+/** Settings that can go on any photo: a crop is of the one it was made for. */
+export const lookOf = (modules: ModuleSettings): ModuleSettings =>
+  Object.fromEntries(
+    Object.entries(modules).filter(([id]) => findPlugin(id)?.kind !== "frame"),
+  );
+
+/** Give an overlay this look, in place of its own. Its crop stays. */
 export const setModules = (
   edits: PhotoEdits,
   layerId: string,
   modules: ModuleSettings,
 ): PhotoEdits =>
-  updateLayer(edits, layerId, (layer) => ({ ...layer, modules }));
+  updateLayer(edits, layerId, (layer) => {
+    const look = lookOf(layer.modules);
+    const others = Object.entries(layer.modules).filter(([id]) => !(id in look));
+    return {
+      ...layer,
+      modules: { ...lookOf(modules), ...Object.fromEntries(others) },
+    };
+  });
 
 export const patchLayer = (
   edits: PhotoEdits,

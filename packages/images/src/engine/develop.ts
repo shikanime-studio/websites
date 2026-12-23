@@ -1,9 +1,11 @@
 import type { TgpuRoot } from "typegpu";
+import type { Framing, Size } from "./framing";
 import type { Coverage, Overlay } from "./overlay";
 import type { ColorPlugin, Point, RenderPlugin, WorkingTexture } from "./plugin";
 import tgpu, { common, d, std } from "typegpu";
+import { FramingSchema, placeIn, toShaderFraming } from "./framing";
 import { coverageAt, CoverageSchema, toCoverage } from "./overlay";
-import { paramValues, PointSchema, WorkingFormat } from "./plugin";
+import { paramValues, WorkingFormat } from "./plugin";
 
 const Range = d.struct({ first: d.u32, end: d.u32, masked: d.u32 });
 
@@ -35,6 +37,7 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
 
   const layout = tgpu.bindGroupLayout({
     range: { uniform: Range },
+    framing: { uniform: FramingSchema },
     overlays: { storage: d.arrayOf(OverlaySchema) },
     source: { texture: d.texture2d(d.f32) },
   });
@@ -67,8 +70,7 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
       d.vec2u(position.xy),
       0,
     );
-    const size = d.vec2f(std.textureDimensions(layout.$.source));
-    const at = PointSchema({ uv, size });
+    const at = placeIn(layout.$.framing, uv);
     let color = d.vec3f(source.xyz);
     for (let i = d.u32(layout.$.range.first); i < layout.$.range.end; i++) {
       const developed = applyModules(color, i, at);
@@ -89,8 +91,7 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     const pixel = d.vec2u(position.xy);
     const below = std.textureLoad(layout.$.source, pixel, 0);
     const drawn = std.textureLoad(compositeLayout.$.drawn, pixel, 0);
-    const size = d.vec2f(std.textureDimensions(layout.$.source));
-    const at = PointSchema({ uv, size });
+    const at = placeIn(layout.$.framing, uv);
     const overlay = layout.$.overlays[layout.$.range.first]!;
     return std.mix(below, drawn, coverageAt(overlay.coverage, at));
   });
@@ -124,6 +125,7 @@ export function createDevelopStage(
     targets,
   });
   const range = root.createBuffer(Range).$usage("uniform");
+  const framing = root.createBuffer(FramingSchema).$usage("uniform");
   const newOverlays = (count: number) =>
     root
       .createBuffer(d.arrayOf(shaders.OverlaySchema, count))
@@ -134,11 +136,16 @@ export function createDevelopStage(
   const bind = (source: WorkingTexture) =>
     root.createBindGroup(shaders.layout, {
       range,
+      framing,
       overlays: overlayBuffer,
       source: source.createView(d.texture2d(d.f32)),
     });
 
   return {
+    /** Tell the draws that follow which part of the photo they are of. */
+    setFraming(frame: Framing, photo: Size, drawnWidth: number) {
+      framing.write(toShaderFraming(frame, photo, drawnWidth));
+    },
     /** Send a stack to the GPU; the draws that follow refer to it by index. */
     setOverlays(overlays: readonly Overlay[]) {
       if (overlays.length === 0) return;

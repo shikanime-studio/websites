@@ -3,7 +3,7 @@ import type { Histogram } from "../engine";
 import { Schema, SchemaGetter } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { Transferable } from "effect/workers";
-import { OverlaySchema } from "../engine";
+import { ExportOptionsSchema, OverlaySchema } from "../engine";
 import {
   AlreadyOpen,
   CopyDamaged,
@@ -101,6 +101,16 @@ export class ImageRpcs extends RpcGroup.make(
       bitmap: Transferable.schema(Bitmap, (bitmap) => [bitmap]),
       histogram: Schema.NullOr(Levels),
     }),
+    error: DrawError,
+  }),
+  /** A loaded photo with its edits, as a new file. */
+  Rpc.make("export", {
+    payload: {
+      photo: Schema.String,
+      overlays: Schema.Array(OverlaySchema),
+      options: ExportOptionsSchema,
+    },
+    success: BlobSchema,
     error: DrawError,
   }),
   Rpc.make("unload", { payload: { photo: Schema.String } }),

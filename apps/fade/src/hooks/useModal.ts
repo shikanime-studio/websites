@@ -1,6 +1,6 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
-export type ModalType = "settings" | "fullscreen" | undefined;
+export type ModalType = "settings" | "fullscreen" | "export" | undefined;
 
 /** The modal lives in the URL, so it survives reloads and back/forward. */
 export function useModal() {

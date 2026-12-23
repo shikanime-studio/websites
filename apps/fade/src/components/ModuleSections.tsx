@@ -26,9 +26,12 @@ export function ModuleSections() {
   const isLoading = useAtomValue(activeEditsAtom) === null;
   return (
     <div role="group" aria-label="Adjustments" aria-busy={isLoading}>
-      {plugins.map((plugin) => (
-        <ModuleSection key={plugin.id} plugin={plugin} />
-      ))}
+      {plugins
+        // Cropping has a section and a frame of its own.
+        .filter(({ kind }) => kind !== "frame")
+        .map((plugin) => (
+          <ModuleSection key={plugin.id} plugin={plugin} />
+        ))}
     </div>
   );
 }

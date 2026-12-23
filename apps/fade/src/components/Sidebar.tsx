@@ -25,11 +25,12 @@ import {
 } from "lucide-react";
 import { Activity, Suspense } from "react";
 import { useGallery } from "../hooks/useGallery";
-import { selectedDrawingAtom } from "../lib/gallery-atoms";
+import { editedSizeAtom } from "../lib/crop-atoms";
 import { formatBytes } from "../lib/intl";
 import { exifAtom, fileAtom } from "../lib/photo-atoms";
 import { settingActionAtom, settingsAtom } from "../lib/settings";
 import { CollapsibleSection } from "./CollapsibleSection";
+import { CropSection } from "./CropSection";
 import { FileIcon } from "./FileIcon";
 import { Histogram } from "./Histogram";
 import { HistorySection } from "./HistorySection";
@@ -99,6 +100,7 @@ function SidebarContent({ fileItem }: { fileItem: FileItem }) {
   return (
     <>
       <GeneralSection fileItem={fileItem} />
+      <CropSection />
       <OverlaysSection />
       <PresetsSection />
       <ModuleSections />
@@ -112,7 +114,7 @@ function SidebarContent({ fileItem }: { fileItem: FileItem }) {
 function GeneralSection({ fileItem }: { fileItem: FileItem }) {
   const { handle } = fileItem;
   const file = useAtomSuspense(fileAtom(fileItem)).value;
-  const photo = useAtomValue(selectedDrawingAtom);
+  const size = useAtomValue(editedSizeAtom);
 
   if (!file) return null;
 
@@ -142,10 +144,10 @@ function GeneralSection({ fileItem }: { fileItem: FileItem }) {
           </span>
         </MetadataListItem>
 
-        {photo && (
+        {size && (
           <MetadataListItem label="Dimensions">
             <span className="text-sm font-medium">
-              {photo.width} × {photo.height}
+              {size.width} × {size.height}
             </span>
           </MetadataListItem>
         )}

@@ -49,6 +49,15 @@ const payloads: {
     overlays: fc.array(overlay, { maxLength: 3 }),
     options: fc.record({ longEdge: number, histogram: fc.boolean() }),
   }),
+  export: fc.record({
+    photo: text,
+    overlays: fc.array(overlay, { maxLength: 3 }),
+    options: fc.record({
+      type: fc.constantFrom("image/jpeg", "image/webp", "image/png"),
+      quality: number,
+      longEdge: fc.option(number, { nil: undefined }),
+    }),
+  }),
   unload: fc.record({ photo: text }),
   edit: fc.record({ session: text, id: text, value: fc.oneof(number, text) }),
   save: fc.record({ session: text, target }),
@@ -95,6 +104,7 @@ describe("the contract of the image worker", () => {
     const failures = [
       [new errors.NotOpen({ id: "1" }), "render"],
       [new errors.OutOfGpuMemory(), "load"],
+      [new errors.OutOfGpuMemory(), "export"],
       [new errors.NoGpu(), "load"],
       [new errors.EditRefused({ reason: "unknownField" }), "edit"],
       [new errors.PhotoChanged(), "save"],

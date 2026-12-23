@@ -2,6 +2,9 @@ import type { LoadedPhoto, PhotoSource, RenderEngine } from "../engine";
 import { Deferred, Effect, Layer } from "effect";
 import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ModelTagId } from "../codec/exif";
+import { buildTiff, wrapJpeg } from "../codec/exif-fixture";
+import { readExif } from "../codec/exif-read";
 import { buildRaf, XTrans } from "../codec/raf-fixture";
 import { NoGpu, OutOfGpuMemory } from "../errors";
 import { Darkroom, Gpu } from "./darkroom";
@@ -161,6 +164,35 @@ describe("darkroom", () => {
         }).pipe(Effect.provide(gpu.layer), Effect.runPromise);
       }),
     );
+  });
+
+  it("exports a loaded photo with how it was taken, and no other", async () => {
+    vi.stubGlobal(
+      "OffscreenCanvas",
+      class {
+        getContext = () => ({ transferFromImageBitmap: () => {} });
+        convertToBlob = async ({ type }: { type: string }) =>
+          new Blob([Uint8Array.of(0xff, 0xd8, 0xff, 0xd9)], { type });
+      },
+    );
+    const tags = [{ tagId: ModelTagId, value: "X-T4" }];
+    const entries = [{ tag: ModelTagId, value: "X-T4" }];
+    const tiff = buildTiff({ littleEndian: true, entries });
+    const taken = {
+      file: new Blob([new Uint8Array(wrapJpeg(tiff))]),
+      mimeType: "image/jpeg",
+    };
+    await Effect.gen(function* () {
+      const darkroom = yield* Darkroom;
+      const { photo } = yield* darkroom.load(taken);
+      const jpeg = { type: "image/jpeg", quality: 1 } as const;
+      const file = yield* darkroom.export(photo, [], jpeg);
+      const found = yield* readExif({ file, mimeType: file.type });
+      expect(found).toEqual(expect.arrayContaining(tags));
+      yield* darkroom.unload(photo);
+      const error = yield* Effect.flip(darkroom.export(photo, [], jpeg));
+      expect(error._tag).toBe("NotOpen");
+    }).pipe(Effect.provide(fakeGpu().layer), Effect.runPromise);
   });
 
   it("opens nothing without a GPU", async () => {

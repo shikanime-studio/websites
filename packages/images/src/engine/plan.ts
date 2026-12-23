@@ -23,7 +23,9 @@ export function planSteps(
   const steps: Step[] = [];
   overlays.forEach(({ modules, opacity }, index) => {
     if (opacity === 0) return;
-    const active = plugins.filter((plugin) => isActive(plugin, modules));
+    const active = plugins.filter(
+      (plugin) => plugin.kind !== "frame" && isActive(plugin, modules),
+    );
     if (active.length === 0) return;
     const passes = passPlugins.filter((plugin) => active.includes(plugin));
     if (passes.length > 0) {

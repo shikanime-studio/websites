@@ -1,10 +1,10 @@
 import type { Histogram } from "@shikanime-studio/images";
+import type { OpenPhoto } from "@shikanime-studio/images/worker";
 import type { FileItem } from "./fs";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { Effect, Stream } from "effect";
 import { family, make } from "effect/reactivity/Atom";
-import { visibleOverlays } from "./edits";
-import { activeEditsAtom } from "./edits-atoms";
+import { shownEditsAtom } from "./edits-atoms";
 import { photoKey } from "./edits-store";
 import { scanDirectory } from "./fs";
 import { engineRuntime } from "./photo-engine";
@@ -45,6 +45,7 @@ export const exifAtom = family((item: FileItem) =>
 export interface Drawing {
   readonly width: number;
   readonly height: number;
+  readonly export: OpenPhoto["export"];
   readonly bitmap: ImageBitmap;
   readonly histogram: Histogram | null;
 }
@@ -66,19 +67,25 @@ export const drawingAtom = family((item: FileItem) =>
       const file = yield* Effect.tryPromise(() => item.handle.getFile());
       const engine = yield* PhotoEngine;
       const { mimeType } = item;
-      const { width, height, frames } = yield* engine.open({ file, mimeType });
+      const photo = yield* engine.open({ file, mimeType });
+      const { width, height, frames } = photo;
       const key = photoKey(file);
-      return get.stream(activeEditsAtom).pipe(
+      return get.stream(shownEditsAtom).pipe(
         // The edits of this photo, once they have loaded.
-        Stream.filter((active) => active?.key === key),
-        Stream.map((active) => active!.edits.draft),
+        Stream.filter((shown) => shown?.key === key),
+        Stream.map((shown) => shown!.overlays),
         Stream.changes,
-        Stream.map((draft) => ({
-          overlays: visibleOverlays(draft),
+        Stream.map((overlays) => ({
+          overlays,
           options: { longEdge: windowLongEdge(), histogram: true },
         })),
         frames,
-        Stream.map((frame): Drawing => ({ width, height, ...frame })),
+        Stream.map(
+          (frame): Drawing => ({
+            ...{ width, height, ...frame },
+            export: photo.export,
+          }),
+        ),
       );
     }).pipe(
       Stream.unwrap,
