@@ -2,7 +2,7 @@ import type { ModuleSettings } from "@shikanime-studio/images";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
 import { ModuleSettingsSchema } from "@shikanime-studio/images";
 import { Schema } from "effect";
-import { kvs, runtime, writable } from "effect/reactivity/Atom";
+import { keepAlive, kvs, runtime, writable } from "effect/reactivity/Atom";
 
 /** Settings with a name, to put on any overlay of any photo. */
 export const PresetSchema = Schema.Struct({
@@ -66,12 +66,18 @@ export type PresetAction =
     }
   | { readonly _tag: "delete"; readonly id: string };
 
-const storedPresetsAtom = kvs({
-  runtime: runtime(BrowserKeyValueStore.layerLocalStorage),
-  key: "fade-presets",
-  schema: Schema.Array(PresetSchema),
-  defaultValue: (): readonly Preset[] => [],
-});
+/**
+ * Kept for as long as the page: when `kvs` is let go and read again soon after,
+ * it can go by an old answer, and write the default over what was stored.
+ */
+const storedPresetsAtom = keepAlive(
+  kvs({
+    runtime: runtime(BrowserKeyValueStore.layerLocalStorage),
+    key: "fade-presets",
+    schema: Schema.Array(PresetSchema),
+    defaultValue: (): readonly Preset[] => [],
+  }),
+);
 
 /** The presets the user made, oldest first. */
 export const presetsAtom = writable(

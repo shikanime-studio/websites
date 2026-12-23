@@ -1,6 +1,6 @@
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { findPlugin } from "./plugins";
 import { builtinPresets, presetsAtom } from "./presets";
 
@@ -54,6 +54,34 @@ describe("presetsAtom", () => {
         }
         await Promise.resolve();
         expect(visit().all()).toEqual(page.all());
+      }),
+    );
+  });
+});
+
+describe("presets that leave the screen", () => {
+  afterEach(() => void vi.useRealTimers());
+
+  it("are still there when they are back, however long it took", async () => {
+    vi.useFakeTimers();
+    await fc.assert(
+      fc.property(fc.integer({ min: 0, max: 2000 }), async (away) => {
+        localStorage.clear();
+        // As long as the registry of the app keeps what nothing shows.
+        const registry = makeRegistry({ defaultIdleTTL: 400 });
+        const hide = registry.mount(presetsAtom);
+        await vi.advanceTimersByTimeAsync(50);
+        const light = { exposure: 1 };
+        registry.set(presetsAtom, {
+          ...{ _tag: "save", name: "Mine", modules: { light } },
+        });
+        await vi.advanceTimersByTimeAsync(50);
+        hide();
+        await vi.advanceTimersByTimeAsync(away);
+        registry.mount(presetsAtom);
+        await vi.advanceTimersByTimeAsync(50);
+        expect(registry.get(presetsAtom)).toHaveLength(1);
+        expect(localStorage.getItem("fade-presets")).toContain("Mine");
       }),
     );
   });
