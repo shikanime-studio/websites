@@ -1,12 +1,13 @@
 import type { FileItem } from "./fs";
+import type { Drawing } from "./photo-atoms";
 import { Effect } from "effect";
-import { isSuccess } from "effect/reactivity/AsyncResult";
+import { getOrElse, isSuccess } from "effect/reactivity/AsyncResult";
 import { make, writable } from "effect/reactivity/Atom";
-import { galleryAtom } from "./photo-atoms";
+import { drawingAtom, galleryAtom } from "./photo-atoms";
 import { directoryHandleAtom, selectedIndexAtom } from "./ui-atoms";
 
 export interface GalleryView {
-  files: Array<FileItem>;
+  files: ReadonlyArray<FileItem>;
   selectedIndex: number;
   selectedFile: FileItem | null;
 }
@@ -22,7 +23,7 @@ const clampIndex = (index: number, count: number): number =>
 export const galleryFilesAtom = make((get) => {
   const handle = get(directoryHandleAtom);
   const result = get(galleryAtom(handle));
-  return isSuccess(result) ? (result.value ?? []) : [];
+  return isSuccess(result) ? result.value : [];
 });
 
 /**
@@ -34,8 +35,7 @@ export const galleryFilesAtom = make((get) => {
 export const galleryViewAtom = make((get) =>
   Effect.gen(function* () {
     const handle = get(directoryHandleAtom);
-    const scanned = yield* get.result(galleryAtom(handle));
-    const files = scanned ?? [];
+    const files = yield* get.result(galleryAtom(handle));
     const stored = get(selectedIndexAtom);
     const selectedIndex = clampIndex(stored, files.length);
     return {
@@ -45,6 +45,14 @@ export const galleryViewAtom = make((get) =>
     } satisfies GalleryView;
   }),
 );
+
+/** The drawing of the selected photo, once there is one. */
+export const selectedDrawingAtom = make((get): Drawing | null => {
+  const view = get(galleryViewAtom);
+  const item = isSuccess(view) ? view.value.selectedFile : null;
+  if (!item?.mimeType?.startsWith("image/")) return null;
+  return getOrElse(get(drawingAtom(item)), () => null);
+});
 
 export type GalleryAction =
   | { readonly _tag: "select"; readonly index: number }

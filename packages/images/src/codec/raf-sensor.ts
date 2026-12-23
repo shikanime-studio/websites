@@ -1,4 +1,5 @@
 import type { RafDataView } from "./raf";
+import { Result } from "effect";
 import { cameraToSrgb } from "./camera-color";
 
 /** What a pixel of the sensor measures. */
@@ -27,13 +28,8 @@ export interface SensorImage {
   readonly colorMatrix: readonly number[];
 }
 
-export type SensorResult =
-  | { readonly ok: true; readonly image: SensorImage }
-  | {
-      readonly ok: false;
-      /** `diagonal`: a SuperCCD, whose pixels do not sit on rows and columns. */
-      readonly reason: "malformed" | "compressed" | "diagonal";
-    };
+/** `diagonal`: a SuperCCD, whose pixels do not sit on rows and columns. */
+export type SensorProblem = "malformed" | "compressed" | "diagonal";
 
 const HeaderTag = {
   fullSize: 0x100,
@@ -200,8 +196,10 @@ export function unpackPixels(
 const StraightLayout = 8;
 
 /** Read the sensor data of a RAF. Compressed files are recognised, not read. */
-export function readSensor(view: RafDataView<ArrayBuffer>): SensorResult {
-  const malformed = { ok: false, reason: "malformed" } as const;
+export function readSensor(
+  view: RafDataView<ArrayBuffer>,
+): Result.Result<SensorImage, SensorProblem> {
+  const malformed = Result.fail("malformed" as const);
   const header = view.getCfaHeader();
   const cfa = view.getCfa();
   if (!header || !cfa) return malformed;
@@ -215,14 +213,14 @@ export function readSensor(view: RafDataView<ArrayBuffer>): SensorResult {
         ? DefaultLayout
         : [0, 1, 2, 3].map((i) => header.getUint8(layoutAt + i));
     if (layoutAt !== undefined && !(layout[1]! & StraightLayout)) {
-      return { ok: false, reason: "diagonal" };
+      return Result.fail("diagonal");
     }
 
     const { width, height, bits, highBitFirst, offset, length } = block;
     const count = width * height;
     const packedLength = Math.ceil((count * bits) / WordBits) * 4;
     const isPacked = length < count * 2;
-    if (length < packedLength) return { ok: false, reason: "compressed" };
+    if (length < packedLength) return Result.fail("compressed");
     const byteLength = isPacked ? packedLength : count * 2;
     if (offset + byteLength > cfa.byteLength) return malformed;
 
@@ -265,9 +263,7 @@ export function readSensor(view: RafDataView<ArrayBuffer>): SensorResult {
       blue = header.getUint16(balanceAt + 6);
     }
 
-    return {
-      ok: true,
-      image: {
+    return Result.succeed({
         width,
         height,
         data,
@@ -283,8 +279,7 @@ export function readSensor(view: RafDataView<ArrayBuffer>): SensorResult {
         whiteBalance:
           green && red && blue ? [red / green, 1, blue / green] : [1, 1, 1],
         colorMatrix: cameraToSrgb(readModel(view)),
-      },
-    };
+    });
   } catch (error) {
     // An offset that leads outside the file.
     if (error instanceof RangeError) return malformed;

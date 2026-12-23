@@ -1,65 +1,71 @@
-import type { ImageWorkerResponse } from "./protocol";
-import { describe, expect, it, vi } from "vitest";
+import { Effect } from "effect";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ModelTagId } from "../codec/exif";
+import { buildTiff } from "../codec/exif-fixture";
+import { NoGpu, StorageFailed } from "../errors";
 import { serveImageWorker } from "./entry";
+import { PhotoEngine } from "./photo-engine";
+import { connectPorts } from "./port-fixture";
 
-const bitmap = { close: () => {} } as ImageBitmap;
+afterEach(() => void vi.unstubAllGlobals());
 
-vi.mock("./darkroom", () => ({
-  createDarkroom: () => ({
-    load: async () => null,
-    render: async (photo: number) => {
-      if (photo !== 1) throw new Error("This photo is not open");
-      return { bitmap };
-    },
-  }),
-}));
-
-/** Serve a scope, and post one message to it. */
-function ask(request: unknown) {
-  return new Promise<{ response: ImageWorkerResponse; moved: unknown }>(
-    (resolve) => {
-      let listener: (event: MessageEvent) => void = () => {};
-      serveImageWorker({
-        postMessage: (response, moved) =>
-          resolve({ response: response as ImageWorkerResponse, moved }),
-        addEventListener: (_type, added) => {
-          listener = added;
-        },
-      });
-      listener(new MessageEvent("message", { data: request }));
-    },
+/** Serve a worker of its own, and use it the way a page does. */
+function run<A, E>(use: (engine: PhotoEngine["Service"]) => Effect.Effect<A, E>) {
+  const { page, worker } = connectPorts();
+  /** As a browser does: the worker starts after the page made it. */
+  const spawn = () => {
+    vi.stubGlobal("self", worker);
+    queueMicrotask(() => serveImageWorker([]));
+    return page;
+  };
+  return PhotoEngine.pipe(
+    Effect.flatMap(use),
+    Effect.provide(PhotoEngine.layer(spawn)),
+    Effect.runPromise,
   );
 }
 
-const render = (id: number, photo: number) => ({
-  id,
-  kind: "render",
-  input: { photo, overlays: [], options: { longEdge: 10 } },
+const value = "X-T4";
+const tiff = buildTiff({
+  ...{ littleEndian: true, entries: [{ tag: ModelTagId, value }] },
 });
+const photo = {
+  file: new File([tiff], "photo.tiff"),
+  mimeType: "image/tiff",
+};
 
 describe("serveImageWorker", () => {
-  it("answers with the id it was asked with, and moves a frame", async () => {
-    const { response, moved } = await ask(render(7, 1));
-    expect(response).toMatchObject({ id: 7, kind: "render", ok: true });
-    expect(moved).toEqual([bitmap]);
+  it("answers a page on the other side", async () => {
+    expect(await run((engine) => engine.exif(photo))).toEqual([
+      { tagId: ModelTagId, value },
+    ]);
   });
 
-  it("moves nothing else", async () => {
-    const input = { file: new File([], "a.jpg"), mimeType: "image/jpeg" };
-    const { response, moved } = await ask({ id: 8, kind: "load", input });
-    expect(response).toEqual({ id: 8, kind: "load", ok: true, output: null });
-    expect(moved).toEqual([]);
+  it("answers many questions at once, each with its own answer", async () => {
+    const models = Array.from({ length: 40 }, (_, i) => `Camera ${i}`);
+    const answers = await run((engine) =>
+      Effect.forEach(
+        models,
+        (model) => {
+          const entries = [{ tag: ModelTagId, value: model }];
+          const bytes = buildTiff({ littleEndian: true, entries });
+          const file = new File([bytes], "photo.tiff");
+          return engine.exif({ ...photo, file });
+        },
+        { concurrency: "unbounded" },
+      ),
+    );
+    expect(answers.map(([tag]) => tag!.value)).toEqual(models);
   });
 
-  it("answers a failure with its reason", async () => {
-    expect((await ask(render(9, 2))).response).toEqual({
-      ...{ id: 9, kind: "render", ok: false },
-      error: "This photo is not open",
-    });
-    const { response } = await ask({ id: 10, kind: "nonsense" });
-    expect(response).toMatchObject({
-      ...{ id: 10, ok: false },
-      error: "Invalid image worker request",
-    });
+  it("says what this browser lacks, as typed errors", async () => {
+    const [draw, edit] = await run((engine) =>
+      Effect.all([
+        Effect.flip(Effect.scoped(engine.open(photo))),
+        Effect.flip(Effect.scoped(engine.edit(photo))),
+      ]),
+    );
+    expect(draw).toBeInstanceOf(NoGpu);
+    expect(edit).toBeInstanceOf(StorageFailed);
   });
 });

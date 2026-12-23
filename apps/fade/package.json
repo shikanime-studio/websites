@@ -21,6 +21,7 @@
     "@astryxdesign/theme-neutral": "catalog:",
     "@cloudflare/vite-plugin": "catalog:build",
     "@effect/atom-react": "catalog:",
+    "@effect/platform-browser": "catalog:",
     "@fontsource-variable/inter": "catalog:runtime",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/images": "workspace:*",
@@ -38,8 +39,7 @@
     "react": "catalog:runtime",
     "react-dom": "catalog:runtime",
     "simple-icons": "catalog:runtime",
-    "tailwindcss": "catalog:runtime",
-    "zod": "catalog:runtime"
+    "tailwindcss": "catalog:runtime"
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",
@@ -78,7 +78,8 @@
     "vite": "catalog:build",
     "vitest": "catalog:test",
     "web-vitals": "catalog:runtime",
-    "wrangler": "catalog:infra"
+    "wrangler": "catalog:infra",
+    "zod": "catalog:runtime"
   },
   "engines": {
     "node": ">=22",

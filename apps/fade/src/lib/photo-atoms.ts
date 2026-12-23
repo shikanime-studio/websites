@@ -1,10 +1,13 @@
 import type { Histogram } from "@shikanime-studio/images";
-import type { OpenPhoto } from "@shikanime-studio/images/worker";
 import type { FileItem } from "./fs";
-import { Effect } from "effect";
+import { PhotoEngine } from "@shikanime-studio/images/worker";
+import { Effect, Stream } from "effect";
 import { family, make } from "effect/reactivity/Atom";
+import { visibleOverlays } from "./edits";
+import { activeEditsAtom } from "./edits-atoms";
+import { photoKey } from "./edits-store";
 import { scanDirectory } from "./fs";
-import { photoEngine } from "./photo-engine";
+import { engineRuntime } from "./photo-engine";
 
 /**
  * Derived resources, one atom per key.
@@ -12,83 +15,94 @@ import { photoEngine } from "./photo-engine";
  * `Atom.family` is Effect's own cache: an atom is created once per key and
  * dropped once nothing references it (WeakRef + FinalizationRegistry), so a
  * re-render reuses the running query instead of restarting it, and a closed
- * directory can be collected. A load that fails resolves to `null`: a broken
+ * directory can be collected. A load that fails resolves to nothing: a broken
  * preview hides one thumbnail, it does not fail the editor. The atoms own
  * when a resource exists; the photo engine owns how it is made.
  */
 
-const settledNull = Effect.succeed(null);
-
 /** File handle -> File. */
-export const fileAtom = family((item: FileItem | null) =>
+export const fileAtom = family((item: FileItem) =>
   make(
-    item
-      ? Effect.tryPromise(() => item.handle.getFile()).pipe(
-          Effect.orElseSucceed(() => null),
-        )
-      : settledNull,
-  ),
-);
-
-/** Camera metadata for the info panel. */
-export const exifAtom = family((item: FileItem | null) =>
-  make((get) =>
-    Effect.gen(function* () {
-      const file = yield* get.result(fileAtom(item));
-      if (!file) return null;
-      return yield* Effect.tryPromise(() =>
-        photoEngine().exif(file, item?.mimeType),
-      );
-    }).pipe(Effect.orElseSucceed(() => null)),
-  ),
-);
-
-/**
- * A photo ready to be drawn, closed again once nothing shows it. `null` when
- * it cannot be: no WebGPU, or a format the browser cannot decode.
- */
-export const openPhotoAtom = family((item: FileItem) =>
-  make((get) =>
-    Effect.gen(function* () {
-      const file = yield* get.result(fileAtom(item));
-      if (!file) return null;
-      return yield* Effect.acquireRelease(
-        Effect.tryPromise(() => photoEngine().open(file, item.mimeType)),
-        (photo) =>
-          Effect.tryPromise(async () => photo?.close()).pipe(Effect.ignore),
-      );
-    }).pipe(
-      Effect.tapError((error) =>
-        Effect.sync(() => console.error("Could not open the photo:", error)),
-      ),
+    Effect.tryPromise(() => item.handle.getFile()).pipe(
       Effect.orElseSucceed(() => null),
     ),
   ),
 );
 
-/** What is on screen: the photo, and its latest frame once there is one. */
+/** Camera metadata for the info panel. */
+export const exifAtom = family((item: FileItem) =>
+  engineRuntime.atom((get) =>
+    Effect.gen(function* () {
+      const file = yield* get.result(fileAtom(item));
+      if (!file) return [];
+      const engine = yield* PhotoEngine;
+      return yield* engine.exif({ file, mimeType: item.mimeType });
+    }).pipe(Effect.orElseSucceed(() => [])),
+  ),
+);
+
+/** What is on screen: the size of the whole photo, and its latest frame. */
 export interface Drawing {
-  readonly photo: OpenPhoto;
-  readonly bitmap: ImageBitmap | null;
+  readonly width: number;
+  readonly height: number;
+  readonly bitmap: ImageBitmap;
   readonly histogram: Histogram | null;
 }
 
-export const drawingAtom = make<Drawing | null>(null);
+/** Enough pixels to fill the window, and no more. */
+const windowLongEdge = () =>
+  Math.ceil(
+    Math.max(window.innerWidth, window.innerHeight) * window.devicePixelRatio,
+  );
+
+/**
+ * A photo drawn with its edits, again after each of them. It is open for as
+ * long as something shows it. Fails when it cannot be drawn, such as without
+ * WebGPU, or in a format the browser cannot decode.
+ */
+export const drawingAtom = family((item: FileItem) =>
+  engineRuntime.atom((get) =>
+    Effect.gen(function* () {
+      const file = yield* Effect.tryPromise(() => item.handle.getFile());
+      const engine = yield* PhotoEngine;
+      const { mimeType } = item;
+      const { width, height, frames } = yield* engine.open({ file, mimeType });
+      const key = photoKey(file);
+      return get.stream(activeEditsAtom).pipe(
+        // The edits of this photo, once they have loaded.
+        Stream.filter((active) => active?.key === key),
+        Stream.map((active) => active!.edits.draft),
+        Stream.changes,
+        Stream.map((draft) => ({
+          overlays: visibleOverlays(draft),
+          options: { longEdge: windowLongEdge(), histogram: true },
+        })),
+        frames,
+        Stream.map((frame): Drawing => ({ width, height, ...frame })),
+      );
+    }).pipe(
+      Stream.unwrap,
+      Stream.tapError((error) =>
+        Effect.logError("Could not draw the photo:", error),
+      ),
+    ),
+  ),
+);
 
 /** The photo as the camera made it, scaled down, as an object URL. */
 const thumbnailAtoms = family((item: FileItem) =>
   family((longEdge: number) =>
-    make((get) =>
+    engineRuntime.atom((get) =>
       Effect.gen(function* () {
         const file = yield* get.result(fileAtom(item));
-        if (!file || !item.mimeType?.startsWith("image/")) return null;
-        const blob = yield* Effect.tryPromise(() =>
-          photoEngine().thumbnail(file, item.mimeType, longEdge),
+        const { mimeType } = item;
+        if (!file || !mimeType?.startsWith("image/")) return null;
+        const engine = yield* PhotoEngine;
+        const blob = yield* engine.thumbnail({ file, mimeType }, longEdge);
+        return yield* Effect.acquireRelease(
+          Effect.sync(() => URL.createObjectURL(blob)),
+          (url) => Effect.sync(() => URL.revokeObjectURL(url)),
         );
-        if (!blob) return null;
-        const url = URL.createObjectURL(blob);
-        get.addFinalizer(() => URL.revokeObjectURL(url));
-        return url;
       }).pipe(Effect.orElseSucceed(() => null)),
     ),
   ),
@@ -101,9 +115,12 @@ export const thumbnailAtom = (item: FileItem, longEdge: number) =>
 export const galleryAtom = family((handle: FileSystemDirectoryHandle | null) =>
   make(
     handle
-      ? Effect.tryPromise(() => scanDirectory(handle)).pipe(
-          Effect.orElseSucceed(() => []),
+      ? scanDirectory(handle).pipe(
+          Effect.tapError((error) =>
+            Effect.logError("Could not list the folder:", error),
+          ),
+          Effect.orElseSucceed((): readonly FileItem[] => []),
         )
-      : Effect.succeed([] as Array<FileItem>),
+      : Effect.succeed<readonly FileItem[]>([]),
   ),
 );

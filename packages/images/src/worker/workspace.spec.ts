@@ -1,10 +1,13 @@
 import type { ByteStore } from "../codec/store";
+import { Effect, Layer, ManagedRuntime } from "effect";
+import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 import { buildTiff, wrapJpeg } from "../codec/exif-fixture";
 import { createMemoryStore } from "../codec/store";
-import { createWorkspace } from "./workspace";
+import { PrivateFiles, Workspace } from "./workspace";
 
+const Jpeg = "image/jpeg";
 const Tags = { make: 0x010f, model: 0x0110, orientation: 0x0112 };
 const Camera = { make: "Fujifilm", model: "X-T4", orientation: 1 };
 type Fields = Record<keyof typeof Camera, string | number>;
@@ -101,22 +104,35 @@ function fakePhoto(bytes: Uint8Array<ArrayBuffer>) {
 
 function setup() {
   const root = fakeDirectory();
-  const create = () =>
-    createWorkspace({
-      getRoot: async () => root as unknown as FileSystemDirectoryHandle,
-      flushDelay: 1,
-    });
+  const files = Layer.succeed(PrivateFiles, {
+    root: Effect.succeed(root as unknown as FileSystemDirectoryHandle),
+  });
+  const layer = Workspace.layerNoDeps.pipe(Layer.provide(files));
+  /** A worker of its own, as each visit has. */
+  const create = async () => {
+    const worker = ManagedRuntime.make(layer);
+    const workspace = await worker.runPromise(Workspace);
+    const run = Effect.runPromise;
+    return {
+      stop: () => worker.dispose(),
+      open: (file: File) => run(workspace.open(file, Jpeg)),
+      edit: (session: string, id: string, value: number | string) =>
+        run(workspace.edit(session, id, value)),
+      save: (session: string, target: FileSystemFileHandle) =>
+        run(workspace.save(session, target)),
+      close: (session: string, discard = false) =>
+        run(workspace.close(session, discard)),
+    };
+  };
   const copies = () => [
     ...root.directories.get("working-copies")!.directories.values(),
   ];
-  return { create, copies, disk: fakePhoto(photo) };
+  return { layer, create, copies, disk: fakePhoto(photo) };
 }
-
-const Jpeg = "image/jpeg";
 
 type Action =
   | { readonly kind: "edit"; readonly change: Partial<Fields> }
-  | { readonly kind: "save" | "leave" | "discard" | "crash" };
+  | { readonly kind: "save" | "leave" | "stop" | "discard" | "crash" };
 
 const text = fc.string({ unit: "grapheme", maxLength: 80 });
 const action: fc.Arbitrary<Action> = fc.oneof(
@@ -134,7 +150,7 @@ const action: fc.Arbitrary<Action> = fc.oneof(
   {
     weight: 2,
     arbitrary: fc.record({
-      kind: fc.constantFrom("save", "leave", "discard", "crash"),
+      kind: fc.constantFrom("save", "leave", "stop", "discard", "crash"),
     }),
   },
 );
@@ -145,9 +161,9 @@ describe("any series of edits, saves, visits and crashes", () => {
       fc.property(fc.array(action, { maxLength: 12 }), async (actions) => {
         const { create, copies, disk } = setup();
         const visit = async () => {
-          const workspace = create();
+          const workspace = await create();
           const file = await disk.target.getFile();
-          return { workspace, ...(await workspace.open(file, Jpeg)) };
+          return { workspace, ...(await workspace.open(file)) };
         };
         // The model that the real thing is held against.
         let saved: Fields = { ...Camera };
@@ -168,15 +184,13 @@ describe("any series of edits, saves, visits and crashes", () => {
             case "edit":
               for (const [id, value] of Object.entries(step.change)) {
                 const result = await workspace.edit(session, id, value);
-                expect(result).toEqual({ ok: true, value });
+                expect(result).toBe(value);
               }
               shown = { ...shown, ...step.change };
               isEdited = true;
               break;
             case "save":
-              expect(await workspace.save(session, disk.target)).toMatchObject({
-                ok: true,
-              });
+              await workspace.save(session, disk.target);
               saved = shown;
               isEdited = false;
               break;
@@ -188,6 +202,11 @@ describe("any series of edits, saves, visits and crashes", () => {
             case "leave":
               await workspace.close(session);
               expect(copies()).toHaveLength(isEdited ? 1 : 0);
+              await comeBack();
+              break;
+            case "stop":
+              // The page goes away without a word.
+              await workspace.stop();
               await comeBack();
               break;
             case "discard":
@@ -204,7 +223,7 @@ describe("any series of edits, saves, visits and crashes", () => {
         const file = await disk.target.getFile();
         const bytes = new Uint8Array(await file.arrayBuffer());
         expect(bytes.subarray(-pixels.length)).toEqual(pixels);
-        const { fields } = await setup().create().open(file, Jpeg);
+        const { fields } = await (await setup().create()).open(file);
         expect(fields).toEqual(saved);
       }),
     );
@@ -214,103 +233,111 @@ describe("any series of edits, saves, visits and crashes", () => {
 describe("a working copy", () => {
   it("leaves the photo alone until a save, then writes only what changed", async () => {
     const { create, disk } = setup();
-    const workspace = create();
+    const workspace = await create();
     const { session, status, fields } = await workspace.open(
       await disk.target.getFile(),
-      Jpeg,
     );
     expect(status).toBe("fresh");
     expect(fields).toEqual(Camera);
 
-    expect(await workspace.edit(session, "model", "X")).toEqual({
-      ok: true,
-      value: "X",
-    });
+    expect(await workspace.edit(session, "model", "X")).toBe("X");
     expect(disk.writes).toEqual([]);
 
     const saved = await workspace.save(session, disk.target);
-    expect(saved).toMatchObject({ ok: true });
+    expect(saved).toMatchObject({ bytesWritten: disk.writes[0]!.length });
     expect(disk.writes).toHaveLength(1);
     expect(disk.writes[0]!.length).toBeLessThan(64);
     // Nothing changed since, so there is nothing to write.
-    expect(await workspace.save(session, disk.target)).toEqual({
-      ok: true,
-      bytesWritten: 0,
-    });
+    expect(await workspace.save(session, disk.target)).toEqual({ bytesWritten: 0 });
   });
 
   it("groups the flushes of edits made close together", async () => {
-    vi.useFakeTimers();
-    try {
-      const { create, copies, disk } = setup();
-      const workspace = create();
-      const file = await disk.target.getFile();
-      const opened = workspace.open(file, Jpeg);
-      await vi.runAllTimersAsync();
-      const { session } = await opened;
+    const { layer, copies, disk } = setup();
+    const file = await disk.target.getFile();
+    await Effect.gen(function* () {
+      const workspace = yield* Workspace;
+      const { session } = yield* workspace.open(file, Jpeg);
       const flush = vi.spyOn(copies()[0]!.files.get("meta.json")!, "flush");
       for (const value of ["a", "ab", "abc"]) {
-        await workspace.edit(session, "model", value);
+        yield* workspace.edit(session, "model", value);
+        yield* TestClock.adjust("200 millis");
       }
       expect(flush).not.toHaveBeenCalled();
-      await vi.runAllTimersAsync();
+      yield* TestClock.adjust("1 second");
       expect(flush).toHaveBeenCalledTimes(1);
-    } finally {
-      vi.useRealTimers();
-    }
+    }).pipe(
+      Effect.provide([layer, TestClock.layer()]),
+      Effect.scoped,
+      Effect.runPromise,
+    );
+  });
+
+  it("takes turns, however many edits and saves come at once", async () => {
+    const values = fc.array(text, { minLength: 1, maxLength: 8 });
+    await fc.assert(
+      fc.property(values, async (models) => {
+        const { create, disk } = setup();
+        const workspace = await create();
+        const { session } = await workspace.open(await disk.target.getFile());
+        await Promise.all(
+          models.flatMap((model) => [
+            workspace.edit(session, "model", model),
+            workspace.save(session, disk.target),
+          ]),
+        );
+        const other = await setup().create();
+        const { fields } = await other.open(await disk.target.getFile());
+        expect(fields.model).toBe(models.at(-1));
+      }),
+      { numRuns: 30 },
+    );
   });
 
   it("refuses to save over a photo that changed underneath", async () => {
     const { create, disk } = setup();
-    const workspace = create();
+    const workspace = await create();
     const { session } = await workspace.open(
       await disk.target.getFile(),
-      Jpeg,
     );
     await workspace.edit(session, "model", "X");
     disk.touch();
-    expect(await workspace.save(session, disk.target)).toEqual({
-      ok: false,
-      reason: "conflict",
+    await expect(workspace.save(session, disk.target)).rejects.toMatchObject({
+      _tag: "PhotoChanged",
     });
     expect(disk.writes).toEqual([]);
   });
 
   it("says why an edit was refused and records nothing", async () => {
     const { create, disk } = setup();
-    const workspace = create();
+    const workspace = await create();
     const file = await disk.target.getFile();
-    const { session } = await workspace.open(file, Jpeg);
+    const { session } = await workspace.open(file);
     // The length of a segment is in the file, but not for the user to change.
     for (const id of ["nope", "artist", "exifLength"]) {
-      expect(await workspace.edit(session, id, 1)).toEqual({
-        ok: false,
-        reason: "unknownField",
+      await expect(workspace.edit(session, id, 1)).rejects.toMatchObject({
+        ...{ _tag: "EditRefused", reason: "unknownField" },
       });
     }
-    await expect(workspace.open(file, Jpeg)).rejects.toThrow("already open");
+    await expect(workspace.open(file)).rejects.toMatchObject({
+      ...{ _tag: "AlreadyOpen", file: "a.jpg" },
+    });
     await workspace.close(session);
-    expect((await workspace.open(file, Jpeg)).status).toBe("fresh");
+    expect((await workspace.open(file)).status).toBe("fresh");
   });
 
   it("will not save a copy whose write failed half way", async () => {
     const { create, copies, disk } = setup();
-    const workspace = create();
+    const workspace = await create();
     const { session } = await workspace.open(
       await disk.target.getFile(),
-      Jpeg,
     );
     vi.spyOn(copies()[0]!.files.get("data")!, "write").mockImplementation(
       () => {
         throw new Error("QuotaExceededError");
       },
     );
-    await expect(workspace.edit(session, "model", "X")).rejects.toThrow(
-      "Quota",
-    );
-    await expect(workspace.save(session, disk.target)).rejects.toThrow(
-      "damaged",
-    );
+    await expect(workspace.edit(session, "model", "X")).rejects.toMatchObject({ _tag: "CopyDamaged" });
+    await expect(workspace.save(session, disk.target)).rejects.toMatchObject({ _tag: "CopyDamaged" });
     expect(disk.writes).toEqual([]);
   });
 });

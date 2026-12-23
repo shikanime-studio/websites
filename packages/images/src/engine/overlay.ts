@@ -1,33 +1,38 @@
-import type { ModuleSettings, Point } from "./plugin";
+import type { Point } from "./plugin";
+import { Schema } from "effect";
 import { d, std } from "typegpu";
+import { ModuleSettingsSchema } from "./plugin";
+
+const shape = { softness: Schema.Finite, inverted: Schema.Boolean };
 
 /** Where an overlay applies. Positions are fractions of the image. */
-export type Mask =
-  | { readonly kind: "all" }
-  | {
-      readonly kind: "linear";
-      /** Degrees; at 0 the overlay covers the top and fades downwards. */
-      readonly angle: number;
-      readonly position: number;
-      readonly softness: number;
-      readonly inverted: boolean;
-    }
-  | {
-      readonly kind: "radial";
-      readonly x: number;
-      readonly y: number;
-      /** Radius, as a fraction of the image height. */
-      readonly size: number;
-      readonly softness: number;
-      readonly inverted: boolean;
-    };
+export const MaskSchema = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("all") }),
+  Schema.Struct({
+    kind: Schema.Literal("linear"),
+    /** Degrees; at 0 the overlay covers the top and fades downwards. */
+    angle: Schema.Finite,
+    position: Schema.Finite,
+    ...shape,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("radial"),
+    x: Schema.Finite,
+    y: Schema.Finite,
+    /** Radius, as a fraction of the image height. */
+    size: Schema.Finite,
+    ...shape,
+  }),
+]);
+export type Mask = typeof MaskSchema.Type;
 
 /** One layer of edits: which modules, how much of the result, and where. */
-export interface Overlay {
-  readonly modules: ModuleSettings;
-  readonly mask: Mask;
-  readonly opacity: number;
-}
+export const OverlaySchema = Schema.Struct({
+  modules: ModuleSettingsSchema,
+  mask: MaskSchema,
+  opacity: Schema.Finite,
+});
+export type Overlay = typeof OverlaySchema.Type;
 
 const MaskKind = { all: 0, linear: 1, radial: 2 } as const;
 

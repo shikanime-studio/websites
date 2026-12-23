@@ -1,6 +1,7 @@
+import { Effect } from "effect";
 import * as fc from "fast-check";
-import { describe, expect, it } from "vitest";
-import { scanDirectory } from "./fs";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { pickDirectory, scanDirectory } from "./fs";
 
 /** The first bytes of a PNG, which is how a type is told. */
 const png = Uint8Array.from([
@@ -32,7 +33,7 @@ describe("scanDirectory", () => {
   it("lists every file once, by name, behind the photo of the same name", async () => {
     await fc.assert(
       fc.property(files, async (folder) => {
-        const items = await scanDirectory(folderOf(folder));
+        const items = await Effect.runPromise(scanDirectory(folderOf(folder)));
         const names = items.map(({ handle }) => handle.name);
         const all = items.flatMap((item) => [item, ...item.sidecars]);
         expect(all.map(({ handle }) => handle.name).sort()).toEqual(
@@ -52,5 +53,23 @@ describe("scanDirectory", () => {
         }
       }),
     );
+  });
+});
+
+describe("pickDirectory", () => {
+  afterEach(() => void vi.unstubAllGlobals());
+
+  it.each([
+    [undefined, "PickerMissing"],
+    [new DOMException("No", "AbortError"), "PickCancelled"],
+    [new DOMException("No", "SecurityError"), "PickFailed"],
+  ])("tells %s apart: %s", async (reason, tag) => {
+    if (reason) {
+      vi.stubGlobal("showDirectoryPicker", async () => {
+        throw reason;
+      });
+    }
+    const error = await Effect.runPromise(Effect.flip(pickDirectory));
+    expect(error._tag).toBe(tag);
   });
 });

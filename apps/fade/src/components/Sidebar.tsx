@@ -25,8 +25,9 @@ import {
 } from "lucide-react";
 import { Activity, Suspense } from "react";
 import { useGallery } from "../hooks/useGallery";
+import { selectedDrawingAtom } from "../lib/gallery-atoms";
 import { formatBytes } from "../lib/intl";
-import { drawingAtom, exifAtom, fileAtom } from "../lib/photo-atoms";
+import { exifAtom, fileAtom } from "../lib/photo-atoms";
 import { settingActionAtom, settingsAtom } from "../lib/settings";
 import { CollapsibleSection } from "./CollapsibleSection";
 import { FileIcon } from "./FileIcon";
@@ -109,7 +110,7 @@ function SidebarContent({ fileItem }: { fileItem: FileItem }) {
 function GeneralSection({ fileItem }: { fileItem: FileItem }) {
   const { handle } = fileItem;
   const file = useAtomSuspense(fileAtom(fileItem)).value;
-  const photo = useAtomValue(drawingAtom)?.photo;
+  const photo = useAtomValue(selectedDrawingAtom);
 
   if (!file) return null;
 
@@ -158,7 +159,7 @@ function GeneralSection({ fileItem }: { fileItem: FileItem }) {
 function CameraSection({ fileItem }: { fileItem: FileItem }) {
   const exifData = useAtomSuspense(exifAtom(fileItem)).value;
 
-  if (!exifData || exifData.length === 0) return null;
+  if (exifData.length === 0) return null;
 
   const tags = Object.fromEntries(exifData.map((e) => [e.tagId, e.value]));
 

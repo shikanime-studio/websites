@@ -13,3 +13,4 @@ export * from "./codec/raw";
 export * from "./codec/source";
 export * from "./codec/store";
 export * from "./engine";
+export * from "./errors";

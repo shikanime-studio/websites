@@ -1,9 +1,12 @@
+import type { Scope } from "effect";
 import type { TgpuRoot, TgpuTextureView } from "typegpu";
 import type { Histogram } from "./histogram";
 import type { Overlay } from "./overlay";
 import type { PhotoSource } from "./photo-source";
 import type { PassPlugin, RenderPlugin, WorkingTexture } from "./plugin";
+import { Effect } from "effect";
 import tgpu, { common, d, std } from "typegpu";
+import { DrawFailed, messageOf, NoGpu, OutOfGpuMemory } from "../errors";
 import { createDemosaicStage } from "./demosaic";
 import { createDevelopStage } from "./develop";
 import { createHistogramStage } from "./histogram";
@@ -19,14 +22,15 @@ import { checkPlugins, paramValues, WorkingFormat } from "./plugin";
 export interface RenderEngine {
   /** Pixels a sensor may have along its longest side. */
   readonly largestSide: number;
-  /** Rejects a photo the GPU has no memory for. */
-  load: (source: PhotoSource) => Promise<LoadedPhoto>;
+  /** Put a photo on the GPU, until the scope closes. */
+  load: (
+    source: PhotoSource,
+  ) => Effect.Effect<LoadedPhoto, DrawFailed | OutOfGpuMemory, Scope.Scope>;
   render: (
     photo: LoadedPhoto,
     overlays: readonly Overlay[],
     options: RenderOptions,
-  ) => Promise<Frame>;
-  destroy: () => void;
+  ) => Effect.Effect<Frame, DrawFailed>;
 }
 
 export interface LoadedPhoto {
@@ -35,7 +39,11 @@ export interface LoadedPhoto {
   /** Full size, with smaller copies so that scaling down does not alias. */
   readonly view: PhotoView;
   readonly quarterTurns: number;
-  destroy: () => void;
+}
+
+/** A photo as the engine keeps it. Only the scope it was loaded in frees it. */
+interface HeldPhoto extends LoadedPhoto {
+  readonly destroy: () => void;
 }
 
 export interface RenderOptions {
@@ -115,11 +123,14 @@ function createTexturePool(root: TgpuRoot) {
   };
 }
 
-export function createRenderEngine(
-  device: GPUDevice,
-  plugins: readonly RenderPlugin[],
-): RenderEngine {
-  checkPlugins(plugins);
+/** What draws on a canvas with the GPU. */
+function drawOn(canvas: OffscreenCanvas): GPUCanvasContext {
+  const context = canvas.getContext("webgpu");
+  if (!context) throw new Error("This browser cannot draw with WebGPU here");
+  return context;
+}
+
+function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
   const root = tgpu.initFromDevice({ device });
   const vertex = common.fullScreenTriangle;
   const format = navigator.gpu.getPreferredCanvasFormat();
@@ -144,8 +155,7 @@ export function createRenderEngine(
   let demosaic: ReturnType<typeof createDemosaicStage> | undefined;
   const pool = createTexturePool(root);
   const canvas = new OffscreenCanvas(1, 1);
-  const context = canvas.getContext("webgpu");
-  if (!context) throw new Error("This browser cannot draw with WebGPU here");
+  const context = drawOn(canvas);
   context.configure({ device, format, alphaMode: "premultiplied" });
 
   const effects = new Map<PassPlugin, ReturnType<PassPlugin["create"]>>();
@@ -162,7 +172,7 @@ export function createRenderEngine(
 
   const largestSide = device.limits.maxTextureDimension2D;
 
-  function upload(source: PhotoSource): LoadedPhoto {
+  function upload(source: PhotoSource): HeldPhoto {
     if (source.kind === "bitmap") {
       const { bitmap } = source;
       const { width, height } = bitmap;
@@ -273,58 +283,126 @@ export function createRenderEngine(
     return current;
   }
 
+  async function render(
+    photo: LoadedPhoto,
+    overlays: readonly Overlay[],
+    { longEdge, histogram }: RenderOptions,
+  ): Promise<Frame> {
+    const { width, height } = fitSize(photo.width, photo.height, longEdge);
+    pool.resize(width, height);
+    const image = draw(photo, overlays, width, height);
+    const counting = histogram ? countHistogram(image, width, height) : null;
+
+    canvas.width = width;
+    canvas.height = height;
+    presentPipeline
+      .with(
+        root.createBindGroup(outputLayout, {
+          image: image.createView(d.texture2d(d.f32)),
+        }),
+      )
+      .withColorAttachment({ view: context })
+      .draw(3);
+    const bitmap = canvas.transferToImageBitmap();
+    pool.release(image);
+    return { bitmap, histogram: await counting };
+  }
+
   return {
     largestSide,
-    async load(source) {
-      // Without this, a texture that did not fit in memory would draw black.
-      device.pushErrorScope("out-of-memory");
-      const photo = upload(source);
-      const error = await device.popErrorScope();
-      if (!error) return photo;
-      photo.destroy();
-      throw new Error("The GPU has no memory left for this photo");
-    },
-    async render(photo, overlays, { longEdge, histogram }) {
-      const { width, height } = fitSize(photo.width, photo.height, longEdge);
-      pool.resize(width, height);
-      const image = draw(photo, overlays, width, height);
-      const counting = histogram ? countHistogram(image, width, height) : null;
-
-      canvas.width = width;
-      canvas.height = height;
-      presentPipeline
-        .with(
-          root.createBindGroup(outputLayout, {
-            image: image.createView(d.texture2d(d.f32)),
-          }),
-        )
-        .withColorAttachment({ view: context })
-        .draw(3);
-      const bitmap = canvas.transferToImageBitmap();
-      pool.release(image);
-      return { bitmap, histogram: await counting };
-    },
+    upload,
+    render,
     destroy() {
       pool.clear();
       root.destroy();
-      device.destroy();
     },
   };
 }
 
-/** The best device this browser offers, or `null` without WebGPU. */
-export async function requestRenderDevice(): Promise<GPUDevice | null> {
-  if (typeof navigator === "undefined" || !("gpu" in navigator)) return null;
-  const adapter = await navigator.gpu.requestAdapter();
-  if (!adapter) return null;
-  // The defaults are lower than what medium format photos need.
-  const { maxTextureDimension2D, maxBufferSize, maxStorageBufferBindingSize } =
-    adapter.limits;
-  return adapter.requestDevice({
-    requiredLimits: {
-      maxTextureDimension2D,
-      maxBufferSize,
-      maxStorageBufferBindingSize,
-    },
-  });
-}
+const drawFailed = (cause: unknown) =>
+  new DrawFailed({ message: messageOf(cause) });
+
+/** Runs until the scope closes; everything it holds on the GPU goes with it. */
+export const makeRenderEngine = Effect.fnUntraced(function* (
+  device: GPUDevice,
+  plugins: readonly RenderPlugin[],
+): Effect.fn.Return<RenderEngine, DrawFailed, Scope.Scope> {
+  checkPlugins(plugins);
+  const { largestSide, upload, render } = yield* Effect.acquireRelease(
+    Effect.try({
+      try: () => buildEngine(device, plugins),
+      catch: drawFailed,
+    }),
+    ({ destroy }) => Effect.sync(destroy),
+  );
+
+  // Without this, a texture that did not fit in memory would draw black. In one
+  // go, so that two photos never read each other's errors.
+  const uploadChecked = (source: PhotoSource) =>
+    Effect.tryPromise({
+      try: async () => {
+        device.pushErrorScope("out-of-memory");
+        let photo: HeldPhoto | undefined;
+        try {
+          photo = upload(source);
+          return { photo, error: await device.popErrorScope() };
+        } catch (cause) {
+          if (!photo) void device.popErrorScope();
+          throw cause;
+        }
+      },
+      catch: drawFailed,
+    }).pipe(
+      Effect.flatMap(({ photo, error }) => {
+        if (!error) return Effect.succeed(photo);
+        photo.destroy();
+        return Effect.fail(new OutOfGpuMemory());
+      }),
+    );
+
+  return {
+    largestSide,
+    load: (source) =>
+      Effect.acquireRelease(uploadChecked(source), ({ destroy }) =>
+        Effect.sync(destroy),
+      ),
+    render: (photo, overlays, options) =>
+      Effect.tryPromise({
+        try: () => render(photo, overlays, options),
+        catch: drawFailed,
+      }),
+  };
+});
+
+/** The best GPU this browser offers, until the scope closes. */
+export const requestRenderDevice: Effect.Effect<GPUDevice, NoGpu, Scope.Scope> =
+  Effect.acquireRelease(
+    Effect.gen(function* () {
+      if (typeof navigator === "undefined" || !("gpu" in navigator)) {
+        return yield* new NoGpu();
+      }
+      const adapter = yield* Effect.tryPromise({
+        try: () => navigator.gpu.requestAdapter(),
+        catch: () => new NoGpu(),
+      });
+      if (!adapter) return yield* new NoGpu();
+      // The defaults are lower than what medium format photos need.
+      const {
+        maxTextureDimension2D,
+        maxBufferSize,
+        maxStorageBufferBindingSize,
+      } = adapter.limits;
+      return yield* Effect.tryPromise({
+        try: () =>
+          adapter.requestDevice({
+            requiredLimits: {
+              maxTextureDimension2D,
+              maxBufferSize,
+              maxStorageBufferBindingSize,
+            },
+          }),
+        catch: () => new NoGpu(),
+      });
+    }),
+    (device) => Effect.sync(() => device.destroy()),
+  );

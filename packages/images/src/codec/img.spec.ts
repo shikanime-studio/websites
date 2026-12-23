@@ -1,3 +1,4 @@
+import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { ModelTagId } from "./exif";
@@ -11,10 +12,10 @@ import {
 } from "./img";
 import { RafDataView } from "./raf";
 
-const source = (bytes: Uint8Array, mimeType: string | undefined) => ({
-  mimeType,
-  getFile: async () => new File([new Uint8Array(bytes)], "photo"),
-});
+const read = (bytes: Uint8Array, mimeType: string | undefined) =>
+  Effect.runPromise(
+    createImageDataView({ mimeType, file: new Blob([new Uint8Array(bytes)]) }),
+  );
 
 const containers = [
   ["image/jpeg", JpegDataView, wrapJpeg],
@@ -39,9 +40,7 @@ describe.each(containers)("%s", (mimeType, View, wrap) => {
   it("gives its EXIF, past whatever comes first", async () => {
     await fc.assert(
       fc.property(model, before, async (value, first) => {
-        const view = await createImageDataView(
-          source(build(value, first), mimeType),
-        );
+        const view = await read(build(value, first), mimeType);
         expect(view).toBeInstanceOf(View);
         expect((view as JpegDataView<ArrayBuffer>).getExif()!.getTagEntries())
           .toEqual([{ tagId: ModelTagId, value }]);
@@ -66,10 +65,10 @@ describe("createImageDataView", () => {
   it("opens RAFs too, and nothing it does not know", async () => {
     const bytes = new Uint8Array(4);
     expect(
-      await createImageDataView(source(bytes, "image/x-fujifilm-raf")),
+      await read(bytes, "image/x-fujifilm-raf"),
     ).toBeInstanceOf(RafDataView);
     for (const type of ["image/avif", "text/plain", undefined]) {
-      expect(await createImageDataView(source(bytes, type))).toBeNull();
+      expect(await read(bytes, type)).toBeNull();
     }
   });
 });

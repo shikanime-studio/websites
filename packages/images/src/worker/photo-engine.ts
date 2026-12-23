@@ -1,122 +1,173 @@
+import type { Scope } from "effect";
+import type { RpcClientError } from "effect/rpc";
 import type { ExifTagEntry } from "../codec/exif";
+import type { ImageSource } from "../codec/source";
 import type { Frame, Overlay, RenderOptions } from "../engine";
-import type { EditResult, FieldValues, SaveResult } from "./workspace";
-import { createImageWorkerClient } from "./client";
+import type {
+  AlreadyOpen,
+  CopyDamaged,
+  EditRefused,
+  NotOpen,
+  PhotoChanged,
+  StorageFailed,
+  UnreadablePhoto,
+} from "../errors";
+import type { DrawError } from "./darkroom";
+import type { FieldValues, OpenedCopy } from "./workspace";
+import { BrowserWorker } from "@effect/platform-browser";
+import { Context, Effect, Layer, Schedule, Stream } from "effect";
+import { RpcClient } from "effect/rpc";
+import { ImageRpcs } from "./contract";
 
-/**
- * The engine as an app uses it: photos to open, and commands on them. Messages,
- * ids and sessions stay behind it.
- */
-export interface PhotoEngine {
-  exif: (file: File, mimeType?: string) => Promise<ExifTagEntry[] | null>;
-  thumbnail: (
-    file: File,
-    mimeType: string | undefined,
-    longEdge: number,
-  ) => Promise<Blob | null>;
-  /** Decode a photo to draw it; `null` in a browser without WebGPU. */
-  open: (file: File, mimeType?: string) => Promise<OpenPhoto | null>;
-  dispose: () => void;
+/** The worker itself is gone, rather than the photo being at fault. */
+type WorkerGone = RpcClientError.RpcClientError;
+
+/** What to draw, and how large. */
+export interface Drawing {
+  readonly overlays: readonly Overlay[];
+  readonly options: RenderOptions;
 }
 
 export interface OpenPhoto {
   /** As displayed: a photo taken sideways is already turned. */
   readonly width: number;
   readonly height: number;
+  readonly render: (
+    drawing: Drawing,
+  ) => Effect.Effect<Frame, DrawError | WorkerGone>;
   /**
-   * Draw the photo. When calls come faster than frames, only the newest is
-   * drawn, and those it replaced answer `null`.
+   * Draw each drawing in turn. When they come faster than frames, only the
+   * newest is drawn, and those before it are skipped. Losing the GPU costs a
+   * moment, not the stream.
    */
-  render: (
-    overlays: readonly Overlay[],
-    options: RenderOptions,
-  ) => Promise<Frame | null>;
-  /** The metadata that can be edited, as it was when first asked for. */
-  fields: () => Promise<FieldValues>;
-  /** Change one field in the working copy, writing only its bytes. */
-  setField: (id: string, value: number | string) => Promise<EditResult>;
+  readonly frames: <E, R>(
+    drawings: Stream.Stream<Drawing, E, R>,
+  ) => Stream.Stream<Frame, E | DrawError | WorkerGone, R>;
+}
+
+/**
+ * The metadata of a photo, in a private copy. When its scope closes, unsaved
+ * edits are kept for the next visit.
+ */
+export interface WorkingCopy {
+  readonly status: OpenedCopy["status"];
+  /** The fields that can be edited, as they were when it was opened. */
+  readonly fields: FieldValues;
+  /** Change one field, writing only its bytes. */
+  readonly setField: (
+    id: string,
+    value: number | string,
+  ) => Effect.Effect<
+    number | string | null,
+    CopyDamaged | EditRefused | NotOpen | WorkerGone
+  >;
   /** Write the changed fields to the photo. */
-  save: (target: FileSystemFileHandle) => Promise<SaveResult>;
-  /** Unsaved fields are kept for the next visit, unless `discard` is set. */
-  close: (options?: { readonly discard?: boolean }) => Promise<void>;
+  readonly save: (
+    target: FileSystemFileHandle,
+  ) => Effect.Effect<
+    { readonly bytesWritten: number },
+    CopyDamaged | NotOpen | PhotoChanged | StorageFailed | WorkerGone
+  >;
+  /** Forget the unsaved edits when the scope closes. */
+  readonly discard: Effect.Effect<void>;
 }
 
-/** Runs one call at a time. A call that waits is replaced by a newer one. */
-export function latestOnly<A extends unknown[], B>(
-  run: (...args: A) => Promise<B>,
-): (...args: A) => Promise<B | null> {
-  let isBusy = false;
-  let waiting: { args: A; settle: (result: Promise<B> | null) => void } | null =
-    null;
+/** A lost GPU fails the frame it was on. The worker then starts over. */
+const AfterGpuLoss = {
+  while: ({ _tag }: { readonly _tag: string }) => _tag === "DrawFailed",
+  schedule: Schedule.spaced("100 millis"),
+  times: 3,
+};
 
-  const start = async (args: A): Promise<B> => {
-    isBusy = true;
-    try {
-      return await run(...args);
-    } finally {
-      isBusy = false;
-      const next = waiting;
-      waiting = null;
-      next?.settle(start(next.args));
-    }
-  };
+type Picked = ImageSource & { readonly file: File };
 
-  return (...args) => {
-    if (!isBusy) return start(args);
-    waiting?.settle(null);
-    return new Promise((resolve) => {
-      waiting = { args, settle: resolve };
+/** The engine as an app uses it. Messages and ids stay behind it. */
+export class PhotoEngine extends Context.Service<
+  PhotoEngine,
+  {
+    readonly exif: (
+      source: Picked,
+    ) => Effect.Effect<readonly ExifTagEntry[], UnreadablePhoto | WorkerGone>;
+    /** A small WebP of the photo as the camera made it. */
+    readonly thumbnail: (
+      source: Picked,
+      longEdge: number,
+    ) => Effect.Effect<Blob, UnreadablePhoto | WorkerGone>;
+    /** Decode a photo to draw it. Fails with `NoGpu` without WebGPU. */
+    readonly open: (
+      source: Picked,
+    ) => Effect.Effect<OpenPhoto, DrawError | WorkerGone, Scope.Scope>;
+    readonly edit: (
+      source: Picked,
+    ) => Effect.Effect<
+      WorkingCopy,
+      AlreadyOpen | StorageFailed | WorkerGone,
+      Scope.Scope
+    >;
+  }
+>()("@shikanime-studio/images/worker/PhotoEngine") {
+  static readonly make = Effect.gen(function* () {
+    const client = yield* RpcClient.make(ImageRpcs);
+
+    return PhotoEngine.of({
+      exif: (source) => client.exif(source),
+      thumbnail: (source, longEdge) =>
+        client.thumbnail({ ...source, longEdge }),
+
+      open: Effect.fnUntraced(function* (source) {
+        const { photo, width, height } = yield* Effect.acquireRelease(
+          client.load(source),
+          (loaded) => Effect.ignore(client.unload(loaded)),
+        );
+        const render = (drawing: Drawing) =>
+          client.render({ photo, ...drawing });
+        return {
+          width,
+          height,
+          render,
+          frames: (drawings) =>
+            drawings.pipe(
+              Stream.buffer({ capacity: 1, strategy: "sliding" }),
+              Stream.mapEffect((drawing) =>
+                render(drawing).pipe(Effect.retry(AfterGpuLoss)),
+              ),
+            ),
+        };
+      }),
+
+      edit: Effect.fnUntraced(function* (source) {
+        let isDiscarded = false;
+        const { session, status, fields } = yield* Effect.acquireRelease(
+          client.open(source),
+          (opened) =>
+            Effect.suspend(() =>
+              client.close({
+                session: opened.session,
+                discard: isDiscarded,
+              }),
+            ).pipe(Effect.ignore),
+        );
+        return {
+          status,
+          fields,
+          setField: (id, value) => client.edit({ session, id, value }),
+          save: (target) => client.save({ session, target }),
+          discard: Effect.sync(() => {
+            isDiscarded = true;
+          }),
+        };
+      }),
     });
-  };
-}
+  });
 
-export function createPhotoEngine(worker: Worker): PhotoEngine {
-  const { run, dispose } = createImageWorkerClient(worker);
-
-  return {
-    exif: (file, mimeType) => run("exif", { file, mimeType }),
-    thumbnail: (file, mimeType, longEdge) =>
-      run("thumbnail", { file, mimeType, longEdge }),
-    dispose,
-    async open(file, mimeType) {
-      const loaded = await run("load", { file, mimeType });
-      if (!loaded) return null;
-      const { photo, width, height } = loaded;
-
-      // Copying the file is only worth it once its fields are wanted.
-      let copy: ReturnType<typeof run<"open">> | undefined;
-      const workingCopy = async () => {
-        copy ??= run("open", { file, mimeType });
-        try {
-          return await copy;
-        } catch (error) {
-          copy = undefined;
-          throw error;
-        }
-      };
-
-      return {
-        width,
-        height,
-        render: latestOnly((overlays, options) =>
-          run("render", { photo, overlays, options }),
-        ),
-        fields: async () => (await workingCopy()).fields,
-        async setField(id, value) {
-          const { session } = await workingCopy();
-          return run("edit", { session, id, value });
-        },
-        async save(target) {
-          const { session } = await workingCopy();
-          return run("save", { session, target });
-        },
-        async close({ discard = false } = {}) {
-          await run("unload", { photo });
-          if (!copy) return;
-          const { session } = await copy;
-          await run("close", { session, discard });
-        },
-      };
-    },
-  };
+  /** The engine in a worker of its own, stopped when the layer is. */
+  static readonly layer = (spawn: () => Worker | MessagePort) =>
+    // Built anew each time: layers are shared by identity, workers must not be.
+    Layer.effect(PhotoEngine, PhotoEngine.make).pipe(
+      Layer.provide(
+        // One worker owns the GPU and the files, and answers in any order.
+        RpcClient.layerProtocolWorker({ size: 1, concurrency: Infinity }),
+      ),
+      Layer.provide(BrowserWorker.layer(spawn)),
+    );
 }

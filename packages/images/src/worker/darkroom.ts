@@ -1,3 +1,5 @@
+import type { Scope } from "effect";
+import type { ImageSource } from "../codec/source";
 import type {
   Frame,
   LoadedPhoto,
@@ -6,110 +8,156 @@ import type {
   RenderOptions,
   RenderPlugin,
 } from "../engine";
-import { createRenderEngine, readPhoto, requestRenderDevice } from "../engine";
-
-/** The photos a worker is showing, and the GPU that draws them. */
-export interface Darkroom {
-  /** `null` when this browser has no GPU to draw with. */
-  load: (
-    file: File,
-    mimeType: string | undefined,
-  ) => Promise<LoadedInfo | null>;
-  render: (
-    photo: number,
-    overlays: readonly Overlay[],
-    options: RenderOptions,
-  ) => Promise<Frame>;
-  unload: (photo: number) => Promise<void>;
-}
+import type {
+  DrawFailed,
+  NoGpu,
+  OutOfGpuMemory,
+  UnreadablePhoto,
+} from "../errors";
+import {
+  Context,
+  Duration,
+  Effect,
+  Exit,
+  Layer,
+  ScopedCache,
+} from "effect";
+import { makeRenderEngine, readPhoto, requestRenderDevice } from "../engine";
+import { NotOpen } from "../errors";
 
 export interface LoadedInfo {
-  readonly photo: number;
+  readonly photo: string;
   readonly width: number;
   readonly height: number;
 }
 
-interface Entry {
-  readonly file: File;
-  readonly mimeType: string | undefined;
+export type DrawError =
+  | DrawFailed
+  | NoGpu
+  | NotOpen
+  | OutOfGpuMemory
+  | UnreadablePhoto;
+
+/** A way to start an engine, with a signal for when its GPU is gone. */
+export class Gpu extends Context.Service<
+  Gpu,
+  {
+    readonly start: Effect.Effect<
+      { readonly engine: RenderEngine; readonly lost: Effect.Effect<unknown> },
+      DrawFailed | NoGpu,
+      Scope.Scope
+    >;
+  }
+>()("@shikanime-studio/images/worker/Gpu") {
+  static readonly layer = (plugins: readonly RenderPlugin[]) =>
+    Layer.succeed(Gpu, {
+      start: Effect.gen(function* () {
+        const device = yield* requestRenderDevice;
+        const engine = yield* makeRenderEngine(device, plugins);
+        return { engine, lost: Effect.promise(() => device.lost) };
+      }),
+    });
 }
 
-export function createDarkroom(plugins: readonly RenderPlugin[]): Darkroom {
-  const files = new Map<number, Entry>();
-  let loaded = new Map<number, Promise<LoadedPhoto>>();
-  let engine: Promise<RenderEngine | null> | undefined;
-  let nextId = 1;
+/** An engine and the photos on its GPU, which go when it goes. */
+interface Bench {
+  readonly engine: RenderEngine;
+  readonly photos: ScopedCache.ScopedCache<string, LoadedPhoto, DrawError>;
+}
 
-  async function startEngine(): Promise<RenderEngine | null> {
-    const device = await requestRenderDevice();
-    if (!device) return null;
-    void device.lost.then(() => {
-      // Everything on the GPU is gone. The next render starts over.
-      engine = undefined;
-      loaded = new Map();
-    });
-    return createRenderEngine(device, plugins);
+/** Keep what worked. A failure is tried again the next time. */
+const timeToLive = (exit: Exit.Exit<unknown, unknown>) =>
+  Exit.isSuccess(exit) ? Duration.infinity : Duration.zero;
+
+/** The photos a worker is showing, and the GPU that draws them. */
+export class Darkroom extends Context.Service<
+  Darkroom,
+  {
+    readonly load: (
+      source: ImageSource,
+    ) => Effect.Effect<LoadedInfo, DrawError>;
+    readonly render: (
+      photo: string,
+      overlays: readonly Overlay[],
+      options: RenderOptions,
+    ) => Effect.Effect<Frame, DrawError>;
+    readonly unload: (photo: string) => Effect.Effect<void>;
   }
+>()("@shikanime-studio/images/worker/Darkroom") {
+  static readonly layer = Layer.effect(
+    Darkroom,
+    Effect.gen(function* () {
+      const gpu = yield* Gpu;
+      const sources = new Map<string, ImageSource>();
+      let nextId = 1;
 
-  async function currentEngine(): Promise<RenderEngine | null> {
-    engine ??= startEngine();
-    try {
-      return await engine;
-    } catch (error) {
-      engine = undefined;
-      throw error;
-    }
-  }
+      /** Decode a photo for this engine, until the scope closes. */
+      const develop = Effect.fnUntraced(function* (
+        { largestSide, load }: RenderEngine,
+        id: string,
+      ): Effect.fn.Return<LoadedPhoto, DrawError, Scope.Scope> {
+        const source = sources.get(id);
+        if (!source) return yield* new NotOpen({ id });
+        const photo = yield* readPhoto(source, largestSide);
+        if (photo.kind !== "sensor") return yield* load(photo);
+        return yield* load(photo).pipe(
+          // The JPEG in the RAF takes a fraction of the memory.
+          Effect.catchTag("OutOfGpuMemory", () =>
+            Effect.flatMap(readPhoto(source, 0), load),
+          ),
+        );
+      });
 
-  async function decode(on: RenderEngine, entry: Entry): Promise<LoadedPhoto> {
-    const { file, mimeType } = entry;
-    const source = await readPhoto(file, mimeType, on.largestSide);
-    try {
-      return await on.load(source);
-    } catch (error) {
-      if (source.kind !== "sensor") throw error;
-      // The JPEG in the RAF takes a fraction of the memory.
-      return on.load(await readPhoto(file, mimeType, 0));
-    }
-  }
+      const layerScope = yield* Effect.scope;
+      const benches: ScopedCache.ScopedCache<"gpu", Bench, DrawError> =
+        yield* ScopedCache.makeWith({
+          capacity: 1,
+          timeToLive,
+          lookup: Effect.fnUntraced(function* (
+            _: "gpu",
+          ): Effect.fn.Return<Bench, DrawError, Scope.Scope> {
+            const { engine, lost } = yield* gpu.start;
+            // Everything on the GPU is gone. The next render starts over.
+            yield* lost.pipe(
+              Effect.andThen(
+                Effect.forkIn(ScopedCache.invalidateAll(benches), layerScope),
+              ),
+              Effect.forkScoped,
+            );
+            const photos = yield* ScopedCache.makeWith({
+              capacity: Infinity,
+              timeToLive,
+              lookup: (id: string) => develop(engine, id),
+            });
+            return { engine, photos };
+          }),
+        });
+      const bench = ScopedCache.get(benches, "gpu");
 
-  function photoOn(on: RenderEngine, id: number): Promise<LoadedPhoto> {
-    const known = loaded.get(id);
-    if (known) return known;
-    const entry = files.get(id);
-    if (!entry) return Promise.reject(new Error("This photo is not open"));
-    const photo = decode(on, entry);
-    loaded.set(id, photo);
-    return photo;
-  }
+      const unload = Effect.fnUntraced(function* (id: string) {
+        sources.delete(id);
+        for (const { photos } of yield* ScopedCache.values(benches)) {
+          yield* ScopedCache.invalidate(photos, id);
+        }
+      });
 
-  async function unload(id: number): Promise<void> {
-    const photo = loaded.get(id);
-    files.delete(id);
-    loaded.delete(id);
-    // A photo that failed to load holds nothing.
-    (await photo?.catch(() => null))?.destroy();
-  }
-
-  return {
-    async load(file, mimeType) {
-      const on = await currentEngine();
-      if (!on) return null;
-      const id = nextId++;
-      files.set(id, { file, mimeType });
-      try {
-        const { width, height } = await photoOn(on, id);
-        return { photo: id, width, height };
-      } catch (error) {
-        await unload(id);
-        throw error;
-      }
-    },
-    async render(id, overlays, options) {
-      const on = await currentEngine();
-      if (!on) throw new Error("WebGPU is no longer available");
-      return on.render(await photoOn(on, id), overlays, options);
-    },
-    unload,
-  };
+      return Darkroom.of({
+        unload,
+        load: Effect.fnUntraced(function* (source) {
+          const id = String(nextId++);
+          sources.set(id, source);
+          const { width, height } = yield* bench.pipe(
+            Effect.flatMap(({ photos }) => ScopedCache.get(photos, id)),
+            Effect.onError(() => unload(id)),
+          );
+          return { photo: id, width, height };
+        }),
+        render: Effect.fnUntraced(function* (id, overlays, options) {
+          const { engine, photos } = yield* bench;
+          const photo = yield* ScopedCache.get(photos, id);
+          return yield* engine.render(photo, overlays, options);
+        }),
+      });
+    }),
+  );
 }

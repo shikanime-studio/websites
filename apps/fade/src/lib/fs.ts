@@ -1,110 +1,96 @@
+/* eslint-disable unicorn/throw-new-error -- these declare classes, nothing is thrown */
+import { Effect, Schema, Stream } from "effect";
 import { fileTypeFromBlob } from "file-type";
 
 export interface FileItem {
-  handle: FileSystemFileHandle;
-  sidecars: Array<FileItem>;
-  mimeType?: string;
+  readonly handle: FileSystemFileHandle;
+  /** The files that go with it: the same name, with another extension. */
+  readonly sidecars: ReadonlyArray<FileItem>;
+  readonly mimeType: string | undefined;
 }
 
-export async function scanDirectory(
-  directoryHandle: FileSystemDirectoryHandle,
-): Promise<Array<FileItem>> {
-  const handles: Array<FileSystemFileHandle> = [];
+export class FolderUnreadable extends Schema.TaggedError<FolderUnreadable>()(
+  "FolderUnreadable",
+  { cause: Schema.Defect() },
+) {}
 
-  for await (const handle of directoryHandle.values()) {
-    if (handle.kind === "file") {
-      handles.push(handle);
-    }
+/** Files opened at once to tell their type. */
+const Concurrency = 16;
+
+const byName = (a: FileItem, b: FileItem) =>
+  a.handle.name.localeCompare(b.handle.name);
+
+const Extension = /\.[^.]*$/;
+const Media = /^(?:image|video)\//;
+
+const baseName = (name: string): string => name.replace(Extension, "");
+
+/** Something to look at comes before what goes with it. */
+const isMedia = ({ mimeType }: FileItem): boolean =>
+  Media.test(mimeType ?? "");
+
+function group(items: readonly FileItem[]): FileItem[] {
+  const groups = new Map<string, FileItem[]>();
+  for (const item of items) {
+    const name = baseName(item.handle.name);
+    groups.set(name, [...(groups.get(name) ?? []), item]);
   }
+  return Array.from(groups.values(), (members) => {
+      const primary = members.find(isMedia) ?? members[0]!;
+      const others = members.filter((member) => member !== primary);
+      return { ...primary, sidecars: others.sort(byName) };
+    })
+    .sort(byName);
+}
 
-  const items = await Promise.all(
-    handles.map(async (handle) => {
-      const file = await handle.getFile();
-      const type = await fileTypeFromBlob(file);
-      return {
-        handle,
-        sidecars: [],
-        mimeType: type?.mime,
-      } as FileItem;
-    }),
+const identify = (handle: FileSystemFileHandle) =>
+  Effect.tryPromise(async () => fileTypeFromBlob(await handle.getFile())).pipe(
+    Effect.map((type): FileItem[] => [
+      { handle, sidecars: [], mimeType: type?.mime },
+    ]),
+    Effect.orElseSucceed((): FileItem[] => []),
   );
 
-  const groups = new Map<string, Array<FileItem>>();
+/** The files of a folder, grouped by name. A file that is gone is left out. */
+export const scanDirectory = (
+  directory: FileSystemDirectoryHandle,
+): Effect.Effect<readonly FileItem[], FolderUnreadable> =>
+  Stream.fromAsyncIterable(
+    directory.values(),
+    (cause) => new FolderUnreadable({ cause }),
+  ).pipe(
+    Stream.filter((handle) => handle.kind === "file"),
+    Stream.mapEffect(identify, { concurrency: Concurrency }),
+    Stream.runCollect,
+    Effect.map((items) => group(items.flat())),
+  );
 
-  for (const item of items) {
-    const name = item.handle.name;
-    const lastDotIndex = name.lastIndexOf(".");
-    const basename =
-      lastDotIndex === -1 ? name : name.substring(0, lastDotIndex);
+/** This browser cannot open folders. */
+export class PickerMissing extends Schema.TaggedError<PickerMissing>()(
+  "PickerMissing",
+  {},
+) {}
 
-    let group = groups.get(basename);
-    if (!group) {
-      group = [];
-      groups.set(basename, group);
-    }
-    group.push(item);
-  }
+/** The user closed the picker, which is no reason to say anything. */
+export class PickCancelled extends Schema.TaggedError<PickCancelled>()(
+  "PickCancelled",
+  {},
+) {}
 
-  const result: Array<FileItem> = [];
+export class PickFailed extends Schema.TaggedError<PickFailed>()("PickFailed", {
+  cause: Schema.Defect(),
+}) {}
 
-  for (const groupItems of groups.values()) {
-    let primaryItem = groupItems[0];
-    if (!primaryItem) {
-      continue;
-    }
-
-    let bestScore = -1;
-
-    for (const item of groupItems) {
-      let score = 0;
-      if (item.mimeType?.startsWith("image/")) {
-        score = 2;
-      } else if (item.mimeType?.startsWith("video/")) {
-        score = 2;
-      } else {
-        score = 1;
-      }
-
-      if (score > bestScore) {
-        bestScore = score;
-        primaryItem = item;
-      }
-    }
-
-    const sidecars = groupItems.filter((i) => i !== primaryItem);
-    sidecars.sort((a, b) => a.handle.name.localeCompare(b.handle.name));
-
-    primaryItem.sidecars = sidecars;
-    result.push(primaryItem);
-  }
-
-  // Sort by filename
-  result.sort((a, b) => a.handle.name.localeCompare(b.handle.name));
-
-  return result;
-}
-
-export type DirectoryPick =
-  | { readonly ok: true; readonly handle: FileSystemDirectoryHandle }
-  | {
-      readonly ok: false;
-      readonly reason: "unsupported" | "aborted" | "failed";
-    };
-
-/**
- * Ask the browser for a directory. Cancellation is a normal outcome, not an
- * error: the caller decides what to say, this only classifies what happened.
- */
-export async function pickDirectory(): Promise<DirectoryPick> {
+/** Ask the user for a folder. Run it in the click, or the browser refuses. */
+export const pickDirectory = Effect.gen(function* () {
   if (typeof window === "undefined" || !("showDirectoryPicker" in window)) {
-    return { ok: false, reason: "unsupported" };
+    return yield* new PickerMissing();
   }
-  try {
-    const handle = await window.showDirectoryPicker();
-    return { ok: true, handle };
-  } catch (error) {
-    const aborted =
-      error instanceof DOMException && error.name === "AbortError";
-    return { ok: false, reason: aborted ? "aborted" : "failed" };
-  }
-}
+  return yield* Effect.tryPromise({
+    try: () => window.showDirectoryPicker(),
+    catch: (cause) =>
+      cause instanceof DOMException && cause.name === "AbortError"
+        ? new PickCancelled()
+        : new PickFailed({ cause }),
+  });
+});

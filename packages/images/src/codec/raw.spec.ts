@@ -1,3 +1,4 @@
+import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { RafDataView } from "./raf";
 import { createRawImageDataView } from "./raw";
@@ -8,10 +9,9 @@ describe("createRawImageDataView", () => {
     ["image/jpeg", false],
     [undefined, false],
   ])("opens %s: %s", async (mimeType, isRaw) => {
-    const view = await createRawImageDataView({
-      mimeType,
-      getFile: async () => new File([new Uint8Array(4)], "photo"),
-    });
+    const view = await Effect.runPromise(
+      createRawImageDataView({ mimeType, file: new Blob([new Uint8Array(4)]) }),
+    );
     expect(view instanceof RafDataView).toBe(isRaw);
   });
 });

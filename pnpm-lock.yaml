@@ -46,6 +46,9 @@ catalogs:
     '@effect/atom-react':
       specifier: 4.1.2
       version: 4.1.2
+    '@effect/platform-browser':
+      specifier: 4.1.2
+      version: 4.1.2
     '@stylexjs/stylex':
       specifier: ^0.19.0
       version: 0.19.0
@@ -598,6 +601,9 @@ importers:
       '@effect/atom-react':
         specifier: 'catalog:'
         version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
+      '@effect/platform-browser':
+        specifier: 'catalog:'
+        version: 4.1.2(effect@4.1.2)
       '@fontsource-variable/inter':
         specifier: catalog:runtime
         version: 5.3.0
@@ -652,9 +658,6 @@ importers:
       tailwindcss:
         specifier: catalog:runtime
         version: 4.3.3
-      zod:
-        specifier: catalog:runtime
-        version: 4.6.7
     devDependencies:
       '@antfu/eslint-config':
         specifier: catalog:lint
@@ -767,6 +770,9 @@ importers:
       wrangler:
         specifier: catalog:infra
         version: 4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@22.20.1)
+      zod:
+        specifier: catalog:runtime
+        version: 4.6.7
 
   apps/hikari:
     dependencies:
@@ -1476,6 +1482,9 @@ importers:
 
   packages/images:
     dependencies:
+      '@effect/platform-browser':
+        specifier: 'catalog:'
+        version: 4.1.2(effect@4.1.2)
       effect:
         specifier: 'catalog:'
         version: 4.1.2
@@ -3513,6 +3522,11 @@ packages:
       effect: ^4.1.2
       react: '>=19.0.0 <20.0.0'
       scheduler: '>=0.25.0 <0.29.0'
+
+  '@effect/platform-browser@4.1.2':
+    resolution: {integrity: sha512-O+C5hpnfdphBhSaOndFw8XA3dBG0x4SiF3m3QJzJwZZOlB4nGe+ghCZgknyaLcxigA8NqUtEj73rSsVVwshYFA==}
+    peerDependencies:
+      effect: ^4.1.2
 
   '@effect/platform-node-shared@4.1.2':
     resolution: {integrity: sha512-wSwl9A/G1hcVvF8nLI+YfB3EyOIDvWS6+lsTZBkmgDnPBL7m8YWZF+1HD+mdEsb52SUGfukip46Q3gRwSdk3QA==}
@@ -15992,6 +16006,10 @@ snapshots:
       effect: 4.1.2
       react: 19.2.8
       scheduler: 0.27.0
+
+  '@effect/platform-browser@4.1.2(effect@4.1.2)':
+    dependencies:
+      effect: 4.1.2
 
   '@effect/platform-node-shared@4.1.2(effect@4.1.2)':
     dependencies:

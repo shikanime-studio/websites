@@ -10,36 +10,40 @@ GPU, off the main thread.
 | --- | --- | --- |
 | Codec | `src/codec` | field model, decoding and encoding, RAF sensor data |
 | Engine | `src/engine` | rendering: plugins, overlays, demosaic, histogram |
-| Worker | `src/worker` | the off-thread boundary: client, protocol, darkroom, working copies |
+| Worker | `src/worker` | the off-thread boundary: contract, photo engine, darkroom, working copies |
 
 State, React and the app's settings live outside the package.
 
 ## Using it
 
-An app talks to one object. Messages, ids and sessions stay behind it.
+An app talks to one [Effect](https://effect.website) service, `PhotoEngine`.
+Messages, ids and sessions stay behind it, and what it opens is closed with the
+scope it was opened in.
 
 ```ts
 // app worker file
 import { serveImageWorker } from "@shikanime-studio/images/worker";
-serveImageWorker(globalThis as never);
+serveImageWorker();
 
 // main thread
-const engine = createPhotoEngine(
-  new Worker(new URL("./images.worker.ts", import.meta.url), {
-    type: "module",
-  }),
+const engineLayer = PhotoEngine.layer(
+  () =>
+    new Worker(new URL("./images.worker.ts", import.meta.url), {
+      type: "module",
+    }),
 );
-const photo = await engine.open(file, mimeType); // null without WebGPU
-const frame = await photo.render(overlays, { longEdge: 2000 });
-if (frame) context.drawImage(frame.bitmap, 0, 0);
 
-await photo.setField("artist", "Me"); // metadata, in a working copy
-await photo.save(fileHandle);
-await photo.close();
+const program = Effect.gen(function* () {
+  const engine = yield* PhotoEngine;
+  const photo = yield* engine.open({ file, mimeType }); // NoGpu, UnreadablePhoto...
+  const frame = yield* photo.render({ overlays, options: { longEdge: 2000 } });
+  context.drawImage(frame.bitmap, 0, 0);
+}).pipe(Effect.scoped, Effect.provide(engineLayer));
 ```
 
-`render` draws one frame at a time. When sliders move faster than that, only the
-newest call is drawn, and those it replaced answer `null`.
+For sliders, `photo.frames` turns a stream of drawings into a stream of frames.
+It draws one at a time. When drawings come faster than that, only the newest is
+drawn.
 
 ## Rendering
 
@@ -98,7 +102,7 @@ A pass plugin (`definePassPlugin`) sees the whole image and records any GPU work
 it needs. `src/engine/plugins/pixel-sort.ts` is one. Passes run after the color
 plugins of their overlay.
 
-Give the list to `serveImageWorker(scope, plugins)`. The parameters describe the
+Give the list to `serveImageWorker(plugins)`. The parameters describe the
 sliders, so a panel can be built from the same list. Defaults must leave the
 image alone, and a module this build does not know is skipped, not an error.
 
@@ -116,16 +120,20 @@ larger than the GPU's textures or memory.
 
 ## Worker
 
-`createPhotoEngine` is built on a smaller client, `createImageWorkerClient`,
-whose `run(kind, input)` is typed per task. Each call carries an id, so
-concurrent asks cannot resolve each other. A worker error rejects everything in
-flight rather than leaving promises pending.
+`contract.ts` is an Effect RPC group: every request, its answer and the errors
+it can fail with, as schemas. Page and worker are both typed from it, and an
+error arrives as the class it was thrown as (`src/errors.ts`). Files and handles
+cross by reference, and frames are moved, not copied.
 
-The worker owns the GPU device. When the device is lost, the next `render`
+| Service | What it owns |
+| --- | --- |
+| `Gpu` | starting an engine on a device, which tests replace |
+| `Darkroom` | the engine, and the photos on it |
+| `Workspace` | working copies, one scope and one lock each |
+| `PrivateFiles` | the browser's private file system, which tests replace |
+
+When the device is lost, everything that was on it is let go. The next `render`
 starts a new one and loads the photo again.
-
-`handleImageRequest` answers `exif` and `preview` without a worker too, for SSR
-and tests.
 
 ## Effect at the type level
 
@@ -148,10 +156,9 @@ narrowing reads as `Mutation.$is("number")(mutation)`. The tagged objects are
 still plain `{ _tag, ... }` values, so callers can keep constructing and
 comparing them literally — the ADT adds structure, not a new wire format.
 
-The worker boundary decodes with `Schema`: a `postMessage` payload is untrusted,
-so `handleImageRequest` runs `Schema.decodeUnknownOption` before touching it and
-rejects anything that is not a known request. That is the one place a runtime
-check belongs; the rest of the package trusts its own types.
+The worker boundary decodes with `Schema`, because a `postMessage` payload is
+untrusted. That is the one place a runtime check belongs; the rest of the
+package trusts its own types.
 
 ## Reading and mutating
 
@@ -208,20 +215,23 @@ temporary copy of the whole file. So the worker edits a private copy in the
 origin private file system, where a write does land at its offset:
 
 ```ts
-const { session, fields } = await client.run("open", { file, mimeType });
-await client.run("edit", { session, id: "model", value: "X-T5" });
-await client.run("save", { session, target: fileHandle });
-await client.run("close", { session });
+const program = Effect.gen(function* () {
+  const engine = yield* PhotoEngine;
+  const copy = yield* engine.edit({ file, mimeType });
+  yield* copy.setField("model", "X-T5"); // writes that value's bytes
+  yield* copy.save(fileHandle);
+}).pipe(Effect.scoped); // edits that were not saved wait for the next visit
 ```
 
 - The photo changes only on `save`, which sends the changed ranges. The browser
   still rewrites the file behind that call. Ask for write permission first, from
   the main thread.
-- `save` answers `conflict`, and writes nothing, when the photo changed since it
+- `save` fails with `PhotoChanged`, and writes nothing, when the photo changed since it
   was opened.
 - Unsaved edits are recorded as values. After a crash they are replayed on a
   new copy, so a half-finished move never reaches the photo.
-- Flushes to disk are debounced, by 250 ms unless `flushDelay` says otherwise.
+- Flushes to disk are debounced by 250 ms.
+- `discard` forgets the unsaved edits when the scope closes.
 
 ## Growing a value
 
@@ -258,13 +268,14 @@ lies.
 ## Reading a file
 
 ```ts
-const view = await createImageDataView({ mimeType, getFile });
-const exif = view?.getExif()?.getTagEntries() ?? [];
+const program = Effect.gen(function* () {
+  const view = yield* createImageDataView({ mimeType, file });
+  return view?.getExif()?.getTagEntries() ?? [];
+});
 ```
 
-`ImageSource` is deliberately two members: a MIME type and a way to get the
-`File`. A directory handle, a drag-and-drop item or a fetch wrapper all adapt to
-it in one line.
+`ImageSource` is deliberately two members: a MIME type and the file. A directory
+handle, a drag-and-drop item or a fetched blob all adapt to it in one line.
 
 ## Adding an image format
 

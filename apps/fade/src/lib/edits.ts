@@ -1,7 +1,6 @@
 import type { Mask, ModuleSettings, Overlay } from "@shikanime-studio/images";
-import { paramValues } from "@shikanime-studio/images";
-import { Equal } from "effect";
-import { z } from "zod";
+import { OverlaySchema, paramValues } from "@shikanime-studio/images";
+import { Equal, Schema } from "effect";
 import { findPlugin } from "./plugins";
 
 /**
@@ -14,73 +13,50 @@ import { findPlugin } from "./plugins";
  * them can be restored or forked, and none is ever rewritten.
  */
 
-/** Plugin id, then parameter, to value. Only what differs from the default. */
-const modulesSchema = z.record(z.string(), z.record(z.string(), z.number()));
-
-const maskSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("all") }),
-  z.object({
-    kind: z.literal("linear"),
-    angle: z.number(),
-    position: z.number(),
-    softness: z.number(),
-    inverted: z.boolean(),
-  }),
-  z.object({
-    kind: z.literal("radial"),
-    x: z.number(),
-    y: z.number(),
-    size: z.number(),
-    softness: z.number(),
-    inverted: z.boolean(),
-  }),
-]) satisfies z.ZodType<Mask>;
-
-const layerSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  visible: z.boolean(),
-  opacity: z.number(),
-  mask: maskSchema,
-  modules: modulesSchema,
+const LayerSchema = Schema.Struct({
+  id: Schema.String,
+  name: Schema.String,
+  visible: Schema.Boolean,
+  ...OverlaySchema.fields,
 });
 
-const stackSchema = z.array(layerSchema).min(1);
+const StackSchema = Schema.Array(LayerSchema).check(Schema.isMinLength(1));
 
-const versionSchema = z.object({
-  id: z.string(),
-  parent: z.string().nullable(),
-  label: z.string(),
-  createdAt: z.number(),
-  stack: stackSchema,
+const VersionSchema = Schema.Struct({
+  id: Schema.String,
+  parent: Schema.NullOr(Schema.String),
+  label: Schema.String,
+  createdAt: Schema.Finite,
+  stack: StackSchema,
 });
 
-const forkSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  head: z.string(),
+const ForkSchema = Schema.Struct({
+  id: Schema.String,
+  name: Schema.String,
+  head: Schema.String,
 });
 
-export const photoEditsSchema = z
-  .object({
-    versions: z.array(versionSchema).min(1),
-    forks: z.array(forkSchema).min(1),
-    fork: z.string(),
-    draft: stackSchema,
-  })
-  .refine(({ versions, forks, fork }) => {
+export const PhotoEditsSchema = Schema.Struct({
+  versions: Schema.Array(VersionSchema).check(Schema.isMinLength(1)),
+  forks: Schema.Array(ForkSchema).check(Schema.isMinLength(1)),
+  fork: Schema.String,
+  draft: StackSchema,
+}).check(
+  Schema.makeFilter(({ versions, forks, fork }) => {
     const ids = new Set(versions.map(({ id }) => id));
     return (
-      forks.some(({ id }) => id === fork) &&
-      forks.every(({ head }) => ids.has(head)) &&
-      versions.every(({ parent }) => parent === null || ids.has(parent))
+      (forks.some(({ id }) => id === fork) &&
+        forks.every(({ head }) => ids.has(head)) &&
+        versions.every(({ parent }) => parent === null || ids.has(parent))) ||
+      "The history refers to something it does not contain"
     );
-  }, "The history refers to something it does not contain");
+  }),
+);
 
 /** One overlay of a stack. */
-export type Layer = z.infer<typeof layerSchema>;
-export type Version = z.infer<typeof versionSchema>;
-export type PhotoEdits = z.infer<typeof photoEditsSchema>;
+export type Layer = typeof LayerSchema.Type;
+export type Version = typeof VersionSchema.Type;
+export type PhotoEdits = typeof PhotoEditsSchema.Type;
 export type LayerPatch = Partial<Pick<Layer, "visible" | "opacity" | "mask">>;
 
 /** Where ids and times come from, so transitions stay predictable in tests. */
@@ -194,7 +170,7 @@ export function describeChange(
 
 function append(
   edits: PhotoEdits,
-  stack: Layer[],
+  stack: readonly Layer[],
   label: string,
   stamp: Stamp,
 ): PhotoEdits {

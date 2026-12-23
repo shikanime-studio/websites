@@ -1,7 +1,10 @@
+import type { UnreadablePhoto } from "../errors";
 import type { RafDataView } from "./raf";
 import type { ImageSource } from "./source";
+import { Effect } from "effect";
 import { ExifDataView } from "./exif";
 import { createRawImageDataView } from "./raw";
+import { readBytes } from "./source";
 
 const JpegMarker = {
   SOI: 0xffd8,
@@ -159,22 +162,24 @@ export class TiffDataView<T extends ArrayBufferLike>
   }
 }
 
-export async function createImageDataView(
+const Containers: Readonly<
+  Record<string, new (bytes: ArrayBuffer) => ImageDataView>
+> = {
+  "image/jpeg": JpegDataView,
+  "image/png": PngDataView,
+  "image/webp": WebPDataView,
+  "image/tiff": TiffDataView,
+};
+
+/** `null` for a format that is not known. */
+export function createImageDataView(
   source: ImageSource,
-): Promise<ImageDataView | RafDataView<ArrayBuffer> | null> {
-  const file = await source.getFile();
-  switch (source.mimeType) {
-    case "image/jpeg":
-      return new JpegDataView(await file.arrayBuffer());
-    case "image/png":
-      return new PngDataView(await file.arrayBuffer());
-    case "image/webp":
-      return new WebPDataView(await file.arrayBuffer());
-    case "image/tiff":
-      return new TiffDataView(await file.arrayBuffer());
-    case "image/x-fujifilm-raf":
-      return createRawImageDataView(source);
-    default:
-      return null;
-  }
+): Effect.Effect<
+  ImageDataView | RafDataView<ArrayBuffer> | null,
+  UnreadablePhoto
+> {
+  const Container = Containers[source.mimeType ?? ""];
+  return Container
+    ? Effect.map(readBytes(source.file), (bytes) => new Container(bytes))
+    : createRawImageDataView(source);
 }

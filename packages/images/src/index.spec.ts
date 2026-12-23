@@ -6,7 +6,7 @@ describe("public API", () => {
     expect(images).toMatchObject({
       analyze: expect.any(Function),
       readSensor: expect.any(Function),
-      createRenderEngine: expect.any(Function),
+      makeRenderEngine: expect.any(Function),
       builtinPlugins: expect.any(Array),
     });
   });

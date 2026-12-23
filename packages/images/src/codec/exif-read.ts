@@ -1,17 +1,16 @@
+import type { UnreadablePhoto } from "../errors";
 import type { ExifTagEntry } from "./exif";
 import type { ImageSource } from "./source";
+import { Effect } from "effect";
 import { createImageDataView } from "./img";
 import { RafDataView } from "./raf";
 
-/** Every EXIF tag the container advertises, or nothing when it has none. */
-export async function readExif(
+/** Every EXIF tag in the file; none for a format that has no EXIF. */
+export const readExif = (
   source: ImageSource,
-): Promise<Array<ExifTagEntry> | null> {
-  const view = await createImageDataView(source);
-  if (!view) return null;
-  // A RAW sidecar keeps its EXIF inside the embedded JPEG.
-  if (view instanceof RafDataView) {
-    return view.getJpegImage()?.getExif()?.getTagEntries() ?? null;
-  }
-  return view.getExif()?.getTagEntries() ?? null;
-}
+): Effect.Effect<ExifTagEntry[], UnreadablePhoto> =>
+  Effect.map(createImageDataView(source), (view) => {
+    // A RAW file keeps its EXIF inside the embedded JPEG.
+    const image = view instanceof RafDataView ? view.getJpegImage() : view;
+    return image?.getExif()?.getTagEntries() ?? [];
+  });
