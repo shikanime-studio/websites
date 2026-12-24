@@ -31,11 +31,20 @@ const mask = fc.oneof(
     ...{ size: number, ...shape },
   }),
 );
-const overlay = fc.record({
+const plainOverlay = fc.record({
   modules: fc.dictionary(text, fc.dictionary(text, number)),
-  opacity: number,
-  mask,
+  ...{ opacity: number, mask },
 });
+const spot = fc.record({
+  ...{ x: number, y: number, fromX: number, fromY: number },
+  ...{ size: number, clone: fc.boolean() },
+});
+const overlay = fc.oneof(
+  plainOverlay,
+  fc
+    .tuple(plainOverlay, fc.array(spot))
+    .map(([plain, spots]) => ({ ...plain, spots })),
+);
 const photo = {
   file: text.map((name) => new File([], name)),
   mimeType: fc.option(text, { nil: undefined }),

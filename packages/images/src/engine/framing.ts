@@ -44,6 +44,19 @@ export function framingOf(
   return wholePhoto(photo);
 }
 
+/** Where in the frame a place of the photo is, also when that is outside. */
+export function frameUvOf(
+  { x, y, center }: Framing,
+  [across, down]: readonly [number, number],
+): readonly [number, number] {
+  const [right, below] = [across - center[0], down - center[1]];
+  const area = x[0] * y[1] - x[1] * y[0];
+  return [
+    (y[1] * right - x[1] * below) / area + 0.5,
+    (x[0] * below - y[0] * right) / area + 0.5,
+  ];
+}
+
 /** A framing as shaders read it, with the size the whole photo is drawn at. */
 export const FramingSchema = d.struct({
   x: d.vec2f,

@@ -37,6 +37,7 @@ import { HistorySection } from "./HistorySection";
 import { ModuleSections } from "./ModuleSections";
 import { OverlaysSection } from "./OverlaysSection";
 import { PresetsSection } from "./PresetsSection";
+import { RetouchSection } from "./RetouchSection";
 
 export function Sidebar() {
   const { selectedFile } = useGallery();
@@ -101,6 +102,7 @@ function SidebarContent({ fileItem }: { fileItem: FileItem }) {
     <>
       <GeneralSection fileItem={fileItem} />
       <CropSection />
+      <RetouchSection />
       <OverlaysSection />
       <PresetsSection />
       <ModuleSections />

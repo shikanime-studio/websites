@@ -1,4 +1,4 @@
-import type { Mask, ModuleSettings, Overlay } from "@shikanime-studio/images";
+import type { Mask, ModuleSettings, Overlay, Spot } from "@shikanime-studio/images";
 import { OverlaySchema, paramValues } from "@shikanime-studio/images";
 import { Equal, Schema } from "effect";
 import { findPlugin } from "./plugins";
@@ -167,6 +167,7 @@ export function describeChange(
     }
     if (layer.opacity !== old.opacity) changes.push(`${prefix}Opacity`);
     if (!same(layer.mask, old.mask)) changes.push(`${prefix}Mask`);
+    if (!same(layer.spots ?? [], old.spots ?? [])) changes.push("Heal");
   }
   if (changes.length > 2) return `${changes.length} changes`;
   return changes.join(", ") || "No change";
@@ -325,6 +326,15 @@ export const patchLayer = (
     };
   });
 
+/** Heal these spots of the photo, and no others. */
+export const setSpots = (
+  edits: PhotoEdits,
+  spots: readonly Spot[],
+): PhotoEdits =>
+  updateLayer(edits, GlobalLayerId, ({ spots: _, ...layer }) =>
+    spots.length > 0 ? { ...layer, spots } : layer,
+  );
+
 const newMasks = {
   linear: {
     kind: "linear",
@@ -381,4 +391,7 @@ export const removeLayer = (
 export const visibleOverlays = (stack: readonly Layer[]): Overlay[] =>
   stack
     .filter(({ visible }) => visible)
-    .map(({ modules, mask, opacity }) => ({ modules, mask, opacity }));
+    .map(({ modules, mask, opacity, spots }) => ({
+      ...{ modules, mask, opacity },
+      ...(spots && { spots }),
+    }));

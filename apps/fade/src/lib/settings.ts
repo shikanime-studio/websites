@@ -35,6 +35,7 @@ export const SettingsSchema = Schema.Struct({
   filmstripCollapsed: Flag,
   sidebarSectionCollapsedInfo: Flag,
   sidebarSectionCollapsedCrop: Flag,
+  sidebarSectionCollapsedRetouch: Flag,
   sidebarSectionCollapsedOverlays: Flag,
   sidebarSectionCollapsedPresets: Flag,
   sidebarSectionCollapsedHistory: Flag,

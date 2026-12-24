@@ -16,6 +16,7 @@ import { createHistogramStage } from "./histogram";
 import { clampArea, growArea, partOf, reachOf, scaleSize } from "./part";
 import { fitSize, planSteps } from "./plan";
 import { checkPlugins, paramValues, WorkingFormat } from "./plugin";
+import { createRetouchStage, placeSpot, storedPlaceOf } from "./retouch";
 
 /**
  * The rendering pipeline. A format only decides how its pixels get into the
@@ -194,6 +195,7 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
   const develop = createDevelopStage(root, plugins);
   const countHistogram = createHistogramStage(root);
   let demosaic: ReturnType<typeof createDemosaicStage> | undefined;
+  const retouch = createRetouchStage(root);
   const pool = createTexturePool(root);
   const canvas = new OffscreenCanvas(1, 1);
   const context = drawOn(canvas);
@@ -274,17 +276,19 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
     const framing = partOf(frame, area, whole);
     let current = pool.take();
     // From a place in the upright photo to one as the camera stored it.
-    const angle = (photo.quarterTurns * Math.PI) / 2;
-    const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
-    const stored = (x: number, y: number) =>
-      [cos * x + sin * y, cos * y - sin * x] as const;
-    const across = stored(framing.x[0], framing.y[0]);
-    const down = stored(framing.x[1], framing.y[1]);
-    const center = stored(framing.center[0] - 0.5, framing.center[1] - 0.5);
+    const { x, y, center: middle } = framing;
+    const center = storedPlaceOf(photo.quarterTurns, middle);
+    /** Along a side of the frame, from its middle. */
+    const along = (side: 0 | 1) => {
+      const to = [middle[0] + x[side], middle[1] + y[side]] as const;
+      const [across, down] = storedPlaceOf(photo.quarterTurns, to);
+      return [across - center[0], down - center[1]] as const;
+    };
+    const [across, down] = [along(0), along(1)];
     turn.write({
       x: d.vec2f(across[0], down[0]),
       y: d.vec2f(across[1], down[1]),
-      center: d.vec2f(...center).add(0.5),
+      center: d.vec2f(...center),
     });
     intakePipeline
       .with(
@@ -296,6 +300,13 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
       )
       .withColorAttachment({ view: current })
       .draw(3);
+
+    const spots = overlays.flatMap(({ spots = [] }) => spots);
+    retouch(
+      current,
+      photo.view,
+      spots.map((spot) => placeSpot(spot, framing, photo, photo.quarterTurns)),
+    );
 
     const into = (
       input: WorkingTexture,

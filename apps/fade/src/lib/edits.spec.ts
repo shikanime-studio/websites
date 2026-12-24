@@ -18,6 +18,7 @@ import {
   restore,
   setModules,
   setParam,
+  setSpots,
   switchFork,
   visibleOverlays,
 } from "./edits";
@@ -63,6 +64,16 @@ const step = fc.oneof(
     pick,
   }),
   fc.record({
+    kind: fc.constant("heal"),
+    spots: fc.array(
+      fc.constant({
+        ...{ x: 0.2, y: 0.3, fromX: 0.4, fromY: 0.5 },
+        ...{ size: 0.1, clone: false },
+      }),
+      { maxLength: 2 },
+    ),
+  }),
+  fc.record({
     kind: fc.constant("preset"),
     modules: fc.constantFrom({}, { light: { exposure: 1 } }),
     pick,
@@ -85,6 +96,8 @@ function perform(edits: PhotoEdits, action: Step, stamp: Stamp): PhotoEdits {
       const { id } = at(edits.draft, action.pick);
       return setParam(edits, id, module, param, value);
     }
+    case "heal":
+      return setSpots(edits, action.spots);
     case "add":
       return addLayer(edits, action.shape, stamp);
     case "patch":
@@ -289,8 +302,9 @@ describe("visibleOverlays", () => {
       fc.property(reached, ({ edits: { draft } }) => {
         const shown = draft.filter(({ visible }) => visible);
         expect(visibleOverlays(draft)).toEqual(
-          shown.map(({ modules, mask, opacity }) => ({
+          shown.map(({ modules, mask, opacity, spots }) => ({
             ...{ modules, mask, opacity },
+            ...(spots && { spots }),
           })),
         );
       }),

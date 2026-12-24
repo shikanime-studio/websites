@@ -42,11 +42,26 @@ export const MaskSchema = Schema.Union([
 ]);
 export type Mask = typeof MaskSchema.Type;
 
+/** A blemish, and the clean place that covers it. */
+export const SpotSchema = Schema.Struct({
+  x: Schema.Finite,
+  y: Schema.Finite,
+  fromX: Schema.Finite,
+  fromY: Schema.Finite,
+  /** Radius, as a fraction of the image height. */
+  size: Schema.Finite,
+  /** Copy the place as it is, instead of matching what is around the spot. */
+  clone: Schema.Boolean,
+});
+export type Spot = typeof SpotSchema.Type;
+
 /** One layer of edits: which modules, how much of the result, and where. */
 export const OverlaySchema = Schema.Struct({
   modules: ModuleSettingsSchema,
   mask: MaskSchema,
   opacity: Schema.Finite,
+  /** Healed in the photo itself, whatever the mask and the opacity. */
+  spots: Schema.optionalKey(Schema.Array(SpotSchema)),
 });
 export type Overlay = typeof OverlaySchema.Type;
 
