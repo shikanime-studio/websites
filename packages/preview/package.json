@@ -4,24 +4,37 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./media-type": "./src/media-type.ts",
+    "./styles.css": "./src/styles.css"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@astryxdesign/core": "catalog:",
+    "@effect/atom-react": "catalog:",
+    "@shikanime-studio/images": "workspace:*",
     "@tanstack/react-hotkeys": "catalog:",
+    "effect": "catalog:",
     "lucide-react": "catalog:runtime",
     "react-dom": "catalog:runtime"
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",
+    "@testing-library/dom": "catalog:test",
+    "@testing-library/react": "catalog:test",
+    "@testing-library/user-event": "catalog:test",
     "@types/react": "catalog:types",
     "@types/react-dom": "catalog:types",
     "eslint": "catalog:lint",
-    "typescript": "catalog:types"
+    "fast-check": "catalog:test",
+    "jsdom": "catalog:test",
+    "typescript": "catalog:types",
+    "vitest": "catalog:test"
   },
   "peerDependencies": {
     "react": "^19.0.0"

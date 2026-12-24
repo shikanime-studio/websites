@@ -1,5 +1,6 @@
 /* Astryx layer order: reset → component styles → theme tokens → Tailwind bridge → utilities */
 @import "@shikanime-studio/design/styles.css";
+@import "@shikanime-studio/preview/styles.css";
 
 @theme {
   --animate-fade-in: fade-in 250ms ease;

@@ -10,7 +10,6 @@ import { TransfertApi } from "./contract";
 import { createD1Database, inTransfer } from "./db";
 import {
   expiryDate,
-  isImagePath,
   newTransferId,
   uploadIntentSchema,
   USER_QUOTA_BYTES,
@@ -127,7 +126,8 @@ export const TransfertHandlers = HttpApiBuilder.group(
               expiresAt: transfers.expiresAt,
             })
             .from(transfers)
-            .where(inTransfer(params.id));
+            .where(inTransfer(params.id))
+            .orderBy(transfers.position);
           const live = rows.filter(
             (row) => row.expiresAt.getTime() >= Date.now(),
           );
@@ -140,7 +140,6 @@ export const TransfertHandlers = HttpApiBuilder.group(
               id: row.id,
               filename: row.filename,
               size: row.size,
-              image: isImagePath(row.filename),
             })),
           };
         }),

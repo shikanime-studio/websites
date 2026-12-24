@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./preview": "./src/codec/preview.ts",
     "./worker": "./src/worker/index.ts"
   },
   "devDependencies": {

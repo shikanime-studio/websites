@@ -25,6 +25,7 @@
     "@fontsource-variable/inter": "catalog:runtime",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/images": "workspace:*",
+    "@shikanime-studio/preview": "workspace:*",
     "@stylexjs/stylex": "catalog:",
     "@tailwindcss/vite": "catalog:build",
     "@tanstack/react-router": "catalog:runtime",

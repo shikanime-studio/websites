@@ -2,8 +2,8 @@ import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import {
-  FileIcon,
   formatBytes,
+  PreviewGallery,
   PreviewLightbox,
 } from "@shikanime-studio/preview";
 import { createFileRoute } from "@tanstack/react-router";
@@ -19,7 +19,6 @@ interface MetaFile {
   readonly id: string;
   readonly filename: string;
   readonly size: number;
-  readonly image: boolean;
 }
 
 function DownloadPage() {
@@ -37,8 +36,14 @@ function DownloadPage() {
       .catch(() => setMeta({ files: [], live: false }));
   }, [id]);
 
-  const imageUrls = useMemo(
-    () => meta?.files.filter((file) => file.image) ?? [],
+  const files = useMemo(
+    () =>
+      meta?.files.map(({ id, filename, size }) => ({
+        name: filename,
+        size,
+        source: `/api/t/${id}?preview`,
+        downloadUrl: `/api/t/${id}`,
+      })) ?? [],
     [meta],
   );
   const totalSize = useMemo(
@@ -63,44 +68,7 @@ function DownloadPage() {
             <Text color="secondary">
               {`${meta.files.length === 1 ? (meta.files[0]?.filename ?? "") : `${String(meta.files.length)} files`} · ${formatBytes(totalSize)} · expires in ${String(TRANSFER_TTL_DAYS)} days`}
             </Text>
-            <div className="grid w-full grid-cols-3 gap-2">
-              {meta.files.map((file) =>
-                file.image ? (
-                  <button
-                    className="bg-surface relative aspect-square overflow-hidden rounded-lg"
-                    key={file.id}
-                    onClick={() => {
-                      const imageIndex = imageUrls.findIndex(
-                        (image) => image.id === file.id,
-                      );
-                      setLightbox(imageIndex);
-                    }}
-                    type="button"
-                  >
-                    <img
-                      alt={file.filename}
-                      className="h-full w-full object-cover"
-                      loading="lazy"
-                      src={`/api/t/${file.id}`}
-                    />
-                  </button>
-                ) : (
-                  <a
-                    className="bg-surface flex aspect-square flex-col items-center justify-center gap-1 rounded-lg"
-                    href={`/api/t/${file.id}`}
-                    key={file.id}
-                  >
-                    <FileIcon className="h-8 w-8 opacity-60" />
-                    <span className="w-full truncate px-1 text-xs">
-                      {file.filename}
-                    </span>
-                    <span className="text-secondary text-xs">
-                      {formatBytes(file.size)}
-                    </span>
-                  </a>
-                ),
-              )}
-            </div>
+            <PreviewGallery columns={3} files={files} onOpen={setLightbox} />
             {meta.files.length > 1 ? (
               <Button
                 href={`/api/t/${id}`}
@@ -123,12 +91,7 @@ function DownloadPage() {
           </Text>
         ) : null}
       </div>
-      <PreviewLightbox
-        alt="Transfer preview"
-        images={imageUrls.map((file) => `/api/t/${file.id}`)}
-        onOpen={setLightbox}
-        open={lightbox}
-      />
+      <PreviewLightbox files={files} onOpen={setLightbox} open={lightbox} />
     </div>
   );
 }
