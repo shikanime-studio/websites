@@ -298,6 +298,29 @@ describe("visibleOverlays", () => {
   });
 });
 
+describe("setModules", () => {
+  it("gives an overlay a look, and leaves its crop alone", async () => {
+    const crop = fc.constantFrom<Layer["modules"][]>({}, { crop: { turns: 1 } });
+    const look = fc.constantFrom<Layer["modules"][]>(
+      {},
+      { light: { exposure: 1 } },
+      { color: { hue: 0.5 }, light: { contrast: 1 } },
+    );
+    await fc.assert(
+      fc.property(crop, look, crop, look, (own, before, other, after) => {
+        const edits = createEdits(stamps());
+        const start = { ...globalLayer, modules: { ...own, ...before } };
+        const { draft } = setModules(
+          { ...edits, draft: [start] },
+          GlobalLayerId,
+          { ...other, ...after },
+        );
+        expect(draft[0]!.modules).toEqual({ ...own, ...after });
+      }),
+    );
+  });
+});
+
 describe("describeChange", () => {
   const radial: Layer = { ...globalLayer, id: "r", name: "Radial 1" };
   const lit = { light: { exposure: 0.2 } };
@@ -307,6 +330,11 @@ describe("describeChange", () => {
       [[globalLayer], [globalLayer], "No change"],
       [[globalLayer], [{ ...globalLayer, modules: lit }], "Exposure 0.20"],
       [[radial], [{ ...radial, modules: lit }], "Radial 1: Exposure 0.20"],
+      [
+        [globalLayer],
+        [{ ...globalLayer, modules: { crop: { left: 0.1, turns: 1 } } }],
+        "Crop",
+      ],
       [[globalLayer], [globalLayer, radial], "Add Radial 1"],
       [[globalLayer, radial], [globalLayer], "Remove Radial 1"],
       [

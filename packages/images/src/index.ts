@@ -2,6 +2,7 @@ export * from "./codec/analysis";
 export * from "./codec/analyze";
 export * from "./codec/exif";
 export * from "./codec/exif-read";
+export * from "./codec/exif-write";
 export * from "./codec/file-view";
 export * from "./codec/img";
 export * from "./codec/mutate";

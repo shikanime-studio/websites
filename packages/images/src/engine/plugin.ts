@@ -1,4 +1,5 @@
 import type { StorageFlag, TgpuRoot, TgpuTexture } from "typegpu";
+import type { Framing, Size } from "./framing";
 import { Schema } from "effect";
 import { d } from "typegpu";
 
@@ -78,7 +79,14 @@ export interface PassPlugin<P extends Params = Params>
   readonly create: (root: TgpuRoot) => (pass: PassInput<P>) => void;
 }
 
-export type RenderPlugin = ColorPlugin | PassPlugin;
+/** Decides which part of the photo is shown. Its mask and opacity do nothing. */
+export interface FramePlugin<P extends Params = Params>
+  extends PluginBase<P> {
+  readonly kind: "frame";
+  readonly frame: (photo: Size, params: ParamValues<P>) => Framing;
+}
+
+export type RenderPlugin = ColorPlugin | PassPlugin | FramePlugin;
 
 /** Keep the parameter names in the types of `apply`. */
 export const defineColorPlugin = <const P extends Params>(
@@ -90,6 +98,11 @@ export const definePassPlugin = <const P extends Params>(
   plugin: Omit<PassPlugin<P>, "kind">,
 ): PassPlugin =>
   ({ ...plugin, kind: "pass" }) as unknown as PassPlugin;
+
+export const defineFramePlugin = <const P extends Params>(
+  plugin: Omit<FramePlugin<P>, "kind">,
+): FramePlugin =>
+  ({ ...plugin, kind: "frame" }) as unknown as FramePlugin;
 
 /** What an overlay asks of the plugins, by plugin id then parameter name. */
 export const ModuleSettingsSchema = Schema.Record(

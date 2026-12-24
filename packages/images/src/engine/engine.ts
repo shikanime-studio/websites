@@ -1,5 +1,6 @@
 import type { Scope } from "effect";
 import type { TgpuRoot, TgpuTextureView } from "typegpu";
+import type { Framing, Size } from "./framing";
 import type { Histogram } from "./histogram";
 import type { Overlay } from "./overlay";
 import type { PhotoSource } from "./photo-source";
@@ -9,6 +10,7 @@ import tgpu, { common, d, std } from "typegpu";
 import { DrawFailed, messageOf, NoGpu, OutOfGpuMemory } from "../errors";
 import { createDemosaicStage } from "./demosaic";
 import { createDevelopStage } from "./develop";
+import { framingOf } from "./framing";
 import { createHistogramStage } from "./histogram";
 import { fitSize, planSteps } from "./plan";
 import { checkPlugins, paramValues, WorkingFormat } from "./plugin";
@@ -17,7 +19,8 @@ import { checkPlugins, paramValues, WorkingFormat } from "./plugin";
  * The rendering pipeline. A format only decides how its pixels get into the
  * first texture; from there every photo takes the same path:
  *
- *     photo -> working size -> overlays, each through its plugins -> bitmap
+ *     photo -> its frame, at working size -> overlays, each through its plugins
+ *           -> bitmap
  */
 export interface RenderEngine {
   /** Pixels a sensor may have along its longest side. */
@@ -30,7 +33,7 @@ export interface RenderEngine {
     photo: LoadedPhoto,
     overlays: readonly Overlay[],
     options: RenderOptions,
-  ) => Effect.Effect<Frame, DrawFailed>;
+  ) => Effect.Effect<Frame, DrawFailed | OutOfGpuMemory>;
 }
 
 export interface LoadedPhoto {
@@ -50,6 +53,8 @@ export interface RenderOptions {
   /** The most pixels the frame may have along its longest side. */
   readonly longEdge: number;
   readonly histogram?: boolean | undefined;
+  /** Nothing is drawn at this size again: do not keep textures for it. */
+  readonly once?: boolean | undefined;
 }
 
 export interface Frame {
@@ -59,7 +64,7 @@ export interface Frame {
 
 type PhotoView = TgpuTextureView<d.WgslTexture2d<d.F32>>;
 
-const Turn = d.struct({ x: d.vec2f, y: d.vec2f });
+const Turn = d.struct({ x: d.vec2f, y: d.vec2f, center: d.vec2f });
 
 const intakeLayout = tgpu.bindGroupLayout({
   turn: { uniform: Turn },
@@ -67,7 +72,7 @@ const intakeLayout = tgpu.bindGroupLayout({
   linear: { sampler: "filtering" },
 });
 
-/** Scale the photo to the working size, and turn it upright. */
+/** Draw the part of the photo that is framed, the right way up. */
 export const intake = tgpu.fragmentFn({
   in: { uv: d.vec2f },
   out: d.vec4f,
@@ -75,8 +80,12 @@ export const intake = tgpu.fragmentFn({
   "use gpu";
   const from = uv.sub(0.5);
   const turn = intakeLayout.$.turn;
-  const at = d.vec2f(std.dot(turn.x, from), std.dot(turn.y, from)).add(0.5);
-  return std.textureSample(intakeLayout.$.photo, intakeLayout.$.linear, at);
+  const at = d.vec2f(std.dot(turn.x, from), std.dot(turn.y, from));
+  return std.textureSample(
+    intakeLayout.$.photo,
+    intakeLayout.$.linear,
+    at.add(turn.center),
+  );
 });
 
 const outputLayout = tgpu.bindGroupLayout({
@@ -227,14 +236,22 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
   function draw(
     photo: LoadedPhoto,
     overlays: readonly Overlay[],
-    width: number,
-    height: number,
+    framing: Framing,
+    { width, height }: Size,
   ): WorkingTexture {
     let current = pool.take();
+    // From a place in the upright photo to one as the camera stored it.
     const angle = (photo.quarterTurns * Math.PI) / 2;
+    const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+    const stored = (x: number, y: number) =>
+      [cos * x + sin * y, cos * y - sin * x] as const;
+    const across = stored(framing.x[0], framing.y[0]);
+    const down = stored(framing.x[1], framing.y[1]);
+    const center = stored(framing.center[0] - 0.5, framing.center[1] - 0.5);
     turn.write({
-      x: d.vec2f(Math.cos(angle), Math.sin(angle)),
-      y: d.vec2f(-Math.sin(angle), Math.cos(angle)),
+      x: d.vec2f(across[0], down[0]),
+      y: d.vec2f(across[1], down[1]),
+      center: d.vec2f(...center).add(0.5),
     });
     intakePipeline
       .with(
@@ -257,6 +274,7 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
       return output;
     };
 
+    develop.setFraming(framing, photo, width);
     develop.setOverlays(overlays);
     for (const step of planSteps(overlays, plugins)) {
       if (step.kind === "color") {
@@ -286,11 +304,17 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
   async function render(
     photo: LoadedPhoto,
     overlays: readonly Overlay[],
-    { longEdge, histogram }: RenderOptions,
+    { longEdge, histogram, once }: RenderOptions,
   ): Promise<Frame> {
-    const { width, height } = fitSize(photo.width, photo.height, longEdge);
+    const framing = framingOf(overlays, plugins, photo);
+    const size = fitSize(
+      framing.size.width,
+      framing.size.height,
+      Math.min(longEdge, largestSide),
+    );
+    const { width, height } = size;
     pool.resize(width, height);
-    const image = draw(photo, overlays, width, height);
+    const image = draw(photo, overlays, framing, size);
     const counting = histogram ? countHistogram(image, width, height) : null;
 
     canvas.width = width;
@@ -305,6 +329,7 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
       .draw(3);
     const bitmap = canvas.transferToImageBitmap();
     pool.release(image);
+    if (once) pool.clear();
     return { bitmap, histogram: await counting };
   }
 
@@ -336,26 +361,29 @@ export const makeRenderEngine = Effect.fnUntraced(function* (
     ({ destroy }) => Effect.sync(destroy),
   );
 
-  // Without this, a texture that did not fit in memory would draw black. In one
-  // go, so that two photos never read each other's errors.
-  const uploadChecked = (source: PhotoSource) =>
+  /**
+   * Without this, a texture that did not fit in memory would draw black. `run`
+   * must do all its GPU work before it first waits, so that two photos never
+   * read each other's errors.
+   */
+  const checked = <A>(
+    run: () => A | Promise<A>,
+    discard: (result: A) => void,
+  ): Effect.Effect<A, DrawFailed | OutOfGpuMemory> =>
     Effect.tryPromise({
       try: async () => {
         device.pushErrorScope("out-of-memory");
-        let photo: HeldPhoto | undefined;
-        try {
-          photo = upload(source);
-          return { photo, error: await device.popErrorScope() };
-        } catch (cause) {
-          if (!photo) void device.popErrorScope();
-          throw cause;
-        }
+        // As a promise, also when it throws, so that the scope always ends.
+        const running = (async () => run())();
+        const failing = device.popErrorScope();
+        const [result, error] = await Promise.all([running, failing]);
+        return { result, error };
       },
       catch: drawFailed,
     }).pipe(
-      Effect.flatMap(({ photo, error }) => {
-        if (!error) return Effect.succeed(photo);
-        photo.destroy();
+      Effect.flatMap(({ result, error }) => {
+        if (!error) return Effect.succeed(result);
+        discard(result);
         return Effect.fail(new OutOfGpuMemory());
       }),
     );
@@ -363,14 +391,18 @@ export const makeRenderEngine = Effect.fnUntraced(function* (
   return {
     largestSide,
     load: (source) =>
-      Effect.acquireRelease(uploadChecked(source), ({ destroy }) =>
-        Effect.sync(destroy),
+      Effect.acquireRelease(
+        checked(
+          () => upload(source),
+          ({ destroy }) => destroy(),
+        ),
+        ({ destroy }) => Effect.sync(destroy),
       ),
     render: (photo, overlays, options) =>
-      Effect.tryPromise({
-        try: () => render(photo, overlays, options),
-        catch: drawFailed,
-      }),
+      checked(
+        () => render(photo, overlays, options),
+        ({ bitmap }) => bitmap.close(),
+      ),
   };
 });
 

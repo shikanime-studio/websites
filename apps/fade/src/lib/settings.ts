@@ -28,6 +28,7 @@ export const SettingsSchema = Schema.Struct({
   sidebarCollapsed: Flag,
   filmstripCollapsed: Flag,
   sidebarSectionCollapsedInfo: Flag,
+  sidebarSectionCollapsedCrop: Flag,
   sidebarSectionCollapsedOverlays: Flag,
   sidebarSectionCollapsedPresets: Flag,
   sidebarSectionCollapsedHistory: Flag,

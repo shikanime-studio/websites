@@ -80,6 +80,7 @@ const overlay = {
 
 | Plugin | What it does |
 | --- | --- |
+| `crop` | sides, straightening, quarter turns, mirroring |
 | `light` | exposure, contrast, highlights, shadows, whites, blacks |
 | `curve` | tone curve through five points, for all channels or one |
 | `color` | temperature, tint, vibrance, saturation, hue |
@@ -111,10 +112,21 @@ A pass plugin (`definePassPlugin`) sees the whole image and records any GPU work
 it needs. `src/engine/plugins/pixel-sort.ts` is one. Passes run after the color
 plugins of their overlay.
 
+A frame plugin (`defineFramePlugin`) decides which part of the photo is shown.
+The lowest overlay that has one wins, and its mask and opacity do nothing. Masks
+are placed on the photo, not on the frame, so a crop does not move them.
+
 Give the list to `serveImageWorker(plugins)`. The parameters describe the
 sliders, so a panel can be built from the same list; those with the same `group`
 are shown together. Defaults must leave the
 image alone, and a module this build does not know is skipped, not an error.
+
+### Exporting
+
+`photo.export(overlays, { type, quality, longEdge })` draws at full size, or as
+large as asked, and answers with a JPEG, WebP or PNG. A JPEG gets the camera,
+lens and exposure of the original. The rest of its EXIF is left out: its
+thumbnail would show what a crop removed, and its location is private.
 
 ### Demosaic
 

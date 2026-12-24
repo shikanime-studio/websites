@@ -16,7 +16,7 @@ export const Route = createFileRoute("/")({
   component: App,
   validateSearch: Schema.toStandardSchemaV1(
     Schema.Struct({
-      modal: Schema.optional(Schema.Literals(["settings", "fullscreen"])),
+      modal: Schema.optional(Schema.Literals(["settings", "fullscreen", "export"])),
     }),
   ),
 });

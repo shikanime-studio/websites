@@ -8,6 +8,7 @@ const value = fc.constantFrom(0, 0.5);
 const overlay: fc.Arbitrary<Overlay> = fc.record({
   modules: fc.record(
     {
+      crop: fc.record({ left: value }),
       light: fc.record({ exposure: value }),
       color: fc.record({ saturation: value }),
       pixelSort: fc.record({ length: value }),

@@ -1,5 +1,7 @@
 export * from "./color-math";
+export * from "./encode";
 export * from "./engine";
+export * from "./framing";
 export * from "./histogram";
 export * from "./overlay";
 export * from "./photo-source";

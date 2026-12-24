@@ -1,0 +1,136 @@
+import type { CropParams } from "@shikanime-studio/images";
+import type { Aspect } from "../lib/crop";
+import { Button } from "@astryxdesign/core/Button";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Selector } from "@astryxdesign/core/Selector";
+import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { crop as plugin } from "@shikanime-studio/images";
+import {
+  Crop,
+  FlipHorizontal2,
+  FlipVertical2,
+  RotateCcw,
+  RotateCw,
+} from "lucide-react";
+import { Aspects, isCropped, pullHandle, uncropped } from "../lib/crop";
+import {
+  aspectAtom,
+  cropAtom,
+  cropRatioAtom,
+  turnAtom,
+} from "../lib/crop-atoms";
+import { activeEditsAtom, editActionAtom, isCroppingAtom } from "../lib/edits-atoms";
+import { CollapsibleSection } from "./CollapsibleSection";
+import { Slider } from "./Slider";
+
+const Turns = [
+  ["Turn left", RotateCcw, "left"],
+  ["Turn right", RotateCw, "right"],
+  ["Flip horizontally", FlipHorizontal2, "horizontally"],
+  ["Flip vertically", FlipVertical2, "vertically"],
+] as const;
+
+const SideSliders = [
+  ["left", { x: -1, y: 0 }],
+  ["top", { x: 0, y: -1 }],
+  ["right", { x: 1, y: 0 }],
+  ["bottom", { x: 0, y: 1 }],
+] as const;
+
+/** Which part of the photo to keep, and which way up. */
+export function CropSection() {
+  const active = useAtomValue(activeEditsAtom);
+  const dispatch = useAtomSet(editActionAtom);
+  const [isCropping, setCropping] = useAtom(isCroppingAtom);
+  const [aspect, setAspect] = useAtom(aspectAtom);
+  const turnPhoto = useAtomSet(turnAtom);
+  const crop = useAtomValue(cropAtom);
+  const ratio = useAtomValue(cropRatioAtom);
+  if (!active) return null;
+
+  const change = (patch: Partial<CropParams>) =>
+    dispatch({ _tag: "crop", patch });
+  const { angle } = plugin.params;
+
+  return (
+    <CollapsibleSection
+      title="Crop"
+      id="sidebarSectionCollapsedCrop"
+      icon={Crop}
+      className="mt-8"
+    >
+      <div className="flex flex-col gap-4">
+        <div className="flex gap-1">
+          <Button
+            className="flex-1"
+            label={isCropping ? "Done" : "Crop photo"}
+            size="sm"
+            variant={isCropping ? "primary" : "secondary"}
+            onClick={() => setCropping(!isCropping)}
+          />
+          {Turns.map(([label, Icon, turn]) => (
+            <IconButton
+              key={label}
+              icon={<Icon className="h-4 w-4" />}
+              label={label}
+              size="sm"
+              variant="ghost"
+              onClick={() => turnPhoto(turn)}
+            />
+          ))}
+        </div>
+        {isCropping && (
+          <Selector
+            label="Shape"
+            size="sm"
+            options={Aspects.map((value) => ({ value, label: value }))}
+            value={aspect}
+            onChange={(value) => setAspect((value ?? "Free") as Aspect)}
+          />
+        )}
+        <Slider
+          label={angle!.label}
+          min={angle!.min}
+          max={angle!.max}
+          step={angle!.step}
+          value={crop.angle}
+          onChange={(value) => change({ angle: value })}
+          onDoubleClick={() => change({ angle: 0 })}
+        />
+        {isCropping && (
+          <>
+            {SideSliders.map(([side, handle]) => {
+              const { label, min, max } = plugin.params[side]!;
+              return (
+                <Slider
+                  key={side}
+                  label={label}
+                  min={min}
+                  max={max}
+                  step={0.01}
+                  value={crop[side]}
+                  onChange={(value) => {
+                    const by = value - crop[side];
+                    // Away from its edge: to the right for the left side.
+                    const [dx, dy] = [-handle.x * by, -handle.y * by];
+                    change(pullHandle(crop, handle, dx, dy, ratio));
+                  }}
+                />
+              );
+            })}
+            <Button
+              label="Reset crop"
+              size="sm"
+              variant="ghost"
+              isDisabled={!isCropped(crop)}
+              onClick={() => {
+                setAspect("Free");
+                change(uncropped);
+              }}
+            />
+          </>
+        )}
+      </div>
+    </CollapsibleSection>
+  );
+}

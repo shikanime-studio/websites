@@ -1,6 +1,7 @@
 import type { Scope } from "effect";
 import type { ImageSource } from "../codec/source";
 import type {
+  ExportOptions,
   Frame,
   LoadedPhoto,
   Overlay,
@@ -22,7 +23,13 @@ import {
   Layer,
   ScopedCache,
 } from "effect";
-import { makeRenderEngine, readPhoto, requestRenderDevice } from "../engine";
+import { readExif } from "../codec/exif-read";
+import {
+  encodePhoto,
+  makeRenderEngine,
+  readPhoto,
+  requestRenderDevice,
+} from "../engine";
 import { NotOpen } from "../errors";
 
 export interface LoadedInfo {
@@ -81,6 +88,11 @@ export class Darkroom extends Context.Service<
       overlays: readonly Overlay[],
       options: RenderOptions,
     ) => Effect.Effect<Frame, DrawError>;
+    readonly export: (
+      photo: string,
+      overlays: readonly Overlay[],
+      options: ExportOptions,
+    ) => Effect.Effect<Blob, DrawError>;
     readonly unload: (photo: string) => Effect.Effect<void>;
   }
 >()("@shikanime-studio/images/worker/Darkroom") {
@@ -141,6 +153,16 @@ export class Darkroom extends Context.Service<
         }
       });
 
+      const render = Effect.fnUntraced(function* (
+        id: string,
+        overlays: readonly Overlay[],
+        options: RenderOptions,
+      ) {
+        const { engine, photos } = yield* bench;
+        const photo = yield* ScopedCache.get(photos, id);
+        return yield* engine.render(photo, overlays, options);
+      });
+
       return Darkroom.of({
         unload,
         load: Effect.fnUntraced(function* (source) {
@@ -152,10 +174,17 @@ export class Darkroom extends Context.Service<
           );
           return { photo: id, width, height };
         }),
-        render: Effect.fnUntraced(function* (id, overlays, options) {
-          const { engine, photos } = yield* bench;
-          const photo = yield* ScopedCache.get(photos, id);
-          return yield* engine.render(photo, overlays, options);
+        render,
+        export: Effect.fnUntraced(function* (id, overlays, options) {
+          const source = sources.get(id);
+          if (!source) return yield* new NotOpen({ id });
+          const tags = yield* readExif(source);
+          const { longEdge = Infinity } = options;
+          const { bitmap } = yield* render(id, overlays, {
+            longEdge,
+            once: true,
+          });
+          return yield* encodePhoto(bitmap, options, tags);
         }),
       });
     }),

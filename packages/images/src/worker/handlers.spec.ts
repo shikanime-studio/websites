@@ -22,6 +22,7 @@ const overlays = [
     mask: { kind: "all" as const },
   },
 ];
+const jpeg = { type: "image/jpeg", quality: 0.9 } as const;
 const options = { longEdge: 100, histogram: true };
 
 type ImageClient = RpcClient.FromGroup<typeof ImageRpcs>;
@@ -56,6 +57,7 @@ describe("handlers", () => {
       Effect.gen(function* () {
         yield* client.load({ file, mimeType });
         yield* client.render({ photo: "1", overlays, options });
+        yield* client.export({ photo: "1", overlays, options: jpeg });
         yield* client.unload({ photo: "1" });
         yield* client.open({ file, mimeType });
         yield* client.edit({ session, id: "model", value: "X" });
@@ -66,6 +68,7 @@ describe("handlers", () => {
     expect(calls).toEqual([
       ["darkroom", "load", { file, mimeType }],
       ["darkroom", "render", "1", overlays, options],
+      ["darkroom", "export", "1", overlays, jpeg],
       ["darkroom", "unload", "1"],
       ["workspace", "open", file, mimeType],
       ["workspace", "edit", session, "model", "X"],

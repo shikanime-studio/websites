@@ -2,7 +2,7 @@ import type { Scope } from "effect";
 import type { RpcClientError } from "effect/rpc";
 import type { ExifTagEntry } from "../codec/exif";
 import type { ImageSource } from "../codec/source";
-import type { Frame, Overlay, RenderOptions } from "../engine";
+import type { ExportOptions, Frame, Overlay, RenderOptions } from "../engine";
 import type {
   AlreadyOpen,
   CopyDamaged,
@@ -35,6 +35,11 @@ export interface OpenPhoto {
   readonly render: (
     drawing: Drawing,
   ) => Effect.Effect<Frame, DrawError | WorkerGone>;
+  /** The photo drawn at full size, or as large as asked, as a new file. */
+  readonly export: (
+    overlays: readonly Overlay[],
+    options: ExportOptions,
+  ) => Effect.Effect<Blob, DrawError | WorkerGone>;
   /**
    * Draw each drawing in turn. When they come faster than frames, only the
    * newest is drawn, and those before it are skipped. Losing the GPU costs a
@@ -125,6 +130,8 @@ export class PhotoEngine extends Context.Service<
           width,
           height,
           render,
+          export: (overlays, options) =>
+            client.export({ photo, overlays, options }),
           frames: (drawings) =>
             drawings.pipe(
               Stream.buffer({ capacity: 1, strategy: "sliding" }),

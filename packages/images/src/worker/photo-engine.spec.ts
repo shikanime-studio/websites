@@ -49,6 +49,7 @@ function fakeWorker(ready: Effect.Effect<unknown, DrawFailed> = Effect.void) {
       note("render", options.longEdge, frameOf(options.longEdge)).pipe(
         Effect.tap(ready),
       ),
+    export: ({ options }) => note("export", options.type, new Blob([])),
     unload: ({ photo }) => note("unload", photo, undefined),
     open: () =>
       Effect.succeed({
