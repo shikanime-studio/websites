@@ -14,7 +14,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:watch": "vitest",
-    "upload": "wrangler versions upload"
+    "upload": "pnpm run build && wrangler versions upload"
   },
   "dependencies": {
     "@astryxdesign/core": "catalog:",
