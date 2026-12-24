@@ -30,6 +30,7 @@ import { formatBytes } from "../lib/intl";
 import { exifAtom, fileAtom } from "../lib/photo-atoms";
 import { settingActionAtom, settingsAtom } from "../lib/settings";
 import { CollapsibleSection } from "./CollapsibleSection";
+import { CopySection } from "./CopySection";
 import { CropSection } from "./CropSection";
 import { FileIcon } from "./FileIcon";
 import { Histogram } from "./Histogram";
@@ -105,6 +106,7 @@ function SidebarContent({ fileItem }: { fileItem: FileItem }) {
       <RetouchSection />
       <OverlaysSection />
       <PresetsSection />
+      <CopySection />
       <ModuleSections />
       <HistorySection />
       <CameraSection fileItem={fileItem} />

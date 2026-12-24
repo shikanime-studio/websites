@@ -46,10 +46,15 @@ export const galleryViewAtom = make((get) =>
   }),
 );
 
+/** The file on screen, once the folder has been read. */
+export const selectedItemAtom = make((get): FileItem | null => {
+  const view = get(galleryViewAtom);
+  return isSuccess(view) ? view.value.selectedFile : null;
+});
+
 /** The drawing of the selected photo, once there is one. */
 export const selectedDrawingAtom = make((get): Drawing | null => {
-  const view = get(galleryViewAtom);
-  const item = isSuccess(view) ? view.value.selectedFile : null;
+  const item = get(selectedItemAtom);
   if (!item?.mimeType?.startsWith("image/")) return null;
   return getOrElse(get(drawingAtom(item)), () => null);
 });
