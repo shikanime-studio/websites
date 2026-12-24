@@ -122,7 +122,7 @@ function ProfileSettingsPage() {
 
       <Card padding={0} className="overflow-hidden">
         <div className="flex items-start gap-4 px-5 py-4">
-          <span className="bg-accent/10 text-accent mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full">
+          <span className="bg-accent-bg/10 text-accent mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full">
             <Mail size={16} aria-hidden />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">

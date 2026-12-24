@@ -8,7 +8,7 @@ function NotFoundPage() {
   return (
     <div className="relative flex min-h-[70vh] items-center justify-center overflow-hidden">
       {/* Decorative Background Elements */}
-      <div className="bg-accent/10 absolute top-20 left-10 h-20 w-20 animate-pulse rounded-full blur-xl" />
+      <div className="bg-accent-bg/10 absolute top-20 left-10 h-20 w-20 animate-pulse rounded-full blur-xl" />
       <div className="bg-secondary/20 absolute right-10 bottom-20 h-32 w-32 rounded-full blur-xl" />
 
       <div className="z-10 container mx-auto px-4">
@@ -41,7 +41,7 @@ function NotFoundPage() {
             <div className="flex flex-col justify-center gap-4 pt-4 sm:flex-row lg:justify-start">
               <Link
                 to="/"
-                className="bg-accent text-on-accent inline-flex items-center rounded-full px-8 font-bold text-on-accent shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                className="bg-accent-bg text-on-accent inline-flex items-center rounded-full px-8 font-bold text-on-accent shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
               >
                 Take Me Home
               </Link>

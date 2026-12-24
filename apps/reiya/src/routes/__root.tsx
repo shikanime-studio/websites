@@ -1,7 +1,7 @@
 import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
 import { ToastViewport } from "@astryxdesign/core/Toast";
-import { neutralTheme } from "@astryxdesign/theme-neutral/built";
 import { RegistryProvider } from "@effect/atom-react";
+import { studioTheme } from "@shikanime-studio/design/theme";
 import {
   createRootRoute,
   HeadContent,
@@ -31,7 +31,7 @@ export const Route = createRootRoute({
       },
       {
         name: "theme-color",
-        content: "#faf6f0",
+        content: "#f5f5f5",
       },
     ],
     links: [
@@ -74,7 +74,7 @@ export const Route = createRootRoute({
 function RootComponent() {
   return (
     <RegistryProvider>
-      <AstryxTheme theme={neutralTheme} mode="system">
+      <AstryxTheme theme={studioTheme} mode="system">
         <ToastViewport position="bottomEnd" maxVisible={4} />
         <RootLayout />
       </AstryxTheme>
@@ -84,7 +84,7 @@ function RootComponent() {
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html data-astryx-theme="neutral" lang="en">
+    <html data-astryx-theme="studio" lang="en">
       <head>
         <HeadContent />
       </head>

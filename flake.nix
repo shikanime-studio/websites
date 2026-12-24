@@ -123,6 +123,10 @@
               "apps/*/node_modules/*"
               "packages/*/dist/*"
               "packages/*/node_modules/*"
+              "packages/design/src/theme/studio.css"
+              "packages/design/src/theme/studio.d.ts"
+              "packages/design/src/theme/studio.js"
+              "packages/design/src/theme/studio.variants.d.ts"
               "pnpm-lock.yaml"
             ];
           };

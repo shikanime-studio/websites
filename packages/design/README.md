@@ -1,30 +1,34 @@
 # @shikanime-studio/design
 
-The shared design layer for the studio's product apps — accounts, hikari,
-reiya and fade. `links` and `www` are deliberately out of scope.
+The look of [shikanime.studio](https://shikanime.studio), as a theme for
+[Astryx](https://github.com/facebook/astryx) and a few page parts, shared by
+accounts, fade, hikari, reiya and transfert. The site itself (`www`) sets the
+look: a test here fails when the theme's ground, orange or font drift from it.
 
 ## What is shared
 
-| Layer      | File                       | Owns                                                                    |
-| ---------- | -------------------------- | ----------------------------------------------------------------------- |
-| Foundation | `src/styles.css`           | Astryx imports, Tailwind bridge, type ramp, page shell, header, footer  |
-| Tokens     | `src/styles.css` (`:root`) | `--studio-*` canvas, ink, accent, radius, header height, page measure   |
-| Header     | `StudioHeader.tsx`         | The 64px band: brand → links → center → actions, plus a compact variant |
-| Footer     | `StudioFooter.tsx`         | Mark, destination links, note                                           |
-| Page       | `PageShell.tsx`            | The page column and its vertical rhythm                                 |
+| Layer  | File                  | Owns                                                                     |
+| ------ | --------------------- | ------------------------------------------------------------------------ |
+| Theme  | `src/theme/studio.ts` | Colours, type, corners and outlines, given to Astryx via `defineTheme`   |
+| Styles | `src/styles.css`      | Layer order, Astryx, the built theme, Tailwind, page shell, header, foot |
+| Header | `StudioHeader.tsx`    | The 64px band: brand → links → center → actions, plus a compact variant  |
+| Footer | `StudioFooter.tsx`    | Mark, destination links, note                                            |
+| Page   | `PageShell.tsx`       | The page column and its vertical rhythm                                  |
+| Logo   | `StudioMark.tsx`      | The studio's cubes on orange                                             |
 
-## What an app owns
-
-Only its brand hue and its own actions:
+## In an app
 
 ```css
 @import "@shikanime-studio/design/styles.css";
+```
 
-:root {
-  /* Hikari's accent, rendered through the shared roles. */
-  --studio-accent: light-dark(#ff6433, #ff7a4d);
-  --studio-on-accent: #241c18;
-}
+```tsx
+import { studioTheme } from "@shikanime-studio/design/theme";
+
+<html lang="en" data-astryx-theme="studio">
+  …
+</html>;
+<Theme theme={studioTheme}>…</Theme>;
 ```
 
 ```tsx
@@ -53,10 +57,15 @@ client-only editor or a server-rendered app.
 
 ## Rules
 
+- Astryx's design system stays whole. The look goes in through `defineTheme`,
+  never through CSS aimed at the inside of a component, and never through
+  Astryx's private `--_*` variables.
+- After a change to `src/theme/studio.ts`, run `pnpm build:theme`. The built
+  files beside it are committed, and `pnpm check` fails when they are stale.
+- One look for every app. An app has no colours, corners or fonts of its own:
+  it uses the theme's tokens, and keeps only its logo and its content.
+- `bg-accent-bg` is the orange to fill with, `text-accent` the darker one to
+  write with. The orange itself is too light for text.
 - No Tailwind utility classes in this package. Tailwind does not scan
   `node_modules`, so the shared components use the CSS classes defined in
   `styles.css`; apps may still use utilities in their own files.
-- One accent per app, same role. Meaning comes from `--studio-accent`,
-  never from a hard-coded hex in a component.
-- Layout changes belong here. If two apps need the same tweak, it belongs
-  in this package rather than in both apps.

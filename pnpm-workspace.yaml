@@ -178,6 +178,7 @@ trustPolicyExclude:
   - undici-types@6.21.0
   - semver@6.3.1
 catalog:
+  "@astryxdesign/cli": 0.5.2
   "@astryxdesign/core": ^0.5.2
   "@effect/atom-react": 4.1.2
   "@effect/platform-browser": 4.1.2

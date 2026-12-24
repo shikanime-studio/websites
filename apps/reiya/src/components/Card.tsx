@@ -168,7 +168,7 @@ export function CardStatus({ status }: CardStatusProps) {
   if (status !== "OPEN") return null;
 
   return (
-    <div className="bg-accent text-on-accent absolute top-3 left-3 z-20 rounded-md px-2 py-1 text-xs font-bold tracking-wide uppercase">
+    <div className="bg-accent-bg text-on-accent absolute top-3 left-3 z-20 rounded-md px-2 py-1 text-xs font-bold tracking-wide uppercase">
       Open
     </div>
   );

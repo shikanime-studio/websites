@@ -24,10 +24,8 @@
   },
   "dependencies": {
     "@astryxdesign/core": "catalog:",
-    "@astryxdesign/theme-neutral": "catalog:",
     "@cloudflare/vite-plugin": "catalog:build",
     "@effect/atom-react": "catalog:",
-    "@fontsource-variable/bricolage-grotesque": "catalog:runtime",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/preview": "workspace:*",
     "@stylexjs/stylex": "catalog:",

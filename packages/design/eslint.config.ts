@@ -12,7 +12,13 @@ export default antfu(
     },
   },
   {
-    ignores: ["node_modules/**"],
+    ignores: [
+      "node_modules/**",
+      // Built by `astryx theme build`.
+      "src/theme/studio.css",
+      "src/theme/studio.js",
+      "src/theme/studio*.d.ts",
+    ],
   },
   {
     files: ["**/*.css", "**/*.json"],

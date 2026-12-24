@@ -10,3 +10,4 @@ export {
   type StudioHeaderLink,
   type StudioHeaderProps,
 } from "./components/StudioHeader";
+export { StudioMark } from "./components/StudioMark";

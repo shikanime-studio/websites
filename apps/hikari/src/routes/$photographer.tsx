@@ -58,7 +58,7 @@ function PhotographerProfilePage() {
             src={profile.image}
           />
         ) : (
-          <span className="bg-accent text-on-accent flex size-20 items-center justify-center rounded-full text-2xl font-black">
+          <span className="bg-accent-bg text-on-accent flex size-20 items-center justify-center rounded-full text-2xl font-black">
             {profile.name.slice(0, 1).toUpperCase()}
           </span>
         )}

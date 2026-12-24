@@ -5,21 +5,33 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./theme": {
+      "types": "./src/theme/studio.d.ts",
+      "default": "./src/theme/studio.js"
+    },
     "./styles.css": "./src/styles.css"
   },
   "scripts": {
-    "check": "tsc -p tsconfig.json --noEmit",
+    "build:theme": "astryx theme build src/theme/studio.ts --icons-specifier @astryxdesign/theme-neutral/built",
+    "check": "tsc -p tsconfig.json --noEmit && pnpm build:theme --check",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "catalog:runtime"
+    "@astryxdesign/core": "catalog:",
+    "@astryxdesign/theme-neutral": "catalog:",
+    "@fontsource-variable/inter": "catalog:runtime"
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",
+    "@astryxdesign/cli": "catalog:",
+    "@types/node": "catalog:types",
     "@types/react": "catalog:types",
     "eslint": "catalog:lint",
-    "typescript": "catalog:types"
+    "fast-check": "catalog:test",
+    "typescript": "catalog:types",
+    "vitest": "catalog:test"
   },
   "peerDependencies": {
     "react": "^19.0.0"

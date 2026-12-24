@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import { StudioMark } from "@shikanime-studio/design";
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { CircleUserRound, LogOut, ShieldCheck } from "lucide-react";
 import { authClient } from "../lib/auth-client";
@@ -49,9 +50,7 @@ export function AccountCenterLayout() {
                 to="/"
                 className="flex w-fit items-center gap-2.5 transition-opacity hover:opacity-80"
               >
-                <span className="bg-accent text-on-accent flex size-7 items-center justify-center rounded-lg text-xs font-black">
-                  S
-                </span>
+                <StudioMark size={28} />
                 <span className="text-sm font-semibold tracking-tight">
                   Shikanime Studio
                 </span>

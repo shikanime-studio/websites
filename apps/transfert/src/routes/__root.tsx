@@ -1,9 +1,9 @@
 import { Heading } from "@astryxdesign/core/Heading";
 import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
 import { ToastViewport } from "@astryxdesign/core/Toast";
-import { neutralTheme } from "@astryxdesign/theme-neutral/built";
 import { RegistryProvider } from "@effect/atom-react";
-import { StudioFooter } from "@shikanime-studio/design";
+import { StudioFooter, StudioMark } from "@shikanime-studio/design";
+import { studioTheme } from "@shikanime-studio/design/theme";
 import {
   createRootRoute,
   HeadContent,
@@ -22,7 +22,7 @@ export const Route = createRootRoute({
         name: "description",
         content: "Send files that expire. No accounts.",
       },
-      { name: "theme-color", content: "#faf6f0" },
+      { name: "theme-color", content: "#f5f5f5" },
     ],
     links: [{ rel: "stylesheet", href: appCss }],
   }),
@@ -35,7 +35,7 @@ function NotFound() {
   return (
     <div className="mx-auto flex w-full max-w-md flex-col px-4 py-24">
       <div className="flex flex-col items-center gap-4 text-center">
-        <span className="bg-accent/10 text-accent flex size-12 items-center justify-center rounded-full text-sm font-black">
+        <span className="bg-accent-bg/10 text-accent flex size-12 items-center justify-center rounded-full text-sm font-black">
           ?
         </span>
         <Heading level={1} type="display-3" className="font-display">
@@ -49,7 +49,7 @@ function NotFound() {
 function RootComponent() {
   return (
     <RegistryProvider>
-      <AstryxTheme theme={neutralTheme} mode="system">
+      <AstryxTheme theme={studioTheme} mode="system">
         <ToastViewport position="bottomEnd" maxVisible={4} />
         <div className="flex min-h-screen flex-col">
           <main className="grow">
@@ -59,11 +59,7 @@ function RootComponent() {
             brand={{
               name: "Shikanime Studio",
               href: "https://shikanime.studio",
-              mark: (
-                <span className="bg-accent text-on-accent flex size-6 items-center justify-center rounded-md text-[10px] font-black">
-                  S
-                </span>
-              ),
+              mark: <StudioMark size={24} />,
             }}
             links={[
               {
@@ -82,7 +78,7 @@ function RootComponent() {
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-astryx-theme="neutral">
+    <html lang="en" data-astryx-theme="studio">
       <head>
         <HeadContent />
       </head>

@@ -149,7 +149,7 @@ function SecuritySettingsPage() {
       <Suspense fallback={<Card className="h-40 animate-pulse" padding={0} />}>
         <Card padding={0} className="overflow-hidden">
           <div className="flex items-start gap-4 px-5 py-5">
-            <span className="bg-accent/10 text-accent mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full">
+            <span className="bg-accent-bg/10 text-accent mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full">
               <MonitorSmartphone size={18} aria-hidden />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -211,7 +211,7 @@ function SecuritySettingsPage() {
 
         <Card padding={0} className="overflow-hidden">
           <div className="flex items-start gap-4 px-5 py-5">
-            <span className="bg-accent/10 text-accent mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full">
+            <span className="bg-accent-bg/10 text-accent mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full">
               <SquareArrowOutUpRight size={18} aria-hidden />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-3">
@@ -287,7 +287,7 @@ function SecuritySettingsPage() {
 
         <Card padding={0} className="overflow-hidden">
           <div className="flex items-start gap-4 px-5 py-5">
-            <span className="bg-accent/10 text-accent mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full">
+            <span className="bg-accent-bg/10 text-accent mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full">
               <KeyRound size={18} aria-hidden />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-2">

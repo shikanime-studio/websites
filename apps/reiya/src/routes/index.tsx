@@ -41,7 +41,7 @@ function HomePage() {
         <section>
           <div className="mx-auto flex max-w-2xl flex-col gap-7">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="bg-accent text-on-accent inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold">
+              <span className="bg-accent-bg text-on-accent inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold">
                 Beta
               </span>
               <span className="border-border text-secondary inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium">
@@ -69,7 +69,7 @@ function HomePage() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 to="/explore"
-                className="bg-accent text-on-accent inline-flex h-11 items-center rounded-full px-6 text-sm font-semibold transition-opacity hover:opacity-90"
+                className="bg-accent-bg text-on-accent inline-flex h-11 items-center rounded-full px-6 text-sm font-semibold transition-opacity hover:opacity-90"
               >
                 Explore
               </Link>
@@ -245,7 +245,7 @@ function HomePage() {
             <div className="flex flex-col gap-3 sm:flex-row">
               <Link
                 to="/explore"
-                className="bg-accent text-on-accent inline-flex h-11 items-center rounded-full px-6 text-sm font-semibold transition-opacity hover:opacity-90"
+                className="bg-accent-bg text-on-accent inline-flex h-11 items-center rounded-full px-6 text-sm font-semibold transition-opacity hover:opacity-90"
               >
                 Go to Explore
               </Link>
