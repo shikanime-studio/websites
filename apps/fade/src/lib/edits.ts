@@ -285,6 +285,14 @@ export const setParam = (
     modules: withParam(layer.modules, module, param, value),
   }));
 
+/** Give an overlay these settings, in place of the ones it has. */
+export const setModules = (
+  edits: PhotoEdits,
+  layerId: string,
+  modules: ModuleSettings,
+): PhotoEdits =>
+  updateLayer(edits, layerId, (layer) => ({ ...layer, modules }));
+
 export const patchLayer = (
   edits: PhotoEdits,
   layerId: string,

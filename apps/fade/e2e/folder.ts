@@ -88,6 +88,10 @@ export async function press(
   key: "Home" | "End" | "ArrowLeft" | "ArrowRight",
   times = 1,
 ) {
+  // The edits of a photo that was just selected may still be loading.
+  await expect(
+    page.getByRole("group", { name: "Adjustments" }),
+  ).toHaveAttribute("aria-busy", "false");
   const thumb = slider(page, name);
   await thumb.focus();
   for (let i = 0; i < times; i++) await thumb.press(key);

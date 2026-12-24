@@ -17,6 +17,8 @@ export interface ParamSpec {
   readonly min: number;
   readonly max: number;
   readonly step: number;
+  /** Parameters of one group are shown together, one group at a time. */
+  readonly group?: string;
 }
 
 export type Params = Readonly<Record<string, ParamSpec>>;

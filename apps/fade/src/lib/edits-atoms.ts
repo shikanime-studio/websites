@@ -1,3 +1,4 @@
+import type { ModuleSettings } from "@shikanime-studio/images";
 import type {
   Layer,
   LayerPatch,
@@ -14,6 +15,7 @@ import {
   patchLayer,
   removeLayer,
   restore,
+  setModules,
   setParam,
   switchFork,
   systemStamp,
@@ -53,6 +55,7 @@ export type EditAction =
       readonly param: string;
       readonly value: number;
     }
+  | { readonly _tag: "applyModules"; readonly modules: ModuleSettings }
   | {
       readonly _tag: "patchLayer";
       readonly id: string;
@@ -80,6 +83,8 @@ function reduce(
         action.param,
         action.value,
       );
+    case "applyModules":
+      return setModules(edits, layer.id, action.modules);
     case "patchLayer":
       return patchLayer(edits, action.id, action.patch);
     case "addLayer":

@@ -29,6 +29,7 @@ export const SettingsSchema = Schema.Struct({
   filmstripCollapsed: Flag,
   sidebarSectionCollapsedInfo: Flag,
   sidebarSectionCollapsedOverlays: Flag,
+  sidebarSectionCollapsedPresets: Flag,
   sidebarSectionCollapsedHistory: Flag,
   sidebarSectionCollapsedCamera: Flag,
   sidebarSectionCollapsedGroupedFiles: Flag,

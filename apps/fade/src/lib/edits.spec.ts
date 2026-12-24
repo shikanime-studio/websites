@@ -16,6 +16,7 @@ import {
   PhotoEditsSchema,
   removeLayer,
   restore,
+  setModules,
   setParam,
   switchFork,
   visibleOverlays,
@@ -62,6 +63,11 @@ const step = fc.oneof(
     pick,
   }),
   fc.record({
+    kind: fc.constant("preset"),
+    modules: fc.constantFrom({}, { light: { exposure: 1 } }),
+    pick,
+  }),
+  fc.record({
     kind: fc.constantFrom("remove", "commit", "restore", "fork", "switch"),
     pick,
   }),
@@ -83,6 +89,8 @@ function perform(edits: PhotoEdits, action: Step, stamp: Stamp): PhotoEdits {
       return addLayer(edits, action.shape, stamp);
     case "patch":
       return patchLayer(edits, at(edits.draft, action.pick).id, action.patch);
+    case "preset":
+      return setModules(edits, at(edits.draft, action.pick).id, action.modules);
     case "remove":
       return removeLayer(edits, at(edits.draft, action.pick).id);
     case "commit":
