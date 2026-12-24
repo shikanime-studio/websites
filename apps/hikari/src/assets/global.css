@@ -26,8 +26,8 @@
 
   /* The site's own second and third colours. */
   --hk-candy-lilac: var(--color-background-purple);
-  --hk-candy-sky: #58c7f3;
-  --hk-signal: #ffd200;
+  --hk-candy-sky: var(--studio-sky);
+  --hk-signal: var(--studio-sun);
   --hk-signal-ink: light-dark(#4a3a00, #ffe9a3);
 
   --hk-success: var(--color-success);

@@ -14,6 +14,8 @@ function siteColor(name: string): string | undefined {
   return new RegExp(`--color-${name}: (#[0-9a-f]{6});`).exec(site)?.[1];
 }
 
+const styles = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+
 const mode = fc.constantFrom("light" as const, "dark" as const);
 
 type Tokens = ReturnType<typeof resolveThemeTokens>;
@@ -52,6 +54,11 @@ describe("studio theme", () => {
     const font = /"[^"]+"/.exec(site.slice(site.indexOf("--font-sans")))?.[0];
     expect(light["--font-family-body"].startsWith(font ?? "?")).toBe(true);
     expect(light["--font-family-heading"].startsWith(font ?? "?")).toBe(true);
+  });
+
+  it("takes its second and third colours from the site", () => {
+    expect(styles).toContain(`--studio-sky: ${siteColor("secondary")};`);
+    expect(styles).toContain(`--studio-sun: ${siteColor("accent")};`);
   });
 
   it("has square corners, but for what is round by nature", async () => {

@@ -56,6 +56,10 @@
   --studio-radius-pill: var(--radius-element);
   --studio-radius-control: var(--radius-element);
 
+  /* The site's second and third colours, to fill with under black text. */
+  --studio-sky: #58c7f3;
+  --studio-sun: #ffd200;
+
   /* One page measure and one reading measure. */
   --studio-page: 72rem;
   --studio-measure: 68ch;
