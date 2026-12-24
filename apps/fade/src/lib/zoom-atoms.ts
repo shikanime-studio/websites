@@ -1,0 +1,87 @@
+import type { Size } from "@shikanime-studio/images";
+import type { FileItem } from "./fs";
+import type { Stage, Zoom, ZoomAction } from "./zoom";
+import { Effect, Stream } from "effect";
+import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
+import { editedSizeAtom } from "./crop-atoms";
+import { shownEditsAtom } from "./edits-atoms";
+import { openPhotoAtom, windowLongEdge } from "./photo-atoms";
+import { engineRuntime } from "./photo-engine";
+import { fitScale, placeOf, reduceZoom, viewOf } from "./zoom";
+
+/** The space the photo is shown in, in pixels of the screen. */
+export const viewportAtom = make<(Size & { readonly ratio: number }) | null>(
+  null,
+);
+
+const stageAtom = make((get): Stage | null => {
+  const size = get(editedSizeAtom);
+  const viewport = get(viewportAtom);
+  if (!size || !viewport?.width || !viewport.height) return null;
+  return { size, viewport, ratio: viewport.ratio };
+});
+
+/** Kept from photo to photo, to compare the same spot in each. */
+const chosenZoomAtom = keepAlive(make<Zoom | null>(null));
+
+export const zoomActionAtom = writable(
+  () => null,
+  (ctx, action: ZoomAction) => {
+    const stage = ctx.get(stageAtom);
+    if (!stage) return;
+    ctx.set(
+      chosenZoomAtom,
+      reduceZoom(ctx.get(chosenZoomAtom), action, stage),
+    );
+  },
+);
+
+/** How large the photo is on screen: 1 is full size. */
+export const shownScaleAtom = make((get) => {
+  const stage = get(stageAtom);
+  return stage && (get(chosenZoomAtom)?.scale ?? fitScale(stage));
+});
+
+/** Where the photo lies when zoomed in, and what of it to draw. */
+export const closeUpAtom = make((get) => {
+  const zoom = get(chosenZoomAtom);
+  const stage = get(stageAtom);
+  // Another photo may fit where the last one did not.
+  if (!zoom || !stage || zoom.scale <= fitScale(stage)) return null;
+  const place = placeOf(zoom, stage);
+  return {
+    ...{ place, scale: zoom.scale, ratio: stage.ratio },
+    view: viewOf(place, zoom.scale, stage.viewport),
+  };
+});
+
+/**
+ * What is in view of a photo that is zoomed in, as sharp as the screen can
+ * show it. It follows the photo as a whole, which shows until this is there.
+ */
+export const closeUpFrameAtom = family((item: FileItem) =>
+  engineRuntime.atom((get) =>
+    Effect.gen(function* () {
+      const { photo, key } = yield* get.result(openPhotoAtom(item));
+      const wanted = make((read) => {
+        const shown = read(shownEditsAtom);
+        const closeUp = read(closeUpAtom);
+        if (!closeUp || shown?.key !== key) return null;
+        return {
+          overlays: shown.overlays,
+          options: { longEdge: windowLongEdge(), view: closeUp.view },
+        };
+      });
+      return get.stream(wanted).pipe(
+        Stream.filter((drawing) => drawing !== null),
+        Stream.changes,
+        photo.frames,
+      );
+    }).pipe(
+      Stream.unwrap,
+      Stream.tapError((error) =>
+        Effect.logError("Could not draw the photo up close:", error),
+      ),
+    ),
+  ),
+);

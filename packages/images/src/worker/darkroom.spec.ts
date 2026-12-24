@@ -20,7 +20,11 @@ const source = {
   ]),
 };
 const options = { longEdge: 10 };
-const frame = { bitmap: {} as ImageBitmap, histogram: null };
+const size = { width: 1, height: 1 };
+const frame = {
+  bitmap: {} as ImageBitmap,
+  ...{ histogram: null, whole: size, area: { left: 0, top: 0, ...size } },
+};
 
 beforeEach(() => {
   vi.stubGlobal("createImageBitmap", async (blob: Blob) => blob);

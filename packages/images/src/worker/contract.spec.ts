@@ -47,7 +47,16 @@ const payloads: {
   render: fc.record({
     photo: text,
     overlays: fc.array(overlay, { maxLength: 3 }),
-    options: fc.record({ longEdge: number, histogram: fc.boolean() }),
+    options: fc.record({
+      ...{ longEdge: number, histogram: fc.boolean() },
+      view: fc.option(
+        fc.record({
+          ...{ scale: number, left: number, top: number },
+          ...{ width: number, height: number },
+        }),
+        { nil: undefined },
+      ),
+    }),
   }),
   export: fc.record({
     photo: text,

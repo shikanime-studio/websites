@@ -10,6 +10,9 @@ export const CommandSchema = Schema.Literals([
   "navigatePrevious",
   "selectFirst",
   "selectLast",
+  "zoomIn",
+  "zoomOut",
+  "toggleZoom",
 ]);
 export type Command = typeof CommandSchema.Type;
 
@@ -19,6 +22,9 @@ export const DEFAULT_KEYMAP: Readonly<Record<Command, string>> = {
   navigatePrevious: "ArrowLeft",
   selectFirst: "Home",
   selectLast: "End",
+  zoomIn: "+",
+  zoomOut: "-",
+  toggleZoom: "z",
 };
 
 const Flag = Schema.optional(Schema.Boolean);
@@ -52,6 +58,9 @@ const KeymapSchema = Schema.Struct({
   navigatePrevious: Key,
   selectFirst: Key,
   selectLast: Key,
+  zoomIn: Key,
+  zoomOut: Key,
+  toggleZoom: Key,
 });
 
 const SETTINGS_KEY = "fade-settings";

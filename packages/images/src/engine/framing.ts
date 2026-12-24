@@ -50,12 +50,18 @@ export const FramingSchema = d.struct({
   y: d.vec2f,
   center: d.vec2f,
   photo: d.vec2f,
+  /** Where what is drawn starts in the frame, and how much of it that is. */
+  part: d.vec4f,
 });
+
+/** All of the frame. */
+const Everything = { left: 0, top: 0, width: 1, height: 1 };
 
 export const toShaderFraming = (
   { x, y, center, size }: Framing,
   photo: Size,
   drawnWidth: number,
+  part = Everything,
 ): d.Infer<typeof FramingSchema> => {
   const scale = drawnWidth / size.width;
   return {
@@ -63,6 +69,7 @@ export const toShaderFraming = (
     y: d.vec2f(...y),
     center: d.vec2f(...center),
     photo: d.vec2f(photo.width, photo.height).mul(scale),
+    part: d.vec4f(part.left, part.top, part.width, part.height),
   };
 };
 
@@ -76,7 +83,7 @@ export const placeIn = (
   const turned = d.vec2f(std.dot(framing.x, from), std.dot(framing.y, from));
   return PointSchema({
     uv: turned.add(framing.center),
-    inFrame: uv,
+    inFrame: framing.part.xy.add(uv.mul(framing.part.zw)),
     size: framing.photo,
   });
 };

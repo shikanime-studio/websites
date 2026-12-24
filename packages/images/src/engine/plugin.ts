@@ -79,6 +79,10 @@ export interface PassInput<P extends Params> {
   readonly height: number;
   /** The size of the whole photo at this scale, also when it is cropped. */
   readonly photo: Size;
+  /** The size of the whole frame at this scale, also when a part is drawn. */
+  readonly frame: Size;
+  /** Where in the frame the drawing starts. */
+  readonly origin: { readonly x: number; readonly y: number };
   /** Pixels drawn for each pixel of the photo, along a side. */
   readonly scale: number;
   readonly params: ParamValues<P>;
@@ -88,6 +92,14 @@ export interface PassInput<P extends Params> {
 export interface PassPlugin<P extends Params = Params>
   extends PluginBase<P> {
   readonly kind: "pass";
+  /**
+   * How far from a pixel, in pixels of the drawing, its color may depend on
+   * others. When a part of the photo is drawn, that much around it is too.
+   * Without this, all of the photo is.
+   */
+  readonly reach?: (
+    drawn: Pick<PassInput<P>, "params" | "photo" | "scale">,
+  ) => Size;
   /** Called once per device, the first time the effect is used. */
   readonly create: (root: TgpuRoot) => (pass: PassInput<P>) => void;
 }

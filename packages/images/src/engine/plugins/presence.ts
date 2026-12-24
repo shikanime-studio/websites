@@ -1,4 +1,5 @@
 import type { TgpuRoot } from "typegpu";
+import type { Size } from "../framing";
 import tgpu, { common, d, std } from "typegpu";
 import { luma } from "../color-math";
 import { definePassPlugin, WorkingFormat } from "../plugin";
@@ -73,6 +74,8 @@ const Settings = d.struct({
   /** Pixels of the drawing in a cell, and cells in the map. */
   cell: d.f32,
   map: d.vec2f,
+  /** Where the first cell starts, at or before the first pixel. */
+  first: d.vec2f,
 });
 
 const layout = tgpu.bindGroupLayout({
@@ -89,7 +92,10 @@ export const shrink = tgpu.fragmentFn({ in: pixelIn, out: d.vec4f })(
   ({ position }) => {
     "use gpu";
     const cell = layout.$.settings.cell;
-    const start = std.floor(position.xy).mul(cell);
+    const start = std
+      .floor(position.xy)
+      .mul(cell)
+      .add(layout.$.settings.first);
     const last = d.vec2f(std.textureDimensions(layout.$.source)).sub(1);
     let sum = d.vec4f(0);
     for (let y = 0; y < Samples; y++) {
@@ -97,7 +103,7 @@ export const shrink = tgpu.fragmentFn({ in: pixelIn, out: d.vec4f })(
         const at = start.add(
           d.vec2f(d.f32(x) + 0.5, d.f32(y) + 0.5).mul(cell / Samples),
         );
-        const pixel = d.vec2u(std.min(at, last));
+        const pixel = d.vec2u(std.clamp(at, d.vec2f(0), last));
         sum = sum.add(
           statsOf(std.textureLoad(layout.$.source, pixel, 0).xyz),
         );
@@ -145,7 +151,9 @@ export const finish = tgpu.fragmentFn({ in: pixelIn, out: d.vec4f })(
       d.vec2u(position.xy),
       0,
     );
-    const at = position.xy.div(settings.map.mul(settings.cell));
+    const at = position.xy
+      .sub(settings.first)
+      .div(settings.map.mul(settings.cell));
     const around = std.textureSampleLevel(
       mapLayout.$.map,
       mapLayout.$.linear,
@@ -192,6 +200,10 @@ function createStage(root: TgpuRoot) {
   };
 }
 
+/** Pixels in a cell. By the photo, so that a crop or an export looks alike. */
+const cellOf = (photo: Size) =>
+  Math.max(1, Math.max(photo.width, photo.height) / MapSide);
+
 export const presence = definePassPlugin({
   id: "presence",
   label: "Presence",
@@ -199,18 +211,27 @@ export const presence = definePassPlugin({
     clarity: { label: "Clarity", default: 0, min: -1, max: 1, step: 0.01 },
     dehaze: { label: "Dehaze", default: 0, min: -1, max: 1, step: 0.01 },
   },
+  // The average of averages, and the cells in between.
+  reach: ({ photo }) => {
+    const reach = Math.ceil(cellOf(photo) * (2 * Reach + 2));
+    return { width: reach, height: reach };
+  },
   create: (root) => {
     const { linear, settings, pipelines, mapsOf } = createStage(root);
-    return ({ input, output, width, height, photo, params }) => {
-      // By the size of the photo, so that a crop or an export looks the same.
-      const longest = Math.max(photo.width, photo.height);
-      const cell = Math.max(1, longest / MapSide);
-      const size = [Math.ceil(width / cell), Math.ceil(height / cell)] as const;
+    return ({ input, output, width, height, photo, origin, params }) => {
+      const cell = cellOf(photo);
+      // Cells stay where they are in the frame, whichever part is drawn.
+      const [left, top] = [origin.x % cell, origin.y % cell];
+      const size = [
+        Math.ceil((left + width) / cell),
+        Math.ceil((top + height) / cell),
+      ] as const;
       const [one, other] = mapsOf(size);
       settings.write({
         strength: d.vec2f(params.clarity, params.dehaze),
         cell,
         map: d.vec2f(...size),
+        first: d.vec2f(-left, -top),
       });
       const group = root.createBindGroup(layout, {
         settings,

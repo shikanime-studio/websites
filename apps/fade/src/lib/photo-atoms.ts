@@ -51,25 +51,32 @@ export interface Drawing {
 }
 
 /** Enough pixels to fill the window, and no more. */
-const windowLongEdge = () =>
+export const windowLongEdge = () =>
   Math.ceil(
     Math.max(window.innerWidth, window.innerHeight) * window.devicePixelRatio,
   );
 
+/** A photo on the GPU, for as long as something shows it. */
+export const openPhotoAtom = family((item: FileItem) =>
+  engineRuntime.atom(
+    Effect.gen(function* () {
+      const file = yield* Effect.tryPromise(() => item.handle.getFile());
+      const engine = yield* PhotoEngine;
+      const photo = yield* engine.open({ file, mimeType: item.mimeType });
+      return { photo, key: photoKey(file) };
+    }),
+  ),
+);
+
 /**
- * A photo drawn with its edits, again after each of them. It is open for as
- * long as something shows it. Fails when it cannot be drawn, such as without
+ * A photo drawn with its edits, again after each of them. Fails when it cannot be drawn, such as without
  * WebGPU, or in a format the browser cannot decode.
  */
 export const drawingAtom = family((item: FileItem) =>
   engineRuntime.atom((get) =>
     Effect.gen(function* () {
-      const file = yield* Effect.tryPromise(() => item.handle.getFile());
-      const engine = yield* PhotoEngine;
-      const { mimeType } = item;
-      const photo = yield* engine.open({ file, mimeType });
+      const { photo, key } = yield* get.result(openPhotoAtom(item));
       const { width, height, frames } = photo;
-      const key = photoKey(file);
       return get.stream(shownEditsAtom).pipe(
         // The edits of this photo, once they have loaded.
         Stream.filter((shown) => shown?.key === key),

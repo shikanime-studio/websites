@@ -131,6 +131,11 @@ export const pixelSort = definePassPlugin({
     high: { label: "To brightness", default: 0.8, min: 0, max: 1, step: 0.01 },
     vertical: { label: "Vertical", default: 0, min: 0, max: 1, step: 1 },
   },
+  // A run can start anywhere in the line, so all of the line is needed.
+  reach: ({ params }) =>
+    params.vertical >= 0.5
+      ? { width: 0, height: Infinity }
+      : { width: Infinity, height: 0 },
   create: (root) => {
     const pipeline = root.createComputePipeline({ compute: sortLine });
     const settings = root.createBuffer(Settings).$usage("uniform");
@@ -139,7 +144,7 @@ export const pixelSort = definePassPlugin({
     let capacity = 0;
     let cells = newCells(1);
 
-    return ({ input, output, width, height, params }) => {
+    return ({ input, output, width, height, frame, params }) => {
       if (capacity < width * height) {
         cells.destroy();
         capacity = width * height;
@@ -151,7 +156,10 @@ export const pixelSort = definePassPlugin({
       settings.write({
         lines,
         length,
-        longest: Math.max(1, Math.round(params.length * length)),
+        longest: Math.max(
+          1,
+          Math.round(params.length * (isVertical ? frame.height : frame.width)),
+        ),
         vertical: Number(isVertical),
         low: params.low,
         high: params.high,

@@ -1,5 +1,4 @@
 import type { TgpuRoot } from "typegpu";
-import type { Framing, Size } from "./framing";
 import type { Coverage, Overlay } from "./overlay";
 import type { ColorPlugin, Point, RenderPlugin, WorkingTexture } from "./plugin";
 import tgpu, { common, d, std } from "typegpu";
@@ -143,8 +142,8 @@ export function createDevelopStage(
 
   return {
     /** Tell the draws that follow which part of the photo they are of. */
-    setFraming(frame: Framing, photo: Size, drawnWidth: number) {
-      framing.write(toShaderFraming(frame, photo, drawnWidth));
+    setFraming(...args: Parameters<typeof toShaderFraming>) {
+      framing.write(toShaderFraming(...args));
     },
     /** Send a stack to the GPU; the draws that follow refer to it by index. */
     setOverlays(overlays: readonly Overlay[]) {

@@ -3,7 +3,7 @@ import type { Histogram } from "../engine";
 import { Schema, SchemaGetter } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { Transferable } from "effect/workers";
-import { ExportOptionsSchema, OverlaySchema } from "../engine";
+import { ExportOptionsSchema, OverlaySchema, ViewSchema } from "../engine";
 import {
   AlreadyOpen,
   CopyDamaged,
@@ -53,6 +53,8 @@ const photo = {
   mimeType: Schema.optional(Schema.String),
 };
 
+const sides = { width: Schema.Finite, height: Schema.Finite };
+
 const FieldValue = Schema.Union([Schema.Finite, Schema.String]);
 
 /** What drawing can fail with, once a photo is open. */
@@ -93,12 +95,15 @@ export class ImageRpcs extends RpcGroup.make(
       overlays: Schema.Array(OverlaySchema),
       options: Schema.Struct({
         longEdge: Schema.Finite,
+        view: Schema.optional(ViewSchema),
         histogram: Schema.optional(Schema.Boolean),
       }),
     },
     success: Schema.Struct({
       // A frame is moved to the page, not copied.
       bitmap: Transferable.schema(Bitmap, (bitmap) => [bitmap]),
+      area: Schema.Struct({ ...sides, left: Schema.Finite, top: Schema.Finite }),
+      whole: Schema.Struct(sides),
       histogram: Schema.NullOr(Levels),
     }),
     error: DrawError,

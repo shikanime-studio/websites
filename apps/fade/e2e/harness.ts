@@ -1,4 +1,4 @@
-import type { Overlay } from "@shikanime-studio/images";
+import type { Overlay, View } from "@shikanime-studio/images";
 import { ModelTagId } from "@shikanime-studio/images";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { Effect, Exit, Layer, Schedule, Scope } from "effect";
@@ -18,13 +18,18 @@ const pixelsOf = (bitmap: ImageBitmap) => {
 };
 
 /** The pixels of a photo through each stack, or `null` without WebGPU. */
-export const draw = (file: File, mimeType: string, stacks: Overlay[][]) =>
+export const draw = (
+  file: File,
+  mimeType: string,
+  stacks: Overlay[][],
+  view?: View,
+) =>
   Effect.gen(function* () {
     const engine = yield* PhotoEngine;
     const photo = yield* engine.open({ file, mimeType });
     const frames = yield* Effect.forEach(stacks, (overlays) =>
       Effect.map(
-        photo.render({ overlays, options: { longEdge: 120 } }),
+        photo.render({ overlays, options: { longEdge: 120, view } }),
         ({ bitmap }) => pixelsOf(bitmap),
       ),
     );
