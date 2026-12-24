@@ -455,7 +455,8 @@ export const studioTheme = {
       "color-scheme": "light",
       "--color-text-primary": "var(--color-on-light)",
       "--color-icon-primary": "var(--color-on-light)",
-      "--color-accent": "var(--color-on-light)"
+      "--color-accent": "var(--color-on-light)",
+      "--color-on-accent": "#ffffff"
     }
   },
   icons: neutralIconRegistry,

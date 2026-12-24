@@ -70,6 +70,8 @@ export const studioTheme = defineTheme({
     "--radius-page": "0px",
     "--radius-chat": "0px",
   },
+  // On the orange of a front page, the accent turns black.
+  onLight: { tokens: { "--color-on-accent": "#ffffff" } },
   components: {
     button: {
       "variant:primary": { ...OUTLINE, fontWeight: "600" },
