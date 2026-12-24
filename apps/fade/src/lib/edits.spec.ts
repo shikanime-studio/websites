@@ -49,7 +49,7 @@ const move = fc
 const pick = fc.nat(20);
 const step = fc.oneof(
   { weight: 4, arbitrary: fc.record({ kind: fc.constant("move"), move, pick }) },
-  fc.record({ kind: fc.constant("add"), shape: fc.constantFrom("linear", "radial") }),
+  fc.record({ kind: fc.constant("add"), shape: fc.constantFrom("linear", "radial", "brush") }),
   fc.record({
     kind: fc.constant("patch"),
     patch: fc.record(

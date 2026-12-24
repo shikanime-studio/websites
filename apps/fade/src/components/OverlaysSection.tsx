@@ -2,12 +2,15 @@ import type { Mask } from "@shikanime-studio/images";
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Switch } from "@astryxdesign/core/Switch";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { Blend, Circle, Eye, EyeOff, Layers, Trash2 } from "lucide-react";
+import { Text } from "@astryxdesign/core/Text";
+import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { Blend, Brush, Circle, Eye, EyeOff, Layers, Trash2 } from "lucide-react";
+import { brushAtom } from "../lib/brush-atoms";
 import { GlobalLayerId } from "../lib/edits";
 import {
   activeEditsAtom,
   editActionAtom,
+  isMaskShownAtom,
   selectedLayerAtom,
 } from "../lib/edits-atoms";
 import { CollapsibleSection } from "./CollapsibleSection";
@@ -74,7 +77,7 @@ export function OverlaysSection() {
             </li>
           ))}
         </ul>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             icon={<Blend className="h-4 w-4" />}
             label="Add linear"
@@ -88,6 +91,13 @@ export function OverlaysSection() {
             size="sm"
             variant="secondary"
             onClick={() => dispatch({ _tag: "addLayer", kind: "radial" })}
+          />
+          <Button
+            icon={<Brush className="h-4 w-4" />}
+            label="Add brush"
+            size="sm"
+            variant="secondary"
+            onClick={() => dispatch({ _tag: "addLayer", kind: "brush" })}
           />
         </div>
         <Slider
@@ -115,6 +125,39 @@ export function OverlaysSection() {
   );
 }
 
+/** How the next stroke over the photo paints. */
+function BrushControls() {
+  const [brush, setBrush] = useAtom(brushAtom);
+  return (
+    <>
+      <Slider
+        label="Brush size"
+        min={0.005}
+        max={0.3}
+        step={0.005}
+        value={brush.size}
+        onChange={(size) => setBrush({ ...brush, size })}
+      />
+      <Slider
+        label="Brush softness"
+        min={0}
+        max={1}
+        step={0.01}
+        value={brush.softness}
+        onChange={(softness) => setBrush({ ...brush, softness })}
+      />
+      <Switch
+        label="Erase"
+        value={brush.erase}
+        onChange={(erase) => setBrush({ ...brush, erase })}
+      />
+      <Text type="supporting" className="opacity-60">
+        Drag over the photo to paint. Hold Alt to erase.
+      </Text>
+    </>
+  );
+}
+
 function MaskControls({
   mask,
   onChange,
@@ -122,12 +165,14 @@ function MaskControls({
   mask: Mask;
   onChange: (mask: Mask) => void;
 }) {
+  const [isShown, setIsShown] = useAtom(isMaskShownAtom);
   if (mask.kind === "all") return null;
   const unit = { min: 0, max: 1, step: 0.01 };
 
   return (
     <>
-      {mask.kind === "linear" ? (
+      {mask.kind === "brush" && <BrushControls />}
+      {mask.kind === "linear" && (
         <>
           <Slider
             label="Angle"
@@ -144,7 +189,8 @@ function MaskControls({
             onChange={(position) => onChange({ ...mask, position })}
           />
         </>
-      ) : (
+      )}
+      {mask.kind === "radial" && (
         <>
           <Slider
             {...unit}
@@ -166,17 +212,20 @@ function MaskControls({
           />
         </>
       )}
+      {mask.kind !== "brush" && (
       <Slider
         {...unit}
         label="Softness"
         value={mask.softness}
         onChange={(softness) => onChange({ ...mask, softness })}
       />
+      )}
       <Switch
         label="Invert mask"
         value={mask.inverted}
         onChange={(inverted) => onChange({ ...mask, inverted })}
       />
+      <Switch label="Show mask" value={isShown} onChange={setIsShown} />
     </>
   );
 }

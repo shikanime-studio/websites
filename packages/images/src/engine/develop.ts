@@ -1,7 +1,9 @@
 import type { TgpuRoot } from "typegpu";
+import type { Size } from "./framing";
 import type { Coverage, Overlay } from "./overlay";
 import type { ColorPlugin, Point, RenderPlugin, WorkingTexture } from "./plugin";
 import tgpu, { common, d, std } from "typegpu";
+import { createBrushStage } from "./brush";
 import { FramingSchema, placeIn, toShaderFraming } from "./framing";
 import { coverageAt, CoverageSchema, toCoverage } from "./overlay";
 import { paramValues, WorkingFormat } from "./plugin";
@@ -39,6 +41,8 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     framing: { uniform: FramingSchema },
     overlays: { storage: d.arrayOf(OverlaySchema) },
     source: { texture: d.texture2d(d.f32) },
+    masks: { texture: d.texture2dArray(d.f32) },
+    linear: { sampler: "filtering" },
   });
   const compositeLayout = tgpu.bindGroupLayout({
     drawn: { texture: d.texture2d(d.f32) },
@@ -59,6 +63,19 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     return color;
   };
 
+  const coverage = (index: number, at: Point): number => {
+    "use gpu";
+    const mask = layout.$.overlays[index]!.coverage;
+    const painted = std.textureSampleLevel(
+      layout.$.masks,
+      layout.$.linear,
+      at.uv,
+      mask.layer,
+      0,
+    ).x;
+    return coverageAt(mask, at, painted);
+  };
+
   const develop = tgpu.fragmentFn({
     in: { uv: d.vec2f, position: d.builtin.position },
     out: d.vec4f,
@@ -75,7 +92,7 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
       const developed = applyModules(color, i, at);
       let amount = d.f32(1);
       if (layout.$.range.masked === 1) {
-        amount = coverageAt(layout.$.overlays[i]!.coverage, at);
+        amount = coverage(i, at);
       }
       color = std.mix(color, developed, amount);
     }
@@ -91,8 +108,22 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     const below = std.textureLoad(layout.$.source, pixel, 0);
     const drawn = std.textureLoad(compositeLayout.$.drawn, pixel, 0);
     const at = placeIn(layout.$.framing, uv);
-    const overlay = layout.$.overlays[layout.$.range.first]!;
-    return std.mix(below, drawn, coverageAt(overlay.coverage, at));
+    return std.mix(below, drawn, coverage(layout.$.range.first, at));
+  });
+
+  /** The image with a red veil over what a mask covers. */
+  const reveal = tgpu.fragmentFn({
+    in: { uv: d.vec2f, position: d.builtin.position },
+    out: d.vec4f,
+  })(({ uv, position }) => {
+    "use gpu";
+    const image = std.textureLoad(layout.$.source, d.vec2u(position.xy), 0);
+    const amount = coverage(
+      layout.$.range.first,
+      placeIn(layout.$.framing, uv),
+    );
+    const color = std.mix(image.xyz, d.vec3f(1, 0.1, 0.1), amount * 0.55);
+    return d.vec4f(color, image.w);
   });
 
   return {
@@ -102,6 +133,7 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     compositeLayout,
     develop,
     composite,
+    reveal,
   };
 }
 
@@ -123,6 +155,16 @@ export function createDevelopStage(
     fragment: shaders.composite,
     targets,
   });
+  const reveal = root.createRenderPipeline({
+    vertex,
+    fragment: shaders.reveal,
+    targets,
+  });
+  const brush = createBrushStage(root);
+  const linear = root.createSampler({
+    magFilter: "linear",
+    minFilter: "linear",
+  });
   const range = root.createBuffer(Range).$usage("uniform");
   const framing = root.createBuffer(FramingSchema).$usage("uniform");
   const newOverlays = (count: number) =>
@@ -138,6 +180,7 @@ export function createDevelopStage(
       framing,
       overlays: overlayBuffer,
       source: source.createView(d.texture2d(d.f32)),
+      ...{ masks: brush.view(), linear },
     });
 
   return {
@@ -146,15 +189,16 @@ export function createDevelopStage(
       framing.write(toShaderFraming(...args));
     },
     /** Send a stack to the GPU; the draws that follow refer to it by index. */
-    setOverlays(overlays: readonly Overlay[]) {
+    setOverlays(overlays: readonly Overlay[], photo: Size) {
+      const layers = brush.update(photo, overlays);
       if (overlays.length === 0) return;
       if (overlays.length !== capacity) {
         overlayBuffer.destroy();
         capacity = overlays.length;
         overlayBuffer = newOverlays(capacity);
       }
-      const values = overlays.map((overlay) => ({
-        coverage: toCoverage(overlay),
+      const values = overlays.map((overlay, index) => ({
+        coverage: toCoverage(overlay, layers[index]),
         ...Object.fromEntries(
           shaders.colorPlugins.map((plugin) => [
             plugin.id,
@@ -193,6 +237,14 @@ export function createDevelopStage(
       composite
         .with(bind(below))
         .with(group)
+        .withColorAttachment({ view: output })
+        .draw(3);
+    },
+    /** Show where the mask of an overlay is, as strong as its opacity. */
+    reveal(input: WorkingTexture, output: WorkingTexture, index: number) {
+      range.write({ first: index, end: index + 1, masked: 1 });
+      reveal
+        .with(bind(input))
         .withColorAttachment({ view: output })
         .draw(3);
     },

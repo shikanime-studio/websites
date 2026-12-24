@@ -341,6 +341,7 @@ const newMasks = {
     softness: 0.5,
     inverted: false,
   },
+  brush: { kind: "brush", strokes: [], inverted: false },
 } as const satisfies Record<string, Mask>;
 
 export type NewLayerKind = keyof typeof newMasks;
