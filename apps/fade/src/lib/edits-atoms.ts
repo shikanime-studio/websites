@@ -1,0 +1,118 @@
+import type {
+  Layer,
+  LayerPatch,
+  NewLayerKind,
+  PhotoEdits,
+} from "./edits";
+import { keepAlive, make, writable } from "effect/reactivity/Atom";
+import {
+  addLayer,
+  commit,
+  forkFrom,
+  globalLayer,
+  GlobalLayerId,
+  patchLayer,
+  removeLayer,
+  restore,
+  setParam,
+  switchFork,
+  systemStamp,
+  visibleOverlays,
+} from "./edits";
+
+export interface ActiveEdits {
+  readonly key: string;
+  readonly edits: PhotoEdits;
+  /** What storage holds, so loading a photo does not save it again. */
+  readonly saved: PhotoEdits;
+}
+
+/** The edits of the photo on screen; `null` until they have loaded. */
+export const activeEditsAtom = keepAlive(make<ActiveEdits | null>(null));
+
+const selectedLayerIdAtom = keepAlive(make(GlobalLayerId));
+
+const stackAtom = make(
+  (get): readonly Layer[] =>
+    get(activeEditsAtom)?.edits.draft ?? [globalLayer],
+);
+
+/** The overlay the panel edits: the global one if the selection is gone. */
+export const selectedLayerAtom = make((get): Layer => {
+  const stack = get(stackAtom);
+  const id = get(selectedLayerIdAtom);
+  return stack.find((layer) => layer.id === id) ?? stack[0] ?? globalLayer;
+});
+
+export const overlaysAtom = make((get) => visibleOverlays(get(stackAtom)));
+
+export type EditAction =
+  | {
+      readonly _tag: "adjust";
+      readonly module: string;
+      readonly param: string;
+      readonly value: number;
+    }
+  | {
+      readonly _tag: "patchLayer";
+      readonly id: string;
+      readonly patch: LayerPatch;
+    }
+  | { readonly _tag: "addLayer"; readonly kind: NewLayerKind }
+  | { readonly _tag: "removeLayer"; readonly id: string }
+  | { readonly _tag: "selectLayer"; readonly id: string }
+  | { readonly _tag: "restore"; readonly version: string }
+  | { readonly _tag: "fork"; readonly version: string }
+  | { readonly _tag: "switchFork"; readonly fork: string }
+  | { readonly _tag: "commit" };
+
+function reduce(
+  edits: PhotoEdits,
+  layer: Layer,
+  action: Exclude<EditAction, { _tag: "selectLayer" }>,
+): PhotoEdits {
+  switch (action._tag) {
+    case "adjust":
+      return setParam(
+        edits,
+        layer.id,
+        action.module,
+        action.param,
+        action.value,
+      );
+    case "patchLayer":
+      return patchLayer(edits, action.id, action.patch);
+    case "addLayer":
+      return addLayer(edits, action.kind, systemStamp);
+    case "removeLayer":
+      return removeLayer(edits, action.id);
+    case "restore":
+      return restore(edits, action.version, systemStamp);
+    case "fork":
+      return forkFrom(edits, action.version, systemStamp);
+    case "switchFork":
+      return switchFork(edits, action.fork, systemStamp);
+    case "commit":
+      return commit(edits, systemStamp);
+  }
+}
+
+/** Every edit goes through here. Edits made before a photo loads are ignored. */
+export const editActionAtom = writable(
+  (get) => get(activeEditsAtom),
+  (ctx, action: EditAction) => {
+    if (action._tag === "selectLayer") {
+      ctx.set(selectedLayerIdAtom, action.id);
+      return;
+    }
+    const active = ctx.get(activeEditsAtom);
+    if (!active) return;
+    const edits = reduce(active.edits, ctx.get(selectedLayerAtom), action);
+    if (edits === active.edits) return;
+    ctx.set(activeEditsAtom, { ...active, edits });
+    const added = edits.draft.at(-1);
+    if (action._tag === "addLayer" && added) {
+      ctx.set(selectedLayerIdAtom, added.id);
+    }
+  },
+);

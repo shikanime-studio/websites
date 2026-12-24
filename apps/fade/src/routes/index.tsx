@@ -9,6 +9,7 @@ import { ToolBar } from "../components/ToolBar";
 import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
 import { useKeymap } from "../hooks/useKeymap";
+import { usePhotoEdits } from "../hooks/usePhotoEdits";
 
 export const Route = createFileRoute("/")({
   component: App,
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/")({
 function GalleryContainer() {
   useDirectory();
   const gallery = useGallery();
+  usePhotoEdits(gallery.selectedFile);
 
   useKeymap("navigateNext", () => {
     if (gallery.files.length === 0) return;

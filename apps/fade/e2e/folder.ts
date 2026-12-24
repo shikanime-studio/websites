@@ -1,0 +1,98 @@
+import type { Page } from "@playwright/test";
+import { Buffer } from "node:buffer";
+import { readFileSync } from "node:fs";
+import { expect } from "@playwright/test";
+
+/** What every test does first: open a folder, and look at a photo in it. */
+
+export interface FolderFile {
+  readonly name: string;
+  readonly bytes: Uint8Array;
+}
+
+export const fixture = (name: string): FolderFile => ({
+  name,
+  bytes: readFileSync(new URL(`./fixtures/${name}`, import.meta.url)),
+});
+
+/** The photo as the user sees it, once it is drawn. */
+export const photo = (page: Page, name: string) =>
+  page.locator(`canvas[aria-label="${name}"]`);
+
+/**
+ * Answer the folder picker with a real directory that holds these files, and
+ * wait for the first of them, a photo, to be drawn.
+ *
+ * A new dev server compiles the app on its first load, and may reload the page
+ * in the middle of it, so this can start over.
+ */
+export async function openFolder(page: Page, files: readonly FolderFile[]) {
+  const entries = files.map(({ name, bytes }) => ({
+    name,
+    base64: Buffer.from(bytes).toString("base64"),
+  }));
+  await expect(async () => {
+    await page.goto("/");
+    await page.evaluate(prepareFolder, entries);
+    await page.getByRole("button", { name: "Open Folder" }).click();
+    await expect(photo(page, files[0]!.name)).toBeVisible({ timeout: 20000 });
+  }).toPass({ timeout: 60000 });
+}
+
+async function prepareFolder(entries: Array<{ name: string; base64: string }>) {
+  const root = await navigator.storage.getDirectory();
+  const folder = await root.getDirectoryHandle("shoot", { create: true });
+  for (const { name, base64 } of entries) {
+    const handle = await folder.getFileHandle(name, { create: true });
+    // Left alone on a reload: a photo is recognised by its date and size.
+    if ((await handle.getFile()).size > 0) continue;
+    const writable = await handle.createWritable();
+    await writable.write(Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)));
+    await writable.close();
+  }
+  (window as any).showDirectoryPicker = async () => folder;
+}
+
+export const select = (page: Page, name: string) =>
+  page.getByRole("button", { name: `Select ${name}` }).click();
+
+export type Color = readonly [number, number, number];
+
+/** The colors on screen at fractions of the photo's width and height. */
+export const colorsAt = (
+  page: Page,
+  name: string,
+  points: ReadonlyArray<readonly [number, number]>,
+): Promise<Color[]> =>
+  photo(page, name).evaluate((element, places) => {
+    const canvas = element as HTMLCanvasElement;
+    const context = canvas.getContext("2d")!;
+    return places.map(([x, y]) => {
+      const { data } = context.getImageData(
+        Math.floor(x * (canvas.width - 1)),
+        Math.floor(y * (canvas.height - 1)),
+        1,
+        1,
+      );
+      return [data[0]!, data[1]!, data[2]!] as const;
+    });
+  }, points);
+
+export const slider = (page: Page, name: string) =>
+  page.getByRole("slider", { name, exact: true });
+
+/** Move a slider by keyboard, as far as it goes or a number of steps. */
+export async function press(
+  page: Page,
+  name: string,
+  key: "Home" | "End" | "ArrowLeft" | "ArrowRight",
+  times = 1,
+) {
+  const thumb = slider(page, name);
+  await thumb.focus();
+  for (let i = 0; i < times; i++) await thumb.press(key);
+  return thumb;
+}
+
+export const versions = (page: Page) =>
+  page.getByRole("list", { name: "Versions" }).getByRole("listitem");

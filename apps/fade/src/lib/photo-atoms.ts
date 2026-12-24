@@ -1,20 +1,10 @@
+import type { Histogram } from "@shikanime-studio/images";
+import type { OpenPhoto } from "@shikanime-studio/images/worker";
 import type { FileItem } from "./fs";
-import {
-  computeHistogram,
-  createRawImageDataView,
-  DimensionsTagId,
-  renderThumbnail,
-} from "@shikanime-studio/images";
 import { Effect } from "effect";
 import { family, make } from "effect/reactivity/Atom";
-import { imageSource, scanDirectory } from "./fs";
-import { gpuDeviceAtom } from "./gpu-graph";
-import { runImageTask } from "./image-worker";
-import {
-  histogramComputePipelineAtom,
-  histogramNormalizePipelineAtom,
-  thumbnailPipelineAtom,
-} from "./pipelines";
+import { scanDirectory } from "./fs";
+import { photoEngine } from "./photo-engine";
 
 /**
  * Derived resources, one atom per key.
@@ -24,8 +14,7 @@ import {
  * re-render reuses the running query instead of restarting it, and a closed
  * directory can be collected. A load that fails resolves to `null`: a broken
  * preview hides one thumbnail, it does not fail the editor. The atoms own
- * when a resource is built; the image package (via the worker where the
- * codec is involved) owns how.
+ * when a resource exists; the photo engine owns how it is made.
  */
 
 const settledNull = Effect.succeed(null);
@@ -41,149 +30,72 @@ export const fileAtom = family((item: FileItem | null) =>
   ),
 );
 
-/** File -> viewable blob; Fujifilm RAF exposes its embedded JPEG. Depends on fileAtom. */
-export const previewAtom = family((item: FileItem | null) =>
+/** Camera metadata for the info panel. */
+export const exifAtom = family((item: FileItem | null) =>
   make((get) =>
     Effect.gen(function* () {
       const file = yield* get.result(fileAtom(item));
       if (!file) return null;
-
-      // The codec runs in the worker; this thread only wraps the bytes.
-      const preview = yield* Effect.tryPromise(() =>
-        runImageTask("preview", {
-          file,
-          mimeType: item?.mimeType,
-        }),
+      return yield* Effect.tryPromise(() =>
+        photoEngine().exif(file, item?.mimeType),
       );
-      if (!preview) return null;
-      return "blob" in preview ? preview.blob : new Blob([preview.bytes], { type: preview.type });
     }).pipe(Effect.orElseSucceed(() => null)),
-  ),
-);
-
-/** Camera metadata for the info panel. */
-export const exifAtom = family((item: FileItem | null) =>
-  make(
-    item
-      ? Effect.gen(function* () {
-          const file = yield* Effect.tryPromise(() => item.handle.getFile());
-          return yield* Effect.tryPromise(() =>
-            runImageTask("exif", { file, mimeType: item.mimeType }),
-          );
-        }).pipe(Effect.orElseSucceed(() => null))
-      : settledNull,
-  ),
-);
-
-/** Demosaiced sensor data plus its dimensions. */
-export const rawImageAtom = family((item: FileItem | null) =>
-  make(
-    item
-      ? Effect.gen(function* () {
-          const view = yield* Effect.tryPromise(() =>
-            createRawImageDataView(imageSource(item)),
-          );
-          if (!view) return null;
-
-          const data = view.getCfa();
-          if (!data) return null;
-          const header = view.getCfaHeader();
-          if (!header) return null;
-          const tags = header.getTagEntries();
-          const dimEntry = tags.find(
-            (tag) => tag.tagId === (DimensionsTagId as number),
-          );
-
-          let width = 0;
-          let height = 0;
-          if (dimEntry && Array.isArray(dimEntry.value)) {
-            [height, width] = dimEntry.value as [number, number];
-          }
-
-          return { width, height, data };
-        }).pipe(Effect.orElseSucceed(() => null))
-      : settledNull,
   ),
 );
 
 /**
- * Blob -> rendered WebP thumbnail. The outer family caches per file, the inner
- * one per requested size and quality, so two filmstrip sizes do not fight over
- * a single entry.
+ * A photo ready to be drawn, closed again once nothing shows it. `null` when
+ * it cannot be: no WebGPU, or a format the browser cannot decode.
  */
-const thumbnailAtoms = family((item: FileItem | null) =>
-  family((spec: string) => {
-    const [width, height, quality] = spec.split(":").map(Number) as [
-      number,
-      number,
-      number,
-    ];
-    return make((get) =>
-      Effect.gen(function* () {
-        const blob = yield* get.result(previewAtom(item));
-        const device = yield* get.result(gpuDeviceAtom);
-        const pipeline = yield* get.result(thumbnailPipelineAtom);
-        if (
-          !device ||
-          !pipeline ||
-          !blob ||
-          (!blob.type.startsWith("image/") &&
-            item?.mimeType !== "image/x-fujifilm-raf")
-        ) {
-          return null;
-        }
-        return yield* Effect.tryPromise(() =>
-          renderThumbnail({
-            device,
-            pipeline,
-            blob,
-            mimeType: item?.mimeType,
-            width,
-            height,
-            quality,
-          }),
-        );
-      }).pipe(Effect.orElseSucceed(() => null)),
-    );
-  }),
-);
-
-export const thumbnailAtom = (
-  item: FileItem | null,
-  width: number,
-  height: number,
-  quality: number,
-) =>
-  thumbnailAtoms(item)(`${String(width)}:${String(height)}:${String(quality)}`);
-
-/** Image -> 256-bin channel histograms. Depends on the GPU graph. */
-export const histogramAtom = family((image: HTMLImageElement | null) =>
+export const openPhotoAtom = family((item: FileItem) =>
   make((get) =>
     Effect.gen(function* () {
-      const device = yield* get.result(gpuDeviceAtom);
-      const computePipeline = yield* get.result(histogramComputePipelineAtom);
-      const normalizePipeline = yield* get.result(
-        histogramNormalizePipelineAtom,
+      const file = yield* get.result(fileAtom(item));
+      if (!file) return null;
+      return yield* Effect.acquireRelease(
+        Effect.tryPromise(() => photoEngine().open(file, item.mimeType)),
+        (photo) =>
+          Effect.tryPromise(async () => photo?.close()).pipe(Effect.ignore),
       );
-      if (!image || !device || !computePipeline || !normalizePipeline) {
-        return null;
-      }
-      const imageKey = {
-        src: image.currentSrc || image.src,
-        width: image.naturalWidth,
-        height: image.naturalHeight,
-      };
-      return yield* Effect.tryPromise(() =>
-        computeHistogram({
-          device,
-          computePipeline,
-          normalizePipeline,
-          imageKey,
-        }),
-      );
-    }).pipe(Effect.orElseSucceed(() => null)),
+    }).pipe(
+      Effect.tapError((error) =>
+        Effect.sync(() => console.error("Could not open the photo:", error)),
+      ),
+      Effect.orElseSucceed(() => null),
+    ),
   ),
 );
+
+/** What is on screen: the photo, and its latest frame once there is one. */
+export interface Drawing {
+  readonly photo: OpenPhoto;
+  readonly bitmap: ImageBitmap | null;
+  readonly histogram: Histogram | null;
+}
+
+export const drawingAtom = make<Drawing | null>(null);
+
+/** The photo as the camera made it, scaled down, as an object URL. */
+const thumbnailAtoms = family((item: FileItem) =>
+  family((longEdge: number) =>
+    make((get) =>
+      Effect.gen(function* () {
+        const file = yield* get.result(fileAtom(item));
+        if (!file || !item.mimeType?.startsWith("image/")) return null;
+        const blob = yield* Effect.tryPromise(() =>
+          photoEngine().thumbnail(file, item.mimeType, longEdge),
+        );
+        if (!blob) return null;
+        const url = URL.createObjectURL(blob);
+        get.addFinalizer(() => URL.revokeObjectURL(url));
+        return url;
+      }).pipe(Effect.orElseSucceed(() => null)),
+    ),
+  ),
+);
+
+export const thumbnailAtom = (item: FileItem, longEdge: number) =>
+  thumbnailAtoms(item)(longEdge);
 
 /** Directory handle -> the gallery listing. */
 export const galleryAtom = family((handle: FileSystemDirectoryHandle | null) =>

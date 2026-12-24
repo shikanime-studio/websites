@@ -1,66 +1,131 @@
 # @shikanime-studio/images
 
-Everything fade does to an image short of drawing it on screen: parse the
-container, expose its fields, mutate one in place, read EXIF, demosaic RAF,
-render a thumbnail, compute a histogram, and build the WebGPU pipelines that
-do it.
-
-The codec and render layers are pure functions and data: the caller decides
-when a pipeline is built, cached or dropped. Only the worker holds state, in the
-form of open working copies.
+Everything fade does to an image: parse the container, expose its fields,
+mutate one in place, read EXIF, and draw it through a stack of edits on the
+GPU, off the main thread.
 
 ## Layers
 
 | Layer | Folder | What it owns |
 | --- | --- | --- |
-| Codec | `src/codec` | field model, decoding and encoding: `analysis`, `mutate`, `raf`, `raf-header`, `img`, `exif`, `raw`, `preview`, `exif-read`, `source` |
-| Render | `src/render` | GPU work: `thumbnail`, `histogram`, `pipelines`, `shaders` |
-| Worker | `src/worker` | the off-thread boundary: typed protocol, handler, client, host |
+| Codec | `src/codec` | field model, decoding and encoding, RAF sensor data |
+| Engine | `src/engine` | rendering: plugins, overlays, demosaic, histogram |
+| Worker | `src/worker` | the off-thread boundary: client, protocol, darkroom, working copies |
 
-Three folders is the whole split. State, React and Effect deliberately live
-outside the package: a codec has no lifecycle, and a renderer only needs a
-device.
+State, React and the app's settings live outside the package.
 
-## Worker
+## Using it
 
-The codec runs off the main thread. The package ships the protocol, the handler
-and a client; the app supplies a three-line worker file.
+An app talks to one object. Messages, ids and sessions stay behind it.
 
 ```ts
-// app worker entry
+// app worker file
 import { serveImageWorker } from "@shikanime-studio/images/worker";
 serveImageWorker(globalThis as never);
 
 // main thread
-const client = createImageWorkerClient(
-  new Worker(new URL("./images.worker.ts", import.meta.url), { type: "module" }),
+const engine = createPhotoEngine(
+  new Worker(new URL("./images.worker.ts", import.meta.url), {
+    type: "module",
+  }),
 );
-const tags = await client.run("exif", { file, mimeType });
+const photo = await engine.open(file, mimeType); // null without WebGPU
+const frame = await photo.render(overlays, { longEdge: 2000 });
+if (frame) context.drawImage(frame.bitmap, 0, 0);
+
+await photo.setField("artist", "Me"); // metadata, in a working copy
+await photo.save(fileHandle);
+await photo.close();
 ```
 
-`run` is typed per task: the request kind decides the input and output type, and
-each call carries an id so concurrent asks cannot resolve each other. A worker
-error rejects everything in flight rather than leaving promises pending.
+`render` draws one frame at a time. When sliders move faster than that, only the
+newest call is drawn, and those it replaced answer `null`.
 
-Where there is no `Worker` — SSR, tests — the same handler runs in-process, so
-callers never branch on the environment:
+## Rendering
+
+A format only decides how its pixels reach the first texture. After that every
+photo takes the same path:
+
+```text
+JPEG, PNG, WebP: decoded by the browser --+
+                                          +-> scale -> overlays -> bitmap
+RAF: sensor data -> demosaic -------------+
+```
+
+Shaders are TypeScript functions marked `'use gpu'`, compiled to WGSL by
+[TypeGPU](https://docs.swmansion.com/TypeGPU/). They are shared by import like
+any other function, and unit tests call them directly. Bundlers and Vitest need
+`unplugin-typegpu`, for workers too (`worker.plugins` in Vite).
+
+An overlay names the modules it uses, with their settings, and where it shows:
 
 ```ts
-export async function runImageTask<K>(
-  kind: K,
-  input: ImageWorkerTasks[K]["input"],
-) {
-  if (typeof Worker === "undefined") {
-    return handleImageRequest({ id: 0, kind, input });
-  }
-  return workerClient().run(kind, input);
-}
+const overlay = {
+  modules: { light: { exposure: 0.5 }, pixelSort: { length: 0.3 } },
+  mask: {
+    kind: "radial",
+    x: 0.5,
+    y: 0.5,
+    size: 0.4,
+    softness: 0.5,
+    inverted: false,
+  },
+  opacity: 1,
+};
 ```
 
-Today the worker owns the codec (EXIF, preview, container reads) and edits. Rendering
-stays on the main thread because it needs the app's `GPUDevice`; moving it means
-creating the device inside the worker and handing back `ImageBitmap`s — the next
-step, not a rewrite.
+### Writing a plugin
+
+A color plugin changes a pixel from its own color. All of them are fused into
+one pass, so another one costs no texture:
+
+```ts
+export const sepia = defineColorPlugin({
+  id: "sepia",
+  label: "Sepia",
+  params: {
+    amount: { label: "Amount", default: 0, min: 0, max: 1, step: 0.01 },
+  },
+  apply: (color, params) => {
+    "use gpu";
+    const toned = d.vec3f(1.1, 0.95, 0.75).mul(luma(color));
+    return std.mix(color, toned, params.amount);
+  },
+});
+```
+
+A pass plugin (`definePassPlugin`) sees the whole image and records any GPU work
+it needs. `src/engine/plugins/pixel-sort.ts` is one. Passes run after the color
+plugins of their overlay.
+
+Give the list to `serveImageWorker(scope, plugins)`. The parameters describe the
+sliders, so a panel can be built from the same list. Defaults must leave the
+image alone, and a module this build does not know is skipped, not an error.
+
+### Demosaic
+
+Works on X-Trans and Bayer. Green is completed first, along edges; red and blue
+follow from their difference to green; a median takes out specks of color. White
+balance and black level come from the file, and the color matrix from a table by
+camera model.
+
+Sensor data is read whether pixels take two bytes each or are packed. A RAF
+shows the JPEG the camera embedded when its data is compressed (lossless
+included), when its pixels sit on diagonals (SuperCCD), or when the sensor is
+larger than the GPU's textures or memory.
+
+## Worker
+
+`createPhotoEngine` is built on a smaller client, `createImageWorkerClient`,
+whose `run(kind, input)` is typed per task. Each call carries an id, so
+concurrent asks cannot resolve each other. A worker error rejects everything in
+flight rather than leaving promises pending.
+
+The worker owns the GPU device. When the device is lost, the next `render`
+starts a new one and loads the photo again.
+
+`handleImageRequest` answers `exif` and `preview` without a worker too, for SSR
+and tests.
 
 ## Effect at the type level
 
@@ -201,14 +266,6 @@ const exif = view?.getExif()?.getTagEntries() ?? [];
 `File`. A directory handle, a drag-and-drop item or a fetch wrapper all adapt to
 it in one line.
 
-## Pipelines
-
-`createThumbnailPipeline`, `createHistogramComputePipeline`,
-`createHistogramNormalizePipeline`, `createImagePipeline(device, format)` and
-`createRawPipeline(device, format)` return the pipeline for a given device. They
-never create a device and never cache: fade's atom graph owns that, which is
-what keeps this package free of state.
-
 ## Adding an image format
 
 1. Parse the header once and return an `Analysis` (see `src/raf-header.ts`).
@@ -223,4 +280,5 @@ what keeps this package free of state.
 - Adding a tag the file does not have.
 - Growing a value in a RAF, which would move the sensor data.
 - Writing PNG and WebP, which need checksums and chunk sizes recomputed.
-- Rendering in the worker.
+- Compressed RAF sensor data.
+- Exporting an edited photo at full size.

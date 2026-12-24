@@ -1,6 +1,6 @@
 import type { Plan } from "../codec/mutate";
 import type { ByteStore } from "../codec/store";
-import { analyze } from "../codec/analyze";
+import { analyze, isEditable } from "../codec/analyze";
 import { FileDataView } from "../codec/file-view";
 import { writeExactly } from "../codec/store";
 
@@ -168,7 +168,7 @@ export function createWorkspace({
   const fieldsOf = (view: FileDataView): FieldValues => {
     const values: Record<string, number | string> = {};
     for (const id of view.analysis?.fields.keys() ?? []) {
-      const value = view.getField(id);
+      const value = isEditable(id) ? view.getField(id) : null;
       if (value !== null) values[id] = value;
     }
     return values;
@@ -276,6 +276,7 @@ export function createWorkspace({
         assertIntact(session);
         const { view, meta } = session;
         if (!view.analysis) return { ok: false, reason: "unsupportedFormat" };
+        if (!isEditable(id)) return { ok: false, reason: "unknownField" };
         // Recorded first, so a crash during the write does not lose the edit.
         setMeta(session, { ...meta, edits: { ...meta.edits, [id]: value } });
         let plan: Plan;

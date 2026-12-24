@@ -6,6 +6,7 @@ import {
   LongExifType,
   ShortExifType,
 } from "./exif";
+import { CfaLength } from "./raf";
 import { analyzeRafHeader } from "./raf-header";
 
 /** The tags an edit can name. Tags the file does not carry are not mapped. */
@@ -25,7 +26,18 @@ const TagNames: ReadonlyMap<number, string> = new Map([
   [0xa434, "lensModel"],
 ]);
 
+const EditableIds: ReadonlySet<string> = new Set(TagNames.values());
+
+/**
+ * Whether a field is the user's to change. The others, such as the length of a
+ * segment, hold the file together.
+ */
+export const isEditable = (id: string): boolean => EditableIds.has(id);
+
 const ExifIfdTag = 0x8769;
+
+/** Up to and including the last offset that `analyzeRafHeader` reads. */
+const RafHeaderLength = CfaLength + 4;
 
 /**
  * Map the known tags of a TIFF structure. Offsets inside it are relative to
@@ -181,6 +193,11 @@ export function analyzeTiff(view: DataReader): Analysis {
  * it that this package does not know about.
  */
 export function analyzeRaf(view: DataReader): Analysis {
+  const { byteLength } = view;
+  if (byteLength < RafHeaderLength) {
+    const fields = new Map<string, Field>();
+    return { format: "raf", byteLength, endian: "be", fields, segments: [] };
+  }
   const header = analyzeRafHeader(view);
   const jpeg = header.segments.find((segment) => segment.id === "jpeg");
   const exif =

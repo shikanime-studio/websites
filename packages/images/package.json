@@ -13,7 +13,9 @@
     "@vitest/coverage-v8": "catalog:test",
     "@webgpu/types": "catalog:types",
     "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
     "typescript": "catalog:types",
+    "unplugin-typegpu": "catalog:build",
     "vitest": "catalog:test"
   },
   "scripts": {
@@ -24,6 +26,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "effect": "catalog:"
+    "effect": "catalog:",
+    "typegpu": "catalog:runtime"
   }
 }

@@ -1,16 +1,12 @@
 import type { FileItem } from "../lib/fs";
-import type { BooleanSettingId } from "../lib/settings";
 import { Card } from "@astryxdesign/core/Card";
-import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import {
   MetadataList,
   MetadataListItem,
 } from "@astryxdesign/core/MetadataList";
-import { Slider as AstryxSlider } from "@astryxdesign/core/Slider";
 import { Spinner } from "@astryxdesign/core/Spinner";
-import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomSuspense, useAtomValue } from "@effect/atom-react";
 import {
   ExposureTimeTagId,
@@ -26,17 +22,18 @@ import {
   ChevronLeft,
   ChevronRight,
   Info,
-  Sun,
 } from "lucide-react";
 import { Activity, Suspense } from "react";
 import { useGallery } from "../hooks/useGallery";
-import { useLighting } from "../hooks/useLighting";
 import { formatBytes } from "../lib/intl";
-import { exifAtom, fileAtom } from "../lib/photo-atoms";
+import { drawingAtom, exifAtom, fileAtom } from "../lib/photo-atoms";
 import { settingActionAtom, settingsAtom } from "../lib/settings";
-import { imageElementAtom } from "../lib/ui-atoms";
+import { CollapsibleSection } from "./CollapsibleSection";
 import { FileIcon } from "./FileIcon";
 import { Histogram } from "./Histogram";
+import { HistorySection } from "./HistorySection";
+import { ModuleSections } from "./ModuleSections";
+import { OverlaysSection } from "./OverlaysSection";
 
 export function Sidebar() {
   const { selectedFile } = useGallery();
@@ -100,213 +97,19 @@ function SidebarContent({ fileItem }: { fileItem: FileItem }) {
   return (
     <>
       <GeneralSection fileItem={fileItem} />
-      <LightingSection />
+      <OverlaysSection />
+      <ModuleSections />
+      <HistorySection />
       <CameraSection fileItem={fileItem} />
       <GroupedFilesSection fileItem={fileItem} />
     </>
   );
 }
 
-function LightingSection() {
-  const {
-    exposure,
-    setExposure,
-    resetExposure,
-    contrast,
-    setContrast,
-    resetContrast,
-    saturation,
-    setSaturation,
-    resetSaturation,
-    highlights,
-    setHighlights,
-    resetHighlights,
-    shadows,
-    setShadows,
-    resetShadows,
-    whites,
-    setWhites,
-    resetWhites,
-    blacks,
-    setBlacks,
-    resetBlacks,
-    tint,
-    setTint,
-    resetTint,
-    temperature,
-    setTemperature,
-    resetTemperature,
-    vibrance,
-    setVibrance,
-    resetVibrance,
-    hue,
-    setHue,
-    resetHue,
-  } = useLighting();
-
-  return (
-    <CollapsibleSection
-      title="Lighting"
-      id="sidebarSectionCollapsedLighting"
-      icon={Sun}
-      className="mt-8"
-    >
-      <div className="flex flex-col gap-4">
-        <Slider
-          label="Exposure"
-          value={exposure}
-          min={-5}
-          max={5}
-          step={0.05}
-          onChange={setExposure}
-          onDoubleClick={resetExposure}
-        />
-        <Slider
-          label="Contrast"
-          value={contrast}
-          min={0}
-          max={2}
-          step={0.01}
-          onChange={setContrast}
-          onDoubleClick={resetContrast}
-        />
-        <Slider
-          label="Saturation"
-          value={saturation}
-          min={0}
-          max={2}
-          step={0.01}
-          onChange={setSaturation}
-          onDoubleClick={resetSaturation}
-        />
-        <Slider
-          label="Highlights"
-          value={highlights}
-          min={-1}
-          max={1}
-          step={0.01}
-          onChange={setHighlights}
-          onDoubleClick={resetHighlights}
-        />
-        <Slider
-          label="Shadows"
-          value={shadows}
-          min={-1}
-          max={1}
-          step={0.01}
-          onChange={setShadows}
-          onDoubleClick={resetShadows}
-        />
-        <Slider
-          label="Whites"
-          value={whites}
-          min={-1}
-          max={1}
-          step={0.01}
-          onChange={setWhites}
-          onDoubleClick={resetWhites}
-        />
-        <Slider
-          label="Blacks"
-          value={blacks}
-          min={-1}
-          max={1}
-          step={0.01}
-          onChange={setBlacks}
-          onDoubleClick={resetBlacks}
-        />
-        <Slider
-          label="Tint"
-          value={tint}
-          min={-1}
-          max={1}
-          step={0.01}
-          onChange={setTint}
-          onDoubleClick={resetTint}
-        />
-        <Slider
-          label="Temperature"
-          value={temperature}
-          min={-1}
-          max={1}
-          step={0.01}
-          onChange={setTemperature}
-          onDoubleClick={resetTemperature}
-        />
-        <Slider
-          label="Vibrance"
-          value={vibrance}
-          min={-1}
-          max={1}
-          step={0.01}
-          onChange={setVibrance}
-          onDoubleClick={resetVibrance}
-        />
-        <Slider
-          label="Hue"
-          value={hue}
-          min={-1}
-          max={1}
-          step={0.01}
-          onChange={setHue}
-          onDoubleClick={resetHue}
-        />
-      </div>
-    </CollapsibleSection>
-  );
-}
-
-function Slider({
-  label,
-  value,
-  min,
-  max,
-  step,
-  onChange,
-  onDoubleClick,
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number;
-  onChange: (value: number) => void;
-  onDoubleClick?: () => void;
-}) {
-  return (
-    <div
-      className="flex flex-col gap-1"
-      onDoubleClick={() => {
-        if (onDoubleClick) {
-          onDoubleClick();
-        }
-      }}
-    >
-      <div className="flex justify-between">
-        <Text type="label" className="opacity-70">
-          {label}
-        </Text>
-        <Text type="label" className="opacity-50 tabular-nums">
-          {value.toFixed(2)}
-        </Text>
-      </div>
-      <AstryxSlider
-        label={label}
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={onChange}
-        valueDisplay="none"
-      />
-    </div>
-  );
-}
-
 function GeneralSection({ fileItem }: { fileItem: FileItem }) {
   const { handle } = fileItem;
   const file = useAtomSuspense(fileAtom(fileItem)).value;
-  const image = useAtomValue(imageElementAtom);
+  const photo = useAtomValue(drawingAtom)?.photo;
 
   if (!file) return null;
 
@@ -336,10 +139,10 @@ function GeneralSection({ fileItem }: { fileItem: FileItem }) {
           </span>
         </MetadataListItem>
 
-        {image && (
+        {photo && (
           <MetadataListItem label="Dimensions">
             <span className="text-sm font-medium">
-              {image.naturalWidth} × {image.naturalHeight}
+              {photo.width} × {photo.height}
             </span>
           </MetadataListItem>
         )}
@@ -447,44 +250,5 @@ function GroupedFilesSection({ fileItem }: { fileItem: FileItem }) {
         ))}
       </div>
     </CollapsibleSection>
-  );
-}
-
-function CollapsibleSection({
-  title,
-  id,
-  icon: Icon,
-  children,
-  className = "",
-}: {
-  title: string;
-  id: BooleanSettingId;
-  icon?: React.ElementType;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  const settings = useAtomValue(settingsAtom);
-  const setSetting = useAtomSet(settingActionAtom);
-  const isCollapsed = Boolean(settings[id]);
-
-  return (
-    <div className={className}>
-      <Collapsible
-        isOpen={!isCollapsed}
-        onOpenChange={(open) => {
-          setSetting({ _tag: "set", id, value: !open });
-        }}
-        trigger={
-          <div className="border-border text-secondary mb-5 flex w-full items-center gap-2 border-b pb-3">
-            {Icon && <Icon className="h-4.5 w-4.5" />}
-            <Text type="label" className="m-0 uppercase">
-              {title}
-            </Text>
-          </div>
-        }
-      >
-        {children}
-      </Collapsible>
-    </div>
   );
 }
