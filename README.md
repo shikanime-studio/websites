@@ -21,6 +21,7 @@ package carries its own README; this file is the map.
 | --- | --- |
 | [@shikanime-studio/design](packages/design) | Shared design layer for the product apps |
 | [@shikanime-studio/flags](packages/flags) | Shared feature-flag layer |
+| [@shikanime-studio/images](packages/images) | Photo codec, byte-level editing and GPU rendering for fade |
 
 ## Develop
 

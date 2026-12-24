@@ -12,10 +12,6 @@ import { Slider as AstryxSlider } from "@astryxdesign/core/Slider";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomSuspense, useAtomValue } from "@effect/atom-react";
-import { Camera, ChevronLeft, ChevronRight, Info, Sun } from "lucide-react";
-import { Activity, Suspense } from "react";
-import { useGallery } from "../hooks/useGallery";
-import { useLighting } from "../hooks/useLighting";
 import {
   ExposureTimeTagId,
   FNumberTagId,
@@ -24,7 +20,17 @@ import {
   LensModelTagId,
   MakeTagId,
   ModelTagId,
-} from "../lib/exif";
+} from "@shikanime-studio/images";
+import {
+  Camera,
+  ChevronLeft,
+  ChevronRight,
+  Info,
+  Sun,
+} from "lucide-react";
+import { Activity, Suspense } from "react";
+import { useGallery } from "../hooks/useGallery";
+import { useLighting } from "../hooks/useLighting";
 import { formatBytes } from "../lib/intl";
 import { exifAtom, fileAtom } from "../lib/photo-atoms";
 import { settingActionAtom, settingsAtom } from "../lib/settings";
