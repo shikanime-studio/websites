@@ -1,6 +1,6 @@
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { useAtomValue } from "@effect/atom-react";
-import { drawingAtom } from "../lib/photo-atoms";
+import { selectedDrawingAtom } from "../lib/gallery-atoms";
 
 interface HistogramProps {
   className?: string;
@@ -18,9 +18,8 @@ function HistogramSkeleton({ className = "" }: { className?: string }) {
 
 /** The levels of the photo as edited. */
 export function Histogram({ className = "" }: HistogramProps) {
-  const drawing = useAtomValue(drawingAtom);
-  if (!drawing) return null;
-  const data = drawing.histogram;
+  const drawing = useAtomValue(selectedDrawingAtom);
+  const data = drawing?.histogram;
   if (!data) return <HistogramSkeleton className={className} />;
 
   return (

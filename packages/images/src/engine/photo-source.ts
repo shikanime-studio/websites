@@ -1,7 +1,11 @@
 import type { RafDataView } from "../codec/raf";
 import type { SensorImage } from "../codec/raf-sensor";
-import { RafDataView as RafView } from "../codec/raf";
+import type { ImageSource } from "../codec/source";
+import { Effect, Result } from "effect";
+import { readPreview } from "../codec/preview";
 import { readSensor } from "../codec/raf-sensor";
+import { createRawImageDataView } from "../codec/raw";
+import { messageOf, UnreadablePhoto } from "../errors";
 
 /** What the engine can draw: the only place where formats differ. */
 export type PhotoSource =
@@ -13,8 +17,6 @@ export type PhotoSource =
       readonly quarterTurns: number;
     };
 
-const RafType = "image/x-fujifilm-raf";
-
 const OrientationTag = 0x0112;
 /** EXIF orientations a camera writes; the others are mirrored. */
 const QuarterTurns: Readonly<Record<number, number>> = { 3: 2, 6: 1, 8: 3 };
@@ -25,33 +27,26 @@ function quarterTurns(view: RafDataView<ArrayBuffer>): number {
   return QuarterTurns[Number(tag?.value)] ?? 0;
 }
 
+const decode = (file: Blob): Effect.Effect<PhotoSource, UnreadablePhoto> =>
+  Effect.tryPromise({
+    try: () => createImageBitmap(file),
+    catch: (cause) => new UnreadablePhoto({ message: messageOf(cause) }),
+  }).pipe(Effect.map((bitmap) => ({ kind: "bitmap", bitmap })));
+
 /**
  * Decode a photo. A RAF whose sensor data cannot be used, because it is
  * compressed or wider than `largestSide`, falls back to the JPEG the camera put
  * in it.
  */
-export async function readPhoto(
-  file: Blob,
-  mimeType: string | undefined,
+export const readPhoto = Effect.fnUntraced(function* (
+  source: ImageSource,
   largestSide = Infinity,
-): Promise<PhotoSource> {
-  if (mimeType !== RafType) {
-    return { kind: "bitmap", bitmap: await createImageBitmap(file) };
+): Effect.fn.Return<PhotoSource, UnreadablePhoto> {
+  const view = yield* createRawImageDataView(source);
+  if (!view) return yield* decode(source.file);
+  const sensor = Result.getOrNull(readSensor(view));
+  if (sensor && Math.max(sensor.width, sensor.height) <= largestSide) {
+    return { kind: "sensor", sensor, quarterTurns: quarterTurns(view) };
   }
-  const view = new RafView(await file.arrayBuffer());
-  const result = readSensor(view);
-  if (
-    result.ok &&
-    Math.max(result.image.width, result.image.height) <= largestSide
-  ) {
-    return {
-      kind: "sensor",
-      sensor: result.image,
-      quarterTurns: quarterTurns(view),
-    };
-  }
-  const jpeg = view.getJpegImage();
-  if (!jpeg) throw new Error("This RAF has no image that can be read");
-  const blob = new Blob([jpeg], { type: "image/jpeg" });
-  return { kind: "bitmap", bitmap: await createImageBitmap(blob) };
-}
+  return yield* Effect.flatMap(readPreview(source), decode);
+});

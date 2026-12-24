@@ -1,4 +1,5 @@
 import type { Layer, PhotoEdits, Stamp } from "./edits";
+import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
@@ -12,7 +13,7 @@ import {
   GlobalLayerId,
   history,
   patchLayer,
-  photoEditsSchema,
+  PhotoEditsSchema,
   removeLayer,
   restore,
   setParam,
@@ -153,8 +154,9 @@ describe("whatever the user does", () => {
   it("can be stored and read back", async () => {
     await fc.assert(
       fc.property(reached, ({ edits }) => {
-        const stored: unknown = JSON.parse(JSON.stringify(edits));
-        expect(photoEditsSchema.parse(stored)).toEqual(edits);
+        const json = Schema.fromJsonString(PhotoEditsSchema);
+        const stored = Schema.encodeSync(json)(edits);
+        expect(Schema.decodeSync(json)(stored)).toEqual(edits);
       }),
     );
   });
@@ -169,9 +171,9 @@ describe("photoEditsSchema", () => {
           at(edits.forks, index),
         ];
         const refuses = (broken: Partial<PhotoEdits>) =>
-          expect(
-            photoEditsSchema.safeParse({ ...edits, ...broken }).success,
-          ).toBe(false);
+          expect(Schema.is(PhotoEditsSchema)({ ...edits, ...broken })).toBe(
+            false,
+          );
         refuses({ fork: "gone" });
         refuses({
           forks: edits.forks.map((f) =>

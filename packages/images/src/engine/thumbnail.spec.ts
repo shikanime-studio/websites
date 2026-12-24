@@ -1,3 +1,4 @@
+import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fitSize } from "./plan";
@@ -25,7 +26,7 @@ function stubBrowser(size: { width: number; height: number }) {
   return { canvases, close };
 }
 
-const photo = new File([], "photo.jpg", { type: "image/jpeg" });
+const photo = { file: new Blob([]), mimeType: "image/jpeg" };
 
 describe("createThumbnail", () => {
   it("is a WebP of the size that fits, and frees the photo", async () => {
@@ -33,18 +34,27 @@ describe("createThumbnail", () => {
     await fc.assert(
       fc.property(side, side, side, async (width, height, longEdge) => {
         const { canvases, close } = stubBrowser({ width, height });
-        const blob = await createThumbnail(photo, "image/jpeg", longEdge);
-        expect(blob?.type).toBe("image/webp");
+        const blob = await Effect.runPromise(
+          createThumbnail(photo, longEdge),
+        );
+        expect(blob.type).toBe("image/webp");
         expect(canvases).toEqual([fitSize(width, height, longEdge)]);
         expect(close).toHaveBeenCalledOnce();
       }),
     );
   });
 
-  it("is nothing for a file that is not an image", async () => {
+  it("says so when the browser cannot decode the photo", async () => {
     stubBrowser({ width: 1, height: 1 });
-    const type = "application/pdf";
-    const file = new File([], "scan.pdf", { type });
-    expect(await createThumbnail(file, type, 10)).toBeNull();
+    vi.stubGlobal("createImageBitmap", async () => {
+      throw new Error("The source image could not be decoded.");
+    });
+    const error = await Effect.runPromise(
+      Effect.flip(createThumbnail(photo, 10)),
+    );
+    expect(error).toMatchObject({
+      _tag: "UnreadablePhoto",
+      message: "The source image could not be decoded.",
+    });
   });
 });

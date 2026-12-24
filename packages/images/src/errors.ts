@@ -1,0 +1,65 @@
+/* eslint-disable unicorn/throw-new-error -- these declare classes, nothing is thrown */
+import { Schema } from "effect";
+
+/**
+ * Everything that can go wrong with a photo, as values. They are schemas, so
+ * that a failure in the worker reaches the page as the same class.
+ */
+
+/** The file is damaged, or holds nothing that this browser can decode. */
+export class UnreadablePhoto extends Schema.TaggedError<UnreadablePhoto>()(
+  "UnreadablePhoto",
+  { message: Schema.String },
+) {}
+
+/** This browser has no WebGPU, or its GPU cannot be used. */
+export class NoGpu extends Schema.TaggedError<NoGpu>()("NoGpu", {}) {}
+
+export class OutOfGpuMemory extends Schema.TaggedError<OutOfGpuMemory>()(
+  "OutOfGpuMemory",
+  {},
+) {}
+
+/** The GPU could not finish a frame, most often because it was lost. */
+export class DrawFailed extends Schema.TaggedError<DrawFailed>()("DrawFailed", {
+  message: Schema.String,
+}) {}
+
+/** The photo or working copy with this id is not open, or not any more. */
+export class NotOpen extends Schema.TaggedError<NotOpen>()("NotOpen", {
+  id: Schema.String,
+}) {}
+
+/** Another working copy of the same photo is open. */
+export class AlreadyOpen extends Schema.TaggedError<AlreadyOpen>()(
+  "AlreadyOpen",
+  { file: Schema.String },
+) {}
+
+/** The field does not exist, or cannot hold this value. */
+export class EditRefused extends Schema.TaggedError<EditRefused>()(
+  "EditRefused",
+  { reason: Schema.String },
+) {}
+
+/** A write to the working copy stopped half way: close it and open another. */
+export class CopyDamaged extends Schema.TaggedError<CopyDamaged>()(
+  "CopyDamaged",
+  {},
+) {}
+
+/** The photo changed since it was opened, and was left alone. */
+export class PhotoChanged extends Schema.TaggedError<PhotoChanged>()(
+  "PhotoChanged",
+  {},
+) {}
+
+/** The disk refused: it is full, or permission was taken away. */
+export class StorageFailed extends Schema.TaggedError<StorageFailed>()(
+  "StorageFailed",
+  { message: Schema.String },
+) {}
+
+/** What a rejected promise said, for the errors that carry a message. */
+export const messageOf = (cause: unknown): string =>
+  cause instanceof Error ? cause.message : String(cause);

@@ -1,4 +1,5 @@
 import type { StorageFlag, TgpuRoot, TgpuTexture } from "typegpu";
+import { Schema } from "effect";
 import { d } from "typegpu";
 
 /**
@@ -89,9 +90,11 @@ export const definePassPlugin = <const P extends Params>(
   ({ ...plugin, kind: "pass" }) as unknown as PassPlugin;
 
 /** What an overlay asks of the plugins, by plugin id then parameter name. */
-export type ModuleSettings = Readonly<
-  Record<string, Readonly<Record<string, number>>>
->;
+export const ModuleSettingsSchema = Schema.Record(
+  Schema.String,
+  Schema.Record(Schema.String, Schema.Finite),
+);
+export type ModuleSettings = typeof ModuleSettingsSchema.Type;
 
 /** A plugin's parameters, with defaults for those not set. */
 export function paramValues(

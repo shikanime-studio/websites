@@ -1,7 +1,8 @@
 import { Spinner } from "@astryxdesign/core/Spinner";
+import { useAtomMount } from "@effect/atom-react";
 import { createFileRoute } from "@tanstack/react-router";
+import { Schema } from "effect";
 import { Suspense } from "react";
-import { z } from "zod";
 import { Filmstrip } from "../components/Filmstrip";
 import { MainViewer } from "../components/MainViewer";
 import { Sidebar } from "../components/Sidebar";
@@ -9,19 +10,21 @@ import { ToolBar } from "../components/ToolBar";
 import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
 import { useKeymap } from "../hooks/useKeymap";
-import { usePhotoEdits } from "../hooks/usePhotoEdits";
+import { editSessionAtom } from "../lib/edit-session";
 
 export const Route = createFileRoute("/")({
   component: App,
-  validateSearch: z.object({
-    modal: z.enum(["settings", "fullscreen"]).optional(),
-  }),
+  validateSearch: Schema.toStandardSchemaV1(
+    Schema.Struct({
+      modal: Schema.optional(Schema.Literals(["settings", "fullscreen"])),
+    }),
+  ),
 });
 
 function GalleryContainer() {
   useDirectory();
   const gallery = useGallery();
-  usePhotoEdits(gallery.selectedFile);
+  useAtomMount(editSessionAtom);
 
   useKeymap("navigateNext", () => {
     if (gallery.files.length === 0) return;

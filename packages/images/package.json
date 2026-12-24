@@ -26,6 +26,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@effect/platform-browser": "catalog:",
     "effect": "catalog:",
     "typegpu": "catalog:runtime"
   }

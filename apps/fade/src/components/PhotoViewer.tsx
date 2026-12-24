@@ -1,11 +1,12 @@
-import type { OpenPhoto } from "@shikanime-studio/images/worker";
 import type { FileItem } from "../lib/fs";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
-import { useAtomSuspense } from "@effect/atom-react";
-import { useDrawing } from "../hooks/useDrawing";
+import { useAtomSuspense, useAtomValue } from "@effect/atom-react";
+import { NoGpu } from "@shikanime-studio/images";
+import { Cause } from "effect";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useModal } from "../hooks/useModal";
-import { openPhotoAtom, thumbnailAtom } from "../lib/photo-atoms";
+import { drawingAtom, thumbnailAtom } from "../lib/photo-atoms";
 import { FullscreenModal } from "./FullscreenModal";
 import { FullscreenNavigation } from "./FullscreenNavigation";
 import { PhotoCanvas } from "./PhotoCanvas";
@@ -13,27 +14,29 @@ import { UnsupportedFile } from "./UnsupportedFile";
 
 /** A photo of any format, drawn with its edits. */
 export function PhotoViewer({ fileItem }: { fileItem: FileItem }) {
-  const photo = useAtomSuspense(openPhotoAtom(fileItem)).value;
-  return photo ? (
-    <EditedPhoto photo={photo} name={fileItem.handle.name} />
-  ) : (
-    <PlainPhoto fileItem={fileItem} />
-  );
+  const drawing = useAtomValue(drawingAtom(fileItem));
+  return AsyncResult.match(drawing, {
+    onInitial: () => (
+      <Spinner size="lg" shade="onMedia" aria-label="Loading image" />
+    ),
+    onFailure: ({ cause }) => {
+      const hasGpu = !(Cause.squash(cause) instanceof NoGpu);
+      return <PlainPhoto fileItem={fileItem} hasGpu={hasGpu} />;
+    },
+    onSuccess: ({ value }) => (
+      <EditedPhoto bitmap={value.bitmap} name={fileItem.handle.name} />
+    ),
+  });
 }
 
-function EditedPhoto({ photo, name }: { photo: OpenPhoto; name: string }) {
-  const drawing = useDrawing(photo);
+function EditedPhoto({ bitmap, name }: { bitmap: ImageBitmap; name: string }) {
   const { modal, setModal } = useModal();
   const isFullscreen = modal === "fullscreen";
-
-  if (!drawing?.bitmap) {
-    return <Spinner size="lg" shade="onMedia" aria-label="Loading image" />;
-  }
 
   return (
     <>
       <PhotoCanvas
-        bitmap={drawing.bitmap}
+        bitmap={bitmap}
         label={name}
         className="animate-fade-in max-h-full max-w-full rounded-lg object-contain shadow-2xl"
         onDoubleClick={() => setModal("fullscreen")}
@@ -45,7 +48,7 @@ function EditedPhoto({ photo, name }: { photo: OpenPhoto; name: string }) {
         <FullscreenNavigation>
           {isFullscreen && (
             <PhotoCanvas
-              bitmap={drawing.bitmap}
+              bitmap={bitmap}
               label={name}
               className="max-h-full max-w-full object-contain"
             />
@@ -58,8 +61,13 @@ function EditedPhoto({ photo, name }: { photo: OpenPhoto; name: string }) {
 
 const PlainLongEdge = 2048;
 
-/** Without a GPU the photo can still be looked at. */
-function PlainPhoto({ fileItem }: { fileItem: FileItem }) {
+interface PlainPhotoProps {
+  fileItem: FileItem;
+  hasGpu: boolean;
+}
+
+/** Without a GPU, or on one that fails, the photo can still be looked at. */
+function PlainPhoto({ fileItem, hasGpu }: PlainPhotoProps) {
   const url = useAtomSuspense(thumbnailAtom(fileItem, PlainLongEdge)).value;
   if (!url) return <UnsupportedFile mimeType={fileItem.mimeType} />;
 
@@ -72,7 +80,9 @@ function PlainPhoto({ fileItem }: { fileItem: FileItem }) {
       />
       <figcaption>
         <Text type="label">
-          Edits are not shown: this browser has no WebGPU.
+          {hasGpu
+            ? "Edits are not shown: the photo could not be drawn."
+            : "Edits are not shown: this browser has no WebGPU."}
         </Text>
       </figcaption>
     </figure>

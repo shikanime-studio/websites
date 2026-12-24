@@ -1,3 +1,4 @@
+import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildTiff, wrapJpeg } from "../codec/exif-fixture";
@@ -5,6 +6,8 @@ import { buildRaf, XTrans } from "../codec/raf-fixture";
 import { readPhoto } from "./photo-source";
 
 const Raf = "image/x-fujifilm-raf";
+const read = (file: Blob, mimeType?: string, largestSide?: number) =>
+  Effect.runPromise(readPhoto({ file, mimeType }, largestSide));
 const Orientation = 0x0112;
 
 const jpegTurned = (orientation: number) =>
@@ -37,7 +40,7 @@ describe("readPhoto", () => {
     await fc.assert(
       fc.property(fc.nat(24), fc.boolean(), async (largestSide, isWhole) => {
         const file = raf(isWhole ? Whole : 10, jpeg);
-        const source = await readPhoto(file, Raf, largestSide);
+        const source = await read(file, Raf, largestSide);
         if (isWhole && largestSide >= 12) {
           expect(source).toMatchObject({ kind: "sensor", sensor: { width: 12 } });
           return;
@@ -53,20 +56,22 @@ describe("readPhoto", () => {
     const turns = { 1: 0, 6: 1, 3: 2, 8: 3 };
     for (const [orientation, quarterTurns] of Object.entries(turns)) {
       const file = raf(Whole, jpegTurned(Number(orientation)));
-      expect(await readPhoto(file, Raf)).toMatchObject({ quarterTurns });
+      expect(await read(file, Raf)).toMatchObject({ quarterTurns });
     }
-    expect(await readPhoto(raf(Whole), Raf)).toMatchObject({ quarterTurns: 0 });
+    expect(await read(raf(Whole), Raf)).toMatchObject({ quarterTurns: 0 });
   });
 
   it("leaves other formats to the browser", async () => {
     const file = new Blob([new Uint8Array(4)]);
     for (const type of ["image/png", undefined]) {
       const bitmap = { kind: "bitmap", bitmap: file };
-      expect(await readPhoto(file, type)).toEqual(bitmap);
+      expect(await read(file, type)).toEqual(bitmap);
     }
   });
 
   it("says so when a RAF has nothing it can read", async () => {
-    await expect(readPhoto(raf(10), Raf)).rejects.toThrow("no image");
+    await expect(read(raf(10), Raf)).rejects.toMatchObject({
+      _tag: "UnreadablePhoto",
+    });
   });
 });

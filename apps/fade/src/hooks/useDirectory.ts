@@ -1,5 +1,6 @@
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom, useAtomSet } from "@effect/atom-react";
+import { Effect } from "effect";
 import { useCallback } from "react";
 import { pickDirectory } from "../lib/fs";
 import { directoryHandleAtom } from "../lib/ui-atoms";
@@ -15,22 +16,26 @@ export function useDirectory() {
   const isSupported =
     typeof window !== "undefined" && "showDirectoryPicker" in window;
 
-  const select = useCallback(async () => {
-    const picked = await pickDirectory();
-    if (picked.ok) {
-      setHandle(picked.handle);
-      return;
-    }
-    if (picked.reason === "aborted") return;
-    if (picked.reason === "unsupported") {
-      console.warn("Your browser does not support opening local directories.");
-      return;
-    }
-    toast({
-      body: "Failed to open that directory. Try a different one.",
-      type: "error",
-    });
-  }, [setHandle, toast]);
+  const select = useCallback(
+    () =>
+      pickDirectory.pipe(
+        Effect.map((picked) => setHandle(picked)),
+        Effect.catchTags({
+          PickCancelled: () => Effect.void,
+          PickerMissing: () =>
+            Effect.logWarning("This browser cannot open local folders."),
+          PickFailed: () =>
+            Effect.sync(() => {
+              toast({
+                body: "Failed to open that directory. Try a different one.",
+                type: "error",
+              });
+            }),
+        }),
+        Effect.runPromise,
+      ),
+    [setHandle, toast],
+  );
 
   return { handle, select, isSupported };
 }

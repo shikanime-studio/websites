@@ -1,4 +1,5 @@
 import type { RafFixture } from "./raf-fixture";
+import { Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { cameraToSrgb } from "./camera-color";
@@ -89,9 +90,8 @@ describe("readSensor", () => {
         const bytes = new Uint8Array(lead + written.length);
         bytes.set(written, lead);
         const [green, red, blue] = fixture.whiteBalance;
-        expect(read(bytes.subarray(lead))).toEqual({
-          ok: true,
-          image: {
+        expect(read(bytes.subarray(lead))).toEqual(
+          Result.succeed({
             width: fixture.width,
             height: fixture.height,
             crop: fixture.crop,
@@ -101,8 +101,8 @@ describe("readSensor", () => {
             white: 2 ** fixture.bits - 1,
             whiteBalance: [red / green, 1, blue / green],
             colorMatrix: cameraToSrgb(fixture.model),
-          },
-        });
+          }),
+        );
       }),
     );
   });
@@ -115,7 +115,7 @@ describe("readSensor", () => {
         // Less than the least that packed pixels would take.
         const size = n % Math.ceil((whole * fixture.bits) / 16);
         const data = fixture.data.slice(0, size);
-        expect(read(buildRaf({ ...rest, data })).ok).toBe(false);
+        expect(Result.isFailure(read(buildRaf({ ...rest, data })))).toBe(true);
       }),
     );
   });
@@ -124,10 +124,7 @@ describe("readSensor", () => {
     await fc.assert(
       fc.property(camera, ({ fixture }) => {
         const superCcd = { ...fixture, layout: [1, 2, 1, 0] as const };
-        expect(read(buildRaf(superCcd))).toEqual({
-          ok: false,
-          reason: "diagonal",
-        });
+        expect(read(buildRaf(superCcd))).toEqual(Result.fail("diagonal"));
       }),
     );
   });

@@ -110,7 +110,7 @@ function EmptyFilmstrip() {
 }
 
 interface FilmstripContentProps {
-  files: Array<FileItem>;
+  files: ReadonlyArray<FileItem>;
   modes: Map<number, "visible" | "hidden">;
   selectedIndex: number;
   onSelect: (index: number) => void;

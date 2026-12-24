@@ -1,10 +1,11 @@
+import { Effect, Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { readPreview } from "./preview";
 import { buildRaf, XTrans } from "./raf-fixture";
 
 const read = (file: File, mimeType: string) =>
-  readPreview({ mimeType, getFile: async () => file });
+  Effect.runPromise(Effect.result(readPreview({ mimeType, file })));
 
 describe("readPreview", () => {
   it("takes the JPEG out of a RAF, byte for byte", async () => {
@@ -17,13 +18,14 @@ describe("readPreview", () => {
         });
         const result = await read(new File([raf], "a"), "image/x-fujifilm-raf");
         if (jpeg.length === 0) {
-          expect(result).toBeNull();
+          expect(result).toMatchObject({ failure: { _tag: "UnreadablePhoto" } });
           return;
         }
-        expect(result).toEqual({
-          type: "image/jpeg",
-          bytes: new Uint8Array(jpeg).buffer,
-        });
+        const preview = Result.getOrThrow(result);
+        expect(preview.type).toBe("image/jpeg");
+        expect(new Uint8Array(await preview.arrayBuffer())).toEqual(
+          new Uint8Array(jpeg),
+        );
       }),
     );
   });
@@ -31,7 +33,6 @@ describe("readPreview", () => {
   it("gives any other file as it is, without copying it", async () => {
     const file = new File([new Uint8Array(4)], "a.png", { type: "image/png" });
     const result = await read(file, "image/png");
-    expect(result).toEqual({ blob: file, type: "image/png" });
-    expect((result as { blob: Blob }).blob).toBe(file);
+    expect(Result.getOrThrow(result)).toBe(file);
   });
 });

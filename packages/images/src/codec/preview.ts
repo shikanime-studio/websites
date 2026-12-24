@@ -1,31 +1,21 @@
 import type { ImageSource } from "./source";
-import { RafDataView } from "./raf";
+import { Effect } from "effect";
+import { UnreadablePhoto } from "../errors";
+import { createRawImageDataView } from "./raw";
 
 /**
- * The bytes the viewer can actually draw: a RAW sidecar resolves to its
- * embedded JPEG, everything else is already viewable. A viewable source comes
- * back as its own Blob — a Blob crosses postMessage by reference, so no byte
- * copy; only the extracted RAF JPEG is materialized (and transferable).
+ * What the browser can draw: the JPEG inside a RAW file, and any other file as
+ * it is, without copying it.
  */
-export async function readPreview(
+export const readPreview = Effect.fnUntraced(function* (
   source: ImageSource,
-): Promise<
-  { bytes: ArrayBuffer; type: string } | { blob: Blob; type: string } | null
-> {
-  const file = await source.getFile();
-  if (source.mimeType === "image/x-fujifilm-raf") {
-    const buffer = await file.arrayBuffer();
-    const view = new RafDataView(buffer);
-    const jpeg = view.getJpegImage();
-    if (!jpeg) return null;
-    // Copy out of the RAF buffer so the caller can transfer the bytes.
-    return {
-      bytes: jpeg.buffer.slice(
-        jpeg.byteOffset,
-        jpeg.byteOffset + jpeg.byteLength,
-      ) as ArrayBuffer,
-      type: "image/jpeg",
-    };
+): Effect.fn.Return<Blob, UnreadablePhoto> {
+  const view = yield* createRawImageDataView(source);
+  if (!view) return source.file;
+  const jpeg = view.getJpegImage();
+  if (!jpeg) {
+    const message = "This RAF has no image that can be read";
+    return yield* new UnreadablePhoto({ message });
   }
-  return { blob: file, type: file.type };
-}
+  return new Blob([jpeg], { type: "image/jpeg" });
+});

@@ -1,82 +1,101 @@
+import type { KeyValueStoreError } from "effect/persistence/KeyValueStore";
 import type { PhotoEdits } from "./edits";
-import { z } from "zod";
-import { photoEditsSchema } from "./edits";
+import { BrowserKeyValueStore, IndexedDb } from "@effect/platform-browser";
+import { Context, Effect, Layer, Option, Schema, Semaphore } from "effect";
+import * as KeyValueStore from "effect/persistence/KeyValueStore";
+import { PhotoEditsSchema } from "./edits";
 
-const DatabaseName = "fade";
-const StoreName = "edits";
+const EditsJson = Schema.fromJsonString(PhotoEditsSchema);
 
 /** A photo is recognised by its file, since handles carry no lasting id. */
 export const photoKey = ({ name, size, lastModified }: File): string =>
   JSON.stringify([name, size, lastModified]);
 
-const settled = <A>(request: IDBRequest<A>): Promise<A> =>
-  new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
+const open = (layer: Layer.Layer<KeyValueStore.KeyValueStore>) =>
+  Effect.map(Layer.build(layer), Context.get(KeyValueStore.KeyValueStore));
 
-let database: Promise<IDBDatabase> | undefined;
-
-function openDatabase(): Promise<IDBDatabase> {
-  database ??= (() => {
-    const request = indexedDB.open(DatabaseName, 1);
-    request.onupgradeneeded = () => {
-      request.result.createObjectStore(StoreName);
-    };
-    return settled(request);
-  })().catch((error: unknown) => {
-    database = undefined;
-    throw error;
-  });
-  return database;
-}
-
-async function write(key: string, edits: unknown): Promise<void> {
-  const db = await openDatabase();
-  const transaction = db.transaction(StoreName, "readwrite");
-  transaction.objectStore(StoreName).put(edits, key);
-  await new Promise<void>((resolve, reject) => {
-    transaction.oncomplete = () => resolve();
-    transaction.onabort = () => reject(transaction.error);
-  });
-}
-
-const PendingKey = "fade-pending-edits";
-
-/**
- * A page that is closing does not wait for the database. What is being saved is
- * first put in local storage, which is synchronous, and taken out once it is in
- * the database; what is still there on the next visit was cut short.
- */
-async function finishPending(): Promise<void> {
-  const text = localStorage.getItem(PendingKey);
-  if (text === null) return;
-  const pending = z.tuple([z.string(), photoEditsSchema]);
-  const parsed = pending.safeParse(JSON.parse(text));
-  if (parsed.success) await write(...parsed.data);
-  if (localStorage.getItem(PendingKey) === text) {
-    localStorage.removeItem(PendingKey);
+/** Where the edits of every photo are kept. */
+export class EditsStore extends Context.Service<
+  EditsStore,
+  {
+    /** The saved edits, or none when there are none that can be read. */
+    readonly load: (
+      key: string,
+    ) => Effect.Effect<Option.Option<PhotoEdits>, KeyValueStoreError>;
+    /**
+     * A page that is closing does not wait for a database. What is to be saved
+     * is noted before the first pause of this effect, and is safe from then on.
+     */
+    readonly save: (
+      key: string,
+      edits: PhotoEdits,
+    ) => Effect.Effect<void, KeyValueStoreError>;
   }
-}
+>()("@shikanime-studio/fade/EditsStore") {
+  /**
+   * `notes` must answer at once, and need not have room for much. What is still
+   * in it when a photo is opened was cut short, and is moved to `saved` then.
+   */
+  static readonly layerFrom = (
+    saved: Layer.Layer<KeyValueStore.KeyValueStore>,
+    notes: Layer.Layer<KeyValueStore.KeyValueStore>,
+  ) =>
+    Layer.effect(
+      EditsStore,
+      Effect.gen(function* () {
+        const database = yield* open(saved);
+        const pending = KeyValueStore.prefix(yield* open(notes), "fade-edits:");
+        const oneAtATime = yield* Semaphore.make(1);
 
-/** The saved edits, or `null` when there are none that can be read. */
-export async function loadEdits(key: string): Promise<PhotoEdits | null> {
-  await finishPending();
-  const db = await openDatabase();
-  const store = db.transaction(StoreName).objectStore(StoreName);
-  const parsed = photoEditsSchema.safeParse(await settled(store.get(key)));
-  return parsed.success ? parsed.data : null;
-}
+        const move = Effect.fnUntraced(function* (key: string) {
+          const text = yield* pending.get(key);
+          if (text === undefined) return;
+          // Never let a damaged note replace edits that can be read.
+          if (Option.isSome(Schema.decodeUnknownOption(EditsJson)(text))) {
+            yield* database.set(key, text);
+          }
+          // Newer edits may have been noted in the meantime.
+          if ((yield* pending.get(key)) === text) yield* pending.remove(key);
+        });
+        const settle = (key: string) =>
+          Semaphore.withPermit(oneAtATime, move(key));
 
-export async function saveEdits(key: string, edits: PhotoEdits): Promise<void> {
-  const text = JSON.stringify([key, edits]);
-  try {
-    localStorage.setItem(PendingKey, text);
-  } catch {
-    // Full or blocked: only a page closing right now would lose the edit.
-  }
-  await write(key, edits);
-  if (localStorage.getItem(PendingKey) === text) {
-    localStorage.removeItem(PendingKey);
-  }
+        return EditsStore.of({
+          load: Effect.fnUntraced(function* (key) {
+            yield* settle(key);
+            const text = yield* database.get(key);
+            return Schema.decodeUnknownOption(EditsJson)(text);
+          }),
+          save: Effect.fnUntraced(function* (key, edits) {
+            const text = Schema.encodeSync(EditsJson)(edits);
+            yield* pending.set(key, text).pipe(
+              // Full or blocked. Only a page that closes now loses the edit.
+              Effect.catch(() =>
+                Semaphore.withPermit(
+                  oneAtATime,
+                  Effect.andThen(pending.remove(key), database.set(key, text)),
+                ),
+              ),
+            );
+            yield* settle(key);
+          }),
+        });
+      }),
+    );
+
+  static readonly layer = EditsStore.layerFrom(
+    BrowserKeyValueStore.layerIndexedDb({ database: "fade-edits" }).pipe(
+      Layer.provide(IndexedDb.layerWindow),
+      // A browser without it, or that blocks it, as in some private windows.
+      Layer.catchCause((cause) =>
+        Layer.unwrap(
+          Effect.as(
+            Effect.logWarning("Edits last until the page closes:", cause),
+            KeyValueStore.layerMemory,
+          ),
+        ),
+      ),
+    ),
+    BrowserKeyValueStore.layerLocalStorage,
+  );
 }

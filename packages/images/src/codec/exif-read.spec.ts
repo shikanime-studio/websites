@@ -1,3 +1,4 @@
+import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { ModelTagId } from "./exif";
@@ -6,7 +7,7 @@ import { readExif } from "./exif-read";
 import { buildRaf, XTrans } from "./raf-fixture";
 
 const read = (bytes: Uint8Array<ArrayBuffer>, mimeType: string) =>
-  readExif({ mimeType, getFile: async () => new File([bytes], "photo") });
+  Effect.runPromise(readExif({ mimeType, file: new Blob([bytes]) }));
 
 const flat = (jpeg?: Uint8Array) =>
   buildRaf({
@@ -30,8 +31,8 @@ describe("readExif", () => {
   });
 
   it("finds none in a RAF without a JPEG, and in other files", async () => {
-    expect(await read(flat(), "image/x-fujifilm-raf")).toBeNull();
-    expect(await read(new Uint8Array(4), "image/jpeg")).toBeNull();
-    expect(await read(new Uint8Array(4), "text/plain")).toBeNull();
+    expect(await read(flat(), "image/x-fujifilm-raf")).toEqual([]);
+    expect(await read(new Uint8Array(4), "image/jpeg")).toEqual([]);
+    expect(await read(new Uint8Array(4), "text/plain")).toEqual([]);
   });
 });

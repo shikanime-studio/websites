@@ -49,25 +49,12 @@ test("photos of every format go through the same modules", async ({ page }) => {
   const draw = (bytes: Uint8Array, type: string, stacks: Overlay[][]) =>
     page.evaluate(
       async ({ encoded, type, stacks }) => {
-        const path = "/src/lib/photo-engine.ts";
-        const { photoEngine } = await import(/* @vite-ignore */ path);
-        const file = new File(
-          [Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0))],
-          "photo",
+        const path = "/e2e/harness.ts";
+        const { draw }: typeof import("./harness") = await import(
+          /* @vite-ignore */ path
         );
-        const photo = await photoEngine().open(file, type);
-        if (!photo) return null;
-        const frames = [];
-        for (const stack of stacks) {
-          const { bitmap } = await photo.render(stack, { longEdge: 120 });
-          const { width, height } = bitmap;
-          const context = new OffscreenCanvas(width, height).getContext("2d")!;
-          context.drawImage(bitmap, 0, 0);
-          const { data } = context.getImageData(0, 0, width, height);
-          frames.push({ width, height, data: [...data] });
-        }
-        await photo.close();
-        return { size: [photo.width, photo.height], frames };
+        const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
+        return draw(new File([bytes], "photo"), type, stacks);
       },
       { encoded: base64(bytes), type, stacks },
     );
