@@ -28,14 +28,23 @@ export type ParamValues<P extends Params = Params> = {
   readonly [K in keyof P]: number;
 };
 
-/** Where a pixel is: `uv` runs from the top left, `size` is in pixels. */
-export const PointSchema = d.struct({ uv: d.vec2f, size: d.vec2f });
+/**
+ * Where a pixel is in the photo and in what is left of it by a crop, both from
+ * the top left. `size` is that of the whole photo as it is drawn, in pixels.
+ */
+export const PointSchema = d.struct({
+  uv: d.vec2f,
+  inFrame: d.vec2f,
+  size: d.vec2f,
+});
 export type Point = d.Infer<typeof PointSchema>;
 
 interface PluginBase<P extends Params> {
   /** Names the module in saved edits and in the shader: letters and digits. */
   readonly id: string;
   readonly label: string;
+  /** What to know about it that its sliders do not say. */
+  readonly hint?: string;
   readonly params: P;
 }
 
@@ -68,6 +77,10 @@ export interface PassInput<P extends Params> {
   readonly output: WorkingTexture;
   readonly width: number;
   readonly height: number;
+  /** The size of the whole photo at this scale, also when it is cropped. */
+  readonly photo: Size;
+  /** Pixels drawn for each pixel of the photo, along a side. */
+  readonly scale: number;
   readonly params: ParamValues<P>;
 }
 

@@ -275,6 +275,8 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
     };
 
     develop.setFraming(framing, photo, width);
+    const scale = width / framing.size.width;
+    const whole = { width: photo.width * scale, height: photo.height * scale };
     develop.setOverlays(overlays);
     for (const step of planSteps(overlays, plugins)) {
       if (step.kind === "color") {
@@ -290,7 +292,10 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
         const params = paramValues(plugin, overlays[index]!.modules);
         const input = drawn;
         drawn = into(input, (output) =>
-          effectOf(plugin)({ input, output, width, height, params }),
+          effectOf(plugin)({
+            ...{ input, output, width, height, params },
+            ...{ photo: whole, scale },
+          }),
         );
       }
       current = into(current, (output) =>

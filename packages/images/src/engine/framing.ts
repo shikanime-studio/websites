@@ -76,6 +76,7 @@ export const placeIn = (
   const turned = d.vec2f(std.dot(framing.x, from), std.dot(framing.y, from));
   return PointSchema({
     uv: turned.add(framing.center),
+    inFrame: uv,
     size: framing.photo,
   });
 };

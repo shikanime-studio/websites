@@ -17,7 +17,11 @@ export function applyPlugin(
   color: readonly [number, number, number],
 ): [number, number, number] {
   const { apply, id } = plugin as ColorPlugin;
-  const at = { uv: d.vec2f(0.5), size: d.vec2f(300, 200) };
+  const at = {
+    uv: d.vec2f(0.5),
+    inFrame: d.vec2f(0.5),
+    size: d.vec2f(300, 200),
+  };
   const values = paramValues(plugin, { [id]: params });
   return [...apply(d.vec3f(...color), values, at)] as [number, number, number];
 }
