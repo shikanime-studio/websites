@@ -265,6 +265,41 @@ test("detail and presence change what varies, and nothing that does not", async 
   expect(mean(hazeless)).toBeLessThan(mean(plain) - 10);
 });
 
+test("grain is finer than the photo is large, and spares black and white", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const [width, height] = [900, 600];
+  const grainy = (roughness: number) => [
+    overlay({ grain: { amount: 1, size: 1, roughness } }),
+  ];
+  const stacks = [[], grainy(0), grainy(1)];
+  // Black, a mid gray, and white, side by side.
+  const file = bitmapFile(width, height, (x) =>
+    [0, 128, 255][Math.floor(x / width)]!,
+  );
+  const view = { scale: 1, left: 0, top: 0, width, height };
+  const drawn = await draw(page, file, "image/bmp", stacks, view);
+  test.skip(drawn === null, "This browser has no WebGPU device");
+  const [plain, ...rest] = drawn!.frames as [Frame, ...Frame[]];
+  for (const frame of rest) {
+    const grays = Array.from({ length: 20000 }, (_, i) =>
+      pixel(frame, 320 + (i % 250), 20 + (i * 7) % 500),
+    );
+    const values = grays.map(([value]) => value!);
+    const average = values.reduce((sum, value) => sum + value) / values.length;
+    expect(Math.abs(average - 128)).toBeLessThan(4);
+    expect(Math.max(...values)).toBeGreaterThan(150);
+    expect(Math.min(...values)).toBeLessThan(106);
+    expect(grays.every(([r, g, b]) => r === g && g === b)).toBe(true);
+    for (const x of [100, 800]) {
+      expect(pixel(frame, x, 300)).toEqual(pixel(plain, x, 300));
+    }
+  }
+});
+
 /** The most that a color of the part differs from the same place in `whole`. */
 function worstOf(part: Frame, whole: Frame, left: number, top: number) {
   let worst = 0;
@@ -299,6 +334,7 @@ test("a part of a photo is the same as it is in the whole", async ({
     { pixelSort: { length: 1, vertical: 1 } },
     { crop: { left: 0.1, right: 0.05, turns: 1 }, sharpen: { amount: 1 } },
     { noise: { brightness: 1 }, sharpen: { amount: 1 } },
+    { grain: { amount: 1, size: 1 }, crop: { left: 0.1 } },
   ];
   // What covers a spot may be out of view.
   const spots = [

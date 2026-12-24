@@ -195,6 +195,22 @@ test("a vignette follows the frame, and dehaze deepens the photo", async ({
   await shows(page, (now) => brightness(now) < brightness(bright));
 });
 
+test("grain roughens the photo, as strong as its slider says", async ({
+  page,
+}) => {
+  await press(page, "Grain size", "End");
+  await press(page, "Grain", "End");
+  const apart = (now: readonly Color[]) =>
+    now.flat().reduce((sum, v, i) => sum + Math.abs(v - original.flat()[i]!), 0);
+  await shows(page, (now) => apart(now) > 200);
+  const strong = apart(await settled(page));
+  await press(page, "Grain", "ArrowLeft", 70);
+  await shows(page, (now) => apart(now) > 0 && apart(now) < strong / 2);
+  await expect(versions(page).first()).toContainText("Grain");
+  await press(page, "Grain", "Home");
+  await shows(page, (now) => same(now, original));
+});
+
 test("pixel sort orders the colors of each line", async ({ page }) => {
   await press(page, "From brightness", "Home");
   await press(page, "To brightness", "End");
