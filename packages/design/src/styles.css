@@ -114,10 +114,13 @@ body {
 
 /* Vertical rhythm for a page that sits under the header. */
 .studio-page {
+  padding-block: 2rem;
+}
+
+.studio-page > .studio-shell {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  padding-block: 2rem;
 }
 
 @media (min-width: 640px) {
