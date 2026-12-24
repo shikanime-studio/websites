@@ -41,8 +41,9 @@ export function RetouchSection() {
         {isRetouching && (
           <>
             <Text type="supporting" className="opacity-60">
-              Click on a spot to cover it. Drag its circles to move it, or the
-              place it is covered with.
+              Click on a spot, or paint over what should go. Drag what is marked
+              to move it, or the place it is covered with. The wheel or two
+              fingers move the photo.
             </Text>
             <Slider
               label="Spot size"

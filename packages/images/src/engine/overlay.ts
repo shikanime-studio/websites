@@ -48,6 +48,11 @@ export const SpotSchema = Schema.Struct({
   y: Schema.Finite,
   fromX: Schema.Finite,
   fromY: Schema.Finite,
+  /**
+   * Where the stroke that painted it went from there: x and y in turns, as seen
+   * from the first place. A spot without one is round.
+   */
+  path: Schema.optionalKey(Schema.Array(Schema.Finite)),
   /** Radius, as a fraction of the image height. */
   size: Schema.Finite,
   /** Copy the place as it is, instead of matching what is around the spot. */

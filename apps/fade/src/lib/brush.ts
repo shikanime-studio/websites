@@ -24,7 +24,7 @@ export const photoPlaceOf = (
 const Spacing = 0.15;
 /** Finer than a pixel of any photo, and short to store. */
 const Precision = 1e5;
-const round = (value: number) => Math.round(value * Precision) / Precision;
+export const round = (value: number) => Math.round(value * Precision) / Precision;
 
 export const startStroke = (
   mask: BrushMask,
@@ -35,6 +35,17 @@ export const startStroke = (
   strokes: [...mask.strokes, { ...brush, points: [round(x), round(y)] }],
 });
 
+/** Whether a brush has gone far enough to leave another point. */
+export const isFarther = (
+  from: Point,
+  to: Point,
+  size: number,
+  photo: Size,
+): boolean => {
+  const aspect = photo.width / photo.height;
+  return Math.hypot((to.x - from.x) * aspect, to.y - from.y) >= size * Spacing;
+};
+
 /** The last stroke, on to these places. Those too close to tell are left out. */
 export function continueStroke(
   mask: BrushMask,
@@ -43,12 +54,12 @@ export function continueStroke(
 ): BrushMask {
   const last = mask.strokes.at(-1);
   if (!last) return mask;
-  const aspect = photo.width / photo.height;
   const points = [...last.points];
   for (const { x, y } of places) {
     const [fromX, fromY] = points.slice(-2) as [number, number];
-    const away = Math.hypot((x - fromX) * aspect, y - fromY);
-    if (away >= last.size * Spacing) points.push(round(x), round(y));
+    if (isFarther({ x: fromX, y: fromY }, { x, y }, last.size, photo)) {
+      points.push(round(x), round(y));
+    }
   }
   if (points.length === last.points.length) return mask;
   return { ...mask, strokes: [...mask.strokes.slice(0, -1), { ...last, points }] };

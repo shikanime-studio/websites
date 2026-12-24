@@ -13,7 +13,7 @@ import {
 } from "./edits-atoms";
 import { selectedDrawingAtom } from "./gallery-atoms";
 import { plugins } from "./plugins";
-import { defaultSpot, newSpot, patchSpot } from "./retouch";
+import { defaultSpot, extendStroke, newSpot, patchSpot } from "./retouch";
 
 const noSpots: readonly Spot[] = [];
 
@@ -38,6 +38,11 @@ export const spotToolAtom = make((get): SpotTool => {
   return index === null ? get(toolAtom) : get(spotsAtom)[index]!;
 });
 
+const strokeAtom = keepAlive(make<readonly [Point, ...Point[]] | null>(null));
+
+/** Where in the photo a stroke has gone, until it is healed. */
+export const healStrokeAtom = make((get) => get(strokeAtom));
+
 export const retouchFramingAtom = make((get) => {
   const photo = get(selectedDrawingAtom);
   return photo && framingOf(get(overlaysAtom), plugins, photo);
@@ -61,8 +66,13 @@ function readerOf(
 }
 
 export type RetouchAction =
-  /** Heal a place in the frame, as fractions of it. */
-  | { readonly _tag: "add"; readonly at: Point }
+  /** Paint over places in the frame, as fractions of it. */
+  | { readonly _tag: "start"; readonly at: Point }
+  | { readonly _tag: "paint"; readonly to: readonly Point[] }
+  /** Heal what was painted over. */
+  | { readonly _tag: "heal" }
+  /** It was the first finger of a pinch. */
+  | { readonly _tag: "cancel" }
   | { readonly _tag: "move"; readonly end: "spot" | "source"; readonly to: Point }
   | { readonly _tag: "tool"; readonly patch: Partial<SpotTool> }
   | { readonly _tag: "select"; readonly index: number | null }
@@ -76,16 +86,32 @@ export const retouchActionAtom = writable(
     const framing = ctx.get(retouchFramingAtom);
     const spots = ctx.get(spotsAtom);
     const index = ctx.get(selectedSpotAtom);
-    const heal = (next: readonly Spot[]) =>
+    const change = (next: readonly Spot[]) =>
       ctx.set(editActionAtom, { _tag: "heal", spots: next });
     if (!photo || !framing) return;
     switch (action._tag) {
-      case "add": {
-        const at = photoPlaceOf(framing, action.at);
+      case "start":
+        ctx.set(strokeAtom, [photoPlaceOf(framing, action.at)]);
+        break;
+      case "paint": {
+        const stroke = ctx.get(strokeAtom);
+        if (!stroke) return;
+        const { size } = ctx.get(spotToolAtom);
+        const places = action.to.map((to) => photoPlaceOf(framing, to));
+        ctx.set(strokeAtom, extendStroke(stroke, places, size, photo));
+        break;
+      }
+      case "cancel":
+        ctx.set(strokeAtom, null);
+        break;
+      case "heal": {
+        const stroke = ctx.get(strokeAtom);
+        if (!stroke) return;
+        ctx.set(strokeAtom, null);
         const colorAt = readerOf(photo.bitmap, ({ x, y }) =>
           frameUvOf(framing, [x, y]),
         );
-        heal([...spots, newSpot(at, ctx.get(spotToolAtom), photo, colorAt)]);
+        change([...spots, newSpot(stroke, ctx.get(spotToolAtom), photo, colorAt)]);
         ctx.set(chosenSpotAtom, spots.length);
         break;
       }
@@ -93,24 +119,25 @@ export const retouchActionAtom = writable(
         if (index === null) return;
         const { x, y } = photoPlaceOf(framing, action.to);
         const patch = action.end === "spot" ? { x, y } : { fromX: x, fromY: y };
-        heal(patchSpot(spots, index, patch, photo));
+        change(patchSpot(spots, index, patch, photo));
         break;
       }
       case "tool":
         // The next spot is as this one was left.
         ctx.set(toolAtom, { ...ctx.get(toolAtom), ...action.patch });
-        if (index !== null) heal(patchSpot(spots, index, action.patch, photo));
+        if (index !== null) change(patchSpot(spots, index, action.patch, photo));
         break;
       case "select":
         ctx.set(chosenSpotAtom, action.index);
         break;
       case "remove":
-        heal(spots.filter((_, i) => i !== action.index));
+        change(spots.filter((_, i) => i !== action.index));
         ctx.set(chosenSpotAtom, null);
         break;
       case "toggle":
         ctx.set(isRetouchingAtom, !ctx.get(isRetouchingAtom));
         ctx.set(chosenSpotAtom, null);
+        ctx.set(strokeAtom, null);
         break;
     }
   },

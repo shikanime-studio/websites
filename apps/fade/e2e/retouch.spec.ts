@@ -79,11 +79,8 @@ test("spots are added, removed and undone, also up close", async ({ page }) => {
     page.getByRole("status", { name: "Zoom level" }),
   ).toHaveText("100%");
   // Moving the photo is not a click.
-  const [x, y] = await placeOf(page, [0.5, 0.5]);
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x, y + 60, { steps: 4 });
-  await page.mouse.up();
+  await page.mouse.move(...(await placeOf(page, [0.5, 0.5])));
+  await page.mouse.wheel(0, -60);
   await expect(circle(page, "Spot 1")).toHaveCount(0);
 
   for (const at of [Spot, [0.6, 0.5]] as const) {
@@ -108,4 +105,45 @@ test("spots are added, removed and undone, also up close", async ({ page }) => {
   await expect(circle(page, "Spot 1")).toHaveCount(0);
   await page.getByRole("button", { name: "Original", exact: true }).click();
   await expect.poll(() => brightness(page, Spot)).toBe(before);
+});
+
+test("what is painted over is covered, and moves as one", async ({ page }) => {
+  // Across the dress, on both sides of its middle.
+  const path = [[0.44, 0.34], [0.5, 0.36], [0.56, 0.4]] as const;
+  const levels = () => Promise.all(path.map((at) => brightness(page, at)));
+  const before = await levels();
+  await page
+    .getByRole("switch", { name: "Copy without matching colors" })
+    .click();
+  await page.mouse.move(...(await placeOf(page, path[0])));
+  await page.mouse.down();
+  for (const at of path.slice(1)) {
+    await page.mouse.move(...(await placeOf(page, at)), { steps: 6 });
+  }
+  await page.mouse.up();
+  const painted = page.locator("path[aria-label='Spot 1']");
+  const source = page.locator("path[aria-label='Source of spot 1']");
+  await expect(painted).toBeVisible();
+
+  // Covered with the black beside it, all of the stroke is dark.
+  const [fromX, fromY] = await source.evaluate((element) => {
+    const mark = element as SVGPathElement;
+    const { x, y } = mark.getPointAtLength(0);
+    const at = new DOMPoint(x, y).matrixTransform(mark.getScreenCTM()!);
+    return [at.x, at.y] as const;
+  });
+  await page.mouse.move(fromX, fromY);
+  await page.mouse.down();
+  await page.mouse.move(...(await placeOf(page, Dark)), { steps: 5 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => Math.max(...(await levels())))
+    .toBeLessThan(90);
+
+  // It is one spot, and goes as one.
+  await expect(circle(page, "Spot 2")).toHaveCount(0);
+  await painted.focus();
+  await page.keyboard.press("Delete");
+  await expect(painted).toHaveCount(0);
+  await expect.poll(levels).toEqual(before);
 });

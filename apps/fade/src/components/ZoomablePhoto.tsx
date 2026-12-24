@@ -125,9 +125,12 @@ function placesIn(stage: Element, event: PointerEvent): Point[] {
   }));
 }
 
+const isOnPhoto = ({ x, y }: Point) =>
+  Math.min(x, y) >= 0 && Math.max(x, y) <= 1;
+
 /**
  * Drag with one pointer to move the photo, or to paint with the brush. Two
- * pinch it. A click heals a spot while retouching.
+ * pinch it. While retouching, what a click or a stroke covers is healed.
  */
 function usePointers() {
   const zoom = useAtomSet(zoomActionAtom);
@@ -137,12 +140,15 @@ function usePointers() {
   const isRetouching = useAtomValue(isRetouchingAtom);
   const retouch = useAtomSet(retouchActionAtom);
   const isStrokeRef = useRef(false);
-  /** Where a click began, until it turns out to be something else. */
+  /** Whether what is under this pointer is about to be healed. */
+  const isHealingRef = useRef(false);
+  /** Where a click began, until it turns out to be a stroke. */
   const clickRef = useRef<Point>(null);
   const pointersRef = useRef(new Map<number, Point>());
   const forget = ({ pointerId }: PointerEvent) => {
     pointersRef.current.delete(pointerId);
     isStrokeRef.current = false;
+    isHealingRef.current = false;
     clickRef.current = null;
   };
   return {
@@ -152,12 +158,16 @@ function usePointers() {
       const at = pointIn(event.currentTarget, event);
       pointersRef.current.set(event.pointerId, at);
       const isFirst = pointersRef.current.size === 1;
-      clickRef.current =
-        isRetouching && isFirst ? { x: event.clientX, y: event.clientY } : null;
+      if (isHealingRef.current) retouch({ _tag: "cancel" });
+      const [start] = placesIn(event.currentTarget, event);
+      isHealingRef.current = isRetouching && isFirst && isOnPhoto(start!);
+      if (isHealingRef.current) {
+        clickRef.current = { x: event.clientX, y: event.clientY };
+        retouch({ _tag: "start", at: start! });
+      }
       if (isStrokeRef.current) paint({ _tag: "undo" });
       isStrokeRef.current = isPainting && isFirst;
       if (isStrokeRef.current) {
-        const [start] = placesIn(event.currentTarget, event);
         paint({ _tag: "start", at: start!, erase: erase !== event.altKey });
       }
     },
@@ -173,8 +183,13 @@ function usePointers() {
       }
       const before = gripOf(pointers)!;
       pointers.set(event.pointerId, pointIn(event.currentTarget, event));
+      const to = placesIn(event.currentTarget, event);
       if (isStrokeRef.current) {
-        paint({ _tag: "move", to: placesIn(event.currentTarget, event) });
+        paint({ _tag: "move", to });
+        return;
+      }
+      if (isHealingRef.current) {
+        retouch({ _tag: "paint", to });
         return;
       }
       const now = gripOf(pointers)!;
@@ -186,14 +201,14 @@ function usePointers() {
       }
     },
     onPointerUp: (event: PointerEvent) => {
-      if (clickRef.current) {
-        const at = placesIn(event.currentTarget, event).at(-1)!;
-        const isOnPhoto = Math.min(at.x, at.y) >= 0 && Math.max(at.x, at.y) <= 1;
-        if (isOnPhoto) retouch({ _tag: "add", at });
-      }
+      if (isHealingRef.current) retouch({ _tag: "heal" });
       forget(event);
     },
-    onLostPointerCapture: forget,
+    onLostPointerCapture: (event: PointerEvent) => {
+      // The browser took the pointer away before it was let go.
+      if (isHealingRef.current) retouch({ _tag: "cancel" });
+      forget(event);
+    },
   };
 }
 
