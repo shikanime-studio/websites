@@ -1,5 +1,6 @@
 import type { Framing, Mask, Size, Stroke } from "@shikanime-studio/images";
 import type { Point } from "./zoom";
+import { photoUvOf } from "@shikanime-studio/images";
 
 /** Painting a mask by hand, as data. */
 
@@ -12,14 +13,11 @@ export const defaultBrush: Brush = { erase: false, size: 0.06, softness: 0.5 };
 
 /** Where in the photo a place in its frame is, both as fractions. */
 export const photoPlaceOf = (
-  { x, y, center }: Framing,
-  { x: across, y: down }: Point,
+  framing: Framing,
+  at: Point,
 ): Point => {
-  const [right, below] = [across - 0.5, down - 0.5];
-  return {
-    x: x[0] * right + x[1] * below + center[0],
-    y: y[0] * right + y[1] * below + center[1],
-  };
+  const [x, y] = photoUvOf(framing, [at.x, at.y]);
+  return { x, y };
 };
 
 /** Part of the radius that the brush goes before it leaves another point. */

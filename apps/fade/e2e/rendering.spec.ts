@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
-import type { Overlay, Spot, Stroke, View } from "@shikanime-studio/images";
+import type { LensPlugin, Overlay, Spot, Stroke, View } from "@shikanime-studio/images";
+import type { RafFixture } from "../../../packages/images/src/codec/raf-fixture";
 import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
@@ -7,13 +8,19 @@ import {
   buildRaf,
   XTrans,
 } from "../../../packages/images/src/codec/raf-fixture";
+import { LensTag } from "../../../packages/images/src/codec/raf-lens";
 import {
   coverOf,
   piecesOf,
 } from "../../../packages/images/src/engine/brush";
 import {
+  correctionOf,
+  unbend,
+} from "../../../packages/images/src/engine/lens";
+import {
   frameCrop,
 } from "../../../packages/images/src/engine/plugins/crop";
+import { lens } from "../../../packages/images/src/engine/plugins/lens";
 
 const base64 = (bytes: Uint8Array) => Buffer.from(bytes).toString("base64");
 
@@ -21,13 +28,21 @@ const jpeg = readFileSync(
   new URL("./fixtures/_DSC0455.JPG", import.meta.url),
 );
 
-/** A sensor that saw one orange, as an unlisted camera would record it. */
-function flatRaf() {
+/**
+ * A sensor that saw one orange, as an unlisted camera would record it. `light`
+ * is how much of it arrived, by distance from the middle.
+ */
+function flatRaf(
+  light: (distance: number) => number = () => 1,
+  options: Partial<RafFixture> = {},
+) {
   const [width, height] = [120, 96];
   const orange = [6000, 4000, 1500];
   const data = Uint16Array.from({ length: width * height }, (_, i) => {
     const [x, y] = [i % width, Math.floor(i / width)];
-    return 1000 + orange[XTrans[(y % 6) * 6 + (x % 6)]!]!;
+    const distance = Math.hypot(x - 59.5, y - 41.5) / Math.hypot(54, 36);
+    const seen = orange[XTrans[(y % 6) * 6 + (x % 6)]!]!;
+    return 1000 + Math.round(seen * light(distance));
   });
   return buildRaf({
     width,
@@ -37,8 +52,19 @@ function flatRaf() {
     pattern: XTrans,
     black: 1000,
     whiteBalance: [300, 300, 300],
+    ...options,
   });
 }
+
+/** The same through a lens that keeps the light from the corners. */
+const shadedRaf = () =>
+  flatRaf((distance) => 1 - 0.5 * distance, {
+    lens: [
+      [LensTag.distortion, [0, 5000, 10_000, 0, 0]],
+      [LensTag.fringe, [0, 5000, 10_000, 0, 0, 0, 0]],
+      [LensTag.light, [0, 5000, 10_000, 750_000, 500_000]],
+    ],
+  });
 
 const overlay = (
   modules: Overlay["modules"],
@@ -335,6 +361,7 @@ test("a part of a photo is the same as it is in the whole", async ({
     { crop: { left: 0.1, right: 0.05, turns: 1 }, sharpen: { amount: 1 } },
     { noise: { brightness: 1 }, sharpen: { amount: 1 } },
     { grain: { amount: 1, size: 1 }, crop: { left: 0.1 } },
+    { lens: { distortion: 1, shade: 1, red: 1 }, crop: { left: 0.1 } },
   ];
   // What covers a spot may be out of view.
   const spots = [
@@ -373,6 +400,88 @@ test("a part of a photo is the same as it is in the whole", async ({
   const some = { scale: 1, left: 217, top: 131, width: 90, height: 70 };
   const part = await drawView(some);
   expect(worstOf(part, all, some.left, some.top)).toBeLessThanOrEqual(1);
+});
+
+test("a lens is corrected: lines straight, colors together, corners lit", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const [width, height] = [600, 400];
+  const settings = { distortion: 0.8, shade: 0.7, red: 0.9, blue: -0.6 };
+  const model = (lens as LensPlugin).lens(undefined, {
+    profile: 1,
+    ...settings,
+  });
+  const correction = correctionOf(model, { width, height })!;
+  const linear = (value: number) => ((value / 255 + 0.055) / 1.055) ** 2.4;
+  const encoded = (value: number) =>
+    (1.055 * value ** (1 / 2.4) - 0.055) * 255;
+  const scene = (across: number) => 130 + 60 * Math.sin(across * 25);
+
+  // What this lens makes of gray upright bands.
+  const taken = bitmapFile(width, height, (at, row) => {
+    const [x, y] = [Math.floor(at / 3), height - 1 - row];
+    const from = [(x + 0.5) / width - 0.5, (y + 0.5) / height - 0.5] as const;
+    const distance = Math.hypot(
+      from[0] * correction.shape[0],
+      from[1] * correction.shape[1],
+    );
+    const landed = 1 + [model.blue, () => 0, model.red][at % 3]!(distance);
+    const [across] = unbend(correction, [
+      from[0] / landed + 0.5,
+      from[1] / landed + 0.5,
+    ]);
+    const light = model.light(distance);
+    return Math.round(encoded(linear(scene(across)) * light));
+  });
+  const full = { scale: 1, left: 0, top: 0, width, height };
+  const drawn = await draw(
+    page,
+    taken,
+    "image/bmp",
+    [[], [overlay({ lens: settings })]],
+    full,
+  );
+  test.skip(drawn === null, "This browser has no WebGPU device");
+  /** The most a color is off, but for the very edge, where a color runs out. */
+  const worst = ({ data }: Frame) => {
+    let most = 0;
+    for (let y = 2; y < height - 2; y++) {
+      for (let x = 2; x < width - 2; x++) {
+        const expected = scene((x + 0.5) / width);
+        for (let channel = 0; channel < 3; channel++) {
+          const value = data[(y * width + x) * 4 + channel]!;
+          most = Math.max(most, Math.abs(value - expected));
+        }
+      }
+    }
+    return most;
+  };
+  expect(worst(drawn!.frames[0]!)).toBeGreaterThan(40);
+  expect(worst(drawn!.frames[1]!)).toBeLessThan(5);
+});
+
+test("a RAF is corrected by what the camera says of its lens", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const drawn = await draw(page, shadedRaf(), "image/x-fujifilm-raf", [
+    [],
+    [overlay({ lens: { profile: 0 } })],
+  ]);
+  test.skip(drawn === null, "This browser has no WebGPU device");
+  const [corrected, bare] = drawn!.frames as [Frame, Frame];
+  const middle = pixel(corrected, 54, 36);
+  const corner = pixel(corrected, 1, 1);
+  middle.forEach((value, i) => {
+    expect(Math.abs(value - corner[i]!)).toBeLessThan(4);
+    expect(Math.abs(value - pixel(bare, 54, 36)[i]!)).toBeLessThan(2);
+    expect(pixel(bare, 1, 1)[i]!).toBeLessThan(value - 10);
+  });
 });
 
 test("a brush covers what its strokes say, also when they grow", async ({

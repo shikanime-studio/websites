@@ -3,10 +3,9 @@ import type { Area } from "./part";
 import * as fc from "fast-check";
 import { d } from "typegpu";
 import { describe, expect, it } from "vitest";
-import { placeIn, toShaderFraming } from "./framing";
+import { framingOf, placeIn, toShaderFraming } from "./framing";
 import { clampArea, growArea, partOf, reachOf, scaleSize } from "./part";
 import { builtinPlugins } from "./plugins";
-import { frameCrop } from "./plugins/crop";
 
 const side = fc.integer({ min: 1, max: 5000 });
 const sizes = fc.record({ width: side, height: side });
@@ -106,11 +105,22 @@ describe("partOf", () => {
       mirrored: fc.nat(1),
     });
     const fraction = fc.double({ min: 0, max: 1, noNaN: true });
+    const bends = fc.double({ min: -1, max: 1, noNaN: true });
     await fc.assert(
       fc.property(
-        ...[sizes, crops, areas, fraction, fraction],
-        (photo, crop, asked, across, down) => {
-          const frame = frameCrop(photo, crop);
+        ...[sizes, crops, bends, areas, fraction, fraction],
+        (photo, crop, distortion, asked, across, down) => {
+          const frame = framingOf(
+            [
+              {
+                modules: { crop, lens: { distortion } },
+                mask: { kind: "all" },
+                opacity: 1,
+              },
+            ],
+            builtinPlugins,
+            photo,
+          );
           const whole = scaleSize(frame.size, 1);
           const area = clampArea(asked, whole);
           const inFrame = d.vec2f(

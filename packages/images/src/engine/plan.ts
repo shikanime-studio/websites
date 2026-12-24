@@ -20,12 +20,13 @@ export function planSteps(
   plugins: readonly RenderPlugin[],
 ): Step[] {
   const passPlugins = plugins.filter((plugin) => plugin.kind === "pass");
+  const drawing = plugins.filter(
+    (plugin) => plugin.kind === "color" || plugin.kind === "pass",
+  );
   const steps: Step[] = [];
   overlays.forEach(({ modules, opacity }, index) => {
     if (opacity === 0) return;
-    const active = plugins.filter(
-      (plugin) => plugin.kind !== "frame" && isActive(plugin, modules),
-    );
+    const active = drawing.filter((plugin) => isActive(plugin, modules));
     if (active.length === 0) return;
     const passes = passPlugins.filter((plugin) => active.includes(plugin));
     if (passes.length > 0) {

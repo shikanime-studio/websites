@@ -1,5 +1,6 @@
 import type { Scope } from "effect";
 import type { TgpuRoot, TgpuTextureView } from "typegpu";
+import type { LensProfile } from "../codec/raf-lens";
 import type { Framing, Size } from "./framing";
 import type { Histogram } from "./histogram";
 import type { Overlay } from "./overlay";
@@ -13,6 +14,7 @@ import { createDemosaicStage } from "./demosaic";
 import { createDevelopStage } from "./develop";
 import { framingOf } from "./framing";
 import { createHistogramStage } from "./histogram";
+import { bendIn, createLensReader, LensSchema, toShaderLens } from "./lens";
 import { clampArea, growArea, partOf, reachOf, scaleSize } from "./part";
 import { fitSize, planSteps } from "./plan";
 import { checkPlugins, paramValues, WorkingFormat } from "./plugin";
@@ -45,6 +47,8 @@ export interface LoadedPhoto {
   /** Full size, with smaller copies so that scaling down does not alias. */
   readonly view: PhotoView;
   readonly quarterTurns: number;
+  /** What the lens did to it, if the camera says. */
+  readonly lens?: LensProfile | undefined;
 }
 
 /** A photo as the engine keeps it. Only the scope it was loaded in frees it. */
@@ -87,11 +91,17 @@ const Turn = d.struct({ x: d.vec2f, y: d.vec2f, center: d.vec2f });
 
 const intakeLayout = tgpu.bindGroupLayout({
   turn: { uniform: Turn },
+  lens: { uniform: LensSchema },
   photo: { texture: d.texture2d(d.f32) },
   linear: { sampler: "filtering" },
 });
 
-/** Draw the part of the photo that is framed, the right way up. */
+const readPhotoAt = createLensReader((uv) => {
+  "use gpu";
+  return std.textureSample(intakeLayout.$.photo, intakeLayout.$.linear, uv);
+});
+
+/** Draw the part of the photo that is framed, corrected and the right way up. */
 export const intake = tgpu.fragmentFn({
   in: { uv: d.vec2f },
   out: d.vec4f,
@@ -100,11 +110,8 @@ export const intake = tgpu.fragmentFn({
   const from = uv.sub(0.5);
   const turn = intakeLayout.$.turn;
   const at = d.vec2f(std.dot(turn.x, from), std.dot(turn.y, from));
-  return std.textureSample(
-    intakeLayout.$.photo,
-    intakeLayout.$.linear,
-    at.add(turn.center),
-  );
+  const lens = intakeLayout.$.lens;
+  return readPhotoAt(lens, bendIn(lens, at.add(turn.center)));
 });
 
 const outputLayout = tgpu.bindGroupLayout({
@@ -191,6 +198,7 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
     mipmapFilter: "linear",
   });
   const turn = root.createBuffer(Turn).$usage("uniform");
+  const lensBuffer = root.createBuffer(LensSchema).$usage("uniform");
   const start = root.createBuffer(d.vec2u).$usage("uniform");
   const develop = createDevelopStage(root, plugins);
   const countHistogram = createHistogramStage(root);
@@ -239,6 +247,7 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
       };
     }
     const { sensor, quarterTurns } = source;
+    const { lens } = sensor;
     const { width, height } = sensor.crop;
     const size = [width, height] as const;
     const texture = root
@@ -260,7 +269,7 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
     return {
       width: isSideways ? height : width,
       height: isSideways ? width : height,
-      quarterTurns,
+      ...{ quarterTurns, lens },
       view: texture.createView(d.texture2d(d.f32)),
       destroy: () => texture.destroy(),
     };
@@ -290,10 +299,16 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
       y: d.vec2f(across[1], down[1]),
       center: d.vec2f(...center),
     });
+    const isSideways = photo.quarterTurns % 2 === 1;
+    const stored = isSideways
+      ? { width: photo.height, height: photo.width }
+      : photo;
+    lensBuffer.write(toShaderLens(framing.lens, stored));
     intakePipeline
       .with(
         root.createBindGroup(intakeLayout, {
           turn,
+          lens: lensBuffer,
           photo: photo.view,
           linear: sampler,
         }),
@@ -306,6 +321,7 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
       current,
       photo.view,
       spots.map((spot) => placeSpot(spot, framing, photo, photo.quarterTurns)),
+      lensBuffer,
     );
 
     const into = (

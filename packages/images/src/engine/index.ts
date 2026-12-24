@@ -4,6 +4,7 @@ export * from "./engine";
 export * from "./framing";
 export * from "./histogram";
 export * from "./kernel-plugin";
+export * from "./lens";
 export * from "./overlay";
 export * from "./part";
 export * from "./photo-source";

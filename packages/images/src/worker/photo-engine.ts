@@ -1,6 +1,7 @@
 import type { Scope } from "effect";
 import type { RpcClientError } from "effect/rpc";
 import type { ExifTagEntry } from "../codec/exif";
+import type { LensProfile } from "../codec/raf-lens";
 import type { ImageSource } from "../codec/source";
 import type { ExportOptions, Frame, Overlay, RenderOptions } from "../engine";
 import type {
@@ -32,6 +33,8 @@ export interface OpenPhoto {
   /** As displayed: a photo taken sideways is already turned. */
   readonly width: number;
   readonly height: number;
+  /** What the lens did to it, if the camera says. */
+  readonly lens?: LensProfile | undefined;
   readonly render: (
     drawing: Drawing,
   ) => Effect.Effect<Frame, DrawError | WorkerGone>;
@@ -120,15 +123,14 @@ export class PhotoEngine extends Context.Service<
         client.thumbnail({ ...source, longEdge }),
 
       open: Effect.fnUntraced(function* (source) {
-        const { photo, width, height } = yield* Effect.acquireRelease(
+        const { photo, width, height, lens } = yield* Effect.acquireRelease(
           client.load(source),
           (loaded) => Effect.ignore(client.unload(loaded)),
         );
         const render = (drawing: Drawing) =>
           client.render({ photo, ...drawing });
         return {
-          width,
-          height,
+          ...{ width, height, lens },
           render,
           export: (overlays, options) =>
             client.export({ photo, overlays, options }),

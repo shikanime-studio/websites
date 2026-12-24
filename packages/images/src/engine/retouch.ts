@@ -1,9 +1,10 @@
-import type { TgpuRoot, TgpuTextureView } from "typegpu";
+import type { TgpuBuffer, TgpuRoot, TgpuTextureView, UniformFlag } from "typegpu";
 import type { Framing, Size } from "./framing";
 import type { Spot } from "./overlay";
 import type { WorkingTexture } from "./plugin";
 import tgpu, { d, std } from "typegpu";
 import { frameUvOf } from "./framing";
+import { createLensReader, LensSchema } from "./lens";
 import { WorkingFormat } from "./plugin";
 
 /**
@@ -98,6 +99,25 @@ const layout = tgpu.bindGroupLayout({
   spots: { storage: d.arrayOf(SpotPlaceSchema) },
   photo: { texture: d.texture2d(d.f32) },
   linear: { sampler: "filtering" },
+  lens: { uniform: LensSchema },
+});
+
+/** The copy of the photo that `readEdge` reads: a smaller one for each step. */
+const edgeLevel = tgpu.privateVar(d.f32);
+
+const readEdge = createLensReader((uv) => {
+  "use gpu";
+  return std.textureSampleLevel(
+    layout.$.photo,
+    layout.$.linear,
+    uv,
+    edgeLevel.$,
+  );
+});
+
+const readSource = createLensReader((uv) => {
+  "use gpu";
+  return std.textureSample(layout.$.photo, layout.$.linear, uv);
 });
 
 const corners = tgpu.const(d.arrayOf(d.vec2f, 6), [
@@ -134,18 +154,9 @@ const changeAt = createHealer((index, edge) => {
   "use gpu";
   const spot = layout.$.spots[index]!;
   const from = spot.right.mul(edge.x).add(spot.below.mul(edge.y));
-  const blemish = std.textureSampleLevel(
-    layout.$.photo,
-    layout.$.linear,
-    spot.blemish.add(from),
-    spot.level,
-  );
-  const clean = std.textureSampleLevel(
-    layout.$.photo,
-    layout.$.linear,
-    spot.clean.add(from),
-    spot.level,
-  );
+  edgeLevel.$ = spot.level;
+  const blemish = readEdge(layout.$.lens, spot.blemish.add(from));
+  const clean = readEdge(layout.$.lens, spot.clean.add(from));
   return blemish.xyz.sub(clean.xyz);
 });
 
@@ -158,7 +169,7 @@ export const spotFragment = tgpu.fragmentFn({
   const uv = spot.clean
     .add(spot.right.mul(place.x))
     .add(spot.below.mul(place.y));
-  const clean = std.textureSample(layout.$.photo, layout.$.linear, uv).xyz;
+  const clean = readSource(layout.$.lens, uv).xyz;
   let color = d.vec3f(clean);
   if (spot.clone === 0) {
     color = std.max(clean.add(changeAt(index, place)), d.vec3f(0));
@@ -195,13 +206,14 @@ export function createRetouchStage(root: TgpuRoot) {
     image: WorkingTexture,
     photo: TgpuTextureView<d.WgslTexture2d<d.F32>>,
     places: SpotPlace[],
+    lens: TgpuBuffer<typeof LensSchema> & UniformFlag,
   ) => {
     if (places.length === 0) return;
     const spots = root
       .createBuffer(d.arrayOf(SpotPlaceSchema, places.length), places)
       .$usage("storage");
     pipeline
-      .with(root.createBindGroup(layout, { spots, photo, linear }))
+      .with(root.createBindGroup(layout, { spots, photo, linear, lens }))
       .withColorAttachment({ view: image, loadOp: "load", storeOp: "store" })
       .draw(6, places.length);
     spots.destroy();

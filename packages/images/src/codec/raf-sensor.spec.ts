@@ -10,6 +10,13 @@ import { Cfa, readSensor, unpackPixels } from "./raf-sensor";
 const read = (bytes: Uint8Array<ArrayBuffer>) =>
   readSensor(new RafDataView(bytes.buffer, bytes.byteOffset));
 
+/** What a camera writes about a lens, in ten thousandths. */
+const SomeLens: RafFixture["lens"] = [
+  [0xf00b, [4_000_000, 5000, 10_000, -10_000, -50_000]],
+  [0xf00f, [4_000_000, 5000, 10_000, 4, 8, -3, 0, 4_000_000]],
+  [0xf010, [4_000_000, 5000, 10_000, 900_000, 600_000]],
+];
+
 const Bits = [12, 14, 16] as const;
 
 /** The 2 by 2 cells cameras use, and the pattern each stands for. */
@@ -47,6 +54,7 @@ const camera = fc
       fc.integer({ min: 100, max: 900 }),
       fc.integer({ min: 100, max: 900 }),
     ),
+    lens: fc.constantFrom(undefined, SomeLens),
     model: fc.constantFrom("X-T2", "X-A5", "GFX 100", "X-Unknown"),
     jpeg: fc.uint8Array({ maxLength: 9 }),
   })
@@ -101,6 +109,12 @@ describe("readSensor", () => {
             white: 2 ** fixture.bits - 1,
             whiteBalance: [red / green, 1, blue / green],
             colorMatrix: cameraToSrgb(fixture.model),
+            lens: fixture.lens && {
+              distortion: [[0, 0], [0.5, -0.01], [1, -0.05]],
+              red: [[0.5, 0.0004], [1, 0.0008]],
+              blue: [[0.5, -0.0003], [1, 0]],
+              light: [[0, 1], [0.5, 0.9], [1, 0.6]],
+            },
           }),
         );
       }),

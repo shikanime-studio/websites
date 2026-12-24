@@ -1,6 +1,9 @@
+import type { LensProfile } from "../codec/raf-lens";
+import type { LensCorrection } from "./lens";
 import type { Overlay } from "./overlay";
 import type { FramePlugin, Point, RenderPlugin } from "./plugin";
 import { d, std } from "typegpu";
+import { bend, bendIn, lensOf, LensSchema, toShaderLens, unbend } from "./lens";
 import { isActive, paramValues, PointSchema } from "./plugin";
 
 export interface Size {
@@ -11,13 +14,20 @@ export interface Size {
 /**
  * Which part of the upright photo a frame shows, and how large that part is.
  * A place in the frame, from its middle, is taken to one in the photo by `x`
- * and `y`; the middle of the frame shows `center`.
+ * and `y`; the middle of the frame shows `center`. That is without a lens. What
+ * is framed is the photo as corrected, where there is something to correct.
  */
 export interface Framing {
   readonly size: Size;
   readonly x: readonly [number, number];
   readonly y: readonly [number, number];
   readonly center: readonly [number, number];
+  readonly lens?: LensCorrection | undefined;
+}
+
+/** What there is to know of a photo to frame it. */
+export interface FramedPhoto extends Size {
+  readonly lens?: LensProfile | undefined;
 }
 
 /** The whole photo, as it is. */
@@ -32,23 +42,43 @@ export const wholePhoto = (size: Size): Framing => ({
 export function framingOf(
   overlays: readonly Overlay[],
   plugins: readonly RenderPlugin[],
-  photo: Size,
+  photo: FramedPhoto,
 ): Framing {
   const framers = plugins.filter(
     (plugin): plugin is FramePlugin => plugin.kind === "frame",
   );
+  const lens = lensOf(overlays, plugins, photo);
+  const corrected = (framing: Framing): Framing =>
+    lens ? { ...framing, lens } : framing;
   for (const { modules } of overlays) {
     const plugin = framers.find((framer) => isActive(framer, modules));
-    if (plugin) return plugin.frame(photo, paramValues(plugin, modules));
+    if (!plugin) continue;
+    return corrected(plugin.frame(photo, paramValues(plugin, modules)));
   }
-  return wholePhoto(photo);
+  return corrected(wholePhoto(photo));
+}
+
+type Pair = readonly [number, number];
+
+/** Where in the photo a place in its frame is, both as fractions. */
+export function photoUvOf(
+  { x, y, center, lens }: Framing,
+  [across, down]: Pair,
+): Pair {
+  const [right, below] = [across - 0.5, down - 0.5];
+  const at = [
+    x[0] * right + x[1] * below + center[0],
+    y[0] * right + y[1] * below + center[1],
+  ] as const;
+  return lens ? bend(lens, at) : at;
 }
 
 /** Where in the frame a place of the photo is, also when that is outside. */
 export function frameUvOf(
-  { x, y, center }: Framing,
-  [across, down]: readonly [number, number],
-): readonly [number, number] {
+  { x, y, center, lens }: Framing,
+  place: Pair,
+): Pair {
+  const [across, down] = lens ? unbend(lens, place) : place;
   const [right, below] = [across - center[0], down - center[1]];
   const area = x[0] * y[1] - x[1] * y[0];
   return [
@@ -65,13 +95,14 @@ export const FramingSchema = d.struct({
   photo: d.vec2f,
   /** Where what is drawn starts in the frame, and how much of it that is. */
   part: d.vec4f,
+  lens: LensSchema,
 });
 
 /** All of the frame. */
 const Everything = { left: 0, top: 0, width: 1, height: 1 };
 
 export const toShaderFraming = (
-  { x, y, center, size }: Framing,
+  { x, y, center, size, lens }: Framing,
   photo: Size,
   drawnWidth: number,
   part = Everything,
@@ -83,6 +114,7 @@ export const toShaderFraming = (
     center: d.vec2f(...center),
     photo: d.vec2f(photo.width, photo.height).mul(scale),
     part: d.vec4f(part.left, part.top, part.width, part.height),
+    lens: toShaderLens(lens, photo),
   };
 };
 
@@ -95,7 +127,7 @@ export const placeIn = (
   const from = uv.sub(0.5);
   const turned = d.vec2f(std.dot(framing.x, from), std.dot(framing.y, from));
   return PointSchema({
-    uv: turned.add(framing.center),
+    uv: bendIn(framing.lens, turned.add(framing.center)),
     inFrame: framing.part.xy.add(uv.mul(framing.part.zw)),
     size: framing.photo,
   });

@@ -42,6 +42,13 @@ export const rotateHue = (color: d.v3f, turns: number): d.v3f => {
     .add(axis.mul(std.dot(axis, color) * (1 - std.cos(angle))));
 };
 
+export const decodeSrgb = (encoded: d.v3f): d.v3f => {
+  "use gpu";
+  const color = std.max(encoded, d.vec3f(0));
+  const curve = std.pow(color.add(0.055).div(1.055), d.vec3f(2.4));
+  return std.select(curve, color.div(12.92), std.le(color, d.vec3f(0.04045)));
+};
+
 export const encodeSrgb = (linear: d.v3f): d.v3f => {
   "use gpu";
   const color = std.max(linear, d.vec3f(0));
