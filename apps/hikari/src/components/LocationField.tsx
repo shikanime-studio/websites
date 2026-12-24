@@ -116,8 +116,9 @@ export function LocationField({
       fetch(`/api/places?q=${encodeURIComponent(query)}`, {
         signal: controller.signal,
       })
-        .then(async (response): Promise<{ places?: SelectedPlace[] }> =>
-          response.ok ? response.json() : { places: [] },
+        .then(
+          async (response): Promise<{ places?: SelectedPlace[] }> =>
+            response.ok ? response.json() : { places: [] },
         )
         .then((body) => {
           const places = body.places ?? [];
@@ -173,8 +174,9 @@ export function LocationField({
     const fallback = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
     onChange({ text: fallback, place: { label: fallback, lat, lon } });
     fetch(`/api/places?reverse=${lat},${lon}`)
-      .then(async (response): Promise<{ place?: SelectedPlace }> =>
-        response.ok ? response.json() : {},
+      .then(
+        async (response): Promise<{ place?: SelectedPlace }> =>
+          response.ok ? response.json() : {},
       )
       .then((body) => {
         const label = body.place?.label;
@@ -233,7 +235,7 @@ export function LocationField({
         alt: "Shoot location pin",
         icon: L.divIcon({
           className: "",
-          html: '<svg width="26" height="36" viewBox="0 0 26 36" aria-hidden="true"><path d="M13 0C5.8 0 0 5.8 0 13c0 9.4 13 23 13 23s13-13.6 13-23C26 5.8 20.2 0 13 0Z" fill="#cc4c0c"/><circle cx="13" cy="12.5" r="5" fill="#fff"/></svg>',
+          html: '<svg width="26" height="36" viewBox="0 0 26 36" aria-hidden="true"><path d="M13 0C5.8 0 0 5.8 0 13c0 9.4 13 23 13 23s13-13.6 13-23C26 5.8 20.2 0 13 0Z" fill="#f5712c"/><circle cx="13" cy="12.5" r="5" fill="#fff"/></svg>',
           iconSize: [26, 36],
           iconAnchor: [13, 35],
         }),
@@ -302,7 +304,7 @@ export function LocationField({
       </div>
       {pinLat !== null && pinLon !== null ? (
         interactivePin ? (
-          <div className="border-border mt-2 overflow-hidden rounded-xl border">
+          <div className="border-border mt-2 overflow-hidden border">
             <div className="h-56 w-full" ref={mapHostRef} />
             <p className="text-secondary px-3 py-2 text-[11px]">
               Drag the pin, or tap the map, to put the shoot exactly where it
@@ -310,7 +312,7 @@ export function LocationField({
             </p>
           </div>
         ) : (
-          <div className="border-border mt-2 overflow-hidden rounded-xl border">
+          <div className="border-border mt-2 overflow-hidden border">
             {/* Flag off: the map still shows the place, it just cannot move. */}
             <iframe
               className="h-48 w-full"
@@ -324,7 +326,7 @@ export function LocationField({
       ) : null}
       {open && (results.length > 0 || loading || missed) ? (
         <div
-          className="border-border bg-body absolute z-40 mt-1 w-full overflow-hidden rounded-xl border shadow-lg"
+          className="border-border-strong bg-body absolute z-40 mt-1 w-full overflow-hidden border"
           role="listbox"
         >
           {loading ? (

@@ -80,8 +80,8 @@ export function NotificationsBell() {
         />
         {unread.length > 0 ? (
           <span
-            className="text-ink pointer-events-none absolute top-0 right-0 flex size-4 items-center justify-center rounded-full text-[9px] font-bold"
-            style={{ background: "var(--hk-signal)" }}
+            className="text-primary pointer-events-none absolute top-0 right-0 flex size-4 items-center justify-center text-[9px] font-bold"
+            style={{ background: "var(--studio-sun)" }}
           >
             {unread.length > 9 ? "9+" : unread.length}
           </span>
@@ -94,12 +94,12 @@ export function NotificationsBell() {
           elevation="med"
           padding={0}
         >
-          <div className="border-hairline flex items-center justify-between border-b px-4 py-3">
+          <div className="border-border flex items-center justify-between border-b px-4 py-3">
             <div>
-              <p className="text-ink text-[13.5px] font-semibold">
+              <p className="text-primary text-[13.5px] font-semibold">
                 {t("notif.title")}
               </p>
-              <p className="text-ink-faint text-[11.5px]">
+              <p className="text-secondary text-[11.5px]">
                 {unread.length > 0
                   ? t("notif.unread", { count: String(unread.length) })
                   : t("notif.empty")}
@@ -125,7 +125,7 @@ export function NotificationsBell() {
                 return (
                   <li key={item.id}>
                     <button
-                      className={`hover:bg-paper-muted flex w-full items-start gap-2.5 rounded-xl p-2.5 text-left transition-colors ${
+                      className={`hover:bg-muted flex w-full items-start gap-2.5 p-2.5 text-left transition-colors ${
                         item.isRead ? "opacity-55" : ""
                       }`}
                       onClick={() => {
@@ -144,15 +144,15 @@ export function NotificationsBell() {
                         className="mt-1.5 size-1.5 shrink-0 rounded-full"
                         style={{
                           background: item.isRead
-                            ? "var(--hk-line-strong)"
-                            : "var(--hk-accent)",
+                            ? "var(--color-border-emphasized)"
+                            : "var(--color-accent)",
                         }}
                       />
                       <span className="min-w-0">
-                        <span className="text-ink block text-[12.5px] font-semibold">
+                        <span className="text-primary block text-[12.5px] font-semibold">
                           {key ? t(key) : item.title}
                         </span>
-                        <span className="text-ink-soft mt-0.5 block truncate text-[11.5px]">
+                        <span className="text-secondary mt-0.5 block truncate text-[11.5px]">
                           {item.message}
                         </span>
                       </span>
@@ -164,12 +164,12 @@ export function NotificationsBell() {
           ) : (
             <div className="px-4 py-8 text-center">
               <span
-                className="text-ink-soft mx-auto flex size-9 items-center justify-center rounded-full"
-                style={{ background: "var(--hk-surface-muted)" }}
+                className="text-secondary mx-auto flex size-9 items-center justify-center"
+                style={{ background: "var(--color-background-muted)" }}
               >
                 <Check size={16} />
               </span>
-              <p className="text-ink-soft mt-2 text-[12.5px]">
+              <p className="text-secondary mt-2 text-[12.5px]">
                 {t("notif.empty")}
               </p>
             </div>

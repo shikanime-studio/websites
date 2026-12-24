@@ -141,10 +141,10 @@ export function InvitePanel({
         <ul className="flex flex-col gap-2">
           {active.map((invite) => (
             <li
-              className="border-border flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2"
+              className="border-border flex flex-wrap items-center gap-2 border px-3 py-2"
               key={String(invite.id)}
             >
-              <span className="bg-accent-muted text-accent rounded-full px-2 py-0.5 text-[10.5px] font-semibold">
+              <span className="bg-accent-muted text-accent px-2 py-0.5 text-[10.5px] font-semibold">
                 {ROLE_LABELS[invite.role]}
               </span>
               <span className="text-primary min-w-0 flex-1 truncate text-[12px]">

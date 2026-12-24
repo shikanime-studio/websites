@@ -208,7 +208,7 @@ function CommissionDetailBody({
   return (
     <div className="studio-shell py-8 md:py-12">
       <Link
-        className="text-ink-soft hover:text-ink inline-flex items-center gap-1.5 text-[12.5px] font-medium transition-colors"
+        className="text-secondary hover:text-primary inline-flex items-center gap-1.5 text-[12.5px] font-medium transition-colors"
         to="/"
       >
         <ArrowLeft size={14} />
@@ -223,9 +223,9 @@ function CommissionDetailBody({
             </h1>
             <StatusBadge status={commission.status} />
           </div>
-          <div className="text-ink-soft mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12.5px]">
+          <div className="text-secondary mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12.5px]">
             <span className="flex items-center gap-1.5">
-              <Sparkle className="text-ink-faint" size={14} />
+              <Sparkle className="text-secondary" size={14} />
               {commission.characters.length > 0
                 ? commission.characters
                     .map((character) =>
@@ -237,14 +237,14 @@ function CommissionDetailBody({
                 : commission.characterName || t("detail.characterTbd")}
             </span>
             <span className="flex items-center gap-1.5">
-              <CalendarIcon className="text-ink-faint" size={14} />
+              <CalendarIcon className="text-secondary" size={14} />
               {commission.shootingDate
                 ? formatShootDate(commission.shootingDate, lang, "long")
                 : t("detail.dateTbd")}
             </span>
             {commission.locationName ? (
               <span className="flex items-center gap-1.5">
-                <MapPin className="text-ink-faint" size={14} />
+                <MapPin className="text-secondary" size={14} />
                 {commission.locationName}
               </span>
             ) : null}
@@ -257,7 +257,6 @@ function CommissionDetailBody({
               href={mapLinkUrl(commission.locationQuery)}
               icon={<MapPin />}
               label={t("detail.openMaps")}
-              className="hk-btn-outline"
               rel="noopener noreferrer"
               size="sm"
               target="_blank"
@@ -269,7 +268,6 @@ function CommissionDetailBody({
               href={calendarUrl}
               icon={<CalendarIcon />}
               label={t("detail.addToCalendar")}
-              className="hk-btn-outline"
               rel="noopener noreferrer"
               size="sm"
               target="_blank"
@@ -284,7 +282,7 @@ function CommissionDetailBody({
           {commission.description ? (
             <Card padding={6}>
               <p className="hk-eyebrow">{t("detail.brief")}</p>
-              <p className="text-ink mt-3 text-[13.5px] leading-[1.7] whitespace-pre-wrap">
+              <p className="text-primary mt-3 text-[13.5px] leading-[1.7] whitespace-pre-wrap">
                 {commission.description}
               </p>
             </Card>
@@ -299,10 +297,10 @@ function CommissionDetailBody({
 
             {commission.deliveryReadyAt ? (
               <p
-                className="mt-4 flex items-center gap-2 rounded-xl px-3 py-2 text-[12.5px] font-medium"
+                className="mt-4 flex items-center gap-2 px-3 py-2 text-[12.5px] font-medium"
                 style={{
-                  background: "var(--hk-success-soft)",
-                  color: "var(--hk-success)",
+                  background: "var(--color-success-muted)",
+                  color: "var(--color-success)",
                 }}
               >
                 <Check size={14} />
@@ -312,8 +310,8 @@ function CommissionDetailBody({
 
             {commission.photos.length === 0 ? (
               <p
-                className="text-ink-soft mt-4 rounded-xl border border-dashed px-4 py-8 text-center text-[12.5px]"
-                style={{ borderColor: "var(--hk-line-strong)" }}
+                className="text-secondary mt-4 border border-dashed px-4 py-8 text-center text-[12.5px]"
+                style={{ borderColor: "var(--color-border-emphasized)" }}
               >
                 {t("detail.noPhotos")}
               </p>
@@ -321,7 +319,7 @@ function CommissionDetailBody({
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {commission.photos.map((photo) => (
                   <figure
-                    className="bg-paper-muted border-hairline overflow-hidden rounded-xl border"
+                    className="bg-muted border-border overflow-hidden border"
                     key={photo.id}
                   >
                     <img
@@ -330,7 +328,7 @@ function CommissionDetailBody({
                       loading="lazy"
                       src={`/api/commissions/${String(commission.id)}/photos/${String(photo.id)}`}
                     />
-                    <figcaption className="text-ink-faint px-2 py-1.5 text-[10.5px]">
+                    <figcaption className="text-secondary px-2 py-1.5 text-[10.5px]">
                       {formatTimestamp(photo.createdAt, lang)}
                     </figcaption>
                   </figure>
@@ -359,7 +357,7 @@ function CommissionDetailBody({
           <Card padding={6}>
             <div className="flex items-center justify-between">
               <p className="hk-eyebrow">{t("detail.progress")}</p>
-              <span className="text-ink-faint text-[11px] font-medium">
+              <span className="text-secondary text-[11px] font-medium">
                 {currentStatusIndex + 1}/5
               </span>
             </div>
@@ -372,22 +370,22 @@ function CommissionDetailBody({
                   <li className="flex gap-3" key={status}>
                     <div className="flex flex-col items-center">
                       <span
-                        className="flex size-6 shrink-0 items-center justify-center rounded-full border text-[10px] font-bold"
+                        className="flex size-6 shrink-0 items-center justify-center border text-[10px] font-bold"
                         style={{
                           borderColor:
                             done || current
                               ? "transparent"
-                              : "var(--hk-line-strong)",
+                              : "var(--color-border-emphasized)",
                           background: done
-                            ? "var(--hk-accent)"
+                            ? "var(--color-accent)"
                             : current
-                              ? "var(--hk-signal)"
+                              ? "var(--studio-sun)"
                               : "transparent",
                           color: done
-                            ? "#241c18"
+                            ? "#000000"
                             : current
-                              ? "#241c18"
-                              : "var(--hk-ink-faint)",
+                              ? "#000000"
+                              : "var(--color-text-secondary)",
                         }}
                       >
                         {done ? (
@@ -403,8 +401,8 @@ function CommissionDetailBody({
                           className="my-1 w-px flex-1"
                           style={{
                             background: done
-                              ? "var(--hk-accent)"
-                              : "var(--hk-line)",
+                              ? "var(--color-accent)"
+                              : "var(--color-border)",
                             minHeight: 18,
                           }}
                         />
@@ -420,16 +418,16 @@ function CommissionDetailBody({
                       <p
                         className={`text-[12.5px] ${
                           current
-                            ? "text-ink font-semibold"
+                            ? "text-primary font-semibold"
                             : done
-                              ? "text-ink-soft"
-                              : "text-ink-faint"
+                              ? "text-secondary"
+                              : "text-secondary"
                         }`}
                       >
                         {t(`status.${status}`)}
                       </p>
                       {current ? (
-                        <p className="text-ink-faint mt-0.5 text-[11px] leading-snug">
+                        <p className="text-secondary mt-0.5 text-[11px] leading-snug">
                           {t(`landing.stage.${status}Body`)}
                         </p>
                       ) : null}
@@ -439,10 +437,10 @@ function CommissionDetailBody({
               })}
             </ol>
 
-            <div className="border-hairline mt-5 border-t pt-4">
+            <div className="border-border mt-5 border-t pt-4">
               <p className="hk-eyebrow">{t("detail.nextStep")}</p>
               {followingStatuses.length === 0 ? (
-                <p className="text-ink-soft mt-2 text-[12.5px]">
+                <p className="text-secondary mt-2 text-[12.5px]">
                   {t("status.final")}
                 </p>
               ) : (
@@ -471,12 +469,12 @@ function CommissionDetailBody({
             <Card className="overflow-hidden p-0" padding={0}>
               <div className="px-6 pt-6 pb-3">
                 <p className="hk-eyebrow">{t("detail.location")}</p>
-                <p className="text-ink mt-2 text-[13px] font-semibold">
+                <p className="text-primary mt-2 text-[13px] font-semibold">
                   {commission.locationName}
                 </p>
               </div>
               <iframe
-                className="border-hairline h-52 w-full border-t"
+                className="border-border h-52 w-full border-t"
                 loading="lazy"
                 src={mapEmbedUrl(commission.locationQuery)}
                 title={t("detail.location")}
@@ -547,7 +545,7 @@ function CommissionDetailBody({
                       className="text-secondary flex items-center gap-2 text-[11.5px]"
                       key={invitee.email}
                     >
-                      <span className="bg-secondary/30 inline-block size-1.5 rounded-full" />
+                      <span className="bg-border inline-block size-1.5 rounded-full" />
                       {invitee.name ? `${invitee.name} · ` : ""}
                       {invitee.email}
                     </li>
@@ -570,13 +568,13 @@ function CommissionDetailBody({
 
           <Card padding={6}>
             <p className="hk-eyebrow">Share with the shoot</p>
-            <p className="text-ink-soft mt-2 text-[12px] leading-snug">
+            <p className="text-secondary mt-2 text-[12px] leading-snug">
               A private recap with the date, place, crew and every preview as it
               lands. No account needed.
             </p>
             <div className="mt-3 flex flex-col gap-2">
               <input
-                className="border-hairline text-ink-soft w-full rounded-lg border bg-transparent px-3 py-2 text-[11.5px]"
+                className="border-border text-secondary w-full border bg-transparent px-3 py-2 text-[11.5px]"
                 readOnly
                 value={shareUrl}
               />
@@ -606,11 +604,11 @@ function CommissionDetailBody({
           <Card padding={6}>
             <p className="hk-eyebrow">{t("detail.calendar")}</p>
             {commission.shootingDate ? (
-              <p className="text-ink mt-2 text-[13px] font-medium">
+              <p className="text-primary mt-2 text-[13px] font-medium">
                 {formatShootDate(commission.shootingDate, lang, "long")}
               </p>
             ) : (
-              <p className="text-ink-soft mt-2 text-[12.5px]">
+              <p className="text-secondary mt-2 text-[12.5px]">
                 {t("detail.dateTbd")}
               </p>
             )}

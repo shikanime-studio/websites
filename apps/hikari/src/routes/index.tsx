@@ -56,7 +56,6 @@ function CommissionsDashboard() {
           description={t("home.errorBody")}
           endContent={
             <Button
-              className="hk-btn-outline"
               label={t("home.retry")}
               onClick={refetch}
               size="sm"
@@ -113,7 +112,9 @@ function CommissionsDashboard() {
           <h1 className="hk-display text-[clamp(2rem,4vw,2.85rem)]">
             {t("home.title")}
           </h1>
-          <p className="text-ink-soft mt-2 text-[14px]">{t("home.subtitle")}</p>
+          <p className="text-secondary mt-2 text-[14px]">
+            {t("home.subtitle")}
+          </p>
         </div>
         <Button
           icon={<Plus />}
@@ -159,7 +160,7 @@ function CommissionsDashboard() {
             value={query}
           />
         </div>
-        <p className="text-ink-faint text-[12px]">
+        <p className="text-secondary text-[12px]">
           {t("home.showing", { count: String(filtered.length) })}
         </p>
       </div>
@@ -179,10 +180,10 @@ function CommissionsDashboard() {
             headingLevel={2}
             icon={
               <span
-                className="flex size-14 items-center justify-center rounded-full"
+                className="flex size-14 items-center justify-center"
                 style={{
-                  background: "var(--hk-accent-soft)",
-                  color: "var(--hk-accent-ink)",
+                  background: "var(--color-accent-muted)",
+                  color: "var(--color-text-accent)",
                 }}
               >
                 <Camera size={24} />
@@ -198,7 +199,6 @@ function CommissionsDashboard() {
           <EmptyState
             actions={
               <Button
-                className="hk-btn-outline"
                 label={t("home.clearSearch")}
                 onClick={() => {
                   setQuery("");

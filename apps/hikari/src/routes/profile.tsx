@@ -55,7 +55,7 @@ function ProfileEditorPage() {
   if (!signedIn) {
     return (
       <div className="studio-shell py-16 text-center">
-        <p className="text-ink-soft text-[13px]">
+        <p className="text-secondary text-[13px]">
           Sign in to edit your public profile.
         </p>
       </div>
@@ -90,7 +90,7 @@ function ProfileEditorPage() {
         <h1 className="hk-display text-[clamp(1.7rem,4vw,2.4rem)]">
           Your page
         </h1>
-        <p className="text-ink-soft text-[12.5px]">
+        <p className="text-secondary text-[12.5px]">
           One link for everything: who you are, what is coming up, and the work
           you have delivered.
         </p>
@@ -222,9 +222,9 @@ function ProfileEditorPage() {
           variant="primary"
         />
         {saved ? (
-          <span className="text-ink-soft text-[12px]">Saved.</span>
+          <span className="text-secondary text-[12px]">Saved.</span>
         ) : null}
-        <Link className="text-ink-soft text-[12px] hover:underline" to="/">
+        <Link className="text-secondary text-[12px] hover:underline" to="/">
           Back to the board
         </Link>
       </div>

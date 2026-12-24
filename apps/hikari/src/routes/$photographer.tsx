@@ -54,7 +54,7 @@ function PhotographerProfilePage() {
         {profile.image ? (
           <img
             alt={profile.name}
-            className="border-hairline size-20 rounded-full border object-cover"
+            className="border-border size-20 rounded-full border object-cover"
             src={profile.image}
           />
         ) : (
@@ -67,18 +67,18 @@ function PhotographerProfilePage() {
             {profile.name}
           </h1>
           {profile.headline ? (
-            <p className="text-ink-soft mt-1 text-[13.5px]">
+            <p className="text-secondary mt-1 text-[13.5px]">
               {profile.headline}
             </p>
           ) : null}
           {profile.location ? (
-            <p className="text-ink-soft mt-1.5 flex items-center justify-center gap-1.5 text-[12px]">
+            <p className="text-secondary mt-1.5 flex items-center justify-center gap-1.5 text-[12px]">
               <MapPin size={13} /> {profile.location}
             </p>
           ) : null}
         </div>
         {profile.bio ? (
-          <p className="text-ink-soft max-w-md text-[13px] leading-relaxed">
+          <p className="text-secondary max-w-md text-[13px] leading-relaxed">
             {profile.bio}
           </p>
         ) : null}
@@ -87,7 +87,7 @@ function PhotographerProfilePage() {
             <Button label="Request a shoot" size="md" variant="primary" />
           </Link>
         ) : (
-          <p className="text-ink-faint text-[12px]">
+          <p className="text-secondary text-[12px]">
             Not taking requests right now.
           </p>
         )}
@@ -97,16 +97,16 @@ function PhotographerProfilePage() {
         <section className="mt-8 flex flex-col gap-2.5">
           {profile.links.map((link: { label: string; url: string }) => (
             <a
-              className="border-hairline bg-body hover:bg-[var(--hk-surface-muted)] focus-visible:ring-accent/40 flex items-center justify-between gap-3 rounded-2xl border px-5 py-3.5 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+              className="border-border bg-body hover:bg-[var(--color-background-muted)] focus-visible:ring-primary flex items-center justify-between gap-3 border px-5 py-3.5 transition-colors focus-visible:ring-2 focus-visible:outline-none"
               href={link.url}
               key={link.url}
               rel="noopener noreferrer"
               target="_blank"
             >
-              <span className="text-ink text-[13.5px] font-semibold">
+              <span className="text-primary text-[13.5px] font-semibold">
                 {link.label}
               </span>
-              <span className="text-ink-faint text-[11px]">
+              <span className="text-secondary text-[11px]">
                 {new URL(link.url).hostname.replace(WWW_PREFIX, "")}
               </span>
             </a>
@@ -144,9 +144,7 @@ function ProfileSection({
     <section className="mt-10">
       <p className="hk-eyebrow mb-3">{eyebrow}</p>
       <Card padding={0} className="overflow-hidden">
-        <div className="divide-y divide-[var(--hk-hairline,#e7e0d6)]">
-          {children}
-        </div>
+        <div className="divide-y divide-[var(--color-border)]">{children}</div>
       </Card>
     </section>
   );
@@ -168,16 +166,16 @@ function PlanRow({
   return (
     <div className="flex items-center gap-3 px-4 py-3.5">
       <span
-        className="text-accent flex size-9 shrink-0 items-center justify-center rounded-full"
-        style={{ background: "var(--hk-surface-muted, #f5efe7)" }}
+        className="text-accent flex size-9 shrink-0 items-center justify-center"
+        style={{ background: "var(--color-background-muted)" }}
       >
         <Camera size={16} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-ink truncate text-[13px] font-semibold">
+        <p className="text-primary truncate text-[13px] font-semibold">
           {plan.title}
         </p>
-        <p className="text-ink-soft truncate text-[11.5px]">
+        <p className="text-secondary truncate text-[11.5px]">
           {[
             plan.characterName,
             formatShootingDate(plan.shootingDate, plan.timezone),
@@ -206,23 +204,23 @@ function PastRow({
   return (
     <div className="flex items-center gap-3 px-4 py-3.5">
       <span
-        className="text-ink-soft flex size-9 shrink-0 items-center justify-center rounded-full"
-        style={{ background: "var(--hk-surface-muted, #f5efe7)" }}
+        className="text-secondary flex size-9 shrink-0 items-center justify-center"
+        style={{ background: "var(--color-background-muted)" }}
       >
         <Images size={16} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-ink truncate text-[13px] font-semibold">
+        <p className="text-primary truncate text-[13px] font-semibold">
           {item.title}
         </p>
-        <p className="text-ink-soft truncate text-[11.5px]">
+        <p className="text-secondary truncate text-[11.5px]">
           {[item.locationName, `${item.photoCount} photos`]
             .filter(Boolean)
             .join(" · ")}
         </p>
       </div>
       {item.shootingDate ? (
-        <span className="text-ink-faint hidden shrink-0 text-[11px] sm:block">
+        <span className="text-secondary hidden shrink-0 text-[11px] sm:block">
           {item.shootingDate.slice(0, 10)}
         </span>
       ) : null}
@@ -232,7 +230,7 @@ function PastRow({
 
 function StatusTag({ status }: { status: string }) {
   return (
-    <span className="hk-eyebrow shrink-0 rounded-full border border-[var(--hk-hairline,#e7e0d6)] px-2.5 py-1 text-[10px]">
+    <span className="hk-eyebrow shrink-0 border border-[var(--color-border)] px-2.5 py-1 text-[10px]">
       {status}
     </span>
   );
