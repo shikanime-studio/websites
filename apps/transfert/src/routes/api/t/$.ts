@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
-import { eq, like, or, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { zipSync } from "fflate";
 import { createAuth } from "../../../lib/auth";
-import { createD1Database } from "../../../lib/db";
+import { createD1Database, inTransfer } from "../../../lib/db";
 import {
   contentTypeFor,
   isImagePath,
@@ -56,8 +56,8 @@ export const Route = createFileRoute("/api/t/$")({
           .select()
           .from(transfers)
           // `/api/t/<batch>` serves the batch zip; `/api/t/<batch>/<pos>`
-          // serves one file. An exact-id hit wins over the prefix sweep.
-          .where(or(eq(transfers.id, splat), like(transfers.id, `${splat}/%`)))
+          // serves one file. An exact id wins over the batch.
+          .where(inTransfer(splat))
           .orderBy(transfers.position);
         const exact = dbRows.find((row) => row.id === splat);
         const rows = (exact ? [exact] : dbRows).filter(
