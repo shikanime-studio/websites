@@ -14,6 +14,7 @@ look: a test here fails when the theme's ground, orange or font drift from it.
 | Header | `StudioHeader.tsx`    | The 64px band: brand → links → center → actions, plus a compact variant  |
 | Footer | `StudioFooter.tsx`    | Mark, destination links, note                                            |
 | Page   | `PageShell.tsx`       | The page column and its vertical rhythm                                  |
+| Hero   | `StudioHero.tsx`      | The orange opening of a front page                                       |
 | Logo   | `StudioMark.tsx`      | The studio's cubes on orange                                             |
 
 ## In an app
