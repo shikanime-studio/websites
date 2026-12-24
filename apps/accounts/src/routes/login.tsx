@@ -1,9 +1,10 @@
+import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioMark } from "@shikanime-studio/design";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { OneTap } from "../components/OneTap";
@@ -58,12 +59,11 @@ function SignedInNotice() {
           <Text color="secondary">
             You can close this tab and return to the application you came from.
           </Text>
-          <Link
-            to="/settings"
-            className="bg-surface border-border hover:bg-body mt-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors"
-          >
-            Open Accounts Center
-          </Link>
+          <Button
+            href="/settings"
+            label="Open Accounts Center"
+            variant="secondary"
+          />
         </div>
       </Card>
     </div>

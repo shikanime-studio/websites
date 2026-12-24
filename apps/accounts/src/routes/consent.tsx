@@ -143,7 +143,7 @@ function ConsentPage() {
             <span className="text-secondary/40" aria-hidden>
               ·
             </span>
-            <span className="border-border bg-surface text-secondary flex size-12 items-center justify-center rounded-2xl border">
+            <span className="border-border bg-surface text-secondary flex size-12 items-center justify-center border">
               <AppWindow size={20} aria-hidden />
             </span>
           </div>
@@ -160,7 +160,7 @@ function ConsentPage() {
           </div>
 
           {permissions.length > 0 ? (
-            <ul className="bg-body flex w-full flex-col gap-2 rounded-xl p-4 text-left">
+            <ul className="bg-body flex w-full flex-col gap-2 p-4 text-left">
               {permissions.map((permission) => (
                 <li key={permission.value} className="flex items-start gap-2.5">
                   <Check
@@ -200,7 +200,7 @@ function ConsentPage() {
         You can remove access anytime in{" "}
         <Link
           to="/settings/security"
-          className="hover:text-foreground font-medium transition-colors"
+          className="hover:text-primary font-medium transition-colors"
         >
           Apps and websites
         </Link>

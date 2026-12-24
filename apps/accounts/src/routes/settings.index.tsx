@@ -30,7 +30,7 @@ function DetailRow({ label, value, to, icon: Icon }: DetailRowProps) {
   return (
     <Link
       to={to}
-      className="hover:bg-surface focus-visible:ring-accent/40 flex items-center gap-3 px-4 py-3 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+      className="hover:bg-surface focus-visible:ring-primary flex items-center gap-3 px-4 py-3 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
     >
       {Icon ? (
         <Icon size={18} aria-hidden className="text-secondary shrink-0" />
@@ -61,7 +61,7 @@ function Section({
 }) {
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-[15px] font-semibold">{title}</h2>
+      <h2 className="text-[15px] font-extrabold">{title}</h2>
       {children}
     </section>
   );
@@ -75,7 +75,7 @@ function AccountsCenterPage() {
   return (
     <div className="flex flex-col gap-8 pb-16">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-[26px] leading-tight font-semibold">
+        <h1 className="font-display text-[26px] leading-tight font-extrabold">
           Profiles and personal details
         </h1>
         <Text size="sm" color="secondary" className="max-w-xl">
@@ -108,7 +108,7 @@ function AccountsCenterPage() {
           <Divider />
           <Link
             to="/settings/profile"
-            className="text-text-accent block px-4 py-3 text-sm font-semibold hover:underline"
+            className="text-accent block px-4 py-3 text-sm font-semibold hover:underline"
           >
             Edit profile
           </Link>
@@ -158,9 +158,9 @@ function AccountsCenterPage() {
             <a
               key={app.name}
               href={app.href}
-              className="border-border hover:bg-surface focus-visible:ring-accent/40 flex items-center gap-3 rounded-xl border p-3 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+              className="border-border-strong hover:bg-surface focus-visible:ring-primary flex items-center gap-3 border p-3 transition-colors focus-visible:ring-2 focus-visible:outline-none"
             >
-              <span className="bg-accent-muted text-text-accent flex size-10 shrink-0 items-center justify-center rounded-lg text-sm font-black">
+              <span className="bg-accent-muted text-accent flex size-10 shrink-0 items-center justify-center text-sm font-black">
                 {app.name.slice(0, 1)}
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">

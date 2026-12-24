@@ -5,7 +5,7 @@ import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import { StudioMark } from "@shikanime-studio/design";
+import { StudioHero, StudioMark } from "@shikanime-studio/design";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createServerOnlyFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
@@ -59,19 +59,16 @@ const PREVIEW_ROWS = [
 
 function AccountPreview() {
   return (
-    <Card
-      padding={0}
-      className="shadow-black/5 w-full overflow-hidden shadow-xl"
-    >
+    <Card padding={0} className="w-full overflow-hidden">
       <div className="grid sm:grid-cols-[150px_minmax(0,1fr)]">
-        <div className="bg-[var(--studio-cream)] hidden flex-col gap-1 border-r p-4 sm:flex">
+        <div className="hidden flex-col gap-1 border-r p-4 sm:flex">
           <div className="mb-3 flex items-center gap-2">
             <StudioMark size={24} />
             <Text size="sm" weight="semibold">
               Accounts
             </Text>
           </div>
-          <span className="nav-pill-active rounded-lg px-2.5 py-2 text-[11px] font-semibold">
+          <span className="nav-current px-2.5 py-2 text-[11px] font-semibold">
             Profiles
           </span>
           <span className="text-secondary px-2.5 py-2 text-[11px]">
@@ -120,46 +117,35 @@ function AccountPreview() {
 function HomePage() {
   return (
     <div className="pb-20">
-      <section className="border-border border-b bg-[var(--studio-cream)]">
-        <div className="studio-shell flex flex-col items-center gap-5 py-16 text-center sm:py-20">
-          <span className="border-border bg-body flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-xs font-semibold">
-            <StudioMark size={24} />
-            Shikanime Studio
-          </span>
-          <Heading
-            level={1}
-            type="display-1"
-            className="font-display max-w-2xl text-balance"
-          >
-            One account, every Shikanime Studio app.
-          </Heading>
-          <Text size="lg" color="secondary" className="max-w-lg text-balance">
-            Sign in once and every application knows who you are. Your details,
-            your connected apps, and your security live in one place.
-          </Text>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <Button
-              href="/login"
-              label="Continue"
-              variant="primary"
-              size="lg"
-            />
-            <Button
-              href="https://shikanime.studio"
-              label="Visit the studio"
-              variant="secondary"
-              size="lg"
-            />
-          </div>
+      <StudioHero>
+        <Heading
+          level={1}
+          type="display-1"
+          className="font-display max-w-2xl text-balance"
+        >
+          One account, every Shikanime Studio app.
+        </Heading>
+        <Text size="lg" className="max-w-lg text-balance">
+          Sign in once and every application knows who you are. Your details,
+          your connected apps, and your security live in one place.
+        </Text>
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <Button href="/login" label="Continue" variant="primary" size="lg" />
+          <Button
+            href="https://shikanime.studio"
+            label="Visit the studio"
+            variant="secondary"
+            size="lg"
+          />
         </div>
-      </section>
+      </StudioHero>
 
       <div className="studio-shell grid items-center gap-12 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
         <AccountPreview />
         <ul className="flex flex-col gap-5">
           {FEATURES.map((feature) => (
             <li key={feature.title} className="flex items-start gap-3.5">
-              <span className="bg-accent-muted text-text-accent flex size-9 shrink-0 items-center justify-center rounded-full">
+              <span className="bg-accent-muted text-accent flex size-9 shrink-0 items-center justify-center">
                 <feature.icon size={17} aria-hidden />
               </span>
               <div className="flex flex-col gap-1">
@@ -174,7 +160,7 @@ function HomePage() {
       </div>
 
       <section className="studio-shell">
-        <h2 className="pb-3 text-[15px] font-semibold">
+        <h2 className="pb-3 text-[15px] font-extrabold">
           More from Shikanime Studio
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -182,9 +168,9 @@ function HomePage() {
             <a
               key={app.name}
               href={app.href}
-              className="border-border hover:bg-surface focus-visible:ring-accent/40 flex items-center gap-3 rounded-xl border p-3 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+              className="border-border-strong hover:bg-surface focus-visible:ring-primary flex items-center gap-3 border p-3 transition-colors focus-visible:ring-2 focus-visible:outline-none"
             >
-              <span className="bg-accent-muted text-text-accent flex size-10 shrink-0 items-center justify-center rounded-lg text-sm font-black">
+              <span className="bg-accent-muted text-accent flex size-10 shrink-0 items-center justify-center text-sm font-black">
                 {app.name.slice(0, 1)}
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">

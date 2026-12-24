@@ -6,7 +6,7 @@ export function NotFound() {
   return (
     <div className="mx-auto flex w-full max-w-md flex-col px-4 py-24">
       <div className="flex flex-col items-center gap-4 text-center">
-        <span className="bg-accent-bg/10 text-accent flex size-12 items-center justify-center rounded-full text-sm font-black">
+        <span className="bg-accent-muted text-accent flex size-12 items-center justify-center text-sm font-black">
           ?
         </span>
         <Text color="secondary" size="sm" weight="bold">
