@@ -14,6 +14,8 @@ import { settingActionAtom, settingsAtom } from "../lib/settings";
 import { FileIcon } from "./FileIcon";
 
 const ITEM_SIZE = 88;
+/** Covers an 80 pixel square, on dense screens too. */
+const ThumbnailLongEdge = 240;
 
 export function Filmstrip() {
   const { files, selectedIndex, selectFile } = useGallery();
@@ -108,7 +110,7 @@ function EmptyFilmstrip() {
 }
 
 interface FilmstripContentProps {
-  files: Array<FileItem>;
+  files: ReadonlyArray<FileItem>;
   modes: Map<number, "visible" | "hidden">;
   selectedIndex: number;
   onSelect: (index: number) => void;
@@ -194,7 +196,7 @@ function FilmstripItemContent({
   style,
 }: FilmstripItemProps) {
   const { handle } = fileItem;
-  const url = useAtomSuspense(thumbnailAtom(fileItem, 80, 80, 1.0)).value;
+  const url = useAtomSuspense(thumbnailAtom(fileItem, ThumbnailLongEdge)).value;
 
   return (
     <button

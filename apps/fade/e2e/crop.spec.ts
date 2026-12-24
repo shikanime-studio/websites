@@ -1,0 +1,164 @@
+import type { Locator, Page } from "@playwright/test";
+import type { Color } from "./folder";
+import { expect, test } from "@playwright/test";
+import {
+  colorsAt,
+  fixture,
+  openFolder,
+  photo,
+  press,
+  slider,
+  versions,
+} from "./folder";
+
+/** Cropping a photo and writing it to a file, as a user does. */
+
+const { name, bytes } = fixture("_DSC0385.JPG");
+const [width, height] = [584, 876];
+
+const steps = [0.1, 0.3, 0.5, 0.7, 0.9];
+const grid = steps.flatMap((y) => steps.map((x) => [x, y] as const));
+type Place = readonly [number, number];
+
+const button = (page: Page, label: string) =>
+  page.getByRole("button", { name: label, exact: true });
+const dimensions = (page: Page, w: number, h: number) =>
+  expect(page.getByText(`${w} × ${h}`, { exact: true })).toBeVisible();
+
+/** Scaling mixes neighbours a little differently. */
+const alike = (a: readonly Color[], b: readonly Color[]) => {
+  const off = a.flatMap((color, i) =>
+    color.map((value, channel) => Math.abs(value - b[i]![channel]!)),
+  );
+  return off.reduce((sum, value) => sum + value, 0) / off.length < 8;
+};
+
+/** Wait for the photo to show what was elsewhere in it. */
+const showsWhat = (page: Page, expected: readonly Color[]) =>
+  expect
+    .poll(async () => alike(await colorsAt(page, name, grid), expected))
+    .toBe(true);
+
+async function pull(frame: Locator, handle: string, dx: number, dy: number) {
+  const { page, box } = {
+    page: frame.page(),
+    box: (await photo(frame.page(), name).boundingBox())!,
+  };
+  // The photo is drawn as large as fits in its box.
+  const scale = Math.min(box.width / width, box.height / height);
+  const at = (await frame
+    .locator(`[data-handle="${handle}"]`)
+    .evaluate((path) => {
+      const shape = path as unknown as SVGGraphicsElement;
+      const { x, y, width: w, height: h } = shape.getBBox();
+      const middle = new DOMPoint(x + w / 2, y + h / 2);
+      const on = middle.matrixTransform(shape.getScreenCTM()!);
+      return [on.x, on.y];
+    })) as [number, number];
+  await page.mouse.move(...at);
+  await page.mouse.down();
+  await page.mouse.move(
+    at[0] + dx * width * scale,
+    at[1] + dy * height * scale,
+    { steps: 5 },
+  );
+  await page.mouse.up();
+}
+
+test.beforeEach(async ({ page }) => {
+  test.setTimeout(90000);
+  await openFolder(page, [{ name, bytes }]);
+  await dimensions(page, width, height);
+});
+
+test("a corner cuts the photo, and history brings it back", async ({
+  page,
+}) => {
+  const original = await colorsAt(page, name, grid);
+  const kept = await colorsAt(
+    page,
+    name,
+    grid.map(([x, y]): Place => [0.25 + x * 0.75, 0.5 + y * 0.5]),
+  );
+  await button(page, "Crop photo").click();
+  const frame = page.getByRole("img", { name: "Crop frame" });
+  await pull(frame, "top-left", 0.25, 0.5);
+  // The mouse is on whole pixels of the screen, the crop is not.
+  await expect
+    .poll(async () => Number(await slider(page, "Crop left").getAttribute("aria-valuenow")))
+    .toBeCloseTo(0.25, 1);
+  // All of it is still there, to change the crop.
+  await showsWhat(page, original);
+
+  await button(page, "Done").click();
+  await expect(frame).toHaveCount(0);
+  await showsWhat(page, kept);
+
+  await expect(versions(page).first()).toContainText("Crop");
+  await button(page, "Original").click();
+  await showsWhat(page, original);
+  await dimensions(page, width, height);
+});
+
+test("turning and flipping do what they say", async ({ page }) => {
+  const what = (from: (x: number, y: number) => Place) =>
+    colorsAt(
+      page,
+      name,
+      grid.map(([x, y]) => from(x, y)),
+    );
+  const [right, flipped, original] = [
+    await what((x, y) => [y, 1 - x]),
+    await what((x, y) => [1 - x, y]),
+    await what((x, y) => [x, y]),
+  ];
+  await button(page, "Turn right").click();
+  await dimensions(page, height, width);
+  await showsWhat(page, right);
+  await button(page, "Turn left").click();
+  await showsWhat(page, original);
+  await button(page, "Flip horizontally").click();
+  await showsWhat(page, flipped);
+  // Upside down and flipped is flipped top to bottom.
+  await button(page, "Flip vertically").click();
+  await button(page, "Turn right").click();
+  await button(page, "Turn right").click();
+  await showsWhat(page, original);
+});
+
+test("a shape is kept, and straightening leaves no empty corner", async ({
+  page,
+}) => {
+  await button(page, "Crop photo").click();
+  await page.getByRole("combobox", { name: "Shape" }).click();
+  await page.getByRole("option", { name: "1:1", exact: true }).click();
+  await dimensions(page, width, width);
+  const frame = page.getByRole("img", { name: "Crop frame" });
+  await pull(frame, "bottom-right", -0.25, -0.02);
+  await expect
+    .poll(async () => {
+      const text = await page.getByText(/^\d+ × \d+$/).textContent();
+      const [w, h] = text!.split(" × ").map(Number) as [number, number];
+      return Math.abs(w - h) <= 1 && w < width;
+    })
+    .toBe(true);
+  await button(page, "Reset crop").click();
+  await dimensions(page, width, height);
+
+  await press(page, "Straighten", "End");
+  await button(page, "Done").click();
+  // An empty corner would be see-through.
+  await expect
+    .poll(() =>
+      photo(page, name).evaluate((element) => {
+        const canvas = element as HTMLCanvasElement;
+        const context = canvas.getContext("2d")!;
+        const [w, h] = [canvas.width - 1, canvas.height - 1];
+        const alphas = [[0, 0], [w, 0], [0, h], [w, h]].map(
+          ([x, y]) => context.getImageData(x!, y!, 1, 1).data[3],
+        );
+        return { alphas, isSmaller: canvas.width < 584 };
+      }),
+    )
+    .toEqual({ alphas: [255, 255, 255, 255], isSmaller: true });
+});

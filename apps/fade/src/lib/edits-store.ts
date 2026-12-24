@@ -1,0 +1,101 @@
+import type { KeyValueStoreError } from "effect/persistence/KeyValueStore";
+import type { PhotoEdits } from "./edits";
+import { BrowserKeyValueStore, IndexedDb } from "@effect/platform-browser";
+import { Context, Effect, Layer, Option, Schema, Semaphore } from "effect";
+import * as KeyValueStore from "effect/persistence/KeyValueStore";
+import { PhotoEditsSchema } from "./edits";
+
+const EditsJson = Schema.fromJsonString(PhotoEditsSchema);
+
+/** A photo is recognised by its file, since handles carry no lasting id. */
+export const photoKey = ({ name, size, lastModified }: File): string =>
+  JSON.stringify([name, size, lastModified]);
+
+const open = (layer: Layer.Layer<KeyValueStore.KeyValueStore>) =>
+  Effect.map(Layer.build(layer), Context.get(KeyValueStore.KeyValueStore));
+
+/** Where the edits of every photo are kept. */
+export class EditsStore extends Context.Service<
+  EditsStore,
+  {
+    /** The saved edits, or none when there are none that can be read. */
+    readonly load: (
+      key: string,
+    ) => Effect.Effect<Option.Option<PhotoEdits>, KeyValueStoreError>;
+    /**
+     * A page that is closing does not wait for a database. What is to be saved
+     * is noted before the first pause of this effect, and is safe from then on.
+     */
+    readonly save: (
+      key: string,
+      edits: PhotoEdits,
+    ) => Effect.Effect<void, KeyValueStoreError>;
+  }
+>()("@shikanime-studio/fade/EditsStore") {
+  /**
+   * `notes` must answer at once, and need not have room for much. What is still
+   * in it when a photo is opened was cut short, and is moved to `saved` then.
+   */
+  static readonly layerFrom = (
+    saved: Layer.Layer<KeyValueStore.KeyValueStore>,
+    notes: Layer.Layer<KeyValueStore.KeyValueStore>,
+  ) =>
+    Layer.effect(
+      EditsStore,
+      Effect.gen(function* () {
+        const database = yield* open(saved);
+        const pending = KeyValueStore.prefix(yield* open(notes), "fade-edits:");
+        const oneAtATime = yield* Semaphore.make(1);
+
+        const move = Effect.fnUntraced(function* (key: string) {
+          const text = yield* pending.get(key);
+          if (text === undefined) return;
+          // Never let a damaged note replace edits that can be read.
+          if (Option.isSome(Schema.decodeUnknownOption(EditsJson)(text))) {
+            yield* database.set(key, text);
+          }
+          // Newer edits may have been noted in the meantime.
+          if ((yield* pending.get(key)) === text) yield* pending.remove(key);
+        });
+        const settle = (key: string) =>
+          Semaphore.withPermit(oneAtATime, move(key));
+
+        return EditsStore.of({
+          load: Effect.fnUntraced(function* (key) {
+            yield* settle(key);
+            const text = yield* database.get(key);
+            return Schema.decodeUnknownOption(EditsJson)(text);
+          }),
+          save: Effect.fnUntraced(function* (key, edits) {
+            const text = Schema.encodeSync(EditsJson)(edits);
+            yield* pending.set(key, text).pipe(
+              // Full or blocked. Only a page that closes now loses the edit.
+              Effect.catch(() =>
+                Semaphore.withPermit(
+                  oneAtATime,
+                  Effect.andThen(pending.remove(key), database.set(key, text)),
+                ),
+              ),
+            );
+            yield* settle(key);
+          }),
+        });
+      }),
+    );
+
+  static readonly layer = EditsStore.layerFrom(
+    BrowserKeyValueStore.layerIndexedDb({ database: "fade-edits" }).pipe(
+      Layer.provide(IndexedDb.layerWindow),
+      // A browser without it, or that blocks it, as in some private windows.
+      Layer.catchCause((cause) =>
+        Layer.unwrap(
+          Effect.as(
+            Effect.logWarning("Edits last until the page closes:", cause),
+            KeyValueStore.layerMemory,
+          ),
+        ),
+      ),
+    ),
+    BrowserKeyValueStore.layerLocalStorage,
+  );
+}

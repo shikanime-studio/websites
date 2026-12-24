@@ -1,12 +1,15 @@
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Tooltip } from "@astryxdesign/core/Tooltip";
+import { useAtomValue } from "@effect/atom-react";
 import { StudioHeader } from "@shikanime-studio/design";
-import { AlertTriangle, FolderOpen, Image, Settings } from "lucide-react";
+import { AlertTriangle, Download, FolderOpen, Image, Settings } from "lucide-react";
 import { siGithub } from "simple-icons";
 import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
 import { useModal } from "../hooks/useModal";
+import { selectedDrawingAtom } from "../lib/gallery-atoms";
+import { ExportModal } from "./ExportModal";
 import { SettingsModal } from "./SettingsModal";
 
 /** Fade runs the shared band in its compact density: an editor cannot spend
@@ -19,6 +22,9 @@ export function ToolBar() {
       <StudioHeader
         actions={
           <ToolBarActions
+            onExportClick={() => {
+              setModal("export");
+            }}
             onSettingsClick={() => {
               setModal("settings");
             }}
@@ -37,6 +43,12 @@ export function ToolBar() {
         density="compact"
       />
 
+      <ExportModal
+        open={modal === "export"}
+        onClose={() => {
+          setModal(undefined);
+        }}
+      />
       <SettingsModal
         open={modal === "settings"}
         onClose={() => {
@@ -57,7 +69,16 @@ function ToolBarStatus() {
   );
 }
 
-function ToolBarActions({ onSettingsClick }: { onSettingsClick: () => void }) {
+interface ToolBarActionsProps {
+  onExportClick: () => void;
+  onSettingsClick: () => void;
+}
+
+function ToolBarActions({
+  onExportClick,
+  onSettingsClick,
+}: ToolBarActionsProps) {
+  const hasPhoto = useAtomValue(selectedDrawingAtom) !== null;
   const { select, isSupported } = useDirectory();
 
   return (
@@ -78,6 +99,14 @@ function ToolBarActions({ onSettingsClick }: { onSettingsClick: () => void }) {
         onClick={() => {
           void select();
         }}
+        size="sm"
+        variant="secondary"
+      />
+      <Button
+        icon={<Download className="h-4 w-4" />}
+        label="Export"
+        isDisabled={!hasPhoto}
+        onClick={onExportClick}
         size="sm"
         variant="secondary"
       />

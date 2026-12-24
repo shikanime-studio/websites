@@ -1,0 +1,211 @@
+import type { LoadedPhoto, PhotoSource, RenderEngine } from "../engine";
+import { Deferred, Effect, Layer } from "effect";
+import * as fc from "fast-check";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ModelTagId } from "../codec/exif";
+import { buildTiff, wrapJpeg } from "../codec/exif-fixture";
+import { readExif } from "../codec/exif-read";
+import { buildRaf, XTrans } from "../codec/raf-fixture";
+import { NoGpu, OutOfGpuMemory } from "../errors";
+import { Darkroom, Gpu } from "./darkroom";
+
+const source = {
+  mimeType: "image/x-fujifilm-raf",
+  file: new Blob([
+    buildRaf({
+      ...{ width: 12, height: 8, data: new Uint16Array(96), black: 0 },
+      ...{ crop: { x: 0, y: 0, width: 12, height: 8 }, pattern: XTrans },
+      ...{ whiteBalance: [1, 1, 1], jpeg: new Uint8Array(4) },
+    }),
+  ]),
+};
+const options = { longEdge: 10 };
+const frame = { bitmap: {} as ImageBitmap, histogram: null };
+
+beforeEach(() => {
+  vi.stubGlobal("createImageBitmap", async (blob: Blob) => blob);
+});
+afterEach(() => void vi.unstubAllGlobals());
+
+/** GPUs that can be lost, and that know which photos they hold. */
+function fakeGpu() {
+  const started: Array<{ isOn: boolean; held: Set<LoadedPhoto> }> = [];
+  const asked: Array<PhotoSource["kind"]> = [];
+  let lose: Effect.Effect<unknown> = Effect.void;
+  /** How many of the next loads do not fit. */
+  const shortage = { loads: 0 };
+
+  const start = Effect.gen(function* () {
+    const lost = yield* Deferred.make<void>();
+    lose = Deferred.succeed(lost, undefined);
+    const held = new Set<LoadedPhoto>();
+    const gpu = yield* Effect.acquireRelease(
+      Effect.sync(() => {
+        const created = { isOn: true, held };
+        started.push(created);
+        return created;
+      }),
+      (it) =>
+        Effect.sync(() => {
+          it.isOn = false;
+        }),
+    );
+    const engine: RenderEngine = {
+      largestSide: 8192,
+      load: ({ kind }) =>
+        Effect.suspend(() => {
+          asked.push(kind);
+          if (shortage.loads-- > 0) return Effect.fail(new OutOfGpuMemory());
+          const photo = { width: 30, height: 20 } as LoadedPhoto;
+          return Effect.acquireRelease(
+            Effect.sync(() => {
+              held.add(photo);
+              return photo;
+            }),
+            () => Effect.sync(() => held.delete(photo)),
+          );
+        }),
+      render: (photo) =>
+        Effect.sync(() => {
+          expect(gpu.isOn).toBe(true);
+          expect(held).toContain(photo);
+          return frame;
+        }),
+    };
+    return { engine, lost: Deferred.await(lost) };
+  });
+  const layer = Darkroom.layer.pipe(Layer.provide(Layer.succeed(Gpu, { start })));
+  return { started, asked, shortage, layer, lose: Effect.suspend(() => lose) };
+}
+
+/** Let the fibers in the background do what they have to. */
+const settle = Effect.promise(
+  () => new Promise<void>((resolve) => setImmediate(resolve)),
+).pipe(Effect.repeat({ times: 10 }));
+
+describe("darkroom", () => {
+  it("draws what is loaded, on one GPU, whatever is lost meanwhile", async () => {
+    const action = fc.oneof(
+      { weight: 3, arbitrary: fc.record({ kind: fc.constant("load") }) },
+      {
+        weight: 4,
+        arbitrary: fc.record({
+          kind: fc.constantFrom("render", "unload"),
+          at: fc.nat(5),
+        }),
+      },
+      fc.record({ kind: fc.constant("lose") }),
+    );
+    await fc.assert(
+      fc.property(fc.array(action, { maxLength: 15 }), async (actions) => {
+        const gpu = fakeGpu();
+        await Effect.gen(function* () {
+          const darkroom = yield* Darkroom;
+          /** Every photo ever loaded, and whether it still is. */
+          const photos: Array<{ id: string; isLoaded: boolean }> = [];
+          for (const step of actions) {
+            if (step.kind === "load") {
+              const { photo } = yield* darkroom.load(source);
+              photos.push({ id: photo, isLoaded: true });
+            } else if (step.kind === "lose") {
+              yield* gpu.lose;
+              yield* settle;
+              expect(gpu.started.every(({ isOn }) => !isOn)).toBe(true);
+            } else if ("at" in step) {
+              const photo = photos[step.at];
+              if (!photo) continue;
+              if (step.kind === "unload") {
+                yield* darkroom.unload(photo.id);
+                photo.isLoaded = false;
+              } else {
+                const drawn = yield* Effect.result(
+                  darkroom.render(photo.id, [], options),
+                );
+                expect(drawn).toMatchObject(
+                  photo.isLoaded
+                    ? { success: frame }
+                    : { failure: { _tag: "NotOpen", id: photo.id } },
+                );
+              }
+            }
+            const on = gpu.started.filter(({ isOn }) => isOn);
+            expect(on.length).toBeLessThanOrEqual(1);
+            const loaded = photos.filter(({ isLoaded }) => isLoaded).length;
+            expect(on[0]?.held.size ?? 0).toBeLessThanOrEqual(loaded);
+          }
+        }).pipe(Effect.provide(gpu.layer), Effect.runPromise);
+        // And when the worker stops, nothing is left.
+        for (const { isOn, held } of gpu.started) {
+          expect({ isOn, held: held.size }).toEqual({ isOn: false, held: 0 });
+        }
+      }),
+    );
+  });
+
+  it("shows the JPEG of a RAF that is too much for the GPU", async () => {
+    await fc.assert(
+      fc.property(fc.nat(3), async (loads) => {
+        const gpu = fakeGpu();
+        gpu.shortage.loads = loads;
+        await Effect.gen(function* () {
+          const darkroom = yield* Darkroom;
+          const result = yield* Effect.result(darkroom.load(source));
+          expect(gpu.asked).toEqual(
+            loads === 0 ? ["sensor"] : ["sensor", "bitmap"],
+          );
+          expect(result).toMatchObject(
+            loads < 2
+              ? { success: { width: 30, height: 20 } }
+              : { failure: { _tag: "OutOfGpuMemory" } },
+          );
+          // A failure is not kept: the next photo gets a fresh chance.
+          gpu.shortage.loads = 0;
+          yield* darkroom.load(source);
+        }).pipe(Effect.provide(gpu.layer), Effect.runPromise);
+      }),
+    );
+  });
+
+  it("exports a loaded photo with how it was taken, and no other", async () => {
+    vi.stubGlobal(
+      "OffscreenCanvas",
+      class {
+        getContext = () => ({ transferFromImageBitmap: () => {} });
+        convertToBlob = async ({ type }: { type: string }) =>
+          new Blob([Uint8Array.of(0xff, 0xd8, 0xff, 0xd9)], { type });
+      },
+    );
+    const tags = [{ tagId: ModelTagId, value: "X-T4" }];
+    const entries = [{ tag: ModelTagId, value: "X-T4" }];
+    const tiff = buildTiff({ littleEndian: true, entries });
+    const taken = {
+      file: new Blob([new Uint8Array(wrapJpeg(tiff))]),
+      mimeType: "image/jpeg",
+    };
+    await Effect.gen(function* () {
+      const darkroom = yield* Darkroom;
+      const { photo } = yield* darkroom.load(taken);
+      const jpeg = { type: "image/jpeg", quality: 1 } as const;
+      const file = yield* darkroom.export(photo, [], jpeg);
+      const found = yield* readExif({ file, mimeType: file.type });
+      expect(found).toEqual(expect.arrayContaining(tags));
+      yield* darkroom.unload(photo);
+      const error = yield* Effect.flip(darkroom.export(photo, [], jpeg));
+      expect(error._tag).toBe("NotOpen");
+    }).pipe(Effect.provide(fakeGpu().layer), Effect.runPromise);
+  });
+
+  it("opens nothing without a GPU", async () => {
+    const start = Effect.fail(new NoGpu());
+    const layer = Darkroom.layer.pipe(
+      Layer.provide(Layer.succeed(Gpu, { start })),
+    );
+    const error = await Darkroom.pipe(
+      Effect.flatMap(({ load }) => load(source)),
+      Effect.flip,
+      Effect.provide(layer),
+      Effect.runPromise,
+    );
+    expect(error._tag).toBe("NoGpu");
+  });
+});

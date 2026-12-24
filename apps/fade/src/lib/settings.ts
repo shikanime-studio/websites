@@ -1,17 +1,17 @@
+import { Option, Schema } from "effect";
 import { make, writable } from "effect/reactivity/Atom";
-import { z } from "zod";
 
 /** What fade remembers between sessions. */
-export const themeSchema = z.enum(["dark", "light"]);
-export type Theme = z.infer<typeof themeSchema>;
+export const ThemeSchema = Schema.Literals(["dark", "light"]);
+export type Theme = typeof ThemeSchema.Type;
 
-export const commandSchema = z.enum([
+export const CommandSchema = Schema.Literals([
   "navigateNext",
   "navigatePrevious",
   "selectFirst",
   "selectLast",
 ]);
-export type Command = z.infer<typeof commandSchema>;
+export type Command = typeof CommandSchema.Type;
 
 /** Bindings before the user changes anything. */
 export const DEFAULT_KEYMAP: Readonly<Record<Command, string>> = {
@@ -21,17 +21,24 @@ export const DEFAULT_KEYMAP: Readonly<Record<Command, string>> = {
   selectLast: "End",
 };
 
-export const settingsSchema = z.object({
-  theme: themeSchema.optional(),
-  sidebarCollapsed: z.boolean().optional(),
-  filmstripCollapsed: z.boolean().optional(),
-  sidebarSectionCollapsedInfo: z.boolean().optional(),
-  sidebarSectionCollapsedLighting: z.boolean().optional(),
-  sidebarSectionCollapsedCamera: z.boolean().optional(),
-  sidebarSectionCollapsedGroupedFiles: z.boolean().optional(),
+const Flag = Schema.optional(Schema.Boolean);
+
+export const SettingsSchema = Schema.Struct({
+  theme: Schema.optional(ThemeSchema),
+  sidebarCollapsed: Flag,
+  filmstripCollapsed: Flag,
+  sidebarSectionCollapsedInfo: Flag,
+  sidebarSectionCollapsedCrop: Flag,
+  sidebarSectionCollapsedOverlays: Flag,
+  sidebarSectionCollapsedPresets: Flag,
+  sidebarSectionCollapsedHistory: Flag,
+  sidebarSectionCollapsedCamera: Flag,
+  sidebarSectionCollapsedGroupedFiles: Flag,
+  /** Ids of the rendering modules whose section is closed. */
+  collapsedModules: Schema.optional(Schema.Array(Schema.String)),
 });
 
-export type Settings = z.output<typeof settingsSchema>;
+export type Settings = typeof SettingsSchema.Type;
 export type SettingId = keyof Settings;
 
 /** The subset of settings holding booleans (panel collapse flags). */
@@ -39,7 +46,13 @@ export type BooleanSettingId = {
   [K in SettingId]: Settings[K] extends boolean | undefined ? K : never;
 }[SettingId];
 
-const keymapSchema = z.record(commandSchema, z.string());
+const Key = Schema.optionalKey(Schema.String);
+const KeymapSchema = Schema.Struct({
+  navigateNext: Key,
+  navigatePrevious: Key,
+  selectFirst: Key,
+  selectLast: Key,
+});
 
 const SETTINGS_KEY = "fade-settings";
 const KEYMAPS_KEY = "fade-keymaps";
@@ -68,54 +81,41 @@ function legacyEntries(raw: unknown): Array<unknown> | null {
     : null;
 }
 
-function readSettings(): Settings {
-  const store = storage();
-  if (!store) return {};
-  try {
-    const raw: unknown = JSON.parse(store.getItem(SETTINGS_KEY) ?? "null");
-    const entries = legacyEntries(raw);
-    if (!entries) {
-      const parsed = settingsSchema.safeParse(raw ?? {});
-      return parsed.success ? parsed.data : {};
-    }
-    const merged: Record<string, unknown> = {};
-    for (const entry of entries) {
-      if (typeof entry === "object" && entry !== null && "id" in entry) {
-        const { id, value } = entry as { id: string; value: unknown };
-        merged[id] = value;
-      }
-    }
-    const parsed = settingsSchema.safeParse(merged);
-    return parsed.success ? parsed.data : {};
-  } catch {
-    return {};
-  }
+/** What is stored under a key, or an empty object for what cannot be read. */
+function readStored(key: string, idName: string, valueName: string): unknown {
+  const text = storage()?.getItem(key) ?? "{}";
+  const raw = Option.getOrElse(
+    Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown))(text),
+    () => ({}),
+  );
+  const entries = legacyEntries(raw);
+  if (!entries) return raw;
+  return Object.fromEntries(
+    entries.flatMap((entry) => {
+      const fields = new Object(entry) as Record<string, unknown>;
+      const id = fields[idName];
+      return typeof id === "string" ? [[id, fields[valueName]]] : [];
+    }),
+  );
 }
 
-function readKeymaps(): Record<Command, string> {
-  const store = storage();
-  const fallback = { ...DEFAULT_KEYMAP };
-  if (!store) return fallback;
-  try {
-    const raw: unknown = JSON.parse(store.getItem(KEYMAPS_KEY) ?? "null");
-    const entries = legacyEntries(raw);
-    let merged: Record<string, unknown> = {};
-    if (entries) {
-      for (const entry of entries) {
-        if (typeof entry === "object" && entry !== null && "command" in entry) {
-          const { command, key } = entry as { command: string; key: unknown };
-          merged[command] = key;
-        }
-      }
-    } else if (typeof raw === "object" && raw !== null) {
-      merged = raw as Record<string, unknown>;
-    }
-    const parsed = keymapSchema.safeParse(merged);
-    return parsed.success ? { ...fallback, ...parsed.data } : fallback;
-  } catch {
-    return fallback;
-  }
-}
+export const readSettings = (): Settings =>
+  Option.getOrElse(
+    Schema.decodeUnknownOption(SettingsSchema)(
+      readStored(SETTINGS_KEY, "id", "value"),
+    ),
+    () => ({}),
+  );
+
+export const readKeymaps = (): Record<Command, string> => ({
+  ...DEFAULT_KEYMAP,
+  ...Option.getOrElse(
+    Schema.decodeUnknownOption(KeymapSchema)(
+      readStored(KEYMAPS_KEY, "command", "key"),
+    ),
+    () => ({}),
+  ),
+});
 
 function persist(key: string, value: unknown): void {
   const store = storage();

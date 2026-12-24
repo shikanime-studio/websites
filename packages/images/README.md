@@ -1,0 +1,317 @@
+# @shikanime-studio/images
+
+Everything fade does to an image: parse the container, expose its fields,
+mutate one in place, read EXIF, and draw it through a stack of edits on the
+GPU, off the main thread.
+
+## Layers
+
+| Layer | Folder | What it owns |
+| --- | --- | --- |
+| Codec | `src/codec` | field model, decoding and encoding, RAF sensor data |
+| Engine | `src/engine` | rendering: plugins, overlays, demosaic, histogram |
+| Worker | `src/worker` | the off-thread boundary: contract, photo engine, darkroom, working copies |
+
+State, React and the app's settings live outside the package.
+
+## Using it
+
+An app talks to one [Effect](https://effect.website) service, `PhotoEngine`.
+Messages, ids and sessions stay behind it, and what it opens is closed with the
+scope it was opened in.
+
+```ts
+// app worker file
+import { serveImageWorker } from "@shikanime-studio/images/worker";
+serveImageWorker();
+
+// main thread
+const engineLayer = PhotoEngine.layer(
+  () =>
+    new Worker(new URL("./images.worker.ts", import.meta.url), {
+      type: "module",
+    }),
+);
+
+const program = Effect.gen(function* () {
+  const engine = yield* PhotoEngine;
+  const photo = yield* engine.open({ file, mimeType }); // NoGpu, UnreadablePhoto...
+  const frame = yield* photo.render({ overlays, options: { longEdge: 2000 } });
+  context.drawImage(frame.bitmap, 0, 0);
+}).pipe(Effect.scoped, Effect.provide(engineLayer));
+```
+
+For sliders, `photo.frames` turns a stream of drawings into a stream of frames.
+It draws one at a time. When drawings come faster than that, only the newest is
+drawn.
+
+## Rendering
+
+A format only decides how its pixels reach the first texture. After that every
+photo takes the same path:
+
+```text
+JPEG, PNG, WebP: decoded by the browser --+
+                                          +-> scale -> overlays -> bitmap
+RAF: sensor data -> demosaic -------------+
+```
+
+Shaders are TypeScript functions marked `'use gpu'`, compiled to WGSL by
+[TypeGPU](https://docs.swmansion.com/TypeGPU/). They are shared by import like
+any other function, and unit tests call them directly. Bundlers and Vitest need
+`unplugin-typegpu`, for workers too (`worker.plugins` in Vite).
+
+An overlay names the modules it uses, with their settings, and where it shows:
+
+```ts
+const overlay = {
+  modules: { light: { exposure: 0.5 }, pixelSort: { length: 0.3 } },
+  mask: {
+    kind: "radial",
+    x: 0.5,
+    y: 0.5,
+    size: 0.4,
+    softness: 0.5,
+    inverted: false,
+  },
+  opacity: 1,
+};
+```
+
+| Plugin | What it does |
+| --- | --- |
+| `crop` | sides, straightening, quarter turns, mirroring |
+| `light` | exposure, contrast, highlights, shadows, whites, blacks |
+| `curve` | tone curve through five points, for all channels or one |
+| `color` | temperature, tint, vibrance, saturation, hue |
+| `mixer` | hue, saturation and brightness of eight ranges of color |
+| `colorTone` | tints for shadows, midtones and highlights |
+| `pixelSort` | sorts runs of pixels by brightness |
+
+### Writing a plugin
+
+A color plugin changes a pixel from its own color. All of them are fused into
+one pass, so another one costs no texture:
+
+```ts
+export const sepia = defineColorPlugin({
+  id: "sepia",
+  label: "Sepia",
+  params: {
+    amount: { label: "Amount", default: 0, min: 0, max: 1, step: 0.01 },
+  },
+  apply: (color, params) => {
+    "use gpu";
+    const toned = d.vec3f(1.1, 0.95, 0.75).mul(luma(color));
+    return std.mix(color, toned, params.amount);
+  },
+});
+```
+
+A pass plugin (`definePassPlugin`) sees the whole image and records any GPU work
+it needs. `src/engine/plugins/pixel-sort.ts` is one. Passes run after the color
+plugins of their overlay.
+
+A frame plugin (`defineFramePlugin`) decides which part of the photo is shown.
+The lowest overlay that has one wins, and its mask and opacity do nothing. Masks
+are placed on the photo, not on the frame, so a crop does not move them.
+
+Give the list to `serveImageWorker(plugins)`. The parameters describe the
+sliders, so a panel can be built from the same list; those with the same `group`
+are shown together. Defaults must leave the
+image alone, and a module this build does not know is skipped, not an error.
+
+### Exporting
+
+`photo.export(overlays, { type, quality, longEdge })` draws at full size, or as
+large as asked, and answers with a JPEG, WebP or PNG. A JPEG gets the camera,
+lens and exposure of the original. The rest of its EXIF is left out: its
+thumbnail would show what a crop removed, and its location is private.
+
+### Demosaic
+
+Works on X-Trans and Bayer. Green is completed first, along edges; red and blue
+follow from their difference to green; a median takes out specks of color. White
+balance and black level come from the file, and the color matrix from a table by
+camera model.
+
+Sensor data is read whether pixels take two bytes each or are packed. A RAF
+shows the JPEG the camera embedded when its data is compressed (lossless
+included), when its pixels sit on diagonals (SuperCCD), or when the sensor is
+larger than the GPU's textures or memory.
+
+## Worker
+
+`contract.ts` is an Effect RPC group: every request, its answer and the errors
+it can fail with, as schemas. Page and worker are both typed from it, and an
+error arrives as the class it was thrown as (`src/errors.ts`). Files and handles
+cross by reference, and frames are moved, not copied.
+
+| Service | What it owns |
+| --- | --- |
+| `Gpu` | starting an engine on a device, which tests replace |
+| `Darkroom` | the engine, and the photos on it |
+| `Workspace` | working copies, one scope and one lock each |
+| `PrivateFiles` | the browser's private file system, which tests replace |
+
+When the device is lost, everything that was on it is let go. The next `render`
+starts a new one and loads the photo again.
+
+## Effect at the type level
+
+The closed unions are `Data.TaggedEnum` rather than hand-written unions, so the
+constructors and the `$is` guards ship with the type and a new variant cannot be
+added without every match site seeing it:
+
+```ts
+export type Plan = Data.TaggedEnum<{
+  ok: { readonly planned: Planned };
+  unknownField: { readonly id: string };
+  outOfRange: { readonly id: string; readonly value: number };
+  needsRelocation: { readonly id: string; readonly required: number };
+}>;
+export const Plan = Data.taggedEnum<Plan>();
+```
+
+`plan(...)` returns `Plan.ok(...)` / `Plan.needsRelocation(...)`, and the
+narrowing reads as `Mutation.$is("number")(mutation)`. The tagged objects are
+still plain `{ _tag, ... }` values, so callers can keep constructing and
+comparing them literally — the ADT adds structure, not a new wire format.
+
+The worker boundary decodes with `Schema`, because a `postMessage` payload is
+untrusted. That is the one place a runtime check belongs; the rest of the
+package trusts its own types.
+
+## Reading and mutating
+
+```ts
+import {
+  analyzeRafHeader,
+  apply,
+  plan,
+  read,
+  validate,
+} from "@shikanime-studio/images";
+
+const analysis = analyzeRafHeader(view); // what lives where
+validate(analysis); // invariants: [] means safe to write
+
+const result = plan(analysis, {
+  _tag: "number",
+  id: "jpegImageLength",
+  value: 128,
+}); // pure: bytes to write, buffer untouched
+
+if (result._tag === "ok") {
+  apply(view, result.planned); // writes only the planned ranges
+}
+```
+
+A same-width write returns the **same** analysis instance: the descriptor is
+already in sync. A value longer than its reservation is reported as
+`needsRelocation` — never truncated.
+
+## Editing a file like a `DataView`
+
+`FileDataView` has every getter and setter of the native `DataView`, with the
+same arguments, defaults and `RangeError`s, over a file instead of a buffer.
+Each call touches only the bytes it names. An analyze step feeds it a map, and
+fields can then be read and written by name:
+
+```ts
+const view = new FileDataView(await handle.createSyncAccessHandle());
+view.getUint16(0); // 0xffd8, two bytes read
+view.setAnalysis(analyze(view, "image/jpeg"));
+
+view.getField("model"); // "X-T4"
+view.setField("model", "X-T5"); // writes that value's bytes, nothing else
+view.dirty; // the ranges a save has to copy
+```
+
+`analyze` maps JPEG, TIFF and RAF. It only maps tags the file already has.
+
+## Working copies
+
+A browser cannot patch a file the user picked: its writable stream works on a
+temporary copy of the whole file. So the worker edits a private copy in the
+origin private file system, where a write does land at its offset:
+
+```ts
+const program = Effect.gen(function* () {
+  const engine = yield* PhotoEngine;
+  const copy = yield* engine.edit({ file, mimeType });
+  yield* copy.setField("model", "X-T5"); // writes that value's bytes
+  yield* copy.save(fileHandle);
+}).pipe(Effect.scoped); // edits that were not saved wait for the next visit
+```
+
+- The photo changes only on `save`, which sends the changed ranges. The browser
+  still rewrites the file behind that call. Ask for write permission first, from
+  the main thread.
+- `save` fails with `PhotoChanged`, and writes nothing, when the photo changed
+  since it was opened.
+- Unsaved edits are recorded as values. After a crash they are replayed on a
+  new copy, so a half-finished move never reaches the photo.
+- Flushes to disk are debounced by 250 ms.
+- `discard` forgets the unsaved edits when the scope closes.
+
+## Growing a value
+
+A value wider than its reservation cannot be written in place, and truncating it
+would silently corrupt the file. The descriptor says where it may go: a field
+names its `segment`, and a segment says whether it is `growable`.
+
+```ts
+const result = plan(analysis, {
+  _tag: "ascii",
+  id: "artist",
+  value: "A much longer name",
+});
+if (result._tag === "relocated") {
+  const next = applyRelocation(view, result.relocated); // new bytes, input untouched
+  // result.relocated.analysis carries the shifted offsets
+}
+```
+
+Relocation cuts the old reservation, appends the value at its segment's end, and
+shifts every later field and segment by the difference. The segment's
+`lengthField` is patched in the same plan. `applyRelocation` returns a new
+buffer because the length changed; the `ok` path still writes into yours.
+
+An EXIF value is different: its entry stores a pointer and a count. The value is
+appended to the segment with a little room to spare, the entry is repointed, and
+the old bytes stay behind unused. Cutting them would shift maker notes whose
+offsets are not mapped.
+
+A field with no segment, or in a segment that cannot grow, still answers
+`needsRelocation`. Guessing a location would produce a file that parses and
+lies.
+
+## Reading a file
+
+```ts
+const program = Effect.gen(function* () {
+  const view = yield* createImageDataView({ mimeType, file });
+  return view?.getExif()?.getTagEntries() ?? [];
+});
+```
+
+`ImageSource` is deliberately two members: a MIME type and the file. A directory
+handle, a drag-and-drop item or a fetched blob all adapt to it in one line.
+
+## Adding an image format
+
+1. Parse the header once and return an `Analysis` (see `src/raf-header.ts`).
+2. Declare every length-bearing container as a `Segment` with `lengthField`, and
+   every checksum as `checksum`, even before those paths are implemented.
+3. Keep relative offsets (TIFF/EXIF) relative: store the base in the segment and
+   resolve at write time.
+4. Add the container to `PhotoFormat` — the union is the scope of the package.
+
+## What is not here yet
+
+- Adding a tag the file does not have.
+- Growing a value in a RAF, which would move the sensor data.
+- Writing PNG and WebP, which need checksums and chunk sizes recomputed.
+- Compressed RAF sensor data.
+- Exporting an edited photo at full size.

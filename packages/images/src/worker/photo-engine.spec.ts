@@ -1,0 +1,202 @@
+import type { Cause } from "effect";
+import type { Frame } from "../engine";
+import type { Drawing } from "./photo-engine";
+import { BrowserWorkerRunner } from "@effect/platform-browser";
+import { Context, Effect, Fiber, Layer, Queue, Stream } from "effect";
+import { RpcServer } from "effect/rpc";
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { DrawFailed } from "../errors";
+import { ImageRpcs } from "./contract";
+import { PhotoEngine } from "./photo-engine";
+import { connectPorts } from "./port-fixture";
+
+const source = { file: new File([], "photo.jpg"), mimeType: "image/jpeg" };
+
+/** Bitmaps say how large they were asked to be, to tell them apart. */
+const frameOf = (longEdge: number): Frame => ({
+  bitmap: {
+    ...{ width: longEdge, height: 1, close: () => {} },
+  } as unknown as ImageBitmap,
+  histogram: null,
+});
+const drawing = (longEdge: number): Drawing => ({
+  overlays: [],
+  options: { longEdge },
+});
+
+/** Let messages go back and forth until it is so, and a little longer. */
+const settle = (isSo: () => boolean) =>
+  Effect.promise(async () => {
+    const turn = () => new Promise<void>((resolve) => setTimeout(resolve, 1));
+    for (let i = 0; i < 500 && !isSo(); i++) await turn();
+    await turn();
+  });
+
+/** A worker that draws when `ready`, and records what it was asked. */
+function fakeWorker(ready: Effect.Effect<unknown, DrawFailed> = Effect.void) {
+  const asked: Array<readonly [string, unknown]> = [];
+  const note = <A>(name: string, payload: unknown, answer: A) =>
+    Effect.sync(() => {
+      asked.push([name, payload]);
+      return answer;
+    });
+  const handlers = ImageRpcs.toLayer({
+    exif: () => Effect.succeed([]),
+    thumbnail: () => Effect.succeed(new Blob([])),
+    load: () => Effect.succeed({ photo: "7", width: 30, height: 20 }),
+    render: ({ options }) =>
+      note("render", options.longEdge, frameOf(options.longEdge)).pipe(
+        Effect.tap(ready),
+      ),
+    export: ({ options }) => note("export", options.type, new Blob([])),
+    unload: ({ photo }) => note("unload", photo, undefined),
+    open: () =>
+      Effect.succeed({
+        ...{ session: "s", status: "fresh", fields: { model: "X-T4" } },
+      } as const),
+    edit: (payload) => note("edit", payload, payload.value),
+    save: ({ session }) => note("save", session, { bytesWritten: 1 }),
+    close: (payload) => note("close", { ...payload }, undefined),
+  });
+  const { page, worker, moved } = connectPorts();
+  const server = RpcServer.layer(ImageRpcs).pipe(
+    Layer.provide(handlers),
+    Layer.provide(RpcServer.layerProtocolWorkerRunner),
+    Layer.provide(BrowserWorkerRunner.layerMessagePort(worker)),
+  );
+  const layer = Layer.merge(PhotoEngine.layer(() => page), server);
+  return { layer, asked, moved };
+}
+
+describe("photoEngine", () => {
+  it("draws one frame at a time, and always the newest drawing", async () => {
+    // Drawings come in and frames are finished, in any order.
+    const events = fc.array(fc.constantFrom("ask", "finish"), {
+      maxLength: 20,
+    });
+    await fc.assert(
+      fc.property(events, async (list) => {
+        const finish = Effect.runSync(Queue.unbounded<void>());
+        const { layer, asked, moved } = fakeWorker(Queue.take(finish));
+        // The same, said with two variables.
+        const expected: number[] = [];
+        let isDrawing = false;
+        let waiting: number | null = null;
+        const start = () => {
+          isDrawing = waiting !== null;
+          if (waiting !== null) expected.push(waiting);
+          waiting = null;
+        };
+
+        const frames = await Effect.gen(function* () {
+          const photo = yield* (yield* PhotoEngine).open(source);
+          const drawings = yield* Queue.unbounded<Drawing, Cause.Done>();
+          const fiber = yield* Effect.forkScoped(
+            Stream.runCollect(photo.frames(Stream.fromQueue(drawings))),
+          );
+          for (const [i, event] of list.entries()) {
+            if (event === "ask") {
+              yield* Queue.offer(drawings, drawing(i));
+              waiting = i;
+              if (!isDrawing) start();
+            } else if (isDrawing) {
+              yield* Queue.offer(finish, undefined);
+              start();
+            }
+            yield* settle(() => asked.length >= expected.length);
+            expect(asked.map(([, longEdge]) => longEdge)).toEqual(expected);
+          }
+          // Nothing more comes: what waits is still drawn.
+          yield* Queue.end(drawings);
+          yield* Queue.offerAll(finish, [undefined, undefined]);
+          if (waiting !== null) start();
+          return yield* Fiber.join(fiber);
+        }).pipe(Effect.scoped, Effect.provide(layer), Effect.runPromise);
+
+        const drawn = frames.map(({ bitmap }) => bitmap.width);
+        expect(drawn).toEqual(expected);
+        const last = list.lastIndexOf("ask");
+        if (last >= 0) expect(drawn.at(-1)).toBe(last);
+        // Frames are moved out of the worker, not copied.
+        expect(moved).toHaveLength(drawn.length);
+      }),
+    );
+  });
+
+  it("draws on after the GPU was lost, and gives up when it stays so", async () => {
+    await fc.assert(
+      fc.property(fc.nat(5), async (failures) => {
+        let left = failures;
+        const lost = new DrawFailed({ message: "The device was lost" });
+        const { layer } = fakeWorker(
+          Effect.suspend(() => (left-- > 0 ? Effect.fail(lost) : Effect.void)),
+        );
+        const result = await Effect.gen(function* () {
+          const photo = yield* (yield* PhotoEngine).open(source);
+          return yield* photo
+            .frames(Stream.make(drawing(9)))
+            .pipe(Stream.runCollect, Effect.result);
+        }).pipe(Effect.scoped, Effect.provide(layer), Effect.runPromise);
+        expect(result).toMatchObject(
+          failures <= 3
+            ? { success: [{ bitmap: { width: 9 } }] }
+            : { failure: { _tag: "DrawFailed" } },
+        );
+      }),
+      { numRuns: 6 },
+    );
+  });
+
+  it("frees the photo in the worker, whether or not drawing went well", async () => {
+    await fc.assert(
+      fc.property(fc.nat(3), fc.boolean(), async (renders, isOk) => {
+        const { layer, asked } = fakeWorker();
+        await Effect.gen(function* () {
+          const photo = yield* (yield* PhotoEngine).open(source);
+          expect(photo).toMatchObject({ width: 30, height: 20 });
+          for (let i = 0; i < renders; i++) yield* photo.render(drawing(9));
+          if (!isOk) yield* Effect.fail("something else");
+        }).pipe(
+          Effect.scoped,
+          Effect.exit,
+          Effect.provide(layer),
+          Effect.runPromise,
+        );
+        expect(asked).toEqual([
+          ...Array.from({length: renders}).fill(["render", 9]),
+          ["unload", "7"],
+        ]);
+      }),
+    );
+  });
+
+  it("closes a working copy with its scope, and keeps its edits", async () => {
+    await fc.assert(
+      fc.property(fc.boolean(), async (discard) => {
+        const { layer, asked } = fakeWorker();
+        await Effect.gen(function* () {
+          const copy = yield* (yield* PhotoEngine).edit(source);
+          expect(copy).toMatchObject({
+            ...{ status: "fresh", fields: { model: "X-T4" } },
+          });
+          expect(yield* copy.setField("model", "X-T5")).toBe("X-T5");
+          if (discard) yield* copy.discard;
+        }).pipe(Effect.scoped, Effect.provide(layer), Effect.runPromise);
+        expect(asked.map(([name]) => name)).toEqual(["edit", "close"]);
+        expect(asked.at(-1)![1]).toEqual({ session: "s", discard });
+      }),
+    );
+  });
+
+  it("has a worker of its own each time, also within one program", async () => {
+    const workers = [fakeWorker(), fakeWorker()];
+    await Effect.gen(function* () {
+      for (const { layer } of workers) {
+        const engine = Context.get(yield* Layer.build(layer), PhotoEngine);
+        yield* Effect.scoped(engine.open(source));
+      }
+    }).pipe(Effect.scoped, Effect.runPromise);
+    for (const { asked } of workers) expect(asked).toEqual([["unload", "7"]]);
+  });
+});

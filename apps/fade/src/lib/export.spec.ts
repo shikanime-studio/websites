@@ -1,0 +1,100 @@
+import type { ExportFormat } from "@shikanime-studio/images";
+import type { Destination } from "./export";
+import { Effect } from "effect";
+import * as fc from "fast-check";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  chooseDestination,
+  ExportFailed,
+  exportName,
+  exportPhoto,
+  Extensions,
+} from "./export";
+import { PickCancelled } from "./fs";
+
+afterEach(() => void vi.unstubAllGlobals());
+
+const type = fc.constantFrom(...(Object.keys(Extensions) as ExportFormat[]));
+const base = fc.stringMatching(/^[\w -]{1,12}$/);
+
+describe("exportName", () => {
+  it("keeps the name, whatever the photo was", async () => {
+    await fc.assert(
+      fc.property(base, type, fc.constantFrom("", ".RAF", ".jpeg"), (name, to, was) => {
+        expect(exportName(name + was, to)).toBe(`${name}.${Extensions[to]}`);
+      }),
+    );
+  });
+});
+
+describe("exportPhoto", () => {
+  it("writes what was drawn, or leaves nothing, and asks before it draws", async () => {
+    const step = fc.constantFrom("ok", "fails");
+    await fc.assert(
+      fc.property(step, step, step, type, async (asking, drawing, writing, to) => {
+        const steps: string[] = [];
+        const blob = new Blob(["photo"]);
+        const act = <A, E>(name: string, plan: string, value: A, error: E) =>
+          Effect.suspend(() => {
+            steps.push(name);
+            return plan === "ok" ? Effect.succeed(value) : Effect.fail(error);
+          });
+        const destination: Destination = {
+          write: (file) => {
+            expect(file).toBe(blob);
+            const failure = new ExportFailed({ cause: "full" });
+            return act("write", writing, undefined, failure);
+          },
+          abandon: Effect.sync(() => void steps.push("abandon")),
+        };
+        const result = await exportPhoto(
+          "a.RAF",
+          { type: to, quality: 1 },
+          () => act("draw", drawing, blob, "undrawn" as const),
+          () => act("ask", asking, destination, new PickCancelled()),
+        ).pipe(Effect.result, Effect.runPromise);
+
+        const plans = [asking, drawing, writing];
+        const failed = plans.indexOf("fails");
+        const names = ["ask", "draw", "write"];
+        const expected = failed < 0 ? names : names.slice(0, failed + 1);
+        if (failed > 0) expected.push("abandon");
+        expect(steps).toEqual(expected);
+        expect(result._tag).toBe(failed < 0 ? "Success" : "Failure");
+      }),
+    );
+  });
+});
+
+describe("chooseDestination", () => {
+  it("removes the empty file of a picker, but never one with something in it", async () => {
+    await fc.assert(
+      fc.property(fc.nat(3), async (size) => {
+        const remove = vi.fn(async () => {});
+        const getFile = async () => new File([new Uint8Array(size)], "a.jpg");
+        const pick = async () => ({ getFile, remove });
+        vi.stubGlobal("showSaveFilePicker", pick);
+        await chooseDestination("a.jpg", "image/jpeg").pipe(
+          Effect.flatMap(({ abandon }) => abandon),
+          Effect.runPromise,
+        );
+        expect(remove).toHaveBeenCalledTimes(size === 0 ? 1 : 0);
+      }),
+    );
+  });
+
+  it("tells a closed picker from one that failed", async () => {
+    const ask = (error: Error) => {
+      vi.stubGlobal("showSaveFilePicker", async () => {
+        throw error;
+      });
+      return Effect.runPromise(
+        Effect.flip(chooseDestination("a.jpg", "image/jpeg")),
+      );
+    };
+    const closed = await ask(new DOMException("closed", "AbortError"));
+    expect(closed._tag).toBe("PickCancelled");
+    const refused = await ask(new DOMException("no", "SecurityError"));
+    expect(refused._tag).toBe("ExportFailed");
+  });
+});

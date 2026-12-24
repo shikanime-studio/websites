@@ -1,0 +1,143 @@
+import type { ExifTagEntry } from "../codec/exif";
+import type { Histogram } from "../engine";
+import { Schema, SchemaGetter } from "effect";
+import { Rpc, RpcGroup } from "effect/rpc";
+import { Transferable } from "effect/workers";
+import { ExportOptionsSchema, OverlaySchema } from "../engine";
+import {
+  AlreadyOpen,
+  CopyDamaged,
+  DrawFailed,
+  EditRefused,
+  NoGpu,
+  NotOpen,
+  OutOfGpuMemory,
+  PhotoChanged,
+  StorageFailed,
+  UnreadablePhoto,
+} from "../errors";
+
+/** Everything the image worker can be asked, and what it answers with. */
+
+/**
+ * A value that crosses to the worker as it is, since the browser can clone it:
+ * a file goes over by reference, without its bytes.
+ */
+const cloned = <A>(is: (value: unknown) => value is A) =>
+  Schema.declare(is, {
+    toCodecJson: () =>
+      Schema.link<A>()(Schema.Any, {
+        decode: SchemaGetter.passthrough(),
+        encode: SchemaGetter.passthrough(),
+      }),
+  });
+
+const isObjectWith =
+  <A>(...keys: string[]) =>
+  (value: unknown): value is A =>
+    typeof value === "object" &&
+    value !== null &&
+    keys.every((key) => key in value);
+
+const BlobSchema = cloned((value): value is Blob => value instanceof Blob);
+const FileSchema = cloned((value): value is File => value instanceof File);
+const FileHandle = cloned(
+  isObjectWith<FileSystemFileHandle>("createWritable", "getFile"),
+);
+const Bitmap = cloned(isObjectWith<ImageBitmap>("width", "height", "close"));
+const Tags = cloned((value): value is ExifTagEntry[] => Array.isArray(value));
+const Levels = cloned(isObjectWith<Histogram>("r", "g", "b"));
+
+const photo = {
+  file: FileSchema,
+  mimeType: Schema.optional(Schema.String),
+};
+
+const FieldValue = Schema.Union([Schema.Finite, Schema.String]);
+
+/** What drawing can fail with, once a photo is open. */
+const DrawError = Schema.Union([
+  DrawFailed,
+  NoGpu,
+  NotOpen,
+  OutOfGpuMemory,
+  UnreadablePhoto,
+]);
+
+export class ImageRpcs extends RpcGroup.make(
+  Rpc.make("exif", {
+    payload: photo,
+    success: Tags,
+    error: UnreadablePhoto,
+  }),
+  /** A small WebP. */
+  Rpc.make("thumbnail", {
+    payload: { ...photo, longEdge: Schema.Finite },
+    success: BlobSchema,
+    error: UnreadablePhoto,
+  }),
+  /** Decode a photo onto the GPU. */
+  Rpc.make("load", {
+    payload: photo,
+    success: Schema.Struct({
+      photo: Schema.String,
+      width: Schema.Finite,
+      height: Schema.Finite,
+    }),
+    error: DrawError,
+  }),
+  /** Draw a loaded photo through a stack of overlays. */
+  Rpc.make("render", {
+    payload: {
+      photo: Schema.String,
+      overlays: Schema.Array(OverlaySchema),
+      options: Schema.Struct({
+        longEdge: Schema.Finite,
+        histogram: Schema.optional(Schema.Boolean),
+      }),
+    },
+    success: Schema.Struct({
+      // A frame is moved to the page, not copied.
+      bitmap: Transferable.schema(Bitmap, (bitmap) => [bitmap]),
+      histogram: Schema.NullOr(Levels),
+    }),
+    error: DrawError,
+  }),
+  /** A loaded photo with its edits, as a new file. */
+  Rpc.make("export", {
+    payload: {
+      photo: Schema.String,
+      overlays: Schema.Array(OverlaySchema),
+      options: ExportOptionsSchema,
+    },
+    success: BlobSchema,
+    error: DrawError,
+  }),
+  Rpc.make("unload", { payload: { photo: Schema.String } }),
+  /** Start editing: copy the photo aside, or pick up its unsaved edits. */
+  Rpc.make("open", {
+    payload: photo,
+    success: Schema.Struct({
+      session: Schema.String,
+      status: Schema.Literals(["fresh", "restored"]),
+      fields: Schema.Record(Schema.String, FieldValue),
+    }),
+    error: Schema.Union([AlreadyOpen, StorageFailed]),
+  }),
+  /** Change one field, writing only its bytes. */
+  Rpc.make("edit", {
+    payload: { session: Schema.String, id: Schema.String, value: FieldValue },
+    success: Schema.NullOr(FieldValue),
+    error: Schema.Union([CopyDamaged, EditRefused, NotOpen]),
+  }),
+  /** Copy the changed bytes to the photo the user picked. */
+  Rpc.make("save", {
+    payload: { session: Schema.String, target: FileHandle },
+    success: Schema.Struct({ bytesWritten: Schema.Finite }),
+    error: Schema.Union([CopyDamaged, NotOpen, PhotoChanged, StorageFailed]),
+  }),
+  Rpc.make("close", {
+    payload: { session: Schema.String, discard: Schema.Boolean },
+    error: Schema.Union([NotOpen, StorageFailed]),
+  }),
+) {}

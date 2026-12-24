@@ -1,0 +1,50 @@
+import { d, std } from "typegpu";
+
+/** Color helpers for plugins. Colors are sRGB encoded unless named linear. */
+
+export const luma = (color: d.v3f): number => {
+  "use gpu";
+  return std.dot(color, d.vec3f(0.2126, 0.7152, 0.0722));
+};
+
+/** The fully saturated color of a hue, in turns of the wheel. */
+export const hueColor = (hue: number): d.v3f => {
+  "use gpu";
+  const wheel = std.fract(d.vec3f(hue).add(d.vec3f(1, 2 / 3, 1 / 3)));
+  return std.saturate(std.abs(wheel.mul(6).sub(3)).sub(1));
+};
+
+/** Where a color is on the wheel, from 0 to 1. Grays answer 0. */
+export const hueOf = (color: d.v3f): number => {
+  "use gpu";
+  const top = std.max(color.x, color.y, color.z);
+  const chroma = top - std.min(color.x, color.y, color.z);
+  if (chroma <= 0.00001) {
+    return 0;
+  }
+  let sixths = (color.x - color.y) / chroma + 4;
+  if (color.x === top) {
+    sixths = (color.y - color.z) / chroma;
+  } else if (color.y === top) {
+    sixths = (color.z - color.x) / chroma + 2;
+  }
+  return std.fract(sixths / 6);
+};
+
+/** Turn a color around the gray axis, by a fraction of the wheel. */
+export const rotateHue = (color: d.v3f, turns: number): d.v3f => {
+  "use gpu";
+  const angle = turns * 2 * Math.PI;
+  const axis = d.vec3f(1 / Math.sqrt(3));
+  return color
+    .mul(std.cos(angle))
+    .add(std.cross(axis, color).mul(std.sin(angle)))
+    .add(axis.mul(std.dot(axis, color) * (1 - std.cos(angle))));
+};
+
+export const encodeSrgb = (linear: d.v3f): d.v3f => {
+  "use gpu";
+  const color = std.max(linear, d.vec3f(0));
+  const curve = std.pow(color, d.vec3f(1 / 2.4)).mul(1.055).sub(0.055);
+  return std.select(curve, color.mul(12.92), std.le(color, d.vec3f(0.0031308)));
+};
