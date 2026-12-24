@@ -57,10 +57,8 @@ function UserPage() {
   return (
     <PageShell className="max-w-2xl">
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-secondary text-2xl font-semibold tracking-tight">
-          Your account
-        </h1>
-        <p className="text-secondary/70 text-sm">
+        <h1 className="font-display text-2xl font-extrabold">Your account</h1>
+        <p className="text-secondary text-sm">
           Reiya reads your identity from the Shikanime Studio Accounts Center.
         </p>
       </div>
@@ -70,10 +68,10 @@ function UserPage() {
           <div className="flex items-center gap-4">
             <Avatar name={user.name} size="lg" src={user.image ?? ""} />
             <div className="flex min-w-0 flex-col">
-              <span className="text-secondary truncate text-lg font-semibold">
+              <span className="truncate text-lg font-extrabold">
                 {user.name}
               </span>
-              <span className="text-secondary/70 truncate text-sm">
+              <span className="text-secondary truncate text-sm">
                 {user.email}
               </span>
             </div>
@@ -91,7 +89,7 @@ function UserPage() {
               onClick={signOut}
               variant="ghost"
             />
-            <p className="text-secondary/60 text-xs">
+            <p className="text-secondary text-xs">
               Signing out here ends the Reiya session only. Your Accounts Center
               session stays alive for the other studio apps.
             </p>
@@ -108,7 +106,7 @@ function UserPage() {
       )}
 
       <Link
-        className="text-secondary/60 hover:text-secondary text-xs transition-colors"
+        className="text-secondary hover:text-secondary text-xs transition-colors"
         to="/privacy-notices"
       >
         How Reiya handles your data

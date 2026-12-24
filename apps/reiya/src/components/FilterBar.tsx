@@ -17,17 +17,17 @@ export function FilterButton({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors ${
+      className={`inline-flex items-center gap-2 border px-4 py-2 text-sm transition-colors ${
         active
-          ? "border-accent bg-accent-muted text-text-accent font-semibold"
-          : "border-border bg-body text-secondary hover:bg-surface font-medium"
+          ? "border-border-strong bg-accent-muted text-accent font-semibold"
+          : "border-border-strong bg-body text-primary hover:bg-surface font-medium"
       }`}
     >
       {label}
       {hasDropdown && (
         <svg
           aria-hidden="true"
-          className={`h-4 w-4 ${active ? "text-accent" : "text-secondary/70"}`}
+          className={`h-4 w-4 ${active ? "text-accent" : "text-secondary"}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"

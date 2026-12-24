@@ -119,11 +119,11 @@ export function Navbar() {
           <div className="relative">
             <Search
               aria-hidden
-              className="text-secondary/60 pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+              className="text-secondary pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
             />
             <input
               aria-label="Search merch, artists, characters and conventions"
-              className="border-border bg-surface text-secondary placeholder:text-secondary/50 focus:border-accent h-10 w-full rounded-full border pr-3 pl-9 text-sm transition-colors focus:outline-none"
+              className="border-border-strong bg-surface text-secondary placeholder:text-secondary h-10 w-full border pr-3 pl-9 text-sm transition-colors"
               name="q"
               onChange={(event) => {
                 setQuery(event.target.value);

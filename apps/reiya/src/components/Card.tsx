@@ -42,7 +42,7 @@ export function CardInfo({
 
   return (
     <div className="flex flex-col gap-1">
-      <h3 className="text-secondary truncate text-[15px] leading-tight font-semibold">
+      <h3 className="text-primary truncate text-[15px] leading-tight font-semibold">
         <a href={href} onClick={handleTitleClick} className="hover:underline">
           {title}
         </a>
@@ -60,14 +60,14 @@ export function CardInfo({
               className="h-5 w-5 overflow-hidden rounded-full ring-1 ring-border"
             />
           </div>
-          <span className="max-w-25 truncate text-sm font-medium text-secondary/80">
+          <span className="max-w-25 truncate text-sm font-medium text-secondary">
             {artist.name}
           </span>
           {artist.verified && (
             <CircleCheck className="text-accent h-3.5 w-3.5" />
           )}
           {artist.level && (
-            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-accent-muted text-[10px] font-bold text-accent">
+            <span className="flex h-4 w-4 items-center justify-center bg-accent-muted text-[10px] font-bold text-accent">
               {artist.level}
             </span>
           )}
@@ -80,8 +80,8 @@ export function CardInfo({
           >
             <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
           </svg>
-          <span className="text-sm font-bold text-secondary">{rating}</span>
-          <span className="text-sm text-secondary/70">({reviewCount})</span>
+          <span className="text-sm font-bold text-primary">{rating}</span>
+          <span className="text-sm text-secondary">({reviewCount})</span>
         </div>
       </div>
     </div>
@@ -124,7 +124,7 @@ export interface CardPaginationDotProps {
 export function CardPaginationDot({ active }: CardPaginationDotProps) {
   return (
     <div
-      className={`h-1.5 w-1.5 rounded-full shadow-sm transition-all ${
+      className={`h-1.5 w-1.5 rounded-full transition-all ${
         active ? "scale-110 bg-body" : "bg-body/50"
       }`}
     />
@@ -168,7 +168,7 @@ export function CardStatus({ status }: CardStatusProps) {
   if (status !== "OPEN") return null;
 
   return (
-    <div className="bg-accent-bg text-on-accent absolute top-3 left-3 z-20 rounded-md px-2 py-1 text-xs font-bold tracking-wide uppercase">
+    <div className="bg-accent-bg text-on-accent absolute top-3 left-3 z-20 px-2 py-1 text-xs font-bold tracking-wide uppercase">
       Open
     </div>
   );
@@ -183,7 +183,7 @@ export function CardBookmark({ onClick }: CardBookmarkProps) {
     <button
       type="button"
       onClick={onClick}
-      className="absolute top-3 right-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-body/90 text-secondary shadow-sm transition hover:bg-body"
+      className="absolute top-3 right-3 z-20 flex h-8 w-8 items-center justify-center bg-body/90 text-secondary transition hover:bg-body"
     >
       <Bookmark className="h-4 w-4" />
     </button>
@@ -243,7 +243,7 @@ export function CardCarousel({
   };
 
   return (
-    <div className="hover:shadow-primary/20 group relative aspect-video w-full overflow-hidden rounded-2xl bg-surface shadow-none transition-all duration-500 ease-out hover:shadow-xl">
+    <div className="group relative aspect-video w-full overflow-hidden bg-surface transition-all duration-500 ease-out ">
       <a
         href={href}
         onClick={handleContainerClick}
@@ -307,7 +307,7 @@ export function CardCarousel({
 
 export function CardCarouselCount({ count }: { count: number }) {
   return (
-    <div className="absolute top-2 right-2 z-20 flex items-center gap-1.5 rounded-md bg-overlay px-2 py-1 text-xs font-bold text-body backdrop-blur-sm">
+    <div className="absolute top-2 right-2 z-20 flex items-center gap-1.5 bg-overlay px-2 py-1 text-xs font-bold text-body backdrop-blur-sm">
       <Files className="h-3 w-3" />
       <span>{count}</span>
     </div>
@@ -349,7 +349,7 @@ export function CardShowcaseCarousel({
   };
 
   return (
-    <div className="hover:shadow-primary/20 group relative w-full overflow-hidden rounded-2xl bg-surface shadow-none transition-all duration-500 ease-out hover:shadow-xl">
+    <div className="group relative w-full overflow-hidden bg-surface transition-all duration-500 ease-out ">
       <a
         href={href}
         onClick={handleContainerClick}

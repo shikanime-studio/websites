@@ -33,7 +33,7 @@ interface ExploreSectionHeadProps {
 
 export function ExploreSectionTitle({ children }: { children: ReactNode }) {
   return (
-    <h2 className="flex items-center gap-2 text-xl font-bold text-secondary">
+    <h2 className="flex items-center gap-2 text-xl font-extrabold ">
       {children}
     </h2>
   );
@@ -49,7 +49,7 @@ export function ExploreSectionExpend({
   return (
     <a
       href={href}
-      className="flex items-center gap-1 text-sm font-bold text-secondary/70 transition-colors hover:text-secondary"
+      className="flex items-center gap-1 text-sm font-bold text-primary transition-colors hover:text-secondary"
     >
       {children}
       <ArrowRight className="h-3 w-3" />
@@ -205,7 +205,7 @@ function ExploreConventionsContent() {
             <button
               type="button"
               key={cat}
-              className="border-border bg-surface text-secondary hover:bg-body rounded-full border px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors"
+              className="border-border bg-surface text-primary hover:bg-body border px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors"
             >
               {cat}
             </button>
@@ -232,7 +232,7 @@ function ExploreConventionsContent() {
                   key={event.id}
                 >
                   {image ? (
-                    <div className="relative aspect-square overflow-hidden rounded-xl bg-surface">
+                    <div className="relative aspect-square overflow-hidden bg-surface">
                       <Image
                         src={image.src}
                         width={image.width}
@@ -241,20 +241,20 @@ function ExploreConventionsContent() {
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                         alt={event.title}
                       />
-                      <div className="absolute top-2 left-2 rounded-full bg-body/90 p-1 shadow-sm">
+                      <div className="absolute top-2 left-2 bg-body/90 p-1">
                         <div className="h-4 w-4 rounded-full bg-error"></div>
                       </div>
                     </div>
                   ) : null}
                   <div className="flex items-center gap-1">
-                    <span className="text-xs text-secondary/70">
+                    <span className="text-xs text-secondary">
                       {event.price}
                     </span>
                   </div>
-                  <h4 className="truncate text-sm font-bold text-secondary">
+                  <h4 className="truncate text-sm font-bold text-primary">
                     {event.title}
                   </h4>
-                  <div className="text-xs font-bold text-secondary">
+                  <div className="text-xs font-bold text-primary">
                     {event.artist.name}
                   </div>
                 </a>
