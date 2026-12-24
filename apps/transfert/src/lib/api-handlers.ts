@@ -1,13 +1,13 @@
 import type { SessionUser, TransferRow } from "./contract";
 import { env as cloudflareEnv } from "cloudflare:workers";
-import { and, eq, gt, like, lt, or, sql } from "drizzle-orm";
+import { and, eq, gt, lt, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { HttpServerRequest } from "effect/http";
 import { HttpApiBuilder, HttpApiError } from "effect/http-api";
 import { transfers } from "../schema";
 import { createAuth } from "./auth";
 import { TransfertApi } from "./contract";
-import { createD1Database } from "./db";
+import { createD1Database, inTransfer } from "./db";
 import {
   expiryDate,
   isImagePath,
@@ -127,18 +127,9 @@ export const TransfertHandlers = HttpApiBuilder.group(
               expiresAt: transfers.expiresAt,
             })
             .from(transfers)
-            .where(
-              or(
-                eq(transfers.id, params.id),
-                // The link id is the batch prefix: `id` for one file,
-                // `id/0`, `id/1`, ... for a batch.
-                like(transfers.id, `${params.id}/%`),
-              ),
-            );
+            .where(inTransfer(params.id));
           const live = rows.filter(
-            (row) =>
-              row.expiresAt.getTime() >= Date.now() &&
-              (row.id === params.id || row.id.startsWith(`${params.id}/`)),
+            (row) => row.expiresAt.getTime() >= Date.now(),
           );
           if (live.length === 0) {
             return { files: [], live: false };
@@ -199,18 +190,9 @@ export const TransfertHandlers = HttpApiBuilder.group(
           Effect.tryPromise(async () => {
             const user = await requireUser(headers);
             const db = createD1Database();
-            // Batch link = prefix match: revoke kills the whole batch.
             const rows = await db
               .delete(transfers)
-              .where(
-                and(
-                  eq(transfers.userId, user.id),
-                  or(
-                    eq(transfers.id, params.id),
-                    like(transfers.id, `${params.id}/%`),
-                  ),
-                ),
-              )
+              .where(and(eq(transfers.userId, user.id), inTransfer(params.id)))
               .returning({ objectKey: transfers.objectKey });
             const env = cloudflareEnv;
             for (const row of rows) {
