@@ -97,8 +97,8 @@ reaches every product app.
 
 ## Conventions
 
-- Tabs are a render prop (`TabList` passes the active value down) — no
-  context.
+- Tabs are Astryx's, through `Tabs`, which takes the panels as data and keeps
+  the state of a panel that is left.
 - Atoms own data reads; components suspend or render skeletons
   explicitly.
 - Card failures toast once per result through `useCardResult`.

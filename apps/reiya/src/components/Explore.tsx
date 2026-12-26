@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { CardList } from "../rpc/contract";
+import { Button } from "@astryxdesign/core/Button";
 import { Carousel } from "@astryxdesign/core/Carousel";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { RegistryProvider } from "@effect/atom-react";
@@ -20,7 +21,7 @@ import { EmptyState } from "./EmptyState";
 import { Featured } from "./Featured";
 import { FilterBar, FilterButton } from "./FilterBar";
 import { Gallery, ShowcaseGalleryContent } from "./Gallery";
-import { Tab, TabContent, TabList } from "./TabList";
+import { Tabs } from "./Tabs";
 
 const styles = stylex.create({
   regions: { width: "100%" },
@@ -90,11 +91,7 @@ function ExploreFeaturedContent() {
     <>
       <Activity mode={isInitial(result) ? "visible" : "hidden"}>
         <div className="flex justify-center py-12">
-          <span
-            className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-accent"
-            role="status"
-            aria-label="Loading"
-          />
+          <Spinner aria-label="Loading" size="lg" />
         </div>
       </Activity>
       <Activity mode={isInitial(result) ? "hidden" : "visible"}>
@@ -123,11 +120,7 @@ function ExploreArtistsContent() {
     <>
       <Activity mode={isInitial(result) ? "visible" : "hidden"}>
         <div className="flex justify-center py-12">
-          <span
-            className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-accent"
-            role="status"
-            aria-label="Loading"
-          />
+          <Spinner aria-label="Loading" size="lg" />
         </div>
       </Activity>
       <Activity mode={isInitial(result) ? "hidden" : "visible"}>
@@ -156,11 +149,7 @@ function ExploreCharactersContent() {
     <>
       <Activity mode={isInitial(result) ? "visible" : "hidden"}>
         <div className="flex justify-center py-12">
-          <span
-            className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-accent"
-            role="status"
-            aria-label="Loading"
-          />
+          <Spinner aria-label="Loading" size="lg" />
         </div>
       </Activity>
       <Activity mode={isInitial(result) ? "hidden" : "visible"}>
@@ -204,13 +193,7 @@ function ExploreConventionsContent() {
       >
         {["USA", "Europe", "Japan", "Asia", "Online", "Popup Shops"].map(
           (cat) => (
-            <button
-              type="button"
-              key={cat}
-              className="border-border hover:border-primary border px-3 py-1.5 text-sm whitespace-nowrap transition-colors"
-            >
-              {cat}
-            </button>
+            <Button key={cat} label={cat} size="sm" variant="secondary" />
           ),
         )}
       </Carousel>
@@ -294,26 +277,13 @@ function ExploreShowcaseContent() {
   ];
 
   return (
-    <TabList defaultTab="Merch Findings">
-      {(tab) => (
-        <>
-          <Tab
-            active={tab.value === "Featured Artists & Circles"}
-            name="showcase_tabs"
-            onSelect={tab.select}
-            value="Featured Artists & Circles"
-          >
-            Featured Artists & Circles
-          </Tab>
-          <Tab
-            active={tab.value === "Merch Findings"}
-            name="showcase_tabs"
-            onSelect={tab.select}
-            value="Merch Findings"
-          >
-            Merch Findings
-          </Tab>
-          <TabContent active={tab.value === "Merch Findings"}>
+    <Tabs
+      defaultTab="Merch Findings"
+      tabs={[
+        { label: "Featured Artists & Circles", content: null },
+        {
+          label: "Merch Findings",
+          content: (
             <div className="flex flex-col gap-6">
               <FilterBar>
                 <FilterButton label="Category" hasDropdown />
@@ -330,10 +300,10 @@ function ExploreShowcaseContent() {
                 <ShowcaseGalleryContent atom={showcasesAtom} />
               </Gallery>
             </div>
-          </TabContent>
-        </>
-      )}
-    </TabList>
+          ),
+        },
+      ]}
+    />
   );
 }
 

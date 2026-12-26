@@ -1,5 +1,6 @@
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioHeader } from "@shikanime-studio/design";
@@ -106,23 +107,17 @@ export function Navbar() {
           onSubmit={submitSearch}
           role="search"
         >
-          <div className="relative">
-            <Search
-              aria-hidden
-              className="text-secondary pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-            />
-            <input
-              aria-label="Search merch, artists, characters and conventions"
-              className="border-border-strong text-primary placeholder:text-secondary h-8 w-full border pr-3 pl-9 text-sm transition-colors"
-              name="q"
-              onChange={(event) => {
-                setQuery(event.target.value);
-              }}
-              placeholder="Search merch, artists, conventions"
-              type="search"
-              value={query}
-            />
-          </div>
+          <TextInput
+            htmlName="q"
+            isLabelHidden
+            label="Search merch, artists, characters and conventions"
+            onChange={setQuery}
+            placeholder="Search merch, artists, conventions"
+            size="sm"
+            startIcon={<Search aria-hidden className="size-4" />}
+            value={query}
+            width="100%"
+          />
         </form>
       }
       links={[

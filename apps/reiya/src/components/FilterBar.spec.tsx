@@ -21,11 +21,11 @@ describe("filter button", () => {
     expect(container.querySelector("svg")).not.toBeNull();
   });
 
-  it("marks the active filter with the accent style", () => {
+  it("says which filter is on", () => {
     render(<FilterButton label="All" active />);
 
-    expect(screen.getByRole("button", { name: "All" }).className).toContain(
-      "text-accent",
-    );
+    expect(
+      screen.getByRole("button", { name: "All", pressed: true }),
+    ).toBeDefined();
   });
 });

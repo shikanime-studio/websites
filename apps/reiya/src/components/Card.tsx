@@ -188,13 +188,15 @@ export interface CardBookmarkProps {
 
 export function CardBookmark({ onClick }: CardBookmarkProps) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="absolute top-3 right-3 z-20 flex h-8 w-8 items-center justify-center bg-body/90 text-secondary transition hover:bg-body"
-    >
-      <Bookmark className="h-4 w-4" />
-    </button>
+    <div className="absolute top-3 right-3 z-20">
+      <IconButton
+        icon={<Bookmark className="h-4 w-4" />}
+        label="Save"
+        {...(onClick && { onClick })}
+        size="sm"
+        variant="secondary"
+      />
+    </div>
   );
 }
 
