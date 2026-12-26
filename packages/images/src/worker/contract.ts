@@ -3,6 +3,7 @@ import type { Histogram } from "../engine";
 import { Schema, SchemaGetter } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { Transferable } from "effect/workers";
+import { LensProfileSchema } from "../codec/raf-lens";
 import { ExportOptionsSchema, OverlaySchema, ViewSchema } from "../engine";
 import {
   AlreadyOpen,
@@ -85,6 +86,7 @@ export class ImageRpcs extends RpcGroup.make(
       photo: Schema.String,
       width: Schema.Finite,
       height: Schema.Finite,
+      lens: Schema.optional(LensProfileSchema),
     }),
     error: DrawError,
   }),

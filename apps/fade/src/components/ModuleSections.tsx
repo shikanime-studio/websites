@@ -25,11 +25,12 @@ const CurveColors: Readonly<Record<string, string>> = {
 /** The settings of the selected overlay, a section for each plugin. */
 export function ModuleSections() {
   const isLoading = useAtomValue(activeEditsAtom) === null;
+  const isGlobal = useAtomValue(selectedLayerAtom).id === GlobalLayerId;
   return (
     <div role="group" aria-label="Adjustments" aria-busy={isLoading}>
       {plugins
-        // Cropping has a section and a frame of its own.
-        .filter(({ kind }) => kind !== "frame")
+        // Cropping has a section and a frame of its own. A photo has one lens.
+        .filter(({ kind }) => kind !== "frame" && (isGlobal || kind !== "lens"))
         .map((plugin) => (
           <ModuleSection key={plugin.id} plugin={plugin} />
         ))}

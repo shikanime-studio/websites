@@ -296,6 +296,14 @@ export const lookOf = (modules: ModuleSettings): ModuleSettings =>
     Object.entries(modules).filter(([id]) => findPlugin(id)?.kind !== "frame"),
   );
 
+/** What a masked overlay can use: the whole photo was taken with one lens. */
+const localLookOf = (modules: ModuleSettings): ModuleSettings =>
+  Object.fromEntries(
+    Object.entries(lookOf(modules)).filter(
+      ([id]) => findPlugin(id)?.kind !== "lens",
+    ),
+  );
+
 /** Give an overlay this look, in place of its own. Its crop stays. */
 export const setModules = (
   edits: PhotoEdits,
@@ -305,9 +313,10 @@ export const setModules = (
   updateLayer(edits, layerId, (layer) => {
     const look = lookOf(layer.modules);
     const others = Object.entries(layer.modules).filter(([id]) => !(id in look));
+    const given = layerId === GlobalLayerId ? lookOf : localLookOf;
     return {
       ...layer,
-      modules: { ...lookOf(modules), ...Object.fromEntries(others) },
+      modules: { ...given(modules), ...Object.fromEntries(others) },
     };
   });
 

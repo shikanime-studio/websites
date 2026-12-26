@@ -1,7 +1,7 @@
 import type { Overlay } from "./overlay";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { framingOf, wholePhoto } from "./framing";
+import { frameUvOf, framingOf, photoUvOf, wholePhoto } from "./framing";
 import { builtinPlugins } from "./plugins";
 import { frameCrop } from "./plugins/crop";
 
@@ -32,6 +32,56 @@ describe("framingOf", () => {
         expect(framingOf(overlays, builtinPlugins, photo)).toEqual(
           crop ? frameCrop(photo, { ...whole, ...crop }) : wholePhoto(photo),
         );
+      }),
+    );
+  });
+});
+
+/** Any crop of any photo, corrected or not. */
+const framed = fc
+  .record({
+    width: fc.integer({ min: 50, max: 9000 }),
+    height: fc.integer({ min: 50, max: 9000 }),
+    left: fc.double({ min: 0, max: 0.4, noNaN: true }),
+    top: fc.double({ min: 0, max: 0.4, noNaN: true }),
+    angle: fc.double({ min: -45, max: 45, noNaN: true }),
+    turns: fc.nat(3),
+    mirrored: fc.nat(1),
+    distortion: fc.double({ min: -1, max: 1, noNaN: true }),
+  })
+  .map(({ width, height, distortion, ...crop }) =>
+    framingOf(
+      [
+        {
+          modules: { crop, lens: { distortion } },
+          mask: { kind: "all" },
+          opacity: 1,
+        },
+      ],
+      builtinPlugins,
+      { width, height },
+    ),
+  );
+const fraction = fc.double({ min: 0, max: 1, noNaN: true });
+
+describe("photoUvOf", () => {
+  it("is undone by frameUvOf, whatever the crop and the lens", async () => {
+    await fc.assert(
+      fc.property(framed, fraction, fraction, (framing, u, v) => {
+        const [backU, backV] = frameUvOf(framing, photoUvOf(framing, [u, v]));
+        expect(backU).toBeCloseTo(u, 5);
+        expect(backV).toBeCloseTo(v, 5);
+      }),
+    );
+  });
+
+  it("shows nothing from outside of the photo", async () => {
+    await fc.assert(
+      fc.property(framed, fraction, fraction, (framing, u, v) => {
+        for (const at of photoUvOf(framing, [u, v])) {
+          expect(at).toBeGreaterThan(-0.02);
+          expect(at).toBeLessThan(1.02);
+        }
       }),
     );
   });

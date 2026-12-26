@@ -1,6 +1,8 @@
 import type { RafDataView } from "./raf";
+import type { LensProfile } from "./raf-lens";
 import { Result } from "effect";
 import { cameraToSrgb } from "./camera-color";
+import { readLens } from "./raf-lens";
 
 /** What a pixel of the sensor measures. */
 export const Cfa = { red: 0, green: 1, blue: 2 } as const;
@@ -26,6 +28,8 @@ export interface SensorImage {
   readonly whiteBalance: readonly [number, number, number];
   /** Balanced camera colors to linear sRGB, row by row. */
   readonly colorMatrix: readonly number[];
+  /** What the lens did to the photo, if the camera says. */
+  readonly lens?: LensProfile | undefined;
 }
 
 /** `diagonal`: a SuperCCD, whose pixels do not sit on rows and columns. */
@@ -85,23 +89,44 @@ function headerTags(view: DataView): Map<number, number> {
   return tags;
 }
 
-/** The numbers of every entry of a TIFF directory, short or long. */
+/** How to read a number, by its TIFF type. The others are read as longs. */
+const Short = {
+  width: 2,
+  read: (view: DataView, at: number) => view.getUint16(at, true),
+};
+const Long = {
+  width: 4,
+  read: (view: DataView, at: number) => view.getUint32(at, true),
+};
+const Rational = {
+  width: 8,
+  read: (view: DataView, at: number) =>
+    view.getUint32(at, true) / view.getUint32(at + 4, true),
+};
+const SignedRational = {
+  width: 8,
+  read: (view: DataView, at: number) =>
+    view.getInt32(at, true) / view.getInt32(at + 4, true),
+};
+const NumberTypes: Readonly<Record<number, typeof Long>> = {
+  3: Short,
+  5: Rational,
+  10: SignedRational,
+};
+
+/** The numbers of every entry of a TIFF directory. */
 function directory(view: DataView, start: number): Map<number, number[]> {
   const entries = new Map<number, number[]>();
   const count = view.getUint16(start, true);
   for (let i = 0; i < count; i++) {
     const entry = start + 2 + i * 12;
-    const isShort = view.getUint16(entry + 2, true) === 3;
+    const type = view.getUint16(entry + 2, true);
+    const { width, read } = NumberTypes[type] ?? Long;
     const length = view.getUint32(entry + 4, true);
-    const width = isShort ? 2 : 4;
     const at =
       length * width <= 4 ? entry + 8 : view.getUint32(entry + 8, true);
     if (length > 64 || at + length * width > view.byteLength) continue;
-    const values = Array.from({ length }, (_, n) =>
-      isShort
-        ? view.getUint16(at + n * 2, true)
-        : view.getUint32(at + n * 4, true),
-    );
+    const values = Array.from({ length }, (_, n) => read(view, at + n * width));
     entries.set(view.getUint16(entry, true), values);
   }
   return entries;
@@ -118,6 +143,7 @@ interface SensorBlock {
   readonly black: number;
   /** Green, red, blue. */
   readonly whiteBalance: number[] | undefined;
+  readonly lens: LensProfile | undefined;
 }
 
 const LittleEndianTiff = 0x49492a00;
@@ -144,6 +170,7 @@ function readBlock(cfa: DataView, header: DataView): SensorBlock | null {
       length,
       black: blacks.reduce((sum, value) => sum + value, 0) / blacks.length,
       whiteBalance: entries.get(SensorTag.whiteBalance),
+      lens: readLens(entries),
     };
   }
 
@@ -159,6 +186,7 @@ function readBlock(cfa: DataView, header: DataView): SensorBlock | null {
     length: cfa.byteLength,
     black: 0,
     whiteBalance: undefined,
+    lens: undefined,
   };
 }
 
@@ -279,6 +307,7 @@ export function readSensor(
         whiteBalance:
           green && red && blue ? [red / green, 1, blue / green] : [1, 1, 1],
         colorMatrix: cameraToSrgb(readModel(view)),
+        lens: block.lens,
     });
   } catch (error) {
     // An offset that leads outside the file.

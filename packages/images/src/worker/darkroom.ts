@@ -1,4 +1,5 @@
 import type { Scope } from "effect";
+import type { LensProfile } from "../codec/raf-lens";
 import type { ImageSource } from "../codec/source";
 import type {
   ExportOptions,
@@ -36,6 +37,7 @@ export interface LoadedInfo {
   readonly photo: string;
   readonly width: number;
   readonly height: number;
+  readonly lens?: LensProfile | undefined;
 }
 
 export type DrawError =
@@ -168,11 +170,11 @@ export class Darkroom extends Context.Service<
         load: Effect.fnUntraced(function* (source) {
           const id = String(nextId++);
           sources.set(id, source);
-          const { width, height } = yield* bench.pipe(
+          const { width, height, lens } = yield* bench.pipe(
             Effect.flatMap(({ photos }) => ScopedCache.get(photos, id)),
             Effect.onError(() => unload(id)),
           );
-          return { photo: id, width, height };
+          return { photo: id, width, height, lens };
         }),
         render,
         export: Effect.fnUntraced(function* (id, overlays, options) {

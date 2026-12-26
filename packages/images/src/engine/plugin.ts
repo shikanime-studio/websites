@@ -1,5 +1,7 @@
 import type { StorageFlag, TgpuRoot, TgpuTexture } from "typegpu";
+import type { LensProfile } from "../codec/raf-lens";
 import type { Framing, Size } from "./framing";
+import type { LensModel } from "./lens";
 import { Schema } from "effect";
 import { d } from "typegpu";
 
@@ -111,7 +113,20 @@ export interface FramePlugin<P extends Params = Params>
   readonly frame: (photo: Size, params: ParamValues<P>) => Framing;
 }
 
-export type RenderPlugin = ColorPlugin | PassPlugin | FramePlugin;
+/**
+ * Says what the lens did to the photo, for the engine to undo. Its mask and
+ * opacity do nothing. By default it goes by what the camera knows, if anything.
+ */
+export interface LensPlugin<P extends Params = Params>
+  extends PluginBase<P> {
+  readonly kind: "lens";
+  readonly lens: (
+    known: LensProfile | undefined,
+    params: ParamValues<P>,
+  ) => LensModel;
+}
+
+export type RenderPlugin = ColorPlugin | PassPlugin | FramePlugin | LensPlugin;
 
 /** Keep the parameter names in the types of `apply`. */
 export const defineColorPlugin = <const P extends Params>(
@@ -128,6 +143,11 @@ export const defineFramePlugin = <const P extends Params>(
   plugin: Omit<FramePlugin<P>, "kind">,
 ): FramePlugin =>
   ({ ...plugin, kind: "frame" }) as unknown as FramePlugin;
+
+export const defineLensPlugin = <const P extends Params>(
+  plugin: Omit<LensPlugin<P>, "kind">,
+): LensPlugin =>
+  ({ ...plugin, kind: "lens" }) as unknown as LensPlugin;
 
 /** What an overlay asks of the plugins, by plugin id then parameter name. */
 export const ModuleSettingsSchema = Schema.Record(

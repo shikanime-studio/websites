@@ -9,6 +9,7 @@ export * from "./codec/mutate";
 export * from "./codec/preview";
 export * from "./codec/raf";
 export * from "./codec/raf-header";
+export * from "./codec/raf-lens";
 export * from "./codec/raf-sensor";
 export * from "./codec/raw";
 export * from "./codec/source";

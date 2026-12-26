@@ -95,6 +95,7 @@ export function partOf(framing: Framing, area: Area, whole: Size): Framing {
   const shrunk = (axis: readonly [number, number]) =>
     [axis[0] * width, axis[1] * height] as const;
   return {
+    ...framing,
     size: {
       width: framing.size.width * width,
       height: framing.size.height * height,

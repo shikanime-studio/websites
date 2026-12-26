@@ -2,7 +2,6 @@ import type { Spot } from "./overlay";
 import * as fc from "fast-check";
 import tgpu, { d } from "typegpu";
 import { describe, expect, it } from "vitest";
-import { frameUvOf } from "./framing";
 import { frameCrop } from "./plugins/crop";
 import {
   createHealer,
@@ -61,31 +60,11 @@ describe("createHealer", () => {
   });
 });
 
-const side = fc.integer({ min: 50, max: 9000 });
-const photos = fc.record({ width: side, height: side });
 const cut = fc.double({ min: 0, max: 0.4, noNaN: true });
 const crops = fc.record({
   ...{ left: cut, top: cut, right: cut, bottom: cut },
   angle: fc.double({ min: -45, max: 45, noNaN: true }),
   ...{ turns: fc.nat(3), mirrored: fc.nat(1) },
-});
-
-describe("frameUvOf", () => {
-  it("undoes how a frame shows the photo", async () => {
-    await fc.assert(
-      fc.property(photos, crops, fraction, fraction, (photo, crop, u, v) => {
-        const framing = frameCrop(photo, crop);
-        const { x, y, center } = framing;
-        const [across, down] = [u - 0.5, v - 0.5];
-        const [backU, backV] = frameUvOf(framing, [
-          x[0] * across + x[1] * down + center[0],
-          y[0] * across + y[1] * down + center[1],
-        ]);
-        expect(backU).toBeCloseTo(u, 6);
-        expect(backV).toBeCloseTo(v, 6);
-      }),
-    );
-  });
 });
 
 describe("placeSpot", () => {

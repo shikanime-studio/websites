@@ -19,6 +19,9 @@ const grid = steps.flatMap((y) => steps.map((x) => [x, y] as const));
 const isTop = (_: unknown, i: number) => grid[i]![1] < 0.5;
 const isBottom = (_: unknown, i: number) => grid[i]![1] > 0.5;
 
+const isCorner = ([x, y]: readonly [number, number]) => x > 0.9 && y > 0.9;
+const isMid = ([x, y]: readonly [number, number]) => x === 0.7 && y === 0.3;
+
 const colors = (page: Page) => colorsAt(page, name, grid);
 const brightness = (list: readonly Color[]) =>
   list.flat().reduce((sum, value) => sum + value, 0) / list.length;
@@ -193,6 +196,20 @@ test("a vignette follows the frame, and dehaze deepens the photo", async ({
   await shows(page, (now) => brightness(now) > brightness(bright) + 20);
   await press(page, "Dehaze", "End");
   await shows(page, (now) => brightness(now) < brightness(bright));
+});
+
+test("a lens is corrected for the whole photo only", async ({ page }) => {
+  await press(page, "Dark corners", "End");
+  // Corners are lit, and the middle stays.
+  await shows(page, (now) => {
+    const [corner, middle] = [grid.findIndex(isCorner), grid.findIndex(isMid)];
+    const lit = brightness([now[corner]!]) - brightness([original[corner]!]);
+    const kept = brightness([now[middle]!]) - brightness([original[middle]!]);
+    return lit > 5 && lit > kept + 5;
+  });
+  await page.getByRole("button", { name: "Add linear" }).click();
+  await expect(slider(page, "Dark corners")).toHaveCount(0);
+  await expect(slider(page, "Exposure")).toBeVisible();
 });
 
 test("grain roughens the photo, as strong as its slider says", async ({

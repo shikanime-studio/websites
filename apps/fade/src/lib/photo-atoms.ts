@@ -45,6 +45,7 @@ export const exifAtom = family((item: FileItem) =>
 export interface Drawing {
   readonly width: number;
   readonly height: number;
+  readonly lens: OpenPhoto["lens"];
   readonly export: OpenPhoto["export"];
   readonly bitmap: ImageBitmap;
   readonly histogram: Histogram | null;
@@ -76,7 +77,7 @@ export const drawingAtom = family((item: FileItem) =>
   engineRuntime.atom((get) =>
     Effect.gen(function* () {
       const { photo, key } = yield* get.result(openPhotoAtom(item));
-      const { width, height, frames } = photo;
+      const { width, height, lens, frames } = photo;
       return get.stream(shownEditsAtom).pipe(
         // The edits of this photo, once they have loaded.
         Stream.filter((shown) => shown?.key === key),
@@ -89,7 +90,7 @@ export const drawingAtom = family((item: FileItem) =>
         frames,
         Stream.map(
           (frame): Drawing => ({
-            ...{ width, height, ...frame },
+            ...{ width, height, lens, ...frame },
             export: photo.export,
           }),
         ),

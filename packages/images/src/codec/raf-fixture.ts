@@ -28,6 +28,8 @@ export interface RafFixture {
   readonly packed?: "high" | "low";
   /** Which color each pixel of a 2 by 2 cell measures, as cameras store it. */
   readonly layout?: readonly [number, number, number, number];
+  /** Numbers about the lens, by tag, in ten thousandths. */
+  readonly lens?: ReadonlyArray<readonly [number, readonly number[]]>;
 }
 
 /** Write numbers of `bits` bits one after the other, in 32 bit words. */
@@ -67,7 +69,9 @@ export function buildRaf(fixture: RafFixture): Uint8Array<ArrayBuffer> {
   const headerLength =
     4 + 8 * 3 + (layout ? 4 + 4 : 0) + (pattern ? 4 + 36 : 0) + (4 + 8);
   const cfaAt = (headerAt + headerLength + 3) & ~3;
-  const PixelsAt = 256;
+  const { lens = [] } = fixture;
+  const lensSize = lens.reduce((sum, [, list]) => sum + 12 + list.length * 8, 0);
+  const PixelsAt = 256 + lensSize;
   const bytes = new Uint8Array(cfaAt + PixelsAt + pixels.length);
   const view = new DataView(bytes.buffer);
   const text = (at: number, value: string) =>
@@ -104,21 +108,26 @@ export function buildRaf(fixture: RafFixture): Uint8Array<ArrayBuffer> {
   text(cfaAt, "II*\0");
   tiff.setUint32(4, 8, true);
   const LongType = 4;
-  const directory = (start: number, entries: Array<[number, number[]]>) => {
+  const SignedRationalType = 10;
+  const directory = (
+    start: number,
+    entries: Array<[number, number[], number?]>,
+  ) => {
     tiff.setUint16(start, entries.length, true);
     let extra = start + 2 + entries.length * 12 + 4;
-    entries.forEach(([id, values], i) => {
+    entries.forEach(([id, values, type = LongType], i) => {
       const entry = start + 2 + i * 12;
       tiff.setUint16(entry, id, true);
-      tiff.setUint16(entry + 2, LongType, true);
-      tiff.setUint32(entry + 4, values.length, true);
+      tiff.setUint16(entry + 2, type, true);
+      const pairs = type === SignedRationalType ? 2 : 1;
+      tiff.setUint32(entry + 4, values.length / pairs, true);
       let target = entry + 8;
       if (values.length > 1) {
         tiff.setUint32(target, extra, true);
         target = extra;
         extra += values.length * 4;
       }
-      values.forEach((value, n) => tiff.setUint32(target + n * 4, value, true));
+      values.forEach((value, n) => tiff.setInt32(target + n * 4, value, true));
     });
   };
   directory(8, [[0xf000, [32]]]);
@@ -131,6 +140,11 @@ export function buildRaf(fixture: RafFixture): Uint8Array<ArrayBuffer> {
     [0xf008, [pixels.length]],
     [0xf00a, [fixture.black, fixture.black, fixture.black, fixture.black]],
     [0xf00e, [green, red, blue]],
+    ...lens.map(([id, numbers]): [number, number[], number] => [
+      id,
+      numbers.flatMap((number) => [number, 10_000]),
+      SignedRationalType,
+    ]),
   ]);
   bytes.set(pixels, cfaAt + PixelsAt);
   return bytes;
