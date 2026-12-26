@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets'
+import AvatarHappy from '../assets/avatar-happy.webp'
+import Avatar from '../assets/avatar.webp'
+import LinkList from './LinkList.astro'
+
+interface Props {
+  handle: string
+  motto: string
+  links: ReadonlyArray<{ name: string; href: string }>
+}
+
+const { handle, motto, links } = Astro.props
+---
+
+<div class="profile">
+  <label class="profile__face">
+    <input type="checkbox" class="sr-only" aria-label="Smile" />
+    <Image src={Avatar} alt="" width="112" height="112" quality="max" loading="eager" />
+    <Image src={AvatarHappy} alt="" width="112" height="112" quality="max" class="profile__smile" />
+  </label>
+  <div>
+    <h1 class="studio-title profile__handle">@{handle}</h1>
+    <p class="profile__motto">{motto}</p>
+  </div>
+</div>
+<LinkList links={links} />
+
+<style>
+  .profile {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .profile__face {
+    position: relative;
+    flex-shrink: 0;
+    border: 1px solid var(--studio-hairline);
+    cursor: pointer;
+  }
+
+  .profile__face:has(:focus-visible) {
+    outline: 2px solid var(--studio-signal-ink);
+    outline-offset: 2px;
+  }
+
+  .profile__smile {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  :checked ~ .profile__smile {
+    opacity: 1;
+  }
+
+  .profile__handle {
+    font-size: 1.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .profile__motto {
+    margin-top: 0.5rem;
+    color: var(--studio-muted);
+    font-size: 0.875rem;
+  }
+</style>

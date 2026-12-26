@@ -18,3 +18,32 @@ test("a profile page renders its title", async ({ page }) => {
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("Shikanime");
 });
+
+test("a profile leads to its links", async ({ page }) => {
+  await page.goto("/shikanime");
+
+  await expect(page.getByRole("heading", { name: "@shikanime" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Instagram" })).toHaveAttribute(
+    "href",
+    "https://instagram.com/shikanime",
+  );
+});
+
+test("the face smiles when it is asked to", async ({ page }) => {
+  await page.goto("/shikanime");
+  const smile = page.getByRole("checkbox", { name: "Smile" });
+  const happy = page.locator("label img").last();
+  await expect(happy).toHaveCSS("opacity", "0");
+
+  await page.locator("label").click();
+  await expect(smile).toBeChecked();
+  await expect(happy).toHaveCSS("opacity", "1");
+});
+
+test("a page that does not exist offers the profiles", async ({ page }) => {
+  const response = await page.goto("/nowhere");
+
+  expect(response?.status()).toBe(404);
+  await page.getByRole("link", { name: "@shikanime" }).click();
+  await expect(page).toHaveTitle("Shikanime");
+});

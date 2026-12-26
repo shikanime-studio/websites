@@ -1,0 +1,42 @@
+---
+interface Props {
+  links: ReadonlyArray<{ name: string; href: string }>
+}
+
+const { links } = Astro.props
+---
+
+<ul class="studio-grid links">
+  {
+    links.map(({ name, href }, index) => (
+      <li>
+        <a class="studio-cell links__link" href={href}>
+          <span class="studio-label" aria-hidden="true">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          <span class="links__name">{name}</span>
+          <span class="studio-label" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .links {
+    grid-template-columns: 1fr;
+  }
+
+  .links__link {
+    flex-direction: row;
+    align-items: center;
+    padding: 1rem 1.25rem;
+  }
+
+  .links__name {
+    flex: 1;
+    font-weight: 500;
+  }
+</style>
