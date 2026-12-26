@@ -142,8 +142,8 @@ ends when you press **Stop** or close the tab.
 ## Good to know
 
 - Your photo files are not changed. Edits are kept in this browser, on this
-  computer. Without sync another browser does not see them, and clearing the site's data
-  deletes them.
+  computer. Without sync another browser does not see them, and clearing the
+  site's data deletes them.
 - Edits belong to a file by its name, size and date. After a rename, Fade shows
   the photo without its edits.
 - Some RAW files are shown by the JPEG inside them: compressed ones, those of

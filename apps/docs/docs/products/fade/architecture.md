@@ -150,8 +150,8 @@ and picture in a cookie that the Worker signs.
   Versions never change, so merging keeps them all.
 - **A synced file says its format.** Fade leaves alone what a newer Fade wrote.
 - **Photos stay on the computer** unless a folder is synced, so there is little
-  to upload, pay for or leak. The other exception is an assistant that the user connects: it gets previews,
-  and its maker sees them.
+  to upload, pay for or leak. The other exception is an assistant that the user
+  connects: it gets previews, and its maker sees them.
 - **Fade does not know where a photo is.** It reads a `Place` through the `Vfs`
   service of `packages/vfs`: a folder that the user picked, or the browser's own
   storage where folders can't be opened. Another place, such as a drive, is
