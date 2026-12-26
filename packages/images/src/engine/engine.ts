@@ -2,17 +2,20 @@ import type { Scope } from "effect";
 import type { TgpuRoot, TgpuTextureView } from "typegpu";
 import type { LensProfile } from "../codec/raf-lens";
 import type { Framing, Size } from "./framing";
+import type { Graph } from "./graph";
 import type { Histogram } from "./histogram";
-import type { Overlay } from "./overlay";
 import type { Area, View } from "./part";
 import type { PhotoSource } from "./photo-source";
+import type { Step } from "./plan";
 import type { PassPlugin, RenderPlugin, WorkingTexture } from "./plugin";
 import { Effect } from "effect";
 import tgpu, { common, d, std } from "typegpu";
 import { DrawFailed, messageOf, NoGpu, OutOfGpuMemory } from "../errors";
+import { blendAt, createBlendStage } from "./blend";
 import { createDemosaicStage } from "./demosaic";
 import { createDevelopStage } from "./develop";
 import { framingOf } from "./framing";
+import { overlaysOf } from "./graph";
 import { createHistogramStage } from "./histogram";
 import { bendIn, createLensReader, LensSchema, toShaderLens } from "./lens";
 import { clampArea, growArea, partOf, reachOf, scaleSize } from "./part";
@@ -36,7 +39,7 @@ export interface RenderEngine {
   ) => Effect.Effect<LoadedPhoto, DrawFailed | OutOfGpuMemory, Scope.Scope>;
   render: (
     photo: LoadedPhoto,
-    overlays: readonly Overlay[],
+    graph: Graph,
     options: RenderOptions,
   ) => Effect.Effect<Frame, DrawFailed | OutOfGpuMemory>;
 }
@@ -62,7 +65,7 @@ export interface RenderOptions {
   /** Draw only this, at its own scale, instead of the whole frame. */
   readonly view?: View | undefined;
   readonly histogram?: boolean | undefined;
-  /** Show the mask of the overlay at this index, as a red veil. */
+  /** Show the mask of an overlay as a red veil, by its place in `overlaysOf`. */
   readonly maskOf?: number | undefined;
   /** Nothing is drawn at this size again: do not keep textures for it. */
   readonly once?: boolean | undefined;
@@ -201,6 +204,7 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
   const lensBuffer = root.createBuffer(LensSchema).$usage("uniform");
   const start = root.createBuffer(d.vec2u).$usage("uniform");
   const develop = createDevelopStage(root, plugins);
+  let blend: ReturnType<typeof createBlendStage> | undefined;
   const countHistogram = createHistogramStage(root);
   let demosaic: ReturnType<typeof createDemosaicStage> | undefined;
   const retouch = createRetouchStage(root);
@@ -278,12 +282,13 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
   /** Every step draws into a new texture and gives the old one back. */
   function draw(
     photo: LoadedPhoto,
-    overlays: readonly Overlay[],
+    graph: Graph,
     { frame, whole, area, scale, drawnPhoto }: Placement,
   ): WorkingTexture {
     const { width, height } = area;
     const framing = partOf(frame, area, whole);
-    let current = pool.take();
+    const overlays = overlaysOf(graph);
+    const current = pool.take();
     // From a place in the upright photo to one as the camera stored it.
     const { x, y, center: middle } = framing;
     const center = storedPlaceOf(photo.quarterTurns, middle);
@@ -341,17 +346,15 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
       height: height / whole.height,
     });
     develop.setOverlays(overlays, photo);
-    for (const step of planSteps(overlays, plugins)) {
-      if (step.kind === "color") {
-        current = into(current, (output) =>
-          develop.draw(current, output, step.from, step.to, true),
-        );
-        continue;
-      }
-      const { index } = step;
+
+    /** Draws an overlay aside, then lays it over the picture. */
+    const drawPasses = (
+      below: WorkingTexture,
+      { index, plugins }: Extract<Step, { kind: "passes" }>,
+    ) => {
       let drawn = pool.take();
-      develop.draw(current, drawn, index, index + 1, false);
-      for (const plugin of step.plugins) {
+      develop.draw(below, drawn, index, index + 1, false);
+      for (const plugin of plugins) {
         const params = paramValues(plugin, overlays[index]!.modules);
         const input = drawn;
         drawn = into(input, (output) =>
@@ -362,20 +365,65 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
           }),
         );
       }
-      current = into(current, (output) =>
-        develop.composite(current, drawn, output, index),
+      return into(drawn, (output) =>
+        develop.composite(below, drawn, output, index),
       );
-      pool.release(drawn);
+    };
+
+    /** Draws every branch from the same picture, which is kept until then. */
+    const drawSplit = (
+      source: WorkingTexture,
+      split: Extract<Step, { kind: "split" }>,
+    ) => {
+      blend ??= createBlendStage(root);
+      let blended = source;
+      for (const [index, steps] of split.branches.entries()) {
+        const branch = drawSteps(source, steps);
+        const count = split.branches.length;
+        const output = pool.take();
+        blend(
+          blendAt(split.blend, split.opacity, index, count),
+          { source, blended, branch },
+          output,
+        );
+        if (branch !== source) pool.release(branch);
+        if (blended !== source) pool.release(blended);
+        blended = output;
+      }
+      return blended;
+    };
+
+    /** Leaves the picture it starts from, and answers with it if none is drawn. */
+    function drawSteps(
+      from: WorkingTexture,
+      steps: readonly Step[],
+    ): WorkingTexture {
+      let picture = from;
+      for (const step of steps) {
+        const before = picture;
+        if (step.kind === "color") {
+          picture = pool.take();
+          develop.draw(before, picture, step.from, step.to, true);
+        } else if (step.kind === "passes") {
+          picture = drawPasses(before, step);
+        } else {
+          picture = drawSplit(before, step);
+        }
+        if (before !== from) pool.release(before);
+      }
+      return picture;
     }
-    return current;
+    const drawn = drawSteps(current, planSteps(graph, plugins));
+    if (drawn !== current) pool.release(current);
+    return drawn;
   }
 
   async function render(
     photo: LoadedPhoto,
-    overlays: readonly Overlay[],
+    graph: Graph,
     { longEdge, view, histogram, maskOf, once }: RenderOptions,
   ): Promise<Frame> {
-    const frame = framingOf(overlays, plugins, photo);
+    const frame = framingOf(graph, plugins, photo);
     const whole = view
       ? scaleSize(frame.size, view.scale)
       : fitSize(
@@ -391,17 +439,17 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
       height: photo.height * scale,
     };
     // What is around the view changes what is in it.
-    const reach = reachOf(overlays, plugins, { photo: drawnPhoto, scale });
+    const reach = reachOf(graph, plugins, { photo: drawnPhoto, scale });
     const drawn = growArea(area, reach, whole);
     pool.resize(drawn.width, drawn.height);
-    let image = draw(photo, overlays, {
+    let image = draw(photo, graph, {
       ...{ frame, whole, scale, drawnPhoto },
       area: drawn,
     });
     const counting = histogram
       ? countHistogram(image, drawn.width, drawn.height)
       : null;
-    if (maskOf !== undefined && maskOf < overlays.length) {
+    if (maskOf !== undefined && maskOf < overlaysOf(graph).length) {
       const revealed = pool.take();
       develop.reveal(image, revealed, maskOf);
       pool.release(image);
@@ -491,9 +539,9 @@ export const makeRenderEngine = Effect.fnUntraced(function* (
         ),
         ({ destroy }) => Effect.sync(destroy),
       ),
-    render: (photo, overlays, options) =>
+    render: (photo, graph, options) =>
       checked(
-        () => render(photo, overlays, options),
+        () => render(photo, graph, options),
         ({ bitmap }) => bitmap.close(),
       ),
   };

@@ -7,6 +7,7 @@ import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Blend, Brush, Circle, Eye, EyeOff, Layers, Trash2 } from "lucide-react";
 import { useIsPhone } from "../hooks/useIsPhone";
 import { brushAtom } from "../lib/brush-atoms";
+import { layersIn } from "../lib/edit-graph";
 import { GlobalLayerId } from "../lib/edits";
 import {
   activeEditsAtom,
@@ -25,7 +26,7 @@ export function OverlaysSection() {
   const dispatch = useAtomSet(editActionAtom);
   if (!active) return null;
 
-  const stack = active.edits.draft;
+  const stack = layersIn(active.edits.draft);
 
   return (
     <CollapsibleSection
@@ -71,7 +72,7 @@ export function OverlaysSection() {
                   size="sm"
                   variant="ghost"
                   onClick={() =>
-                    dispatch({ _tag: "removeLayer", id: layer.id })
+                    dispatch({ _tag: "removeStep", id: layer.id })
                   }
                 />
               )}

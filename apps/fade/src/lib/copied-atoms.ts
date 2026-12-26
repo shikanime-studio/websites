@@ -1,6 +1,6 @@
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { PasteOptions } from "./copied";
-import type { Layer } from "./edits";
+import type { Graph } from "./edit-graph";
 import type { FileItem } from "./fs";
 import { Effect, Option } from "effect";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
@@ -15,7 +15,7 @@ import {
   selectedItemAtom,
 } from "./gallery-atoms";
 
-const copiedAtom = keepAlive(make<readonly Layer[] | null>(null));
+const copiedAtom = keepAlive(make<Graph | null>(null));
 
 /** The edits that were copied last. Setting it copies those on screen. */
 export const copiedEditsAtom = writable(
@@ -84,7 +84,7 @@ export const pasteTargetsAtom = make((get): readonly FileItem[] => {
 /** Paste on a photo, which may be the one on screen or become it meanwhile. */
 export const pasteOn = Effect.fnUntraced(function* (
   file: File,
-  copied: readonly Layer[],
+  copied: Graph,
   options: PasteOptions,
   registry: AtomRegistry,
 ) {

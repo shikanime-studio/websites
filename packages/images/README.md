@@ -9,7 +9,7 @@ GPU, off the main thread.
 | Layer | Folder | What it owns |
 | --- | --- | --- |
 | Codec | `src/codec` | field model, decoding and encoding, RAF sensor data |
-| Engine | `src/engine` | rendering: plugins, overlays, demosaic, histogram |
+| Engine | `src/engine` | rendering: plugins, graph, demosaic, histogram |
 | Worker | `src/worker` | the off-thread boundary: contract, photo engine, darkroom, working copies |
 
 State, React and the app's settings live outside the package.
@@ -52,7 +52,7 @@ photo takes the same path:
 
 ```text
 JPEG, PNG, WebP: decoded by the browser --+
-                                          +-> scale -> overlays -> bitmap
+                                          +-> scale -> graph of overlays -> bitmap
 RAF: sensor data -> demosaic -------------+
 ```
 
@@ -132,6 +132,16 @@ image alone, and a module this build does not know is skipped, not an error.
 
 A pass that also says how far it looks (`reach`) can draw a part of a photo
 without the rest. One that does not is given all of it.
+
+### Branches
+
+What is drawn is a graph (`Graph`): overlays that follow each other, and splits.
+The branches of a split start from the same picture and become one again. `add`
+adds up what each changes, `mix` takes as much of each, `lighten` and `darken`
+take the lightest or darkest. An empty branch is the picture before the split. A
+branch can split again. A plain list of overlays is a graph too.
+
+`maskOf` counts the overlays in the order they are drawn (`overlaysOf`).
 
 ### Masks
 

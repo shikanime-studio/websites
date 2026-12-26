@@ -11,7 +11,7 @@ import {
   turnCounterclockwise,
   withoutCut,
 } from "./crop";
-import { globalLayer, GlobalLayerId } from "./edits";
+import { globalLayerOf } from "./edits";
 import { activeEditsAtom, editActionAtom, overlaysAtom } from "./edits-atoms";
 import { selectedDrawingAtom } from "./gallery-atoms";
 import { plugins } from "./plugins";
@@ -19,8 +19,7 @@ import { plugins } from "./plugins";
 /** The crop of the photo on screen. It belongs to the global overlay. */
 export const cropAtom = make((get) => {
   const stack = get(activeEditsAtom)?.edits.draft ?? [];
-  const { modules } = stack.find(({ id }) => id === GlobalLayerId) ?? globalLayer;
-  return cropOf(modules);
+  return cropOf(globalLayerOf(stack).modules);
 });
 
 /** How large the photo is with its edits, at full size. */

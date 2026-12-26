@@ -1,9 +1,11 @@
 import type { PasteOptions } from "./copied";
-import type { Layer, Stamp } from "./edits";
+import type { Graph, Layer, Split } from "./edit-graph";
+import type { Stamp } from "./edits";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { pasteInto, rangeOf } from "./copied";
-import { createEdits, globalLayer, history, visibleOverlays } from "./edits";
+import { drawnGraph, placesIn } from "./edit-graph";
+import { createEdits, globalLayer, history } from "./edits";
 
 function stamps(): Stamp {
   let count = 0;
@@ -44,14 +46,23 @@ const overlay: fc.Arbitrary<Layer> = fc.record({
     ...{ softness: 0.5, inverted: false },
   } as const),
 });
+const split: fc.Arbitrary<Split> = fc.record({
+  ...{ id: fc.uuid(), name: fc.constant("Split 1"), visible: fc.boolean() },
+  ...{ opacity: fc.constantFrom(0.5, 1), blend: fc.constantFrom("add", "mix") },
+  branches: fc.array(
+    fc.record({ id: fc.uuid(), steps: fc.array(overlay, { maxLength: 2 }) }),
+    { minLength: 2, maxLength: 3 },
+  ),
+});
+const above = fc.array(fc.oneof(overlay, split), { maxLength: 3 });
 const stack = fc
-  .tuple(global, fc.array(overlay, { maxLength: 3 }))
-  .map(([bottom, above]): Layer[] => [bottom, ...above]);
+  .tuple(global, above)
+  .map(([bottom, others]): [Layer, ...Graph] => [bottom, ...others]);
 const options: fc.Arbitrary<PasteOptions> = fc.record({
   ...{ overlays: fc.boolean(), crop: fc.boolean(), healing: fc.boolean() },
 });
 
-const edited = (draft: Layer[], stamp = stamps()) => ({
+const edited = (draft: Graph, stamp = stamps()) => ({
   ...createEdits(stamp),
   draft,
 });
@@ -61,7 +72,7 @@ describe("pasteInto", () => {
     await fc.assert(
       fc.property(stack, stack, options, (own, copied, wanted) => {
         const { draft } = pasteInto(edited(own), copied, wanted, stamps());
-        const [from, before, after] = [copied[0]!, own[0]!, draft[0]!];
+        const [from, before, after] = [copied[0], own[0], draft[0] as Layer];
         expect(after.id).toBe(globalLayer.id);
         for (const id of ["light", "lens"]) {
           expect(after.modules[id]).toEqual(from.modules[id]);
@@ -69,8 +80,8 @@ describe("pasteInto", () => {
         const [crop, cropped] = ["crop", wanted.crop ? from : before] as const;
         expect(after.modules[crop]).toEqual(cropped.modules[crop]);
         expect(after.spots).toEqual((wanted.healing ? from : before).spots);
-        expect(visibleOverlays(draft.slice(1))).toEqual(
-          visibleOverlays((wanted.overlays ? copied : own).slice(1)),
+        expect(drawnGraph(draft.slice(1))).toEqual(
+          drawnGraph((wanted.overlays ? copied : own).slice(1)),
         );
       }),
     );
@@ -81,7 +92,7 @@ describe("pasteInto", () => {
     await fc.assert(
       fc.property(stack, stack, (own, copied) => {
         const { draft } = pasteInto(edited(own), copied, all, stamps());
-        expect(visibleOverlays(draft)).toEqual(visibleOverlays(copied));
+        expect(drawnGraph(draft)).toEqual(drawnGraph(copied));
       }),
     );
   });
@@ -105,7 +116,8 @@ describe("pasteInto", () => {
     await fc.assert(
       fc.property(stack, stack, options, (own, copied, wanted) => {
         const { draft } = pasteInto(edited(own), copied, wanted, stamps());
-        expect(new Set(draft.map(({ id }) => id)).size).toBe(draft.length);
+        const places = placesIn(draft);
+        expect(new Set(places).size).toBe(places.length);
       }),
     );
   });

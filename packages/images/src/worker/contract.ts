@@ -4,7 +4,7 @@ import { Schema, SchemaGetter } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { Transferable } from "effect/workers";
 import { LensProfileSchema } from "../codec/raf-lens";
-import { ExportOptionsSchema, OverlaySchema, ViewSchema } from "../engine";
+import { ExportOptionsSchema, GraphSchema, ViewSchema } from "../engine";
 import {
   AlreadyOpen,
   CopyDamaged,
@@ -90,11 +90,11 @@ export class ImageRpcs extends RpcGroup.make(
     }),
     error: DrawError,
   }),
-  /** Draw a loaded photo through a stack of overlays. */
+  /** Draw a loaded photo through a graph of overlays. */
   Rpc.make("render", {
     payload: {
       photo: Schema.String,
-      overlays: Schema.Array(OverlaySchema),
+      overlays: GraphSchema,
       options: Schema.Struct({
         longEdge: Schema.Finite,
         view: Schema.optional(ViewSchema),
@@ -115,7 +115,7 @@ export class ImageRpcs extends RpcGroup.make(
   Rpc.make("export", {
     payload: {
       photo: Schema.String,
-      overlays: Schema.Array(OverlaySchema),
+      overlays: GraphSchema,
       options: ExportOptionsSchema,
     },
     success: BlobSchema,

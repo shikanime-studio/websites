@@ -1,7 +1,9 @@
 import type { Framing, Size } from "./framing";
-import type { Overlay } from "./overlay";
+import type { Graph } from "./graph";
+import type { Step } from "./plan";
 import type { RenderPlugin } from "./plugin";
 import { Schema } from "effect";
+import { overlaysOf } from "./graph";
 import { planSteps } from "./plan";
 import { paramValues } from "./plugin";
 
@@ -65,24 +67,38 @@ export const growArea = (
 
 /**
  * How far around a pixel the overlays look. Each pass looks at what the one
- * before it made, so that they add up.
+ * before it made, so that they add up. Branches start from the same picture, so
+ * the one that looks furthest counts.
  */
 export function reachOf(
-  overlays: readonly Overlay[],
+  graph: Graph,
   plugins: readonly RenderPlugin[],
   drawn: { readonly photo: Size; readonly scale: number },
 ): Size {
-  let [width, height] = [0, 0];
-  for (const step of planSteps(overlays, plugins)) {
-    if (step.kind === "color") continue;
-    for (const plugin of step.plugins) {
-      const params = paramValues(plugin, overlays[step.index]!.modules);
-      const reach = plugin.reach?.({ ...drawn, params });
+  const overlays = overlaysOf(graph);
+  const reachOfSteps = (steps: readonly Step[]): Size => {
+    let [width, height] = [0, 0];
+    const add = (reach: Size | undefined) => {
       width += reach?.width ?? Infinity;
       height += reach?.height ?? Infinity;
+    };
+    for (const step of steps) {
+      if (step.kind === "passes") {
+        for (const plugin of step.plugins) {
+          const params = paramValues(plugin, overlays[step.index]!.modules);
+          add(plugin.reach?.({ ...drawn, params }));
+        }
+      } else if (step.kind === "split") {
+        const reaches = step.branches.map(reachOfSteps);
+        add({
+          width: Math.max(...reaches.map((reach) => reach.width)),
+          height: Math.max(...reaches.map((reach) => reach.height)),
+        });
+      }
     }
-  }
-  return { width, height };
+    return { width, height };
+  };
+  return reachOfSteps(planSteps(graph, plugins));
 }
 
 /** The framing that shows only an area of what this one does. */

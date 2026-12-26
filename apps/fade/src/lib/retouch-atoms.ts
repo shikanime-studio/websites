@@ -4,7 +4,7 @@ import type { Point } from "./zoom";
 import { frameUvOf, framingOf } from "@shikanime-studio/images";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import { photoPlaceOf } from "./brush";
-import { GlobalLayerId } from "./edits";
+import { globalLayerOf } from "./edits";
 import {
   activeEditsAtom,
   editActionAtom,
@@ -20,7 +20,7 @@ const noSpots: readonly Spot[] = [];
 /** The spots of the photo on screen. They belong to the global overlay. */
 export const spotsAtom = make((get) => {
   const stack = get(activeEditsAtom)?.edits.draft;
-  return stack?.find(({ id }) => id === GlobalLayerId)?.spots ?? noSpots;
+  return (stack && globalLayerOf(stack).spots) ?? noSpots;
 });
 
 const toolAtom = keepAlive(make<SpotTool>(defaultSpot));

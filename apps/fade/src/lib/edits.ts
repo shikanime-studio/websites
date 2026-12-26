@@ -1,26 +1,29 @@
-import type { Mask, ModuleSettings, Overlay, Spot } from "@shikanime-studio/images";
-import { OverlaySchema, paramValues } from "@shikanime-studio/images";
+import type { Mask, ModuleSettings, Spot } from "@shikanime-studio/images";
+import type { Branch, Graph, Layer, Split, Step } from "./edit-graph";
+import { paramValues } from "@shikanime-studio/images";
 import { Equal, Schema } from "effect";
+import {
+  FewestBranches,
+  filterSteps,
+  GraphSchema,
+  insertAfter,
+  isSplit,
+  layersIn,
+  mapSteps,
+  stepsIn,
+} from "./edit-graph";
 import { findPlugin } from "./plugins";
 
 /**
  * How a photo is edited, as data. Nothing here touches pixels, storage or
  * React.
  *
- * A photo is a stack of overlays. The first one covers the whole image and
- * holds the global, Lightroom-style settings; the others can be masked. Every
- * version keeps a whole stack and points at the one it came from, so any of
- * them can be restored or forked, and none is ever rewritten.
+ * A photo has a graph of overlays, called its stack from when it could not
+ * split. The first one covers the whole image and holds the global,
+ * Lightroom-style settings; the others can be masked. Every version keeps a
+ * whole stack and points at the one it came from, so any of them can be
+ * restored or forked, and none is ever rewritten.
  */
-
-const LayerSchema = Schema.Struct({
-  id: Schema.String,
-  name: Schema.String,
-  visible: Schema.Boolean,
-  ...OverlaySchema.fields,
-});
-
-const StackSchema = Schema.Array(LayerSchema).check(Schema.isMinLength(1));
 
 /** Who made a version, when it was not the person at the screen. */
 export const AuthorSchema = Schema.Struct({
@@ -34,7 +37,7 @@ const VersionSchema = Schema.Struct({
   parent: Schema.NullOr(Schema.String),
   label: Schema.String,
   createdAt: Schema.Finite,
-  stack: StackSchema,
+  stack: GraphSchema,
   author: Schema.optionalKey(AuthorSchema),
 });
 
@@ -48,7 +51,7 @@ export const PhotoEditsSchema = Schema.Struct({
   versions: Schema.Array(VersionSchema).check(Schema.isMinLength(1)),
   forks: Schema.Array(ForkSchema).check(Schema.isMinLength(1)),
   fork: Schema.String,
-  draft: StackSchema,
+  draft: GraphSchema,
 }).check(
   Schema.makeFilter(({ versions, forks, fork }) => {
     const ids = new Set(versions.map(({ id }) => id));
@@ -61,10 +64,11 @@ export const PhotoEditsSchema = Schema.Struct({
   }),
 );
 
-/** One overlay of a stack. */
-export type Layer = typeof LayerSchema.Type;
 export type Version = typeof VersionSchema.Type;
 export type PhotoEdits = typeof PhotoEditsSchema.Type;
+export type SplitPatch = Partial<
+  Pick<Split, "name" | "visible" | "opacity" | "blend">
+>;
 export type LayerPatch = Partial<Pick<Layer, "visible" | "opacity" | "mask">>;
 
 /** Where ids and times come from, so transitions stay predictable in tests. */
@@ -152,42 +156,61 @@ function changedParams(before: ModuleSettings, after: ModuleSettings) {
   });
 }
 
-/** Name a version after what changed in it. */
-export function describeChange(
-  before: readonly Layer[],
-  after: readonly Layer[],
-): string {
-  const added = after.filter(({ id }) => !before.some((l) => l.id === id));
-  const removed = before.filter(({ id }) => !after.some((l) => l.id === id));
-  const kept = (stack: readonly Layer[], other: readonly Layer[]) =>
-    stack.map(({ id }) => id).filter((id) => other.some((l) => l.id === id));
-  const isMoved = !same(kept(before, after), kept(after, before));
-  const changes = [
-    ...added.map(({ name }) => `Add ${name}`),
-    ...removed.map(({ name }) => `Remove ${name}`),
-    ...(isMoved ? ["Reorder overlays"] : []),
-  ];
-  for (const layer of after) {
-    const old = before.find(({ id }) => id === layer.id);
-    if (!old) continue;
-    const prefix = layer.id === GlobalLayerId ? "" : `${layer.name}: `;
+/** What changed in an overlay, or in a split itself. */
+function changesOf(old: Step, now: Step): string[] {
+  const prefix = now.id === GlobalLayerId ? "" : `${now.name}: `;
+  const changes: string[] = [];
+  if (!isSplit(old) && !isSplit(now)) {
     changes.push(
-      ...changedParams(old.modules, layer.modules).map((c) => prefix + c),
+      ...changedParams(old.modules, now.modules).map((c) => prefix + c),
     );
-    if (layer.visible !== old.visible) {
-      changes.push(`${layer.visible ? "Show" : "Hide"} ${layer.name}`);
-    }
-    if (layer.opacity !== old.opacity) changes.push(`${prefix}Opacity`);
-    if (!same(layer.mask, old.mask)) changes.push(`${prefix}Mask`);
-    if (!same(layer.spots ?? [], old.spots ?? [])) changes.push("Heal");
   }
+  if (now.visible !== old.visible) {
+    changes.push(`${now.visible ? "Show" : "Hide"} ${now.name}`);
+  }
+  if (now.name !== old.name) changes.push(`Rename ${old.name} to ${now.name}`);
+  if (now.opacity !== old.opacity) changes.push(`${prefix}Opacity`);
+  if (isSplit(old) && isSplit(now)) {
+    if (now.blend !== old.blend) changes.push(`${prefix}Blend, ${now.blend}`);
+    const [before, after] = [old, now].map(({ branches }) => branches.length);
+    if (after! > before!) changes.push(`${prefix}Add branch`);
+    if (after! < before!) changes.push(`${prefix}Remove branch`);
+  } else if (!isSplit(old) && !isSplit(now)) {
+    if (!same(now.mask, old.mask)) changes.push(`${prefix}Mask`);
+    if (!same(now.spots ?? [], old.spots ?? [])) changes.push("Heal");
+  }
+  return changes;
+}
+
+/** Where each step is: the ids, and which are within which. */
+const outlineOf = (graph: Graph): unknown[] =>
+  graph.map((step) =>
+    isSplit(step)
+      ? [step.id, step.branches.map(({ id, steps }) => [id, outlineOf(steps)])]
+      : step.id,
+  );
+
+/** Name a version after what changed in it. */
+export function describeChange(before: Graph, after: Graph): string {
+  const [old, now] = [stepsIn(before), stepsIn(after)];
+  const lacks = (steps: readonly Step[]) => (step: Step) =>
+    !steps.some(({ id }) => id === step.id);
+  const changes = [
+    ...now.filter(lacks(old)).map(({ name }) => `Add ${name}`),
+    ...old.filter(lacks(now)).map(({ name }) => `Remove ${name}`),
+    ...now.flatMap((step) => {
+      const known = old.find(({ id }) => id === step.id);
+      return known ? changesOf(known, step) : [];
+    }),
+  ];
   if (changes.length > 2) return `${changes.length} changes`;
-  return changes.join(", ") || "No change";
+  if (changes.length > 0) return changes.join(", ");
+  return same(outlineOf(before), outlineOf(after)) ? "No change" : "Move steps";
 }
 
 function append(
   edits: PhotoEdits,
-  stack: readonly Layer[],
+  stack: Graph,
   label: string,
   stamp: Stamp,
   author?: Author,
@@ -220,7 +243,7 @@ export function commit(edits: PhotoEdits, stamp: Stamp): PhotoEdits {
 /** Go on from another stack, as a version of its own. What was there is kept. */
 export function replaceDraft(
   edits: PhotoEdits,
-  stack: readonly Layer[],
+  stack: Graph,
   label: string,
   stamp: Stamp,
   author?: Author,
@@ -275,16 +298,21 @@ export function switchFork(
   };
 }
 
+const updateStep = (
+  edits: PhotoEdits,
+  id: string,
+  update: (step: Step) => Step,
+): PhotoEdits => ({
+  ...edits,
+  draft: mapSteps(edits.draft, (step) => (step.id === id ? update(step) : step)),
+});
+
 const updateLayer = (
   edits: PhotoEdits,
   layerId: string,
   update: (layer: Layer) => Layer,
-): PhotoEdits => ({
-  ...edits,
-  draft: edits.draft.map((layer) =>
-    layer.id === layerId ? update(layer) : layer,
-  ),
-});
+): PhotoEdits =>
+  updateStep(edits, layerId, (step) => (isSplit(step) ? step : update(step)));
 
 /** A default is not stored, so moving a slider back leaves no trace. */
 function withParam(
@@ -392,13 +420,35 @@ const newMasks = {
   brush: { kind: "brush", strokes: [], inverted: false },
 } as const satisfies Record<NewLayerKind, Mask>;
 
-const insertAfter = (stack: readonly Layer[], layer: Layer, after: string) =>
-  stack.flatMap((other) => (other.id === after ? [other, layer] : [other]));
+/** A name that no step has: this one, or with the first number that is free. */
+function freeName(
+  edits: PhotoEdits,
+  kind: string,
+  wanted: string | undefined,
+): string {
+  const names = new Set(stepsIn(edits.draft).map(({ name }) => name));
+  if (wanted !== undefined && !names.has(wanted)) return wanted;
+  const base = wanted ?? title(kind);
+  let number = wanted === undefined ? 1 : 2;
+  while (names.has(`${base} ${number}`)) number++;
+  return `${base} ${number}`;
+}
 
-/** What a new overlay can be told to be, instead of the usual. */
-export interface NewLayer extends Partial<Pick<Layer, "id" | "name" | "mask">> {
-  /** The overlay it follows. By default it goes on top. */
+/** What a new step can be told to be, instead of the usual. */
+interface NewStep {
+  readonly id?: string;
+  readonly name?: string;
+  /** The step it follows, or the branch it starts. By default it goes last. */
   readonly after?: string;
+}
+
+const addStep = (edits: PhotoEdits, step: Step, after?: string): PhotoEdits => ({
+  ...edits,
+  draft: insertAfter(edits.draft, [step], after ?? edits.draft.at(-1)!.id),
+});
+
+export interface NewLayer extends NewStep {
+  readonly mask?: Mask;
 }
 
 /** Add a neutral overlay. Its name is numbered if it is taken. */
@@ -408,48 +458,127 @@ export function addLayer(
   stamp: Stamp,
   own: NewLayer = {},
 ): PhotoEdits {
-  const names = new Set(edits.draft.map(({ name }) => name));
-  const base = own.name ?? title(kind);
-  let name = own.name ?? `${base} 1`;
-  for (let i = own.name ? 2 : 1; names.has(name); i++) name = `${base} ${i}`;
   const layer: Layer = {
     ...globalLayer,
     id: own.id ?? stamp.id(),
-    name,
+    name: freeName(edits, kind, own.name),
     mask: own.mask ?? newMasks[kind],
   };
-  const top = edits.draft.at(-1)!.id;
+  return addStep(edits, layer, own.after);
+}
+
+export interface NewSplit extends NewStep {
+  readonly blend?: Split["blend"];
+  /** The ids of its branches. */
+  readonly branches?: readonly string[];
+}
+
+/** Add a split. Its branches are empty, so it changes nothing yet. */
+export function addSplit(
+  edits: PhotoEdits,
+  stamp: Stamp,
+  own: NewSplit = {},
+): PhotoEdits {
+  // At least two, each with an id of its own.
+  const ids = own.branches ?? [stamp.id(), stamp.id()];
+  const split: Split = {
+    id: own.id ?? stamp.id(),
+    name: freeName(edits, "split", own.name),
+    visible: true,
+    opacity: 1,
+    blend: own.blend ?? "add",
+    branches: ids.map((id) => ({ id, steps: [] })),
+  };
+  return addStep(edits, split, own.after);
+}
+
+const updateSplit = (
+  edits: PhotoEdits,
+  splitId: string,
+  update: (split: Split) => Split,
+): PhotoEdits =>
+  updateStep(edits, splitId, (step) => (isSplit(step) ? update(step) : step));
+
+export const patchSplit = (
+  edits: PhotoEdits,
+  splitId: string,
+  patch: SplitPatch,
+): PhotoEdits =>
+  updateSplit(edits, splitId, (split) => ({ ...split, ...patch }));
+
+export const addBranch = (
+  edits: PhotoEdits,
+  splitId: string,
+  id: string,
+): PhotoEdits =>
+  updateSplit(edits, splitId, (split) => ({
+    ...split,
+    branches: [...split.branches, { id, steps: [] }],
+  }));
+
+/** The split that has this branch. */
+export const splitOf = (graph: Graph, branchId: string): Split | undefined =>
+  stepsIn(graph)
+    .filter(isSplit)
+    .find(({ branches }) => branches.some(({ id }) => id === branchId));
+
+/** Remove a branch and what is in it, unless its split needs it. */
+export function removeBranch(edits: PhotoEdits, branchId: string): PhotoEdits {
+  const split = splitOf(edits.draft, branchId);
+  if (!split || split.branches.length <= FewestBranches) return edits;
+  const isKept = ({ id }: Branch) => id !== branchId;
+  return updateSplit(edits, split.id, ({ branches, ...others }) => ({
+    ...others,
+    branches: branches.filter(isKept),
+  }));
+}
+
+/** Remove an overlay, or a split with all that is in it. */
+export const removeStep = (edits: PhotoEdits, stepId: string): PhotoEdits =>
+  stepId === GlobalLayerId
+    ? edits
+    : { ...edits, draft: filterSteps(edits.draft, ({ id }) => id !== stepId) };
+
+/** Remove a split, and put the steps of one of its branches in its place. */
+export function joinSplit(
+  edits: PhotoEdits,
+  splitId: string,
+  branchId: string,
+): PhotoEdits {
+  const split = splitOf(edits.draft, branchId);
+  const branch = split?.branches.find(({ id }) => id === branchId);
+  if (split?.id !== splitId || !branch) return edits;
+  const draft = insertAfter(edits.draft, branch.steps, splitId);
+  // Those that were in it go with it, and those that follow it stay.
   return {
     ...edits,
-    draft: insertAfter(edits.draft, layer, own.after ?? top),
+    draft: filterSteps(draft, (step) => step.id !== splitId),
   };
 }
 
-export const removeLayer = (
+/** Put a step after another, or first in a branch. The global one stays. */
+export function moveStep(
   edits: PhotoEdits,
-  layerId: string,
-): PhotoEdits =>
-  layerId === GlobalLayerId
-    ? edits
-    : { ...edits, draft: edits.draft.filter(({ id }) => id !== layerId) };
-
-/** Put an overlay right after another. The global one stays at the bottom. */
-export function moveLayer(
-  edits: PhotoEdits,
-  layerId: string,
+  stepId: string,
   after: string,
 ): PhotoEdits {
-  if (layerId === GlobalLayerId || layerId === after) return edits;
-  const moved = find(edits.draft, layerId);
-  const others = edits.draft.filter((layer) => layer !== moved);
-  return { ...edits, draft: insertAfter(others, moved, after) };
+  const moved = stepsIn(edits.draft).find(({ id }) => id === stepId);
+  if (!moved || stepId === GlobalLayerId || stepId === after) return edits;
+  const { draft } = removeStep(edits, stepId);
+  return { ...edits, draft: insertAfter(draft, [moved], after) };
 }
 
-/** What the renderer draws: the visible overlays, bottom first. */
-export const visibleOverlays = (stack: readonly Layer[]): Overlay[] =>
-  stack
-    .filter(({ visible }) => visible)
-    .map(({ modules, mask, opacity, spots }) => ({
-      ...{ modules, mask, opacity },
-      ...(spots && { spots }),
-    }));
+/** The overlay with the global settings. */
+export const globalLayerOf = (graph: Graph): Layer =>
+  layersIn(graph).find(({ id }) => id === GlobalLayerId) ?? globalLayer;
+
+/**
+ * Which builds of Fade can read these edits: 1 for all that have versions, 2
+ * for those that know of splits. Others must leave them alone.
+ */
+export const formatOf = ({ versions, draft }: PhotoEdits): 1 | 2 =>
+  [draft, ...versions.map(({ stack }) => stack)].some((graph) =>
+    graph.some(isSplit),
+  )
+    ? 2
+    : 1;

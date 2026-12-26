@@ -15,7 +15,7 @@ assistant <- MCP, stdio -> fade-mcp <- WebSocket, 127.0.0.1 -> Fade's tab
 | Tool           | What it gives                                              |
 | -------------- | ---------------------------------------------------------- |
 | `list_photos`  | the files of the open folder, and which have edits         |
-| `get_photo`    | camera details, overlays, versions and forks of a photo    |
+| `get_photo`    | camera details, edits, versions and forks of a photo       |
 | `view_photo`   | a preview with the edits, whole or in part, and its tones  |
 | `list_modules` | every setting with its range, and the presets              |
 | `show_photo`   | puts a photo on the user's screen                          |

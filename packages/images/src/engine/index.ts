@@ -2,6 +2,7 @@ export * from "./color-math";
 export * from "./encode";
 export * from "./engine";
 export * from "./framing";
+export * from "./graph";
 export * from "./histogram";
 export * from "./kernel-plugin";
 export * from "./lens";

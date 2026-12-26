@@ -43,7 +43,7 @@ export const tools = {
   get_photo: {
     title: "Get a photo's edits",
     description:
-      "How a photo was taken, its edits as they are now, and its versions and forks, newest version first.",
+      "How a photo was taken, its edits as they are now, and its versions and forks, newest version first. The edits are steps in the order they are drawn: overlays, and splits whose branches start from the same picture and are blended again.",
     input: Schema.Struct({ photo: Photo }),
   },
   view_photo: {

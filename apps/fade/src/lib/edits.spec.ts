@@ -1,26 +1,34 @@
-import type { Layer, PhotoEdits, Stamp } from "./edits";
+import type { Layer } from "./edit-graph";
+import type { PhotoEdits, Stamp } from "./edits";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { layersIn, placesIn, stepsIn } from "./edit-graph";
 import {
+  addBranch,
   addLayer,
+  addSplit,
   commit,
   createEdits,
   currentFork,
   describeChange,
   forkFrom,
+  formatOf,
   globalLayer,
   GlobalLayerId,
   history,
+  joinSplit,
+  moveStep,
   patchLayer,
+  patchSplit,
   PhotoEditsSchema,
-  removeLayer,
+  removeBranch,
+  removeStep,
   restore,
   setModules,
   setParam,
   setSpots,
   switchFork,
-  visibleOverlays,
 } from "./edits";
 import { plugins } from "./plugins";
 
@@ -82,6 +90,8 @@ const step = fc.oneof(
     kind: fc.constantFrom("remove", "commit", "restore", "fork", "switch"),
     pick,
   }),
+  { weight: 2, arbitrary: fc.record({ kind: fc.constantFrom("split", "unbranch", "join"), pick }) },
+  { weight: 2, arbitrary: fc.record({ kind: fc.constant("place"), pick, to: pick }) },
 );
 type Step = typeof step extends fc.Arbitrary<infer A> ? A : never;
 const steps = fc.array(step, { maxLength: 25 });
@@ -93,7 +103,7 @@ function perform(edits: PhotoEdits, action: Step, stamp: Stamp): PhotoEdits {
   switch (action.kind) {
     case "move": {
       const { module, param, value } = action.move;
-      const { id } = at(edits.draft, action.pick);
+      const { id } = at(layersIn(edits.draft), action.pick);
       return setParam(edits, id, module, param, value);
     }
     case "heal":
@@ -101,11 +111,29 @@ function perform(edits: PhotoEdits, action: Step, stamp: Stamp): PhotoEdits {
     case "add":
       return addLayer(edits, action.shape, stamp);
     case "patch":
-      return patchLayer(edits, at(edits.draft, action.pick).id, action.patch);
+      return patchLayer(edits, at(layersIn(edits.draft), action.pick).id, action.patch);
     case "preset":
-      return setModules(edits, at(edits.draft, action.pick).id, action.modules);
+      return setModules(edits, at(layersIn(edits.draft), action.pick).id, action.modules);
     case "remove":
-      return removeLayer(edits, at(edits.draft, action.pick).id);
+      return removeStep(edits, at(stepsIn(edits.draft), action.pick).id);
+    case "split": {
+      const after = at(placesIn(edits.draft), action.pick);
+      return addSplit(edits, stamp, { after });
+    }
+    case "unbranch":
+      return removeBranch(edits, at(placesIn(edits.draft), action.pick));
+    case "join": {
+      const splits = stepsIn(edits.draft).filter((s) => "branches" in s);
+      if (splits.length === 0) return edits;
+      const { id, branches } = at(splits, action.pick);
+      return joinSplit(edits, id, at(branches, action.pick).id);
+    }
+    case "place": {
+      const { id } = at(stepsIn(edits.draft), action.pick);
+      const moved = stepsIn(edits.draft).filter((s) => s.id === id);
+      const to = at(placesIn(edits.draft), action.to);
+      return placesIn(moved).includes(to) ? edits : moveStep(edits, id, to);
+    }
     case "commit":
       return commit(edits, stamp);
     case "restore":
@@ -166,8 +194,9 @@ describe("whatever the user does", () => {
           id: GlobalLayerId,
           mask: { kind: "all" },
         });
-        expect(new Set(draft.map(({ id }) => id)).size).toBe(draft.length);
-        expect(new Set(draft.map(({ name }) => name)).size).toBe(draft.length);
+        const [steps, places] = [stepsIn(draft), placesIn(draft)];
+        expect(new Set(places).size).toBe(places.length);
+        expect(new Set(steps.map(({ name }) => name)).size).toBe(steps.length);
       }),
     );
   });
@@ -233,7 +262,7 @@ describe("commit", () => {
     await fc.assert(
       fc.property(reached, move, pick, ({ edits, stamp }, moved, index) => {
         const saved = commit(edits, stamp);
-        const { id, modules } = at(saved.draft, index);
+        const { id, modules } = at(layersIn(saved.draft), index);
         const { module, param, value } = moved;
         const spec = plugins.find((plugin) => plugin.id === module)!;
         const before =
@@ -271,15 +300,22 @@ describe("restore, forkFrom and switchFork", () => {
   });
 });
 
-describe("addLayer and removeLayer", () => {
-  it("undo each other, and changes nothing below", async () => {
+describe("addLayer, addSplit and removeStep", () => {
+  it("undo each other, wherever it is, and change nothing else", async () => {
     await fc.assert(
-      fc.property(reached, ({ edits, stamp }) => {
-        const added = addLayer(edits, "radial", stamp);
-        expect(added.draft.slice(0, -1)).toEqual(edits.draft);
-        expect(added.draft.at(-1)).toMatchObject({ modules: {}, opacity: 1 });
-        expect(removeLayer(added, added.draft.at(-1)!.id)).toEqual(edits);
-        expect(removeLayer(edits, GlobalLayerId)).toBe(edits);
+      fc.property(reached, pick, ({ edits, stamp }, index) => {
+        const after = at(placesIn(edits.draft), index);
+        for (const added of [
+          addLayer(edits, "radial", stamp, { id: "new", after }),
+          addSplit(edits, stamp, { id: "new", after }),
+        ]) {
+          const places = placesIn(added.draft);
+          expect(places).toContain("new");
+          expect(removeStep(added, "new")).toEqual(edits);
+        }
+        const last = addLayer(edits, "radial", stamp).draft.at(-1);
+        expect(last).toMatchObject({ modules: {}, opacity: 1 });
+        expect(removeStep(edits, GlobalLayerId)).toBe(edits);
       }),
     );
   });
@@ -296,17 +332,55 @@ describe("addLayer and removeLayer", () => {
   });
 });
 
-describe("visibleOverlays", () => {
-  it("is what is drawn: the visible overlays, bottom first", async () => {
+describe("moveStep", () => {
+  it("takes a step along with all that is in it, and loses none", async () => {
     await fc.assert(
-      fc.property(reached, ({ edits: { draft } }) => {
-        const shown = draft.filter(({ visible }) => visible);
-        expect(visibleOverlays(draft)).toEqual(
-          shown.map(({ modules, mask, opacity, spots }) => ({
-            ...{ modules, mask, opacity },
-            ...(spots && { spots }),
-          })),
-        );
+      fc.property(reached, pick, pick, ({ edits }, a, b) => {
+        const steps = stepsIn(edits.draft);
+        fc.pre(steps.length > 1);
+        const moved = steps[1 + (a % (steps.length - 1))]!;
+        const rest = removeStep(edits, moved.id);
+        const after = at(placesIn(rest.draft), b);
+        const there = moveStep(edits, moved.id, after);
+        expect(stepsIn(there.draft)).toContain(moved);
+        expect(placesIn(there.draft)).toHaveLength(placesIn(edits.draft).length);
+        expect(removeStep(there, moved.id)).toEqual(rest);
+        const places = placesIn(there.draft);
+        expect(places.indexOf(moved.id)).toBeGreaterThan(places.indexOf(after));
+      }),
+    );
+  });
+});
+
+describe("joinSplit", () => {
+  it("leaves the steps of one branch where the split was", () => {
+    const stamp = stamps();
+    const own = { id: "s", branches: ["left", "right"] };
+    let edits = addSplit(createEdits(stamp), stamp, own);
+    edits = addLayer(edits, "radial", stamp, { id: "a", after: "left" });
+    edits = addLayer(edits, "radial", stamp, { id: "b", after: "a" });
+    edits = addLayer(edits, "linear", stamp, { id: "c", after: "right" });
+    edits = addLayer(edits, "linear", stamp, { id: "d" });
+    const idsOf = ({ draft }: PhotoEdits) => placesIn(draft);
+    expect(idsOf(edits)).toEqual([
+      ...[GlobalLayerId, "s", "left", "right", "a", "b", "c", "d"],
+    ]);
+    expect(idsOf(joinSplit(edits, "s", "left"))).toEqual([
+      ...[GlobalLayerId, "a", "b", "d"],
+    ]);
+    expect(joinSplit(edits, "s", "gone")).toBe(edits);
+  });
+});
+
+describe("formatOf", () => {
+  it("is that of older builds until something splits, and from then on", async () => {
+    await fc.assert(
+      fc.property(reached, ({ edits, stamp }) => {
+        const hasSplit = [edits.draft, ...edits.versions.map((v) => v.stack)]
+          .some((graph) => stepsIn(graph).some((s) => "branches" in s));
+        expect(formatOf(edits)).toBe(hasSplit ? 2 : 1);
+        const split = commit(addSplit(edits, stamp, { id: "s" }), stamp);
+        expect(formatOf(removeStep(split, "s"))).toBe(2);
       }),
     );
   });
@@ -329,7 +403,7 @@ describe("setModules", () => {
           GlobalLayerId,
           { ...other, ...after },
         );
-        expect(draft[0]!.modules).toEqual({ ...own, ...after });
+        expect((draft[0] as Layer).modules).toEqual({ ...own, ...after });
       }),
     );
   });
@@ -341,10 +415,28 @@ describe("setModules, on a masked overlay", () => {
     const edits = addLayer(createEdits(stamp), "linear", stamp);
     const look = { light: { exposure: 1 }, lens: { distortion: 1 } };
     const { id } = edits.draft[1]!;
-    const [, overlay] = setModules(edits, id, look).draft;
+    const [, overlay] = setModules(edits, id, look).draft as Layer[];
     expect(overlay!.modules).toEqual({ light: { exposure: 1 } });
-    const [global] = setModules(edits, GlobalLayerId, look).draft;
+    const [global] = setModules(edits, GlobalLayerId, look).draft as Layer[];
     expect(global!.modules).toEqual(look);
+  });
+});
+
+describe("describeChange, of a split", () => {
+  it("says what was done to it", () => {
+    const stamp = stamps();
+    const own = { id: "s", branches: ["left", "right"] };
+    const layer = addLayer(createEdits(stamp), "radial", stamp, { id: "a" });
+    const split = addSplit(layer, stamp, own);
+    const said = (after: PhotoEdits) =>
+      describeChange(split.draft, after.draft);
+    expect(describeChange(layer.draft, split.draft)).toBe("Add Split 1");
+    expect(said(moveStep(split, "a", "left"))).toBe("Move steps");
+    expect(said(patchSplit(split, "s", { blend: "mix" }))).toBe(
+      "Split 1: Blend, mix",
+    );
+    expect(said(addBranch(split, "s", "third"))).toBe("Split 1: Add branch");
+    expect(said(removeStep(split, "s"))).toBe("Remove Split 1");
   });
 });
 
@@ -377,7 +469,7 @@ describe("describeChange", () => {
       [
         [globalLayer, radial, { ...radial, id: "s" }],
         [globalLayer, { ...radial, id: "s" }, radial],
-        "Reorder overlays",
+        "Move steps",
       ],
     ];
     for (const [before, after, label] of cases) {
