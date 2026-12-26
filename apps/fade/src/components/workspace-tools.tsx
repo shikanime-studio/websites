@@ -4,6 +4,7 @@ import type { Workspace } from "../lib/workspaces";
 import { hasSteps, modulesOf } from "../lib/workspaces";
 import { CopySection } from "./CopySection";
 import { CropSection } from "./CropSection";
+import { DriveSection } from "./DriveSection";
 import { ExportSection } from "./ExportSection";
 import {
   CameraSection,
@@ -21,9 +22,17 @@ export interface Tool {
   readonly label: string;
   /** Whether it is for an overlay, and has nothing to change in a split. */
   readonly isForLayer?: boolean;
+  /** Whether it is only for who connected a drive. */
+  readonly isForDrive?: boolean;
   /** Whether it has something to say of this file. Without it, always. */
   readonly isFor?: (fileItem: FileItem) => boolean;
   readonly render: (fileItem: FileItem) => ReactNode;
+}
+
+/** What there is to work with now. */
+export interface AtHand {
+  readonly hasLayer: boolean;
+  readonly hasDrive: boolean;
 }
 
 const modules = (workspace: Workspace): readonly Tool[] =>
@@ -54,6 +63,12 @@ const ToolsOf: Readonly<Record<Workspace, readonly Tool[]>> = {
     },
     { id: "copy", label: "Copy edits", render: () => <CopySection /> },
     {
+      id: "drive",
+      label: "Drive",
+      isForDrive: true,
+      render: () => <DriveSection />,
+    },
+    {
       id: "files",
       label: "Files",
       isFor: ({ sidecars }) => sidecars.length > 0,
@@ -83,11 +98,13 @@ const ToolsOf: Readonly<Record<Workspace, readonly Tool[]>> = {
 export const toolsOf = (
   workspace: Workspace,
   fileItem: FileItem,
-  hasLayer: boolean,
+  { hasLayer, hasDrive }: AtHand,
 ): readonly Tool[] =>
   ToolsOf[workspace].filter(
-    ({ isForLayer, isFor }) =>
-      (hasLayer || !isForLayer) && (isFor?.(fileItem) ?? true),
+    ({ isForLayer, isForDrive, isFor }) =>
+      (hasLayer || !isForLayer) &&
+      (hasDrive || !isForDrive) &&
+      (isFor?.(fileItem) ?? true),
   );
 
 /** What a phone shows first: a tool of the workspace, and not where it goes. */

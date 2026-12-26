@@ -12,6 +12,7 @@ import { ClientOnly } from "@tanstack/react-router";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "../hooks/useTheme";
 import { AssistantSettings } from "./AssistantSettings";
+import { DriveSettings } from "./DriveSettings";
 
 interface SettingsModalProps {
   open: boolean;
@@ -89,6 +90,10 @@ function SettingsModalContent({ open: isOpen, onClose }: SettingsModalProps) {
                 )}
               </div>
             </div>
+            <h3 className="studio-label border-border mt-6 mb-3 border-b pb-2">
+              Drive
+            </h3>
+            <DriveSettings />
             <h3 className="studio-label border-border mt-6 mb-3 border-b pb-2">
               Assistant
             </h3>

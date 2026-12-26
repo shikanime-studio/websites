@@ -7,6 +7,7 @@ import * as stylex from "@stylexjs/stylex";
 import { Fragment, Suspense } from "react";
 import { useGallery } from "../hooks/useGallery";
 import { usePanels } from "../hooks/usePanels";
+import { isDriveConnectedAtom } from "../lib/drive-atoms";
 import { activeEditsAtom, selectedLayerAtom } from "../lib/edits-atoms";
 import { WorkspaceLabels } from "../lib/workspaces";
 import { Histogram } from "./Histogram";
@@ -53,6 +54,7 @@ function Tools({ workspace }: { workspace: Workspace }) {
   const { selectedFile } = useGallery();
   const isLoading = useAtomValue(activeEditsAtom) === null;
   const hasLayer = useAtomValue(selectedLayerAtom) !== null;
+  const hasDrive = useAtomValue(isDriveConnectedAtom);
   if (!selectedFile) return <EmptyState title="No image selected" isCompact />;
 
   return (
@@ -61,9 +63,11 @@ function Tools({ workspace }: { workspace: Workspace }) {
       aria-label={`${WorkspaceLabels[workspace]} tools`}
       aria-busy={isLoading}
     >
-      {toolsOf(workspace, selectedFile, hasLayer).map(({ id, render }) => (
-        <Fragment key={id}>{render(selectedFile)}</Fragment>
-      ))}
+      {toolsOf(workspace, selectedFile, { hasLayer, hasDrive }).map(
+        ({ id, render }) => (
+          <Fragment key={id}>{render(selectedFile)}</Fragment>
+        ),
+      )}
     </div>
   );
 }

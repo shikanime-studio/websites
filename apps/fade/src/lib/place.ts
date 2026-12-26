@@ -56,7 +56,7 @@ const Ending = /\.[\p{L}\p{N}]{1,8}$/u;
 const MaxStart = 50;
 
 /** A name that every place can keep, also with a number behind it. */
-const plain = (name: string): string => {
+export const plainName = (name: string): string => {
   if (isName(name) && isName(`${name} (999)`)) return name;
   const safe = name.replace(Unusual, "_");
   const [ending = ""] = Ending.exec(safe) ?? [];
@@ -76,7 +76,7 @@ export const addFiles = Effect.fnUntraced(function* (
   const taken = new Set((yield* vfs.list(vfs.root)).map(({ name }) => name));
   const names: string[] = [];
   for (const file of files) {
-    const name = freeName(plain(file.name), taken);
+    const name = freeName(plainName(file.name), taken);
     yield* vfs.create({ folder: vfs.root, name, ...contentsOf(file) });
     taken.add(name);
     names.push(name);

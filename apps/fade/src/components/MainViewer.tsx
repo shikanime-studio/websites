@@ -70,8 +70,8 @@ function ChooseFolder() {
       title="No files loaded"
       description={
         canOpenFolders
-          ? "Your photos stay on this device"
-          : "This browser cannot open folders, so Fade keeps copies of the photos you choose. They stay on this device."
+          ? "Your photos stay on this device, unless you sync them"
+          : "This browser cannot open folders, so Fade keeps copies of the photos you choose. They stay on this device, unless you sync them."
       }
       actions={
         <Button
