@@ -13,10 +13,13 @@ import { rowStyles } from "./row-styles";
 
 /** Looks to put on the selected overlay, in place of its settings. */
 export function PresetsSection() {
-  const modules = lookOf(useAtomValue(selectedLayerAtom).modules);
+  const layer = useAtomValue(selectedLayerAtom);
   const dispatch = useAtomSet(editActionAtom);
   const [presets, change] = useAtom(presetsAtom);
   const [name, setName] = useState("");
+
+  if (!layer) return null;
+  const modules = lookOf(layer.modules);
 
   const button = (preset: Preset) => (
     <Button

@@ -3,6 +3,7 @@ import type { Color } from "./folder";
 import { expect, test } from "@playwright/test";
 import {
   colorsAt,
+  enter,
   fixture,
   openFolder,
   press,
@@ -185,6 +186,7 @@ test("a vignette follows the frame, and dehaze deepens the photo", async ({
   await press(page, "Exposure", "ArrowRight", 40);
   await shows(page, (now) => brightness(now) > brightness(original) + 20);
   const bright = await settled(page);
+  await enter(page, "Effects");
   await press(page, "Vignette", "Home");
   await shows(page, (now) => brightness(corners(now)) < 5);
   expect(middle(await settled(page))).toEqual(middle(bright));
@@ -199,6 +201,7 @@ test("a vignette follows the frame, and dehaze deepens the photo", async ({
 });
 
 test("a lens is corrected for the whole photo only", async ({ page }) => {
+  await enter(page, "Frame");
   await press(page, "Dark corners", "End");
   // Corners are lit, and the middle stays.
   await shows(page, (now) => {
@@ -207,14 +210,24 @@ test("a lens is corrected for the whole photo only", async ({ page }) => {
     const kept = brightness([now[middle]!]) - brightness([original[middle]!]);
     return lit > 5 && lit > kept + 5;
   });
+  // Another overlay has no lens of its own, and leaves this one be.
+  await enter(page, "Color");
   await page.getByRole("button", { name: "Add linear" }).click();
   await expect(slider(page, "Dark corners")).toHaveCount(0);
   await expect(slider(page, "Exposure")).toBeVisible();
+  const lit = await settled(page);
+  await enter(page, "Frame");
+  await expect(slider(page, "Dark corners")).toHaveAttribute(
+    "aria-valuenow",
+    "1",
+  );
+  expect(await settled(page)).toEqual(lit);
 });
 
 test("grain roughens the photo, as strong as its slider says", async ({
   page,
 }) => {
+  await enter(page, "Effects");
   await press(page, "Grain size", "End");
   await press(page, "Grain", "End");
   const apart = (now: readonly Color[]) =>
@@ -229,6 +242,7 @@ test("grain roughens the photo, as strong as its slider says", async ({
 });
 
 test("pixel sort orders the colors of each line", async ({ page }) => {
+  await enter(page, "Effects");
   await press(page, "From brightness", "Home");
   await press(page, "To brightness", "End");
   await press(page, "Length", "End");

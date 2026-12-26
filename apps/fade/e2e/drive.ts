@@ -63,7 +63,8 @@ export class FakeDrive {
   async #answer(route: Route) {
     const request = route.request();
     const headers = {
-      "access-control-allow-origin": (await request.headerValue("origin")) ?? "*",
+      "access-control-allow-origin":
+        (await request.headerValue("origin")) ?? "*",
       "access-control-allow-credentials": "true",
       "access-control-allow-headers": "content-type",
       "access-control-allow-methods": "GET, POST, PUT, DELETE",

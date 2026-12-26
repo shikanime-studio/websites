@@ -58,7 +58,8 @@ const withStore = <A>(
 ) =>
   Effect.flatMap(openDatabase, (database) =>
     Effect.tryPromise({
-      try: () => answerOf(ask(database.transaction(Store, mode).objectStore(Store))),
+      try: () =>
+        answerOf(ask(database.transaction(Store, mode).objectStore(Store))),
       catch: (cause) => new FolderStoreFailed({ cause }),
     }),
   ).pipe(Effect.scoped);

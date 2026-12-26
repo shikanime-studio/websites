@@ -2,19 +2,24 @@
 
 Develops photos in the browser. It opens a folder on your computer, draws JPEG
 and Fujifilm RAW files on your graphics card, and exports the result. The photos
-stay on your computer, unless you let an assistant look at them.
+stay on your computer, unless you sync a folder or let an assistant see
+them.
 
 **Live:** <https://fade.shikanime.studio>
 
-- Edits as overlays, for the whole photo or behind a mask, with presets and
-  copying from photo to photo.
+- Five workspaces: Library, Frame, Color, Effects and Export, on a phone as well
+  as in a wide window.
+- Edits as a graph of steps, for the whole photo or behind a mask, which can
+  split in branches and blend again. With presets, and copying from photo to
+  photo.
 - Every edit is a version. Return to any of them, or fork from it.
 - Export to JPEG, WebP or PNG, at full size or smaller.
 - After a refresh the same folder and photo are open again. When the browser
   wants to ask first, one button does it.
 - A folder can be synced with a drive in Transfert: photos go up, edits go both
   ways.
-- An assistant such as Claude can look at the open folder, once you let it.
+- An assistant such as Claude can look at the open folder, and edit it if you
+  choose so. Its edits can be undone, and it asks before it saves a file.
 
 ## Run it
 

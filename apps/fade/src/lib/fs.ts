@@ -19,8 +19,7 @@ export interface FileItem {
 /** Files opened at once to tell their type. */
 const Concurrency = 16;
 
-const byName = (a: FileItem, b: FileItem) =>
-  a.name.localeCompare(b.name);
+const byName = (a: FileItem, b: FileItem) => a.name.localeCompare(b.name);
 
 const Extension = /\.[^.]*$/;
 const Media = /^(?:image|video)\//;
@@ -28,8 +27,7 @@ const Media = /^(?:image|video)\//;
 const baseName = (name: string): string => name.replace(Extension, "");
 
 /** Something to look at comes before what goes with it. */
-const isMedia = ({ mimeType }: FileItem): boolean =>
-  Media.test(mimeType ?? "");
+const isMedia = ({ mimeType }: FileItem): boolean => Media.test(mimeType ?? "");
 
 function group(items: readonly FileItem[]): FileItem[] {
   const groups = new Map<string, FileItem[]>();
@@ -38,11 +36,10 @@ function group(items: readonly FileItem[]): FileItem[] {
     groups.set(name, [...(groups.get(name) ?? []), item]);
   }
   return Array.from(groups.values(), (members) => {
-      const primary = members.find(isMedia) ?? members[0]!;
-      const others = members.filter((member) => member !== primary);
-      return { ...primary, sidecars: others.sort(byName) };
-    })
-    .sort(byName);
+    const primary = members.find(isMedia) ?? members[0]!;
+    const others = members.filter((member) => member !== primary);
+    return { ...primary, sidecars: others.sort(byName) };
+  }).sort(byName);
 }
 
 /**
@@ -60,7 +57,9 @@ const identify = (
       )
     : Effect.succeed(mediaTypeOf(name));
   return type.pipe(
-    Effect.map((mimeType) => [{ id, name, size, read, sidecars: [], mimeType }]),
+    Effect.map((mimeType) => [
+      { id, name, size, read, sidecars: [], mimeType },
+    ]),
     Effect.orElseSucceed(() => []),
   );
 };
@@ -69,9 +68,7 @@ const identify = (
 export const EditsEnding = ".fade.json";
 
 /** The files of a place, grouped by name. A file that is gone is left out. */
-export const scanPlace = Effect.fnUntraced(function* (
-  vfs: typeof Vfs.Service,
-) {
+export const scanPlace = Effect.fnUntraced(function* (vfs: typeof Vfs.Service) {
   const entries = yield* vfs.list(vfs.root);
   const items = yield* Effect.forEach(
     entries.filter(
@@ -129,8 +126,7 @@ export const pickFiles: Effect.Effect<readonly File[]> =
     }),
     (input) =>
       Effect.callback<readonly File[]>((resume) => {
-        const answer = () =>
-          resume(Effect.succeed([...(input.files ?? [])]));
+        const answer = () => resume(Effect.succeed([...(input.files ?? [])]));
         input.addEventListener("change", answer);
         input.addEventListener("cancel", answer);
         input.click();

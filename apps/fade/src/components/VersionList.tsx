@@ -1,3 +1,5 @@
+import type { AssistantRun } from "../lib/assistant-runs";
+import type { Version } from "../lib/edits";
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Selector } from "@astryxdesign/core/Selector";
@@ -5,10 +7,10 @@ import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as stylex from "@stylexjs/stylex";
-import { GitFork, History } from "lucide-react";
+import { GitFork, Undo2 } from "lucide-react";
+import { latestRun } from "../lib/assistant-runs";
 import { currentFork, history } from "../lib/edits";
 import { activeEditsAtom, editActionAtom } from "../lib/edits-atoms";
-import { CollapsibleSection } from "./CollapsibleSection";
 
 const styles = stylex.create({
   time: { paddingInline: spacingVars["--spacing-3"] },
@@ -16,23 +18,28 @@ const styles = stylex.create({
 });
 
 const time = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "medium",
+  dateStyle: "short",
   timeStyle: "short",
 });
 
+const labelOf = ({ author, label }: Version) =>
+  author ? `${author.name}: ${label}` : label;
+
+/** What the user did since goes too, so it has to say so. */
+const undoLabel = ({ author, later }: AssistantRun) =>
+  later === 0
+    ? `Undo ${author.name}'s edits`
+    : `Undo ${author.name}'s edits and ${later} after them`;
+
 /** Every saved version of the current fork, newest first. */
-export function HistorySection() {
+export function VersionList() {
   const active = useAtomValue(activeEditsAtom);
   const dispatch = useAtomSet(editActionAtom);
   if (!active) return null;
   const { edits } = active;
+  const run = latestRun(edits);
 
   return (
-    <CollapsibleSection
-      title="History"
-      id="sidebarSectionCollapsedHistory"
-      icon={History}
-    >
       <div className="flex flex-col gap-4">
         {edits.forks.length > 1 && (
           <Selector
@@ -48,9 +55,20 @@ export function HistorySection() {
             }}
           />
         )}
+        {run && (
+          <Button
+            icon={<Undo2 className="h-4 w-4" />}
+            label={undoLabel(run)}
+            size="sm"
+            variant="secondary"
+            onClick={() =>
+              dispatch({ _tag: "restore", version: run.before.id })
+            }
+          />
+        )}
         <ol
           aria-label="Versions"
-          className="m-0 flex max-h-80 list-none flex-col gap-1 overflow-y-auto p-0"
+          className="m-0 flex list-none flex-col gap-1 p-0"
         >
           {history(edits).map((version, index) => (
             <li key={version.id} className="flex items-center gap-1">
@@ -58,7 +76,7 @@ export function HistorySection() {
                 <Button
                   width="100%"
                   xstyle={styles.version}
-                  label={version.label}
+                  label={labelOf(version)}
                   size="sm"
                   tooltip={
                     index === 0 ? "Current version" : "Return to this version"
@@ -74,7 +92,7 @@ export function HistorySection() {
               </div>
               <IconButton
                 icon={<GitFork className="h-4 w-4" />}
-                label={`Fork from ${version.label}`}
+                label={`Fork from ${labelOf(version)}`}
                 size="sm"
                 variant="ghost"
                 onClick={() => dispatch({ _tag: "fork", version: version.id })}
@@ -83,6 +101,5 @@ export function HistorySection() {
           ))}
         </ol>
       </div>
-    </CollapsibleSection>
   );
 }

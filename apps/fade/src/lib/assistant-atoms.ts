@@ -7,7 +7,7 @@ import { layerWebSocketConstructorGlobal } from "effect/socket/Socket";
 import { answerAssistant } from "./assistant";
 import { editsRuntime } from "./edit-session";
 
-/** Letting an assistant on this computer look at the open folder. */
+/** Letting an assistant on this computer at the photos of the open folder. */
 
 /** The code of the assistant's program, kept so that it is entered once. */
 export const assistantCodeAtom = keepAlive(
@@ -24,6 +24,16 @@ export const isAssistantAllowedAtom = keepAlive(
   kvs({
     runtime: runtime(BrowserKeyValueStore.layerSessionStorage),
     key: "fade-assistant",
+    schema: Schema.Boolean,
+    defaultValue: () => false,
+  }),
+);
+
+/** Whether it may edit photos too, and not only look at them. */
+export const isAssistantEditingAtom = keepAlive(
+  kvs({
+    runtime: runtime(BrowserKeyValueStore.layerSessionStorage),
+    key: "fade-assistant-edits",
     schema: Schema.Boolean,
     defaultValue: () => false,
   }),
@@ -77,7 +87,11 @@ export const assistantLinkAtom = editsRuntime.atom((get) => {
       answer: (request) =>
         Effect.andThen(
           change(() => ({ last: request })),
-          answerAssistant(request, registry),
+          answerAssistant(
+            request,
+            registry,
+            registry.get(isAssistantEditingAtom),
+          ),
         ),
     }).pipe(
       Effect.catchTag("TurnedAway", ({ reason }) =>

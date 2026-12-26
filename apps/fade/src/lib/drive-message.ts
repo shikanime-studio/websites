@@ -1,6 +1,7 @@
 import type { DriveProblem, SyncState } from "./drive-atoms";
 
-const photos = (count: number) => `${count} ${count === 1 ? "photo" : "photos"}`;
+const photos = (count: number) =>
+  `${count} ${count === 1 ? "photo" : "photos"}`;
 
 /** What to tell someone about a drive that did not do it. */
 export function driveProblem({ _tag }: DriveProblem): string {

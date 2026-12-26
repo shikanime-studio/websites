@@ -1,0 +1,112 @@
+import type { ReactNode } from "react";
+import type { FileItem } from "../lib/fs";
+import type { Workspace } from "../lib/workspaces";
+import { hasSteps, modulesOf } from "../lib/workspaces";
+import { CopySection } from "./CopySection";
+import { CropSection } from "./CropSection";
+import { DriveSection } from "./DriveSection";
+import { ExportSection } from "./ExportSection";
+import {
+  CameraSection,
+  GeneralSection,
+  GroupedFilesSection,
+} from "./InfoSections";
+import { ModuleSection } from "./ModuleSection";
+import { PresetsSection } from "./PresetsSection";
+import { RetouchSection } from "./RetouchSection";
+import { StepSection } from "./StepSection";
+
+/** A tool that stands on its own, wherever it is put. */
+export interface Tool {
+  readonly id: string;
+  readonly label: string;
+  /** Whether it is for an overlay, and has nothing to change in a split. */
+  readonly isForLayer?: boolean;
+  /** Whether it is only for who connected a drive. */
+  readonly isForDrive?: boolean;
+  /** Whether it has something to say of this file. Without it, always. */
+  readonly isFor?: (fileItem: FileItem) => boolean;
+  readonly render: (fileItem: FileItem) => ReactNode;
+}
+
+/** What there is to work with now. */
+export interface AtHand {
+  readonly hasLayer: boolean;
+  readonly hasDrive: boolean;
+}
+
+const modules = (workspace: Workspace): readonly Tool[] =>
+  modulesOf(workspace)
+    .filter(({ kind }) => kind !== "frame")
+    .map((plugin) => ({
+      ...{ id: plugin.id, label: plugin.label, isForLayer: true },
+      render: () => <ModuleSection plugin={plugin} />,
+    }));
+
+const step: Tool = {
+  id: "step",
+  label: "Step",
+  render: () => <StepSection />,
+};
+
+const ToolsOf: Readonly<Record<Workspace, readonly Tool[]>> = {
+  library: [
+    {
+      id: "info",
+      label: "Info",
+      render: (fileItem) => <GeneralSection fileItem={fileItem} />,
+    },
+    {
+      id: "camera",
+      label: "Camera",
+      render: (fileItem) => <CameraSection fileItem={fileItem} />,
+    },
+    { id: "copy", label: "Copy edits", render: () => <CopySection /> },
+    {
+      id: "drive",
+      label: "Drive",
+      isForDrive: true,
+      render: () => <DriveSection />,
+    },
+    {
+      id: "files",
+      label: "Files",
+      isFor: ({ sidecars }) => sidecars.length > 0,
+      render: (fileItem) => <GroupedFilesSection fileItem={fileItem} />,
+    },
+  ],
+  frame: [
+    { id: "crop", label: "Crop", render: () => <CropSection /> },
+    ...modules("frame").map((tool) => ({ ...tool, isForLayer: false })),
+    { id: "heal", label: "Heal", render: () => <RetouchSection /> },
+  ],
+  color: [
+    step,
+    ...modules("color"),
+    {
+      id: "presets",
+      label: "Presets",
+      isForLayer: true,
+      render: () => <PresetsSection />,
+    },
+  ],
+  effects: [step, ...modules("effects")],
+  export: [{ id: "export", label: "Export", render: () => <ExportSection /> }],
+};
+
+/** The tools of a workspace that have something to show or change now. */
+export const toolsOf = (
+  workspace: Workspace,
+  fileItem: FileItem,
+  { hasLayer, hasDrive }: AtHand,
+): readonly Tool[] =>
+  ToolsOf[workspace].filter(
+    ({ isForLayer, isForDrive, isFor }) =>
+      (hasLayer || !isForLayer) &&
+      (hasDrive || !isForDrive) &&
+      (isFor?.(fileItem) ?? true),
+  );
+
+/** What a phone shows first: a tool of the workspace, and not where it goes. */
+export const firstToolOf = (workspace: Workspace): Tool =>
+  ToolsOf[workspace][hasSteps(workspace) ? 1 : 0]!;

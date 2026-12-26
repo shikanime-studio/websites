@@ -3,6 +3,7 @@ import type { Aspect } from "../lib/crop";
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Selector } from "@astryxdesign/core/Selector";
+import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { crop as plugin } from "@shikanime-studio/images";
 import * as stylex from "@stylexjs/stylex";
@@ -18,6 +19,7 @@ import {
   aspectAtom,
   cropAtom,
   cropRatioAtom,
+  editedSizeAtom,
   turnAtom,
 } from "../lib/crop-atoms";
 import { activeEditsAtom, editActionAtom, isCroppingAtom } from "../lib/edits-atoms";
@@ -51,6 +53,7 @@ export function CropSection() {
   const turnPhoto = useAtomSet(turnAtom);
   const crop = useAtomValue(cropAtom);
   const ratio = useAtomValue(cropRatioAtom);
+  const size = useAtomValue(editedSizeAtom);
   if (!active) return null;
 
   const change = (patch: Partial<CropParams>) =>
@@ -83,6 +86,11 @@ export function CropSection() {
             />
           ))}
         </div>
+        {size && (
+          <Text type="label" color="secondary" hasTabularNumbers>
+            {`${size.width} × ${size.height}`}
+          </Text>
+        )}
         {isCropping && (
           <Selector
             label="Shape"

@@ -1,4 +1,3 @@
-/* eslint-disable unicorn/throw-new-error -- this declares a class, nothing is thrown */
 import type {
   Reply,
   Request,
@@ -7,9 +6,10 @@ import type {
 } from "@shikanime-studio/fade-mcp";
 import type { ExifTagEntry } from "@shikanime-studio/images";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
+import type { Answered, CannotDo } from "./assistant-photos";
 import type { Layer, Step } from "./edit-graph";
 import type { PhotoEdits } from "./edits";
-import type { FileItem } from "./fs";
+import type { EditsStore } from "./edits-store";
 import { MostPhotos, PreviewLongEdge, tools } from "@shikanime-studio/fade-mcp";
 import {
   DateTimeOriginalTagId,
@@ -25,84 +25,27 @@ import {
 import { Effect, Schema } from "effect";
 import { Base64 } from "effect/encoding";
 import { getResult } from "effect/reactivity/AtomRegistry";
+import { editingAnswers, tryCommands } from "./assistant-edits";
+import {
+  cannot,
+  editsOf,
+  galleryOf,
+  idOf,
+  isEdited,
+  isPhoto,
+  photoOf,
+} from "./assistant-photos";
 import { drawnGraph, isSplit } from "./edit-graph";
 import { createEdits, globalLayer, history, systemStamp } from "./edits";
-import { activeEditsAtom } from "./edits-atoms";
-import { EditsStore, photoKey } from "./edits-store";
-import { galleryActionAtom, galleryViewAtom } from "./gallery-atoms";
+import { galleryActionAtom } from "./gallery-atoms";
 import { exifAtom, openPhotoAtom } from "./photo-atoms";
 import { plugins } from "./plugins";
 import { builtinPresets, presetsAtom } from "./presets";
-import { openPlaceAtom, waitingFolderAtom } from "./ui-atoms";
 
-/** What Fade answers an assistant. Nothing here changes a photo or its edits. */
-
-/** Why Fade cannot do what was asked, said so that an assistant can go on. */
-class CannotDo extends Schema.TaggedError<CannotDo>()("CannotDo", {
-  message: Schema.String,
-}) {}
-
-const cannot = (message: string) => new CannotDo({ message });
-
-type Answered = Omit<Extract<Reply, { _tag: "answer" }>, "_tag">;
-
-const galleryOf = Effect.fnUntraced(function* (registry: AtomRegistry) {
-  const view = yield* getResult(registry, galleryViewAtom).pipe(
-    Effect.mapError(() => cannot("The folder could not be read.")),
-  );
-  const folder = registry.get(openPlaceAtom);
-  if (!folder) {
-    return yield* cannot(
-      registry.get(waitingFolderAtom)
-        ? "The browser wants to ask before it reads the folder again. Ask the user to press Reopen folder in Fade."
-        : "No folder is open. Ask the user to press Open Folder in Fade.",
-    );
-  }
-  return { ...view, folder: folder.name };
-});
-
-/** What an assistant calls a file. Only this knows what it is made from. */
-const idOf = ({ name }: FileItem) => name;
-
-const isPhoto = ({ mimeType }: FileItem) =>
-  mimeType?.startsWith("image/") ?? false;
-
-const photoOf = Effect.fnUntraced(function* (
-  registry: AtomRegistry,
-  id: string,
-) {
-  const gallery = yield* galleryOf(registry);
-  const index = gallery.files.findIndex((file) => idOf(file) === id);
-  const item = gallery.files[index];
-  if (!item) {
-    return yield* cannot(
-      `${gallery.folder} has no photo ${id}. Use an id from list_photos.`,
-    );
-  }
-  if (!isPhoto(item)) return yield* cannot(`${id} is not a photo.`);
-  return { item, index, isShown: index === gallery.selectedIndex };
-});
-
-/** The edits of a photo, whether it is on screen or not; `null` without any. */
-const editsOf = Effect.fnUntraced(function* (
-  registry: AtomRegistry,
-  { name, read }: FileItem,
-) {
-  const file = yield* read.pipe(
-    Effect.mapError(() => cannot(`${name} can no longer be read.`)),
-  );
-  const key = photoKey(file);
-  const active = registry.get(activeEditsAtom);
-  if (active?.key === key) return active.edits;
-  const { load } = yield* EditsStore;
-  const stored = yield* load(key).pipe(
-    Effect.mapError(() => cannot("The saved edits could not be read.")),
-  );
-  return stored.valueOrUndefined ?? null;
-});
-
-const isEdited = (edits: PhotoEdits | null) =>
-  edits !== null && (edits.versions.length > 1 || edits.forks.length > 1);
+/**
+ * What Fade answers an assistant. Only what is in `editingAnswers` changes the
+ * edits of a photo, and only when the user lets it.
+ */
 
 /** Leaves out all that is not named here, such as where a photo was taken. */
 const CameraTags: ReadonlyArray<readonly [string, number]> = [
@@ -216,10 +159,13 @@ type Answers = {
   readonly [Name in ToolName]: (
     input: ToolInput<Name>,
     registry: AtomRegistry,
+    by: string,
   ) => Effect.Effect<Answered, CannotDo, EditsStore>;
 };
 
 const answers: Answers = {
+  ...editingAnswers,
+
   list_photos: Effect.fnUntraced(function* (
     { offset = 0, limit = MostPhotos },
     registry,
@@ -270,8 +216,8 @@ const answers: Answers = {
         steps: draft.map(outlineOf),
         versions:
           edits && versions.length > 0
-            ? history(edits).map(({ id, label, createdAt }) => ({
-                ...{ id, label },
+            ? history(edits).map(({ id, label, createdAt, author }) => ({
+                ...{ id, label, by: author?.name ?? "the user" },
                 at: new Date(createdAt).toISOString(),
               }))
             : [],
@@ -284,11 +230,12 @@ const answers: Answers = {
   }),
 
   view_photo: Effect.fnUntraced(function* (
-    { photo, version, longEdge = PreviewLongEdge, area },
+    { photo, version, commands, longEdge = PreviewLongEdge, area },
     registry,
   ) {
     const { item } = yield* photoOf(registry, photo);
-    const stack = yield* stackOf(yield* editsOf(registry, item), version);
+    const saved = yield* stackOf(yield* editsOf(registry, item), version);
+    const stack = commands ? yield* tryCommands(saved, commands) : saved;
     const overlays = drawnGraph(stack);
     const drawn = yield* Effect.gen(function* () {
       const { photo: open } = yield* getResult(registry, openPhotoAtom(item));
@@ -367,23 +314,31 @@ const run = <Name extends ToolName>(
   name: Name,
   input: unknown,
   registry: AtomRegistry,
+  by: string,
 ) =>
   // The other side checks as well, but may be another version of itself.
   Schema.decodeUnknownEffect(
     tools[name].input as Schema.Codec<ToolInput<Name>>,
-  )(input).pipe(
+  )(input, { onExcessProperty: "error" }).pipe(
     Effect.mapError(({ message }) => cannot(message)),
-    Effect.flatMap((read) => answers[name](read, registry)),
+    Effect.flatMap((read) => answers[name](read, registry, by)),
   );
 
 /** Answer one request. Whatever goes wrong is an answer too. */
 export const answerAssistant = (
-  { tool, input }: Request,
+  { tool, input, by }: Request,
   registry: AtomRegistry,
+  canEdit: boolean,
 ): Effect.Effect<Reply, never, EditsStore> =>
-  (isTool(tool)
-    ? run(tool, input, registry)
-    : Effect.fail(cannot(`Fade has no tool named ${tool}. Reload Fade.`))
+  (!isTool(tool)
+    ? Effect.fail(cannot(`Fade has no tool named ${tool}. Reload Fade.`))
+    : tools[tool].edits && !canEdit
+      ? Effect.fail(
+          cannot(
+            "The user lets you look only. Ask them to choose Look and edit in Fade, in Settings under Assistant.",
+          ),
+        )
+      : run(tool, input, registry, by)
   ).pipe(
     Effect.map((answer): Reply => ({ _tag: "answer", ...answer })),
     Effect.catch(({ message }) =>

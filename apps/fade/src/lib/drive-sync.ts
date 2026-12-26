@@ -1,5 +1,11 @@
 /* eslint-disable unicorn/throw-new-error -- these declare classes, nothing is thrown */
-import type { Entry, FileEntry, ReadError, Vfs, WriteError } from "@shikanime-studio/vfs";
+import type {
+  Entry,
+  FileEntry,
+  ReadError,
+  Vfs,
+  WriteError,
+} from "@shikanime-studio/vfs";
 import type { KeyValueStoreError } from "effect/persistence/KeyValueStore";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { PhotoEdits } from "./edits";
@@ -208,7 +214,11 @@ const syncPhotoEdits = Effect.fnUntraced(function* (
       return;
     }
     const { id, revision } = there;
-    if (known?.revision === revision && mine && sameHistory(mine, known.edits)) {
+    if (
+      known?.revision === revision &&
+      mine &&
+      sameHistory(mine, known.edits)
+    ) {
       return;
     }
     const file = yield* drive.file(id);
@@ -282,7 +292,9 @@ const forEachPhoto = <E extends Problem["error"], R>(
           Effect.catchIf(
             (error) => !stopsAll(error),
             (error) =>
-              Effect.sync(() => void problems.push({ name: photo.name, error })),
+              Effect.sync(
+                () => void problems.push({ name: photo.name, error }),
+              ),
           ),
         ),
       { concurrency, discard: true },

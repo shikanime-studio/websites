@@ -103,7 +103,8 @@ describe("syncEdits", () => {
           const one = devices[who]!;
           if (kind === "edit") one.edit(name, value);
           else if (kind === "sync") await one.sync(drive, folder);
-          else await Promise.all(devices.map((each) => each.sync(drive, folder)));
+          else
+            await Promise.all(devices.map((each) => each.sync(drive, folder)));
         }
         const versions = new Set(
           devices.flatMap((each) =>
@@ -195,7 +196,13 @@ describe("syncEdits", () => {
     const shown = mine.registry.get(activeEditsAtom)!;
     expect(sameHistory(shown.edits, theirs.editsOf("a.jpg")!)).toBe(true);
 
-    const dragged = setParam(shown.edits, GlobalLayerId, "light", "exposure", 3);
+    const dragged = setParam(
+      shown.edits,
+      GlobalLayerId,
+      "light",
+      "exposure",
+      3,
+    );
     const during = { key, edits: dragged, saved: shown.edits };
     mine.registry.set(activeEditsAtom, during);
     mine.forget();
@@ -261,7 +268,10 @@ describe("the file of edits", () => {
   it("says which format it has", async () => {
     const plain = createEdits(systemStamp);
     const split = addSplit(plain, systemStamp);
-    for (const [edits, format] of [[plain, 1], [split, 2]] as const) {
+    for (const [edits, format] of [
+      [plain, 1],
+      [split, 2],
+    ] as const) {
       const text = writeEdits(edits);
       expect(JSON.parse(text)).toMatchObject({ format });
       expect(await runPromise(readEdits(text))).toEqual(edits);

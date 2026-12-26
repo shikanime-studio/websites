@@ -27,17 +27,19 @@ export function DriveSettings() {
           variant="secondary"
         />
       </div>
-      {!isConnected && !connecting.waiting && AsyncResult.isFailure(connecting) && (
-        <Banner
-          description={
-            <Link href={`${TRANSFERT_SITE}/drive`} isExternalLink>
-              Open Transfert to sign in
-            </Link>
-          }
-          status="warning"
-          title="Fade could not open a drive. You may be signed out of Transfert, or have no drive."
-        />
-      )}
+      {!isConnected &&
+        !connecting.waiting &&
+        AsyncResult.isFailure(connecting) && (
+          <Banner
+            description={
+              <Link href={`${TRANSFERT_SITE}/drive`} isExternalLink>
+                Open Transfert to sign in
+              </Link>
+            }
+            status="warning"
+            title="Fade could not open a drive. You may be signed out of Transfert, or have no drive."
+          />
+        )}
     </div>
   );
 }

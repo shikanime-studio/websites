@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { fixture, openFolder, press, select, slider, versions } from "./folder";
+import { enter, fixture, openFolder, press, select, slider, versions } from "./folder";
 
 /** Taking the edits of one photo to others. */
 
@@ -15,11 +15,13 @@ test("edits are copied to several photos at once, and can be undone", async ({
 }) => {
   test.setTimeout(90000);
   await openFolder(page, names.map(fixture));
-  await expect(button(page, "Paste edits on 1 photo")).toBeDisabled();
   await press(page, "Exposure", "ArrowRight", 4);
-  await button(page, "Turn right").click();
   await button(page, "Add linear").click();
   await press(page, "Contrast", "End");
+  await enter(page, "Frame");
+  await button(page, "Turn right").click();
+  await enter(page, "Library");
+  await expect(button(page, "Paste edits on 1 photo")).toBeDisabled();
   await button(page, "Copy edits").click();
 
   // The one on screen, and all up to the last.
@@ -37,14 +39,16 @@ test("edits are copied to several photos at once, and can be undone", async ({
 
   for (const name of names.slice(1)) {
     await select(page, name);
+    await enter(page, "Library");
+    // A crop is of the photo it was made for: this one still stands.
+    await expect(page.getByText("584 × 876")).toBeVisible();
+    await enter(page, "Color");
     await expect(button(page, "Hide Linear 1")).toBeVisible();
     await button(page, "Global").click();
     await expect(slider(page, "Exposure")).toHaveAttribute(
       "aria-valuenow",
       "0.2",
     );
-    // A crop is of the photo it was made for: this one still stands.
-    await expect(page.getByText("584 × 876")).toBeVisible();
     await expect(versions(page).first()).toContainText("Paste edits");
   }
   await expect(inFilmstrip(page, names[0])).toHaveAttribute(
@@ -62,19 +66,23 @@ test("the keyboard copies and pastes, with what is asked for", async ({
   test.setTimeout(90000);
   await openFolder(page, names.map(fixture));
   await press(page, "Exposure", "ArrowRight", 2);
+  await enter(page, "Frame");
   await button(page, "Turn right").click();
   await page.keyboard.press("Control+Shift+C");
+  await enter(page, "Library");
   await page.getByRole("switch", { name: "Paste the crop" }).click();
   await select(page, names[1]);
   await expect(page.getByText("584 × 876")).toBeVisible();
   await page.keyboard.press("Control+Shift+V");
   await expect(page.getByText("876 × 584")).toBeVisible();
+  await enter(page, "Color");
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",
     "0.1",
   );
 
   // Chosen one by one, and let go again.
+  await enter(page, "Library");
   await inFilmstrip(page, names[0]).click({ modifiers: ["Control"] });
   await expect(button(page, "Paste edits on 2 photos")).toBeEnabled();
   await inFilmstrip(page, names[0]).click({ modifiers: ["Control"] });

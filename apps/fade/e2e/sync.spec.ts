@@ -1,7 +1,15 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { FakeDrive } from "./drive";
-import { fixture, openFolder, photo, press, slider, versions } from "./folder";
+import {
+  enter,
+  fixture,
+  openFolder,
+  photo,
+  press,
+  slider,
+  versions,
+} from "./folder";
 
 /** One folder on two computers, by way of the drive. */
 
@@ -22,23 +30,28 @@ async function connectAndSync(page: Page) {
     page.getByRole("button", { name: "Disconnect drive" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Done" }).click();
+  await enter(page, "Library");
   await page.getByRole("switch", { name: "Sync this folder" }).click();
   await expect(page.getByText("Everything is synced")).toBeVisible({
     timeout: 20_000,
   });
+  await enter(page, "Color");
 }
 
 test("edits made on two computers reach both, and none is lost", async ({
   browser,
 }) => {
   const drive = new FakeDrive();
-  const contexts = await Promise.all([browser.newContext(), browser.newContext()]);
-  const [mine, theirs] = await Promise.all(
+  const contexts = await Promise.all([
+    browser.newContext(),
+    browser.newContext(),
+  ]);
+  const [mine, theirs] = (await Promise.all(
     contexts.map(async (context) => {
       await drive.serve(context);
       return context.newPage();
     }),
-  ) as [Page, Page];
+  )) as [Page, Page];
 
   await openFolder(mine, [camera]);
   await connectAndSync(mine);
@@ -48,7 +61,9 @@ test("edits made on two computers reach both, and none is lost", async ({
 
   await press(mine, "Exposure", "ArrowRight", 5);
   const edits = `${path}.fade.json`;
-  await expect.poll(() => drive.files.has(edits), { timeout: 60_000 }).toBe(true);
+  await expect
+    .poll(() => drive.files.has(edits), { timeout: 60_000 })
+    .toBe(true);
   const value = await slider(mine, "Exposure").getAttribute("aria-valuenow");
   expect(value).not.toBe("0");
 
@@ -83,6 +98,7 @@ test("nothing is uploaded before a folder is turned on", async ({
     if (request.url().includes("/api/drive/")) asked++;
   });
   await openFolder(page, [camera]);
+  await enter(page, "Library");
   const sync = page.getByRole("switch", { name: "Sync this folder" });
   await expect(sync).toHaveCount(0);
   expect(asked).toBe(0);
@@ -90,6 +106,7 @@ test("nothing is uploaded before a folder is turned on", async ({
   await connect(page);
   await page.getByRole("button", { name: "Done" }).click();
   await expect(sync).not.toBeChecked();
+  await enter(page, "Color");
   await press(page, "Exposure", "ArrowRight", 5);
   await expect(versions(page)).toHaveCount(2);
   await page.waitForTimeout(2000);
@@ -110,6 +127,7 @@ test("someone without a drive is told, and led to Transfert", async ({
     page.getByRole("link", { name: "Open Transfert to sign in" }),
   ).toHaveAttribute("href", "http://localhost:5173/drive");
   await page.getByRole("button", { name: "Done" }).click();
+  await enter(page, "Library");
   await expect(
     page.getByRole("switch", { name: "Sync this folder" }),
   ).toHaveCount(0);

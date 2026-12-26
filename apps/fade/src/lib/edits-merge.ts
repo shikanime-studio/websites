@@ -30,7 +30,8 @@ function pathTo(versions: Versions, id: string): Version[] {
   while (version && !seen.has(version.id)) {
     seen.add(version.id);
     path.push(version);
-    version = version.parent === null ? undefined : versions.get(version.parent);
+    version =
+      version.parent === null ? undefined : versions.get(version.parent);
   }
   return path.reverse();
 }

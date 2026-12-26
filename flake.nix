@@ -127,6 +127,7 @@
               "packages/design/src/theme/studio.d.ts"
               "packages/design/src/theme/studio.js"
               "packages/design/src/theme/studio.variants.d.ts"
+              "packages/fade-mcp/src/commands.json"
               "pnpm-lock.yaml"
             ];
           };

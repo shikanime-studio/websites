@@ -17,16 +17,21 @@ import {
 } from "./edits-atoms";
 import { selectedDrawingAtom } from "./gallery-atoms";
 import { plugins } from "./plugins";
+import { workspaceAtom } from "./workspace-atoms";
+import { hasSteps } from "./workspaces";
 
 /** The brush in hand, for every mask that is painted. */
 export const brushAtom = keepAlive(make<Brush>(defaultBrush));
 
 /** The mask that dragging over the photo paints, if there is one. */
 const paintedMaskAtom = make((get): BrushMask | null => {
-  const { mask, visible } = get(selectedLayerAtom);
-  const isBusy = get(isCroppingAtom) || get(isRetouchingAtom);
-  const canPaint = visible && !isBusy;
-  return canPaint && mask.kind === "brush" ? mask : null;
+  const layer = get(selectedLayerAtom);
+  // The brush is a tool of the workspaces that show what it paints on.
+  const isBusy =
+    !hasSteps(get(workspaceAtom)) || get(isCroppingAtom) || get(isRetouchingAtom);
+  return !isBusy && layer?.visible && layer.mask.kind === "brush"
+    ? layer.mask
+    : null;
 });
 
 export const isPaintingAtom = make((get) => get(paintedMaskAtom) !== null);
@@ -43,7 +48,8 @@ export const paintActionAtom = writable(
   (ctx, action: PaintAction) => {
     const mask = ctx.get(paintedMaskAtom);
     const photo = ctx.get(selectedDrawingAtom);
-    if (!mask || !photo) return;
+    const id = ctx.get(selectedLayerAtom)?.id;
+    if (!mask || !photo || id === undefined) return;
     const framing = framingOf(ctx.get(overlaysAtom), plugins, photo);
     const placeOf = (at: Point) => photoPlaceOf(framing, at);
     const next = {
@@ -53,7 +59,6 @@ export const paintActionAtom = writable(
         continueStroke(mask, to.map(placeOf), photo),
       undo: () => ({ ...mask, strokes: mask.strokes.slice(0, -1) }),
     };
-    const { id } = ctx.get(selectedLayerAtom);
     const painted = next[action._tag](action as never);
     if (painted === mask) return;
     ctx.set(editActionAtom, { _tag: "patchLayer", id, patch: { mask: painted } });

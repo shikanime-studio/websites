@@ -4,7 +4,13 @@ import type { Theme } from "./settings";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
 import { Effect, Schema } from "effect";
 import { isSuccess } from "effect/reactivity/AsyncResult";
-import { keepAlive, kvs, make, runtime, writable } from "effect/reactivity/Atom";
+import {
+  keepAlive,
+  kvs,
+  make,
+  runtime,
+  writable,
+} from "effect/reactivity/Atom";
 import { loadFolder, saveFolder } from "./folder-store";
 
 /** Persisted light/dark preference. */

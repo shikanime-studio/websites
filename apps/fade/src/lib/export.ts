@@ -88,13 +88,69 @@ export const chooseDestination = (
   }).pipe(Effect.map(picked));
 };
 
+/** A name that no file of the folder has, so that none is replaced. */
+export async function freeFileName(
+  folder: Pick<FileSystemDirectoryHandle, "getFileHandle">,
+  name: string,
+): Promise<string> {
+  const dot = name.lastIndexOf(".");
+  for (let number = 1; ; number++) {
+    const free =
+      number === 1 ? name : `${name.slice(0, dot)} ${number}${name.slice(dot)}`;
+    try {
+      await folder.getFileHandle(free);
+    } catch (cause) {
+      if (cause instanceof DOMException && cause.name === "NotFoundError") {
+        return free;
+      }
+      // A folder can have that name as well.
+      if (
+        !(cause instanceof DOMException && cause.name === "TypeMismatchError")
+      ) {
+        throw cause;
+      }
+    }
+  }
+}
+
+/**
+ * Ask once for a folder that several files go to. Without a picker, each is
+ * downloaded. Run it in the click, or the browser refuses to ask.
+ */
+export const chooseFolder: Effect.Effect<
+  typeof chooseDestination,
+  PickCancelled | ExportFailed
+> = Effect.suspend(() => {
+  if (!("showDirectoryPicker" in window)) {
+    return Effect.succeed<typeof chooseDestination>((name) =>
+      Effect.succeed(download(name)),
+    );
+  }
+  return Effect.tryPromise({
+    try: () => window.showDirectoryPicker({ mode: "readwrite" }),
+    catch: (cause) =>
+      cause instanceof DOMException && cause.name === "AbortError"
+        ? new PickCancelled()
+        : new ExportFailed({ cause }),
+  }).pipe(
+    Effect.map(
+      (folder): typeof chooseDestination =>
+        (name) =>
+          attempt(async () => {
+            const free = await freeFileName(folder, name);
+            return picked(await folder.getFileHandle(free, { create: true }));
+          }),
+    ),
+  );
+});
+
 /** Draw a photo and write it where the user says, which is asked first. */
-export const exportPhoto = <E>(
+export const exportPhoto = <E, R = never>(
   name: string,
   options: ExportOptions,
-  draw: (options: ExportOptions) => Effect.Effect<Blob, E>,
+  draw: (options: ExportOptions) => Effect.Effect<Blob, E, R>,
   choose = chooseDestination,
-): Effect.Effect<string, E | PickCancelled | ExportFailed> =>
+): Effect.Effect<string, E | PickCancelled | ExportFailed, R> =>
   Effect.gen(function* () {
     const file = exportName(name, options.type);
     const { write, abandon } = yield* choose(file, options.type);

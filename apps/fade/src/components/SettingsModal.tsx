@@ -144,8 +144,8 @@ function SettingsModalContent({ open: isOpen, onClose }: SettingsModalProps) {
                 <div>
                   <span className="font-medium">Not signed in</span>
                   <p className="text-secondary mt-0.5 text-xs opacity-80">
-                    Sign in with your Shikanime Studio account. It
-                    uploads no photos.
+                    Sign in with your Shikanime Studio account. It uploads no
+                    photos.
                   </p>
                 </div>
                 <Button
