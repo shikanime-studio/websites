@@ -31,6 +31,7 @@ describe("fileIcon", () => {
     expect(iconClass("text/html")).toContain("file-code");
     expect(iconClass("application/json")).toContain("file-code");
     expect(iconClass("application/zip")).toContain("file-archive");
-    expect(iconClass("image/png")).toMatch(/lucide-file$/);
+    expect(iconClass("image/png")).toContain("file-image");
+    expect(iconClass("font/woff2")).toMatch(/lucide-file$/);
   });
 });

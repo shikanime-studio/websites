@@ -3,17 +3,16 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomSuspense, useAtomValue } from "@effect/atom-react";
 import { NoGpu } from "@shikanime-studio/images";
+import { NoPreview, PreviewDialog } from "@shikanime-studio/preview";
 import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { useGallery } from "../hooks/useGallery";
 import { useModal } from "../hooks/useModal";
 import { cropAtom, cropRatioAtom } from "../lib/crop-atoms";
 import { editActionAtom, isCroppingAtom } from "../lib/edits-atoms";
 import { drawingAtom, thumbnailAtom } from "../lib/photo-atoms";
 import { CropFrame } from "./CropFrame";
-import { FullscreenModal } from "./FullscreenModal";
-import { FullscreenNavigation } from "./FullscreenNavigation";
 import { PhotoCanvas } from "./PhotoCanvas";
-import { UnsupportedFile } from "./UnsupportedFile";
 import { ZoomablePhoto } from "./ZoomablePhoto";
 
 /** A photo of any format, drawn with its edits. */
@@ -63,7 +62,7 @@ interface EditedPhotoProps {
 function EditedPhoto({ fileItem, bitmap }: EditedPhotoProps) {
   const isCropping = useAtomValue(isCroppingAtom);
   const { modal, setModal } = useModal();
-  const isFullscreen = modal === "fullscreen";
+  const { files, selectedIndex, navigateNext, navigatePrevious } = useGallery();
 
   if (isCropping) return <CroppingPhoto fileItem={fileItem} bitmap={bitmap} />;
   return (
@@ -73,20 +72,19 @@ function EditedPhoto({ fileItem, bitmap }: EditedPhotoProps) {
         bitmap={bitmap}
         onDoubleClick={() => setModal("fullscreen")}
       />
-      <FullscreenModal
-        open={isFullscreen}
+      <PreviewDialog
+        label={fileItem.handle.name}
         onClose={() => setModal(undefined)}
+        onNext={selectedIndex < files.length - 1 ? navigateNext : undefined}
+        onPrevious={selectedIndex > 0 ? navigatePrevious : undefined}
+        open={modal === "fullscreen"}
       >
-        <FullscreenNavigation>
-          {isFullscreen && (
-            <PhotoCanvas
-              bitmap={bitmap}
-              label={fileItem.handle.name}
-              className="max-h-full max-w-full object-contain"
-            />
-          )}
-        </FullscreenNavigation>
-      </FullscreenModal>
+        <PhotoCanvas
+          bitmap={bitmap}
+          label={fileItem.handle.name}
+          className="max-h-full max-w-full object-contain"
+        />
+      </PreviewDialog>
     </>
   );
 }
@@ -101,7 +99,7 @@ interface PlainPhotoProps {
 /** Without a GPU, or on one that fails, the photo can still be looked at. */
 function PlainPhoto({ fileItem, hasGpu }: PlainPhotoProps) {
   const url = useAtomSuspense(thumbnailAtom(fileItem, PlainLongEdge)).value;
-  if (!url) return <UnsupportedFile mimeType={fileItem.mimeType} />;
+  if (!url) return <NoPreview type={fileItem.mimeType} />;
 
   return (
     <figure className="m-0 flex h-full flex-col items-center justify-center gap-4">

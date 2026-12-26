@@ -55,7 +55,6 @@ export const client = {
       readonly id: string;
       readonly filename: string;
       readonly size: number;
-      readonly image: boolean;
     }>;
     live: boolean;
   }> => withClient((rpc) => rpc.getTransferMeta({ params: input })),

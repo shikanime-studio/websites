@@ -1,8 +1,8 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import { PreviewGallery } from "@shikanime-studio/preview";
-import { useRef, useState } from "react";
+import { PreviewGallery, PreviewLightbox } from "@shikanime-studio/preview";
+import { useMemo, useRef, useState } from "react";
 import { client } from "../lib/api-client";
 import { Phase, reduce } from "../lib/phase";
 
@@ -74,6 +74,28 @@ const LinkReady = ({ url, onReset }: { url: string; onReset: () => void }) => {
   );
 };
 
+/** The files that were chosen, each of which can be looked at. */
+function PickedFiles({ picked }: { picked: readonly File[] }) {
+  const [open, setOpen] = useState<number | null>(null);
+  const files = useMemo(
+    () =>
+      picked.map((source) => ({
+        name: source.name,
+        size: source.size,
+        type: source.type,
+        source,
+      })),
+    [picked],
+  );
+  if (files.length === 0) return null;
+  return (
+    <>
+      <PreviewGallery files={files} onOpen={setOpen} />
+      <PreviewLightbox files={files} onOpen={setOpen} open={open} />
+    </>
+  );
+}
+
 export function TransfertForm({ maxBytes }: { maxBytes: number }) {
   const [phase, setPhase] = useState<Phase>(Phase.Idle());
   const [picked, setPicked] = useState<Array<File>>([]);
@@ -122,7 +144,14 @@ export function TransfertForm({ maxBytes }: { maxBytes: number }) {
   if (phase._tag === "Done") {
     return (
       <div className="flex w-full flex-col gap-3">
-        <LinkReady url={phase.url} onReset={() => setPhase(Phase.Idle())} />
+        <LinkReady
+          url={phase.url}
+          onReset={() => {
+            setPhase(Phase.Idle());
+            setPicked([]);
+          }}
+        />
+        <PickedFiles picked={picked} />
       </div>
     );
   }
@@ -135,6 +164,7 @@ export function TransfertForm({ maxBytes }: { maxBytes: number }) {
           variant="primary"
           className="w-full"
         />
+        <PickedFiles picked={picked} />
       </div>
     );
   }
@@ -142,16 +172,7 @@ export function TransfertForm({ maxBytes }: { maxBytes: number }) {
   return (
     <div className="flex w-full flex-col gap-3">
       <FilePicker onPick={upload} message={message} />
-      {picked.length > 0 ? (
-        <PreviewGallery
-          files={picked.map((file) => ({
-            name: file.name,
-            size: file.size,
-            type: file.type || undefined,
-            src: URL.createObjectURL(file),
-          }))}
-        />
-      ) : null}
+      <PickedFiles picked={picked} />
     </div>
   );
 }

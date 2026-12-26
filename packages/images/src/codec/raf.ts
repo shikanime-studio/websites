@@ -1,3 +1,4 @@
+import type { ByteRange } from "./file-view";
 import { JpegDataView } from "./img";
 
 export const JpegImageOffset = 84;
@@ -530,22 +531,23 @@ export class RafCfaHeaderDataView<
 }
 
 export class RafDataView<T extends ArrayBufferLike> extends DataView<T> {
-  getJpegImage(): JpegDataView<T> | null {
-    const jpegOffset = this.getUint32(JpegImageOffset, false);
-    const jpegLength = this.getUint32(JpegImageLength, false);
+  /** Where the header says the JPEG is, which may be past the end. */
+  getJpegRange(): ByteRange | null {
+    const start = this.getUint32(JpegImageOffset, false);
+    const length = this.getUint32(JpegImageLength, false);
+    return start > 0 && length > 0 ? { start, end: start + length } : null;
+  }
 
-    if (
-      jpegOffset > 0 &&
-      jpegLength > 0 &&
-      this.byteOffset + jpegOffset + jpegLength <= this.buffer.byteLength
-    ) {
-      return new JpegDataView(
-        this.buffer,
-        this.byteOffset + jpegOffset,
-        jpegLength,
-      );
+  getJpegImage(): JpegDataView<T> | null {
+    const range = this.getJpegRange();
+    if (!range || this.byteOffset + range.end > this.buffer.byteLength) {
+      return null;
     }
-    return null;
+    return new JpegDataView(
+      this.buffer,
+      this.byteOffset + range.start,
+      range.end - range.start,
+    );
   }
 
   getCfaHeader(): RafCfaHeaderDataView<T> | null {

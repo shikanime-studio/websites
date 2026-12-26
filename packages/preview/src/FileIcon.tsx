@@ -1,58 +1,46 @@
+import type { LucideIcon } from "lucide-react";
+import type { PreviewKind } from "./media-type";
 import {
   File,
   FileArchive,
   FileAudio,
   FileCode,
+  FileImage,
   FileQuestion,
   FileText,
   FileVideo,
 } from "lucide-react";
+import { kindOf } from "./media-type";
+
+const Icons: Readonly<Record<PreviewKind, LucideIcon>> = {
+  image: FileImage,
+  raw: FileImage,
+  video: FileVideo,
+  audio: FileAudio,
+  pdf: FileText,
+  text: FileText,
+  other: File,
+};
+
+const Code = /html|css|javascript|json|xml|yaml|toml/;
+const Archive = /zip|rar|tar|7z|compressed/;
+
+function iconOf(type: string | undefined): LucideIcon {
+  if (!type) return FileQuestion;
+  const kind = kindOf(type);
+  if (kind === "text" && Code.test(type)) return FileCode;
+  if (kind === "other" && Archive.test(type)) return FileArchive;
+  return Icons[kind];
+}
 
 interface FileIconProps {
   type?: string | undefined;
   className?: string;
 }
 
-/** Media-type glyph for files a gallery tile cannot render inline. */
+/** Stands for a file that is not shown itself. */
 export function FileIcon({ type, className }: FileIconProps) {
-  if (!type) {
-    return <FileQuestion className={className} />;
-  }
-
-  if (type.startsWith("video/")) {
-    return <FileVideo className={className} />;
-  }
-
-  if (type.startsWith("audio/")) {
-    return <FileAudio className={className} />;
-  }
-
-  if (type.startsWith("text/")) {
-    if (
-      type.includes("html") ||
-      type.includes("css") ||
-      type.includes("javascript") ||
-      type.includes("json") ||
-      type.includes("xml")
-    ) {
-      return <FileCode className={className} />;
-    }
-    return <FileText className={className} />;
-  }
-
-  if (type.includes("pdf")) {
-    return <FileText className={className} />;
-  }
-
-  if (
-    type.includes("zip") ||
-    type.includes("rar") ||
-    type.includes("tar") ||
-    type.includes("7z") ||
-    type.includes("gz")
-  ) {
-    return <FileArchive className={className} />;
-  }
-
-  return <File className={className} />;
+  const Icon = iconOf(type);
+  // eslint-disable-next-line react-hooks/static-components -- one of a fixed set
+  return <Icon aria-hidden className={className} />;
 }

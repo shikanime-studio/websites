@@ -1,4 +1,11 @@
+export type { FileSource, PreviewFile } from "./file-source";
 export { FileIcon } from "./FileIcon";
-export { formatBytes } from "./formatBytes";
+export { FilePreview } from "./FilePreview";
+export { FileThumbnail } from "./FileThumbnail";
+export { formatBytes } from "./format-bytes";
+export { kindOf, mediaTypeOf } from "./media-type";
+export type { PreviewKind } from "./media-type";
+export { NoPreview } from "./NoPreview";
+export { PreviewDialog } from "./PreviewDialog";
 export { PreviewGallery } from "./PreviewGallery";
 export { PreviewLightbox } from "./PreviewLightbox";

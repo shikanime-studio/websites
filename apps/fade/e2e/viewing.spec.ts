@@ -106,7 +106,8 @@ test("the keyboard and the arrows go through the folder", async ({ page }) => {
   await page.keyboard.press("End");
   await isAt(notes, files.length);
   await expect(page.getByRole("button", { name: "Next file" })).toBeDisabled();
-  // It is not a photo, so there is nothing to edit it with.
+  // It is not a photo, so it is shown with nothing to edit it with.
+  await expect(page.getByText("Some notes")).toBeVisible();
   await expect(photo(page, notes)).toHaveCount(0);
   await page.keyboard.press("Home");
   await isAt(plain, 1);
@@ -137,6 +138,8 @@ test("a photo opens full screen, edited", async ({ page }) => {
       });
     })
     .toBeLessThan(2);
+  await page.getByRole("dialog").getByRole("button", { name: "Next file" }).click();
+  await expect(photo(page, high)).toHaveCount(2);
   await page.keyboard.press("Escape");
-  await expect(photo(page, plain)).toHaveCount(1);
+  await expect(photo(page, high)).toHaveCount(1);
 });

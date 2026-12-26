@@ -61,7 +61,6 @@ export class GetTransferMeta extends HttpApiEndpoint.get(
           id: Schema.String,
           filename: Schema.String,
           size: Schema.Number,
-          image: Schema.Boolean,
         }),
       ),
       live: Schema.Boolean,

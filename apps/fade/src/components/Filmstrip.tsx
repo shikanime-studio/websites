@@ -4,6 +4,7 @@ import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { useAtomSet, useAtomSuspense, useAtomValue } from "@effect/atom-react";
+import { FileIcon, mediaTypeOf } from "@shikanime-studio/preview";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Image } from "@unpic/react";
 import { ChevronDown, ChevronUp } from "lucide-react";
@@ -13,7 +14,6 @@ import { useGallery } from "../hooks/useGallery";
 import { chosenFilesAtom, pickAtom } from "../lib/copied-atoms";
 import { thumbnailAtom } from "../lib/photo-atoms";
 import { settingActionAtom, settingsAtom } from "../lib/settings";
-import { FileIcon } from "./FileIcon";
 
 const ITEM_SIZE = 88;
 /** Covers an 80 pixel square, on dense screens too. */
@@ -241,7 +241,7 @@ function FilmstripItemContent({
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center">
-          <FileIcon type={fileItem?.mimeType} className="h-8 w-8 opacity-50" />
+          <FileIcon type={mediaTypeOf(handle.name, fileItem?.mimeType)} className="h-8 w-8 opacity-50" />
         </div>
       )}
       <div

@@ -17,6 +17,7 @@ import {
   MakeTagId,
   ModelTagId,
 } from "@shikanime-studio/images";
+import { FileIcon, formatBytes, mediaTypeOf } from "@shikanime-studio/preview";
 import {
   Camera,
   ChevronLeft,
@@ -26,13 +27,11 @@ import {
 import { Activity, Suspense } from "react";
 import { useGallery } from "../hooks/useGallery";
 import { editedSizeAtom } from "../lib/crop-atoms";
-import { formatBytes } from "../lib/intl";
 import { exifAtom, fileAtom } from "../lib/photo-atoms";
 import { settingActionAtom, settingsAtom } from "../lib/settings";
 import { CollapsibleSection } from "./CollapsibleSection";
 import { CopySection } from "./CopySection";
 import { CropSection } from "./CropSection";
-import { FileIcon } from "./FileIcon";
 import { Histogram } from "./Histogram";
 import { HistorySection } from "./HistorySection";
 import { ModuleSections } from "./ModuleSections";
@@ -136,7 +135,7 @@ function GeneralSection({ fileItem }: { fileItem: FileItem }) {
           <Histogram />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
-            <FileIcon type={fileItem.mimeType} className="h-8 w-8 opacity-50" />
+            <FileIcon type={mediaTypeOf(fileItem.handle.name, fileItem.mimeType)} className="h-8 w-8 opacity-50" />
           </div>
         )}
       </Card>
@@ -253,7 +252,7 @@ function GroupedFilesSection({ fileItem }: { fileItem: FileItem }) {
             key={sidecarItem.handle.name}
             className="flex items-center gap-2 text-sm opacity-70"
           >
-            <FileIcon type={sidecarItem.mimeType} className="h-4 w-4" />
+            <FileIcon type={mediaTypeOf(sidecarItem.handle.name, sidecarItem.mimeType)} className="h-4 w-4" />
             <span className="truncate">{sidecarItem.handle.name}</span>
           </div>
         ))}
