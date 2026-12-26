@@ -1,3 +1,4 @@
+import { PageShell, StudioPageHeader } from "@shikanime-studio/design";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/privacy-notices")({
@@ -6,9 +7,13 @@ export const Route = createFileRoute("/privacy-notices")({
 
 function PrivacyNoticesPage() {
   return (
-    <article className="prose fadein mx-auto mt-10 mb-6 max-w-none px-4 sm:px-6">
-      <h1 className="font-display">Privacy notice</h1>
-      <p>Last updated 25 September 2023</p>
+    <PageShell>
+      <StudioPageHeader
+        kicker="Legal"
+        lede="Last updated 25 September 2023"
+        title="Privacy notice"
+      />
+      <article className="prose fadein studio-measure">
       <section>
         <p>
           This privacy notice for Shikanime Studio ('we', 'us' , or 'our'),
@@ -488,6 +493,7 @@ function PrivacyNoticesPage() {
           subject access request.
         </p>
       </section>
-    </article>
+      </article>
+    </PageShell>
   );
 }

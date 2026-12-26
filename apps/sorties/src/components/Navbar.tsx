@@ -20,7 +20,9 @@ export function Navbar() {
     <StudioHeader
       actions={
         <>
-          <LanguagePicker />
+          <div className="hidden sm:block">
+            <LanguagePicker />
+          </div>
           {session ? (
             <>
               <NotificationsBell />

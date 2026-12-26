@@ -20,7 +20,7 @@ export function LandingPage() {
 
       <section className="studio-shell flex flex-col gap-8 py-16 md:py-24">
         <div className="flex flex-col gap-4">
-          <StudioKicker index="01">{t("landing.howTitle")}</StudioKicker>
+          <StudioKicker>{t("landing.howTitle")}</StudioKicker>
           <h2 className="studio-title">{t("landing.howHeading")}</h2>
         </div>
         <ol className="studio-grid">
@@ -41,7 +41,7 @@ export function LandingPage() {
       <section className="border-border border-t">
         <div className="studio-shell flex flex-col gap-8 py-16 md:py-24">
           <div className="flex flex-col gap-4">
-            <StudioKicker index="02">{t("landing.kindsTitle")}</StudioKicker>
+            <StudioKicker>{t("landing.kindsTitle")}</StudioKicker>
             <h2 className="studio-title">{t("landing.kindsHeading")}</h2>
           </div>
           <ul className="studio-grid">

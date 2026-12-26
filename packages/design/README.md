@@ -62,7 +62,7 @@ the apps.
 ```
 
 ```html
-<p class="studio-label">02 / 05 — Capabilities</p>
+<p class="studio-label">Capabilities</p>
 <h2 class="studio-title">Modular systems</h2>
 <a class="studio-key studio-key--signal" href="/start">Start</a>
 ```
@@ -107,6 +107,35 @@ import { studioTheme } from "@shikanime-studio/design/theme";
 `renderLink` is how a router participates: the components never import
 TanStack Router, so the same header works in a Docusaurus page, a
 client-only editor or a server-rendered app.
+
+## One frame for every page
+
+```tsx
+<StudioFrame header={<Navbar />} footer={<StudioFooter current="Reiya" />}>
+  <PageShell>
+    <StudioPageHeader
+      kicker="Your list"
+      title="Following"
+      lede="The artists you keep coming back to."
+    />
+    …
+  </PageShell>
+</StudioFrame>
+```
+
+- **The header** is the logo, the app's name with the pulsing light behind it,
+  the app's own links and actions, and the way to the other apps.
+- **A phone comes first.** There the header holds one line at 320px: the logo,
+  the app's name and light, icons for the actions, and the squares for the other
+  apps. What does not fit goes in `menu`, or in the footer's `actions`.
+- **The footer** is the studio's logo, the app's own pages, every app, the year.
+- **The page** is one column, `--studio-page` wide, on the faint grid. It opens
+  with a label, one title, and a line of text, over a hairline.
+- **No numbers** on labels, sections or cells, unless they count something real.
+- `src/apps.ts` is the one list of apps. An app joins it when it is online.
+
+An editor that fills the window, such as Fade, takes the header and leaves the
+rest. Astro pages write the same classes by hand, as the site does.
 
 ## Moving between pages
 

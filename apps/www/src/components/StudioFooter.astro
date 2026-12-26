@@ -1,0 +1,30 @@
+---
+import { studioApps, studioSite } from '@shikanime-studio/design/apps'
+import StudioMark from './StudioMark.astro'
+---
+
+<footer class="studio-footer footer">
+  <div class="studio-footer__inner">
+    <a class="studio-brand" href={studioSite.href}>
+      <StudioMark />
+      {studioSite.name}
+    </a>
+    <nav class="studio-footer__links" aria-label="Footer">
+      {
+        studioApps.map(({ name, href }) => (
+          <a class="studio-footer__link" href={href}>
+            {name}
+          </a>
+        ))
+      }
+    </nav>
+    <p class="studio-footer__note">© {new Date().getFullYear()} Shikanime Studio</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: 3rem;
+    background: none;
+  }
+</style>

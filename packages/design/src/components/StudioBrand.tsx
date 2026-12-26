@@ -1,15 +1,22 @@
-import type { ReactNode } from "react";
+import { StudioMark } from "./StudioMark";
 
 const STUDIO = "Shikanime";
 
 /**
- * The name of an app as the studio writes it: `SHIKANIME // FADE`. The part
+ * The studio's logo and the name of an app: `SHIKANIME // FADE`. The part
  * before the slashes is for the eye only, so the link is still called "Fade".
+ * A `live` brand ends on the pulsing light, like a full stop.
  */
-export function StudioBrand({ name, mark }: { name: string; mark: ReactNode }) {
+export function StudioBrand({
+  name,
+  live = false,
+}: {
+  name: string;
+  live?: boolean;
+}) {
   return (
     <>
-      {mark}
+      <StudioMark size={24} />
       <span>
         {name.startsWith(STUDIO) ? null : (
           <span aria-hidden="true" className="studio-brand__studio">
@@ -18,6 +25,7 @@ export function StudioBrand({ name, mark }: { name: string; mark: ReactNode }) {
         )}
         {name}
       </span>
+      {live ? <span className="studio-led studio-led--pulse" /> : null}
     </>
   );
 }

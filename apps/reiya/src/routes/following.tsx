@@ -1,5 +1,5 @@
 import type { FollowingTab } from "../lib/following";
-import { PageShell } from "@shikanime-studio/design";
+import { PageShell, StudioPageHeader } from "@shikanime-studio/design";
 import { createFileRoute } from "@tanstack/react-router";
 import { Following as FollowingComponent } from "../components/Following";
 import { isFollowingTab } from "../lib/following";
@@ -21,12 +21,11 @@ function FollowingPage() {
   const navigate = Route.useNavigate();
   return (
     <PageShell>
-      <div className="flex flex-col gap-1">
-        <h1 className="studio-heading">Following</h1>
-        <p className="text-secondary text-sm">
-          The artists, characters and events you keep coming back to.
-        </p>
-      </div>
+      <StudioPageHeader
+        kicker="Your list"
+        lede="The artists, characters and events you keep coming back to."
+        title="Following"
+      />
       <FollowingComponent
         onTab={(next) => {
           void navigate({

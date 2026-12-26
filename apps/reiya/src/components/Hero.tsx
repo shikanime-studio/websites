@@ -1,3 +1,5 @@
+import { StudioPageHeader } from "@shikanime-studio/design";
+
 const PANELS = [
   {
     title: "Track merch",
@@ -17,16 +19,14 @@ const PANELS = [
 export function Hero() {
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="studio-title max-w-3xl">
-        Find your favourite merch at your conventions
-      </h1>
+      <StudioPageHeader
+        kicker="Explore"
+        title="Find your favourite merch at your conventions"
+      />
 
       <div className="studio-grid">
-        {PANELS.map((panel, index) => (
+        {PANELS.map((panel) => (
           <div className="studio-cell" key={panel.title}>
-            <span className="studio-label">
-              {String(index + 1).padStart(2, "0")}
-            </span>
             <h2 className="studio-heading text-xl">{panel.title}</h2>
             <p className="text-secondary text-sm">{panel.body}</p>
           </div>
