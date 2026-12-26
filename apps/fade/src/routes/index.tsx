@@ -5,6 +5,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Effect, Schema } from "effect";
 import { Suspense, useEffect } from "react";
 import { AssistantExport } from "../components/AssistantExport";
+import { DriveBrowser } from "../components/DriveBrowser";
 import { Filmstrip } from "../components/Filmstrip";
 import { MainViewer } from "../components/MainViewer";
 import { PanelArea } from "../components/PanelArea";
@@ -38,7 +39,7 @@ export const Route = createFileRoute("/")({
   validateSearch: Schema.toStandardSchemaV1(
     Schema.Struct({
       workspace: oneOf(Workspaces),
-      modal: oneOf(["settings", "fullscreen", "versions"]),
+      modal: oneOf(["settings", "fullscreen", "versions", "drive"]),
     }),
   ),
 });
@@ -77,6 +78,7 @@ function GalleryContainer() {
     <div className="bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <ToolBar />
       <AssistantExport />
+      <DriveBrowser />
       {isPhone ? <PhoneLayout /> : <WideLayout />}
       {hasRoom && <StudioFooter current="Fade" />}
       <WorkspaceTabs />

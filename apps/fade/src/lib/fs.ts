@@ -3,10 +3,13 @@ import type { FileEntry, ReadError, Vfs } from "@shikanime-studio/vfs";
 import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
 import { Effect, Schema } from "effect";
 import { fileTypeFromBlob } from "file-type";
+import { photoKey } from "./edits-store";
 
 export interface FileItem {
   /** What the place it is in calls it. */
   readonly id: string;
+  /** What its edits are kept under. */
+  readonly key: string;
   readonly name: string;
   /** In bytes. */
   readonly size: number;
@@ -48,9 +51,10 @@ function group(items: readonly FileItem[]): FileItem[] {
  */
 const identify = (
   vfs: typeof Vfs.Service,
-  { id, name, size }: FileEntry,
+  { id, name, size, modifiedAt }: FileEntry,
 ): Effect.Effect<FileItem[]> => {
   const read = vfs.file(id);
+  const key = photoKey({ name, size, lastModified: modifiedAt });
   const type = vfs.abilities.isOffline
     ? Effect.flatMap(read, (file) =>
         Effect.tryPromise(async () => (await fileTypeFromBlob(file))?.mime),
@@ -58,7 +62,7 @@ const identify = (
     : Effect.succeed(mediaTypeOf(name));
   return type.pipe(
     Effect.map((mimeType) => [
-      { id, name, size, read, sidecars: [], mimeType },
+      { id, key, name, size, read, sidecars: [], mimeType },
     ]),
     Effect.orElseSucceed(() => []),
   );

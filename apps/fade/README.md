@@ -17,7 +17,7 @@ them.
 - After a refresh the same folder and photo are open again. When the browser
   wants to ask first, one button does it.
 - A folder can be synced with a drive in Transfert: photos go up, edits go both
-  ways.
+  ways. A folder of the drive can be opened like one on the computer.
 - An assistant such as Claude can look at the open folder, and edit it if you
   choose so. Its edits can be undone, and it asks before it saves a file.
 
