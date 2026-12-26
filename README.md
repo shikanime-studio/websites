@@ -20,13 +20,14 @@ on it, and how it is built. This file is the map.
 
 ## Packages
 
-| Package                                       | What                                                       |
-| --------------------------------------------- | ---------------------------------------------------------- |
-| [@shikanime-studio/design](packages/design)   | Shared design layer for the product apps                   |
-| [@shikanime-studio/flags](packages/flags)     | Shared feature-flag layer                                  |
-| [@shikanime-studio/images](packages/images)   | Photo codec, byte-level editing and GPU rendering for fade |
-| [@shikanime-studio/preview](packages/preview) | Shows files of any kind, for fade and transfert            |
-| [@shikanime-studio/vfs](packages/vfs)         | One way to files: folders, browser storage and drives      |
+| Package                                         | What                                                       |
+| ----------------------------------------------- | ---------------------------------------------------------- |
+| [@shikanime-studio/design](packages/design)     | Shared design layer for the product apps                   |
+| [@shikanime-studio/fade-mcp](packages/fade-mcp) | Lets an assistant look at the photos open in fade          |
+| [@shikanime-studio/flags](packages/flags)       | Shared feature-flag layer                                  |
+| [@shikanime-studio/images](packages/images)     | Photo codec, byte-level editing and GPU rendering for fade |
+| [@shikanime-studio/preview](packages/preview)   | Shows files of any kind, for fade and transfert            |
+| [@shikanime-studio/vfs](packages/vfs)           | One way to files: folders, browser storage and drives      |
 
 ## Develop
 
