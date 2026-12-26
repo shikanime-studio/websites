@@ -42,6 +42,7 @@ const program = Effect.gen(function* () {
 ```
 
 For sliders, `photo.frames` turns a stream of drawings into a stream of frames.
+A drawing that fails comes out as a failed `Result`, and the next one is drawn.
 It draws one at a time. When drawings come faster than that, only the newest is
 drawn.
 

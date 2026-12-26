@@ -1,4 +1,4 @@
-import type { Scope } from "effect";
+import type { Result, Scope } from "effect";
 import type { RpcClientError } from "effect/rpc";
 import type { ExifTagEntry } from "../codec/exif";
 import type { LensProfile } from "../codec/raf-lens";
@@ -46,11 +46,12 @@ export interface OpenPhoto {
   /**
    * Draw each drawing in turn. When they come faster than frames, only the
    * newest is drawn, and those before it are skipped. Losing the GPU costs a
-   * moment, not the stream.
+   * moment. A drawing that fails even so does not end the stream: the next one
+   * may well be drawn.
    */
   readonly frames: <E, R>(
     drawings: Stream.Stream<Drawing, E, R>,
-  ) => Stream.Stream<Frame, E | DrawError | WorkerGone, R>;
+  ) => Stream.Stream<Result.Result<Frame, DrawError | WorkerGone>, E, R>;
 }
 
 /**
@@ -138,7 +139,7 @@ export class PhotoEngine extends Context.Service<
             drawings.pipe(
               Stream.buffer({ capacity: 1, strategy: "sliding" }),
               Stream.mapEffect((drawing) =>
-                render(drawing).pipe(Effect.retry(AfterGpuLoss)),
+                render(drawing).pipe(Effect.retry(AfterGpuLoss), Effect.result),
               ),
             ),
         };
