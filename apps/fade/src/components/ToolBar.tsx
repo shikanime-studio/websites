@@ -1,10 +1,10 @@
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { useAtomValue } from "@effect/atom-react";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioHeader, StudioUserMenu } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
-import { FolderOpen, History, ImagePlus, Settings } from "lucide-react";
+import { FolderOpen, History, ImagePlus, Search, Settings } from "lucide-react";
 import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
 import { useIsPhone, useIsWide } from "../hooks/useIsPhone";
@@ -12,6 +12,7 @@ import { useModal } from "../hooks/useModal";
 import { usePanels } from "../hooks/usePanels";
 import { useWorkspace } from "../hooks/useWorkspace";
 import { activeEditsAtom } from "../lib/edits-atoms";
+import { isSearchingAtom } from "../lib/sought-atoms";
 import {
   signInPage,
   signOutOfStudio,
@@ -98,9 +99,20 @@ function ToolBarActions({
   const { shown } = usePanels();
   const { select, canOpenFolders } = useDirectory();
   const isWide = useIsWide();
+  const openSearch = useAtomSet(isSearchingAtom);
 
   return (
     <div className="flex items-center gap-1 sm:gap-2">
+      {!isPhone && (
+        <IconButton
+          icon={<Search className="h-4.5 w-4.5" />}
+          label="Search"
+          tooltip="Search (Ctrl K or ⌘ K)"
+          onClick={() => openSearch(true)}
+          size="sm"
+          variant="ghost"
+        />
+      )}
       <AssistantButton onClick={onSettingsClick} />
       <Button
         icon={

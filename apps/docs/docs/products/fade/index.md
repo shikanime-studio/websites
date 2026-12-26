@@ -77,6 +77,15 @@ the photo), **Photos** and the tools. Fade remembers how you arrange them.
 With the keyboard, go to an edge with Tab. The arrows resize, and Enter hides or
 shows.
 
+### Search
+
+Press **Ctrl K**, or **⌘ K** on a Mac, to find and do anything by its name:
+tools, sliders, photos, versions, steps and panels. Enter takes the first result.
+
+- `exposure` goes to the slider, ready for the arrow keys.
+- `exposure 0.5` sets it.
+- `add radial`, `hide versions` or `move photos to the left` do what they say.
+
 ### Steps
 
 In Color and Effects, a graph under the photo shows the edit as steps, from left

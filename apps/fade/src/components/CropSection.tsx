@@ -102,6 +102,8 @@ export function CropSection() {
         )}
         <Slider
           label={angle!.label}
+          tool="crop"
+          param="angle"
           min={angle!.min}
           max={angle!.max}
           step={angle!.step}
