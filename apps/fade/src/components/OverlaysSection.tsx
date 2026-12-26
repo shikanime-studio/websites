@@ -30,7 +30,6 @@ export function OverlaysSection() {
       title="Overlays"
       id="sidebarSectionCollapsedOverlays"
       icon={Layers}
-      className="mt-8"
     >
       <div className="flex flex-col gap-4">
         <ul className="m-0 flex list-none flex-col gap-1 p-0">
