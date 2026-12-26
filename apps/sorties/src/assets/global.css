@@ -1,0 +1,38 @@
+/*
+ * The look is the studio's: colours, type, corners and parts all come from
+ * the design package. Only what no other app has is here.
+ */
+@import "@shikanime-studio/design/styles.css";
+
+@layer components {
+  /* Free time, a column for each day. The more people are busy, the paler. */
+  .calendar-week {
+    display: grid;
+    grid-template-columns: 3rem repeat(7, minmax(0, 1fr));
+    gap: 1px;
+  }
+
+  .calendar-hour {
+    padding-right: 0.5rem;
+    text-align: right;
+    letter-spacing: 0;
+  }
+
+  .calendar-cell {
+    height: 0.75rem;
+    background: color-mix(
+      in srgb,
+      var(--studio-ink) calc(var(--free) * 80%),
+      var(--studio-surface)
+    );
+  }
+
+  .calendar-cell--past {
+    background: none;
+    border-bottom: 1px solid var(--studio-hairline);
+  }
+
+  .calendar-cell--chosen {
+    background: var(--studio-signal);
+  }
+}

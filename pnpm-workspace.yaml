@@ -5,6 +5,7 @@ packages:
   - apps/docs
   - apps/links
   - apps/reiya
+  - apps/sorties
   - apps/accounts
   - apps/www
   - apps/transfert

@@ -89,11 +89,12 @@ node scripts/register-client.mjs --id hikari --name Hikari \
 
 The studio apps and the OAuth clients they own:
 
-| App    | Client id | Callback                      | Notes                                   |
-| ------ | --------- | ----------------------------- | --------------------------------------- |
-| Hikari | `hikari`  | `/api/auth/callback/accounts` | better-auth generic OAuth               |
-| Reiya  | `reiya`   | `/api/auth/callback/accounts` | Accounts only — no Google, no passwords |
-| Fade   | `fade`    | `/api/studio/callback`        | Confidential client, PKCE, no database  |
+| App     | Client id | Callback                      | Notes                                   |
+| ------- | --------- | ----------------------------- | --------------------------------------- |
+| Hikari  | `hikari`  | `/api/auth/callback/accounts` | better-auth generic OAuth               |
+| Sorties | `sorties` | `/api/auth/callback/accounts` | To register before it goes live         |
+| Reiya   | `reiya`   | `/api/auth/callback/accounts` | Accounts only — no Google, no passwords |
+| Fade    | `fade`    | `/api/studio/callback`        | Confidential client, PKCE, no database  |
 
 Fade has no D1 database: its callback exchanges the code, reads
 `oauth2/userinfo`, and keeps a signed cookie. The Worker secrets are

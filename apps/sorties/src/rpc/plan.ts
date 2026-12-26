@@ -1,0 +1,457 @@
+import type { Interval } from "../lib/planner";
+import type { SortieRow } from "./database";
+import { and, eq, inArray } from "drizzle-orm";
+import { Clock, Effect } from "effect";
+import { Calendar } from "../lib/calendar";
+import { SITE } from "../lib/config";
+import { clashes, isInWindow, windowSpan } from "../lib/planner";
+import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../lib/scopes";
+import { parseInvitees } from "../lib/sharing";
+import { instantAt, wallTime } from "../lib/zone";
+import * as schema from "../schema";
+import { NotAllowed, NotOffered, SortieNotFound } from "./contract";
+import { Database, membersOf, statusOnceDated } from "./database";
+
+/** How long a calendar is taken to be as it was last read. */
+export const FRESH_MS = 10 * 60_000;
+
+const sortieBy = Effect.fnUntraced(function* (token: string) {
+  const db = yield* Database;
+  const [sortie] = yield* Effect.promise(() =>
+    db
+      .select()
+      .from(schema.sorties)
+      .where(eq(schema.sorties.shareToken, token))
+      .limit(1),
+  );
+  return sortie ?? (yield* new SortieNotFound());
+});
+
+/** The sortie and its members, for one of them. */
+const asMember = Effect.fnUntraced(function* (token: string, userId: string) {
+  const db = yield* Database;
+  const sortie = yield* sortieBy(token);
+  const members = yield* Effect.promise(() => membersOf(db, sortie));
+  const me = members.find((member) => member.id === userId);
+  if (!me) return yield* new NotAllowed();
+  return { sortie, members, me };
+});
+
+const asOwner = Effect.fnUntraced(function* (token: string, userId: string) {
+  const found = yield* asMember(token, userId);
+  return found.me.standing === "owner" ? found : yield* new NotAllowed();
+});
+
+/** The linked Google accounts that allow what `scope` stands for, by person. */
+const accountsWith = Effect.fnUntraced(function* (
+  scope: string,
+  userIds: readonly string[],
+) {
+  const db = yield* Database;
+  const rows = yield* Effect.promise(() =>
+    db
+      .select({
+        id: schema.accounts.id,
+        userId: schema.accounts.userId,
+        scope: schema.accounts.scope,
+      })
+      .from(schema.accounts)
+      .where(
+        and(
+          eq(schema.accounts.providerId, "google"),
+          inArray(schema.accounts.userId, [...userIds]),
+        ),
+      ),
+  );
+  return new Map(
+    rows
+      .filter((row) => row.scope?.includes(scope))
+      .map(({ id, userId }) => [userId, { id, userId }]),
+  );
+});
+
+const spanOf = (sortie: SortieRow): Interval | null =>
+  sortie.windowStart
+    ? windowSpan(sortie.windowStart, sortie.windowDays, sortie.timezone)
+    : null;
+
+/** When the sortie takes place, once a time was set for it. */
+const timeOf = (sortie: SortieRow): Interval | null => {
+  if (!sortie.shootingDate?.includes("T")) return null;
+  const startsAt = instantAt(sortie.shootingDate, sortie.timezone);
+  return { startsAt, endsAt: startsAt + sortie.durationMinutes * 60_000 };
+};
+
+const visitorPlan = {
+  viewer: "visitor" as const,
+  canWriteEvent: false,
+  people: [],
+  guests: [],
+};
+
+/**
+ * Where finding a date stands. Someone who only has the link sees that a date
+ * is being looked for; whose calendar says what is for those who take part.
+ */
+export const getPlan = Effect.fnUntraced(function* (
+  token: string,
+  viewerId: string | null,
+) {
+  const db = yield* Database;
+  const sortie = yield* sortieBy(token);
+  const common = {
+    windowStart: sortie.windowStart,
+    windowDays: sortie.windowDays,
+    durationMinutes: sortie.durationMinutes,
+    timezone: sortie.timezone,
+    shootingDate: sortie.shootingDate,
+  };
+  const members = yield* Effect.promise(() => membersOf(db, sortie));
+  const me = members.find((member) => member.id === viewerId);
+  if (!me) return { ...common, ...visitorPlan, eventLink: null };
+
+  const ids = members.map((member) => member.id);
+  const linked = yield* accountsWith(FREE_BUSY_SCOPE, ids);
+  const writers = yield* accountsWith(EVENTS_SCOPE, [me.id]);
+  const [calendars, busy] = yield* Effect.promise(() =>
+    Promise.all([
+      db
+        .select()
+        .from(schema.sortieCalendars)
+        .where(eq(schema.sortieCalendars.sortieId, sortie.id)),
+      db
+        .select({
+          calendarId: schema.sortieBusy.calendarId,
+          startsAt: schema.sortieBusy.startsAt,
+          endsAt: schema.sortieBusy.endsAt,
+          firstSeenAt: schema.sortieBusy.firstSeenAt,
+        })
+        .from(schema.sortieBusy)
+        .innerJoin(
+          schema.sortieCalendars,
+          eq(schema.sortieCalendars.id, schema.sortieBusy.calendarId),
+        )
+        .where(eq(schema.sortieCalendars.sortieId, sortie.id)),
+    ]),
+  );
+
+  const time = timeOf(sortie);
+  const people = members.map((member) => {
+    const calendar = calendars.find((each) => each.userId === member.id);
+    const isRead = linked.has(member.id) && calendar?.readAt;
+    const intervals = isRead
+      ? busy
+          .filter((each) => each.calendarId === calendar.id)
+          .map((each) => ({ ...each, firstSeenAt: each.firstSeenAt.getTime() }))
+      : [];
+    return {
+      id: member.id,
+      name: member.name,
+      isMe: member.id === me.id,
+      calendar: !linked.has(member.id)
+        ? ("unshared" as const)
+        : calendar?.failed
+          ? ("failed" as const)
+          : isRead
+            ? ("read" as const)
+            : ("waiting" as const),
+      busy: intervals.map(({ startsAt, endsAt }) => ({ startsAt, endsAt })),
+      clashes:
+        time && sortie.dateChosenAt
+          ? clashes({
+              sortie: time,
+              chosenAt: sortie.dateChosenAt.getTime(),
+              hasEvent: sortie.eventId !== null,
+              busy: intervals,
+            }).map(({ startsAt, endsAt }) => ({ startsAt, endsAt }))
+          : [],
+    };
+  });
+  const joined = new Set(members.map((member) => member.email.toLowerCase()));
+  return {
+    ...common,
+    viewer: me.standing,
+    canWriteEvent: writers.has(me.id),
+    eventLink: sortie.eventLink,
+    people,
+    guests: parseInvitees(sortie.invitees).filter(
+      (guest) => !joined.has(guest.email.toLowerCase()),
+    ),
+  };
+});
+
+/** Keeps what was already known, so that a busy time is new only once. */
+const saveBusy = Effect.fnUntraced(function* (
+  sortieId: number,
+  userId: string,
+  busy: readonly Interval[],
+  now: Date,
+) {
+  const db = yield* Database;
+  yield* Effect.promise(async () => {
+    const [calendar] = await db
+      .insert(schema.sortieCalendars)
+      .values({ sortieId, userId, readAt: now, failed: false })
+      .onConflictDoUpdate({
+        target: [
+          schema.sortieCalendars.sortieId,
+          schema.sortieCalendars.userId,
+        ],
+        set: { readAt: now, failed: false },
+      })
+      .returning({ id: schema.sortieCalendars.id });
+    if (!calendar) return;
+    const known = await db
+      .select()
+      .from(schema.sortieBusy)
+      .where(eq(schema.sortieBusy.calendarId, calendar.id));
+    const keyOf = (each: Interval) =>
+      `${String(each.startsAt)}-${String(each.endsAt)}`;
+    const current = new Map(busy.map((each) => [keyOf(each), each]));
+    const gone = known.filter((each) => !current.has(keyOf(each)));
+    for (const each of known) current.delete(keyOf(each));
+    // D1 takes 100 values at most in one statement.
+    for (const some of chunks(gone, 90)) {
+      await db.delete(schema.sortieBusy).where(
+        inArray(
+          schema.sortieBusy.id,
+          some.map((each) => each.id),
+        ),
+      );
+    }
+    for (const some of chunks([...current.values()], 20)) {
+      await db.insert(schema.sortieBusy).values(
+        some.map(({ startsAt, endsAt }) => ({
+          calendarId: calendar.id,
+          startsAt,
+          endsAt,
+          firstSeenAt: now,
+        })),
+      );
+    }
+  });
+});
+
+function chunks<T>(items: readonly T[], size: number): T[][] {
+  return Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
+    items.slice(index * size, (index + 1) * size),
+  );
+}
+
+const markFailed = Effect.fnUntraced(function* (
+  sortieId: number,
+  userId: string,
+) {
+  const db = yield* Database;
+  yield* Effect.promise(() =>
+    db
+      .insert(schema.sortieCalendars)
+      .values({ sortieId, userId, failed: true })
+      .onConflictDoUpdate({
+        target: [
+          schema.sortieCalendars.sortieId,
+          schema.sortieCalendars.userId,
+        ],
+        set: { failed: true },
+      }),
+  );
+});
+
+/**
+ * Reads the calendars that were linked, unless they were just read. One that
+ * cannot be read is marked, and does not keep the others from being read.
+ */
+export const refreshPlan = Effect.fnUntraced(function* (
+  token: string,
+  viewerId: string,
+  force: boolean,
+) {
+  const db = yield* Database;
+  const calendar = yield* Calendar;
+  const { sortie, members } = yield* asMember(token, viewerId);
+  const span = spanOf(sortie);
+  if (!span) return;
+  const now = yield* Clock.currentTimeMillis;
+  const linked = yield* accountsWith(
+    FREE_BUSY_SCOPE,
+    members.map((member) => member.id),
+  );
+  const read = yield* Effect.promise(() =>
+    db
+      .select()
+      .from(schema.sortieCalendars)
+      .where(eq(schema.sortieCalendars.sortieId, sortie.id)),
+  );
+  const fresh = new Set(
+    read
+      .filter(
+        (each) =>
+          !each.failed &&
+          each.readAt !== null &&
+          now - each.readAt.getTime() < FRESH_MS,
+      )
+      .map((each) => each.userId),
+  );
+  yield* Effect.forEach(
+    [...linked.values()].filter(
+      (account) => force || !fresh.has(account.userId),
+    ),
+    (account) =>
+      calendar.busy(account, span).pipe(
+        Effect.flatMap((busy) =>
+          saveBusy(sortie.id, account.userId, busy, new Date(now)),
+        ),
+        Effect.catchTag("CalendarUnavailable", () =>
+          markFailed(sortie.id, account.userId),
+        ),
+      ),
+    { concurrency: 4, discard: true },
+  );
+});
+
+/** Starts looking for a date, or looks in other days. */
+export const setWindow = Effect.fnUntraced(function* (
+  viewerId: string,
+  input: {
+    token: string;
+    windowStart: string;
+    windowDays: number;
+    durationMinutes: number;
+  },
+) {
+  const db = yield* Database;
+  const { sortie } = yield* asOwner(input.token, viewerId);
+  const now = yield* Clock.currentTimeMillis;
+  yield* Effect.promise(async () => {
+    await db
+      .update(schema.sorties)
+      .set({
+        windowStart: input.windowStart,
+        windowDays: input.windowDays,
+        durationMinutes: input.durationMinutes,
+        updatedAt: new Date(now),
+      })
+      .where(eq(schema.sorties.id, sortie.id));
+    // What was read is for other days, so nobody's calendar counts as read.
+    await db
+      .update(schema.sortieCalendars)
+      .set({ readAt: null })
+      .where(eq(schema.sortieCalendars.sortieId, sortie.id));
+  });
+});
+
+/**
+ * Settles the date. The date is kept even when the event cannot be written,
+ * and the answer says so.
+ */
+export const chooseDate = Effect.fnUntraced(function* (
+  viewerId: string,
+  input: { token: string; startsAt: number; writeEvent: boolean },
+) {
+  const db = yield* Database;
+  const calendar = yield* Calendar;
+  const { sortie, members } = yield* asOwner(input.token, viewerId);
+  const now = yield* Clock.currentTimeMillis;
+  if (
+    !sortie.windowStart ||
+    input.startsAt < now ||
+    !isInWindow(
+      input.startsAt,
+      sortie.windowStart,
+      sortie.windowDays,
+      sortie.timezone,
+    )
+  ) {
+    return yield* new NotOffered();
+  }
+  const shootingDate = wallTime(input.startsAt, sortie.timezone);
+  yield* Effect.promise(async () => {
+    await db
+      .update(schema.sorties)
+      .set({
+        shootingDate,
+        status: statusOnceDated(sortie.status),
+        dateChosenAt: new Date(now),
+        eventId: null,
+        eventLink: null,
+        updatedAt: new Date(now),
+      })
+      .where(eq(schema.sorties.id, sortie.id));
+    const others = members.filter((member) => member.id !== viewerId);
+    for (const some of chunks(others, 10)) {
+      await db.insert(schema.notifications).values(
+        some.map((member) => ({
+          userId: member.id,
+          type: "sortie_scheduled",
+          title: "A date is set",
+          message: `${sortie.title}: ${shootingDate.replace("T", " ")}`,
+          relatedId: sortie.id,
+          relatedType: "sortie",
+          createdAt: new Date(now),
+        })),
+      );
+    }
+  });
+  // An event written for an earlier date stays in the calendar.
+  const leftEvent = sortie.eventId !== null;
+  if (!input.writeEvent) return { event: "none" as const, leftEvent };
+
+  const account = (yield* accountsWith(EVENTS_SCOPE, [viewerId])).get(viewerId);
+  if (!account) return { event: "failed" as const, leftEvent };
+  const emails = [
+    ...members
+      .filter((member) => member.id !== viewerId)
+      .map((member) => member.email),
+    ...parseInvitees(sortie.invitees).map((guest) => guest.email),
+  ].map((email) => email.toLowerCase());
+  return yield* calendar
+    .create(account, {
+      title: sortie.title,
+      details: [sortie.description, `${SITE}/s/${sortie.shareToken}`]
+        .filter(Boolean)
+        .join("\n\n"),
+      location: sortie.locationName || sortie.locationQuery,
+      timeZone: sortie.timezone,
+      startsAt: input.startsAt,
+      endsAt: input.startsAt + sortie.durationMinutes * 60_000,
+      guests: [...new Set(emails)],
+    })
+    .pipe(
+      Effect.flatMap((event) =>
+        Effect.promise(() =>
+          db
+            .update(schema.sorties)
+            .set({ eventId: event.id, eventLink: event.link })
+            .where(eq(schema.sorties.id, sortie.id)),
+        ),
+      ),
+      Effect.as({ event: "written" as const, leftEvent }),
+      Effect.catchTag("CalendarUnavailable", () =>
+        Effect.succeed({ event: "failed" as const, leftEvent }),
+      ),
+    );
+});
+
+/** Takes someone off a sortie, with everything their calendar told it. */
+export const leaveSortie = Effect.fnUntraced(function* (
+  viewerId: string,
+  token: string,
+) {
+  const db = yield* Database;
+  const { sortie, me } = yield* asMember(token, viewerId);
+  // It would be left without anyone to run it.
+  if (me.standing === "owner") return yield* new NotAllowed();
+  yield* Effect.promise(async () => {
+    for (const table of [
+      // The busy times read from it go with it.
+      schema.sortieCalendars,
+      schema.sortieLocations,
+      schema.sortieCast,
+      schema.sortieAttendees,
+    ]) {
+      await db
+        .delete(table)
+        .where(and(eq(table.sortieId, sortie.id), eq(table.userId, viewerId)));
+    }
+  });
+});
