@@ -140,7 +140,7 @@ function SidebarContent({ fileItem }: { fileItem: FileItem }) {
   );
 }
 
-function GeneralSection({ fileItem }: { fileItem: FileItem }) {
+export function GeneralSection({ fileItem }: { fileItem: FileItem }) {
   const { handle } = fileItem;
   const file = useAtomSuspense(fileAtom(fileItem)).value;
   const size = useAtomValue(editedSizeAtom);
@@ -186,7 +186,7 @@ function GeneralSection({ fileItem }: { fileItem: FileItem }) {
   );
 }
 
-function CameraSection({ fileItem }: { fileItem: FileItem }) {
+export function CameraSection({ fileItem }: { fileItem: FileItem }) {
   const exifData = useAtomSuspense(exifAtom(fileItem)).value;
 
   if (exifData.length === 0) return null;
@@ -257,7 +257,7 @@ function CameraSection({ fileItem }: { fileItem: FileItem }) {
   );
 }
 
-function GroupedFilesSection({ fileItem }: { fileItem: FileItem }) {
+export function GroupedFilesSection({ fileItem }: { fileItem: FileItem }) {
   const { sidecars } = fileItem;
 
   if (sidecars.length === 0) return null;

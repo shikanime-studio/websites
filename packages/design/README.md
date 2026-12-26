@@ -128,6 +128,14 @@ client-only editor or a server-rendered app.
 - **A phone comes first.** There the header holds one line at 320px: the logo,
   the app's name and light, icons for the actions, and the squares for the other
   apps. What does not fit goes in `menu`, or in the footer's `actions`.
+- **On a phone it is an app.** An app with more than one page gives
+  `StudioFrame` its `tabs`: a `StudioTabBar`, at the foot of the screen, with
+  the three to five places people go most. It replaces the header's links there,
+  and the footer keeps only the app's own. `<StudioHead name="…" />` in the
+  document's head lets the app fill the screen and open from the home screen; it
+  needs `public/site.webmanifest`, `public/apple-touch-icon.png` and the
+  manifest's icons. Astryx's keys grow for a finger by themselves
+  (`styles.css`). What sticks to an edge adds `env(safe-area-inset-*)`.
 - **The footer** is the studio's logo, the app's own pages, every app, the year.
 - **The page** is one column, `--studio-page` wide, on the faint grid. It opens
   with a label, one title, and a line of text, over a hairline.
@@ -135,7 +143,7 @@ client-only editor or a server-rendered app.
 - `src/apps.ts` is the one list of apps. An app joins it when it is online.
 
 An editor that fills the window, such as Fade, takes the header and leaves the
-rest. Astro pages write the same classes by hand, as the site does.
+rest. On a phone its tabs are its tools. Astro pages write the same classes by hand, as the site does.
 
 ## Moving between pages
 

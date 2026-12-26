@@ -1,8 +1,9 @@
+import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { LinkProvider } from "@astryxdesign/core/Link";
 import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
 import { ToastViewport } from "@astryxdesign/core/Toast";
 import { RegistryProvider } from "@effect/atom-react";
-import { StudioFrame } from "@shikanime-studio/design";
+import { StudioFrame, StudioHead } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { studioTheme } from "@shikanime-studio/design/theme";
 import {
@@ -15,6 +16,7 @@ import appCss from "../assets/global.css?url";
 import { Footer } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
 import { NotFound } from "../components/NotFound";
+import { TabBar } from "../components/TabBar";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -23,25 +25,11 @@ export const Route = createRootRoute({
         charSet: "utf-8",
       },
       {
-        name: "viewport",
-        content: "width=device-width, initial-scale=1",
-      },
-      {
         title: "Reiya",
       },
       {
         name: "description",
         content: "Let's bankrupt together",
-      },
-      {
-        name: "theme-color",
-        content: "#f2f1ec",
-        media: "(prefers-color-scheme: light)",
-      },
-      {
-        name: "theme-color",
-        content: "#141413",
-        media: "(prefers-color-scheme: dark)",
       },
     ],
     links: [
@@ -53,32 +41,7 @@ export const Route = createRootRoute({
       ...(import.meta.env.DEV
         ? [{ rel: "stylesheet", href: "/virtual:stylex.css" }]
         : []),
-      {
-        rel: "icon",
-        type: "image/png",
-        sizes: "32x32",
-        href: "/favicon-32x32.png",
-      },
-      {
-        rel: "icon",
-        type: "image/png",
-        sizes: "16x16",
-        href: "/favicon-16x16.png",
-      },
-      {
-        rel: "apple-touch-icon",
-        sizes: "180x180",
-        href: "/apple-touch-icon.png",
-      },
-      {
-        rel: "manifest",
-        href: "/site.webmanifest",
-      },
-      {
-        rel: "mask-icon",
-        href: "/safari-pinned-tab.svg",
-        color: "#ff4d00",
-      },
+      { rel: "icon", href: "/favicon.ico" },
     ],
   }),
   component: RootComponent,
@@ -87,11 +50,16 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  const isPhone = useMediaQuery("(max-width: 767.98px)");
   return (
     <RegistryProvider>
       <AstryxTheme theme={studioTheme} mode="system">
         <LinkProvider component={RouterLink}>
-          <ToastViewport position="bottomEnd" maxVisible={4} />
+          {/* On a phone the tabs are at the foot, so messages come from above. */}
+          <ToastViewport
+            maxVisible={4}
+            position={isPhone ? "topEnd" : "bottomEnd"}
+          />
           <RootLayout />
         </LinkProvider>
       </AstryxTheme>
@@ -103,6 +71,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   return (
     <html data-astryx-theme="studio" lang="en">
       <head>
+        <StudioHead name="Reiya" />
         <HeadContent />
       </head>
       <body>
@@ -115,7 +84,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 
 function RootLayout() {
   return (
-    <StudioFrame footer={<Footer />} header={<Navbar />}>
+    <StudioFrame footer={<Footer />} header={<Navbar />} tabs={<TabBar />}>
       <Outlet />
     </StudioFrame>
   );

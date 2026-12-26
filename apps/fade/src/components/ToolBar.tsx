@@ -1,5 +1,4 @@
 import { Button } from "@astryxdesign/core/Button";
-import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { useAtomValue } from "@effect/atom-react";
@@ -8,6 +7,7 @@ import { AlertTriangle, Download, FolderOpen, Settings } from "lucide-react";
 import { siGithub } from "simple-icons";
 import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
+import { useIsSmall } from "../hooks/useIsPhone";
 import { useModal } from "../hooks/useModal";
 import { selectedDrawingAtom } from "../lib/gallery-atoms";
 import { ExportModal } from "./ExportModal";
@@ -76,7 +76,7 @@ function ToolBarActions({
 }: ToolBarActionsProps) {
   const hasPhoto = useAtomValue(selectedDrawingAtom) !== null;
   const { select, isSupported } = useDirectory();
-  const isPhone = useMediaQuery("(max-width: 639px)");
+  const isSmall = useIsSmall();
 
   return (
     <div className="flex items-center gap-2">
@@ -92,7 +92,7 @@ function ToolBarActions({
       )}
       <Button
         icon={<FolderOpen className="h-4 w-4" />}
-        isIconOnly={isPhone}
+        isIconOnly={isSmall}
         label="Open Folder"
         onClick={() => {
           void select();
@@ -102,7 +102,7 @@ function ToolBarActions({
       />
       <Button
         icon={<Download className="h-4 w-4" />}
-        isIconOnly={isPhone}
+        isIconOnly={isSmall}
         label="Export"
         isDisabled={!hasPhoto}
         onClick={onExportClick}

@@ -2,7 +2,9 @@ import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Minus, Plus } from "lucide-react";
+import { useIsPhone } from "../hooks/useIsPhone";
 import { useKeymap } from "../hooks/useKeymap";
+import { toolAtom } from "../lib/tool-atoms";
 import { closeUpAtom, shownScaleAtom, zoomActionAtom } from "../lib/zoom-atoms";
 
 /** How large the photo is shown, and buttons to change that. */
@@ -10,13 +12,16 @@ export function ZoomControls() {
   const zoom = useAtomSet(zoomActionAtom);
   const scale = useAtomValue(shownScaleAtom);
   const isClose = useAtomValue(closeUpAtom) !== null;
+  // There, two fingers do what these buttons do.
+  const isPhone = useIsPhone();
   const closer = () => zoom({ _tag: "in" });
   const further = () => zoom({ _tag: "out" });
   const toggle = () => zoom({ _tag: "toggle" });
   useKeymap("zoomIn", closer);
   useKeymap("zoomOut", further);
   useKeymap("toggleZoom", toggle);
-  if (scale === null) return null;
+  const hasTool = useAtomValue(toolAtom) !== null;
+  if (scale === null || (isPhone && hasTool && !isClose)) return null;
 
   return (
     <div
@@ -24,14 +29,16 @@ export function ZoomControls() {
       aria-label="Zoom"
       className="bg-surface border-border absolute border bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 p-1"
     >
-      <IconButton
-        icon={<Minus className="h-4 w-4" />}
-        label="Zoom out"
-        size="sm"
-        variant="ghost"
-        isDisabled={!isClose}
-        onClick={further}
-      />
+      {!isPhone && (
+        <IconButton
+          icon={<Minus className="h-4 w-4" />}
+          label="Zoom out"
+          size="sm"
+          variant="ghost"
+          isDisabled={!isClose}
+          onClick={further}
+        />
+      )}
       <span
         className="w-12 text-center font-mono text-xs tabular-nums"
         role="status"
@@ -39,13 +46,15 @@ export function ZoomControls() {
       >
         {Math.round(scale * 100)}%
       </span>
-      <IconButton
-        icon={<Plus className="h-4 w-4" />}
-        label="Zoom in"
-        size="sm"
-        variant="ghost"
-        onClick={closer}
-      />
+      {!isPhone && (
+        <IconButton
+          icon={<Plus className="h-4 w-4" />}
+          label="Zoom in"
+          size="sm"
+          variant="ghost"
+          onClick={closer}
+        />
+      )}
       <Button
         label={isClose ? "Fit" : "Full size"}
         size="sm"

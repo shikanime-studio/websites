@@ -5,6 +5,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ClipboardCopy } from "lucide-react";
+import { useIsPhone } from "../hooks/useIsPhone";
 import { useKeydown } from "../hooks/useKeydown";
 import {
   copiedEditsAtom,
@@ -26,6 +27,7 @@ const photos = (count: number) => `${count} ${count === 1 ? "photo" : "photos"}`
 /** Takes the edits of the photo on screen to others. */
 export function CopySection() {
   const active = useAtomValue(activeEditsAtom);
+  const isPhone = useIsPhone();
   const [copied, copy] = useAtom(copiedEditsAtom);
   const [options, setOptions] = useAtom(pasteOptionsAtom);
   const targets = useAtomValue(pasteTargetsAtom);
@@ -76,9 +78,12 @@ export function CopySection() {
             onChange={(value) => setOptions({ ...options, [key]: value })}
           />
         ))}
-        <Text type="supporting">
-          Hold Ctrl, Command or Shift in the filmstrip to choose several photos.
-        </Text>
+        {!isPhone && (
+          <Text type="supporting">
+            Hold Ctrl, Command or Shift in the filmstrip to choose several
+            photos.
+          </Text>
+        )}
         <div role="status" aria-label="Paste result">
           {!pasting.waiting &&
             AsyncResult.match(pasting, {
