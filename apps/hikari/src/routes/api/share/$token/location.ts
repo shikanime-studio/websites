@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { env } from "cloudflare:workers";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { createD1Database } from "../../../../lib/db";
+import { positionsOf, removePosition } from "../../../../lib/positions";
 import { getSessionUser } from "../../../../lib/session";
 import * as schema from "../../../../schema";
 
@@ -11,6 +11,9 @@ const locationSchema = z.object({
   lng: z.number().finite().min(-180).max(180),
   accuracy: z.number().finite().min(0).max(100_000).optional(),
 });
+
+/** What a page sends as it closes, when it can only send a POST. */
+const stopSchema = z.object({ stop: z.literal(true) });
 
 export const Route = createFileRoute("/api/share/$token/location")({
   server: {
@@ -32,6 +35,11 @@ export const Route = createFileRoute("/api/share/$token/location")({
         if (!commission) {
           return Response.json({ error: "Not found" }, { status: 404 });
         }
+        const body: unknown = await request.json().catch(() => null);
+        if (stopSchema.safeParse(body).success) {
+          await removePosition(db, commission.id, user.id);
+          return Response.json({ ok: true });
+        }
         const attendee = (
           await db
             .select({ id: schema.commissionAttendees.id })
@@ -47,12 +55,11 @@ export const Route = createFileRoute("/api/share/$token/location")({
         if (!attendee) {
           return Response.json({ error: "Not attending" }, { status: 403 });
         }
-        let input: z.infer<typeof locationSchema>;
-        try {
-          input = locationSchema.parse(await request.json());
-        } catch {
+        const parsed = locationSchema.safeParse(body);
+        if (!parsed.success) {
           return Response.json({ error: "Invalid body" }, { status: 400 });
         }
+        const input = parsed.data;
         await db
           .insert(schema.commissionLocations)
           .values({
@@ -94,19 +101,11 @@ export const Route = createFileRoute("/api/share/$token/location")({
         if (!commission) {
           return Response.json({ error: "Not found" }, { status: 404 });
         }
-        await db
-          .delete(schema.commissionLocations)
-          .where(
-            and(
-              eq(schema.commissionLocations.commissionId, commission.id),
-              eq(schema.commissionLocations.userId, user.id),
-            ),
-          );
+        await removePosition(db, commission.id, user.id);
         return Response.json({ ok: true });
       },
-      /** Latest position per sharing attendee; public with the token. */
+      /** Where people are now; public with the token. */
       GET: async ({ params }) => {
-        void env;
         const db = createD1Database();
         const commission = (
           await db
@@ -118,20 +117,7 @@ export const Route = createFileRoute("/api/share/$token/location")({
         if (!commission) {
           return Response.json({ error: "Not found" }, { status: 404 });
         }
-        const rows = await db
-          .select({
-            name: schema.users.name,
-            lat: schema.commissionLocations.lat,
-            lng: schema.commissionLocations.lng,
-            accuracy: schema.commissionLocations.accuracy,
-            updatedAt: schema.commissionLocations.createdAt,
-          })
-          .from(schema.commissionLocations)
-          .innerJoin(
-            schema.users,
-            eq(schema.users.id, schema.commissionLocations.userId),
-          )
-          .where(eq(schema.commissionLocations.commissionId, commission.id));
+        const rows = await positionsOf(db, commission.id, new Date());
         return Response.json(
           {
             locations: rows.map((row) => ({

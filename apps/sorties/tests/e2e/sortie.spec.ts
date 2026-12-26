@@ -132,6 +132,52 @@ test("friends find a date that suits their calendars", async ({ browser }) => {
   ).toBeVisible();
 });
 
+test("a position goes when its owner leaves the page", async ({ browser }) => {
+  const host = await person(browser, "Aiko");
+  const link = await plan(host, { kind: "Outing", title: "Lantern walk" });
+  const context = host.page.context();
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 48.8584, longitude: 2.2945 });
+  const shown = async () => {
+    const answer = await context.request.get(
+      `/api/share/${link.split("/").at(-1)}/location`,
+    );
+    const { locations } = (await answer.json()) as { locations: unknown[] };
+    return locations.length;
+  };
+  const share = async (page: typeof host.page) => {
+    await page.goto(link);
+    await whenAlive(page);
+    await page.getByRole("button", { name: "Share where I am" }).click();
+    await expect.poll(shown).toBe(1);
+  };
+
+  await share(host.page);
+  await host.page.getByRole("button", { name: "Stop sharing" }).click();
+  await expect.poll(shown).toBe(0);
+
+  // To another page of the app.
+  await share(host.page);
+  await host.page.getByRole("link", { name: "Sorties" }).first().click();
+  await expect(host.page).toHaveURL(/\/$/);
+  await expect.poll(shown).toBe(0);
+
+  // Browsers do not promise to deliver what a closing page sends, so this
+  // looks at what it sent. The position expires if that got lost.
+  await host.page.addInitScript(() => {
+    const send = navigator.sendBeacon.bind(navigator);
+    navigator.sendBeacon = (address, body) => {
+      localStorage.setItem("last-beacon", `${String(address)} ${String(body)}`);
+      return send(address, body);
+    };
+  });
+  await share(host.page);
+  await host.page.goto("/new");
+  expect(
+    await host.page.evaluate(() => localStorage.getItem("last-beacon")),
+  ).toBe(`/api/share/${link.split("/").at(-1)}/location {"stop":true}`);
+});
+
 test("a photographer runs a shoot up to its photos", async ({ browser }) => {
   const photographer = await person(browser, "Mika");
   const cosplayer = await person(browser, "Sora");

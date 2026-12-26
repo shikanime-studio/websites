@@ -153,7 +153,7 @@ const en = {
   "plan.gridLabel": "Free times by day and hour. The list below has the times that suit everyone.",
 
   "live.title": "On the day",
-  "live.hint": "Everyone with the link sees where you are, until you stop.",
+  "live.hint": "Everyone with the link sees where you are, until you stop or close this page.",
   "live.start": "Share where I am",
   "live.stop": "Stop sharing",
   "live.none": "Nobody is sharing where they are.",
@@ -384,7 +384,7 @@ const fr: Record<MessageKey, string> = {
   "plan.gridLabel": "Moments libres par jour et par heure. La liste ci-dessous donne ceux qui conviennent à tous.",
 
   "live.title": "Le jour J",
-  "live.hint": "Toute personne ayant le lien voit où vous êtes, jusqu'à ce que vous arrêtiez.",
+  "live.hint": "Toute personne ayant le lien voit où vous êtes, jusqu'à ce que vous arrêtiez ou fermiez cette page.",
   "live.start": "Partager ma position",
   "live.stop": "Arrêter le partage",
   "live.none": "Personne ne partage sa position.",
@@ -613,7 +613,7 @@ const ja: Record<MessageKey, string> = {
   "plan.gridLabel": "日と時間ごとの空き。全員に合う時間は下の一覧にあります。",
 
   "live.title": "当日",
-  "live.hint": "停止するまで、リンクを持つ全員に現在地が見えます。",
+  "live.hint": "停止するかこのページを閉じるまで、リンクを持つ全員に現在地が見えます。",
   "live.start": "現在地を共有",
   "live.stop": "共有を停止",
   "live.none": "現在地を共有している人はいません。",
