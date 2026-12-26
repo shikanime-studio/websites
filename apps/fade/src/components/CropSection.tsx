@@ -57,7 +57,6 @@ export function CropSection() {
       title="Crop"
       id="sidebarSectionCollapsedCrop"
       icon={Crop}
-      className="mt-8"
     >
       <div className="flex flex-col gap-4">
         <div className="flex gap-1">

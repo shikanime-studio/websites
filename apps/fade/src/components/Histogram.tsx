@@ -9,7 +9,7 @@ interface HistogramProps {
 function HistogramSkeleton({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`relative flex h-32 w-full items-center justify-center overflow-hidden rounded-md bg-overlay ${className}`}
+      className={`relative flex h-32 w-full items-center justify-center overflow-hidden bg-overlay ${className}`}
     >
       <Spinner aria-label="Loading histogram" />
     </div>
@@ -24,7 +24,7 @@ export function Histogram({ className = "" }: HistogramProps) {
 
   return (
     <div
-      className={`relative h-32 w-full overflow-hidden rounded-md bg-black ${className}`}
+      className={`relative h-32 w-full overflow-hidden bg-black ${className}`}
     >
       <svg
         viewBox="0 0 256 100"

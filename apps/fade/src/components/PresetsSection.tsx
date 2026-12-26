@@ -34,7 +34,6 @@ export function PresetsSection() {
       title="Presets"
       id="sidebarSectionCollapsedPresets"
       icon={Bookmark}
-      className="mt-8"
     >
       <ul
         aria-label="Presets"

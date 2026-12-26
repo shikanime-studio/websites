@@ -260,7 +260,7 @@ export function ZoomablePhoto({
           <PhotoCanvas
             bitmap={bitmap}
             label={fileItem.handle.name}
-            className="animate-fade-in max-h-full max-w-full rounded-lg object-contain shadow-2xl"
+            className="animate-fade-in max-h-full max-w-full object-contain"
           />
         )}
         {isPainting && <BrushRing size={brush.size} softness={brush.softness} />}

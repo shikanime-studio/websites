@@ -1,6 +1,5 @@
 import type { BooleanSettingId } from "../lib/settings";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
-import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { settingActionAtom, settingsAtom } from "../lib/settings";
 
@@ -8,7 +7,6 @@ interface SectionProps {
   title: string;
   icon?: React.ElementType;
   children: React.ReactNode;
-  className?: string;
 }
 
 /** A sidebar section whose owner says whether it is open. */
@@ -16,7 +14,6 @@ export function Section({
   title,
   icon: Icon,
   children,
-  className = "",
   isOpen,
   onOpenChange,
 }: SectionProps & {
@@ -24,20 +21,18 @@ export function Section({
   onOpenChange: (isOpen: boolean) => void;
 }) {
   return (
-    <div className={className}>
+    <div className="border-border border-b py-4 first:pt-0 last:border-b-0">
       <Collapsible
         isOpen={isOpen}
         onOpenChange={onOpenChange}
         trigger={
-          <div className="border-border text-secondary mb-5 flex w-full items-center gap-2 border-b pb-3">
+          <div className="text-secondary flex items-center gap-2">
             {Icon && <Icon className="h-4.5 w-4.5" />}
-            <Text type="label" className="m-0 uppercase">
-              {title}
-            </Text>
+            <span className="studio-label">{title}</span>
           </div>
         }
       >
-        {children}
+        <div className="pt-4 pb-1">{children}</div>
       </Collapsible>
     </div>
   );
@@ -55,9 +50,7 @@ export function CollapsibleSection({
     <Section
       {...props}
       isOpen={!settings[id]}
-      onOpenChange={(isOpen) =>
-        setSetting({ _tag: "set", id, value: !isOpen })
-      }
+      onOpenChange={(isOpen) => setSetting({ _tag: "set", id, value: !isOpen })}
     />
   );
 }

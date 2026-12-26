@@ -22,7 +22,7 @@ export function ZoomControls() {
     <div
       role="group"
       aria-label="Zoom"
-      className="bg-surface absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-lg p-1 opacity-80 hover:opacity-100 focus-within:opacity-100"
+      className="bg-surface border-border absolute border bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 p-1"
     >
       <IconButton
         icon={<Minus className="h-4 w-4" />}
@@ -33,7 +33,7 @@ export function ZoomControls() {
         onClick={further}
       />
       <span
-        className="w-12 text-center text-sm tabular-nums"
+        className="w-12 text-center font-mono text-xs tabular-nums"
         role="status"
         aria-label="Zoom level"
       >

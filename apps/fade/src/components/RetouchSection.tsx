@@ -29,7 +29,6 @@ export function RetouchSection() {
       title="Retouch"
       id="sidebarSectionCollapsedRetouch"
       icon={Bandage}
-      className="mt-8"
     >
       <div className="flex flex-col gap-4">
         <Button

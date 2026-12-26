@@ -31,7 +31,7 @@ export function Slider({
         <Text type="label" className="opacity-70">
           {label}
         </Text>
-        <Text type="label" className="opacity-50 tabular-nums">
+        <Text type="label" className="font-mono tabular-nums opacity-70">
           {value.toFixed(2)}
         </Text>
       </div>

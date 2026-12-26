@@ -8,7 +8,6 @@ import {
   LayoutFooter,
   SegmentedControl,
   SegmentedControlItem,
-  Text,
 } from "@astryxdesign/core";
 import { useAtomValue } from "@effect/atom-react";
 import { ClientOnly } from "@tanstack/react-router";
@@ -50,12 +49,9 @@ function SettingsModalContent({ open: isOpen, onClose }: SettingsModalProps) {
         }
         content={
           <LayoutContent>
-            <Text
-              type="label"
-              className="text-secondary border-border mb-3 border-b pb-2 uppercase opacity-70"
-            >
+            <h3 className="studio-label border-border mb-3 border-b pb-2">
               Appearance
-            </Text>
+            </h3>
 
             <div className="flex items-center justify-between">
               <div>
@@ -102,12 +98,9 @@ function SettingsModalContent({ open: isOpen, onClose }: SettingsModalProps) {
                 )}
               </div>
             </div>
-            <Text
-              type="label"
-              className="text-secondary border-border mt-6 mb-3 border-b pb-2 uppercase opacity-70"
-            >
+            <h3 className="studio-label border-border mt-6 mb-3 border-b pb-2">
               Studio account
-            </Text>
+            </h3>
 
             {studioUser ? (
               <div className="mb-2 flex items-center justify-between gap-4">
