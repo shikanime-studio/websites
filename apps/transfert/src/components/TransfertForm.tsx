@@ -1,5 +1,4 @@
 import { Button } from "@astryxdesign/core/Button";
-import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { PreviewGallery, PreviewLightbox } from "@shikanime-studio/preview";
 import { useMemo, useRef, useState } from "react";
@@ -43,11 +42,9 @@ const LinkReady = ({ url, onReset }: { url: string; onReset: () => void }) => {
   const [copied, setCopied] = useState(false);
   const full = `${window.location.origin}${url}`;
   return (
-    <div className="flex flex-col items-center gap-3 text-center">
-      <Heading level={2} type="display-3">
-        Link ready
-      </Heading>
-      <code className="bg-surface w-full rounded-lg px-3 py-2 text-sm break-all">
+    <div className="flex flex-col gap-3">
+      <h2 className="studio-heading text-xl">Link ready</h2>
+      <code className="bg-surface border-border w-full border px-3 py-2 font-mono text-sm break-all">
         {full}
       </code>
       <Button

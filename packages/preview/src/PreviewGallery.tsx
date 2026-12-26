@@ -29,7 +29,7 @@ export function PreviewGallery({
         <li key={index}>
           <button
             aria-label={`Preview ${file.name}`}
-            className="bg-surface relative block aspect-square w-full cursor-pointer overflow-hidden rounded-lg"
+            className="bg-surface relative block aspect-square w-full cursor-pointer overflow-hidden"
             onClick={() => onOpen(index)}
             type="button"
           >

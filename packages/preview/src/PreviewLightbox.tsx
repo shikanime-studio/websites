@@ -46,7 +46,7 @@ export function PreviewLightbox({ files, open, onOpen }: PreviewLightboxProps) {
         </div>
       ) : null}
       {files.length > 1 ? (
-        <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-3 py-1 text-xs text-white">
+        <span className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-white/10 px-3 py-1 font-mono text-xs text-white">
           {`${String(index + 1)} / ${String(files.length)}`}
         </span>
       ) : null}
