@@ -5,10 +5,10 @@ export interface Slide {
 
 /** The slides of the front page, from top to bottom. */
 export const slides = [
-  { id: "studio", label: "Studio" },
+  { id: "manifesto", label: "Manifesto" },
   { id: "mission", label: "Mission" },
-  { id: "work", label: "Work" },
   { id: "projects", label: "Projects" },
+  { id: "ecosystem", label: "Ecosystem" },
   { id: "contact", label: "Contact" },
 ] as const satisfies readonly Slide[];
 

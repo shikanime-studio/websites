@@ -4,20 +4,12 @@ import type { slides } from '../data/slides'
 interface Props {
   id: (typeof slides)[number]['id']
   class?: string
-  /** The address of a picture to lay behind the slide. */
-  background?: string
 }
 
-const { id, class: className, background } = Astro.props
+const { id, class: className } = Astro.props
 ---
 
-<section
-  id={id}
-  class:list={['slide', className]}
-  style={background && { backgroundImage: `url('${background}')` }}
-  aria-labelledby={`${id}-title`}
-  data-slide
->
+<section id={id} class:list={['slide', className]} aria-labelledby={`${id}-title`} data-slide>
   <div class="slide__inner">
     <slot />
   </div>
@@ -30,8 +22,6 @@ const { id, class: className, background } = Astro.props
     justify-content: center;
     min-height: 100dvh;
     padding: 5rem 1.5rem;
-    background-position: right center;
-    background-size: cover;
     scroll-snap-align: start;
   }
 

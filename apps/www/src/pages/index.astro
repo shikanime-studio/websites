@@ -1,10 +1,10 @@
 ---
 import ContactSlide from '../components/ContactSlide.astro'
+import EcosystemSlide from '../components/EcosystemSlide.astro'
+import ManifestoSlide from '../components/ManifestoSlide.astro'
 import MissionSlide from '../components/MissionSlide.astro'
 import Panel from '../components/Panel.astro'
 import ProjectsSlide from '../components/ProjectsSlide.astro'
-import StudioSlide from '../components/StudioSlide.astro'
-import WorkSlide from '../components/WorkSlide.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 
 export const prerender = true
@@ -13,10 +13,10 @@ export const prerender = true
 <BaseLayout>
   <Panel />
   <main>
-    <StudioSlide />
+    <ManifestoSlide />
     <MissionSlide />
-    <WorkSlide />
     <ProjectsSlide />
+    <EcosystemSlide />
     <ContactSlide />
   </main>
 </BaseLayout>

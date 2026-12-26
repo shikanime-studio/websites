@@ -1,12 +1,12 @@
 ---
-import { Image } from 'astro:assets'
-import cubes from '../assets/shikanime-studio-logo.webp'
 import { counter, slides } from '../data/slides'
 ---
 
+<div class="studio-blueprint panel__grid" aria-hidden="true"></div>
+
 <header class="panel panel--top">
-  <a class="studio-brand" href="#studio">
-    <Image class="panel__mark" src={cubes} alt="" width={96} loading="eager" />
+  <a class="studio-brand" href="#manifesto">
+    <span class="studio-led studio-led--pulse"></span>
     <span>Shikanime <span class="studio-brand__studio">// Studio</span></span>
   </a>
   <p class="studio-label panel__place" aria-hidden="true">
@@ -73,9 +73,10 @@ import { counter, slides } from '../data/slides'
     border-top: 1px solid var(--studio-hairline);
   }
 
-  .panel__mark {
-    width: auto;
-    height: 1.25rem;
+  .panel__grid {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
   }
 
   .panel__place {

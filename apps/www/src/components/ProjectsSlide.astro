@@ -7,15 +7,19 @@ import Slide from './Slide.astro'
 
 <Slide id="projects">
   <Kicker slide="projects">Our projects</Kicker>
-  <h2 id="projects-title" class="studio-title">What we dream up</h2>
+  <h2 id="projects-title" class="studio-title">Let’s make life fun yet again</h2>
   <div class="studio-grid projects">
     {
-      projects.map(({ name, logo, href }) => (
+      projects.map(({ name, logo, href, description }) => (
         <a class="studio-cell projects__cell" href={href}>
-          <Image class="projects__logo" src={logo} alt="" quality="max" />
-          <h3 class="projects__name">
-            {name} <span aria-hidden="true">↗</span>
-          </h3>
+          <Image class="projects__logo" src={logo} alt="" width={160} quality="max" />
+          <span class="projects__words">
+            <h3 class="projects__name">{name}</h3>
+            <p class="projects__text">{description}</p>
+            <span class="projects__more">
+              Read more <span aria-hidden="true">↗</span>
+            </span>
+          </span>
         </a>
       ))
     }
@@ -23,16 +27,27 @@ import Slide from './Slide.astro'
 </Slide>
 
 <style>
+  .projects {
+    grid-template-columns: 1fr;
+  }
+
   .projects__cell {
-    align-items: center;
-    gap: 2rem;
-    padding-block: 3rem 2rem;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1.5rem;
   }
 
   .projects__logo {
-    width: min(100%, 15rem);
-    aspect-ratio: 1;
+    flex-shrink: 0;
+    width: 3.5rem;
+    height: 3.5rem;
     object-fit: contain;
+  }
+
+  .projects__words {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
   }
 
   .projects__name {
@@ -41,9 +56,15 @@ import Slide from './Slide.astro'
     letter-spacing: -0.02em;
   }
 
-  @media (min-width: 640px) {
-    .projects {
-      grid-template-columns: 1fr 1fr;
-    }
+  .projects__text {
+    max-width: 40rem;
+    color: var(--studio-muted);
+    line-height: 1.6;
+  }
+
+  .projects__more {
+    color: var(--studio-signal-ink);
+    font-size: 0.875rem;
+    font-weight: 500;
   }
 </style>
