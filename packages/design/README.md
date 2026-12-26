@@ -143,7 +143,8 @@ client-only editor or a server-rendered app.
 - `src/apps.ts` is the one list of apps. An app joins it when it is online.
 
 An editor that fills the window, such as Fade, takes the header and leaves the
-rest. On a phone its tabs are its tools. Astro pages write the same classes by hand, as the site does.
+rest. On a phone its tabs are its tools. Astro pages write the same classes by
+hand, as the site does.
 
 ## Moving between pages
 
