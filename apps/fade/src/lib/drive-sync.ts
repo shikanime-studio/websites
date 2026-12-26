@@ -12,7 +12,7 @@ import type { PhotoEdits } from "./edits";
 import type { FileItem } from "./fs";
 import { contentsOf, freeName } from "@shikanime-studio/vfs";
 import { Effect, Option, Schema } from "effect";
-import { formatOf, PhotoEditsSchema, systemStamp } from "./edits";
+import { formatOf, open, PhotoEditsSchema, systemStamp } from "./edits";
 import { activeEditsAtom } from "./edits-atoms";
 import { isUntouched, mergeEdits, sameHistory } from "./edits-merge";
 import { EditsStore, photoKey } from "./edits-store";
@@ -49,8 +49,12 @@ const Written = Schema.fromJsonString(
   Schema.Struct({ format: Schema.Finite, edits: PhotoEditsSchema }),
 );
 
+/** Which version one device looks at is its own business: the newest is sent. */
 export const writeEdits = (edits: PhotoEdits): string =>
-  Schema.encodeSync(Written)({ format: formatOf(edits), edits });
+  Schema.encodeSync(Written)({
+    format: formatOf(edits),
+    edits: edits.shown === undefined ? edits : open(edits, edits.fork),
+  });
 
 export const readEdits = Effect.fnUntraced(function* (text: string) {
   const unreadable = () => new EditsUnreadable();

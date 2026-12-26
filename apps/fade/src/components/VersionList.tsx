@@ -9,7 +9,7 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as stylex from "@stylexjs/stylex";
 import { GitFork, Undo2 } from "lucide-react";
 import { latestRun } from "../lib/assistant-runs";
-import { currentFork, history } from "../lib/edits";
+import { currentFork, history, shownVersion } from "../lib/edits";
 import { activeEditsAtom, editActionAtom } from "../lib/edits-atoms";
 
 const styles = stylex.create({
@@ -31,13 +31,14 @@ const undoLabel = ({ author, later }: AssistantRun) =>
     ? `Undo ${author.name}'s edits`
     : `Undo ${author.name}'s edits and ${later} after them`;
 
-/** Every saved version of the current fork, newest first. */
+/** Every saved version of the current fork, newest first, and which one shows. */
 export function VersionList() {
   const active = useAtomValue(activeEditsAtom);
   const dispatch = useAtomSet(editActionAtom);
   if (!active) return null;
   const { edits } = active;
   const run = latestRun(edits);
+  const shown = shownVersion(edits);
 
   return (
       <div className="flex flex-col gap-4">
@@ -62,7 +63,7 @@ export function VersionList() {
             size="sm"
             variant="secondary"
             onClick={() =>
-              dispatch({ _tag: "restore", version: run.before.id })
+              dispatch({ _tag: "showVersion", version: run.before.id })
             }
           />
         )}
@@ -70,20 +71,20 @@ export function VersionList() {
           aria-label="Versions"
           className="m-0 flex list-none flex-col gap-1 p-0"
         >
-          {history(edits).map((version, index) => (
-            <li key={version.id} className="flex items-center gap-1">
+          {history(edits).map((version) => (
+            <li
+              key={version.id}
+              aria-current={version.id === shown.id}
+              className="flex items-center gap-1">
               <div className="min-w-0 flex-1">
                 <Button
                   width="100%"
                   xstyle={styles.version}
                   label={labelOf(version)}
                   size="sm"
-                  tooltip={
-                    index === 0 ? "Current version" : "Return to this version"
-                  }
-                  variant={index === 0 ? "secondary" : "ghost"}
+                  variant={version.id === shown.id ? "secondary" : "ghost"}
                   onClick={() =>
-                    dispatch({ _tag: "restore", version: version.id })
+                    dispatch({ _tag: "showVersion", version: version.id })
                   }
                 />
                 <Text type="label" color="secondary" xstyle={styles.time}>
@@ -100,6 +101,11 @@ export function VersionList() {
             </li>
           ))}
         </ol>
+        {edits.shown !== undefined && (
+          <Text type="supporting">
+            Your next edit starts a fork here. The newer versions stay.
+          </Text>
+        )}
       </div>
   );
 }

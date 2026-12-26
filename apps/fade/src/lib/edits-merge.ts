@@ -1,5 +1,5 @@
 import type { PhotoEdits, Stamp, Version } from "./edits";
-import { commit, currentFork } from "./edits";
+import { commit, currentFork, open } from "./edits";
 
 /**
  * Puts together what was done to one photo in two places, such as this device
@@ -98,15 +98,10 @@ function settleForks(versions: Versions, forks: readonly Fork[]): Fork[] {
 export const isUntouched = ({ versions, forks }: PhotoEdits): boolean =>
   versions.length === 1 && forks.length === 1;
 
-const open = (edits: PhotoEdits, fork: Fork): PhotoEdits => ({
-  ...edits,
-  fork: fork.id,
-  draft: edits.versions.find(({ id }) => id === fork.head)!.stack,
-});
-
 /**
  * My edits, with theirs. I stay on my own line, which moves forward when they
- * went on from it. What is not a version yet becomes one first.
+ * went on from it, unless I am looking at an older version of it. What is not a
+ * version yet becomes one first.
  */
 export function mergeEdits(
   mine: PhotoEdits,
@@ -118,9 +113,9 @@ export function mergeEdits(
   if (isUntouched(theirs)) {
     const isTheirsFirst =
       isMineBlank && byAge(theirs.versions[0]!, saved.versions[0]!) < 0;
-    return isTheirsFirst ? open(theirs, currentFork(theirs)) : saved;
+    return isTheirsFirst ? open(theirs, theirs.fork) : saved;
   }
-  if (isMineBlank) return open(theirs, currentFork(theirs));
+  if (isMineBlank) return open(theirs, theirs.fork);
 
   const known = new Map(saved.versions.map((version) => [version.id, version]));
   const added = theirs.versions.filter(({ id }) => !known.has(id));
@@ -135,7 +130,9 @@ export function mergeEdits(
     settled.find((fork) => fork.id === id && continues(fork)) ??
     settled.find((fork) => fork.id.startsWith(`${id}~`) && continues(fork)) ??
     settled.find(continues)!;
-  return open({ ...saved, versions, forks: settled }, line);
+  const merged = open({ ...saved, versions, forks: settled }, line.id);
+  const { shown, draft } = saved;
+  return shown === undefined ? merged : { ...merged, shown, draft };
 }
 
 /** Whether both hold the same versions and forks, whichever is on screen. */

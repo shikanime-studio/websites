@@ -2,7 +2,16 @@ import type { Cause } from "effect";
 import type { Frame } from "../engine";
 import type { Drawing } from "./photo-engine";
 import { BrowserWorkerRunner } from "@effect/platform-browser";
-import { Context, Effect, Fiber, Layer, Queue, Stream } from "effect";
+import {
+  Context,
+  Deferred,
+  Effect,
+  Fiber,
+  Layer,
+  Queue,
+  Result,
+  Stream,
+} from "effect";
 import { RpcServer } from "effect/rpc";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -116,7 +125,9 @@ describe("photoEngine", () => {
           return yield* Fiber.join(fiber);
         }).pipe(Effect.scoped, Effect.provide(layer), Effect.runPromise);
 
-        const drawn = frames.map(({ bitmap }) => bitmap.width);
+        const drawn = frames.map(
+          (frame) => Result.getOrThrow(frame).bitmap.width,
+        );
         expect(drawn).toEqual(expected);
         const last = list.lastIndexOf("ask");
         if (last >= 0) expect(drawn.at(-1)).toBe(last);
@@ -126,27 +137,38 @@ describe("photoEngine", () => {
     );
   });
 
-  it("draws on after the GPU was lost, and gives up when it stays so", async () => {
+  it("draws on after the GPU was lost, and after a drawing that fails", async () => {
     await fc.assert(
-      fc.property(fc.nat(5), async (failures) => {
+      fc.property(fc.nat(7), async (failures) => {
         let left = failures;
         const lost = new DrawFailed({ message: "The device was lost" });
         const { layer } = fakeWorker(
           Effect.suspend(() => (left-- > 0 ? Effect.fail(lost) : Effect.void)),
         );
-        const result = await Effect.gen(function* () {
+        const first = Effect.runSync(Deferred.make<void>());
+        const [one, two] = await Effect.gen(function* () {
           const photo = yield* (yield* PhotoEngine).open(source);
           return yield* photo
-            .frames(Stream.make(drawing(9)))
-            .pipe(Stream.runCollect, Effect.result);
+            .frames(
+              // The next drawing comes once there is an answer to this one.
+              Stream.make(8, 9).pipe(
+                Stream.rechunk(1),
+                Stream.tap((at) =>
+                  at === 9 ? Deferred.await(first) : Effect.void,
+                ),
+                Stream.map(drawing),
+              ),
+            )
+            .pipe(
+              Stream.tap(() => Deferred.succeed(first, undefined)),
+              Stream.runCollect,
+            );
         }).pipe(Effect.scoped, Effect.provide(layer), Effect.runPromise);
-        expect(result).toMatchObject(
-          failures <= 3
-            ? { success: [{ bitmap: { width: 9 } }] }
-            : { failure: { _tag: "DrawFailed" } },
-        );
+        // Each drawing is tried four times.
+        expect(Result.isSuccess(one!)).toBe(failures < 4);
+        expect(Result.getOrThrow(two!).bitmap.width).toBe(9);
       }),
-      { numRuns: 6 },
+      { numRuns: 8 },
     );
   });
 

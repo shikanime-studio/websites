@@ -31,10 +31,10 @@ import {
   removeBranch,
   removeStep,
   replaceDraft,
-  restore,
   setModules,
   setParam,
   setSpots,
+  showVersion,
   splitOf,
   switchFork,
 } from "./edits";
@@ -139,7 +139,7 @@ export type DraftCommand = typeof DraftCommandSchema.Type;
 
 /** The commands that make or change versions, one at a time. */
 export const HistoryCommandSchema = Schema.TaggedUnion({
-  restore: { version: Schema.String },
+  showVersion: { version: Schema.String },
   fork: { version: Schema.String },
   switchFork: { fork: Schema.String },
   commit: {},
@@ -368,7 +368,7 @@ function refusalOf(edits: PhotoEdits, command: EditCommand): Refusal | null {
         ? new NotAllowed({ message: "A step cannot follow itself" })
         : null;
     }
-    case "restore":
+    case "showVersion":
     case "fork":
       return checkId("version", versions, command.version);
     case "switchFork":
@@ -417,8 +417,8 @@ function perform(
       return removeStep(edits, command.id);
     case "moveStep":
       return moveStep(edits, command.id, command.after);
-    case "restore":
-      return restore(edits, command.version, stamp);
+    case "showVersion":
+      return showVersion(edits, command.version, stamp);
     case "fork":
       return forkFrom(edits, command.version, stamp);
     case "switchFork":

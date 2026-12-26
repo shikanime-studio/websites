@@ -2,13 +2,13 @@ import type { FileItem } from "../lib/fs";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomSuspense, useAtomValue } from "@effect/atom-react";
-import { NoGpu } from "@shikanime-studio/images";
 import { NoPreview, PreviewDialog } from "@shikanime-studio/preview";
 import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useGallery } from "../hooks/useGallery";
 import { useModal } from "../hooks/useModal";
 import { cropAtom, cropRatioAtom } from "../lib/crop-atoms";
+import { reasonOf } from "../lib/draw-reason";
 import { editActionAtom, isCroppingAtom } from "../lib/edits-atoms";
 import { drawingAtom, thumbnailAtom } from "../lib/photo-atoms";
 import { CropFrame } from "./CropFrame";
@@ -22,10 +22,9 @@ export function PhotoViewer({ fileItem }: { fileItem: FileItem }) {
     onInitial: () => (
       <Spinner size="lg" shade="onMedia" aria-label="Loading image" />
     ),
-    onFailure: ({ cause }) => {
-      const hasGpu = !(Cause.squash(cause) instanceof NoGpu);
-      return <PlainPhoto fileItem={fileItem} hasGpu={hasGpu} />;
-    },
+    onFailure: ({ cause }) => (
+      <PlainPhoto fileItem={fileItem} reason={reasonOf(Cause.squash(cause))} />
+    ),
     onSuccess: ({ value }) => (
       <EditedPhoto fileItem={fileItem} bitmap={value.bitmap} />
     ),
@@ -93,11 +92,12 @@ const PlainLongEdge = 2048;
 
 interface PlainPhotoProps {
   fileItem: FileItem;
-  hasGpu: boolean;
+  /** Why there are no edits to see. */
+  reason: string;
 }
 
 /** Without a GPU, or on one that fails, the photo can still be looked at. */
-function PlainPhoto({ fileItem, hasGpu }: PlainPhotoProps) {
+function PlainPhoto({ fileItem, reason }: PlainPhotoProps) {
   const url = useAtomSuspense(thumbnailAtom(fileItem, PlainLongEdge)).value;
   if (!url) return <NoPreview type={fileItem.mimeType} />;
 
@@ -109,11 +109,7 @@ function PlainPhoto({ fileItem, hasGpu }: PlainPhotoProps) {
         className="min-h-0 max-w-full object-contain"
       />
       <figcaption>
-        <Text type="label">
-          {hasGpu
-            ? "Edits are not shown: the photo could not be drawn."
-            : "Edits are not shown: this browser has no WebGPU."}
-        </Text>
+        <Text type="label">Edits are not shown: {reason}</Text>
       </figcaption>
     </figure>
   );

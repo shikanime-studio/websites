@@ -205,15 +205,16 @@ describe("the other tools that edit", () => {
     await edit("edit_photo", { photo, base, commands: [expose(0.2)] });
 
     const back = await edit("restore_version", { photo, version: base });
-    expect(back.version.label).toBe('Restore "Exposure 0.10"');
-    const restored = editsOf(photo)!;
-    expect(history(restored)).toHaveLength(4);
+    expect(back.version).toEqual(first.version);
+    const shown = editsOf(photo)!;
+    // Nothing is added, and the newer version stays.
+    expect(history(shown)).toHaveLength(3);
 
     const fork = await edit("fork_photo", { photo, version: base });
     expect(fork.fork.name).toBe("Fork 1");
-    const main = restored.forks[0]!.id;
+    const main = shown.forks[0]!.id;
     const again = await edit("fork_photo", { photo, fork: main });
-    expect(again.version).toEqual(back.version);
+    expect(again.version.id).toBe(history(shown)[0]!.id);
     expect(currentFork(editsOf(photo)!).id).toBe(main);
 
     for (const wrong of [{}, { version: base, fork: main }, { fork: "x" }]) {

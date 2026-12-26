@@ -3,7 +3,8 @@ import type { OpenPhoto } from "@shikanime-studio/images/worker";
 import type { FileItem } from "./fs";
 import type { Place } from "./place";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
-import { Effect, Stream } from "effect";
+import { Effect, Result, Stream } from "effect";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { family, make } from "effect/reactivity/Atom";
 import { shownEditsAtom } from "./edits-atoms";
 import { photoKey } from "./edits-store";
@@ -68,11 +69,11 @@ export const openPhotoAtom = family((item: FileItem) =>
   ),
 );
 
-/**
- * A photo drawn with its edits, again after each of them. Fails when it cannot be drawn, such as without
- * WebGPU, or in a format the browser cannot decode.
- */
-export const drawingAtom = family((item: FileItem) =>
+const logFailure = (error: unknown) =>
+  Effect.logError("Could not draw the photo:", error);
+
+/** What came of each drawing. One that failed leaves the next a chance. */
+const drawnAtom = family((item: FileItem) =>
   engineRuntime.atom((get) =>
     Effect.gen(function* () {
       const { photo, key } = yield* get.result(openPhotoAtom(item));
@@ -87,18 +88,36 @@ export const drawingAtom = family((item: FileItem) =>
           options: { longEdge: windowLongEdge(), histogram: true, maskOf },
         })),
         frames,
-        Stream.map(
-          (frame): Drawing => ({
-            ...{ width, height, lens, ...frame },
-            export: photo.export,
+        Stream.tap(
+          Result.match({
+            onSuccess: () => Effect.void,
+            onFailure: logFailure,
           }),
         ),
+        Stream.map(
+          Result.map((frame): Drawing => ({
+            ...{ width, height, lens, ...frame },
+            export: photo.export,
+          })),
+        ),
       );
-    }).pipe(
-      Stream.unwrap,
-      Stream.tapError((error) =>
-        Effect.logError("Could not draw the photo:", error),
-      ),
+    }).pipe(Stream.unwrap, Stream.tapError(logFailure)),
+  ),
+);
+
+/**
+ * A photo drawn with its edits, again after each of them. Fails while it
+ * cannot be drawn, such as without WebGPU, or in a format the browser cannot
+ * decode.
+ */
+export const drawingAtom = family((item: FileItem) =>
+  make((get) =>
+    AsyncResult.flatMap(
+      get(drawnAtom(item)),
+      Result.match({
+        onSuccess: (drawing) => AsyncResult.success(drawing),
+        onFailure: (error) => AsyncResult.fail(error),
+      }),
     ),
   ),
 );

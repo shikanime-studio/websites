@@ -12,10 +12,12 @@ export interface AssistantRun {
 }
 
 /**
- * The latest edits of an assistant on this fork, unless the photo has been back
- * to how it was before them: then there is nothing left to undo.
+ * The latest edits of an assistant on this fork, unless an older version is on
+ * screen, or the photo has been back to how it was before them: then there is
+ * nothing left to undo.
  */
 export function latestRun(edits: PhotoEdits): AssistantRun | null {
+  if (edits.shown !== undefined) return null;
   const versions = history(edits);
   const last = versions.findIndex(({ author }) => author !== undefined);
   const author = versions[last]?.author;

@@ -36,7 +36,7 @@ import {
   photoOf,
 } from "./assistant-photos";
 import { drawnGraph, isSplit } from "./edit-graph";
-import { createEdits, globalLayer, history, systemStamp } from "./edits";
+import { createEdits, globalLayer, history, shownVersion, systemStamp } from "./edits";
 import { galleryActionAtom } from "./gallery-atoms";
 import { exifAtom, openPhotoAtom } from "./photo-atoms";
 import { plugins } from "./plugins";
@@ -219,6 +219,7 @@ const answers: Answers = {
             ? history(edits).map(({ id, label, createdAt, author }) => ({
                 ...{ id, label, by: author?.name ?? "the user" },
                 at: new Date(createdAt).toISOString(),
+                isShown: id === shownVersion(edits).id,
               }))
             : [],
         forks: forks.map(({ id, name, head }) => ({
