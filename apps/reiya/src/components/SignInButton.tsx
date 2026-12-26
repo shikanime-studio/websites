@@ -26,7 +26,7 @@ export function SignInButton({ size = "sm" }: { size?: "sm" | "md" | "lg" }) {
           });
       }}
       icon={
-        <span className="flex size-4 items-center justify-center rounded-[4px] border border-current text-[9px] font-black">
+        <span className="flex size-4 items-center justify-center border border-current text-[9px] font-black">
           S
         </span>
       }

@@ -104,10 +104,10 @@ function SearchResults({ query }: { query: string }) {
     <PageShell>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="font-display text-secondary text-2xl font-semibold tracking-tight sm:text-3xl">
+          <h1 className="font-display text-2xl font-extrabold sm:text-3xl">
             Results for “{query}”
           </h1>
-          <p className="text-secondary/70 text-sm">
+          <p className="text-secondary text-sm">
             {results.length === 0
               ? "Nothing matched."
               : `${String(results.length)} ${results.length === 1 ? "match" : "matches"} across merch, artists, characters and conventions.`}
@@ -146,11 +146,9 @@ function ExplorePage() {
           <div key={cat.id}>
             <button
               type="button"
-              className="flex items-center gap-2 rounded-full bg-body px-4 py-2 text-sm font-semibold whitespace-nowrap text-secondary shadow-sm transition hover:bg-surface"
+              className="border-border-strong bg-body hover:bg-surface flex items-center gap-2 border px-4 py-2 text-sm font-semibold whitespace-nowrap transition"
             >
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-surface text-xs text-secondary/80">
-                {cat.icon}
-              </span>
+              <span className="text-base leading-none">{cat.icon}</span>
               {cat.name}
             </button>
           </div>
@@ -158,7 +156,7 @@ function ExplorePage() {
         <div>
           <button
             type="button"
-            className="flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-sm font-semibold whitespace-nowrap text-secondary transition hover:bg-surface"
+            className="border-border-strong bg-body hover:bg-surface flex items-center gap-2 border px-4 py-2 text-sm font-semibold whitespace-nowrap transition"
           >
             All categories &rarr;
           </button>

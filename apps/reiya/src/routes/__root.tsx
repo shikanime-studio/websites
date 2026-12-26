@@ -1,3 +1,4 @@
+import { LinkProvider } from "@astryxdesign/core/Link";
 import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
 import { ToastViewport } from "@astryxdesign/core/Toast";
 import { RegistryProvider } from "@effect/atom-react";
@@ -11,6 +12,8 @@ import {
 import appCss from "../assets/global.css?url";
 import { Footer } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
+import { NotFound } from "../components/NotFound";
+import { RouterLink } from "../components/RouterLink";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -68,6 +71,7 @@ export const Route = createRootRoute({
     ],
   }),
   component: RootComponent,
+  notFoundComponent: NotFound,
   shellComponent: RootDocument,
 });
 
@@ -75,8 +79,10 @@ function RootComponent() {
   return (
     <RegistryProvider>
       <AstryxTheme theme={studioTheme} mode="system">
-        <ToastViewport position="bottomEnd" maxVisible={4} />
-        <RootLayout />
+        <LinkProvider component={RouterLink}>
+          <ToastViewport position="bottomEnd" maxVisible={4} />
+          <RootLayout />
+        </LinkProvider>
       </AstryxTheme>
     </RegistryProvider>
   );
