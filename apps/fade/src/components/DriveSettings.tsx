@@ -1,45 +1,89 @@
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Link } from "@astryxdesign/core/Link";
-import { useAtom } from "@effect/atom-react";
+import { useAtom, useAtomMount, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { TRANSFERT_SITE } from "../lib/config";
-import { connectDriveAtom, isDriveConnectedAtom } from "../lib/drive-atoms";
+import {
+  connectDriveAtom,
+  connectedDriveAtom,
+  disconnectDriveAtom,
+  googleReadyAtom,
+} from "../lib/drive-atoms";
+import { Drives } from "../lib/drives";
 
 /** Connecting uploads nothing: each folder is turned on by itself. */
 export function DriveSettings() {
-  const [isConnected, setIsConnected] = useAtom(isDriveConnectedAtom);
-  const [connecting, connect] = useAtom(connectDriveAtom);
+  const connected = useAtomValue(connectedDriveAtom);
+  const disconnect = useAtomSet(disconnectDriveAtom);
 
+  if (!connected) return <ChooseDrive />;
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <p className="text-secondary text-xs opacity-80">
+        {`${Drives[connected].name} is connected. Under Drive in the Library, sync a folder or open one from the drive.`}
+      </p>
+      <Button
+        label="Disconnect drive"
+        onClick={() => disconnect()}
+        size="sm"
+        variant="secondary"
+      />
+    </div>
+  );
+}
+
+function ChooseDrive() {
+  useAtomMount(googleReadyAtom);
+  const [connecting, connect] = useAtom(connectDriveAtom);
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-secondary text-xs opacity-80">
-          {isConnected
-            ? "Your drive is connected. Under Drive in the Library, sync a folder or open one from the drive."
-            : "Keep photos and edits in your Transfert drive, to go on with them on another device."}
-        </p>
+      <p className="text-secondary text-xs opacity-80">
+        Keep photos and edits in a drive, to go on with them on another device.
+        In Google Drive, Fade sees only the files it puts there.
+      </p>
+      <div className="flex flex-wrap gap-2">
         <Button
-          isLoading={connecting.waiting}
-          label={isConnected ? "Disconnect drive" : "Connect drive"}
-          onClick={() => (isConnected ? setIsConnected(false) : connect())}
+          isDisabled={connecting.waiting}
+          label="Connect Google Drive"
+          onClick={() => connect("google")}
+          size="sm"
+          variant="secondary"
+        />
+        <Button
+          isDisabled={connecting.waiting}
+          label="Connect Transfert"
+          onClick={() => connect("studio")}
           size="sm"
           variant="secondary"
         />
       </div>
-      {!isConnected &&
-        !connecting.waiting &&
-        AsyncResult.isFailure(connecting) && (
-          <Banner
-            description={
-              <Link href={`${TRANSFERT_SITE}/drive`} isExternalLink>
-                Open Transfert to sign in
-              </Link>
-            }
-            status="warning"
-            title="Fade could not open a drive. You may be signed out of Transfert, or have no drive."
-          />
-        )}
+      {!connecting.waiting && AsyncResult.isFailure(connecting) && (
+        <ConnectFailed cause={connecting.cause} />
+      )}
     </div>
+  );
+}
+
+function ConnectFailed({ cause }: { cause: Cause.Cause<unknown> }) {
+  const { _tag } = Cause.squash(cause) as { readonly _tag?: string };
+  if (_tag === "GoogleRefused") {
+    return (
+      <Banner
+        status="warning"
+        title="Google Drive was not connected. Allow its window, and say yes to the files that Fade makes."
+      />
+    );
+  }
+  return (
+    <Banner
+      description={
+        <Link href={Drives.studio.page} isExternalLink>
+          Open Transfert to sign in
+        </Link>
+      }
+      status="warning"
+      title="Fade could not open a drive. You may be signed out of Transfert, or have no drive."
+    />
   );
 }

@@ -151,11 +151,13 @@ With a [drive](#sync-with-your-drive), **Save to drive** puts it in a folder
 
 ## Sync with your drive
 
-This is for people who have a drive in [Transfert](../transfert/index.md).
+A drive is your Google Drive, or one in [Transfert](../transfert/index.md) for
+the few who have one. Fade works with one of them at a time.
 
-1. Sign in to Transfert in the same browser.
-2. In Fade, open **Settings** and press **Connect drive**. This uploads nothing.
-3. Open a folder, and turn on **Sync this folder** under **Drive** in the
+1. In Fade, open **Settings**. Press **Connect Google Drive**, and say yes in the
+   window that Google opens. For the other one, sign in to Transfert first and
+   press **Connect Transfert**. This uploads nothing.
+2. Open a folder, and turn on **Sync this folder** under **Drive** in the
    **Library** workspace.
 
 Its photos then go to `Fade/<folder>` in the drive, with the edits of each in a
@@ -170,6 +172,14 @@ too: edits go both ways, within about half a minute.
   Fade says so.
 - It works while Fade is open. Photos added to the folder are sent the next time
   you open it.
+
+### With Google Drive
+
+- Fade sees only the files that it put there itself, and none of your others.
+- Google lets Fade in for about an hour. Press **Connect again** after that, and
+  on each visit. Edits you make in the meantime stay on this device, and are
+  sent once you are connected.
+- The key to your drive stays in this tab. The studio never gets it.
 
 ### Open a folder of the drive
 

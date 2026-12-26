@@ -59,7 +59,7 @@ flowchart LR
 | `packages/images`   | reads, edits and draws photos                                 | Fade                              |
 | `packages/preview`  | shows files of any kind                                       | Fade, Transfert                   |
 | `packages/flags`    | turns a feature on or off without a new deployment            | Hikari, Sorties                   |
-| `packages/vfs`      | one way to files: folders, browser storage, the drive         | Transfert                         |
+| `packages/vfs`      | one way to files: folders, browser storage, drives            | Transfert                         |
 | `packages/fade-mcp` | lets an assistant look at the photos open in Fade             | Fade                              |
 
 The apps with a server are put together the same way, with TanStack Start:

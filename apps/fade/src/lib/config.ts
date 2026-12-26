@@ -20,6 +20,11 @@ export const TRANSFERT_SITE =
     ? "http://localhost:5173"
     : "https://transfert.shikanime.studio");
 
+/** The studio's client of Google, which Accounts signs people in with. */
+export const GOOGLE_CLIENT_ID =
+  import.meta.env.VITE_PUBLIC_GOOGLE_CLIENT_ID ??
+  "822479462122-o330keuviu3urhc4mvfq7k64oo9doser.apps.googleusercontent.com";
+
 export const CALLBACK_PATH = "/api/studio/callback";
 
 export const SESSION_COOKIE = "fade_studio";
