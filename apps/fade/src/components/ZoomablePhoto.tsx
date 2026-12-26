@@ -283,7 +283,7 @@ export function ZoomablePhoto({
         ) : (
           <PhotoCanvas
             bitmap={bitmap}
-            label={fileItem.handle.name}
+            label={fileItem.name}
             className="animate-fade-in max-h-full max-w-full object-contain"
           />
         )}
@@ -326,7 +326,7 @@ function CloseUp({
     >
       <PhotoCanvas
         bitmap={bitmap}
-        label={fileItem.handle.name}
+        label={fileItem.name}
         className="h-full w-full max-w-none"
       />
       {sharp && across && down && (

@@ -59,7 +59,8 @@ The editor works without the two secrets. Only signing in needs them.
 | `src/lib/graph-layout.ts`  | where the steps and wires of the graph are drawn    |
 | `src/lib/workspaces.ts`    | the workspaces, and which modules are in each       |
 | `src/lib/plugins.ts`       | the rendering modules, in the order they run        |
-| `src/lib/fs.ts`            | opening a folder and grouping its files             |
+| `src/lib/place.ts`         | where the open photos are, and adding copies        |
+| `src/lib/fs.ts`            | the pickers, and listing and grouping the files     |
 | `src/lib/folder-store.ts`  | the last folder, and asking to read it again        |
 | `src/lib/assistant.ts`     | what an assistant is answered                       |
 | `src/lib/assistant-atoms.ts` | connecting to the assistant's program             |
@@ -75,7 +76,8 @@ The editor works without the two secrets. Only signing in needs them.
 | ------------------------ | -------------- | ---------------------------------- |
 | `fade-edits`             | IndexedDB      | versions and forks of each photo   |
 | `fade-edits:<photo>`     | `localStorage` | an edit on its way to IndexedDB    |
-| `fade-folder`            | IndexedDB      | a handle on the last folder        |
+| `fade-folder`            | IndexedDB      | a handle on the last folder, or `browser` |
+| `photos`                 | private file storage | copies, where folders can't be opened |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
 | `fade-settings`          | `localStorage` | theme, and which panels and sections are open |
 | `fade-keymaps`           | `localStorage` | keys that differ from the defaults |

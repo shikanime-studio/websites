@@ -21,9 +21,10 @@ import { AloneContext } from "../lib/alone-context";
 import { editedSizeAtom } from "../lib/crop-atoms";
 import { exifAtom, fileAtom } from "../lib/photo-atoms";
 import { CollapsibleSection } from "./CollapsibleSection";
+import { RemovePhoto } from "./RemovePhoto";
 
 export function GeneralSection({ fileItem }: { fileItem: FileItem }) {
-  const { handle } = fileItem;
+  const { name } = fileItem;
   const file = useAtomSuspense(fileAtom(fileItem)).value;
   const size = useAtomValue(editedSizeAtom);
 
@@ -37,8 +38,8 @@ export function GeneralSection({ fileItem }: { fileItem: FileItem }) {
     >
       <MetadataList>
         <MetadataListItem label="Filename">
-          <span className="text-sm font-medium break-all" title={handle.name}>
-            {handle.name}
+          <span className="text-sm font-medium break-all" title={name}>
+            {name}
           </span>
         </MetadataListItem>
 
@@ -54,6 +55,7 @@ export function GeneralSection({ fileItem }: { fileItem: FileItem }) {
           <span className="text-sm font-medium">{formatBytes(file.size)}</span>
         </MetadataListItem>
       </MetadataList>
+      <RemovePhoto fileItem={fileItem} />
     </CollapsibleSection>
   );
 }
@@ -146,11 +148,11 @@ export function GroupedFilesSection({ fileItem }: { fileItem: FileItem }) {
       <div className="flex flex-col gap-2">
         {sidecars.map((sidecarItem) => (
           <div
-            key={sidecarItem.handle.name}
+            key={sidecarItem.name}
             className="flex items-center gap-2 text-sm opacity-70"
           >
-            <FileIcon type={mediaTypeOf(sidecarItem.handle.name, sidecarItem.mimeType)} className="h-4 w-4" />
-            <span className="truncate">{sidecarItem.handle.name}</span>
+            <FileIcon type={mediaTypeOf(sidecarItem.name, sidecarItem.mimeType)} className="h-4 w-4" />
+            <span className="truncate">{sidecarItem.name}</span>
           </div>
         ))}
       </div>

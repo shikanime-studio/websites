@@ -53,7 +53,7 @@ export function PhotoGrid() {
                 .slice(index * Columns, (index + 1) * Columns)
                 .map((fileItem, i) => (
                   <GridPhoto
-                    key={fileItem.handle.name}
+                    key={fileItem.name}
                     fileItem={fileItem}
                     isSelected={index * Columns + i === selectedIndex}
                     onSelect={() => selectFile(index * Columns + i)}
@@ -78,7 +78,7 @@ function GridPhoto({
   return (
     <button
       type="button"
-      aria-label={`Select ${fileItem.handle.name}`}
+      aria-label={`Select ${fileItem.name}`}
       aria-current={isSelected}
       className={`bg-card aspect-square overflow-hidden border-2 p-0 ${
         isSelected ? "border-accent-bg" : "border-transparent"

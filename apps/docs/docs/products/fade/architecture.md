@@ -20,11 +20,11 @@ flowchart LR
     CODEC[Codec: JPEG, TIFF, RAF]
     ENGINE[Render engine: TypeGPU]
   end
-  FOLDER[(Folder on disk)]
+  PLACE[(Folder, or copies in the browser)]
   IDB[(IndexedDB)]
   UI -->|action| ATOMS --> EDITS
   EDITS -->|versions| IDB
-  FOLDER -->|file, by reference| ATOMS
+  PLACE -->|file, through packages/vfs| ATOMS
   ATOMS -->|overlays| RPC
   RPC --> CODEC --> ENGINE
   ENGINE -->|frame, moved| UI
@@ -157,6 +157,12 @@ and picture in a cookie that the Worker signs.
 - **Photos stay on the computer**, so there is nothing to upload, pay for or
   leak. The exception is an assistant that the user connects: it gets previews,
   and its maker sees them.
+- **Fade does not know where a photo is.** It reads a `Place` through the `Vfs`
+  service of `packages/vfs`: a folder that the user picked, or the browser's own
+  storage where folders can't be opened. Another place, such as a drive, is
+  another `Vfs`.
+- **Only copies can be removed.** Fade deletes nothing in a folder that the user
+  picked.
 - **The original is not changed.** A browser can't change part of a file that
   the user picked: it rewrites the whole file. `packages/images` can edit a
   private copy and save it back, but no screen of Fade uses that yet.

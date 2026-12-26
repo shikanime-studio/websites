@@ -13,7 +13,7 @@ export function Thumbnail({ fileItem }: { fileItem: FileItem }) {
   return url && fileItem.mimeType?.startsWith("image/") ? (
     <Image
       src={url}
-      alt={fileItem.handle.name}
+      alt={fileItem.name}
       className="h-full w-full object-cover"
       layout="constrained"
       width={80}
@@ -22,7 +22,7 @@ export function Thumbnail({ fileItem }: { fileItem: FileItem }) {
     />
   ) : (
     <div className="flex h-full w-full items-center justify-center">
-      <FileIcon type={mediaTypeOf(fileItem.handle.name, fileItem.mimeType)} className="h-8 w-8 opacity-50" />
+      <FileIcon type={mediaTypeOf(fileItem.name, fileItem.mimeType)} className="h-8 w-8 opacity-50" />
     </div>
   );
 }

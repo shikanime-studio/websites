@@ -1,11 +1,12 @@
+import type { FnContext } from "effect/reactivity/Atom";
 import type { FileItem } from "./fs";
 import type { Drawing } from "./photo-atoms";
 import { Effect } from "effect";
 import { getOrElse, isSuccess } from "effect/reactivity/AsyncResult";
-import { make, writable } from "effect/reactivity/Atom";
+import { fn, make, writable } from "effect/reactivity/Atom";
 import { drawingAtom, galleryAtom } from "./photo-atoms";
 import {
-  directoryHandleAtom,
+  openPlaceAtom,
   rememberedFolderAtom,
   selectedNameAtom,
 } from "./ui-atoms";
@@ -23,7 +24,7 @@ export const indexOfName = (
 ): number =>
   Math.max(
     0,
-    files.findIndex(({ handle }) => handle.name === name),
+    files.findIndex((file) => file.name === name),
   );
 
 /** The nearest index that points at one of `count` items. */
@@ -35,8 +36,8 @@ const clampIndex = (index: number, count: number): number =>
  * scan settles there is nothing to show yet, so it answers with no files.
  */
 export const galleryFilesAtom = make((get) => {
-  const handle = get(directoryHandleAtom);
-  const result = get(galleryAtom(handle));
+  const place = get(openPlaceAtom);
+  const result = get(galleryAtom(place));
   return isSuccess(result) ? result.value : [];
 });
 
@@ -49,8 +50,8 @@ export const galleryFilesAtom = make((get) => {
 export const galleryViewAtom = make((get) =>
   Effect.gen(function* () {
     yield* get.result(rememberedFolderAtom);
-    const handle = get(directoryHandleAtom);
-    const files = yield* get.result(galleryAtom(handle));
+    const place = get(openPlaceAtom);
+    const files = yield* get.result(galleryAtom(place));
     const selectedIndex = indexOfName(files, get(selectedNameAtom));
     return {
       files,
@@ -91,6 +92,22 @@ export const galleryActionAtom = writable(
           ? current + 1
           : current - 1;
     const file = files[clampIndex(target, files.length)];
-    if (file) ctx.set(selectedNameAtom, file.handle.name);
+    if (file) ctx.set(selectedNameAtom, file.name);
   },
+);
+
+/** Takes a photo out of a place of Fade's own, with the files beside it. */
+export const removePhotoAtom = fn(
+  Effect.fnUntraced(function* (photo: FileItem, get: FnContext) {
+    const place = get(openPlaceAtom);
+    if (!place?.isOwn) return;
+    const files = get(galleryFilesAtom);
+    const index = indexOfName(files, photo.name);
+    const next = files[index + 1] ?? files[index - 1];
+    yield* Effect.forEach([photo, ...photo.sidecars], ({ id }) =>
+      place.vfs.remove(id),
+    );
+    get.set(selectedNameAtom, next?.name ?? null);
+    get.refresh(galleryAtom(place));
+  }),
 );

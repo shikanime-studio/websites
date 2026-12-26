@@ -1,10 +1,9 @@
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioHeader } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
-import { AlertTriangle, FolderOpen, History, Settings } from "lucide-react";
+import { FolderOpen, History, ImagePlus, Settings } from "lucide-react";
 import { siGithub } from "simple-icons";
 import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
@@ -84,26 +83,22 @@ function ToolBarActions({
   const hasEdits = useAtomValue(activeEditsAtom) !== null;
   const isPhone = useIsPhone();
   const { shown } = usePanels();
-  const { select, isSupported } = useDirectory();
+  const { select, canOpenFolders } = useDirectory();
   const isWide = useIsWide();
 
   return (
     <div className="flex items-center gap-2">
-      {!isSupported && (
-        <Tooltip content="Browser support is limited" placement="below">
-          <IconButton
-            icon={<AlertTriangle className="text-warning h-5 w-5" />}
-            label="Warning"
-            size="sm"
-            variant="ghost"
-          />
-        </Tooltip>
-      )}
       <AssistantButton onClick={onSettingsClick} />
       <Button
-        icon={<FolderOpen className="h-4 w-4" />}
+        icon={
+          canOpenFolders ? (
+            <FolderOpen className="h-4 w-4" />
+          ) : (
+            <ImagePlus className="h-4 w-4" />
+          )
+        }
         isIconOnly={!isWide}
-        label="Open Folder"
+        label={canOpenFolders ? "Open Folder" : "Add photos"}
         onClick={() => {
           void select();
         }}

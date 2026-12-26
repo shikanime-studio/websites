@@ -116,7 +116,7 @@ function FilmstripContent({
         const start = index * itemSize;
 
         return (
-          <Activity mode={mode} key={fileItem.handle.name}>
+          <Activity mode={mode} key={fileItem.name}>
             <FilmstripItem
               fileItem={fileItem}
               isSelected={index === selectedIndex}
@@ -169,13 +169,13 @@ function FilmstripItemSkeleton({
   onClick,
   style,
 }: FilmstripItemProps) {
-  const { handle } = fileItem;
+  const { name } = fileItem;
   return (
     <button
       className={itemClass(isSelected, isChosen)}
       style={style}
       onClick={onClick}
-      aria-label={`Select ${handle.name}`}
+      aria-label={`Select ${name}`}
       aria-current={isSelected ? "true" : "false"}
       aria-pressed={isChosen}
     >
@@ -193,14 +193,14 @@ function FilmstripItemContent({
   onClick,
   style,
 }: FilmstripItemProps) {
-  const { handle } = fileItem;
+  const { name } = fileItem;
 
   return (
     <button
       className={itemClass(isSelected, isChosen)}
       style={style}
       onClick={onClick}
-      aria-label={`Select ${handle.name}`}
+      aria-label={`Select ${name}`}
       aria-current={isSelected ? "true" : "false"}
       aria-pressed={isChosen}
     >

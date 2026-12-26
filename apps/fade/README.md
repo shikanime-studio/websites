@@ -27,7 +27,8 @@ pnpm test       # Vitest
 pnpm test:e2e   # Playwright
 ```
 
-It needs a browser with WebGPU that can open folders, such as Chrome or Edge.
+It needs a browser with WebGPU. Where folders can't be opened, as in Safari and
+Firefox, it keeps copies of the photos you choose.
 Nothing has to be set up, except for signing in.
 
 ## Documentation
@@ -39,5 +40,7 @@ Nothing has to be set up, except for signing in.
   edit model, drawing
 - [`packages/images`](../../packages/images/README.md): reading and drawing
   photos
+- [`packages/vfs`](../../packages/vfs/README.md): reading files, wherever they
+  are
 - [`packages/fade-mcp`](../../packages/fade-mcp/README.md): the program that
   connects an assistant
