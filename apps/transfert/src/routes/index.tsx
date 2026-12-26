@@ -1,4 +1,5 @@
 import { Badge } from "@astryxdesign/core/Badge";
+import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
 import { createFileRoute } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
@@ -126,15 +127,14 @@ function SignedInArea({ email }: { email: string }) {
                     {`${String(row.downloads)} downloads`}
                   </span>
                 )}
-                <button
-                  aria-label={`Revoke ${row.filename}`}
-                  className="text-secondary hover:text-error"
+                <IconButton
+                  icon={<Trash2 className="h-4 w-4" />}
+                  label={`Revoke ${row.filename}`}
                   onClick={() => revoke(row.id)}
-                  title="Revoke link"
-                  type="button"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                  size="sm"
+                  tooltip="Revoke link"
+                  variant="ghost"
+                />
               </span>
             </div>
           ))}
