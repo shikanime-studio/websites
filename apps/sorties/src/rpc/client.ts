@@ -1,15 +1,32 @@
 import type { Locale } from "../schema";
+import { createIsomorphicFn } from "@tanstack/react-start";
 import { Effect, Layer } from "effect";
-import { layer as FetchHttpClientLayer } from "effect/http/FetchHttpClient";
+import {
+  Fetch,
+  layer as FetchHttpClientLayer,
+} from "effect/http/FetchHttpClient";
 import { Service as AtomRpcService } from "effect/reactivity/AtomRpc";
 import { RpcClient, RpcSerialization } from "effect/rpc";
-import { SITE } from "../lib/config";
 import { ApiError, group } from "./contract";
 
-const rpcUrl = typeof window === "undefined" ? `${SITE}/rpc` : "/rpc";
+/** On the server nothing goes over the network, so that address leads nowhere. */
+const rpcUrl =
+  typeof window === "undefined" ? "http://server.invalid/rpc" : "/rpc";
+
+/**
+ * A deployed Worker can't reach itself through its own address, so on the
+ * server a loader's call goes straight to the handlers.
+ */
+const rpcFetch = createIsomorphicFn()
+  .server((): typeof fetch => async (input, init) => {
+    const { handleRpc } = await import("./server");
+    return handleRpc(new Request(input, init));
+  })
+  .client((): typeof fetch => (input, init) => fetch(input, init));
 
 const protocol = RpcClient.layerProtocolHttp({ url: rpcUrl }).pipe(
   Layer.provideMerge(FetchHttpClientLayer),
+  Layer.provideMerge(Layer.sync(Fetch, rpcFetch)),
   Layer.provideMerge(RpcSerialization.layerJson),
 );
 
