@@ -1,0 +1,27 @@
+{
+  "name": "@shikanime-studio/vfs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./drive": "./src/drive/index.ts",
+    "./laws-fixture": "./src/laws-fixture.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "catalog:lint",
+    "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
+    "typescript": "catalog:types",
+    "vitest": "catalog:test"
+  }
+}

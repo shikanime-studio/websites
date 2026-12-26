@@ -1,0 +1,545 @@
+import type {
+  Entry,
+  FileEntry,
+  FolderEntry,
+} from "@shikanime-studio/vfs";
+import type { Upload } from "@shikanime-studio/vfs/drive";
+import type { SQL } from "drizzle-orm";
+import type { DrizzleD1Database } from "drizzle-orm/d1";
+import type { Schema } from "../schema";
+import {
+  BadName,
+  Changed,
+  Full,
+  isName,
+  NameTaken,
+  NotFound,
+  Unavailable,
+  WrongSize,
+} from "@shikanime-studio/vfs";
+import {
+  partCount,
+  partLength,
+  PartSize,
+  Root,
+} from "@shikanime-studio/vfs/drive";
+import { and, asc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
+import { Effect, Stream } from "effect";
+import { driveEntries, driveParts, driveUploads } from "../schema";
+
+/**
+ * The files of the studio's drive: names in D1, contents in R2.
+ *
+ * Each contents has a name of its own in R2 and is never written again. A file
+ * points at one, and a write makes it point at another, in a single statement.
+ * Every statement names the owner, so that no id reaches someone else's file.
+ */
+
+/** How long a deleted file can still be had back. */
+export const TRASH_DAYS = 30;
+/** After this an upload was given up. */
+const UPLOAD_DAYS = 2;
+const Day = 24 * 60 * 60 * 1000;
+/** R2 deletes at most 1000 at once. */
+const PurgeLimit = 500;
+
+export interface DriveFiles {
+  readonly db: DrizzleD1Database<Schema>;
+  readonly bucket: R2Bucket;
+}
+
+/** Which bytes of a file, as a request says it. */
+interface Asked {
+  readonly offset?: number | undefined;
+  readonly length?: number | undefined;
+}
+
+type Row = typeof driveEntries.$inferSelect;
+type UploadRow = typeof driveUploads.$inferSelect;
+
+const objectKey = (revision: string): string => `drive/${revision}`;
+
+const toEntry = ({ id, name, kind, size, modifiedAt, revision }: Row): Entry =>
+  kind === "folder"
+    ? { kind, id, name }
+    : { kind, id, name, size, modifiedAt, revision };
+
+const rootEntry: FolderEntry = { kind: "folder", id: Root, name: "" };
+
+const attempt = <A>(run: () => Promise<A>) =>
+  Effect.tryPromise({
+    try: run,
+    catch: (cause) => new Unavailable({ message: String(cause) }),
+  }).pipe(
+    // What broke is for the log, not for whoever asks.
+    Effect.tapError(({ message }) => Effect.logError("The drive:", message)),
+    Effect.mapError(
+      () => new Unavailable({ message: "The drive did not answer." }),
+    ),
+  );
+
+/** Whether D1 refused a second entry of the same name in a folder. */
+function isTaken(cause: unknown): boolean {
+  for (let error = cause; error instanceof Error; error = error.cause) {
+    if (error.message.includes("UNIQUE constraint failed")) return true;
+  }
+  return false;
+}
+
+/** A statement that puts a name in a folder, which may have it already. */
+const attemptNamed = <A>(name: string, run: () => Promise<A>) =>
+  Effect.suspend(() => {
+    let taken = false;
+    return attempt(() =>
+      run().catch((cause: unknown) => {
+        taken = isTaken(cause);
+        if (taken) return null;
+        throw cause;
+      }),
+    ).pipe(
+      Effect.flatMap((done) =>
+        done === null
+          ? Effect.fail(new NameTaken({ name }))
+          : Effect.succeed(done),
+      ),
+    );
+  });
+
+export function makeDriveStore(
+  { db, bucket }: DriveFiles,
+  owner: { readonly id: string; readonly quota: number },
+) {
+  const mine = (id: string): SQL =>
+    and(
+      eq(driveEntries.userId, owner.id),
+      eq(driveEntries.id, id),
+      isNull(driveEntries.deletedAt),
+    )!;
+  /** Inside a statement, so that the folder can't go in the meantime. */
+  const isFolder = (id: string | SQL): SQL =>
+    sql`(${id} = ${Root} or exists (
+      select 1 from ${driveEntries} as parent where parent.id = ${id}
+      and parent.user_id = ${owner.id} and parent.kind = 'folder'
+      and parent.deleted_at is null))`;
+
+  const find = Effect.fnUntraced(function* (id: string) {
+    const [row] = yield* attempt(() =>
+      db.select().from(driveEntries).where(mine(id)).limit(1),
+    );
+    return row ?? (yield* new NotFound({ id }));
+  });
+  const findFile = Effect.fnUntraced(function* (id: string) {
+    const row = yield* find(id);
+    return row.kind === "file" ? row : yield* new NotFound({ id });
+  });
+  const checkFolder = Effect.fnUntraced(function* (id: string) {
+    if (id === Root) return;
+    const { kind } = yield* find(id);
+    if (kind !== "folder") return yield* new NotFound({ id });
+  });
+  const checkFree = Effect.fnUntraced(function* (folder: string, name: string) {
+    if (!isName(name)) return yield* new BadName({ name });
+    yield* checkFolder(folder);
+    const [taken] = yield* attempt(() =>
+      db
+        .select({ id: driveEntries.id })
+        .from(driveEntries)
+        .where(
+          and(
+            eq(driveEntries.userId, owner.id),
+            eq(driveEntries.folder, folder),
+            eq(driveEntries.name, name),
+            isNull(driveEntries.deletedAt),
+          ),
+        )
+        .limit(1),
+    );
+    if (taken) return yield* new NameTaken({ name });
+  });
+
+  /** What is deleted counts until it is gone, and so does what is coming. */
+  const usedSql = sql<number>`(
+    (select coalesce(sum(size), 0) from ${driveEntries}
+      where user_id = ${owner.id})
+    + (select coalesce(sum(size), 0) from ${driveUploads}
+      where user_id = ${owner.id}))`;
+
+  const findUpload = Effect.fnUntraced(function* (id: string) {
+    const [row] = yield* attempt(() =>
+      db
+        .select()
+        .from(driveUploads)
+        .where(and(eq(driveUploads.id, id), eq(driveUploads.userId, owner.id)))
+        .limit(1),
+    );
+    return row ?? (yield* new NotFound({ id }));
+  });
+
+  /** Forget uploads that did not become a file, and then their contents. */
+  const abandon = Effect.fnUntraced(function* (which: SQL) {
+    const gone = yield* attempt(() =>
+      db
+        .delete(driveUploads)
+        .where(and(eq(driveUploads.userId, owner.id), which))
+        .returning(),
+    );
+    yield* Effect.forEach(gone, ({ id, multipart }) =>
+      attempt(async () => {
+        const key = objectKey(id);
+        if (multipart) {
+          await bucket
+            .resumeMultipartUpload(key, multipart)
+            .abort()
+            // It was finished, or R2 forgot it.
+            .catch(() => {});
+        }
+        await bucket.delete(key);
+      }),
+    );
+  });
+
+  /**
+   * Contents that arrived after their upload was given up. Without the upload
+   * no file can come to point at them any more.
+   */
+  const forget = (id: string) =>
+    Effect.gen(function* () {
+      const { needed } = yield* attempt(() =>
+        db.get<{ needed: number }>(sql`select
+          exists (select 1 from ${driveUploads} where id = ${id})
+          or exists (select 1 from ${driveEntries} where revision = ${id})
+          as needed`),
+      );
+      if (!needed) yield* attempt(() => bucket.delete(objectKey(id)));
+    }).pipe(Effect.ignore);
+
+  /** What was deleted long ago, and uploads that were given up. */
+  const purge = Effect.gen(function* () {
+    const now = Date.now();
+    yield* abandon(lt(driveUploads.createdAt, now - UPLOAD_DAYS * Day));
+    const old = yield* attempt(() =>
+      db
+        .select({ id: driveEntries.id, revision: driveEntries.revision })
+        .from(driveEntries)
+        .where(
+          and(
+            eq(driveEntries.userId, owner.id),
+            lt(driveEntries.deletedAt, now - TRASH_DAYS * Day),
+          ),
+        )
+        .limit(PurgeLimit),
+    );
+    if (old.length === 0) return;
+    // Contents first: a row that stays behind is found again the next time.
+    const keys = old.flatMap(({ revision }) =>
+      revision ? [objectKey(revision)] : [],
+    );
+    yield* attempt(() => bucket.delete(keys));
+    // D1 takes 100 values in a statement.
+    for (let at = 0; at < old.length; at += 90) {
+      const ids = old.slice(at, at + 90).map(({ id }) => id);
+      yield* attempt(() =>
+        db
+          .delete(driveEntries)
+          .where(
+            and(
+              eq(driveEntries.userId, owner.id),
+              inArray(driveEntries.id, ids),
+            ),
+          ),
+      );
+    }
+  });
+
+  /** Put the contents together, once every part is there. */
+  const assemble = Effect.fnUntraced(function* (upload: UploadRow) {
+    const { id, size, multipart } = upload;
+    const key = objectKey(id);
+    const parts = yield* attempt(() =>
+      db
+        .select()
+        .from(driveParts)
+        .where(eq(driveParts.upload, id))
+        .orderBy(asc(driveParts.part)),
+    );
+    if (parts.length !== partCount(size)) {
+      const actual = parts.reduce(
+        (sum, { part }) => sum + partLength(size, part),
+        0,
+      );
+      return yield* new WrongSize({ expected: size, actual });
+    }
+    if (size === 0) {
+      yield* attempt(() => bucket.put(key, new Uint8Array()));
+    } else if (multipart) {
+      const all = parts.map(({ part, etag }) => ({
+        partNumber: part + 1,
+        etag,
+      }));
+      yield* attempt(async () => {
+        const upload = bucket.resumeMultipartUpload(key, multipart);
+        await upload.complete(all).catch(async (cause: unknown) => {
+          // An earlier try may have got this far.
+          if ((await bucket.head(key))?.size !== size) throw cause;
+        });
+      });
+    }
+  });
+
+  /** Once the file points at the upload, there is nothing left to forget. */
+  const settled = (id: string) =>
+    db.delete(driveUploads).where(
+      and(
+        eq(driveUploads.id, id),
+        sql`exists (select 1 from ${driveEntries}
+          where ${driveEntries.revision} = ${id})`,
+      ),
+    );
+
+  const asNew = Effect.fnUntraced(function* (upload: UploadRow) {
+    const { id, folder, name, size } = upload;
+    const [made] = yield* attemptNamed(name, () =>
+      db.batch([
+        // Every column, in the order of the schema.
+        db.insert(driveEntries).select(sql`select
+            ${id}, ${owner.id}, ${folder}, ${name}, 'file', ${size},
+            ${id}, ${Date.now()}, null
+          where ${isFolder(folder)} and exists (
+            select 1 from ${driveUploads} where ${driveUploads.id} = ${id})`),
+        settled(id),
+      ]),
+    );
+    if (made.meta.changes === 0) {
+      return yield* new NotFound({ id: folder });
+    }
+    return yield* findFile(id);
+  });
+
+  const asReplacement = Effect.fnUntraced(function* (
+    upload: UploadRow,
+    entry: string,
+  ) {
+    const { id, over, size } = upload;
+    for (;;) {
+      const old = yield* findFile(entry);
+      if (over !== null && over !== old.revision) {
+        return yield* new Changed({ id: entry });
+      }
+      const [changed] = yield* attempt(() =>
+        db.batch([
+          db
+            .update(driveEntries)
+            .set({ revision: id, size, modifiedAt: Date.now() })
+            .where(
+              and(
+                mine(entry),
+                eq(driveEntries.revision, old.revision),
+                sql`exists (select 1 from ${driveUploads}
+                  where ${driveUploads.id} = ${id})`,
+              ),
+            ),
+          settled(id),
+        ]),
+      );
+      if (changed.meta.changes > 0) {
+        // The file is already written, so this may fail.
+        yield* Effect.ignore(
+          attempt(() => bucket.delete(objectKey(old.revision))),
+        );
+        return yield* findFile(entry);
+      }
+      // Someone else was faster, or the upload is gone.
+      yield* findUpload(id);
+    }
+  });
+
+  return {
+    usage: Effect.map(
+      attempt(() => db.get<{ used: number }>(sql`select ${usedSql} as used`)),
+      ({ used }) => ({ used, quota: owner.quota }),
+    ),
+
+    list: Effect.fnUntraced(function* (id: string) {
+      yield* checkFolder(id);
+      const rows = yield* attempt(() =>
+        db
+          .select()
+          .from(driveEntries)
+          .where(
+            and(
+              eq(driveEntries.userId, owner.id),
+              eq(driveEntries.folder, id),
+              isNull(driveEntries.deletedAt),
+            ),
+          )
+          .orderBy(asc(driveEntries.name)),
+      );
+      return rows.map(toEntry);
+    }),
+
+    stat: (id: string): Effect.Effect<Entry, NotFound | Unavailable> =>
+      id === Root ? Effect.succeed(rootEntry) : Effect.map(find(id), toEntry),
+
+    makeFolder: Effect.fnUntraced(function* (folder: string, name: string) {
+      yield* checkFree(folder, name);
+      const id = crypto.randomUUID();
+      const made = yield* attemptNamed(name, () =>
+        db.run(sql`insert into ${driveEntries}
+          (id, user_id, folder, name, kind, modified_at)
+          select ${id}, ${owner.id}, ${folder}, ${name}, 'folder',
+            ${Date.now()}
+          where ${isFolder(folder)}`),
+      );
+      if (made.meta.changes === 0) return yield* new NotFound({ id: folder });
+      const entry: FolderEntry = { kind: "folder", id, name };
+      return entry;
+    }),
+
+    /** Deleted for whoever looks, and kept for a while. */
+    remove: Effect.fnUntraced(function* (id: string) {
+      const { meta } = yield* attempt(() =>
+        db.run(sql`with recursive gone(id) as (
+            select id from ${driveEntries} where ${mine(id)}
+            union
+            select child.id from ${driveEntries} as child
+              join gone on child.folder = gone.id
+              where child.user_id = ${owner.id} and child.deleted_at is null)
+          update ${driveEntries} set deleted_at = ${Date.now()}
+          where id in (select id from gone)`),
+      );
+      if (meta.changes === 0) return yield* new NotFound({ id });
+    }),
+
+    read: Effect.fnUntraced(function* (id: string, part: Asked) {
+      const open = Effect.gen(function* () {
+        const { revision, size } = yield* findFile(id);
+        const { offset = 0 } = part;
+        const length = Math.min(part.length ?? size, size - offset);
+        if (length <= 0) return Stream.empty;
+        const object = yield* attempt(() =>
+          bucket.get(objectKey(revision), { range: { offset, length } }),
+        );
+        if (!object) return yield* new NotFound({ id });
+        return Stream.fromReadableStream({
+          evaluate: () => object.body as ReadableStream<Uint8Array>,
+          onError: () => new Unavailable({ message: "The file was cut off." }),
+        });
+      });
+      // It may have been replaced between the two questions.
+      return yield* Effect.retry(open, {
+        times: 1,
+        while: ({ _tag }) => _tag === "NotFound",
+      });
+    }),
+
+    begin: Effect.fnUntraced(function* (what: Upload) {
+      // It is tried again with the next upload.
+      yield* Effect.ignore(purge);
+      const target =
+        what.kind === "create"
+          ? { entry: null, over: null, folder: what.folder, name: what.name }
+          : yield* Effect.map(
+              findFile(what.id),
+              ({ id, folder, name, revision }) => ({
+                entry: id,
+                folder,
+                name,
+                revision,
+                over: what.over ?? null,
+              }),
+            );
+      // Better now than after the whole upload.
+      if (target.entry === null) yield* checkFree(target.folder, target.name);
+      else if (target.over !== null && target.over !== target.revision) {
+        return yield* new Changed({ id: target.entry });
+      }
+
+      const id = crypto.randomUUID();
+      const { size } = what;
+      const { meta } = yield* attempt(() =>
+        db.run(sql`insert into ${driveUploads}
+          (id, user_id, entry, over, folder, name, size, created_at)
+          select ${id}, ${owner.id}, ${target.entry}, ${target.over},
+            ${target.folder}, ${target.name}, ${size}, ${Date.now()}
+          where ${usedSql} + ${size} <= ${owner.quota}`),
+      );
+      if (meta.changes === 0) return yield* new Full();
+      if (size > PartSize) {
+        yield* attempt(async () => {
+          const { uploadId } = await bucket.createMultipartUpload(
+            objectKey(id),
+          );
+          await db
+            .update(driveUploads)
+            .set({ multipart: uploadId })
+            .where(eq(driveUploads.id, id));
+        });
+      }
+      return { upload: id };
+    }),
+
+    fill: Effect.fnUntraced(function* (
+      id: string,
+      part: number,
+      bytes: Uint8Array,
+    ) {
+      const { size, multipart } = yield* findUpload(id);
+      const expected = partLength(size, part);
+      if (expected === 0 || bytes.length !== expected) {
+        return yield* new WrongSize({ expected, actual: bytes.length });
+      }
+      const key = objectKey(id);
+      yield* attempt(async () => {
+        let etag = "";
+        if (multipart) {
+          const upload = bucket.resumeMultipartUpload(key, multipart);
+          ({ etag } = await upload.uploadPart(part + 1, bytes));
+        } else {
+          await bucket.put(key, bytes);
+        }
+        await db
+          .insert(driveParts)
+          .values({ upload: id, part, etag })
+          .onConflictDoUpdate({
+            target: [driveParts.upload, driveParts.part],
+            set: { etag },
+          });
+      }).pipe(Effect.tapError(() => forget(id)));
+    }),
+
+    finish: (id: string) =>
+      Effect.gen(function* () {
+        const upload = yield* findUpload(id);
+        yield* assemble(upload);
+        return yield* upload.entry === null
+          ? asNew(upload)
+          : asReplacement(upload, upload.entry);
+      }).pipe(
+        // It was finished before, and the answer did not arrive.
+        Effect.catchTag("NotFound", (error) =>
+          Effect.gen(function* () {
+            const [row] = yield* attempt(() =>
+              db
+                .select()
+                .from(driveEntries)
+                .where(
+                  and(
+                    eq(driveEntries.userId, owner.id),
+                    eq(driveEntries.revision, id),
+                    isNull(driveEntries.deletedAt),
+                  ),
+                )
+                .limit(1),
+            );
+            return row ?? (yield* error);
+          }),
+        ),
+        Effect.tapError(() => forget(id)),
+        Effect.map((row) => toEntry(row) as FileEntry),
+      ),
+
+    cancel: (id: string) => abandon(eq(driveUploads.id, id)),
+  };
+}
+
+export type DriveStore = ReturnType<typeof makeDriveStore>;

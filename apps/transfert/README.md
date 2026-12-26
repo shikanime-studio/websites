@@ -7,6 +7,7 @@ can look at the files and download them, without an account.
 
 - Up to 50 files and 100 MiB in a transfer.
 - Previews of images, RAW photos, video, sound, PDF and text.
+- A drive that keeps files, for the people it is turned on for.
 - Counts downloads, and lets the sender revoke a link.
 
 ## Run it
@@ -21,7 +22,8 @@ pnpm test:e2e            # Playwright
 ```
 
 Sending files needs [Accounts](../accounts/README.md) on port 3101, and two
-secrets in `.dev.vars`: `BETTER_AUTH_SECRET` and `ACCOUNTS_CLIENT_SECRET`.
+secrets in `.dev.vars`: `BETTER_AUTH_SECRET` and `ACCOUNTS_CLIENT_SECRET`. A
+third, `DRIVE_OWNERS`, lists the addresses of who has a drive.
 
 Merging to `main` does not deploy it: see the technical page.
 

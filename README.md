@@ -9,7 +9,7 @@ on it, and how it is built. This file is the map.
 | App                         | What                                                | Address                    | Documentation                                                                                                                                                                     |
 | --------------------------- | --------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [accounts](apps/accounts)   | One sign-in for every studio app                    | accounts.shikanime.studio  | [use](apps/docs/docs/products/accounts/index.md), [technical](apps/docs/docs/products/accounts/technical.md), [architecture](apps/docs/docs/products/accounts/architecture.md)    |
-| [docs](apps/docs)           | Documentation: platform, services and apps          | docs.shikanime.studio      | [use](apps/docs/docs/products/docs/index.md), [technical](apps/docs/docs/products/docs/technical.md), [architecture](apps/docs/docs/products/docs/architecture.md)                |
+| [docs](apps/docs)           | Documentation: products, infrastructure, services   | docs.shikanime.studio      | [use](apps/docs/docs/products/docs/index.md), [technical](apps/docs/docs/products/docs/technical.md), [architecture](apps/docs/docs/products/docs/architecture.md)                |
 | [fade](apps/fade)           | Photo editor for RAW and JPEG, on your own computer | fade.shikanime.studio      | [use](apps/docs/docs/products/fade/index.md), [technical](apps/docs/docs/products/fade/technical.md), [architecture](apps/docs/docs/products/fade/architecture.md)                |
 | [hikari](apps/hikari)       | Cosplay photoshoots, being replaced by sorties      | hikari.shikanime.studio    | [use](apps/docs/docs/products/hikari/index.md), [technical](apps/docs/docs/products/hikari/technical.md), [architecture](apps/docs/docs/products/hikari/architecture.md)          |
 | [links](apps/links)         | Pages of links                                      | links.shikanime.studio     | [use](apps/docs/docs/products/links/index.md), [technical](apps/docs/docs/products/links/technical.md), [architecture](apps/docs/docs/products/links/architecture.md)             |
@@ -26,6 +26,7 @@ on it, and how it is built. This file is the map.
 | [@shikanime-studio/flags](packages/flags)     | Shared feature-flag layer                                  |
 | [@shikanime-studio/images](packages/images)   | Photo codec, byte-level editing and GPU rendering for fade |
 | [@shikanime-studio/preview](packages/preview) | Shows files of any kind, for fade and transfert            |
+| [@shikanime-studio/vfs](packages/vfs)         | One way to files: folders, browser storage and drives      |
 
 ## Develop
 

@@ -1,7 +1,7 @@
 # Docs
 
-The documentation of Shikanime Studio and Shikanime Labs: the platform, its
-services, and three pages for each app.
+The documentation of Shikanime Studio: its products, with three pages for each
+app, and the machines, clusters and services behind the studio.
 
 **Live:** <https://docs.shikanime.studio>
 
@@ -17,7 +17,7 @@ pnpm build               # fails on a broken link
 ```
 
 The pages are Markdown files in `docs/`, one folder for each section. Merging to
-`main` deploys them.
+`main` deploys them. A page that moves gets a line in `static/_redirects`.
 
 ## Documentation
 

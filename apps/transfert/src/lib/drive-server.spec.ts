@@ -1,0 +1,389 @@
+import type { FileEntry } from "@shikanime-studio/vfs";
+import type { Schema } from "../schema";
+import type { DriveServerOptions, DriveUser } from "./drive-server";
+import { Buffer } from "node:buffer";
+import { readdirSync, readFileSync } from "node:fs";
+import { contentsOf, Vfs } from "@shikanime-studio/vfs";
+import { layerDrive, PartSize } from "@shikanime-studio/vfs/drive";
+import { describeLaws } from "@shikanime-studio/vfs/laws-fixture";
+import { drizzle } from "drizzle-orm/d1";
+import { Effect, Stream } from "effect";
+import { FetchHttpClient } from "effect/http";
+import * as fc from "fast-check";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { getPlatformProxy } from "wrangler";
+import { driveHttp, hasDrive } from "./drive-server";
+
+// Each request goes to a real database, and the laws make hundreds.
+vi.setConfig({ testTimeout: 30_000 });
+
+/**
+ * The whole drive, from the client that Fade uses to a database and a bucket
+ * that are Cloudflare's own, run here. Only the network and the sign-in are
+ * made up: who asks is said by a header.
+ */
+
+const Site = "https://transfert.test";
+const Fade = "https://fade.test";
+const Day = 24 * 60 * 60 * 1000;
+
+type Env = Pick<Cloudflare.Env, "DB" | "BUCKET">;
+let platform: Awaited<ReturnType<typeof getPlatformProxy<Env>>>;
+
+beforeAll(async () => {
+  platform = await getPlatformProxy<Env>({ persist: false });
+  const folder = new URL("../../migrations/", import.meta.url);
+  const files = readdirSync(folder).filter((name) => name.endsWith(".sql"));
+  for (const name of files.sort()) {
+    const statements = readFileSync(new URL(name, folder), "utf8")
+      .split("--> statement-breakpoint")
+      .map((statement) => platform.env.DB.prepare(statement));
+    await platform.env.DB.batch(statements);
+  }
+}, 60_000);
+afterEach(() => vi.useRealTimers());
+afterAll(() => platform.dispose());
+
+const emailOf = (id: string) => `${id}@drive.test`;
+let people = 0;
+
+/** Someone new, whose drive is empty. */
+async function newPerson(): Promise<string> {
+  const id = `person-${String(people++)}`;
+  await platform.env.DB.prepare(
+    "insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, 1, 0, 0)",
+  )
+    .bind(id, id, emailOf(id))
+    .run();
+  return id;
+}
+
+function ask(
+  request: Request,
+  options: Partial<DriveServerOptions> = {},
+): Promise<Response> {
+  const id = request.headers.get("x-person");
+  const user: DriveUser | null = id
+    ? { id, email: emailOf(id), emailVerified: true }
+    : null;
+  return driveHttp(request, {
+    db: drizzle<Schema>(platform.env.DB),
+    bucket: platform.env.BUCKET,
+    whoIs: () => Promise.resolve(user),
+    owners: user?.email,
+    origins: [Site, Fade],
+    ...options,
+  });
+}
+
+/** The drive of this person, as Fade sees it. */
+const driveOf = (id: string, options?: Partial<DriveServerOptions>) =>
+  Effect.gen(function* () {
+    const fetchHere: typeof fetch = (input, init) => {
+      const request = new Request(input, init);
+      request.headers.set("x-person", id);
+      request.headers.set("origin", Fade);
+      return ask(request, options);
+    };
+    return yield* Effect.provide(Vfs, layerDrive({ url: Site })).pipe(
+      Effect.provideService(FetchHttpClient.Fetch, fetchHere),
+    );
+  });
+
+const bytesOf = (vfs: typeof Vfs.Service, id: string) =>
+  Effect.flatMap(vfs.file(id), (file) => Effect.promise(() => file.bytes()));
+const objects = async () =>
+  (await platform.env.BUCKET.list({ prefix: "drive/" })).objects.map(
+    ({ key }) => key,
+  );
+
+describeLaws(
+  "the studio's drive",
+  Effect.flatMap(Effect.promise(newPerson), (id) => driveOf(id)),
+  { numRuns: 15 },
+);
+
+describe("whose drive it is", () => {
+  it("answers about someone else's file as if there were none", async () => {
+    const [mine, theirs] = [await newPerson(), await newPerson()];
+    await Effect.runPromise(
+      Effect.gen(function* () {
+        const [me, other] = [yield* driveOf(mine), yield* driveOf(theirs)];
+        const folder = yield* me.makeFolder(me.root, "Photos");
+        const file = yield* me.create({
+          folder: folder.id,
+          name: "a.RAF",
+          ...contentsOf(new Blob(["private"])),
+        });
+        const some = contentsOf(new Blob(["x"]));
+        const { id } = file;
+        const attempts: Effect.Effect<unknown, unknown>[] = [
+          other.stat(id),
+          other.stat(folder.id),
+          other.list(folder.id),
+          other.file(id),
+          Stream.runCollect(other.read(id)),
+          other.replace(id, some),
+          other.replace(id, { ...some, over: file.revision }),
+          other.remove(id),
+          other.remove(folder.id),
+          other.create({ folder: folder.id, name: "b", ...some }),
+          other.makeFolder(folder.id, "b"),
+        ];
+        for (const attempt of attempts) {
+          const error = yield* Effect.flip(attempt);
+          expect(error).toMatchObject({ _tag: "NotFound" });
+        }
+        expect(yield* other.list(other.root)).toEqual([]);
+        expect(yield* me.list(folder.id)).toEqual([file]);
+        const held = yield* bytesOf(me, id);
+        expect(new TextDecoder().decode(held)).toBe("private");
+      }),
+    );
+  });
+
+  it("hands a file to the browser of its owner, whole or in part", async () => {
+    const [mine, theirs] = [await newPerson(), await newPerson()];
+    const page = "<script>alert(1)</script>";
+    const { id } = await Effect.runPromise(
+      Effect.flatMap(driveOf(mine), (vfs) =>
+        vfs.create({
+          folder: vfs.root,
+          name: "é.html",
+          ...contentsOf(new Blob([page])),
+        }),
+      ),
+    );
+    const get = (person: string, query = "", range?: string) =>
+      ask(
+        new Request(`${Site}/api/drive/entries/${id}/file${query}`, {
+          headers: { "x-person": person, ...(range && { range }) },
+        }),
+      );
+    const all = await get(mine);
+    expect(all.headers.get("content-disposition")).toContain("attachment");
+    expect(all.headers.get("cache-control")).toBe("private, no-store");
+    expect(await all.text()).toBe(page);
+    // A page is shown as text, and nothing in it runs.
+    const shown = await get(mine, "?preview");
+    expect(shown.headers.get("content-type")).toContain("text/plain");
+    expect(shown.headers.get("content-security-policy")).toContain("sandbox");
+    const part = await get(mine, "", "bytes=1-6");
+    expect([part.status, await part.text()]).toEqual([206, "script"]);
+    expect((await get(mine, "", "bytes=999-")).status).toBe(416);
+    for (const query of ["", "?preview"]) {
+      expect((await get(theirs, query)).status).toBe(404);
+    }
+  });
+
+  it("lets nobody touch an upload of someone else", async () => {
+    const [mine, theirs] = [await newPerson(), await newPerson()];
+    const send = (person: string, method: string, path: string, body?: BodyInit) =>
+      ask(
+        new Request(`${Site}/api/drive${path}`, {
+          method,
+          ...(body !== undefined && { body }),
+          headers: {
+            "x-person": person,
+            "content-type":
+              typeof body === "string"
+                ? "application/json"
+                : "application/octet-stream",
+          },
+        }),
+      );
+    const what = { kind: "create", folder: "root", name: "a", size: 1 };
+    const begun = await send(mine, "POST", "/uploads", JSON.stringify(what));
+    const { upload } = (await begun.json()) as { upload: string };
+    const byte = Uint8Array.of(7);
+
+    const statuses = [
+      (await send(theirs, "PUT", `/uploads/${upload}/0`, byte)).status,
+      (await send(theirs, "POST", `/uploads/${upload}`)).status,
+    ];
+    expect(statuses).toEqual([404, 404]);
+    await send(theirs, "DELETE", `/uploads/${upload}`);
+
+    await send(mine, "PUT", `/uploads/${upload}/0`, byte);
+    const finished = await send(mine, "POST", `/uploads/${upload}`);
+    expect(finished.status).toBe(200);
+    // Again, as when the answer was lost on its way.
+    const again = await send(mine, "POST", `/uploads/${upload}`);
+    expect(await again.json()).toEqual(await finished.json());
+  });
+
+  it("gives nothing to who has no drive, whatever they ask", async () => {
+    const id = await newPerson();
+    const paths = [
+      ["GET", "/usage"],
+      ["GET", "/folders/root"],
+      ["POST", "/folders/root", { name: "a" }],
+      ["GET", "/entries/x"],
+      ["DELETE", "/entries/x"],
+      ["GET", "/entries/x/content"],
+      ["GET", "/entries/x/file"],
+      ["GET", "/entries/x/file?preview"],
+      ["POST", "/uploads", { kind: "create", folder: "root", name: "a", size: 1 }],
+      ["POST", "/uploads/x"],
+      ["DELETE", "/uploads/x"],
+    ] as const;
+    for (const [method, path, body] of paths) {
+      const request = (headers: Record<string, string>) =>
+        new Request(`${Site}/api/drive${path}`, {
+          method,
+          ...(body && { body: JSON.stringify(body) }),
+          headers: { "content-type": "application/json", ...headers },
+        });
+      const signedOut = await ask(request({}));
+      expect([path, signedOut.status]).toEqual([path, 403]);
+      for (const owners of [undefined, "", emailOf("someone")]) {
+        const notListed = await ask(request({ "x-person": id }), { owners });
+        expect([path, notListed.status]).toEqual([path, 403]);
+      }
+    }
+  });
+
+  it("turns away the pages of other sites", async () => {
+    const id = await newPerson();
+    const from = (origin: string, method = "GET") =>
+      ask(
+        new Request(`${Site}/api/drive/folders/root`, {
+          method,
+          headers: { origin, "x-person": id },
+        }),
+      );
+    for (const origin of [
+      "https://evil.test",
+      "https://fade.test.evil.test",
+      "http://fade.test",
+      "null",
+    ]) {
+      for (const method of ["GET", "OPTIONS"]) {
+        const answer = await from(origin, method);
+        expect(answer.status).toBe(403);
+        expect(answer.headers.get("access-control-allow-origin")).toBeNull();
+      }
+    }
+    const answer = await from(Fade);
+    expect(answer.status).toBe(200);
+    expect(answer.headers.get("access-control-allow-origin")).toBe(Fade);
+    expect((await from(Fade, "OPTIONS")).status).toBe(204);
+  });
+
+  it("knows an owner by a checked address, and nothing like it", async () => {
+    await fc.assert(
+      fc.property(fc.emailAddress(), fc.emailAddress(), (email, other) => {
+        const user = { email, emailVerified: true };
+        const isSame = email.toLowerCase() === other.toLowerCase();
+        expect(hasDrive(user, ` ${email.toUpperCase()} ,`)).toBe(true);
+        expect(hasDrive(user, `${other}, x${email}, ${email}x`)).toBe(isSame);
+        expect(hasDrive({ ...user, emailVerified: false }, email)).toBe(false);
+        expect(hasDrive({ ...user, email: "" }, ",")).toBe(false);
+      }),
+    );
+  });
+});
+
+describe("what it keeps", () => {
+  it("puts a file of several parts back together", async () => {
+    const all = new Uint8Array(2 * PartSize + 5).map((_, at) => at % 251);
+    const person = await newPerson();
+    await Effect.runPromise(
+      Effect.gen(function* () {
+        const vfs = yield* driveOf(person);
+        const { id } = yield* vfs.create({
+          folder: vfs.root,
+          name: "big.RAF",
+          ...contentsOf(new Blob([all])),
+        });
+        const held = yield* bytesOf(vfs, id);
+        expect(Buffer.compare(held, all)).toBe(0);
+        const across = { offset: PartSize - 2, length: 4 };
+        const chunks = yield* Stream.runCollect(vfs.read(id, across));
+        expect(chunks.flatMap((chunk) => [...chunk])).toEqual([
+          ...all.slice(PartSize - 2, PartSize + 2),
+        ]);
+      }),
+    );
+  });
+
+  it("never holds more than there is room for, even all at once", async () => {
+    const person = await newPerson();
+    const added = await Effect.runPromise(
+      Effect.gen(function* () {
+        const vfs = yield* driveOf(person, { quota: 100 });
+        return yield* Effect.forEach(
+          [0, 1, 2, 3, 4, 5],
+          (index) =>
+            vfs
+              .create({
+                folder: vfs.root,
+                name: String(index),
+                ...contentsOf(new Blob(["x".repeat(30)])),
+              })
+              .pipe(
+                Effect.as("kept"),
+                Effect.catchTag("Full", ({ _tag }) => Effect.succeed(_tag)),
+              ),
+          { concurrency: "unbounded" },
+        );
+      }),
+    );
+    expect(added.filter((result) => result === "kept")).toHaveLength(3);
+  });
+
+  it("keeps the contents of files, and of nothing else", async () => {
+    const person = await newPerson();
+    const before = await objects();
+    const save = (vfs: typeof Vfs.Service, name: string) =>
+      vfs.create({
+        folder: vfs.root,
+        name,
+        ...contentsOf(new Blob([name])),
+      });
+    const kept = await Effect.runPromise(
+      Effect.gen(function* () {
+        const vfs = yield* driveOf(person);
+        const first: FileEntry = yield* save(vfs, "a");
+        const next = yield* vfs.replace(
+          first.id,
+          contentsOf(new Blob(["other"])),
+        );
+        const gone = yield* save(vfs, "b");
+        yield* vfs.remove(gone.id);
+        yield* Effect.flip(
+          vfs.create({
+            folder: vfs.root,
+            name: "cut",
+            size: 9,
+            bytes: Stream.fail("cut"),
+          }),
+        );
+        return [next.revision, gone.revision];
+      }),
+    );
+    const added = async () => {
+      const all = await objects();
+      return all.filter((key) => !before.includes(key)).sort();
+    };
+    const keys = kept.map((revision) => `drive/${revision}`);
+    expect(await added()).toEqual([...keys].sort());
+
+    // What was deleted is gone a month later, when something else is added.
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 31 * Day });
+    const last = await Effect.runPromise(
+      Effect.flatMap(driveOf(person), (vfs) => save(vfs, "c")),
+    );
+    expect(await added()).toEqual(
+      [keys[0], `drive/${last.revision}`].sort(),
+    );
+  });
+});

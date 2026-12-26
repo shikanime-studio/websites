@@ -26,6 +26,9 @@ the open item, which are still there after a refresh.
 You sign in with your Shikanime Studio account. Signing out of Reiya leaves you
 signed in to the other apps.
 
+On a phone, the pages are tabs at the foot of the screen, and an item fills the
+screen.
+
 ## Not there yet
 
 Some of what the pages show does not work yet:

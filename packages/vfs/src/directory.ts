@@ -1,0 +1,233 @@
+import type { Entry, FileEntry, FolderEntry } from "./entry";
+import type { ReadError } from "./errors";
+import type { Contents, NewContents, NewFile } from "./vfs";
+import { Effect, Exit, Layer, Stream } from "effect";
+import {
+  Changed,
+  Denied,
+  Full,
+  NameTaken,
+  NotFound,
+  Unavailable,
+} from "./errors";
+import { Vfs } from "./vfs";
+
+/**
+ * A folder of the browser's File System API: one that the user picked, or the
+ * private one that every browser has. An id is the path from there.
+ */
+
+const Root = "";
+
+function split(id: string) {
+  const at = id.lastIndexOf("/");
+  return { folder: id.slice(0, Math.max(0, at)), name: id.slice(at + 1) };
+}
+
+const join = (folder: string, name: string): string =>
+  folder === Root ? name : `${folder}/${name}`;
+
+function reasonOf(cause: unknown, id: string) {
+  switch (cause instanceof DOMException && cause.name) {
+    // The second is a file where a folder was asked for, or the reverse.
+    case "NotFoundError":
+    case "TypeMismatchError":
+      return new NotFound({ id });
+    case "NotAllowedError":
+    case "NoModificationAllowedError":
+      return new Denied();
+    default:
+      return new Unavailable({ message: String(cause) });
+  }
+}
+
+const attempt = <A>(id: string, run: () => Promise<A>) =>
+  Effect.tryPromise({ try: run, catch: (cause) => reasonOf(cause, id) });
+
+const attemptWrite = <A>(id: string, run: () => Promise<A>) =>
+  Effect.tryPromise({
+    try: run,
+    catch: (cause) =>
+      cause instanceof DOMException && cause.name === "QuotaExceededError"
+        ? new Full()
+        : reasonOf(cause, id),
+  });
+
+const isFile = (handle: FileSystemHandle): handle is FileSystemFileHandle =>
+  handle.kind === "file";
+
+const entryOf = (id: string, file: File): FileEntry => ({
+  ...{ kind: "file", id, name: file.name, size: file.size },
+  modifiedAt: file.lastModified,
+  revision: `${file.size}-${file.lastModified}`,
+});
+
+/** The browser writes to a copy, which takes the file's place on `close`. */
+const pour = <E>(
+  id: string,
+  handle: FileSystemFileHandle,
+  { bytes }: Contents<E>,
+) =>
+  Effect.acquireUseRelease(
+    attemptWrite(id, () => handle.createWritable()),
+    (writable) =>
+      Effect.andThen(
+        Stream.runForEach(bytes, (chunk) =>
+          attemptWrite(id, () => writable.write(chunk)),
+        ),
+        attemptWrite(id, () => writable.close()),
+      ),
+    (writable, exit) =>
+      Exit.isSuccess(exit)
+        ? Effect.void
+        : Effect.ignore(Effect.tryPromise(() => writable.abort())),
+  );
+
+export function makeDirectory(
+  directory: FileSystemDirectoryHandle,
+): typeof Vfs.Service {
+  const openFolder = (id: string) =>
+    attempt(id, async () => {
+      let folder = directory;
+      for (const name of id === Root ? [] : id.split("/")) {
+        folder = await folder.getDirectoryHandle(name);
+      }
+      return folder;
+    });
+  const openFile = Effect.fnUntraced(function* (id: string) {
+    const { folder, name } = split(id);
+    // The browser throws a TypeError for an empty name.
+    if (name === "") return yield* new NotFound({ id });
+    const parent = yield* openFolder(folder);
+    return yield* attempt(id, () => parent.getFileHandle(name));
+  });
+  const file = (id: string) =>
+    Effect.flatMap(openFile(id), (handle) =>
+      attempt(id, () => handle.getFile()),
+    );
+  const folderEntry = (id: string): FolderEntry => ({
+    ...{ kind: "folder", id, name: split(id).name },
+  });
+  const isThere = (found: Effect.Effect<unknown, ReadError>) =>
+    found.pipe(
+      Effect.as(true),
+      Effect.catchTag("NotFound", () => Effect.succeed(false)),
+    );
+  const checkFree = Effect.fnUntraced(function* (id: string, name: string) {
+    if ((yield* isThere(openFile(id))) || (yield* isThere(openFolder(id)))) {
+      return yield* new NameTaken({ name });
+    }
+  });
+
+  return Vfs.from({
+    // Another program can write between the check and the write.
+    abilities: { isShared: false, isOffline: true, isGuarded: false },
+    root: Root,
+    list: Effect.fnUntraced(function* (folder: string) {
+      const handle = yield* openFolder(folder);
+      const found = yield* Stream.fromAsyncIterable(handle.values(), (cause) =>
+        reasonOf(cause, folder),
+      ).pipe(Stream.runCollect);
+      const entries = yield* Effect.forEach(
+        found,
+        (child): Effect.Effect<readonly Entry[], ReadError> => {
+          const id = join(folder, child.name);
+          if (!isFile(child)) return Effect.succeed([folderEntry(id)]);
+          return attempt(id, () => child.getFile()).pipe(
+            Effect.map((found) => [entryOf(id, found)]),
+            // Gone since it was listed.
+            Effect.catchTag("NotFound", () => Effect.succeed([])),
+          );
+        },
+        { concurrency: 16 },
+      );
+      return entries.flat();
+    }),
+    stat: (id) =>
+      file(id).pipe(
+        Effect.map((found) => entryOf(id, found)),
+        Effect.catchTag("NotFound", () =>
+          Effect.as(openFolder(id), folderEntry(id)),
+        ),
+      ),
+    // By reference: a browser reads a file only where it is looked at.
+    file,
+    read: (id, part) =>
+      Stream.unwrap(
+        Effect.map(file(id), (found) => {
+          const { offset, length } = part ?? { offset: 0, length: found.size };
+          return Stream.fromReadableStream({
+            evaluate: () => found.slice(offset, offset + length).stream(),
+            onError: (cause) => reasonOf(cause, id),
+          });
+        }),
+      ),
+    create: Effect.fnUntraced(function* <E>(added: NewFile<E>) {
+      const id = join(added.folder, added.name);
+      const parent = yield* openFolder(added.folder);
+      yield* checkFree(id, added.name);
+      const handle = yield* attemptWrite(id, () =>
+        parent.getFileHandle(added.name, { create: true }),
+      );
+      // Until it is written, the file is there and empty.
+      yield* pour(id, handle, added).pipe(
+        Effect.onExit((exit) =>
+          Exit.isSuccess(exit)
+            ? Effect.void
+            : Effect.ignore(
+                Effect.tryPromise(() => parent.removeEntry(added.name)),
+              ),
+        ),
+      );
+      return entryOf(id, yield* file(id));
+    }),
+    replace: Effect.fnUntraced(function* <E>(
+      id: string,
+      contents: NewContents<E>,
+    ) {
+      const handle = yield* openFile(id);
+      const { revision } = entryOf(id, yield* file(id));
+      if (contents.over !== undefined && contents.over !== revision) {
+        return yield* new Changed({ id });
+      }
+      yield* pour(id, handle, contents);
+      return entryOf(id, yield* file(id));
+    }),
+    makeFolder: Effect.fnUntraced(function* (folder: string, name: string) {
+      const id = join(folder, name);
+      const parent = yield* openFolder(folder);
+      yield* checkFree(id, name);
+      yield* attemptWrite(id, () =>
+        parent.getDirectoryHandle(name, { create: true }),
+      );
+      return folderEntry(id);
+    }),
+    remove: Effect.fnUntraced(function* (id: string) {
+      const { folder, name } = split(id);
+      // There is always a root.
+      if (name === "") return yield* new NotFound({ id });
+      const parent = yield* openFolder(folder);
+      yield* attempt(id, () => parent.removeEntry(name, { recursive: true }));
+    }),
+  });
+}
+
+/** A folder that the user picked. */
+export const layerDirectory = (
+  directory: FileSystemDirectoryHandle,
+): Layer.Layer<Vfs> => Layer.succeed(Vfs, makeDirectory(directory));
+
+/**
+ * The browser's own storage for this site, which needs no permission. A
+ * browser may empty it, so it can hold a copy but not the only one.
+ */
+export const layerPrivate = (
+  name: string,
+): Layer.Layer<Vfs, ReadError> =>
+  Layer.effect(
+    Vfs,
+    attempt(name, async () => {
+      const root = await navigator.storage.getDirectory();
+      return makeDirectory(await root.getDirectoryHandle(name, { create: true }));
+    }),
+  );

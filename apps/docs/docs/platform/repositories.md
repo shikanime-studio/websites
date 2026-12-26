@@ -1,68 +1,56 @@
 ---
-sidebar_position: 4
+sidebar_position: 3
 ---
 
 # Repositories
 
-Every repository in both orgs, grouped by layer.
+## Products
 
-## Infrastructure — shikanime-labs
+In [shikanime-studio](https://github.com/shikanime-studio).
 
-| Repo         | Purpose                                                        |
-| ------------ | -------------------------------------------------------------- |
-| `machines`   | Source of truth for all 10 hosts: NixOS, nix-darwin, Home Manager, sops secrets; deploys via comin |
-| `manifests`  | All cluster state: Kustomize trees for 36 apps / 20 operators, reconciled by Flux onto nishir |
-| `tailnet`    | GitOps for the tailnet ACL (`policy.hujson`, HuJSON) — tests on PR, apply on merge, no stored keys |
-| `tailscale-gateway` | Kubernetes controller wiring Gateway API → Tailscale Serve |
-| `knix`       | Opinionated NixOS module set that bootstraps the RKE2 cluster (`services.knix.*`: rke2, canal, coredns, flux, longhorn, multus) |
-| `wharf`      | Go CLI building OCI images from Nix flakes; multi-platform + registry push; the Skaffold custom builder |
-| `console`    | Cloud Pi Native management console (shikanime-org mirror of `cloud-pi-native/console`) |
-| `cloud-pi-native-console` | Cloud Pi Native management console (shikanime-org copy) |
-| `dashboards` | Grafana dashboard JSON pulled by grafana-operator at pinned tags for blackbox, blocky, comin, halogen-flash, honcho, inference, llama-cpp, power, and security |
-| `identities` | Persona data — name, email, signing keys — in sops; emits git includes + jj conf.d fragments for 3 personas: shikanime, gouv, automata |
+| Repository                                                    | What it holds                                                   |
+| ------------------------------------------------------------- | --------------------------------------------------------------- |
+| [websites](https://github.com/shikanime-studio/websites)      | the nine web apps and what they share: [Products](../products/) |
+| [hakurei](https://github.com/shikanime-studio/hakurei)        | the game: [Hakurei](../products/hakurei)                        |
 
-## Products — shikanime-studio
+## Infrastructure
 
-| Repo       | Purpose                                                          |
-| ---------- | ---------------------------------------------------------------- |
-| `websites` | The pnpm monorepo: accounts, docs, fade, hikari, links, reiya, sorties, transfert and www, on Cloudflare Workers — see [Products](../products/web-properties) |
-| `hakurei`  | The Touhou MMO: deterministic Rust core, authoritative gRPC server, Bevy thin client — see [Hakurei](../products/hakurei) |
+In [shikanime-labs](https://github.com/shikanime-labs), like all those below.
 
-## Automation & tooling — shikanime-labs
+| Repository                                                                    | What it holds                                                              |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| [machines](https://github.com/shikanime-labs/machines)                        | every machine, in Nix: [Machines](../infrastructure/machines)              |
+| [knix](https://github.com/shikanime-labs/knix)                                | the NixOS module that makes a machine a Kubernetes node                    |
+| [manifests](https://github.com/shikanime-labs/manifests)                      | everything on the clusters: [Clusters](../infrastructure/clusters)         |
+| [tailnet](https://github.com/shikanime-labs/tailnet)                          | who may reach what on the [private network](../infrastructure/network)     |
+| [dashboards](https://github.com/shikanime-labs/dashboards)                    | Grafana dashboards: [Observability](../infrastructure/observability)       |
+| [identities](https://github.com/shikanime-labs/identities)                    | names and signing keys for commits, encrypted                              |
+| [tailscale-gateway](https://github.com/shikanime-labs/tailscale-gateway)      | a Kubernetes controller that opens a gateway on Tailscale                  |
 
-| Repo                | Purpose                                                       |
-| ------------------- | ------------------------------------------------------------- |
-| `skills`            | The agent skill catalog — see [Skills catalog](../automation/skills) |
-| `actions`           | Reusable actions + org workflows: `.land`/`.rebase`/`.close`/`.backport` comment commands, nix/pnpm/skaffold/flux integration actions |
-| `devlib`            | Nix flake-module library: devenv profiles for nix, rust, python, and more; home modules; workflow/config generators for ghstack, sops, renovate, and more |
-| `minishells`        | Per-org dev shells for the cloud-pi-native family, over devlib |
-| `xqbit`             | qBittorrent hygiene via `qbittorrent-cleanup`, which reaps missing/errored torrents |
+## Tools
 
-## Process & personal
+| Repository                                                          | What it holds                                                          |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| [actions](https://github.com/shikanime-labs/actions)                | GitHub Actions that every repository uses: [Checks](../contributing/ci) |
+| [skills](https://github.com/shikanime-labs/skills)                  | instructions for agents: [Skills](../contributing/skills)              |
+| [devlib](https://github.com/shikanime-labs/devlib)                  | development shells, formatters and generated files, for all repositories |
+| [wharf](https://github.com/shikanime-labs/wharf)                    | builds container images from Nix                                       |
+| [xqbit](https://github.com/shikanime-labs/xqbit)                    | clears broken downloads in qBittorrent                                 |
+| [minishells](https://github.com/shikanime-labs/minishells)          | development shells for other open source projects                      |
+| [enhancements](https://github.com/shikanime-labs/enhancements)      | proposals for large changes: [Making a change](../contributing/)       |
 
-| Repo       | Purpose                                                        |
-| ---------- | -------------------------------------------------------------- |
-| `enhancements` | Cross-org KEP-style SEP process (`seps/<org>/NNNN-*/sep.yaml`); freshly scaffolded |
-| `colemak`  | Colemak layout Nix modules; NEUI-cluster navigation keymaps for helix/zed/neovim |
-| `dotfiles` | chezmoi + Nix personal config, including Hermes agent config    |
-| `algorithm` | Algorithm challenges in C++/Elixir/JS/OCaml/Python              |
-| `gitignore` | .gitignore templates for Astro, Devenv, MLflow, Wrangler, and LaTeX |
-| `.github` (×2) | Org profiles and community health files for both orgs        |
-| `template`   | devenv template with default settings                          |
-| `tmp-refine-472-probe`, `tmp-refine-472-probe2`, `tpl-scratch-472` | Scratch probe repos (ephemeral, created 2026-12-04) |
-
-## The dependency spine
+## How they use each other
 
 ```mermaid
-flowchart BT
-  DEVLIB[devlib] --> WS[websites] & MACHINES[machines]
-  ID[identities] --> MACHINES
-  KNIX[knix] --> MACHINES
-  WHARF[wharf] --> MAN[manifests]
-  MACHINES -- "RKE2 hosts" --> MAN
-  MAN -- "GrafanaDashboard CRs" --> DASH[dashboards]
-  DASH -- "dashboards by tag" --> MAN
-  TAIL[tailnet ACL] -. gates .-> MAN
-  SKILLS[skills] -- "external_dirs" --> MACHINES
-  ACTIONS[actions] -. CI grammar .-> WS & MACHINES & MAN
+flowchart LR
+  DEV[devlib] -->|shells, formatters| ALL[every repository]
+  ACT[actions] -->|checks| ALL
+  KNIX[knix] --> MAC[machines]
+  ID[identities] --> MAC
+  WHARF[wharf] -->|builds the images of| MAC
+  MAC -->|images| MAN[manifests]
+  MAC -->|nodes| CL[clusters]
+  MAN -->|contents| CL
+  DASH[dashboards] -->|by version| MAN
+  SK[skills] -->|agents install| AG[agents]
 ```

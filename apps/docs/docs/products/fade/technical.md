@@ -49,13 +49,16 @@ The editor works without the two secrets. Only signing in needs them.
 | Path                       | What it holds                                       |
 | -------------------------- | --------------------------------------------------- |
 | `src/lib/edits.ts`         | the edit model: overlays, versions, forks. Pure     |
-| `src/lib/edits-atoms.ts`   | every edit goes through `editActionAtom`            |
+| `src/lib/edit-commands.ts` | everything that can be done to edits, as data       |
+| `src/lib/edits-atoms.ts`   | the edits on screen, changed by `editActionAtom`    |
 | `src/lib/edits-store.ts`   | saving and loading edits                            |
 | `src/lib/edit-session.ts`  | recording a version, and saving it on the way out   |
 | `src/lib/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
 | `src/lib/plugins.ts`       | the rendering modules, in the order they run        |
 | `src/lib/fs.ts`            | opening a folder and grouping its files             |
 | `src/lib/folder-store.ts`  | the last folder, and asking to read it again        |
+| `src/lib/assistant.ts`     | what an assistant is answered                       |
+| `src/lib/assistant-atoms.ts` | connecting to the assistant's program             |
 | `src/lib/studio-session.ts` | the signed cookie                                  |
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
 | `src/components/`          | one file per panel section                          |
@@ -73,6 +76,8 @@ The editor works without the two secrets. Only signing in needs them.
 | `fade-keymaps`           | `localStorage` | keys that differ from the defaults |
 | `fade-presets`           | `localStorage` | your presets                       |
 | `fade-export`            | `localStorage` | the last export options            |
+| `fade-assistant-code`    | `localStorage` | the code of the assistant's program |
+| `fade-assistant`         | `sessionStorage` | whether it may connect, in this tab |
 
 There is no screen to change keys yet: `fade-keymaps` is only read.
 
@@ -81,10 +86,12 @@ There is no screen to change keys yet: `fade-keymaps` is only read.
 - **A new effect:** write a plugin in `packages/images/src/engine/plugins`, and
   add it to `builtinPlugins`. The worker draws it and the panel shows its
   sliders, with nothing to add in Fade.
-- **A new edit:** add a pure function to `edits.ts`, a case to `EditAction`, and
-  dispatch it from a component.
+- **A new edit:** add a pure function to `edits.ts` and a command to
+  `edit-commands.ts`, with what it is refused for. Dispatch it from a component.
 - **A new camera:** add its color matrix to `camera-color.ts` in
   `packages/images`.
+- **A new tool for assistants:** describe it in `packages/fade-mcp`, in
+  `src/tools.ts`, and answer it in `assistant.ts`.
 
 ## Traps
 

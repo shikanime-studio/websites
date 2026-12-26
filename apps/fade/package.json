@@ -23,6 +23,7 @@
     "@effect/platform-browser": "catalog:",
     "@fontsource-variable/inter": "catalog:runtime",
     "@shikanime-studio/design": "workspace:*",
+    "@shikanime-studio/fade-mcp": "workspace:*",
     "@shikanime-studio/images": "workspace:*",
     "@shikanime-studio/preview": "workspace:*",
     "@stylexjs/stylex": "catalog:",

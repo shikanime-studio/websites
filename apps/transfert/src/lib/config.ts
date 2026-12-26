@@ -13,3 +13,11 @@ export const ACCOUNTS_SITE =
   (import.meta.env.DEV
     ? "http://localhost:3101"
     : "https://accounts.shikanime.studio");
+
+/** Fade works on the files of the drive from its own site. */
+export const FADE_SITE =
+  // eslint-disable-next-line dot-notation -- strictest TS4111 demands brackets
+  import.meta.env["VITE_FADE_SITE"] ??
+  (import.meta.env.DEV
+    ? "http://localhost:3000"
+    : "https://fade.shikanime.studio");
