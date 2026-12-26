@@ -10,7 +10,7 @@ import StudioMark from '@shikanime-studio/design/astro/StudioMark.astro'
   <div class="studio-shell studio-header__bar">
     <a class="studio-brand" href="/">
       <StudioMark />
-      <span>Shikanime <span class="brand__studio">// Studio</span></span>
+      <span>Shikanime <span class="studio-brand__studio">// Studio</span></span>
       <span class="studio-led studio-led--pulse"></span>
     </a>
     <nav class="studio-header__links" aria-label="Sections">
@@ -42,17 +42,6 @@ import StudioMark from '@shikanime-studio/design/astro/StudioMark.astro'
     position: fixed;
     inset: 0;
     z-index: -1;
-  }
-
-  .brand__studio {
-    color: var(--studio-muted);
-    font-weight: 400;
-  }
-
-  @media (max-width: 374px) {
-    .brand__studio {
-      display: none;
-    }
   }
 
   /* The section on show has its light on. */

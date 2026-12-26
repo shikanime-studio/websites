@@ -19,7 +19,7 @@ test("the studio home renders", async ({ page }) => {
     page.getByRole("banner").getByRole("link", { name: /^Shikanime/ }),
   ).toBeInViewport();
   await expect(
-    page.getByRole("heading", { level: 1, name: /Plan the shoot/ }),
+    page.getByRole("heading", { level: 1, name: /life fun again/ }),
   ).toBeInViewport();
   await expect(page.getByRole("link", { name: "contact@shikanime.studio" })).toHaveAttribute(
     "href",
