@@ -212,8 +212,11 @@ export function describeChange(before: Graph, after: Graph): string {
   return same(outlineOf(before), outlineOf(after)) ? "No change" : "Move steps";
 }
 
-/** The same edits, with this version of this fork on screen. */
-function open(edits: PhotoEdits, fork: string, versionId?: string): PhotoEdits {
+/**
+ * The same edits, with a version of this fork on screen: the newest unless it
+ * says. A draft that is no version yet is gone, so save it first.
+ */
+export function open(edits: PhotoEdits, fork: string, versionId?: string): PhotoEdits {
   const { shown: _, ...others } = edits;
   const { head } = find(edits.forks, fork);
   const id = versionId ?? head;

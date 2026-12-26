@@ -19,6 +19,7 @@ import {
   createEdits,
   GlobalLayerId,
   setParam,
+  showVersion,
   systemStamp,
 } from "./edits";
 import { activeEditsAtom } from "./edits-atoms";
@@ -64,6 +65,11 @@ async function device(files: ReadonlyArray<readonly [string, Blob]>) {
       const after = setParam(before, GlobalLayerId, "light", "exposure", value);
       saved.set(keys.get(name)!, commit(after, systemStamp));
     },
+    look: (name: string, version: string) =>
+      saved.set(
+        keys.get(name)!,
+        showVersion(editsOf(name)!, version, systemStamp),
+      ),
     sync: (drive: Drive, folder: string) =>
       syncEdits({ drive, folder, photos }, settled, registry).pipe(
         Effect.provide(store),
@@ -265,6 +271,22 @@ describe("driveFolderFor", () => {
 });
 
 describe("the file of edits", () => {
+  it("does not say which older version one device looks at", async () => {
+    const { drive, folder } = await newDrive();
+    const [mine, theirs] = [await device(both), await device(both)];
+    mine.edit("a.jpg", 1);
+    mine.edit("a.jpg", 2);
+    const newest = mine.editsOf("a.jpg")!;
+    mine.look("a.jpg", newest.versions[1]!.id);
+    const older = mine.editsOf("a.jpg")!;
+
+    for (const each of [mine, theirs, mine]) await each.sync(drive, folder);
+    // Another device opens on the newest, and this one stays where it was.
+    expect(theirs.editsOf("a.jpg")).toEqual(newest);
+    expect(mine.editsOf("a.jpg")).toEqual(older);
+    expect(older.shown).toBe(newest.versions[1]!.id);
+  });
+
   it("says which format it has", async () => {
     const plain = createEdits(systemStamp);
     const split = addSplit(plain, systemStamp);
