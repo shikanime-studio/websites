@@ -108,6 +108,13 @@ test("nothing is uploaded before a folder is turned on", async ({
   await connect(page);
   await leaveSettings(page);
   await expect(sync).not.toBeChecked();
+  await page.keyboard.press("Control+k");
+  await page.keyboard.type("from drive");
+  await page.keyboard.press("Enter");
+  const drives = page.getByRole("dialog", { name: "Open from drive" });
+  await expect(drives).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(drives).toBeHidden();
   await enter(page, "Color");
   await press(page, "Exposure", "ArrowRight", 5);
   await expect(versions(page)).toHaveCount(2);

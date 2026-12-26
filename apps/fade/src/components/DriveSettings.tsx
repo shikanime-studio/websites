@@ -16,7 +16,7 @@ export function DriveSettings() {
       <div className="flex items-center justify-between gap-4">
         <p className="text-secondary text-xs opacity-80">
           {isConnected
-            ? "Your drive is connected. Choose which folders to sync under Drive, next to the photo."
+            ? "Your drive is connected. Under Drive in the Library, sync a folder or open one from the drive."
             : "Keep photos and edits in your Transfert drive, to go on with them on another device."}
         </p>
         <Button

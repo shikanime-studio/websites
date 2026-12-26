@@ -35,6 +35,10 @@ Outside drives are to come, as layers of their own. `layerDrive` is in
 the same instant can't both win: elsewhere, `over` catches a change that was
 made before the write, and not one made during it.
 
+`makeCached(far, near)` keeps a copy in one place of each file that was read
+whole from another, so that a drive is not asked for it twice. `within(place,
+folder)` is one folder of a place, as a place of its own.
+
 ## What holds everywhere
 
 - An id says nothing by itself. Keep it, and give it back to the same place.

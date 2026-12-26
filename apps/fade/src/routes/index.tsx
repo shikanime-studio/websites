@@ -3,6 +3,7 @@ import { useAtomSet } from "@effect/atom-react";
 import { StudioFooter } from "@shikanime-studio/design";
 import { createFileRoute } from "@tanstack/react-router";
 import { Suspense, useEffect } from "react";
+import { DriveBrowser } from "../components/DriveBrowser";
 import { Filmstrip } from "../components/Filmstrip";
 import { MainViewer } from "../components/MainViewer";
 import { PanelArea } from "../components/PanelArea";
@@ -55,6 +56,7 @@ function GalleryContainer() {
   return (
     <div className="bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <ToolBar />
+      <DriveBrowser />
       {isPhone ? <PhoneLayout /> : <WideLayout />}
       {hasRoom && <StudioFooter current="Fade" />}
       <WorkspaceTabs />

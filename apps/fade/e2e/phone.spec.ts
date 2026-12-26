@@ -160,6 +160,8 @@ test("a finger moves a slider across, and scrolls the tools up", async ({
   await tab(page, "Frame").tap();
   const straighten = slider(page, "Straighten");
   await expect(straighten).toHaveAttribute("aria-valuenow", "0");
+  // The tools slide in, and a finger must not miss the slider meanwhile.
+  await straighten.scrollIntoViewIfNeeded();
 
   await swipe(page, await middleOf(page, "Straighten"), { x: 80, y: 6 });
   const value = async () =>

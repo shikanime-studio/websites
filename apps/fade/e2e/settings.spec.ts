@@ -48,7 +48,11 @@ test("the browser's back button leads to the same workspace", async ({
   await expect(photo(page, names[0])).toBeVisible({ timeout: 20_000 });
   await expect(page).toHaveURL(/workspace=Effects/i);
 
-  await openSettings(page);
+  // The search leads there too.
+  await page.keyboard.press("Control+k");
+  await page.keyboard.type("settings");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
   await leaveSettings(page);
   await expect(page).toHaveURL(/workspace=Effects/i);
 });

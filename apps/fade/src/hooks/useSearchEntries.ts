@@ -3,9 +3,10 @@ import type { Sought } from "../lib/sought-atoms";
 import type { Workspace } from "../lib/workspaces";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { crop } from "@shikanime-studio/images";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { allToolsOf } from "../components/workspace-tools";
 import { canPasteAtom, copiedEditsAtom, pasteAtom } from "../lib/copied-atoms";
+import { isDriveConnectedAtom } from "../lib/drive-atoms";
 import { stepsIn } from "../lib/edit-graph";
 import { GlobalLayerId, history, shownVersion } from "../lib/edits";
 import {
@@ -26,9 +27,10 @@ import {
 import { useDirectory } from "./useDirectory";
 import { useGallery } from "./useGallery";
 import { useIsPhone } from "./useIsPhone";
+import { useModal } from "./useModal";
 import { usePanels } from "./usePanels";
 import { useStepActions } from "./useStepActions";
-import { useSettingsAddress, useWorkspace } from "./useWorkspace";
+import { useWorkspace } from "./useWorkspace";
 
 /** The workspaces, their tools, and every slider of those. */
 function useToolEntries(): readonly SearchEntry[] {
@@ -161,7 +163,9 @@ function usePanelEntries(): readonly SearchEntry[] {
 export function useSearchEntries(): readonly SearchEntry[] {
   const { files, selectFile } = useGallery();
   const { select, canOpenFolders } = useDirectory();
-  const settings = useSettingsAddress();
+  const isDriveConnected = useAtomValue(isDriveConnectedAtom);
+  const { setModal } = useModal();
+  const { workspace } = useSearch({ from: "/" });
   const navigate = useNavigate();
   return [
     ...useToolEntries(),
@@ -177,9 +181,17 @@ export function useSearchEntries(): readonly SearchEntry[] {
       label: canOpenFolders ? "Open folder" : "Add photos",
       run: () => void select(),
     },
+    ...(isDriveConnected
+      ? [
+          {
+            ...{ id: "drive", group: "Fade", label: "Open from drive" },
+            run: () => setModal("drive"),
+          },
+        ]
+      : []),
     {
       ...{ id: "settings", group: "Fade", label: "Settings" },
-      run: () => void navigate({ to: settings }),
+      run: () => void navigate({ to: "/settings", search: { workspace } }),
     },
   ];
 }

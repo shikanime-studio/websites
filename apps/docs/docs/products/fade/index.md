@@ -154,6 +154,10 @@ Every edit becomes a version once you rest for half a second. In
 or at 4096, 2048 or 1080 pixels on its longest side. A JPEG keeps the camera,
 the lens and the exposure. It leaves out where the photo was taken.
 
+With a [drive](#sync-with-your-drive), **Save to drive** puts it in a folder
+**Exports**: beside the photos when their folder is in the drive, and in
+`Fade/Exports` when it is not. It never replaces an earlier export.
+
 ## Sync with your drive
 
 This is for people who have a drive in [Transfert](../transfert/index.md).
@@ -175,6 +179,15 @@ too: edits go both ways, within about half a minute.
   Fade says so.
 - It works while Fade is open. Photos added to the folder are sent the next time
   you open it.
+
+### Open a folder of the drive
+
+On a phone, or a computer without the folder, open it from the drive. Press
+**Open from drive** on the first screen, or under **Drive** in the **Library**
+workspace. Your edits are saved in the drive, beside the photos.
+
+A photo is downloaded when Fade first shows it. The browser keeps up to 4 GB of
+them for the next visit, where it can.
 
 ## Let an assistant help
 

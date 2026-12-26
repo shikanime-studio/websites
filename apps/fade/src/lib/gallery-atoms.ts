@@ -1,10 +1,11 @@
 import type { FnContext } from "effect/reactivity/Atom";
 import type { FileItem } from "./fs";
 import type { Drawing } from "./photo-atoms";
+import type { Place } from "./place";
 import { Effect } from "effect";
-import { getOrElse, isSuccess } from "effect/reactivity/AsyncResult";
+import { getOrElse, isFailure, isSuccess } from "effect/reactivity/AsyncResult";
 import { fn, make, writable } from "effect/reactivity/Atom";
-import { drawingAtom, galleryAtom } from "./photo-atoms";
+import { drawingAtom, galleryAtom, listingAtom } from "./photo-atoms";
 import {
   openPlaceAtom,
   rememberedFolderAtom,
@@ -61,6 +62,14 @@ export const galleryViewAtom = make((get) =>
   }),
 );
 
+/** The open place when it does not answer, such as a drive without a network. */
+export const silentPlaceAtom = make((get): Place | null => {
+  const place = get(openPlaceAtom);
+  if (!place) return null;
+  const listing = get(listingAtom(place));
+  return isFailure(listing) && !listing.waiting ? place : null;
+});
+
 /** The file on screen, once the folder has been read. */
 export const selectedItemAtom = make((get): FileItem | null => {
   const view = get(galleryViewAtom);
@@ -108,6 +117,6 @@ export const removePhotoAtom = fn(
       place.vfs.remove(id),
     );
     get.set(selectedNameAtom, next?.name ?? null);
-    get.refresh(galleryAtom(place));
+    get.refresh(listingAtom(place));
   }),
 );
