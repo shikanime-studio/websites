@@ -18,6 +18,7 @@ import { sessionAtom } from "../../lib/atoms";
 import { authClient } from "../../lib/auth-client";
 import { isInviteToken, ROLE_LABELS } from "../../lib/cast";
 import { SITE } from "../../lib/config";
+import { shareLive } from "../../lib/live";
 import {
   formatShootingDate,
   progressStages,
@@ -458,7 +459,7 @@ function LocationSharingCard({ recap }: { recap: SharedCommissionType }) {
   const [sharing, setSharing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [locations, setLocations] = useState<SharedLocation[] | null>(null);
-  const watchRef = useRef<number | null>(null);
+  const endRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -482,14 +483,19 @@ function LocationSharingCard({ recap }: { recap: SharedCommissionType }) {
     };
   }, [recap.shareToken]);
 
-  useEffect(
-    () => () => {
-      if (watchRef.current !== null) {
-        navigator.geolocation.clearWatch(watchRef.current);
-      }
-    },
-    [],
-  );
+  // Going to another page and closing this one both end it.
+  useEffect(() => {
+    const end = () => {
+      endRef.current?.();
+      endRef.current = null;
+      setSharing(false);
+    };
+    window.addEventListener("pagehide", end);
+    return () => {
+      window.removeEventListener("pagehide", end);
+      end();
+    };
+  }, [recap.shareToken]);
 
   function start() {
     if (!("geolocation" in navigator)) {
@@ -497,47 +503,51 @@ function LocationSharingCard({ recap }: { recap: SharedCommissionType }) {
       return;
     }
     setError(null);
-    watchRef.current = navigator.geolocation.watchPosition(
-      (position) => {
-        void fetch(`/api/share/${recap.shareToken}/location`, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            lat: position.coords.latitude,
-            lng: position.coords.longitude,
-            accuracy: position.coords.accuracy,
-          }),
-        })
-          .then((response) => {
-            if (!response.ok) throw new Error(String(response.status));
-          })
-          .catch(() => {
-            setError("Could not upload the position.");
-          });
+    endRef.current = shareLive({
+      geolocation: navigator.geolocation,
+      send: async (position) => {
+        const response = await fetch(
+          `/api/share/${recap.shareToken}/location`,
+          {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(position),
+          },
+        );
+        if (!response.ok) throw new Error(String(response.status));
       },
-      () => {
-        setError("Location permission denied.");
-        setSharing(false);
+      clear: async () => {
+        const address = `/api/share/${recap.shareToken}/location`;
+        // A fetch dies with the page. If the beacon is lost too, the position
+        // goes when it is no longer sent.
+        if (navigator.sendBeacon(address, JSON.stringify({ stop: true }))) {
+          return;
+        }
+        await fetch(address, { method: "DELETE", keepalive: true });
       },
-      { enableHighAccuracy: true, maximumAge: 15_000 },
-    );
+      onError: (reason) => {
+        setError(
+          reason === "denied"
+            ? "Location permission denied."
+            : "Could not upload the position.",
+        );
+        if (reason === "denied") forget();
+      },
+    });
     setSharing(true);
   }
 
-  function stop() {
-    if (watchRef.current !== null) {
-      navigator.geolocation.clearWatch(watchRef.current);
-      watchRef.current = null;
-    }
+  function forget() {
+    endRef.current = null;
     setSharing(false);
-    void fetch(`/api/share/${recap.shareToken}/location`, {
-      method: "DELETE",
-    });
     setLocations(
-      (current) =>
-        current?.filter((item) => !user || item.name !== (user?.name ?? "")) ??
-        [],
+      (current) => current?.filter((item) => item.name !== user?.name) ?? [],
     );
+  }
+
+  function stop() {
+    endRef.current?.();
+    forget();
   }
 
   return (

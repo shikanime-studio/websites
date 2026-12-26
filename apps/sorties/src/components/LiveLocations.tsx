@@ -2,6 +2,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { useLocale, useTranslator } from "@astryxdesign/core/i18n";
 import { useEffect, useRef, useState } from "react";
 import { formatRelative } from "../lib/format";
+import { shareLive } from "../lib/live";
 import { Panel } from "./Panel";
 
 interface SharedLocation {
@@ -27,7 +28,7 @@ export function LiveLocations({
   const [sharing, setSharing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [locations, setLocations] = useState<SharedLocation[] | null>(null);
-  const watchRef = useRef<number | null>(null);
+  const endRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -51,14 +52,19 @@ export function LiveLocations({
     };
   }, [token]);
 
-  useEffect(
-    () => () => {
-      if (watchRef.current !== null) {
-        navigator.geolocation.clearWatch(watchRef.current);
-      }
-    },
-    [],
-  );
+  // Going to another page and closing this one both end it.
+  useEffect(() => {
+    const end = () => {
+      endRef.current?.();
+      endRef.current = null;
+      setSharing(false);
+    };
+    window.addEventListener("pagehide", end);
+    return () => {
+      window.removeEventListener("pagehide", end);
+      end();
+    };
+  }, [token]);
 
   function start() {
     if (!("geolocation" in navigator)) {
@@ -66,46 +72,44 @@ export function LiveLocations({
       return;
     }
     setError(null);
-    watchRef.current = navigator.geolocation.watchPosition(
-      (position) => {
-        void fetch(`/api/share/${token}/location`, {
+    endRef.current = shareLive({
+      geolocation: navigator.geolocation,
+      send: async (position) => {
+        const response = await fetch(`/api/share/${token}/location`, {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            lat: position.coords.latitude,
-            lng: position.coords.longitude,
-            accuracy: position.coords.accuracy,
-          }),
-        })
-          .then((response) => {
-            if (!response.ok) throw new Error(String(response.status));
-          })
-          .catch(() => {
-            setError(t("live.failed"));
-          });
+          body: JSON.stringify(position),
+        });
+        if (!response.ok) throw new Error(String(response.status));
       },
-      () => {
-        setError(t("live.denied"));
-        setSharing(false);
+      clear: async () => {
+        const address = `/api/share/${token}/location`;
+        // A fetch dies with the page. If the beacon is lost too, the position
+        // goes when it is no longer sent.
+        if (navigator.sendBeacon(address, JSON.stringify({ stop: true }))) {
+          return;
+        }
+        await fetch(address, { method: "DELETE", keepalive: true });
       },
-      { enableHighAccuracy: true, maximumAge: 15_000 },
-    );
+      onError: (reason) => {
+        setError(t(reason === "denied" ? "live.denied" : "live.failed"));
+        if (reason === "denied") forget();
+      },
+    });
     setSharing(true);
   }
 
-  function stop() {
-    if (watchRef.current !== null) {
-      navigator.geolocation.clearWatch(watchRef.current);
-      watchRef.current = null;
-    }
+  function forget() {
+    endRef.current = null;
     setSharing(false);
-    void fetch(`/api/share/${token}/location`, {
-      method: "DELETE",
-    });
     setLocations(
-      (current) =>
-        current?.filter((item) => item.name !== myName) ?? [],
+      (current) => current?.filter((item) => item.name !== myName) ?? [],
     );
+  }
+
+  function stop() {
+    endRef.current?.();
+    forget();
   }
 
   return (
