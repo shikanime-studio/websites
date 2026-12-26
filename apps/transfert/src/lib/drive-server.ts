@@ -3,7 +3,6 @@ import type { DriveFiles, DriveStore } from "./drive-store";
 import { Denied } from "@shikanime-studio/vfs";
 import {
   DriveAccess,
-  DriveApi,
   DriveOwner,
   PartSize,
 } from "@shikanime-studio/vfs/drive";
@@ -11,11 +10,13 @@ import { Context, Effect, Layer, Stream } from "effect";
 import {
   Etag,
   HttpRouter,
+  HttpServerError,
   HttpServerRequest,
   HttpServerResponse,
 } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { partOf } from "./byte-range";
+import { makeLink, TransfertDriveApi } from "./drive-link";
 import { makeDriveStore } from "./drive-store";
 import { downloadHeaders, previewHeaders } from "./file-headers";
 
@@ -74,7 +75,7 @@ const withDrive = <A, E, R>(
     return yield* use(makeDriveStore(files, { id, quota }));
   });
 
-const DriveHandlers = HttpApiBuilder.group(DriveApi, "drive", (handlers) =>
+const DriveHandlers = HttpApiBuilder.group(TransfertDriveApi, "drive", (handlers) =>
   handlers
     .handle("usage", () => withDrive(({ usage }) => usage))
     .handle("list", ({ params: { id } }) =>
@@ -106,6 +107,21 @@ const DriveHandlers = HttpApiBuilder.group(DriveApi, "drive", (handlers) =>
     ),
 );
 
+const LinkHandlers = HttpApiBuilder.group(
+  TransfertDriveApi,
+  "links",
+  (handlers) =>
+    handlers.handle("makeLink", ({ payload }) =>
+      Effect.gen(function* () {
+        const files = yield* DriveServer;
+        const { id } = yield* DriveOwner;
+        return yield* withDrive((drive) =>
+          makeLink(files, drive, id, payload.files),
+        );
+      }),
+    ),
+);
+
 const Access = Layer.effect(
   DriveAccess,
   Effect.map(
@@ -119,8 +135,8 @@ const Access = Layer.effect(
   ),
 );
 
-const Api = HttpApiBuilder.layer(DriveApi).pipe(
-  Layer.provide(DriveHandlers),
+const Api = HttpApiBuilder.layer(TransfertDriveApi).pipe(
+  Layer.provide([DriveHandlers, LinkHandlers]),
   Layer.provide(Access),
   Layer.provide(Etag.layer),
 );
@@ -134,6 +150,10 @@ const run = (request: Request, options: DriveServerOptions) =>
       HttpServerRequest.fromWeb(request),
     );
   }).pipe(
+    // A request that makes no sense is answered so, instead of breaking.
+    Effect.catchCause((cause) =>
+      Effect.map(HttpServerError.causeResponse(cause), ([response]) => response),
+    ),
     Effect.map((response) => HttpServerResponse.toWeb(response)),
     Effect.scoped,
     Effect.provideService(DriveServer, options),

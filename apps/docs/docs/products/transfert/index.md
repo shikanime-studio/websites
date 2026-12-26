@@ -44,6 +44,9 @@ one. Its files stay until you delete them, and only you can see them.
 - **Add files**, or drop them on the page. When a name is there already, the new
   file gets a number: `photo (2).jpg`.
 - Open a picture, video, sound, PDF, text or RAW by clicking on it.
+- Tick files, then **Send a link**, to give someone a copy of them. The link is
+  like any other: 50 files, 100 MiB and 7 days, and it is listed under **Your
+  live transfers**. Changing or deleting the file later does not change it.
 - The button with three dots downloads a file, or deletes it.
 
 Deleting can't be undone on the page. What you delete still counts as used for

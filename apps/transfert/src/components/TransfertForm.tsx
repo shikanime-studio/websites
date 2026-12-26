@@ -4,6 +4,7 @@ import { PreviewGallery, PreviewLightbox } from "@shikanime-studio/preview";
 import { useMemo, useRef, useState } from "react";
 import { client } from "../lib/api-client";
 import { Phase, reduce } from "../lib/phase";
+import { LinkReady } from "./LinkReady";
 
 const FilePicker = ({
   onPick,
@@ -35,39 +36,6 @@ const FilePicker = ({
       />
       {message ? <Text color="secondary">{message}</Text> : null}
     </>
-  );
-};
-
-const LinkReady = ({ url, onReset }: { url: string; onReset: () => void }) => {
-  const [copied, setCopied] = useState(false);
-  const full = `${window.location.origin}${url}`;
-  return (
-    <div className="flex flex-col gap-3">
-      <h2 className="studio-heading text-xl">Link ready</h2>
-      <code className="bg-surface border-border w-full border px-3 py-2 font-mono text-sm break-all">
-        {full}
-      </code>
-      <Button
-        label={copied ? "Copied!" : "Copy link"}
-        variant="primary"
-        clickAction={() => {
-          navigator.clipboard.writeText(full).then(() => {
-            setCopied(true);
-            setTimeout(setCopied, 2000, false);
-          });
-        }}
-        width="100%"
-      />
-      <Button
-        label="Send another"
-        variant="secondary"
-        clickAction={onReset}
-        width="100%"
-      />
-      <Text color="secondary" size="sm">
-        Anyone with this link can download until it expires.
-      </Text>
-    </div>
   );
 };
 
@@ -142,11 +110,12 @@ export function TransfertForm({ maxBytes }: { maxBytes: number }) {
     return (
       <div className="flex w-full flex-col gap-3">
         <LinkReady
-          url={phase.url}
-          onReset={() => {
+          again="Send another"
+          onAgain={() => {
             setPhase(Phase.Idle());
             setPicked([]);
           }}
+          url={phase.url}
         />
         <PickedFiles picked={picked} />
       </div>

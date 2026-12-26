@@ -1,6 +1,6 @@
 import type { SessionUser, TransferRow } from "./contract";
 import { env as cloudflareEnv } from "cloudflare:workers";
-import { and, eq, gt, lt, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { HttpServerRequest } from "effect/http";
 import { HttpApiBuilder, HttpApiError } from "effect/http-api";
@@ -8,12 +8,8 @@ import { transfers } from "../schema";
 import { createAuth } from "./auth";
 import { TransfertApi } from "./contract";
 import { createD1Database, inTransfer } from "./db";
-import {
-  expiryDate,
-  newTransferId,
-  uploadIntentSchema,
-  USER_QUOTA_BYTES,
-} from "./transfert";
+import { liveRows, reserveTransfer } from "./transfer-store";
+import { uploadIntentSchema } from "./transfert";
 
 type Headers = globalThis.Headers;
 
@@ -42,9 +38,6 @@ function requireUser(headers: Headers): Promise<SessionUser> {
   });
 }
 
-const liveRows = (userId: string) =>
-  and(eq(transfers.userId, userId), gt(transfers.expiresAt, new Date()));
-
 const toInternalServerError = () => new HttpApiError.InternalServerError();
 
 const requestHeaders = Effect.map(
@@ -71,46 +64,16 @@ export const TransfertHandlers = HttpApiBuilder.group(
               throw new Error("Invalid transfer request.");
             }
             const db = createD1Database();
-            // Expired rows would still count against the quota sum below.
-            // Delete their blobs too, or the bucket grows forever.
-            const expired = await db
-              .delete(transfers)
-              .where(lt(transfers.expiresAt, new Date()))
-              .returning({ id: transfers.id, objectKey: transfers.objectKey });
-            for (const row of expired) {
-              await cloudflareEnv.BUCKET.delete(row.objectKey || row.id);
-            }
-            const [used] = await db
-              .select({
-                total: sql<number>`coalesce(sum(${transfers.size}), 0)`,
-              })
-              .from(transfers)
-              .where(liveRows(user.id));
-            const requested = parsed.data.files.reduce(
-              (sum, file) => sum + file.size,
-              0,
+            const id = await reserveTransfer(
+              { db, bucket: cloudflareEnv.BUCKET },
+              user.id,
+              parsed.data.files,
             );
-            if ((used?.total ?? 0) + requested > USER_QUOTA_BYTES) {
+            if (id === null) {
               throw new Error(
                 "Your quota is full. Wait for transfers to expire.",
               );
             }
-            const id = newTransferId(() =>
-              crypto.getRandomValues(new Uint8Array(10)),
-            );
-            const now = new Date();
-            await db.insert(transfers).values(
-              parsed.data.files.map((file, position) => ({
-                id: `${id}/${String(position)}`,
-                filename: file.filename,
-                size: file.size,
-                position,
-                objectKey: `${id}/${String(position)}`,
-                userId: user.id,
-                createdAt: now,
-                expiresAt: expiryDate(now),
-              })),
-            );
             return { url: `/t/${id}` };
           }),
         ).pipe(Effect.mapError(toInternalServerError)),

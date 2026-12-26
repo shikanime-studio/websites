@@ -53,7 +53,10 @@ test.describe("with a drive", () => {
     await openDrive(page, "Your files");
   });
 
-  test("files are kept, shown, saved and deleted", async ({ page }) => {
+  test("files are kept, shown, saved, sent and deleted", async ({
+    page,
+    browser,
+  }) => {
     const folder = await newFolder(page);
     const files = page
       .getByRole("list", { name: "Files" })
@@ -84,6 +87,26 @@ test.describe("with a drive", () => {
     const saved = await download;
     expect(saved.suggestedFilename()).toBe(photo.name);
     expect(readFileSync(await saved.path())).toEqual(photo.buffer);
+
+    // Two of them behind a link, for someone who is not signed in.
+    await page.getByRole("checkbox", { name: `Choose ${photo.name}` }).check();
+    await page.getByRole("checkbox", { name: `Choose ${raf.name}` }).check();
+    await expect(page.getByText("2 chosen")).toBeVisible();
+    await page.getByRole("button", { name: "Send a link" }).click();
+    await expect(page.getByText("Link ready")).toBeVisible();
+    const address = await page.getByRole("dialog").locator("code").textContent();
+    const receiver = await browser.newPage();
+    await receiver.goto(address ?? "");
+    await expect(receiver.getByText("2 files ready")).toBeVisible();
+    const received = receiver.waitForEvent("download");
+    await receiver.getByRole("button", { name: `Preview ${photo.name}` }).click();
+    await receiver
+      .getByRole("link", { name: `Download ${photo.name}` })
+      .click();
+    expect(readFileSync(await (await received).path())).toEqual(photo.buffer);
+    await receiver.close();
+    await page.getByRole("button", { name: "Done" }).click();
+    await expect(page.getByText("2 chosen")).toHaveCount(0);
 
     await act(page, photo.name, "Delete");
     await page.getByRole("button", { name: "Delete", exact: true }).click();

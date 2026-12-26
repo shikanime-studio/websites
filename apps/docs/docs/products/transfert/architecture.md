@@ -101,6 +101,9 @@ the file changed, and can put both together.
 A deleted file keeps its room for 30 days. After that it goes, with uploads
 given up for two days, when the same person adds something.
 
+A link to files of the drive has copies of them. So a link stays as it was sent,
+and one that expires takes nothing out of the drive.
+
 ## Expiry
 
 Every read checks `expires_at`, so an expired link stops at once. The rows and
