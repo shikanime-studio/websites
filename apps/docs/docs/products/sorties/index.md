@@ -1,0 +1,66 @@
+---
+sidebar_position: 12
+sidebar_label: Sorties
+---
+
+# Sorties
+
+Sorties plans photoshoots and days out on one link: say what it is, send the
+link, and choose a date that everyone has free. It will replace
+[Hikari](../hikari/), and does all that Hikari does.
+
+It is **not online yet**. Its address will be `sorties.shikanime.studio`.
+
+## Two kinds
+
+| Kind   | For                                               | Steps                                               |
+| ------ | ------------------------------------------------- | --------------------------------------------------- |
+| Shoot  | a photographer, the client who asks, and the cast | requested, accepted, date set, completed, delivered |
+| Outing | friends: dinner, a museum, a walk                 | planned, date set, done                             |
+
+## Plan one
+
+1. Press **New sortie**, and choose **Shoot** or **Outing**.
+2. Give it a title and a place, and either a date or the days to look in, up to
+   28.
+3. For a shoot, add the characters, the call sheet and the photographer's email.
+   The photographer needs an account. Leave it empty to run the shoot yourself.
+4. Send the link.
+
+## Find a date
+
+People who join can connect their Google Calendar. The planner then shows, by
+half hours between 8:00 and 23:00, when everyone whose calendar was read is
+free. Someone whose calendar was not read is shown as such, never as free.
+
+Who runs the sortie chooses the date. Sorties can also write it in their Google
+Calendar, and Google then invites the guests.
+
+If someone gets something else at that time later, the planner shows the clash.
+
+## Who sees what
+
+| Someone who…          | Sees                                                              |
+| --------------------- | ----------------------------------------------------------------- |
+| has the link          | date, place, names, photos, and the positions people share        |
+| joined                | also who is free, and the addresses of the guests                 |
+| runs it               | also the invitation links, and chooses the date                   |
+| is the photographer   | also moves it to the next step and uploads the photos             |
+
+The photographer and the client both run a shoot. Google only tells Sorties
+*when* someone is busy, not why. Leaving a sortie deletes what was read for it.
+
+## Deliver the photos
+
+The photographer uploads JPEG, PNG, WebP or AVIF files of up to 25 MiB each. The
+client is told about them in the app.
+
+## Your public page
+
+Under **Profile**, choose a handle. `/your-handle` then shows who you are, your
+coming shoots and the work you delivered. Outings never show there.
+
+The app is in English, French and Japanese. The profile and the forms for the
+cast and the invitation links are in English only.
+
+Next: [how it is built](./architecture) and [how to work on it](./technical).

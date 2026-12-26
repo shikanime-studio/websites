@@ -1,28 +1,31 @@
 # Websites
 
-Shikanime Studio web properties, a pnpm workspace monorepo. Each app and
-package carries its own README; this file is the map.
+Shikanime Studio web properties, a pnpm workspace monorepo. Each app
+carries its own README, and three pages in the docs: how to use it, how to work
+on it, and how it is built. This file is the map.
 
 ## Apps
 
-| App                       | What                                                                    | URL                                     |
-| ------------------------- | ----------------------------------------------------------------------- | --------------------------------------- |
-| [accounts](apps/accounts) | Studio identity provider: one sign-in for every studio app              | accounts.shikanime.studio               |
-| [docs](apps/docs)         | Internal platform documentation for Shikanime Studio and Shikanime Labs | docs.shikanime.studio                   |
-| [fade](apps/fade)         | Local-first image viewer for RAW and JPEG workflows, rendered on WebGPU | fade.shikanime.studio                   |
-| [hikari](apps/hikari)     | Cosplay photoshoot planner, being replaced by sorties                   | hikari.shikanime.studio                 |
-| [links](apps/links)       | Links landing page                                                      | links.shikanime.studio                  |
-| [sorties](apps/sorties)   | Photoshoots and days out, planned on one link                           | sorties.shikanime.studio (not live yet) |
-| [reiya](apps/reiya)       | Merch and community site: makers, events, shop                          | reiya.shikanime.studio                  |
-| [www](apps/www)           | Public-facing studio site                                               | shikanime.studio                        |
+| App                         | What                                                | Address                    | Documentation                                                                                                                                                                     |
+| --------------------------- | --------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [accounts](apps/accounts)   | One sign-in for every studio app                    | accounts.shikanime.studio  | [use](apps/docs/docs/products/accounts/index.md), [technical](apps/docs/docs/products/accounts/technical.md), [architecture](apps/docs/docs/products/accounts/architecture.md)    |
+| [docs](apps/docs)           | Documentation: platform, services and apps          | docs.shikanime.studio      | [use](apps/docs/docs/products/docs/index.md), [technical](apps/docs/docs/products/docs/technical.md), [architecture](apps/docs/docs/products/docs/architecture.md)                |
+| [fade](apps/fade)           | Photo editor for RAW and JPEG, on your own computer | fade.shikanime.studio      | [use](apps/docs/docs/products/fade/index.md), [technical](apps/docs/docs/products/fade/technical.md), [architecture](apps/docs/docs/products/fade/architecture.md)                |
+| [hikari](apps/hikari)       | Cosplay photoshoots, being replaced by sorties      | hikari.shikanime.studio    | [use](apps/docs/docs/products/hikari/index.md), [technical](apps/docs/docs/products/hikari/technical.md), [architecture](apps/docs/docs/products/hikari/architecture.md)          |
+| [links](apps/links)         | Pages of links                                      | links.shikanime.studio     | [use](apps/docs/docs/products/links/index.md), [technical](apps/docs/docs/products/links/technical.md), [architecture](apps/docs/docs/products/links/architecture.md)             |
+| [reiya](apps/reiya)         | Merch, artists and conventions                      | reiya.shikanime.studio     | [use](apps/docs/docs/products/reiya/index.md), [technical](apps/docs/docs/products/reiya/technical.md), [architecture](apps/docs/docs/products/reiya/architecture.md)             |
+| [sorties](apps/sorties)     | Photoshoots and days out, planned on one link       | not live yet               | [use](apps/docs/docs/products/sorties/index.md), [technical](apps/docs/docs/products/sorties/technical.md), [architecture](apps/docs/docs/products/sorties/architecture.md)       |
+| [transfert](apps/transfert) | Sends files with a link that expires                | transfert.shikanime.studio | [use](apps/docs/docs/products/transfert/index.md), [technical](apps/docs/docs/products/transfert/technical.md), [architecture](apps/docs/docs/products/transfert/architecture.md) |
+| [www](apps/www)             | The studio's site                                   | shikanime.studio           | [use](apps/docs/docs/products/www/index.md), [technical](apps/docs/docs/products/www/technical.md), [architecture](apps/docs/docs/products/www/architecture.md)                   |
 
 ## Packages
 
-| Package                                     | What                                                       |
-| ------------------------------------------- | ---------------------------------------------------------- |
-| [@shikanime-studio/design](packages/design) | Shared design layer for the product apps                   |
-| [@shikanime-studio/flags](packages/flags)   | Shared feature-flag layer                                  |
-| [@shikanime-studio/images](packages/images) | Photo codec, byte-level editing and GPU rendering for fade |
+| Package                                       | What                                                       |
+| --------------------------------------------- | ---------------------------------------------------------- |
+| [@shikanime-studio/design](packages/design)   | Shared design layer for the product apps                   |
+| [@shikanime-studio/flags](packages/flags)     | Shared feature-flag layer                                  |
+| [@shikanime-studio/images](packages/images)   | Photo codec, byte-level editing and GPU rendering for fade |
+| [@shikanime-studio/preview](packages/preview) | Shows files of any kind, for fade and transfert            |
 
 ## Develop
 

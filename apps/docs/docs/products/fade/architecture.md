@@ -1,0 +1,108 @@
+---
+sidebar_position: 3
+sidebar_label: Architecture
+---
+
+# Fade: architecture
+
+Everything that touches a photo happens in the browser. The page keeps React and
+the edits. One web worker reads files and owns the graphics card.
+
+```mermaid
+flowchart LR
+  subgraph page["Page"]
+    UI[React components]
+    ATOMS[Effect atoms]
+    EDITS[Edit model]
+  end
+  subgraph worker["Web worker: packages/images"]
+    RPC[Effect RPC]
+    CODEC[Codec: JPEG, TIFF, RAF]
+    ENGINE[Render engine: TypeGPU]
+  end
+  FOLDER[(Folder on disk)]
+  IDB[(IndexedDB)]
+  UI -->|action| ATOMS --> EDITS
+  EDITS -->|versions| IDB
+  FOLDER -->|file, by reference| ATOMS
+  ATOMS -->|overlays| RPC
+  RPC --> CODEC --> ENGINE
+  ENGINE -->|frame, moved| UI
+```
+
+## Edits are data
+
+A photo is a stack of **overlays**. The first covers the whole image and holds
+the global settings. The others have a mask. An overlay names the modules it
+uses and their settings, and holds no pixels.
+
+A **version** is a whole stack, with the version it came from. A **fork** is a
+named line of versions. Versions are never rewritten:
+
+- returning to a version adds a copy of it on top
+- forking starts a new line from it
+
+So nothing that was saved can be lost by going back.
+
+```mermaid
+flowchart LR
+  A[Original] --> B[Exposure 0.20] --> C[Contrast 0.10]
+  C --> D["Restore 'Exposure 0.20'"]
+  B --> E["Fork 1: Saturation -1.00"]
+```
+
+## From a slider to the screen
+
+```mermaid
+sequenceDiagram
+  participant S as Slider
+  participant A as editActionAtom
+  participant W as Worker
+  participant D as Storage
+  S->>A: adjust exposure
+  A->>W: draw these overlays
+  W-->>S: frame and histogram
+  Note over A: at rest for 500 ms
+  A->>D: record a version
+```
+
+- One frame is drawn at a time. When edits come faster than that, only the
+  newest is drawn.
+- On screen, only as many pixels are drawn as the window has. Up close, only the
+  part in view.
+- An edit is noted in `localStorage` before it goes to IndexedDB, because a page
+  that closes does not wait for a database.
+
+## Drawing
+
+A format only decides how its pixels reach the first texture. JPEG is decoded by
+the browser. A RAF has its sensor data read and demosaiced, for X-Trans and
+Bayer. Then every photo goes through the same plugins, in this order: crop,
+lens, light, curve, color, color mixer, color tone, vignette, noise reduction,
+presence, sharpening, pixel sort, grain.
+
+When the graphics card is lost, the next drawing starts a new engine and loads
+the photo again.
+
+## The server
+
+The server only sends the page and handles signing in. There is no database. The
+callback exchanges the code with the Accounts Center and keeps the name, email
+and picture in a cookie that the Worker signs.
+
+| Route                  | What it does                                   |
+| ---------------------- | ---------------------------------------------- |
+| `/`                    | the editor, with the open dialog in `?modal=`  |
+| `/api/studio/login`    | goes to the Accounts Center, with PKCE         |
+| `/api/studio/callback` | exchanges the code, sets the cookie for 30 days |
+| `/api/studio/session`  | who is signed in, or `null`                    |
+| `/api/studio/logout`   | clears the cookie                              |
+
+## Why it is like this
+
+- **Photos stay on the computer**, so there is nothing to upload, pay for or
+  leak.
+- **The original is not changed.** A browser can't change part of a file that
+  the user picked: it rewrites the whole file. `packages/images` can edit a
+  private copy and save it back, but no screen of Fade uses that yet.
+- **Shaders are TypeScript**, so unit tests call them as functions.

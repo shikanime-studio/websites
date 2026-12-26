@@ -25,7 +25,7 @@ Every repository in both orgs, grouped by layer.
 
 | Repo       | Purpose                                                          |
 | ---------- | ---------------------------------------------------------------- |
-| `websites` | The pnpm monorepo: www, links, reiya, fade, hikari, sorties, docs, plus accounts in flight, on Cloudflare Workers — see [Products](../products/web-properties) |
+| `websites` | The pnpm monorepo: accounts, docs, fade, hikari, links, reiya, sorties, transfert and www, on Cloudflare Workers — see [Products](../products/web-properties) |
 | `hakurei`  | The Touhou MMO: deterministic Rust core, authoritative gRPC server, Bevy thin client — see [Hakurei](../products/hakurei) |
 
 ## Automation & tooling — shikanime-labs

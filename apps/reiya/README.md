@@ -1,104 +1,34 @@
 # Reiya
 
-The studio's merch and community site: a gallery of makers, events and
-merch drops, with a following feed for signed-in visitors.
+A gallery of merch, the artists and circles who make it, their characters, and
+the conventions where they sell it.
 
 **Live:** <https://reiya.shikanime.studio>
 
-## What it does
+- Explore by kind, and search titles and makers.
+- Sign-in with a Shikanime Studio account.
+- Following and filters are drawn but do not work yet: see
+  [what is not there yet](../docs/docs/products/reiya/index.md#not-there-yet).
 
-- **Explore**: merch findings and featured artists & circles, with
-  character/artist/event card grids and inline skeletons.
-- **Following**: the same content filtered to what the signed-in visitor
-  follows.
-- **Search**: the header field carries the query into `/explore?q=`,
-  which filters merch, artists, characters, events and showcases by
-  title and maker name.
-- **Identity**: signs in only through the Accounts Center. Reiya keeps
-  no password and no social login of its own; Google, passkeys and
-  every other factor live in the Accounts Center.
-- **Cards** render through `unpic`.
-
-## Stack
-
-| Layer   | Choice                                                                          |
-| ------- | ------------------------------------------------------------------------------- |
-| UI      | React 19 + TanStack Router/Start (SSR) + Astryx design system (`neutral` theme) |
-| State   | Effect atoms; gallery reads suspend on atoms with explicit inline skeletons     |
-| Data    | D1 (Drizzle ORM) — makers, characters, items, events; seedable                  |
-| Auth    | better-auth: Accounts Center only (generic OAuth, account linking by email)     |
-| Runtime | Cloudflare Workers via `@cloudflare/vite-plugin`                                |
-
-## Routes
-
-| Route              | Purpose                                          |
-| ------------------ | ------------------------------------------------ |
-| `/`                | landing                                          |
-| `/explore`         | merch findings + featured artists & circles tabs |
-| `/following`       | personalised feed (requires sign-in)             |
-| `/privacy-notices` | privacy page                                     |
-| `/user/*`          | account screens                                  |
-| `/api/*`           | data + auth endpoints                            |
-
-## Develop
+## Run it
 
 ```sh
-pnpm install            # repo root
-pnpm dev -- --port 3103 # matches the dev origin baked into config.ts
-pnpm check              # tsc --noEmit
-pnpm lint               # eslint
-pnpm test               # unit (Vitest)
-pnpm test:e2e           # Playwright smoke
-pnpm build              # production build
+pnpm install             # once, at the root of the repository
+pnpm db:migrate          # the local database
+pnpm db:seed             # made-up content
+pnpm dev --port 3103
+pnpm check && pnpm lint
+pnpm test                # Vitest
+pnpm test:e2e            # Playwright
 ```
 
-Local data:
+Signing in needs [Accounts](../accounts/README.md) on port 3101, and two secrets
+in `.dev.vars`: `BETTER_AUTH_SECRET` and `ACCOUNTS_CLIENT_SECRET`.
 
-```sh
-printf 'y\n' | pnpm exec wrangler d1 migrations apply reiya --local
-pnpm db:seed            # generates + applies a seed file, then cleans up
-```
+## Documentation
 
-Sign-in needs the accounts dev server on 3101
-(`VITE_ACCOUNTS_SITE=http://localhost:3101`), a registered
-`http://localhost:<port>/api/auth/callback/accounts` redirect for client
-`reiya`, and `ACCOUNTS_CLIENT_SECRET` in `.dev.vars`. Register it with:
-
-```sh
-cd apps/accounts
-node scripts/register-client.mjs --id reiya --name Reiya \
-  --redirect http://localhost:3103/api/auth/callback/accounts \
-  --redirect http://127.0.0.1:3103/api/auth/callback/accounts \
-  --out /tmp/reiya-client.json --local
-```
-
-## Environment
-
-| Name                     | Where                | Purpose                       |
-| ------------------------ | -------------------- | ----------------------------- |
-| `BETTER_AUTH_SECRET`     | secret / `.dev.vars` | session signing               |
-| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | Accounts Center OAuth client  |
-| `VITE_SITE`              | build env            | canonical origin              |
-| `VITE_ACCOUNTS_SITE`     | build env            | accounts origin for discovery |
-
-## Data model (D1)
-
-`makers`, `characters`, `items`, `events`, `licenses` with the
-relations that back the explore queries; better-auth tables for
-identity. Read helpers live in `src/lib/items.ts` (server functions).
-
-## Design system
-
-The shell comes from `@shikanime-studio/design`: `StudioHeader` (the 64px
-band), `StudioFooter` and `PageShell`, plus the `@shikanime-studio/design/
-styles.css` foundation this app imports first. Only the brand hue is local —
-`--studio-accent` and friends — so a layout change lands in one package and
-reaches every product app.
-
-## Conventions
-
-- Tabs are Astryx's, through `Tabs`, which takes the panels as data and keeps
-  the state of a panel that is left.
-- Atoms own data reads; components suspend or render skeletons
-  explicitly.
-- Card failures toast once per result through `useCardResult`.
+- [Using Reiya](../docs/docs/products/reiya/index.md)
+- [Technical](../docs/docs/products/reiya/technical.md): settings, requests,
+  where things are, deploying
+- [Architecture](../docs/docs/products/reiya/architecture.md): cards, the data,
+  sign-in

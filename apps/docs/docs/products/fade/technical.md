@@ -1,0 +1,97 @@
+---
+sidebar_position: 2
+sidebar_label: Technical
+---
+
+# Fade: technical
+
+The code is in
+[`apps/fade`](https://github.com/shikanime-studio/websites/tree/main/apps/fade).
+Reading and drawing photos is in
+[`packages/images`](https://github.com/shikanime-studio/websites/tree/main/packages/images),
+whose README explains plugins, masks, formats and working copies.
+
+## Stack
+
+| Layer     | Choice                                                    |
+| --------- | --------------------------------------------------------- |
+| Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind |
+| State     | Effect atoms (`@effect/atom-react`)                       |
+| Drawing   | WebGPU through TypeGPU, in a web worker                   |
+| Storage   | IndexedDB for edits, `localStorage` for settings          |
+| Server    | Cloudflare Workers, for the page and the optional sign-in |
+
+## Commands
+
+```sh
+pnpm dev        # http://localhost:3000
+pnpm lint
+pnpm test       # unit and property tests, Vitest
+pnpm test:e2e   # Playwright, drawing with WebGPU in software
+pnpm build
+```
+
+## Settings
+
+| Name                     | Where                | Purpose                                  |
+| ------------------------ | -------------------- | ---------------------------------------- |
+| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `fade` client of the Accounts Center |
+| `STUDIO_SESSION_SECRET`  | secret / `.dev.vars` | signs the cookie of who is signed in     |
+| `VITE_MIXPANEL_TOKEN`    | build                | Mixpanel project                         |
+| `VITE_MIXPANEL_API_HOST` | build                | Mixpanel address                         |
+| `VITE_SITE`              | build, optional      | the address of the site                  |
+| `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center       |
+
+The editor works without the two secrets. Only signing in needs them.
+
+## Where things are
+
+| Path                       | What it holds                                       |
+| -------------------------- | --------------------------------------------------- |
+| `src/lib/edits.ts`         | the edit model: overlays, versions, forks. Pure     |
+| `src/lib/edits-atoms.ts`   | every edit goes through `editActionAtom`            |
+| `src/lib/edits-store.ts`   | saving and loading edits                            |
+| `src/lib/edit-session.ts`  | recording a version, and saving it on the way out   |
+| `src/lib/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
+| `src/lib/plugins.ts`       | the rendering modules, in the order they run        |
+| `src/lib/fs.ts`            | opening a folder and grouping its files             |
+| `src/lib/studio-session.ts` | the signed cookie                                  |
+| `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
+| `src/components/`          | one file per panel section                          |
+| `e2e/`                     | Playwright tests and their photos                   |
+
+## What is kept in the browser
+
+| Key                      | Where          | Holds                              |
+| ------------------------ | -------------- | ---------------------------------- |
+| `fade-edits`             | IndexedDB      | versions and forks of each photo   |
+| `fade-edits:<photo>`     | `localStorage` | an edit on its way to IndexedDB    |
+| `fade-settings`          | `localStorage` | theme, and which sections are open |
+| `fade-keymaps`           | `localStorage` | keys that differ from the defaults |
+| `fade-presets`           | `localStorage` | your presets                       |
+| `fade-export`            | `localStorage` | the last export options            |
+
+There is no screen to change keys yet: `fade-keymaps` is only read.
+
+## Common changes
+
+- **A new effect:** write a plugin in `packages/images/src/engine/plugins`, and
+  add it to `builtinPlugins`. The worker draws it and the panel shows its
+  sliders, with nothing to add in Fade.
+- **A new edit:** add a pure function to `edits.ts`, a case to `EditAction`, and
+  dispatch it from a component.
+- **A new camera:** add its color matrix to `camera-color.ts` in
+  `packages/images`.
+
+## Traps
+
+- Wrap Effect's `kvs` atoms in `keepAlive`. One that is let go and read again at
+  once can write its default over what was stored.
+- A field of a TypeGPU struct can't have a name that WGSL reserves, such as
+  `from`.
+- Headless Chromium needs the flags in `playwright.config.ts`, or its graphics
+  process ends on the first WebGPU canvas.
+
+## Deploy
+
+Merging to `main` deploys it. By hand: `pnpm build && pnpm run deploy`.

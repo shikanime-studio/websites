@@ -1,6 +1,23 @@
 # Links
 
-Fast links landing page for Shikanime Studio.
+One page of links for each person of the studio, to put in a profile elsewhere.
 
-- Centralized list of studio profiles and resources
-- Lightweight static app
+**Live:** <https://links.shikanime.studio/shikanime>
+
+## Run it
+
+```sh
+pnpm install             # once, at the root of the repository
+pnpm dev                 # http://localhost:4321
+pnpm check && pnpm lint
+pnpm test                # Vitest
+pnpm test:e2e            # Playwright
+```
+
+The links of a person are in `src/pages/<name>/index.astro`.
+
+## Documentation
+
+- [Using Links](../docs/docs/products/links/index.md)
+- [Technical](../docs/docs/products/links/technical.md)
+- [Architecture](../docs/docs/products/links/architecture.md)

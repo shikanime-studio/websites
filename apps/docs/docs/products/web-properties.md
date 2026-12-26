@@ -4,24 +4,39 @@ sidebar_position: 3
 
 # Products
 
-Shikanime Studio ships seven public products, all built in the
-`shikanime-studio/websites` pnpm monorepo and served by Cloudflare.
+Shikanime Studio has nine web apps, all built in the `shikanime-studio/websites`
+pnpm monorepo and served by Cloudflare. Each has three pages here: how to use
+it, how to work on it, and how it is built.
 
-| Product  | URL                      | What it is                          | Stack                |
-| -------- | ------------------------ | ----------------------------------- | -------------------- |
-| www      | shikanime.studio         | Studio site                         | Astro 6, Tailwind 4  |
-| links    | links.shikanime.studio   | Link hub                            | Astro                |
-| fade     | fade.shikanime.studio    | Image viewer, WebGPU                | TanStack Start       |
-| reiya    | reiya.shikanime.studio   | Merch and community                 | TanStack Start, D1   |
-| hikari   | hikari.shikanime.studio  | Cosplay planner, until sorties replaces it | TanStack Start, D1   |
-| sorties  | sorties.shikanime.studio (not live yet) | Photoshoots and days out, planned on one link; shares the data of hikari | TanStack Start, D1   |
-| accounts | accounts.shikanime.studio| Accounts Center — see [Identity mesh](./identity-mesh) | TanStack Start, D1   |
-| docs     | docs.shikanime.studio    | This book                           | Docusaurus 3         |
+| App                        | Address                    | What it is                                   | Built with            | On a merge to `main` |
+| -------------------------- | -------------------------- | -------------------------------------------- | --------------------- | -------------------- |
+| [Studio site](./www/)      | shikanime.studio           | The studio's site                            | Astro                 | deployed             |
+| [Links](./links/)          | links.shikanime.studio     | Pages of links                               | Astro                 | deployed             |
+| [Fade](./fade/)            | fade.shikanime.studio      | Photo editor                                 | TanStack Start        | deployed             |
+| [Reiya](./reiya/)          | reiya.shikanime.studio     | Merch, artists and conventions               | TanStack Start, D1    | deployed             |
+| [Hikari](./hikari/)        | hikari.shikanime.studio    | Cosplay photoshoots, until Sorties replaces it | TanStack Start, D1, R2 | deployed           |
+| [Accounts](./accounts/)    | accounts.shikanime.studio  | One sign-in for every app                    | TanStack Start, D1    | deployed             |
+| [Transfert](./transfert/)  | transfert.shikanime.studio | Sends files with a link that expires         | TanStack Start, D1, R2 | by hand             |
+| [Sorties](./sorties/)      | not live yet               | Photoshoots and days out, planned on one link | TanStack Start, D1, R2 | by hand            |
+| [Docs](./docs/)            | docs.shikanime.studio      | This book                                    | Docusaurus            | by hand              |
 
-Every app has its own `wrangler.jsonc`. Every app except `docs` deploys
-through Workers Builds on merge to `main`, path-filtered per app. The
-docs app deploys by a manual `wrangler deploy` because it has no Builds
-configuration yet.
+Every app has its own `wrangler.jsonc`. Those that are deployed on a merge go
+through Workers Builds, path-filtered per app. The others need
+`pnpm build && pnpm run deploy` in their folder.
+
+## What the apps share
+
+The TanStack Start apps are put together the same way:
+
+- **Reading and writing** goes through Effect: a contract with schemas, handlers
+  on the server, atoms in the page.
+- **Sign-in** is asked of [Accounts](./accounts/), and each app keeps its own
+  session.
+- **The look** comes from `packages/design`, on Astryx components.
+- **The database** is D1 through Drizzle, with migrations in `migrations/`. In
+  every app but Sorties, `pnpm db:migrate` changes the local database, and
+  `pnpm db:migrate --remote` the live one. In Sorties, `pnpm db:migrate` changes
+  the live one.
 
 ## The other product
 
@@ -43,12 +58,15 @@ flowchart LR
       REIYA[reiya]
       HIKARI[hikari]
       SORTIES[sorties]
+      TRANSFERT[transfert]
       ACCOUNTS[accounts]
       DOCS[docs]
     end
     subgraph packages
       DESIGN[design]
       FLAGS[flags]
+      IMAGES[images]
+      PREVIEW[preview]
     end
     CATALOG[pnpm-workspace.yaml catalogs]
   end

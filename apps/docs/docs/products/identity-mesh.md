@@ -4,69 +4,28 @@ sidebar_position: 2
 
 # Identity mesh
 
-The web properties are moving from per-app auth to a **central identity
-provider**: the `accounts` app, landed via
-[PR #366](https://github.com/shikanime-studio/websites/pull/366).
-The original work rode branch `feat/accounts-sso` as stacked PRs #306–#327.
-This is separate from the fleet-side SSO built on Authelia and LDAP.
-See [Catalog](../services/catalog). The web mesh is
-better-auth based and scoped to `*.shikanime.studio`.
+Every studio app signs people in through one identity provider, the
+[Accounts](./accounts/) app at `accounts.shikanime.studio`. It is separate from
+the sign-in of the fleet, which is built on Authelia and LDAP: see
+[Catalog](../services/catalog).
 
-## accounts — OIDC provider
+Accounts speaks OpenID Connect, and each app is a confidential client of it.
 
-`apps/accounts` runs TanStack Start with better-auth on D1, at
-`accounts.shikanime.studio`:
+| App       | How it connects                                 | Where its session is |
+| --------- | ----------------------------------------------- | -------------------- |
+| Reiya     | better-auth, generic OAuth with PKCE            | its D1 database      |
+| Hikari    | better-auth, generic OAuth with PKCE, or Google         | its D1 database      |
+| Sorties   | better-auth, generic OAuth with PKCE            | the database of Hikari |
+| Transfert | better-auth, generic OAuth with PKCE            | its D1 database      |
+| Fade      | its own four routes, with PKCE                  | a signed cookie      |
 
-- **better-auth `oauthProvider` plugin** — full OIDC: scopes
-  `openid profile email offline_access`, grants
-  `authorization_code` + `refresh_token`. The code token lasts 600 s,
-  access 3600 s, refresh 30 d
-- **jwt plugin** issuing from `${VITE_SITE}/api/auth`. Google One Tap +
-  social login
-- Drizzle schema on D1 (`accounts` database): `user`, `session`,
-  `account`, `verification`, `rate_limits`, `jwks`, plus the OAuth
-  tables (`oauth_client`, `oauth_access_token`, `oauth_refresh_token`,
-  `oauth_consents`, client assertions/resources)
-- Routes: `login`, `consent` for the OAuth consent screen, and the
-  `api/auth/$` handler
+The studio site, links and docs have no sign-in.
 
-## auth-shared — session reader
+- **No shared cookie.** Each app has its own session on its own address. Signing
+  out of one leaves the others.
+- **One person, one row.** In the apps with a database, someone who comes back
+  through Accounts is matched to an existing user by email.
 
-`packages/auth-shared`, from the same PR stack, gives every sibling app a
-one-call session read across subdomains. It exposes
-`SESSION_COOKIE_NAME` (`better-auth.session_token`) and the raw cookie
-extractor `getSessionToken()`. Its `getSession()` resolves the signed-in
-user from the shared `.shikanime.studio` cookie against the accounts IdP
-at `https://accounts.shikanime.studio`, with a 2500 ms timeout. The
-package is consumed by `fade`, `links`, and `www` via PRs #322, #324,
-and #342.
-
-```mermaid
-sequenceDiagram
-  participant U as user
-  participant F as fade.shikanime.studio
-  participant A as accounts.shikanime.studio
-  U->>A: login (Google One Tap)
-  A-->>U: session cookie on .shikanime.studio
-  U->>F: open fade
-  F->>F: getSession() reads shared cookie
-  F->>A: verify session (2.5s timeout)
-  A-->>F: user identity
-```
-
-## reiya — first consumer
-
-`reiya` already runs better-auth standalone, with passkeys via
-`@better-auth/passkey`, Google One Tap, and drizzle on D1. The mesh
-unifies this: reiya is being re-wired as a generic OAuth client of
-accounts in PR #315, with an OIDC regression harness in PR #316.
-
-## Stack notes
-
-The PR stack was originally ghstack-shaped but the `orig` refs are
-broken on the remote. New work stacks as plain PRs with
-`--base gh/shikanime/<tip#>/base`. GitHub retargets to `main` as
-lower PRs land.
-
-`apps/accounts` is on `main` since PR #366 landed and deploys from
-`main` like the other apps.
+How signing in goes step by step, how long tokens last and what is stored are in
+[Accounts: architecture](./accounts/architecture). Adding an app is in
+[Accounts: technical](./accounts/technical#register-an-app).
