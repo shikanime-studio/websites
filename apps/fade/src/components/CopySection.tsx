@@ -6,8 +6,8 @@ import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ClipboardCopy } from "lucide-react";
 import { useIsPhone } from "../hooks/useIsPhone";
-import { useKeydown } from "../hooks/useKeydown";
 import {
+  canPasteAtom,
   copiedEditsAtom,
   pasteAtom,
   pasteOptionsAtom,
@@ -28,22 +28,12 @@ const photos = (count: number) => `${count} ${count === 1 ? "photo" : "photos"}`
 export function CopySection() {
   const active = useAtomValue(activeEditsAtom);
   const isPhone = useIsPhone();
-  const [copied, copy] = useAtom(copiedEditsAtom);
+  const copy = useAtomSet(copiedEditsAtom);
   const [options, setOptions] = useAtom(pasteOptionsAtom);
   const targets = useAtomValue(pasteTargetsAtom);
   const paste = useAtomSet(pasteAtom);
   const pasting = useAtomValue(pasteAtom);
-  const canPaste = copied !== null && targets.length > 0 && !pasting.waiting;
-
-  useKeydown((event) => {
-    const isCommand = (event.ctrlKey || event.metaKey) && event.shiftKey;
-    const key = event.key.toLowerCase();
-    if (!isCommand || event.defaultPrevented || event.repeat) return;
-    if (key !== "c" && key !== "v") return;
-    event.preventDefault();
-    if (key === "c") copy();
-    else if (canPaste) paste();
-  });
+  const canPaste = useAtomValue(canPasteAtom);
 
   if (!active) return null;
   return (

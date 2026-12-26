@@ -31,15 +31,22 @@ const Flag = Schema.optional(Schema.Boolean);
 
 export const SettingsSchema = Schema.Struct({
   theme: Schema.optional(ThemeSchema),
-  sidebarCollapsed: Flag,
-  filmstripCollapsed: Flag,
+  /** Which panels are shown. One that was never switched fits the window. */
+  panels: Schema.optional(
+    Schema.Struct({
+      versions: Flag,
+      steps: Flag,
+      scopes: Flag,
+      photos: Flag,
+      tools: Flag,
+    }),
+  ),
   sidebarSectionCollapsedInfo: Flag,
   sidebarSectionCollapsedCrop: Flag,
   sidebarSectionCollapsedRetouch: Flag,
-  sidebarSectionCollapsedOverlays: Flag,
+  sidebarSectionCollapsedStep: Flag,
   sidebarSectionCollapsedPresets: Flag,
   sidebarSectionCollapsedCopy: Flag,
-  sidebarSectionCollapsedHistory: Flag,
   sidebarSectionCollapsedCamera: Flag,
   sidebarSectionCollapsedGroupedFiles: Flag,
   /** Ids of the rendering modules whose section is closed. */
@@ -48,6 +55,7 @@ export const SettingsSchema = Schema.Struct({
 
 export type Settings = typeof SettingsSchema.Type;
 export type SettingId = keyof Settings;
+export type Panel = keyof NonNullable<Settings["panels"]>;
 
 /** The subset of settings holding booleans (panel collapse flags). */
 export type BooleanSettingId = {

@@ -14,7 +14,7 @@ afterEach(() => localStorage.clear());
 const settings: fc.Arbitrary<Settings> = fc.record(
   {
     theme: fc.constantFrom("dark", "light"),
-    sidebarCollapsed: fc.boolean(),
+    sidebarSectionCollapsedCrop: fc.boolean(),
     collapsedModules: fc.array(fc.string()),
   },
   { requiredKeys: [] },

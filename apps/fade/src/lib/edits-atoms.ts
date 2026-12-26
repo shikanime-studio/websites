@@ -1,11 +1,17 @@
 import type { EditCommand } from "./edit-commands";
-import type { Graph, Layer } from "./edit-graph";
+import type { Branch, Graph, Layer, Step } from "./edit-graph";
 import type { PhotoEdits } from "./edits";
 import { Effect, Result } from "effect";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import { withoutCut } from "./crop";
 import { run } from "./edit-commands";
-import { drawnGraph, filterSteps, layersIn } from "./edit-graph";
+import {
+  drawnGraph,
+  filterSteps,
+  layersIn,
+  nodeOf,
+  placesIn,
+} from "./edit-graph";
 import { globalLayer, GlobalLayerId, systemStamp } from "./edits";
 
 export interface ActiveEdits {
@@ -18,18 +24,26 @@ export interface ActiveEdits {
 /** The edits of the photo on screen; `null` until they have loaded. */
 export const activeEditsAtom = keepAlive(make<ActiveEdits | null>(null));
 
-const selectedLayerIdAtom = keepAlive(make(GlobalLayerId));
+const selectedIdAtom = keepAlive(make(GlobalLayerId));
 
-const stackAtom = make(
+export const stackAtom = make(
   (get): Graph =>
     get(activeEditsAtom)?.edits.draft ?? [globalLayer],
 );
 
-/** The overlay the panel edits: the global one if the selection is gone. */
-export const selectedLayerAtom = make((get): Layer => {
-  const layers = layersIn(get(stackAtom));
-  const id = get(selectedLayerIdAtom);
-  return layers.find((layer) => layer.id === id) ?? layers[0] ?? globalLayer;
+/**
+ * What is chosen in the graph: an overlay, a split, or a branch with nothing in
+ * it yet. The first overlay if the choice is gone.
+ */
+export const selectedNodeAtom = make((get): Step | Branch => {
+  const graph = get(stackAtom);
+  return nodeOf(graph, get(selectedIdAtom)) ?? graph[0] ?? globalLayer;
+});
+
+/** The overlay the panel edits, if one is chosen. */
+export const selectedLayerAtom = make((get): Layer | null => {
+  const node = get(selectedNodeAtom);
+  return "modules" in node ? node : null;
 });
 
 export const overlaysAtom = make((get) => drawnGraph(get(stackAtom)));
@@ -45,7 +59,9 @@ export const isMaskShownAtom = keepAlive(make(false));
 
 /** Which of the overlays that are drawn to show the mask of. */
 const shownMaskAtom = make((get): number | undefined => {
-  const { id, mask, modules } = get(selectedLayerAtom);
+  const layer = get(selectedLayerAtom);
+  if (!layer) return undefined;
+  const { id, mask, modules } = layer;
   // Until it changes the photo, painting would otherwise show nothing.
   const isBlank = mask.kind === "brush" && Object.keys(modules).length === 0;
   if (mask.kind === "all" || get(isCroppingAtom)) return undefined;
@@ -69,34 +85,59 @@ export const shownEditsAtom = make((get) => {
   };
 });
 
-/** A command without the overlay it is for. */
-type ForSelected<C> = C extends unknown ? Omit<C, "layer"> : never;
+/** A command that need not say which overlay it is for. */
+type ForSelected<C> = C extends { layer: string }
+  ? Omit<C, "layer"> & { readonly layer?: string }
+  : C;
 
 /** What the panel does: a command, for the selected overlay unless it says. */
 export type EditAction =
-  | Exclude<EditCommand, { layer: string }>
-  | ForSelected<Extract<EditCommand, { layer: string }>>
-  | { readonly _tag: "selectLayer"; readonly id: string };
+  | ForSelected<EditCommand>
+  | { readonly _tag: "select"; readonly id: string };
 
-const toCommand = (
-  action: Exclude<EditAction, { _tag: "selectLayer" }>,
-  layer: string,
-): EditCommand =>
-  action._tag === "adjust" || action._tag === "applyModules"
-    ? { ...action, layer }
-    : action;
+/** The command, or null if it is for an overlay and none is chosen. */
+function toCommand(
+  action: Exclude<EditAction, { _tag: "select" }>,
+  selected: Layer | null,
+): EditCommand | null {
+  if (action._tag !== "adjust" && action._tag !== "applyModules") return action;
+  const layer = action.layer ?? selected?.id;
+  return layer === undefined ? null : { ...action, layer };
+}
+
+/** What to choose after a change: what is new, or what was before the rest. */
+function chosenAfter(before: Graph, after: Graph, chosen: string): string {
+  const known = new Set(placesIn(before));
+  const added = placesIn(after).filter((id) => !known.has(id));
+  const isNode = (id: string) => nodeOf(after, id) !== undefined;
+  const fresh = added.find(isNode);
+  if (fresh !== undefined) return fresh;
+  if (isNode(chosen)) return chosen;
+  const places = placesIn(before);
+  const earlier = places.slice(0, places.indexOf(chosen)).reverse();
+  return earlier.find(isNode) ?? chosen;
+}
+
+const ChangesGraph: ReadonlySet<EditAction["_tag"]> = new Set([
+  "addLayer",
+  "addSplit",
+  "addBranch",
+  "removeStep",
+  "removeBranch",
+  "joinSplit",
+]);
 
 /** Every edit goes through here. Edits made before a photo loads are ignored. */
 export const editActionAtom = writable(
   (get) => get(activeEditsAtom),
   (ctx, action: EditAction) => {
-    if (action._tag === "selectLayer") {
-      ctx.set(selectedLayerIdAtom, action.id);
+    if (action._tag === "select") {
+      ctx.set(selectedIdAtom, action.id);
       return;
     }
     const active = ctx.get(activeEditsAtom);
-    if (!active) return;
-    const command = toCommand(action, ctx.get(selectedLayerAtom).id);
+    const command = toCommand(action, ctx.get(selectedLayerAtom));
+    if (!active || !command) return;
     const result = run(active.edits, command, systemStamp);
     if (Result.isFailure(result)) {
       // The panel only offers what can be done, so this is a mistake in it.
@@ -105,11 +146,11 @@ export const editActionAtom = writable(
     }
     const edits = result.success;
     if (edits === active.edits) return;
+    const { id } = ctx.get(selectedNodeAtom);
     ctx.set(activeEditsAtom, { ...active, edits });
-    const before = new Set(layersIn(active.edits.draft).map(({ id }) => id));
-    const added = layersIn(edits.draft).find(({ id }) => !before.has(id));
-    if (action._tag === "addLayer" && added) {
-      ctx.set(selectedLayerIdAtom, added.id);
+    if (ChangesGraph.has(action._tag)) {
+      const { draft } = active.edits;
+      ctx.set(selectedIdAtom, chosenAfter(draft, edits.draft, id));
     }
   },
 );

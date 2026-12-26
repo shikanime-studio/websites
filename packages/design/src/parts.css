@@ -525,6 +525,13 @@ a.studio-cell:hover {
   }
 }
 
+/* An editor's links and buttons need the room on a tablet. */
+@media (max-width: 1023.98px) {
+  .studio-header--compact .studio-brand__studio {
+    display: none;
+  }
+}
+
 .studio-header__links {
   display: none;
   align-items: center;

@@ -1,69 +1,72 @@
-import type { Tool } from "../lib/tool-atoms";
+import type { Workspace } from "../lib/workspaces";
 import { Spinner } from "@astryxdesign/core/Spinner";
-import { useAtomValue } from "@effect/atom-react";
+import { Tab, TabList } from "@astryxdesign/core/TabList";
+import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Suspense } from "react";
 import { useGallery } from "../hooks/useGallery";
 import { AloneContext } from "../lib/alone-context";
-import { toolAtom } from "../lib/tool-atoms";
-import { CopySection } from "./CopySection";
-import { CropSection } from "./CropSection";
-import { HistorySection } from "./HistorySection";
-import { ModuleTabs } from "./ModuleSections";
-import { OverlaysSection } from "./OverlaysSection";
-import { PresetsSection } from "./PresetsSection";
-import { RetouchSection } from "./RetouchSection";
-import { CameraSection, GeneralSection, GroupedFilesSection } from "./Sidebar";
+import { activeEditsAtom, selectedLayerAtom } from "../lib/edits-atoms";
+import { frameToolAtom, shownToolAtom } from "../lib/workspace-atoms";
+import { hasSteps, WorkspaceLabels } from "../lib/workspaces";
+import { StepGraph } from "./StepGraph";
+import { firstToolOf, toolsOf } from "./workspace-tools";
 
-/** The tool in hand on a phone, between the photo and the tabs. */
-export function ToolSheet() {
-  const tool = useAtomValue(toolAtom);
-  if (!tool) return null;
+/** The tools of a workspace on a phone: one at a time, under the photo. */
+export function ToolSheet({ workspace }: { workspace: Workspace }) {
+  const { selectedFile } = useGallery();
+  const isLoading = useAtomValue(activeEditsAtom) === null;
+  const hasLayer = useAtomValue(selectedLayerAtom) !== null;
+  const [taken, take] = useAtom(shownToolAtom);
+  const holdFrameTool = useAtomSet(frameToolAtom);
+  if (!selectedFile) return null;
+
+  const tools = toolsOf(workspace, selectedFile, hasLayer);
+  const wanted = taken[workspace] ?? firstToolOf(workspace).id;
+  const tool = tools.find(({ id }) => id === wanted) ?? tools[0]!;
 
   return (
     <section
-      key={tool}
-      aria-label={tool}
-      className="bg-surface border-border animate-sheet-in max-h-[40dvh] shrink-0 overflow-y-auto overscroll-contain border-t p-4"
+      key={workspace}
+      aria-label={WorkspaceLabels[workspace]}
+      className="bg-surface border-border animate-sheet-in flex max-h-[48dvh] shrink-0 flex-col border-t"
     >
-      <Suspense
-        fallback={
-          <div className="flex justify-center py-6">
-            <Spinner size="md" shade="subtle" />
-          </div>
-        }
+      {hasSteps(workspace) && <StepGraph />}
+      {tools.length > 1 && (
+        <div className="border-border shrink-0 border-b px-2">
+          <TabList
+            aria-label={`Tools of ${WorkspaceLabels[workspace]}`}
+            role="tablist"
+            value={tool.id}
+            onChange={(next) => {
+              take({ workspace, tool: next });
+              if (workspace !== "frame") return;
+              holdFrameTool(next === "crop" || next === "heal" ? next : null);
+            }}
+          >
+            {tools.map(({ id, label }) => (
+              <Tab key={id} value={id} label={label} panelId="fade-tool" />
+            ))}
+          </TabList>
+        </div>
+      )}
+      <div
+        key={tool.id}
+        id="fade-tool"
+        role="group"
+        aria-label={`${WorkspaceLabels[workspace]} tools`}
+        aria-busy={isLoading}
+        className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain p-4"
       >
-        <AloneContext value={tool !== "More"}>
-          <ToolControls tool={tool} />
-        </AloneContext>
-      </Suspense>
+        <Suspense
+          fallback={
+            <div className="flex justify-center py-6">
+              <Spinner size="md" shade="subtle" />
+            </div>
+          }
+        >
+          <AloneContext value>{tool.render(selectedFile)}</AloneContext>
+        </Suspense>
+      </div>
     </section>
   );
-}
-
-function ToolControls({ tool }: { tool: Tool }) {
-  const { selectedFile } = useGallery();
-  switch (tool) {
-    case "Adjust":
-      return <ModuleTabs />;
-    case "Crop":
-      return <CropSection />;
-    case "Heal":
-      return <RetouchSection />;
-    case "Overlays":
-      return <OverlaysSection />;
-    case "Presets":
-      return <PresetsSection />;
-    case "More":
-      return (
-        selectedFile && (
-          <>
-            <HistorySection />
-            <CopySection />
-            <GeneralSection fileItem={selectedFile} />
-            <CameraSection fileItem={selectedFile} />
-            <GroupedFilesSection fileItem={selectedFile} />
-          </>
-        )
-      );
-  }
 }

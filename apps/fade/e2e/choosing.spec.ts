@@ -65,14 +65,18 @@ test("a photo chosen twice is there twice", async ({ page }) => {
 
 test("a copy is removed only after a question", async ({ page }) => {
   await start(page, [first, second]);
-  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: "Library", exact: true }).click();
+  await expect(listed(page)).toHaveCount(2);
   await page.getByRole("button", { name: "Remove from this browser" }).click();
   const question = page.getByRole("alertdialog");
   await question.getByRole("button", { name: "Cancel" }).click();
-  await expect(photo(page, first)).toBeVisible();
+  await expect(question).toBeHidden();
+  await expect(listed(page)).toHaveCount(2);
 
   await page.getByRole("button", { name: "Remove from this browser" }).click();
   await question.getByRole("button", { name: "Remove" }).click();
-  await expect(photo(page, second)).toBeVisible({ timeout: 20_000 });
-  await expect(photo(page, first)).toHaveCount(0);
+  await expect(listed(page)).toHaveCount(1);
+  await expect(
+    page.getByRole("button", { name: `Select ${second}` }),
+  ).toHaveAttribute("aria-current", "true");
 });

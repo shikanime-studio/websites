@@ -38,8 +38,8 @@ uses and their settings, and holds no pixels.
 
 Overlays follow each other, and a **split** holds branches that start from the
 same picture and are blended again. A branch can split too. There are no loose
-links to go wrong, since a split holds its branches. The panel has no controls
-for splits yet.
+links to go wrong, since a split holds its branches. On
+screen they are a graph, laid out by `graph-layout.ts`.
 
 ```mermaid
 flowchart LR
@@ -72,6 +72,16 @@ flowchart LR
   C --> D["Restore 'Exposure 0.20'"]
   B --> E["Fork 1: Saturation -1.00"]
 ```
+
+## Workspaces are lists of tools
+
+A tool is a component that stands on its own: it reads and changes the edits
+through atoms, and does not know where it is shown. A workspace is a list of
+them, in `workspace-tools.tsx`. A wide window shows the whole list beside the
+photo, and a phone shows one tool of it at a time under the photo.
+
+The workspace is in the address, so a refresh and the back button keep to it. It
+is not a page of its own, so the photo stays on screen when it changes.
 
 ## From a slider to the screen
 
@@ -142,7 +152,7 @@ and picture in a cookie that the Worker signs.
 
 | Route                  | What it does                                   |
 | ---------------------- | ---------------------------------------------- |
-| `/`                    | the editor, with the open dialog in `?modal=`  |
+| `/`                    | the editor, with `?workspace=` and `?modal=`   |
 | `/api/studio/login`    | goes to the Accounts Center, with PKCE         |
 | `/api/studio/callback` | exchanges the code, sets the cookie for 30 days |
 | `/api/studio/session`  | who is signed in, or `null`                    |

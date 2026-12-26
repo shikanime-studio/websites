@@ -2,29 +2,34 @@ import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioHeader } from "@shikanime-studio/design";
-import { Download, FolderOpen, ImagePlus, Settings } from "lucide-react";
+import { RouterLink } from "@shikanime-studio/design/router";
+import { FolderOpen, History, ImagePlus, Settings } from "lucide-react";
 import { siGithub } from "simple-icons";
 import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
-import { useIsSmall } from "../hooks/useIsPhone";
+import { useIsPhone, useIsWide } from "../hooks/useIsPhone";
 import { useModal } from "../hooks/useModal";
-import { selectedDrawingAtom } from "../lib/gallery-atoms";
+import { usePanels } from "../hooks/usePanels";
+import { useWorkspace } from "../hooks/useWorkspace";
+import { activeEditsAtom } from "../lib/edits-atoms";
+import { WorkspaceLabels, Workspaces } from "../lib/workspaces";
 import { AssistantButton } from "./AssistantButton";
-import { ExportModal } from "./ExportModal";
 import { SettingsModal } from "./SettingsModal";
+import { VersionsSheet } from "./VersionsPanel";
 
 /** Fade runs the shared band in its compact density: an editor cannot spend
  *  64px on chrome, but the structure is the same as every other app. */
 export function ToolBar() {
   const { modal, setModal } = useModal();
+  const { workspace } = useWorkspace();
 
   return (
     <>
       <StudioHeader
         actions={
           <ToolBarActions
-            onExportClick={() => {
-              setModal("export");
+            onVersionsClick={() => {
+              setModal("versions");
             }}
             onSettingsClick={() => {
               setModal("settings");
@@ -37,14 +42,15 @@ export function ToolBar() {
         }}
         center={<ToolBarStatus />}
         density="compact"
+        links={Workspaces.map((id) => ({
+          href: `/?workspace=${id}`,
+          label: WorkspaceLabels[id],
+          active: id === workspace,
+        }))}
+        renderLink={(props) => <RouterLink {...props} />}
       />
+      <VersionsSheet />
 
-      <ExportModal
-        open={modal === "export"}
-        onClose={() => {
-          setModal(undefined);
-        }}
-      />
       <SettingsModal
         open={modal === "settings"}
         onClose={() => {
@@ -66,17 +72,19 @@ function ToolBarStatus() {
 }
 
 interface ToolBarActionsProps {
-  onExportClick: () => void;
+  onVersionsClick: () => void;
   onSettingsClick: () => void;
 }
 
 function ToolBarActions({
-  onExportClick,
+  onVersionsClick,
   onSettingsClick,
 }: ToolBarActionsProps) {
-  const hasPhoto = useAtomValue(selectedDrawingAtom) !== null;
+  const hasEdits = useAtomValue(activeEditsAtom) !== null;
+  const isPhone = useIsPhone();
+  const { shown } = usePanels();
   const { select, canOpenFolders } = useDirectory();
-  const isSmall = useIsSmall();
+  const isWide = useIsWide();
 
   return (
     <div className="flex items-center gap-2">
@@ -89,7 +97,7 @@ function ToolBarActions({
             <ImagePlus className="h-4 w-4" />
           )
         }
-        isIconOnly={isSmall}
+        isIconOnly={!isWide}
         label={canOpenFolders ? "Open Folder" : "Add photos"}
         onClick={() => {
           void select();
@@ -97,18 +105,19 @@ function ToolBarActions({
         size="sm"
         variant="secondary"
       />
-      <Button
-        icon={<Download className="h-4 w-4" />}
-        isIconOnly={isSmall}
-        label="Export"
-        isDisabled={!hasPhoto}
-        onClick={onExportClick}
-        size="sm"
-        variant="secondary"
-      />
+      {(isPhone || !shown.versions) && (
+        <IconButton
+          icon={<History className="h-4.5 w-4.5" />}
+          label="Versions"
+          isDisabled={!hasEdits}
+          onClick={onVersionsClick}
+          size="sm"
+          variant="ghost"
+        />
+      )}
       <a
         aria-label="GitHub Repository"
-        className="hidden sm:block"
+        className="hidden lg:block"
         href="https://github.com/shikanime-studio/websites/tree/main/apps/fade"
         rel="noopener noreferrer"
         target="_blank"
