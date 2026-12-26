@@ -4,11 +4,18 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioHeader } from "@shikanime-studio/design";
-import { AlertTriangle, Download, FolderOpen, Settings } from "lucide-react";
+import {
+  AlertTriangle,
+  Bot,
+  Download,
+  FolderOpen,
+  Settings,
+} from "lucide-react";
 import { siGithub } from "simple-icons";
 import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
 import { useModal } from "../hooks/useModal";
+import { assistantStateAtom } from "../lib/assistant-atoms";
 import { selectedDrawingAtom } from "../lib/gallery-atoms";
 import { ExportModal } from "./ExportModal";
 import { SettingsModal } from "./SettingsModal";
@@ -74,6 +81,8 @@ function ToolBarActions({
   onExportClick,
   onSettingsClick,
 }: ToolBarActionsProps) {
+  const isAssistantConnected =
+    useAtomValue(assistantStateAtom).connected.size > 0;
   const hasPhoto = useAtomValue(selectedDrawingAtom) !== null;
   const { select, isSupported } = useDirectory();
   const isPhone = useMediaQuery("(max-width: 639px)");
@@ -89,6 +98,16 @@ function ToolBarActions({
             variant="ghost"
           />
         </Tooltip>
+      )}
+      {isAssistantConnected && (
+        <Button
+          icon={<Bot className="h-4 w-4" />}
+          isIconOnly={isPhone}
+          label="Assistant connected"
+          onClick={onSettingsClick}
+          size="sm"
+          variant="ghost"
+        />
       )}
       <Button
         icon={<FolderOpen className="h-4 w-4" />}

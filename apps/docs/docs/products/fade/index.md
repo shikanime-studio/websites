@@ -7,7 +7,7 @@ sidebar_label: Fade
 
 Fade develops photos in the browser. It opens a folder on your computer, draws
 JPEG and Fujifilm RAW files on your graphics card, and exports the result. The
-photos are never uploaded.
+photos stay on your computer, unless you let an assistant look at them.
 
 Open it at [fade.shikanime.studio](https://fade.shikanime.studio).
 
@@ -76,6 +76,23 @@ Every edit becomes a version once you rest for half a second. In **History**:
 **Export** draws the photo with its edits as a JPEG, WebP or PNG, at full size
 or at 4096, 2048 or 1080 pixels on its longest side. A JPEG keeps the camera,
 the lens and the exposure. It leaves out where the photo was taken.
+
+## Let an assistant look
+
+An assistant such as Claude can look at the photos of the open folder, and tell
+you what it would do with them. It can't change them.
+
+1. Install the program that connects the two, as
+   [its README](https://github.com/shikanime-studio/websites/tree/main/packages/fade-mcp#install-it)
+   describes.
+2. Ask the assistant to look at your photos. It gives you a code.
+3. In Fade, open **Settings** and enter the code under **Assistant**. Your
+   browser asks once whether Fade may reach programs on your computer.
+
+The assistant sees file names, camera details, your edits, and previews of the
+photos it asks for. They go to the company that runs the assistant. Where a photo
+was taken is left out. While it is connected, the bar at the top says so. It
+ends when you press **Stop** or close the tab.
 
 ## Good to know
 

@@ -10,13 +10,16 @@ import { ToolBar } from "../components/ToolBar";
 import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
 import { useKeymap } from "../hooks/useKeymap";
+import { assistantLinkAtom } from "../lib/assistant-atoms";
 import { editSessionAtom } from "../lib/edit-session";
 
 export const Route = createFileRoute("/")({
   component: App,
   validateSearch: Schema.toStandardSchemaV1(
     Schema.Struct({
-      modal: Schema.optional(Schema.Literals(["settings", "fullscreen", "export"])),
+      modal: Schema.optional(
+        Schema.Literals(["settings", "fullscreen", "export"]),
+      ),
     }),
   ),
 });
@@ -25,6 +28,7 @@ function GalleryContainer() {
   useDirectory();
   const gallery = useGallery();
   useAtomMount(editSessionAtom);
+  useAtomMount(assistantLinkAtom);
 
   useKeymap("navigateNext", () => {
     if (gallery.files.length === 0) return;

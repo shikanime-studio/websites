@@ -84,6 +84,28 @@ presence, sharpening, pixel sort, grain.
 When the graphics card is lost, the next drawing starts a new engine and loads
 the photo again.
 
+## Assistants
+
+An assistant reaches Fade through a program on the same computer,
+[`packages/fade-mcp`](https://github.com/shikanime-studio/websites/tree/main/packages/fade-mcp).
+A page can't be called from outside, so the page is the one that connects.
+
+```mermaid
+sequenceDiagram
+  participant A as Assistant
+  participant P as fade-mcp
+  participant F as Fade's tab
+  F->>P: connect to 127.0.0.1
+  Note over P,F: each proves that it knows the code
+  A->>P: view_photo, over MCP
+  P->>F: the same call
+  F->>P: a preview, drawn by the worker
+  P->>A: the preview
+```
+
+A tool names a photo by an id that only Fade can read. It says nothing of where
+the photo is kept or drawn, so both can move without changing a tool.
+
 ## The server
 
 The server only sends the page and handles signing in. There is no database. The
@@ -101,7 +123,8 @@ and picture in a cookie that the Worker signs.
 ## Why it is like this
 
 - **Photos stay on the computer**, so there is nothing to upload, pay for or
-  leak.
+  leak. The exception is an assistant that the user connects: it gets previews,
+  and its maker sees them.
 - **The original is not changed.** A browser can't change part of a file that
   the user picked: it rewrites the whole file. `packages/images` can edit a
   private copy and save it back, but no screen of Fade uses that yet.
