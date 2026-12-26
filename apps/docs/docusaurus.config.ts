@@ -4,7 +4,7 @@ import { themes as prismThemes } from "prism-react-renderer";
 
 const config: Config = {
   title: "Shikanime Studio Docs",
-  tagline: "Shikanime Studio & Labs platform documentation",
+  tagline: "The products of Shikanime Studio and what they run on",
   favicon: "img/favicon.ico",
   url: "https://docs.shikanime.studio",
   baseUrl: "/",
@@ -49,19 +49,19 @@ const config: Config = {
           type: "docSidebar",
           sidebarId: "platform",
           position: "left",
-          label: "Platform",
+          label: "Start",
         },
         {
           type: "docSidebar",
-          sidebarId: "architecture",
+          sidebarId: "products",
           position: "left",
-          label: "Architecture",
+          label: "Products",
         },
         {
           type: "docSidebar",
-          sidebarId: "networking",
+          sidebarId: "infrastructure",
           position: "left",
-          label: "Networking",
+          label: "Infrastructure",
         },
         {
           type: "docSidebar",
@@ -71,15 +71,9 @@ const config: Config = {
         },
         {
           type: "docSidebar",
-          sidebarId: "automation",
+          sidebarId: "contributing",
           position: "left",
-          label: "Automation",
-        },
-        {
-          type: "docSidebar",
-          sidebarId: "products",
-          position: "left",
-          label: "Products",
+          label: "Contributing",
         },
         {
           href: "https://github.com/shikanime-studio/websites",

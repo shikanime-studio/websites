@@ -22,8 +22,13 @@ pnpm build                   # fails on a broken link
 
 - Add a `.md` file to a folder of `docs/`. The sidebar finds it by itself, and
   `sidebar_position` sets its place.
-- Link to other pages by path, such as `../services/catalog`, so that the build
-  checks them.
+- Link to other pages by path, such as `../services/inference`, so that the
+  build checks them.
+- When a page moves, add its old address to `static/_redirects`, with and
+  without its last slash.
+- **The site is public.** Leave out secrets, addresses inside the network and
+  security problems that are not fixed.
+- Avoid numbers that change by themselves, such as how many services there are.
 - Draw with a `mermaid` code block.
 - Docusaurus reads Markdown as MDX: put `<` and `{` in code.
 
@@ -37,6 +42,7 @@ navigation bar of `docusaurus.config.ts`.
 | `docs/`                | the pages                                            |
 | `sidebars.ts`          | one sidebar for each section                         |
 | `docusaurus.config.ts` | title, navigation bar, plugins                       |
+| `static/_redirects`    | where the pages that moved are now                   |
 | `src/css/custom.css`   | the studio's look, given to Docusaurus's own theme   |
 
 ## Deploy
