@@ -44,6 +44,11 @@ named line of versions. Versions are never rewritten:
 
 So nothing that was saved can be lost by going back.
 
+Every change is a **command**: plain data that a schema checks, which names the
+overlay it is for. `run` answers with the new edits, or says why it refused.
+`runAll` runs several as one version, or none of them. A version can say that an
+assistant made it. The interface has no other way to change edits.
+
 ```mermaid
 flowchart LR
   A[Original] --> B[Exposure 0.20] --> C[Contrast 0.10]

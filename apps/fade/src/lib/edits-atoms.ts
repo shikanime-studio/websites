@@ -1,26 +1,12 @@
-import type { CropParams, ModuleSettings, Spot } from "@shikanime-studio/images";
-import type {
-  Layer,
-  LayerPatch,
-  NewLayerKind,
-  PhotoEdits,
-} from "./edits";
-import { crop as cropPlugin } from "@shikanime-studio/images";
+import type { EditCommand } from "./edit-commands";
+import type { Layer, PhotoEdits } from "./edits";
+import { Effect, Result } from "effect";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import { withoutCut } from "./crop";
+import { run } from "./edit-commands";
 import {
-  addLayer,
-  commit,
-  forkFrom,
   globalLayer,
   GlobalLayerId,
-  patchLayer,
-  removeLayer,
-  restore,
-  setModules,
-  setParam,
-  setSpots,
-  switchFork,
   systemStamp,
   visibleOverlays,
 } from "./edits";
@@ -85,70 +71,22 @@ export const shownEditsAtom = make((get) => {
   };
 });
 
-export type EditAction =
-  | {
-      readonly _tag: "adjust";
-      readonly module: string;
-      readonly param: string;
-      readonly value: number;
-    }
-  | { readonly _tag: "crop"; readonly patch: Partial<CropParams> }
-  | { readonly _tag: "heal"; readonly spots: readonly Spot[] }
-  | { readonly _tag: "applyModules"; readonly modules: ModuleSettings }
-  | {
-      readonly _tag: "patchLayer";
-      readonly id: string;
-      readonly patch: LayerPatch;
-    }
-  | { readonly _tag: "addLayer"; readonly kind: NewLayerKind }
-  | { readonly _tag: "removeLayer"; readonly id: string }
-  | { readonly _tag: "selectLayer"; readonly id: string }
-  | { readonly _tag: "restore"; readonly version: string }
-  | { readonly _tag: "fork"; readonly version: string }
-  | { readonly _tag: "switchFork"; readonly fork: string }
-  | { readonly _tag: "commit" };
+/** A command without the overlay it is for. */
+type ForSelected<C> = C extends unknown ? Omit<C, "layer"> : never;
 
-function reduce(
-  edits: PhotoEdits,
-  layer: Layer,
+/** What the panel does: a command, for the selected overlay unless it says. */
+export type EditAction =
+  | Exclude<EditCommand, { layer: string }>
+  | ForSelected<Extract<EditCommand, { layer: string }>>
+  | { readonly _tag: "selectLayer"; readonly id: string };
+
+const toCommand = (
   action: Exclude<EditAction, { _tag: "selectLayer" }>,
-): PhotoEdits {
-  switch (action._tag) {
-    case "adjust":
-      return setParam(
-        edits,
-        layer.id,
-        action.module,
-        action.param,
-        action.value,
-      );
-    case "crop":
-      // A photo has one crop, whichever overlay is being edited.
-      return Object.entries(action.patch).reduce(
-        (all, [param, value]) =>
-          setParam(all, GlobalLayerId, cropPlugin.id, param, value),
-        edits,
-      );
-    case "heal":
-      return setSpots(edits, action.spots);
-    case "applyModules":
-      return setModules(edits, layer.id, action.modules);
-    case "patchLayer":
-      return patchLayer(edits, action.id, action.patch);
-    case "addLayer":
-      return addLayer(edits, action.kind, systemStamp);
-    case "removeLayer":
-      return removeLayer(edits, action.id);
-    case "restore":
-      return restore(edits, action.version, systemStamp);
-    case "fork":
-      return forkFrom(edits, action.version, systemStamp);
-    case "switchFork":
-      return switchFork(edits, action.fork, systemStamp);
-    case "commit":
-      return commit(edits, systemStamp);
-  }
-}
+  layer: string,
+): EditCommand =>
+  action._tag === "adjust" || action._tag === "applyModules"
+    ? { ...action, layer }
+    : action;
 
 /** Every edit goes through here. Edits made before a photo loads are ignored. */
 export const editActionAtom = writable(
@@ -160,10 +98,18 @@ export const editActionAtom = writable(
     }
     const active = ctx.get(activeEditsAtom);
     if (!active) return;
-    const edits = reduce(active.edits, ctx.get(selectedLayerAtom), action);
+    const command = toCommand(action, ctx.get(selectedLayerAtom).id);
+    const result = run(active.edits, command, systemStamp);
+    if (Result.isFailure(result)) {
+      // The panel only offers what can be done, so this is a mistake in it.
+      Effect.runFork(Effect.logError("An edit was refused:", result.failure));
+      return;
+    }
+    const edits = result.success;
     if (edits === active.edits) return;
     ctx.set(activeEditsAtom, { ...active, edits });
-    const added = edits.draft.at(-1);
+    const before = new Set(active.edits.draft.map(({ id }) => id));
+    const added = edits.draft.find(({ id }) => !before.has(id));
     if (action._tag === "addLayer" && added) {
       ctx.set(selectedLayerIdAtom, added.id);
     }

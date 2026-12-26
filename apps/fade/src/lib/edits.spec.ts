@@ -374,6 +374,11 @@ describe("describeChange", () => {
         [{ ...radial, modules: lit, visible: false, opacity: 0.5 }],
         "3 changes",
       ],
+      [
+        [globalLayer, radial, { ...radial, id: "s" }],
+        [globalLayer, { ...radial, id: "s" }, radial],
+        "Reorder overlays",
+      ],
     ];
     for (const [before, after, label] of cases) {
       expect(describeChange(before, after)).toBe(label);
