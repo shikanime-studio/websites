@@ -52,7 +52,7 @@ export function Tab({
       name="tabs"
       role="tab"
       {...props}
-      className={`border-border checked:border-accent checked:content-center rounded-none border-transparent text-lg font-extrabold whitespace-nowrap text-secondary transition-colors checked:border-b-4! hover:border-border hover:text-secondary sm:text-xl ${className} `}
+      className={`border-border checked:border-accent checked:content-center rounded-none border-transparent text-lg font-medium whitespace-nowrap text-secondary transition-colors checked:border-b-2! hover:border-border hover:text-secondary sm:text-xl ${className} `}
       aria-label={typeof children === "string" ? children : undefined}
       checked={active}
       onChange={() => {

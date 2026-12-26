@@ -136,12 +136,10 @@ export function CardModal({ card, onClose }: CardModalProps) {
             <div className="text-sm text-secondary">Illustration</div>
 
             <div className="flex flex-col gap-2">
-              <h2 className="text-3xl leading-tight font-extrabold ">
-                {card.title}
-              </h2>
+              <h2 className="studio-heading text-3xl">{card.title}</h2>
               <div className="flex items-baseline gap-2">
                 <span className="text-sm text-secondary">From</span>
-                <span className="text-2xl font-bold text-primary">
+                <span className="text-2xl font-semibold text-primary">
                   €{20 + (String(card.id).length % 80)}
                   .00
                 </span>
@@ -170,7 +168,7 @@ export function CardModal({ card, onClose }: CardModalProps) {
                 className="h-12 w-12 rounded-full ring-2 ring-body"
               />
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1 font-bold text-primary">
+                <div className="flex items-center gap-1 font-semibold text-primary">
                   <span className="truncate">{card.artist.name}</span>
                   {card.artist.verified && (
                     <CheckCircle className="text-accent h-3 w-3 shrink-0" />
@@ -182,7 +180,7 @@ export function CardModal({ card, onClose }: CardModalProps) {
               </div>
             </div>
 
-            <div className=" bg-accent-muted p-4 text-sm leading-relaxed text-secondary">
+            <div className="border-accent border-l-2 py-1 pl-4 text-sm leading-relaxed text-secondary">
               Thanks for considering me for your commission! Please only start a
               request if you find the service details and my Terms of Service
               acceptable.
@@ -192,7 +190,7 @@ export function CardModal({ card, onClose }: CardModalProps) {
               <div className="flex gap-6">
                 <button
                   type="button"
-                  className="border-b-2 border-border pb-3 text-sm font-semibold"
+                  className="border-b-2 border-accent-bg pb-3 text-sm font-semibold"
                 >
                   Description
                 </button>
@@ -229,13 +227,13 @@ export function CardModal({ card, onClose }: CardModalProps) {
               />
               <button
                 type="button"
-                className="border-border-strong hover:bg-surface inline-flex h-9 w-9 items-center justify-center border transition-colors"
+                className="border-border hover:border-primary inline-flex h-9 w-9 items-center justify-center border transition-colors"
               >
                 <Heart className="h-5 w-5 text-secondary" />
               </button>
               <button
                 type="button"
-                className="border-border-strong hover:bg-surface inline-flex h-9 w-9 items-center justify-center border transition-colors"
+                className="border-border hover:border-primary inline-flex h-9 w-9 items-center justify-center border transition-colors"
               >
                 <Share className="h-5 w-5 text-secondary" />
               </button>

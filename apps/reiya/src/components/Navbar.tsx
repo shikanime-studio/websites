@@ -113,7 +113,7 @@ export function Navbar() {
             />
             <input
               aria-label="Search merch, artists, characters and conventions"
-              className="border-border-strong bg-surface text-secondary placeholder:text-secondary h-10 w-full border pr-3 pl-9 text-sm transition-colors"
+              className="border-border-strong text-primary placeholder:text-secondary h-8 w-full border pr-3 pl-9 text-sm transition-colors"
               name="q"
               onChange={(event) => {
                 setQuery(event.target.value);
