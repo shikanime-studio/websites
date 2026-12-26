@@ -2,29 +2,102 @@ import type { Spot } from "./overlay";
 import * as fc from "fast-check";
 import tgpu, { d } from "typegpu";
 import { describe, expect, it } from "vitest";
+import { coverOf } from "./brush";
+import { frameUvOf } from "./framing";
 import { frameCrop } from "./plugins/crop";
 import {
+  boxOf,
+  compareEdges,
   createHealer,
-  placeSpot,
+  outlineOf,
+  placeSpots,
   spotFragment,
+  spotPieces,
   spotVertex,
   storedPlaceOf,
 } from "./retouch";
 
-const fraction = fc.double({ min: 0, max: 1, noNaN: true });
-const level = fc.double({ min: -1, max: 1, noNaN: true });
+const within = (min: number, max: number) =>
+  fc.double({ min, max, noNaN: true });
+const fraction = within(0, 1);
+const level = within(-1, 1);
 const color = fc.tuple(level, level, level);
-const inside = fc
-  .tuple(fc.double({ min: 0, max: 0.8, noNaN: true }), fraction)
-  .map(([r, turn]) =>
-    d.vec2f(r * Math.cos(turn * 7), r * Math.sin(turn * 7)),
+const side = fc.integer({ min: 500, max: 9000 });
+const photos = fc.record({ width: side, height: side });
+const step = within(-0.1, 0.1);
+
+/** Round ones, and strokes of a few points. */
+const spots: fc.Arbitrary<Spot> = fc
+  .record({
+    ...{ x: fraction, y: fraction, fromX: fraction, fromY: fraction },
+    size: within(0.005, 0.1),
+    clone: fc.boolean(),
+    path: fc.array(fc.tuple(step, step), { maxLength: 5 }),
+  })
+  .map(({ path, ...spot }) =>
+    path.length > 0 ? { ...spot, path: path.flat() } : spot,
   );
+
+/** The spot, a place inside of it, and how far from its edge that is. */
+const shapes = fc
+  .record({ spot: spots, photo: photos, pick: fc.nat(), along: fraction })
+  .chain(({ spot, photo, pick, along }) =>
+    fc.tuple(within(0, 0.8), fraction).map(([part, turn]) => {
+      const pieces = spotPieces(spot, photo);
+      const { start, end } = pieces[pick % pieces.length]!;
+      const [away, angle] = [part * spot.size, turn * 2 * Math.PI];
+      const place = d.vec2f(
+        start.x + (end.x - start.x) * along + away * Math.cos(angle),
+        start.y + (end.y - start.y) * along + away * Math.sin(angle),
+      );
+      return { spot, photo, pieces, place };
+    }),
+  );
+
+/** A healer for what the edge differs by, by place. */
+const healerOf = (
+  { places }: ReturnType<typeof outlineOf>,
+  change: (at: readonly [number, number], index: number) => d.v3f,
+) => {
+  const edges = places.map(({ at, weight }, index) => ({
+    ...{ at: d.vec2f(...at), spot: 0, weight },
+    change: change(at, index),
+  }));
+  const heal = createHealer((index) => edges[index]!);
+  return (place: d.v2f) => heal(0, edges.length, place);
+};
+
+describe("outlineOf", () => {
+  it("goes around the spot, never through it", async () => {
+    await fc.assert(
+      fc.property(shapes, ({ spot, pieces }) => {
+        const { places, spacing } = outlineOf(pieces, spot.size);
+        expect(places.length).toBeGreaterThan(8);
+        expect(spacing).toBeLessThan(spot.size);
+        for (const { at } of places) {
+          const away = Math.min(
+            ...pieces.map(({ start, end }) => {
+              const [x, y] = [end.x - start.x, end.y - start.y];
+              const from = [at[0] - start.x, at[1] - start.y] as const;
+              const along =
+                (from[0] * x + from[1] * y) / Math.max(x * x + y * y, 1e-20);
+              const nearest = Math.min(Math.max(along, 0), 1);
+              return Math.hypot(from[0] - x * nearest, from[1] - y * nearest);
+            }),
+          );
+          expect(away / spot.size).toBeCloseTo(1, 1);
+        }
+      }),
+    );
+  });
+});
 
 describe("createHealer", () => {
   it("adds what the edges differ by when that is the same all around", async () => {
     await fc.assert(
-      fc.property(color, inside, (change, place) => {
-        const added = createHealer(() => d.vec3f(...change))(0, place);
+      fc.property(color, shapes, (change, { spot, pieces, place }) => {
+        const outline = outlineOf(pieces, spot.size);
+        const added = healerOf(outline, () => d.vec3f(...change))(place);
         change.forEach((value, i) => {
           expect(added[i as 0 | 1 | 2]).toBeCloseTo(value, 4);
         });
@@ -32,80 +105,105 @@ describe("createHealer", () => {
     );
   });
 
-  it("goes on evenly with light that falls off across the spot", async () => {
+  it("goes on evenly with light that falls off across a round spot", async () => {
     // The kernel is exact for any slope, given enough places on the edge.
     await fc.assert(
-      fc.property(level, level, level, inside, (base, right, down, place) => {
-        const slope = (at: d.v2f) => base + right * at.x + down * at.y;
-        const heal = createHealer((_, edge) => d.vec3f(slope(edge)));
-        expect(Math.abs(heal(0, place).x - slope(place))).toBeLessThan(0.01);
+      fc.property(shapes, level, level, level, (shape, base, right, down) => {
+        const { path: _, ...spot } = shape.spot;
+        const { size } = spot;
+        const pieces = spotPieces(spot, shape.photo);
+        const { start } = pieces[0]!;
+        const slope = (x: number, y: number) =>
+          base + (right * (x - start.x) + down * (y - start.y)) / size;
+        const heal = healerOf(outlineOf(pieces, size), ([x, y]) =>
+          d.vec3f(slope(x, y)),
+        );
+        const place = start.add(d.vec2f(0.4 * size, -0.6 * size));
+        const change = heal(place).x;
+        expect(Math.abs(change - slope(place.x, place.y))).toBeLessThan(0.02);
       }),
     );
   });
 
   it("stays between the least and the most of the edge", async () => {
+    const levels = fc.array(level, { minLength: 7, maxLength: 7 });
     await fc.assert(
-      fc.property(
-        fc.array(level, { minLength: 32, maxLength: 32 }),
-        inside,
-        (edge, place) => {
-          let next = 0;
-          const heal = createHealer(() => d.vec3f(edge[next++]!));
-          const { x } = heal(0, place);
-          expect(x).toBeGreaterThanOrEqual(Math.min(...edge) - 1e-5);
-          expect(x).toBeLessThanOrEqual(Math.max(...edge) + 1e-5);
-        },
-      ),
-    );
-  });
-});
-
-const cut = fc.double({ min: 0, max: 0.4, noNaN: true });
-const crops = fc.record({
-  ...{ left: cut, top: cut, right: cut, bottom: cut },
-  angle: fc.double({ min: -45, max: 45, noNaN: true }),
-  ...{ turns: fc.nat(3), mirrored: fc.nat(1) },
-});
-
-describe("placeSpot", () => {
-  const spots: fc.Arbitrary<Spot> = fc.record({
-    ...{ x: fraction, y: fraction, fromX: fraction, fromY: fraction },
-    size: fc.double({ min: 0.005, max: 0.2, noNaN: true }),
-    clone: fc.boolean(),
-  });
-
-  it("is a circle of the size asked for, however the photo lies", async () => {
-    const turns = fc.nat(3);
-    // A crop has whole pixels, which is a lot of a small photo.
-    const length = fc.integer({ min: 2000, max: 9000 });
-    const photos = fc.record({ width: length, height: length });
-    await fc.assert(
-      fc.property(photos, crops, spots, turns, (photo, crop, spot, turned) => {
-        const framing = frameCrop(photo, crop);
-        const place = placeSpot(spot, framing, photo, turned);
-        const radius = spot.size * photo.height;
-        const { width, height } = framing.size;
-        const stored =
-          turned % 2 === 0
-            ? photo
-            : { width: photo.height, height: photo.width };
-        for (const [across, down, size] of [
-          [place.across, place.down, { width, height }],
-          [place.right, place.below, stored],
-        ] as const) {
-          const [a, b] = [across, down].map(
-            ({ x, y }) => [x * size.width, y * size.height] as const,
-          ) as [readonly [number, number], readonly [number, number]];
-          // Two radii of the same length, a right angle apart.
-          expect(Math.abs(Math.hypot(...a) / radius - 1)).toBeLessThan(0.01);
-          expect(Math.abs(Math.hypot(...b) / radius - 1)).toBeLessThan(0.01);
-          const dot = (a[0] * b[0] + a[1] * b[1]) / radius ** 2;
-          expect(Math.abs(dot)).toBeLessThan(0.01);
-        }
+      fc.property(levels, shapes, (edge, { spot, pieces, place }) => {
+        const outline = outlineOf(pieces, spot.size);
+        const heal = healerOf(outline, (_, i) => d.vec3f(edge[i % 7]!));
+        const { x } = heal(place);
+        expect(x).toBeGreaterThanOrEqual(Math.min(...edge) - 1e-5);
+        expect(x).toBeLessThanOrEqual(Math.max(...edge) + 1e-5);
       }),
     );
   });
 
+  it("is close to the edge's own difference near the edge", async () => {
+    await fc.assert(
+      fc.property(shapes, ({ spot, pieces }) => {
+        const outline = outlineOf(pieces, spot.size);
+        const [x, y] = outline.places[0]!.at;
+        // Bright by one place of the edge, and dark elsewhere.
+        const heal = healerOf(outline, (at) => {
+          const away = Math.hypot(at[0] - x, at[1] - y);
+          return d.vec3f(away < spot.size * 0.1 ? 1 : 0);
+        });
+        expect(heal(d.vec2f(x, y)).x).toBeGreaterThan(0.9);
+      }),
+    );
+  });
+});
+
+const cut = within(0, 0.4);
+const crops = fc.record({
+  ...{ left: cut, top: cut, right: cut, bottom: cut },
+  angle: within(-45, 45),
+  ...{ turns: fc.nat(3), mirrored: fc.nat(1) },
+});
+
+describe("boxOf", () => {
+  it("has all of the spot in it, however the photo lies", async () => {
+    await fc.assert(
+      fc.property(shapes, crops, ({ spot, photo, pieces, place }, crop) => {
+        fc.pre(pieces.some((piece) => coverOf(piece, place) > 0));
+        const framing = frameCrop(photo, crop);
+        const box = boxOf(pieces, spot.size, framing, photo);
+        const aspect = photo.width / photo.height;
+        const [u, v] = frameUvOf(framing, [place.x / aspect, place.y]);
+        expect(u).toBeGreaterThanOrEqual(box.x);
+        expect(v).toBeGreaterThanOrEqual(box.y);
+        expect(u).toBeLessThanOrEqual(box.z);
+        expect(v).toBeLessThanOrEqual(box.w);
+      }),
+    );
+  });
+});
+
+describe("placeSpots", () => {
+  it("gives each spot its own pieces and edge", async () => {
+    await fc.assert(
+      fc.property(fc.array(spots, { maxLength: 5 }), photos, (list, photo) => {
+        const { places, pieces, edges } = placeSpots(list, photo);
+        let [piece, edge] = [0, 0];
+        places.forEach((place, i) => {
+          expect(place.firstPiece).toBe(piece);
+          expect(place.firstEdge).toBe(edge);
+          piece += place.pieces;
+          edge += place.edges;
+          expect(
+            edges.slice(place.firstEdge, edge).every(({ spot }) => spot === i),
+          ).toBe(true);
+          const { x, y } = pieces[place.firstPiece]!.start;
+          expect(x).toBeCloseTo((list[i]!.x * photo.width) / photo.height, 4);
+          expect(y).toBeCloseTo(list[i]!.y, 5);
+        });
+        expect([pieces.length, edges.length]).toEqual([piece, edge]);
+      }),
+    );
+  });
+});
+
+describe("storedPlaceOf", () => {
   it("turns a photo by quarters, four of which are none", async () => {
     await fc.assert(
       fc.property(fraction, fraction, fc.nat(3), (x, y, turned) => {
@@ -116,10 +214,13 @@ describe("placeSpot", () => {
       }),
     );
   });
+});
 
-  it("compiles to shaders", () => {
-    const wgsl = tgpu.resolve([spotVertex, spotFragment]);
-    expect(wgsl).toContain("fn spotVertex");
-    expect(wgsl).toContain("fn spotFragment");
+describe("the retouch shaders", () => {
+  it("compile", () => {
+    const wgsl = tgpu.resolve([spotVertex, spotFragment, compareEdges]);
+    for (const name of ["spotVertex", "spotFragment", "compareEdges"]) {
+      expect(wgsl).toContain(`fn ${name}`);
+    }
   });
 });

@@ -37,8 +37,9 @@ const plainOverlay = fc.record({
 });
 const spot = fc.record({
   ...{ x: number, y: number, fromX: number, fromY: number },
+  path: fc.array(number),
   ...{ size: number, clone: fc.boolean() },
-});
+}, { requiredKeys: ["x", "y", "fromX", "fromY", "size", "clone"] });
 const overlay = fc.oneof(
   plainOverlay,
   fc

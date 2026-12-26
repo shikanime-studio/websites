@@ -1,5 +1,7 @@
 import type { Size, Spot } from "@shikanime-studio/images";
 import type { Point } from "./zoom";
+import { outlineOf, spotPieces } from "@shikanime-studio/images";
+import { isFarther, round } from "./brush";
 
 /** Covering blemishes, as data. Places are fractions of the photo. */
 
@@ -11,9 +13,16 @@ export type Rgb = readonly [number, number, number];
 /** The color of the photo at a place, or `null` where it does not show. */
 export type ColorReader = (at: Point) => Rgb | null;
 
+/** What there is to cover: round, or as long as the stroke that painted it. */
+export type SpotShape = Pick<Spot, "size" | "path">;
+
 const Directions = 12;
 /** How far away to look for a clean place, in radii: near, but not touching. */
-const Distances = [2.5, 4];
+const Distances = [2.5, 4, 6, 9, 14, 20, 30];
+/** How many of those to compare in each direction. */
+const Tries = 2;
+/** Places around a shape, and within it, whose colors are compared. */
+const Samples = 48;
 
 const around = (count: number): Point[] =>
   Array.from({ length: count }, (_, i) => {
@@ -21,21 +30,40 @@ const around = (count: number): Point[] =>
     return { x: Math.cos(angle), y: Math.sin(angle) };
   });
 
-/** A place that is this many photo heights away. */
-const away = ({ x, y }: Point, by: Point, length: number, photo: Size) => ({
-  x: x + (by.x * length * photo.height) / photo.width,
-  y: y + by.y * length,
-});
+/** The places of a path, which are seen from the first of them. */
+const offsetsOf = ({ path = [] }: SpotShape): Point[] => [
+  { x: 0, y: 0 },
+  ...Array.from({ length: path.length / 2 }, (_, i) => ({
+    x: path[i * 2]!,
+    y: path[i * 2 + 1]!,
+  })),
+];
 
-/** The nearest place at which all of a spot is on the photo. */
-export function keepOn({ x, y }: Point, size: number, photo: Size): Point {
-  const wide = Math.min(0.5, (size * photo.height) / photo.width);
-  const high = Math.min(0.5, size);
+/** The nearest place at which all of a shape is on the photo. */
+export function keepOn(place: Point, shape: SpotShape, photo: Size): Point {
+  const offsets = offsetsOf(shape);
+  const within = (axis: "x" | "y", radius: number) => {
+    const values = offsets.map((offset) => offset[axis]);
+    const least = radius - Math.min(...values);
+    const most = 1 - radius - Math.max(...values);
+    // Larger than the photo: as much on one side as on the other.
+    if (least > most) return (least + most) / 2;
+    return Math.min(Math.max(place[axis], least), most);
+  };
   return {
-    x: Math.min(Math.max(x, wide), 1 - wide),
-    y: Math.min(Math.max(y, high), 1 - high),
+    x: within("x", (shape.size * photo.height) / photo.width),
+    y: within("y", shape.size),
   };
 }
+
+/** Some of a list, evenly spread. */
+const some = <A>(list: readonly A[], count: number): readonly A[] =>
+  list.length <= count
+    ? list
+    : Array.from(
+        { length: count },
+        (_, i) => list[Math.floor((i * list.length) / count)]!,
+      );
 
 /** How little the surroundings of two places look alike, or how rough one is. */
 function difference(a: readonly (Rgb | null)[], b: readonly (Rgb | null)[]) {
@@ -51,44 +79,134 @@ function difference(a: readonly (Rgb | null)[], b: readonly (Rgb | null)[]) {
 /** A place near the blemish that looks like what is around it. */
 export function chooseSource(
   at: Point,
-  size: number,
+  shape: SpotShape,
   photo: Size,
   colorAt: ColorReader,
 ): Point {
-  const ring = around(Directions);
-  const edgeOf = (middle: Point, part: number) =>
-    ring.map((by) => colorAt(away(middle, by, size * part, photo)));
-  const wanted = edgeOf(at, 1.2);
-  const candidates = Distances.flatMap((distance) =>
-    ring.map((by) => away(at, by, size * distance, photo)),
+  const { size } = shape;
+  const aspect = photo.width / photo.height;
+  const lines = spotPieces(
+    { ...shape, x: 0, y: 0, fromX: 0, fromY: 0, clone: false },
+    photo,
   );
-  const inside = candidates.filter((place) => {
-    const kept = keepOn(place, size, photo);
-    return kept.x === place.x && kept.y === place.y;
-  });
+  const edge = some(outlineOf(lines, size * 1.2).places, Samples).map(
+    ({ at: [x, y] }) => ({ x: x / aspect, y }),
+  );
+  const points = offsetsOf(shape);
+  const within = [
+    ...some(points, Samples),
+    ...some(points, Samples / Directions).flatMap(({ x, y }) =>
+      around(Directions).map((by) => ({
+        x: x + (by.x * size * 0.6) / aspect,
+        y: y + by.y * size * 0.6,
+      })),
+    ),
+  ];
+  const colorsAt = (place: Point, places: readonly Point[]) =>
+    places.map(({ x, y }) => colorAt({ x: place.x + x, y: place.y + y }));
+
+  const isApart = (by: Point) =>
+    points.every((point) =>
+      lines.every(
+        ({ start, end }) =>
+          distanceTo(
+            { x: (point.x + by.x) * aspect, y: point.y + by.y },
+            start,
+            end,
+          ) >= 2 * size,
+      ),
+    );
+  const isOn = (place: Point) => {
+    const kept = keepOn(place, shape, photo);
+    return Math.hypot(kept.x - place.x, kept.y - place.y) < 1e-9;
+  };
+  const candidates = around(Directions).flatMap((by) =>
+    Distances.map((distance) => ({
+      x: (by.x * distance * size) / aspect,
+      y: by.y * distance * size,
+    }))
+      .filter(isApart)
+      .map(({ x, y }) => ({ x: at.x + x, y: at.y + y }))
+      .slice(0, Tries),
+  );
+
+  const wanted = colorsAt(at, edge);
   const costOf = (place: Point) => {
-    const middle = Array.from(ring, () => colorAt(place));
+    const colors = colorsAt(place, within);
     return (
-      difference(wanted, edgeOf(place, 1.2)) +
+      difference(wanted, colorsAt(place, edge)) +
       // Another blemish would be no better.
-      difference(middle, edgeOf(place, 0.6))
+      difference(Array.from(colors).fill(colors[0]!), colors)
     );
   };
-  const [best] = inside
+  const [best] = candidates
+    .filter(isOn)
     .map((place) => ({ place, cost: costOf(place) }))
     .sort((a, b) => a.cost - b.cost);
-  return best?.place ?? keepOn(candidates[0]!, size, photo);
+  return best?.place ?? keepOn(candidates[0] ?? at, shape, photo);
 }
 
+/** How far a place is from a straight line between two others. */
+function distanceTo(at: Point, start: Point, end: Point): number {
+  const [x, y] = [end.x - start.x, end.y - start.y];
+  const [across, down] = [at.x - start.x, at.y - start.y];
+  const along = (across * x + down * y) / Math.max(x * x + y * y, 1e-20);
+  const nearest = Math.min(Math.max(along, 0), 1);
+  return Math.hypot(across - x * nearest, down - y * nearest);
+}
+
+/** A stroke, on to these places. It does not leave the photo. */
+export function extendStroke(
+  stroke: readonly [Point, ...Point[]],
+  places: readonly Point[],
+  size: number,
+  photo: Size,
+): readonly [Point, ...Point[]] {
+  const longer: [Point, ...Point[]] = [...stroke];
+  const within = (value: number) => Math.min(Math.max(value, 0), 1);
+  for (const place of places) {
+    const at = { x: within(place.x), y: within(place.y) };
+    if (isFarther(longer.at(-1)!, at, size, photo)) longer.push(at);
+  }
+  return longer;
+}
+
+/** A path with fewer places, none further off than this. */
+export function simplify(path: readonly Point[], most: number): Point[] {
+  const [first, last] = [path[0], path.at(-1)];
+  if (!first || !last || path.length < 3) return [...path];
+  let [worst, index] = [-1, 0];
+  path.slice(1, -1).forEach((at, i) => {
+    const away = distanceTo(at, first, last);
+    if (away > worst) [worst, index] = [away, i + 1];
+  });
+  if (worst <= most) return [first, last];
+  return [
+    ...simplify(path.slice(0, index + 1), most).slice(0, -1),
+    ...simplify(path.slice(index), most),
+  ];
+}
+
+/** Part of the radius that a path may be off after it was made shorter. */
+const PathSlack = 0.1;
+
+/** Cover what is under a stroke, or a round spot when it stays in one place. */
 export function newSpot(
-  at: Point,
+  stroke: readonly [Point, ...Point[]],
   { size, clone }: SpotTool,
   photo: Size,
   colorAt: ColorReader,
 ): Spot {
-  const { x, y } = at;
-  const from = chooseSource(at, size, photo, colorAt);
-  return { x, y, fromX: from.x, fromY: from.y, size, clone };
+  const aspect = photo.width / photo.height;
+  const [at] = stroke;
+  const places = simplify(
+    stroke.map(({ x, y }) => ({ x: (x - at.x) * aspect, y: y - at.y })),
+    size * PathSlack,
+  );
+  const path = places.slice(1).flatMap(({ x, y }) => [round(x / aspect), round(y)]);
+  const shape = path.length > 0 ? { size, path } : { size };
+  const from = chooseSource(at, shape, photo, colorAt);
+  return { ...shape, clone, x: at.x, y: at.y, fromX: from.x, fromY: from.y };
 }
 
 /** One spot changed. Its source stays on the photo. */
@@ -102,6 +220,6 @@ export const patchSpot = (
     if (i !== index) return spot;
     const next = { ...spot, ...patch };
     const from = { x: next.fromX, y: next.fromY };
-    const { x, y } = keepOn(from, next.size, photo);
+    const { x, y } = keepOn(from, next, photo);
     return { ...next, fromX: x, fromY: y };
   });

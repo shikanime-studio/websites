@@ -600,3 +600,63 @@ test("a spot is covered, with colors that meet those around it", async ({
   expect(darkest(plainTurned)).toBe(5);
   expect(darkest(healedTurned)).toBeGreaterThan(50);
 });
+
+test("a wire is covered along all of it, also through a lens", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const [width, height] = [120, 90];
+  /** A wire that hangs, in a sky that is lighter to the right. */
+  const wireAt = (x: number) => 45 + 12 * Math.sin(x / 20);
+  const sky = (x: number) => 80 + x * 0.6;
+  const file = bitmapFile(width, height, (at, row) => {
+    const [x, y] = [Math.floor(at / 3), height - 1 - row];
+    return Math.abs(y - wireAt(x)) < 1.5 ? 5 : Math.round(sky(x));
+  });
+  const places = Array.from({ length: 21 }, (_, i) => 10 + i * 5).map(
+    (x) => [(x + 0.5) / width, (wireAt(x) + 0.5) / height] as const,
+  );
+  const [x, y] = places[0]!;
+  const spot: Spot = {
+    ...{ x, y, fromX: x, fromY: y + 0.2, size: 0.06, clone: false },
+    path: places.slice(1).flatMap((at) => [at[0] - x, at[1] - y]),
+  };
+  const bent = { lens: { distortion: 1 }, crop: { turns: 1 } };
+  const full = { scale: 1, left: 0, top: 0, width, height };
+  const drawn = await draw(page, file, "image/bmp", [
+    [],
+    [{ ...overlay({}), spots: [spot] }],
+  ], full);
+  test.skip(drawn === null, "This browser has no WebGPU device");
+  const [plain, healed] = drawn!.frames as [Frame, Frame];
+  let worst = 0;
+  for (let column = 12; column < 108; column++) {
+    const at = Math.round(wireAt(column));
+    expect(pixel(plain, column, at)[0]).toBe(5);
+    for (let row = 0; row < height; row++) {
+      const off = pixel(healed, column, row)[0]! - sky(column);
+      worst = Math.max(worst, Math.abs(off));
+    }
+  }
+  expect(worst).toBeLessThan(5);
+
+  const turned = await draw(page, file, "image/bmp", [
+    [overlay(bent)],
+    [{ ...overlay(bent), spots: [spot] }],
+  ]);
+  const [wired, clean] = turned!.frames as [Frame, Frame];
+  /** The darkest of the middle of the frame, where all of the wire is healed. */
+  const darkest = (frame: Frame) => {
+    let least = 255;
+    for (let row = 20; row < frame.height - 20; row++) {
+      for (let column = 0; column < frame.width; column++) {
+        least = Math.min(least, pixel(frame, column, row)[0]!);
+      }
+    }
+    return least;
+  };
+  expect(darkest(wired)).toBeLessThan(20);
+  expect(darkest(clean)).toBeGreaterThan(75);
+});

@@ -18,7 +18,7 @@ import { bendIn, createLensReader, LensSchema, toShaderLens } from "./lens";
 import { clampArea, growArea, partOf, reachOf, scaleSize } from "./part";
 import { fitSize, planSteps } from "./plan";
 import { checkPlugins, paramValues, WorkingFormat } from "./plugin";
-import { createRetouchStage, placeSpot, storedPlaceOf } from "./retouch";
+import { createRetouchStage, storedPlaceOf } from "./retouch";
 
 /**
  * The rendering pipeline. A format only decides how its pixels get into the
@@ -319,8 +319,8 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
     const spots = overlays.flatMap(({ spots = [] }) => spots);
     retouch(
       current,
-      photo.view,
-      spots.map((spot) => placeSpot(spot, framing, photo, photo.quarterTurns)),
+      { ...photo, spots, photo, lens: framing.lens },
+      framing,
       lensBuffer,
     );
 
