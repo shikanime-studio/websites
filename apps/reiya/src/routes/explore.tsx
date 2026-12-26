@@ -51,10 +51,22 @@ const rpcFetch = async <T,>(tag: string): Promise<T> => {
 };
 
 export const Route = createFileRoute("/explore")({
-  validateSearch: (search: { q?: unknown }): { q?: string } => {
-    const q = typeof search.q === "string" ? search.q.trim() : "";
-    return q.length > 0 ? { q } : {};
+  validateSearch: (search: {
+    open?: unknown;
+    q?: unknown;
+  }): { open?: string; q?: string } => {
+    // A search for a number comes back from the address as one.
+    const q =
+      typeof search.q === "string" || typeof search.q === "number"
+        ? String(search.q).trim()
+        : "";
+    return {
+      ...(typeof search.open === "string" ? { open: search.open } : {}),
+      ...(q.length > 0 ? { q } : {}),
+    };
   },
+  // The categories are the same whatever is searched or opened.
+  shouldReload: ({ cause }) => cause !== "stay",
   loader: () => rpcFetch<Array<CategoryRow>>("getCategories"),
   component: ExplorePage,
 });

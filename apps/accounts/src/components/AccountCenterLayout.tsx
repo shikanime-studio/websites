@@ -3,6 +3,7 @@ import { StudioMark } from "@shikanime-studio/design";
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { CircleUserRound, LogOut, ShieldCheck } from "lucide-react";
 import { authClient } from "../lib/auth-client";
+import { forgetDrafts } from "../lib/draft";
 
 interface NavItem {
   to: "/settings" | "/settings/security";
@@ -34,6 +35,8 @@ export function AccountCenterLayout() {
 
   async function handleSignOut() {
     await authClient.signOut();
+    forgetDrafts(window.sessionStorage);
+    // Loads the app again on purpose: nothing read for them stays.
     window.location.assign("/");
   }
 

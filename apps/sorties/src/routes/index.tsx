@@ -15,10 +15,11 @@ import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 import { Plus } from "../components/icons";
 import { LandingPage } from "../components/LandingPage";
 import { SortieCard } from "../components/SortieCard";
+import { useTypedText } from "../hooks/useTypedText";
 import { sessionAtom, sortiesAtom } from "../lib/atoms";
 import { getSessionUser } from "../lib/session";
 import { SORTIE_STATUSES } from "../lib/sortie";
@@ -29,7 +30,28 @@ const isSignedIn = createIsomorphicFn()
   .server(async () => (await getSessionUser(getRequest())) !== null)
   .client(async () => (await getSession()) !== null);
 
+const STATUSES: ReadonlySet<unknown> = new Set(SORTIE_STATUSES);
+
+interface BoardSearch {
+  q?: string;
+  status?: SortieStatus;
+}
+
 export const Route = createFileRoute("/")({
+  validateSearch: (search: {
+    q?: unknown;
+    status?: unknown;
+  }): BoardSearch => ({
+    // An address keeps what was typed, so a number comes back as one.
+    ...(typeof search.q === "string" || typeof search.q === "number"
+      ? { q: String(search.q) }
+      : {}),
+    ...(STATUSES.has(search.status)
+      ? { status: search.status as SortieStatus }
+      : {}),
+  }),
+  // A filter does not change who is asking.
+  shouldReload: ({ cause }) => cause !== "stay",
   loader: () => isSignedIn(),
   component: HomePage,
 });
@@ -63,12 +85,22 @@ function HomePage() {
   );
 }
 
-type Filter = "all" | SortieStatus;
-
 function Board() {
   const t = useTranslator();
-  const [filter, setFilter] = useState<Filter>("all");
-  const [query, setQuery] = useState("");
+  const navigate = Route.useNavigate();
+  const { q = "", status: filter = "all" } = Route.useSearch();
+  const narrow = (patch: {
+    [K in keyof BoardSearch]: BoardSearch[K] | undefined;
+  }) => {
+    void navigate({
+      search: ((current: BoardSearch) => ({ ...current, ...patch })) as never,
+      replace: true,
+      resetScroll: false,
+    });
+  };
+  const [query, setQuery] = useTypedText(q, (text) => {
+    narrow({ q: text || undefined });
+  });
   const result = useAtomSuspense(sortiesAtom, { includeFailure: true });
   const retry = useAtomRefresh(sortiesAtom);
   if (isFailure(result)) {
@@ -139,7 +171,10 @@ function Board() {
               isLabelHidden
               label={t("detail.status")}
               onChange={(value) => {
-                setFilter(value as Filter);
+                narrow({
+                  status:
+                    value === "all" ? undefined : (value as SortieStatus),
+                });
               }}
               options={[
                 {
@@ -160,8 +195,7 @@ function Board() {
                 <Button
                   label={t("home.clearSearch")}
                   onClick={() => {
-                    setQuery("");
-                    setFilter("all");
+                    void navigate({ search: {}, replace: true });
                   }}
                   variant="secondary"
                 />

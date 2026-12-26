@@ -578,3 +578,35 @@ a.studio-cell:hover {
 .studio-footer__link:hover {
   color: var(--studio-ink);
 }
+
+/* ---------------------------------------------------------------------------
+ * From one page to the next
+ * ------------------------------------------------------------------------- */
+
+/* Between two documents of one site. An app changes page by itself, and starts
+   the same transition through its router. */
+@view-transition {
+  navigation: auto;
+}
+
+/* The header stays where it is while the page below it changes. */
+.studio-header {
+  view-transition-name: studio-header;
+}
+
+::view-transition-group(studio-header) {
+  z-index: 1;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

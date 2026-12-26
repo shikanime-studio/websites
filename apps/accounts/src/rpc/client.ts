@@ -15,11 +15,6 @@ export const Client = AtomRpcService()("accounts/Rpc", {
   protocol,
 });
 
-export const authorizedClientsAtom = Client.query(
-  "listAuthorizedClients",
-  undefined,
-);
-
 /** Imperative / SSR call over the same /rpc HTTP batch protocol. */
 export async function callRpc<T>(
   tag: string,
