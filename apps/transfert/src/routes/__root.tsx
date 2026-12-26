@@ -25,7 +25,7 @@ export const Route = createRootRoute({
       { title: "Transfert" },
       {
         name: "description",
-        content: "Send files that expire. No accounts.",
+        content: "Send files with a link. After a week they are gone.",
       },
       {
         name: "theme-color",

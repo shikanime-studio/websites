@@ -73,7 +73,7 @@ export function CardInfo({
             <CircleCheck className="text-accent h-3.5 w-3.5" />
           )}
           {artist.level && (
-            <span className="flex h-4 w-4 items-center justify-center border-border text-secondary border font-mono text-[10px]">
+            <span className="flex h-4 w-4 items-center justify-center border-border text-secondary border font-mono text-xs">
               {artist.level}
             </span>
           )}

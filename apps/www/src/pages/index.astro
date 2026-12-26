@@ -3,7 +3,6 @@ import ContactSection from '../components/ContactSection.astro'
 import EcosystemSection from '../components/EcosystemSection.astro'
 import ManifestoSection from '../components/ManifestoSection.astro'
 import MissionSection from '../components/MissionSection.astro'
-import ProjectsSection from '../components/ProjectsSection.astro'
 import SiteHeader from '../components/SiteHeader.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 
@@ -15,13 +14,19 @@ export const prerender = true
   <main>
     <ManifestoSection />
     <MissionSection />
-    <ProjectsSection />
     <EcosystemSection />
     <ContactSection />
   </main>
 </BaseLayout>
 
 <style is:global>
+  /* Scrolling comes to rest on a section. One that is taller than the window
+     can still be read through. */
+  html {
+    scroll-padding-top: var(--studio-header-height);
+    scroll-snap-type: y mandatory;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;

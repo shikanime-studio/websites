@@ -52,7 +52,7 @@ export function CommissionCard({ commission }: { commission: Commission }) {
             {commission.characterName || t("detail.characterTbd")}
           </p>
 
-          <dl className="text-secondary mt-4 flex flex-col gap-1.5 text-[12px] font-medium">
+          <dl className="text-secondary mt-4 flex flex-col gap-1.5 text-xs font-medium">
             <div className="flex items-center gap-2">
               <CalendarIcon className="text-secondary" size={14} />
               <span>
@@ -86,7 +86,7 @@ export function CommissionCard({ commission }: { commission: Commission }) {
             ))}
           </div>
 
-          <div className="border-border text-secondary mt-4 flex items-center justify-between border-t pt-3 text-[11px] font-semibold">
+          <div className="border-border text-secondary mt-4 flex items-center justify-between border-t pt-3 text-xs font-semibold">
             <span>
               {t("home.updated", {
                 date: formatRelative(commission.updatedAt, lang),

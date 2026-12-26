@@ -1,6 +1,5 @@
 import { useTranslator } from "@astryxdesign/core/i18n";
 import { StudioHero, StudioKicker } from "@shikanime-studio/design";
-import { SiteFooter } from "./Footer";
 import { SignInButton } from "./SignInButton";
 
 const STEPS = ["step1", "step2", "step3"] as const;
@@ -56,8 +55,6 @@ export function LandingPage() {
           </ul>
         </div>
       </section>
-
-      <SiteFooter />
     </>
   );
 }

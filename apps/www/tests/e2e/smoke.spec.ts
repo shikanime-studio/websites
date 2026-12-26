@@ -1,4 +1,14 @@
+import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+
+/** Whether all of it is in the window. */
+const seen = (locator: Locator) =>
+  expect(locator)
+    .toBeInViewport({ ratio: 1, timeout: 100 })
+    .then(
+      () => true,
+      () => false,
+    );
 
 test("the studio home renders", async ({ page }) => {
   const response = await page.goto("/");
@@ -9,9 +19,9 @@ test("the studio home renders", async ({ page }) => {
     page.getByRole("banner").getByRole("link", { name: /^Shikanime/ }),
   ).toBeInViewport();
   await expect(
-    page.getByRole("heading", { level: 1, name: /dream/ }),
+    page.getByRole("heading", { level: 1, name: /Plan the shoot/ }),
   ).toBeInViewport();
-  await expect(page.getByRole("link", { name: "Email us" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "contact@shikanime.studio" })).toHaveAttribute(
     "href",
     "mailto:contact@shikanime.studio",
   );
@@ -24,7 +34,7 @@ test("the header leads to each section and lights the one on show", async ({
   const sections = page.getByRole("navigation", { name: "Sections" });
   await expect(sections.locator("[aria-current]")).toHaveCount(0);
 
-  for (const name of ["Mission", "Projects", "Ecosystem", "Contact"]) {
+  for (const name of ["Mission", "Ecosystem", "Contact"]) {
     await sections.getByRole("link", { name }).click();
     await expect(sections.locator("[aria-current]")).toHaveText(name);
   }
@@ -45,6 +55,54 @@ for (const width of [320, 390]) {
     ).toBe(width);
   });
 }
+
+for (const [width, height] of [
+  [390, 664],
+  [320, 568],
+  [1440, 900],
+] as const) {
+  test(`every section fills ${String(width)} by ${String(height)}, and scrolling rests on one`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const header = (await page.getByRole("banner").boundingBox())!.height;
+    const tops = await page
+      .locator("main > section")
+      .evaluateAll((sections) =>
+        sections.map((section) => {
+          const { top, height: tall } = section.getBoundingClientRect();
+          return { top: top + scrollY, tall };
+        }),
+      );
+    expect(tops).toHaveLength(4);
+    for (const { tall } of tops) {
+      expect(tall).toBeGreaterThanOrEqual(Math.floor(height - header));
+    }
+
+    // Most of the way to the second section, which then comes the rest.
+    await page.mouse.move(width / 2, height / 2);
+    await page.mouse.wheel(0, (tops[1]!.top - header) * 0.8);
+    await expect
+      .poll(() => page.evaluate(() => scrollY))
+      .toBeCloseTo(tops[1]!.top - header, -0.5);
+  });
+}
+
+test("a section taller than the window can be read to its end", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 420 });
+  await page.goto("/#mission");
+  const foot = page.locator("#mission dl > div").last();
+  await page.mouse.move(195, 200);
+  for (let i = 0; i < 12 && !(await seen(foot)); i++) {
+    await page.mouse.wheel(0, 120);
+    await page.waitForTimeout(500);
+  }
+  await page.waitForTimeout(500);
+  await expect(foot).toBeInViewport({ ratio: 1 });
+});
 
 test("the chosen panel colour is kept", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
@@ -79,28 +137,43 @@ test("the ecosystem tells about the app that is chosen", async ({ page }) => {
   );
 });
 
-test("the projects lead to their own pages", async ({ page }) => {
-  await page.goto("/#projects");
-  const projects = page.getByRole("region", {
-    name: "Let’s make life fun yet again",
-  });
-  await expect(projects.getByRole("link")).toHaveText([
-    /Infinity Horizons/,
-    /Project Elkia/,
-  ]);
+test("on a phone each app is one row that opens it", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto("/#ecosystem");
+  const row = page.getByRole("row", { name: /Transfert/ });
+  await expect(row).toContainText("Sending files");
+  const href = await row
+    .getByRole("link", { name: "Open Transfert" })
+    .getAttribute("href");
+  // Under its name too, which is no link by itself.
+  const reached = async () => {
+    const { x, y, height } = (await row.boundingBox())!;
+    return page.evaluate(
+      ([left, top]) =>
+        document.elementFromPoint(left!, top!)?.closest("a")?.getAttribute("href"),
+      [x + 20, y + height / 2],
+    );
+  };
+  await expect.poll(reached).toBe(href);
 });
 
-test("the email address can be copied", async ({ context, page }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("the contact section has one way to write, and one to careers", async ({
+  page,
+}) => {
   await page.goto("/#contact");
-  await page.getByRole("button", { name: "Copy email" }).click();
-
-  await expect(page.getByRole("status")).toHaveText(
-    "Copied: contact@shikanime.studio",
-  );
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+  const contact = page.getByRole("region", { name: /Say hello/ });
+  await expect(contact.locator('a[href^="mailto:"]')).toHaveText([
     "contact@shikanime.studio",
+  ]);
+  await expect(contact.getByRole("link", { name: /careers/i })).toHaveAttribute(
+    "href",
+    "https://linkedin.com/company/shikanimestudio/jobs",
   );
+  await expect(
+    contact
+      .getByRole("navigation", { name: "Footer" })
+      .getByRole("link", { name: "Fade" }),
+  ).toBeVisible();
 });
 
 test("a page that does not exist leads home", async ({ page }) => {

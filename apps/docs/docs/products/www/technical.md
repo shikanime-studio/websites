@@ -33,7 +33,6 @@ pnpm build
 | `src/pages/index.astro`       | the page, section by section                    |
 | `src/data/sections.ts`        | the sections that the header leads to           |
 | `src/data/products.ts`        | what is said of each app                        |
-| `src/data/projects.ts`        | the projects                                    |
 | `src/components/SiteHeader.astro` | the header                                  |
 | `src/scripts/page.ts`         | the section on show, light and dark, copying    |
 | `src/scripts/index-table.ts`  | choosing an app in the table                    |

@@ -1,7 +1,7 @@
 ---
+import StudioFooter from '@shikanime-studio/design/astro/StudioFooter.astro'
 import Kicker from './Kicker.astro'
 import Section from './Section.astro'
-import StudioFooter from './StudioFooter.astro'
 
 const email = 'contact@shikanime.studio'
 ---
@@ -9,46 +9,54 @@ const email = 'contact@shikanime.studio'
 <Section id="contact" class="studio-inverse studio-blueprint">
   <Kicker>Contact</Kicker>
   <h2 id="contact-title" class="studio-display contact__title">
-    Open a channel<span class="contact__stop">.</span>
+    Say hello<span class="contact__stop">.</span>
   </h2>
-  <div class="contact__foot">
-    <p class="contact__email">{email}</p>
-    <div class="contact__keys">
-      <a class="studio-key studio-key--signal" href={`mailto:${email}`}>Email us</a>
-      <button type="button" class="studio-key" data-copy={email}>Copy email</button>
-      <a class="studio-key" href="https://linkedin.com/company/shikanimestudio/jobs">Careers</a>
-    </div>
-  </div>
-  <StudioFooter />
+  <p class="contact__lede">A question, an idea, or something that broke? Write to us.</p>
+  <a class="contact__email" href={`mailto:${email}`}>{email}</a>
+  <p class="contact__careers">
+    Want to work with us? <a href="https://linkedin.com/company/shikanimestudio/jobs">See careers on LinkedIn</a>
+  </p>
+  <StudioFooter slot="foot" />
 </Section>
 
 <style>
   .contact__title {
-    font-size: clamp(2.25rem, 8vw, 4.5rem);
+    font-size: clamp(2.5rem, 10vw, 7rem);
   }
 
   .contact__stop {
     color: var(--studio-signal);
   }
 
-  .contact__foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--studio-hairline);
+  .contact__lede {
+    font-size: 1.125rem;
   }
 
   .contact__email {
-    font-family: var(--studio-font-mono);
+    align-self: flex-start;
+    padding-block: 0.5rem;
+    border-bottom: 2px solid var(--studio-signal);
+    font-size: clamp(1.25rem, 4vw, 2.25rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    transition: color 0.15s ease;
+  }
+
+  .contact__email:hover {
+    color: var(--studio-signal-ink);
+  }
+
+  .contact__careers {
+    color: var(--studio-muted);
     font-size: 1rem;
   }
 
-  .contact__keys {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+  .contact__careers a {
+    display: inline-block;
+    padding-block: 0.625rem;
+    color: var(--studio-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--studio-outline);
+    text-underline-offset: 0.25em;
   }
 </style>

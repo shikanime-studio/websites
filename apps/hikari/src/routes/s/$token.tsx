@@ -81,7 +81,7 @@ function SharedShootPage() {
       <header className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4">
           <span className="hk-eyebrow">Shooting recap</span>
-          <Link className="text-secondary text-[12px] hover:underline" to="/">
+          <Link className="text-secondary text-xs hover:underline" to="/">
             hikari.shikanime.studio
           </Link>
         </div>
@@ -90,7 +90,7 @@ function SharedShootPage() {
             <h1 className="hk-display text-[clamp(2rem,5vw,3rem)]">
               {recap.title}
             </h1>
-            <p className="text-secondary mt-2 text-[13px]">
+            <p className="text-secondary mt-2 text-sm">
               A shoot with {recap.photographerName} · prepared for{" "}
               {recap.clientName}
             </p>
@@ -132,7 +132,7 @@ function SharedShootPage() {
         <Card padding={6}>
           <div className="flex items-center justify-between gap-3">
             <p className="hk-eyebrow">Progress</p>
-            <span className="text-secondary text-[11px]">
+            <span className="text-secondary text-xs">
               {stages.filter((stage) => stage.state === "done").length} of{" "}
               {stages.length}
             </span>
@@ -142,7 +142,7 @@ function SharedShootPage() {
               <li key={stage.key} className="flex gap-3.5">
                 <div className="flex flex-col items-center">
                   <span
-                    className={`flex size-6 shrink-0 items-center justify-center text-[11px] font-bold ${STAGE_STYLES[stage.state]}`}
+                    className={`flex size-6 shrink-0 items-center justify-center text-xs font-bold ${STAGE_STYLES[stage.state]}`}
                   >
                     {stage.state === "done" ? <Check size={12} /> : index + 1}
                   </span>
@@ -157,13 +157,13 @@ function SharedShootPage() {
                   <p
                     className={
                       stage.state === "upcoming"
-                        ? "text-secondary text-[13px] font-semibold"
-                        : "text-primary text-[13px] font-semibold"
+                        ? "text-secondary text-sm font-semibold"
+                        : "text-primary text-sm font-semibold"
                     }
                   >
                     {stage.label}
                   </p>
-                  <p className="text-secondary mt-0.5 text-[12px] leading-snug">
+                  <p className="text-secondary mt-0.5 text-xs leading-snug">
                     {stage.detail}
                   </p>
                 </div>
@@ -175,7 +175,7 @@ function SharedShootPage() {
         <div className="flex flex-col gap-5">
           <Card padding={6}>
             <p className="hk-eyebrow">When and where</p>
-            <p className="text-primary mt-3 flex items-center gap-2 text-[13px] font-medium">
+            <p className="text-primary mt-3 flex items-center gap-2 text-sm font-medium">
               <Clock size={14} />
               {formatShootingDate(recap.shootingDate, recap.timezone)}
             </p>
@@ -259,10 +259,10 @@ function SharedShootPage() {
           <Card className="mt-4" padding={8}>
             <div className="flex flex-col items-center gap-2 text-center">
               <Camera className="text-secondary" size={22} />
-              <p className="text-primary text-[13px] font-semibold">
+              <p className="text-primary text-sm font-semibold">
                 The gallery is still empty
               </p>
-              <p className="text-secondary max-w-sm text-[12px]">
+              <p className="text-secondary max-w-sm text-xs">
                 Uploads land here automatically and stay private to anyone
                 without this link.
               </p>
@@ -302,7 +302,7 @@ function PersonRow({ label, email }: { label: string; email: string }) {
   return (
     <li className="flex items-center gap-2.5">
       <span
-        className="text-secondary flex size-7 shrink-0 items-center justify-center text-[10px] font-bold"
+        className="text-secondary flex size-7 shrink-0 items-center justify-center text-xs font-bold"
         style={{ background: "var(--color-background-muted)" }}
       >
         {label.slice(0, 1).toUpperCase()}
@@ -312,7 +312,7 @@ function PersonRow({ label, email }: { label: string; email: string }) {
           {label}
         </span>
         {email && label !== email ? (
-          <span className="text-secondary truncate text-[11px]">{email}</span>
+          <span className="text-secondary truncate text-xs">{email}</span>
         ) : null}
       </span>
     </li>
@@ -322,7 +322,7 @@ function PersonRow({ label, email }: { label: string; email: string }) {
 function StatusPill({ status }: { status: string }) {
   const label = status.charAt(0).toUpperCase() + status.slice(1);
   return (
-    <span className="hk-eyebrow border border-[var(--color-border)] px-3 py-1.5 text-[10px]">
+    <span className="hk-eyebrow border border-[var(--color-border)] px-3 py-1.5 text-xs">
       {label}
     </span>
   );
@@ -350,7 +350,7 @@ function JoinControls({ recap }: { recap: SharedCommissionType }) {
   // that join only writes an attendee row, never a cast row.
   if (joined && !invite) {
     return (
-      <p className="text-secondary mt-4 flex items-center gap-1.5 text-[12px]">
+      <p className="text-secondary mt-4 flex items-center gap-1.5 text-xs">
         <Check size={13} /> You are on the crew list.
       </p>
     );
@@ -361,7 +361,7 @@ function JoinControls({ recap }: { recap: SharedCommissionType }) {
   if (!user) {
     return (
       <div className="mt-4 flex flex-col gap-2">
-        <p className="text-secondary text-[12px]">
+        <p className="text-secondary text-xs">
           {invite
             ? "This link adds you to the cast. Sign in with your studio account to accept it."
             : "Invited to this shoot? Sign in first, then join with the link you were sent."}
@@ -383,7 +383,7 @@ function JoinControls({ recap }: { recap: SharedCommissionType }) {
   return (
     <div className="mt-4 flex flex-col gap-2">
       {joined ? (
-        <p className="text-secondary text-[12px]">
+        <p className="text-secondary text-xs">
           You are already on the crew list — accepting adds your role to the
           call sheet.
         </p>
@@ -426,7 +426,7 @@ function JoinControls({ recap }: { recap: SharedCommissionType }) {
         variant="primary"
       />
       {failed ? (
-        <p className="text-secondary/70 text-[11px]">
+        <p className="text-secondary/70 text-xs">
           {invite
             ? "This invitation is no longer valid — ask for a new link."
             : "Could not join. Try again in a moment."}
@@ -545,7 +545,7 @@ function LocationSharingCard({ recap }: { recap: SharedCommissionType }) {
       <div className="flex items-center justify-between gap-3">
         <p className="hk-eyebrow">Location sharing</p>
         {sharing ? (
-          <span className="text-secondary flex items-center gap-1.5 text-[11px]">
+          <span className="text-secondary flex items-center gap-1.5 text-xs">
             <span
               className="size-1.5 animate-pulse rounded-full"
               style={{ background: "var(--color-accent)" }}
@@ -578,7 +578,7 @@ function LocationSharingCard({ recap }: { recap: SharedCommissionType }) {
               variant="ghost"
             />
           ) : null}
-          {error ? <p className="text-secondary text-[11px]">{error}</p> : null}
+          {error ? <p className="text-secondary text-xs">{error}</p> : null}
         </div>
       ) : user ? null : (
         <p className="text-secondary mt-3 text-[11.5px]">
@@ -600,7 +600,7 @@ function LocationSharingCard({ recap }: { recap: SharedCommissionType }) {
                 </span>
               </span>
               <a
-                className="text-secondary hover:text-primary text-[11px] underline"
+                className="text-secondary hover:text-primary text-xs underline"
                 href={`https://www.google.com/maps?q=${item.lat},${item.lng}`}
                 rel="noopener noreferrer"
                 target="_blank"
@@ -611,7 +611,7 @@ function LocationSharingCard({ recap }: { recap: SharedCommissionType }) {
           ))}
         </ul>
       ) : (
-        <p className="text-secondary mt-3 text-[11px]">
+        <p className="text-secondary mt-3 text-xs">
           No one is sharing a position yet.
         </p>
       )}

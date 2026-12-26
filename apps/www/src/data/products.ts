@@ -12,29 +12,29 @@ const details: Record<Name, Pick<Product, "audience" | "description">> = {
   Fade: {
     audience: "Photographers",
     description:
-      "Develop your photos in the browser, straight from their folder. They never leave your computer.",
+      "Open a folder and edit your photos right in the browser. They are never uploaded.",
   },
   Hikari: {
     audience: "Cosplayers and photographers",
     description:
-      "Take a cosplay photoshoot from the request to the delivered photos, on one private link.",
+      "Ask for a cosplay photoshoot, agree on the day and the place, and get the photos, all on one link.",
   },
   Reiya: {
     audience: "Fans and makers",
     description:
-      "Find makers, conventions and merch drops, and follow the ones you love.",
+      "Browse merch, the artists who make it, and the conventions where they sell it.",
   },
   Transfert: {
     audience: "Anyone with files to send",
-    description: "Send files with a link that expires.",
+    description: "Send files with a link. After seven days they are gone.",
   },
   Accounts: {
     audience: "Everyone who uses our apps",
-    description: "One account for every studio app that asks you to sign in.",
+    description: "One account for all our apps, so you sign in once.",
   },
   Docs: {
     audience: "The curious",
-    description: "Read how the studio works behind the scenes.",
+    description: "See how our apps are made, and how to use them.",
   },
 };
 

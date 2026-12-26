@@ -6,29 +6,29 @@ import cubes from '../assets/shikanime-studio-logo.webp'
 <section class="studio-shell manifesto" aria-labelledby="manifesto-title">
   <div class="manifesto__words">
     <h1 id="manifesto-title" class="studio-display manifesto__title">
-      Our<br />dream<span class="manifesto__stop">.</span>
+      Plan the shoot.<br />Edit the photos.<br />Share them<span class="manifesto__stop">.</span>
     </h1>
     <p class="manifesto__lede">
-      Cultivating an experience, a universe, and a movement — crafting opinionated tools and minimal interfaces where
-      engineering precision meets quiet play.
+      We make apps for photographers, cosplayers and the fans around them. Agree on a day and a place, edit your photos
+      without uploading them, and send everyone their copy.
     </p>
-    <a class="studio-key studio-key--signal manifesto__key" href="#mission">
-      Our mission <span aria-hidden="true">↓</span>
+    <a class="studio-key studio-key--signal manifesto__key" href="#ecosystem">
+      See our apps <span aria-hidden="true">↓</span>
     </a>
   </div>
   <Image class="manifesto__cubes" src={cubes} alt="" loading="eager" fetchpriority="high" quality="max" />
 </section>
 
 <style>
-  /* The phone's shape. The next section shows below it, so the page asks to be
-     scrolled. */
+  /* The phone's shape. */
   .manifesto {
     display: grid;
     align-content: space-between;
     align-items: center;
-    gap: 2rem;
-    min-height: calc(100dvh - var(--studio-header-height) - 3rem);
-    padding-block: 2.5rem;
+    gap: 1.5rem;
+    min-height: calc(100svh - var(--studio-header-height));
+    padding-block: 2rem;
+    scroll-snap-align: start;
   }
 
   .manifesto__words {
@@ -39,7 +39,7 @@ import cubes from '../assets/shikanime-studio-logo.webp'
   }
 
   .manifesto__title {
-    font-size: clamp(4rem, 11vw, 9rem);
+    font-size: clamp(2rem, 11vw, 4.25rem);
   }
 
   .manifesto__stop {
@@ -60,7 +60,7 @@ import cubes from '../assets/shikanime-studio-logo.webp'
   .manifesto__cubes {
     justify-self: center;
     width: 100%;
-    max-width: 29rem;
+    max-width: 12.5rem;
     height: auto;
   }
 
@@ -74,15 +74,19 @@ import cubes from '../assets/shikanime-studio-logo.webp'
     .manifesto {
       grid-template-columns: 1.15fr 1fr;
       align-content: center;
-      min-height: calc(100dvh - var(--studio-header-height) - 5rem);
     }
 
     .manifesto__words {
       gap: 2rem;
     }
 
+    .manifesto__title {
+      font-size: clamp(3.5rem, 5.4vw, 5rem);
+    }
+
     .manifesto__cubes {
       justify-self: end;
+      max-width: 29rem;
     }
   }
 </style>

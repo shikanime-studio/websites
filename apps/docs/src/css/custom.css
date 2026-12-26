@@ -2,6 +2,7 @@
  * Infima's variables. The colours live in the package alone.
  */
 @import "@shikanime-studio/design/tokens.css";
+@import "@shikanime-studio/design/parts.css";
 
 /* Docusaurus names the mode on the root element, and the tokens follow
  * `color-scheme`. */
@@ -71,7 +72,7 @@ h3 {
 .pagination-nav__sublabel,
 .markdown th {
   font-family: var(--studio-font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
