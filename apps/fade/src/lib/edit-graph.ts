@@ -75,11 +75,17 @@ export const stepsIn = (graph: Graph): readonly Step[] =>
 export const layersIn = (graph: Graph): readonly Layer[] =>
   stepsIn(graph).filter((step): step is Layer => !isSplit(step));
 
-/** What can be followed by a step: the steps, and the starts of branches. */
+/**
+ * What can be followed by a step: the steps, and the starts of branches. They
+ * are in the order of the drawing, so a split comes after what is in it.
+ */
 export const placesIn = (graph: Graph): readonly string[] =>
-  stepsIn(graph).flatMap((step) =>
+  graph.flatMap((step) =>
     isSplit(step)
-      ? [step.id, ...step.branches.map(({ id }) => id)]
+      ? [
+          ...step.branches.flatMap(({ id, steps }) => [id, ...placesIn(steps)]),
+          step.id,
+        ]
       : [step.id],
   );
 
@@ -128,6 +134,32 @@ export const insertAfter = (
       : step;
     return step.id === after ? [here, ...added] : [here];
   });
+
+/** The step or the empty branch with this id. */
+export function nodeOf(graph: Graph, id: string): Step | Branch | undefined {
+  const steps = stepsIn(graph);
+  const branches = steps.filter(isSplit).flatMap((split) => split.branches);
+  return (
+    steps.find((step) => step.id === id) ??
+    branches.find((branch) => branch.id === id && branch.steps.length === 0)
+  );
+}
+
+/**
+ * What a step has to follow to go one place earlier or later: past its
+ * neighbour, or in or out of a branch. None at the ends of the graph.
+ */
+export function placeBeside(
+  graph: Graph,
+  id: string,
+  by: -1 | 1,
+): string | undefined {
+  const own = placesIn(stepsIn(graph).filter((step) => step.id === id));
+  const places = placesIn(graph);
+  const now = places.indexOf(own[0] ?? "") - 1;
+  if (now < 0) return undefined;
+  return places.filter((place) => !own.includes(place))[now + by];
+}
 
 /** The same graph, with ids of its own. */
 export const withNewIds = (graph: Graph, newId: () => string): Graph =>

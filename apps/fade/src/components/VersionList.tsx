@@ -5,10 +5,9 @@ import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as stylex from "@stylexjs/stylex";
-import { GitFork, History } from "lucide-react";
+import { GitFork } from "lucide-react";
 import { currentFork, history } from "../lib/edits";
 import { activeEditsAtom, editActionAtom } from "../lib/edits-atoms";
-import { CollapsibleSection } from "./CollapsibleSection";
 
 const styles = stylex.create({
   time: { paddingInline: spacingVars["--spacing-3"] },
@@ -21,18 +20,13 @@ const time = new Intl.DateTimeFormat(undefined, {
 });
 
 /** Every saved version of the current fork, newest first. */
-export function HistorySection() {
+export function VersionList() {
   const active = useAtomValue(activeEditsAtom);
   const dispatch = useAtomSet(editActionAtom);
   if (!active) return null;
   const { edits } = active;
 
   return (
-    <CollapsibleSection
-      title="History"
-      id="sidebarSectionCollapsedHistory"
-      icon={History}
-    >
       <div className="flex flex-col gap-4">
         {edits.forks.length > 1 && (
           <Selector
@@ -50,7 +44,7 @@ export function HistorySection() {
         )}
         <ol
           aria-label="Versions"
-          className="m-0 flex max-h-80 list-none flex-col gap-1 overflow-y-auto p-0"
+          className="m-0 flex list-none flex-col gap-1 p-0"
         >
           {history(edits).map((version, index) => (
             <li key={version.id} className="flex items-center gap-1">
@@ -83,6 +77,5 @@ export function HistorySection() {
           ))}
         </ol>
       </div>
-    </CollapsibleSection>
   );
 }

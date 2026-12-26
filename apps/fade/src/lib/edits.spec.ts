@@ -363,7 +363,7 @@ describe("joinSplit", () => {
     edits = addLayer(edits, "linear", stamp, { id: "d" });
     const idsOf = ({ draft }: PhotoEdits) => placesIn(draft);
     expect(idsOf(edits)).toEqual([
-      ...[GlobalLayerId, "s", "left", "right", "a", "b", "c", "d"],
+      ...[GlobalLayerId, "left", "a", "b", "right", "c", "s", "d"],
     ]);
     expect(idsOf(joinSplit(edits, "s", "left"))).toEqual([
       ...[GlobalLayerId, "a", "b", "d"],

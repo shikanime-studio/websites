@@ -133,3 +133,10 @@ export const pasteAtom = editsRuntime.fn((_: void, get) =>
     return { pasted, failed: results.length - pasted };
   }),
 );
+
+export const canPasteAtom = make(
+  (get) =>
+    get(copiedEditsAtom) !== null &&
+    get(pasteTargetsAtom).length > 0 &&
+    !get(pasteAtom).waiting,
+);

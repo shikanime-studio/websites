@@ -1,14 +1,9 @@
 import type { FileItem } from "../lib/fs";
-import { Card } from "@astryxdesign/core/Card";
-import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import {
   MetadataList,
   MetadataListItem,
 } from "@astryxdesign/core/MetadataList";
-import { Spinner } from "@astryxdesign/core/Spinner";
-import { colorVars } from "@astryxdesign/core/theme/tokens.stylex";
-import { useAtomSet, useAtomSuspense, useAtomValue } from "@effect/atom-react";
+import { useAtomSuspense, useAtomValue } from "@effect/atom-react";
 import {
   ExposureTimeTagId,
   FNumberTagId,
@@ -19,126 +14,10 @@ import {
   ModelTagId,
 } from "@shikanime-studio/images";
 import { FileIcon, formatBytes, mediaTypeOf } from "@shikanime-studio/preview";
-import * as stylex from "@stylexjs/stylex";
-import {
-  Camera,
-  ChevronLeft,
-  ChevronRight,
-  Info,
-} from "lucide-react";
-import { Activity, Suspense } from "react";
-import { useGallery } from "../hooks/useGallery";
+import { Camera, Files, Info } from "lucide-react";
 import { editedSizeAtom } from "../lib/crop-atoms";
 import { exifAtom, fileAtom } from "../lib/photo-atoms";
-import { settingActionAtom, settingsAtom } from "../lib/settings";
 import { CollapsibleSection } from "./CollapsibleSection";
-import { CopySection } from "./CopySection";
-import { CropSection } from "./CropSection";
-import { Histogram } from "./Histogram";
-import { HistorySection } from "./HistorySection";
-import { ModuleSections } from "./ModuleSections";
-import { OverlaysSection } from "./OverlaysSection";
-import { PresetsSection } from "./PresetsSection";
-import { RetouchSection } from "./RetouchSection";
-
-const styles = stylex.create({
-  figure: {
-    alignItems: "center",
-    display: "flex",
-    justifyContent: "center",
-    marginBlockEnd: 20,
-    overflow: "hidden",
-  },
-  // A small tab that sits across the panel's edge.
-  handle: {
-    borderInlineEndStyle: "solid",
-    borderInlineEndWidth: 1,
-    borderColor: colorVars["--color-border"],
-    height: 32,
-    insetBlockStart: "50%",
-    insetInlineStart: -12,
-    minHeight: 0,
-    position: "absolute",
-    transform: "translateY(-50%)",
-    width: 24,
-    zIndex: 5,
-  },
-});
-
-export function Sidebar() {
-  const { selectedFile } = useGallery();
-  const settings = useAtomValue(settingsAtom);
-  const setSetting = useAtomSet(settingActionAtom);
-  const isCollapsed = settings.sidebarCollapsed ?? false;
-
-  return (
-    <aside
-      className={`bg-surface border-border relative shrink-0 border-l transition-all duration-250 ${
-        isCollapsed ? "w-8" : "w-70"
-      }`}
-    >
-      <IconButton
-        xstyle={styles.handle}
-        variant="secondary"
-        size="sm"
-        label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-        onClick={() => {
-          setSetting({
-            _tag: "set",
-            id: "sidebarCollapsed",
-            value: !isCollapsed,
-          });
-        }}
-        icon={
-          isCollapsed ? (
-            <ChevronLeft className="h-4 w-4" />
-          ) : (
-            <ChevronRight className="h-4 w-4" />
-          )
-        }
-      />
-
-      <Activity mode={isCollapsed ? "hidden" : "visible"}>
-        <div className="h-full overflow-y-auto p-4">
-          <Suspense
-            fallback={
-              <div className="flex h-full items-center justify-center py-10">
-                <Spinner size="md" shade="subtle" />
-              </div>
-            }
-          >
-            {selectedFile ? (
-              <SidebarContent fileItem={selectedFile} />
-            ) : (
-              <EmptySidebar />
-            )}
-          </Suspense>
-        </div>
-      </Activity>
-    </aside>
-  );
-}
-
-function EmptySidebar() {
-  return <EmptyState title="No image selected" isCompact />;
-}
-
-function SidebarContent({ fileItem }: { fileItem: FileItem }) {
-  return (
-    <>
-      <GeneralSection fileItem={fileItem} />
-      <CropSection />
-      <RetouchSection />
-      <OverlaysSection />
-      <PresetsSection />
-      <CopySection />
-      <ModuleSections />
-      <HistorySection />
-      <CameraSection fileItem={fileItem} />
-      <GroupedFilesSection fileItem={fileItem} />
-    </>
-  );
-}
 
 export function GeneralSection({ fileItem }: { fileItem: FileItem }) {
   const { handle } = fileItem;
@@ -153,16 +32,6 @@ export function GeneralSection({ fileItem }: { fileItem: FileItem }) {
       id="sidebarSectionCollapsedInfo"
       icon={Info}
     >
-      <Card height={128} padding={0} xstyle={styles.figure}>
-        {fileItem.mimeType?.startsWith("image/") ? (
-          <Histogram />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center">
-            <FileIcon type={mediaTypeOf(fileItem.handle.name, fileItem.mimeType)} className="h-8 w-8 opacity-50" />
-          </div>
-        )}
-      </Card>
-
       <MetadataList>
         <MetadataListItem label="Filename">
           <span className="text-sm font-medium break-all" title={handle.name}>
@@ -266,6 +135,7 @@ export function GroupedFilesSection({ fileItem }: { fileItem: FileItem }) {
     <CollapsibleSection
       title="Grouped Files"
       id="sidebarSectionCollapsedGroupedFiles"
+      icon={Files}
     >
       <div className="flex flex-col gap-2">
         {sidecars.map((sidecarItem) => (

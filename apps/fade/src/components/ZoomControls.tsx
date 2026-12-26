@@ -4,7 +4,7 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Minus, Plus } from "lucide-react";
 import { useIsPhone } from "../hooks/useIsPhone";
 import { useKeymap } from "../hooks/useKeymap";
-import { toolAtom } from "../lib/tool-atoms";
+import { workspaceAtom } from "../lib/workspace-atoms";
 import { closeUpAtom, shownScaleAtom, zoomActionAtom } from "../lib/zoom-atoms";
 
 /** How large the photo is shown, and buttons to change that. */
@@ -20,7 +20,7 @@ export function ZoomControls() {
   useKeymap("zoomIn", closer);
   useKeymap("zoomOut", further);
   useKeymap("toggleZoom", toggle);
-  const hasTool = useAtomValue(toolAtom) !== null;
+  const hasTool = useAtomValue(workspaceAtom) !== undefined;
   if (scale === null || (isPhone && hasTool && !isClose)) return null;
 
   return (
