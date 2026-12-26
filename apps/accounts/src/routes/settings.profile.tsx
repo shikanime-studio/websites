@@ -49,9 +49,7 @@ function ProfileSettingsPage() {
           Accounts Center
         </Link>
         <div className="flex flex-col gap-2">
-          <h1 className="font-display text-[26px] leading-tight font-extrabold">
-            Personal details
-          </h1>
+          <h1 className="studio-heading">Personal details</h1>
           <Text size="sm" color="secondary">
             This is how you appear across Shikanime Studio applications.
           </Text>
@@ -122,7 +120,7 @@ function ProfileSettingsPage() {
 
       <Card padding={0} className="overflow-hidden">
         <div className="flex items-start gap-4 px-5 py-4">
-          <span className="bg-accent-muted text-accent mt-0.5 flex size-9 shrink-0 items-center justify-center">
+          <span className="border-border text-primary border mt-0.5 flex size-9 shrink-0 items-center justify-center">
             <Mail size={16} aria-hidden />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
