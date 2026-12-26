@@ -234,6 +234,7 @@ describe("whose drive it is", () => {
       ["POST", "/uploads", { kind: "create", folder: "root", name: "a", size: 1 }],
       ["POST", "/uploads/x"],
       ["DELETE", "/uploads/x"],
+      ["POST", "/links", { files: ["x"] }],
     ] as const;
     for (const [method, path, body] of paths) {
       const request = (headers: Record<string, string>) =>
@@ -289,6 +290,95 @@ describe("whose drive it is", () => {
         expect(hasDrive({ ...user, email: "" }, ",")).toBe(false);
       }),
     );
+  });
+});
+
+describe("links to files", () => {
+  const link = (person: string, files: readonly string[]) =>
+    ask(
+      new Request(`${Site}/api/drive/links`, {
+        method: "POST",
+        body: JSON.stringify({ files }),
+        headers: { "x-person": person, "content-type": "application/json" },
+      }),
+    );
+  const add = (person: string, contents: readonly BlobPart[]) =>
+    Effect.runPromise(
+      Effect.flatMap(driveOf(person), (vfs) =>
+        Effect.forEach(contents, (part, index) =>
+          vfs.create({
+            folder: vfs.root,
+            name: `${String(index)}.txt`,
+            ...contentsOf(new Blob([part])),
+          }),
+        ),
+      ),
+    );
+  /** What is behind a link, by name. */
+  const behind = async (url: string) => {
+    const { results } = await platform.env.DB.prepare(
+      "select filename, object_key as key from transfer where id like ? order by position",
+    )
+      .bind(`${url.slice("/t/".length)}/%`)
+      .all<{ filename: string; key: string }>();
+    return Promise.all(
+      results.map(async ({ filename, key }) => {
+        const object = await platform.env.BUCKET.get(key);
+        return [filename, await object?.text()];
+      }),
+    );
+  };
+  const rowsOf = (person: string) =>
+    platform.env.DB.prepare(
+      "select count(*) as count from transfer where user_id = ?",
+    )
+      .bind(person)
+      .first("count");
+
+  it("holds copies, which outlive the files", async () => {
+    const person = await newPerson();
+    // As many as a link takes, which is more than one statement does.
+    const texts = Array.from({ length: 50 }, (_, index) => `n${String(index)}`);
+    const files = await add(person, texts);
+    const answer = await link(person, files.map(({ id }) => id));
+    expect(answer.status).toBe(200);
+    const { url } = (await answer.json()) as { url: string };
+    const [first] = files;
+    await Effect.runPromise(
+      Effect.flatMap(driveOf(person), (vfs) =>
+        vfs.replace(first!.id, contentsOf(new Blob(["other"]))),
+      ),
+    );
+    expect(await behind(url)).toEqual(
+      texts.map((text, index) => [`${String(index)}.txt`, text]),
+    );
+  });
+
+  it("is not made for files of someone else, or for more than it holds", async () => {
+    const [mine, theirs] = [await newPerson(), await newPerson()];
+    const [file] = await add(mine, ["private"]);
+    const [other] = await add(theirs, ["x"]);
+    const stolen = await link(theirs, [other!.id, file!.id]);
+    expect(stolen.status).toBe(404);
+    expect((await link(theirs, [])).status).toBe(400);
+    // No need to upload a hundred megabytes to say that they are there.
+    await platform.env.DB.prepare(
+      "update drive_entry set size = 104857601 where id = ?",
+    )
+      .bind(other!.id)
+      .run();
+    expect((await link(theirs, [other!.id])).status).toBe(413);
+    expect(await rowsOf(theirs)).toBe(0);
+  });
+
+  it("leaves nothing behind when a copy fails", async () => {
+    const person = await newPerson();
+    const [kept, lost] = await add(person, ["a", "b"]);
+    await platform.env.BUCKET.delete(`drive/${lost!.revision}`);
+    const before = (await platform.env.BUCKET.list()).objects.length;
+    expect((await link(person, [kept!.id, lost!.id])).status).toBe(404);
+    expect(await rowsOf(person)).toBe(0);
+    expect((await platform.env.BUCKET.list()).objects.length).toBe(before);
   });
 });
 

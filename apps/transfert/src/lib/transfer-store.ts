@@ -1,0 +1,57 @@
+import type { DriveFiles } from "./drive-store";
+import { and, eq, gt, lt, sql } from "drizzle-orm";
+import { transfers } from "../schema";
+import { expiryDate, newTransferId, USER_QUOTA_BYTES } from "./transfert";
+
+/** The files that someone sent, and that did not expire. */
+export const liveRows = (userId: string) =>
+  and(eq(transfers.userId, userId), gt(transfers.expiresAt, new Date()));
+
+/** Where file `position` of a transfer is, as a row and in the bucket. */
+export const fileId = (transfer: string, position: number): string =>
+  `${transfer}/${String(position)}`;
+
+/**
+ * Makes room for files behind a new link, and answers its id. Their contents
+ * come after. `null` when the sender has no room left for them.
+ */
+export async function reserveTransfer(
+  { db, bucket }: DriveFiles,
+  userId: string,
+  files: readonly { readonly filename: string; readonly size: number }[],
+): Promise<string | null> {
+  // Expired rows would still count against the quota sum below.
+  // Delete their blobs too, or the bucket grows forever.
+  const expired = await db
+    .delete(transfers)
+    .where(lt(transfers.expiresAt, new Date()))
+    .returning({ id: transfers.id, objectKey: transfers.objectKey });
+  for (const row of expired) {
+    await bucket.delete(row.objectKey || row.id);
+  }
+  const [used] = await db
+    .select({ total: sql<number>`coalesce(sum(${transfers.size}), 0)` })
+    .from(transfers)
+    .where(liveRows(userId));
+  const requested = files.reduce((sum, { size }) => sum + size, 0);
+  if ((used?.total ?? 0) + requested > USER_QUOTA_BYTES) return null;
+  const id = newTransferId(() => crypto.getRandomValues(new Uint8Array(10)));
+  const now = new Date();
+  // D1 takes 100 values in a statement, and a row has eight.
+  const rows = files.map(({ filename, size }, position) => ({
+    id: fileId(id, position),
+    filename,
+    size,
+    position,
+    objectKey: fileId(id, position),
+    userId,
+    createdAt: now,
+    expiresAt: expiryDate(now),
+  }));
+  const [first, ...rest] = Array.from(
+    { length: Math.ceil(rows.length / 10) },
+    (_, at) => db.insert(transfers).values(rows.slice(at * 10, at * 10 + 10)),
+  );
+  if (first) await db.batch([first, ...rest]);
+  return id;
+}

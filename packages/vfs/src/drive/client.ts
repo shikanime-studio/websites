@@ -85,7 +85,7 @@ const connect = ({ url }: DriveOptions) =>
   });
 
 /** With the cookies of who is signed in. */
-const Network = Layer.provideMerge(
+export const layerDriveNetwork = Layer.provideMerge(
   FetchHttpClient.layer,
   Layer.succeed(FetchHttpClient.RequestInit, { credentials: "include" }),
 );
@@ -147,11 +147,11 @@ const make = Effect.fnUntraced(function* (options: DriveOptions) {
 
 /** The studio's drive, for who is signed in to it in this browser. */
 export const layerDrive = (options: DriveOptions = {}): Layer.Layer<Vfs> =>
-  Layer.effect(Vfs, make(options)).pipe(Layer.provide(Network));
+  Layer.effect(Vfs, make(options)).pipe(Layer.provide(layerDriveNetwork));
 
 /** Bytes used, and how many there can be. `Denied` is who has no drive. */
 export const driveUsage = (options: DriveOptions = {}) =>
   Effect.flatMap(connect(options), (api) => api.usage()).pipe(
     Effect.mapError(asReadError),
-    Effect.provide(Network),
+    Effect.provide(layerDriveNetwork),
   );

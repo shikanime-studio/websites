@@ -4,6 +4,7 @@ import type { Folder } from "../lib/drive-atoms";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { BreadcrumbItem, Breadcrumbs } from "@astryxdesign/core/Breadcrumbs";
 import { Button } from "@astryxdesign/core/Button";
+import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
@@ -23,17 +24,19 @@ import {
 } from "@shikanime-studio/preview";
 import { Cause, Exit } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { FolderClosed, FolderPlus, Upload } from "lucide-react";
+import { FolderClosed, FolderPlus, Link2, Upload } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import {
   addFilesAtom,
   addingAtom,
   folderAtom,
+  linkAtom,
   makeFolderAtom,
   removeAtom,
   usageAtom,
 } from "../lib/drive-atoms";
 import { messageOf } from "../lib/drive-message";
+import { LinkReady } from "./LinkReady";
 import { SignInButton } from "./SignInButton";
 
 /** One folder of the drive, found by the ids on the way to it. */
@@ -183,6 +186,14 @@ function Files({
 }) {
   const [opened, open] = useWindowInAddress("open");
   const index = files.findIndex(({ id }) => id === opened);
+  const [chosen, setChosen] = useState<ReadonlySet<string>>(() => new Set());
+  const choose = (id: string, isChosen: boolean) =>
+    setChosen((current) => {
+      const next = new Set(current);
+      if (isChosen) next.add(id);
+      else next.delete(id);
+      return next;
+    });
   const previews = useMemo(
     () =>
       files.map((file): PreviewFile => ({
@@ -213,7 +224,13 @@ function Files({
             >
               <FileThumbnail file={previews[at]!} />
             </button>
-            <div className="flex items-center gap-1 p-2">
+            <div className="flex items-center gap-2 p-2">
+              <CheckboxInput
+                isLabelHidden
+                label={`Choose ${file.name}`}
+                onChange={(isChosen) => choose(file.id, isChosen)}
+                value={chosen.has(file.id)}
+              />
               <span className="flex min-w-0 grow flex-col">
                 <span className="truncate text-sm">{file.name}</span>
                 <span className="text-secondary font-mono text-xs">
@@ -225,11 +242,69 @@ function Files({
           </li>
         ))}
       </ul>
+      <Chosen
+        files={files.filter(({ id }) => chosen.has(id))}
+        onClear={() => setChosen(new Set())}
+      />
       <PreviewLightbox
         files={previews}
         onOpen={(at) => open(at === null ? null : (files[at]?.id ?? null))}
         open={index < 0 ? null : index}
       />
+    </>
+  );
+}
+
+/** What can be done with the files that are chosen, always in sight. */
+function Chosen({
+  files,
+  onClear,
+}: {
+  files: readonly FileEntry[];
+  onClear: () => void;
+}) {
+  const [url, setUrl] = useState<string | null>(null);
+  const makeLink = useAtomSet(linkAtom, { mode: "promiseExit" });
+  const reported = useReported();
+  const size = files.reduce((sum, file) => sum + file.size, 0);
+  const done = () => {
+    setUrl(null);
+    onClear();
+  };
+  return (
+    <>
+      {files.length > 0 ? (
+        <section
+          aria-label="Chosen files"
+          className="border-border bg-body sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 border p-3"
+        >
+          <span className="text-sm">
+            {`${String(files.length)} chosen · ${formatBytes(size)}`}
+          </span>
+          <span className="flex gap-2">
+            <Button label="Clear" onClick={onClear} variant="ghost" />
+            <Button
+              clickAction={async () => {
+                const link = makeLink(files.map(({ id }) => id));
+                if (!(await reported(link))) return;
+                const exit = await link;
+                if (Exit.isSuccess(exit)) setUrl(exit.value.url);
+              }}
+              icon={<Link2 className="size-4" />}
+              label="Send a link"
+              variant="primary"
+            />
+          </span>
+        </section>
+      ) : null}
+      <Dialog
+        isOpen={url !== null}
+        onOpenChange={(isOpen) => (isOpen ? null : done())}
+      >
+        {url === null ? null : (
+          <LinkReady again="Done" onAgain={done} url={url} />
+        )}
+      </Dialog>
     </>
   );
 }
