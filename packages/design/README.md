@@ -94,8 +94,8 @@ import { studioTheme } from "@shikanime-studio/design/theme";
   links={[
     { href: "/explore", label: "Explore", active: pathname === "/explore" },
   ]}
-  actions={<SignInButton />}
-  menu={<MobileMenu />}
+  language={<LanguagePicker />}
+  user={<StudioUserMenu user={user} signIn="/login" onSignOut={signOut} />}
   renderLink={({ href, children, ...rest }) => (
     <Link to={href} {...rest}>
       {children}
@@ -123,11 +123,15 @@ client-only editor or a server-rendered app.
 </StudioFrame>
 ```
 
-- **The header** is the logo, the app's name with the pulsing light behind it,
-  the app's own links and actions, and the way to the other apps.
+- **The header** has one order in every app: the logo and the app's name, the
+  menu (the other apps, then the app's own `links`), what the app itself needs
+  (`actions`), the `language`, and the `user` in the corner. An app without
+  translations or accounts leaves its place out.
+- **Both bands run from edge to edge**, so that the logo and the user stay where
+  they are from one app to the next. Only the page between them has a column.
 - **A phone comes first.** There the header holds one line at 320px: the logo,
   the app's name and light, icons for the actions, and the squares for the other
-  apps. What does not fit goes in `menu`, or in the footer's `actions`.
+  apps, and the user's. What stands in for the links goes in `menu`.
 - **On a phone it is an app.** An app with more than one page gives
   `StudioFrame` its `tabs`: a `StudioTabBar`, at the foot of the screen, with
   the three to five places people go most. It replaces the header's links there,
@@ -142,8 +146,9 @@ client-only editor or a server-rendered app.
 - **No numbers** on labels, sections or cells, unless they count something real.
 - `src/apps.ts` is the one list of apps. An app joins it when it is online.
 
-An editor that fills the window, such as Fade, takes the header and leaves the
-rest. On a phone its tabs are its tools. Astro pages write the same classes by
+An editor that fills the window, such as Fade, has the same header and footer,
+with no frame between them. On a phone its tabs are its tools, and the footer
+leaves when a photo opens. Astro pages write the same classes by
 hand, as the site does.
 
 ## Moving between pages

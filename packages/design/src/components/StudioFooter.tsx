@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import type { RenderLink } from "./StudioHeader";
 import { Fragment } from "react";
 import { studioApps, studioSite } from "../apps";
@@ -15,8 +14,6 @@ export interface StudioFooterProps {
   /** The app's own pages, before the way to the other apps. */
   links?: StudioFooterLink[];
   note?: string;
-  /** What the header has no room for on a phone, such as the language. */
-  actions?: ReactNode;
   /** For the app's own links: the others leave the app. */
   renderLink?: RenderLink;
 }
@@ -32,7 +29,6 @@ export function StudioFooter({
   current,
   links = [],
   note = `© ${String(new Date().getFullYear())} Shikanime Studio`,
-  actions,
   renderLink = anchor,
 }: StudioFooterProps) {
   return (
@@ -63,8 +59,6 @@ export function StudioFooter({
             </a>
           ))}
         </nav>
-
-        {actions}
 
         <p className="studio-footer__note">{note}</p>
       </div>

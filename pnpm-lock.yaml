@@ -666,9 +666,6 @@ importers:
       react-dom:
         specifier: catalog:runtime
         version: 19.2.8(react@19.2.8)
-      simple-icons:
-        specifier: catalog:runtime
-        version: 16.29.0
       tailwindcss:
         specifier: catalog:runtime
         version: 4.3.3

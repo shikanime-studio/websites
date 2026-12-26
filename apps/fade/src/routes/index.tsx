@@ -1,5 +1,6 @@
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { useAtomMount, useAtomSet } from "@effect/atom-react";
+import { StudioFooter } from "@shikanime-studio/design";
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect, Schema } from "effect";
 import { Suspense, useEffect } from "react";
@@ -15,7 +16,7 @@ import { WorkspaceTabs } from "../components/WorkspaceTabs";
 import { useCopyKeys } from "../hooks/useCopyKeys";
 import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
-import { useIsPhone } from "../hooks/useIsPhone";
+import { useHasRoom, useIsPhone } from "../hooks/useIsPhone";
 import { useKeymap } from "../hooks/useKeymap";
 import { useWorkspace } from "../hooks/useWorkspace";
 import { assistantLinkAtom } from "../lib/assistant-atoms";
@@ -50,6 +51,7 @@ function GalleryContainer() {
   useAtomMount(syncAtom);
   useCopyKeys();
   const isPhone = useIsPhone();
+  const hasRoom = useHasRoom(gallery.files.length > 0);
   const { workspace } = useWorkspace();
   const enter = useAtomSet(workspaceAtom);
   useEffect(() => enter(workspace), [enter, workspace]);
@@ -76,6 +78,7 @@ function GalleryContainer() {
       <ToolBar />
       <AssistantExport />
       {isPhone ? <PhoneLayout /> : <WideLayout />}
+      {hasRoom && <StudioFooter current="Fade" />}
       <WorkspaceTabs />
       <SearchPalette />
     </div>

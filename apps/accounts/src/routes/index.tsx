@@ -14,9 +14,7 @@ import {
   Fingerprint,
   LayoutGrid,
   ShieldCheck,
-  SquareArrowOutUpRight,
 } from "lucide-react";
-import { STUDIO_APPS } from "../lib/apps";
 import { callRpc } from "../rpc/client";
 
 const styles = stylex.create({
@@ -160,36 +158,6 @@ function HomePage() {
           ))}
         </ul>
       </div>
-
-      <section className="studio-shell">
-        <h2 className="pb-3 studio-label">More from Shikanime Studio</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {STUDIO_APPS.map((app) => (
-            <a
-              key={app.name}
-              href={app.href}
-              className="border-border hover:bg-surface focus-visible:ring-primary flex items-center gap-3 border p-3 transition-colors focus-visible:ring-2 focus-visible:outline-none"
-            >
-              <span className="border-border text-primary border flex size-10 shrink-0 items-center justify-center text-sm font-semibold">
-                {app.name.slice(0, 1)}
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <Text size="sm" weight="semibold">
-                  {app.name}
-                </Text>
-                <Text size="sm" color="secondary" maxLines={1}>
-                  {app.tagline}
-                </Text>
-              </span>
-              <SquareArrowOutUpRight
-                size={15}
-                aria-hidden
-                className="text-secondary/60 shrink-0"
-              />
-            </a>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }
