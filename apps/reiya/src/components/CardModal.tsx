@@ -223,7 +223,7 @@ export function CardModal({ card, onClose }: CardModalProps) {
             <div className="flex gap-3">
               <button
                 type="button"
-                className="inline-flex items-center bg-accent text-on-accent font-medium shadow-primary/30 hover:shadow-primary/40 flex-1 transform rounded-full font-bold shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl"
+                className="inline-flex items-center bg-accent-bg text-on-accent font-medium shadow-primary/30 hover:shadow-primary/40 flex-1 transform rounded-full font-bold shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl"
               >
                 Request this style
               </button>

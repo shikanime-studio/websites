@@ -531,7 +531,7 @@ function CommissionDetailBody({
                       className="text-secondary flex items-center gap-2 text-[11.5px]"
                       key={String(attendee.id)}
                     >
-                      <span className="bg-accent inline-block size-1.5 rounded-full" />
+                      <span className="bg-accent-bg inline-block size-1.5 rounded-full" />
                       {attendee.name}
                     </li>
                   ))}

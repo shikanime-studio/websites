@@ -5,6 +5,7 @@ import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
+import { StudioMark } from "@shikanime-studio/design";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createServerOnlyFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
@@ -65,9 +66,7 @@ function AccountPreview() {
       <div className="grid sm:grid-cols-[150px_minmax(0,1fr)]">
         <div className="bg-[var(--studio-cream)] hidden flex-col gap-1 border-r p-4 sm:flex">
           <div className="mb-3 flex items-center gap-2">
-            <span className="bg-accent text-on-accent flex size-6 items-center justify-center rounded-md text-[10px] font-black">
-              S
-            </span>
+            <StudioMark size={24} />
             <Text size="sm" weight="semibold">
               Accounts
             </Text>
@@ -124,9 +123,7 @@ function HomePage() {
       <section className="border-border border-b bg-[var(--studio-cream)]">
         <div className="studio-shell flex flex-col items-center gap-5 py-16 text-center sm:py-20">
           <span className="border-border bg-body flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-xs font-semibold">
-            <span className="bg-accent text-on-accent flex size-6 items-center justify-center rounded-full text-[10px] font-black">
-              S
-            </span>
+            <StudioMark size={24} />
             Shikanime Studio
           </span>
           <Heading

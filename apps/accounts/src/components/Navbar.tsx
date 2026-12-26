@@ -1,16 +1,12 @@
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomValue } from "@effect/atom-react";
-import { StudioHeader } from "@shikanime-studio/design";
+import { StudioHeader, StudioMark } from "@shikanime-studio/design";
 import { Link, useMatchRoute, useRouterState } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { sessionAtom } from "../lib/atoms";
 
-const MARK = (
-  <span className="bg-accent text-on-accent flex size-8 items-center justify-center rounded-lg text-xs font-black">
-    S
-  </span>
-);
+const MARK = <StudioMark size={32} />;
 
 export function Navbar() {
   const session = getOrElse(useAtomValue(sessionAtom), () => null);

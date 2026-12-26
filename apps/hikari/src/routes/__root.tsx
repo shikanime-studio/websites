@@ -3,6 +3,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { useTranslator } from "@astryxdesign/core/i18n";
 import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
 import { RegistryProvider } from "@effect/atom-react";
+import { studioTheme } from "@shikanime-studio/design/theme";
 import {
   createRootRoute,
   HeadContent,
@@ -14,12 +15,10 @@ import { Alert, HikariMark } from "../components/icons";
 import { Navbar } from "../components/Navbar";
 import { NotFoundView } from "../components/NotFoundView";
 import { I18nProvider } from "../i18n";
-import { hikariTheme } from "../theme/hikari";
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
-      { themeColor: "#ff6433" },
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Hikari — cosplay photoshoot commissions" },
@@ -30,12 +29,12 @@ export const Route = createRootRoute({
       },
       {
         name: "theme-color",
-        content: "#fff8f0",
+        content: "#f5f5f5",
         media: "(prefers-color-scheme: light)",
       },
       {
         name: "theme-color",
-        content: "#171110",
+        content: "#1b1b1b",
         media: "(prefers-color-scheme: dark)",
       },
       {
@@ -49,7 +48,6 @@ export const Route = createRootRoute({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "theme-color", content: "#ff6433" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "Hikari" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
@@ -69,7 +67,7 @@ export const Route = createRootRoute({
 
 function RootError({ reset }: ErrorComponentProps) {
   return (
-    <AstryxTheme mode="system" theme={hikariTheme}>
+    <AstryxTheme mode="system" theme={studioTheme}>
       <I18nProvider>
         <RootErrorPanel reset={reset} />
       </I18nProvider>
@@ -114,7 +112,7 @@ function RootErrorPanel({ reset }: { reset: () => void }) {
 function RootComponent() {
   return (
     <RegistryProvider>
-      <AstryxTheme mode="system" theme={hikariTheme}>
+      <AstryxTheme mode="system" theme={studioTheme}>
         <I18nProvider>
           <div className="flex min-h-dvh flex-col">
             <Navbar />
@@ -132,7 +130,7 @@ const SW_REGISTER = `if("serviceWorker" in navigator){addEventListener("load",()
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html data-astryx-theme="neutral" lang="en">
+    <html data-astryx-theme="studio" lang="en">
       <head>
         <HeadContent />
       </head>

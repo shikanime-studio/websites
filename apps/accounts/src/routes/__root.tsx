@@ -1,8 +1,8 @@
 import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
 import { ToastViewport } from "@astryxdesign/core/Toast";
-import { neutralTheme } from "@astryxdesign/theme-neutral/built";
 import { RegistryProvider } from "@effect/atom-react";
-import { StudioFooter } from "@shikanime-studio/design";
+import { StudioFooter, StudioMark } from "@shikanime-studio/design";
+import { studioTheme } from "@shikanime-studio/design/theme";
 import {
   createRootRoute,
   HeadContent,
@@ -32,7 +32,7 @@ export const Route = createRootRoute({
       },
       {
         name: "theme-color",
-        content: "#faf6f0",
+        content: "#f5f5f5",
       },
     ],
     links: [
@@ -55,7 +55,7 @@ export const Route = createRootRoute({
 function RootComponent() {
   return (
     <RegistryProvider>
-      <AstryxTheme theme={neutralTheme} mode="system">
+      <AstryxTheme theme={studioTheme} mode="system">
         <ToastViewport position="bottomEnd" maxVisible={4} />
         <div className="flex min-h-screen flex-col">
           <Navbar />
@@ -66,11 +66,7 @@ function RootComponent() {
             brand={{
               name: "Shikanime Studio",
               href: "https://shikanime.studio",
-              mark: (
-                <span className="bg-accent text-on-accent flex size-6 items-center justify-center rounded-md text-[10px] font-black">
-                  S
-                </span>
-              ),
+              mark: <StudioMark size={24} />,
             }}
             links={[
               {
@@ -104,7 +100,7 @@ function RootComponent() {
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-astryx-theme="neutral">
+    <html lang="en" data-astryx-theme="studio">
       <head>
         <HeadContent />
       </head>

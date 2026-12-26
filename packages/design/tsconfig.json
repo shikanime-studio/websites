@@ -8,7 +8,7 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "ES2022",
-    "types": ["react"]
+    "types": ["node", "react"]
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"]
 }

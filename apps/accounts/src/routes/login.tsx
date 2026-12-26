@@ -2,6 +2,7 @@ import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
+import { StudioMark } from "@shikanime-studio/design";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
@@ -24,9 +25,7 @@ function LoginPage() {
     <div className="studio-shell studio-shell--narrow flex flex-col py-20 sm:py-28">
       <Card padding={6}>
         <div className="flex flex-col items-center gap-6 text-center">
-          <span className="bg-accent text-on-accent flex size-14 items-center justify-center rounded-2xl text-lg font-black">
-            S
-          </span>
+          <StudioMark size={56} />
           <div className="flex flex-col gap-2">
             <Heading level={1} type="display-3" className="font-display">
               Welcome back
@@ -52,9 +51,7 @@ function SignedInNotice() {
     <div className="studio-shell studio-shell--narrow flex flex-col py-20 sm:py-28">
       <Card padding={6}>
         <div className="flex flex-col items-center gap-4 text-center">
-          <span className="bg-accent text-on-accent flex size-12 items-center justify-center rounded-full text-sm font-black">
-            S
-          </span>
+          <StudioMark size={48} />
           <Heading level={1} type="display-3" className="font-display">
             You're signed in
           </Heading>

@@ -1,6 +1,6 @@
 import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
 import { ToastViewport } from "@astryxdesign/core/Toast";
-import { neutralTheme } from "@astryxdesign/theme-neutral/built";
+import { studioTheme } from "@shikanime-studio/design/theme";
 import {
   ClientOnly,
   createRootRoute,
@@ -59,7 +59,7 @@ function AstryxSurface() {
   const { theme } = useTheme();
 
   return (
-    <AstryxTheme theme={neutralTheme} mode={theme ?? "system"}>
+    <AstryxTheme theme={studioTheme} mode={theme ?? "system"}>
       <Outlet />
     </AstryxTheme>
   );
@@ -67,7 +67,7 @@ function AstryxSurface() {
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-astryx-theme="studio">
       <head>
         <HeadContent />
       </head>
