@@ -1,7 +1,7 @@
 import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
 import { ToastViewport } from "@astryxdesign/core/Toast";
 import { RegistryProvider } from "@effect/atom-react";
-import { StudioFooter, StudioMark } from "@shikanime-studio/design";
+import { StudioFooter } from "@shikanime-studio/design";
 import { studioTheme } from "@shikanime-studio/design/theme";
 import {
   createRootRoute,
@@ -72,36 +72,7 @@ function RootComponent() {
           <main className="grow">
             <Outlet />
           </main>
-          <StudioFooter
-            brand={{
-              name: "Shikanime Studio",
-              href: "https://shikanime.studio",
-              mark: <StudioMark size={24} />,
-            }}
-            links={[
-              {
-                href: "https://shikanime.studio",
-                label: "Studio ↗",
-                external: true,
-              },
-              {
-                href: "https://hikari.shikanime.studio",
-                label: "Hikari ↗",
-                external: true,
-              },
-              {
-                href: "https://reiya.shikanime.studio",
-                label: "Reiya ↗",
-                external: true,
-              },
-              {
-                href: "https://fade.shikanime.studio",
-                label: "Fade ↗",
-                external: true,
-              },
-            ]}
-            note={`© ${String(new Date().getFullYear())} Shikanime Studio`}
-          />
+          <StudioFooter current="Accounts" />
         </div>
       </AstryxTheme>
     </RegistryProvider>

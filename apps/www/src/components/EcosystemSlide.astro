@@ -5,7 +5,7 @@ import Slide from './Slide.astro'
 ---
 
 <Slide id="ecosystem">
-  <Kicker>What we make</Kicker>
+  <Kicker slide="ecosystem">What we make</Kicker>
   <h2 id="ecosystem-title" class="studio-title">Studio ecosystem</h2>
   <div class="index" data-index>
     <table>
@@ -18,10 +18,15 @@ import Slide from './Slide.astro'
       </thead>
       <tbody>
         {
-          products.map(({ id, name, purpose, href }, at) => (
+          products.map(({ name, purpose, href }, at) => (
             <tr>
               <td>
-                <button type="button" class="index__name" aria-pressed={at === 0 ? 'true' : 'false'} data-product={id}>
+                <button
+                  type="button"
+                  class="index__name"
+                  aria-pressed={at === 0 ? 'true' : 'false'}
+                  data-product={name}
+                >
                   {name}
                 </button>
               </td>
@@ -38,8 +43,8 @@ import Slide from './Slide.astro'
     </table>
     <div class="index__readouts" aria-live="polite">
       {
-        products.map(({ id, name, purpose, description, audience, href }, at) => (
-          <div class="index__readout" data-readout={id} hidden={at !== 0}>
+        products.map(({ name, purpose, description, audience, href }, at) => (
+          <div class="index__readout" data-readout={name} hidden={at !== 0}>
             <p class="studio-label">{purpose}</p>
             <h3>{name}</h3>
             <p class="index__text">{description}</p>

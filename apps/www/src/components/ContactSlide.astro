@@ -1,6 +1,7 @@
 ---
 import Kicker from './Kicker.astro'
 import Slide from './Slide.astro'
+import StudioFooter from './StudioFooter.astro'
 
 const email = 'contact@shikanime.studio'
 ---
@@ -18,7 +19,7 @@ const email = 'contact@shikanime.studio'
       <a class="studio-key" href="https://linkedin.com/company/shikanimestudio/jobs">Careers</a>
     </div>
   </div>
-  <p class="studio-label contact__legal">© {new Date().getFullYear()} Shikanime Studio</p>
+  <StudioFooter />
 </Slide>
 
 <style>
@@ -49,9 +50,5 @@ const email = 'contact@shikanime.studio'
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
-  }
-
-  .contact__legal {
-    margin-top: 3rem;
   }
 </style>

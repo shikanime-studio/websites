@@ -1,0 +1,32 @@
+---
+import { studioApps, studioSite } from '@shikanime-studio/design/apps'
+import { cubes, cubesTransform, cubesViewBox } from '@shikanime-studio/design/mark'
+---
+
+<footer class="studio-footer footer">
+  <div class="studio-footer__inner">
+    <a class="studio-brand" href={studioSite.href}>
+      <svg class="studio-mark" width="24" height="24" viewBox={cubesViewBox} aria-hidden="true">
+        <g transform={cubesTransform}>{cubes.map((d) => <path d={d} />)}</g>
+      </svg>
+      {studioSite.name}
+    </a>
+    <nav class="studio-footer__links" aria-label="Footer">
+      {
+        studioApps.map(({ name, href }) => (
+          <a class="studio-footer__link" href={href}>
+            {name}
+          </a>
+        ))
+      }
+    </nav>
+    <p class="studio-footer__note">© {new Date().getFullYear()} Shikanime Studio</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: 3rem;
+    background: none;
+  }
+</style>

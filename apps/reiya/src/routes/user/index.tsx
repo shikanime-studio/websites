@@ -2,7 +2,7 @@ import { Avatar } from "@astryxdesign/core/Avatar";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { useToast } from "@astryxdesign/core/Toast";
-import { PageShell } from "@shikanime-studio/design";
+import { PageShell, StudioPageHeader } from "@shikanime-studio/design";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SquareArrowOutUpRight } from "lucide-react";
 import { authClient } from "../../lib/auth-client";
@@ -55,13 +55,12 @@ function UserPage() {
   };
 
   return (
-    <PageShell className="max-w-2xl">
-      <div className="flex flex-col gap-1">
-        <h1 className="studio-heading">Your account</h1>
-        <p className="text-secondary text-sm">
-          Reiya reads your identity from the Shikanime Studio Accounts Center.
-        </p>
-      </div>
+    <PageShell>
+      <StudioPageHeader
+        kicker="Profile"
+        lede="Reiya reads your identity from the Shikanime Studio Accounts Center."
+        title="Your account"
+      />
 
       {user ? (
         <Card>

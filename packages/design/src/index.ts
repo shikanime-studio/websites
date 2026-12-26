@@ -1,9 +1,12 @@
+export { type StudioApp, studioApps, studioSite } from "./apps";
 export { PageShell } from "./components/PageShell";
+export { StudioApps } from "./components/StudioApps";
 export {
   StudioFooter,
   type StudioFooterLink,
   type StudioFooterProps,
 } from "./components/StudioFooter";
+export { StudioFrame } from "./components/StudioFrame";
 export {
   type RenderLink,
   StudioHeader,
@@ -13,3 +16,4 @@ export {
 export { StudioHero } from "./components/StudioHero";
 export { StudioKicker } from "./components/StudioKicker";
 export { StudioMark } from "./components/StudioMark";
+export { StudioPageHeader } from "./components/StudioPageHeader";

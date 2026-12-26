@@ -9,6 +9,8 @@
       "types": "./src/theme/studio.d.ts",
       "default": "./src/theme/studio.js"
     },
+    "./apps": "./src/apps.ts",
+    "./mark": "./src/mark.ts",
     "./palette": "./src/theme/palette.ts",
     "./parts.css": "./src/parts.css",
     "./styles.css": "./src/styles.css",

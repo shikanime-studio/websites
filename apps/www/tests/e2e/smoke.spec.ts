@@ -120,3 +120,18 @@ test("a page that does not exist leads home", async ({ page }) => {
   await page.getByRole("link", { name: "Go home" }).click();
   await expect(page).toHaveTitle("Shikanime Studio");
 });
+
+test("the studio leads to its apps from any slide", async ({ page }) => {
+  await page.goto("/");
+  const apps = page.getByRole("navigation", { name: "Studio apps" });
+  await expect(apps).toBeHidden();
+
+  await page.getByRole("button", { name: "Apps" }).click();
+  await expect(apps.getByRole("link", { name: /^Reiya/ })).toHaveAttribute(
+    "href",
+    "https://reiya.shikanime.studio",
+  );
+
+  await page.keyboard.press("Escape");
+  await expect(apps).toBeHidden();
+});

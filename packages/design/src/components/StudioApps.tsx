@@ -1,0 +1,37 @@
+import { studioApps, studioSite } from "../apps";
+
+/**
+ * The way from any app to the studio and to the other apps. The browser opens
+ * and closes the list, so it works before the page's scripts have run.
+ */
+export function StudioApps({ current }: { current: string }) {
+  return (
+    <>
+      <button
+        className="studio-key studio-apps__key"
+        popoverTarget="studio-apps"
+        type="button"
+      >
+        Apps
+      </button>
+      <nav
+        aria-label="Studio apps"
+        className="studio-apps"
+        id="studio-apps"
+        popover="auto"
+      >
+        {[studioSite, ...studioApps].map(({ name, purpose, href }) => (
+          <a
+            aria-current={name === current ? "true" : undefined}
+            className="studio-apps__link"
+            href={href}
+            key={name}
+          >
+            {name}
+            <span className="studio-apps__purpose">{purpose}</span>
+          </a>
+        ))}
+      </nav>
+    </>
+  );
+}
