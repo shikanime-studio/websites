@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets'
+import { projects } from '../data/projects'
+import Kicker from './Kicker.astro'
+import Slide from './Slide.astro'
+---
+
+<Slide id="projects">
+  <Kicker slide="projects">Our projects</Kicker>
+  <h2 id="projects-title" class="studio-title">What we dream up</h2>
+  <div class="studio-grid projects">
+    {
+      projects.map(({ name, logo, href }) => (
+        <a class="studio-cell projects__cell" href={href}>
+          <Image class="projects__logo" src={logo} alt="" quality="max" />
+          <h3 class="projects__name">
+            {name} <span aria-hidden="true">↗</span>
+          </h3>
+        </a>
+      ))
+    }
+  </div>
+</Slide>
+
+<style>
+  .projects__cell {
+    align-items: center;
+    gap: 2rem;
+    padding-block: 3rem 2rem;
+  }
+
+  .projects__logo {
+    width: min(100%, 15rem);
+    aspect-ratio: 1;
+    object-fit: contain;
+  }
+
+  .projects__name {
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  @media (min-width: 640px) {
+    .projects {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

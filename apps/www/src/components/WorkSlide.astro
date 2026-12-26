@@ -1,0 +1,51 @@
+---
+import { products } from '../data/products'
+import Kicker from './Kicker.astro'
+import Slide from './Slide.astro'
+---
+
+<Slide id="work">
+  <Kicker slide="work">Our work</Kicker>
+  <h2 id="work-title" class="studio-title">What we’ve made</h2>
+  <div class="studio-grid work">
+    {
+      products.map(({ name, purpose, href, description }) => (
+        <a class="studio-cell" href={href}>
+          <span class="studio-label">{purpose}</span>
+          <h3 class="work__name">{name}</h3>
+          <p class="work__text">{description}</p>
+          <span class="work__open">
+            Open {name} <span aria-hidden="true">↗</span>
+          </span>
+        </a>
+      ))
+    }
+  </div>
+</Slide>
+
+<style>
+  .work__name {
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .work__text {
+    color: var(--studio-muted);
+    line-height: 1.6;
+  }
+
+  .work__open {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    color: var(--studio-signal-ink);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  @media (min-width: 768px) {
+    .work {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

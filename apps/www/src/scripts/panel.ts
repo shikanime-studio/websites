@@ -84,10 +84,6 @@ window.addEventListener("keydown", (event) => {
   if (key === " " && target instanceof Element && target.closest("a, button")) {
     return;
   }
-  if (key === "g") {
-    toggleGrid();
-    return;
-  }
   const index = slideAfterKey(key, current);
   /* On a small window a slide is taller than what shows: let it scroll. */
   const slide = sections[current];
@@ -97,15 +93,6 @@ window.addEventListener("keydown", (event) => {
   event.preventDefault();
   goTo(index);
 });
-
-const gridKey = find("[data-toggle-grid]");
-
-function toggleGrid() {
-  const on = find("[data-grid]").toggleAttribute("data-on");
-  gridKey.setAttribute("aria-pressed", String(on));
-  say(on ? "Grid: on" : "Grid: off");
-}
-gridKey.addEventListener("click", toggleGrid);
 
 const darkKey = find("[data-toggle-dark]");
 const root = document.documentElement;
@@ -127,7 +114,7 @@ darkKey.addEventListener("click", () => {
     /* A browser that keeps nothing still changes this page. */
   }
   showDark();
-  say(`Panel: ${theme}`);
+  say(theme === "dark" ? "Dark" : "Light");
 });
 systemDark.addEventListener("change", showDark);
 showDark();

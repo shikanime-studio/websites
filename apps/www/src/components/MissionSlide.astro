@@ -1,0 +1,58 @@
+---
+import { getImage } from 'astro:assets'
+import background from '../assets/intro-section-background.webp'
+import Kicker from './Kicker.astro'
+import Slide from './Slide.astro'
+
+const { src } = await getImage({ src: background })
+---
+
+<Slide id="mission" background={src}>
+  <Kicker slide="mission">Our mission</Kicker>
+  <h2 id="mission-title" class="studio-display">
+    Our dream<span class="mission__stop">.</span>
+  </h2>
+  <p class="mission__statement">
+    We are committed to cultivating an experience, a universe and a movement that embodies the very essence of
+    innovation for humanity.
+  </p>
+  <div class="mission__rest">
+    <p>Our journey is fueled by a deep reverence for the past and an unwavering commitment to shaping the future.</p>
+    <p>
+      Together, for all the dreamers who aspire the world, we are on a quest that will shape the way we meaningfully
+      engage with technology.
+    </p>
+  </div>
+</Slide>
+
+<style>
+  .mission__stop {
+    color: var(--studio-signal);
+  }
+
+  .mission__statement {
+    max-width: 48rem;
+    margin-top: 1rem;
+    font-size: clamp(1.375rem, 3.2vw, 2.125rem);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+  }
+
+  .mission__rest {
+    display: grid;
+    gap: 1.5rem 3rem;
+    margin-top: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--studio-hairline);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  @media (min-width: 768px) {
+    .mission__rest {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
