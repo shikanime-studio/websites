@@ -1,5 +1,7 @@
 /* eslint-disable unicorn/throw-new-error -- this declares a class, nothing is thrown */
+import type { KeptPlace, Place } from "./place";
 import { Effect, Schema } from "effect";
+import { folderPlace, openBrowserPlace } from "./place";
 
 /**
  * The folder that was open last, so that a refresh does not close it.
@@ -16,7 +18,7 @@ interface WithPermission {
 }
 
 export interface RememberedFolder {
-  readonly handle: FileSystemDirectoryHandle;
+  readonly place: Place;
   /** Whether it can be read without asking. */
   readonly isAllowed: boolean;
 }
@@ -76,14 +78,16 @@ const permissionOf = (
 export const loadFolder: Effect.Effect<RememberedFolder | null> = Effect.gen(
   function* () {
     if (typeof indexedDB === "undefined") return null;
-    const handle = yield* withStore<FileSystemDirectoryHandle | undefined>(
-      "readonly",
-      (store) => store.get(Key),
+    const kept = yield* withStore<KeptPlace | undefined>("readonly", (store) =>
+      store.get(Key),
     );
-    if (!handle) return null;
+    if (!kept) return null;
+    if (kept === "browser") {
+      return { place: yield* openBrowserPlace, isAllowed: true };
+    }
     return {
-      handle,
-      isAllowed: yield* permissionOf(handle, "queryPermission"),
+      place: folderPlace(kept),
+      isAllowed: yield* permissionOf(kept, "queryPermission"),
     };
   },
 ).pipe(
@@ -94,10 +98,8 @@ export const loadFolder: Effect.Effect<RememberedFolder | null> = Effect.gen(
 );
 
 /** Not being able to keep it is no reason to stop anyone. */
-export const saveFolder = (
-  handle: FileSystemDirectoryHandle,
-): Effect.Effect<void> =>
-  withStore("readwrite", (store) => store.put(handle, Key)).pipe(
+export const saveFolder = ({ kept }: Place): Effect.Effect<void> =>
+  withStore("readwrite", (store) => store.put(kept, Key)).pipe(
     Effect.asVoid,
     Effect.catch((error) =>
       Effect.logWarning("This folder closes with the page:", error),
@@ -105,9 +107,9 @@ export const saveFolder = (
   );
 
 /** Ask to read a folder again. Run it in the click, or the browser refuses. */
-export const askForFolder = (
-  handle: FileSystemDirectoryHandle,
-): Effect.Effect<boolean> =>
-  permissionOf(handle, "requestPermission").pipe(
-    Effect.orElseSucceed(() => false),
-  );
+export const askForFolder = ({ kept }: Place): Effect.Effect<boolean> =>
+  kept === "browser"
+    ? Effect.succeed(true)
+    : permissionOf(kept, "requestPermission").pipe(
+        Effect.orElseSucceed(() => false),
+      );

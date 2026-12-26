@@ -1,3 +1,4 @@
+// @vitest-environment node
 import type { Reply, Request } from "@shikanime-studio/fade-mcp";
 import type { DraftCommand } from "./edit-commands";
 import type { PhotoEdits } from "./edits";
@@ -19,25 +20,12 @@ import {
   systemStamp,
 } from "./edits";
 import { EditsStore } from "./edits-store";
-import { directoryHandleAtom } from "./ui-atoms";
+import { memoryPlace } from "./place-fixture";
+import { openPlaceAtom } from "./ui-atoms";
 
 /** Enough of a JPEG to be told by its first bytes. */
 const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0]);
 const names = ["a.jpg", "b.jpg", "c.jpg"];
-
-const makeFolder = () =>
-  ({
-    name: "shoot",
-    kind: "directory",
-    async *values() {
-      for (const name of names) {
-        yield {
-          ...{ kind: "file", name },
-          getFile: async () => new File([jpeg], name, { lastModified: 1 }),
-        };
-      }
-    },
-  }) as unknown as FileSystemDirectoryHandle;
 
 interface State {
   readonly photo: string;
@@ -45,9 +33,10 @@ interface State {
   readonly fork: { readonly id: string; readonly name: string };
 }
 
-function openFolder() {
+async function openFolder() {
   const registry = AtomRegistry.make();
-  registry.set(directoryHandleAtom, makeFolder());
+  const place = await memoryPlace(names.map((name) => [name, jpeg]));
+  registry.set(openPlaceAtom, place);
   const saved = new Map<string, PhotoEdits>();
   const store = Layer.succeed(EditsStore, {
     load: (key) => Effect.sync(() => Option.fromUndefinedOr(saved.get(key))),
@@ -95,7 +84,7 @@ describe("edit_photo", () => {
   it("adds one version for each call, in the assistant's name", async () => {
     await fc.assert(
       fc.asyncProperty(exposures, async (values) => {
-        const { edit, editsOf } = openFolder();
+        const { edit, editsOf } = await openFolder();
         let base: string | undefined;
         for (const value of values) {
           const { version } = await edit("edit_photo", {
@@ -126,7 +115,7 @@ describe("edit_photo", () => {
     );
     await fc.assert(
       fc.asyncProperty(fc.nat(4), wrong, async (before, command) => {
-        const { ask, editsOf } = openFolder();
+        const { ask, editsOf } = await openFolder();
         const good = Array.from({ length: before }).fill(expose(0.5));
         const reply = await ask({
           tool: "edit_photo",
@@ -143,7 +132,7 @@ describe("edit_photo", () => {
   });
 
   it("refuses to go over edits that the assistant has not seen", async () => {
-    const { ask, edit, editsOf } = openFolder();
+    const { ask, edit, editsOf } = await openFolder();
     const photo = "a.jpg";
     const first = await edit("edit_photo", { photo, commands: [expose(0.1)] });
     await edit("edit_photo", {
@@ -165,7 +154,7 @@ describe("edit_photo", () => {
 
 describe("the other tools that edit", () => {
   it("do nothing while the user lets the assistant look only", async () => {
-    const { ask, registry, editsOf } = openFolder();
+    const { ask, registry, editsOf } = await openFolder();
     const inputs = {
       edit_photo: { photo: "a.jpg", commands: [expose(0.1)] },
       copy_edits: { from: "a.jpg", to: ["b.jpg"] },
@@ -184,7 +173,7 @@ describe("the other tools that edit", () => {
   });
 
   it("copy edits to every photo that can have them", async () => {
-    const { ask, edit, editsOf } = openFolder();
+    const { ask, edit, editsOf } = await openFolder();
     await edit("edit_photo", { photo: "a.jpg", commands: [expose(0.4)] });
     const reply = await ask({
       tool: "copy_edits",
@@ -209,7 +198,7 @@ describe("the other tools that edit", () => {
   });
 
   it("return to a version, and fork, without losing what was there", async () => {
-    const { ask, edit, editsOf } = openFolder();
+    const { ask, edit, editsOf } = await openFolder();
     const photo = "a.jpg";
     const first = await edit("edit_photo", { photo, commands: [expose(0.1)] });
     const base = first.version.id;
@@ -235,13 +224,13 @@ describe("the other tools that edit", () => {
   });
 
   it("only ask the user to export, one request at a time", async () => {
-    const { ask, registry } = openFolder();
+    const { ask, registry } = await openFolder();
     const input = { photos: ["a.jpg", "b.jpg", "a.jpg"], longEdge: 2048 };
     const reply = await ask({ tool: "export_photos", input });
     expect(reply).toMatchObject({ _tag: "answer", value: { asked: 2 } });
     expect(registry.get(askToExportAtom)).toMatchObject({
       by: "Claude",
-      items: [{ handle: { name: "a.jpg" } }, { handle: { name: "b.jpg" } }],
+      items: [{ name: "a.jpg" }, { name: "b.jpg" }],
       options: { type: "image/jpeg", longEdge: 2048 },
     });
     expect(await ask({ tool: "export_photos", input })).toMatchObject({

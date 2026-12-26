@@ -41,7 +41,7 @@ function CroppingPhoto({ fileItem, bitmap }: EditedPhotoProps) {
     <div className="relative h-full w-full">
       <PhotoCanvas
         bitmap={bitmap}
-        label={fileItem.handle.name}
+        label={fileItem.name}
         className="h-full w-full object-contain"
       />
       <CropFrame
@@ -73,7 +73,7 @@ function EditedPhoto({ fileItem, bitmap }: EditedPhotoProps) {
         onDoubleClick={() => setModal("fullscreen")}
       />
       <PreviewDialog
-        label={fileItem.handle.name}
+        label={fileItem.name}
         onClose={() => setModal(undefined)}
         onNext={selectedIndex < files.length - 1 ? navigateNext : undefined}
         onPrevious={selectedIndex > 0 ? navigatePrevious : undefined}
@@ -81,7 +81,7 @@ function EditedPhoto({ fileItem, bitmap }: EditedPhotoProps) {
       >
         <PhotoCanvas
           bitmap={bitmap}
-          label={fileItem.handle.name}
+          label={fileItem.name}
           className="max-h-full max-w-full object-contain"
         />
       </PreviewDialog>
@@ -105,7 +105,7 @@ function PlainPhoto({ fileItem, hasGpu }: PlainPhotoProps) {
     <figure className="m-0 flex h-full flex-col items-center justify-center gap-4">
       <img
         src={url}
-        alt={fileItem.handle.name}
+        alt={fileItem.name}
         className="min-h-0 max-w-full object-contain"
       />
       <figcaption>

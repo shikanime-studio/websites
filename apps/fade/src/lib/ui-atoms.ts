@@ -1,4 +1,5 @@
 import type { Mixpanel } from "mixpanel-browser";
+import type { Place } from "./place";
 import type { Theme } from "./settings";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
 import { Effect, Schema } from "effect";
@@ -13,29 +14,29 @@ export const themeAtom = make<Theme | undefined>(undefined);
 export const rememberedFolderAtom = keepAlive(make(loadFolder));
 
 /** The folder that was chosen on this page. */
-const chosenFolderAtom = keepAlive(make<FileSystemDirectoryHandle | null>(null));
+const chosenFolderAtom = keepAlive(make<Place | null>(null));
 
-/** The open folder: the one chosen here, or the last one if it can be read. */
-export const directoryHandleAtom = writable(
-  (get): FileSystemDirectoryHandle | null => {
+/** Where the open photos are: the folder chosen here, or the last one if it can be read. */
+export const openPlaceAtom = writable(
+  (get): Place | null => {
     const chosen = get(chosenFolderAtom);
     if (chosen) return chosen;
     const remembered = get(rememberedFolderAtom);
     return isSuccess(remembered) && remembered.value?.isAllowed
-      ? remembered.value.handle
+      ? remembered.value.place
       : null;
   },
-  (ctx, handle: FileSystemDirectoryHandle) => {
-    ctx.set(chosenFolderAtom, handle);
-    Effect.runFork(saveFolder(handle));
+  (ctx, place: Place) => {
+    ctx.set(chosenFolderAtom, place);
+    Effect.runFork(saveFolder(place));
   },
 );
 
 /** The last folder, when the browser wants to ask before it is read again. */
 export const waitingFolderAtom = make((get) => {
   const remembered = get(rememberedFolderAtom);
-  return get(directoryHandleAtom) === null && isSuccess(remembered)
-    ? (remembered.value?.handle ?? null)
+  return get(openPlaceAtom) === null && isSuccess(remembered)
+    ? (remembered.value?.place ?? null)
     : null;
 });
 

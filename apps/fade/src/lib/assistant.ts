@@ -181,9 +181,9 @@ const answers: Answers = {
           : null;
         return {
           id: idOf(item),
-          name: item.handle.name,
+          name: item.name,
           type: item.mimeType ?? "unknown",
-          alsoHas: item.sidecars.map(({ handle }) => handle.name),
+          alsoHas: item.sidecars.map(({ name }) => name),
           isEdited: isEdited(edits),
           isOnScreen: offset + i === selectedIndex,
         };
@@ -208,7 +208,7 @@ const answers: Answers = {
     return {
       value: {
         photo,
-        name: item.handle.name,
+        name: item.name,
         type: item.mimeType,
         isOnScreen: isShown,
         isEdited: isEdited(edits),

@@ -64,25 +64,23 @@ function EmptyMainViewer() {
 }
 
 function ChooseFolder() {
-  const { select, isSupported } = useDirectory();
+  const { select, canOpenFolders } = useDirectory();
   return (
     <EmptyState
       title="No files loaded"
       description={
-        isSupported
+        canOpenFolders
           ? "Your photos stay on this device"
-          : "This browser cannot open folders. Chrome can, on Android or on a computer."
+          : "This browser cannot open folders, so Fade keeps copies of the photos you choose. They stay on this device."
       }
       actions={
-        isSupported && (
-          <Button
-            label="Choose a folder"
-            onClick={() => {
-              void select();
-            }}
-            variant="primary"
-          />
-        )
+        <Button
+          label={canOpenFolders ? "Choose a folder" : "Choose photos"}
+          onClick={() => {
+            void select();
+          }}
+          variant="primary"
+        />
       }
       icon={<ImageOff className="h-16 w-16 opacity-30" />}
     />

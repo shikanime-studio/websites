@@ -70,7 +70,7 @@ function AskToExport({ request, onClose }: AskToExportProps) {
   // The atom still holds how the last request ended.
   const [isStarted, setIsStarted] = useState(false);
   const outcome = isStarted && !result.waiting ? outcomeOf(result) : null;
-  const names = items.slice(0, MostNames).map(({ handle }) => handle.name);
+  const names = items.slice(0, MostNames).map(({ name }) => name);
   const more = items.length - names.length;
 
   return (

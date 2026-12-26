@@ -29,7 +29,7 @@ const exportItem = Effect.fnUntraced(function* (
   registry: AtomRegistry,
 ) {
   return yield* exportPhoto(
-    item.handle.name,
+    item.name,
     options,
     Effect.fnUntraced(function* (wanted: ExportOptions) {
       const edits = yield* editsOf(registry, item);

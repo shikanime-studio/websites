@@ -35,7 +35,7 @@ const chosenNamesAtom = keepAlive(make<ReadonlySet<string>>(new Set<string>()));
 /** The photos that were chosen together, if more than the one on screen. */
 export const chosenFilesAtom = make((get): readonly FileItem[] => {
   const names = get(chosenNamesAtom);
-  return get(galleryFilesAtom).filter(({ handle }) => names.has(handle.name));
+  return get(galleryFilesAtom).filter(({ name }) => names.has(name));
 });
 
 export interface PickAction {
@@ -57,7 +57,7 @@ export const pickAtom = writable(
       ctx.set(galleryActionAtom, { _tag: "select", index });
       return;
     }
-    const nameOf = ({ handle }: FileItem) => handle.name;
+    const nameOf = ({ name }: FileItem) => name;
     const before = new Set([...ctx.get(chosenNamesAtom), nameOf(shown)]);
     if (more === "all") {
       const range = rangeOf(files, files.indexOf(shown), index).map(nameOf);
@@ -103,8 +103,8 @@ export const pasteAtom = editsRuntime.fn((_: void, get) =>
     const copied = get(copiedEditsAtom);
     const options = get(pasteOptionsAtom);
     const targets = copied ? get(pasteTargetsAtom) : [];
-    const results = yield* Effect.forEach(targets, ({ handle }) =>
-      Effect.tryPromise(() => handle.getFile()).pipe(
+    const results = yield* Effect.forEach(targets, ({ read }) =>
+      read.pipe(
         Effect.flatMap((file) => pasteOn(file, copied!, options, get.registry)),
         Effect.as(true),
         Effect.catch((error) =>

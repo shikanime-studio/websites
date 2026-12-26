@@ -8,7 +8,7 @@ import { getResult } from "effect/reactivity/AtomRegistry";
 import { activeEditsAtom } from "./edits-atoms";
 import { EditsStore, photoKey } from "./edits-store";
 import { galleryViewAtom } from "./gallery-atoms";
-import { directoryHandleAtom, waitingFolderAtom } from "./ui-atoms";
+import { openPlaceAtom, waitingFolderAtom } from "./ui-atoms";
 
 /** The photos as an assistant knows them, by ids that only this reads. */
 
@@ -25,7 +25,7 @@ export const galleryOf = Effect.fnUntraced(function* (registry: AtomRegistry) {
   const view = yield* getResult(registry, galleryViewAtom).pipe(
     Effect.mapError(() => cannot("The folder could not be read.")),
   );
-  const folder = registry.get(directoryHandleAtom);
+  const folder = registry.get(openPlaceAtom);
   if (!folder) {
     return yield* cannot(
       registry.get(waitingFolderAtom)
@@ -37,7 +37,7 @@ export const galleryOf = Effect.fnUntraced(function* (registry: AtomRegistry) {
 });
 
 /** What an assistant calls a file. Only this knows what it is made from. */
-export const idOf = ({ handle }: FileItem) => handle.name;
+export const idOf = ({ name }: FileItem) => name;
 
 export const isPhoto = ({ mimeType }: FileItem) =>
   mimeType?.startsWith("image/") ?? false;
@@ -58,10 +58,8 @@ export const photoOf = Effect.fnUntraced(function* (
   return { item, index, isShown: index === gallery.selectedIndex };
 });
 
-export const fileOf = ({ handle }: FileItem) =>
-  Effect.tryPromise(() => handle.getFile()).pipe(
-    Effect.mapError(() => cannot(`${handle.name} can no longer be read.`)),
-  );
+export const fileOf = ({ name, read }: FileItem) =>
+  read.pipe(Effect.mapError(() => cannot(`${name} can no longer be read.`)));
 
 /** The edits of a photo, whether it is on screen or not; `null` without any. */
 export const editsOf = Effect.fnUntraced(function* (

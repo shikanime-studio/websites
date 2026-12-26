@@ -27,7 +27,7 @@ export const exportAtom = fn((options: ExportOptions, get) =>
     const photo = get(selectedDrawingAtom);
     if (!selectedFile || !photo) return null;
     const overlays = get(overlaysAtom);
-    return yield* exportPhoto(selectedFile.handle.name, options, (wanted) =>
+    return yield* exportPhoto(selectedFile.name, options, (wanted) =>
       photo.export(overlays, wanted),
     ).pipe(Effect.catchTag("PickCancelled", () => Effect.succeed(null)));
   }),
