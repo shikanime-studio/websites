@@ -3,6 +3,7 @@ import type { MouseEvent, ReactNode } from "react";
 import type { Card as CardData } from "../rpc/contract";
 import { Carousel } from "@astryxdesign/core/Carousel";
 import { IconButton } from "@astryxdesign/core/IconButton";
+import * as stylex from "@stylexjs/stylex";
 import { Image } from "@unpic/react";
 import {
   Bookmark,
@@ -12,6 +13,10 @@ import {
   Files,
 } from "lucide-react";
 import { useRef, useState } from "react";
+
+const styles = stylex.create({
+  pictures: { height: "100%", position: "relative", width: "100%", zIndex: 10 },
+});
 
 export interface CardProps {
   children?: ReactNode;
@@ -142,20 +147,22 @@ export function CardNavigation({
 }: CardNavigationProps) {
   return (
     <>
-      <IconButton
-        variant="secondary"
-        label="Next image"
-        icon={<ChevronRight className="h-4 w-4" />}
-        onClick={onNextClick}
-        className="absolute top-1/2 right-2 z-20 -translate-y-1/2 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-      />
-      <IconButton
-        variant="secondary"
-        label="Previous image"
-        icon={<ChevronLeft className="h-4 w-4" />}
-        onClick={onPrevClick}
-        className="absolute top-1/2 left-2 z-20 -translate-y-1/2 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-      />
+      <div className="absolute top-1/2 right-2 z-20 -translate-y-1/2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+        <IconButton
+          variant="secondary"
+          label="Next image"
+          icon={<ChevronRight className="h-4 w-4" />}
+          onClick={onNextClick}
+        />
+      </div>
+      <div className="absolute top-1/2 left-2 z-20 -translate-y-1/2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+        <IconButton
+          variant="secondary"
+          label="Previous image"
+          icon={<ChevronLeft className="h-4 w-4" />}
+          onClick={onPrevClick}
+        />
+      </div>
     </>
   );
 }
@@ -257,7 +264,7 @@ export function CardCarousel({
           hasEdgeFade={false}
           aria-label={title}
           handleRef={carouselHandleRef}
-          className="relative z-10 h-full w-full"
+          xstyle={styles.pictures}
         >
           {images.length > 0 ? (
             images.map((img) => (

@@ -46,6 +46,10 @@ export const Route = createRootRoute({
         rel: "stylesheet",
         href: appCss,
       },
+      // In dev, StyleX serves its rules from here instead of from app.css.
+      ...(import.meta.env.DEV
+        ? [{ rel: "stylesheet", href: "/virtual:stylex.css" }]
+        : []),
       {
         rel: "icon",
         type: "image/svg+xml",

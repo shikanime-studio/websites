@@ -1,5 +1,6 @@
 import type { Card as CardData } from "../rpc/contract";
 import { Button } from "@astryxdesign/core/Button";
+import * as stylex from "@stylexjs/stylex";
 import { Image } from "@unpic/react";
 import {
   ArrowUp,
@@ -13,6 +14,10 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+
+const styles = stylex.create({
+  request: { flex: "1" },
+});
 
 interface CardModalProps {
   card: CardData;
@@ -221,9 +226,9 @@ export function CardModal({ card, onClose }: CardModalProps) {
           <div className="sticky bottom-0 mt-auto border-t border-border bg-body p-4">
             <div className="flex gap-3">
               <Button
-                className="flex-1"
                 label="Request this style"
                 variant="primary"
+                xstyle={styles.request}
               />
               <button
                 type="button"

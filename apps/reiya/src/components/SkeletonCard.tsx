@@ -1,12 +1,17 @@
 import { Skeleton } from "@astryxdesign/core/Skeleton";
+import * as stylex from "@stylexjs/stylex";
+
+const styles = stylex.create({
+  picture: { aspectRatio: "4 / 3" },
+});
 
 export function SkeletonCard() {
   return (
     <div className="flex w-full flex-col gap-3">
-      <Skeleton className="aspect-4/3 w-full" radius={4} />
+      <Skeleton height="auto" radius={4} xstyle={styles.picture} />
 
       <div className="flex flex-col gap-2">
-        <Skeleton className="w-3/4" height={20} />
+        <Skeleton width="75%" height={20} />
 
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">

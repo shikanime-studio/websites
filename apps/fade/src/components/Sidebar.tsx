@@ -7,6 +7,7 @@ import {
   MetadataListItem,
 } from "@astryxdesign/core/MetadataList";
 import { Spinner } from "@astryxdesign/core/Spinner";
+import { colorVars } from "@astryxdesign/core/theme/tokens.stylex";
 import { useAtomSet, useAtomSuspense, useAtomValue } from "@effect/atom-react";
 import {
   ExposureTimeTagId,
@@ -18,6 +19,7 @@ import {
   ModelTagId,
 } from "@shikanime-studio/images";
 import { FileIcon, formatBytes, mediaTypeOf } from "@shikanime-studio/preview";
+import * as stylex from "@stylexjs/stylex";
 import {
   Camera,
   ChevronLeft,
@@ -39,6 +41,30 @@ import { OverlaysSection } from "./OverlaysSection";
 import { PresetsSection } from "./PresetsSection";
 import { RetouchSection } from "./RetouchSection";
 
+const styles = stylex.create({
+  figure: {
+    alignItems: "center",
+    display: "flex",
+    justifyContent: "center",
+    marginBlockEnd: 20,
+    overflow: "hidden",
+  },
+  // A small tab that sits across the panel's edge.
+  handle: {
+    borderInlineEndStyle: "solid",
+    borderInlineEndWidth: 1,
+    borderColor: colorVars["--color-border"],
+    height: 32,
+    insetBlockStart: "50%",
+    insetInlineStart: -12,
+    minHeight: 0,
+    position: "absolute",
+    transform: "translateY(-50%)",
+    width: 24,
+    zIndex: 5,
+  },
+});
+
 export function Sidebar() {
   const { selectedFile } = useGallery();
   const settings = useAtomValue(settingsAtom);
@@ -52,7 +78,7 @@ export function Sidebar() {
       }`}
     >
       <IconButton
-        className="border-border absolute top-1/2 -left-3 z-5 h-8 min-h-0 w-6 -translate-y-1/2 border-r"
+        xstyle={styles.handle}
         variant="secondary"
         size="sm"
         label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
@@ -127,10 +153,7 @@ function GeneralSection({ fileItem }: { fileItem: FileItem }) {
       id="sidebarSectionCollapsedInfo"
       icon={Info}
     >
-      <Card
-        className="mb-5 flex h-32 items-center justify-center overflow-hidden"
-        padding={0}
-      >
+      <Card height={128} padding={0} xstyle={styles.figure}>
         {fileItem.mimeType?.startsWith("image/") ? (
           <Histogram />
         ) : (

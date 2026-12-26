@@ -76,7 +76,7 @@ export function CopySection() {
             onChange={(value) => setOptions({ ...options, [key]: value })}
           />
         ))}
-        <Text type="supporting" className="opacity-60">
+        <Text type="supporting">
           Hold Ctrl, Command or Shift in the filmstrip to choose several photos.
         </Text>
         <div role="status" aria-label="Paste result">

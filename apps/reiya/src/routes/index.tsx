@@ -1,7 +1,12 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { StudioHero, StudioKicker } from "@shikanime-studio/design";
+import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link } from "@tanstack/react-router";
+
+const styles = stylex.create({
+  lead: { maxWidth: "36rem" },
+});
 
 interface CategoryRow {
   id: number;
@@ -52,7 +57,7 @@ function HomePage() {
         <h1 className="studio-display">
           Find merch and artists&#8288;—without the algorithm.
         </h1>
-        <Text size="lg" className="max-w-xl text-balance">
+        <Text size="lg" textWrap="balance" xstyle={styles.lead}>
           Explore what creators are making, follow your favorites, and plan your
           next con haul.
         </Text>

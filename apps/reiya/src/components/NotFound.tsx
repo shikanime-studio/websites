@@ -7,7 +7,7 @@ import { Text } from "@astryxdesign/core/Text";
 export function NotFound() {
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center p-6">
-      <Card className="w-full max-w-xl" padding={8}>
+      <Card width="100%" maxWidth="36rem" padding={8}>
         <div className="flex flex-col items-center gap-4 text-center">
           <p className="studio-display">404</p>
           <Heading level={1} type="display-3">

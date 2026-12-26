@@ -1,6 +1,11 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
+import * as stylex from "@stylexjs/stylex";
 import { Panel } from "./Panel";
+
+const styles = stylex.create({
+  action: { alignSelf: "flex-start" },
+});
 
 export function NotFound() {
   return (
@@ -9,10 +14,10 @@ export function NotFound() {
         The page you're looking for may have moved or never existed.
       </Text>
       <Button
-        className="self-start"
         href="/"
         label="Go home"
         variant="primary"
+        xstyle={styles.action}
       />
     </Panel>
   );

@@ -14,6 +14,7 @@ import {
   selectedLayerAtom,
 } from "../lib/edits-atoms";
 import { CollapsibleSection } from "./CollapsibleSection";
+import { rowStyles } from "./row-styles";
 import { Slider } from "./Slider";
 
 /** The stack as the photo sees it: the top overlay first. */
@@ -36,7 +37,7 @@ export function OverlaysSection() {
           {[...stack].reverse().map((layer) => (
             <li key={layer.id} className="flex items-center gap-1">
               <Button
-                className="min-w-0 flex-1 justify-start"
+                xstyle={rowStyles.name}
                 label={layer.name}
                 size="sm"
                 variant={layer.id === selected.id ? "secondary" : "ghost"}
@@ -150,7 +151,7 @@ function BrushControls() {
         value={brush.erase}
         onChange={(erase) => setBrush({ ...brush, erase })}
       />
-      <Text type="supporting" className="opacity-60">
+      <Text type="supporting">
         Drag over the photo to paint. Hold Alt to erase.
       </Text>
     </>

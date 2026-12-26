@@ -2,6 +2,7 @@ import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
 import { useToast } from "@astryxdesign/core/Toast";
 import {
@@ -9,6 +10,7 @@ import {
   useAtomSuspense,
   useAtomValue,
 } from "@effect/atom-react";
+import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";
@@ -27,6 +29,10 @@ import {
 } from "../lib/atoms";
 import { authClient } from "../lib/auth-client";
 import { callRpc } from "../rpc/client";
+
+const styles = stylex.create({
+  clip: { overflow: "hidden" },
+});
 
 const PROVIDER_LABELS: Record<string, string> = {
   google: "Google",
@@ -144,8 +150,8 @@ function SecuritySettingsPage() {
         </div>
       </div>
 
-      <Suspense fallback={<Card className="h-40 animate-pulse" padding={0} />}>
-        <Card padding={0} className="overflow-hidden">
+      <Suspense fallback={<Skeleton height={160} />}>
+        <Card padding={0} xstyle={styles.clip}>
           <div className="flex items-start gap-4 px-5 py-5">
             <span className="border-border text-primary border mt-0.5 flex size-10 shrink-0 items-center justify-center">
               <MonitorSmartphone size={18} aria-hidden />
@@ -207,7 +213,7 @@ function SecuritySettingsPage() {
           </div>
         </Card>
 
-        <Card padding={0} className="overflow-hidden">
+        <Card padding={0} xstyle={styles.clip}>
           <div className="flex items-start gap-4 px-5 py-5">
             <span className="border-border text-primary border mt-0.5 flex size-10 shrink-0 items-center justify-center">
               <SquareArrowOutUpRight size={18} aria-hidden />
@@ -283,7 +289,7 @@ function SecuritySettingsPage() {
           </div>
         </Card>
 
-        <Card padding={0} className="overflow-hidden">
+        <Card padding={0} xstyle={styles.clip}>
           <div className="flex items-start gap-4 px-5 py-5">
             <span className="border-border text-primary border mt-0.5 flex size-10 shrink-0 items-center justify-center">
               <KeyRound size={18} aria-hidden />
