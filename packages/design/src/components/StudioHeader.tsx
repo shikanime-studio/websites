@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Fragment } from "react";
+import { StudioBrand } from "./StudioBrand";
 
 export interface StudioHeaderLink {
   href: string;
@@ -30,8 +31,6 @@ export interface StudioHeaderProps {
   brand: {
     name: string;
     href: string;
-    /** A square mark: image, monogram or SVG. */
-    mark?: ReactNode;
   };
   links?: StudioHeaderLink[];
   /** Sits between the links and the actions: search, status, a picker. */
@@ -45,8 +44,8 @@ export interface StudioHeaderProps {
 }
 
 /**
- * The one header band in the studio: same height, same hairline, same rhythm
- * of brand → links → center → actions, in every app.
+ * The bar on top of every app: a light, the name, then links → center →
+ * actions, over one hairline.
  */
 export function StudioHeader({
   brand,
@@ -69,12 +68,11 @@ export function StudioHeader({
         {renderLink({
           href: brand.href,
           className: "studio-brand",
-          "aria-label": brand.name,
           children: (
-            <>
-              {brand.mark}
-              <span>{brand.name}</span>
-            </>
+            <StudioBrand
+              mark={<span className="studio-led" />}
+              name={brand.name}
+            />
           ),
         })}
 

@@ -1,12 +1,10 @@
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomValue } from "@effect/atom-react";
-import { StudioHeader, StudioMark } from "@shikanime-studio/design";
+import { StudioHeader } from "@shikanime-studio/design";
 import { Link, useMatchRoute, useRouterState } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { sessionAtom } from "../lib/atoms";
-
-const MARK = <StudioMark size={32} />;
 
 export function Navbar() {
   const session = getOrElse(useAtomValue(sessionAtom), () => null);
@@ -38,7 +36,7 @@ export function Navbar() {
           <Button href="/login" label="Sign in" size="sm" variant="primary" />
         )
       }
-      brand={{ name: "Accounts", href: "/", mark: MARK }}
+      brand={{ name: "Accounts", href: "/" }}
       links={[
         {
           href: "/settings",

@@ -11,4 +11,5 @@ export {
   type StudioHeaderProps,
 } from "./components/StudioHeader";
 export { StudioHero } from "./components/StudioHero";
+export { StudioKicker } from "./components/StudioKicker";
 export { StudioMark } from "./components/StudioMark";

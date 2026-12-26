@@ -7,7 +7,6 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { Menu, Search } from "lucide-react";
 import { useState } from "react";
-import Logo from "../assets/logo.png";
 import { authClient } from "../lib/auth-client";
 import { sessionAtom } from "../rpc/client";
 import { SignInButton } from "./SignInButton";
@@ -98,15 +97,6 @@ export function Navbar() {
       brand={{
         name: "Reiya",
         href: "/",
-        mark: (
-          <img
-            alt=""
-            className="studio-brand__mark"
-            height={32}
-            src={Logo}
-            width={32}
-          />
-        ),
       }}
       center={
         <form

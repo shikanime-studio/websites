@@ -3,7 +3,7 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioHeader } from "@shikanime-studio/design";
-import { AlertTriangle, Download, FolderOpen, Image, Settings } from "lucide-react";
+import { AlertTriangle, Download, FolderOpen, Settings } from "lucide-react";
 import { siGithub } from "simple-icons";
 import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
@@ -33,11 +33,6 @@ export function ToolBar() {
         brand={{
           name: "Fade",
           href: "/",
-          mark: (
-            <span className="studio-brand__mark text-warning flex items-center justify-center">
-              <Image className="h-5 w-5" />
-            </span>
-          ),
         }}
         center={<ToolBarStatus />}
         density="compact"

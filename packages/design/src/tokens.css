@@ -1,0 +1,41 @@
+/*
+ * The studio's tokens, for any site: Astryx, Astro or Docusaurus.
+ *
+ * The colours are those of `theme/palette.ts`, and a test keeps them the same.
+ * Light or dark follows `color-scheme`, so a part of a page can be turned dark
+ * by setting `color-scheme: dark` on it (see `.studio-inverse`).
+ */
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+:root {
+  --studio-canvas: light-dark(#f2f1ec, #141413);
+  --studio-surface: light-dark(#eae8e1, #1d1d1b);
+  --studio-ink: light-dark(#1a1a1a, #f2f1ec);
+  --studio-muted: light-dark(#666560, #8e8d86);
+  --studio-hairline: light-dark(#d1cfc7, #2e2e2b);
+  --studio-outline: light-dark(#85837b, #6f6e68);
+  --studio-signal: light-dark(#ff4d00, #ff4d00);
+  --studio-on-signal: light-dark(#1a1a1a, #1a1a1a);
+  --studio-signal-ink: light-dark(#b83700, #ff4d00);
+
+  --studio-grid-line: light-dark(rgb(26 26 26 / 6%), rgb(242 241 236 / 6%));
+
+  --studio-font-sans:
+    "Inter Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --studio-font-mono:
+    "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas,
+    monospace;
+
+  /* Keys, fields and tags are eased by 2px. Panels are cut square. */
+  --studio-radius: 2px;
+
+  /* One page measure and one reading measure. */
+  --studio-page: 72rem;
+  --studio-measure: 68ch;
+
+  /* One height for the bars, in every app. */
+  --studio-header-height: 48px;
+  --studio-header-height-compact: 48px;
+}

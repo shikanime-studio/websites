@@ -1,21 +1,72 @@
 # @shikanime-studio/design
 
-The look of [shikanime.studio](https://shikanime.studio), as a theme for
-[Astryx](https://github.com/facebook/astryx) and a few page parts, shared by
-accounts, fade, hikari, reiya and transfert. The site itself (`www`) sets the
-look: a test here fails when the theme's ground, orange or font drift from it.
+The studio's design system: an instrument panel. Warm matte greys carry the
+frame, 1px hairlines divide it, and one signal orange says what is on, what is
+chosen, and what to press.
+
+It comes in two halves. The tokens and parts are plain CSS, for any site. The
+theme gives the same look to [Astryx](https://github.com/facebook/astryx), for
+the apps.
 
 ## What is shared
 
-| Layer  | File                  | Owns                                                                     |
-| ------ | --------------------- | ------------------------------------------------------------------------ |
-| Theme  | `src/theme/studio.ts` | Colours, type, corners and outlines, given to Astryx via `defineTheme`   |
-| Styles | `src/styles.css`      | Layer order, Astryx, the built theme, Tailwind, page shell, header, foot |
-| Header | `StudioHeader.tsx`    | The 64px band: brand → links → center → actions, plus a compact variant  |
-| Footer | `StudioFooter.tsx`    | Mark, destination links, note                                            |
-| Page   | `PageShell.tsx`       | The page column and its vertical rhythm                                  |
-| Hero   | `StudioHero.tsx`      | The orange opening of a front page                                       |
-| Logo   | `StudioMark.tsx`      | The studio's cubes on orange                                             |
+| Layer  | File                   | Owns                                                        |
+| ------ | ---------------------- | ----------------------------------------------------------- |
+| Colour | `src/theme/palette.ts` | Every colour, in light and dark. The one place to change it |
+| Tokens | `src/tokens.css`       | Colours, fonts, corners and measures, as `--studio-*`       |
+| Parts  | `src/parts.css`        | Keys, labels, lights, grids, readouts, header, footer       |
+| Theme  | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`             |
+| Styles | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app       |
+| React  | `src/components/`      | Header, footer, hero, kicker, page shell, logo              |
+
+## The look
+
+| Colour       | Light     | Dark      | For                                         |
+| ------------ | --------- | --------- | ------------------------------------------- |
+| `canvas`     | `#f2f1ec` | `#141413` | The ground of a page                        |
+| `surface`    | `#eae8e1` | `#1d1d1b` | A raised or pointed-at part                 |
+| `ink`        | `#1a1a1a` | `#f2f1ec` | Text                                        |
+| `muted`      | `#666560` | `#8e8d86` | Second-rank text and labels                 |
+| `hairline`   | `#d1cfc7` | `#2e2e2b` | The lines of the frame                      |
+| `outline`    | `#85837b` | `#6f6e68` | The edge of a field, visible without text   |
+| `signal`     | `#ff4d00` | `#ff4d00` | The orange to fill with                     |
+| `on-signal`  | `#1a1a1a` | `#1a1a1a` | What is written on the orange               |
+| `signal-ink` | `#b83700` | `#ff4d00` | The orange to write with, darker when light |
+
+- **Orange is a signal.** It marks state, focus and the one main action of a
+  view. It is never decoration, and never a large ground.
+- **Two typefaces.** Inter says things. JetBrains Mono, small, spaced and in
+  capitals, labels them: numbers, states, keys, table heads.
+- **Lines, not shadows.** Panels are square and share 1px hairlines. Keys and
+  fields are eased by 2px. Nothing floats but menus and dialogs.
+- **Titles are tight.** Weight 600, spacing −0.03em or less, one display line a
+  page.
+- **Progress is a track.** A step that is done is ink, the one under way is
+  orange, the rest are lines (`studio-step`, `studio-step-number`).
+- **Motion is mechanical.** A key goes down by 1px. A light pulses only on what
+  runs right now. Everything stops for those who ask for less motion.
+- **Labels are true.** A number, a state or a version on the panel is a real
+  one.
+
+## On a site without Astryx
+
+```css
+@import "@shikanime-studio/design/tokens.css";
+@import "@shikanime-studio/design/parts.css" layer(components);
+
+:root {
+  color-scheme: light dark;
+}
+```
+
+```html
+<p class="studio-label">02 / 05 — Capabilities</p>
+<h2 class="studio-title">Modular systems</h2>
+<a class="studio-key studio-key--signal" href="/start">Start</a>
+```
+
+Light and dark follow `color-scheme`. `studio-inverse` keeps a part of the page
+dark in both.
 
 ## In an app
 
@@ -37,7 +88,6 @@ import { studioTheme } from "@shikanime-studio/design/theme";
   brand={{
     name: "Reiya",
     href: "/",
-    mark: <img className="studio-brand__mark" src={logo} alt="" />,
   }}
   links={[
     { href: "/explore", label: "Explore", active: pathname === "/explore" },
@@ -65,8 +115,8 @@ client-only editor or a server-rendered app.
   files beside it are committed, and `pnpm check` fails when they are stale.
 - One look for every app. An app has no colours, corners or fonts of its own:
   it uses the theme's tokens, and keeps only its logo and its content.
-- `bg-accent-bg` is the orange to fill with, `text-accent` the darker one to
-  write with. The orange itself is too light for text.
+- `bg-accent-bg` is the orange to fill with, `text-accent` the one to write
+  with. The tests hold every pair to WCAG AA: 4.5 for text, 3 for lines.
 - No Tailwind utility classes in this package. Tailwind does not scan
   `node_modules`, so the shared components use the CSS classes defined in
-  `styles.css`; apps may still use utilities in their own files.
+  `parts.css`; apps may still use utilities in their own files.

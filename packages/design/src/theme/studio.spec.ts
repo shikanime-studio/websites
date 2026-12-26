@@ -2,19 +2,17 @@ import { readFileSync } from "node:fs";
 import { resolveThemeTokens } from "@astryxdesign/core/theme/tokens";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { palette } from "./palette";
 import { studioTheme } from "./studio";
 
-const site = readFileSync(
-  new URL("../../../../apps/www/src/assets/global.css", import.meta.url),
-  "utf8",
-);
+const css = readFileSync(new URL("../tokens.css", import.meta.url), "utf8");
 
-/** A colour of the site's own daisyUI theme. */
-function siteColor(name: string): string | undefined {
-  return new RegExp(`--color-${name}: (#[0-9a-f]{6});`).exec(site)?.[1];
+/** What `tokens.css` calls a colour, in light and in dark mode. */
+function siteColor(name: string): string[] | undefined {
+  return new RegExp(`--studio-${name}: light-dark\\((#\\w{6}), (#\\w{6})\\);`)
+    .exec(css)
+    ?.slice(1);
 }
-
-const styles = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
 
 const mode = fc.constantFrom("light" as const, "dark" as const);
 
@@ -46,36 +44,51 @@ function hex(tokens: Tokens, token: Token): string {
 }
 
 describe("studio theme", () => {
-  it("takes its ground, its orange and its font from the site", () => {
-    const light = resolveThemeTokens(studioTheme, { mode: "light" });
-
-    expect(light["--color-background-body"]).toBe(siteColor("base-100"));
-    expect(light["--color-accent"]).toBe(siteColor("primary"));
-    const font = /"[^"]+"/.exec(site.slice(site.indexOf("--font-sans")))?.[0];
-    expect(light["--font-family-body"].startsWith(font ?? "?")).toBe(true);
-    expect(light["--font-family-heading"].startsWith(font ?? "?")).toBe(true);
+  it("shares every colour of the palette with the sites without Astryx", async () => {
+    const names = Object.keys(palette) as Array<keyof typeof palette>;
+    expect(css.match(/light-dark\(#/g)).toHaveLength(names.length);
+    await fc.assert(
+      fc.property(fc.constantFrom(...names), (name) => {
+        expect(siteColor(name), name).toEqual([...palette[name]]);
+      }),
+    );
   });
 
-  it("takes its second and third colours from the site", () => {
-    expect(styles).toContain(`--studio-sky: ${siteColor("secondary")};`);
-    expect(styles).toContain(`--studio-sun: ${siteColor("accent")};`);
+  it("writes in the fonts of `tokens.css`", () => {
+    const tokens = resolveThemeTokens(studioTheme, { mode: "light" });
+    const font = (name: string) =>
+      new RegExp(`--studio-font-${name}:\\s+("[^"]+")`).exec(css)?.[1] ?? "?";
+
+    expect(tokens["--font-family-body"].startsWith(font("sans"))).toBe(true);
+    expect(tokens["--font-family-heading"].startsWith(font("sans"))).toBe(true);
+    expect(tokens["--font-family-code"].startsWith(font("mono"))).toBe(true);
   });
 
-  it("has square corners, but for what is round by nature", async () => {
+  it("cuts panels square and eases keys by 2px", () => {
+    const tokens = resolveThemeTokens(studioTheme, { mode: "light" });
+
+    expect(tokens["--radius-container"]).toBe("0px");
+    expect(tokens["--radius-page"]).toBe("0px");
+    expect(css).toContain(`--studio-radius: ${tokens["--radius-element"]};`);
+  });
+
+  it("keeps fields and the focus line visible (3:1)", async () => {
     await fc.assert(
       fc.property(
         mode,
         fc.constantFrom<Token>(
-          "--radius-inner",
-          "--radius-element",
-          "--radius-container",
-          "--radius-page",
-          "--radius-chat",
+          "--color-border-emphasized",
+          "--color-text-accent",
         ),
-        (m, radius) => {
-          expect(resolveThemeTokens(studioTheme, { mode: m })[radius]).toBe(
-            "0px",
-          );
+        fc.constantFrom<Token>(
+          "--color-background-body",
+          "--color-background-muted",
+        ),
+        (m, line, ground) => {
+          const tokens = resolveThemeTokens(studioTheme, { mode: m });
+          expect(
+            contrast(hex(tokens, line), hex(tokens, ground)),
+          ).toBeGreaterThanOrEqual(3);
         },
       ),
     );
