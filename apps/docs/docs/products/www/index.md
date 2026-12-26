@@ -13,7 +13,7 @@ one page that says what the studio dreams of and makes, and leads to its apps.
 
 | Section   | What it says                                              |
 | --------- | --------------------------------------------------------- |
-| Opening   | "Let's make life fun again", beside the painted cubes   |
+| Opening   | "Let's make life fun again", beside the painted cubes     |
 | Mission   | the studio's dream, what it does for it, and with whom    |
 | Ecosystem | the apps: what each does, for whom, and a link to open it |
 | Contact   | the email address, careers, and the footer                |
