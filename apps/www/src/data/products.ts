@@ -12,7 +12,7 @@ const details: Record<Name, Pick<Product, "audience" | "description">> = {
   Fade: {
     audience: "Photographers",
     description:
-      "Open a folder and edit your photos right in the browser. They are never uploaded.",
+      "Open a folder and edit your photos right in the browser. Nothing to install, nothing to upload.",
   },
   Hikari: {
     audience: "Cosplayers and photographers",
