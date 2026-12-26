@@ -1,37 +1,27 @@
 ---
-import ContactSlide from '../components/ContactSlide.astro'
-import EcosystemSlide from '../components/EcosystemSlide.astro'
-import ManifestoSlide from '../components/ManifestoSlide.astro'
-import MissionSlide from '../components/MissionSlide.astro'
-import Panel from '../components/Panel.astro'
-import ProjectsSlide from '../components/ProjectsSlide.astro'
+import ContactSection from '../components/ContactSection.astro'
+import EcosystemSection from '../components/EcosystemSection.astro'
+import ManifestoSection from '../components/ManifestoSection.astro'
+import MissionSection from '../components/MissionSection.astro'
+import ProjectsSection from '../components/ProjectsSection.astro'
+import SiteHeader from '../components/SiteHeader.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 
 export const prerender = true
 ---
 
 <BaseLayout>
-  <Panel />
+  <SiteHeader />
   <main>
-    <ManifestoSlide />
-    <MissionSlide />
-    <ProjectsSlide />
-    <EcosystemSlide />
-    <ContactSlide />
+    <ManifestoSection />
+    <MissionSection />
+    <ProjectsSection />
+    <EcosystemSection />
+    <ContactSection />
   </main>
 </BaseLayout>
 
 <style is:global>
-  html {
-    scroll-snap-type: y proximity;
-  }
-
-  @media (min-width: 1024px) and (min-height: 48rem) {
-    html {
-      scroll-snap-type: y mandatory;
-    }
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;

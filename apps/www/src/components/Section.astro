@@ -1,0 +1,36 @@
+---
+import type { sections } from '../data/sections'
+
+interface Props {
+  id: (typeof sections)[number]['id']
+  class?: string
+}
+
+const { id, class: className } = Astro.props
+---
+
+<section id={id} class:list={['section', className]} aria-labelledby={`${id}-title`} data-section>
+  <div class="studio-shell section__inner">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .section {
+    padding-block: 4rem;
+    border-top: 1px solid var(--studio-hairline);
+    scroll-margin-top: var(--studio-header-height);
+  }
+
+  .section__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .section {
+      padding-block: 7rem;
+    }
+  }
+</style>

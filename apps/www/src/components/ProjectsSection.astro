@@ -2,10 +2,10 @@
 import { Image } from 'astro:assets'
 import { projects } from '../data/projects'
 import Kicker from './Kicker.astro'
-import Slide from './Slide.astro'
+import Section from './Section.astro'
 ---
 
-<Slide id="projects">
+<Section id="projects">
   <Kicker>Our projects</Kicker>
   <h2 id="projects-title" class="studio-title">Let’s make life fun yet again</h2>
   <div class="studio-grid projects">
@@ -24,7 +24,7 @@ import Slide from './Slide.astro'
       ))
     }
   </div>
-</Slide>
+</Section>
 
 <style>
   .projects {

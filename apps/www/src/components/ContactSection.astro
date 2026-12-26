@@ -1,12 +1,12 @@
 ---
 import Kicker from './Kicker.astro'
-import Slide from './Slide.astro'
+import Section from './Section.astro'
 import StudioFooter from './StudioFooter.astro'
 
 const email = 'contact@shikanime.studio'
 ---
 
-<Slide id="contact" class="studio-inverse studio-blueprint">
+<Section id="contact" class="studio-inverse studio-blueprint">
   <Kicker>Contact</Kicker>
   <h2 id="contact-title" class="studio-display contact__title">
     Open a channel<span class="contact__stop">.</span>
@@ -20,7 +20,7 @@ const email = 'contact@shikanime.studio'
     </div>
   </div>
   <StudioFooter />
-</Slide>
+</Section>
 
 <style>
   .contact__title {
