@@ -137,9 +137,7 @@ function SecuritySettingsPage() {
           Accounts Center
         </Link>
         <div className="flex flex-col gap-2">
-          <h1 className="font-display text-[26px] leading-tight font-extrabold">
-            Password and security
-          </h1>
+          <h1 className="studio-heading">Password and security</h1>
           <Text size="sm" color="secondary">
             Review the devices and apps that can reach your account.
           </Text>
@@ -149,7 +147,7 @@ function SecuritySettingsPage() {
       <Suspense fallback={<Card className="h-40 animate-pulse" padding={0} />}>
         <Card padding={0} className="overflow-hidden">
           <div className="flex items-start gap-4 px-5 py-5">
-            <span className="bg-accent-muted text-accent mt-0.5 flex size-10 shrink-0 items-center justify-center">
+            <span className="border-border text-primary border mt-0.5 flex size-10 shrink-0 items-center justify-center">
               <MonitorSmartphone size={18} aria-hidden />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -211,7 +209,7 @@ function SecuritySettingsPage() {
 
         <Card padding={0} className="overflow-hidden">
           <div className="flex items-start gap-4 px-5 py-5">
-            <span className="bg-accent-muted text-accent mt-0.5 flex size-10 shrink-0 items-center justify-center">
+            <span className="border-border text-primary border mt-0.5 flex size-10 shrink-0 items-center justify-center">
               <SquareArrowOutUpRight size={18} aria-hidden />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-3">
@@ -287,7 +285,7 @@ function SecuritySettingsPage() {
 
         <Card padding={0} className="overflow-hidden">
           <div className="flex items-start gap-4 px-5 py-5">
-            <span className="bg-accent-muted text-accent mt-0.5 flex size-10 shrink-0 items-center justify-center">
+            <span className="border-border text-primary border mt-0.5 flex size-10 shrink-0 items-center justify-center">
               <KeyRound size={18} aria-hidden />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
