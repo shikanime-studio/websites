@@ -1355,18 +1355,15 @@ importers:
       '@astrojs/sitemap':
         specifier: catalog:runtime
         version: 3.7.4
-      '@fontsource-variable/inter':
-        specifier: catalog:runtime
-        version: 5.3.0
+      '@shikanime-studio/design':
+        specifier: workspace:*
+        version: link:../../packages/design
       '@tailwindcss/vite':
         specifier: catalog:build
         version: 4.3.3(vite@8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
       astro:
         specifier: catalog:build
         version: 7.4.14(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1)
-      daisyui:
-        specifier: catalog:runtime
-        version: 5.7.27
       lightningcss:
         specifier: catalog:build
         version: 1.33.0
@@ -1416,6 +1413,9 @@ importers:
       eslint-plugin-import-lite:
         specifier: catalog:lint
         version: 0.5.2(eslint@9.39.5(jiti@2.7.0))
+      fast-check:
+        specifier: catalog:test
+        version: 5.0.1
       jsdom:
         specifier: catalog:test
         version: 30.1.3(@noble/hashes@2.4.0)
