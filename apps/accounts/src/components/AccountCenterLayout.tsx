@@ -55,9 +55,7 @@ export function AccountCenterLayout() {
                   Shikanime Studio
                 </span>
               </Link>
-              <h2 className="font-display mt-2 text-[26px] leading-tight font-extrabold">
-                Accounts Center
-              </h2>
+              <h2 className="studio-heading mt-2">Accounts Center</h2>
               <p className="text-secondary text-sm leading-relaxed">
                 Manage your connected experiences and account settings across
                 Shikanime Studio apps.
@@ -70,12 +68,12 @@ export function AccountCenterLayout() {
               </a>
             </div>
 
-            <p className="font-display mb-3 text-xl font-extrabold lg:hidden">
+            <p className="studio-heading mb-3 text-xl lg:hidden">
               Accounts Center
             </p>
 
             <div className="mt-0 lg:mt-8">
-              <p className="text-secondary hidden px-3 pb-2 text-[13px] font-bold lg:block">
+              <p className="studio-label hidden pb-3 lg:block">
                 Account settings
               </p>
               <ul className="flex flex-wrap gap-2 pb-1 lg:flex-col lg:flex-nowrap lg:gap-0.5 lg:pb-0">
@@ -88,8 +86,8 @@ export function AccountCenterLayout() {
                         aria-current={active ? "page" : undefined}
                         className={
                           active
-                            ? "nav-current flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold lg:w-full"
-                            : "text-primary hover:bg-surface flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium transition-colors lg:w-full"
+                            ? "nav-current flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium lg:w-full"
+                            : "text-secondary hover:text-primary flex items-center gap-3 px-3.5 py-2.5 text-sm transition-colors lg:w-full"
                         }
                       >
                         <item.icon
