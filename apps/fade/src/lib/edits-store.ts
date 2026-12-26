@@ -8,7 +8,11 @@ import { PhotoEditsSchema } from "./edits";
 const EditsJson = Schema.fromJsonString(PhotoEditsSchema);
 
 /** A photo is recognised by its file, since handles carry no lasting id. */
-export const photoKey = ({ name, size, lastModified }: File): string =>
+export const photoKey = ({
+  name,
+  size,
+  lastModified,
+}: Pick<File, "name" | "size" | "lastModified">): string =>
   JSON.stringify([name, size, lastModified]);
 
 const open = (layer: Layer.Layer<KeyValueStore.KeyValueStore>) =>

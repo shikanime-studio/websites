@@ -4,13 +4,28 @@ import {
   freeName,
   isName,
   layerPrivate,
+  makeCached,
   makeDirectory,
+  trim,
   Vfs,
+  within,
 } from "@shikanime-studio/vfs";
+import { layerDrive } from "@shikanime-studio/vfs/drive";
 import { Effect } from "effect";
+import { TRANSFERT_SITE } from "./config";
 
-/** A folder, or the storage that the browser has for Fade. */
-export type KeptPlace = FileSystemDirectoryHandle | "browser";
+/** A folder of the studio's drive. */
+export interface DriveFolder {
+  /** Its id there. */
+  readonly drive: string;
+  readonly name: string;
+}
+
+/** A folder, the storage that the browser has for Fade, or one of a drive. */
+export type KeptPlace = FileSystemDirectoryHandle | "browser" | DriveFolder;
+
+export const isInDrive = (kept: KeptPlace): kept is DriveFolder =>
+  typeof kept === "object" && "drive" in kept;
 
 /**
  * Where the open photos are. The rest of Fade reads them through `vfs`, and
@@ -48,6 +63,35 @@ export const openBrowserPlace: Effect.Effect<Place, ReadError> = Effect.map(
     isOwn: true,
   }),
 );
+
+/** Bytes of downloaded photos that stay from one visit to the next. */
+const CopiesRoom = 4 * 1024 ** 3;
+
+/**
+ * A folder of the drive. Photos are downloaded when they are first looked at,
+ * and the browser keeps a copy where it can.
+ */
+export const openDrivePlace = (kept: DriveFolder): Effect.Effect<Place> =>
+  Effect.gen(function* () {
+    const drive = yield* Effect.provide(
+      Vfs,
+      layerDrive({ url: TRANSFERT_SITE }),
+    );
+    const vfs = yield* Effect.provide(Vfs, layerPrivate("drive")).pipe(
+      Effect.tap((near) => trim(near, CopiesRoom)),
+      Effect.flatMap((near) => makeCached(drive, near)),
+      Effect.catch((error) =>
+        Effect.as(
+          Effect.logWarning("Photos of the drive are not kept:", error),
+          drive,
+        ),
+      ),
+    );
+    return {
+      ...{ name: kept.name, kept, isOwn: false },
+      vfs: within(vfs, kept.drive),
+    };
+  });
 
 /** What some places cannot have in a name. */
 const Unusual = /[^\p{L}\p{N}.-]+/gu;

@@ -1,7 +1,12 @@
 /* eslint-disable unicorn/throw-new-error -- this declares a class, nothing is thrown */
 import type { KeptPlace, Place } from "./place";
 import { Effect, Schema } from "effect";
-import { folderPlace, openBrowserPlace } from "./place";
+import {
+  folderPlace,
+  isInDrive,
+  openBrowserPlace,
+  openDrivePlace,
+} from "./place";
 
 /**
  * The folder that was open last, so that a refresh does not close it.
@@ -86,6 +91,9 @@ export const loadFolder: Effect.Effect<RememberedFolder | null> = Effect.gen(
     if (kept === "browser") {
       return { place: yield* openBrowserPlace, isAllowed: true };
     }
+    if (isInDrive(kept)) {
+      return { place: yield* openDrivePlace(kept), isAllowed: true };
+    }
     return {
       place: folderPlace(kept),
       isAllowed: yield* permissionOf(kept, "queryPermission"),
@@ -109,13 +117,13 @@ export const saveFolder = ({ kept }: Place): Effect.Effect<void> =>
 
 /** Ask to read a folder again. Run it in the click, or the browser refuses. */
 export const askForFolder = ({ kept }: Place): Effect.Effect<boolean> =>
-  kept === "browser"
+  kept === "browser" || isInDrive(kept)
     ? Effect.succeed(true)
     : permissionOf(kept, "requestPermission").pipe(
         Effect.orElseSucceed(() => false),
       );
 
-/** A place that is kept the same as a folder of the drive. */
+/** A place on this device that is kept the same as a folder of the drive. */
 export interface SyncedPlace {
   readonly kept: KeptPlace;
   /** The id of the folder in the drive. */
@@ -142,6 +150,7 @@ export const isSamePlace = (
   one: KeptPlace,
   other: KeptPlace,
 ): Effect.Effect<boolean> =>
-  one === "browser" || other === "browser"
-    ? Effect.succeed(one === other)
-    : Effect.promise(() => one.isSameEntry(other));
+  one instanceof FileSystemDirectoryHandle &&
+  other instanceof FileSystemDirectoryHandle
+    ? Effect.promise(() => one.isSameEntry(other))
+    : Effect.succeed(one === "browser" && other === "browser");
