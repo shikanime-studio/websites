@@ -2,7 +2,7 @@
 
 Develops photos in the browser. It opens a folder on your computer, draws JPEG
 and Fujifilm RAW files on your graphics card, and exports the result. The photos
-are never uploaded.
+stay on your computer, unless you let an assistant look at them.
 
 **Live:** <https://fade.shikanime.studio>
 
@@ -12,6 +12,7 @@ are never uploaded.
 - Export to JPEG, WebP or PNG, at full size or smaller.
 - After a refresh the same folder and photo are open again. When the browser
   wants to ask first, one button does it.
+- An assistant such as Claude can look at the open folder, once you let it.
 
 ## Run it
 
@@ -35,3 +36,5 @@ Nothing has to be set up, except for signing in.
   edit model, drawing
 - [`packages/images`](../../packages/images/README.md): reading and drawing
   photos
+- [`packages/fade-mcp`](../../packages/fade-mcp/README.md): the program that
+  connects an assistant

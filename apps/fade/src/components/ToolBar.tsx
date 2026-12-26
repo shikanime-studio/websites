@@ -10,6 +10,7 @@ import { useGallery } from "../hooks/useGallery";
 import { useIsSmall } from "../hooks/useIsPhone";
 import { useModal } from "../hooks/useModal";
 import { selectedDrawingAtom } from "../lib/gallery-atoms";
+import { AssistantButton } from "./AssistantButton";
 import { ExportModal } from "./ExportModal";
 import { SettingsModal } from "./SettingsModal";
 
@@ -90,6 +91,7 @@ function ToolBarActions({
           />
         </Tooltip>
       )}
+      <AssistantButton onClick={onSettingsClick} />
       <Button
         icon={<FolderOpen className="h-4 w-4" />}
         isIconOnly={isSmall}

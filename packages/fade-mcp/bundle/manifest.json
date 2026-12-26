@@ -1,0 +1,19 @@
+{
+  "name": "fade",
+  "version": "0.1.0",
+  "description": "Look at the photos that are open in Fade, the photo editor of Shikanime Studio.",
+  "display_name": "Fade",
+  "homepage": "https://fade.shikanime.studio",
+  "manifest_version": "0.3",
+  "tools_generated": true,
+  "author": { "name": "Shikanime Studio", "url": "https://shikanime.studio" },
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": { "node": "\u003e=22" }
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "fade-mcp.js",
+    "mcp_config": { "args": ["${__dirname}/fade-mcp.js"], "command": "node" }
+  }
+}
