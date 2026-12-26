@@ -63,6 +63,15 @@ filmstrip by clicking them with `Ctrl` or `Shift` held, and press
 `Ctrl`+`Shift`+`V`. The crop and the healed spots only go along when you ask
 for them.
 
+## On a phone
+
+The tools are tabs at the foot of the screen. One opens under the photo at a
+time, and a second tap on its tab closes it. Swipe across the photo to go to the
+next or the previous one.
+
+Chrome on Android can open folders. Browsers on the iPhone can't, and Fade says
+so.
+
 ## Go back, or try something else
 
 Every edit becomes a version once you rest for half a second. In **History**:
