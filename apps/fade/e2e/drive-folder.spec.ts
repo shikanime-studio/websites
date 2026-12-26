@@ -17,7 +17,7 @@ test.beforeEach(async ({ page }) => {
   test.setTimeout(120_000);
   await page.addInitScript(() => {
     Reflect.deleteProperty(window, "showDirectoryPicker");
-    localStorage.setItem("fade-drive", "true");
+    localStorage.setItem("fade-drive-kind", `"studio"`);
   });
 });
 

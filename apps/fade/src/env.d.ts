@@ -13,6 +13,7 @@ interface ImportMetaEnv {
   readonly VITE_MIXPANEL_API_HOST: string;
   readonly VITE_SITE?: string;
   readonly VITE_ACCOUNTS_SITE?: string;
+  readonly VITE_PUBLIC_GOOGLE_CLIENT_ID?: string;
 }
 
 interface ImportMeta {

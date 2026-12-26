@@ -2,9 +2,10 @@ import type { Entry, FileEntry, FolderEntry } from "../entry";
 import type { Denied } from "../errors";
 import type { Contents, NewContents, NewFile } from "../vfs";
 import type { GoogleFile } from "./contract";
-import { Effect, Layer, Schedule, Stream } from "effect";
+import { Effect, Layer, Option, Schedule, Stream } from "effect";
 import {
   FetchHttpClient,
+  Headers,
   HttpClient,
   HttpClientRequest,
   HttpClientResponse,
@@ -243,7 +244,9 @@ export const makeGoogle = Effect.fnUntraced(function* ({
       ),
       id,
     );
-    const session = begun.headers.location;
+    const session = Option.getOrUndefined(
+      Headers.get(begun.headers, "location"),
+    );
     if (session === undefined) return yield* unavailable("No place to upload");
 
     /** The file when that was all, or else how many bytes have arrived. */
@@ -265,7 +268,9 @@ export const makeGoogle = Effect.fnUntraced(function* ({
           ? unavailable("Google Drive forgot the upload")
           : error;
       }
-      const last = LastByte.exec(answer.headers.range ?? "")?.[1];
+      const last = LastByte.exec(
+        Option.getOrElse(Headers.get(answer.headers, "range"), () => ""),
+      )?.[1];
       return last === undefined ? 0 : Number(last) + 1;
     });
     const sendPart = (part: Bytes, start: number) => {

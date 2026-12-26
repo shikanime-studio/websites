@@ -1,4 +1,5 @@
 /* eslint-disable unicorn/throw-new-error -- this declares a class, nothing is thrown */
+import type { DriveKind } from "./drives";
 import type { KeptPlace, Place } from "./place";
 import { Effect, Schema } from "effect";
 import {
@@ -128,6 +129,8 @@ export interface SyncedPlace {
   readonly kept: KeptPlace;
   /** The id of the folder in the drive. */
   readonly folder: string;
+  /** Which drive. The studio's, where nothing is said. */
+  readonly kind?: DriveKind;
 }
 
 const SyncedKey = "synced";

@@ -7,34 +7,36 @@ import { useAtom, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Cloud } from "lucide-react";
 import { useModal } from "../hooks/useModal";
-import { TRANSFERT_SITE } from "../lib/config";
 import {
+  connectedDriveAtom,
   driveFolderAtom,
-  isDriveConnectedAtom,
   setSyncAtom,
   syncStateAtom,
 } from "../lib/drive-atoms";
-import { syncNotices, syncStatus } from "../lib/drive-message";
+import { isSignedOut, syncNotices, syncStatus } from "../lib/drive-message";
+import { Drives } from "../lib/drives";
 import { isInDrive } from "../lib/place";
 import { openPlaceAtom } from "../lib/ui-atoms";
 import { CollapsibleSection } from "./CollapsibleSection";
+import { ConnectGoogle } from "./ConnectGoogle";
 
 /** Many notices say the same thing: something is wrong with the drive. */
 const MaxNotices = 3;
 
 /** Syncs the open folder with the drive, for who connected one. */
 export function DriveSection() {
-  const isConnected = useAtomValue(isDriveConnectedAtom);
+  const connected = useAtomValue(connectedDriveAtom);
   const place = useAtomValue(openPlaceAtom);
   const folder = useAtomValue(driveFolderAtom);
   const state = useAtomValue(syncStateAtom);
   const [setting, setSync] = useAtom(setSyncAtom);
   const { setModal } = useModal();
-  if (!isConnected || !place) return null;
+  if (!connected || !place) return null;
 
   const isOn = folder !== null;
+  const kind = folder?.kind ?? connected;
   const isThere = isInDrive(place.kept);
-  const notices = isOn ? syncNotices(state) : [];
+  const notices = isOn ? syncNotices(state, kind) : [];
   return (
     <CollapsibleSection
       title="Drive"
@@ -47,7 +49,7 @@ export function DriveSection() {
         ) : (
           <Switch
             label={place.isOwn ? "Sync these photos" : "Sync this folder"}
-            description="Uploads its photos and edits to your drive in Transfert."
+            description={`Uploads its photos and edits to ${Drives[kind].name}.`}
             isLoading={setting.waiting}
             onChange={(value) => setSync(value)}
             value={isOn}
@@ -58,7 +60,7 @@ export function DriveSection() {
             <Text role="status" type="supporting">
               {syncStatus(state)}
             </Text>
-            <Link href={`${TRANSFERT_SITE}/drive`} isExternalLink>
+            <Link href={Drives[kind].page} isExternalLink>
               Open the drive
             </Link>
           </>
@@ -73,6 +75,7 @@ export function DriveSection() {
         {AsyncResult.isFailure(setting) && !setting.waiting && (
           <Banner status="error" title="The drive did not answer. Try again." />
         )}
+        {isOn && kind === "google" && isSignedOut(state) && <ConnectGoogle />}
         {notices.slice(0, MaxNotices).map((notice) => (
           <Banner key={notice} status="warning" title={notice} />
         ))}
