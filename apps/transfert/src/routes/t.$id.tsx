@@ -1,5 +1,4 @@
 import { Button } from "@astryxdesign/core/Button";
-import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import {
   formatBytes,
@@ -8,6 +7,7 @@ import {
 } from "@shikanime-studio/preview";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { Panel } from "../components/Panel";
 import { client } from "../lib/api-client";
 import { TRANSFER_TTL_DAYS } from "../lib/transfert";
 
@@ -52,46 +52,46 @@ function DownloadPage() {
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col px-4 py-16">
-      <div className="flex flex-col items-center gap-4 text-center">
-        <Heading level={1} type="display-2" className="font-display">
-          {meta === null
-            ? "…"
-            : meta.live
-              ? meta.files.length === 1
-                ? "Download ready"
-                : `${String(meta.files.length)} files ready`
-              : "Link expired"}
-        </Heading>
-        {meta?.live ? (
-          <>
-            <Text color="secondary">
-              {`${meta.files.length === 1 ? (meta.files[0]?.filename ?? "") : `${String(meta.files.length)} files`} · ${formatBytes(totalSize)} · expires in ${String(TRANSFER_TTL_DAYS)} days`}
-            </Text>
-            <PreviewGallery columns={3} files={files} onOpen={setLightbox} />
-            {meta.files.length > 1 ? (
-              <Button
-                href={`/api/t/${id}`}
-                label={`Download all · ${formatBytes(totalSize)}`}
-                variant="primary"
-                className="w-full"
-              />
-            ) : (
-              <Button
-                href={`/api/t/${meta.files[0]?.id ?? id}`}
-                label="Download"
-                variant="primary"
-                className="w-full"
-              />
-            )}
-          </>
-        ) : meta !== null ? (
+    <Panel
+      label="Receive files"
+      title={
+        meta === null
+          ? "…"
+          : meta.live
+            ? meta.files.length === 1
+              ? "Download ready"
+              : `${String(meta.files.length)} files ready`
+            : "Link expired"
+      }
+    >
+      {meta?.live ? (
+        <>
           <Text color="secondary">
-            The files were deleted or the link has expired.
+            {`${meta.files.length === 1 ? (meta.files[0]?.filename ?? "") : `${String(meta.files.length)} files`} · ${formatBytes(totalSize)} · expires in ${String(TRANSFER_TTL_DAYS)} days`}
           </Text>
-        ) : null}
-      </div>
+          <PreviewGallery columns={3} files={files} onOpen={setLightbox} />
+          {meta.files.length > 1 ? (
+            <Button
+              href={`/api/t/${id}`}
+              label={`Download all · ${formatBytes(totalSize)}`}
+              variant="primary"
+              className="w-full"
+            />
+          ) : (
+            <Button
+              href={`/api/t/${meta.files[0]?.id ?? id}`}
+              label="Download"
+              variant="primary"
+              className="w-full"
+            />
+          )}
+        </>
+      ) : meta !== null ? (
+        <Text color="secondary">
+          The files were deleted or the link has expired.
+        </Text>
+      ) : null}
       <PreviewLightbox files={files} onOpen={setLightbox} open={lightbox} />
-    </div>
+    </Panel>
   );
 }

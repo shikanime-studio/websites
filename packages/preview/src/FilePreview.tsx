@@ -34,7 +34,7 @@ function TextPreview({ file, type }: KnownProps) {
     onSuccess: ({ value: { text, isCut } }) => (
       <pre
         aria-label={file.name}
-        className="bg-surface text-primary m-0 max-h-full w-full max-w-4xl overflow-auto rounded-lg p-4 text-left text-sm break-words whitespace-pre-wrap shadow-2xl"
+        className="bg-surface text-primary m-0 max-h-full w-full max-w-4xl overflow-auto p-4 text-left text-sm break-words whitespace-pre-wrap"
         // A long text can be scrolled with the keyboard.
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
@@ -63,7 +63,7 @@ function MediaPreview({ file, type, kind }: MediaPreviewProps) {
         onError: () => setFailed(url),
       };
       const shape =
-        "animate-fade-in max-h-full max-w-full rounded-lg object-contain shadow-2xl";
+        "animate-fade-in max-h-full max-w-full object-contain";
       switch (kind) {
         case "image":
         case "raw":
@@ -100,7 +100,7 @@ function MediaPreview({ file, type, kind }: MediaPreviewProps) {
           return (
             <object
               aria-label={file.name}
-              className="animate-fade-in h-full w-full rounded-lg shadow-2xl"
+              className="animate-fade-in h-full w-full"
               data={url}
               key={url}
               type={type}
