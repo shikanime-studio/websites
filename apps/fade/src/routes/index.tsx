@@ -1,10 +1,8 @@
 import { Spinner } from "@astryxdesign/core/Spinner";
-import { useAtomMount, useAtomSet } from "@effect/atom-react";
+import { useAtomSet } from "@effect/atom-react";
 import { StudioFooter } from "@shikanime-studio/design";
 import { createFileRoute } from "@tanstack/react-router";
-import { Effect, Schema } from "effect";
 import { Suspense, useEffect } from "react";
-import { AssistantExport } from "../components/AssistantExport";
 import { DriveBrowser } from "../components/DriveBrowser";
 import { Filmstrip } from "../components/Filmstrip";
 import { MainViewer } from "../components/MainViewer";
@@ -20,36 +18,17 @@ import { useGallery } from "../hooks/useGallery";
 import { useHasRoom, useIsPhone } from "../hooks/useIsPhone";
 import { useKeymap } from "../hooks/useKeymap";
 import { useWorkspace } from "../hooks/useWorkspace";
-import { assistantLinkAtom } from "../lib/assistant-atoms";
-import { syncAtom } from "../lib/drive-atoms";
-import { editSessionAtom } from "../lib/edit-session";
+import { editorSearch } from "../lib/address";
 import { workspaceAtom } from "../lib/workspace-atoms";
-import { Workspaces } from "../lib/workspaces";
-
-/** An address of another version of Fade, or a mistyped one, still opens. */
-const oneOf = <const Values extends readonly string[]>(values: Values) =>
-  Schema.optional(
-    Schema.UndefinedOr(Schema.Literals(values)).pipe(
-      Schema.catchDecoding(() => Effect.succeedSome(undefined)),
-    ),
-  );
 
 export const Route = createFileRoute("/")({
   component: App,
-  validateSearch: Schema.toStandardSchemaV1(
-    Schema.Struct({
-      workspace: oneOf(Workspaces),
-      modal: oneOf(["settings", "fullscreen", "versions", "drive"]),
-    }),
-  ),
+  validateSearch: editorSearch,
 });
 
 function GalleryContainer() {
   useDirectory();
   const gallery = useGallery();
-  useAtomMount(assistantLinkAtom);
-  useAtomMount(editSessionAtom);
-  useAtomMount(syncAtom);
   useCopyKeys();
   const isPhone = useIsPhone();
   const hasRoom = useHasRoom(gallery.files.length > 0);
@@ -77,7 +56,6 @@ function GalleryContainer() {
   return (
     <div className="bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <ToolBar />
-      <AssistantExport />
       <DriveBrowser />
       {isPhone ? <PhoneLayout /> : <WideLayout />}
       {hasRoom && <StudioFooter current="Fade" />}

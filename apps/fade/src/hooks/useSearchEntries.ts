@@ -3,8 +3,10 @@ import type { Sought } from "../lib/sought-atoms";
 import type { Workspace } from "../lib/workspaces";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { crop } from "@shikanime-studio/images";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { allToolsOf } from "../components/workspace-tools";
 import { canPasteAtom, copiedEditsAtom, pasteAtom } from "../lib/copied-atoms";
+import { isDriveConnectedAtom } from "../lib/drive-atoms";
 import { stepsIn } from "../lib/edit-graph";
 import { GlobalLayerId, history, shownVersion } from "../lib/edits";
 import {
@@ -161,7 +163,10 @@ function usePanelEntries(): readonly SearchEntry[] {
 export function useSearchEntries(): readonly SearchEntry[] {
   const { files, selectFile } = useGallery();
   const { select, canOpenFolders } = useDirectory();
+  const isDriveConnected = useAtomValue(isDriveConnectedAtom);
   const { setModal } = useModal();
+  const { workspace } = useSearch({ from: "/" });
+  const navigate = useNavigate();
   return [
     ...useToolEntries(),
     ...useEditEntries(),
@@ -176,9 +181,17 @@ export function useSearchEntries(): readonly SearchEntry[] {
       label: canOpenFolders ? "Open folder" : "Add photos",
       run: () => void select(),
     },
+    ...(isDriveConnected
+      ? [
+          {
+            ...{ id: "drive", group: "Fade", label: "Open from drive" },
+            run: () => setModal("drive"),
+          },
+        ]
+      : []),
     {
       ...{ id: "settings", group: "Fade", label: "Settings" },
-      run: () => setModal("settings"),
+      run: () => void navigate({ to: "/settings", search: { workspace } }),
     },
   ];
 }

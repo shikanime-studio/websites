@@ -1,0 +1,13 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { SettingsPage } from "../components/SettingsPage";
+import { workspaceSearch } from "../lib/address";
+
+export const Route = createFileRoute("/settings")({
+  component: Settings,
+  validateSearch: workspaceSearch,
+});
+
+function Settings() {
+  const { workspace } = Route.useSearch();
+  return <SettingsPage back={workspace ? `/?workspace=${workspace}` : "/"} />;
+}

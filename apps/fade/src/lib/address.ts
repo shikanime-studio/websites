@@ -1,0 +1,21 @@
+import { Effect, Schema } from "effect";
+import { Workspaces } from "./workspaces";
+
+/** An address of another version of Fade, or a mistyped one, still opens. */
+const oneOf = <const Values extends readonly string[]>(values: Values) =>
+  Schema.optional(
+    Schema.UndefinedOr(Schema.Literals(values)).pipe(
+      Schema.catchDecoding(() => Effect.succeedSome(undefined)),
+    ),
+  );
+
+const workspace = oneOf(Workspaces);
+
+/** What a page next to the editor knows, to lead back to where one was. */
+export const workspaceSearch = Schema.toStandardSchemaV1(
+  Schema.Struct({ workspace }),
+);
+
+export const editorSearch = Schema.toStandardSchemaV1(
+  Schema.Struct({ workspace, modal: oneOf(["fullscreen", "versions", "drive"]) }),
+);

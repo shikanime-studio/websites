@@ -67,7 +67,10 @@ export function AssistantSettings() {
       {isAllowed ? (
         <div className="flex items-center justify-between gap-4">
           <Text role="status">{statusOf(state)}</Text>
+          {/* Without keys "Connect" takes over this button while it is being
+              pressed, and the same press connects again. */}
           <Button
+            key="stop"
             label="Stop"
             onClick={() => setIsAllowed(false)}
             size="sm"
@@ -75,7 +78,7 @@ export function AssistantSettings() {
           />
         </div>
       ) : (
-        <div className="flex items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <TextInput
             description="Ask the assistant to look at your photos, and it shows the code."
             label="Code from the assistant"
@@ -83,6 +86,7 @@ export function AssistantSettings() {
             value={text}
           />
           <Button
+            key="connect"
             isDisabled={!read}
             label="Connect"
             size="sm"
