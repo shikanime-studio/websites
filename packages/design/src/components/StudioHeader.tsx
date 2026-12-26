@@ -45,8 +45,8 @@ export interface StudioHeaderProps {
 }
 
 /**
- * The bar on top of every app: a light, the name, then links → center →
- * actions, and the way to the other apps, over one hairline.
+ * The bar on top of every app: the logo, the name and its light, then links →
+ * center → actions, and the way to the other apps, over one hairline.
  */
 export function StudioHeader({
   brand,
@@ -69,12 +69,7 @@ export function StudioHeader({
         {renderLink({
           href: brand.href,
           className: "studio-brand",
-          children: (
-            <StudioBrand
-              mark={<span className="studio-led studio-led--pulse" />}
-              name={brand.name}
-            />
-          ),
+          children: <StudioBrand live name={brand.name} />,
         })}
 
         {links.length > 0 ? (

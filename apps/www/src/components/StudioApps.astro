@@ -2,7 +2,12 @@
 import { studioApps, studioSite } from '@shikanime-studio/design/apps'
 ---
 
-<button type="button" class="studio-key studio-apps__key" popovertarget="studio-apps">Apps</button>
+<button type="button" class="studio-key studio-apps__key" popovertarget="studio-apps">
+  <svg class="studio-apps__icon" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+    <path d="M0 0h5v5H0zM7 0h5v5H7zM0 7h5v5H0zM7 7h5v5H7z"></path>
+  </svg>
+  <span class="studio-apps__word">Apps</span>
+</button>
 <nav id="studio-apps" class="studio-apps" popover aria-label="Studio apps">
   {
     [studioSite, ...studioApps].map(({ name, purpose, href }) => (

@@ -142,8 +142,8 @@ export function Navbar() {
           button={{
             label: "Menu",
             variant: "ghost",
-            size: "sm",
             icon: <Menu className="size-4" />,
+            isIconOnly: true,
           }}
           items={[
             {

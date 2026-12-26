@@ -122,8 +122,11 @@ client-only editor or a server-rendered app.
 </StudioFrame>
 ```
 
-- **The header** is the pulsing light, the app's name, the app's own links and
-  actions, and the way to the other apps.
+- **The header** is the logo, the app's name with the pulsing light behind it,
+  the app's own links and actions, and the way to the other apps.
+- **A phone comes first.** There the header holds one line at 320px: the logo,
+  the app's name and light, icons for the actions, and the squares for the other
+  apps. What does not fit goes in `menu`, or in the footer's `actions`.
 - **The footer** is the studio's logo, the app's own pages, every app, the year.
 - **The page** is one column, `--studio-page` wide, on the faint grid. It opens
   with a label, one title, and a line of text, over a hairline.

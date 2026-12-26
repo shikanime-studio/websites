@@ -1,4 +1,5 @@
 import { Button } from "@astryxdesign/core/Button";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { useAtomValue } from "@effect/atom-react";
@@ -75,6 +76,7 @@ function ToolBarActions({
 }: ToolBarActionsProps) {
   const hasPhoto = useAtomValue(selectedDrawingAtom) !== null;
   const { select, isSupported } = useDirectory();
+  const isPhone = useMediaQuery("(max-width: 639px)");
 
   return (
     <div className="flex items-center gap-2">
@@ -90,6 +92,7 @@ function ToolBarActions({
       )}
       <Button
         icon={<FolderOpen className="h-4 w-4" />}
+        isIconOnly={isPhone}
         label="Open Folder"
         onClick={() => {
           void select();
@@ -99,6 +102,7 @@ function ToolBarActions({
       />
       <Button
         icon={<Download className="h-4 w-4" />}
+        isIconOnly={isPhone}
         label="Export"
         isDisabled={!hasPhoto}
         onClick={onExportClick}
@@ -107,6 +111,7 @@ function ToolBarActions({
       />
       <a
         aria-label="GitHub Repository"
+        className="hidden sm:block"
         href="https://github.com/shikanime-studio/websites/tree/main/apps/fade"
         rel="noopener noreferrer"
         target="_blank"

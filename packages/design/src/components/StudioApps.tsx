@@ -12,7 +12,16 @@ export function StudioApps({ current }: { current: string }) {
         popoverTarget="studio-apps"
         type="button"
       >
-        Apps
+        <svg
+          aria-hidden="true"
+          className="studio-apps__icon"
+          height="12"
+          viewBox="0 0 12 12"
+          width="12"
+        >
+          <path d="M0 0h5v5H0zM7 0h5v5H7zM0 7h5v5H0zM7 7h5v5H7z" />
+        </svg>
+        <span className="studio-apps__word">Apps</span>
       </button>
       <nav
         aria-label="Studio apps"

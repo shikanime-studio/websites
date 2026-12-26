@@ -1,14 +1,12 @@
 ---
 import { studioApps, studioSite } from '@shikanime-studio/design/apps'
-import { cubes, cubesTransform, cubesViewBox } from '@shikanime-studio/design/mark'
+import StudioMark from './StudioMark.astro'
 ---
 
 <footer class="studio-footer footer">
   <div class="studio-footer__inner">
     <a class="studio-brand" href={studioSite.href}>
-      <svg class="studio-mark" width="24" height="24" viewBox={cubesViewBox} aria-hidden="true">
-        <g transform={cubesTransform}>{cubes.map((d) => <path d={d} />)}</g>
-      </svg>
+      <StudioMark />
       {studioSite.name}
     </a>
     <nav class="studio-footer__links" aria-label="Footer">

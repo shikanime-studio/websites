@@ -1,5 +1,6 @@
 ---
 import StudioApps from './StudioApps.astro'
+import StudioMark from './StudioMark.astro'
 import { slides } from '../data/slides'
 ---
 
@@ -8,8 +9,9 @@ import { slides } from '../data/slides'
 <header class="studio-header top">
   <div class="studio-shell studio-header__bar">
     <a class="studio-brand" href="#manifesto">
-      <span class="studio-led studio-led--pulse"></span>
+      <StudioMark />
       <span>Shikanime <span class="top__studio">// Studio</span></span>
+      <span class="studio-led studio-led--pulse"></span>
     </a>
     <p class="studio-label studio-header__center" aria-hidden="true">
       <span data-label>{slides[0].label}</span>

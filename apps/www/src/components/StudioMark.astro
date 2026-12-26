@@ -1,0 +1,7 @@
+---
+import { cubes, cubesTransform, cubesViewBox } from '@shikanime-studio/design/mark'
+---
+
+<svg class="studio-mark" width="24" height="24" viewBox={cubesViewBox} aria-hidden="true">
+  <g transform={cubesTransform}>{cubes.map((d) => <path d={d} />)}</g>
+</svg>
