@@ -1,32 +1,46 @@
+import type { Pair } from "./palette";
 import { defineTheme } from "@astryxdesign/core/theme";
 import { neutralIconRegistry, neutralTheme } from "@astryxdesign/theme-neutral";
+import { palette } from "./palette";
 
 /**
- * The studio's Astryx theme: the look of shikanime.studio.
+ * The studio's Astryx theme: an instrument panel of hairlines, small mono
+ * labels and one signal orange.
  *
  * Astryx stays in charge of every component. This file only fills in what
  * `defineTheme` offers, tokens and component styles, so an Astryx upgrade
  * never fights with it. After a change, run `pnpm build:theme`: the apps load
  * the built `studio.css` and `studio.js` beside this file.
- *
- * The site is light only. The dark values keep its rules (square corners, ink
- * outlines, orange with black text) on the grey ladder of the neutral theme.
  */
 
-/** Black on the site, near-white in the dark. */
-const INK: [light: string, dark: string] = ["#000000", "#fafafa"];
+const pair = ([light, dark]: Pair): [string, string] => [light, dark];
 
-/** The thick outline that the site puts around what can be pressed. */
-const OUTLINE = {
-  borderColor: "var(--color-border-emphasized)",
-  borderStyle: "solid",
-  borderWidth: "3px",
+const canvas = pair(palette.canvas);
+const surface = pair(palette.surface);
+const ink = pair(palette.ink);
+const muted = pair(palette.muted);
+
+/** The engraved labels of the panel: buttons, tabs, badges, table heads. */
+const LABEL = {
+  fontFamily: "var(--font-family-code)",
+  fontWeight: "500",
+  letterSpacing: "0.08em",
+  textTransform: "uppercase",
 };
 
-/** Where a switch or a progress bar runs. The outline colour is too strong. */
-const TRACK = "light-dark(#d4d4d4, #525252)";
+const HAIRLINE = {
+  borderColor: "var(--color-border)",
+  borderStyle: "solid",
+  borderWidth: "1px",
+};
 
-const FALLBACKS =
+/** A key that goes down a little under the finger. */
+const PRESS = { ":active": { transform: "translateY(1px)" } };
+
+/** Where a switch or a progress bar runs. */
+const TRACK = `light-dark(${palette.outline.join(", ")})`;
+
+const SANS =
   'ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"';
 
 export const studioTheme = defineTheme({
@@ -36,59 +50,86 @@ export const studioTheme = defineTheme({
   icons: neutralIconRegistry,
   typography: {
     scale: { base: 14, ratio: 1.2 },
-    body: { family: "Inter Variable", fallbacks: FALLBACKS },
+    body: { family: "Inter Variable", fallbacks: SANS },
     heading: {
       family: "Inter Variable",
-      fallbacks: FALLBACKS,
-      weight: "800",
-      weights: { 1: "800", 2: "800", 3: "800", 4: "700", 5: "700", 6: "700" },
+      fallbacks: SANS,
+      weight: "600",
+      weights: { 1: "600", 2: "600", 3: "600", 4: "600", 5: "600", 6: "600" },
+    },
+    code: {
+      family: "JetBrains Mono Variable",
+      fallbacks: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
     },
   },
   tokens: {
-    "--color-background-body": ["#f5f5f5", "#1b1b1b"],
-    "--color-background-muted": ["#ebebeb", "#262626"],
+    "--color-background-body": canvas,
+    "--color-background-surface": canvas,
+    "--color-background-card": canvas,
+    "--color-background-popover": canvas,
+    "--color-background-muted": surface,
 
-    "--color-text-primary": INK,
-    "--color-icon-primary": INK,
-    "--color-icon-secondary": ["#525252", "#a3a3a3"],
+    "--color-text-primary": ink,
+    "--color-text-secondary": muted,
+    "--color-icon-primary": ink,
+    "--color-icon-secondary": muted,
 
-    "--color-accent": ["#f5712c", "#f5712c"],
-    "--color-on-accent": ["#000000", "#000000"],
-    "--color-accent-muted": ["#fde3d5", "#4a2412"],
-    "--color-icon-accent": ["#b8430a", "#ff9a5c"],
-    // The site's orange is too light to read as text on its ground.
-    "--color-text-accent": ["#a83c08", "#ff9a5c"],
+    "--color-accent": pair(palette.signal),
+    "--color-on-accent": pair(palette["on-signal"]),
+    "--color-accent-muted": ["#f7d9c8", "#3d1c0d"],
+    "--color-text-accent": pair(palette["signal-ink"]),
+    "--color-icon-accent": pair(palette["signal-ink"]),
 
-    "--color-border": ["#d4d4d4", "#404040"],
-    "--color-border-emphasized": INK,
+    "--color-border": pair(palette.hairline),
+    "--color-border-emphasized": pair(palette.outline),
+    "--color-skeleton": pair(palette.hairline),
 
-    "--focus-outline-color": "var(--color-text-primary)",
+    "--focus-outline-color": "var(--color-text-accent)",
 
-    "--radius-inner": "0px",
-    "--radius-element": "0px",
+    // Keys and fields are eased by 2px. Panels are cut square.
+    "--radius-inner": "2px",
+    "--radius-element": "2px",
     "--radius-container": "0px",
     "--radius-page": "0px",
-    "--radius-chat": "0px",
+    "--radius-chat": "2px",
+
+    // A panel is told apart by its line, not by a shadow.
+    "--shadow-low": "none",
+    "--shadow-med": "none",
+    "--shadow-high": "0 12px 32px #14141329",
   },
-  // On the orange of a front page, the accent turns black.
-  onLight: { tokens: { "--color-on-accent": "#ffffff" } },
   components: {
     button: {
-      "variant:primary": { ...OUTLINE, fontWeight: "600" },
+      base: { ...LABEL, fontSize: "12px", ...PRESS },
       "variant:secondary": {
-        ...OUTLINE,
-        backgroundColor: "transparent",
-        fontWeight: "600",
+        ...HAIRLINE,
+        backgroundColor: "var(--color-background-muted)",
+        ":hover": { borderColor: "var(--color-text-primary)" },
       },
     },
-    card: {
-      base: { borderColor: "var(--color-border-emphasized)" },
+    "toggle-button": { base: { ...LABEL, fontSize: "12px", ...PRESS } },
+    "segmented-control-item": { base: { ...LABEL, fontSize: "12px" } },
+    tab: { base: { ...LABEL, fontSize: "12px" } },
+    badge: {
+      base: { ...LABEL, fontSize: "10px", borderRadius: "2px" },
     },
-    badge: { base: { borderRadius: "0px" } },
+    kbd: { base: HAIRLINE },
+    "table-header-cell": {
+      base: {
+        ...LABEL,
+        fontSize: "10px",
+        color: "var(--color-text-secondary)",
+      },
+    },
+    card: { base: { borderColor: "var(--color-border)" } },
+    "popover-surface": { base: HAIRLINE },
+    dialog: { base: HAIRLINE },
+    toast: { base: { ...LABEL, fontSize: "11px" } },
+    heading: { base: { letterSpacing: "-0.03em" } },
     switch: { base: { "--color-background-gray": TRACK } },
     progressbar: {
-      base: { "--color-background-muted": TRACK },
-      "variant:accent": { "--color-accent": "#f5712c" },
+      base: { "--color-background-muted": "var(--color-border)" },
+      "variant:accent": { "--color-accent": palette.signal[0] },
     },
   },
 });

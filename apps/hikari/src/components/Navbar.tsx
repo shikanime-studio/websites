@@ -4,7 +4,6 @@ import { StudioHeader } from "@shikanime-studio/design";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { sessionAtom } from "../lib/atoms";
-import { HikariMark } from "./icons";
 import { LanguagePicker } from "./LanguagePicker";
 import { LogoutButton } from "./LogoutButton";
 import { NotificationsBell } from "./NotificationsBell";
@@ -42,7 +41,6 @@ export function Navbar() {
       brand={{
         name: "Hikari",
         href: "/",
-        mark: <HikariMark className="studio-brand__mark" />,
       }}
       links={
         session

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { RenderLink } from "./StudioHeader";
 import { Fragment } from "react";
+import { StudioBrand } from "./StudioBrand";
 
 export interface StudioFooterLink {
   href: string;
@@ -38,12 +39,7 @@ export function StudioFooter({
         {renderLink({
           href: brand.href,
           className: "studio-brand",
-          children: (
-            <>
-              {brand.mark}
-              <span>{brand.name}</span>
-            </>
-          ),
+          children: <StudioBrand mark={brand.mark} name={brand.name} />,
         })}
 
         {links.length > 0 ? (
