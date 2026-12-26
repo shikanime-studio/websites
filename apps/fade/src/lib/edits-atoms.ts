@@ -1,15 +1,12 @@
 import type { EditCommand } from "./edit-commands";
-import type { Layer, PhotoEdits } from "./edits";
+import type { Graph, Layer } from "./edit-graph";
+import type { PhotoEdits } from "./edits";
 import { Effect, Result } from "effect";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import { withoutCut } from "./crop";
 import { run } from "./edit-commands";
-import {
-  globalLayer,
-  GlobalLayerId,
-  systemStamp,
-  visibleOverlays,
-} from "./edits";
+import { drawnGraph, filterSteps, layersIn } from "./edit-graph";
+import { globalLayer, GlobalLayerId, systemStamp } from "./edits";
 
 export interface ActiveEdits {
   readonly key: string;
@@ -24,18 +21,18 @@ export const activeEditsAtom = keepAlive(make<ActiveEdits | null>(null));
 const selectedLayerIdAtom = keepAlive(make(GlobalLayerId));
 
 const stackAtom = make(
-  (get): readonly Layer[] =>
+  (get): Graph =>
     get(activeEditsAtom)?.edits.draft ?? [globalLayer],
 );
 
 /** The overlay the panel edits: the global one if the selection is gone. */
 export const selectedLayerAtom = make((get): Layer => {
-  const stack = get(stackAtom);
+  const layers = layersIn(get(stackAtom));
   const id = get(selectedLayerIdAtom);
-  return stack.find((layer) => layer.id === id) ?? stack[0] ?? globalLayer;
+  return layers.find((layer) => layer.id === id) ?? layers[0] ?? globalLayer;
 });
 
-export const overlaysAtom = make((get) => visibleOverlays(get(stackAtom)));
+export const overlaysAtom = make((get) => drawnGraph(get(stackAtom)));
 
 /** Whether the photo is shown with what is cut off, to change that. */
 export const isCroppingAtom = keepAlive(make(false));
@@ -54,7 +51,8 @@ const shownMaskAtom = make((get): number | undefined => {
   if (mask.kind === "all" || get(isCroppingAtom)) return undefined;
   if (get(isRetouchingAtom)) return undefined;
   if (!isBlank && !get(isMaskShownAtom)) return undefined;
-  const drawn = get(stackAtom).filter(({ visible }) => visible);
+  const visible = filterSteps(get(stackAtom), (step) => step.visible);
+  const drawn = layersIn(visible);
   const index = drawn.findIndex((layer) => layer.id === id);
   return index < 0 ? undefined : index;
 });
@@ -108,8 +106,8 @@ export const editActionAtom = writable(
     const edits = result.success;
     if (edits === active.edits) return;
     ctx.set(activeEditsAtom, { ...active, edits });
-    const before = new Set(active.edits.draft.map(({ id }) => id));
-    const added = edits.draft.find(({ id }) => !before.has(id));
+    const before = new Set(layersIn(active.edits.draft).map(({ id }) => id));
+    const added = layersIn(edits.draft).find(({ id }) => !before.has(id));
     if (action._tag === "addLayer" && added) {
       ctx.set(selectedLayerIdAtom, added.id);
     }

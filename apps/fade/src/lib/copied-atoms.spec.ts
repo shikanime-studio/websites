@@ -5,7 +5,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { defaultPasteOptions } from "./copied";
 import { pasteOn } from "./copied-atoms";
-import { createEdits, globalLayer, history, systemStamp } from "./edits";
+import { createEdits, globalLayer, globalLayerOf, history, systemStamp } from "./edits";
 import { activeEditsAtom } from "./edits-atoms";
 import { EditsStore, photoKey } from "./edits-store";
 
@@ -13,7 +13,7 @@ const file = new File(["a"], "a.jpg", { lastModified: 1 });
 const key = photoKey(file);
 const copied = [{ ...globalLayer, modules: { light: { exposure: 1 } } }];
 const lightOf = (edits: PhotoEdits | undefined) => {
-  const { light } = edits?.draft[0]!.modules ?? {};
+  const { light } = edits ? globalLayerOf(edits.draft).modules : {};
   return light;
 };
 

@@ -32,11 +32,28 @@ flowchart LR
 
 ## Edits are data
 
-A photo is a stack of **overlays**. The first covers the whole image and holds
+A photo has a graph of **overlays**. The first covers the whole image and holds
 the global settings. The others have a mask. An overlay names the modules it
 uses and their settings, and holds no pixels.
 
-A **version** is a whole stack, with the version it came from. A **fork** is a
+Overlays follow each other, and a **split** holds branches that start from the
+same picture and are blended again. A branch can split too. There are no loose
+links to go wrong, since a split holds its branches. The panel has no controls
+for splits yet.
+
+```mermaid
+flowchart LR
+  P[Photo] --> G[Global]
+  subgraph S["Split 1"]
+    L[Linear 1]
+    R[Radial 1]
+  end
+  G --> L --> B((blend))
+  G --> R --> B
+  B --> C[Brush 1]
+```
+
+A **version** is a whole graph, with the version it came from. A **fork** is a
 named line of versions. Versions are never rewritten:
 
 - returning to a version adds a copy of it on top

@@ -11,6 +11,7 @@ import {
   run,
   runAll,
 } from "./edit-commands";
+import { layersIn, placesIn, stepsIn } from "./edit-graph";
 import {
   commit,
   createEdits,
@@ -26,7 +27,9 @@ function stamps(): Stamp {
 }
 
 /** An id that may be of something, and often is once a few exist. */
-const id = fc.constantFrom(GlobalLayerId, "a", "b", "id-0", "id-1", "gone");
+const id = fc.constantFrom(
+  ...[GlobalLayerId, "a", "b", "s", "left", "right", "id-0", "id-1", "gone"],
+);
 const mask = fc.constantFrom(
   { kind: "all" } as const,
   { kind: "brush", strokes: [], inverted: true } as const,
@@ -84,8 +87,34 @@ const draftCommand: fc.Arbitrary<DraftCommand> = fc.oneof(
       { requiredKeys: [] },
     ),
   }),
-  fc.record({ _tag: fc.constant("removeLayer" as const), id }),
-  fc.record({ _tag: fc.constant("moveLayer" as const), id, after: id }),
+  fc.record(
+    {
+      _tag: fc.constant("addSplit" as const),
+      id: fc.constantFrom("s", "a"),
+      name: fc.constant("Sky"),
+      blend: fc.constantFrom("mix" as const, "lighten" as const),
+      branches: fc.constantFrom(["left", "right"], ["a", "b", "left"]),
+      after: id,
+    },
+    { requiredKeys: ["_tag"] },
+  ),
+  fc.record({
+    ...{ _tag: fc.constant("patchSplit" as const), id },
+    patch: fc.record(
+      { opacity: fc.constantFrom(0.5, 2), name: fc.constant("Sky") },
+      { requiredKeys: [] },
+    ),
+  }),
+  fc.record({ _tag: fc.constant("joinSplit" as const), id, branch: id }),
+  fc.record(
+    { _tag: fc.constant("addBranch" as const), split: id, id },
+    { requiredKeys: ["_tag", "split"] },
+  ),
+  fc.record({
+    _tag: fc.constantFrom("removeStep" as const, "removeBranch" as const),
+    id,
+  }),
+  fc.record({ _tag: fc.constant("moveStep" as const), id, after: id }),
 );
 const command: fc.Arbitrary<EditCommand> = fc.oneof(
   { weight: 4, arbitrary: draftCommand },
@@ -109,8 +138,9 @@ const reached = fc.array(command, { maxLength: 20 }).map((commands) => {
 
 const isWhole = ({ draft }: PhotoEdits) => {
   expect(draft[0]).toMatchObject({ id: GlobalLayerId, mask: { kind: "all" } });
-  for (const key of ["id", "name"] as const) {
-    expect(new Set(draft.map((layer) => layer[key])).size).toBe(draft.length);
+  const names = stepsIn(draft).map(({ name }) => name);
+  for (const list of [placesIn(draft), names]) {
+    expect(new Set(list).size).toBe(list.length);
   }
 };
 
@@ -157,20 +187,18 @@ describe("run", () => {
     );
   });
 
-  it("moves an overlay, and leaves the others in their order", async () => {
+  it("moves a step anywhere but into itself", async () => {
     await fc.assert(
       fc.property(reached, fc.nat(9), fc.nat(9), ({ edits, stamp }, a, b) => {
-        const { draft } = edits;
-        fc.pre(draft.length > 1);
-        const moved = draft[1 + (a % (draft.length - 1))]!;
-        const rest = draft.filter((layer) => layer !== moved);
-        const anchor = rest[b % rest.length]!;
-        const next = { _tag: "moveLayer", id: moved.id, after: anchor.id };
-        const after = Result.getOrThrow(
-          run(edits, next as EditCommand, stamp),
-        ).draft;
-        expect(after[after.indexOf(anchor) + 1]).toBe(moved);
-        expect(after.filter((layer) => layer !== moved)).toEqual(rest);
+        const steps = stepsIn(edits.draft).slice(1);
+        fc.pre(steps.length > 0);
+        const moved = steps[a % steps.length]!;
+        const places = placesIn(edits.draft);
+        const after = places[b % places.length]!;
+        const next = { _tag: "moveStep", id: moved.id, after } as const;
+        const result = run(edits, next, stamp);
+        const isInside = placesIn([moved]).includes(after);
+        expect(Result.isSuccess(result)).toBe(!isInside);
       }),
     );
   });
@@ -179,7 +207,11 @@ describe("run", () => {
     const stamp = stamps();
     const start = createEdits(stamp);
     const linear = { _tag: "addLayer", kind: "linear", id: "a" } as const;
-    const edits = Result.getOrThrow(run(start, linear, stamp));
+    const split = { _tag: "addSplit", id: "s", branches: ["left", "right"] };
+    const edits = [linear, split as EditCommand].reduce(
+      (now, next) => Result.getOrThrow(run(now, next, stamp)),
+      start,
+    );
     const adjust = { _tag: "adjust", layer: "a", module: "light" } as const;
     const cases: Array<[EditCommand, unknown]> = [
       [{ ...adjust, layer: "gone", param: "exposure", value: 1 }, NotFound],
@@ -190,11 +222,20 @@ describe("run", () => {
       [{ _tag: "crop", patch: { turns: 0.5 } }, NotAllowed],
       [linear, NotAllowed],
       [{ ...linear, id: "b", mask: { kind: "all" } }, NotAllowed],
-      [{ _tag: "removeLayer", id: GlobalLayerId }, NotAllowed],
+      [{ _tag: "removeStep", id: GlobalLayerId }, NotAllowed],
       [{ ...linear, id: "b", after: "gone" }, NotFound],
-      [{ _tag: "moveLayer", id: "a", after: "gone" }, NotFound],
-      [{ _tag: "moveLayer", id: "a", after: "a" }, NotAllowed],
-      [{ _tag: "moveLayer", id: GlobalLayerId, after: "a" }, NotAllowed],
+      [{ _tag: "moveStep", id: "a", after: "gone" }, NotFound],
+      [{ _tag: "moveStep", id: "a", after: "a" }, NotAllowed],
+      [{ _tag: "moveStep", id: GlobalLayerId, after: "a" }, NotAllowed],
+      [{ _tag: "addSplit", id: "a" }, NotAllowed],
+      [{ _tag: "addSplit", id: "b", branches: ["b", "c"] }, NotAllowed],
+      [{ _tag: "patchSplit", id: "a", patch: {} }, NotFound],
+      [{ _tag: "patchSplit", id: "s", patch: { opacity: 2 } }, OutOfRange],
+      [{ _tag: "patchSplit", id: "s", patch: { name: "Global" } }, NotAllowed],
+      [{ _tag: "removeBranch", id: "left" }, NotAllowed],
+      [{ _tag: "removeBranch", id: "s" }, NotFound],
+      [{ _tag: "joinSplit", id: "s", branch: "gone" }, NotFound],
+      [{ _tag: "moveStep", id: "s", after: "left" }, NotAllowed],
       [{ _tag: "restore", version: "gone" }, NotFound],
       [{ _tag: "switchFork", fork: "gone" }, NotFound],
     ];
@@ -215,7 +256,7 @@ describe("runAll", () => {
         const result = runAll(edits, list, { author }, stamp);
         // The ids that are made up differ between the two, and nothing else.
         const plain = ({ draft }: PhotoEdits) =>
-          draft.map(({ id: _, ...layer }) => layer);
+          layersIn(draft).map(({ id: _, ...layer }) => layer);
         let expected = edits;
         for (const [index, next] of list.entries()) {
           const one = run(expected, next, stamp);
@@ -252,5 +293,27 @@ describe("runAll", () => {
         );
       }),
     );
+  });
+
+  it("can make a split and work in it, in one go", () => {
+    const stamp = stamps();
+    const lit = { module: "light", param: "exposure", value: 1 };
+    const commands: DraftCommand[] = [
+      { _tag: "addLayer", kind: "linear", id: "sky" },
+      { _tag: "addSplit", id: "s", branches: ["left", "right"], blend: "mix" },
+      { _tag: "moveStep", id: "sky", after: "left" },
+      { _tag: "addLayer", kind: "radial", id: "face", after: "right" },
+      { _tag: "adjust", layer: "face", ...lit },
+    ];
+    const result = runAll(createEdits(stamp), commands, { author }, stamp);
+    const { draft, versions } = Result.getOrThrow(result);
+    expect(versions).toHaveLength(2);
+    expect(draft[1]).toMatchObject({
+      blend: "mix",
+      branches: [
+        { id: "left", steps: [{ id: "sky" }] },
+        { id: "right", steps: [{ modules: { light: { exposure: 1 } } }] },
+      ],
+    });
   });
 });

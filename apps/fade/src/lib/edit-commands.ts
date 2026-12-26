@@ -1,6 +1,7 @@
 import type { ModuleSettings, ParamSpec } from "@shikanime-studio/images";
 import type { Author, PhotoEdits, Stamp } from "./edits";
 import {
+  BlendModeSchema,
   crop,
   MaskSchema,
   ModuleSettingsSchema,
@@ -8,20 +9,33 @@ import {
 } from "@shikanime-studio/images";
 import { Result, Schema } from "effect";
 import {
+  FewestBranches,
+  isSplit,
+  layersIn,
+  placesIn,
+  stepsIn,
+} from "./edit-graph";
+import {
+  addBranch,
   addLayer,
+  addSplit,
   commit,
   describeChange,
   forkFrom,
   GlobalLayerId,
-  moveLayer,
+  joinSplit,
+  moveStep,
   NewLayerKinds,
   patchLayer,
-  removeLayer,
+  patchSplit,
+  removeBranch,
+  removeStep,
   replaceDraft,
   restore,
   setModules,
   setParam,
   setSpots,
+  splitOf,
   switchFork,
 } from "./edits";
 import { findPlugin } from "./plugins";
@@ -36,6 +50,15 @@ import { findPlugin } from "./plugins";
  */
 
 const Side = Schema.optionalKey(Schema.Finite);
+const Text = Schema.String.check(Schema.isMinLength(1));
+
+/** What a new step can say of itself. Its name is numbered if it is taken. */
+const newStep = {
+  id: Schema.optionalKey(Text),
+  name: Schema.optionalKey(Text),
+  /** The step it follows, or the branch it starts. By default it goes last. */
+  after: Schema.optionalKey(Schema.String),
+};
 
 /** The commands that change the draft. Several can be run as one. */
 export const DraftCommandSchema = Schema.TaggedUnion({
@@ -65,13 +88,11 @@ export const DraftCommandSchema = Schema.TaggedUnion({
    * is, and so is the lens unless the overlay is the global one.
    */
   applyModules: { layer: Schema.String, modules: ModuleSettingsSchema },
-  /** Put an overlay on top, or after another. A mask must be of its kind. */
+  /** A mask must be of the same kind. */
   addLayer: {
     kind: Schema.Literals(NewLayerKinds),
-    id: Schema.optionalKey(Schema.String.check(Schema.isMinLength(1))),
-    name: Schema.optionalKey(Schema.String.check(Schema.isMinLength(1))),
     mask: Schema.optionalKey(MaskSchema),
-    after: Schema.optionalKey(Schema.String),
+    ...newStep,
   },
   patchLayer: {
     id: Schema.String,
@@ -81,9 +102,38 @@ export const DraftCommandSchema = Schema.TaggedUnion({
       mask: Schema.optionalKey(MaskSchema),
     }),
   },
-  removeLayer: { id: Schema.String },
-  /** Put an overlay right after another. The global one stays first. */
-  moveLayer: { id: Schema.String, after: Schema.String },
+  /**
+   * Add a split, whose branches start from the same picture and are blended
+   * again. They are empty at first, and known by the ids given here.
+   */
+  addSplit: {
+    blend: Schema.optionalKey(BlendModeSchema),
+    branches: Schema.optionalKey(
+      Schema.Array(Text).check(
+        Schema.isMinLength(FewestBranches),
+        Schema.isUnique(),
+      ),
+    ),
+    ...newStep,
+  },
+  patchSplit: {
+    id: Schema.String,
+    patch: Schema.Struct({
+      name: Schema.optionalKey(Text),
+      visible: Schema.optionalKey(Schema.Boolean),
+      opacity: Schema.optionalKey(Schema.Finite),
+      blend: Schema.optionalKey(BlendModeSchema),
+    }),
+  },
+  /** Remove a split, and keep the steps of one branch in its place. */
+  joinSplit: { id: Schema.String, branch: Schema.String },
+  addBranch: { split: Schema.String, id: Schema.optionalKey(Text) },
+  /** Remove a branch with all that is in it. A split keeps at least two. */
+  removeBranch: { id: Schema.String },
+  /** Remove an overlay, or a split with all that is in it. */
+  removeStep: { id: Schema.String },
+  /** Put a step after another, or first in a branch. The global one stays. */
+  moveStep: { id: Schema.String, after: Schema.String },
 });
 export type DraftCommand = typeof DraftCommandSchema.Type;
 
@@ -106,7 +156,7 @@ export type EditCommand = typeof EditCommandSchema.Type;
 
 /** The command names something that is not there. */
 export class NotFound extends Schema.TaggedError<NotFound>()("NotFound", {
-  what: Schema.Literals(["overlay", "version", "fork", "module", "parameter"]),
+  what: Schema.Literals(["step", "overlay", "split", "branch", "version", "fork", "module", "parameter"]),
   id: Schema.String,
 }) {
   override get message() {
@@ -179,20 +229,52 @@ const checkModules = (modules: ModuleSettings): Refusal | null =>
   });
 
 const checkId = (
-  what: "overlay" | "version" | "fork",
+  what: NotFound["what"],
   items: ReadonlyArray<{ readonly id: string }>,
   id: string,
 ): Refusal | null =>
   items.some((item) => item.id === id) ? null : new NotFound({ what, id });
 
+/** Ids for something new: none of them may be taken. */
+const checkNew = (
+  { draft }: PhotoEdits,
+  ids: ReadonlyArray<string | undefined>,
+): Refusal | null => {
+  const taken = placesIn(draft);
+  return firstOf(ids, (id) =>
+    id !== undefined && (taken.includes(id) || ids.indexOf(id) !== ids.lastIndexOf(id))
+      ? new NotAllowed({ message: `The id ${JSON.stringify(id)} is taken` })
+      : null,
+  );
+};
+
+const checkPlace = (
+  { draft }: PhotoEdits,
+  after: string | undefined,
+): Refusal | null =>
+  after === undefined || placesIn(draft).includes(after)
+    ? null
+    : new NotFound({ what: "step", id: after });
+
+const checkOpacity = (opacity: number | undefined): Refusal | null =>
+  opacity === undefined
+    ? null
+    : checkRange("opacity", opacity, { min: 0, max: 1 });
+
+const globalIsFixed = (id: string, message: string): Refusal | null =>
+  id === GlobalLayerId ? new NotAllowed({ message }) : null;
+
 /** Why a command cannot be run on these edits, if it cannot. */
 function refusalOf(edits: PhotoEdits, command: EditCommand): Refusal | null {
   const { draft, versions, forks } = edits;
+  const steps = stepsIn(draft);
+  const layers = layersIn(draft);
+  const splits = steps.filter(isSplit);
   switch (command._tag) {
     case "adjust": {
       const { layer, module, param, value } = command;
       const refusal =
-        checkId("overlay", draft, layer) ??
+        checkId("overlay", layers, layer) ??
         checkModules({ [module]: { [param]: value } });
       if (refusal) return refusal;
       const kind = findPlugin(module)?.kind;
@@ -209,53 +291,83 @@ function refusalOf(edits: PhotoEdits, command: EditCommand): Refusal | null {
       return null;
     case "applyModules":
       return (
-        checkId("overlay", draft, command.layer) ??
+        checkId("overlay", layers, command.layer) ??
         checkModules(command.modules)
       );
     case "addLayer": {
       const { kind, id, mask, after } = command;
-      if (id !== undefined && draft.some((layer) => layer.id === id)) {
-        return new NotAllowed({
-          message: `There already is an overlay ${JSON.stringify(id)}`,
-        });
-      }
       if (mask && mask.kind !== kind) {
         return new NotAllowed({
           message: `The mask is ${mask.kind}, but the overlay is ${kind}`,
         });
       }
-      return after === undefined ? null : checkId("overlay", draft, after);
+      return checkNew(edits, [id]) ?? checkPlace(edits, after);
     }
     case "patchLayer": {
       const { id, patch } = command;
-      const missing = checkId("overlay", draft, id);
-      if (missing) return missing;
-      if (patch.mask && id === GlobalLayerId) {
-        return new NotAllowed({
-          message: "The global overlay always covers the whole photo",
-        });
-      }
-      return patch.opacity === undefined
-        ? null
-        : checkRange("opacity", patch.opacity, { min: 0, max: 1 });
-    }
-    case "removeLayer":
-      return command.id === GlobalLayerId
-        ? new NotAllowed({ message: "The global overlay cannot be removed" })
-        : checkId("overlay", draft, command.id);
-    case "moveLayer":
-      if (command.id === GlobalLayerId) {
-        return new NotAllowed({
-          message: "The global overlay stays at the bottom",
-        });
-      }
-      if (command.id === command.after) {
-        return new NotAllowed({ message: "An overlay cannot follow itself" });
-      }
       return (
-        checkId("overlay", draft, command.id) ??
-        checkId("overlay", draft, command.after)
+        checkId("overlay", layers, id) ??
+        (patch.mask
+          ? globalIsFixed(id, "The global overlay covers the whole photo")
+          : null) ??
+        checkOpacity(patch.opacity)
       );
+    }
+    case "addSplit": {
+      const { id, branches = [], after } = command;
+      return checkNew(edits, [id, ...branches]) ?? checkPlace(edits, after);
+    }
+    case "patchSplit": {
+      const { id, patch } = command;
+      const isTaken = steps.some(
+        (step) => step.name === patch.name && step.id !== id,
+      );
+      return (
+        checkId("split", splits, id) ??
+        checkOpacity(patch.opacity) ??
+        (isTaken
+          ? new NotAllowed({ message: `There already is a ${patch.name}` })
+          : null)
+      );
+    }
+    case "joinSplit": {
+      const { id, branch } = command;
+      const split = splits.find((candidate) => candidate.id === id);
+      return split
+        ? checkId("branch", split.branches, branch)
+        : new NotFound({ what: "split", id });
+    }
+    case "addBranch":
+      return (
+        checkId("split", splits, command.split) ?? checkNew(edits, [command.id])
+      );
+    case "removeBranch": {
+      const { id } = command;
+      const split = splitOf(draft, id);
+      if (!split) return new NotFound({ what: "branch", id });
+      return split.branches.length > FewestBranches
+        ? null
+        : new NotAllowed({
+            message: `A split has at least ${FewestBranches} branches: join or remove ${JSON.stringify(split.id)}`,
+          });
+    }
+    case "removeStep":
+      return (
+        globalIsFixed(command.id, "The global overlay cannot be removed") ??
+        checkId("step", steps, command.id)
+      );
+    case "moveStep": {
+      const { id, after } = command;
+      const refusal =
+        globalIsFixed(id, "The global overlay stays first") ??
+        checkId("step", steps, id) ??
+        checkPlace(edits, after);
+      if (refusal) return refusal;
+      const moved = steps.filter((step) => step.id === id);
+      return placesIn(moved).includes(after)
+        ? new NotAllowed({ message: "A step cannot follow itself" })
+        : null;
+    }
     case "restore":
     case "fork":
       return checkId("version", versions, command.version);
@@ -291,10 +403,20 @@ function perform(
       return addLayer(edits, command.kind, stamp, command);
     case "patchLayer":
       return patchLayer(edits, command.id, command.patch);
-    case "removeLayer":
-      return removeLayer(edits, command.id);
-    case "moveLayer":
-      return moveLayer(edits, command.id, command.after);
+    case "addSplit":
+      return addSplit(edits, stamp, command);
+    case "patchSplit":
+      return patchSplit(edits, command.id, command.patch);
+    case "joinSplit":
+      return joinSplit(edits, command.id, command.branch);
+    case "addBranch":
+      return addBranch(edits, command.split, command.id ?? stamp.id());
+    case "removeBranch":
+      return removeBranch(edits, command.id);
+    case "removeStep":
+      return removeStep(edits, command.id);
+    case "moveStep":
+      return moveStep(edits, command.id, command.after);
     case "restore":
       return restore(edits, command.version, stamp);
     case "fork":

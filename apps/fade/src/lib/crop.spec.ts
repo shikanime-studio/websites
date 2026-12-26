@@ -1,6 +1,6 @@
 import type { CropParams, Framing, Overlay } from "@shikanime-studio/images";
 import type { Aspect, Sides } from "./crop";
-import { frameCrop, SmallestCrop } from "@shikanime-studio/images";
+import { frameCrop, overlaysOf, SmallestCrop } from "@shikanime-studio/images";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
@@ -169,7 +169,7 @@ describe("withoutCut", () => {
           ...{ mask: { kind: "all" }, opacity: 1 },
           modules: { crop: { ...crop }, light: { exposure: 1 } },
         };
-        const [shown] = withoutCut([overlay]);
+        const [shown] = overlaysOf(withoutCut([overlay]));
         const { left, top, right, bottom } = uncropped;
         const { light } = shown!.modules;
         expect(light).toEqual({ exposure: 1 });

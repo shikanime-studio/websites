@@ -49,6 +49,7 @@ The editor works without the two secrets. Only signing in needs them.
 | Path                       | What it holds                                       |
 | -------------------------- | --------------------------------------------------- |
 | `src/lib/edits.ts`         | the edit model: overlays, versions, forks. Pure     |
+| `src/lib/edit-graph.ts`    | overlays, splits and branches, and moving them      |
 | `src/lib/edit-commands.ts` | everything that can be done to edits, as data       |
 | `src/lib/edits-atoms.ts`   | the edits on screen, changed by `editActionAtom`    |
 | `src/lib/edits-store.ts`   | saving and loading edits                            |

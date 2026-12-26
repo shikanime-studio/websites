@@ -2,6 +2,7 @@ import type { EditAction } from "./edits-atoms";
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { layersIn } from "./edit-graph";
 import { createEdits, GlobalLayerId, systemStamp } from "./edits";
 import {
   activeEditsAtom,
@@ -36,14 +37,14 @@ describe("editActionAtom", () => {
     await fc.assert(
       fc.property(fc.array(fc.tuple(action, fc.nat(9))), (list) => {
         const { registry, act } = open();
-        const stack = () => registry.get(activeEditsAtom)!.edits.draft;
+        const stack = () => layersIn(registry.get(activeEditsAtom)!.edits.draft);
         for (const [now, index] of list) {
           const before = stack();
           const { id: selected } = registry.get(selectedLayerAtom);
           const { id } = before[index % before.length]!;
           switch (now._tag) {
             case "remove":
-              act({ _tag: "removeLayer", id });
+              act({ _tag: "removeStep", id });
               break;
             case "select":
               act({ _tag: "selectLayer", id });

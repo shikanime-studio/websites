@@ -1,7 +1,9 @@
 import type { ModuleSettings } from "@shikanime-studio/images";
-import type { Layer, PhotoEdits, Stamp } from "./edits";
+import type { Graph, Layer } from "./edit-graph";
+import type { PhotoEdits, Stamp } from "./edits";
 import { Equal } from "effect";
-import { globalLayer, GlobalLayerId, lookOf, replaceDraft } from "./edits";
+import { withNewIds } from "./edit-graph";
+import { GlobalLayerId, globalLayerOf, lookOf, replaceDraft } from "./edits";
 
 /** Taking the edits of one photo to others, as data. */
 
@@ -28,15 +30,11 @@ const cropOnly = (modules: ModuleSettings): ModuleSettings => {
   );
 };
 
-const globalOf = (stack: readonly Layer[]) =>
-  stack.find(({ id }) => id === GlobalLayerId) ?? globalLayer;
-const overlaysOf = (stack: readonly Layer[]) =>
-  stack.filter(({ id }) => id !== GlobalLayerId);
+const othersOf = (stack: Graph) => stack.filter(({ id }) => id !== GlobalLayerId);
 
-/** Two stacks that draw the same, whatever their overlays are known by. */
-const alike = (a: readonly Layer[], b: readonly Layer[]) => {
-  const unnamed = (stack: readonly Layer[]) =>
-    stack.map(({ id: _, ...layer }) => layer);
+/** Two graphs that draw the same, whatever their steps are known by. */
+const alike = (a: Graph, b: Graph) => {
+  const unnamed = (graph: Graph) => withNewIds(graph, () => "");
   return Equal.equals(unnamed(a), unnamed(b));
 };
 
@@ -46,11 +44,11 @@ const alike = (a: readonly Layer[], b: readonly Layer[]) => {
  */
 export function pasteInto(
   edits: PhotoEdits,
-  copied: readonly Layer[],
+  copied: Graph,
   options: PasteOptions,
   stamp: Stamp,
 ): PhotoEdits {
-  const [from, own] = [globalOf(copied), globalOf(edits.draft)];
+  const [from, own] = [globalLayerOf(copied), globalLayerOf(edits.draft)];
   const { spots } = options.healing ? from : own;
   const { spots: _, ...rest } = from;
   const pasted: Layer = {
@@ -61,12 +59,12 @@ export function pasteInto(
     },
     ...(spots && { spots }),
   };
-  const before = overlaysOf(edits.draft);
-  const after = overlaysOf(copied);
+  const before = othersOf(edits.draft);
+  const after = othersOf(copied);
   const overlays =
     !options.overlays || alike(before, after)
       ? before
-      : after.map((layer) => ({ ...layer, id: stamp.id() }));
+      : withNewIds(after, stamp.id);
   return replaceDraft(edits, [pasted, ...overlays], "Paste edits", stamp);
 }
 

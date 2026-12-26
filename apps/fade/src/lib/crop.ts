@@ -1,7 +1,7 @@
 import type {
   CropParams,
+  Graph,
   ModuleSettings,
-  Overlay,
   Size,
 } from "@shikanime-studio/images";
 import { crop, paramValues, SmallestCrop } from "@shikanime-studio/images";
@@ -24,8 +24,10 @@ export const isCropped = (values: CropParams): boolean =>
   );
 
 /** What to draw while cropping: the photo turned, with all of its sides. */
-export const withoutCut = (overlays: readonly Overlay[]): Overlay[] =>
-  overlays.map((overlay) => {
+export const withoutCut = (graph: Graph): Graph =>
+  graph.map((overlay) => {
+    // It belongs to the global overlay, which is not in a branch.
+    if ("branches" in overlay) return overlay;
     const { crop: values, ...others } = overlay.modules;
     if (!values) return overlay;
     const { left, top, right, bottom, ...turn } = values;
