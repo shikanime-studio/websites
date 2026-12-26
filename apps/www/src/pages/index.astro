@@ -1,14 +1,40 @@
 ---
-import Footer from '../components/Footer.astro'
-import Hero from '../components/Hero.astro'
-import IntroSection from '../components/IntroSection.astro'
+import ArchiveSlide from '../components/ArchiveSlide.astro'
+import ContactSlide from '../components/ContactSlide.astro'
+import IndexSlide from '../components/IndexSlide.astro'
+import ManifestoSlide from '../components/ManifestoSlide.astro'
+import Panel from '../components/Panel.astro'
+import SystemsSlide from '../components/SystemsSlide.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 
 export const prerender = true
 ---
 
 <BaseLayout>
-  <Hero />
-  <IntroSection />
-  <Footer />
+  <Panel />
+  <main>
+    <ManifestoSlide />
+    <SystemsSlide />
+    <ArchiveSlide />
+    <IndexSlide />
+    <ContactSlide />
+  </main>
 </BaseLayout>
+
+<style is:global>
+  html {
+    scroll-snap-type: y proximity;
+  }
+
+  @media (min-width: 1024px) and (min-height: 48rem) {
+    html {
+      scroll-snap-type: y mandatory;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+</style>

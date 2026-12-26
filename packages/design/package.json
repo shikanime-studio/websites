@@ -9,6 +9,7 @@
       "types": "./src/theme/studio.d.ts",
       "default": "./src/theme/studio.js"
     },
+    "./palette": "./src/theme/palette.ts",
     "./parts.css": "./src/parts.css",
     "./styles.css": "./src/styles.css",
     "./tokens.css": "./src/tokens.css"

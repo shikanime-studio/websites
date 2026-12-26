@@ -1,31 +1,36 @@
+@layer theme, base, components, utilities;
+
 @import "tailwindcss";
+@import "@shikanime-studio/design/tokens.css";
+@import "@shikanime-studio/design/parts.css" layer(components);
 
-@theme {
-  --font-sans:
-    "Inter Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
-    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+:root {
+  color-scheme: light dark;
 }
 
-@plugin "daisyui" {
-  themes: newfuture --default;
-}
-
-@plugin "daisyui/theme" {
-  name: "newfuture";
-  default: true;
+:root[data-theme="light"] {
   color-scheme: light;
+}
 
-  --color-base-100: #f5f5f5;
-  --color-neutral: #f5f5f5;
-  --color-primary: #f5712c;
-  --color-secondary: #58c7f3;
-  --color-accent: #ffd200;
-  --color-info: #53c0f3;
-  --color-info-content: #140502;
-  --color-success: #71ead2;
-  --color-success-content: #140502;
-  --color-warning: #eace6c;
-  --color-warning-content: #140502;
-  --color-error: #ec8c78;
-  --color-error-content: #140502;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background: var(--studio-canvas);
+    color: var(--studio-ink);
+    font-family: var(--studio-font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--studio-signal);
+    color: var(--studio-on-signal);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--studio-signal-ink);
+    outline-offset: 2px;
+  }
 }
