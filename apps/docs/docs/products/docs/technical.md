@@ -41,7 +41,7 @@ navigation bar of `docusaurus.config.ts`.
 
 ## Deploy
 
-Merging to `main` does **not** deploy it. In `apps/docs`:
+Merging to `main` deploys it. By hand, in `apps/docs`:
 
 ```sh
 pnpm build && pnpm run deploy

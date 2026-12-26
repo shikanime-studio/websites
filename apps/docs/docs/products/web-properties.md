@@ -18,10 +18,10 @@ it, how to work on it, and how it is built.
 | [Accounts](./accounts/)    | accounts.shikanime.studio  | One sign-in for every app                    | TanStack Start, D1    | deployed             |
 | [Transfert](./transfert/)  | transfert.shikanime.studio | Sends files with a link that expires         | TanStack Start, D1, R2 | by hand             |
 | [Sorties](./sorties/)      | not live yet               | Photoshoots and days out, planned on one link | TanStack Start, D1, R2 | by hand            |
-| [Docs](./docs/)            | docs.shikanime.studio      | This book                                    | Docusaurus            | by hand              |
+| [Docs](./docs/)            | docs.shikanime.studio      | This book                                    | Docusaurus            | deployed             |
 
 Every app has its own `wrangler.jsonc`. Those that are deployed on a merge go
-through Workers Builds, path-filtered per app. The others need
+through Workers Builds. The others need
 `pnpm build && pnpm run deploy` in their folder.
 
 ## What the apps share

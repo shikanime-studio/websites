@@ -17,7 +17,7 @@ pnpm build               # fails on a broken link
 ```
 
 The pages are Markdown files in `docs/`, one folder for each section. Merging to
-`main` does not deploy them: see the technical page.
+`main` deploys them.
 
 ## Documentation
 
