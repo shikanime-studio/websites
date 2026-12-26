@@ -1,12 +1,13 @@
-import { Heading } from "@astryxdesign/core/Heading";
+import { Badge } from "@astryxdesign/core/Badge";
 import { Text } from "@astryxdesign/core/Text";
 import { createFileRoute } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Panel } from "../components/Panel";
 import { SignInButton } from "../components/SignInButton";
 import { TransfertForm } from "../components/TransfertForm";
 import { client } from "../lib/api-client";
-import { MAX_UPLOAD_SIZE } from "../lib/transfert";
+import { MAX_UPLOAD_SIZE, TRANSFER_TTL_DAYS } from "../lib/transfert";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -29,26 +30,21 @@ function HomePage() {
   }, []);
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col px-4 py-24">
-      <div className="flex flex-col items-center gap-4 text-center">
-        <Heading level={1} type="display-2" className="font-display">
-          Transfert
-        </Heading>
-        <Text color="secondary">
-          Send files that self-destruct after 7 days.
-        </Text>
-        {user ? (
-          <SignedInArea email={user.email} />
-        ) : ready ? (
-          <div className="mt-6 flex flex-col items-center gap-2">
-            <SignInButton size="md" />
-            <Text color="secondary" size="sm">
-              Sign in with your Shikanime Studio account to send files.
-            </Text>
-          </div>
-        ) : null}
-      </div>
-    </div>
+    <Panel label="Send files" title="Transfert">
+      <Text color="secondary">
+        {`Send files that self-destruct after ${String(TRANSFER_TTL_DAYS)} days.`}
+      </Text>
+      {user ? (
+        <SignedInArea email={user.email} />
+      ) : ready ? (
+        <div className="flex flex-col items-start gap-3">
+          <SignInButton size="md" />
+          <Text color="secondary" size="sm">
+            Sign in with your Shikanime Studio account to send files.
+          </Text>
+        </div>
+      ) : null}
+    </Panel>
   );
 }
 
@@ -108,32 +104,31 @@ function SignedInArea({ email }: { email: string }) {
   }
 
   return (
-    <div className="mt-4 flex w-full flex-col items-center gap-3">
+    <div className="flex w-full flex-col gap-5">
       <TransfertForm maxBytes={MAX_UPLOAD_SIZE} />
       {linkRows.length > 0 ? (
-        <div className="mt-2 flex w-full flex-col gap-2">
-          <Text color="secondary" size="sm" weight="bold">
-            Your live transfers
-          </Text>
+        <div className="flex w-full flex-col gap-2">
+          <h2 className="studio-label">Your live transfers</h2>
           {linkRows.map((row) => (
             <div
               key={row.id}
-              className="bg-surface flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2"
+              className="border-border flex w-full items-center justify-between gap-2 border-b py-2"
             >
               <span className="truncate text-sm">{row.filename}</span>
               <span className="flex shrink-0 items-center gap-2">
                 {row.unseen > 0 ? (
-                  <span className="bg-success/10 text-success rounded-full px-2 py-0.5 text-xs font-bold">
-                    {`+${String(row.unseen)} new`}
-                  </span>
+                  <Badge
+                    label={`+${String(row.unseen)} new`}
+                    variant="success"
+                  />
                 ) : (
-                  <span className="text-secondary text-xs">
+                  <span className="text-secondary font-mono text-xs">
                     {`${String(row.downloads)} downloads`}
                   </span>
                 )}
                 <button
                   aria-label={`Revoke ${row.filename}`}
-                  className="text-secondary hover:text-destructive"
+                  className="text-secondary hover:text-error"
                   onClick={() => revoke(row.id)}
                   title="Revoke link"
                   type="button"
