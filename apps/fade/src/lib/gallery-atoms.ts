@@ -4,7 +4,11 @@ import { Effect } from "effect";
 import { getOrElse, isSuccess } from "effect/reactivity/AsyncResult";
 import { make, writable } from "effect/reactivity/Atom";
 import { drawingAtom, galleryAtom } from "./photo-atoms";
-import { directoryHandleAtom, selectedIndexAtom } from "./ui-atoms";
+import {
+  directoryHandleAtom,
+  rememberedFolderAtom,
+  selectedNameAtom,
+} from "./ui-atoms";
 
 export interface GalleryView {
   files: ReadonlyArray<FileItem>;
@@ -12,7 +16,17 @@ export interface GalleryView {
   selectedFile: FileItem | null;
 }
 
-/** True when `index` points at an entry of `count` items. */
+/** Where a photo is among the files. One that is gone gives way to the first. */
+export const indexOfName = (
+  files: ReadonlyArray<FileItem>,
+  name: string | null,
+): number =>
+  Math.max(
+    0,
+    files.findIndex(({ handle }) => handle.name === name),
+  );
+
+/** The nearest index that points at one of `count` items. */
 const clampIndex = (index: number, count: number): number =>
   Math.max(0, Math.min(index, count - 1));
 
@@ -28,16 +42,16 @@ export const galleryFilesAtom = make((get) => {
 
 /**
  * What the gallery shows, as an async atom so the viewer keeps suspending
- * until the directory scan settles. The index is clamped here rather than in a
- * hook, so a directory that shrinks can never leave the viewer on a missing
- * file.
+ * until the last folder is found and the directory scan settles. The photo is
+ * looked up here rather than in a hook, so a directory that shrinks can never
+ * leave the viewer on a missing file.
  */
 export const galleryViewAtom = make((get) =>
   Effect.gen(function* () {
+    yield* get.result(rememberedFolderAtom);
     const handle = get(directoryHandleAtom);
     const files = yield* get.result(galleryAtom(handle));
-    const stored = get(selectedIndexAtom);
-    const selectedIndex = clampIndex(stored, files.length);
+    const selectedIndex = indexOfName(files, get(selectedNameAtom));
     return {
       files,
       selectedIndex,
@@ -66,16 +80,17 @@ export type GalleryAction =
 
 /** Index transitions, clamped against the listing the viewer is looking at. */
 export const galleryActionAtom = writable(
-  (get) => get(selectedIndexAtom),
+  (get) => indexOfName(get(galleryFilesAtom), get(selectedNameAtom)),
   (ctx, action: GalleryAction) => {
-    const count = ctx.get(galleryFilesAtom).length;
-    const current = ctx.get(selectedIndexAtom);
+    const files = ctx.get(galleryFilesAtom);
+    const current = indexOfName(files, ctx.get(selectedNameAtom));
     const target =
       action._tag === "select"
         ? action.index
         : action._tag === "next"
           ? current + 1
           : current - 1;
-    ctx.set(selectedIndexAtom, clampIndex(target, count));
+    const file = files[clampIndex(target, files.length)];
+    if (file) ctx.set(selectedNameAtom, file.handle.name);
   },
 );
