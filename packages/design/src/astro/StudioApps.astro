@@ -1,7 +1,15 @@
 ---
-import { studioApps, studioSite } from '@shikanime-studio/design/apps'
+import { studioApps, studioSite } from '../apps'
+
+interface Props {
+  /** The name of the place that shows it. */
+  current?: string
+}
+
+const { current } = Astro.props
 ---
 
+<!-- The same as components/StudioApps.tsx, for the sites made with Astro. -->
 <button type="button" class="studio-key studio-apps__key" popovertarget="studio-apps">
   <svg class="studio-apps__icon" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
     <path d="M0 0h5v5H0zM7 0h5v5H7zM0 7h5v5H0zM7 7h5v5H7z"></path>
@@ -11,7 +19,7 @@ import { studioApps, studioSite } from '@shikanime-studio/design/apps'
 <nav id="studio-apps" class="studio-apps" popover aria-label="Studio apps">
   {
     [studioSite, ...studioApps].map(({ name, purpose, href }) => (
-      <a class="studio-apps__link" href={href} aria-current={name === studioSite.name ? 'true' : undefined}>
+      <a class="studio-apps__link" href={href} aria-current={name === current ? 'true' : undefined}>
         {name}
         <span class="studio-apps__purpose">{purpose}</span>
       </a>

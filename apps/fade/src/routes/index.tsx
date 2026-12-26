@@ -1,5 +1,6 @@
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
+import { StudioFooter } from "@shikanime-studio/design";
 import { createFileRoute } from "@tanstack/react-router";
 import { Schema } from "effect";
 import { Suspense } from "react";
@@ -11,7 +12,7 @@ import { ToolSheet } from "../components/ToolSheet";
 import { ToolTabs } from "../components/ToolTabs";
 import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
-import { useIsPhone } from "../hooks/useIsPhone";
+import { useIsPhone, useIsSmall } from "../hooks/useIsPhone";
 import { useKeymap } from "../hooks/useKeymap";
 import { assistantLinkAtom } from "../lib/assistant-atoms";
 import { editSessionAtom } from "../lib/edit-session";
@@ -34,6 +35,7 @@ function GalleryContainer() {
   useAtomMount(assistantLinkAtom);
   useAtomMount(editSessionAtom);
   const isPhone = useIsPhone();
+  const isSmall = useIsSmall();
   const tool = useAtomValue(toolAtom);
 
   useKeymap("navigateNext", () => {
@@ -61,6 +63,7 @@ function GalleryContainer() {
           <MainViewer />
           {/* A tool takes the place of the other photos while it is in hand. */}
           {tool ? <ToolSheet /> : <Filmstrip />}
+          {gallery.files.length === 0 && <StudioFooter current="Fade" />}
           <ToolTabs />
         </>
       ) : (
@@ -70,6 +73,7 @@ function GalleryContainer() {
             <Sidebar />
           </div>
           <Filmstrip />
+          {!isSmall && <StudioFooter current="Fade" />}
         </>
       )}
     </div>

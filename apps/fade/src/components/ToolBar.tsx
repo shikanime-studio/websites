@@ -2,22 +2,27 @@ import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { useAtomValue } from "@effect/atom-react";
-import { StudioHeader } from "@shikanime-studio/design";
+import { StudioHeader, StudioUserMenu } from "@shikanime-studio/design";
+import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { AlertTriangle, Download, FolderOpen, Settings } from "lucide-react";
-import { siGithub } from "simple-icons";
 import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
 import { useIsSmall } from "../hooks/useIsPhone";
 import { useModal } from "../hooks/useModal";
 import { selectedDrawingAtom } from "../lib/gallery-atoms";
+import {
+  signInPage,
+  signOutOfStudio,
+  studioSessionAtom,
+} from "../lib/studio";
 import { AssistantButton } from "./AssistantButton";
 import { ExportModal } from "./ExportModal";
 import { SettingsModal } from "./SettingsModal";
 
-/** Fade runs the shared band in its compact density: an editor cannot spend
- *  64px on chrome, but the structure is the same as every other app. */
+/** The header that every app shares, with the editor's own keys in it. */
 export function ToolBar() {
   const { modal, setModal } = useModal();
+  const session = useAtomValue(studioSessionAtom);
 
   return (
     <>
@@ -37,7 +42,15 @@ export function ToolBar() {
           href: "/",
         }}
         center={<ToolBarStatus />}
-        density="compact"
+        user={
+          <StudioUserMenu
+            onSignOut={signOutOfStudio}
+            signIn={signInPage}
+            user={
+              isInitial(session) ? undefined : getOrElse(session, () => null)
+            }
+          />
+        }
       />
 
       <ExportModal
@@ -80,7 +93,7 @@ function ToolBarActions({
   const isSmall = useIsSmall();
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1 sm:gap-2">
       {!isSupported && (
         <Tooltip content="Browser support is limited" placement="below">
           <IconButton
@@ -111,24 +124,6 @@ function ToolBarActions({
         size="sm"
         variant="secondary"
       />
-      <a
-        aria-label="GitHub Repository"
-        className="hidden sm:block"
-        href="https://github.com/shikanime-studio/websites/tree/main/apps/fade"
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        <IconButton
-          icon={
-            <svg className="h-4.5 w-4.5 fill-current" viewBox="0 0 24 24">
-              <path d={siGithub.path} />
-            </svg>
-          }
-          label="GitHub Repository"
-          size="sm"
-          variant="ghost"
-        />
-      </a>
       <IconButton
         icon={<Settings className="h-4.5 w-4.5" />}
         label="Settings"

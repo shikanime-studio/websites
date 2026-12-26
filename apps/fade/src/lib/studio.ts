@@ -1,4 +1,3 @@
-import type { StudioUser } from "./studio-session";
 import { Effect, Schema } from "effect";
 import { make } from "effect/reactivity/Atom";
 
@@ -31,19 +30,4 @@ export async function signOutOfStudio(): Promise<void> {
   window.location.reload();
 }
 
-export function signInWithStudio(): void {
-  window.location.href = "/api/studio/login";
-}
-
-/** Splits a display name into the two letters shown when there is no avatar. */
-const NAME_SEPARATORS = /[\s@.]+/;
-
-export function studioInitials(user: StudioUser): string {
-  const source = user.name.trim().length > 0 ? user.name : user.email;
-  return source
-    .split(NAME_SEPARATORS)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-}
+export const signInPage = "/api/studio/login";

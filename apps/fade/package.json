@@ -39,7 +39,6 @@
     "mixpanel-browser": "catalog:runtime",
     "react": "catalog:runtime",
     "react-dom": "catalog:runtime",
-    "simple-icons": "catalog:runtime",
     "tailwindcss": "catalog:runtime"
   },
   "devDependencies": {

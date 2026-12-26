@@ -1,5 +1,7 @@
 ---
+import StudioApps from '@shikanime-studio/design/astro/StudioApps.astro'
 import StudioFooter from '@shikanime-studio/design/astro/StudioFooter.astro'
+import StudioMark from '@shikanime-studio/design/astro/StudioMark.astro'
 import '../assets/global.css'
 
 interface Props {
@@ -23,9 +25,11 @@ const { title, description } = Astro.props
     <header class="studio-header">
       <div class="studio-shell studio-header__bar">
         <a class="studio-brand" href="https://shikanime.studio">
-          <span class="studio-led"></span>
-          <span>Shikanime <span class="layout__name">// Links</span></span>
+          <StudioMark />
+          <span><span class="studio-brand__studio">Shikanime // </span>Links</span>
+          <span class="studio-led studio-led--pulse"></span>
         </a>
+        <StudioApps />
       </div>
     </header>
     <main class="studio-blueprint layout__main">
@@ -47,11 +51,6 @@ const { title, description } = Astro.props
 </html>
 
 <style>
-  .layout__name {
-    color: var(--studio-muted);
-    font-weight: 400;
-  }
-
   .layout__main {
     display: grid;
     place-items: center;

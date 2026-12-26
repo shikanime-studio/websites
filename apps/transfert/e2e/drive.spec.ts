@@ -46,6 +46,17 @@ test("who has no drive is told so, and is not shown the way", async ({
   await expect(page.getByRole("link", { name: "Drive" })).toHaveCount(0);
 });
 
+test("the header says who is signed in, and signs them out", async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.goto("/");
+  const header = page.getByRole("banner");
+  await header.getByRole("button", { name: "Someone" }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(header.getByRole("button", { name: "Sign in" })).toBeVisible();
+});
+
 test.describe("with a drive", () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page, DriveOwner);
