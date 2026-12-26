@@ -75,7 +75,7 @@ describe("an upload to Google Drive", () => {
     );
   });
 
-  const lost = Array.from({length: 50}).fill("lost");
+  const lost = Array.from<Fault>({ length: 50 }).fill("lost");
 
   it("gives up in the end, and leaves nothing", () =>
     run(
