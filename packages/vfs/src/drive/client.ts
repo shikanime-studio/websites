@@ -75,14 +75,23 @@ export interface DriveOptions {
   readonly url?: string;
 }
 
-const make = Effect.fnUntraced(function* ({ url }: DriveOptions) {
-  const api = yield* HttpApiClient.make(DriveApi, {
+const connect = ({ url }: DriveOptions) =>
+  HttpApiClient.make(DriveApi, {
     baseUrl: url,
     // The headers of a trace would need the drive to allow them.
     transformClient: HttpClient.transform((answer) =>
       Effect.provideService(answer, HttpClient.TracerPropagationEnabled, false),
     ),
   });
+
+/** With the cookies of who is signed in. */
+const Network = Layer.provideMerge(
+  FetchHttpClient.layer,
+  Layer.succeed(FetchHttpClient.RequestInit, { credentials: "include" }),
+);
+
+const make = Effect.fnUntraced(function* (options: DriveOptions) {
+  const api = yield* connect(options);
 
   const upload = <E>(what: Upload, { bytes }: Contents<E>) =>
     Effect.acquireUseRelease(
@@ -138,9 +147,11 @@ const make = Effect.fnUntraced(function* ({ url }: DriveOptions) {
 
 /** The studio's drive, for who is signed in to it in this browser. */
 export const layerDrive = (options: DriveOptions = {}): Layer.Layer<Vfs> =>
-  Layer.effect(Vfs, make(options)).pipe(
-    Layer.provide(FetchHttpClient.layer),
-    Layer.provide(
-      Layer.succeed(FetchHttpClient.RequestInit, { credentials: "include" }),
-    ),
+  Layer.effect(Vfs, make(options)).pipe(Layer.provide(Network));
+
+/** Bytes used, and how many there can be. `Denied` is who has no drive. */
+export const driveUsage = (options: DriveOptions = {}) =>
+  Effect.flatMap(connect(options), (api) => api.usage()).pipe(
+    Effect.mapError(asReadError),
+    Effect.provide(Network),
   );

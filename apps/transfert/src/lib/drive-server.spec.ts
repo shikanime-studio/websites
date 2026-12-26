@@ -150,6 +150,40 @@ describe("whose drive it is", () => {
     );
   });
 
+  it("hands a file to the browser of its owner, whole or in part", async () => {
+    const [mine, theirs] = [await newPerson(), await newPerson()];
+    const page = "<script>alert(1)</script>";
+    const { id } = await Effect.runPromise(
+      Effect.flatMap(driveOf(mine), (vfs) =>
+        vfs.create({
+          folder: vfs.root,
+          name: "é.html",
+          ...contentsOf(new Blob([page])),
+        }),
+      ),
+    );
+    const get = (person: string, query = "", range?: string) =>
+      ask(
+        new Request(`${Site}/api/drive/entries/${id}/file${query}`, {
+          headers: { "x-person": person, ...(range && { range }) },
+        }),
+      );
+    const all = await get(mine);
+    expect(all.headers.get("content-disposition")).toContain("attachment");
+    expect(all.headers.get("cache-control")).toBe("private, no-store");
+    expect(await all.text()).toBe(page);
+    // A page is shown as text, and nothing in it runs.
+    const shown = await get(mine, "?preview");
+    expect(shown.headers.get("content-type")).toContain("text/plain");
+    expect(shown.headers.get("content-security-policy")).toContain("sandbox");
+    const part = await get(mine, "", "bytes=1-6");
+    expect([part.status, await part.text()]).toEqual([206, "script"]);
+    expect((await get(mine, "", "bytes=999-")).status).toBe(416);
+    for (const query of ["", "?preview"]) {
+      expect((await get(theirs, query)).status).toBe(404);
+    }
+  });
+
   it("lets nobody touch an upload of someone else", async () => {
     const [mine, theirs] = [await newPerson(), await newPerson()];
     const send = (person: string, method: string, path: string, body?: BodyInit) =>
@@ -195,6 +229,8 @@ describe("whose drive it is", () => {
       ["GET", "/entries/x"],
       ["DELETE", "/entries/x"],
       ["GET", "/entries/x/content"],
+      ["GET", "/entries/x/file"],
+      ["GET", "/entries/x/file?preview"],
       ["POST", "/uploads", { kind: "create", folder: "root", name: "a", size: 1 }],
       ["POST", "/uploads/x"],
       ["DELETE", "/uploads/x"],

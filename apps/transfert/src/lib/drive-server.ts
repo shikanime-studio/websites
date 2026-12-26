@@ -7,7 +7,7 @@ import {
   DriveOwner,
   PartSize,
 } from "@shikanime-studio/vfs/drive";
-import { Context, Effect, Layer } from "effect";
+import { Context, Effect, Layer, Stream } from "effect";
 import {
   Etag,
   HttpRouter,
@@ -15,10 +15,12 @@ import {
   HttpServerResponse,
 } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
+import { partOf } from "./byte-range";
 import { makeDriveStore } from "./drive-store";
+import { downloadHeaders, previewHeaders } from "./file-headers";
 
-/** What one person can keep. Decimal, as drives count. */
-export const DRIVE_QUOTA_BYTES = 100 * 1000 ** 3;
+/** What one person can keep: 100 GB, as the page counts them. */
+export const DRIVE_QUOTA_BYTES = 100 * 1024 ** 3;
 
 export type DriveUser = Pick<SessionUser, "id" | "email"> & {
   readonly emailVerified: boolean;
@@ -51,6 +53,16 @@ export interface DriveServerOptions extends DriveFiles {
 class DriveServer extends Context.Service<DriveServer, DriveServerOptions>()(
   "@shikanime-studio/transfert/DriveServer",
 ) {}
+
+/** Who has a drive, and asks for something in it. */
+const ownerOf = (
+  headers: Headers,
+  { whoIs, owners }: DriveServerOptions,
+): Effect.Effect<DriveUser, Denied> =>
+  Effect.gen(function* () {
+    const user = yield* Effect.promise(() => whoIs(headers));
+    return user && hasDrive(user, owners) ? user : yield* new Denied();
+  });
 
 /** Everything goes through here, so nothing is done without an owner. */
 const withDrive = <A, E, R>(
@@ -98,16 +110,12 @@ const Access = Layer.effect(
   DriveAccess,
   Effect.map(
     DriveServer,
-    ({ whoIs, owners }) =>
-      (answer) =>
-        Effect.gen(function* () {
-          const { headers } = yield* HttpServerRequest.HttpServerRequest;
-          const user = yield* Effect.promise(() => whoIs(new Headers(headers)));
-          if (!user || !hasDrive(user, owners)) return yield* new Denied();
-          return yield* Effect.provideService(answer, DriveOwner, {
-            id: user.id,
-          });
-        }),
+    (options) => (answer) =>
+      Effect.gen(function* () {
+        const { headers } = yield* HttpServerRequest.HttpServerRequest;
+        const { id } = yield* ownerOf(new Headers(headers), options);
+        return yield* Effect.provideService(answer, DriveOwner, { id });
+      }),
   ),
 );
 
@@ -134,6 +142,52 @@ const run = (request: Request, options: DriveServerOptions) =>
     ) => Promise<Response>,
   );
 
+const FilePath = /^\/api\/drive\/entries\/([^/]+)\/file$/;
+
+/**
+ * A file for the browser itself: to save, or with `?preview` to show on the
+ * page. It takes a `Range`, so a video can start in the middle.
+ */
+const sendFile = (id: string, request: Request, options: DriveServerOptions) =>
+  Effect.gen(function* () {
+    const owner = yield* ownerOf(request.headers, options);
+    const drive = makeDriveStore(options, {
+      id: owner.id,
+      quota: options.quota ?? DRIVE_QUOTA_BYTES,
+    });
+    const file = yield* drive.stat(id);
+    if (file.kind === "folder") return new Response(null, { status: 404 });
+    const { name, size } = file;
+    const isPreview = new URL(request.url).searchParams.has("preview");
+    const headers = new Headers(
+      isPreview ? previewHeaders(name) : downloadHeaders(name),
+    );
+    headers.set("accept-ranges", "bytes");
+    const part = partOf(request.headers.get("range"), size);
+    if (part === "none") {
+      headers.set("content-range", `bytes */${String(size)}`);
+      return new Response(null, { status: 416, headers });
+    }
+    const { offset, length } = part ?? { offset: 0, length: size };
+    headers.set("content-length", String(length));
+    if (part) {
+      headers.set(
+        "content-range",
+        `bytes ${String(offset)}-${String(offset + length - 1)}/${String(size)}`,
+      );
+    }
+    const bytes = yield* drive.read(id, { offset, length });
+    const body = yield* Stream.toReadableStreamEffect(bytes);
+    return new Response(body, { status: part ? 206 : 200, headers });
+  }).pipe(
+    Effect.catchTags({
+      Denied: () => Effect.succeed(new Response(null, { status: 403 })),
+      NotFound: () => Effect.succeed(new Response(null, { status: 404 })),
+      Unavailable: () => Effect.succeed(new Response(null, { status: 503 })),
+    }),
+    Effect.runPromise,
+  );
+
 /**
  * One request to the drive.
  *
@@ -152,8 +206,6 @@ export async function driveHttp(
     "cache-control": "private, no-store",
     "cross-origin-resource-policy": "same-site",
     "vary": "origin",
-    // Files are for programs. A page inside one must never run here.
-    "content-security-policy": "sandbox; default-src 'none'",
     "x-content-type-options": "nosniff",
   });
   if (isKnown) {
@@ -169,6 +221,14 @@ export async function driveHttp(
   if (Number(request.headers.get("content-length")) > PartSize) {
     return new Response(null, { status: 413, headers });
   }
+  const [, file] = FilePath.exec(new URL(request.url).pathname) ?? [];
+  if (file !== undefined && request.method === "GET") {
+    const answer = await sendFile(file, request, options);
+    for (const [name, value] of headers) answer.headers.set(name, value);
+    return answer;
+  }
+  // The rest is for programs. A page inside a file must never run here.
+  headers.set("content-security-policy", "sandbox; default-src 'none'");
   const answer = await run(request, options);
   for (const [name, value] of answer.headers) {
     if (!headers.has(name)) headers.set(name, value);

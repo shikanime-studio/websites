@@ -30,8 +30,9 @@ pnpm build
 
 Signing in needs the Accounts app on port 3101 and a client named `transfert` in
 its database: see [Accounts](../accounts/technical#register-an-app). The browser
-tests do without: they put files in the local database, and answer for the API
-when they send some.
+tests do without. For the drive they make an account with a password, which only
+works in development. Elsewhere they put files in the local database, and answer
+for the API when they send some.
 
 ## Settings
 
@@ -68,7 +69,7 @@ counted as a download.
 
 Only for people in `DRIVE_OWNERS`, and only for their own files. Everyone else
 gets 403, and someone else's file is answered like one that does not exist.
-There is no page for it yet. Programs use it through `layerDrive` of
+The page and programs use it through `layerDrive` of
 `@shikanime-studio/vfs/drive`, which holds the contract too.
 
 | Request under `/api/drive`     | What it does                               |
@@ -79,6 +80,7 @@ There is no page for it yet. Programs use it through `layerDrive` of
 | `GET /entries/:id`             | one file or folder                         |
 | `DELETE /entries/:id`          | deletes it, with all it holds              |
 | `GET /entries/:id/content`     | the content, or `offset` and `length` of it |
+| `GET /entries/:id/file`        | the same for a browser. `Range`, `?preview` |
 | `POST /uploads`                | begins a new file, or a new content of one |
 | `PUT /uploads/:id/:part`       | 8 MiB of it, or what is left               |
 | `POST /uploads/:id`            | puts it in place                           |
@@ -97,6 +99,7 @@ There is no page for it yet. Programs use it through `layerDrive` of
 | `src/lib/phase.ts`        | the steps of sending: idle, uploading, done, error |
 | `src/lib/drive-server.ts` | who may use the drive, and its requests           |
 | `src/lib/drive-store.ts`  | the files of the drive, in D1 and R2              |
+| `src/lib/drive-atoms.ts`  | what the drive page shows, through the `Vfs`      |
 | `src/schema.ts`           | the tables                                        |
 
 ## Traps

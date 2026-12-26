@@ -4,7 +4,14 @@ import { useState } from "react";
 import { authClient } from "../lib/auth-client";
 
 /** The studio identity: one button, one Accounts Center, every app. */
-export function SignInButton({ size = "sm" }: { size?: "sm" | "md" | "lg" }) {
+export function SignInButton({
+  size = "sm",
+  callbackURL = "/",
+}: {
+  size?: "sm" | "md" | "lg";
+  /** Where to be once signed in. */
+  callbackURL?: string;
+}) {
   const [isLoading, setIsLoading] = useState(false);
   const toast = useToast();
 
@@ -13,7 +20,7 @@ export function SignInButton({ size = "sm" }: { size?: "sm" | "md" | "lg" }) {
       clickAction={() => {
         setIsLoading(true);
         return authClient.signIn
-          .social({ provider: "accounts", callbackURL: "/" })
+          .social({ provider: "accounts", callbackURL })
           .then(() => {
             setIsLoading(false);
           })

@@ -7,6 +7,7 @@ can look at the files and download them, without an account.
 
 - Up to 50 files and 100 MiB in a transfer.
 - Previews of images, RAW photos, video, sound, PDF and text.
+- A drive that keeps files, for the people it is turned on for.
 - Counts downloads, and lets the sender revoke a link.
 
 ## Run it
