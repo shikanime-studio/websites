@@ -10,8 +10,9 @@ import {
   GlobalLayerId,
   history,
   PhotoEditsSchema,
-  restore,
   setParam,
+  shownVersion,
+  showVersion,
   switchFork,
 } from "./edits";
 import { mergeEdits, sameHistory } from "./edits-merge";
@@ -23,7 +24,7 @@ function device(name: string, skew = 0): Stamp {
 }
 
 const step = fc.record({
-  kind: fc.constantFrom("edit", "edit", "edit", "draft", "restore", "fork", "switch"),
+  kind: fc.constantFrom("edit", "edit", "edit", "draft", "show", "fork", "switch"),
   pick: fc.nat(20),
   value: fc.integer({ min: -4, max: 4 }),
 });
@@ -43,8 +44,8 @@ function perform(edits: PhotoEdits, action: Step, stamp: Stamp): PhotoEdits {
       return commit(expose(edits, value), stamp);
     case "draft":
       return expose(edits, value);
-    case "restore":
-      return restore(edits, at(edits.versions, pick).id, stamp);
+    case "show":
+      return showVersion(edits, at(edits.versions, pick).id, stamp);
     case "fork":
       return forkFrom(edits, at(edits.versions, pick).id, stamp);
     case "switch":
@@ -119,7 +120,9 @@ describe("mergeEdits", () => {
         const merged = merge(a, b);
         const { head } = currentFork(a);
         expect(history(merged).some(({ id }) => id === head)).toBe(true);
-        expect(merged.draft).toEqual(history(merged)[0]!.stack);
+        expect(merged.draft).toEqual(shownVersion(merged).stack);
+        // Someone who looks at an older version goes on seeing it.
+        expect(merged.shown).toBe(a.shown);
       }),
     );
   });

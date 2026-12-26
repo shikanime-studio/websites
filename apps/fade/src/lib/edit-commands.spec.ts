@@ -119,7 +119,7 @@ const draftCommand: fc.Arbitrary<DraftCommand> = fc.oneof(
 const command: fc.Arbitrary<EditCommand> = fc.oneof(
   { weight: 4, arbitrary: draftCommand },
   fc.record({
-    _tag: fc.constantFrom("restore" as const, "fork" as const),
+    _tag: fc.constantFrom("showVersion" as const, "fork" as const),
     version: id,
   }),
   fc.record({ _tag: fc.constant("switchFork" as const), fork: id }),
@@ -236,7 +236,7 @@ describe("run", () => {
       [{ _tag: "removeBranch", id: "s" }, NotFound],
       [{ _tag: "joinSplit", id: "s", branch: "gone" }, NotFound],
       [{ _tag: "moveStep", id: "s", after: "left" }, NotAllowed],
-      [{ _tag: "restore", version: "gone" }, NotFound],
+      [{ _tag: "showVersion", version: "gone" }, NotFound],
       [{ _tag: "switchFork", fork: "gone" }, NotFound],
     ];
     for (const [next, refusal] of cases) {
@@ -285,7 +285,7 @@ describe("runAll", () => {
         expect(made!.stack).toEqual(after.draft);
         expect(before!.stack).toEqual(edits.draft);
         // Restoring that one is all it takes to undo the whole of it.
-        const undo = { _tag: "restore", version: before!.id } as const;
+        const undo = { _tag: "showVersion", version: before!.id } as const;
         const undone = Result.getOrThrow(run(after, undo, stamp));
         expect(undone.draft).toEqual(edits.draft);
         expect(after.versions).toHaveLength(

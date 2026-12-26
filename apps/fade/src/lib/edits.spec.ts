@@ -10,7 +10,6 @@ import {
   addSplit,
   commit,
   createEdits,
-  currentFork,
   describeChange,
   forkFrom,
   formatOf,
@@ -24,10 +23,11 @@ import {
   PhotoEditsSchema,
   removeBranch,
   removeStep,
-  restore,
   setModules,
   setParam,
   setSpots,
+  shownVersion,
+  showVersion,
   switchFork,
 } from "./edits";
 import { plugins } from "./plugins";
@@ -87,7 +87,7 @@ const step = fc.oneof(
     pick,
   }),
   fc.record({
-    kind: fc.constantFrom("remove", "commit", "restore", "fork", "switch"),
+    kind: fc.constantFrom("remove", "commit", "show", "fork", "switch"),
     pick,
   }),
   { weight: 2, arbitrary: fc.record({ kind: fc.constantFrom("split", "unbranch", "join"), pick }) },
@@ -136,8 +136,8 @@ function perform(edits: PhotoEdits, action: Step, stamp: Stamp): PhotoEdits {
     }
     case "commit":
       return commit(edits, stamp);
-    case "restore":
-      return restore(edits, at(edits.versions, action.pick).id, stamp);
+    case "show":
+      return showVersion(edits, at(edits.versions, action.pick).id, stamp);
     case "fork":
       return forkFrom(edits, at(edits.versions, action.pick).id, stamp);
     case "switch":
@@ -164,7 +164,7 @@ describe("whatever the user does", () => {
           edits.versions,
         );
         // Leaving a draft saves it first.
-        if (["commit", "restore", "fork", "switch"].includes(action.kind)) {
+        if (["commit", "show", "fork", "switch"].includes(action.kind)) {
           expect(after.versions.map(({ stack }) => stack)).toContainEqual(
             edits.draft,
           );
@@ -225,6 +225,7 @@ describe("photoEditsSchema", () => {
             false,
           );
         refuses({ fork: "gone" });
+        refuses({ shown: "gone" });
         refuses({
           forks: edits.forks.map((f) =>
             f === fork ? { ...f, head: "gone" } : f,
@@ -244,9 +245,9 @@ describe("commit", () => {
   it("adds one version, and none when nothing changed", async () => {
     await fc.assert(
       fc.property(reached, ({ edits, stamp }) => {
-        const [head] = history(edits);
+        const head = shownVersion(edits);
         const saved = commit(edits, stamp);
-        expect(history(saved)[0]!.stack).toEqual(edits.draft);
+        expect(shownVersion(saved).stack).toEqual(edits.draft);
         expect(commit(saved, stamp)).toBe(saved);
         const added = saved.versions.length - edits.versions.length;
         expect(added).toBe(saved === edits ? 0 : 1);
@@ -276,25 +277,54 @@ describe("commit", () => {
   });
 });
 
-describe("restore, forkFrom and switchFork", () => {
+describe("showVersion, forkFrom and switchFork", () => {
   it("show exactly what was there", async () => {
     await fc.assert(
       fc.property(reached, pick, ({ edits, stamp }, index) => {
         const saved = commit(edits, stamp);
         const version = at(saved.versions, index);
-        const restored = restore(saved, version.id, stamp);
-        expect(restored.draft).toEqual(version.stack);
-        expect(currentFork(restored).id).toBe(edits.fork);
-        // It does not say "Restore "Restore ...".
-        expect(history(restored)[0]!.label).not.toMatch(/Restore.*Restore/);
+        const shown = showVersion(saved, version.id, stamp);
+        expect(shownVersion(shown)).toEqual(version);
+        expect(shown.draft).toEqual(version.stack);
+        expect(history(shown)).toContainEqual(version);
+        expect(showVersion(shown, version.id, stamp)).toBe(shown);
 
         const forked = forkFrom(saved, version.id, stamp);
         expect(forked.draft).toEqual(version.stack);
         expect(history(forked)[0]).toEqual(version);
 
-        const back = switchFork(forked, edits.fork, stamp);
-        expect(back.draft).toEqual(edits.draft);
+        const back = switchFork(forked, saved.fork, stamp);
+        expect(shownVersion(back)).toEqual(history(saved)[0]);
         expect(history(back)).toEqual(history(saved));
+      }),
+    );
+  });
+});
+
+describe("an edit made from an older version", () => {
+  it("starts a fork, and leaves every version and fork as it was", async () => {
+    await fc.assert(
+      fc.property(reached, pick, ({ edits, stamp }, index) => {
+        const saved = commit(edits, stamp);
+        const version = at(saved.versions, index);
+        const shown = showVersion(saved, version.id, stamp);
+        // Looking adds nothing.
+        expect(shown.versions).toBe(saved.versions);
+        expect(shown.forks).toBe(saved.forks);
+
+        const edited = commit(addLayer(shown, "radial", stamp), stamp);
+        const [added, before] = history(edited);
+        expect(added!.stack).toEqual(edited.draft);
+        expect(before).toEqual(version);
+        expect(edited.shown).toBeUndefined();
+        const isNewest = shown.shown === undefined;
+        expect(edited.forks).toHaveLength(
+          saved.forks.length + (isNewest ? 0 : 1),
+        );
+        for (const fork of saved.forks) {
+          if (isNewest && fork.id === shown.fork) continue;
+          expect(edited.forks).toContainEqual(fork);
+        }
       }),
     );
   });
