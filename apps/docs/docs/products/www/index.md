@@ -7,14 +7,14 @@ sidebar_label: Studio site
 
 `www` is the studio's front page, at
 [shikanime.studio](https://shikanime.studio) and `www.shikanime.studio`. It is
-one page that says what the studio makes and for whom, and leads to its apps.
+one page that says what the studio dreams of and makes, and leads to its apps.
 
 ## What is on it
 
 | Section   | What it says                                              |
 | --------- | --------------------------------------------------------- |
-| Opening   | what you can do with the apps, beside the painted cubes   |
-| Mission   | what the studio does, why, and for whom                   |
+| Opening   | "Let's make life fun again", beside the painted cubes   |
+| Mission   | the studio's dream, what it does for it, and with whom    |
 | Ecosystem | the apps: what each does, for whom, and a link to open it |
 | Contact   | the email address, careers, and the footer                |
 
