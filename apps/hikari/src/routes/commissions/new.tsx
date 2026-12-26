@@ -144,7 +144,7 @@ function NewCommissionPage() {
   return (
     <div className="studio-shell py-8 md:py-12">
       <Link
-        className="text-ink-soft hover:text-ink inline-flex items-center gap-1.5 text-[12.5px] font-medium transition-colors"
+        className="text-secondary hover:text-primary inline-flex items-center gap-1.5 text-[12.5px] font-medium transition-colors"
         to="/"
       >
         <ArrowLeft size={14} />
@@ -156,7 +156,7 @@ function NewCommissionPage() {
         <h1 className="hk-display mt-3 text-[clamp(1.9rem,4vw,2.7rem)]">
           {t("form.title")}
         </h1>
-        <p className="text-ink-soft mt-3 text-[13.5px] leading-relaxed">
+        <p className="text-secondary mt-3 text-[13.5px] leading-relaxed">
           {t("form.intro")}
         </p>
       </header>
@@ -291,7 +291,7 @@ function NewCommissionPage() {
               </fieldset>
             </div>
 
-            <div className="border-hairline mt-8 flex flex-col-reverse gap-2 border-t pt-5 sm:flex-row sm:justify-end">
+            <div className="border-border mt-8 flex flex-col-reverse gap-2 border-t pt-5 sm:flex-row sm:justify-end">
               <Button
                 label={t("form.cancel")}
                 onClick={() => {
@@ -328,7 +328,7 @@ function NewCommissionPage() {
               text={t("form.aside3")}
             />
           </ol>
-          <p className="text-ink-faint border-hairline mt-5 border-t pt-4 text-[11.5px] leading-relaxed">
+          <p className="text-secondary border-border mt-5 border-t pt-4 text-[11.5px] leading-relaxed">
             {t("form.asideNote")}
           </p>
           <Card
@@ -336,8 +336,8 @@ function NewCommissionPage() {
             padding={3}
             variant="muted"
           >
-            <Camera className="text-ink-soft" size={15} />
-            <p className="text-ink-soft text-[11.5px] leading-snug">
+            <Camera className="text-secondary" size={15} />
+            <p className="text-secondary text-[11.5px] leading-snug">
               {t("landing.feature4Body")}
             </p>
           </Card>
@@ -359,14 +359,14 @@ function AsideStep({
   return (
     <li className="flex items-start gap-3">
       <span
-        className="text-ink-soft flex size-8 shrink-0 items-center justify-center rounded-full"
-        style={{ background: "var(--hk-surface-muted)" }}
+        className="text-secondary flex size-8 shrink-0 items-center justify-center"
+        style={{ background: "var(--color-background-muted)" }}
       >
         {icon}
       </span>
       <div>
-        <span className="hk-eyebrow text-ink-faint text-[9.5px]">{index}</span>
-        <p className="text-ink mt-0.5 text-[12.5px] leading-snug">{text}</p>
+        <span className="hk-eyebrow text-secondary text-[9.5px]">{index}</span>
+        <p className="text-primary mt-0.5 text-[12.5px] leading-snug">{text}</p>
       </div>
     </li>
   );

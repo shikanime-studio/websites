@@ -71,7 +71,7 @@ export function CharacterPicker({
         />
         {open && query.trim().length >= 2 ? (
           <div
-            className="border-border bg-body absolute z-40 mt-1 w-full overflow-hidden rounded-xl border shadow-lg"
+            className="border-border-strong bg-body absolute z-40 mt-1 w-full overflow-hidden border"
             role="listbox"
           >
             {results.map((row) => (
@@ -123,7 +123,7 @@ export function CharacterPicker({
           {value.map((entry) => (
             <li key={`${entry.series}-${entry.name}`}>
               <button
-                className="border-border text-secondary hover:border-border hover:text-primary inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] transition-colors"
+                className="border-border text-secondary hover:border-border hover:text-primary inline-flex items-center gap-1.5 border px-2.5 py-1 text-[11.5px] transition-colors"
                 onClick={() => {
                   onChange(value.filter((item) => item !== entry));
                 }}

@@ -12,12 +12,6 @@ const ASTRYX_VARIANT = {
   ghost: "ghost",
 } as const;
 
-const SKIN: Record<Variant, string> = {
-  primary: "",
-  secondary: "hk-btn-outline",
-  ghost: "",
-};
-
 export function SignInButton({
   variant = "primary",
   size = "md",
@@ -36,7 +30,7 @@ export function SignInButton({
 
   return (
     <Button
-      className={`${SKIN[variant]} ${className}`.trim()}
+      className={className}
       clickAction={() => {
         setIsLoading(true);
         return authClient.signIn

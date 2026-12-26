@@ -43,9 +43,10 @@ export const Route = createFileRoute("/s/$token")({
 });
 
 const STAGE_STYLES: Record<string, string> = {
-  done: "bg-[var(--hk-accent)] text-[var(--hk-on-accent)]",
-  current: "bg-[var(--hk-ink)] text-white",
-  upcoming: "bg-[var(--hk-surface-muted)] text-[var(--hk-ink-faint)]",
+  done: "bg-[var(--color-accent)] text-[var(--color-on-accent)]",
+  current: "bg-[var(--studio-sun)] text-black",
+  upcoming:
+    "bg-[var(--color-background-muted)] text-[var(--color-text-secondary)]",
 };
 
 function SharedShootPage() {
@@ -84,7 +85,7 @@ function SharedShootPage() {
       <header className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4">
           <span className="hk-eyebrow">Shooting recap</span>
-          <Link className="text-ink-soft text-[12px] hover:underline" to="/">
+          <Link className="text-secondary text-[12px] hover:underline" to="/">
             hikari.shikanime.studio
           </Link>
         </div>
@@ -93,14 +94,14 @@ function SharedShootPage() {
             <h1 className="hk-display text-[clamp(2rem,5vw,3rem)]">
               {recap.title}
             </h1>
-            <p className="text-ink-soft mt-2 text-[13px]">
+            <p className="text-secondary mt-2 text-[13px]">
               A shoot with {recap.photographerName} · prepared for{" "}
               {recap.clientName}
             </p>
           </div>
           <StatusPill status={recap.status} />
         </div>
-        <div className="text-ink-soft flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px]">
+        <div className="text-secondary flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px]">
           <span className="flex items-center gap-1.5">
             <CalendarIcon size={14} />
             {formatShootingDate(recap.shootingDate, recap.timezone)}
@@ -135,7 +136,7 @@ function SharedShootPage() {
         <Card padding={6}>
           <div className="flex items-center justify-between gap-3">
             <p className="hk-eyebrow">Progress</p>
-            <span className="text-ink-faint text-[11px]">
+            <span className="text-secondary text-[11px]">
               {stages.filter((stage) => stage.state === "done").length} of{" "}
               {stages.length}
             </span>
@@ -145,14 +146,14 @@ function SharedShootPage() {
               <li key={stage.key} className="flex gap-3.5">
                 <div className="flex flex-col items-center">
                   <span
-                    className={`flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${STAGE_STYLES[stage.state]}`}
+                    className={`flex size-6 shrink-0 items-center justify-center text-[11px] font-bold ${STAGE_STYLES[stage.state]}`}
                   >
                     {stage.state === "done" ? <Check size={12} /> : index + 1}
                   </span>
                   {index < stages.length - 1 ? (
                     <span
                       className="my-1 w-px grow"
-                      style={{ background: "var(--hk-hairline, #e7e0d6)" }}
+                      style={{ background: "var(--color-border)" }}
                     />
                   ) : null}
                 </div>
@@ -160,13 +161,13 @@ function SharedShootPage() {
                   <p
                     className={
                       stage.state === "upcoming"
-                        ? "text-ink-faint text-[13px] font-semibold"
-                        : "text-ink text-[13px] font-semibold"
+                        ? "text-secondary text-[13px] font-semibold"
+                        : "text-primary text-[13px] font-semibold"
                     }
                   >
                     {stage.label}
                   </p>
-                  <p className="text-ink-soft mt-0.5 text-[12px] leading-snug">
+                  <p className="text-secondary mt-0.5 text-[12px] leading-snug">
                     {stage.detail}
                   </p>
                 </div>
@@ -178,18 +179,17 @@ function SharedShootPage() {
         <div className="flex flex-col gap-5">
           <Card padding={6}>
             <p className="hk-eyebrow">When and where</p>
-            <p className="text-ink mt-3 flex items-center gap-2 text-[13px] font-medium">
+            <p className="text-primary mt-3 flex items-center gap-2 text-[13px] font-medium">
               <Clock size={14} />
               {formatShootingDate(recap.shootingDate, recap.timezone)}
             </p>
-            <p className="text-ink-soft mt-2 flex items-start gap-2 text-[12.5px]">
+            <p className="text-secondary mt-2 flex items-start gap-2 text-[12.5px]">
               <MapPin className="mt-0.5" size={14} />
               {recap.locationName || "Location to be confirmed"}
             </p>
             {calendarUrl ? (
               <div className="mt-4 flex flex-col gap-2">
                 <Button
-                  className="hk-btn-outline"
                   href={calendarUrl}
                   icon={<CalendarIcon />}
                   label="Add to Google Calendar"
@@ -200,7 +200,6 @@ function SharedShootPage() {
                   width="100%"
                 />
                 <Button
-                  className="hk-btn-outline"
                   href={`/api/share/${recap.shareToken}/calendar`}
                   icon={<CalendarIcon />}
                   label="Download .ics"
@@ -227,12 +226,12 @@ function SharedShootPage() {
                 ))}
               </ul>
             ) : (
-              <p className="text-ink-faint mt-3 flex items-center gap-1.5 text-[11.5px]">
+              <p className="text-secondary mt-3 flex items-center gap-1.5 text-[11.5px]">
                 <Users size={13} /> The call sheet is still empty.
               </p>
             )}
             {recap.characters.length > 0 ? (
-              <p className="text-ink-soft mt-3 text-[11.5px]">
+              <p className="text-secondary mt-3 text-[11.5px]">
                 Shooting{" "}
                 {recap.characters
                   .map((character) =>
@@ -252,22 +251,22 @@ function SharedShootPage() {
         <div className="flex items-end justify-between gap-3">
           <div>
             <p className="hk-eyebrow">Gallery</p>
-            <p className="text-ink-soft mt-1 text-[12.5px]">
+            <p className="text-secondary mt-1 text-[12.5px]">
               Previews appear here as the selection is processed.
             </p>
           </div>
-          <span className="text-ink-faint flex items-center gap-1.5 text-[11.5px]">
+          <span className="text-secondary flex items-center gap-1.5 text-[11.5px]">
             <Images size={13} /> {recap.photos.length} photos
           </span>
         </div>
         {recap.photos.length === 0 ? (
           <Card className="mt-4" padding={8}>
             <div className="flex flex-col items-center gap-2 text-center">
-              <Camera className="text-ink-faint" size={22} />
-              <p className="text-ink text-[13px] font-semibold">
+              <Camera className="text-secondary" size={22} />
+              <p className="text-primary text-[13px] font-semibold">
                 The gallery is still empty
               </p>
-              <p className="text-ink-soft max-w-sm text-[12px]">
+              <p className="text-secondary max-w-sm text-[12px]">
                 Uploads land here automatically and stay private to anyone
                 without this link.
               </p>
@@ -277,7 +276,7 @@ function SharedShootPage() {
           <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             {recap.photos.map((photo) => (
               <a
-                className="group block overflow-hidden rounded-xl"
+                className="group block overflow-hidden"
                 href={`/api/share/${recap.shareToken}/photos/${String(photo.id)}`}
                 key={photo.id}
                 rel="noopener noreferrer"
@@ -295,7 +294,7 @@ function SharedShootPage() {
         )}
       </section>
 
-      <footer className="text-ink-faint mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hk-hairline,#e7e0d6)] pt-5 text-[11.5px]">
+      <footer className="text-secondary mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)] pt-5 text-[11.5px]">
         <span>Shared with a private link. No account needed to read it.</span>
         <span>Hikari · Shikanime Studio</span>
       </footer>
@@ -307,17 +306,17 @@ function PersonRow({ label, email }: { label: string; email: string }) {
   return (
     <li className="flex items-center gap-2.5">
       <span
-        className="text-ink-soft flex size-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
-        style={{ background: "var(--hk-surface-muted)" }}
+        className="text-secondary flex size-7 shrink-0 items-center justify-center text-[10px] font-bold"
+        style={{ background: "var(--color-background-muted)" }}
       >
         {label.slice(0, 1).toUpperCase()}
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="text-ink truncate text-[12.5px] font-medium">
+        <span className="text-primary truncate text-[12.5px] font-medium">
           {label}
         </span>
         {email && label !== email ? (
-          <span className="text-ink-faint truncate text-[11px]">{email}</span>
+          <span className="text-secondary truncate text-[11px]">{email}</span>
         ) : null}
       </span>
     </li>
@@ -327,7 +326,7 @@ function PersonRow({ label, email }: { label: string; email: string }) {
 function StatusPill({ status }: { status: string }) {
   const label = status.charAt(0).toUpperCase() + status.slice(1);
   return (
-    <span className="hk-eyebrow rounded-full border border-[var(--hk-hairline,#e7e0d6)] px-3 py-1.5 text-[10px]">
+    <span className="hk-eyebrow border border-[var(--color-border)] px-3 py-1.5 text-[10px]">
       {label}
     </span>
   );
@@ -543,10 +542,10 @@ function LocationSharingCard({ recap }: { recap: SharedCommissionType }) {
       <div className="flex items-center justify-between gap-3">
         <p className="hk-eyebrow">Location sharing</p>
         {sharing ? (
-          <span className="text-ink-soft flex items-center gap-1.5 text-[11px]">
+          <span className="text-secondary flex items-center gap-1.5 text-[11px]">
             <span
               className="size-1.5 animate-pulse rounded-full"
-              style={{ background: "var(--hk-signal, #e85f17)" }}
+              style={{ background: "var(--color-accent)" }}
             />
             Live
           </span>
@@ -576,10 +575,10 @@ function LocationSharingCard({ recap }: { recap: SharedCommissionType }) {
               variant="ghost"
             />
           ) : null}
-          {error ? <p className="text-ink-faint text-[11px]">{error}</p> : null}
+          {error ? <p className="text-secondary text-[11px]">{error}</p> : null}
         </div>
       ) : user ? null : (
-        <p className="text-ink-soft mt-3 text-[11.5px]">
+        <p className="text-secondary mt-3 text-[11.5px]">
           Crew members can share a live position here on shoot day, after
           joining.
         </p>
@@ -590,15 +589,15 @@ function LocationSharingCard({ recap }: { recap: SharedCommissionType }) {
           {locations.map((item) => (
             <li className="flex items-center gap-2.5" key={item.name}>
               <MapPin size={13} className="text-secondary shrink-0" />
-              <span className="text-ink min-w-0 flex-1 truncate text-[12.5px]">
+              <span className="text-primary min-w-0 flex-1 truncate text-[12.5px]">
                 {item.name}
-                <span className="text-ink-faint">
+                <span className="text-secondary">
                   {" "}
                   · {timeAgo(item.updatedAt)}
                 </span>
               </span>
               <a
-                className="text-ink-soft hover:text-ink text-[11px] underline"
+                className="text-secondary hover:text-primary text-[11px] underline"
                 href={`https://www.google.com/maps?q=${item.lat},${item.lng}`}
                 rel="noopener noreferrer"
                 target="_blank"
@@ -609,7 +608,7 @@ function LocationSharingCard({ recap }: { recap: SharedCommissionType }) {
           ))}
         </ul>
       ) : (
-        <p className="text-ink-faint mt-3 text-[11px]">
+        <p className="text-secondary mt-3 text-[11px]">
           No one is sharing a position yet.
         </p>
       )}

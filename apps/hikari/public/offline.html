@@ -14,8 +14,8 @@
         min-height: 100vh;
         display: grid;
         place-items: center;
-        background: #faf6f0;
-        color: #241c18;
+        background: #f5f5f5;
+        color: #000;
         font:
           15px/1.6 system-ui,
           -apple-system,
@@ -24,8 +24,8 @@
       }
       @media (prefers-color-scheme: dark) {
         body {
-          background: #17130f;
-          color: #f4ede6;
+          background: #1b1b1b;
+          color: #fafafa;
         }
       }
       main {
@@ -36,9 +36,8 @@
         width: 56px;
         height: 56px;
         margin: 0 auto 18px;
-        border-radius: 16px;
-        background: #ff6433;
-        color: #241c18;
+        background: #f5712c;
+        color: #000;
         display: grid;
         place-items: center;
         font-size: 26px;
@@ -46,6 +45,7 @@
       }
       h1 {
         font-size: 19px;
+        font-weight: 800;
         margin: 0 0 8px;
       }
       p {
@@ -53,13 +53,13 @@
         opacity: 0.75;
       }
       button {
-        border: 0;
-        border-radius: 999px;
+        border: 3px solid;
         padding: 10px 22px;
         font: inherit;
         font-weight: 600;
-        background: #ff6433;
-        color: #fff;
+        background: #f5712c;
+        color: #000;
+        border-color: light-dark(#000, #fafafa);
         cursor: pointer;
       }
     </style>

@@ -81,10 +81,10 @@ function RootErrorPanel({ reset }: { reset: () => void }) {
     <div className="studio-shell flex min-h-[70vh] flex-col items-center justify-center py-20 text-center">
       <HikariMark />
       <span
-        className="mt-5 flex size-11 items-center justify-center rounded-full"
+        className="mt-5 flex size-11 items-center justify-center"
         style={{
-          background: "var(--hk-danger-soft)",
-          color: "var(--hk-danger)",
+          background: "var(--color-error-muted)",
+          color: "var(--color-error)",
         }}
       >
         <Alert size={20} />
@@ -92,7 +92,7 @@ function RootErrorPanel({ reset }: { reset: () => void }) {
       <h1 className="hk-display mt-4 text-[clamp(1.7rem,3.2vw,2.3rem)]">
         {t("error.title")}
       </h1>
-      <p className="text-ink-soft mt-3 max-w-sm text-[13.5px]">
+      <p className="text-secondary mt-3 max-w-sm text-[13.5px]">
         {t("error.body")}
       </p>
       <div className="mt-7 flex flex-wrap justify-center gap-2">
