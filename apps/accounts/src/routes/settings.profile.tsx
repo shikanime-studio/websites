@@ -43,13 +43,13 @@ function ProfileSettingsPage() {
       <div className="flex flex-col gap-4">
         <Link
           to="/settings"
-          className="text-secondary hover:text-foreground flex w-fit items-center gap-1.5 text-sm font-medium transition-colors"
+          className="text-secondary hover:text-primary flex w-fit items-center gap-1.5 text-sm font-medium transition-colors"
         >
           <ArrowLeft size={16} aria-hidden />
           Accounts Center
         </Link>
         <div className="flex flex-col gap-2">
-          <h1 className="font-display text-[26px] leading-tight font-semibold">
+          <h1 className="font-display text-[26px] leading-tight font-extrabold">
             Personal details
           </h1>
           <Text size="sm" color="secondary">
@@ -122,7 +122,7 @@ function ProfileSettingsPage() {
 
       <Card padding={0} className="overflow-hidden">
         <div className="flex items-start gap-4 px-5 py-4">
-          <span className="bg-accent-bg/10 text-accent mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full">
+          <span className="bg-accent-muted text-accent mt-0.5 flex size-9 shrink-0 items-center justify-center">
             <Mail size={16} aria-hidden />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">

@@ -28,7 +28,7 @@ export function OneTap({ onError }: OneTapProps) {
             theme: "outline",
             size: "large",
             text: "continue_with",
-            shape: "pill",
+            shape: "rectangular",
           },
         },
       },

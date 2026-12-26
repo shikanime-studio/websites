@@ -22,7 +22,7 @@ export function Navbar() {
       actions={
         user ? (
           <Link
-            className="hover:bg-surface flex items-center gap-2 rounded-full py-1 pr-3 pl-1 transition-colors"
+            className="hover:bg-surface flex items-center gap-2 py-1 pr-3 pl-1 transition-colors"
             to="/settings"
           >
             <Avatar

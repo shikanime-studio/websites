@@ -55,7 +55,7 @@ export function AccountCenterLayout() {
                   Shikanime Studio
                 </span>
               </Link>
-              <h2 className="font-display mt-2 text-[26px] leading-tight font-semibold">
+              <h2 className="font-display mt-2 text-[26px] leading-tight font-extrabold">
                 Accounts Center
               </h2>
               <p className="text-secondary text-sm leading-relaxed">
@@ -64,13 +64,13 @@ export function AccountCenterLayout() {
               </p>
               <a
                 href="https://shikanime.studio"
-                className="text-text-accent w-fit text-sm font-semibold hover:underline"
+                className="text-accent w-fit text-sm font-semibold hover:underline"
               >
                 Learn more
               </a>
             </div>
 
-            <p className="font-display mb-3 text-xl font-semibold lg:hidden">
+            <p className="font-display mb-3 text-xl font-extrabold lg:hidden">
               Accounts Center
             </p>
 
@@ -88,8 +88,8 @@ export function AccountCenterLayout() {
                         aria-current={active ? "page" : undefined}
                         className={
                           active
-                            ? "nav-pill-active flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold lg:w-full"
-                            : "text-foreground hover:bg-surface flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors lg:w-full"
+                            ? "nav-current flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold lg:w-full"
+                            : "text-primary hover:bg-surface flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium transition-colors lg:w-full"
                         }
                       >
                         <item.icon
@@ -106,7 +106,7 @@ export function AccountCenterLayout() {
                   <button
                     type="button"
                     onClick={handleSignOut}
-                    className="text-secondary hover:text-foreground flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-colors lg:w-full"
+                    className="text-secondary hover:text-primary flex items-center gap-3 px-3.5 py-2.5 text-left text-sm font-medium transition-colors lg:w-full"
                   >
                     <LogOut size={18} aria-hidden className="text-secondary" />
                     <span className="whitespace-nowrap">Sign out</span>

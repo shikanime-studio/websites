@@ -30,7 +30,7 @@ import { callRpc } from "../rpc/client";
 
 const PROVIDER_LABELS: Record<string, string> = {
   google: "Google",
-  credential: "Email …word",
+  credential: "Email and password",
 };
 
 const BROWSERS: Array<[RegExp, string]> = [
@@ -131,13 +131,13 @@ function SecuritySettingsPage() {
       <div className="flex flex-col gap-4">
         <Link
           to="/settings"
-          className="text-secondary hover:text-foreground flex w-fit items-center gap-1.5 text-sm font-medium transition-colors"
+          className="text-secondary hover:text-primary flex w-fit items-center gap-1.5 text-sm font-medium transition-colors"
         >
           <ArrowLeft size={16} aria-hidden />
           Accounts Center
         </Link>
         <div className="flex flex-col gap-2">
-          <h1 className="font-display text-[26px] leading-tight font-semibold">
+          <h1 className="font-display text-[26px] leading-tight font-extrabold">
             Password and security
           </h1>
           <Text size="sm" color="secondary">
@@ -149,7 +149,7 @@ function SecuritySettingsPage() {
       <Suspense fallback={<Card className="h-40 animate-pulse" padding={0} />}>
         <Card padding={0} className="overflow-hidden">
           <div className="flex items-start gap-4 px-5 py-5">
-            <span className="bg-accent-bg/10 text-accent mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full">
+            <span className="bg-accent-muted text-accent mt-0.5 flex size-10 shrink-0 items-center justify-center">
               <MonitorSmartphone size={18} aria-hidden />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -211,7 +211,7 @@ function SecuritySettingsPage() {
 
         <Card padding={0} className="overflow-hidden">
           <div className="flex items-start gap-4 px-5 py-5">
-            <span className="bg-accent-bg/10 text-accent mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full">
+            <span className="bg-accent-muted text-accent mt-0.5 flex size-10 shrink-0 items-center justify-center">
               <SquareArrowOutUpRight size={18} aria-hidden />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-3">
@@ -223,7 +223,7 @@ function SecuritySettingsPage() {
               </div>
 
               {authorizedClients.length === 0 ? (
-                <div className="bg-body flex flex-col gap-1 rounded-xl px-4 py-3">
+                <div className="bg-body flex flex-col gap-1 px-4 py-3">
                   <Text size="sm" weight="medium">
                     No apps yet
                   </Text>
@@ -287,7 +287,7 @@ function SecuritySettingsPage() {
 
         <Card padding={0} className="overflow-hidden">
           <div className="flex items-start gap-4 px-5 py-5">
-            <span className="bg-accent-bg/10 text-accent mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full">
+            <span className="bg-accent-muted text-accent mt-0.5 flex size-10 shrink-0 items-center justify-center">
               <KeyRound size={18} aria-hidden />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
