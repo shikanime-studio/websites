@@ -32,6 +32,14 @@ export default Alchemy.Stack(
       }),
     };
 
+    const nishirPostgresBackups = yield* Cloudflare.R2.Bucket(
+      "nishir-postgres-backups",
+      {
+        name: "nishir-postgres-backups",
+        jurisdiction: "eu",
+      },
+    );
+
     return {
       databaseIds: {
         accounts: databases.accounts.databaseId,
@@ -39,6 +47,7 @@ export default Alchemy.Stack(
         reiya: databases.reiya.databaseId,
         transfert: databases.transfert.databaseId,
       },
+      nishirPostgresBackupsBucket: nishirPostgresBackups.bucketName,
     };
   }),
 );
