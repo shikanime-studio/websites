@@ -1,7 +1,7 @@
 {
   "name": "fade",
-  "version": "0.1.0",
-  "description": "Look at the photos that are open in Fade, the photo editor of Shikanime Studio.",
+  "version": "0.2.0",
+  "description": "Look at and edit the photos that are open in Fade, the photo editor of Shikanime Studio.",
   "display_name": "Fade",
   "homepage": "https://fade.shikanime.studio",
   "manifest_version": "0.3",

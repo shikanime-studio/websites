@@ -18,12 +18,26 @@ const whole = (minimum: number, maximum: number, description: string) =>
     description,
   });
 
+const VersionId = Schema.String.annotate({
+  description: "The id of a version, as get_photo gives it",
+});
+
+/**
+ * Fade's edit commands. Their schema is Fade's own, and Fade checks them: see
+ * `commands.json`, which a test in Fade writes and compares.
+ */
+const Commands = Schema.Array(Schema.Unknown).check(
+  Schema.isMinLength(1),
+  Schema.isMaxLength(200),
+);
+
 /** The pixels along the longest side when none are asked for. */
 export const PreviewLongEdge = 1024;
 export const MostPhotos = 100;
 
 export const tools = {
   list_photos: {
+    edits: false,
     title: "List photos",
     description:
       "The photos and other files of the folder that is open in Fade, wherever it is kept, in order, with the one on screen and those that have edits.",
@@ -41,12 +55,14 @@ export const tools = {
     }),
   },
   get_photo: {
+    edits: false,
     title: "Get a photo's edits",
     description:
       "How a photo was taken, its edits as they are now, and its versions and forks, newest version first. The edits are steps in the order they are drawn: overlays, and splits whose branches start from the same picture and are blended again.",
     input: Schema.Struct({ photo: Photo }),
   },
   view_photo: {
+    edits: false,
     title: "Look at a photo",
     description:
       "A preview of a photo with its edits, and how bright its pixels are. Ask for an area to judge sharpness and detail.",
@@ -56,6 +72,12 @@ export const tools = {
         Schema.String.annotate({
           description:
             "The id of a version. The edits as they are now when left out",
+        }),
+      ),
+      commands: Schema.optionalKey(
+        Commands.annotate({
+          description:
+            "Edits to try on it. They are not saved, and the user does not see them",
         }),
       ),
       longEdge: Schema.optionalKey(
@@ -79,15 +101,112 @@ export const tools = {
     }),
   },
   list_modules: {
+    edits: false,
     title: "List settings",
     description:
       "Every setting an edit can have, by module, with its range and default, and the presets.",
     input: Schema.Struct({}),
   },
   show_photo: {
+    edits: false,
     title: "Show a photo",
     description: "Put a photo on the user's screen in Fade.",
     input: Schema.Struct({ photo: Photo }),
+  },
+  edit_photo: {
+    edits: true,
+    title: "Edit a photo",
+    description:
+      'Run commands on a photo as one new version that the user can undo. If one is refused, none is run. Settings of the whole photo go on the overlay "global": { "_tag": "adjust", "layer": "global", "module": "light", "param": "exposure", "value": 0.2 }. To edit a part, add an overlay with an id and a mask, then adjust that id in the same call.',
+    input: Schema.Struct({
+      photo: Photo,
+      base: Schema.optionalKey(
+        Schema.String.annotate({
+          description:
+            "The id of the newest version you know of. Needed once the photo has edits, and refused if the user has edited since",
+        }),
+      ),
+      label: Schema.optionalKey(
+        Schema.String.check(
+          Schema.isMinLength(1),
+          Schema.isMaxLength(80),
+        ).annotate({
+          description: 'What the edit does, in a few words, such as "Warmer"',
+        }),
+      ),
+      commands: Commands,
+    }),
+  },
+  copy_edits: {
+    edits: true,
+    title: "Copy edits to photos",
+    description:
+      "Put the edits of one photo on others, as a new version of each. Their own edits stay in their history.",
+    input: Schema.Struct({
+      from: Photo,
+      to: Schema.Array(Photo).check(
+        Schema.isMinLength(1),
+        Schema.isMaxLength(MostPhotos),
+      ),
+      overlays: Schema.optionalKey(
+        Schema.Boolean.annotate({
+          description:
+            "Also the masked overlays and splits. true when left out",
+        }),
+      ),
+      crop: Schema.optionalKey(
+        Schema.Boolean.annotate({
+          description: "Also the crop. false when left out",
+        }),
+      ),
+      healing: Schema.optionalKey(
+        Schema.Boolean.annotate({
+          description: "Also the healed spots. false when left out",
+        }),
+      ),
+    }),
+  },
+  restore_version: {
+    edits: true,
+    title: "Return to a version",
+    description:
+      "Go back to an earlier version of a photo, by adding a copy of it. What came after it is kept.",
+    input: Schema.Struct({ photo: Photo, version: VersionId }),
+  },
+  fork_photo: {
+    edits: true,
+    title: "Fork a photo's edits",
+    description:
+      "Start a separate line of edits from a version, or switch to a fork that exists. Give one of the two. Edits then go on that fork, and the others stay as they are.",
+    input: Schema.Struct({
+      photo: Photo,
+      version: Schema.optionalKey(VersionId),
+      fork: Schema.optionalKey(
+        Schema.String.annotate({
+          description: "The id of a fork, as get_photo gives it",
+        }),
+      ),
+    }),
+  },
+  export_photos: {
+    edits: true,
+    title: "Export photos",
+    description:
+      "Ask the user, in Fade, to save photos with their edits as files. The user chooses where, or declines. This answers at once and does not say what they chose.",
+    input: Schema.Struct({
+      photos: Schema.Array(Photo).check(
+        Schema.isMinLength(1),
+        Schema.isMaxLength(MostPhotos),
+      ),
+      format: Schema.optionalKey(
+        Schema.Literals(["jpeg", "webp", "png"]).annotate({
+          description: "jpeg when left out",
+        }),
+      ),
+      longEdge: Schema.optionalKey(
+        whole(64, 20_000, "Pixels along the longest side. All when left out"),
+      ),
+    }),
   },
 } as const;
 

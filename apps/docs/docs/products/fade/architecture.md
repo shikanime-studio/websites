@@ -138,6 +138,12 @@ sequenceDiagram
 A tool names a photo by an id that only Fade can read. It says nothing of where
 the photo is kept or drawn, so both can move without changing a tool.
 
+An assistant edits with the same commands as the interface, from
+`edit-commands.ts`. One call is one version, or nothing when a command is
+refused. It names the version that it looked at, and is refused when the user
+made another since. The page, not the program, keeps the rules: it answers
+editing tools only with **Look and edit** chosen, and asks before each export.
+
 ## The server
 
 The server only sends the page and handles signing in. There is no database. The
