@@ -81,6 +81,25 @@ test("every kind of file can be looked at before it is saved", async ({
   await expect(dialog).toHaveCount(0);
 });
 
+test("going back on a phone closes the file, not the transfer", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const dialog = page.getByRole("dialog");
+  await open(page, photo);
+  await expect(dialog.getByText("1 / 5")).toBeVisible();
+  await dialog.getByRole("button", { name: "Next file" }).click();
+  await expect(dialog.getByText("2 / 5")).toBeVisible();
+
+  await page.reload();
+  await expect(dialog.getByText("2 / 5")).toBeVisible();
+
+  await page.goBack();
+  await expect(dialog).toHaveCount(0);
+  await expect(page).toHaveURL(`/t/${SampleId}`);
+  await expect(page.getByText("5 files ready")).toBeVisible();
+});
+
 test("one of several files can be saved under its own name", async ({
   page,
 }) => {

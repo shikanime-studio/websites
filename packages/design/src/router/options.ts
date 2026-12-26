@@ -1,0 +1,43 @@
+/** What the router says about a change of address. */
+export interface AddressChange {
+  readonly fromLocation?: unknown;
+  readonly pathChanged: boolean;
+}
+
+/** Whether to fade from one address to the next. */
+export function movesPage(
+  { fromLocation, pathChanged }: AddressChange,
+  isShownByBrowser: boolean,
+): boolean {
+  return fromLocation !== undefined && pathChanged && !isShownByBrowser;
+}
+
+/**
+ * Going back by a swipe, the browser has already slid the page in. It says so
+ * on the event that also tells the router, which passes nothing of it on.
+ */
+let wasSwiped = false;
+if (typeof window !== "undefined") {
+  window.addEventListener(
+    "popstate",
+    (event) => {
+      wasSwiped = event.hasUAVisualTransition;
+    },
+    { capture: true },
+  );
+}
+
+/** The options every app's router starts from. */
+export const studioRouterOptions = {
+  scrollRestoration: true,
+  defaultPreloadStaleTime: 0,
+  defaultViewTransition: {
+    // Not on the first page, and not for a filter or a tab in the address:
+    // the page would freeze at every letter typed.
+    types: (change: AddressChange): string[] | false => {
+      const isShownByBrowser = wasSwiped;
+      wasSwiped = false;
+      return movesPage(change, isShownByBrowser) ? ["page"] : false;
+    },
+  },
+};

@@ -3,6 +3,7 @@ import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
 import { ToastViewport } from "@astryxdesign/core/Toast";
 import { RegistryProvider } from "@effect/atom-react";
 import { StudioFrame } from "@shikanime-studio/design";
+import { RouterLink } from "@shikanime-studio/design/router";
 import { studioTheme } from "@shikanime-studio/design/theme";
 import {
   createRootRoute,
@@ -14,7 +15,6 @@ import appCss from "../assets/global.css?url";
 import { Footer } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
 import { NotFound } from "../components/NotFound";
-import { RouterLink } from "../components/RouterLink";
 
 export const Route = createRootRoute({
   head: () => ({

@@ -72,6 +72,49 @@ test("the display name can be changed and persists", async ({ page }) => {
   await expect(page.getByLabel("Display name")).toHaveValue(next);
 });
 
+test("a name being typed survives another page and a refresh", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page);
+  await page.goto("/settings/profile");
+  const field = page.getByLabel("Display name");
+  await expect(field).toHaveValue(NAME);
+  await field.fill("Half a na");
+
+  await page.getByRole("link", { name: "Password and security" }).click();
+  await expect(page.getByText("This device")).toBeVisible();
+  await page.goBack();
+  await expect(field).toHaveValue("Half a na");
+  await page.reload();
+  await expect(field).toHaveValue("Half a na");
+
+  // Saved, the header has it too.
+  await field.fill("A whole name");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Saved")).toBeVisible();
+  await expect(field).toHaveValue("A whole name");
+  await expect(
+    page.getByRole("banner").getByRole("img", { name: "A whole name" }),
+  ).toBeVisible();
+});
+
+test("signing in starts without loading the app again", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.evaluate(() => {
+    Object.assign(window, { isSame: true });
+  });
+  await page.getByRole("link", { name: "Continue" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { isSame?: boolean }).isSame,
+    ),
+  ).toBe(true);
+});
+
 test("the security page lists the current device", async ({ page }) => {
   await signIn(page);
   await page.goto("/settings/security");

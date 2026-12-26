@@ -173,9 +173,6 @@ catalogs:
     clsx:
       specifier: ^2.1.1
       version: 2.1.1
-    daisyui:
-      specifier: ^5.7.27
-      version: 5.7.27
     drizzle-orm:
       specifier: ^0.45.2
       version: 0.45.2
@@ -509,6 +506,9 @@ importers:
       eslint-plugin-react-refresh:
         specifier: catalog:lint
         version: 0.5.6(eslint@9.39.5(jiti@2.7.0))
+      fast-check:
+        specifier: catalog:test
+        version: 5.0.1
       jsdom:
         specifier: catalog:test
         version: 30.1.3(@noble/hashes@2.4.0)
@@ -1619,6 +1619,9 @@ importers:
       '@astryxdesign/cli':
         specifier: 'catalog:'
         version: 0.5.2(@astryxdesign/core@0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@astryxdesign/theme-neutral@0.5.2(@astryxdesign/core@0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8))(@babel/preset-env@7.29.7(@babel/core@7.29.7))(gpt-tokenizer@3.4.0)
+      '@tanstack/react-router':
+        specifier: catalog:runtime
+        version: 1.170.41(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@types/node':
         specifier: catalog:types
         version: 22.20.1
@@ -7911,9 +7914,6 @@ packages:
 
   dagre-d3-es@7.0.14:
     resolution: {integrity: sha512-P4rFMVq9ESWqmOgK+dlXvOtLwYg0i7u0HBGJER0LZDJT2VHIPAMZ/riPxqJceWMStH5+E61QxFra9kIS3AqdMg==}
-
-  daisyui@5.7.27:
-    resolution: {integrity: sha512-Je10yYK7UFJYyLSQrIxhFmpwX+86gXdNTnfNkA1jlev7j9oz3QrqioEQ6/0JYOvYPs5NYH4aaJ+X35/N80G/xg==}
 
   damerau-levenshtein@1.0.8:
     resolution: {integrity: sha512-sdQSFB7+llfUcQHUQO3+B8ERRj0Oa4w9POWMI/puGtuf7gFywGmkaLCElnudfTiKZV+NvHqL0ifzdrI8Ro7ESA==}
@@ -20550,8 +20550,6 @@ snapshots:
     dependencies:
       d3: 7.9.0
       lodash-es: 4.18.1
-
-  daisyui@5.7.27: {}
 
   damerau-levenshtein@1.0.8: {}
 

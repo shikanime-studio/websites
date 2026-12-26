@@ -1,8 +1,10 @@
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { Button } from "@astryxdesign/core/Button";
 import { useTranslator } from "@astryxdesign/core/i18n";
+import { LinkProvider } from "@astryxdesign/core/Link";
 import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
 import { RegistryProvider } from "@effect/atom-react";
+import { RouterLink } from "@shikanime-studio/design/router";
 import { studioTheme } from "@shikanime-studio/design/theme";
 import {
   createRootRoute,
@@ -113,14 +115,16 @@ function RootComponent() {
   return (
     <RegistryProvider>
       <AstryxTheme mode="system" theme={studioTheme}>
-        <I18nProvider>
-          <div className="flex min-h-dvh flex-col">
-            <Navbar />
-            <main className="flex grow flex-col">
-              <Outlet />
-            </main>
-          </div>
-        </I18nProvider>
+        <LinkProvider component={RouterLink}>
+          <I18nProvider>
+            <div className="flex min-h-dvh flex-col">
+              <Navbar />
+              <main className="flex grow flex-col">
+                <Outlet />
+              </main>
+            </div>
+          </I18nProvider>
+        </LinkProvider>
       </AstryxTheme>
     </RegistryProvider>
   );

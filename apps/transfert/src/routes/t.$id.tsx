@@ -1,5 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
+import { useWindowInAddress } from "@shikanime-studio/design/router";
 import {
   formatBytes,
   PreviewGallery,
@@ -12,6 +13,8 @@ import { client } from "../lib/api-client";
 import { TRANSFER_TTL_DAYS } from "../lib/transfert";
 
 export const Route = createFileRoute("/t/$id")({
+  validateSearch: (search: { open?: unknown }): { open?: string } =>
+    search.open === undefined ? {} : { open: String(search.open) },
   component: DownloadPage,
 });
 
@@ -27,7 +30,11 @@ function DownloadPage() {
     files: ReadonlyArray<MetaFile>;
     live: boolean;
   } | null>(null);
-  const [lightbox, setLightbox] = useState<number | null>(null);
+  const [opened, open] = useWindowInAddress("open");
+  const lightbox = opened === null ? null : Number(opened) - 1;
+  const setLightbox = (index: number | null) => {
+    open(index === null ? null : String(index + 1));
+  };
 
   useEffect(() => {
     client

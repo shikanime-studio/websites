@@ -3,7 +3,7 @@ import type { CardList } from "../rpc/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { Carousel } from "@astryxdesign/core/Carousel";
 import { Spinner } from "@astryxdesign/core/Spinner";
-import { RegistryProvider } from "@effect/atom-react";
+import { RouterLink } from "@shikanime-studio/design/router";
 import * as stylex from "@stylexjs/stylex";
 import { Image } from "@unpic/react";
 
@@ -53,13 +53,13 @@ export function ExploreSectionExpend({
   children: ReactNode;
 }) {
   return (
-    <a
+    <RouterLink
       href={href}
       className="flex items-center gap-1 text-sm font-semibold text-primary transition-colors hover:text-secondary"
     >
       {children}
       <ArrowRight className="h-3 w-3" />
-    </a>
+    </RouterLink>
   );
 }
 
@@ -103,12 +103,10 @@ function ExploreFeaturedContent() {
 
 export function ExploreFeatured({ className, children }: ExploreSectionProps) {
   return (
-    <RegistryProvider>
-      <ExploreSection className={className ?? ""}>
-        {children}
-        <ExploreFeaturedContent />
-      </ExploreSection>
-    </RegistryProvider>
+    <ExploreSection className={className ?? ""}>
+      {children}
+      <ExploreFeaturedContent />
+    </ExploreSection>
   );
 }
 
@@ -132,12 +130,10 @@ function ExploreArtistsContent() {
 
 export function ExploreArtists({ className, children }: ExploreSectionProps) {
   return (
-    <RegistryProvider>
-      <ExploreSection className={className ?? ""}>
-        {children}
-        <ExploreArtistsContent />
-      </ExploreSection>
-    </RegistryProvider>
+    <ExploreSection className={className ?? ""}>
+      {children}
+      <ExploreArtistsContent />
+    </ExploreSection>
   );
 }
 
@@ -164,12 +160,10 @@ export function ExploreCharacters({
   children,
 }: ExploreSectionProps) {
   return (
-    <RegistryProvider>
-      <ExploreSection className={className ?? ""}>
-        {children}
-        <ExploreCharactersContent />
-      </ExploreSection>
-    </RegistryProvider>
+    <ExploreSection className={className ?? ""}>
+      {children}
+      <ExploreCharactersContent />
+    </ExploreSection>
   );
 }
 
@@ -211,7 +205,7 @@ function ExploreConventionsContent() {
               const image = event.images[0];
 
               return (
-                <a
+                <RouterLink
                   href={event.href}
                   className="group flex cursor-pointer flex-col gap-1"
                   key={event.id}
@@ -242,7 +236,7 @@ function ExploreConventionsContent() {
                   <div className="text-xs font-semibold text-primary">
                     {event.artist.name}
                   </div>
-                </a>
+                </RouterLink>
               );
             })}
           </div>
@@ -258,11 +252,7 @@ function ExploreConventionsContent() {
 }
 
 export function ExploreConventions() {
-  return (
-    <RegistryProvider>
-      <ExploreConventionsContent />
-    </RegistryProvider>
-  );
+  return <ExploreConventionsContent />;
 }
 
 function ExploreShowcaseContent() {
@@ -308,9 +298,5 @@ function ExploreShowcaseContent() {
 }
 
 export function ExploreShowcase() {
-  return (
-    <RegistryProvider>
-      <ExploreShowcaseContent />
-    </RegistryProvider>
-  );
+  return <ExploreShowcaseContent />;
 }

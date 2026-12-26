@@ -1,7 +1,9 @@
+import { LinkProvider } from "@astryxdesign/core/Link";
 import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
 import { ToastViewport } from "@astryxdesign/core/Toast";
 import { RegistryProvider } from "@effect/atom-react";
 import { StudioFooter } from "@shikanime-studio/design";
+import { RouterLink } from "@shikanime-studio/design/router";
 import { studioTheme } from "@shikanime-studio/design/theme";
 import {
   createRootRoute,
@@ -66,14 +68,16 @@ function RootComponent() {
   return (
     <RegistryProvider>
       <AstryxTheme theme={studioTheme} mode="system">
-        <ToastViewport position="bottomEnd" maxVisible={4} />
-        <div className="flex min-h-screen flex-col">
-          <Navbar />
-          <main className="grow">
-            <Outlet />
-          </main>
-          <StudioFooter current="Accounts" />
-        </div>
+        <LinkProvider component={RouterLink}>
+          <ToastViewport position="bottomEnd" maxVisible={4} />
+          <div className="flex min-h-screen flex-col">
+            <Navbar />
+            <main className="grow">
+              <Outlet />
+            </main>
+            <StudioFooter current="Accounts" />
+          </div>
+        </LinkProvider>
       </AstryxTheme>
     </RegistryProvider>
   );

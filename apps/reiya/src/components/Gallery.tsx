@@ -2,9 +2,10 @@ import type * as AsyncResultType from "effect/reactivity/AsyncResult";
 import type { Atom } from "effect/reactivity/Atom";
 import type { ReactNode } from "react";
 import type { Card as CardData, CardList } from "../rpc/contract";
+import { useWindowInAddress } from "@shikanime-studio/design/router";
 import { Image } from "@unpic/react";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
-import { Activity, useState } from "react";
+import { Activity } from "react";
 import { useCardResult } from "../hooks/useCardResult";
 import {
   Card,
@@ -107,7 +108,8 @@ export function GalleryContent({
 }: GalleryContentProps) {
   const result = useCardResult(atom, "Failed to load gallery");
   const items = getOrElse(result, () => []);
-  const [selectedCard, setSelectedCard] = useState<CardData | null>(null);
+  const [opened, open] = useWindowInAddress("open");
+  const selectedCard = items.find((item) => item.href === opened);
 
   return (
     <>
@@ -122,14 +124,16 @@ export function GalleryContent({
         <GalleryItems
           items={items}
           variant={variant}
-          onSelect={setSelectedCard}
+          onSelect={(item) => {
+            open(item.href);
+          }}
         />
       </Activity>
       {selectedCard && (
         <CardModal
           card={selectedCard}
           onClose={() => {
-            setSelectedCard(null);
+            open(null);
           }}
         />
       )}
@@ -142,7 +146,8 @@ export function ShowcaseGalleryContent({
 }: Omit<GalleryContentProps, "variant">) {
   const result = useCardResult(atom, "Failed to load gallery");
   const items = getOrElse(result, () => []);
-  const [selectedCard, setSelectedCard] = useState<CardData | null>(null);
+  const [opened, open] = useWindowInAddress("open");
+  const selectedCard = items.find((item) => item.href === opened);
 
   return (
     <>
@@ -162,7 +167,7 @@ export function ShowcaseGalleryContent({
                   title={item.title}
                   href={item.href}
                   onClick={() => {
-                    setSelectedCard(item);
+                    open(item.href);
                   }}
                   images={item.images.map((img, i) => (
                     <Image
@@ -179,7 +184,7 @@ export function ShowcaseGalleryContent({
                 <CardInfo
                   {...item}
                   onClick={() => {
-                    setSelectedCard(item);
+                    open(item.href);
                   }}
                 />
               </Card>
@@ -198,7 +203,7 @@ export function ShowcaseGalleryContent({
         <CardModal
           card={selectedCard}
           onClose={() => {
-            setSelectedCard(null);
+            open(null);
           }}
         />
       )}
