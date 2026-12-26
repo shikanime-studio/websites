@@ -60,7 +60,6 @@ function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
           : `${plugin.label}: ${layer.name}`
       }
       icon={SlidersHorizontal}
-      className="mt-8"
       isOpen={!collapsedModules.includes(plugin.id)}
       onOpenChange={(isOpen) =>
         setSetting({

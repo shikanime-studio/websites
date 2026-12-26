@@ -58,7 +58,7 @@ function ToolBarStatus() {
   const { files, selectedIndex } = useGallery();
 
   return (
-    <span className="text-sm tabular-nums opacity-70">
+    <span className="text-secondary font-mono text-xs tabular-nums">
       {files.length > 0 ? `${selectedIndex + 1} / ${files.length}` : ""}
     </span>
   );

@@ -49,7 +49,6 @@ export function CopySection() {
       title="Copy to other photos"
       id="sidebarSectionCollapsedCopy"
       icon={ClipboardCopy}
-      className="mt-8"
     >
       <div className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-2">

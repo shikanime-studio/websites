@@ -44,7 +44,7 @@ function GalleryContainer() {
   });
 
   return (
-    <div className="bg-body text-secondary selection:bg-warning selection:text-on-warning flex h-screen flex-col">
+    <div className="bg-body text-secondary flex h-screen flex-col">
       <ToolBar />
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <MainViewer />
