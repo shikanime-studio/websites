@@ -21,8 +21,8 @@ import { findPlugin } from "./plugins";
  * A photo has a graph of overlays, called its stack from when it could not
  * split. The first one covers the whole image and holds the global,
  * Lightroom-style settings; the others can be masked. Every version keeps a
- * whole stack and points at the one it came from, so any of them can be
- * restored or forked, and none is ever rewritten.
+ * whole stack and points at the one it came from, so any of them can be shown
+ * or forked, and none is ever rewritten.
  */
 
 /** Who made a version, when it was not the person at the screen. */
@@ -51,13 +51,16 @@ export const PhotoEditsSchema = Schema.Struct({
   versions: Schema.Array(VersionSchema).check(Schema.isMinLength(1)),
   forks: Schema.Array(ForkSchema).check(Schema.isMinLength(1)),
   fork: Schema.String,
+  /** The version the draft is of, when that is not the fork's newest. */
+  shown: Schema.optionalKey(Schema.String),
   draft: GraphSchema,
 }).check(
-  Schema.makeFilter(({ versions, forks, fork }) => {
+  Schema.makeFilter(({ versions, forks, fork, shown }) => {
     const ids = new Set(versions.map(({ id }) => id));
     return (
       (forks.some(({ id }) => id === fork) &&
         forks.every(({ head }) => ids.has(head)) &&
+        (shown === undefined || ids.has(shown)) &&
         versions.every(({ parent }) => parent === null || ids.has(parent))) ||
       "The history refers to something it does not contain"
     );
@@ -119,14 +122,15 @@ const find = <A extends { id: string }>(items: readonly A[], id: string): A => {
 
 export const currentFork = (edits: PhotoEdits) => find(edits.forks, edits.fork);
 
-const headOf = (edits: PhotoEdits): Version =>
-  find(edits.versions, currentFork(edits).head);
+/** The version that is on screen, and that the next one comes from. */
+export const shownVersion = (edits: PhotoEdits): Version =>
+  find(edits.versions, edits.shown ?? currentFork(edits).head);
 
-/** The current fork's versions, newest first. */
-export function history(edits: PhotoEdits): Version[] {
+/** A fork's versions, newest first. The current one unless it says. */
+export function history(edits: PhotoEdits, fork = edits.fork): Version[] {
   const byId = new Map(edits.versions.map((version) => [version.id, version]));
   const result: Version[] = [];
-  let version = byId.get(currentFork(edits).head);
+  let version = byId.get(find(edits.forks, fork).head);
   while (version) {
     result.push(version);
     version = version.parent ? byId.get(version.parent) : undefined;
@@ -208,13 +212,37 @@ export function describeChange(before: Graph, after: Graph): string {
   return same(outlineOf(before), outlineOf(after)) ? "No change" : "Move steps";
 }
 
+/** The same edits, with this version of this fork on screen. */
+function open(edits: PhotoEdits, fork: string, versionId?: string): PhotoEdits {
+  const { shown: _, ...others } = edits;
+  const { head } = find(edits.forks, fork);
+  const id = versionId ?? head;
+  return {
+    ...others,
+    ...(id !== head && { shown: id }),
+    fork,
+    draft: find(edits.versions, id).stack,
+  };
+}
+
+const withFork = (edits: PhotoEdits, head: string, stamp: Stamp) => {
+  const fork = { id: stamp.id(), name: `Fork ${edits.forks.length}`, head };
+  return open({ ...edits, forks: [...edits.forks, fork] }, fork.id);
+};
+
+/**
+ * Add a version after the one that is shown. If others follow that one, they
+ * stay as they are, and this one starts a fork.
+ */
 function append(
-  edits: PhotoEdits,
+  before: PhotoEdits,
   stack: Graph,
   label: string,
   stamp: Stamp,
   author?: Author,
 ): PhotoEdits {
+  const edits =
+    before.shown === undefined ? before : withFork(before, before.shown, stamp);
   const version: Version = {
     id: stamp.id(),
     parent: currentFork(edits).head,
@@ -233,9 +261,12 @@ function append(
   };
 }
 
+const isSaved = (edits: PhotoEdits): boolean =>
+  same(shownVersion(edits).stack, edits.draft);
+
 /** Turn the draft into a version; the same value back when nothing changed. */
 export function commit(edits: PhotoEdits, stamp: Stamp): PhotoEdits {
-  const { stack } = headOf(edits);
+  const { stack } = shownVersion(edits);
   if (same(stack, edits.draft)) return edits;
   return append(edits, edits.draft, describeChange(stack, edits.draft), stamp);
 }
@@ -252,19 +283,19 @@ export function replaceDraft(
   return append(commit(edits, stamp), stack, label, stamp, author);
 }
 
-const RestoreLabel = /^Restore "(.*)"$/;
-
-/** Return to a version by adding a copy of it, so what followed is kept. */
-export function restore(
+/** Show a version of any fork. The others stay, and none is added. */
+export function showVersion(
   edits: PhotoEdits,
   versionId: string,
   stamp: Stamp,
 ): PhotoEdits {
+  if (shownVersion(edits).id === versionId && isSaved(edits)) return edits;
   const saved = commit(edits, stamp);
-  const { stack, label } = find(saved.versions, versionId);
-  if (same(stack, saved.draft)) return saved;
-  const from = label.replace(RestoreLabel, "$1");
-  return append(saved, stack, `Restore "${from}"`, stamp);
+  const leadsTo = (fork: string) =>
+    history(saved, fork).some(({ id }) => id === versionId);
+  // Every version is on the way to the newest one of some fork.
+  const fork = [saved.fork, ...saved.forks.map(({ id }) => id)].find(leadsTo);
+  return open(saved, fork ?? saved.fork, versionId);
 }
 
 /** Start a separate line of edits from a version, and switch to it. */
@@ -274,14 +305,7 @@ export function forkFrom(
   stamp: Stamp,
 ): PhotoEdits {
   const saved = commit(edits, stamp);
-  const { id: head, stack } = find(saved.versions, versionId);
-  const fork = { id: stamp.id(), name: `Fork ${saved.forks.length}`, head };
-  return {
-    ...saved,
-    forks: [...saved.forks, fork],
-    fork: fork.id,
-    draft: stack,
-  };
+  return withFork(saved, find(saved.versions, versionId).id, stamp);
 }
 
 export function switchFork(
@@ -289,13 +313,7 @@ export function switchFork(
   forkId: string,
   stamp: Stamp,
 ): PhotoEdits {
-  const saved = commit(edits, stamp);
-  const { head } = find(saved.forks, forkId);
-  return {
-    ...saved,
-    fork: forkId,
-    draft: find(saved.versions, head).stack,
-  };
+  return open(commit(edits, stamp), forkId);
 }
 
 const updateStep = (

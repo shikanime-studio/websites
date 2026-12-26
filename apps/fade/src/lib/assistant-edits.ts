@@ -6,7 +6,7 @@ import type { Graph } from "./edit-graph";
 import type { Author, PhotoEdits } from "./edits";
 import type { EditsStore } from "./edits-store";
 import type { FileItem } from "./fs";
-import { Effect, Equal, Result, Schema } from "effect";
+import { Effect, Result, Schema } from "effect";
 import { askToExportAtom } from "./assistant-export-atoms";
 import { cannot, editsOf, fileOf, isEdited, photoOf } from "./assistant-photos";
 import { changeEdits } from "./change-edits";
@@ -15,8 +15,7 @@ import { DraftCommandSchema, run, runAll } from "./edit-commands";
 import {
   createEdits,
   currentFork,
-  history,
-  replaceDraft,
+  shownVersion,
   systemStamp,
 } from "./edits";
 
@@ -90,9 +89,9 @@ export function staleness(
 ): string | null {
   if (!isEdited(edits)) return null;
   if (base === undefined) {
-    return "This photo has edits. Look at them with get_photo, and give the id of the newest version as base.";
+    return "This photo has edits. Look at them with get_photo, and give the id of the version that is shown as base.";
   }
-  return base === currentFork(edits).head
+  return base === shownVersion(edits).id
     ? null
     : "The photo was edited since that version. Look at it again with get_photo.";
 }
@@ -113,13 +112,13 @@ const change = Effect.fnUntraced(function* (
   );
 });
 
-/** What to go on from: the newest version, and the fork it is on. */
+/** What to go on from: the version that is shown, and the fork it is on. */
 const stateOf = (photo: string, edits: PhotoEdits) => {
-  const [newest] = history(edits);
+  const { id: version, label } = shownVersion(edits);
   const { id, name } = currentFork(edits);
   return {
     photo,
-    version: newest && { id: newest.id, label: newest.label },
+    version: { id: version, label },
     fork: { id, name },
   };
 };
@@ -174,34 +173,17 @@ export const editingAnswers: EditingAnswers = {
     return { value: { photos } };
   }),
 
-  restore_version: Effect.fnUntraced(function* (
-    { photo, version },
-    registry,
-    by,
-  ) {
+  restore_version: Effect.fnUntraced(function* ({ photo, version }, registry) {
     const { item } = yield* photoOf(registry, photo);
-    const edits = yield* change(registry, item, (before) => {
-      const wanted = before.versions.find(({ id }) => id === version);
-      if (!wanted) {
-        return Result.fail(
+    const edits = yield* change(registry, item, (before) =>
+      run(before, { _tag: "showVersion", version }, systemStamp).pipe(
+        Result.mapError(() =>
           cannot(
             `This photo has no version ${version}. Use an id from get_photo.`,
           ),
-        );
-      }
-      const label = `Restore "${wanted.label}"`;
-      return Result.succeed(
-        Equal.equals(wanted.stack, before.draft)
-          ? before
-          : replaceDraft(
-              before,
-              wanted.stack,
-              label,
-              systemStamp,
-              authorOf(by),
-            ),
-      );
-    });
+        ),
+      ),
+    );
     return { value: stateOf(photo, edits) };
   }),
 

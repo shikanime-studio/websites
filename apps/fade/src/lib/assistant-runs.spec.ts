@@ -8,7 +8,7 @@ import {
   globalLayer,
   history,
   replaceDraft,
-  restore,
+  showVersion,
 } from "./edits";
 
 const claude: Author = { kind: "assistant", name: "Claude" };
@@ -60,7 +60,7 @@ describe("latestRun", () => {
         const edits = editedBy(names, stamp);
         const run = latestRun(edits);
         fc.pre(run !== null);
-        const undone = restore(edits, run!.before.id, stamp);
+        const undone = showVersion(edits, run!.before.id, stamp);
         expect(Equal.equals(undone.draft, run!.before.stack)).toBe(true);
         const after = goesOn
           ? { ...undone, draft: [{ ...globalLayer, visible: false }] }

@@ -2,7 +2,7 @@ import type { Result } from "effect";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { PhotoEdits } from "./edits";
 import { Effect, Option, Semaphore } from "effect";
-import { createEdits, currentFork, systemStamp } from "./edits";
+import { createEdits, shownVersion, systemStamp } from "./edits";
 import { activeEditsAtom } from "./edits-atoms";
 import { EditsStore, photoKey } from "./edits-store";
 import { editsSavedAtom } from "./ui-atoms";
@@ -49,10 +49,11 @@ export const changeEdits = <E>(
     yield* store.save(key, edits);
     registry.update(editsSavedAtom, (count) => count + 1);
     // It may have been opened before this was saved, and not have it.
-    const { head } = currentFork(edits);
+    const { id } = shownVersion(edits);
     const active = activeHere();
     const hasIt =
       active?.edits.fork === edits.fork &&
-      active.edits.versions.some(({ id }) => id === head);
+      active.edits.shown === edits.shown &&
+      active.edits.versions.some((version) => version.id === id);
     return active && !hasIt ? ((yield* changeOnScreen) ?? edits) : edits;
   }).pipe(Semaphore.withPermit(oneAtATime));

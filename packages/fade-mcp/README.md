@@ -27,7 +27,7 @@ saved, so the assistant sees what it is about to do.
 | ----------------- | ------------------------------------------------------- |
 | `edit_photo`      | a list of edits as one version, or none if one is wrong |
 | `copy_edits`      | gives other photos the edits of one                     |
-| `restore_version` | goes back to a version, and keeps those after it        |
+| `restore_version` | shows a version, and keeps those after it               |
 | `fork_photo`      | starts another line of versions, or changes to one      |
 | `export_photos`   | asks the user to save photos as files                   |
 

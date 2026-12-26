@@ -58,7 +58,7 @@ export const tools = {
     edits: false,
     title: "Get a photo's edits",
     description:
-      "How a photo was taken, its edits as they are now, and its versions and forks, newest version first. The edits are steps in the order they are drawn: overlays, and splits whose branches start from the same picture and are blended again.",
+      "How a photo was taken, its edits as they are now, and its versions and forks, newest version first. `isShown` marks the version that is on screen and that edits go on from. The edits are steps in the order they are drawn: overlays, and splits whose branches start from the same picture and are blended again.",
     input: Schema.Struct({ photo: Photo }),
   },
   view_photo: {
@@ -123,7 +123,7 @@ export const tools = {
       base: Schema.optionalKey(
         Schema.String.annotate({
           description:
-            "The id of the newest version you know of. Needed once the photo has edits, and refused if the user has edited since",
+            "The id of the version that get_photo marks as shown. Needed once the photo has edits, and refused if the user has edited since",
         }),
       ),
       label: Schema.optionalKey(
@@ -168,9 +168,9 @@ export const tools = {
   },
   restore_version: {
     edits: true,
-    title: "Return to a version",
+    title: "Show a version",
     description:
-      "Go back to an earlier version of a photo, by adding a copy of it. What came after it is kept.",
+      "Show an earlier version of a photo, without adding one. Newer versions stay, and the next edit starts a fork from this one.",
     input: Schema.Struct({ photo: Photo, version: VersionId }),
   },
   fork_photo: {
