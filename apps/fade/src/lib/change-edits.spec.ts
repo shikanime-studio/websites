@@ -14,6 +14,7 @@ import {
 } from "./edits";
 import { activeEditsAtom } from "./edits-atoms";
 import { EditsStore, photoKey } from "./edits-store";
+import { editsSavedAtom } from "./ui-atoms";
 
 const file = new File(["a"], "a.jpg", { lastModified: 1 });
 const key = photoKey(file);
@@ -74,6 +75,9 @@ describe("changeEdits", () => {
         const active = registry.get(activeEditsAtom)?.edits;
         const edits = when === "never" ? state.stored : active!;
         expect(edits).toEqual(answered);
+        // On screen, the session is the one that saves it, and says so.
+        const isStoredHere = when === "saving" || when === "never";
+        expect(registry.get(editsSavedAtom)).toBe(isStoredHere ? 1 : 0);
         expect(history(edits)).toHaveLength(name === "edit" ? 2 : 1);
         expect(edits.forks).toHaveLength(name === "fork" ? 2 : 1);
       }),
@@ -118,5 +122,6 @@ describe("changeEdits", () => {
       Effect.runPromise,
     );
     expect(state.stored).toBeUndefined();
+    expect(registry.get(editsSavedAtom)).toBe(0);
   });
 });

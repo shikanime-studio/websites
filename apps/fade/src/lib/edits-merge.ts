@@ -30,7 +30,8 @@ function pathTo(versions: Versions, id: string): Version[] {
   while (version && !seen.has(version.id)) {
     seen.add(version.id);
     path.push(version);
-    version = version.parent === null ? undefined : versions.get(version.parent);
+    version =
+      version.parent === null ? undefined : versions.get(version.parent);
   }
   return path.reverse();
 }
@@ -94,7 +95,7 @@ function settleForks(versions: Versions, forks: readonly Fork[]): Fork[] {
 }
 
 /** Someone who only looked at a photo has nothing to add to its history. */
-const isUntouched = ({ versions, forks }: PhotoEdits): boolean =>
+export const isUntouched = ({ versions, forks }: PhotoEdits): boolean =>
   versions.length === 1 && forks.length === 1;
 
 const open = (edits: PhotoEdits, fork: Fork): PhotoEdits => ({

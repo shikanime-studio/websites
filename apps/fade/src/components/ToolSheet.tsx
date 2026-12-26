@@ -5,6 +5,7 @@ import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Suspense } from "react";
 import { useGallery } from "../hooks/useGallery";
 import { AloneContext } from "../lib/alone-context";
+import { isDriveConnectedAtom } from "../lib/drive-atoms";
 import { activeEditsAtom, selectedLayerAtom } from "../lib/edits-atoms";
 import { frameToolAtom, shownToolAtom } from "../lib/workspace-atoms";
 import { hasSteps, WorkspaceLabels } from "../lib/workspaces";
@@ -16,11 +17,12 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
   const { selectedFile } = useGallery();
   const isLoading = useAtomValue(activeEditsAtom) === null;
   const hasLayer = useAtomValue(selectedLayerAtom) !== null;
+  const hasDrive = useAtomValue(isDriveConnectedAtom);
   const [taken, take] = useAtom(shownToolAtom);
   const holdFrameTool = useAtomSet(frameToolAtom);
   if (!selectedFile) return null;
 
-  const tools = toolsOf(workspace, selectedFile, hasLayer);
+  const tools = toolsOf(workspace, selectedFile, { hasLayer, hasDrive });
   const wanted = taken[workspace] ?? firstToolOf(workspace).id;
   const tool = tools.find(({ id }) => id === wanted) ?? tools[0]!;
 

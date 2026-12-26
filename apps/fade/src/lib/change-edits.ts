@@ -5,6 +5,7 @@ import { Effect, Option, Semaphore } from "effect";
 import { createEdits, currentFork, systemStamp } from "./edits";
 import { activeEditsAtom } from "./edits-atoms";
 import { EditsStore, photoKey } from "./edits-store";
+import { editsSavedAtom } from "./ui-atoms";
 
 /** Two changes of a stored photo at once would each lose the other. */
 const oneAtATime = Semaphore.makeUnsafe(1);
@@ -46,6 +47,7 @@ export const changeEdits = <E>(
     const edits = yield* Effect.fromResult(change(before));
     if (edits === before) return edits;
     yield* store.save(key, edits);
+    registry.update(editsSavedAtom, (count) => count + 1);
     // It may have been opened before this was saved, and not have it.
     const { head } = currentFork(edits);
     const active = activeHere();

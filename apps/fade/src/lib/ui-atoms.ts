@@ -4,7 +4,13 @@ import type { Theme } from "./settings";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
 import { Effect, Schema } from "effect";
 import { isSuccess } from "effect/reactivity/AsyncResult";
-import { keepAlive, kvs, make, runtime, writable } from "effect/reactivity/Atom";
+import {
+  keepAlive,
+  kvs,
+  make,
+  runtime,
+  writable,
+} from "effect/reactivity/Atom";
 import { loadFolder, saveFolder } from "./folder-store";
 
 /** Persisted light/dark preference. */
@@ -52,6 +58,9 @@ export const selectedNameAtom = keepAlive(
     defaultValue: () => null,
   }),
 );
+
+/** How often edits were saved on this page, for who waits for the next. */
+export const editsSavedAtom = keepAlive(make(0));
 
 /** Initialised Mixpanel instance. */
 export const mixpanelInstanceAtom = make<Mixpanel | undefined>(undefined);

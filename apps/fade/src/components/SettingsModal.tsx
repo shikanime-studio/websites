@@ -21,6 +21,7 @@ import {
   studioSessionAtom,
 } from "../lib/studio";
 import { AssistantSettings } from "./AssistantSettings";
+import { DriveSettings } from "./DriveSettings";
 
 interface SettingsModalProps {
   open: boolean;
@@ -100,6 +101,10 @@ function SettingsModalContent({ open: isOpen, onClose }: SettingsModalProps) {
               </div>
             </div>
             <h3 className="studio-label border-border mt-6 mb-3 border-b pb-2">
+              Drive
+            </h3>
+            <DriveSettings />
+            <h3 className="studio-label border-border mt-6 mb-3 border-b pb-2">
               Assistant
             </h3>
             <AssistantSettings />
@@ -139,8 +144,8 @@ function SettingsModalContent({ open: isOpen, onClose }: SettingsModalProps) {
                 <div>
                   <span className="font-medium">Not signed in</span>
                   <p className="text-secondary mt-0.5 text-xs opacity-80">
-                    Sign in with your Shikanime Studio account. It
-                    uploads no photos.
+                    Sign in with your Shikanime Studio account. It uploads no
+                    photos.
                   </p>
                 </div>
                 <Button

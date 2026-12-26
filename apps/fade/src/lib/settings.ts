@@ -47,6 +47,7 @@ export const SettingsSchema = Schema.Struct({
   sidebarSectionCollapsedStep: Flag,
   sidebarSectionCollapsedPresets: Flag,
   sidebarSectionCollapsedCopy: Flag,
+  sidebarSectionCollapsedDrive: Flag,
   sidebarSectionCollapsedCamera: Flag,
   sidebarSectionCollapsedGroupedFiles: Flag,
   /** Ids of the rendering modules whose section is closed. */

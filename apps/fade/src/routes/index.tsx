@@ -22,6 +22,7 @@ import { useKeymap } from "../hooks/useKeymap";
 import { usePanels } from "../hooks/usePanels";
 import { useWorkspace } from "../hooks/useWorkspace";
 import { assistantLinkAtom } from "../lib/assistant-atoms";
+import { syncAtom } from "../lib/drive-atoms";
 import { editSessionAtom } from "../lib/edit-session";
 import { workspaceAtom } from "../lib/workspace-atoms";
 import { hasSteps, Workspaces } from "../lib/workspaces";
@@ -49,6 +50,7 @@ function GalleryContainer() {
   const gallery = useGallery();
   useAtomMount(assistantLinkAtom);
   useAtomMount(editSessionAtom);
+  useAtomMount(syncAtom);
   useCopyKeys();
   const isPhone = useIsPhone();
   const { workspace } = useWorkspace();

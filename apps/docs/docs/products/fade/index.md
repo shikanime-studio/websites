@@ -7,7 +7,8 @@ sidebar_label: Fade
 
 Fade develops photos in the browser. It opens a folder on your computer, draws
 JPEG and Fujifilm RAW files on your graphics card, and exports the result. The
-photos stay on your computer, unless you let an assistant see them.
+photos stay on your computer, unless you sync a folder or let an assistant see
+them.
 
 Open it at [fade.shikanime.studio](https://fade.shikanime.studio).
 
@@ -42,7 +43,7 @@ one folder.
 Safari and Firefox can't open a folder, and neither can any browser on the
 iPhone. There the button says **Choose photos**, and later **Add photos**. Fade
 copies them into the storage your browser has for it, so they are still there
-on your next visit. The photos are not sent anywhere.
+on your next visit. They are not sent anywhere, unless you sync them.
 
 - To take a copy away, press **Remove from this browser** under its details. The
   photo you chose it from stays where it is.
@@ -58,7 +59,7 @@ the chosen step stay as they are when you go to another.
 
 | Workspace   | What it is for                                                |
 | ----------- | ------------------------------------------------------------- |
-| **Library** | what a photo is, and copying its edits to others              |
+| **Library** | what a photo is, copying its edits to others, sync            |
 | **Frame**   | cropping, correcting the lens, healing spots                  |
 | **Color**   | light, curve, color, color mixer, color tone, presets         |
 | **Effects** | vignette, noise, presence, sharpening, pixel sort, grain      |
@@ -135,6 +136,28 @@ Every edit becomes a version once you rest for half a second. In
 or at 4096, 2048 or 1080 pixels on its longest side. A JPEG keeps the camera,
 the lens and the exposure. It leaves out where the photo was taken.
 
+## Sync with your drive
+
+This is for people who have a drive in [Transfert](../transfert/index.md).
+
+1. Sign in to Transfert in the same browser.
+2. In Fade, open **Settings** and press **Connect drive**. This uploads nothing.
+3. Open a folder, and turn on **Sync this folder** under **Drive** in the
+   **Library** workspace.
+
+Its photos then go to `Fade/<folder>` in the drive, with the edits of each in a
+file beside it. Open the same folder on another computer and turn sync on there
+too: edits go both ways, within about half a minute.
+
+- When two devices edited the same photo, nothing is lost. One line of edits
+  goes on, and the other becomes a fork in **Versions**.
+- Sync never deletes anything, on either side. What you delete in one place
+  stays in the other.
+- A photo with the same name as another one in the drive is left alone, and
+  Fade says so.
+- It works while Fade is open. Photos added to the folder are sent the next time
+  you open it.
+
 ## Let an assistant help
 
 An assistant such as Claude can look at the photos of the open folder, and tell
@@ -163,8 +186,8 @@ wants to save files, Fade asks you each time, and you choose the folder.
 ## Good to know
 
 - Your photo files are not changed. Edits are kept in this browser, on this
-  computer: another browser does not see them, and clearing the site's data
-  deletes them.
+  computer. Without sync another browser does not see them, and clearing the
+  site's data deletes them.
 - Edits belong to a file by its name, size and date. After a rename, Fade shows
   the photo without its edits.
 - Some RAW files are shown by the JPEG inside them: compressed ones, those of
