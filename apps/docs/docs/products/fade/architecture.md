@@ -153,6 +153,7 @@ and picture in a cookie that the Worker signs.
 | Route                  | What it does                                   |
 | ---------------------- | ---------------------------------------------- |
 | `/`                    | the editor, with `?workspace=` and `?modal=`   |
+| `/settings`            | settings; the photos and an assistant go on    |
 | `/api/studio/login`    | goes to the Accounts Center, with PKCE         |
 | `/api/studio/callback` | exchanges the code, sets the cookie for 30 days |
 | `/api/studio/session`  | who is signed in, or `null`                    |

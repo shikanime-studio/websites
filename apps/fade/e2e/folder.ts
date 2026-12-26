@@ -117,3 +117,13 @@ export async function press(
 
 export const versions = (page: Page) =>
   page.getByRole("list", { name: "Versions" }).getByRole("listitem");
+
+export async function openSettings(page: Page) {
+  await page.getByRole("link", { name: "Settings" }).click();
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+}
+
+export async function leaveSettings(page: Page) {
+  await page.getByRole("link", { name: "Back to photos" }).click();
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeHidden();
+}

@@ -23,3 +23,9 @@ export function useWorkspace() {
 
   return { workspace: workspace ?? (isPhone ? undefined : First), open };
 }
+
+/** The settings, which lead back to this workspace. */
+export function useSettingsAddress(): string {
+  const { workspace } = useSearch({ from: "/" });
+  return workspace ? `/settings?workspace=${workspace}` : "/settings";
+}

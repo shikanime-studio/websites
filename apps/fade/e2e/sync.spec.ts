@@ -4,7 +4,9 @@ import { FakeDrive } from "./drive";
 import {
   enter,
   fixture,
+  leaveSettings,
   openFolder,
+  openSettings,
   photo,
   press,
   slider,
@@ -20,7 +22,7 @@ test.beforeEach(() => {
 });
 
 async function connect(page: Page) {
-  await page.getByRole("button", { name: "Settings" }).click();
+  await openSettings(page);
   await page.getByRole("button", { name: "Connect drive" }).click();
 }
 
@@ -29,7 +31,7 @@ async function connectAndSync(page: Page) {
   await expect(
     page.getByRole("button", { name: "Disconnect drive" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Done" }).click();
+  await leaveSettings(page);
   await enter(page, "Library");
   await page.getByRole("switch", { name: "Sync this folder" }).click();
   await expect(page.getByText("Everything is synced")).toBeVisible({
@@ -104,7 +106,7 @@ test("nothing is uploaded before a folder is turned on", async ({
   expect(asked).toBe(0);
 
   await connect(page);
-  await page.getByRole("button", { name: "Done" }).click();
+  await leaveSettings(page);
   await expect(sync).not.toBeChecked();
   await enter(page, "Color");
   await press(page, "Exposure", "ArrowRight", 5);
@@ -126,7 +128,7 @@ test("someone without a drive is told, and led to Transfert", async ({
   await expect(
     page.getByRole("link", { name: "Open Transfert to sign in" }),
   ).toHaveAttribute("href", "http://localhost:5173/drive");
-  await page.getByRole("button", { name: "Done" }).click();
+  await leaveSettings(page);
   await enter(page, "Library");
   await expect(
     page.getByRole("switch", { name: "Sync this folder" }),

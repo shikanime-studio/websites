@@ -10,18 +10,17 @@ import { useGallery } from "../hooks/useGallery";
 import { useIsPhone, useIsWide } from "../hooks/useIsPhone";
 import { useModal } from "../hooks/useModal";
 import { usePanels } from "../hooks/usePanels";
-import { useWorkspace } from "../hooks/useWorkspace";
+import { useSettingsAddress, useWorkspace } from "../hooks/useWorkspace";
 import { activeEditsAtom } from "../lib/edits-atoms";
 import { isSearchingAtom } from "../lib/sought-atoms";
 import { WorkspaceLabels, Workspaces } from "../lib/workspaces";
 import { AssistantButton } from "./AssistantButton";
-import { SettingsModal } from "./SettingsModal";
 import { VersionsSheet } from "./VersionsSheet";
 
 /** Fade runs the shared band in its compact density: an editor cannot spend
  *  64px on chrome, but the structure is the same as every other app. */
 export function ToolBar() {
-  const { modal, setModal } = useModal();
+  const { setModal } = useModal();
   const { workspace } = useWorkspace();
 
   return (
@@ -31,9 +30,6 @@ export function ToolBar() {
           <ToolBarActions
             onVersionsClick={() => {
               setModal("versions");
-            }}
-            onSettingsClick={() => {
-              setModal("settings");
             }}
           />
         }
@@ -51,13 +47,6 @@ export function ToolBar() {
         renderLink={(props) => <RouterLink {...props} />}
       />
       <VersionsSheet />
-
-      <SettingsModal
-        open={modal === "settings"}
-        onClose={() => {
-          setModal(undefined);
-        }}
-      />
     </>
   );
 }
@@ -74,13 +63,10 @@ function ToolBarStatus() {
 
 interface ToolBarActionsProps {
   onVersionsClick: () => void;
-  onSettingsClick: () => void;
 }
 
-function ToolBarActions({
-  onVersionsClick,
-  onSettingsClick,
-}: ToolBarActionsProps) {
+function ToolBarActions({ onVersionsClick }: ToolBarActionsProps) {
+  const settings = useSettingsAddress();
   const hasEdits = useAtomValue(activeEditsAtom) !== null;
   const isPhone = useIsPhone();
   const { shown } = usePanels();
@@ -100,7 +86,7 @@ function ToolBarActions({
           variant="ghost"
         />
       )}
-      <AssistantButton onClick={onSettingsClick} />
+      <AssistantButton href={settings} />
       <Button
         icon={
           canOpenFolders ? (
@@ -148,7 +134,7 @@ function ToolBarActions({
       <IconButton
         icon={<Settings className="h-4.5 w-4.5" />}
         label="Settings"
-        onClick={onSettingsClick}
+        href={settings}
         size="sm"
         variant="ghost"
       />
