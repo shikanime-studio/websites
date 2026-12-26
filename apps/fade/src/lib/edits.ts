@@ -22,12 +22,20 @@ const LayerSchema = Schema.Struct({
 
 const StackSchema = Schema.Array(LayerSchema).check(Schema.isMinLength(1));
 
+/** Who made a version, when it was not the person at the screen. */
+export const AuthorSchema = Schema.Struct({
+  kind: Schema.Literal("assistant"),
+  name: Schema.String,
+});
+export type Author = typeof AuthorSchema.Type;
+
 const VersionSchema = Schema.Struct({
   id: Schema.String,
   parent: Schema.NullOr(Schema.String),
   label: Schema.String,
   createdAt: Schema.Finite,
   stack: StackSchema,
+  author: Schema.optionalKey(AuthorSchema),
 });
 
 const ForkSchema = Schema.Struct({
@@ -151,9 +159,13 @@ export function describeChange(
 ): string {
   const added = after.filter(({ id }) => !before.some((l) => l.id === id));
   const removed = before.filter(({ id }) => !after.some((l) => l.id === id));
+  const kept = (stack: readonly Layer[], other: readonly Layer[]) =>
+    stack.map(({ id }) => id).filter((id) => other.some((l) => l.id === id));
+  const isMoved = !same(kept(before, after), kept(after, before));
   const changes = [
     ...added.map(({ name }) => `Add ${name}`),
     ...removed.map(({ name }) => `Remove ${name}`),
+    ...(isMoved ? ["Reorder overlays"] : []),
   ];
   for (const layer of after) {
     const old = before.find(({ id }) => id === layer.id);
@@ -178,6 +190,7 @@ function append(
   stack: readonly Layer[],
   label: string,
   stamp: Stamp,
+  author?: Author,
 ): PhotoEdits {
   const version: Version = {
     id: stamp.id(),
@@ -185,6 +198,7 @@ function append(
     label,
     createdAt: stamp.now(),
     stack,
+    ...(author && { author }),
   };
   return {
     ...edits,
@@ -209,9 +223,10 @@ export function replaceDraft(
   stack: readonly Layer[],
   label: string,
   stamp: Stamp,
+  author?: Author,
 ): PhotoEdits {
   if (same(stack, edits.draft)) return edits;
-  return append(commit(edits, stamp), stack, label, stamp);
+  return append(commit(edits, stamp), stack, label, stamp, author);
 }
 
 const RestoreLabel = /^Restore "(.*)"$/;
@@ -355,6 +370,9 @@ export const setSpots = (
     spots.length > 0 ? { ...layer, spots } : layer,
   );
 
+export const NewLayerKinds = ["linear", "radial", "brush"] as const;
+export type NewLayerKind = (typeof NewLayerKinds)[number];
+
 const newMasks = {
   linear: {
     kind: "linear",
@@ -372,30 +390,38 @@ const newMasks = {
     inverted: false,
   },
   brush: { kind: "brush", strokes: [], inverted: false },
-} as const satisfies Record<string, Mask>;
+} as const satisfies Record<NewLayerKind, Mask>;
 
-export type NewLayerKind = keyof typeof newMasks;
+const insertAfter = (stack: readonly Layer[], layer: Layer, after: string) =>
+  stack.flatMap((other) => (other.id === after ? [other, layer] : [other]));
 
-/** Put a neutral overlay on top. */
+/** What a new overlay can be told to be, instead of the usual. */
+export interface NewLayer extends Partial<Pick<Layer, "id" | "name" | "mask">> {
+  /** The overlay it follows. By default it goes on top. */
+  readonly after?: string;
+}
+
+/** Add a neutral overlay. Its name is numbered if it is taken. */
 export function addLayer(
   edits: PhotoEdits,
   kind: NewLayerKind,
   stamp: Stamp,
+  own: NewLayer = {},
 ): PhotoEdits {
   const names = new Set(edits.draft.map(({ name }) => name));
-  let number = 1;
-  while (names.has(`${title(kind)} ${number}`)) number++;
+  const base = own.name ?? title(kind);
+  let name = own.name ?? `${base} 1`;
+  for (let i = own.name ? 2 : 1; names.has(name); i++) name = `${base} ${i}`;
+  const layer: Layer = {
+    ...globalLayer,
+    id: own.id ?? stamp.id(),
+    name,
+    mask: own.mask ?? newMasks[kind],
+  };
+  const top = edits.draft.at(-1)!.id;
   return {
     ...edits,
-    draft: [
-      ...edits.draft,
-      {
-        ...globalLayer,
-        id: stamp.id(),
-        name: `${title(kind)} ${number}`,
-        mask: newMasks[kind],
-      },
-    ],
+    draft: insertAfter(edits.draft, layer, own.after ?? top),
   };
 }
 
@@ -406,6 +432,18 @@ export const removeLayer = (
   layerId === GlobalLayerId
     ? edits
     : { ...edits, draft: edits.draft.filter(({ id }) => id !== layerId) };
+
+/** Put an overlay right after another. The global one stays at the bottom. */
+export function moveLayer(
+  edits: PhotoEdits,
+  layerId: string,
+  after: string,
+): PhotoEdits {
+  if (layerId === GlobalLayerId || layerId === after) return edits;
+  const moved = find(edits.draft, layerId);
+  const others = edits.draft.filter((layer) => layer !== moved);
+  return { ...edits, draft: insertAfter(others, moved, after) };
+}
 
 /** What the renderer draws: the visible overlays, bottom first. */
 export const visibleOverlays = (stack: readonly Layer[]): Overlay[] =>
