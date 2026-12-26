@@ -72,13 +72,13 @@ function PhotographerProfilePage() {
             </p>
           ) : null}
           {profile.location ? (
-            <p className="text-secondary mt-1.5 flex items-center justify-center gap-1.5 text-[12px]">
+            <p className="text-secondary mt-1.5 flex items-center justify-center gap-1.5 text-xs">
               <MapPin size={13} /> {profile.location}
             </p>
           ) : null}
         </div>
         {profile.bio ? (
-          <p className="text-secondary max-w-md text-[13px] leading-relaxed">
+          <p className="text-secondary max-w-md text-sm leading-relaxed">
             {profile.bio}
           </p>
         ) : null}
@@ -87,7 +87,7 @@ function PhotographerProfilePage() {
             <Button label="Request a shoot" size="md" variant="primary" />
           </Link>
         ) : (
-          <p className="text-secondary text-[12px]">
+          <p className="text-secondary text-xs">
             Not taking requests right now.
           </p>
         )}
@@ -106,7 +106,7 @@ function PhotographerProfilePage() {
               <span className="text-primary text-[13.5px] font-semibold">
                 {link.label}
               </span>
-              <span className="text-secondary text-[11px]">
+              <span className="text-secondary text-xs">
                 {new URL(link.url).hostname.replace(WWW_PREFIX, "")}
               </span>
             </a>
@@ -172,7 +172,7 @@ function PlanRow({
         <Camera size={16} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-primary truncate text-[13px] font-semibold">
+        <p className="text-primary truncate text-sm font-semibold">
           {plan.title}
         </p>
         <p className="text-secondary truncate text-[11.5px]">
@@ -210,7 +210,7 @@ function PastRow({
         <Images size={16} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-primary truncate text-[13px] font-semibold">
+        <p className="text-primary truncate text-sm font-semibold">
           {item.title}
         </p>
         <p className="text-secondary truncate text-[11.5px]">
@@ -220,7 +220,7 @@ function PastRow({
         </p>
       </div>
       {item.shootingDate ? (
-        <span className="text-secondary hidden shrink-0 text-[11px] sm:block">
+        <span className="text-secondary hidden shrink-0 text-xs sm:block">
           {item.shootingDate.slice(0, 10)}
         </span>
       ) : null}
@@ -230,7 +230,7 @@ function PastRow({
 
 function StatusTag({ status }: { status: string }) {
   return (
-    <span className="hk-eyebrow shrink-0 border border-[var(--color-border)] px-2.5 py-1 text-[10px]">
+    <span className="hk-eyebrow shrink-0 border border-[var(--color-border)] px-2.5 py-1 text-xs">
       {status}
     </span>
   );

@@ -1,10 +1,18 @@
 ---
-import { studioApps, studioSite } from '@shikanime-studio/design/apps'
+import { studioApps, studioSite } from '../apps'
 import StudioMark from './StudioMark.astro'
+
+interface Props {
+  /** The name of the app that shows it. */
+  current?: string
+}
+
+const { current } = Astro.props
 ---
 
-<footer class="studio-footer footer">
-  <div class="studio-footer__inner">
+<!-- The same as components/StudioFooter.tsx, for the sites made with Astro. -->
+<footer class="studio-footer">
+  <div class="studio-shell studio-footer__inner">
     <a class="studio-brand" href={studioSite.href}>
       <StudioMark />
       {studioSite.name}
@@ -12,7 +20,7 @@ import StudioMark from './StudioMark.astro'
     <nav class="studio-footer__links" aria-label="Footer">
       {
         studioApps.map(({ name, href }) => (
-          <a class="studio-footer__link" href={href}>
+          <a class="studio-footer__link" href={href} aria-current={name === current ? 'true' : undefined}>
             {name}
           </a>
         ))
@@ -21,10 +29,3 @@ import StudioMark from './StudioMark.astro'
     <p class="studio-footer__note">© {new Date().getFullYear()} Shikanime Studio</p>
   </div>
 </footer>
-
-<style>
-  .footer {
-    margin-top: 3rem;
-    background: none;
-  }
-</style>

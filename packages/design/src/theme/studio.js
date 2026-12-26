@@ -300,7 +300,7 @@ export const studioTheme = {
         "fontWeight": "500",
         "letterSpacing": "0.08em",
         "textTransform": "uppercase",
-        "fontSize": "12px",
+        "fontSize": "13px",
         ":active": {
           "transform": "translateY(1px)"
         }
@@ -381,7 +381,7 @@ export const studioTheme = {
         "fontWeight": "500",
         "letterSpacing": "0.08em",
         "textTransform": "uppercase",
-        "fontSize": "10px",
+        "fontSize": "12px",
         "borderRadius": "2px"
       }
     },
@@ -461,7 +461,7 @@ export const studioTheme = {
         "fontWeight": "500",
         "letterSpacing": "0.08em",
         "textTransform": "uppercase",
-        "fontSize": "12px",
+        "fontSize": "13px",
         ":active": {
           "transform": "translateY(1px)"
         }
@@ -476,7 +476,7 @@ export const studioTheme = {
         "fontWeight": "500",
         "letterSpacing": "0.08em",
         "textTransform": "uppercase",
-        "fontSize": "12px"
+        "fontSize": "13px"
       }
     },
     "tab": {
@@ -485,7 +485,7 @@ export const studioTheme = {
         "fontWeight": "500",
         "letterSpacing": "0.08em",
         "textTransform": "uppercase",
-        "fontSize": "12px"
+        "fontSize": "13px"
       }
     },
     "kbd": {
@@ -501,7 +501,7 @@ export const studioTheme = {
         "fontWeight": "500",
         "letterSpacing": "0.08em",
         "textTransform": "uppercase",
-        "fontSize": "10px",
+        "fontSize": "12px",
         "color": "var(--color-text-secondary)"
       }
     },
@@ -525,7 +525,7 @@ export const studioTheme = {
         "fontWeight": "500",
         "letterSpacing": "0.08em",
         "textTransform": "uppercase",
-        "fontSize": "11px"
+        "fontSize": "13px"
       }
     }
   },

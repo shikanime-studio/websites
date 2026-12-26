@@ -10,6 +10,8 @@
       "default": "./src/theme/studio.js"
     },
     "./apps": "./src/apps.ts",
+    "./astro/*": "./src/astro/*",
+    "./footer": "./src/components/StudioFooter.tsx",
     "./mark": "./src/mark.ts",
     "./palette": "./src/theme/palette.ts",
     "./parts.css": "./src/parts.css",
@@ -41,6 +43,7 @@
     "@types/react": "catalog:types",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
+    "prettier-plugin-astro": "catalog:format",
     "typescript": "catalog:types",
     "vitest": "catalog:test"
   },

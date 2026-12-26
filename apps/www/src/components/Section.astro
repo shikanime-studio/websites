@@ -13,24 +13,33 @@ const { id, class: className } = Astro.props
   <div class="studio-shell section__inner">
     <slot />
   </div>
+  <slot name="foot" />
 </section>
 
 <style>
+  /* As tall as what the window shows of it below the header, with a phone's
+     bars in view. */
   .section {
-    padding-block: 4rem;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - var(--studio-header-height));
     border-top: 1px solid var(--studio-hairline);
-    scroll-margin-top: var(--studio-header-height);
+    scroll-snap-align: start;
   }
 
   .section__inner {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    flex-grow: 1;
+    justify-content: center;
+    gap: 1rem;
+    padding-block: 2rem;
   }
 
   @media (min-width: 768px) {
-    .section {
-      padding-block: 7rem;
+    .section__inner {
+      gap: 1.5rem;
+      padding-block: 5rem;
     }
   }
 </style>

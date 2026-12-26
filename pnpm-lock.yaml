@@ -1643,6 +1643,9 @@ importers:
       fast-check:
         specifier: catalog:test
         version: 5.0.1
+      prettier-plugin-astro:
+        specifier: catalog:format
+        version: 0.14.1
       typescript:
         specifier: catalog:types
         version: 5.9.3

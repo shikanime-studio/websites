@@ -1,7 +1,6 @@
 import { useTranslator } from "@astryxdesign/core/i18n";
 import { StudioHero } from "@shikanime-studio/design";
 import { AccountsSignInButton } from "../AccountsSignInButton";
-import { SiteFooter } from "../Footer";
 import { CalendarIcon, Check, Images, MapPin, Users } from "../icons";
 import { SignInButton } from "../SignInButton";
 import { HeroArt } from "./HeroArt";
@@ -46,7 +45,7 @@ export function LandingPage() {
                 size="sm"
                 variant="ghost"
               />
-              <p className="text-primary text-[12px] font-medium">
+              <p className="text-primary text-xs font-medium">
                 One studio account. Google stays as a fallback.
               </p>
             </div>
@@ -76,7 +75,7 @@ export function LandingPage() {
                 <p className="text-primary text-[15px] font-semibold">
                   {t(step.title)}
                 </p>
-                <p className="text-secondary text-[13px] leading-relaxed">
+                <p className="text-secondary text-sm leading-relaxed">
                   {t(step.body)}
                 </p>
               </li>
@@ -101,7 +100,7 @@ export function LandingPage() {
             <ul className="mt-6 flex flex-col gap-3">
               {SHARE_POINTS.map((point) => (
                 <li
-                  className="text-primary flex items-start gap-2.5 text-[13px]"
+                  className="text-primary flex items-start gap-2.5 text-sm"
                   key={point}
                 >
                   <span
@@ -127,11 +126,11 @@ export function LandingPage() {
               <div className="border-border flex items-center justify-between border-b px-5 py-4">
                 <div>
                   <p className="hk-eyebrow text-secondary">Shooting recap</p>
-                  <p className="text-primary mt-1 text-[13px] font-semibold">
+                  <p className="text-primary mt-1 text-sm font-semibold">
                     Autumn portrait
                   </p>
                 </div>
-                <span className="hk-chip text-[10px]">Scheduled</span>
+                <span className="hk-chip text-xs">Scheduled</span>
               </div>
               <div className="flex flex-col gap-3 px-5 py-4">
                 <p className="text-secondary flex items-center gap-2 text-[11.5px]">
@@ -160,7 +159,7 @@ export function LandingPage() {
                     />
                   ))}
                 </div>
-                <p className="text-secondary mt-2 text-[11px]">
+                <p className="text-secondary mt-2 text-xs">
                   Booked · Scheduled · Shoot day
                 </p>
               </div>
@@ -204,7 +203,6 @@ export function LandingPage() {
         </div>
       </section>
 
-      <SiteFooter />
     </>
   );
 }

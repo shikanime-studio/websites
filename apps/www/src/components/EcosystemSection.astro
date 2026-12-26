@@ -29,6 +29,10 @@ import Section from './Section.astro'
                 >
                   {name}
                 </button>
+                <span class="index__brief">
+                  <span class="index__label">{name}</span>
+                  {purpose}
+                </span>
               </td>
               <td class="index__meta index__kind">{purpose}</td>
               <td class="index__open">
@@ -166,7 +170,56 @@ import Section from './Section.astro'
     margin-top: auto;
   }
 
+  /* On a phone a row says it all, and a tap anywhere on it opens the app. */
+  .index__brief {
+    display: flex;
+    flex-direction: column;
+    color: var(--studio-muted);
+    font-size: 0.9375rem;
+  }
+
+  .index__label {
+    color: var(--studio-ink);
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 639.98px) {
+    thead,
+    .index__name,
+    .index__readouts {
+      display: none;
+    }
+
+    tbody tr {
+      position: relative;
+      background: none;
+    }
+
+    tbody tr:first-child {
+      border-top: 0;
+    }
+
+    tbody tr:has([aria-pressed='true']) {
+      background: none;
+    }
+
+    tbody tr:has([aria-pressed='true']) td:first-child {
+      box-shadow: none;
+    }
+
+    .index__open a::after {
+      position: absolute;
+      inset: 0;
+      content: '';
+    }
+  }
+
   @media (min-width: 640px) {
+    .index__brief {
+      display: none;
+    }
+
     .index__kind {
       display: table-cell;
     }

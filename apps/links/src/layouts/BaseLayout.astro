@@ -1,4 +1,5 @@
 ---
+import StudioFooter from '@shikanime-studio/design/astro/StudioFooter.astro'
 import '../assets/global.css'
 
 interface Props {
@@ -32,6 +33,7 @@ const { title, description } = Astro.props
         <slot />
       </div>
     </main>
+    <StudioFooter />
     <script>
       import mixpanel from 'mixpanel-browser'
 
