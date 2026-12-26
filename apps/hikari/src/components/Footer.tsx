@@ -1,5 +1,6 @@
 import { useTranslator } from "@astryxdesign/core/i18n";
 import { StudioFooter } from "@shikanime-studio/design";
+import { RouterLink } from "@shikanime-studio/design/router";
 import { HikariMark } from "./icons";
 
 export function SiteFooter() {
@@ -26,6 +27,7 @@ export function SiteFooter() {
         },
       ]}
       note={t("landing.footerRights", { year })}
+      renderLink={RouterLink}
     />
   );
 }

@@ -18,6 +18,7 @@ the apps.
 | Theme  | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`             |
 | Styles | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app       |
 | React  | `src/components/`      | Header, footer, hero, kicker, page shell, logo              |
+| Router | `src/router/`          | How an app moves between its pages without reloading        |
 | Build  | `src/vite.ts`          | How an app's StyleX is compiled, and where its rules land   |
 
 ## The look
@@ -103,9 +104,38 @@ import { studioTheme } from "@shikanime-studio/design/theme";
 />
 ```
 
-`renderLink` is how a router participates: the package never imports
+`renderLink` is how a router participates: the components never import
 TanStack Router, so the same header works in a Docusaurus page, a
 client-only editor or a server-rendered app.
+
+## Moving between pages
+
+An app never loads itself again to show another of its pages: that throws away
+what is on the screen. Astryx's buttons and links do it unless they are told
+which link to use, so every app on TanStack Router starts like this:
+
+```tsx
+import {
+  RouterLink,
+  studioRouterOptions,
+} from "@shikanime-studio/design/router";
+
+createRouter({ routeTree, context: {}, ...studioRouterOptions });
+
+<LinkProvider component={RouterLink}>…</LinkProvider>;
+```
+
+`RouterLink` leaves to the browser what is not a page of the app: other sites,
+downloads, new tabs, and what the server answers under `/api` and `/rpc`. The
+options turn on view transitions from one page to another. The header keeps its
+place meanwhile, as long as it stays mounted in the root, outside the `Outlet`.
+
+A window over the page belongs in the address too, so that the back button of a
+phone closes it instead of leaving. `useWindowInAddress("open")` does that, for
+a route whose `validateSearch` lets `open` through.
+
+A document that does load, on the site or in links, gets the same transition
+from `parts.css`.
 
 ## Styling an app
 
