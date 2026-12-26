@@ -1,0 +1,82 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import {
+  fixture,
+  openFolder,
+  photo,
+  press,
+  slider,
+  versions,
+} from "./folder";
+
+/** Finding and doing things by their name, without a mouse. */
+
+const names = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
+
+const search = async (page: Page, query: string) => {
+  await page.keyboard.press("Control+k");
+  const field = page.getByRole("dialog", { name: "Search" }).getByRole("combobox");
+  await field.pressSequentially(query);
+  await expect(page.getByRole("option").first()).toHaveAttribute(
+    "aria-selected",
+    /./,
+  );
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Search" })).toHaveCount(0);
+};
+
+test.beforeEach(async ({ page }) => {
+  test.setTimeout(90_000);
+  await openFolder(page, names.map(fixture));
+});
+
+test("a slider is found in any workspace, and set by typing", async ({
+  page,
+}) => {
+  await search(page, "exposure 0.5");
+  await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "0.5");
+  await expect(versions(page).first()).toContainText("Exposure 0.50");
+
+  // In another workspace, ready for the arrow keys.
+  await search(page, "dehaze");
+  await expect(page).toHaveURL(/workspace=effects/);
+  await expect(slider(page, "Dehaze")).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(slider(page, "Dehaze")).not.toHaveAttribute("aria-valuenow", "0");
+
+  // One of a group that is not on screen.
+  await search(page, "mixer blue saturation");
+  await expect(page).toHaveURL(/workspace=color/);
+  await expect(page.locator(":focus")).toHaveAttribute("role", "slider");
+});
+
+test("photos, versions, steps and panels are found by name", async ({
+  page,
+}) => {
+  await search(page, "0455");
+  await expect(photo(page, names[1])).toBeVisible();
+  await press(page, "Exposure", "ArrowRight", 4);
+  await expect(versions(page)).toHaveCount(2);
+  await search(page, "original");
+  await expect(versions(page).last()).toHaveAttribute("aria-current", "true");
+
+  await search(page, "add radial");
+  await expect(slider(page, "Center X")).toBeVisible();
+  await search(page, "hide versions");
+  await expect(versions(page)).toHaveCount(0);
+  await search(page, "versions right");
+  const { width } = page.viewportSize()!;
+  await expect
+    .poll(async () => (await versions(page).first().boundingBox())!.x)
+    .toBeGreaterThan(width / 2);
+});
+
+test("nothing happens when the search is closed", async ({ page }) => {
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.keyboard.type("banana");
+  await expect(page.getByRole("option")).toHaveCount(0);
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Search" })).toHaveCount(0);
+  await expect(versions(page)).toHaveCount(1);
+});

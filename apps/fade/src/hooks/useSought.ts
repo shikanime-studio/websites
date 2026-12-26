@@ -1,0 +1,27 @@
+import type { RefObject } from "react";
+import { useAtom } from "@effect/atom-react";
+import { useEffect } from "react";
+import { soughtAtom } from "../lib/sought-atoms";
+
+/** Bring this into view, and the focus to it, once it is searched for. */
+export function useSought(
+  ref: RefObject<HTMLElement | null>,
+  tool: string | undefined,
+  param?: string,
+) {
+  const [sought, seek] = useAtom(soughtAtom);
+  const isSought =
+    sought !== null && sought.tool === tool && sought.param === param;
+
+  useEffect(() => {
+    if (!isSought) return;
+    // The search gives the focus back as it closes, so this comes after.
+    const timer = setTimeout(() => {
+      const wanted = param === undefined ? "button, input" : "[role=slider], input";
+      ref.current?.scrollIntoView({ block: "nearest" });
+      ref.current?.querySelector<HTMLElement>(wanted)?.focus();
+      seek(null);
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [isSought, param, ref, seek]);
+}

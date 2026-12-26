@@ -1,9 +1,11 @@
+import type { ReactNode } from "react";
 import type { Workspace } from "../lib/workspaces";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { useAtomValue } from "@effect/atom-react";
-import { Fragment, Suspense } from "react";
+import { Suspense, useRef } from "react";
 import { useGallery } from "../hooks/useGallery";
+import { useSought } from "../hooks/useSought";
 import { isDriveConnectedAtom } from "../lib/drive-atoms";
 import { activeEditsAtom, selectedLayerAtom } from "../lib/edits-atoms";
 import { WorkspaceLabels } from "../lib/workspaces";
@@ -41,9 +43,22 @@ function Tools({ workspace }: { workspace: Workspace }) {
     >
       {toolsOf(workspace, selectedFile, { hasLayer, hasDrive }).map(
         ({ id, render }) => (
-          <Fragment key={id}>{render(selectedFile)}</Fragment>
+          <Tool key={id} id={id}>
+            {render(selectedFile)}
+          </Tool>
         ),
       )}
+    </div>
+  );
+}
+
+/** One tool, which the search can lead to. */
+function Tool({ id, children }: { id: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useSought(ref, id);
+  return (
+    <div ref={ref} className="group/tool">
+      {children}
     </div>
   );
 }
