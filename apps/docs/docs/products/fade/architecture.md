@@ -56,7 +56,8 @@ flowchart LR
 A **version** is a whole graph, with the version it came from. A **fork** is a
 named line of versions. Versions are never rewritten:
 
-- returning to a version adds a copy of it on top
+- choosing a version shows it, and adds nothing
+- an edit made from an older version starts a fork, so the newer ones stay
 - forking starts a new line from it
 
 So nothing that was saved can be lost by going back.
@@ -69,7 +70,6 @@ assistant made it. The interface has no other way to change edits.
 ```mermaid
 flowchart LR
   A[Original] --> B[Exposure 0.20] --> C[Contrast 0.10]
-  C --> D["Restore 'Exposure 0.20'"]
   B --> E["Fork 1: Saturation -1.00"]
 ```
 

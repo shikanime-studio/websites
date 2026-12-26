@@ -222,7 +222,8 @@ test("an assistant edits, and the user undoes it or saves the result", async ({
 
   // The user takes it back in one go, and it stays in the history.
   await page.getByRole("button", { name: "Undo Claude's edits" }).click();
-  await expect(versions(page)).toHaveCount(4);
+  await expect(versions(page)).toHaveCount(3);
+  await expect(versions(page).nth(1)).toHaveAttribute("aria-current", "true");
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",
     "0.2",

@@ -126,7 +126,8 @@ Chrome on Android can open folders. On the iPhone you
 Every edit becomes a version once you rest for half a second. In
 **Versions**:
 
-- choose a version to return to it. What came after it is kept.
+- choose a version to see it. It is highlighted, and nothing is added.
+- edit from an older version to start a fork there. The newer versions stay.
 - choose the fork icon to start a separate line of edits from it, and switch
   between the lines with the **Fork** list.
 
