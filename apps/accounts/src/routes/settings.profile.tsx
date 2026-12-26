@@ -5,7 +5,7 @@ import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { useAtomValue } from "@effect/atom-react";
+import { useAtom, useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
@@ -13,6 +13,7 @@ import { ArrowLeft, Mail } from "lucide-react";
 import { useState } from "react";
 import { sessionAtom } from "../lib/atoms";
 import { authClient } from "../lib/auth-client";
+import { nameDraftAtom } from "../lib/draft";
 
 const styles = stylex.create({
   clip: { overflow: "hidden" },
@@ -25,8 +26,11 @@ export const Route = createFileRoute("/settings/profile")({
 function ProfileSettingsPage() {
   const session = getOrElse(useAtomValue(sessionAtom), () => null);
   const userName = session?.user?.name ?? "";
-  const [draft, setDraft] = useState<string | null>(null);
-  const name = draft ?? userName;
+  const refreshSession = useAtomRefresh(sessionAtom);
+  const [draft, setDraft] = useAtom(nameDraftAtom);
+  // What was just saved, until it has been read back.
+  const [sent, setSent] = useState<string | null>(null);
+  const name = draft ?? sent ?? userName;
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">(
     "idle",
   );
@@ -37,7 +41,14 @@ function ProfileSettingsPage() {
     }
     setStatus("saving");
     const { error } = await authClient.updateUser({ name: name.trim() });
-    setStatus(error ? "error" : "saved");
+    if (error) {
+      setStatus("error");
+      return;
+    }
+    setSent(name.trim());
+    setDraft(null);
+    refreshSession();
+    setStatus("saved");
   }
 
   const verified = session?.user?.emailVerified ?? false;
