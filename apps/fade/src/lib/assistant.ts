@@ -33,7 +33,7 @@ import { galleryActionAtom, galleryViewAtom } from "./gallery-atoms";
 import { exifAtom, openPhotoAtom } from "./photo-atoms";
 import { plugins } from "./plugins";
 import { builtinPresets, presetsAtom } from "./presets";
-import { directoryHandleAtom, waitingFolderAtom } from "./ui-atoms";
+import { openPlaceAtom, waitingFolderAtom } from "./ui-atoms";
 
 /** What Fade answers an assistant. Nothing here changes a photo or its edits. */
 
@@ -50,7 +50,7 @@ const galleryOf = Effect.fnUntraced(function* (registry: AtomRegistry) {
   const view = yield* getResult(registry, galleryViewAtom).pipe(
     Effect.mapError(() => cannot("The folder could not be read.")),
   );
-  const folder = registry.get(directoryHandleAtom);
+  const folder = registry.get(openPlaceAtom);
   if (!folder) {
     return yield* cannot(
       registry.get(waitingFolderAtom)
@@ -62,7 +62,7 @@ const galleryOf = Effect.fnUntraced(function* (registry: AtomRegistry) {
 });
 
 /** What an assistant calls a file. Only this knows what it is made from. */
-const idOf = ({ handle }: FileItem) => handle.name;
+const idOf = ({ name }: FileItem) => name;
 
 const isPhoto = ({ mimeType }: FileItem) =>
   mimeType?.startsWith("image/") ?? false;
@@ -86,10 +86,10 @@ const photoOf = Effect.fnUntraced(function* (
 /** The edits of a photo, whether it is on screen or not; `null` without any. */
 const editsOf = Effect.fnUntraced(function* (
   registry: AtomRegistry,
-  { handle }: FileItem,
+  { name, read }: FileItem,
 ) {
-  const file = yield* Effect.tryPromise(() => handle.getFile()).pipe(
-    Effect.mapError(() => cannot(`${handle.name} can no longer be read.`)),
+  const file = yield* read.pipe(
+    Effect.mapError(() => cannot(`${name} can no longer be read.`)),
   );
   const key = photoKey(file);
   const active = registry.get(activeEditsAtom);
@@ -235,9 +235,9 @@ const answers: Answers = {
           : null;
         return {
           id: idOf(item),
-          name: item.handle.name,
+          name: item.name,
           type: item.mimeType ?? "unknown",
-          alsoHas: item.sidecars.map(({ handle }) => handle.name),
+          alsoHas: item.sidecars.map(({ name }) => name),
           isEdited: isEdited(edits),
           isOnScreen: offset + i === selectedIndex,
         };
@@ -262,7 +262,7 @@ const answers: Answers = {
     return {
       value: {
         photo,
-        name: item.handle.name,
+        name: item.name,
         type: item.mimeType,
         isOnScreen: isShown,
         isEdited: isEdited(edits),

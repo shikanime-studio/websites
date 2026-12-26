@@ -91,6 +91,11 @@ test("imports an image and adjusts lighting controls", async ({
         return {
           kind: "directory",
           name: "e2e-fixtures",
+          getFileHandle: async (name: string) => {
+            const found = fileHandles.find((file) => file.name === name);
+            if (found) return found;
+            throw new DOMException("Not there", "NotFoundError");
+          },
           async *values() {
             for (const fileHandle of fileHandles) {
               yield fileHandle;

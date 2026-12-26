@@ -1,12 +1,13 @@
 import type { Histogram } from "@shikanime-studio/images";
 import type { OpenPhoto } from "@shikanime-studio/images/worker";
 import type { FileItem } from "./fs";
+import type { Place } from "./place";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { Effect, Stream } from "effect";
 import { family, make } from "effect/reactivity/Atom";
 import { shownEditsAtom } from "./edits-atoms";
 import { photoKey } from "./edits-store";
-import { scanDirectory } from "./fs";
+import { scanPlace } from "./fs";
 import { engineRuntime } from "./photo-engine";
 
 /**
@@ -20,12 +21,10 @@ import { engineRuntime } from "./photo-engine";
  * when a resource exists; the photo engine owns how it is made.
  */
 
-/** File handle -> File. */
+/** The file itself, or nothing when it is gone. */
 export const fileAtom = family((item: FileItem) =>
   make(
-    Effect.tryPromise(() => item.handle.getFile()).pipe(
-      Effect.orElseSucceed(() => null),
-    ),
+    item.read.pipe(Effect.orElseSucceed(() => null)),
   ),
 );
 
@@ -61,7 +60,7 @@ export const windowLongEdge = () =>
 export const openPhotoAtom = family((item: FileItem) =>
   engineRuntime.atom(
     Effect.gen(function* () {
-      const file = yield* Effect.tryPromise(() => item.handle.getFile());
+      const file = yield* item.read;
       const engine = yield* PhotoEngine;
       const photo = yield* engine.open({ file, mimeType: item.mimeType });
       return { photo, key: photoKey(file) };
@@ -126,11 +125,11 @@ const thumbnailAtoms = family((item: FileItem) =>
 export const thumbnailAtom = (item: FileItem, longEdge: number) =>
   thumbnailAtoms(item)(longEdge);
 
-/** Directory handle -> the gallery listing. */
-export const galleryAtom = family((handle: FileSystemDirectoryHandle | null) =>
+/** What is in a place. */
+export const galleryAtom = family((place: Place | null) =>
   make(
-    handle
-      ? scanDirectory(handle).pipe(
+    place
+      ? scanPlace(place.vfs).pipe(
           Effect.tapError((error) =>
             Effect.logError("Could not list the folder:", error),
           ),

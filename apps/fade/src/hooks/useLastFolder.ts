@@ -1,12 +1,12 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Effect } from "effect";
 import { askForFolder } from "../lib/folder-store";
-import { directoryHandleAtom, waitingFolderAtom } from "../lib/ui-atoms";
+import { openPlaceAtom, waitingFolderAtom } from "../lib/ui-atoms";
 
 /** The folder that is one question away from being open again, if any. */
 export function useLastFolder() {
   const folder = useAtomValue(waitingFolderAtom);
-  const open = useAtomSet(directoryHandleAtom);
+  const open = useAtomSet(openPlaceAtom);
   return (
     folder && {
       name: folder.name,
