@@ -1,9 +1,8 @@
 import { useTranslator } from "@astryxdesign/core/i18n";
-import { Selector } from "@astryxdesign/core/Selector";
+import { StudioLanguageMenu } from "@shikanime-studio/design";
 import { useSyncExternalStore } from "react";
 import { LANGUAGES } from "../i18n/messages";
 import { currentLocale } from "../lib/preferences";
-import { Globe } from "./icons";
 
 export function LanguagePicker() {
   const t = useTranslator();
@@ -14,23 +13,11 @@ export function LanguagePicker() {
   );
 
   return (
-    <Selector
-      isLabelHidden
+    <StudioLanguageMenu
       label={t("nav.selectLanguage")}
-      onChange={(value) => {
-        const match = LANGUAGES.find((language) => language.code === value);
-        if (match) {
-          currentLocale.set(match.code);
-        }
-      }}
-      options={LANGUAGES.map((language) => ({
-        label: language.label,
-        value: language.code,
-      }))}
-      size="sm"
-      startIcon={<Globe size={15} />}
+      languages={LANGUAGES}
+      onChange={currentLocale.set}
       value={lang}
-      variant="ghost"
     />
   );
 }

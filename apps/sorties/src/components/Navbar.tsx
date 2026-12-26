@@ -1,16 +1,20 @@
 import { useTranslator } from "@astryxdesign/core/i18n";
 import { useAtomValue } from "@effect/atom-react";
-import { StudioHeader } from "@shikanime-studio/design";
-import { Link, useRouterState } from "@tanstack/react-router";
-import { getOrElse } from "effect/reactivity/AsyncResult";
+import { StudioHeader, StudioUserMenu } from "@shikanime-studio/design";
+import { RouterLink } from "@shikanime-studio/design/router";
+import { useRouterState } from "@tanstack/react-router";
+import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { sessionAtom } from "../lib/atoms";
+import { authClient } from "../lib/auth-client";
+import { forgetDrafts } from "../lib/draft";
 import { LanguagePicker } from "./LanguagePicker";
-import { LogoutButton } from "./LogoutButton";
 import { NotificationsBell } from "./NotificationsBell";
-import { SignInButton } from "./SignInButton";
 
 export function Navbar() {
-  const session = getOrElse(useAtomValue(sessionAtom), () => null);
+  const result = useAtomValue(sessionAtom);
+  const session = isInitial(result)
+    ? undefined
+    : getOrElse(result, () => null);
   const t = useTranslator();
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
@@ -18,29 +22,12 @@ export function Navbar() {
 
   return (
     <StudioHeader
-      actions={
-        <>
-          <div className="hidden sm:block">
-            <LanguagePicker />
-          </div>
-          {session ? (
-            <>
-              <NotificationsBell />
-              <LogoutButton />
-            </>
-          ) : (
-            <SignInButton
-              label={t("nav.signIn")}
-              size="sm"
-              variant="secondary"
-            />
-          )}
-        </>
-      }
+      actions={session ? <NotificationsBell /> : null}
       brand={{
         name: "Sorties",
         href: "/",
       }}
+      language={<LanguagePicker />}
       links={
         session
           ? [
@@ -57,11 +44,29 @@ export function Navbar() {
             ]
           : []
       }
-      renderLink={({ href, className, children, ...rest }) => (
-        <Link className={className} to={href} {...rest}>
-          {children}
-        </Link>
-      )}
+      renderLink={RouterLink}
+      user={
+        <StudioUserMenu
+          labels={{
+            signIn: t("nav.signIn"),
+            signOut: t("nav.signOut"),
+            account: t("nav.account"),
+          }}
+          signIn={async () => {
+            await authClient.signIn.social({
+              provider: "accounts",
+              callbackURL: "/",
+            });
+          }}
+          onSignOut={async () => {
+            await authClient.signOut();
+            forgetDrafts(window.sessionStorage);
+            // Loads the app again on purpose: nothing read for them stays.
+            window.location.assign("/");
+          }}
+          user={session}
+        />
+      }
     />
   );
 }
