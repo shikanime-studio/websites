@@ -75,12 +75,13 @@ describe("an upload to Google Drive", () => {
     );
   });
 
+  const lost = Array.from({length: 50}).fill("lost");
+
   it("gives up in the end, and leaves nothing", () =>
     run(
       Effect.gen(function* () {
         const server = makeGoogleServer();
         const place = yield* connect(server);
-        const lost: Fault[] = Array.from({length: 50}).fill("lost");
         server.faults.push(...lost);
         const error = yield* Effect.flip(create(place, "a", Uint8Array.of(1)));
         expect(error._tag).toBe("Unavailable");
