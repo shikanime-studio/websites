@@ -104,9 +104,7 @@ function SearchResults({ query }: { query: string }) {
     <PageShell>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="font-display text-2xl font-extrabold sm:text-3xl">
-            Results for “{query}”
-          </h1>
+          <h1 className="studio-heading sm:text-3xl">Results for “{query}”</h1>
           <p className="text-secondary text-sm">
             {results.length === 0
               ? "Nothing matched."
@@ -146,7 +144,7 @@ function ExplorePage() {
           <div key={cat.id}>
             <button
               type="button"
-              className="border-border-strong bg-body hover:bg-surface flex items-center gap-2 border px-4 py-2 text-sm font-semibold whitespace-nowrap transition"
+              className="border-border hover:border-primary flex items-center gap-2 border px-3.5 py-2 text-sm whitespace-nowrap transition-colors"
             >
               <span className="text-base leading-none">{cat.icon}</span>
               {cat.name}
@@ -156,7 +154,7 @@ function ExplorePage() {
         <div>
           <button
             type="button"
-            className="border-border-strong bg-body hover:bg-surface flex items-center gap-2 border px-4 py-2 text-sm font-semibold whitespace-nowrap transition"
+            className="border-border hover:border-primary flex items-center gap-2 border px-3.5 py-2 text-sm whitespace-nowrap transition-colors"
           >
             All categories &rarr;
           </button>

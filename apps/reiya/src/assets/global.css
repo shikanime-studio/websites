@@ -8,7 +8,7 @@
 
 .prose h1 {
   font-size: 2.25em;
-  font-weight: 800;
+  font-weight: 600;
   margin-top: 0;
   margin-bottom: 0.8888889em;
   line-height: 1.1111111;
@@ -16,7 +16,7 @@
 
 .prose h2 {
   font-size: 1.5em;
-  font-weight: 700;
+  font-weight: 600;
   margin-top: 2em;
   margin-bottom: 1em;
   line-height: 1.3333333;
@@ -48,12 +48,7 @@
 }
 
 .prose a {
-  color: var(--color-accent, #ed2533);
+  color: var(--color-text-accent);
   text-decoration: underline;
   font-weight: 500;
-}
-
-/* Astryx theme (data-astryx-theme="neutral") replaces the daisyUI dragonred theme */
-html {
-  font-family: var(--font-family-body);
 }
