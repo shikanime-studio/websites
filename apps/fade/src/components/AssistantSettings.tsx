@@ -1,5 +1,12 @@
 import type { AssistantState } from "../lib/assistant-atoms";
-import { Banner, Button, Text, TextInput } from "@astryxdesign/core";
+import {
+  Banner,
+  Button,
+  SegmentedControl,
+  SegmentedControlItem,
+  Text,
+  TextInput,
+} from "@astryxdesign/core";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { readCode, showCode, tools } from "@shikanime-studio/fade-mcp";
 import { useState } from "react";
@@ -7,6 +14,7 @@ import {
   assistantCodeAtom,
   assistantStateAtom,
   isAssistantAllowedAtom,
+  isAssistantEditingAtom,
 } from "../lib/assistant-atoms";
 
 const Problems: Record<NonNullable<AssistantState["problem"]>, string> = {
@@ -26,6 +34,7 @@ function statusOf({ connected, last }: AssistantState): string {
 export function AssistantSettings() {
   const [code, setCode] = useAtom(assistantCodeAtom);
   const [isAllowed, setIsAllowed] = useAtom(isAssistantAllowedAtom);
+  const [canEdit, setCanEdit] = useAtom(isAssistantEditingAtom);
   const state = useAtomValue(assistantStateAtom);
   const [text, setText] = useState(() => code && showCode(code));
   const read = readCode(text);
@@ -41,10 +50,20 @@ export function AssistantSettings() {
       }}
     >
       <p className="text-secondary text-xs opacity-80">
-        Let an assistant such as Claude look at the photos of the open folder.
-        It can&apos;t change them. The previews it asks for, file names and
-        camera details go to the company that runs the assistant.
+        Let an assistant such as Claude at the photos of the open folder. The
+        previews it asks for, file names and camera details go to the company
+        that runs the assistant. Each of its edits is a version that you can
+        undo, and it can&apos;t save a file without asking you.
       </p>
+      <SegmentedControl
+        label="What the assistant may do"
+        layout="fill"
+        value={canEdit ? "edit" : "look"}
+        onChange={(value) => setCanEdit(value === "edit")}
+      >
+        <SegmentedControlItem label="Look only" value="look" />
+        <SegmentedControlItem label="Look and edit" value="edit" />
+      </SegmentedControl>
       {isAllowed ? (
         <div className="flex items-center justify-between gap-4">
           <Text role="status">{statusOf(state)}</Text>

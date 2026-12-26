@@ -1,6 +1,6 @@
 # @shikanime-studio/fade-mcp
 
-Lets an assistant, such as Claude, look at the photos that are open in
+Lets an assistant, such as Claude, look at and edit the photos that are open in
 [Fade](https://fade.shikanime.studio). It is a small program that speaks
 [MCP](https://modelcontextprotocol.io) to the assistant, and passes what it asks
 to the tab of Fade in your browser. Fade answers, so the program holds no
@@ -20,7 +20,24 @@ assistant <- MCP, stdio -> fade-mcp <- WebSocket, 127.0.0.1 -> Fade's tab
 | `list_modules` | every setting with its range, and the presets              |
 | `show_photo`   | puts a photo on the user's screen                          |
 
-None of them changes a photo or its edits. A photo is named by the id that
+These only look. `view_photo` can also draw a photo with edits that are not
+saved, so the assistant sees what it is about to do.
+
+| Tool              | What it does                                            |
+| ----------------- | ------------------------------------------------------- |
+| `edit_photo`      | a list of edits as one version, or none if one is wrong |
+| `copy_edits`      | gives other photos the edits of one                     |
+| `restore_version` | goes back to a version, and keeps those after it        |
+| `fork_photo`      | starts another line of versions, or changes to one      |
+| `export_photos`   | asks the user to save photos as files                   |
+
+These need **Look and edit** in Fade's settings. A photo file is never changed.
+Each edit is a version that carries the assistant's name, and one button in Fade
+undoes them. When the user changed a photo that the assistant has not looked at
+since, `edit_photo` is refused until it does. Fade asks the user before each
+export.
+
+A photo is named by the id that
 `list_photos` gives. Only Fade knows what the id stands for, so a tool must not
 count on it being a file on this computer.
 
@@ -36,8 +53,8 @@ pnpm --filter @shikanime-studio/fade-mcp build
   `claude mcp add fade -- node <path>/dist/fade-mcp.js`.
 
 Then ask the assistant to look at your photos. It answers with a code. Enter it
-in Fade under **Settings**, **Assistant**. Chrome asks once whether Fade may
-reach programs on this computer.
+in Fade under **Settings**, **Assistant**, and choose whether it may edit. Chrome
+asks once whether Fade may reach programs on this computer.
 
 ## Who can connect
 
@@ -54,6 +71,7 @@ reach programs on this computer.
 | Path               | What it holds                                         |
 | ------------------ | ----------------------------------------------------- |
 | `src/tools.ts`     | the tools and what they take, for both sides          |
+| `src/commands.json` | the edits that `edit_photo` takes, made from Fade's  |
 | `src/messages.ts`  | what goes over the WebSocket                          |
 | `src/pairing.ts`   | the code, and proving that one knows it               |
 | `src/page.ts`      | the side that runs in Fade                            |
@@ -63,7 +81,9 @@ reach programs on this computer.
 | `bundle/`          | what an assistant app installs the extension by       |
 
 What Fade answers is in `apps/fade/src/lib/assistant.ts`. A new tool goes in
-`tools.ts` first, and the types then ask for its answer there. Raise
+`tools.ts` first, and the types then ask for its answer there. After a change to
+Fade's edit commands, run `pnpm vitest run assistant-edits -u` in `apps/fade`,
+which writes `commands.json` anew; its test fails until then. Raise
 `WireVersion` in `messages.ts` when an older program can't talk to a newer Fade.
 
 To work on it with a local Fade, set `FADE_ORIGIN=http://localhost:3000`.

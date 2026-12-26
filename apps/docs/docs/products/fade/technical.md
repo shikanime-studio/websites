@@ -59,6 +59,10 @@ The editor works without the two secrets. Only signing in needs them.
 | `src/lib/fs.ts`            | opening a folder and grouping its files             |
 | `src/lib/folder-store.ts`  | the last folder, and asking to read it again        |
 | `src/lib/assistant.ts`     | what an assistant is answered                       |
+| `src/lib/assistant-edits.ts` | how an assistant's edits are made and refused     |
+| `src/lib/assistant-export-atoms.ts` | asking the user before it saves files     |
+| `src/lib/assistant-runs.ts` | which versions "Undo Claude's edits" takes back    |
+| `src/lib/change-edits.ts`  | changing a photo that may not be on screen          |
 | `src/lib/assistant-atoms.ts` | connecting to the assistant's program             |
 | `src/lib/studio-session.ts` | the signed cookie                                  |
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
@@ -79,6 +83,7 @@ The editor works without the two secrets. Only signing in needs them.
 | `fade-export`            | `localStorage` | the last export options            |
 | `fade-assistant-code`    | `localStorage` | the code of the assistant's program |
 | `fade-assistant`         | `sessionStorage` | whether it may connect, in this tab |
+| `fade-assistant-edits`   | `sessionStorage` | whether it may edit, in this tab |
 
 There is no screen to change keys yet: `fade-keymaps` is only read.
 
@@ -92,7 +97,10 @@ There is no screen to change keys yet: `fade-keymaps` is only read.
 - **A new camera:** add its color matrix to `camera-color.ts` in
   `packages/images`.
 - **A new tool for assistants:** describe it in `packages/fade-mcp`, in
-  `src/tools.ts`, and answer it in `assistant.ts`.
+  `src/tools.ts`, and answer it in `assistant.ts`, or in `assistant-edits.ts` when
+  it edits.
+- **After changing an edit command:** run `pnpm vitest run assistant-edits -u`,
+  which updates what assistants are told about it.
 
 ## Traps
 

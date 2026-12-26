@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { Buffer } from "node:buffer";
 import { execFileSync, spawn } from "node:child_process";
@@ -8,7 +9,15 @@ import process from "node:process";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
-import { fixture, openFolder, photo, press, versions } from "./folder";
+import {
+  fixture,
+  openFolder,
+  photo,
+  press,
+  select,
+  slider,
+  versions,
+} from "./folder";
 
 /** An assistant app, as far as Fade can tell: it starts the program and asks. */
 
@@ -22,6 +31,7 @@ interface Result {
   readonly content: Array<{ type: string; text?: string; data?: string }>;
   /** What the test reads of an answer: each tool fills in a part of it. */
   readonly structuredContent?: {
+    readonly version?: { id: string; label: string };
     readonly versions?: Array<{ id: string }>;
     readonly preview?: { width: number; height: number };
   };
@@ -68,6 +78,25 @@ test.afterAll(() => {
 const call = (name: string, input: object = {}) =>
   request("tools/call", { name, arguments: input }) as Promise<Result>;
 
+/** Tries to look, and enters the code that the assistant shows then. */
+async function connect(page: Page, may: "Look only" | "Look and edit") {
+  const refused = await call("list_photos");
+  expect(refused.isError).toBe(true);
+  const code = /(?:[0-9A-Z]{4}-){3}[0-9A-Z]{4}/.exec(
+    refused.content[0]!.text!,
+  )![0];
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("radio", { name: may }).click();
+  await page.getByLabel("Code from the assistant").fill(code);
+  await page.getByRole("button", { name: "Connect", exact: true }).click();
+  await expect(page.getByText("Connected", { exact: true })).toBeVisible();
+}
+
+const expose = (value: number) => ({
+  ...{ _tag: "adjust", layer: "global", module: "light" },
+  ...{ param: "exposure", value },
+});
+
 test("an assistant looks at photos once the user lets it, until stopped", async ({
   page,
 }) => {
@@ -77,16 +106,7 @@ test("an assistant looks at photos once the user lets it, until stopped", async 
   await expect(versions(page)).toHaveCount(2);
 
   // Before that it only learns what to tell the user.
-  const refused = await call("list_photos");
-  expect(refused.isError).toBe(true);
-  const code = /(?:[0-9A-Z]{4}-){3}[0-9A-Z]{4}/.exec(
-    refused.content[0]!.text!,
-  )![0];
-
-  await page.getByRole("button", { name: "Settings" }).click();
-  await page.getByLabel("Code from the assistant").fill(code);
-  await page.getByRole("button", { name: "Connect", exact: true }).click();
-  await expect(page.getByText("Connected", { exact: true })).toBeVisible();
+  await connect(page, "Look only");
 
   const { structuredContent: list } = await call("list_photos");
   expect(list).toMatchObject({
@@ -137,6 +157,11 @@ test("an assistant looks at photos once the user lets it, until stopped", async 
   expect(Math.abs(Math.max(width, height) - 200)).toBeLessThanOrEqual(1);
   await expect(photo(page, names[0])).toBeVisible();
 
+  const edit = { photo: names[1], commands: [expose(0.5)] };
+  const denied = await call("edit_photo", edit);
+  expect(denied.isError).toBe(true);
+  expect(denied.content[0]!.text).toContain("Look and edit");
+
   await call("show_photo", { photo: names[1] });
   await expect(photo(page, names[1])).toBeVisible({ timeout: 20_000 });
 
@@ -151,6 +176,92 @@ test("an assistant looks at photos once the user lets it, until stopped", async 
     page.getByRole("button", { name: "Assistant connected" }),
   ).toBeHidden();
   expect((await call("list_photos")).isError).toBe(true);
+});
+
+test("an assistant edits, and the user undoes it or saves the result", async ({
+  page,
+}) => {
+  test.setTimeout(150_000);
+  await openFolder(page, names.map(fixture));
+  await press(page, "Exposure", "ArrowRight", 4);
+  await expect(versions(page)).toHaveCount(2);
+  await connect(page, "Look and edit");
+  await page.keyboard.press("Escape");
+
+  // Trying an edit shows it to the assistant, and leaves no trace.
+  const [onScreen, other] = names;
+  const small = { photo: onScreen, longEdge: 128 };
+  const plain = await call("view_photo", small);
+  const tried = await call("view_photo", { ...small, commands: [expose(1)] });
+  expect(tried.content[0]!.data).not.toBe(plain.content[0]!.data);
+  await expect(versions(page)).toHaveCount(2);
+
+  // It has to know what the user did before it can add to it.
+  const commands = [
+    expose(1),
+    { _tag: "addSplit", id: "split", branches: ["left", "right"] },
+    { _tag: "addLayer", kind: "radial", id: "face", after: "left" },
+    { ...expose(0.5), layer: "face" },
+  ];
+  const blind = await call("edit_photo", { photo: onScreen, commands });
+  expect(blind.content[0]!.text).toContain("get_photo");
+  const known = await call("get_photo", { photo: onScreen });
+  const base = known.structuredContent!.versions![0]!.id;
+  const label = "Brighter face";
+  const edited = await call("edit_photo", {
+    ...{ photo: onScreen, base, label, commands },
+  });
+  expect(edited.structuredContent).toMatchObject({ version: { label } });
+  await expect(versions(page)).toHaveCount(3);
+  await expect(
+    page.getByRole("button", { name: `Claude: ${label}`, exact: true }),
+  ).toBeVisible();
+  await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "1");
+  const after = await call("view_photo", small);
+  expect(after.content[0]!.data).not.toBe(plain.content[0]!.data);
+
+  // The user takes it back in one go, and it stays in the history.
+  await page.getByRole("button", { name: "Undo Claude's edits" }).click();
+  await expect(versions(page)).toHaveCount(4);
+  await expect(slider(page, "Exposure")).toHaveAttribute(
+    "aria-valuenow",
+    "0.2",
+  );
+  await expect(
+    page.getByRole("button", { name: "Undo Claude's edits" }),
+  ).toBeHidden();
+
+  // A photo that is not on screen has its edits when it is opened.
+  await call("copy_edits", { from: onScreen, to: [other] });
+  await select(page, other);
+  await expect(photo(page, other)).toBeVisible({ timeout: 20_000 });
+  await expect(
+    page.getByRole("button", { name: "Claude: Paste edits", exact: true }),
+  ).toBeVisible();
+
+  // Files are only saved when the user says so, and none is replaced.
+  await call("export_photos", { photos: names, format: "jpeg", longEdge: 200 });
+  const dialog = page.getByRole("dialog", { name: "Claude wants to save" });
+  await expect(dialog.getByText(onScreen)).toBeVisible();
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(dialog.getByText("Saved 2 photos.")).toBeVisible({
+    timeout: 60_000,
+  });
+  const files = await page.evaluate(async () => {
+    const root = await navigator.storage.getDirectory();
+    const folder = await root.getDirectoryHandle("shoot");
+    const sizes: Record<string, number> = {};
+    for await (const handle of folder.values()) {
+      if (handle.kind !== "file") continue;
+      sizes[handle.name] = (await handle.getFile()).size;
+    }
+    return sizes;
+  });
+  const originals = names.map((name) => [name, fixture(name).bytes.length]);
+  expect(files).toMatchObject(Object.fromEntries(originals));
+  expect(Object.keys(files)).toHaveLength(4);
+  await dialog.getByRole("button", { name: "Done" }).click();
+  await expect(dialog).toBeHidden();
 });
 
 test("another code connects nothing, and the user is told", async ({

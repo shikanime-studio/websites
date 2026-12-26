@@ -1,7 +1,6 @@
 import type { Reply } from "@shikanime-studio/fade-mcp";
 import type { Step } from "./edit-graph";
 import type { PhotoEdits } from "./edits";
-import { toolNames } from "@shikanime-studio/fade-mcp";
 import { MakeTagId } from "@shikanime-studio/images";
 import { Effect, Layer, Option } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -40,8 +39,9 @@ const ask = (
   registry: AtomRegistry.AtomRegistry,
   tool: string,
   input: unknown,
+  canEdit = false,
 ): Promise<Reply> =>
-  answerAssistant({ tool, input, by: "Tester" }, registry).pipe(
+  answerAssistant({ tool, input, by: "Tester" }, registry, canEdit).pipe(
     Effect.provide(store),
     Effect.runPromise,
   );
@@ -59,10 +59,9 @@ describe("answerAssistant", () => {
     );
     // Those that draw or read a photo need the worker: see the e2e test.
     const tool = fc.constantFrom(
-      "list_photos",
-      "list_modules",
-      "show_photo",
-      "",
+      ...["list_photos", "list_modules", "show_photo", ""],
+      ...["edit_photo", "copy_edits", "restore_version", "fork_photo"],
+      "export_photos",
     );
     await fc.assert(
       fc.asyncProperty(tool, input, async (name, given) => {
@@ -103,8 +102,16 @@ describe("answerAssistant", () => {
 
   it("says what the user has to do when no folder is open", async () => {
     const registry = AtomRegistry.make();
-    for (const tool of toolNames.filter((name) => name !== "list_modules")) {
-      const reply = await ask(registry, tool, { photo: "a.jpg" });
+    const inputs = {
+      list_photos: {},
+      ...{ get_photo: { photo: "a.jpg" }, view_photo: { photo: "a.jpg" } },
+      ...{
+        show_photo: { photo: "a.jpg" },
+        export_photos: { photos: ["a.jpg"] },
+      },
+    };
+    for (const [tool, input] of Object.entries(inputs)) {
+      const reply = await ask(registry, tool, input, true);
       expect(reply).toMatchObject({
         _tag: "failure",
         message: expect.stringContaining("Open Folder"),

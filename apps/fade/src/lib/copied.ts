@@ -1,6 +1,6 @@
 import type { ModuleSettings } from "@shikanime-studio/images";
 import type { Graph, Layer } from "./edit-graph";
-import type { PhotoEdits, Stamp } from "./edits";
+import type { Author, PhotoEdits, Stamp } from "./edits";
 import { Equal } from "effect";
 import { withNewIds } from "./edit-graph";
 import { GlobalLayerId, globalLayerOf, lookOf, replaceDraft } from "./edits";
@@ -30,7 +30,8 @@ const cropOnly = (modules: ModuleSettings): ModuleSettings => {
   );
 };
 
-const othersOf = (stack: Graph) => stack.filter(({ id }) => id !== GlobalLayerId);
+const othersOf = (stack: Graph) =>
+  stack.filter(({ id }) => id !== GlobalLayerId);
 
 /** Two graphs that draw the same, whatever their steps are known by. */
 const alike = (a: Graph, b: Graph) => {
@@ -47,6 +48,7 @@ export function pasteInto(
   copied: Graph,
   options: PasteOptions,
   stamp: Stamp,
+  author?: Author,
 ): PhotoEdits {
   const [from, own] = [globalLayerOf(copied), globalLayerOf(edits.draft)];
   const { spots } = options.healing ? from : own;
@@ -65,7 +67,8 @@ export function pasteInto(
     !options.overlays || alike(before, after)
       ? before
       : withNewIds(after, stamp.id);
-  return replaceDraft(edits, [pasted, ...overlays], "Paste edits", stamp);
+  const stack = [pasted, ...overlays];
+  return replaceDraft(edits, stack, "Paste edits", stamp, author);
 }
 
 /** All from one place in a list to another, in either direction. */

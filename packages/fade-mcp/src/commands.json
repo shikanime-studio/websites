@@ -1,0 +1,697 @@
+{
+  "anyOf": [
+    {
+      "type": "object",
+      "properties": {
+        "_tag": {
+          "type": "string",
+          "enum": [
+            "adjust"
+          ]
+        },
+        "layer": {
+          "type": "string"
+        },
+        "module": {
+          "type": "string"
+        },
+        "param": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "_tag",
+        "layer",
+        "module",
+        "param",
+        "value"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "_tag": {
+          "type": "string",
+          "enum": [
+            "crop"
+          ]
+        },
+        "patch": {
+          "type": "object",
+          "properties": {
+            "left": {
+              "type": "number"
+            },
+            "top": {
+              "type": "number"
+            },
+            "right": {
+              "type": "number"
+            },
+            "bottom": {
+              "type": "number"
+            },
+            "turns": {
+              "type": "number"
+            },
+            "mirrored": {
+              "type": "number"
+            },
+            "angle": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "_tag",
+        "patch"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "_tag": {
+          "type": "string",
+          "enum": [
+            "heal"
+          ]
+        },
+        "spots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "fromX": {
+                "type": "number"
+              },
+              "fromY": {
+                "type": "number"
+              },
+              "path": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "size": {
+                "type": "number"
+              },
+              "clone": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "fromX",
+              "fromY",
+              "size",
+              "clone"
+            ],
+            "additionalProperties": true
+          }
+        }
+      },
+      "required": [
+        "_tag",
+        "spots"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "_tag": {
+          "type": "string",
+          "enum": [
+            "applyModules"
+          ]
+        },
+        "layer": {
+          "type": "string"
+        },
+        "modules": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "required": [
+        "_tag",
+        "layer",
+        "modules"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "_tag": {
+          "type": "string",
+          "enum": [
+            "addLayer"
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "radial",
+            "brush"
+          ]
+        },
+        "mask": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "all"
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "linear"
+                  ]
+                },
+                "angle": {
+                  "type": "number"
+                },
+                "position": {
+                  "type": "number"
+                },
+                "softness": {
+                  "type": "number"
+                },
+                "inverted": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "kind",
+                "angle",
+                "position",
+                "softness",
+                "inverted"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "radial"
+                  ]
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "size": {
+                  "type": "number"
+                },
+                "softness": {
+                  "type": "number"
+                },
+                "inverted": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "kind",
+                "x",
+                "y",
+                "size",
+                "softness",
+                "inverted"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "brush"
+                  ]
+                },
+                "strokes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "erase": {
+                        "type": "boolean"
+                      },
+                      "size": {
+                        "type": "number"
+                      },
+                      "softness": {
+                        "type": "number"
+                      },
+                      "points": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "required": [
+                      "erase",
+                      "size",
+                      "softness",
+                      "points"
+                    ],
+                    "additionalProperties": true
+                  }
+                },
+                "inverted": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "kind",
+                "strokes",
+                "inverted"
+              ],
+              "additionalProperties": true
+            }
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "after": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "_tag",
+        "kind"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "_tag": {
+          "type": "string",
+          "enum": [
+            "patchLayer"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "patch": {
+          "type": "object",
+          "properties": {
+            "visible": {
+              "type": "boolean"
+            },
+            "opacity": {
+              "type": "number"
+            },
+            "mask": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "all"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "linear"
+                      ]
+                    },
+                    "angle": {
+                      "type": "number"
+                    },
+                    "position": {
+                      "type": "number"
+                    },
+                    "softness": {
+                      "type": "number"
+                    },
+                    "inverted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "angle",
+                    "position",
+                    "softness",
+                    "inverted"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "radial"
+                      ]
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "size": {
+                      "type": "number"
+                    },
+                    "softness": {
+                      "type": "number"
+                    },
+                    "inverted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "x",
+                    "y",
+                    "size",
+                    "softness",
+                    "inverted"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "brush"
+                      ]
+                    },
+                    "strokes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "erase": {
+                            "type": "boolean"
+                          },
+                          "size": {
+                            "type": "number"
+                          },
+                          "softness": {
+                            "type": "number"
+                          },
+                          "points": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "erase",
+                          "size",
+                          "softness",
+                          "points"
+                        ],
+                        "additionalProperties": true
+                      }
+                    },
+                    "inverted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "strokes",
+                    "inverted"
+                  ],
+                  "additionalProperties": true
+                }
+              ]
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "_tag",
+        "id",
+        "patch"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "_tag": {
+          "type": "string",
+          "enum": [
+            "addSplit"
+          ]
+        },
+        "blend": {
+          "type": "string",
+          "enum": [
+            "add",
+            "mix",
+            "lighten",
+            "darken"
+          ]
+        },
+        "branches": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 2,
+          "uniqueItems": true
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "after": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "_tag"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "_tag": {
+          "type": "string",
+          "enum": [
+            "patchSplit"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "patch": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "visible": {
+              "type": "boolean"
+            },
+            "opacity": {
+              "type": "number"
+            },
+            "blend": {
+              "type": "string",
+              "enum": [
+                "add",
+                "mix",
+                "lighten",
+                "darken"
+              ]
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "_tag",
+        "id",
+        "patch"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "_tag": {
+          "type": "string",
+          "enum": [
+            "joinSplit"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "branch": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "_tag",
+        "id",
+        "branch"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "_tag": {
+          "type": "string",
+          "enum": [
+            "addBranch"
+          ]
+        },
+        "split": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "_tag",
+        "split"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "_tag": {
+          "type": "string",
+          "enum": [
+            "removeBranch"
+          ]
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "_tag",
+        "id"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "_tag": {
+          "type": "string",
+          "enum": [
+            "removeStep"
+          ]
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "_tag",
+        "id"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "_tag": {
+          "type": "string",
+          "enum": [
+            "moveStep"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "after": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "_tag",
+        "id",
+        "after"
+      ],
+      "additionalProperties": true
+    }
+  ]
+}
