@@ -1,0 +1,66 @@
+# @shikanime-studio/vfs
+
+Files, wherever they are. An app asks for a list, a part of a file or a new
+file, and does not know whether it is in a folder on the computer, in the
+browser's own storage, or in a drive.
+
+```ts
+const program = Effect.gen(function* () {
+  const vfs = yield* Vfs;
+  const entries = yield* vfs.list(vfs.root);
+  const file = yield* vfs.file(entries[0].id); // NotFound, Denied, Unavailable
+  yield* vfs.create({
+    folder: vfs.root,
+    name: "DSC1.jpg",
+    ...contentsOf(blob),
+  });
+});
+
+program.pipe(Effect.provide(layerDirectory(handle))); // or any other place
+```
+
+## Places
+
+| Layer | Where | Shared | Offline | Guarded |
+| --- | --- | --- | --- | --- |
+| `layerDirectory(handle)` | a folder that the user picked | no | yes | no |
+| `layerPrivate(name)` | the browser's own storage for the site | no | yes | no |
+| `layerMemory` | the page, for tests | no | yes | yes |
+
+The studio's drive and outside drives are to come, as layers of their own.
+
+`vfs.abilities` holds the last three columns. Guarded means that two writes at
+the same instant can't both win: elsewhere, `over` catches a change that was
+made before the write, and not one made during it.
+
+## What holds everywhere
+
+- An id says nothing by itself. Keep it, and give it back to the same place.
+- A write is all or nothing. Contents that fail, or are not as long as
+  announced, leave the place as it was.
+- `replace` with `over` refuses, with `Changed`, when the file has another
+  revision by now.
+- A name is unique in its folder, and only names that every system can keep are
+  taken.
+- Every failure is a typed error of `errors.ts`.
+
+`laws-fixture.ts` checks this over generated files and actions.
+
+## Adding a place
+
+Write a `Backend` (`src/vfs.ts`), pass it to `Vfs.from`, and give it to
+`describeLaws` in its spec. Names and sizes are checked before a backend is
+asked. Leave `file` out unless the place can hand out a file without reading it.
+
+## With the photo engine
+
+`packages/images` reads photos as a `File`, which is what `vfs.file` gives. A
+folder gives it by reference, so nothing is read before the decoder asks.
+Editing bytes in place stays in `packages/images`, on its private working copy:
+no drive, and no picked folder, can change part of a file.
+
+## Limits
+
+- A browser may empty its own storage, so that is a place for a copy. Safari
+  does so after seven days of use without a visit to the site.
+- Moving and renaming are not there yet.
