@@ -33,7 +33,7 @@ function HomePage() {
   return (
     <Panel label="Send files" title="Transfert">
       <Text color="secondary">
-        {`Send files that self-destruct after ${String(TRANSFER_TTL_DAYS)} days.`}
+        {`Send files with a link. After ${String(TRANSFER_TTL_DAYS)} days they are gone.`}
       </Text>
       {user ? (
         <SignedInArea email={user.email} />

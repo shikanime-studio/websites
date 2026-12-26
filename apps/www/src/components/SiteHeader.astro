@@ -1,7 +1,7 @@
 ---
 import { sections } from '../data/sections'
 import StudioApps from './StudioApps.astro'
-import StudioMark from './StudioMark.astro'
+import StudioMark from '@shikanime-studio/design/astro/StudioMark.astro'
 ---
 
 <div class="studio-blueprint grid" aria-hidden="true"></div>
@@ -10,7 +10,7 @@ import StudioMark from './StudioMark.astro'
   <div class="studio-shell studio-header__bar">
     <a class="studio-brand" href="/">
       <StudioMark />
-      <span>Shikanime <span class="brand__studio">// Studio</span></span>
+      <span>Shikanime <span class="studio-brand__studio">// Studio</span></span>
       <span class="studio-led studio-led--pulse"></span>
     </a>
     <nav class="studio-header__links" aria-label="Sections">
@@ -44,17 +44,6 @@ import StudioMark from './StudioMark.astro'
     z-index: -1;
   }
 
-  .brand__studio {
-    color: var(--studio-muted);
-    font-weight: 400;
-  }
-
-  @media (max-width: 374px) {
-    .brand__studio {
-      display: none;
-    }
-  }
-
   /* The section on show has its light on. */
   .studio-nav-link[aria-current] {
     color: var(--studio-ink);
@@ -63,7 +52,7 @@ import StudioMark from './StudioMark.astro'
 
   .dark {
     padding: 0.25rem 0.625rem;
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
   }
 
   @media (pointer: fine) {

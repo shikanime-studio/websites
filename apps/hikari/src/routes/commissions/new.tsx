@@ -268,7 +268,7 @@ function NewCommissionPage() {
 
                   <div className="flex flex-col gap-2">
                     <p className="hk-eyebrow">Cast</p>
-                    <p className="text-secondary text-[12px] leading-relaxed">
+                    <p className="text-secondary text-xs leading-relaxed">
                       A group shoot can have several photographers and
                       cosplayers. People without an account can still be listed
                       by name; invites add the ones who join.

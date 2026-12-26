@@ -357,7 +357,7 @@ function CommissionDetailBody({
           <Card padding={6}>
             <div className="flex items-center justify-between">
               <p className="hk-eyebrow">{t("detail.progress")}</p>
-              <span className="text-secondary text-[11px] font-medium">
+              <span className="text-secondary text-xs font-medium">
                 {currentStatusIndex + 1}/5
               </span>
             </div>
@@ -370,7 +370,7 @@ function CommissionDetailBody({
                   <li className="flex gap-3" key={status}>
                     <div className="flex flex-col items-center">
                       <span
-                        className="flex size-6 shrink-0 items-center justify-center border text-[10px] font-bold"
+                        className="flex size-6 shrink-0 items-center justify-center border text-xs font-bold"
                         style={{
                           borderColor:
                             done || current
@@ -427,7 +427,7 @@ function CommissionDetailBody({
                         {t(`status.${status}`)}
                       </p>
                       {current ? (
-                        <p className="text-secondary mt-0.5 text-[11px] leading-snug">
+                        <p className="text-secondary mt-0.5 text-xs leading-snug">
                           {t(`landing.stage.${status}Body`)}
                         </p>
                       ) : null}
@@ -469,7 +469,7 @@ function CommissionDetailBody({
             <Card className="overflow-hidden p-0" padding={0}>
               <div className="px-6 pt-6 pb-3">
                 <p className="hk-eyebrow">{t("detail.location")}</p>
-                <p className="text-primary mt-2 text-[13px] font-semibold">
+                <p className="text-primary mt-2 text-sm font-semibold">
                   {commission.locationName}
                 </p>
               </div>
@@ -494,7 +494,7 @@ function CommissionDetailBody({
                     if (people.length === 0) return null;
                     return (
                       <li key={role}>
-                        <p className="text-secondary/70 text-[10px] tracking-[0.08em] uppercase">
+                        <p className="text-secondary/70 text-xs tracking-[0.08em] uppercase">
                           {ROLE_LABELS[role]}
                           {people.length > 1
                             ? ` · ${String(people.length)}`
@@ -516,7 +516,7 @@ function CommissionDetailBody({
                 )}
               </ul>
             ) : (
-              <p className="text-secondary/70 mt-3 text-[11px]">
+              <p className="text-secondary/70 mt-3 text-xs">
                 Nobody on the call sheet yet.
               </p>
             )}
@@ -568,7 +568,7 @@ function CommissionDetailBody({
 
           <Card padding={6}>
             <p className="hk-eyebrow">Share with the shoot</p>
-            <p className="text-secondary mt-2 text-[12px] leading-snug">
+            <p className="text-secondary mt-2 text-xs leading-snug">
               A private recap with the date, place, crew and every preview as it
               lands. No account needed.
             </p>
@@ -604,7 +604,7 @@ function CommissionDetailBody({
           <Card padding={6}>
             <p className="hk-eyebrow">{t("detail.calendar")}</p>
             {commission.shootingDate ? (
-              <p className="text-primary mt-2 text-[13px] font-medium">
+              <p className="text-primary mt-2 text-sm font-medium">
                 {formatShootDate(commission.shootingDate, lang, "long")}
               </p>
             ) : (

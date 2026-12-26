@@ -100,7 +100,7 @@ export const studioTheme = defineTheme({
   },
   components: {
     button: {
-      base: { ...LABEL, fontSize: "12px", ...PRESS },
+      base: { ...LABEL, fontSize: "13px", ...PRESS },
       "variant:secondary": {
         ...HAIRLINE,
         backgroundColor: "var(--color-background-muted)",
@@ -108,27 +108,27 @@ export const studioTheme = defineTheme({
       },
     },
     "toggle-button": {
-      base: { ...LABEL, fontSize: "12px", ...PRESS },
+      base: { ...LABEL, fontSize: "13px", ...PRESS },
       // The neutral theme greys the text of the one that is on.
       "isPressed:true": { color: "var(--color-text-primary)" },
     },
-    "segmented-control-item": { base: { ...LABEL, fontSize: "12px" } },
-    tab: { base: { ...LABEL, fontSize: "12px" } },
+    "segmented-control-item": { base: { ...LABEL, fontSize: "13px" } },
+    tab: { base: { ...LABEL, fontSize: "13px" } },
     badge: {
-      base: { ...LABEL, fontSize: "10px", borderRadius: "2px" },
+      base: { ...LABEL, fontSize: "12px", borderRadius: "2px" },
     },
     kbd: { base: HAIRLINE },
     "table-header-cell": {
       base: {
         ...LABEL,
-        fontSize: "10px",
+        fontSize: "12px",
         color: "var(--color-text-secondary)",
       },
     },
     card: { base: { borderColor: "var(--color-border)" } },
     "popover-surface": { base: HAIRLINE },
     dialog: { base: HAIRLINE },
-    toast: { base: { ...LABEL, fontSize: "11px" } },
+    toast: { base: { ...LABEL, fontSize: "13px" } },
     heading: { base: { letterSpacing: "-0.03em" } },
     switch: { base: { "--color-background-gray": TRACK } },
     progressbar: {

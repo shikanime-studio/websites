@@ -88,7 +88,7 @@ export function InvitePanel({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-secondary text-[12px] leading-relaxed">
+      <p className="text-secondary text-xs leading-relaxed">
         Send the link to a photographer, cosplayer or assistant. Opening it
         signs them in through the studio account and puts them on the cast with
         the role you picked — no username lookup.
@@ -148,7 +148,7 @@ export function InvitePanel({
               <span className="studio-label">
                 {t(`role.${invite.role}`)}
               </span>
-              <span className="text-primary min-w-0 flex-1 truncate text-[12px]">
+              <span className="text-primary min-w-0 flex-1 truncate text-xs">
                 {invite.label || inviteUrl(shareToken, invite.token)}
               </span>
               <span className="text-secondary text-[10.5px]">

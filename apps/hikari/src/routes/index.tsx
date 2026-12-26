@@ -160,7 +160,7 @@ function CommissionsDashboard() {
             value={query}
           />
         </div>
-        <p className="text-secondary text-[12px]">
+        <p className="text-secondary text-xs">
           {t("home.showing", { count: String(filtered.length) })}
         </p>
       </div>

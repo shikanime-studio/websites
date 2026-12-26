@@ -14,6 +14,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
+import { SiteFooter } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
 import { NotFoundView } from "../components/NotFoundView";
 import { I18nProvider } from "../i18n";
@@ -109,6 +110,7 @@ function RootComponent() {
               <main className="flex grow flex-col">
                 <Outlet />
               </main>
+              <SiteFooter />
             </div>
           </I18nProvider>
         </LinkProvider>

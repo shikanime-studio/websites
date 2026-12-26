@@ -61,15 +61,3 @@ darkKey.addEventListener("click", () => {
 });
 systemDark.addEventListener("change", showDark);
 showDark();
-
-document.querySelectorAll<HTMLElement>("[data-copy]").forEach((key) => {
-  key.addEventListener("click", async () => {
-    const copy = key.getAttribute("data-copy") ?? "";
-    try {
-      await navigator.clipboard.writeText(copy);
-      say(`Copied: ${copy}`);
-    } catch {
-      say(`Could not copy ${copy}`);
-    }
-  });
-});

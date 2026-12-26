@@ -58,8 +58,8 @@ function HomePage() {
           Find merch and artists&#8288;—without the algorithm.
         </h1>
         <Text size="lg" textWrap="balance" xstyle={styles.lead}>
-          Explore what creators are making, follow your favorites, and plan your
-          next con haul.
+          See what artists are making, and find the conventions where they sell
+          it.
         </Text>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
           <Button href="/explore" label="Explore" size="lg" variant="primary" />

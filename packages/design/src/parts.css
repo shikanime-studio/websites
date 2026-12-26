@@ -147,9 +147,9 @@
 .studio-label {
   color: var(--studio-muted);
   font-family: var(--studio-font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.875rem;
   line-height: 1.5;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -168,6 +168,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
+  font-size: 1rem;
 }
 
 .studio-kicker__index {
@@ -228,7 +229,7 @@
   border: 1px solid var(--studio-hairline);
   color: var(--studio-muted);
   font-family: var(--studio-font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
 }
 
 .studio-step-number[data-state="done"] {
@@ -248,7 +249,7 @@
   padding: 0.125rem 0.375rem;
   border: 1px solid var(--studio-hairline);
   border-radius: var(--studio-radius);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
 }
 
 .studio-reticle {
@@ -370,7 +371,7 @@ a.studio-cell:hover {
   color: var(--studio-ink);
   cursor: pointer;
   font-family: var(--studio-font-mono);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-decoration: none;
@@ -498,7 +499,7 @@ a.studio-cell:hover {
   gap: 0.75rem;
   color: var(--studio-ink);
   font-family: var(--studio-font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-decoration: none;
@@ -571,7 +572,7 @@ a.studio-cell:hover {
   border-radius: var(--studio-radius);
   color: var(--studio-muted);
   font-family: var(--studio-font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   letter-spacing: 0.1em;
   text-decoration: none;
   text-transform: uppercase;
@@ -592,7 +593,7 @@ a.studio-cell:hover {
 .studio-apps__key {
   margin-left: 0.375rem;
   padding: 0.25rem 0.625rem;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
 }
 
 /* A finger needs more room than a pointer. */
@@ -665,7 +666,7 @@ a.studio-cell:hover {
 .studio-apps__purpose {
   color: var(--studio-muted);
   font-family: var(--studio-font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 400;
 }
 
@@ -700,7 +701,7 @@ a.studio-cell:hover {
   margin: 0;
   color: var(--studio-muted);
   font-family: var(--studio-font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   letter-spacing: 0.1em;
   text-decoration: none;
   text-transform: uppercase;
@@ -764,8 +765,8 @@ a.studio-cell:hover {
   color: var(--studio-muted);
   cursor: pointer;
   font-family: var(--studio-font-mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.04em;
+  /* Eight letters still fit a sixth of the narrowest phone. */
+  font-size: min(0.75rem, 3.4vw);
   text-decoration: none;
   text-transform: uppercase;
   user-select: none;

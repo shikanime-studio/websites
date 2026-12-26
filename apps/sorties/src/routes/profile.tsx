@@ -52,7 +52,7 @@ function ProfileEditorPage() {
   if (!signedIn) {
     return (
       <div className="studio-shell py-16 text-center">
-        <p className="text-secondary text-[13px]">
+        <p className="text-secondary text-sm">
           Sign in to edit your public profile.
         </p>
       </div>
@@ -116,7 +116,7 @@ function ProfileEditorPage() {
             />
             {slug ? (
               <a
-                className="text-accent -mt-3 block text-[12px] hover:underline"
+                className="text-accent -mt-3 block text-xs hover:underline"
                 href={`/${slug}`}
                 rel="noopener noreferrer"
                 target="_blank"
@@ -239,14 +239,14 @@ function ProfileEditorPage() {
           variant="primary"
         />
         {saved ? (
-          <span className="text-secondary text-[12px]">Saved.</span>
+          <span className="text-secondary text-xs">Saved.</span>
         ) : null}
         {failure ? (
-          <span className="text-[12px]" role="alert">
+          <span className="text-xs" role="alert">
             {failure}
           </span>
         ) : null}
-        <Link className="text-secondary text-[12px] hover:underline" to="/">
+        <Link className="text-secondary text-xs hover:underline" to="/">
           Back to the board
         </Link>
       </div>

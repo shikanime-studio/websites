@@ -7,7 +7,7 @@ sidebar_label: Architecture
 
 ```mermaid
 flowchart LR
-  DATA[sections, projects, products] --> PAGES[Astro pages]
+  DATA[sections, products] --> PAGES[Astro pages]
   DESIGN[packages/design: look, parts, list of apps] --> PAGES
   PAGES -->|build| HTML[HTML, CSS, two small scripts]
   HTML --> EDGE[Cloudflare Worker and assets]

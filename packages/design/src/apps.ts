@@ -26,22 +26,22 @@ export const studioApps = [
   },
   {
     name: "Reiya",
-    purpose: "Community",
+    purpose: "Merch and artists",
     href: "https://reiya.shikanime.studio",
   },
   {
     name: "Transfert",
-    purpose: "File sharing",
+    purpose: "Sending files",
     href: "https://transfert.shikanime.studio",
   },
   {
     name: "Accounts",
-    purpose: "Sign-in",
+    purpose: "Your account",
     href: "https://accounts.shikanime.studio",
   },
   {
     name: "Docs",
-    purpose: "Knowledge",
+    purpose: "How it works",
     href: "https://docs.shikanime.studio",
   },
 ] as const satisfies readonly StudioApp[];

@@ -306,7 +306,7 @@ export function LocationField({
         interactivePin ? (
           <div className="border-border mt-2 overflow-hidden border">
             <div className="h-56 w-full" ref={mapHostRef} />
-            <p className="text-secondary px-3 py-2 text-[11px]">
+            <p className="text-secondary px-3 py-2 text-xs">
               Drag the pin, or tap the map, to put the shoot exactly where it
               happens.
             </p>
@@ -330,12 +330,12 @@ export function LocationField({
           role="listbox"
         >
           {loading ? (
-            <div className="text-secondary flex items-center gap-2 px-3 py-2.5 text-[12px]">
+            <div className="text-secondary flex items-center gap-2 px-3 py-2.5 text-xs">
               <Spinner aria-label="Searching places" size="sm" /> Searching…
             </div>
           ) : null}
           {!loading && results.length === 0 && missed ? (
-            <p className="text-secondary px-3 py-2.5 text-[12px]" role="status">
+            <p className="text-secondary px-3 py-2.5 text-xs" role="status">
               No place matched yet — keep typing, or tap “Use my location”.
             </p>
           ) : null}

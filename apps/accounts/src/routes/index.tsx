@@ -74,13 +74,13 @@ function AccountPreview() {
               Accounts
             </Text>
           </div>
-          <span className="nav-current px-2.5 py-2 text-[11px] font-semibold">
+          <span className="nav-current px-2.5 py-2 text-xs font-semibold">
             Profiles
           </span>
-          <span className="text-secondary px-2.5 py-2 text-[11px]">
+          <span className="text-secondary px-2.5 py-2 text-xs">
             Password and security
           </span>
-          <span className="text-secondary px-2.5 py-2 text-[11px]">
+          <span className="text-secondary px-2.5 py-2 text-xs">
             Apps and websites
           </span>
         </div>
@@ -125,11 +125,11 @@ function HomePage() {
     <div className="pb-20">
       <StudioHero>
         <h1 className="studio-display">
-          One account, every Shikanime Studio app.
+          One account for all our apps.
         </h1>
         <Text size="lg" textWrap="balance" xstyle={styles.lead}>
-          Sign in once and every application knows who you are. Your details,
-          your connected apps, and your security live in one place.
+          Sign in once, and you are in everywhere. Change your name, your
+          password or the apps you trust in one place.
         </Text>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
           <Button href="/login" label="Continue" variant="primary" size="lg" />
