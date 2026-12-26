@@ -106,12 +106,45 @@ test("a filter in the address is only one that exists", async ({ browser }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
+test("the header holds the logo, the menu, the language and the user, in this order", async ({
+  browser,
+}) => {
+  const { page } = await person(browser, "Yui");
+  const header = page.getByRole("banner");
+  for (const width of [1280, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 720 });
+    await page.goto("/");
+    await whenAlive(page);
+    const inOrder = [
+      header.getByRole("link", { name: "Sorties", exact: true }).first(),
+      header.getByRole("button", { name: "Apps" }),
+      header.getByRole("button", { name: "Select language" }),
+      header.getByRole("button", { name: "Yui" }),
+    ];
+    let end = 0;
+    for (const part of inOrder) {
+      await expect(part).toBeVisible();
+      const box = (await part.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(end);
+      end = box.x + box.width;
+    }
+    expect(end).toBeLessThanOrEqual(width);
+  }
+
+  await header.getByRole("button", { name: "Select language" }).click();
+  await page.getByRole("menuitem", { name: "Français" }).click();
+  await expect(
+    header.getByRole("button", { name: "Choisir la langue" }),
+  ).toBeVisible();
+});
+
 test("signing out leaves nothing behind", async ({ browser }) => {
   const { page } = await person(browser, "Mio");
   await page.goto("/new");
   await whenAlive(page);
   await page.getByLabel("Title").fill("A secret party");
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("button", { name: "Mio" }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/");
   await expect(
     page.getByRole("heading", { level: 1, name: "A date everyone has free." }),

@@ -25,6 +25,7 @@ test("settings are a page, and the photos wait behind it", async ({ page }) => {
   await expect(page).toHaveURL(/\/settings/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
+  await expect(page.getByRole("radio", { name: "System" })).toBeChecked();
   await page.getByRole("radio", { name: "Dark" }).click();
   await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
 
@@ -54,7 +55,7 @@ test("the browser's back button leads to the same workspace", async ({
 
 test.describe("on a phone", () => {
   test.use({
-    viewport: { width: 390, height: 700 },
+    viewport: { width: 320, height: 640 },
     hasTouch: true,
     isMobile: true,
   });
@@ -65,10 +66,10 @@ test.describe("on a phone", () => {
     await expect(
       page.getByRole("button", { name: "Connect drive" }),
     ).toBeVisible();
-    const spare = await page.evaluate(
-      () => innerWidth - document.documentElement.scrollWidth,
+    const width = await page.evaluate(
+      () => document.documentElement.scrollWidth,
     );
-    expect(spare).toBeGreaterThanOrEqual(0);
+    expect(width).toBe(320);
     await leaveSettings(page);
     await expect(photo(page, names[0])).toBeVisible({ timeout: 20_000 });
   });

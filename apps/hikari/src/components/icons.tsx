@@ -112,16 +112,6 @@ export function Shield(props: IconProps) {
   );
 }
 
-export function Globe(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M3.5 12h17" />
-      <path d="M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5Z" />
-    </Svg>
-  );
-}
-
 export function Users(props: IconProps) {
   return (
     <Svg {...props}>
@@ -184,16 +174,6 @@ export function Lock(props: IconProps) {
     <Svg {...props}>
       <rect height="10" rx="2.5" width="15" x="4.5" y="10.5" />
       <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
-    </Svg>
-  );
-}
-
-export function LogOut(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path d="M14 4.5h4.5A1.5 1.5 0 0 1 20 6v12a1.5 1.5 0 0 1-1.5 1.5H14" />
-      <path d="M10 8l-4 4 4 4" />
-      <path d="M6 12h9" />
     </Svg>
   );
 }

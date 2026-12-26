@@ -78,7 +78,7 @@ export function AssistantSettings() {
           />
         </div>
       ) : (
-        <div className="flex items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <TextInput
             description="Ask the assistant to look at your photos, and it shows the code."
             label="Code from the assistant"

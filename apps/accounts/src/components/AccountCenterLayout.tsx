@@ -2,8 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import { StudioMark } from "@shikanime-studio/design";
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { CircleUserRound, LogOut, ShieldCheck } from "lucide-react";
-import { authClient } from "../lib/auth-client";
-import { forgetDrafts } from "../lib/draft";
+import { signOut } from "../lib/sign-out";
 
 interface NavItem {
   to: "/settings" | "/settings/security";
@@ -32,13 +31,6 @@ export function AccountCenterLayout() {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
-
-  async function handleSignOut() {
-    await authClient.signOut();
-    forgetDrafts(window.sessionStorage);
-    // Loads the app again on purpose: nothing read for them stays.
-    window.location.assign("/");
-  }
 
   return (
     <div className="studio-page">
@@ -106,7 +98,7 @@ export function AccountCenterLayout() {
                 <li className="shrink-0 lg:mt-6 lg:shrink lg:border-t lg:border-border lg:pt-4">
                   <button
                     type="button"
-                    onClick={handleSignOut}
+                    onClick={() => void signOut()}
                     className="text-secondary hover:text-primary flex items-center gap-3 px-3.5 py-2.5 text-left text-sm font-medium transition-colors lg:w-full"
                   >
                     <LogOut size={18} aria-hidden className="text-secondary" />

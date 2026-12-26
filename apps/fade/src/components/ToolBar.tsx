@@ -4,7 +4,6 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioHeader } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { FolderOpen, History, ImagePlus, Search, Settings } from "lucide-react";
-import { siGithub } from "simple-icons";
 import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
 import { useIsPhone, useIsWide } from "../hooks/useIsPhone";
@@ -14,11 +13,11 @@ import { useSettingsAddress, useWorkspace } from "../hooks/useWorkspace";
 import { activeEditsAtom } from "../lib/edits-atoms";
 import { isSearchingAtom } from "../lib/sought-atoms";
 import { WorkspaceLabels, Workspaces } from "../lib/workspaces";
+import { AccountMenu } from "./AccountMenu";
 import { AssistantButton } from "./AssistantButton";
 import { VersionsSheet } from "./VersionsSheet";
 
-/** Fade runs the shared band in its compact density: an editor cannot spend
- *  64px on chrome, but the structure is the same as every other app. */
+/** The header that every app shares, with the editor's own keys in it. */
 export function ToolBar() {
   const { setModal } = useModal();
   const { workspace } = useWorkspace();
@@ -38,13 +37,13 @@ export function ToolBar() {
           href: "/",
         }}
         center={<ToolBarStatus />}
-        density="compact"
         links={Workspaces.map((id) => ({
           href: `/?workspace=${id}`,
           label: WorkspaceLabels[id],
           active: id === workspace,
         }))}
         renderLink={(props) => <RouterLink {...props} />}
+        user={<AccountMenu />}
       />
       <VersionsSheet />
     </>
@@ -75,7 +74,7 @@ function ToolBarActions({ onVersionsClick }: ToolBarActionsProps) {
   const openSearch = useAtomSet(isSearchingAtom);
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1 sm:gap-2">
       {!isPhone && (
         <IconButton
           icon={<Search className="h-4.5 w-4.5" />}
@@ -113,24 +112,6 @@ function ToolBarActions({ onVersionsClick }: ToolBarActionsProps) {
           variant="ghost"
         />
       )}
-      <a
-        aria-label="GitHub Repository"
-        className="hidden lg:block"
-        href="https://github.com/shikanime-studio/websites/tree/main/apps/fade"
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        <IconButton
-          icon={
-            <svg className="h-4.5 w-4.5 fill-current" viewBox="0 0 24 24">
-              <path d={siGithub.path} />
-            </svg>
-          }
-          label="GitHub Repository"
-          size="sm"
-          variant="ghost"
-        />
-      </a>
       <IconButton
         icon={<Settings className="h-4.5 w-4.5" />}
         label="Settings"

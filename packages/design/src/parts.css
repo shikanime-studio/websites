@@ -486,9 +486,10 @@ a.studio-cell:hover {
   height: var(--studio-header-height);
 }
 
-/* Over an editor, which fills the window: so does its header. */
-.studio-header--compact .studio-header__bar {
-  height: var(--studio-header-height-compact);
+/* From edge to edge, so that the logo and the user keep their corners from one
+   app to the next, whatever the width of the page between the two bands. */
+.studio-header__bar,
+.studio-footer__inner {
   max-width: none;
 }
 
@@ -519,15 +520,15 @@ a.studio-cell:hover {
   object-fit: cover;
 }
 
-@media (max-width: 479px) {
+/* The width goes to the app's own keys first. */
+@media (max-width: 1023.98px) {
   .studio-header .studio-brand__studio {
     display: none;
   }
 }
 
-/* An editor's links and buttons need the room on a tablet. */
-@media (max-width: 1023.98px) {
-  .studio-header--compact .studio-brand__studio {
+@media (max-width: 359.98px) {
+  .studio-header .studio-led {
     display: none;
   }
 }
@@ -536,7 +537,6 @@ a.studio-cell:hover {
   display: none;
   align-items: center;
   gap: 0.25rem;
-  margin-left: 0.75rem;
 }
 
 .studio-header__center {
@@ -574,6 +574,25 @@ a.studio-cell:hover {
   }
 }
 
+/* A key's two shapes, of which `StudioByWidth` shows one. */
+.studio-on-phone {
+  display: contents;
+}
+
+.studio-from-tablet {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .studio-on-phone {
+    display: none;
+  }
+
+  .studio-from-tablet {
+    display: contents;
+  }
+}
+
 .studio-nav-link {
   padding: 0.375rem 0.625rem;
   border-radius: var(--studio-radius);
@@ -598,7 +617,7 @@ a.studio-cell:hover {
 
 /* The way to the studio and its other apps, from any header. */
 .studio-apps__key {
-  margin-left: 0.375rem;
+  margin-right: 0.375rem;
   padding: 0.25rem 0.625rem;
   font-size: 0.8125rem;
 }
@@ -628,7 +647,7 @@ a.studio-cell:hover {
 .studio-apps {
   position: fixed;
   inset: calc(env(safe-area-inset-top) + var(--studio-header-height) + 0.5rem)
-    1rem auto auto;
+    auto auto 1rem;
   width: 17rem;
   max-width: calc(100vw - 2rem);
   margin: 0;
@@ -638,10 +657,13 @@ a.studio-cell:hover {
   color: var(--studio-ink);
 }
 
-/* Under its key: the header's column is centred in a wide window. */
-@media (min-width: 640px) {
+/* Under its key, where the browser can tell where that is. */
+@supports (position-area: bottom span-right) {
   .studio-apps {
-    right: max(1.5rem, calc((100vw - var(--studio-page)) / 2 + 1.5rem));
+    inset: auto;
+    margin-top: 0.75rem;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-inline;
   }
 }
 
@@ -694,6 +716,14 @@ a.studio-cell:hover {
   justify-content: space-between;
   gap: 1rem 1.5rem;
   padding-block: 1.25rem;
+}
+
+/* With room for one line, a band as thin as the header. */
+@media (min-width: 1100px) {
+  .studio-footer__inner {
+    padding-block: 0;
+    min-height: var(--studio-header-height);
+  }
 }
 
 .studio-footer__links {
