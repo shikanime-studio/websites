@@ -27,9 +27,11 @@ program.pipe(Effect.provide(layerDirectory(handle))); // or any other place
 | `layerPrivate(name)` | the browser's own storage for the site | no | yes | no |
 | `layerMemory` | the page, for tests | no | yes | yes |
 | `layerDrive({ url })` | the studio's drive in Transfert, for who is signed in | yes | no | yes |
+| `layerGoogle({ token })` | someone's Google Drive | yes | no | no |
 
-Outside drives are to come, as layers of their own. `layerDrive` is in
-`@shikanime-studio/vfs/drive`, with the contract that Transfert answers to.
+`layerDrive` is in `@shikanime-studio/vfs/drive`, with the contract that
+Transfert answers to. `layerGoogle` is in `@shikanime-studio/vfs/google`.
+Dropbox and OneDrive are to come.
 
 `vfs.abilities` holds the last three columns. Guarded means that two writes at
 the same instant can't both win: elsewhere, `over` catches a change that was
@@ -64,6 +66,22 @@ asked. Leave `file` out unless the place can hand out a file without reading it.
 folder gives it by reference, so nothing is read before the decoder asks.
 Editing bytes in place stays in `packages/images`, on its private working copy:
 no drive, and no picked folder, can change part of a file.
+
+## Google Drive
+
+`token` is an Effect that gives an access token for the scope `drive.file`. It
+is run before each request, so it can renew the token. With that scope Google
+shows an app only the files that the app made.
+
+- Google keeps two files of one name. `create` looks for the name before and
+  after, and of two devices at the same instant the first keeps it.
+- An upload goes in parts of 8 MiB. One that breaks off goes on from the last
+  byte that arrived.
+- `remove` puts things in the bin, where Google keeps them for 30 days.
+- Google documents are left out, since they have no bytes.
+
+`google-fixture` answers like Google does, for tests. The layer was not tried
+against the real one yet.
 
 ## Limits
 

@@ -5,6 +5,7 @@ import { Effect, Exit, Layer, Schedule, Schema, Stream } from "effect";
 import { FetchHttpClient, HttpClient } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
 import { ReadErrors, Unavailable, WriteErrors } from "../errors";
+import { inParts } from "../parts";
 import { Vfs } from "../vfs";
 import { DriveApi, PartSize, Root } from "./contract";
 
@@ -20,39 +21,6 @@ const asWriteError = (cause: unknown): WriteError =>
   isWriteError(cause) ? cause : unavailable(cause);
 const asReadError = (cause: unknown): ReadError =>
   isReadError(cause) ? cause : unavailable(cause);
-
-/** The same bytes, in parts of the size that the drive takes. */
-export const inParts = <E>(
-  bytes: Stream.Stream<Bytes, E>,
-  size: number = PartSize,
-): Stream.Stream<Bytes, E> =>
-  Stream.suspend(() => {
-    let part: Bytes = new Uint8Array();
-    let filled = 0;
-    return bytes.pipe(
-      Stream.flatMap((chunk) => {
-        const full: Bytes[] = [];
-        for (let at = 0; at < chunk.length; ) {
-          if (filled === 0) part = new Uint8Array(size);
-          const taken = chunk.subarray(at, at + size - filled);
-          part.set(taken, filled);
-          filled += taken.length;
-          at += taken.length;
-          if (filled === size) {
-            full.push(part);
-            filled = 0;
-          }
-        }
-        return Stream.fromIterable(full);
-      }),
-      // Only at a true end: when the bytes are cut off, the rest is not a part.
-      Stream.concat(
-        Stream.suspend(() =>
-          filled > 0 ? Stream.succeed(part.slice(0, filled)) : Stream.empty,
-        ),
-      ),
-    );
-  });
 
 /** Again after 0.5, 1, 2 and 4 seconds, for a network that comes and goes. */
 const Patience = Schedule.exponential("500 millis");
@@ -97,7 +65,7 @@ const make = Effect.fnUntraced(function* (options: DriveOptions) {
     Effect.acquireUseRelease(
       Effect.mapError(api.begin({ payload: what }), asWriteError),
       ({ upload: id }) =>
-        inParts(bytes).pipe(
+        inParts(bytes, PartSize).pipe(
           Stream.zipWithIndex,
           Stream.mapEffect(
             ([payload, part]) =>

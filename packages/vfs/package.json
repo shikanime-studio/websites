@@ -6,6 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./drive": "./src/drive/index.ts",
+    "./google": "./src/google/index.ts",
+    "./google-fixture": "./src/google/server-fixture.ts",
     "./laws-fixture": "./src/laws-fixture.ts"
   },
   "scripts": {
