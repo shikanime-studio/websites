@@ -1,0 +1,269 @@
+import type { SortieStatus } from "../schema";
+import { instantAt } from "./zone";
+
+/** A person invited to a shoot. The email is the identity; the name is paint. */
+export interface Invitee {
+  name: string;
+  email: string;
+}
+
+const EMAIL_PATTERN = /^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+$/;
+const INVITE_SPLIT_PATTERN = /[\n,;]+/;
+const SHOOTING_PATTERN = /^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}))?$/;
+const DASH_COLON = /[-:]/g;
+const MILLIS = /\.\d{3}Z$/;
+const DASHES = /-/g;
+const ICS_BACKSLASH = /\\/g;
+const ICS_NEWLINE = /\r?\n/g;
+const ICS_COMMA = /,/g;
+const ICS_SEMICOLON = /;/g;
+
+export function createShareToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
+    "",
+  );
+}
+
+/**
+ * Accepts "Name <email>", a bare email, and comma or newline separated lists.
+ * Returns the valid invitees plus the entries a person still has to fix.
+ */
+export function parseInviteeInput(raw: string): {
+  invitees: Invitee[];
+  invalid: string[];
+} {
+  const parts = raw
+    .split(INVITE_SPLIT_PATTERN)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
+  const invitees: Invitee[] = [];
+  const invalid: string[] = [];
+  const seen = new Set<string>();
+  for (const part of parts) {
+    const open = part.lastIndexOf("<");
+    const named = open >= 0 && part.endsWith(">");
+    const name = named ? part.slice(0, open).trim() : "";
+    const email = (named ? part.slice(open + 1, -1) : part)
+      .trim()
+      .toLowerCase();
+    if (!EMAIL_PATTERN.test(email)) {
+      invalid.push(part);
+      continue;
+    }
+    if (seen.has(email)) {
+      continue;
+    }
+    seen.add(email);
+    invitees.push({ name, email });
+  }
+  return { invitees, invalid };
+}
+
+export function parseInvitees(json: string): Invitee[] {
+  try {
+    const parsed: unknown = JSON.parse(json);
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+    return parsed.flatMap((item) => {
+      if (typeof item !== "object" || item === null) {
+        return [];
+      }
+      const { email, name } = item as { email?: unknown; name?: unknown };
+      if (typeof email !== "string") {
+        return [];
+      }
+      return [{ name: typeof name === "string" ? name : "", email }];
+    });
+  } catch {
+    return [];
+  }
+}
+
+export function serializeInvitees(invitees: Invitee[]): string {
+  return JSON.stringify(invitees);
+}
+
+/**
+ * Interprets "YYYY-MM-DD" or "YYYY-MM-DDTHH:mm" as wall time in `timeZone`
+ * and returns the matching instant. A date without a time means 09:00 there,
+ * which is early enough to be a placeholder and late enough not to be midnight.
+ */
+export function shootingInstant(
+  shootingDate: string,
+  timeZone: string,
+): Date | null {
+  const match = SHOOTING_PATTERN.exec(shootingDate);
+  if (!match) {
+    return null;
+  }
+  const [, date, time] = match;
+  const instant = instantAt(`${date ?? ""}T${time ?? "09:00"}`, timeZone);
+  return Number.isNaN(instant) ? null : new Date(instant);
+}
+
+function utcStamp(date: Date): string {
+  return date.toISOString().replace(DASH_COLON, "").replace(MILLIS, "Z");
+}
+
+function dateStamp(date: Date): string {
+  return date.toISOString().slice(0, 10).replace(DASHES, "");
+}
+
+export interface CalendarInput {
+  title: string;
+  details: string;
+  location: string;
+  shootingDate: string;
+  timeZone: string;
+  durationMinutes: number;
+  invitees: readonly Invitee[];
+  url: string;
+}
+
+function calendarRange(input: CalendarInput): {
+  start: string;
+  end: string;
+  allDay: boolean;
+} {
+  const instant = shootingInstant(input.shootingDate, input.timeZone);
+  if (!instant) {
+    return { start: "", end: "", allDay: false };
+  }
+  if (!input.shootingDate.includes("T")) {
+    const next = new Date(instant.getTime() + 24 * 60 * 60 * 1000);
+    return { start: dateStamp(instant), end: dateStamp(next), allDay: true };
+  }
+  const end = new Date(instant.getTime() + input.durationMinutes * 60_000);
+  return { start: utcStamp(instant), end: utcStamp(end), allDay: false };
+}
+
+const notesWithLink = ({ details, url }: CalendarInput): string =>
+  [details, `Recap: ${url}`].filter(Boolean).join("\n\n");
+
+/**
+ * Google Calendar template link. Guests ride on the undocumented-but-stable
+ * `add` parameter; Google sends the invitations when the photographer saves.
+ */
+export function shareCalendarUrl(input: CalendarInput): string {
+  const range = calendarRange(input);
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: input.title,
+    dates: `${range.start}/${range.end}`,
+    details: notesWithLink(input),
+    location: input.location,
+  });
+  if (input.invitees.length > 0) {
+    params.set("add", input.invitees.map((invitee) => invitee.email).join(","));
+  }
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+function escapeIcs(value: string): string {
+  return value
+    .replace(ICS_BACKSLASH, "\\\\")
+    .replace(ICS_NEWLINE, "\\n")
+    .replace(ICS_COMMA, "\\,")
+    .replace(ICS_SEMICOLON, "\\;");
+}
+
+/** RFC 5545 calendar for clients that do not want to open Google. */
+export function buildIcs(input: CalendarInput, uid: string): string {
+  const range = calendarRange(input);
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Shikanime Studio//Sorties//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:REQUEST",
+    "BEGIN:VEVENT",
+    `UID:${uid}`,
+    `DTSTAMP:${utcStamp(new Date())}`,
+    range.allDay
+      ? `DTSTART;VALUE=DATE:${range.start}`
+      : `DTSTART:${range.start}`,
+    range.allDay ? `DTEND;VALUE=DATE:${range.end}` : `DTEND:${range.end}`,
+    `SUMMARY:${escapeIcs(input.title)}`,
+    `LOCATION:${escapeIcs(input.location)}`,
+    `DESCRIPTION:${escapeIcs(notesWithLink(input))}`,
+    ...input.invitees.map(
+      (invitee) =>
+        `ATTENDEE;CN=${escapeIcs(invitee.name || invitee.email)};RSVP=TRUE:mailto:${invitee.email}`,
+    ),
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ];
+  return `${lines.join("\r\n")}\r\n`;
+}
+
+export type StageState = "done" | "current" | "upcoming";
+
+export type StageKey =
+  | "booked"
+  | "scheduled"
+  | "shoot"
+  | "processing"
+  | "preview"
+  | "delivered";
+
+export interface ProgressStage {
+  key: StageKey;
+  state: StageState;
+}
+
+/**
+ * The public recap tells the truth with the data at hand: no timer ticks a
+ * stage forward on its own beyond the shoot date and the photos that exist.
+ */
+export function progressStages(input: {
+  status: SortieStatus;
+  shootingDate: string | null;
+  shootingInstant: Date | null;
+  photoCount: number;
+  now?: Date;
+}): ProgressStage[] {
+  const now = input.now ?? new Date();
+  const shootHappened = Boolean(
+    input.shootingInstant && input.shootingInstant.getTime() < now.getTime(),
+  );
+  const completed =
+    input.status === "completed" || input.status === "delivered";
+  const delivered = input.status === "delivered";
+  const steps: Array<Omit<ProgressStage, "state"> & { done: boolean }> = [
+    {
+      key: "booked",
+      done: true,
+    },
+    {
+      key: "scheduled",
+      done: Boolean(input.shootingDate),
+    },
+    {
+      key: "shoot",
+      done: completed || shootHappened,
+    },
+    {
+      key: "processing",
+      done: completed,
+    },
+    {
+      key: "preview",
+      done: input.photoCount > 0 || delivered,
+    },
+    {
+      key: "delivered",
+      done: delivered,
+    },
+  ];
+  const currentIndex = steps.findIndex((step) => !step.done);
+  return steps.map(({ done, ...stage }, index) => ({
+    ...stage,
+    state: done
+      ? "done"
+      : index === (currentIndex === -1 ? steps.length : currentIndex)
+        ? "current"
+        : "upcoming",
+  }));
+}

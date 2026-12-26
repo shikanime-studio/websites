@@ -3,7 +3,7 @@ import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Effect from "effect/Effect";
 
 // D1 databases consumed by the accounts/hikari/reiya/transfert wrangler
-// configs — migrated from infra/*.tf. Custom domains and DNS records are owned by each
+// configs (sorties uses hikari's) — migrated from infra/*.tf. Custom domains and DNS records are owned by each
 // app's wrangler.jsonc routes (custom_domain: true creates and manages the
 // records); app deploys stay in wrangler too.
 export default Alchemy.Stack(

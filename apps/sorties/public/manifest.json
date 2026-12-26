@@ -1,0 +1,46 @@
+{
+  "name": "Sorties",
+  "lang": "en",
+  "description": "Plan a photoshoot or a day out: one link, a date everyone has free, and the photos afterwards.",
+  "display": "standalone",
+  "id": "/",
+  "background_color": "#f2f1ec",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "short_name": "Sorties",
+  "start_url": "/?source=pwa",
+  "theme_color": "#ff4d00",
+  "categories": ["photo", "productivity"],
+  "icons": [
+    {
+      "type": "image/svg+xml",
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/icon-192.svg"
+    },
+    {
+      "type": "image/svg+xml",
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/icon-512.svg"
+    },
+    {
+      "type": "image/svg+xml",
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/icon-512.svg"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New sortie",
+      "url": "/new",
+      "description": "Plan a shoot or an outing"
+    },
+    {
+      "name": "My sorties",
+      "url": "/",
+      "description": "Open the board"
+    }
+  ]
+}

@@ -13,7 +13,8 @@ Shikanime Studio ships seven public products, all built in the
 | links    | links.shikanime.studio   | Link hub                            | Astro                |
 | fade     | fade.shikanime.studio    | Image viewer, WebGPU                | TanStack Start       |
 | reiya    | reiya.shikanime.studio   | Merch and community                 | TanStack Start, D1   |
-| hikari   | hikari.shikanime.studio  | Cosplay commission planner          | TanStack Start, D1   |
+| hikari   | hikari.shikanime.studio  | Cosplay planner, until sorties replaces it | TanStack Start, D1   |
+| sorties  | sorties.shikanime.studio (not live yet) | Photoshoots and days out, planned on one link; shares the data of hikari | TanStack Start, D1   |
 | accounts | accounts.shikanime.studio| Accounts Center — see [Identity mesh](./identity-mesh) | TanStack Start, D1   |
 | docs     | docs.shikanime.studio    | This book                           | Docusaurus 3         |
 
@@ -41,6 +42,7 @@ flowchart LR
       FADE[fade]
       REIYA[reiya]
       HIKARI[hikari]
+      SORTIES[sorties]
       ACCOUNTS[accounts]
       DOCS[docs]
     end

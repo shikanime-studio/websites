@@ -13,7 +13,9 @@ workspace monorepo.
   - `fade` — Local image viewer using WebGPU (`https://fade.shikanime.studio`)
   - `reiya` — Merch/community site (`https://reiya.shikanime.studio`)
   - `hikari` — Cosplay photoshoot commission planner
-    (`https://hikari.shikanime.studio`)
+    (`https://hikari.shikanime.studio`), being replaced by `sorties`
+  - `sorties` — Photoshoots and days out, planned on one link; shares
+    `hikari`'s database and bucket (not live yet)
 - Each app has its own `wrangler.jsonc` and deploys to Cloudflare via Wrangler
 
 ## Commit Style
