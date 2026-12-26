@@ -85,6 +85,7 @@ The page and programs use it through `layerDrive` of
 | `PUT /uploads/:id/:part`       | 8 MiB of it, or what is left               |
 | `POST /uploads/:id`            | puts it in place                           |
 | `DELETE /uploads/:id`          | gives it up                                |
+| `POST /links`                  | copies up to 50 files behind a link        |
 
 ## Where things are
 
@@ -99,6 +100,8 @@ The page and programs use it through `layerDrive` of
 | `src/lib/phase.ts`        | the steps of sending: idle, uploading, done, error |
 | `src/lib/drive-server.ts` | who may use the drive, and its requests           |
 | `src/lib/drive-store.ts`  | the files of the drive, in D1 and R2              |
+| `src/lib/drive-link.ts`   | links to files of the drive                       |
+| `src/lib/transfer-store.ts` | room for the files of a new link                |
 | `src/lib/drive-atoms.ts`  | what the drive page shows, through the `Vfs`      |
 | `src/schema.ts`           | the tables                                        |
 
@@ -112,6 +115,7 @@ The page and programs use it through `layerDrive` of
 - Every statement of `drive-store.ts` names the owner. Keep it so: ids come from
   the address.
 - The tests of the drive run it on a local D1 and R2, and take about 25 seconds.
+- D1 takes 100 values in a statement, so rows are added ten at a time.
 - The zip is made in memory, so larger transfers would need it to be streamed.
 - Two files with the same name in one transfer become one in the zip.
 

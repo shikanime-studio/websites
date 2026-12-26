@@ -432,6 +432,12 @@ export function makeDriveStore(
       });
     }),
 
+    /** All of these contents, even if the file has others by now. */
+    open: Effect.fnUntraced(function* ({ id, revision }: FileEntry) {
+      const object = yield* attempt(() => bucket.get(objectKey(revision)));
+      return object?.body ?? (yield* new NotFound({ id }));
+    }),
+
     begin: Effect.fnUntraced(function* (what: Upload) {
       // It is tried again with the next upload.
       yield* Effect.ignore(purge);

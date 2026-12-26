@@ -3,6 +3,7 @@ import { contentsOf, Vfs } from "@shikanime-studio/vfs";
 import { driveUsage, layerDrive } from "@shikanime-studio/vfs/drive";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
+import { askLink } from "./drive-link";
 import { freeName } from "./free-name";
 
 /**
@@ -96,6 +97,9 @@ export const makeFolderAtom = drive.fn(
   }),
   { reactivityKeys: Contents },
 );
+
+/** Copies files behind a new link, and gives its address. */
+export const linkAtom = Atom.fn((files: readonly string[]) => askLink(files));
 
 export const removeAtom = drive.fn(
   (id: string) => Effect.flatMap(Vfs, (vfs) => vfs.remove(id)),
