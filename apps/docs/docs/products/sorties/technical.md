@@ -1,0 +1,107 @@
+---
+sidebar_position: 2
+sidebar_label: Technical
+---
+
+# Sorties: technical
+
+The code is in
+[`apps/sorties`](https://github.com/shikanime-studio/websites/tree/main/apps/sorties).
+
+## Stack
+
+| Layer     | Choice                                                        |
+| --------- | ------------------------------------------------------------- |
+| Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind |
+| API       | Effect RPC at `/rpc`, and plain routes for files              |
+| Data      | D1 through Drizzle, R2 for the photos                         |
+| Sign-in   | better-auth, with the Accounts Center                         |
+| Calendar  | Google Calendar, linked to an account                         |
+| Flags     | Cloudflare Flagship, through `@shikanime-studio/flags`        |
+
+## Commands
+
+```sh
+pnpm db:migrate:local
+pnpm dev --port 3107
+pnpm check && pnpm lint && pnpm test
+pnpm test:e2e
+pnpm build
+```
+
+The browser tests need no account and no network. `SORTIES_OFFLINE=true` leaves
+out the flags, and `tests/e2e/google.ts` stands in for Google. In development
+only, `/api/auth/sign-up/email` makes an account with a password.
+
+Outside the tests, `pnpm dev` reads the real flags and needs a Cloudflare login.
+
+## Settings
+
+| Name                     | Where                | Purpose                                     |
+| ------------------------ | -------------------- | ------------------------------------------- |
+| `BETTER_AUTH_SECRET`     | secret / `.dev.vars` | signs the sessions                          |
+| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `sorties` client of the Accounts Center |
+| `GOOGLE_CLIENT_SECRET`   | secret / `.dev.vars` | connecting a Google Calendar                |
+| `GOOGLE_MAPS_API_KEY`    | secret, optional     | finding places. OpenStreetMap without it    |
+| `VITE_SITE`              | build, optional      | the address of the site                     |
+| `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center          |
+| `VITE_GOOGLE_API`        | development only     | a stand-in for Google                       |
+
+One flag: `place-pin`, a pin on the map that can be moved.
+
+## Pages
+
+| Route             | What it is                                     |
+| ----------------- | ---------------------------------------------- |
+| `/`               | the landing page, or your sorties. The search is in `?q=`, the step in `?status=` |
+| `/new`            | create one                                     |
+| `/sorties/$id`    | run one                                        |
+| `/s/$token`       | the shared link                                |
+| `/profile`        | edit your public page                          |
+| `/$photographer`  | a public page                                  |
+| `/commissions/…`  | Hikari's addresses, redirected                 |
+
+## Plain routes
+
+| Route                                                  | What it does                          |
+| ------------------------------------------------------ | ------------------------------------- |
+| `/api/places`                                          | finds a place, or names a position    |
+| `/api/sorties/$id/photos`, `/api/sorties/$id/photos/$photoId` | photos, for who takes part     |
+| `/api/share/$token/photos/$photoId`                    | a photo, for who has the link         |
+| `/api/share/$token/calendar`                           | the date as an `.ics` file            |
+| `/api/share/$token/location`                           | positions that people share           |
+
+Everything else is an RPC, listed in `src/rpc/contract.ts`.
+
+## Where things are
+
+| Path                  | What it holds                                              |
+| --------------------- | ---------------------------------------------------------- |
+| `src/lib/sortie.ts`   | kinds, steps, and which step can follow which              |
+| `src/lib/planner.ts`  | finding a date. Pure: it reads no clock and no calendar    |
+| `src/lib/calendar.ts` | Google Calendar, as a service that tests replace           |
+| `src/lib/zone.ts`     | time on the clock of a place, and instants                 |
+| `src/lib/sharing.ts`  | tokens, guests, calendar links, `.ics`                     |
+| `src/rpc/plan.ts`     | the planner's requests                                     |
+| `src/rpc/handlers.ts` | the other requests                                         |
+| `src/rpc/database.ts` | who takes part in a sortie, and as what                    |
+| `src/lib/draft.ts`    | what was typed and not sent, for one tab                   |
+| `src/i18n/messages.ts` | the texts in three languages                              |
+
+## Traps
+
+- The database is Hikari's, and Hikari is live. A migration must keep both apps
+  working, so it only adds.
+- A Worker can't reach itself through its own address. On the server, loaders
+  call the handlers directly (`src/rpc/client.ts`).
+- A new page at the top level needs its name in `RESERVED_SLUGS`, or a
+  photographer can take it as a handle.
+- Drafts hold the addresses of guests. Keep them in `sessionStorage`, and clear
+  them on signing out.
+- D1 takes 100 values at most in one statement.
+
+## Deploy
+
+Merging to `main` does not deploy it. The steps to put it online are in the
+app's
+[README](https://github.com/shikanime-studio/websites/blob/main/apps/sorties/README.md#taking-over-from-hikari).

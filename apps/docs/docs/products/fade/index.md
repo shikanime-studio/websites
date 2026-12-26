@@ -1,0 +1,92 @@
+---
+sidebar_position: 10
+sidebar_label: Fade
+---
+
+# Fade
+
+Fade develops photos in the browser. It opens a folder on your computer, draws
+JPEG and Fujifilm RAW files on your graphics card, and exports the result. The
+photos are never uploaded.
+
+Open it at [fade.shikanime.studio](https://fade.shikanime.studio).
+
+## What you need
+
+- A browser that can open folders and has WebGPU, such as a recent Chrome or
+  Edge on a computer.
+- Without WebGPU a photo can still be looked at, but not edited.
+
+## Open a folder
+
+Press **Open Folder** and choose one. Files with the same name and another
+extension, such as `DSC1.RAF` and `DSC1.JPG`, are grouped: the filmstrip shows
+one of them, and the panel lists the others under **Grouped Files**.
+
+| Key       | What it does            |
+| --------- | ----------------------- |
+| `→` / `←` | next, previous photo    |
+| `Home`    | first photo             |
+| `End`     | last photo              |
+| `+` / `-` | zoom in, zoom out       |
+| `z`       | whole photo or 100%     |
+
+Double-click a photo to see it alone on the screen.
+
+After a refresh, the folder that was open last comes back with the same photo.
+When your browser wants to ask first, press **Reopen folder**. Fade remembers
+one folder.
+
+## Edit
+
+The panel on the right holds the tools.
+
+| Section             | What it does                                                    |
+| ------------------- | --------------------------------------------------------------- |
+| Crop                | sides, shape, straightening, quarter turns, mirroring           |
+| Retouch             | heals spots, or copies another place over them                  |
+| Overlays            | edits that show in one part: a linear or radial gradient, or painted by hand |
+| Presets             | four built-in looks, and those you save                         |
+| Copy to other photos | takes the edits of one photo to the photos you chose            |
+| Lens                | distortion, dark corners and color fringes, from the RAW file's own data |
+| Light               | exposure, contrast, highlights, shadows, whites, blacks         |
+| Curve               | tone curve, for all channels or one                             |
+| Color               | temperature, tint, vibrance, saturation, hue                    |
+| Color mixer         | hue, saturation and brightness of eight ranges of color         |
+| Color tone          | tints for shadows, midtones and highlights                      |
+| Vignette, Grain     | effects of a lens and of film                                   |
+| Noise reduction, Presence, Sharpening | detail, clarity and dehaze                    |
+| Pixel sort          | sorts runs of pixels by brightness                              |
+
+To copy edits, press `Ctrl`+`Shift`+`C` (`Cmd` on a Mac), choose photos in the
+filmstrip by clicking them with `Ctrl` or `Shift` held, and press
+`Ctrl`+`Shift`+`V`. The crop and the healed spots only go along when you ask
+for them.
+
+## Go back, or try something else
+
+Every edit becomes a version once you rest for half a second. In **History**:
+
+- choose a version to return to it. What came after it is kept.
+- choose the fork icon to start a separate line of edits from it, and switch
+  between the lines with the **Fork** list.
+
+## Export
+
+**Export** draws the photo with its edits as a JPEG, WebP or PNG, at full size
+or at 4096, 2048 or 1080 pixels on its longest side. A JPEG keeps the camera,
+the lens and the exposure. It leaves out where the photo was taken.
+
+## Good to know
+
+- Your photo files are not changed. Edits are kept in this browser, on this
+  computer: another browser does not see them, and clearing the site's data
+  deletes them.
+- Edits belong to a file by its name, size and date. After a rename, Fade shows
+  the photo without its edits.
+- Some RAW files are shown by the JPEG inside them: compressed ones, those of
+  SuperCCD sensors, and those too large for the graphics card.
+- Signing in is optional. It shows your name and picture, and nothing else.
+- Fade measures how it is used with Mixpanel, including recordings of sessions.
+
+Next: [how it is built](./architecture) and [how to work on it](./technical).

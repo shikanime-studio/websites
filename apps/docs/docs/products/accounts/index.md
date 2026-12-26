@@ -1,0 +1,37 @@
+---
+sidebar_position: 15
+sidebar_label: Accounts
+---
+
+# Accounts
+
+Accounts is the one sign-in of the studio's apps. Each app asks it who you are,
+so no app keeps your password or talks to Google to sign you in. Hikari still
+offers Google as well.
+
+Open it at [accounts.shikanime.studio](https://accounts.shikanime.studio).
+
+## Sign in
+
+Press the Google button on `/login`. When you come from another app, you are
+sent back to it. The first time, Accounts asks whether that app may use your
+account, and shows what it will read: your name, your picture, your email.
+
+## Look after your account
+
+| Page                 | What you can do                                           |
+| -------------------- | --------------------------------------------------------- |
+| `/settings`          | see your profile, and open the studio's other apps        |
+| `/settings/profile`  | change your name                                          |
+| `/settings/security` | see where you are signed in, and sign out everywhere else |
+| `/settings/security` | see which apps use your account, and remove one           |
+
+Removing an app deletes its permission and its keys to your account. You may
+stay signed in to that app until its own session ends.
+
+## Good to know
+
+- Signing out of one app does not sign you out of the others.
+- There is no password to choose. Google is the only way in.
+
+Next: [how it is built](./architecture) and [how to work on it](./technical).

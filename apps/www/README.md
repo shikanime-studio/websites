@@ -1,6 +1,26 @@
-# Shikanime Studio
+# Studio site
 
-Public-facing website for Shikanime Studio.
+The front page of Shikanime Studio: one page that says what the studio is and
+makes and leads to its apps.
 
-- About the studio and projects
-- Links to apps and channels
+**Live:** <https://shikanime.studio>
+
+## Run it
+
+```sh
+pnpm install             # once, at the root of the repository
+pnpm dev                 # http://localhost:4321
+pnpm check && pnpm lint
+pnpm test                # Vitest
+pnpm test:e2e            # Playwright
+```
+
+The apps it lists come from `packages/design/src/apps.ts`, with their
+descriptions in `src/data/products.ts`.
+
+## Documentation
+
+- [Using the site](../docs/docs/products/www/index.md): its sections, and
+  changing what they say
+- [Technical](../docs/docs/products/www/technical.md)
+- [Architecture](../docs/docs/products/www/architecture.md)

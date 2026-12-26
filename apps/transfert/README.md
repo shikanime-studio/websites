@@ -1,0 +1,34 @@
+# Transfert
+
+Sends files with a link that stops working after seven days. Who gets the link
+can look at the files and download them, without an account.
+
+**Live:** <https://transfert.shikanime.studio>
+
+- Up to 50 files and 100 MiB in a transfer.
+- Previews of images, RAW photos, video, sound, PDF and text.
+- Counts downloads, and lets the sender revoke a link.
+
+## Run it
+
+```sh
+pnpm install             # once, at the root of the repository
+pnpm db:migrate:local
+pnpm dev                 # http://localhost:5173
+pnpm check && pnpm lint
+pnpm test                # Vitest
+pnpm test:e2e            # Playwright
+```
+
+Sending files needs [Accounts](../accounts/README.md) on port 3101, and two
+secrets in `.dev.vars`: `BETTER_AUTH_SECRET` and `ACCOUNTS_CLIENT_SECRET`.
+
+Merging to `main` does not deploy it: see the technical page.
+
+## Documentation
+
+- [Using Transfert](../docs/docs/products/transfert/index.md)
+- [Technical](../docs/docs/products/transfert/technical.md): settings, API,
+  where things are, deploying
+- [Architecture](../docs/docs/products/transfert/architecture.md): sending,
+  the data, links and expiry

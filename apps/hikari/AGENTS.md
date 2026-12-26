@@ -16,7 +16,7 @@ shoot, agree on place and time, receive the photos, track every step.
 
 ## Deploy
 
-- Cloudflare Workers: `pnpm deploy` (see [wrangler.jsonc](wrangler.jsonc))
+- Cloudflare Workers: `pnpm run deploy` (see [wrangler.jsonc](wrangler.jsonc))
 
 ## Data
 

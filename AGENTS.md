@@ -7,15 +7,20 @@ workspace monorepo.
 
 ## Structure
 
-- `apps/*` — One deployable app per folder:
+- `apps/*` — One deployable app per folder. A change to an app also updates its
+  README and its pages in `apps/docs/docs/products/<app>`:
+  - `accounts` — Sign-in of every app (`https://accounts.shikanime.studio`)
+  - `docs` — Documentation (`https://docs.shikanime.studio`)
   - `www` — Public-facing studio site (`https://shikanime.studio`)
   - `links` — Link hub / landing page (`https://links.shikanime.studio`)
-  - `fade` — Local image viewer using WebGPU (`https://fade.shikanime.studio`)
+  - `fade` — Photo editor using WebGPU (`https://fade.shikanime.studio`)
   - `reiya` — Merch/community site (`https://reiya.shikanime.studio`)
   - `hikari` — Cosplay photoshoot commission planner
     (`https://hikari.shikanime.studio`), being replaced by `sorties`
   - `sorties` — Photoshoots and days out, planned on one link; shares
     `hikari`'s database and bucket (not live yet)
+  - `transfert` — Sends files with a link that expires
+    (`https://transfert.shikanime.studio`)
 - Each app has its own `wrangler.jsonc` and deploys to Cloudflare via Wrangler
 
 ## Commit Style
