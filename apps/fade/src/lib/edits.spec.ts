@@ -335,6 +335,19 @@ describe("setModules", () => {
   });
 });
 
+describe("setModules, on a masked overlay", () => {
+  it("leaves out the lens, which all of the photo was taken with", () => {
+    const stamp = stamps();
+    const edits = addLayer(createEdits(stamp), "linear", stamp);
+    const look = { light: { exposure: 1 }, lens: { distortion: 1 } };
+    const { id } = edits.draft[1]!;
+    const [, overlay] = setModules(edits, id, look).draft;
+    expect(overlay!.modules).toEqual({ light: { exposure: 1 } });
+    const [global] = setModules(edits, GlobalLayerId, look).draft;
+    expect(global!.modules).toEqual(look);
+  });
+});
+
 describe("describeChange", () => {
   const radial: Layer = { ...globalLayer, id: "r", name: "Radial 1" };
   const lit = { light: { exposure: 0.2 } };

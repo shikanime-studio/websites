@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import type { FileItem } from "../lib/fs";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { IconButton } from "@astryxdesign/core/IconButton";
@@ -9,6 +10,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { Activity, Suspense, useEffect, useRef } from "react";
 import { useElementSize } from "../hooks/useElementSize";
 import { useGallery } from "../hooks/useGallery";
+import { chosenFilesAtom, pickAtom } from "../lib/copied-atoms";
 import { thumbnailAtom } from "../lib/photo-atoms";
 import { settingActionAtom, settingsAtom } from "../lib/settings";
 import { FileIcon } from "./FileIcon";
@@ -18,7 +20,9 @@ const ITEM_SIZE = 88;
 const ThumbnailLongEdge = 240;
 
 export function Filmstrip() {
-  const { files, selectedIndex, selectFile } = useGallery();
+  const { files, selectedIndex } = useGallery();
+  const chosen = useAtomValue(chosenFilesAtom);
+  const pick = useAtomSet(pickAtom);
   const ref = useRef<HTMLDivElement>(null);
   const { width } = useElementSize(ref);
 
@@ -91,7 +95,12 @@ export function Filmstrip() {
                 files={files}
                 modes={modes}
                 selectedIndex={selectedIndex}
-                onSelect={selectFile}
+                chosen={chosen}
+                onPick={(index, event) => {
+                  const isOne = event.ctrlKey || event.metaKey;
+                  const more = event.shiftKey ? "all" : isOne ? "one" : undefined;
+                  pick({ index, more });
+                }}
               />
             </div>
           )}
@@ -113,14 +122,17 @@ interface FilmstripContentProps {
   files: ReadonlyArray<FileItem>;
   modes: Map<number, "visible" | "hidden">;
   selectedIndex: number;
-  onSelect: (index: number) => void;
+  /** Those chosen together. */
+  chosen: readonly FileItem[];
+  onPick: (index: number, event: MouseEvent) => void;
 }
 
 function FilmstripContent({
   files,
   modes,
   selectedIndex,
-  onSelect,
+  chosen,
+  onPick,
 }: FilmstripContentProps) {
   return (
     <>
@@ -133,8 +145,9 @@ function FilmstripContent({
             <FilmstripItem
               fileItem={fileItem}
               isSelected={index === selectedIndex}
-              onClick={() => {
-                onSelect(index);
+              isChosen={chosen.includes(fileItem)}
+              onClick={(event) => {
+                onPick(index, event);
               }}
               style={{
                 transform: `translateX(${start.toString()}px)`,
@@ -151,9 +164,19 @@ function FilmstripContent({
 interface FilmstripItemProps {
   fileItem: FileItem;
   isSelected: boolean;
-  onClick: () => void;
+  isChosen: boolean;
+  onClick: (event: MouseEvent) => void;
   style: React.CSSProperties;
 }
+
+const itemClass = (isSelected: boolean, isChosen: boolean) =>
+  `bg-card hover:border-secondary/50 absolute top-4 left-0 h-20 w-20 cursor-pointer overflow-hidden rounded-lg border-2 p-0 transition-all duration-150 hover:-translate-y-0.5 ${
+    isSelected
+      ? "border-warning -translate-y-1 shadow-[0_0_15px_rgba(250,189,0,0.4)]"
+      : isChosen
+        ? "border-warning/60"
+        : "border-transparent"
+  }`;
 
 function FilmstripItem(props: FilmstripItemProps) {
   return (
@@ -166,21 +189,19 @@ function FilmstripItem(props: FilmstripItemProps) {
 function FilmstripItemSkeleton({
   fileItem,
   isSelected,
+  isChosen,
   onClick,
   style,
 }: FilmstripItemProps) {
   const { handle } = fileItem;
   return (
     <button
-      className={`bg-card hover:border-secondary/50 absolute top-4 left-0 h-20 w-20 cursor-pointer overflow-hidden rounded-lg border-2 p-0 transition-all duration-150 hover:-translate-y-0.5 ${
-        isSelected
-          ? "border-warning -translate-y-1 shadow-[0_0_15px_rgba(250,189,0,0.4)]"
-          : "border-transparent"
-      }`}
+      className={itemClass(isSelected, isChosen)}
       style={style}
       onClick={onClick}
       aria-label={`Select ${handle.name}`}
       aria-current={isSelected ? "true" : "false"}
+      aria-pressed={isChosen}
     >
       <div className="flex h-full w-full items-center justify-center">
         <Spinner size="md" shade="subtle" />
@@ -192,6 +213,7 @@ function FilmstripItemSkeleton({
 function FilmstripItemContent({
   fileItem,
   isSelected,
+  isChosen,
   onClick,
   style,
 }: FilmstripItemProps) {
@@ -200,15 +222,12 @@ function FilmstripItemContent({
 
   return (
     <button
-      className={`bg-card hover:border-secondary/50 absolute top-4 left-0 h-20 w-20 cursor-pointer overflow-hidden rounded-lg border-2 p-0 transition-all duration-150 hover:-translate-y-0.5 ${
-        isSelected
-          ? "border-warning -translate-y-1 shadow-[0_0_15px_rgba(250,189,0,0.4)]"
-          : "border-transparent"
-      }`}
+      className={itemClass(isSelected, isChosen)}
       style={style}
       onClick={onClick}
       aria-label={`Select ${handle.name}`}
       aria-current={isSelected ? "true" : "false"}
+      aria-pressed={isChosen}
     >
       {url && fileItem?.mimeType?.startsWith("image/") ? (
         <Image

@@ -38,6 +38,7 @@ export const SettingsSchema = Schema.Struct({
   sidebarSectionCollapsedRetouch: Flag,
   sidebarSectionCollapsedOverlays: Flag,
   sidebarSectionCollapsedPresets: Flag,
+  sidebarSectionCollapsedCopy: Flag,
   sidebarSectionCollapsedHistory: Flag,
   sidebarSectionCollapsedCamera: Flag,
   sidebarSectionCollapsedGroupedFiles: Flag,

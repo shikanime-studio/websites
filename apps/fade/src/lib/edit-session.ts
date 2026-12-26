@@ -77,7 +77,8 @@ export const editPhoto = Effect.fnUntraced(function* (
   );
 });
 
-const editsRuntime = runtime(EditsStore.layer);
+/** Shared with what else reads or writes edits, which must take turns. */
+export const editsRuntime = runtime(EditsStore.layer);
 
 /** Edits the selected photo for as long as something mounts this. */
 export const editSessionAtom = editsRuntime.atom((get) =>

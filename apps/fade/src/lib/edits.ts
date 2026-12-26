@@ -203,6 +203,17 @@ export function commit(edits: PhotoEdits, stamp: Stamp): PhotoEdits {
   return append(edits, edits.draft, describeChange(stack, edits.draft), stamp);
 }
 
+/** Go on from another stack, as a version of its own. What was there is kept. */
+export function replaceDraft(
+  edits: PhotoEdits,
+  stack: readonly Layer[],
+  label: string,
+  stamp: Stamp,
+): PhotoEdits {
+  if (same(stack, edits.draft)) return edits;
+  return append(commit(edits, stamp), stack, label, stamp);
+}
+
 const RestoreLabel = /^Restore "(.*)"$/;
 
 /** Return to a version by adding a copy of it, so what followed is kept. */
