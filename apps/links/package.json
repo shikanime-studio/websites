@@ -17,7 +17,7 @@
     "test:e2e": "playwright test",
     "test:watch": "vitest",
     "types": "wrangler types src/worker-configuration.d.ts",
-    "upload": "wrangler versions upload"
+    "upload": "pnpm run build && wrangler versions upload"
   },
   "dependencies": {
     "@astrojs/check": "catalog:types",
