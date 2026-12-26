@@ -7,14 +7,13 @@ sidebar_label: Docs
 
 Docs is this site, at [docs.shikanime.studio](https://docs.shikanime.studio).
 
-| Section      | What it covers                               |
-| ------------ | -------------------------------------------- |
-| Platform     | who and what the studio is, where to start   |
-| Architecture | machines, Kubernetes, how data flows         |
-| Networking   | the private network, DNS, certificates       |
-| Services     | what runs on the cluster                     |
-| Automation   | agents, CI, how changes are made             |
-| Products     | the apps, with three pages each              |
+| Section        | What it covers                                             |
+| -------------- | ---------------------------------------------------------- |
+| Start          | the whole system, the repositories, the words              |
+| Products       | the apps, with three pages each, and the game              |
+| Infrastructure | machines, clusters, network, storage, how changes arrive   |
+| Services       | what runs on the clusters: AI, agents, files, messages     |
+| Contributing   | how to change something                                    |
 
 ## The three pages of an app
 

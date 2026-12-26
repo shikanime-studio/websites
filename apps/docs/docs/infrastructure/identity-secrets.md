@@ -1,0 +1,51 @@
+---
+sidebar_position: 6
+---
+
+# Identity and secrets
+
+## Who is asking
+
+| Who                                 | Is known by                                              |
+| ----------------------------------- | -------------------------------------------------------- |
+| a person on a public app            | [Accounts](../products/identity-mesh)                    |
+| a person on a private service       | Authelia, after Tailscale let their device in            |
+| a machine or a service              | its Tailscale tag                                        |
+| an agent                            | its own token, and its Tailscale tag                     |
+| a GitHub Action                     | a short-lived proof from GitHub, where the other side takes it |
+| the author of a commit              | their signing key                                        |
+
+```mermaid
+flowchart LR
+  D[Device] -->|1: may it connect?| TS[Tailscale]
+  TS --> G[App's gateway]
+  G -->|2: who is it?| AU[Authelia]
+  AU --> LD[(lldap: people and groups)]
+  G -->|3| APP[App]
+```
+
+**lldap** holds the people and groups. **Authelia** signs them in over OpenID
+Connect, for the apps that support it and, at the gateway, for some that don't.
+
+This is not the sign-in of the public apps. The two share nothing.
+
+## Secrets
+
+Secrets are in Git, encrypted with sops. Only the machine or cluster that needs
+one can open it.
+
+| Where             | Files                            | Opened by                       |
+| ----------------- | -------------------------------- | ------------------------------- |
+| a machine         | `secrets/*.enc.yaml`             | the machine, when it activates  |
+| a cluster         | `*.enc.*` next to the app        | Flux, when it applies           |
+| a web app         | not in Git                       | set at Cloudflare with `wrangler secret put` |
+| a person          | not in Git                       | Vaultwarden, the password manager |
+
+Changing a secret is a commit like any other. Editing one needs a key that may
+open it: `sops <file>` opens it, and encrypts it again when you save.
+
+## Signed commits
+
+`main` takes only signed commits. The
+[identities](https://github.com/shikanime-labs/identities) module gives Git the
+right name and signing key for each repository.
