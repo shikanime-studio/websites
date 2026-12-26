@@ -950,18 +950,15 @@ importers:
       '@astrojs/sitemap':
         specifier: catalog:runtime
         version: 3.7.4
-      '@fontsource-variable/inter':
-        specifier: catalog:runtime
-        version: 5.3.0
+      '@shikanime-studio/design':
+        specifier: workspace:*
+        version: link:../../packages/design
       '@tailwindcss/vite':
         specifier: catalog:build
         version: 4.3.3(vite@8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
       astro:
         specifier: catalog:build
         version: 7.4.14(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1)
-      daisyui:
-        specifier: catalog:runtime
-        version: 5.7.27
       lightningcss:
         specifier: catalog:build
         version: 1.33.0
