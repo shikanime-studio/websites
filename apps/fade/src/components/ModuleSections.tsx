@@ -103,7 +103,7 @@ function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
           />
         ))}
         {plugin.hint && (
-          <Text type="supporting" className="opacity-60">
+          <Text type="supporting">
             {plugin.hint}
           </Text>
         )}

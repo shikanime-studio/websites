@@ -75,14 +75,14 @@ function DownloadPage() {
               href={`/api/t/${id}`}
               label={`Download all · ${formatBytes(totalSize)}`}
               variant="primary"
-              className="w-full"
+              width="100%"
             />
           ) : (
             <Button
               href={`/api/t/${meta.files[0]?.id ?? id}`}
               label="Download"
               variant="primary"
-              className="w-full"
+              width="100%"
             />
           )}
         </>

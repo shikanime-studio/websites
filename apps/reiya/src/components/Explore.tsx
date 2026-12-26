@@ -3,6 +3,7 @@ import type { CardList } from "../rpc/contract";
 import { Carousel } from "@astryxdesign/core/Carousel";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { RegistryProvider } from "@effect/atom-react";
+import * as stylex from "@stylexjs/stylex";
 import { Image } from "@unpic/react";
 
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
@@ -20,6 +21,10 @@ import { Featured } from "./Featured";
 import { FilterBar, FilterButton } from "./FilterBar";
 import { Gallery, ShowcaseGalleryContent } from "./Gallery";
 import { Tab, TabContent, TabList } from "./TabList";
+
+const styles = stylex.create({
+  regions: { width: "100%" },
+});
 
 interface ExploreSectionProps {
   className?: string;
@@ -195,7 +200,7 @@ function ExploreConventionsContent() {
         hasButtons={false}
         hasEdgeFade={false}
         aria-label="Upcoming conventions"
-        className="w-full"
+        xstyle={styles.regions}
       >
         {["USA", "Europe", "Japan", "Asia", "Online", "Popup Shops"].map(
           (cat) => (

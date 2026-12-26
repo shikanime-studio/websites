@@ -12,6 +12,7 @@ import {
   spotToolAtom,
 } from "../lib/retouch-atoms";
 import { CollapsibleSection } from "./CollapsibleSection";
+import { rowStyles } from "./row-styles";
 import { Slider } from "./Slider";
 
 /** Dust, blemishes and whatever else should not have been there. */
@@ -39,7 +40,7 @@ export function RetouchSection() {
         />
         {isRetouching && (
           <>
-            <Text type="supporting" className="opacity-60">
+            <Text type="supporting">
               Click on a spot, or paint over what should go. Drag what is marked
               to move it, or the place it is covered with. The wheel or two
               fingers move the photo.
@@ -68,7 +69,7 @@ export function RetouchSection() {
                   className="flex items-center gap-1"
                 >
                   <Button
-                    className="min-w-0 flex-1 justify-start"
+                    xstyle={rowStyles.name}
                     label={`Spot ${index + 1}`}
                     size="sm"
                     variant={index === selected ? "secondary" : "ghost"}

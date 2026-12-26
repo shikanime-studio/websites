@@ -31,7 +31,7 @@ const FilePicker = ({
         label="Choose files"
         variant="primary"
         clickAction={() => inputRef.current?.click()}
-        className="w-full"
+        width="100%"
       />
       {message ? <Text color="secondary">{message}</Text> : null}
     </>
@@ -56,13 +56,13 @@ const LinkReady = ({ url, onReset }: { url: string; onReset: () => void }) => {
             setTimeout(setCopied, 2000, false);
           });
         }}
-        className="w-full"
+        width="100%"
       />
       <Button
         label="Send another"
         variant="secondary"
         clickAction={onReset}
-        className="w-full"
+        width="100%"
       />
       <Text color="secondary" size="sm">
         Anyone with this link can download until it expires.
@@ -159,7 +159,7 @@ export function TransfertForm({ maxBytes }: { maxBytes: number }) {
           isLoading
           label={`Uploading ${String(picked.length)} file${picked.length === 1 ? "" : "s"}…`}
           variant="primary"
-          className="w-full"
+          width="100%"
         />
         <PickedFiles picked={picked} />
       </div>

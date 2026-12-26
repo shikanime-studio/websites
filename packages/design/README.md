@@ -18,6 +18,7 @@ the apps.
 | Theme  | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`             |
 | Styles | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app       |
 | React  | `src/components/`      | Header, footer, hero, kicker, page shell, logo              |
+| Build  | `src/vite.ts`          | How an app's StyleX is compiled, and where its rules land   |
 
 ## The look
 
@@ -105,6 +106,43 @@ import { studioTheme } from "@shikanime-studio/design/theme";
 `renderLink` is how a router participates: the package never imports
 TanStack Router, so the same header works in a Docusaurus page, a
 client-only editor or a server-rendered app.
+
+## Styling an app
+
+One rule for every app, and it is the one Astryx's own styling guide gives:
+
+1. **A prop, if there is one.** `width="100%"`, `maxLines={1}` and
+   `textWrap="balance"` need no styles at all.
+2. **StyleX on an Astryx component.** What no prop covers goes in
+   `stylex.create()`, with the typed tokens, and onto the component as
+   `xstyle`.
+3. **Tailwind for layout.** Rows, grids, gaps and placement go on the app's own
+   elements, wrapped around the component when it has to be moved.
+
+`className` does not go on an Astryx component.
+
+```tsx
+import { Button } from "@astryxdesign/core/Button";
+import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+
+const styles = stylex.create({
+  action: { marginBlockStart: spacingVars["--spacing-2"] },
+});
+
+<div className="flex gap-3">
+  <Button label="Save" variant="primary" xstyle={styles.action} />
+</div>;
+```
+
+The app compiles it with `studioStylex()` from `@shikanime-studio/design/vite`,
+before `react()` in `vite.config.ts`, and in `vitest.config.ts` when its tests
+render components. In development the rules come from `/virtual:stylex.css`,
+which the root route links to.
+
+The site and links are Astro pages and docs is Docusaurus. None of them uses
+Astryx's components, so none has StyleX. The first two take `tokens.css` and
+`parts.css`. Docs takes `tokens.css` and gives it to Docusaurus's own theme.
 
 ## Rules
 

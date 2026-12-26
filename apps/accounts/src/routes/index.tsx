@@ -5,6 +5,7 @@ import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Text } from "@astryxdesign/core/Text";
 import { StudioHero, StudioMark } from "@shikanime-studio/design";
+import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createServerOnlyFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
@@ -17,6 +18,12 @@ import {
 } from "lucide-react";
 import { STUDIO_APPS } from "../lib/apps";
 import { callRpc } from "../rpc/client";
+
+const styles = stylex.create({
+  clip: { overflow: "hidden" },
+  grow: { flex: "1" },
+  lead: { maxWidth: "32rem" },
+});
 
 const requestHeaders = createServerOnlyFn(() => getRequest().headers);
 
@@ -58,7 +65,7 @@ const PREVIEW_ROWS = [
 
 function AccountPreview() {
   return (
-    <Card padding={0} className="w-full overflow-hidden">
+    <Card padding={0} width="100%" xstyle={styles.clip}>
       <div className="grid sm:grid-cols-[150px_minmax(0,1fr)]">
         <div className="border-border hidden flex-col gap-1 border-r p-4 sm:flex">
           <div className="mb-3 flex items-center gap-2">
@@ -84,7 +91,7 @@ function AccountPreview() {
               <Text size="sm" weight="semibold">
                 Shikanime Deva
               </Text>
-              <Text size="sm" color="secondary" className="truncate">
+              <Text size="sm" color="secondary" maxLines={1}>
                 william@shikanime.studio
               </Text>
             </div>
@@ -96,7 +103,7 @@ function AccountPreview() {
                 key={row}
                 className="border-border flex items-center gap-3 border-b px-4 py-2.5 last:border-b-0"
               >
-                <Text size="sm" className="flex-1">
+                <Text size="sm" xstyle={styles.grow}>
                   {row}
                 </Text>
                 <ChevronRight
@@ -120,7 +127,7 @@ function HomePage() {
         <h1 className="studio-display">
           One account, every Shikanime Studio app.
         </h1>
-        <Text size="lg" className="max-w-lg text-balance">
+        <Text size="lg" textWrap="balance" xstyle={styles.lead}>
           Sign in once and every application knows who you are. Your details,
           your connected apps, and your security live in one place.
         </Text>
@@ -170,7 +177,7 @@ function HomePage() {
                 <Text size="sm" weight="semibold">
                   {app.name}
                 </Text>
-                <Text size="sm" color="secondary" className="truncate">
+                <Text size="sm" color="secondary" maxLines={1}>
                   {app.tagline}
                 </Text>
               </span>

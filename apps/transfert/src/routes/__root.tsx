@@ -37,7 +37,13 @@ export const Route = createRootRoute({
         media: "(prefers-color-scheme: dark)",
       },
     ],
-    links: [{ rel: "stylesheet", href: appCss }],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      // In dev, StyleX serves its rules from here instead of from app.css.
+      ...(import.meta.env.DEV
+        ? [{ rel: "stylesheet", href: "/virtual:stylex.css" }]
+        : []),
+    ],
   }),
   component: RootComponent,
   notFoundComponent: NotFound,
