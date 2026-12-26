@@ -3,7 +3,6 @@ import type { Dock, Panel } from "../lib/panels";
 import type { Workspace } from "../lib/workspaces";
 import { ResizeHandle, useResizable } from "@astryxdesign/core/Resizable";
 import { useAtomValue } from "@effect/atom-react";
-import { ClientOnly } from "@tanstack/react-router";
 import { Fragment } from "react";
 import { useGallery } from "../hooks/useGallery";
 import { usePanels } from "../hooks/usePanels";
@@ -47,19 +46,12 @@ export function PanelArea({
       {...{ [AreaAttribute]: "" }}
       className="relative flex min-h-0 flex-1 overflow-hidden"
     >
-      {/* How large they are is only known in the browser. */}
-      <ClientOnly fallback={null}>
-        <SideDock dock="left" workspace={workspace} />
-      </ClientOnly>
+      <SideDock dock="left" workspace={workspace} />
       <div className="flex min-w-0 flex-1 flex-col">
         {children}
-        <ClientOnly fallback={null}>
-          <Stack dock="bottom" workspace={workspace} />
-        </ClientOnly>
+        <Stack dock="bottom" workspace={workspace} />
       </div>
-      <ClientOnly fallback={null}>
-        <SideDock dock="right" workspace={workspace} />
-      </ClientOnly>
+      <SideDock dock="right" workspace={workspace} />
       <DropMark />
     </div>
   );
