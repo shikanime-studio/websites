@@ -1,4 +1,5 @@
 import type { Reply } from "@shikanime-studio/fade-mcp";
+import type { Step } from "./edit-graph";
 import type { PhotoEdits } from "./edits";
 import { toolNames } from "@shikanime-studio/fade-mcp";
 import { MakeTagId } from "@shikanime-studio/images";
@@ -148,6 +149,35 @@ describe("what an assistant is told of a photo", () => {
     });
     expect(outline).toMatchObject({ mask: { strokes: 2 }, healedSpots: 1 });
     expect(outline).not.toHaveProperty("spots");
+  });
+
+  it("keeps every step of a graph, whatever the splits in it", async () => {
+    const layer = fc.constant<Step>(globalLayer);
+    const { step } = fc.letrec<{ step: Step }>((tie) => ({
+      step: fc.oneof(
+        { maxDepth: 3 },
+        layer,
+        fc
+          .array(fc.array(tie("step"), { maxLength: 2 }), {
+            minLength: 2,
+            maxLength: 3,
+          })
+          .map((branches): Step => ({
+            id: "split",
+            name: "Split",
+            visible: true,
+            opacity: 1,
+            blend: "mix",
+            branches: branches.map((steps, i) => ({ id: `${i}`, steps })),
+          })),
+      ),
+    }));
+    // None of these has strokes or spots, so nothing is to be left out.
+    await fc.assert(
+      fc.property(step, (given) => {
+        expect(outlineOf(given)).toEqual(given);
+      }),
+    );
   });
 
   it("shares all pixels out over the tones", async () => {

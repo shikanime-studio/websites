@@ -7,7 +7,8 @@ import type {
 } from "@shikanime-studio/fade-mcp";
 import type { ExifTagEntry } from "@shikanime-studio/images";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
-import type { Layer, PhotoEdits } from "./edits";
+import type { Layer, Step } from "./edit-graph";
+import type { PhotoEdits } from "./edits";
 import type { FileItem } from "./fs";
 import { MostPhotos, PreviewLongEdge, tools } from "@shikanime-studio/fade-mcp";
 import {
@@ -24,13 +25,8 @@ import {
 import { Effect, Schema } from "effect";
 import { Base64 } from "effect/encoding";
 import { getResult } from "effect/reactivity/AtomRegistry";
-import {
-  createEdits,
-  globalLayer,
-  history,
-  systemStamp,
-  visibleOverlays,
-} from "./edits";
+import { drawnGraph, isSplit } from "./edit-graph";
+import { createEdits, globalLayer, history, systemStamp } from "./edits";
 import { activeEditsAtom } from "./edits-atoms";
 import { EditsStore, photoKey } from "./edits-store";
 import { galleryActionAtom, galleryViewAtom } from "./gallery-atoms";
@@ -130,8 +126,29 @@ export const cameraOf = (tags: readonly ExifTagEntry[]) =>
     }),
   );
 
-/** An overlay without the hundreds of points that a brush went through. */
-export function outlineOf({ mask, spots, ...layer }: Layer) {
+type LayerOutline = Omit<Layer, "mask" | "spots"> & {
+  readonly mask: object;
+  readonly healedSpots?: number;
+};
+type StepOutline =
+  | LayerOutline
+  | (Omit<Extract<Step, { branches: unknown }>, "branches"> & {
+      readonly branches: ReadonlyArray<{
+        readonly id: string;
+        readonly steps: readonly StepOutline[];
+      }>;
+    });
+
+/** A step without the hundreds of points that a brush went through. */
+export function outlineOf(step: Step): StepOutline {
+  if (isSplit(step)) {
+    const branches = step.branches.map(({ id, steps }) => ({
+      id,
+      steps: steps.map(outlineOf),
+    }));
+    return { ...step, branches };
+  }
+  const { mask, spots, ...layer } = step;
   return {
     ...layer,
     mask:
@@ -250,7 +267,7 @@ const answers: Answers = {
         isOnScreen: isShown,
         isEdited: isEdited(edits),
         camera: cameraOf(tags),
-        overlays: draft.map(outlineOf),
+        steps: draft.map(outlineOf),
         versions:
           edits && versions.length > 0
             ? history(edits).map(({ id, label, createdAt }) => ({
@@ -272,7 +289,7 @@ const answers: Answers = {
   ) {
     const { item } = yield* photoOf(registry, photo);
     const stack = yield* stackOf(yield* editsOf(registry, item), version);
-    const overlays = visibleOverlays(stack);
+    const overlays = drawnGraph(stack);
     const drawn = yield* Effect.gen(function* () {
       const { photo: open } = yield* getResult(registry, openPhotoAtom(item));
       const { size } = framingOf(overlays, plugins, open);
