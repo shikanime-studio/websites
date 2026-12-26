@@ -12,9 +12,9 @@ const search = fc
   .map((pairs) => (pairs.length > 0 ? `?${new URLSearchParams(pairs)}` : ""));
 const hash = fc.option(word, { nil: "" });
 
-describe("the page a link leads to", () => {
-  it("is every part of the address, and nothing else", () => {
-    fc.assert(
+describe("the page a link leads to", async () => {
+  it("is every part of the address, and nothing else", async () => {
+    await fc.assert(
       fc.property(path, search, hash, (pathname, query, section) => {
         const href = `${pathname}${query}${section ? `#${section}` : ""}`;
         expect(pageOf(href)).toEqual({ pathname, search: query, hash: section });
@@ -22,8 +22,8 @@ describe("the page a link leads to", () => {
     );
   });
 
-  it("is none for what the server answers itself", () => {
-    fc.assert(
+  it("is none for what the server answers itself", async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom("/api", "/rpc"),
         fc.oneof(fc.constant(""), path),
@@ -35,8 +35,8 @@ describe("the page a link leads to", () => {
     );
   });
 
-  it("is none for another site, whatever way it is written", () => {
-    fc.assert(
+  it("is none for another site, whatever way it is written", async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom("https://", "http://", "//", "/\\", "mailto:", "blob:"),
         word,
@@ -48,9 +48,9 @@ describe("the page a link leads to", () => {
     );
   });
 
-  it("is never one that the browser would open on another site", () => {
+  it("is never one that the browser would open on another site", async () => {
     const home = "https://app.example";
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.string({ unit: fc.constantFrom("/", "\\", "a", ":", "?", "#", ".") }),
         (href) => {
@@ -60,8 +60,8 @@ describe("the page a link leads to", () => {
     );
   });
 
-  it("is none for a section of the page that is open", () => {
-    fc.assert(
+  it("is none for a section of the page that is open", async () => {
+    await fc.assert(
       fc.property(word, (section) => {
         expect(pageOf(`#${section}`)).toBeNull();
       }),

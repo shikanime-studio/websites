@@ -10,9 +10,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("a text typed in a field and kept elsewhere", () => {
-  it("is handed over whole once typing pauses, and never undone", () => {
-    fc.assert(
+describe("a text typed in a field and kept elsewhere", async () => {
+  it("is handed over whole once typing pauses, and never undone", async () => {
+    await fc.assert(
       fc.property(
         fc.array(fc.tuple(fc.string(), fc.integer({ min: 0, max: 400 })), {
           minLength: 1,
@@ -41,8 +41,8 @@ describe("a text typed in a field and kept elsewhere", () => {
     );
   });
 
-  it("gives way to a change from outside, and hands over nothing after leaving", () => {
-    fc.assert(
+  it("gives way to a change from outside, and hands over nothing after leaving", async () => {
+    await fc.assert(
       fc.property(fc.string({ minLength: 1 }), fc.string(), (typed, outside) => {
         const keep = vi.fn();
         const field = renderHook(({ kept }) => useTypedText(kept, keep), {

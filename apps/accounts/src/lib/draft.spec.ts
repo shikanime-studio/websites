@@ -10,9 +10,9 @@ function read() {
   return value;
 }
 
-describe("a name being typed", () => {
-  it("is found again after a refresh, and gone after signing out", () => {
-    fc.assert(
+describe("a name being typed", async () => {
+  it("is found again after a refresh, and gone after signing out", async () => {
+    await fc.assert(
       fc.property(fc.string(), (name) => {
         const registry = make();
         registry.mount(nameDraftAtom);

@@ -63,9 +63,9 @@ beforeEach(() => {
   sessionStorage.clear();
 });
 
-describe("a draft", () => {
-  it("is found again after a refresh, whatever was typed", () => {
-    fc.assert(
+describe("a draft", async () => {
+  it("is found again after a refresh, whatever was typed", async () => {
+    await fc.assert(
       fc.property(sorties, (draft) => {
         const registry = make();
         registry.mount(sortieDraftAtom);
@@ -77,8 +77,8 @@ describe("a draft", () => {
     );
   });
 
-  it("starts empty when what is stored cannot be read", () => {
-    fc.assert(
+  it("starts empty when what is stored cannot be read", async () => {
+    await fc.assert(
       fc.property(fc.string(), (text) => {
         sessionStorage.setItem("sorties:draft:sortie", text);
         expect(read(sortieDraftAtom)).toEqual(EMPTY_SORTIE);
@@ -87,8 +87,8 @@ describe("a draft", () => {
     );
   });
 
-  it("is gone after signing out, and nothing else is", () => {
-    fc.assert(
+  it("is gone after signing out, and nothing else is", async () => {
+    await fc.assert(
       fc.property(profiles, (draft) => {
         const registry = make();
         registry.mount(profileDraftAtom);

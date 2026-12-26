@@ -2,9 +2,9 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { movesPage } from "./options";
 
-describe("the view transition", () => {
-  it("runs from one page to another, unless the browser showed it", () => {
-    fc.assert(
+describe("the view transition", async () => {
+  it("runs from one page to another, unless the browser showed it", async () => {
+    await fc.assert(
       fc.property(
         fc.boolean(),
         fc.boolean(),

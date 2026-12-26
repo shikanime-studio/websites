@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 import { layerMemory, layerStorage } from "effect/persistence/KeyValueStore";
-import { kvs, runtime, withServerValue } from "effect/reactivity/Atom";
+import { keepAlive, kvs, runtime, withServerValue } from "effect/reactivity/Atom";
 
 const tabRuntime = runtime(
   typeof window === "undefined"
@@ -17,7 +17,8 @@ export const nameDraftAtom = kvs({
   schema: Schema.NullOr(Schema.String),
   defaultValue: () => null,
   // The server has no drafts, so the page starts from what it sent.
-}).pipe(withServerValue(() => null));
+  // Released and read again soon after, it would store its default instead.
+}).pipe(withServerValue(() => null), keepAlive);
 
 /** For whoever signs out: the next person must not find it. */
 export function forgetDrafts(storage: Storage): void {

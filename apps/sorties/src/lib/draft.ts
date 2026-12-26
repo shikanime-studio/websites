@@ -1,7 +1,7 @@
 import type { Writable } from "effect/reactivity/Atom";
 import { Schema } from "effect";
 import { layerMemory, layerStorage } from "effect/persistence/KeyValueStore";
-import { kvs, runtime, withServerValue } from "effect/reactivity/Atom";
+import { keepAlive, kvs, runtime, withServerValue } from "effect/reactivity/Atom";
 
 /**
  * What someone has typed and not sent yet. It lives as long as the tab: a
@@ -27,7 +27,8 @@ function draftAtom<S extends Schema.ConstraintCodec<any, any>>(
     schema,
     defaultValue: () => empty,
     // The server has no drafts, so the page starts from what it sent.
-  }).pipe(withServerValue(() => empty));
+    // Released and read again soon after, it would store its default instead.
+  }).pipe(withServerValue(() => empty), keepAlive);
 }
 
 export const SortieDraftSchema = Schema.Struct({
