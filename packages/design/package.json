@@ -13,7 +13,7 @@
   },
   "scripts": {
     "build:theme": "astryx theme build src/theme/studio.ts --icons-specifier @astryxdesign/theme-neutral/built",
-    "check": "tsc -p tsconfig.json --noEmit && pnpm build:theme --check",
+    "check": "tsc -p tsconfig.json --noEmit && astryx theme build src/theme/studio.ts --icons-specifier @astryxdesign/theme-neutral/built --check",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "test": "vitest run"
