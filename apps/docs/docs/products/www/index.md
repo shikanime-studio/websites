@@ -7,32 +7,30 @@ sidebar_label: Studio site
 
 `www` is the studio's front page, at
 [shikanime.studio](https://shikanime.studio) and `www.shikanime.studio`. It is
-one page of slides that says what the studio makes and leads to its apps.
+one page that says what the studio dreams of and makes, and leads to its apps.
 
-## Move through it
+## What is on it
 
-Scroll, use the numbers at the side, or the keys:
+| Section   | What it says                                              |
+| --------- | --------------------------------------------------------- |
+| Opening   | "Our dream.", beside the studio's painted cubes           |
+| Mission   | the studio's dream, in full                               |
+| Projects  | Infinity Horizons and Project Elkia, with their own pages |
+| Ecosystem | the apps: what each does, for whom, and a link to open it |
+| Contact   | the email address, with a key to copy it, and careers     |
 
-| Key                        | What it does              |
-| -------------------------- | ------------------------- |
-| `↓`, `Page Down`, `Space`  | next slide                |
-| `↑`, `Page Up`             | previous slide            |
-| `Home`, `r`                | first slide               |
-| `End`                      | last slide                |
-| `g`                        | shows the grid            |
-
-On a small window, where a slide is taller than the screen, the keys scroll as
-usual.
+The header leads to each section and marks the one on show. **Apps** leads
+straight to the other apps.
 
 **Dark** switches between light and dark, and the browser remembers it. Without
 a choice the page follows the system.
 
 ## Change what it says
 
-- **The apps:** `src/data/products.ts`. Choosing one in the table shows its
-  description.
-- **The slides:** one component each in `src/components`, listed in
-  `src/data/slides.ts`.
+- **The apps:** their names and addresses are in `packages/design/src/apps.ts`,
+  which every app shares. Their descriptions are in `src/data/products.ts`.
+- **The projects:** `src/data/projects.ts`.
+- **The sections:** one component each in `src/components`.
 
 The site measures how it is used with Mixpanel, including recordings of
 sessions.

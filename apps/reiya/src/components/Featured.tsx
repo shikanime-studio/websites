@@ -1,6 +1,7 @@
 import type { Card as CardData, CardList } from "../rpc/contract";
 import { Carousel } from "@astryxdesign/core/Carousel";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import { RouterLink } from "@shikanime-studio/design/router";
 import * as stylex from "@stylexjs/stylex";
 import { Image } from "@unpic/react";
 import { ArrowRight } from "lucide-react";
@@ -71,13 +72,13 @@ export function Featured({
         <div className="flex items-center justify-between px-1">
           {title && <h2 className="studio-heading text-xl">{title}</h2>}
           {viewAllLink && (
-            <a
+            <RouterLink
               href={viewAllLink}
               className="flex items-center gap-1 text-sm font-semibold text-primary transition-colors hover:text-secondary"
             >
               View all
               <ArrowRight className="h-3 w-3" />
-            </a>
+            </RouterLink>
           )}
         </div>
       )}

@@ -3,6 +3,7 @@ import type { MouseEvent, ReactNode } from "react";
 import type { Card as CardData } from "../rpc/contract";
 import { Carousel } from "@astryxdesign/core/Carousel";
 import { IconButton } from "@astryxdesign/core/IconButton";
+import { RouterLink } from "@shikanime-studio/design/router";
 import * as stylex from "@stylexjs/stylex";
 import { Image } from "@unpic/react";
 import {
@@ -48,9 +49,9 @@ export function CardInfo({
   return (
     <div className="flex flex-col gap-1">
       <h3 className="text-primary truncate text-[15px] leading-tight font-semibold">
-        <a href={href} onClick={handleTitleClick} className="hover:underline">
+        <RouterLink href={href} onClick={handleTitleClick} className="hover:underline">
           {title}
-        </a>
+        </RouterLink>
       </h3>
 
       <div className="flex items-center justify-between">
@@ -254,7 +255,7 @@ export function CardCarousel({
 
   return (
     <div className="group relative aspect-video w-full overflow-hidden bg-surface transition-all duration-500 ease-out ">
-      <a
+      <RouterLink
         href={href}
         onClick={handleContainerClick}
         className="relative block h-full w-full"
@@ -288,7 +289,7 @@ export function CardCarousel({
             </div>
           )}
         </Carousel>
-      </a>
+      </RouterLink>
 
       {children}
 
@@ -360,7 +361,7 @@ export function CardShowcaseCarousel({
 
   return (
     <div className="group relative w-full overflow-hidden bg-surface transition-all duration-500 ease-out ">
-      <a
+      <RouterLink
         href={href}
         onClick={handleContainerClick}
         className="relative block w-full"
@@ -369,7 +370,7 @@ export function CardShowcaseCarousel({
           {firstImage}
           {images.length > 1 && <CardCarouselCount count={images.length} />}
         </div>
-      </a>
+      </RouterLink>
       {children}
     </div>
   );

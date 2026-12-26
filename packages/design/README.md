@@ -18,6 +18,7 @@ the apps.
 | Theme  | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`             |
 | Styles | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app       |
 | React  | `src/components/`      | Header, footer, hero, kicker, page shell, logo              |
+| Router | `src/router/`          | How an app moves between its pages without reloading        |
 | Build  | `src/vite.ts`          | How an app's StyleX is compiled, and where its rules land   |
 
 ## The look
@@ -61,7 +62,7 @@ the apps.
 ```
 
 ```html
-<p class="studio-label">02 / 05 — Capabilities</p>
+<p class="studio-label">Capabilities</p>
 <h2 class="studio-title">Modular systems</h2>
 <a class="studio-key studio-key--signal" href="/start">Start</a>
 ```
@@ -103,9 +104,67 @@ import { studioTheme } from "@shikanime-studio/design/theme";
 />
 ```
 
-`renderLink` is how a router participates: the package never imports
+`renderLink` is how a router participates: the components never import
 TanStack Router, so the same header works in a Docusaurus page, a
 client-only editor or a server-rendered app.
+
+## One frame for every page
+
+```tsx
+<StudioFrame header={<Navbar />} footer={<StudioFooter current="Reiya" />}>
+  <PageShell>
+    <StudioPageHeader
+      kicker="Your list"
+      title="Following"
+      lede="The artists you keep coming back to."
+    />
+    …
+  </PageShell>
+</StudioFrame>
+```
+
+- **The header** is the logo, the app's name with the pulsing light behind it,
+  the app's own links and actions, and the way to the other apps.
+- **A phone comes first.** There the header holds one line at 320px: the logo,
+  the app's name and light, icons for the actions, and the squares for the other
+  apps. What does not fit goes in `menu`, or in the footer's `actions`.
+- **The footer** is the studio's logo, the app's own pages, every app, the year.
+- **The page** is one column, `--studio-page` wide, on the faint grid. It opens
+  with a label, one title, and a line of text, over a hairline.
+- **No numbers** on labels, sections or cells, unless they count something real.
+- `src/apps.ts` is the one list of apps. An app joins it when it is online.
+
+An editor that fills the window, such as Fade, takes the header and leaves the
+rest. Astro pages write the same classes by hand, as the site does.
+
+## Moving between pages
+
+An app never loads itself again to show another of its pages: that throws away
+what is on the screen. Astryx's buttons and links do it unless they are told
+which link to use, so every app on TanStack Router starts like this:
+
+```tsx
+import {
+  RouterLink,
+  studioRouterOptions,
+} from "@shikanime-studio/design/router";
+
+createRouter({ routeTree, context: {}, ...studioRouterOptions });
+
+<LinkProvider component={RouterLink}>…</LinkProvider>;
+```
+
+`RouterLink` leaves to the browser what is not a page of the app: other sites,
+downloads, new tabs, and what the server answers under `/api` and `/rpc`. The
+options turn on view transitions from one page to another. The header keeps its
+place meanwhile, as long as it stays mounted in the root, outside the `Outlet`.
+
+A window over the page belongs in the address too, so that the back button of a
+phone closes it instead of leaving. `useWindowInAddress("open")` does that, for
+a route whose `validateSearch` lets `open` through.
+
+A document that does load, on the site or in links, gets the same transition
+from `parts.css`.
 
 ## Styling an app
 

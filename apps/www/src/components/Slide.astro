@@ -10,7 +10,7 @@ const { id, class: className } = Astro.props
 ---
 
 <section id={id} class:list={['slide', className]} aria-labelledby={`${id}-title`} data-slide>
-  <div class="slide__inner">
+  <div class="studio-shell slide__inner">
     <slot />
   </div>
 </section>
@@ -21,7 +21,7 @@ const { id, class: className } = Astro.props
     flex-direction: column;
     justify-content: center;
     min-height: 100dvh;
-    padding: 5rem 1.5rem;
+    padding-block: 5rem;
     scroll-snap-align: start;
   }
 
@@ -29,14 +29,5 @@ const { id, class: className } = Astro.props
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
-    width: 100%;
-    max-width: 64rem;
-    margin-inline: auto;
-  }
-
-  @media (min-width: 640px) {
-    .slide {
-      padding-inline: 4rem;
-    }
   }
 </style>

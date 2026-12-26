@@ -55,6 +55,7 @@ The editor works without the two secrets. Only signing in needs them.
 | `src/lib/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
 | `src/lib/plugins.ts`       | the rendering modules, in the order they run        |
 | `src/lib/fs.ts`            | opening a folder and grouping its files             |
+| `src/lib/folder-store.ts`  | the last folder, and asking to read it again        |
 | `src/lib/studio-session.ts` | the signed cookie                                  |
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
 | `src/components/`          | one file per panel section                          |
@@ -66,6 +67,8 @@ The editor works without the two secrets. Only signing in needs them.
 | ------------------------ | -------------- | ---------------------------------- |
 | `fade-edits`             | IndexedDB      | versions and forks of each photo   |
 | `fade-edits:<photo>`     | `localStorage` | an edit on its way to IndexedDB    |
+| `fade-folder`            | IndexedDB      | a handle on the last folder        |
+| `fade-photo`             | `localStorage` | the name of the selected photo     |
 | `fade-settings`          | `localStorage` | theme, and which sections are open |
 | `fade-keymaps`           | `localStorage` | keys that differ from the defaults |
 | `fade-presets`           | `localStorage` | your presets                       |

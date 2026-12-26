@@ -20,7 +20,8 @@ Open it at [reiya.shikanime.studio](https://reiya.shikanime.studio).
 | `/user`      | who you are signed in as, and signing out                        |
 
 The search field in the header looks through titles and makers' names. A search
-can be shared: it is in the address, as `/explore?q=…`.
+can be shared: it is in the address, as `/explore?q=…`. So are the open tab and
+the open item, which are still there after a refresh.
 
 You sign in with your Shikanime Studio account. Signing out of Reiya leaves you
 signed in to the other apps.

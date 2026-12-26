@@ -5,6 +5,9 @@ test("the studio home renders", async ({ page }) => {
 
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("Shikanime Studio");
+  await expect(
+    page.getByRole("img", { name: "Shikanime Studio" }),
+  ).toBeInViewport();
   await expect(page.getByRole("link", { name: "Email us" })).toHaveAttribute(
     "href",
     "mailto:contact@shikanime.studio",
@@ -22,9 +25,9 @@ test("the arrow keys and the panel walk through the slides", async ({
   await expect(previous).toBeDisabled();
 
   await page.keyboard.press("ArrowDown");
-  await expect(current).toHaveAccessibleName("Systems");
+  await expect(current).toHaveAccessibleName("Mission");
   await expect(
-    page.getByRole("heading", { name: "Modular systems" }),
+    page.getByRole("heading", { name: /^We are committed to/ }),
   ).toBeInViewport();
 
   await page.keyboard.press("End");
@@ -32,12 +35,12 @@ test("the arrow keys and the panel walk through the slides", async ({
   await expect(next).toBeDisabled();
 
   await previous.click();
-  await expect(current).toHaveAccessibleName("Index");
+  await expect(current).toHaveAccessibleName("Ecosystem");
 
-  await slides.getByRole("link", { name: "Archive" }).click();
-  await expect(current).toHaveAccessibleName("Archive");
+  await slides.getByRole("link", { name: "Projects" }).click();
+  await expect(current).toHaveAccessibleName("Projects");
   await expect(
-    page.getByRole("heading", { name: "Chromatic discipline" }),
+    page.getByRole("heading", { name: "Let’s make life fun yet again" }),
   ).toBeInViewport();
 });
 
@@ -45,12 +48,12 @@ test("a slide taller than the window scrolls before it gives way", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 600 });
-  await page.goto("/#systems");
-  const current = page.locator("[data-counter]");
-  await expect(current).toHaveText("02 / 05");
+  await page.goto("/#ecosystem");
+  const current = page.locator("[data-label]");
+  await expect(current).toHaveText("Ecosystem");
 
   await page.keyboard.press("ArrowDown");
-  await expect(current).toHaveText("02 / 05");
+  await expect(current).toHaveText("Ecosystem");
 });
 
 test("the chosen panel colour is kept", async ({ page }) => {
@@ -73,8 +76,8 @@ test("the chosen panel colour is kept", async ({ page }) => {
   );
 });
 
-test("the index tells about the product that is chosen", async ({ page }) => {
-  await page.goto("/#index");
+test("the ecosystem tells about the app that is chosen", async ({ page }) => {
+  await page.goto("/#ecosystem");
   await expect(page.getByRole("heading", { name: "Fade" })).toBeVisible();
 
   await page.getByRole("button", { name: "Hikari" }).click();
@@ -84,6 +87,17 @@ test("the index tells about the product that is chosen", async ({ page }) => {
     "href",
     "https://hikari.shikanime.studio",
   );
+});
+
+test("the projects lead to their own pages", async ({ page }) => {
+  await page.goto("/#projects");
+  const projects = page.getByRole("region", {
+    name: "Let’s make life fun yet again",
+  });
+  await expect(projects.getByRole("link")).toHaveText([
+    /Infinity Horizons/,
+    /Project Elkia/,
+  ]);
 });
 
 test("the email address can be copied", async ({ context, page }) => {
@@ -105,4 +119,19 @@ test("a page that does not exist leads home", async ({ page }) => {
   expect(response?.status()).toBe(404);
   await page.getByRole("link", { name: "Go home" }).click();
   await expect(page).toHaveTitle("Shikanime Studio");
+});
+
+test("the studio leads to its apps from any slide", async ({ page }) => {
+  await page.goto("/");
+  const apps = page.getByRole("navigation", { name: "Studio apps" });
+  await expect(apps).toBeHidden();
+
+  await page.getByRole("button", { name: "Apps" }).click();
+  await expect(apps.getByRole("link", { name: /^Reiya/ })).toHaveAttribute(
+    "href",
+    "https://reiya.shikanime.studio",
+  );
+
+  await page.keyboard.press("Escape");
+  await expect(apps).toBeHidden();
 });

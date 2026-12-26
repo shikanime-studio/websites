@@ -10,6 +10,8 @@ are never uploaded.
   copying from photo to photo.
 - Every edit is a version. Return to any of them, or fork from it.
 - Export to JPEG, WebP or PNG, at full size or smaller.
+- After a refresh the same folder and photo are open again. When the browser
+  wants to ask first, one button does it.
 
 ## Run it
 

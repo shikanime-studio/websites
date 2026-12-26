@@ -1,63 +1,45 @@
-export interface Product {
-  id: string;
-  name: string;
-  kind: string;
-  runsOn: string;
-  href: string;
+import type { StudioApp } from "@shikanime-studio/design/apps";
+import { studioApps } from "@shikanime-studio/design/apps";
+
+export interface Product extends StudioApp {
+  audience: string;
   description: string;
 }
 
-/** What the studio makes, in the order the index lists it. */
-export const products: readonly Product[] = [
-  {
-    id: "PRJ-01",
-    name: "Fade",
-    kind: "Photo editor",
-    runsOn: "Your browser’s GPU",
-    href: "https://fade.shikanime.studio",
+type Name = (typeof studioApps)[number]["name"];
+
+const details: Record<Name, Pick<Product, "audience" | "description">> = {
+  Fade: {
+    audience: "Photographers",
     description:
-      "Develops RAW and JPEG photos straight from a folder on your computer. Nothing is uploaded.",
+      "Develop your photos in the browser, straight from their folder. They never leave your computer.",
   },
-  {
-    id: "PRJ-02",
-    name: "Hikari",
-    kind: "Photoshoots",
-    runsOn: "Cloudflare Workers",
-    href: "https://hikari.shikanime.studio",
+  Hikari: {
+    audience: "Cosplayers and photographers",
     description:
-      "Takes a cosplay photoshoot from the request to the delivered photos, on one private link.",
+      "Take a cosplay photoshoot from the request to the delivered photos, on one private link.",
   },
-  {
-    id: "PRJ-03",
-    name: "Reiya",
-    kind: "Community",
-    runsOn: "Cloudflare Workers",
-    href: "https://reiya.shikanime.studio",
+  Reiya: {
+    audience: "Fans and makers",
     description:
-      "A gallery of makers, conventions and merch drops, with a feed of those you follow.",
+      "Find makers, conventions and merch drops, and follow the ones you love.",
   },
-  {
-    id: "PRJ-04",
-    name: "Transfert",
-    kind: "File sharing",
-    runsOn: "Cloudflare Workers",
-    href: "https://transfert.shikanime.studio",
-    description: "Sends files with a link that expires.",
+  Transfert: {
+    audience: "Anyone with files to send",
+    description: "Send files with a link that expires.",
   },
-  {
-    id: "PRJ-05",
-    name: "Accounts",
-    kind: "Identity",
-    runsOn: "Cloudflare Workers",
-    href: "https://accounts.shikanime.studio",
-    description: "One sign-in for every studio app.",
+  Accounts: {
+    audience: "Everyone who uses our apps",
+    description: "One account for every studio app that asks you to sign in.",
   },
-  {
-    id: "PRJ-06",
-    name: "Docs",
-    kind: "Knowledge",
-    runsOn: "Cloudflare Workers",
-    href: "https://docs.shikanime.studio",
-    description: "How the studio’s platform is built and run.",
+  Docs: {
+    audience: "The curious",
+    description: "Read how the studio works behind the scenes.",
   },
-];
+};
+
+/** What the studio makes, in the order the ecosystem lists it. */
+export const products: readonly Product[] = studioApps.map((app) => ({
+  ...app,
+  ...details[app.name],
+}));

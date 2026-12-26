@@ -34,7 +34,8 @@ sequenceDiagram
 ```
 
 The categories are read before the page is sent. The cards are loaded by the
-browser, with a loading state in their place.
+browser, with a loading state in their place. They are kept for five minutes
+after their page is left, so coming back shows them at once.
 
 ## The data
 

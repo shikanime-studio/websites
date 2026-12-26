@@ -1,7 +1,5 @@
 import type { ISODateTimeString } from "@astryxdesign/core/DateTimeInput";
-import type { CastDraft } from "../components/CastEditor";
-import type { LocationValue } from "../components/LocationField";
-import type { CharacterEntry } from "../lib/cast";
+import type { SortieDraft } from "../lib/draft";
 import type { SortieKind } from "../lib/sortie";
 import { Button } from "@astryxdesign/core/Button";
 import { DateTimeInput } from "@astryxdesign/core/DateTimeInput";
@@ -14,7 +12,7 @@ import {
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { PageShell } from "@shikanime-studio/design";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Cause, Exit } from "effect";
@@ -28,6 +26,7 @@ import { SignInButton } from "../components/SignInButton";
 import { WindowFields } from "../components/WindowFields";
 import { flagsAtom, sessionAtom } from "../lib/atoms";
 import { normalizeCast, normalizeCharacters } from "../lib/cast";
+import { EMPTY_SORTIE, sortieDraftAtom } from "../lib/draft";
 import { firstWindow } from "../lib/planner";
 import { parseInviteeInput } from "../lib/sharing";
 import { Client } from "../rpc/client";
@@ -78,20 +77,17 @@ function NewSortieForm() {
   const timezone = useTimeZone();
   const flags = getOrElse(useAtomValue(flagsAtom), () => null);
 
-  const [kind, setKind] = useState<SortieKind>("shoot");
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [knowsDate, setKnowsDate] = useState(false);
-  const [date, setDate] = useState<ISODateTimeString>();
-  const [days, setDays] = useState(() => firstWindow(STUDIO_ZONE, Date.now()));
-  const [location, setLocation] = useState<LocationValue>({
-    text: "",
-    place: null,
-  });
-  const [guests, setGuests] = useState("");
-  const [photographerEmail, setPhotographerEmail] = useState("");
-  const [characters, setCharacters] = useState<CharacterEntry[]>([]);
-  const [cast, setCast] = useState<CastDraft[]>([]);
+  const [draft, setDraft] = useAtom(sortieDraftAtom);
+  // Answers that come late, like an address, change the draft as it is then.
+  const change = (patch: Partial<SortieDraft>) => {
+    setDraft((current) => ({ ...current, ...patch }));
+  };
+  const { kind, title, description, knowsDate, guests, photographerEmail } =
+    draft;
+  const date = draft.date as ISODateTimeString | null;
+  const [firstDays] = useState(() => firstWindow(STUDIO_ZONE, Date.now()));
+  const days = draft.days ?? firstDays;
+  const { location } = draft;
   const [isAttempted, setIsAttempted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -116,7 +112,7 @@ function NewSortieForm() {
       refuse(t("form.guestsInvalid", { list: invalid.join(", ") }));
       return;
     }
-    const people = isShoot ? normalizeCharacters(characters) : [];
+    const people = isShoot ? normalizeCharacters([...draft.characters]) : [];
     setIsSubmitting(true);
     const exit = await createSortie({
       payload: {
@@ -130,7 +126,7 @@ function NewSortieForm() {
           .join(", ")
           .slice(0, 120),
         characters: people,
-        cast: isShoot ? normalizeCast(cast) : [],
+        cast: isShoot ? normalizeCast([...draft.cast]) : [],
         ...(knowsDate
           ? date
             ? { shootingDate: date.slice(0, 16) }
@@ -151,6 +147,7 @@ function NewSortieForm() {
       refuse(error instanceof ApiError ? error.message : t("form.createFailed"));
       return;
     }
+    setDraft(EMPTY_SORTIE);
     await navigate({
       to: "/s/$token",
       params: { token: exit.value.shareToken },
@@ -170,7 +167,7 @@ function NewSortieForm() {
             <SegmentedControl
               label={t("form.kind")}
               onChange={(value) => {
-                setKind(value as SortieKind);
+                change({ kind: value as SortieKind });
               }}
               value={kind}
             >
@@ -181,7 +178,9 @@ function NewSortieForm() {
           <TextInput
             isRequired
             label={t("form.fieldTitle")}
-            onChange={setTitle}
+            onChange={(title) => {
+              change({ title });
+            }}
             placeholder={t("form.fieldTitlePlaceholder")}
             {...(isAttempted && titleError
               ? { status: { type: "error" as const, message: titleError } }
@@ -191,7 +190,9 @@ function NewSortieForm() {
           <TextArea
             isOptional
             label={t("form.fieldNotes")}
-            onChange={setDescription}
+            onChange={(description) => {
+              change({ description });
+            }}
             placeholder={t("form.fieldNotesPlaceholder")}
             rows={4}
             value={description}
@@ -203,7 +204,7 @@ function NewSortieForm() {
             <SegmentedControl
               label={t("form.dateMode")}
               onChange={(value) => {
-                setKnowsDate(value === "known");
+                change({ knowsDate: value === "known" });
               }}
               value={knowsDate ? "known" : "together"}
             >
@@ -222,18 +223,24 @@ function NewSortieForm() {
               hourFormat="24h"
               isOptional
               label={t("form.fieldDate")}
-              onChange={setDate}
+              onChange={(date) => {
+                change({ date: date ?? null });
+              }}
               timeIncrement={15}
               timeOptionInterval={15}
               {...(date ? { value: date } : {})}
             />
           ) : (
-            <WindowFields onChange={setDays} value={days} />
+            <WindowFields onChange={(days) => {
+                change({ days });
+              }} value={days} />
           )}
           <LocationField
             // eslint-disable-next-line dot-notation -- index signature access required by TS4111
             interactivePin={flags?.["placePin"] ?? true}
-            onChange={setLocation}
+            onChange={(location) => {
+              change({ location });
+            }}
             value={location}
           />
         </Panel>
@@ -243,7 +250,9 @@ function NewSortieForm() {
             description={t("form.guestsHint")}
             isOptional
             label={t("form.guests")}
-            onChange={setGuests}
+            onChange={(guests) => {
+              change({ guests });
+            }}
             placeholder={"Aiko <aiko@example.com>\nren@example.com"}
             rows={3}
             value={guests}
@@ -254,7 +263,9 @@ function NewSortieForm() {
                 description={t("form.fieldPhotographerHint")}
                 isOptional
                 label={t("form.fieldPhotographer")}
-                onChange={setPhotographerEmail}
+                onChange={(photographerEmail) => {
+                  change({ photographerEmail });
+                }}
                 placeholder="photographer@example.com"
                 {...(isAttempted && emailError
                   ? { status: { type: "error" as const, message: emailError } }
@@ -262,9 +273,19 @@ function NewSortieForm() {
                 type="email"
                 value={photographerEmail}
               />
-              <CharacterPicker onChange={setCharacters} value={characters} />
+              <CharacterPicker
+                onChange={(characters) => {
+                  change({ characters });
+                }}
+                value={[...draft.characters]}
+              />
               <h3 className="studio-label">{t("people.cast")}</h3>
-              <CastEditor onChange={setCast} value={cast} />
+              <CastEditor
+                onChange={(cast) => {
+                  change({ cast });
+                }}
+                value={[...draft.cast]}
+              />
             </>
           ) : null}
         </Panel>

@@ -105,4 +105,7 @@ and picture in a cookie that the Worker signs.
 - **The original is not changed.** A browser can't change part of a file that
   the user picked: it rewrites the whole file. `packages/images` can edit a
   private copy and save it back, but no screen of Fade uses that yet.
+- **The last folder is a handle in IndexedDB**, the only place that can keep
+  one. The permission to read it may not last, and a page may only ask for it
+  in a click, hence the button.
 - **Shaders are TypeScript**, so unit tests call them as functions.

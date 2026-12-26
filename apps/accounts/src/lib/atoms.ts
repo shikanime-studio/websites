@@ -1,8 +1,8 @@
 import { Effect } from "effect";
-import { make } from "effect/reactivity/Atom";
+import { make, setIdleTTL, swr } from "effect/reactivity/Atom";
+import { Client } from "../rpc/client";
 import { authClient } from "./auth-client";
 
-export { authorizedClientsAtom } from "../rpc/client";
 
 export interface SessionUser {
   name: string;
@@ -27,6 +27,17 @@ export const sessionAtom = make(
   }),
 );
 
+/**
+ * Kept for a while after its page is left, so that coming back shows it at
+ * once. It is then read again behind what is on the screen.
+ */
+const KEPT = "5 minutes";
+const revalidated = swr({ staleTime: "5 seconds" });
+
+export const authorizedClientsAtom = revalidated(
+  Client.query("listAuthorizedClients", undefined, { timeToLive: KEPT }),
+);
+
 export interface ActiveSession {
   id: string;
   userAgent?: string | null | undefined;
@@ -42,7 +53,7 @@ export const sessionsAtom = make(
     },
     catch: () => [] as ActiveSession[],
   }),
-);
+).pipe(setIdleTTL(KEPT), revalidated);
 
 export interface LinkedAccount {
   id: string;
@@ -57,4 +68,4 @@ export const accountsAtom = make(
     },
     catch: () => [] as LinkedAccount[],
   }),
-);
+).pipe(setIdleTTL(KEPT), revalidated);

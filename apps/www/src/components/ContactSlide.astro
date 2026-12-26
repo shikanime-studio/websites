@@ -1,37 +1,25 @@
 ---
 import Kicker from './Kicker.astro'
 import Slide from './Slide.astro'
+import StudioFooter from './StudioFooter.astro'
 
 const email = 'contact@shikanime.studio'
 ---
 
-<Slide id="contact" class="studio-inverse">
-  <Kicker slide="contact">Signal / Transmission</Kicker>
+<Slide id="contact" class="studio-inverse studio-blueprint">
+  <Kicker>Contact</Kicker>
   <h2 id="contact-title" class="studio-display contact__title">
     Open a channel<span class="contact__stop">.</span>
   </h2>
   <div class="contact__foot">
-    <dl class="contact__facts">
-      <div>
-        <dt class="studio-label">Direct</dt>
-        <dd>{email}</dd>
-      </div>
-      <div>
-        <dt class="studio-label">Base</dt>
-        <dd>Paris / Remote</dd>
-      </div>
-      <div>
-        <dt class="studio-label">Status</dt>
-        <dd class="contact__status"><span class="studio-led"></span>Accepting inquiries</dd>
-      </div>
-    </dl>
+    <p class="contact__email">{email}</p>
     <div class="contact__keys">
       <a class="studio-key studio-key--signal" href={`mailto:${email}`}>Email us</a>
       <button type="button" class="studio-key" data-copy={email}>Copy email</button>
-      <a class="studio-key" href="https://linkedin.com/company/infinity-horizons/jobs">Careers</a>
+      <a class="studio-key" href="https://linkedin.com/company/shikanimestudio/jobs">Careers</a>
     </div>
   </div>
-  <p class="studio-label contact__legal">© {new Date().getFullYear()} Shikanime Studio</p>
+  <StudioFooter />
 </Slide>
 
 <style>
@@ -53,37 +41,14 @@ const email = 'contact@shikanime.studio'
     border-top: 1px solid var(--studio-hairline);
   }
 
-  .contact__facts {
-    display: grid;
-    gap: 0.5rem;
-    margin: 0;
+  .contact__email {
     font-family: var(--studio-font-mono);
-    font-size: 0.8125rem;
-  }
-
-  .contact__facts > div {
-    display: grid;
-    grid-template-columns: 5rem 1fr;
-    align-items: baseline;
-  }
-
-  .contact__facts dd {
-    margin: 0;
-  }
-
-  .contact__status {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    font-size: 1rem;
   }
 
   .contact__keys {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
-  }
-
-  .contact__legal {
-    margin-top: 3rem;
   }
 </style>

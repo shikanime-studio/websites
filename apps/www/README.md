@@ -1,6 +1,6 @@
 # Studio site
 
-The front page of Shikanime Studio: one page of slides that says what the studio
+The front page of Shikanime Studio: one page that says what the studio is and
 makes and leads to its apps.
 
 **Live:** <https://shikanime.studio>
@@ -15,12 +15,12 @@ pnpm test                # Vitest
 pnpm test:e2e            # Playwright
 ```
 
-The apps it lists are in `src/data/products.ts`, and the slides in
-`src/data/slides.ts`.
+The apps it lists come from `packages/design/src/apps.ts`, with their
+descriptions in `src/data/products.ts`.
 
 ## Documentation
 
-- [Using the site](../docs/docs/products/www/index.md): keys, and changing what
-  it says
+- [Using the site](../docs/docs/products/www/index.md): its sections, and
+  changing what they say
 - [Technical](../docs/docs/products/www/technical.md)
 - [Architecture](../docs/docs/products/www/architecture.md)

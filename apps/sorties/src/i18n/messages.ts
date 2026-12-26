@@ -25,7 +25,6 @@ const en = {
 
   "landing.eyebrow": "Shoots and days out",
   "landing.body": "Plan a photoshoot or a day out. Send one link, see when everyone is free, and keep the date, the place and the photos together.",
-  "landing.footerDocs": "Documentation",
   "landing.footerRights": "© {year} Shikanime Studio",
   "landing.howTitle": "How it works",
   "landing.howHeading": "From an idea to a date.",
@@ -257,7 +256,6 @@ const fr: Record<MessageKey, string> = {
 
   "landing.eyebrow": "Shootings et sorties entre amis",
   "landing.body": "Organisez un shooting ou une sortie. Envoyez un lien, voyez quand tout le monde est libre, et gardez la date, le lieu et les photos au même endroit.",
-  "landing.footerDocs": "Documentation",
   "landing.footerRights": "© {year} Shikanime Studio",
   "landing.howTitle": "Comment ça marche",
   "landing.howHeading": "D'une idée à une date.",
@@ -487,7 +485,6 @@ const ja: Record<MessageKey, string> = {
 
   "landing.eyebrow": "撮影とおでかけ",
   "landing.body": "撮影やおでかけを計画。リンクをひとつ送れば、みんなの空きが見え、日時も場所も写真もひとつにまとまります。",
-  "landing.footerDocs": "ドキュメント",
   "landing.footerRights": "© {year} Shikanime Studio",
   "landing.howTitle": "流れ",
   "landing.howHeading": "思いつきから、日程まで。",

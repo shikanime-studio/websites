@@ -2,7 +2,7 @@ import type { SharedCommissionType } from "../../rpc/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import { isFailure, isInitial } from "effect/reactivity/AsyncResult";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -336,6 +336,7 @@ function JoinControls({ recap }: { recap: SharedCommissionType }) {
     Client.mutation("joinSharedCommission"),
     { mode: "promise" },
   );
+  const router = useRouter();
   const { invite } = Route.useSearch();
   const session = useAtomValue(sessionAtom);
   const user = isInitial(session) || isFailure(session) ? null : session.value;
@@ -407,8 +408,14 @@ function JoinControls({ recap }: { recap: SharedCommissionType }) {
               })
             : joinSharedCommission({ payload: { token: recap.shareToken } });
           void request
-            .then(() => {
-              window.location.href = `/s/${recap.shareToken}`;
+            .then(async () => {
+              await router.navigate({
+                to: "/s/$token",
+                params: { token: recap.shareToken },
+                search: {},
+              });
+              await router.invalidate();
+              setJoining(false);
             })
             .catch(() => {
               setJoining(false);

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Fragment } from "react";
+import { StudioApps } from "./StudioApps";
 import { StudioBrand } from "./StudioBrand";
 
 export interface StudioHeaderLink {
@@ -44,8 +45,8 @@ export interface StudioHeaderProps {
 }
 
 /**
- * The bar on top of every app: a light, the name, then links → center →
- * actions, over one hairline.
+ * The bar on top of every app: the logo, the name and its light, then links →
+ * center → actions, and the way to the other apps, over one hairline.
  */
 export function StudioHeader({
   brand,
@@ -68,12 +69,7 @@ export function StudioHeader({
         {renderLink({
           href: brand.href,
           className: "studio-brand",
-          children: (
-            <StudioBrand
-              mark={<span className="studio-led" />}
-              name={brand.name}
-            />
-          ),
+          children: <StudioBrand live name={brand.name} />,
         })}
 
         {links.length > 0 ? (
@@ -96,6 +92,8 @@ export function StudioHeader({
         <div className="studio-header__actions">{actions}</div>
 
         {menu ? <div className="studio-header__menu">{menu}</div> : null}
+
+        <StudioApps current={brand.name} />
       </div>
     </header>
   );

@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets'
+import { projects } from '../data/projects'
+import Kicker from './Kicker.astro'
+import Slide from './Slide.astro'
+---
+
+<Slide id="projects">
+  <Kicker>Our projects</Kicker>
+  <h2 id="projects-title" class="studio-title">Let’s make life fun yet again</h2>
+  <div class="studio-grid projects">
+    {
+      projects.map(({ name, logo, href, description }) => (
+        <a class="studio-cell projects__cell" href={href}>
+          <Image class="projects__logo" src={logo} alt="" width={160} quality="max" />
+          <span class="projects__words">
+            <h3 class="projects__name">{name}</h3>
+            <p class="projects__text">{description}</p>
+            <span class="projects__more">
+              Read more <span aria-hidden="true">↗</span>
+            </span>
+          </span>
+        </a>
+      ))
+    }
+  </div>
+</Slide>
+
+<style>
+  .projects {
+    grid-template-columns: 1fr;
+  }
+
+  .projects__cell {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .projects__logo {
+    flex-shrink: 0;
+    width: 3.5rem;
+    height: 3.5rem;
+    object-fit: contain;
+  }
+
+  .projects__words {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .projects__name {
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .projects__text {
+    max-width: 40rem;
+    color: var(--studio-muted);
+    line-height: 1.6;
+  }
+
+  .projects__more {
+    color: var(--studio-signal-ink);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+</style>

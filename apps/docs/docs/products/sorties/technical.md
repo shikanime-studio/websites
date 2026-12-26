@@ -53,7 +53,7 @@ One flag: `place-pin`, a pin on the map that can be moved.
 
 | Route             | What it is                                     |
 | ----------------- | ---------------------------------------------- |
-| `/`               | the landing page, or your sorties              |
+| `/`               | the landing page, or your sorties. The search is in `?q=`, the step in `?status=` |
 | `/new`            | create one                                     |
 | `/sorties/$id`    | run one                                        |
 | `/s/$token`       | the shared link                                |
@@ -85,6 +85,7 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 | `src/rpc/plan.ts`     | the planner's requests                                     |
 | `src/rpc/handlers.ts` | the other requests                                         |
 | `src/rpc/database.ts` | who takes part in a sortie, and as what                    |
+| `src/lib/draft.ts`    | what was typed and not sent, for one tab                   |
 | `src/i18n/messages.ts` | the texts in three languages                              |
 
 ## Traps
@@ -95,6 +96,8 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
   call the handlers directly (`src/rpc/client.ts`).
 - A new page at the top level needs its name in `RESERVED_SLUGS`, or a
   photographer can take it as a handle.
+- Drafts hold the addresses of guests. Keep them in `sessionStorage`, and clear
+  them on signing out.
 - D1 takes 100 values at most in one statement.
 
 ## Deploy

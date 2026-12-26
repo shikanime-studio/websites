@@ -78,6 +78,7 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 | `src/rpc/`                    | who is signed in, and the apps with access          |
 | `src/lib/scopes.ts`           | what each permission means, in words                |
 | `src/lib/apps.ts`             | the apps listed on the pages                        |
+| `src/lib/draft.ts`            | a name typed and not saved, for one tab             |
 | `src/schema.ts`               | the tables                                          |
 
 ## Traps

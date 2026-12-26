@@ -1,0 +1,40 @@
+---
+import { getImage, Image } from 'astro:assets'
+import wordmark from '../assets/header-logo.webp'
+import cubes from '../assets/shikanime-studio-logo.webp'
+
+/* The studio's own artwork, unchanged: the wordmark takes the colour of the
+   text, and the cubes, drawn to the same shape, lie over its white ones. */
+const { src } = await getImage({ src: wordmark, width: 1800 })
+---
+
+<span class="logo" role="img" aria-label="Shikanime Studio">
+  <span class="logo__word" style={{ maskImage: `url('${src}')` }}></span>
+  <Image class="logo__cubes" src={cubes} alt="" loading="eager" fetchpriority="high" quality="max" />
+</span>
+
+<style>
+  .logo {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 6609 / 1648;
+  }
+
+  .logo__word {
+    position: absolute;
+    inset: 0;
+    background: var(--studio-ink);
+    clip-path: inset(0 0 0 31%);
+    forced-color-adjust: none;
+    mask-size: 100% 100%;
+  }
+
+  .logo__cubes {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: auto;
+    height: 100%;
+  }
+</style>

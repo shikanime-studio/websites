@@ -2,6 +2,8 @@ import { LinkProvider } from "@astryxdesign/core/Link";
 import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
 import { ToastViewport } from "@astryxdesign/core/Toast";
 import { RegistryProvider } from "@effect/atom-react";
+import { StudioFrame } from "@shikanime-studio/design";
+import { RouterLink } from "@shikanime-studio/design/router";
 import { studioTheme } from "@shikanime-studio/design/theme";
 import {
   createRootRoute,
@@ -13,7 +15,6 @@ import appCss from "../assets/global.css?url";
 import { Footer } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
 import { NotFound } from "../components/NotFound";
-import { RouterLink } from "../components/RouterLink";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -114,14 +115,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 
 function RootLayout() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <Navbar />
-      {/* The header is sticky, not fixed: it keeps its own 64px band and the
-          page flows underneath without a phantom gap. */}
-      <main className="grow">
-        <Outlet />
-      </main>
-      <Footer />
-    </div>
+    <StudioFrame footer={<Footer />} header={<Navbar />}>
+      <Outlet />
+    </StudioFrame>
   );
 }

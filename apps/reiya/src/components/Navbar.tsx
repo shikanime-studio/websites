@@ -18,7 +18,18 @@ export function Navbar() {
   const session = getOrElse(useAtomValue(sessionAtom), () => null);
   const navigate = useNavigate();
   const toast = useToast();
-  const [query, setQuery] = useState("");
+  const searched = useRouterState({
+    select: ({ location }) => {
+      const { q } = location.search as { q?: string | number };
+      return q === undefined ? "" : String(q);
+    },
+  });
+  const [query, setQuery] = useState(searched);
+  const [shown, setShown] = useState(searched);
+  if (searched !== shown) {
+    setShown(searched);
+    setQuery(searched);
+  }
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
@@ -142,8 +153,8 @@ export function Navbar() {
           button={{
             label: "Menu",
             variant: "ghost",
-            size: "sm",
             icon: <Menu className="size-4" />,
+            isIconOnly: true,
           }}
           items={[
             {

@@ -106,17 +106,14 @@ function HomePage() {
           <Cells
             cells={[
               {
-                label: "01",
                 title: "Explore",
                 body: "Merch, artists, and events in one place.",
               },
               {
-                label: "02",
                 title: "Follow",
                 body: "Save creators and characters you want to revisit.",
               },
               {
-                label: "03",
                 title: "Plan",
                 body: "Find what's available and where to get it.",
               },
@@ -172,7 +169,6 @@ function HomePage() {
 }
 
 interface Cell {
-  label?: string;
   title: string;
   body: string;
 }
@@ -180,9 +176,8 @@ interface Cell {
 function Cells({ cells }: { cells: Array<Cell> }) {
   return (
     <div className="studio-grid">
-      {cells.map(({ label, title, body }) => (
+      {cells.map(({ title, body }) => (
         <div className="studio-cell" key={title}>
-          {label ? <span className="studio-label">{label}</span> : null}
           <h3 className="studio-heading text-xl">{title}</h3>
           <p className="text-secondary text-sm">{body}</p>
         </div>

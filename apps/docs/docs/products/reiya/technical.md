@@ -59,7 +59,8 @@ first two answer with the same shape, `CardData`.
 | `src/rpc/client.ts`           | one atom per request                           |
 | `src/lib/items.ts`            | reads from the database                        |
 | `src/hooks/useCardResult.ts`  | says once that a list could not be loaded      |
-| `src/components/Gallery.tsx`  | the grid of cards, and the window that opens   |
+| `src/components/Gallery.tsx`  | the grid of cards, and the window that opens, in `?open=` |
+| `src/lib/following.ts`        | the tabs of **Following**, in `?tab=`          |
 | `src/seed.ts`                 | makes the made-up content                      |
 
 ## Traps

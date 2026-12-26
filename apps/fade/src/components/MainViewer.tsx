@@ -5,8 +5,10 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
 import { Suspense } from "react";
 import { useGallery } from "../hooks/useGallery";
+import { useLastFolder } from "../hooks/useLastFolder";
 import { FileViewer } from "./FileViewer";
 import { PhotoViewer } from "./PhotoViewer";
+import { ReopenFolder } from "./ReopenFolder";
 
 export function MainViewer() {
   const { selectedFile, files, selectedIndex, navigateNext, navigatePrevious } =
@@ -51,13 +53,18 @@ export function MainViewer() {
 }
 
 function EmptyMainViewer() {
+  const last = useLastFolder();
   return (
     <div className="bg-surface/50 relative flex min-w-0 flex-1 items-center justify-center">
-      <EmptyState
-        title="No files loaded"
-        description='Click "Open Folder" to select a directory'
-        icon={<ImageOff className="h-16 w-16 opacity-30" />}
-      />
+      {last ? (
+        <ReopenFolder {...last} />
+      ) : (
+        <EmptyState
+          title="No files loaded"
+          description='Click "Open Folder" to select a directory'
+          icon={<ImageOff className="h-16 w-16 opacity-30" />}
+        />
+      )}
     </div>
   );
 }

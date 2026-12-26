@@ -138,7 +138,10 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
   await plan(photographer, { kind: "Shoot", title: "Autumn portraits" });
   await photographer.page.getByRole("link", { name: "Open the shoot" }).click();
   await photographer.page.waitForURL(/\/sorties\/\d+$/);
-  await whenAlive(photographer.page);
+  // The page before it has a planner too, and stays until this one is ready.
+  await expect(
+    photographer.page.getByRole("button", { name: "Create link" }),
+  ).toBeVisible();
 
   // A time of one's own needs no calendar.
   await photographer.page

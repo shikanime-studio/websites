@@ -33,6 +33,10 @@ one of them, and the panel lists the others under **Grouped Files**.
 
 Double-click a photo to see it alone on the screen.
 
+After a refresh, the folder that was open last comes back with the same photo.
+When your browser wants to ask first, press **Reopen folder**. Fade remembers
+one folder.
+
 ## Edit
 
 The panel on the right holds the tools.

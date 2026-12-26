@@ -1,5 +1,5 @@
 import { Button } from "@astryxdesign/core/Button";
-import { PageShell } from "@shikanime-studio/design";
+import { PageShell, StudioPageHeader } from "@shikanime-studio/design";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import {
@@ -51,10 +51,22 @@ const rpcFetch = async <T,>(tag: string): Promise<T> => {
 };
 
 export const Route = createFileRoute("/explore")({
-  validateSearch: (search: { q?: unknown }): { q?: string } => {
-    const q = typeof search.q === "string" ? search.q.trim() : "";
-    return q.length > 0 ? { q } : {};
+  validateSearch: (search: {
+    open?: unknown;
+    q?: unknown;
+  }): { open?: string; q?: string } => {
+    // A search for a number comes back from the address as one.
+    const q =
+      typeof search.q === "string" || typeof search.q === "number"
+        ? String(search.q).trim()
+        : "";
+    return {
+      ...(typeof search.open === "string" ? { open: search.open } : {}),
+      ...(q.length > 0 ? { q } : {}),
+    };
   },
+  // The categories are the same whatever is searched or opened.
+  shouldReload: ({ cause }) => cause !== "stay",
   loader: () => rpcFetch<Array<CategoryRow>>("getCategories"),
   component: ExplorePage,
 });
@@ -103,23 +115,24 @@ function SearchResults({ query }: { query: string }) {
 
   return (
     <PageShell>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="studio-heading sm:text-3xl">Results for “{query}”</h1>
-          <p className="text-secondary text-sm">
-            {results.length === 0
-              ? "Nothing matched."
-              : `${String(results.length)} ${results.length === 1 ? "match" : "matches"} across merch, artists, characters and conventions.`}
-          </p>
-        </div>
-        <Link
-          className="text-accent text-sm font-semibold hover:underline"
-          search={{}}
-          to="/explore"
-        >
-          Clear search
-        </Link>
-      </div>
+      <StudioPageHeader
+        actions={
+          <Link
+            className="text-accent text-sm font-semibold hover:underline"
+            search={{}}
+            to="/explore"
+          >
+            Clear search
+          </Link>
+        }
+        kicker="Search"
+        lede={
+          results.length === 0
+            ? "Nothing matched."
+            : `${String(results.length)} ${results.length === 1 ? "match" : "matches"} across merch, artists, characters and conventions.`
+        }
+        title={`Results for “${query}”`}
+      />
 
       <Gallery>
         <GalleryItems items={results} onSelect={() => {}} />

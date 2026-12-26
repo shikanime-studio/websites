@@ -33,7 +33,8 @@ new ones. The bin icon revokes a link: its files are deleted at once.
 
 The page behind the link shows every file it can: images, video, sound, PDF and
 text, and Fujifilm RAW by the JPEG inside it. Other files show an icon. Download
-one file, or all of them as a zip.
+one file, or all of them as a zip. Going back closes an open file before it
+leaves the page.
 
 ## Good to know
 

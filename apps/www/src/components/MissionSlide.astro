@@ -1,0 +1,43 @@
+---
+import Kicker from './Kicker.astro'
+import Slide from './Slide.astro'
+---
+
+<Slide id="mission">
+  <Kicker>Our mission</Kicker>
+  <h2 id="mission-title" class="studio-title mission__statement">
+    We are committed to cultivating an experience, a universe and a movement that embodies the very essence of
+    innovation for humanity.
+  </h2>
+  <div class="mission__rest">
+    <p>Our journey is fueled by a deep reverence for the past and an unwavering commitment to shaping the future.</p>
+    <p>
+      Together, for all the dreamers who aspire the world, we are on a quest that will shape the way we meaningfully
+      engage with technology.
+    </p>
+  </div>
+</Slide>
+
+<style>
+  .mission__statement {
+    font-size: clamp(1.625rem, 4.4vw, 2.75rem);
+    line-height: 1.15;
+    text-wrap: pretty;
+  }
+
+  .mission__rest {
+    display: grid;
+    gap: 1.5rem 3rem;
+    margin-top: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--studio-hairline);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  @media (min-width: 768px) {
+    .mission__rest {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

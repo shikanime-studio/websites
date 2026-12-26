@@ -1,3 +1,5 @@
+import type { FollowingTab } from "../lib/following";
+import { FOLLOWING_TABS } from "../lib/following";
 import {
   artistsAtom,
   charactersAtom,
@@ -7,13 +9,41 @@ import {
 import { GalleryContent } from "./Gallery";
 import { Tabs } from "./Tabs";
 
-const tabs = [
-  { label: "Merchs", content: <GalleryContent atom={merchsAtom} /> },
-  { label: "Events", content: <GalleryContent atom={eventsAtom} /> },
-  { label: "Artists", content: <GalleryContent atom={artistsAtom} /> },
-  { label: "Characters", content: <GalleryContent atom={charactersAtom} /> },
-];
+const LABELS: Readonly<Record<FollowingTab, string>> = {
+  merchs: "Merchs",
+  events: "Events",
+  artists: "Artists",
+  characters: "Characters",
+};
 
-export function Following() {
-  return <Tabs defaultTab="Merchs" tabs={tabs} />;
+const ATOMS = {
+  merchs: merchsAtom,
+  events: eventsAtom,
+  artists: artistsAtom,
+  characters: charactersAtom,
+};
+
+const tabs = FOLLOWING_TABS.map((tab) => ({
+  label: LABELS[tab],
+  content: <GalleryContent atom={ATOMS[tab]} />,
+}));
+
+export function Following({
+  tab = "merchs",
+  onTab,
+}: {
+  tab?: FollowingTab | undefined;
+  onTab: (tab: FollowingTab) => void;
+}) {
+  return (
+    <Tabs
+      defaultTab={LABELS.merchs}
+      onSelect={(label) => {
+        const next = FOLLOWING_TABS.find((name) => LABELS[name] === label);
+        if (next) onTab(next);
+      }}
+      selected={LABELS[tab]}
+      tabs={tabs}
+    />
+  );
 }

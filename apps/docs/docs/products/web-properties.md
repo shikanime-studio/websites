@@ -32,7 +32,16 @@ The TanStack Start apps are put together the same way:
   on the server, atoms in the page.
 - **Sign-in** is asked of [Accounts](./accounts/), and each app keeps its own
   session.
-- **The look** comes from `packages/design`, on Astryx components.
+- **The look** comes from `packages/design`, on Astryx components. So do the
+  header, with its **Apps** key that leads to the other apps, and the footer.
+  Fade's editor has the header only.
+- **The list of apps** in that header and footer is
+  `packages/design/src/apps.ts`. The studio site reads it too. An app joins it
+  when it is online.
+- **Moving between pages** never loads the app again: links go through the
+  `RouterLink` of `packages/design/router`. An open item or tab is in the
+  address, so it survives a refresh, and going back closes an open item. Only
+  signing out loads the app again, so that nothing stays in memory.
 - **The database** is D1 through Drizzle, with migrations in `migrations/`. In
   every app but Sorties, `pnpm db:migrate` changes the local database, and
   `pnpm db:migrate --remote` the live one. In Sorties, `pnpm db:migrate` changes

@@ -27,6 +27,9 @@ It is **not online yet**. Its address will be `sorties.shikanime.studio`.
    The photographer needs an account. Leave it empty to run the shoot yourself.
 4. Send the link.
 
+What you type is kept while the tab is open, also after a refresh. Signing out
+clears it.
+
 ## Find a date
 
 People who join can connect their Google Calendar. The planner then shows, by

@@ -30,18 +30,19 @@ pnpm build
 
 | Path                          | What it holds                                   |
 | ----------------------------- | ----------------------------------------------- |
-| `src/pages/index.astro`       | the page, slide by slide                        |
-| `src/data/slides.ts`          | the slides, and which key leads where. Pure     |
-| `src/data/products.ts`        | the apps                                        |
-| `src/components/Panel.astro`  | the bars at the top and bottom, and the numbers |
-| `src/scripts/panel.ts`        | keys, buttons, light and dark, copying          |
+| `src/pages/index.astro`       | the page, section by section                    |
+| `src/data/sections.ts`        | the sections that the header leads to           |
+| `src/data/products.ts`        | what is said of each app                        |
+| `src/data/projects.ts`        | the projects                                    |
+| `src/components/SiteHeader.astro` | the header                                  |
+| `src/scripts/page.ts`         | the section on show, light and dark, copying    |
 | `src/scripts/index-table.ts`  | choosing an app in the table                    |
 | `src/layouts/BaseLayout.astro` | head, icons, Mixpanel                          |
 
-## A new slide
+## A new section
 
-Add it to `slides.ts`, write its component around `Slide.astro`, and put it in
-`index.astro` at the same place in the order.
+Add it to `sections.ts`, write its component around `Section.astro`, and put it
+in `index.astro` at the same place in the order.
 
 ## Deploy
 

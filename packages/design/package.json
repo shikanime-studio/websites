@@ -9,8 +9,11 @@
       "types": "./src/theme/studio.d.ts",
       "default": "./src/theme/studio.js"
     },
+    "./apps": "./src/apps.ts",
+    "./mark": "./src/mark.ts",
     "./palette": "./src/theme/palette.ts",
     "./parts.css": "./src/parts.css",
+    "./router": "./src/router/index.ts",
     "./styles.css": "./src/styles.css",
     "./tokens.css": "./src/tokens.css",
     "./vite": "./src/vite.ts"
@@ -33,6 +36,7 @@
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",
     "@astryxdesign/cli": "catalog:",
+    "@tanstack/react-router": "catalog:runtime",
     "@types/node": "catalog:types",
     "@types/react": "catalog:types",
     "eslint": "catalog:lint",
@@ -41,6 +45,12 @@
     "vitest": "catalog:test"
   },
   "peerDependencies": {
+    "@tanstack/react-router": "^1.170.0",
     "react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/react-router": {
+      "optional": true
+    }
   }
 }
