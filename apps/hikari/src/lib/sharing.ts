@@ -194,6 +194,17 @@ function calendarRange(input: CalendarInput): {
   return { start: utcStamp(instant), end: utcStamp(end), allDay: false };
 }
 
+/** The guests, with their addresses, only for the two who run the shoot. */
+export function guestsFor(
+  commission: { photographerId: string; clientId: string; invitees: string },
+  userId: string | null,
+): Invitee[] {
+  return userId !== null &&
+    [commission.photographerId, commission.clientId].includes(userId)
+    ? parseInvitees(commission.invitees)
+    : [];
+}
+
 /**
  * Google Calendar template link. Guests ride on the undocumented-but-stable
  * `add` parameter; Google sends the invitations when the photographer saves.
