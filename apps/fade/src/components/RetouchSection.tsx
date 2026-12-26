@@ -4,6 +4,7 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Bandage, Trash2 } from "lucide-react";
+import { useIsPhone } from "../hooks/useIsPhone";
 import { activeEditsAtom, isRetouchingAtom } from "../lib/edits-atoms";
 import {
   retouchActionAtom,
@@ -23,6 +24,7 @@ export function RetouchSection() {
   const selected = useAtomValue(selectedSpotAtom);
   const { size, clone } = useAtomValue(spotToolAtom);
   const retouch = useAtomSet(retouchActionAtom);
+  const isPhone = useIsPhone();
   if (!active) return null;
 
   return (
@@ -41,9 +43,10 @@ export function RetouchSection() {
         {isRetouching && (
           <>
             <Text type="supporting">
-              Click on a spot, or paint over what should go. Drag what is marked
-              to move it, or the place it is covered with. The wheel or two
-              fingers move the photo.
+              {isPhone ? "Tap" : "Click on"} a spot, or paint over what should
+              go. Drag what is marked to move it, or the place it is covered
+              with. {isPhone ? "Two" : "The wheel or two"} fingers move the
+              photo.
             </Text>
             <Slider
               label="Spot size"

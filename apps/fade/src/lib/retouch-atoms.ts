@@ -82,6 +82,13 @@ export type RetouchAction =
 export const retouchActionAtom = writable(
   () => null,
   (ctx, action: RetouchAction) => {
+    // The tool can be put away while the next photo is still loading.
+    if (action._tag === "toggle") {
+      ctx.set(isRetouchingAtom, !ctx.get(isRetouchingAtom));
+      ctx.set(chosenSpotAtom, null);
+      ctx.set(strokeAtom, null);
+      return;
+    }
     const photo = ctx.get(selectedDrawingAtom);
     const framing = ctx.get(retouchFramingAtom);
     const spots = ctx.get(spotsAtom);
@@ -133,11 +140,6 @@ export const retouchActionAtom = writable(
       case "remove":
         change(spots.filter((_, i) => i !== action.index));
         ctx.set(chosenSpotAtom, null);
-        break;
-      case "toggle":
-        ctx.set(isRetouchingAtom, !ctx.get(isRetouchingAtom));
-        ctx.set(chosenSpotAtom, null);
-        ctx.set(strokeAtom, null);
         break;
     }
   },

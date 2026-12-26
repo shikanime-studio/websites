@@ -1,6 +1,8 @@
 import type { BooleanSettingId } from "../lib/settings";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { use } from "react";
+import { AloneContext } from "../lib/alone-context";
 import { settingActionAtom, settingsAtom } from "../lib/settings";
 
 interface SectionProps {
@@ -45,6 +47,7 @@ export function CollapsibleSection({
 }: SectionProps & { id: BooleanSettingId }) {
   const settings = useAtomValue(settingsAtom);
   const setSetting = useAtomSet(settingActionAtom);
+  if (use(AloneContext)) return props.children;
 
   return (
     <Section
