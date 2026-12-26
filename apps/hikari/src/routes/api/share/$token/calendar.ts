@@ -2,13 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { eq } from "drizzle-orm";
 import { SITE } from "../../../../lib/config";
 import { createD1Database } from "../../../../lib/db";
-import { buildIcs, parseInvitees } from "../../../../lib/sharing";
+import { getSessionUser } from "../../../../lib/session";
+import { buildIcs, guestsFor } from "../../../../lib/sharing";
 import * as schema from "../../../../schema";
 
 export const Route = createFileRoute("/api/share/$token/calendar")({
   server: {
     handlers: {
-      GET: async ({ params }: { params: { token: string } }) => {
+      GET: async ({ params, request }) => {
         const db = createD1Database();
         const rows = await db
           .select()
@@ -30,7 +31,10 @@ export const Route = createFileRoute("/api/share/$token/calendar")({
             location: commission.locationName || commission.locationQuery,
             shootingDate: commission.shootingDate,
             timeZone: commission.timezone,
-            invitees: parseInvitees(commission.invitees),
+            invitees: guestsFor(
+              commission,
+              (await getSessionUser(request))?.id ?? null,
+            ),
             url,
           },
           `commission-${String(commission.id)}@hikari.shikanime.studio`,
@@ -39,7 +43,7 @@ export const Route = createFileRoute("/api/share/$token/calendar")({
           headers: {
             "content-type": "text/calendar; charset=utf-8",
             "content-disposition": `attachment; filename="hikari-${commission.shareToken}.ics"`,
-            "cache-control": "private, max-age=60",
+            "cache-control": "private, no-store",
           },
         });
       },

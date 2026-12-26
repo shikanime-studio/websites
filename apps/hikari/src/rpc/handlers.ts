@@ -14,10 +14,10 @@ import {
 } from "../lib/cast";
 import { createD1Database } from "../lib/db";
 import { canTransition, isCommissionStatus } from "../lib/hikari";
+import { saveProfile } from "../lib/profile";
 import { getSessionUser } from "../lib/session";
 import {
   createShareToken,
-  parseInvitees,
   serializeInvitees,
 } from "../lib/sharing";
 import * as schema from "../schema";
@@ -452,7 +452,7 @@ async function implGetSharedCommission(tokenRaw: string) {
     .select({
       id: schema.commissionAttendees.id,
       name: schema.users.name,
-      email: schema.users.email,
+      userId: schema.users.id,
     })
     .from(schema.commissionAttendees)
     .innerJoin(
@@ -474,7 +474,6 @@ async function implGetSharedCommission(tokenRaw: string) {
     locationLat: commission.locationLat,
     locationLng: commission.locationLng,
     shareToken: commission.shareToken,
-    invitees: parseInvitees(commission.invitees),
     attendees,
     characters: await listCharacters(db, commission.id),
     cast: await listCast(db, commission.id),
@@ -601,32 +600,10 @@ async function implSaveMyProfile(request: Request, rawInput: unknown) {
     throw new Error("Unauthorized");
   }
   const db = createD1Database();
-  await db
-    .insert(schema.photographerProfiles)
-    .values({
-      userId: user.id,
-      slug: data.slug,
-      headline: data.headline,
-      bio: data.bio,
-      location: data.location,
-      instagram: data.instagram,
-      links: JSON.stringify(data.links),
-      acceptRequests: data.acceptRequests,
-      updatedAt: new Date(),
-    })
-    .onConflictDoUpdate({
-      target: schema.photographerProfiles.slug,
-      set: {
-        slug: data.slug,
-        headline: data.headline,
-        bio: data.bio,
-        location: data.location,
-        instagram: data.instagram,
-        links: JSON.stringify(data.links),
-        acceptRequests: data.acceptRequests,
-        updatedAt: new Date(),
-      },
-    });
+  await saveProfile(db, user.id, {
+    ...data,
+    links: JSON.stringify(data.links),
+  });
   return { slug: data.slug };
 }
 

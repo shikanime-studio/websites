@@ -914,6 +914,9 @@ importers:
       eslint-plugin-react-refresh:
         specifier: catalog:lint
         version: 0.5.6(eslint@9.39.5(jiti@2.7.0))
+      fast-check:
+        specifier: catalog:test
+        version: 5.0.1
       jsdom:
         specifier: catalog:test
         version: 30.1.3(@noble/hashes@2.4.0)
