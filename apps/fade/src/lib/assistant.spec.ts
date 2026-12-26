@@ -1,7 +1,7 @@
+// @vitest-environment node
 import type { Reply } from "@shikanime-studio/fade-mcp";
 import type { Step } from "./edit-graph";
 import type { PhotoEdits } from "./edits";
-import { toolNames } from "@shikanime-studio/fade-mcp";
 import { MakeTagId } from "@shikanime-studio/images";
 import { Effect, Layer, Option } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -11,24 +11,14 @@ import { answerAssistant, cameraOf, outlineOf, tonesOf } from "./assistant";
 import { globalLayer } from "./edits";
 import { activeEditsAtom } from "./edits-atoms";
 import { EditsStore } from "./edits-store";
-import { directoryHandleAtom } from "./ui-atoms";
+import { memoryPlace } from "./place-fixture";
+import { openPlaceAtom } from "./ui-atoms";
 
 /** Enough of a JPEG to be told by its first bytes. */
 const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0]);
 
 const folderWith = (names: readonly string[]) =>
-  ({
-    name: "shoot",
-    kind: "directory",
-    async *values() {
-      for (const name of names) {
-        yield {
-          ...{ kind: "file", name },
-          getFile: async () => new File([jpeg], name, { lastModified: 1 }),
-        };
-      }
-    },
-  }) as unknown as FileSystemDirectoryHandle;
+  memoryPlace(names.map((name) => [name, jpeg]));
 
 const saves: PhotoEdits[] = [];
 const store = Layer.succeed(EditsStore, {
@@ -40,8 +30,9 @@ const ask = (
   registry: AtomRegistry.AtomRegistry,
   tool: string,
   input: unknown,
+  canEdit = false,
 ): Promise<Reply> =>
-  answerAssistant({ tool, input, by: "Tester" }, registry).pipe(
+  answerAssistant({ tool, input, by: "Tester" }, registry, canEdit).pipe(
     Effect.provide(store),
     Effect.runPromise,
   );
@@ -49,7 +40,7 @@ const ask = (
 describe("answerAssistant", () => {
   it("answers anything it is asked, and changes no edits", async () => {
     const registry = AtomRegistry.make();
-    registry.set(directoryHandleAtom, folderWith(["a.jpg"]));
+    registry.set(openPlaceAtom, await folderWith(["a.jpg"]));
     const input = fc.oneof(
       fc.jsonValue(),
       fc.record({
@@ -59,10 +50,9 @@ describe("answerAssistant", () => {
     );
     // Those that draw or read a photo need the worker: see the e2e test.
     const tool = fc.constantFrom(
-      "list_photos",
-      "list_modules",
-      "show_photo",
-      "",
+      ...["list_photos", "list_modules", "show_photo", ""],
+      ...["edit_photo", "copy_edits", "restore_version", "fork_photo"],
+      "export_photos",
     );
     await fc.assert(
       fc.asyncProperty(tool, input, async (name, given) => {
@@ -82,7 +72,7 @@ describe("answerAssistant", () => {
         async (numbers, limit) => {
           const names = numbers.map((number) => `p${number}.jpg`);
           const registry = AtomRegistry.make();
-          registry.set(directoryHandleAtom, folderWith(names));
+          registry.set(openPlaceAtom, await folderWith(names));
           const listed: string[] = [];
           for (let offset = 0; offset <= names.length; offset += limit) {
             const reply = await ask(registry, "list_photos", { offset, limit });
@@ -103,8 +93,16 @@ describe("answerAssistant", () => {
 
   it("says what the user has to do when no folder is open", async () => {
     const registry = AtomRegistry.make();
-    for (const tool of toolNames.filter((name) => name !== "list_modules")) {
-      const reply = await ask(registry, tool, { photo: "a.jpg" });
+    const inputs = {
+      list_photos: {},
+      ...{ get_photo: { photo: "a.jpg" }, view_photo: { photo: "a.jpg" } },
+      ...{
+        show_photo: { photo: "a.jpg" },
+        export_photos: { photos: ["a.jpg"] },
+      },
+    };
+    for (const [tool, input] of Object.entries(inputs)) {
+      const reply = await ask(registry, tool, input, true);
       expect(reply).toMatchObject({
         _tag: "failure",
         message: expect.stringContaining("Open Folder"),

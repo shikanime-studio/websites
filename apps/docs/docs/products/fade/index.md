@@ -7,14 +7,14 @@ sidebar_label: Fade
 
 Fade develops photos in the browser. It opens a folder on your computer, draws
 JPEG and Fujifilm RAW files on your graphics card, and exports the result. The
-photos stay on your computer, unless you let an assistant look at them.
+photos stay on your computer, unless you let an assistant see them.
 
 Open it at [fade.shikanime.studio](https://fade.shikanime.studio).
 
 ## What you need
 
-- A browser that can open folders and has WebGPU, such as a recent Chrome or
-  Edge on a computer.
+- A browser with WebGPU. Chrome and Edge can also open a folder. In the others
+  you choose photos one by one, or several at once.
 - Without WebGPU a photo can still be looked at, but not edited.
 
 ## Open a folder
@@ -37,15 +37,59 @@ After a refresh, the folder that was open last comes back with the same photo.
 When your browser wants to ask first, press **Reopen folder**. Fade remembers
 one folder.
 
+### Without folders
+
+Safari and Firefox can't open a folder, and neither can any browser on the
+iPhone. There the button says **Choose photos**, and later **Add photos**. Fade
+copies them into the storage your browser has for it, so they are still there
+on your next visit. The photos are not sent anywhere.
+
+- To take a copy away, press **Remove from this browser** under its details. The
+  photo you chose it from stays where it is.
+- They are copies: keep the originals. Clearing the site's data deletes them,
+  and Safari may do so by itself after seven days in which you don't use Fade.
+- On an iPhone and in Safari this needs version 26 or later.
+
 ## Edit
 
-The panel on the right holds the tools.
+The work is divided into five **workspaces**, named at the top of the window. Each
+shows only its own tools, on the right. The photo, how close you look at it and
+the chosen step stay as they are when you go to another.
 
-| Section             | What it does                                                    |
+| Workspace   | What it is for                                                |
+| ----------- | ------------------------------------------------------------- |
+| **Library** | what a photo is, and copying its edits to others              |
+| **Frame**   | cropping, correcting the lens, healing spots                  |
+| **Color**   | light, curve, color, color mixer, color tone, presets         |
+| **Effects** | vignette, noise, presence, sharpening, pixel sort, grain      |
+| **Export**  | the photo with its edits, as a file                           |
+
+The buttons at the bottom right switch panels on and off: **Versions**,
+**Steps**, **Scopes** (the levels of the photo), **Photos** and **Tools**. Fade
+remembers your choice.
+
+### Steps
+
+In Color and Effects, a graph under the photo shows the edit as steps, from left
+to right. Choose a step, and the tools change that step only. **Global** is the
+whole photo. Buttons beside the graph add a linear or radial gradient, or a mask
+that you paint by hand.
+
+- **Split** gives the chosen step a second branch beside it. Both start from the
+  same picture. Where they meet, choose how they become one: **Add** all that
+  they change, **Mix** them evenly, or keep the lightest or darkest of each color
+  with **Lighten** and **Darken**.
+- The arrows move a step earlier or later, also into a branch and out of it.
+- The eye hides a step, or a whole split, without losing it.
+- When one of two branches is empty, removing it joins the split again.
+
+### Tools
+
+| Tool                | What it does                                                    |
 | ------------------- | --------------------------------------------------------------- |
 | Crop                | sides, shape, straightening, quarter turns, mirroring           |
 | Retouch             | heals spots, or copies another place over them                  |
-| Overlays            | edits that show in one part: a linear or radial gradient, or painted by hand |
+| Step                | where the chosen step shows, and how strongly                   |
 | Presets             | four built-in looks, and those you save                         |
 | Copy to other photos | takes the edits of one photo to the photos you chose            |
 | Lens                | distortion, dark corners and color fringes, from the RAW file's own data |
@@ -65,16 +109,21 @@ for them.
 
 ## On a phone
 
-The tools are tabs at the foot of the screen. One opens under the photo at a
-time, and a second tap on its tab closes it. Swipe across the photo to go to the
-next or the previous one.
+The workspaces are tabs at the foot of the screen. One opens under the photo, and
+shows one tool at a time. A second tap on its tab leaves only the photo. Swipe
+across the photo to go to the next or the previous one, or choose one in
+**Library**.
 
-Chrome on Android can open folders. Browsers on the iPhone can't, and Fade says
-so.
+In Color and Effects, **+** beside the graph adds, splits, moves and removes
+steps. The versions are behind the clock at the top.
+
+Chrome on Android can open folders. On the iPhone you
+[choose photos](#without-folders) instead.
 
 ## Go back, or try something else
 
-Every edit becomes a version once you rest for half a second. In **History**:
+Every edit becomes a version once you rest for half a second. In
+**Versions**:
 
 - choose a version to return to it. What came after it is kept.
 - choose the fork icon to start a separate line of edits from it, and switch
@@ -86,22 +135,30 @@ Every edit becomes a version once you rest for half a second. In **History**:
 or at 4096, 2048 or 1080 pixels on its longest side. A JPEG keeps the camera,
 the lens and the exposure. It leaves out where the photo was taken.
 
-## Let an assistant look
+## Let an assistant help
 
 An assistant such as Claude can look at the photos of the open folder, and tell
-you what it would do with them. It can't change them.
+you what it would do with them. If you choose so, it can also edit them.
 
 1. Install the program that connects the two, as
    [its README](https://github.com/shikanime-studio/websites/tree/main/packages/fade-mcp#install-it)
    describes.
 2. Ask the assistant to look at your photos. It gives you a code.
-3. In Fade, open **Settings** and enter the code under **Assistant**. Your
-   browser asks once whether Fade may reach programs on your computer.
+3. In Fade, open **Settings** and enter the code under **Assistant**. Choose
+   **Look only** or **Look and edit** there. Each new tab starts with
+   **Look only**. Your browser asks once whether Fade may reach programs on your
+   computer.
 
 The assistant sees file names, camera details, your edits, and previews of the
 photos it asks for. They go to the company that runs the assistant. Where a photo
 was taken is left out. While it is connected, the bar at the top says so. It
 ends when you press **Stop** or close the tab.
+
+With **Look and edit** it can change sliders, overlays, splits, the crop and
+spots, copy edits to other photos, and go back to a version. Each edit is a
+version in **Versions** that begins with the assistant's name. **Undo Claude's
+edits** takes back the last ones in one go, and they stay in the history. When it
+wants to save files, Fade asks you each time, and you choose the folder.
 
 ## Good to know
 

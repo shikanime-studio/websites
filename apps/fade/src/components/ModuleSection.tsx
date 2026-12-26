@@ -1,21 +1,32 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
+import type { Layer } from "../lib/edit-graph";
 import {
   SegmentedControl,
   SegmentedControlItem,
 } from "@astryxdesign/core/SegmentedControl";
 import { Text } from "@astryxdesign/core/Text";
-import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { paramValues } from "@shikanime-studio/images";
 import { SlidersHorizontal } from "lucide-react";
-import { useState } from "react";
-import { GlobalLayerId } from "../lib/edits";
-import { activeEditsAtom, editActionAtom, selectedLayerAtom } from "../lib/edits-atoms";
-import { plugins } from "../lib/plugins";
+import { use, useState } from "react";
+import { AloneContext } from "../lib/alone-context";
+import { GlobalLayerId, globalLayerOf } from "../lib/edits";
+import {
+  editActionAtom,
+  selectedLayerAtom,
+  stackAtom,
+} from "../lib/edits-atoms";
 import { settingActionAtom, settingsAtom } from "../lib/settings";
 import { Section } from "./CollapsibleSection";
 import { CurvePlot } from "./CurvePlot";
 import { Slider } from "./Slider";
+
+/** The lens is that of the whole photo. All else is for the chosen overlay. */
+function useLayerFor({ kind }: RenderPlugin): Layer | null {
+  const stack = useAtomValue(stackAtom);
+  const selected = useAtomValue(selectedLayerAtom);
+  return kind === "lens" ? globalLayerOf(stack) : selected;
+}
 
 const CurveColors: Readonly<Record<string, string>> = {
   Red: "#ff5c5c",
@@ -23,68 +34,25 @@ const CurveColors: Readonly<Record<string, string>> = {
   Blue: "#60a5fa",
 };
 
-/** The plugins that the selected overlay has settings for. */
-function useModules() {
-  const isGlobal = useAtomValue(selectedLayerAtom).id === GlobalLayerId;
-  // Cropping has a section and a frame of its own. A photo has one lens.
-  return plugins.filter(
-    ({ kind }) => kind !== "frame" && (isGlobal || kind !== "lens"),
-  );
-}
-
-/** The settings of the selected overlay, a section for each plugin. */
-export function ModuleSections() {
-  const isLoading = useAtomValue(activeEditsAtom) === null;
-  return (
-    <div role="group" aria-label="Adjustments" aria-busy={isLoading}>
-      {useModules().map((plugin) => (
-        <ModuleSection key={plugin.id} plugin={plugin} />
-      ))}
-    </div>
-  );
-}
-
-/** The same settings where there is little room: those of one plugin. */
-export function ModuleTabs() {
-  const isLoading = useAtomValue(activeEditsAtom) === null;
-  const layer = useAtomValue(selectedLayerAtom);
-  const modules = useModules();
-  const [id, setId] = useState("light");
-  const plugin = modules.find((module) => module.id === id) ?? modules[0]!;
-
-  return (
-    <div
-      role="group"
-      aria-label="Adjustments"
-      aria-busy={isLoading}
-      className="flex flex-col gap-4"
-    >
-      <div className="bg-surface sticky -top-4 z-10 -mx-4 -mt-4 flex gap-1 overflow-x-auto overscroll-contain px-4 py-2 [scrollbar-width:none]">
-        {modules.map((module) => (
-          <div key={module.id} className="shrink-0">
-            <ToggleButton
-              isPressed={module.id === plugin.id}
-              label={module.label}
-              onPressedChange={() => setId(module.id)}
-              size="sm"
-            />
-          </div>
-        ))}
-      </div>
-      {layer.id !== GlobalLayerId && (
-        <Text type="supporting">{`Only on ${layer.name}`}</Text>
-      )}
-      <ModuleControls key={plugin.id} plugin={plugin} />
-    </div>
-  );
-}
-
-function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
-  const layer = useAtomValue(selectedLayerAtom);
+/** The settings of one plugin, on the chosen overlay if it can have them. */
+export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
+  const layer = useLayerFor(plugin);
   const { collapsedModules = [] } = useAtomValue(settingsAtom);
   const setSetting = useAtomSet(settingActionAtom);
+  const isAlone = use(AloneContext);
+  if (!layer) return null;
   const others = collapsedModules.filter((id) => id !== plugin.id);
 
+  if (isAlone) {
+    return (
+      <>
+        {layer.id !== GlobalLayerId && (
+          <Text type="supporting">{`Only on ${layer.name}`}</Text>
+        )}
+        <ModuleControls plugin={plugin} layer={layer} />
+      </>
+    );
+  }
   return (
     <Section
       title={
@@ -102,13 +70,18 @@ function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
         })
       }
     >
-      <ModuleControls plugin={plugin} />
+      <ModuleControls plugin={plugin} layer={layer} />
     </Section>
   );
 }
 
-function ModuleControls({ plugin }: { plugin: RenderPlugin }) {
-  const layer = useAtomValue(selectedLayerAtom);
+function ModuleControls({
+  plugin,
+  layer,
+}: {
+  plugin: RenderPlugin;
+  layer: Layer;
+}) {
   const dispatch = useAtomSet(editActionAtom);
   const values = paramValues(plugin, layer.modules);
   const params = Object.entries(plugin.params);
@@ -116,7 +89,10 @@ function ModuleControls({ plugin }: { plugin: RenderPlugin }) {
   const [group, setGroup] = useState(groups[0]!);
   const shown = params.filter(([, spec]) => (spec.group ?? "") === group);
   const set = (param: string, value: number) =>
-    dispatch({ _tag: "adjust", module: plugin.id, param, value });
+    dispatch({
+      ...{ _tag: "adjust", layer: layer.id, module: plugin.id },
+      ...{ param, value },
+    });
 
   return (
     <div className="flex flex-col gap-4">

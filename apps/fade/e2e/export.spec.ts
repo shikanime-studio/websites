@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import {
   colorsAt,
+  enter,
   fixture,
   openFolder,
   photo,
@@ -62,8 +63,8 @@ const readExport = (page: Page, file: string) =>
   );
 
 const openExport = async (page: Page) => {
-  await page.getByRole("button", { name: "Export", exact: true }).click();
-  return page.getByRole("dialog");
+  await enter(page, "Export");
+  return page.getByRole("group", { name: "Export tools" });
 };
 
 test.beforeEach(async ({ page }) => {
@@ -77,6 +78,7 @@ test("a photo is exported at full size, with its edits and camera", async ({
 }) => {
   const before = await colorsAt(page, name, middle);
   await press(page, "Saturation", "Home");
+  await enter(page, "Frame");
   await page.getByRole("button", { name: "Turn right", exact: true }).click();
   await expect
     .poll(() =>
@@ -91,10 +93,10 @@ test("a photo is exported at full size, with its edits and camera", async ({
   const shown = await colorsAt(page, name, middle);
   expect(shown).not.toEqual(before);
 
-  const dialog = await openExport(page);
-  await expect(dialog.getByText("876 × 584 pixels")).toBeVisible();
-  await dialog.getByRole("button", { name: "Export", exact: true }).click();
-  await expect(dialog.getByText("Saved as _DSC0385.jpg")).toBeVisible({
+  const tools = await openExport(page);
+  await expect(tools.getByText("876 × 584 pixels")).toBeVisible();
+  await tools.getByRole("button", { name: "Export photo" }).click();
+  await expect(tools.getByText("Saved as _DSC0385.jpg")).toBeVisible({
     timeout: 20000,
   });
 
@@ -115,24 +117,24 @@ test("a photo is exported at full size, with its edits and camera", async ({
 test("a photo is exported in another format and size, which are remembered", async ({
   page,
 }) => {
-  const dialog = await openExport(page);
-  await dialog.getByRole("radio", { name: "PNG" }).click();
-  await expect(dialog.getByRole("slider")).toHaveCount(0);
-  await dialog.getByRole("radio", { name: "WebP" }).click();
-  await dialog.getByRole("combobox", { name: "Longest side" }).click();
+  const tools = await openExport(page);
+  await tools.getByRole("radio", { name: "PNG" }).click();
+  await expect(tools.getByRole("slider")).toHaveCount(0);
+  await tools.getByRole("radio", { name: "WebP" }).click();
+  await tools.getByRole("combobox", { name: "Longest side" }).click();
   await page.getByRole("option", { name: "1080 pixels" }).click();
   // It is never made larger than it is.
-  await expect(dialog.getByText("584 × 876 pixels")).toBeVisible();
-  await dialog.getByRole("button", { name: "Export", exact: true }).click();
-  await expect(dialog.getByText("Saved as _DSC0385.webp")).toBeVisible({
+  await expect(tools.getByText("584 × 876 pixels")).toBeVisible();
+  await tools.getByRole("button", { name: "Export photo" }).click();
+  await expect(tools.getByText("Saved as _DSC0385.webp")).toBeVisible({
     timeout: 20000,
   });
   const { width, height, start } = await readExport(page, "_DSC0385.webp");
   expect([width, height]).toEqual([584, 876]);
   expect(String.fromCharCode(...start.slice(8))).toBe("WEBP");
 
-  await page.keyboard.press("Escape");
-  await expect(dialog).toHaveCount(0);
+  await enter(page, "Color");
+  await expect(tools).toHaveCount(0);
   await openExport(page);
-  await expect(dialog.getByRole("radio", { name: "WebP" })).toBeChecked();
+  await expect(tools.getByRole("radio", { name: "WebP" })).toBeChecked();
 });

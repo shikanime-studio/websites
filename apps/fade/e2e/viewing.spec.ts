@@ -6,6 +6,7 @@ import {
 } from "../../../packages/images/src/codec/raf-fixture";
 import {
   colorsAt,
+  enter,
   fixture,
   openFolder,
   photo,
@@ -57,6 +58,7 @@ test.beforeEach(async ({ page }) => {
 test("a RAF shows what its sensor saw, however it is stored", async ({
   page,
 }) => {
+  await enter(page, "Library");
   for (const name of [plain, high, low]) {
     await select(page, name);
     await expect(photo(page, name)).toBeVisible();

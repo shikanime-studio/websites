@@ -91,6 +91,11 @@ test("imports an image and adjusts lighting controls", async ({
         return {
           kind: "directory",
           name: "e2e-fixtures",
+          getFileHandle: async (name: string) => {
+            const found = fileHandles.find((file) => file.name === name);
+            if (found) return found;
+            throw new DOMException("Not there", "NotFoundError");
+          },
           async *values() {
             for (const fileHandle of fileHandles) {
               yield fileHandle;
@@ -140,18 +145,6 @@ test("imports an image and adjusts lighting controls", async ({
     };
     return (anyWindow.__e2e?.directoryPickerCalls ?? 0) > 0;
   });
-
-  const expandSidebar = page.getByRole("button", { name: "Expand sidebar" });
-  if (await expandSidebar.isVisible()) {
-    await expandSidebar.click();
-  }
-
-  const expandFilmstrip = page.getByRole("button", {
-    name: "Expand filmstrip",
-  });
-  if (await expandFilmstrip.isVisible()) {
-    await expandFilmstrip.click();
-  }
 
   await expect(page.getByText("No files loaded")).toBeHidden({
     timeout: 45000,

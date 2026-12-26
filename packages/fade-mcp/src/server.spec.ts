@@ -1,10 +1,11 @@
 import type { Request } from "./page";
+import type { ToolName } from "./tools";
 import { Effect, Layer } from "effect";
 import { McpTest } from "effect/ai";
 import { describe, expect, it } from "vitest";
 import { Bridge, PageAway, PageFailed } from "./bridge";
 import { protocols, registrations } from "./server";
-import { toolNames } from "./tools";
+import { tools as definitions, toolNames } from "./tools";
 
 const code = "0123456789ABCDEF";
 
@@ -28,17 +29,31 @@ const callWith = (
   );
 
 describe("the MCP server", () => {
-  it("offers every tool, as one that changes nothing", async () => {
+  it("offers every tool, and says which of them edit", async () => {
     const { tools } = await connect(() => Effect.fail(new PageAway())).pipe(
       Effect.flatMap((client) => client.listTools()),
       Effect.scoped,
       Effect.runPromise,
     );
     expect(tools.map(({ name }) => name)).toEqual(toolNames);
-    for (const { annotations, inputSchema } of tools) {
-      expect(annotations?.readOnlyHint).toBe(true);
+    for (const { name, annotations, inputSchema } of tools) {
+      const { edits } = definitions[name as ToolName];
+      expect(annotations).toMatchObject({
+        readOnlyHint: !edits,
+        destructiveHint: false,
+      });
       expect(inputSchema).toMatchObject({ type: "object" });
     }
+  });
+
+  it("tells an assistant what an edit command looks like", async () => {
+    const { tools } = await connect(() => Effect.fail(new PageAway())).pipe(
+      Effect.flatMap((client) => client.listTools()),
+      Effect.scoped,
+      Effect.runPromise,
+    );
+    const edit = tools.find(({ name }) => name === "edit_photo");
+    expect(JSON.stringify(edit?.inputSchema)).toContain('"adjust"');
   });
 
   it("asks Fade in the name of the assistant, and answers with the picture first", async () => {

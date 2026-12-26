@@ -26,6 +26,7 @@
     "@shikanime-studio/fade-mcp": "workspace:*",
     "@shikanime-studio/images": "workspace:*",
     "@shikanime-studio/preview": "workspace:*",
+    "@shikanime-studio/vfs": "workspace:*",
     "@stylexjs/stylex": "catalog:",
     "@tailwindcss/vite": "catalog:build",
     "@tanstack/react-router": "catalog:runtime",

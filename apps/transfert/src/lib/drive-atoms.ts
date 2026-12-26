@@ -1,10 +1,9 @@
 import type { Entry } from "@shikanime-studio/vfs";
-import { contentsOf, Vfs } from "@shikanime-studio/vfs";
+import { contentsOf, freeName, Vfs } from "@shikanime-studio/vfs";
 import { driveUsage, layerDrive } from "@shikanime-studio/vfs/drive";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { askLink } from "./drive-link";
-import { freeName } from "./free-name";
 
 /**
  * What the drive page shows. It only knows the `Vfs`, so another place could

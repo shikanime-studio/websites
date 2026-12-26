@@ -3,6 +3,7 @@ import type { Color } from "./folder";
 import { expect, test } from "@playwright/test";
 import {
   colorsAt,
+  enter,
   fixture,
   openFolder,
   photo,
@@ -100,7 +101,9 @@ test("the mask of any overlay can be shown", async ({ page }) => {
 test("painting goes under the pointer in a turned, zoomed photo", async ({
   page,
 }) => {
+  await enter(page, "Frame");
   await page.getByRole("button", { name: "Turn right" }).click();
+  await enter(page, "Color");
   await expect
     .poll(async () => {
       const { width, height } = (await photo(page, name).boundingBox())!;

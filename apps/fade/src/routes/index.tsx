@@ -1,30 +1,46 @@
 import { Spinner } from "@astryxdesign/core/Spinner";
-import { useAtomMount, useAtomValue } from "@effect/atom-react";
+import { useAtomMount, useAtomSet } from "@effect/atom-react";
 import { StudioFooter } from "@shikanime-studio/design";
 import { createFileRoute } from "@tanstack/react-router";
-import { Schema } from "effect";
-import { Suspense } from "react";
+import { Effect, Schema } from "effect";
+import { Suspense, useEffect } from "react";
+import { AssistantExport } from "../components/AssistantExport";
 import { Filmstrip } from "../components/Filmstrip";
 import { MainViewer } from "../components/MainViewer";
-import { Sidebar } from "../components/Sidebar";
+import { PanelBar } from "../components/PanelBar";
+import { PhotoGrid } from "../components/PhotoGrid";
+import { StepGraph } from "../components/StepGraph";
 import { ToolBar } from "../components/ToolBar";
+import { ToolPanel } from "../components/ToolPanel";
 import { ToolSheet } from "../components/ToolSheet";
-import { ToolTabs } from "../components/ToolTabs";
+import { VersionsPanel } from "../components/VersionsPanel";
+import { WorkspaceTabs } from "../components/WorkspaceTabs";
+import { useCopyKeys } from "../hooks/useCopyKeys";
 import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
-import { useIsPhone, useIsSmall } from "../hooks/useIsPhone";
+import { useHasRoom, useIsPhone } from "../hooks/useIsPhone";
 import { useKeymap } from "../hooks/useKeymap";
+import { usePanels } from "../hooks/usePanels";
+import { useWorkspace } from "../hooks/useWorkspace";
 import { assistantLinkAtom } from "../lib/assistant-atoms";
 import { editSessionAtom } from "../lib/edit-session";
-import { toolAtom } from "../lib/tool-atoms";
+import { workspaceAtom } from "../lib/workspace-atoms";
+import { hasSteps, Workspaces } from "../lib/workspaces";
+
+/** An address of another version of Fade, or a mistyped one, still opens. */
+const oneOf = <const Values extends readonly string[]>(values: Values) =>
+  Schema.optional(
+    Schema.UndefinedOr(Schema.Literals(values)).pipe(
+      Schema.catchDecoding(() => Effect.succeedSome(undefined)),
+    ),
+  );
 
 export const Route = createFileRoute("/")({
   component: App,
   validateSearch: Schema.toStandardSchemaV1(
     Schema.Struct({
-      modal: Schema.optional(
-        Schema.Literals(["settings", "fullscreen", "export"]),
-      ),
+      workspace: oneOf(Workspaces),
+      modal: oneOf(["settings", "fullscreen", "versions"]),
     }),
   ),
 });
@@ -34,9 +50,12 @@ function GalleryContainer() {
   const gallery = useGallery();
   useAtomMount(assistantLinkAtom);
   useAtomMount(editSessionAtom);
+  useCopyKeys();
   const isPhone = useIsPhone();
-  const isSmall = useIsSmall();
-  const tool = useAtomValue(toolAtom);
+  const hasRoom = useHasRoom(gallery.files.length > 0);
+  const { workspace } = useWorkspace();
+  const enter = useAtomSet(workspaceAtom);
+  useEffect(() => enter(workspace), [enter, workspace]);
 
   useKeymap("navigateNext", () => {
     if (gallery.files.length === 0) return;
@@ -58,25 +77,49 @@ function GalleryContainer() {
   return (
     <div className="bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <ToolBar />
-      {isPhone ? (
-        <>
-          <MainViewer />
-          {/* A tool takes the place of the other photos while it is in hand. */}
-          {tool ? <ToolSheet /> : <Filmstrip />}
-          {gallery.files.length === 0 && <StudioFooter current="Fade" />}
-          <ToolTabs />
-        </>
-      ) : (
-        <>
-          <div className="flex min-h-0 flex-1 overflow-hidden">
-            <MainViewer />
-            <Sidebar />
-          </div>
-          <Filmstrip />
-          {!isSmall && <StudioFooter current="Fade" />}
-        </>
-      )}
+      <AssistantExport />
+      {isPhone ? <PhoneLayout /> : <WideLayout />}
+      {hasRoom && <StudioFooter current="Fade" />}
+      <WorkspaceTabs />
     </div>
+  );
+}
+
+/** The photo, and under it the tools or the other photos. */
+function PhoneLayout() {
+  const { workspace } = useWorkspace();
+  const { files } = useGallery();
+  const isBrowsing = workspace === "library" && files.length > 0;
+  return (
+    <>
+      {isBrowsing ? <PhotoGrid /> : <MainViewer />}
+      {workspace ? (
+        <ToolSheet workspace={workspace} />
+      ) : (
+        <div className="border-border flex shrink-0 border-t">
+          <Filmstrip />
+        </div>
+      )}
+    </>
+  );
+}
+
+/** The photo between its panels, those that are switched on. */
+function WideLayout() {
+  const { workspace = "color" } = useWorkspace();
+  const { shown } = usePanels();
+  return (
+    <>
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        {shown.versions && <VersionsPanel />}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <MainViewer />
+          {shown.steps && hasSteps(workspace) && <StepGraph />}
+        </div>
+        {shown.tools && <ToolPanel workspace={workspace} />}
+      </div>
+      <PanelBar workspace={workspace} />
+    </>
   );
 }
 

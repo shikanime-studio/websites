@@ -40,15 +40,15 @@ describe("editActionAtom", () => {
         const stack = () => layersIn(registry.get(activeEditsAtom)!.edits.draft);
         for (const [now, index] of list) {
           const before = stack();
-          const { id: selected } = registry.get(selectedLayerAtom);
+          const { id: selected } = registry.get(selectedLayerAtom)!;
           const { id } = before[index % before.length]!;
           switch (now._tag) {
             case "remove":
               act({ _tag: "removeStep", id });
               break;
             case "select":
-              act({ _tag: "selectLayer", id });
-              expect(registry.get(selectedLayerAtom).id).toBe(id);
+              act({ _tag: "select", id });
+              expect(registry.get(selectedLayerAtom)!.id).toBe(id);
               break;
             case "addLayer":
               act(now);
@@ -78,7 +78,20 @@ describe("editActionAtom", () => {
     const registry = makeRegistry();
     registry.set(editActionAtom, { _tag: "addLayer", kind: "linear" });
     expect(registry.get(activeEditsAtom)).toBeNull();
-    expect(registry.get(selectedLayerAtom).id).toBe(GlobalLayerId);
+    expect(registry.get(selectedLayerAtom)!.id).toBe(GlobalLayerId);
     expect(registry.get(overlaysAtom)).toHaveLength(1);
+  });
+
+  it("changes no overlay while a branch is chosen, unless told which", () => {
+    const { registry, act } = open();
+    const [module, param] = ["light", "exposure"];
+    act({ _tag: "addSplit" });
+    expect(registry.get(selectedLayerAtom)).toBeNull();
+    const before = registry.get(activeEditsAtom);
+    act({ _tag: "adjust", module, param, value: 1 });
+    expect(registry.get(activeEditsAtom)).toBe(before);
+    act({ _tag: "adjust", layer: GlobalLayerId, module, param, value: 1 });
+    const [global] = layersIn(registry.get(activeEditsAtom)!.edits.draft);
+    expect(global!.modules).toEqual({ light: { exposure: 1 } });
   });
 });

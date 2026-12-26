@@ -1,27 +1,31 @@
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioHeader, StudioUserMenu } from "@shikanime-studio/design";
+import { RouterLink } from "@shikanime-studio/design/router";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
-import { AlertTriangle, Download, FolderOpen, Settings } from "lucide-react";
+import { FolderOpen, History, ImagePlus, Settings } from "lucide-react";
 import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
-import { useIsSmall } from "../hooks/useIsPhone";
+import { useIsPhone, useIsWide } from "../hooks/useIsPhone";
 import { useModal } from "../hooks/useModal";
-import { selectedDrawingAtom } from "../lib/gallery-atoms";
+import { usePanels } from "../hooks/usePanels";
+import { useWorkspace } from "../hooks/useWorkspace";
+import { activeEditsAtom } from "../lib/edits-atoms";
 import {
   signInPage,
   signOutOfStudio,
   studioSessionAtom,
 } from "../lib/studio";
+import { WorkspaceLabels, Workspaces } from "../lib/workspaces";
 import { AssistantButton } from "./AssistantButton";
-import { ExportModal } from "./ExportModal";
 import { SettingsModal } from "./SettingsModal";
+import { VersionsSheet } from "./VersionsPanel";
 
 /** The header that every app shares, with the editor's own keys in it. */
 export function ToolBar() {
   const { modal, setModal } = useModal();
+  const { workspace } = useWorkspace();
   const session = useAtomValue(studioSessionAtom);
 
   return (
@@ -29,8 +33,8 @@ export function ToolBar() {
       <StudioHeader
         actions={
           <ToolBarActions
-            onExportClick={() => {
-              setModal("export");
+            onVersionsClick={() => {
+              setModal("versions");
             }}
             onSettingsClick={() => {
               setModal("settings");
@@ -42,6 +46,12 @@ export function ToolBar() {
           href: "/",
         }}
         center={<ToolBarStatus />}
+        links={Workspaces.map((id) => ({
+          href: `/?workspace=${id}`,
+          label: WorkspaceLabels[id],
+          active: id === workspace,
+        }))}
+        renderLink={(props) => <RouterLink {...props} />}
         user={
           <StudioUserMenu
             onSignOut={signOutOfStudio}
@@ -52,13 +62,8 @@ export function ToolBar() {
           />
         }
       />
+      <VersionsSheet />
 
-      <ExportModal
-        open={modal === "export"}
-        onClose={() => {
-          setModal(undefined);
-        }}
-      />
       <SettingsModal
         open={modal === "settings"}
         onClose={() => {
@@ -80,50 +85,49 @@ function ToolBarStatus() {
 }
 
 interface ToolBarActionsProps {
-  onExportClick: () => void;
+  onVersionsClick: () => void;
   onSettingsClick: () => void;
 }
 
 function ToolBarActions({
-  onExportClick,
+  onVersionsClick,
   onSettingsClick,
 }: ToolBarActionsProps) {
-  const hasPhoto = useAtomValue(selectedDrawingAtom) !== null;
-  const { select, isSupported } = useDirectory();
-  const isSmall = useIsSmall();
+  const hasEdits = useAtomValue(activeEditsAtom) !== null;
+  const isPhone = useIsPhone();
+  const { shown } = usePanels();
+  const { select, canOpenFolders } = useDirectory();
+  const isWide = useIsWide();
 
   return (
     <div className="flex items-center gap-1 sm:gap-2">
-      {!isSupported && (
-        <Tooltip content="Browser support is limited" placement="below">
-          <IconButton
-            icon={<AlertTriangle className="text-warning h-5 w-5" />}
-            label="Warning"
-            size="sm"
-            variant="ghost"
-          />
-        </Tooltip>
-      )}
       <AssistantButton onClick={onSettingsClick} />
       <Button
-        icon={<FolderOpen className="h-4 w-4" />}
-        isIconOnly={isSmall}
-        label="Open Folder"
+        icon={
+          canOpenFolders ? (
+            <FolderOpen className="h-4 w-4" />
+          ) : (
+            <ImagePlus className="h-4 w-4" />
+          )
+        }
+        isIconOnly={!isWide}
+        label={canOpenFolders ? "Open Folder" : "Add photos"}
         onClick={() => {
           void select();
         }}
         size="sm"
         variant="secondary"
       />
-      <Button
-        icon={<Download className="h-4 w-4" />}
-        isIconOnly={isSmall}
-        label="Export"
-        isDisabled={!hasPhoto}
-        onClick={onExportClick}
-        size="sm"
-        variant="secondary"
-      />
+      {(isPhone || !shown.versions) && (
+        <IconButton
+          icon={<History className="h-4.5 w-4.5" />}
+          label="Versions"
+          isDisabled={!hasEdits}
+          onClick={onVersionsClick}
+          size="sm"
+          variant="ghost"
+        />
+      )}
       <IconButton
         icon={<Settings className="h-4.5 w-4.5" />}
         label="Settings"
