@@ -52,7 +52,7 @@ export function Sidebar() {
       }`}
     >
       <IconButton
-        className="border-border absolute top-1/2 -left-3 z-5 h-8 min-h-0 w-6 -translate-y-1/2 rounded-r-md border-r"
+        className="border-border absolute top-1/2 -left-3 z-5 h-8 min-h-0 w-6 -translate-y-1/2 border-r"
         variant="secondary"
         size="sm"
         label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
@@ -183,7 +183,6 @@ function CameraSection({ fileItem }: { fileItem: FileItem }) {
       title="Camera"
       id="sidebarSectionCollapsedCamera"
       icon={Camera}
-      className="mt-8"
     >
       <MetadataList>
         {(make ?? model) && (
@@ -244,7 +243,6 @@ function GroupedFilesSection({ fileItem }: { fileItem: FileItem }) {
     <CollapsibleSection
       title="Grouped Files"
       id="sidebarSectionCollapsedGroupedFiles"
-      className="mt-8"
     >
       <div className="flex flex-col gap-2">
         {sidecars.map((sidecarItem) => (

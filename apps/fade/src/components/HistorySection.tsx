@@ -25,7 +25,6 @@ export function HistorySection() {
       title="History"
       id="sidebarSectionCollapsedHistory"
       icon={History}
-      className="mt-8"
     >
       <div className="flex flex-col gap-4">
         {edits.forks.length > 1 && (
