@@ -27,8 +27,8 @@ export const Route = createFileRoute("/")({
 function GalleryContainer() {
   useDirectory();
   const gallery = useGallery();
-  useAtomMount(editSessionAtom);
   useAtomMount(assistantLinkAtom);
+  useAtomMount(editSessionAtom);
 
   useKeymap("navigateNext", () => {
     if (gallery.files.length === 0) return;

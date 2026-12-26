@@ -87,10 +87,10 @@ There is no screen to change keys yet: `fade-keymaps` is only read.
   sliders, with nothing to add in Fade.
 - **A new edit:** add a pure function to `edits.ts`, a case to `EditAction`, and
   dispatch it from a component.
-- **A new tool for assistants:** describe it in `packages/fade-mcp`, in
-  `src/tools.ts`, and answer it in `assistant.ts`.
 - **A new camera:** add its color matrix to `camera-color.ts` in
   `packages/images`.
+- **A new tool for assistants:** describe it in `packages/fade-mcp`, in
+  `src/tools.ts`, and answer it in `assistant.ts`.
 
 ## Traps
 
