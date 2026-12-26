@@ -87,91 +87,90 @@ export function NotificationsBell() {
       </div>
 
       {open ? (
-        <Card
-          className="absolute right-0 z-50 mt-2 w-[min(92vw,344px)] overflow-hidden"
-          padding={0}
-        >
-          <div className="border-border flex items-center justify-between border-b px-4 py-3">
-            <div>
-              <p className="text-primary text-[13.5px] font-semibold">
-                {t("notif.title")}
-              </p>
-              <p className="text-secondary text-[11.5px]">
-                {unread.length > 0
-                  ? t("notif.unread", { count: String(unread.length) })
-                  : t("notif.empty")}
-              </p>
+        <div className="absolute right-0 z-50 mt-2 w-[min(92vw,344px)] overflow-hidden">
+          <Card padding={0}>
+            <div className="border-border flex items-center justify-between border-b px-4 py-3">
+              <div>
+                <p className="text-primary text-[13.5px] font-semibold">
+                  {t("notif.title")}
+                </p>
+                <p className="text-secondary text-[11.5px]">
+                  {unread.length > 0
+                    ? t("notif.unread", { count: String(unread.length) })
+                    : t("notif.empty")}
+                </p>
+              </div>
+              {unread.length > 0 ? (
+                <button
+                  className="text-accent text-[11.5px] font-semibold hover:underline"
+                  onClick={() => {
+                    markAllRead(notifications).catch(() => {});
+                  }}
+                  type="button"
+                >
+                  {t("notif.markAllRead")}
+                </button>
+              ) : null}
             </div>
-            {unread.length > 0 ? (
-              <button
-                className="text-accent text-[11.5px] font-semibold hover:underline"
-                onClick={() => {
-                  markAllRead(notifications).catch(() => {});
-                }}
-                type="button"
-              >
-                {t("notif.markAllRead")}
-              </button>
-            ) : null}
-          </div>
 
-          {notifications.length > 0 ? (
-            <ul className="max-h-[320px] overflow-y-auto p-1.5">
-              {notifications.slice(0, 8).map((item) => {
-                const key = notificationKey(item.type);
-                return (
-                  <li key={item.id}>
-                    <button
-                      className={`hover:bg-muted flex w-full items-start gap-2.5 p-2.5 text-left transition-colors ${
-                        item.isRead ? "opacity-55" : ""
-                      }`}
-                      onClick={() => {
-                        markRead(item.id);
-                        setOpen(false);
-                        if (item.relatedId !== null) {
-                          void navigate({
-                            to: "/sorties/$id",
-                            params: { id: String(item.relatedId) },
-                          });
-                        }
-                      }}
-                      type="button"
-                    >
-                      <span
-                        className="mt-1.5 size-1.5 shrink-0 rounded-full"
-                        style={{
-                          background: item.isRead
-                            ? "var(--color-border-emphasized)"
-                            : "var(--color-accent)",
+            {notifications.length > 0 ? (
+              <ul className="max-h-[320px] overflow-y-auto p-1.5">
+                {notifications.slice(0, 8).map((item) => {
+                  const key = notificationKey(item.type);
+                  return (
+                    <li key={item.id}>
+                      <button
+                        className={`hover:bg-muted flex w-full items-start gap-2.5 p-2.5 text-left transition-colors ${
+                          item.isRead ? "opacity-55" : ""
+                        }`}
+                        onClick={() => {
+                          markRead(item.id);
+                          setOpen(false);
+                          if (item.relatedId !== null) {
+                            void navigate({
+                              to: "/sorties/$id",
+                              params: { id: String(item.relatedId) },
+                            });
+                          }
                         }}
-                      />
-                      <span className="min-w-0">
-                        <span className="text-primary block text-[12.5px] font-semibold">
-                          {key ? t(key) : item.title}
+                        type="button"
+                      >
+                        <span
+                          className="mt-1.5 size-1.5 shrink-0 rounded-full"
+                          style={{
+                            background: item.isRead
+                              ? "var(--color-border-emphasized)"
+                              : "var(--color-accent)",
+                          }}
+                        />
+                        <span className="min-w-0">
+                          <span className="text-primary block text-[12.5px] font-semibold">
+                            {key ? t(key) : item.title}
+                          </span>
+                          <span className="text-secondary mt-0.5 block truncate text-[11.5px]">
+                            {item.message}
+                          </span>
                         </span>
-                        <span className="text-secondary mt-0.5 block truncate text-[11.5px]">
-                          {item.message}
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <div className="px-4 py-8 text-center">
-              <span
-                className="text-secondary mx-auto flex size-9 items-center justify-center"
-                style={{ background: "var(--color-background-muted)" }}
-              >
-                <Check size={16} />
-              </span>
-              <p className="text-secondary mt-2 text-[12.5px]">
-                {t("notif.empty")}
-              </p>
-            </div>
-          )}
-        </Card>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="px-4 py-8 text-center">
+                <span
+                  className="text-secondary mx-auto flex size-9 items-center justify-center"
+                  style={{ background: "var(--color-background-muted)" }}
+                >
+                  <Check size={16} />
+                </span>
+                <p className="text-secondary mt-2 text-[12.5px]">
+                  {t("notif.empty")}
+                </p>
+              </div>
+            )}
+          </Card>
+        </div>
       ) : null}
     </div>
   );

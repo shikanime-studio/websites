@@ -65,9 +65,7 @@ function PhotographerProfilePage() {
           </span>
         )}
         <div>
-          <h1 className="studio-title">
-            {profile.name}
-          </h1>
+          <h1 className="studio-title">{profile.name}</h1>
           {profile.headline ? (
             <p className="text-secondary mt-1 text-[13.5px]">
               {profile.headline}
@@ -145,8 +143,10 @@ function ProfileSection({
   return (
     <section className="mt-10">
       <p className="studio-label mb-3">{eyebrow}</p>
-      <Card padding={0} className="overflow-hidden">
-        <div className="divide-y divide-[var(--color-border)]">{children}</div>
+      <Card padding={0}>
+        <div className="overflow-hidden divide-y divide-[var(--color-border)]">
+          {children}
+        </div>
       </Card>
     </section>
   );
