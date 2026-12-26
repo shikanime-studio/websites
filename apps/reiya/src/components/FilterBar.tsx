@@ -19,8 +19,8 @@ export function FilterButton({
       onClick={onClick}
       className={`inline-flex items-center gap-2 border px-4 py-2 text-sm transition-colors ${
         active
-          ? "border-border-strong bg-accent-muted text-accent font-semibold"
-          : "border-border-strong bg-body text-primary hover:bg-surface font-medium"
+          ? "border-primary bg-surface text-accent font-medium"
+          : "border-border text-primary hover:border-primary"
       }`}
     >
       {label}

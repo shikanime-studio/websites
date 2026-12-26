@@ -10,7 +10,7 @@ function FollowingPage() {
   return (
     <PageShell>
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-2xl font-extrabold">Following</h1>
+        <h1 className="studio-heading">Following</h1>
         <p className="text-secondary text-sm">
           The artists, characters and events you keep coming back to.
         </p>
