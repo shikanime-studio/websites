@@ -1,11 +1,12 @@
-import type { Panel } from "../lib/settings";
+import type { Arrangement, Dock, Panel } from "../lib/panels";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { arrange, movePanel } from "../lib/panels";
 import { settingActionAtom, settingsAtom } from "../lib/settings";
 import { useIsSmall, useIsWide } from "./useIsPhone";
 
-/** Which panels are around the photo, and a way to switch them. */
+/** Which panels are around the photo and where, and ways to change that. */
 export function usePanels() {
-  const { panels = {} } = useAtomValue(settingsAtom);
+  const { panels = {}, arrangement: stored } = useAtomValue(settingsAtom);
   const setSetting = useAtomSet(settingActionAtom);
   const isWide = useIsWide();
   const isSmall = useIsSmall();
@@ -18,11 +19,17 @@ export function usePanels() {
     photos: panels.photos ?? !isSmall,
     tools: panels.tools ?? true,
   };
-  const show = (panel: Panel, isShown: boolean) =>
-    setSetting({
-      ...{ _tag: "set", id: "panels" },
-      value: { ...panels, [panel]: isShown },
-    });
+  const show = (changed: readonly Panel[], isShown: boolean) => {
+    const changes = changed.map((panel) => [panel, isShown] as const);
+    const value = { ...panels, ...Object.fromEntries(changes) };
+    setSetting({ _tag: "set", id: "panels", value });
+  };
 
-  return { shown, show };
+  const arrangement: Arrangement = arrange(stored);
+  const move = (panel: Panel, dock: Dock, before?: Panel) => {
+    const value = movePanel(arrangement, panel, dock, before);
+    setSetting({ _tag: "set", id: "arrangement", value });
+  };
+
+  return { shown, show, arrangement, move };
 }

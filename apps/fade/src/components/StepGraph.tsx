@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { NewLayerKind } from "../lib/edits";
 import type { Metrics, PlacedNode, Wire } from "../lib/graph-layout";
+import type { Dock } from "../lib/panels";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { MoreMenu } from "@astryxdesign/core/MoreMenu";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
@@ -93,11 +94,17 @@ function useActions(): readonly Action[] {
   ];
 }
 
+/** Without a dock, it is as high as a small window can spare. */
+const viewClass = (dock: Dock | undefined): string => {
+  if (!dock) return "border-border max-h-[18dvh] shrink-0 border-b";
+  return dock === "bottom" ? "h-full" : "h-full flex-col-reverse";
+};
+
 /**
  * The steps of the edit, from the photo on the left to the picture on the
  * right. What is chosen here is what the tools change.
  */
-export function StepGraph() {
+export function StepGraph({ dock }: { dock?: Dock }) {
   const isSmall = useIsSmall();
   const metrics = isSmall ? Small : Wide;
   const graph = useAtomValue(stackAtom);
@@ -126,11 +133,11 @@ export function StepGraph() {
   return (
     <section
       aria-label="Steps"
-      className="bg-surface border-border flex max-h-[30dvh] shrink-0 border-t max-md:max-h-[18dvh] max-md:border-t-0 max-md:border-b"
+      className={`bg-surface flex ${viewClass(dock)}`}
     >
       <div
         ref={ref}
-        className="scrollbar-thin min-w-0 flex-1 overflow-auto overscroll-contain"
+        className="scrollbar-thin min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain"
       >
         <div
           className="relative mx-auto box-content p-3"
@@ -167,7 +174,11 @@ export function StepGraph() {
           </ol>
         </div>
       </div>
-      <div className="border-border flex shrink-0 items-center border-l p-1">
+      <div
+        className={`border-border flex shrink-0 items-center p-1 ${
+          dock === "left" || dock === "right" ? "border-b" : "border-l"
+        }`}
+      >
         {isSmall ? (
           <MoreMenu
             label="Change steps"
@@ -180,7 +191,9 @@ export function StepGraph() {
             }))}
           />
         ) : (
-          <div role="group" aria-label="Change steps" className="grid grid-cols-4 gap-1">
+          <div role="group" aria-label="Change steps" className={`grid gap-1 ${
+              dock === "bottom" ? "grid-cols-4" : "grid-cols-8"
+            }`}>
             {actions.map(({ label, icon: Icon, isDisabled, run }) => (
               <IconButton
                 key={label}

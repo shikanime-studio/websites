@@ -1,17 +1,22 @@
+import type { MouseEvent } from "react";
 import type { FileItem } from "../lib/fs";
 import { Spinner } from "@astryxdesign/core/Spinner";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Suspense, useEffect, useRef } from "react";
 import { useElementSize } from "../hooks/useElementSize";
 import { useGallery } from "../hooks/useGallery";
+import { chosenFilesAtom, howToPick, pickAtom } from "../lib/copied-atoms";
 import { Thumbnail } from "./Thumbnail";
 
 const Columns = 3;
 const Gap = 4;
 
-/** All photos of the folder, on a phone. A tap chooses the one to work on. */
+/** All photos of the folder, in rows. A tap chooses the one to work on. */
 export function PhotoGrid() {
-  const { files, selectedIndex, selectFile } = useGallery();
+  const { files, selectedIndex } = useGallery();
+  const chosen = useAtomValue(chosenFilesAtom);
+  const pick = useAtomSet(pickAtom);
   const ref = useRef<HTMLDivElement>(null);
   const { width } = useElementSize(ref);
   const row = Math.max(1, (width + Gap) / Columns);
@@ -36,7 +41,7 @@ export function PhotoGrid() {
       ref={ref}
       role="group"
       aria-label="All photos"
-      className="bg-body min-h-0 flex-1 overflow-y-auto overscroll-contain"
+      className="bg-body h-full min-h-0 flex-1 overflow-y-auto overscroll-contain"
     >
       <div
         className="relative w-full"
@@ -56,7 +61,10 @@ export function PhotoGrid() {
                     key={fileItem.name}
                     fileItem={fileItem}
                     isSelected={index * Columns + i === selectedIndex}
-                    onSelect={() => selectFile(index * Columns + i)}
+                    isChosen={chosen.includes(fileItem)}
+                    onSelect={(event) =>
+                      pick({ index: index * Columns + i, ...howToPick(event) })
+                    }
                   />
                 ))}
             </div>
@@ -69,19 +77,27 @@ export function PhotoGrid() {
 function GridPhoto({
   fileItem,
   isSelected,
+  isChosen,
   onSelect,
 }: {
   fileItem: FileItem;
   isSelected: boolean;
-  onSelect: () => void;
+  /** Whether it is one of those chosen together. */
+  isChosen: boolean;
+  onSelect: (event: MouseEvent) => void;
 }) {
   return (
     <button
       type="button"
       aria-label={`Select ${fileItem.name}`}
       aria-current={isSelected}
+      aria-pressed={isChosen}
       className={`bg-card aspect-square overflow-hidden border-2 p-0 ${
-        isSelected ? "border-accent-bg" : "border-transparent"
+        isSelected
+          ? "border-accent-bg"
+          : isChosen
+            ? "border-border-strong"
+            : "border-transparent"
       }`}
       onClick={onSelect}
     >

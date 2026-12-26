@@ -20,7 +20,7 @@ import {
 import { WorkspaceLabels, Workspaces } from "../lib/workspaces";
 import { AssistantButton } from "./AssistantButton";
 import { SettingsModal } from "./SettingsModal";
-import { VersionsSheet } from "./VersionsPanel";
+import { VersionsSheet } from "./VersionsSheet";
 
 /** The header that every app shares, with the editor's own keys in it. */
 export function ToolBar() {

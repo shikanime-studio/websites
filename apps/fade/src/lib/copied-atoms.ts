@@ -44,6 +44,16 @@ export interface PickAction {
   readonly more?: "one" | "all" | undefined;
 }
 
+/** As in a file manager: Control for one more or less, Shift for all between. */
+export const howToPick = (keys: {
+  readonly ctrlKey: boolean;
+  readonly metaKey: boolean;
+  readonly shiftKey: boolean;
+}): Pick<PickAction, "more"> => {
+  if (keys.shiftKey) return { more: "all" };
+  return { more: keys.ctrlKey || keys.metaKey ? "one" : undefined };
+};
+
 /** Go to a photo, or choose it together with others. */
 export const pickAtom = writable(
   () => null,

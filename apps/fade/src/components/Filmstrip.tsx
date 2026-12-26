@@ -7,22 +7,23 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { Activity, Suspense, useEffect, useRef } from "react";
 import { useElementSize } from "../hooks/useElementSize";
 import { useGallery } from "../hooks/useGallery";
-import { useIsSmall } from "../hooks/useIsPhone";
-import { chosenFilesAtom, pickAtom } from "../lib/copied-atoms";
+import { chosenFilesAtom, howToPick, pickAtom } from "../lib/copied-atoms";
 import { openPlaceAtom } from "../lib/ui-atoms";
 import { Thumbnail } from "./Thumbnail";
 
-/** From one photo to the next. The photo itself is 8 pixels less. */
-const ItemSize = 88;
-const ShortItemSize = 64;
+/** Around the photos, and for the bar that scrolls them. */
+const Margin = 24;
+const Gap = 8;
+const SmallestPhoto = 40;
 
+/** The photos in a row, as large as its height allows. */
 export function Filmstrip() {
   const { files, selectedIndex } = useGallery();
   const chosen = useAtomValue(chosenFilesAtom);
   const pick = useAtomSet(pickAtom);
   const ref = useRef<HTMLDivElement>(null);
-  const { width } = useElementSize(ref);
-  const itemSize = useIsSmall() ? ShortItemSize : ItemSize;
+  const { width, height } = useElementSize(ref);
+  const itemSize = Math.max(SmallestPhoto, height - Margin) + Gap;
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
@@ -51,9 +52,7 @@ export function Filmstrip() {
   return (
     <div
       aria-label="Filmstrip"
-      className={`bg-surface scrollbar-thin min-w-0 flex-1 overflow-x-auto overflow-y-hidden ${
-        itemSize === ItemSize ? "h-30" : "h-20"
-      }`}
+      className="bg-surface scrollbar-thin h-full w-full min-w-0 flex-1 overflow-x-auto overflow-y-hidden"
       ref={ref}
       role="group"
     >
@@ -72,11 +71,7 @@ export function Filmstrip() {
             modes={modes}
             selectedIndex={selectedIndex}
             chosen={chosen}
-            onPick={(index, event) => {
-              const isOne = event.ctrlKey || event.metaKey;
-              const more = event.shiftKey ? "all" : isOne ? "one" : undefined;
-              pick({ index, more });
-            }}
+            onPick={(index, event) => pick({ index, ...howToPick(event) })}
           />
         </div>
       )}
@@ -130,8 +125,8 @@ function FilmstripContent({
               }}
               style={{
                 transform: `translateX(${start.toString()}px)`,
-                width: itemSize - 8,
-                height: itemSize - 8,
+                width: itemSize - Gap,
+                height: itemSize - Gap,
               }}
             />
           </Activity>
