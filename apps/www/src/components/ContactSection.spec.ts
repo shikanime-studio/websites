@@ -1,8 +1,8 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { beforeAll, describe, expect, it } from "vitest";
-import ContactSlide from "./ContactSlide.astro";
+import ContactSection from "./ContactSection.astro";
 
-describe("contact slide", () => {
+describe("contact section", () => {
   let container: AstroContainer;
 
   beforeAll(async () => {
@@ -10,7 +10,7 @@ describe("contact slide", () => {
   });
 
   it("offers a contact route and the current year", async () => {
-    const html = await container.renderToString(ContactSlide);
+    const html = await container.renderToString(ContactSection);
 
     expect(html).toContain("mailto:contact@shikanime.studio");
     expect(html).toContain(String(new Date().getFullYear()));
