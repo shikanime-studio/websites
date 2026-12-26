@@ -27,7 +27,7 @@ export function StepSection() {
 
   return (
     <CollapsibleSection
-      title={"steps" in node ? "Empty branch" : node.name}
+      title={`Step: ${"steps" in node ? "Empty branch" : node.name}`}
       id="sidebarSectionCollapsedStep"
       icon={Workflow}
     >

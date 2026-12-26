@@ -8,7 +8,7 @@ import { AlertTriangle, FolderOpen, History, Settings } from "lucide-react";
 import { siGithub } from "simple-icons";
 import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
-import { useIsPhone, useIsSmall } from "../hooks/useIsPhone";
+import { useIsPhone, useIsWide } from "../hooks/useIsPhone";
 import { useModal } from "../hooks/useModal";
 import { usePanels } from "../hooks/usePanels";
 import { useWorkspace } from "../hooks/useWorkspace";
@@ -85,7 +85,7 @@ function ToolBarActions({
   const isPhone = useIsPhone();
   const { shown } = usePanels();
   const { select, isSupported } = useDirectory();
-  const isSmall = useIsSmall();
+  const isWide = useIsWide();
 
   return (
     <div className="flex items-center gap-2">
@@ -102,7 +102,7 @@ function ToolBarActions({
       <AssistantButton onClick={onSettingsClick} />
       <Button
         icon={<FolderOpen className="h-4 w-4" />}
-        isIconOnly={isSmall}
+        isIconOnly={!isWide}
         label="Open Folder"
         onClick={() => {
           void select();
@@ -122,7 +122,7 @@ function ToolBarActions({
       )}
       <a
         aria-label="GitHub Repository"
-        className="hidden sm:block"
+        className="hidden lg:block"
         href="https://github.com/shikanime-studio/websites/tree/main/apps/fade"
         rel="noopener noreferrer"
         target="_blank"

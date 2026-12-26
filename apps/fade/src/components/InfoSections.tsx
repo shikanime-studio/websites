@@ -3,6 +3,7 @@ import {
   MetadataList,
   MetadataListItem,
 } from "@astryxdesign/core/MetadataList";
+import { Text } from "@astryxdesign/core/Text";
 import { useAtomSuspense, useAtomValue } from "@effect/atom-react";
 import {
   ExposureTimeTagId,
@@ -15,6 +16,8 @@ import {
 } from "@shikanime-studio/images";
 import { FileIcon, formatBytes, mediaTypeOf } from "@shikanime-studio/preview";
 import { Camera, Files, Info } from "lucide-react";
+import { use } from "react";
+import { AloneContext } from "../lib/alone-context";
 import { editedSizeAtom } from "../lib/crop-atoms";
 import { exifAtom, fileAtom } from "../lib/photo-atoms";
 import { CollapsibleSection } from "./CollapsibleSection";
@@ -58,7 +61,12 @@ export function GeneralSection({ fileItem }: { fileItem: FileItem }) {
 export function CameraSection({ fileItem }: { fileItem: FileItem }) {
   const exifData = useAtomSuspense(exifAtom(fileItem)).value;
 
-  if (exifData.length === 0) return null;
+  const isAlone = use(AloneContext);
+  if (exifData.length === 0) {
+    return isAlone ? (
+      <Text type="supporting">This file does not say how it was taken.</Text>
+    ) : null;
+  }
 
   const tags = Object.fromEntries(exifData.map((e) => [e.tagId, e.value]));
 
@@ -128,8 +136,6 @@ export function CameraSection({ fileItem }: { fileItem: FileItem }) {
 
 export function GroupedFilesSection({ fileItem }: { fileItem: FileItem }) {
   const { sidecars } = fileItem;
-
-  if (sidecars.length === 0) return null;
 
   return (
     <CollapsibleSection

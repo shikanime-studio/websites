@@ -61,7 +61,7 @@ function Tools({ workspace }: { workspace: Workspace }) {
       aria-label={`${WorkspaceLabels[workspace]} tools`}
       aria-busy={isLoading}
     >
-      {toolsOf(workspace, hasLayer).map(({ id, render }) => (
+      {toolsOf(workspace, selectedFile, hasLayer).map(({ id, render }) => (
         <Fragment key={id}>{render(selectedFile)}</Fragment>
       ))}
     </div>

@@ -21,6 +21,8 @@ export interface Tool {
   readonly label: string;
   /** Whether it is for an overlay, and has nothing to change in a split. */
   readonly isForLayer?: boolean;
+  /** Whether it has something to say of this file. Without it, always. */
+  readonly isFor?: (fileItem: FileItem) => boolean;
   readonly render: (fileItem: FileItem) => ReactNode;
 }
 
@@ -54,6 +56,7 @@ const ToolsOf: Readonly<Record<Workspace, readonly Tool[]>> = {
     {
       id: "files",
       label: "Files",
+      isFor: ({ sidecars }) => sidecars.length > 0,
       render: (fileItem) => <GroupedFilesSection fileItem={fileItem} />,
     },
   ],
@@ -76,12 +79,16 @@ const ToolsOf: Readonly<Record<Workspace, readonly Tool[]>> = {
   export: [{ id: "export", label: "Export", render: () => <ExportSection /> }],
 };
 
-/** The tools of a workspace that have something to change now. */
+/** The tools of a workspace that have something to show or change now. */
 export const toolsOf = (
   workspace: Workspace,
+  fileItem: FileItem,
   hasLayer: boolean,
 ): readonly Tool[] =>
-  ToolsOf[workspace].filter(({ isForLayer }) => hasLayer || !isForLayer);
+  ToolsOf[workspace].filter(
+    ({ isForLayer, isFor }) =>
+      (hasLayer || !isForLayer) && (isFor?.(fileItem) ?? true),
+  );
 
 /** What a phone shows first: a tool of the workspace, and not where it goes. */
 export const firstToolOf = (workspace: Workspace): Tool =>

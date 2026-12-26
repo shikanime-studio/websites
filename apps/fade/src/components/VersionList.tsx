@@ -15,7 +15,7 @@ const styles = stylex.create({
 });
 
 const time = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "medium",
+  dateStyle: "short",
   timeStyle: "short",
 });
 

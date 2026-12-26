@@ -44,57 +44,120 @@ const middleOf = async (page: Page, name: string) => {
 };
 
 const tab = (page: Page, name: string) =>
-  page.getByRole("navigation", { name: "Tools" }).getByRole("button", { name });
+  page
+    .getByRole("navigation", { name: "Workspaces" })
+    .getByRole("button", { name });
+const button = (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true });
+const tool = (page: Page, name: string) =>
+  page.getByRole("tab", { name, exact: true });
 
-test("a tab takes one tool, and a second tap puts it away", async ({
+/** From the menu beside the graph. */
+async function change(page: Page, name: string) {
+  await button(page, "Change steps").tap();
+  await page.getByRole("menuitem", { name }).tap();
+}
+
+test("a workspace opens under the photo, and a second tap closes it", async ({
   page,
 }) => {
   await openFolder(page, [camera]);
   const shown = photo(page, camera.name);
-  const whole = (await shown.boundingBox())!;
-  const { width, height } = page.viewportSize()!;
+  const height = async () => (await shown.boundingBox())!.height;
+  const { width, height: bottom } = page.viewportSize()!;
+  await expect(button(page, `Select ${camera.name}`)).toBeVisible();
 
-  await tab(page, "Adjust").tap();
-  const sheet = page.getByRole("region", { name: "Adjust" });
+  await tab(page, "Color").tap();
+  const sheet = page.getByRole("region", { name: "Color" });
   await expect(slider(page, "Exposure")).toBeVisible();
-  await expect
-    .poll(async () => (await shown.boundingBox())!.height)
-    .toBeLessThan(whole.height);
   const [above, tools, tabs] = [
     (await shown.boundingBox())!,
     (await sheet.boundingBox())!,
-    (await tab(page, "Adjust").boundingBox())!,
+    (await tab(page, "Color").boundingBox())!,
   ];
   expect(above.y + above.height).toBeLessThanOrEqual(tools.y);
   expect(tools.width).toBe(width);
-  expect(tabs.y + tabs.height).toBeCloseTo(height, 0);
+  expect(tabs.y + tabs.height).toBeCloseTo(bottom, 0);
+  const small = await height();
 
-  await tab(page, "Presets").tap();
+  await tool(page, "Presets").tap();
+  await expect(slider(page, "Exposure")).toHaveCount(0);
+  await expect(button(page, "Punchy")).toBeVisible();
+
+  await tab(page, "Color").tap();
   await expect(sheet).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Punchy" })).toBeVisible();
-
-  await tab(page, "Presets").tap();
-  await expect
-    .poll(async () => (await shown.boundingBox())!.height)
-    .toBeCloseTo(whole.height, 0);
+  await expect.poll(height).toBeGreaterThan(small + 50);
+  // Back is the way back, and the tool in hand is still there.
+  await page.goBack();
+  await expect(button(page, "Punchy")).toBeVisible();
 });
 
-test("the crop tab starts cropping, and Done ends it", async ({ page }) => {
+test("the Frame tab starts cropping, and leaving it ends that", async ({
+  page,
+}) => {
   await openFolder(page, [camera]);
-  await tab(page, "Crop").tap();
+  const frame = page.getByRole("img", { name: "Crop frame" });
+  await tab(page, "Frame").tap();
   await expect(slider(page, "Straighten")).toBeVisible();
   await expect(slider(page, "Crop left")).toBeVisible();
+  await expect(frame).toBeVisible();
 
-  await page.getByRole("button", { name: "Done", exact: true }).tap();
-  await expect(tab(page, "Crop")).toHaveAttribute("aria-expanded", "false");
-  await expect(slider(page, "Straighten")).toHaveCount(0);
+  await tool(page, "Heal").tap();
+  await expect(frame).toHaveCount(0);
+  await expect(slider(page, "Spot size")).toBeVisible();
+  await tab(page, "Color").tap();
+  await expect(slider(page, "Exposure")).toBeVisible();
+  await tab(page, "Frame").tap();
+  await expect(slider(page, "Spot size")).toBeVisible();
+
+  await tool(page, "Crop").tap();
+  await expect(frame).toBeVisible();
+  await button(page, "Done").tap();
+  await expect(frame).toHaveCount(0);
+});
+
+test("edits branch with a thumb, and go back in the versions", async ({
+  page,
+}) => {
+  await openFolder(page, [camera]);
+  await tab(page, "Color").tap();
+  await change(page, "Add radial");
+  // Where it goes comes first.
+  await expect(slider(page, "Center X")).toBeVisible();
+  await change(page, "Split");
+  await expect(button(page, "Empty branch")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await change(page, "Add linear");
+  await expect(button(page, "Linear 1")).toBeInViewport();
+  await button(page, "Split 1: Add").tap();
+  await expect(page.getByRole("combobox", { name: "Blend" })).toBeVisible();
+  await expect(tool(page, "Light")).toHaveCount(0);
+
+  await button(page, "Versions").tap();
+  await button(page, "Original").tap();
+  await expect(button(page, "Radial 1")).toHaveCount(0);
+});
+
+test("the library shows all photos, and a tap chooses one", async ({
+  page,
+}) => {
+  await openFolder(page, [camera, other]);
+  await tab(page, "Library").tap();
+  await button(page, `Select ${other.name}`).tap();
+  await expect(
+    page.getByRole("group", { name: "Library tools" }),
+  ).toContainText(other.name);
+  await tab(page, "Color").tap();
+  await expect(photo(page, other.name)).toBeVisible();
 });
 
 test("a finger moves a slider across, and scrolls the tools up", async ({
   page,
 }) => {
   await openFolder(page, [camera]);
-  await tab(page, "Crop").tap();
+  await tab(page, "Frame").tap();
   const straighten = slider(page, "Straighten");
   await expect(straighten).toHaveAttribute("aria-valuenow", "0");
 

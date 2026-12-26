@@ -26,13 +26,17 @@ export const photo = (page: Page, name: string) =>
  * A new dev server compiles the app on its first load, and may reload the page
  * in the middle of it, so this can start over.
  */
-export async function openFolder(page: Page, files: readonly FolderFile[]) {
+export async function openFolder(
+  page: Page,
+  files: readonly FolderFile[],
+  address = "/",
+) {
   const entries = files.map(({ name, bytes }) => ({
     name,
     base64: Buffer.from(bytes).toString("base64"),
   }));
   await expect(async () => {
-    await page.goto("/");
+    await page.goto(address);
     await page.evaluate(prepareFolder, entries);
     await page.getByRole("button", { name: "Open Folder" }).click();
     await expect(photo(page, files[0]!.name)).toBeVisible({ timeout: 20000 });
@@ -51,6 +55,17 @@ async function prepareFolder(entries: Array<{ name: string; base64: string }>) {
     await writable.close();
   }
   (window as any).showDirectoryPicker = async () => folder;
+}
+
+export type Workspace = "Library" | "Frame" | "Color" | "Effects" | "Export";
+
+/** Go to other tools, in a window that is wide enough for links to them. */
+export async function enter(page: Page, workspace: Workspace) {
+  const link = page
+    .getByRole("banner")
+    .getByRole("link", { name: workspace, exact: true });
+  await link.click();
+  await expect(link).toHaveAttribute("aria-current", "page");
 }
 
 export const select = (page: Page, name: string) =>
@@ -81,6 +96,8 @@ export const colorsAt = (
 export const slider = (page: Page, name: string) =>
   page.getByRole("slider", { name, exact: true });
 
+const ToolsOfAny = /tools$/;
+
 /** Move a slider by keyboard, as far as it goes or a number of steps. */
 export async function press(
   page: Page,
@@ -90,7 +107,7 @@ export async function press(
 ) {
   // The edits of a photo that was just selected may still be loading.
   await expect(
-    page.getByRole("group", { name: "Adjustments" }),
+    page.getByRole("group", { name: ToolsOfAny }),
   ).toHaveAttribute("aria-busy", "false");
   const thumb = slider(page, name);
   await thumb.focus();

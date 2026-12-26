@@ -39,7 +39,7 @@ async function drag(
 
 test.beforeEach(async ({ page }) => {
   test.setTimeout(90000);
-  await openFolder(page, [{ name, bytes }]);
+  await openFolder(page, [{ name, bytes }], "/?workspace=frame");
   await page.getByRole("button", { name: "Heal spots" }).click();
 });
 

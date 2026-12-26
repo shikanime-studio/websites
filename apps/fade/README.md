@@ -6,8 +6,11 @@ stay on your computer, unless you let an assistant look at them.
 
 **Live:** <https://fade.shikanime.studio>
 
-- Edits as overlays, for the whole photo or behind a mask, with presets and
-  copying from photo to photo.
+- Five workspaces: Library, Frame, Color, Effects and Export, on a phone as well
+  as in a wide window.
+- Edits as a graph of steps, for the whole photo or behind a mask, which can
+  split in branches and blend again. With presets, and copying from photo to
+  photo.
 - Every edit is a version. Return to any of them, or fork from it.
 - Export to JPEG, WebP or PNG, at full size or smaller.
 - After a refresh the same folder and photo are open again. When the browser

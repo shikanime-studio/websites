@@ -261,7 +261,7 @@ function GraphNode({
             : `${name}: ${BlendLabels[node.split.blend].name}`
         }
         aria-pressed={isSelected}
-        className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 px-2 text-left text-sm"
+        className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 text-primary px-2 text-left text-sm"
         onClick={choose}
       >
         {node.kind === "layer" ? (

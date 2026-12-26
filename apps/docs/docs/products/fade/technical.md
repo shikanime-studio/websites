@@ -55,6 +55,9 @@ The editor works without the two secrets. Only signing in needs them.
 | `src/lib/edits-store.ts`   | saving and loading edits                            |
 | `src/lib/edit-session.ts`  | recording a version, and saving it on the way out   |
 | `src/lib/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
+| `src/lib/step-atoms.ts`    | splitting, moving and removing the chosen step      |
+| `src/lib/graph-layout.ts`  | where the steps and wires of the graph are drawn    |
+| `src/lib/workspaces.ts`    | the workspaces, and which modules are in each       |
 | `src/lib/plugins.ts`       | the rendering modules, in the order they run        |
 | `src/lib/fs.ts`            | opening a folder and grouping its files             |
 | `src/lib/folder-store.ts`  | the last folder, and asking to read it again        |
@@ -62,7 +65,8 @@ The editor works without the two secrets. Only signing in needs them.
 | `src/lib/assistant-atoms.ts` | connecting to the assistant's program             |
 | `src/lib/studio-session.ts` | the signed cookie                                  |
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
-| `src/components/`          | one file per panel section                          |
+| `src/components/workspace-tools.tsx` | the tools of each workspace               |
+| `src/components/`          | one file per tool or panel                          |
 | `e2e/`                     | Playwright tests and their photos                   |
 
 ## What is kept in the browser
@@ -73,7 +77,7 @@ The editor works without the two secrets. Only signing in needs them.
 | `fade-edits:<photo>`     | `localStorage` | an edit on its way to IndexedDB    |
 | `fade-folder`            | IndexedDB      | a handle on the last folder        |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
-| `fade-settings`          | `localStorage` | theme, and which sections are open |
+| `fade-settings`          | `localStorage` | theme, and which panels and sections are open |
 | `fade-keymaps`           | `localStorage` | keys that differ from the defaults |
 | `fade-presets`           | `localStorage` | your presets                       |
 | `fade-export`            | `localStorage` | the last export options            |
@@ -85,8 +89,10 @@ There is no screen to change keys yet: `fade-keymaps` is only read.
 ## Common changes
 
 - **A new effect:** write a plugin in `packages/images/src/engine/plugins`, and
-  add it to `builtinPlugins`. The worker draws it and the panel shows its
-  sliders, with nothing to add in Fade.
+  add it to `builtinPlugins`. The worker draws it and the Effects workspace
+  shows its sliders. For another workspace, name it in `workspaces.ts`.
+- **A new tool:** write a component, and add it to a list in
+  `workspace-tools.tsx`. It then shows on phones and in wide windows.
 - **A new edit:** add a pure function to `edits.ts` and a command to
   `edit-commands.ts`, with what it is refused for. Dispatch it from a component.
 - **A new camera:** add its color matrix to `camera-color.ts` in
