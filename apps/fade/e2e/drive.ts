@@ -31,19 +31,42 @@ export class FakeDrive {
 
   /** The paths of all files, with what is in them. */
   get files(): ReadonlyMap<string, Buffer> {
-    const pathOf = ({ folder, name }: Node): string => {
-      const parent = this.#nodes.get(folder);
-      return parent ? `${pathOf(parent)}/${name}` : name;
-    };
     return new Map(
       [...this.#nodes.values()].flatMap((node) =>
-        node.bytes ? [[pathOf(node), node.bytes] as const] : [],
+        node.bytes ? [[this.#pathOf(node), node.bytes] as const] : [],
       ),
     );
   }
 
+  /** How often each file was downloaded, by its path. */
+  readonly downloads = new Map<string, number>();
+
+  /** Puts a file there, as another device would, with the folders it is in. */
+  put(path: string, bytes: Buffer) {
+    const names = path.split("/");
+    const name = names.pop()!;
+    let folder = "root";
+    for (const parent of names) {
+      const found = [...this.#nodes].find(
+        ([, node]) => node.folder === folder && node.name === parent,
+      );
+      const id = found?.[0] ?? this.#next();
+      this.#nodes.set(id, { folder, name: parent, revision: "" });
+      folder = id;
+    }
+    this.#nodes.set(this.#next(), {
+      ...{ folder, name, bytes },
+      revision: this.#next(),
+    });
+  }
+
   async serve(context: BrowserContext) {
     await context.route(`${Site}/api/drive/**`, (route) => this.#answer(route));
+  }
+
+  #pathOf({ folder, name }: Node): string {
+    const parent = this.#nodes.get(folder);
+    return parent ? `${this.#pathOf(parent)}/${name}` : name;
   }
 
   #next = () => `n${++this.#count}`;
@@ -105,6 +128,10 @@ export class FakeDrive {
       case "GET entries": {
         const node = this.#nodes.get(id);
         if (!node) return fail(404, "NotFound", { id });
+        if (more === "content") {
+          const path = this.#pathOf(node);
+          this.downloads.set(path, (this.downloads.get(path) ?? 0) + 1);
+        }
         return more === "content"
           ? route.fulfill({
               headers,

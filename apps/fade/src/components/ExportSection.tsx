@@ -11,6 +11,7 @@ import { fitSize } from "@shikanime-studio/images";
 import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { editedSizeAtom } from "../lib/crop-atoms";
+import { exportToDriveAtom, isDriveConnectedAtom } from "../lib/drive-atoms";
 import { exportAtom, exportOptionsAtom } from "../lib/export-atoms";
 import { Slider } from "./Slider";
 
@@ -32,6 +33,8 @@ const Sizes = [
 export function ExportSection() {
   const [options, setOptions] = useAtom(exportOptionsAtom);
   const [result, run] = useAtom(exportAtom);
+  const isDriveConnected = useAtomValue(isDriveConnectedAtom);
+  const [sent, send] = useAtom(exportToDriveAtom);
   const size = useAtomValue(editedSizeAtom);
   const { type, quality, longEdge } = options;
   const final = size && fitSize(size.width, size.height, longEdge ?? Infinity);
@@ -71,9 +74,7 @@ export function ExportSection() {
         }
       />
       {final && (
-        <Text type="label">
-          {`${final.width} × ${final.height} pixels`}
-        </Text>
+        <Text type="label">{`${final.width} × ${final.height} pixels`}</Text>
       )}
       <Button
         variant="primary"
@@ -82,12 +83,41 @@ export function ExportSection() {
         isDisabled={!final}
         onClick={() => run(options)}
       />
+      {isDriveConnected && (
+        <Button
+          variant="secondary"
+          label="Save to drive"
+          isLoading={sent.waiting}
+          isDisabled={!final}
+          onClick={() => send(options)}
+        />
+      )}
       <div role="status" aria-label="Export result">
         <ExportStatus />
       </div>
+      {isDriveConnected && (
+        <div role="status" aria-label="Drive result">
+          <DriveStatus />
+        </div>
+      )}
     </div>
   );
 }
+
+/** What to tell someone when there is no file, by what went wrong. */
+const Failures: Readonly<Record<string, string>> = {
+  OutOfGpuMemory:
+    "This size does not fit in the memory of your GPU. Try a smaller one.",
+  ExportFailed: "The file could not be written.",
+  Denied: "You are signed out of Transfert, or have no drive.",
+  Full: "There is no room left in the drive.",
+  Unavailable: "The drive did not answer. Try again.",
+};
+
+const failureText = (cause: Cause.Cause<unknown>) => {
+  const { _tag = "" } = Cause.squash(cause) as { readonly _tag?: string };
+  return Failures[_tag] ?? "The photo could not be exported.";
+};
 
 function ExportStatus() {
   const result = useAtomValue(exportAtom);
@@ -95,17 +125,17 @@ function ExportStatus() {
   return AsyncResult.match(result, {
     onInitial: () => null,
     onSuccess: ({ value }) => value && <Text>{`Saved as ${value}`}</Text>,
-    onFailure: ({ cause }) => {
-      const error = Cause.squash(cause) as { readonly _tag?: string };
-      return (
-        <Text>
-          {error._tag === "OutOfGpuMemory"
-            ? "This size does not fit in the memory of your GPU. Try a smaller one."
-            : error._tag === "ExportFailed"
-              ? "The file could not be written."
-              : "The photo could not be exported."}
-        </Text>
-      );
-    },
+    onFailure: ({ cause }) => <Text>{failureText(cause)}</Text>,
+  });
+}
+
+function DriveStatus() {
+  const result = useAtomValue(exportToDriveAtom);
+  if (result.waiting) return null;
+  return AsyncResult.match(result, {
+    onInitial: () => null,
+    onSuccess: ({ value }) =>
+      value && <Text>{`Saved in the drive as ${value}, under Exports`}</Text>,
+    onFailure: ({ cause }) => <Text>{failureText(cause)}</Text>,
   });
 }

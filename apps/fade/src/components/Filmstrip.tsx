@@ -9,6 +9,7 @@ import { useElementSize } from "../hooks/useElementSize";
 import { useGallery } from "../hooks/useGallery";
 import { useIsSmall } from "../hooks/useIsPhone";
 import { chosenFilesAtom, pickAtom } from "../lib/copied-atoms";
+import { openPlaceAtom } from "../lib/ui-atoms";
 import { Thumbnail } from "./Thumbnail";
 
 /** From one photo to the next. The photo itself is 8 pixels less. */
@@ -109,11 +110,14 @@ function FilmstripContent({
   chosen,
   onPick,
 }: FilmstripContentProps) {
+  const isFar = useAtomValue(openPlaceAtom)?.vfs.abilities.isOffline === false;
   return (
     <>
       {files.map((fileItem, index) => {
         const mode = modes.get(index) ?? "hidden";
         const start = index * itemSize;
+        // What is hidden loads as well, which is a download for a drive.
+        if (mode === "hidden" && isFar) return null;
 
         return (
           <Activity mode={mode} key={fileItem.name}>
@@ -207,9 +211,7 @@ function FilmstripItemContent({
       <Thumbnail fileItem={fileItem} />
       <div
         className={`pointer-events-none absolute inset-0 ${
-          isSelected
-            ? ""
-            : "bg-linear-to-t from-black/30 to-transparent"
+          isSelected ? "" : "bg-linear-to-t from-black/30 to-transparent"
         }`}
       />
     </button>

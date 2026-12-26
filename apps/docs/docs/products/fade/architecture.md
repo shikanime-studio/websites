@@ -20,7 +20,7 @@ flowchart LR
     CODEC[Codec: JPEG, TIFF, RAF]
     ENGINE[Render engine: TypeGPU]
   end
-  PLACE[(Folder, or copies in the browser)]
+  PLACE[(Folder, copies in the browser, or drive)]
   IDB[(IndexedDB)]
   UI -->|action| ATOMS --> EDITS
   EDITS -->|versions| IDB
@@ -170,8 +170,11 @@ and picture in a cookie that the Worker signs.
   connects: it gets previews, and its maker sees them.
 - **Fade does not know where a photo is.** It reads a `Place` through the `Vfs`
   service of `packages/vfs`: a folder that the user picked, or the browser's own
-  storage where folders can't be opened. Another place, such as a drive, is
-  another `Vfs`.
+  storage where folders can't be opened, or a folder of the drive. Another place
+  is another `Vfs`.
+- **Photos of the drive are copied to the browser's storage.** The thumbnail, the
+  camera data and the photo all read the same file, which is downloaded once. A
+  copy is named after its content, so it is never out of date.
 - **Only copies can be removed.** Fade deletes nothing in a folder that the user
   picked.
 - **The original is not changed.** A browser can't change part of a file that
