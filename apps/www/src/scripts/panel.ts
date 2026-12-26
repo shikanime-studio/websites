@@ -1,4 +1,4 @@
-import { counter, slideAfterKey, slides } from "../data/slides";
+import { slideAfterKey, slides } from "../data/slides";
 
 function find<T extends HTMLElement>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -20,7 +20,6 @@ let current = 0;
 
 function show(index: number) {
   current = index;
-  find("[data-counter]").textContent = counter(index);
   find("[data-label]").textContent = slides[index]?.label ?? "";
   find("[data-progress]").style.width =
     `${((index + 1) / slides.length) * 100}%`;

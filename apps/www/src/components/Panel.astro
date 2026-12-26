@@ -1,5 +1,5 @@
 ---
-import { counter, slides } from '../data/slides'
+import { slides } from '../data/slides'
 ---
 
 <div class="studio-blueprint panel__grid" aria-hidden="true"></div>
@@ -10,7 +10,7 @@ import { counter, slides } from '../data/slides'
     <span>Shikanime <span class="studio-brand__studio">// Studio</span></span>
   </a>
   <p class="studio-label panel__place" aria-hidden="true">
-    <span data-counter>{counter(0)}</span> — <span data-label>{slides[0].label}</span>
+    <span data-label>{slides[0].label}</span>
   </p>
   <div class="panel__keys">
     <button type="button" class="studio-key panel__key" aria-pressed="false" data-toggle-dark>
@@ -24,7 +24,6 @@ import { counter, slides } from '../data/slides'
     slides.map(({ id, label }, at) => (
       <a href={`#${id}`} aria-label={label} aria-current={at === 0 ? 'true' : undefined} data-rail>
         <span class="rail__label">{label}</span>
-        <span>{String(at + 1).padStart(2, '0')}</span>
         <span class="rail__bar" />
       </a>
     ))

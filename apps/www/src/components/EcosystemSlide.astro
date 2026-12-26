@@ -5,13 +5,12 @@ import Slide from './Slide.astro'
 ---
 
 <Slide id="ecosystem">
-  <Kicker slide="ecosystem">What we make</Kicker>
+  <Kicker>What we make</Kicker>
   <h2 id="ecosystem-title" class="studio-title">Studio ecosystem</h2>
   <div class="index" data-index>
     <table>
       <thead>
         <tr class="studio-label">
-          <th scope="col">No.</th>
           <th scope="col">App</th>
           <th scope="col" class="index__kind">For</th>
           <th scope="col"><span class="sr-only">Address</span></th>
@@ -21,13 +20,12 @@ import Slide from './Slide.astro'
         {
           products.map(({ id, name, purpose, href }, at) => (
             <tr>
-              <td class="index__id">{id}</td>
               <td>
                 <button type="button" class="index__name" aria-pressed={at === 0 ? 'true' : 'false'} data-product={id}>
                   {name}
                 </button>
               </td>
-              <td class="index__id index__kind">{purpose}</td>
+              <td class="index__meta index__kind">{purpose}</td>
               <td class="index__open">
                 <a href={href} aria-label={`Open ${name}`}>
                   Open <span aria-hidden="true">↗</span>
@@ -42,10 +40,7 @@ import Slide from './Slide.astro'
       {
         products.map(({ id, name, purpose, description, audience, href }, at) => (
           <div class="index__readout" data-readout={id} hidden={at !== 0}>
-            <p class="studio-label studio-cell__head">
-              <span>{purpose}</span>
-              <span class="index__number">{id}</span>
-            </p>
+            <p class="studio-label">{purpose}</p>
             <h3>{name}</h3>
             <p class="index__text">{description}</p>
             <dl class="studio-readout">
@@ -108,10 +103,10 @@ import Slide from './Slide.astro'
   }
 
   tbody tr:has([aria-pressed='true']) td:first-child {
-    color: var(--studio-signal-ink);
+    box-shadow: inset 2px 0 0 var(--studio-signal);
   }
 
-  .index__id,
+  .index__meta,
   .index__open {
     color: var(--studio-muted);
     font-family: var(--studio-font-mono);
@@ -148,11 +143,6 @@ import Slide from './Slide.astro'
     gap: 0.75rem;
     height: 100%;
     padding: 1.5rem;
-  }
-
-  .index__number {
-    color: var(--studio-signal-ink);
-    font-weight: 600;
   }
 
   .index__readout h3 {

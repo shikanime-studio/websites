@@ -49,11 +49,11 @@ test("a slide taller than the window scrolls before it gives way", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 600 });
   await page.goto("/#ecosystem");
-  const current = page.locator("[data-counter]");
-  await expect(current).toHaveText("04 / 05");
+  const current = page.locator("[data-label]");
+  await expect(current).toHaveText("Ecosystem");
 
   await page.keyboard.press("ArrowDown");
-  await expect(current).toHaveText("04 / 05");
+  await expect(current).toHaveText("Ecosystem");
 });
 
 test("the chosen panel colour is kept", async ({ page }) => {

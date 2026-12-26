@@ -12,12 +12,6 @@ export const slides = [
   { id: "contact", label: "Contact" },
 ] as const satisfies readonly Slide[];
 
-/** A slide's place, as the panel shows it: `02 / 05`. */
-export function counter(index: number, total: number = slides.length): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${pad(index + 1)} / ${pad(total)}`;
-}
-
 /** The slide a key leads to, or `undefined` when the key is not ours. */
 export function slideAfterKey(
   key: string,
