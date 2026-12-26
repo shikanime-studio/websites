@@ -90,7 +90,7 @@ const config: Config = {
     },
     prism: {
       theme: prismThemes.github,
-      darkTheme: prismThemes.github,
+      darkTheme: prismThemes.vsDark,
       additionalLanguages: ["nix", "yaml", "toml", "bash", "json", "diff"],
     },
   } satisfies Preset.ThemeConfig,

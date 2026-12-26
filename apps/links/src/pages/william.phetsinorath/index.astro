@@ -1,43 +1,18 @@
 ---
-import { Image } from 'astro:assets'
-import AvatarHappy from '../../assets/avatar-happy.webp'
-import Avatar from '../../assets/avatar.webp'
+import Profile from '../../components/Profile.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 
 export const prerender = true
 ---
 
 <BaseLayout title="William Phetsinorath" description="Senior Software Engineer – Data & AI">
-  <label class="swap">
-    <input type="checkbox" />
-    <div class="swap-on">
-      <Image
-        src={AvatarHappy}
-        alt="avatar happy"
-        width="150"
-        height="150"
-        class="rounded-full border-2 border-white"
-        quality="max"
-      />
-    </div>
-    <div class="swap-off">
-      <Image
-        src={Avatar}
-        alt="avatar"
-        width="150"
-        height="150"
-        class="rounded-full border-2 border-white"
-        quality="max"
-        loading="eager"
-      />
-    </div>
-  </label>
-  <div class="text-center">
-    <h2 class="font-mono text-2xl font-bold text-white">@william.phetsinorath</h2>
-    <p class="mt-2 font-mono text-white">There's nothing as beautiful as the unknown.</p>
-  </div>
-
-  <a href="https://www.linkedin.com/in/williamphetsinorath" class="btn btn-primary btn-circle w-full"> 💼 LinkedIn </a>
-  <a href="https://github.com/shikanime" class="btn btn-primary btn-circle w-full"> 💾 Github </a>
-  <a href="https://shikanime.medium.com" class="btn btn-primary btn-circle w-full"> 📖 Blog </a>
+  <Profile
+    handle="william.phetsinorath"
+    motto="There's nothing as beautiful as the unknown."
+    links={[
+      { name: 'LinkedIn', href: 'https://www.linkedin.com/in/williamphetsinorath' },
+      { name: 'GitHub', href: 'https://github.com/shikanime' },
+      { name: 'Blog', href: 'https://shikanime.medium.com' },
+    ]}
+  />
 </BaseLayout>

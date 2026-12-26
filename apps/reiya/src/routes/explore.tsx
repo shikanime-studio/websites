@@ -1,3 +1,4 @@
+import { Button } from "@astryxdesign/core/Button";
 import { PageShell } from "@shikanime-studio/design";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
@@ -104,9 +105,7 @@ function SearchResults({ query }: { query: string }) {
     <PageShell>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="font-display text-2xl font-extrabold sm:text-3xl">
-            Results for “{query}”
-          </h1>
+          <h1 className="studio-heading sm:text-3xl">Results for “{query}”</h1>
           <p className="text-secondary text-sm">
             {results.length === 0
               ? "Nothing matched."
@@ -144,22 +143,19 @@ function ExplorePage() {
       <div className="scrollbar-hide flex w-full gap-3 overflow-x-auto">
         {categories.map((cat) => (
           <div key={cat.id}>
-            <button
-              type="button"
-              className="border-border-strong bg-body hover:bg-surface flex items-center gap-2 border px-4 py-2 text-sm font-semibold whitespace-nowrap transition"
-            >
-              <span className="text-base leading-none">{cat.icon}</span>
-              {cat.name}
-            </button>
+            <Button
+              icon={
+                cat.icon ? (
+                  <span className="text-base leading-none">{cat.icon}</span>
+                ) : undefined
+              }
+              label={cat.name}
+              variant="secondary"
+            />
           </div>
         ))}
         <div>
-          <button
-            type="button"
-            className="border-border-strong bg-body hover:bg-surface flex items-center gap-2 border px-4 py-2 text-sm font-semibold whitespace-nowrap transition"
-          >
-            All categories &rarr;
-          </button>
+          <Button label="All categories →" variant="secondary" />
         </div>
       </div>
 

@@ -51,7 +51,6 @@ const STAGE_STYLES: Record<string, string> = {
 
 function SharedShootPage() {
   const recap = Route.useLoaderData();
-  const invitees = recap.invitees;
   const stages = progressStages({
     status: recap.status,
     shootingDate: recap.shootingDate,
@@ -72,10 +71,7 @@ function SharedShootPage() {
         location: recap.locationName || recap.locationQuery,
         shootingDate: recap.shootingDate,
         timeZone: recap.timezone,
-        invitees: invitees.map((invitee) => ({
-          name: invitee.name,
-          email: invitee.email,
-        })),
+        invitees: [],
         url: shareUrl,
       })
     : null;
@@ -344,7 +340,7 @@ function JoinControls({ recap }: { recap: SharedCommissionType }) {
   const session = useAtomValue(sessionAtom);
   const user = isInitial(session) || isFailure(session) ? null : session.value;
   const joined = user
-    ? recap.attendees.some((attendee) => attendee.email === user.email)
+    ? recap.attendees.some((attendee) => attendee.userId === user.id)
     : false;
   const [joining, setJoining] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -553,7 +549,7 @@ function LocationSharingCard({ recap }: { recap: SharedCommissionType }) {
       </div>
 
       {recap.attendees.some(
-        (attendee) => user && attendee.email === user.email,
+        (attendee) => user && attendee.userId === user.id,
       ) ? (
         <div className="mt-3 flex flex-col gap-2">
           <Button

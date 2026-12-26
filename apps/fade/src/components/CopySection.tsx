@@ -49,7 +49,6 @@ export function CopySection() {
       title="Copy to other photos"
       id="sidebarSectionCollapsedCopy"
       icon={ClipboardCopy}
-      className="mt-8"
     >
       <div className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-2">
@@ -77,7 +76,7 @@ export function CopySection() {
             onChange={(value) => setOptions({ ...options, [key]: value })}
           />
         ))}
-        <Text type="supporting" className="opacity-60">
+        <Text type="supporting">
           Hold Ctrl, Command or Shift in the filmstrip to choose several photos.
         </Text>
         <div role="status" aria-label="Paste result">

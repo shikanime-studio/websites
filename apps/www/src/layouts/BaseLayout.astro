@@ -1,5 +1,4 @@
 ---
-import '@fontsource-variable/inter'
 import '../assets/global.css'
 
 interface Props {
@@ -20,17 +19,23 @@ const {
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#f5712c" />
-    <meta name="msapplication-TileColor" content="#f5f5f5" />
-    <meta name="theme-color" content="#f5f5f5" />
+    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#ff4d00" />
+    <meta name="msapplication-TileColor" content="#141413" />
+    <meta name="theme-color" content="#f2f1ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)" />
     <meta name="viewport" content="width=device-width" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <script is:inline>
+      // Before the first paint, so that the chosen panel does not flash.
+      try {
+        const theme = localStorage.getItem('theme')
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
   </head>
   <body>
-    <div class="max-h-screen overflow-y-scroll scroll-smooth">
-      <slot />
-    </div>
+    <slot />
     <script>
       import mixpanel from 'mixpanel-browser'
 

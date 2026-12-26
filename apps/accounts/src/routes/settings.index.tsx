@@ -4,6 +4,7 @@ import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
+import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import {
@@ -14,6 +15,11 @@ import {
 } from "lucide-react";
 import { STUDIO_APPS } from "../lib/apps";
 import { sessionAtom } from "../lib/atoms";
+
+const styles = stylex.create({
+  clip: { overflow: "hidden" },
+  lead: { maxWidth: "36rem" },
+});
 
 export const Route = createFileRoute("/settings/")({
   component: AccountsCenterPage,
@@ -39,7 +45,7 @@ function DetailRow({ label, value, to, icon: Icon }: DetailRowProps) {
         <Text size="sm" weight="semibold">
           {label}
         </Text>
-        <Text size="sm" color="secondary" className="truncate">
+        <Text size="sm" color="secondary" maxLines={1}>
           {value}
         </Text>
       </span>
@@ -61,7 +67,7 @@ function Section({
 }) {
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-[15px] font-extrabold">{title}</h2>
+      <h2 className="studio-label">{title}</h2>
       {children}
     </section>
   );
@@ -75,27 +81,25 @@ function AccountsCenterPage() {
   return (
     <div className="flex flex-col gap-8 pb-16">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-[26px] leading-tight font-extrabold">
-          Profiles and personal details
-        </h1>
-        <Text size="sm" color="secondary" className="max-w-xl">
+        <h1 className="studio-heading">Profiles and personal details</h1>
+        <Text size="sm" color="secondary" xstyle={styles.lead}>
           Review the profiles and personal details you have added to this
           Accounts Center.
         </Text>
       </header>
 
       <Section title="Profiles">
-        <Card padding={0} className="overflow-hidden">
+        <Card padding={0} xstyle={styles.clip}>
           <Link
             to="/settings/profile"
             className="hover:bg-surface flex items-center gap-3 px-4 py-3.5 transition-colors"
           >
             <Avatar name={name} src={session?.user?.image ?? ""} size="md" />
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <Text size="sm" weight="semibold" className="truncate">
+              <Text size="sm" weight="semibold" maxLines={1}>
                 {name}
               </Text>
-              <Text size="sm" color="secondary" className="truncate">
+              <Text size="sm" color="secondary" maxLines={1}>
                 {email}
               </Text>
             </span>
@@ -116,7 +120,7 @@ function AccountsCenterPage() {
       </Section>
 
       <Section title="Personal details">
-        <Card padding={0} className="overflow-hidden">
+        <Card padding={0} xstyle={styles.clip}>
           <DetailRow
             label="Contact info"
             value={email || "Add your email"}
@@ -128,7 +132,7 @@ function AccountsCenterPage() {
       </Section>
 
       <Section title="Password and security">
-        <Card padding={0} className="overflow-hidden">
+        <Card padding={0} xstyle={styles.clip}>
           <DetailRow
             icon={ShieldCheck}
             label="Sign-in and security"
@@ -158,16 +162,16 @@ function AccountsCenterPage() {
             <a
               key={app.name}
               href={app.href}
-              className="border-border-strong hover:bg-surface focus-visible:ring-primary flex items-center gap-3 border p-3 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+              className="border-border hover:bg-surface focus-visible:ring-primary flex items-center gap-3 border p-3 transition-colors focus-visible:ring-2 focus-visible:outline-none"
             >
-              <span className="bg-accent-muted text-accent flex size-10 shrink-0 items-center justify-center text-sm font-black">
+              <span className="border-border text-primary border flex size-10 shrink-0 items-center justify-center text-sm font-semibold">
                 {app.name.slice(0, 1)}
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <Text size="sm" weight="semibold">
                   {app.name}
                 </Text>
-                <Text size="sm" color="secondary" className="truncate">
+                <Text size="sm" color="secondary" maxLines={1}>
                   {app.tagline}
                 </Text>
               </span>

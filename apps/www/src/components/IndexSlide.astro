@@ -1,0 +1,184 @@
+---
+import { products } from '../data/products'
+import Kicker from './Kicker.astro'
+import Slide from './Slide.astro'
+---
+
+<Slide id="index">
+  <Kicker slide="index">Index</Kicker>
+  <h2 id="index-title" class="studio-title">Studio ecosystem</h2>
+  <div class="index" data-index>
+    <table>
+      <thead>
+        <tr class="studio-label">
+          <th scope="col">Idx</th>
+          <th scope="col">Product</th>
+          <th scope="col" class="index__kind">Class</th>
+          <th scope="col"><span class="sr-only">Address</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          products.map(({ id, name, kind, href }, at) => (
+            <tr>
+              <td class="index__id">{id}</td>
+              <td>
+                <button type="button" class="index__name" aria-pressed={at === 0 ? 'true' : 'false'} data-product={id}>
+                  {name}
+                </button>
+              </td>
+              <td class="index__id index__kind">{kind}</td>
+              <td class="index__open">
+                <a href={href} aria-label={`Open ${name}`}>
+                  Open <span aria-hidden="true">↗</span>
+                </a>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <div class="index__readouts" aria-live="polite">
+      {
+        products.map(({ id, name, description, runsOn, href }, at) => (
+          <div class="index__readout" data-readout={id} hidden={at !== 0}>
+            <p class="studio-label studio-cell__head">
+              <span>Readout</span>
+              <span class="index__number">{id}</span>
+            </p>
+            <h3>{name}</h3>
+            <p class="index__text">{description}</p>
+            <dl class="studio-readout">
+              <div>
+                <dt>Runs on</dt>
+                <dd>{runsOn}</dd>
+              </div>
+              <div>
+                <dt>Address</dt>
+                <dd>{new URL(href).hostname}</dd>
+              </div>
+            </dl>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</Slide>
+
+<script>
+  import '../scripts/index-table'
+</script>
+
+<style>
+  .index {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  table {
+    width: 100%;
+    border: 1px solid var(--studio-hairline);
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  thead tr {
+    background: var(--studio-surface);
+  }
+
+  th,
+  td {
+    padding: 0.75rem 1rem;
+  }
+
+  th {
+    font-weight: 500;
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--studio-hairline);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  tbody tr:hover,
+  tbody tr:has([aria-pressed='true']) {
+    background: var(--studio-surface);
+  }
+
+  tbody tr:has([aria-pressed='true']) td:first-child {
+    color: var(--studio-signal-ink);
+  }
+
+  .index__id,
+  .index__open {
+    color: var(--studio-muted);
+    font-family: var(--studio-font-mono);
+    font-size: 0.75rem;
+  }
+
+  .index__kind {
+    display: none;
+  }
+
+  .index__name {
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  .index__open {
+    text-align: right;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .index__open a:hover {
+    color: var(--studio-ink);
+  }
+
+  .index__readouts {
+    border: 1px solid var(--studio-hairline);
+    background: var(--studio-surface);
+  }
+
+  .index__readout:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    height: 100%;
+    padding: 1.5rem;
+  }
+
+  .index__number {
+    color: var(--studio-signal-ink);
+    font-weight: 600;
+  }
+
+  .index__readout h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .index__text {
+    color: var(--studio-muted);
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  .index__readout dl {
+    margin-top: auto;
+  }
+
+  @media (min-width: 640px) {
+    .index__kind {
+      display: table-cell;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .index {
+      grid-template-columns: 2fr 1fr;
+    }
+  }
+</style>

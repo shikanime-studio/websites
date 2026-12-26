@@ -2,11 +2,18 @@ import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
+import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import * as stylex from "@stylexjs/stylex";
 import { GitFork, History } from "lucide-react";
 import { currentFork, history } from "../lib/edits";
 import { activeEditsAtom, editActionAtom } from "../lib/edits-atoms";
 import { CollapsibleSection } from "./CollapsibleSection";
+
+const styles = stylex.create({
+  time: { paddingInline: spacingVars["--spacing-3"] },
+  version: { justifyContent: "flex-start", minWidth: 0 },
+});
 
 const time = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium",
@@ -25,7 +32,6 @@ export function HistorySection() {
       title="History"
       id="sidebarSectionCollapsedHistory"
       icon={History}
-      className="mt-8"
     >
       <div className="flex flex-col gap-4">
         {edits.forks.length > 1 && (
@@ -50,7 +56,8 @@ export function HistorySection() {
             <li key={version.id} className="flex items-center gap-1">
               <div className="min-w-0 flex-1">
                 <Button
-                  className="w-full min-w-0 justify-start"
+                  width="100%"
+                  xstyle={styles.version}
                   label={version.label}
                   size="sm"
                   tooltip={
@@ -61,7 +68,7 @@ export function HistorySection() {
                     dispatch({ _tag: "restore", version: version.id })
                   }
                 />
-                <Text type="label" className="px-3 opacity-50">
+                <Text type="label" color="secondary" xstyle={styles.time}>
                   {time.format(version.createdAt)}
                 </Text>
               </div>

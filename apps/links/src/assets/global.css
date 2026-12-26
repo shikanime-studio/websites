@@ -1,27 +1,28 @@
+@layer theme, base, components, utilities;
+
 @import "tailwindcss";
+@import "@shikanime-studio/design/tokens.css";
+@import "@shikanime-studio/design/parts.css" layer(components);
 
-@theme {
-  --font-sans:
-    "Inter Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
-    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+:root {
+  color-scheme: light dark;
 }
 
-@plugin "daisyui" {
-  themes: void --default;
-}
+@layer base {
+  html {
+    background: var(--studio-canvas);
+    color: var(--studio-ink);
+    font-family: var(--studio-font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
 
-@plugin "daisyui/theme" {
-  name: "void";
-  default: true;
-  color-scheme: dark;
+  ::selection {
+    background: var(--studio-signal);
+    color: var(--studio-on-signal);
+  }
 
-  --color-base-100: #462a7d;
-  --color-neutral: #000509;
-  --color-primary: #f3ef00;
-  --color-secondary: #009af9;
-  --color-accent: #00977e;
-  --color-info: #00cbf8;
-  --color-success: #00a260;
-  --color-warning: #e59200;
-  --color-error: #ff4d5e;
+  :focus-visible {
+    outline: 2px solid var(--studio-signal-ink);
+    outline-offset: 2px;
+  }
 }

@@ -9,6 +9,7 @@ import { lookOf } from "../lib/edits";
 import { editActionAtom, selectedLayerAtom } from "../lib/edits-atoms";
 import { builtinPresets, presetsAtom } from "../lib/presets";
 import { CollapsibleSection } from "./CollapsibleSection";
+import { rowStyles } from "./row-styles";
 
 /** Looks to put on the selected overlay, in place of its settings. */
 export function PresetsSection() {
@@ -19,7 +20,7 @@ export function PresetsSection() {
 
   const button = (preset: Preset) => (
     <Button
-      className="min-w-0 flex-1 justify-start"
+      xstyle={rowStyles.name}
       label={preset.name}
       size="sm"
       variant="ghost"
@@ -34,7 +35,6 @@ export function PresetsSection() {
       title="Presets"
       id="sidebarSectionCollapsedPresets"
       icon={Bookmark}
-      className="mt-8"
     >
       <ul
         aria-label="Presets"

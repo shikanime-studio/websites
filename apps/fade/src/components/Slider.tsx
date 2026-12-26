@@ -1,5 +1,11 @@
 import { Slider as AstryxSlider } from "@astryxdesign/core/Slider";
 import { Text } from "@astryxdesign/core/Text";
+import { typographyVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+
+const styles = stylex.create({
+  value: { fontFamily: typographyVars["--font-family-code"] },
+});
 
 export function Slider({
   label,
@@ -28,10 +34,10 @@ export function Slider({
       }}
     >
       <div className="flex justify-between">
-        <Text type="label" className="opacity-70">
+        <Text type="label" color="secondary">
           {label}
         </Text>
-        <Text type="label" className="opacity-50 tabular-nums">
+        <Text type="label" color="secondary" hasTabularNumbers xstyle={styles.value}>
           {value.toFixed(2)}
         </Text>
       </div>

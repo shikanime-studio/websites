@@ -43,7 +43,7 @@ export function CurvePlot({
       viewBox="-4 -4 108 108"
       role="img"
       aria-label="Tone curve"
-      className="border-border w-full touch-none overflow-visible rounded-md border bg-black"
+      className="border-border w-full touch-none overflow-visible border bg-black"
     >
       <path
         d="M25,0V100M50,0V100M75,0V100M0,25H100M0,50H100M0,75H100M0,100L100,0"

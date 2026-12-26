@@ -21,14 +21,15 @@ export function MainViewer() {
 
   return (
     <div className="bg-body relative flex min-w-0 flex-1 items-center justify-center">
-      <IconButton
-        className="absolute left-4 z-10"
-        variant="ghost"
-        label="Previous file"
-        icon={<ChevronLeft className="h-8 w-8" />}
-        isDisabled={!canGoPrevious}
-        onClick={navigatePrevious}
-      />
+      <div className="absolute left-4 z-10">
+        <IconButton
+          variant="ghost"
+          label="Previous file"
+          icon={<ChevronLeft className="h-8 w-8" />}
+          isDisabled={!canGoPrevious}
+          onClick={navigatePrevious}
+        />
+      </div>
 
       <div className="flex h-full min-w-0 flex-1 items-center justify-center p-6">
         <Suspense fallback={<Spinner size="lg" />}>
@@ -36,14 +37,15 @@ export function MainViewer() {
         </Suspense>
       </div>
 
-      <IconButton
-        className="absolute right-4 z-10"
-        variant="ghost"
-        label="Next file"
-        icon={<ChevronRight className="h-8 w-8" />}
-        isDisabled={!canGoNext}
-        onClick={navigateNext}
-      />
+      <div className="absolute right-4 z-10">
+        <IconButton
+          variant="ghost"
+          label="Next file"
+          icon={<ChevronRight className="h-8 w-8" />}
+          isDisabled={!canGoNext}
+          onClick={navigateNext}
+        />
+      </div>
     </div>
   );
 }

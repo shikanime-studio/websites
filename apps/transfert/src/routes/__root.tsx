@@ -1,8 +1,11 @@
-import { Heading } from "@astryxdesign/core/Heading";
 import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
 import { ToastViewport } from "@astryxdesign/core/Toast";
 import { RegistryProvider } from "@effect/atom-react";
-import { StudioFooter, StudioMark } from "@shikanime-studio/design";
+import {
+  StudioFooter,
+  StudioHeader,
+  StudioMark,
+} from "@shikanime-studio/design";
 import { studioTheme } from "@shikanime-studio/design/theme";
 import {
   createRootRoute,
@@ -11,6 +14,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
+import { NotFound } from "../components/NotFound";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -22,29 +26,29 @@ export const Route = createRootRoute({
         name: "description",
         content: "Send files that expire. No accounts.",
       },
-      { name: "theme-color", content: "#f5f5f5" },
+      {
+        name: "theme-color",
+        content: "#f2f1ec",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        name: "theme-color",
+        content: "#141413",
+        media: "(prefers-color-scheme: dark)",
+      },
     ],
-    links: [{ rel: "stylesheet", href: appCss }],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      // In dev, StyleX serves its rules from here instead of from app.css.
+      ...(import.meta.env.DEV
+        ? [{ rel: "stylesheet", href: "/virtual:stylex.css" }]
+        : []),
+    ],
   }),
   component: RootComponent,
   notFoundComponent: NotFound,
   shellComponent: RootDocument,
 });
-
-function NotFound() {
-  return (
-    <div className="mx-auto flex w-full max-w-md flex-col px-4 py-24">
-      <div className="flex flex-col items-center gap-4 text-center">
-        <span className="bg-accent-bg/10 text-accent flex size-12 items-center justify-center rounded-full text-sm font-black">
-          ?
-        </span>
-        <Heading level={1} type="display-3" className="font-display">
-          This page doesn't exist
-        </Heading>
-      </div>
-    </div>
-  );
-}
 
 function RootComponent() {
   return (
@@ -52,7 +56,8 @@ function RootComponent() {
       <AstryxTheme theme={studioTheme} mode="system">
         <ToastViewport position="bottomEnd" maxVisible={4} />
         <div className="flex min-h-screen flex-col">
-          <main className="grow">
+          <StudioHeader brand={{ name: "Transfert", href: "/" }} />
+          <main className="studio-blueprint flex grow flex-col justify-center">
             <Outlet />
           </main>
           <StudioFooter

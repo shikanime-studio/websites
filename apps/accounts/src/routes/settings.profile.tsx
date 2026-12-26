@@ -6,12 +6,17 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtomValue } from "@effect/atom-react";
+import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { ArrowLeft, Mail } from "lucide-react";
 import { useState } from "react";
 import { sessionAtom } from "../lib/atoms";
 import { authClient } from "../lib/auth-client";
+
+const styles = stylex.create({
+  clip: { overflow: "hidden" },
+});
 
 export const Route = createFileRoute("/settings/profile")({
   component: ProfileSettingsPage,
@@ -49,16 +54,14 @@ function ProfileSettingsPage() {
           Accounts Center
         </Link>
         <div className="flex flex-col gap-2">
-          <h1 className="font-display text-[26px] leading-tight font-extrabold">
-            Personal details
-          </h1>
+          <h1 className="studio-heading">Personal details</h1>
           <Text size="sm" color="secondary">
             This is how you appear across Shikanime Studio applications.
           </Text>
         </div>
       </div>
 
-      <Card padding={0} className="overflow-hidden">
+      <Card padding={0} xstyle={styles.clip}>
         <div className="flex items-center gap-4 px-5 py-5">
           <Avatar
             name={session?.user?.name ?? session?.user?.email ?? "User"}
@@ -120,9 +123,9 @@ function ProfileSettingsPage() {
         </div>
       </Card>
 
-      <Card padding={0} className="overflow-hidden">
+      <Card padding={0} xstyle={styles.clip}>
         <div className="flex items-start gap-4 px-5 py-4">
-          <span className="bg-accent-muted text-accent mt-0.5 flex size-9 shrink-0 items-center justify-center">
+          <span className="border-border text-primary border mt-0.5 flex size-9 shrink-0 items-center justify-center">
             <Mail size={16} aria-hidden />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">

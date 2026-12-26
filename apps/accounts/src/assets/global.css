@@ -1,9 +1,7 @@
 @import "@shikanime-studio/design/styles.css";
 
-/* The current page in the Accounts Center: orange, like what can be pressed. */
+/* The current page in the Accounts Center has its light on. */
 .nav-current {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  outline: 3px solid var(--color-border-emphasized);
-  outline-offset: -3px;
+  background: var(--color-background-muted);
+  box-shadow: inset 2px 0 0 var(--color-accent);
 }

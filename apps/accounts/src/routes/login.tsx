@@ -28,7 +28,7 @@ function LoginPage() {
         <div className="flex flex-col items-center gap-6 text-center">
           <StudioMark size={56} />
           <div className="flex flex-col gap-2">
-            <Heading level={1} type="display-3" className="font-display">
+            <Heading level={1} type="display-3">
               Welcome back
             </Heading>
             <Text color="secondary">
@@ -53,7 +53,7 @@ function SignedInNotice() {
       <Card padding={6}>
         <div className="flex flex-col items-center gap-4 text-center">
           <StudioMark size={48} />
-          <Heading level={1} type="display-3" className="font-display">
+          <Heading level={1} type="display-3">
             You're signed in
           </Heading>
           <Text color="secondary">

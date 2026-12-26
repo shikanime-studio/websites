@@ -63,6 +63,12 @@ export const Attendee = Schema.Struct({
   name: Schema.String,
   email: Schema.String,
 });
+/** Someone on the crew, for whoever has the link: no address. */
+export const SharedAttendee = Schema.Struct({
+  id: Schema.Number,
+  userId: Schema.String,
+  name: Schema.String,
+});
 export const CharacterRef = Schema.Struct({
   id: Schema.Number,
   name: Schema.String,
@@ -116,8 +122,7 @@ export const SharedCommission = Schema.Struct({
   locationLat: Schema.NullOr(Schema.Number),
   locationLng: Schema.NullOr(Schema.Number),
   shareToken: Schema.String,
-  invitees: Schema.Array(Invitee),
-  attendees: Schema.Array(Attendee),
+  attendees: Schema.Array(SharedAttendee),
   characters: Schema.Array(CharacterRef),
   cast: Schema.Array(CastMember),
   photographerName: Schema.String,

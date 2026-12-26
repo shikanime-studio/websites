@@ -57,51 +57,55 @@ function UserPage() {
   return (
     <PageShell className="max-w-2xl">
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-2xl font-extrabold">Your account</h1>
+        <h1 className="studio-heading">Your account</h1>
         <p className="text-secondary text-sm">
           Reiya reads your identity from the Shikanime Studio Accounts Center.
         </p>
       </div>
 
       {user ? (
-        <Card className="flex flex-col gap-6">
-          <div className="flex items-center gap-4">
-            <Avatar name={user.name} size="lg" src={user.image ?? ""} />
-            <div className="flex min-w-0 flex-col">
-              <span className="truncate text-lg font-extrabold">
-                {user.name}
-              </span>
-              <span className="text-secondary truncate text-sm">
-                {user.email}
-              </span>
+        <Card>
+          <div className="flex flex-col gap-6">
+            <div className="flex items-center gap-4">
+              <Avatar name={user.name} size="lg" src={user.image ?? ""} />
+              <div className="flex min-w-0 flex-col">
+                <span className="truncate text-lg font-semibold">
+                  {user.name}
+                </span>
+                <span className="text-secondary truncate text-sm">
+                  {user.email}
+                </span>
+              </div>
             </div>
-          </div>
 
-          <div className="border-border flex flex-col gap-3 border-t pt-5">
-            <Button
-              href={`${ACCOUNTS_SITE}/settings/profile`}
-              icon={<SquareArrowOutUpRight className="size-4" />}
-              label="Manage profile and security"
-              variant="secondary"
-            />
-            <Button
-              label="Sign out of Reiya"
-              onClick={signOut}
-              variant="ghost"
-            />
-            <p className="text-secondary text-xs">
-              Signing out here ends the Reiya session only. Your Accounts Center
-              session stays alive for the other studio apps.
-            </p>
+            <div className="border-border flex flex-col gap-3 border-t pt-5">
+              <Button
+                href={`${ACCOUNTS_SITE}/settings/profile`}
+                icon={<SquareArrowOutUpRight className="size-4" />}
+                label="Manage profile and security"
+                variant="secondary"
+              />
+              <Button
+                label="Sign out of Reiya"
+                onClick={signOut}
+                variant="ghost"
+              />
+              <p className="text-secondary text-xs">
+                Signing out here ends the Reiya session only. Your Accounts Center
+                session stays alive for the other studio apps.
+              </p>
+            </div>
           </div>
         </Card>
       ) : (
-        <Card className="flex flex-col items-start gap-4">
-          <p className="text-secondary text-sm">
-            You are not signed in. Sign in with your studio account to follow
-            artists and keep your lists in sync.
-          </p>
-          <Button href="/" label="Back to the gallery" variant="secondary" />
+        <Card>
+          <div className="flex flex-col items-start gap-4">
+            <p className="text-secondary text-sm">
+              You are not signed in. Sign in with your studio account to follow
+              artists and keep your lists in sync.
+            </p>
+            <Button href="/" label="Back to the gallery" variant="secondary" />
+          </div>
         </Card>
       )}
 

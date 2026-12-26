@@ -1,9 +1,22 @@
 import type { Card as CardData, CardList } from "../rpc/contract";
 import { Carousel } from "@astryxdesign/core/Carousel";
+import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
 import { Image } from "@unpic/react";
 import { ArrowRight } from "lucide-react";
 import { Card, CardBookmark, CardCarousel, CardInfo, CardStatus } from "./Card";
 import { EmptyState } from "./EmptyState";
+
+const styles = stylex.create({
+  // Runs to the edges of a phone's screen.
+  items: {
+    marginInline: {
+      "default": `calc(-1 * ${spacingVars["--spacing-4"]})`,
+      "@media (min-width: 40rem)": "0",
+    },
+    width: "100%",
+  },
+});
 
 interface FeaturedCarouselItemProps {
   item: CardData;
@@ -56,11 +69,11 @@ export function Featured({
     <div className={`flex w-full flex-col gap-6 ${className}`}>
       {(title ?? viewAllLink) && (
         <div className="flex items-center justify-between px-1">
-          {title && <h2 className="text-xl font-extrabold ">{title}</h2>}
+          {title && <h2 className="studio-heading text-xl">{title}</h2>}
           {viewAllLink && (
             <a
               href={viewAllLink}
-              className="flex items-center gap-1 text-sm font-bold text-primary transition-colors hover:text-secondary"
+              className="flex items-center gap-1 text-sm font-semibold text-primary transition-colors hover:text-secondary"
             >
               View all
               <ArrowRight className="h-3 w-3" />
@@ -73,7 +86,7 @@ export function Featured({
         <Carousel
           hasButtons={false}
           hasEdgeFade={false}
-          className="-mx-4 w-full sm:mx-0"
+          xstyle={styles.items}
         >
           {items.map((item) => (
             <FeaturedCarouselItem key={item.id} item={item} />

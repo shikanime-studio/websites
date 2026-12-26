@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import type { CardList } from "../rpc/contract";
+import { Button } from "@astryxdesign/core/Button";
 import { Carousel } from "@astryxdesign/core/Carousel";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { RegistryProvider } from "@effect/atom-react";
+import * as stylex from "@stylexjs/stylex";
 import { Image } from "@unpic/react";
 
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
@@ -19,7 +21,11 @@ import { EmptyState } from "./EmptyState";
 import { Featured } from "./Featured";
 import { FilterBar, FilterButton } from "./FilterBar";
 import { Gallery, ShowcaseGalleryContent } from "./Gallery";
-import { Tab, TabContent, TabList } from "./TabList";
+import { Tabs } from "./Tabs";
+
+const styles = stylex.create({
+  regions: { width: "100%" },
+});
 
 interface ExploreSectionProps {
   className?: string;
@@ -33,7 +39,7 @@ interface ExploreSectionHeadProps {
 
 export function ExploreSectionTitle({ children }: { children: ReactNode }) {
   return (
-    <h2 className="flex items-center gap-2 text-xl font-extrabold ">
+    <h2 className="flex items-center gap-2 studio-heading text-xl">
       {children}
     </h2>
   );
@@ -49,7 +55,7 @@ export function ExploreSectionExpend({
   return (
     <a
       href={href}
-      className="flex items-center gap-1 text-sm font-bold text-primary transition-colors hover:text-secondary"
+      className="flex items-center gap-1 text-sm font-semibold text-primary transition-colors hover:text-secondary"
     >
       {children}
       <ArrowRight className="h-3 w-3" />
@@ -85,11 +91,7 @@ function ExploreFeaturedContent() {
     <>
       <Activity mode={isInitial(result) ? "visible" : "hidden"}>
         <div className="flex justify-center py-12">
-          <span
-            className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-accent"
-            role="status"
-            aria-label="Loading"
-          />
+          <Spinner aria-label="Loading" size="lg" />
         </div>
       </Activity>
       <Activity mode={isInitial(result) ? "hidden" : "visible"}>
@@ -118,11 +120,7 @@ function ExploreArtistsContent() {
     <>
       <Activity mode={isInitial(result) ? "visible" : "hidden"}>
         <div className="flex justify-center py-12">
-          <span
-            className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-accent"
-            role="status"
-            aria-label="Loading"
-          />
+          <Spinner aria-label="Loading" size="lg" />
         </div>
       </Activity>
       <Activity mode={isInitial(result) ? "hidden" : "visible"}>
@@ -151,11 +149,7 @@ function ExploreCharactersContent() {
     <>
       <Activity mode={isInitial(result) ? "visible" : "hidden"}>
         <div className="flex justify-center py-12">
-          <span
-            className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-accent"
-            role="status"
-            aria-label="Loading"
-          />
+          <Spinner aria-label="Loading" size="lg" />
         </div>
       </Activity>
       <Activity mode={isInitial(result) ? "hidden" : "visible"}>
@@ -186,10 +180,7 @@ function ExploreConventionsContent() {
   return (
     <ExploreSection>
       <ExploreSectionHead>
-        <ExploreSectionTitle>
-          <span className="text-accent font-bold">NEXT</span> Upcoming
-          Conventions
-        </ExploreSectionTitle>
+        <ExploreSectionTitle>Upcoming Conventions</ExploreSectionTitle>
         <ExploreSectionExpend href="/explore?type=events">
           View all events
         </ExploreSectionExpend>
@@ -198,17 +189,11 @@ function ExploreConventionsContent() {
         hasButtons={false}
         hasEdgeFade={false}
         aria-label="Upcoming conventions"
-        className="w-full"
+        xstyle={styles.regions}
       >
         {["USA", "Europe", "Japan", "Asia", "Online", "Popup Shops"].map(
           (cat) => (
-            <button
-              type="button"
-              key={cat}
-              className="border-border bg-surface text-primary hover:bg-body border px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors"
-            >
-              {cat}
-            </button>
+            <Button key={cat} label={cat} size="sm" variant="secondary" />
           ),
         )}
       </Carousel>
@@ -251,10 +236,10 @@ function ExploreConventionsContent() {
                       {event.price}
                     </span>
                   </div>
-                  <h4 className="truncate text-sm font-bold text-primary">
+                  <h4 className="truncate text-sm font-semibold text-primary">
                     {event.title}
                   </h4>
-                  <div className="text-xs font-bold text-primary">
+                  <div className="text-xs font-semibold text-primary">
                     {event.artist.name}
                   </div>
                 </a>
@@ -292,26 +277,13 @@ function ExploreShowcaseContent() {
   ];
 
   return (
-    <TabList defaultTab="Merch Findings">
-      {(tab) => (
-        <>
-          <Tab
-            active={tab.value === "Featured Artists & Circles"}
-            name="showcase_tabs"
-            onSelect={tab.select}
-            value="Featured Artists & Circles"
-          >
-            Featured Artists & Circles
-          </Tab>
-          <Tab
-            active={tab.value === "Merch Findings"}
-            name="showcase_tabs"
-            onSelect={tab.select}
-            value="Merch Findings"
-          >
-            Merch Findings
-          </Tab>
-          <TabContent active={tab.value === "Merch Findings"}>
+    <Tabs
+      defaultTab="Merch Findings"
+      tabs={[
+        { label: "Featured Artists & Circles", content: null },
+        {
+          label: "Merch Findings",
+          content: (
             <div className="flex flex-col gap-6">
               <FilterBar>
                 <FilterButton label="Category" hasDropdown />
@@ -328,10 +300,10 @@ function ExploreShowcaseContent() {
                 <ShowcaseGalleryContent atom={showcasesAtom} />
               </Gallery>
             </div>
-          </TabContent>
-        </>
-      )}
-    </TabList>
+          ),
+        },
+      ]}
+    />
   );
 }
 

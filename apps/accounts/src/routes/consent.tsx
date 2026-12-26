@@ -4,8 +4,10 @@ import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
+import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomValue } from "@effect/atom-react";
+import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
 import { Cause, Effect, Exit } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";
@@ -13,6 +15,10 @@ import { AppWindow, Check } from "lucide-react";
 import { useState } from "react";
 import { sessionAtom } from "../lib/atoms";
 import { describeScope } from "../lib/scopes";
+
+const styles = stylex.create({
+  footnote: { marginBlockStart: spacingVars["--spacing-6"] },
+});
 
 const LEADING_QUESTION = /^\?/;
 
@@ -151,7 +157,7 @@ function ConsentPage() {
             <Heading level={1} type="display-3">
               Allow access?
             </Heading>
-            <Text color="secondary" className="text-balance">
+            <Text color="secondary" textWrap="balance">
               <span className="text-primary font-semibold">
                 {clientId ?? "An application"}
               </span>{" "}
@@ -196,7 +202,7 @@ function ConsentPage() {
           </div>
         </div>
       </Card>
-      <Text size="sm" color="secondary" className="mt-6 text-center">
+      <Text size="sm" color="secondary" justify="center" xstyle={styles.footnote}>
         You can remove access anytime in{" "}
         <Link
           to="/settings/security"

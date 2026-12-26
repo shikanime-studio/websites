@@ -3,9 +3,9 @@ import { Avatar } from "@astryxdesign/core/Avatar";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
-import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { StudioHero, StudioMark } from "@shikanime-studio/design";
+import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createServerOnlyFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
@@ -18,6 +18,12 @@ import {
 } from "lucide-react";
 import { STUDIO_APPS } from "../lib/apps";
 import { callRpc } from "../rpc/client";
+
+const styles = stylex.create({
+  clip: { overflow: "hidden" },
+  grow: { flex: "1" },
+  lead: { maxWidth: "32rem" },
+});
 
 const requestHeaders = createServerOnlyFn(() => getRequest().headers);
 
@@ -59,9 +65,9 @@ const PREVIEW_ROWS = [
 
 function AccountPreview() {
   return (
-    <Card padding={0} className="w-full overflow-hidden">
+    <Card padding={0} width="100%" xstyle={styles.clip}>
       <div className="grid sm:grid-cols-[150px_minmax(0,1fr)]">
-        <div className="hidden flex-col gap-1 border-r p-4 sm:flex">
+        <div className="border-border hidden flex-col gap-1 border-r p-4 sm:flex">
           <div className="mb-3 flex items-center gap-2">
             <StudioMark size={24} />
             <Text size="sm" weight="semibold">
@@ -85,7 +91,7 @@ function AccountPreview() {
               <Text size="sm" weight="semibold">
                 Shikanime Deva
               </Text>
-              <Text size="sm" color="secondary" className="truncate">
+              <Text size="sm" color="secondary" maxLines={1}>
                 william@shikanime.studio
               </Text>
             </div>
@@ -97,7 +103,7 @@ function AccountPreview() {
                 key={row}
                 className="border-border flex items-center gap-3 border-b px-4 py-2.5 last:border-b-0"
               >
-                <Text size="sm" className="flex-1">
+                <Text size="sm" xstyle={styles.grow}>
                   {row}
                 </Text>
                 <ChevronRight
@@ -118,14 +124,10 @@ function HomePage() {
   return (
     <div className="pb-20">
       <StudioHero>
-        <Heading
-          level={1}
-          type="display-1"
-          className="font-display max-w-2xl text-balance"
-        >
+        <h1 className="studio-display">
           One account, every Shikanime Studio app.
-        </Heading>
-        <Text size="lg" className="max-w-lg text-balance">
+        </h1>
+        <Text size="lg" textWrap="balance" xstyle={styles.lead}>
           Sign in once and every application knows who you are. Your details,
           your connected apps, and your security live in one place.
         </Text>
@@ -145,7 +147,7 @@ function HomePage() {
         <ul className="flex flex-col gap-5">
           {FEATURES.map((feature) => (
             <li key={feature.title} className="flex items-start gap-3.5">
-              <span className="bg-accent-muted text-accent flex size-9 shrink-0 items-center justify-center">
+              <span className="border-border text-primary border flex size-9 shrink-0 items-center justify-center">
                 <feature.icon size={17} aria-hidden />
               </span>
               <div className="flex flex-col gap-1">
@@ -160,24 +162,22 @@ function HomePage() {
       </div>
 
       <section className="studio-shell">
-        <h2 className="pb-3 text-[15px] font-extrabold">
-          More from Shikanime Studio
-        </h2>
+        <h2 className="pb-3 studio-label">More from Shikanime Studio</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {STUDIO_APPS.map((app) => (
             <a
               key={app.name}
               href={app.href}
-              className="border-border-strong hover:bg-surface focus-visible:ring-primary flex items-center gap-3 border p-3 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+              className="border-border hover:bg-surface focus-visible:ring-primary flex items-center gap-3 border p-3 transition-colors focus-visible:ring-2 focus-visible:outline-none"
             >
-              <span className="bg-accent-muted text-accent flex size-10 shrink-0 items-center justify-center text-sm font-black">
+              <span className="border-border text-primary border flex size-10 shrink-0 items-center justify-center text-sm font-semibold">
                 {app.name.slice(0, 1)}
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <Text size="sm" weight="semibold">
                   {app.name}
                 </Text>
-                <Text size="sm" color="secondary" className="truncate">
+                <Text size="sm" color="secondary" maxLines={1}>
                   {app.tagline}
                 </Text>
               </span>

@@ -1,5 +1,8 @@
 import type { Card as CardData } from "../rpc/contract";
 import { Button } from "@astryxdesign/core/Button";
+import { Dialog } from "@astryxdesign/core/Dialog";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import * as stylex from "@stylexjs/stylex";
 import { Image } from "@unpic/react";
 import {
   ArrowUp,
@@ -11,8 +14,11 @@ import {
   Share,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useRef, useState } from "react";
+
+const styles = stylex.create({
+  request: { flex: "1" },
+});
 
 interface CardModalProps {
   card: CardData;
@@ -24,19 +30,6 @@ const RE_WHITESPACE = /\s/g;
 export function CardModal({ card, onClose }: CardModalProps) {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const imageContainerRef = useRef<HTMLDivElement>(null);
-
-  // Handle ESC key to close modal
-  useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleEsc);
-    return () => {
-      window.removeEventListener("keydown", handleEsc);
-    };
-  }, [onClose]);
 
   const handleScroll = () => {
     if (imageContainerRef.current) {
@@ -54,30 +47,36 @@ export function CardModal({ card, onClose }: CardModalProps) {
     }
   };
 
-  return createPortal(
-    <dialog className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
-      <div className="bg-body border-border-strong flex max-h-[90vh] border w-11/12 max-w-6xl flex-col overflow-hidden p-0 md:flex-row">
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-4 left-4 z-20 bg-body/80 p-2 backdrop-blur transition-colors hover:bg-surface"
-        >
-          <X className="h-5 w-5" />
-        </button>
+  return (
+    <Dialog
+      aria-label={card.title}
+      isOpen
+      maxHeight="90vh"
+      onOpenChange={onClose}
+      padding={0}
+      width="min(72rem, 92vw)"
+    >
+      <div className="bg-body relative flex max-h-[90vh] flex-col overflow-hidden md:flex-row">
+        <div className="absolute top-4 left-4 z-20">
+          <IconButton
+            icon={<X className="h-5 w-5" />}
+            label="Close"
+            onClick={onClose}
+            variant="secondary"
+          />
+        </div>
 
         <div className="absolute top-4 right-4 z-20 flex gap-2 md:hidden">
-          <button
-            type="button"
-            className=" bg-body/80 p-2 backdrop-blur transition-colors hover:bg-surface"
-          >
-            <Bookmark className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            className=" bg-body/80 p-2 backdrop-blur transition-colors hover:bg-surface"
-          >
-            <Ellipsis className="h-4 w-4" />
-          </button>
+          <IconButton
+            icon={<Bookmark className="h-4 w-4" />}
+            label="Save"
+            variant="secondary"
+          />
+          <IconButton
+            icon={<Ellipsis className="h-4 w-4" />}
+            label="More"
+            variant="secondary"
+          />
         </div>
 
         <div
@@ -103,45 +102,45 @@ export function CardModal({ card, onClose }: CardModalProps) {
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={scrollToTop}
-            className={`hover:text-accent absolute right-6 bottom-6 z-30 transform bg-body p-3 text-secondary transition-all duration-300 ${
+          <div
+            className={`absolute right-6 bottom-6 z-30 transition-all duration-300 ${
               showScrollTop
                 ? "translate-y-0 opacity-100"
                 : "pointer-events-none translate-y-10 opacity-0"
             }`}
           >
-            <ArrowUp className="h-5 w-5" />
-          </button>
+            <IconButton
+              icon={<ArrowUp className="h-5 w-5" />}
+              isDisabled={!showScrollTop}
+              label="Back to top"
+              onClick={scrollToTop}
+              variant="secondary"
+            />
+          </div>
         </div>
 
         <div className="z-10 flex h-[60vh] w-full flex-col overflow-hidden bg-body border-border border-l md:h-auto md:w-[40%]">
           <div className="sticky top-0 z-10 hidden justify-end gap-2 p-4 md:flex">
-            <button
-              type="button"
-              className=" p-2 transition-colors hover:bg-surface"
-            >
-              <Bookmark className="h-5 w-5 text-secondary" />
-            </button>
-            <button
-              type="button"
-              className=" p-2 transition-colors hover:bg-surface"
-            >
-              <Ellipsis className="h-5 w-5 text-secondary" />
-            </button>
+            <IconButton
+              icon={<Bookmark className="h-5 w-5" />}
+              label="Save"
+              variant="ghost"
+            />
+            <IconButton
+              icon={<Ellipsis className="h-5 w-5" />}
+              label="More"
+              variant="ghost"
+            />
           </div>
 
           <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 pt-2 pb-8 md:px-8">
             <div className="text-sm text-secondary">Illustration</div>
 
             <div className="flex flex-col gap-2">
-              <h2 className="text-3xl leading-tight font-extrabold ">
-                {card.title}
-              </h2>
+              <h2 className="studio-heading text-3xl">{card.title}</h2>
               <div className="flex items-baseline gap-2">
                 <span className="text-sm text-secondary">From</span>
-                <span className="text-2xl font-bold text-primary">
+                <span className="text-2xl font-semibold text-primary">
                   €{20 + (String(card.id).length % 80)}
                   .00
                 </span>
@@ -170,7 +169,7 @@ export function CardModal({ card, onClose }: CardModalProps) {
                 className="h-12 w-12 rounded-full ring-2 ring-body"
               />
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1 font-bold text-primary">
+                <div className="flex items-center gap-1 font-semibold text-primary">
                   <span className="truncate">{card.artist.name}</span>
                   {card.artist.verified && (
                     <CheckCircle className="text-accent h-3 w-3 shrink-0" />
@@ -182,7 +181,7 @@ export function CardModal({ card, onClose }: CardModalProps) {
               </div>
             </div>
 
-            <div className=" bg-accent-muted p-4 text-sm leading-relaxed text-secondary">
+            <div className="border-accent border-l-2 py-1 pl-4 text-sm leading-relaxed text-secondary">
               Thanks for considering me for your commission! Please only start a
               request if you find the service details and my Terms of Service
               acceptable.
@@ -192,7 +191,7 @@ export function CardModal({ card, onClose }: CardModalProps) {
               <div className="flex gap-6">
                 <button
                   type="button"
-                  className="border-b-2 border-border pb-3 text-sm font-semibold"
+                  className="border-b-2 border-accent-bg pb-3 text-sm font-semibold"
                 >
                   Description
                 </button>
@@ -223,32 +222,24 @@ export function CardModal({ card, onClose }: CardModalProps) {
           <div className="sticky bottom-0 mt-auto border-t border-border bg-body p-4">
             <div className="flex gap-3">
               <Button
-                className="flex-1"
                 label="Request this style"
                 variant="primary"
+                xstyle={styles.request}
               />
-              <button
-                type="button"
-                className="border-border-strong hover:bg-surface inline-flex h-9 w-9 items-center justify-center border transition-colors"
-              >
-                <Heart className="h-5 w-5 text-secondary" />
-              </button>
-              <button
-                type="button"
-                className="border-border-strong hover:bg-surface inline-flex h-9 w-9 items-center justify-center border transition-colors"
-              >
-                <Share className="h-5 w-5 text-secondary" />
-              </button>
+              <IconButton
+                icon={<Heart className="h-5 w-5" />}
+                label="Like"
+                variant="secondary"
+              />
+              <IconButton
+                icon={<Share className="h-5 w-5" />}
+                label="Share"
+                variant="secondary"
+              />
             </div>
           </div>
         </div>
       </div>
-      <form method="dialog" className="fixed inset-0 -z-10">
-        <button type="submit" onClick={onClose}>
-          close
-        </button>
-      </form>
-    </dialog>,
-    document.body,
+    </Dialog>
   );
 }

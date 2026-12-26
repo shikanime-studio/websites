@@ -3,8 +3,10 @@ import type { FileItem } from "../lib/fs";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Spinner } from "@astryxdesign/core/Spinner";
+import { colorVars } from "@astryxdesign/core/theme/tokens.stylex";
 import { useAtomSet, useAtomSuspense, useAtomValue } from "@effect/atom-react";
 import { FileIcon, mediaTypeOf } from "@shikanime-studio/preview";
+import * as stylex from "@stylexjs/stylex";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Image } from "@unpic/react";
 import { ChevronDown, ChevronUp } from "lucide-react";
@@ -14,6 +16,23 @@ import { useGallery } from "../hooks/useGallery";
 import { chosenFilesAtom, pickAtom } from "../lib/copied-atoms";
 import { thumbnailAtom } from "../lib/photo-atoms";
 import { settingActionAtom, settingsAtom } from "../lib/settings";
+
+const styles = stylex.create({
+  // A small tab that sits across the panel's edge.
+  handle: {
+    borderBlockEndStyle: "solid",
+    borderBlockEndWidth: 1,
+    borderColor: colorVars["--color-border"],
+    height: 24,
+    insetBlockStart: -12,
+    insetInlineStart: "50%",
+    minHeight: 0,
+    position: "absolute",
+    transform: "translateX(-50%)",
+    width: 32,
+    zIndex: 5,
+  },
+});
 
 const ITEM_SIZE = 88;
 /** Covers an 80 pixel square, on dense screens too. */
@@ -57,7 +76,7 @@ export function Filmstrip() {
       }`}
     >
       <IconButton
-        className="border-border absolute -top-3 left-1/2 z-5 h-6 min-h-0 w-8 -translate-x-1/2 rounded-t-md border-b"
+        xstyle={styles.handle}
         variant="secondary"
         size="sm"
         label={isCollapsed ? "Expand filmstrip" : "Collapse filmstrip"}
@@ -170,11 +189,11 @@ interface FilmstripItemProps {
 }
 
 const itemClass = (isSelected: boolean, isChosen: boolean) =>
-  `bg-card hover:border-secondary/50 absolute top-4 left-0 h-20 w-20 cursor-pointer overflow-hidden rounded-lg border-2 p-0 transition-all duration-150 hover:-translate-y-0.5 ${
+  `bg-card hover:border-secondary/50 absolute top-4 left-0 h-20 w-20 cursor-pointer overflow-hidden border-2 p-0 transition-all duration-150 hover:-translate-y-0.5 ${
     isSelected
-      ? "border-warning -translate-y-1 shadow-[0_0_15px_rgba(250,189,0,0.4)]"
+      ? "border-accent-bg -translate-y-1"
       : isChosen
-        ? "border-warning/60"
+        ? "border-border-strong"
         : "border-transparent"
   }`;
 
@@ -247,7 +266,7 @@ function FilmstripItemContent({
       <div
         className={`pointer-events-none absolute inset-0 ${
           isSelected
-            ? "from-warning/20 bg-linear-to-t to-transparent"
+            ? ""
             : "bg-linear-to-t from-black/30 to-transparent"
         }`}
       />

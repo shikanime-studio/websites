@@ -5,6 +5,7 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { Selector } from "@astryxdesign/core/Selector";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { crop as plugin } from "@shikanime-studio/images";
+import * as stylex from "@stylexjs/stylex";
 import {
   Crop,
   FlipHorizontal2,
@@ -22,6 +23,10 @@ import {
 import { activeEditsAtom, editActionAtom, isCroppingAtom } from "../lib/edits-atoms";
 import { CollapsibleSection } from "./CollapsibleSection";
 import { Slider } from "./Slider";
+
+const styles = stylex.create({
+  toggle: { flex: "1" },
+});
 
 const Turns = [
   ["Turn left", RotateCcw, "left"],
@@ -57,12 +62,11 @@ export function CropSection() {
       title="Crop"
       id="sidebarSectionCollapsedCrop"
       icon={Crop}
-      className="mt-8"
     >
       <div className="flex flex-col gap-4">
         <div className="flex gap-1">
           <Button
-            className="flex-1"
+            xstyle={styles.toggle}
             label={isCropping ? "Done" : "Crop photo"}
             size="sm"
             variant={isCropping ? "primary" : "secondary"}

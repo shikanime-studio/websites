@@ -34,7 +34,13 @@ export const Route = createRootRoute({
       },
       {
         name: "theme-color",
-        content: "#f5f5f5",
+        content: "#f2f1ec",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        name: "theme-color",
+        content: "#141413",
+        media: "(prefers-color-scheme: dark)",
       },
     ],
     links: [
@@ -42,6 +48,10 @@ export const Route = createRootRoute({
         rel: "stylesheet",
         href: appCss,
       },
+      // In dev, StyleX serves its rules from here instead of from app.css.
+      ...(import.meta.env.DEV
+        ? [{ rel: "stylesheet", href: "/virtual:stylex.css" }]
+        : []),
       {
         rel: "icon",
         type: "image/png",
@@ -66,7 +76,7 @@ export const Route = createRootRoute({
       {
         rel: "mask-icon",
         href: "/safari-pinned-tab.svg",
-        color: "#f5712c",
+        color: "#ff4d00",
       },
     ],
   }),

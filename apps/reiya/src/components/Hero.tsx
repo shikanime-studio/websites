@@ -2,41 +2,33 @@ const PANELS = [
   {
     title: "Track merch",
     body: "Follow characters and artists to hear about new drops first.",
-    tone: "bg-accent-bg",
   },
   {
     title: "Conventions & pop-ups",
     body: "See where the booths will be, before the weekend starts.",
-    tone: "bg-(--studio-sky)",
   },
   {
     title: "Community wishlists",
     body: "Vote for the pieces you want to see in your region.",
-    tone: "bg-(--studio-sun)",
   },
 ];
 
-/** Three panels in the site's three colours instead of stock placeholders:
- *  the point is the labels, not the photography. */
+/** What Explore is for: three cells of the panel instead of stock pictures. */
 export function Hero() {
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="font-display text-3xl font-extrabold md:text-4xl">
+    <div className="flex flex-col gap-6">
+      <h1 className="studio-title max-w-3xl">
         Find your favourite merch at your conventions
       </h1>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {PANELS.map((panel) => (
-          <div
-            className={`border-border-strong flex min-h-40 flex-col justify-end border ${panel.tone} p-6 text-black`}
-            key={panel.title}
-          >
-            <div className="flex flex-col gap-1">
-              <h2 className="font-display text-xl font-extrabold text-black">
-                {panel.title}
-              </h2>
-              <p className="max-w-[28ch] text-sm text-black">{panel.body}</p>
-            </div>
+      <div className="studio-grid">
+        {PANELS.map((panel, index) => (
+          <div className="studio-cell" key={panel.title}>
+            <span className="studio-label">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <h2 className="studio-heading text-xl">{panel.title}</h2>
+            <p className="text-secondary text-sm">{panel.body}</p>
           </div>
         ))}
       </div>

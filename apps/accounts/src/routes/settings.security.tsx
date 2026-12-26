@@ -2,6 +2,7 @@ import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
 import { useToast } from "@astryxdesign/core/Toast";
 import {
@@ -9,6 +10,7 @@ import {
   useAtomSuspense,
   useAtomValue,
 } from "@effect/atom-react";
+import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";
@@ -27,6 +29,10 @@ import {
 } from "../lib/atoms";
 import { authClient } from "../lib/auth-client";
 import { callRpc } from "../rpc/client";
+
+const styles = stylex.create({
+  clip: { overflow: "hidden" },
+});
 
 const PROVIDER_LABELS: Record<string, string> = {
   google: "Google",
@@ -137,19 +143,17 @@ function SecuritySettingsPage() {
           Accounts Center
         </Link>
         <div className="flex flex-col gap-2">
-          <h1 className="font-display text-[26px] leading-tight font-extrabold">
-            Password and security
-          </h1>
+          <h1 className="studio-heading">Password and security</h1>
           <Text size="sm" color="secondary">
             Review the devices and apps that can reach your account.
           </Text>
         </div>
       </div>
 
-      <Suspense fallback={<Card className="h-40 animate-pulse" padding={0} />}>
-        <Card padding={0} className="overflow-hidden">
+      <Suspense fallback={<Skeleton height={160} />}>
+        <Card padding={0} xstyle={styles.clip}>
           <div className="flex items-start gap-4 px-5 py-5">
-            <span className="bg-accent-muted text-accent mt-0.5 flex size-10 shrink-0 items-center justify-center">
+            <span className="border-border text-primary border mt-0.5 flex size-10 shrink-0 items-center justify-center">
               <MonitorSmartphone size={18} aria-hidden />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -209,9 +213,9 @@ function SecuritySettingsPage() {
           </div>
         </Card>
 
-        <Card padding={0} className="overflow-hidden">
+        <Card padding={0} xstyle={styles.clip}>
           <div className="flex items-start gap-4 px-5 py-5">
-            <span className="bg-accent-muted text-accent mt-0.5 flex size-10 shrink-0 items-center justify-center">
+            <span className="border-border text-primary border mt-0.5 flex size-10 shrink-0 items-center justify-center">
               <SquareArrowOutUpRight size={18} aria-hidden />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-3">
@@ -285,9 +289,9 @@ function SecuritySettingsPage() {
           </div>
         </Card>
 
-        <Card padding={0} className="overflow-hidden">
+        <Card padding={0} xstyle={styles.clip}>
           <div className="flex items-start gap-4 px-5 py-5">
-            <span className="bg-accent-muted text-accent mt-0.5 flex size-10 shrink-0 items-center justify-center">
+            <span className="border-border text-primary border mt-0.5 flex size-10 shrink-0 items-center justify-center">
               <KeyRound size={18} aria-hidden />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-2">

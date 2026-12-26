@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { ToggleButton } from "@astryxdesign/core/ToggleButton";
+import { ChevronDown } from "lucide-react";
 
 export interface FilterButtonProps {
   label: string;
@@ -9,38 +11,21 @@ export interface FilterButtonProps {
 
 export function FilterButton({
   label,
-  active,
+  active = false,
   hasDropdown,
   onClick,
 }: FilterButtonProps) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`inline-flex items-center gap-2 border px-4 py-2 text-sm transition-colors ${
-        active
-          ? "border-border-strong bg-accent-muted text-accent font-semibold"
-          : "border-border-strong bg-body text-primary hover:bg-surface font-medium"
-      }`}
+    <ToggleButton
+      isPressed={active}
+      label={label}
+      onPressedChange={() => onClick?.()}
     >
-      {label}
-      {hasDropdown && (
-        <svg
-          aria-hidden="true"
-          className={`h-4 w-4 ${active ? "text-accent" : "text-secondary"}`}
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M19 9l-7 7-7-7"
-          />
-        </svg>
-      )}
-    </button>
+      <span className="inline-flex items-center gap-2">
+        {label}
+        {hasDropdown && <ChevronDown aria-hidden className="h-4 w-4" />}
+      </span>
+    </ToggleButton>
   );
 }
 

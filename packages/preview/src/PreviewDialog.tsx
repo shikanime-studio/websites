@@ -1,7 +1,13 @@
 import type { ReactNode } from "react";
 import { IconButton } from "@astryxdesign/core/IconButton";
+import * as stylex from "@stylexjs/stylex";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useRef } from "react";
+
+const styles = stylex.create({
+  // Dark in both modes, since it sits on the picture.
+  button: { backgroundColor: "rgb(0 0 0 / 40%)" },
+});
 
 interface PreviewDialogProps {
   open: boolean;
@@ -88,11 +94,11 @@ interface DialogButtonProps {
 function DialogButton({ label, onClick, icon: Icon }: DialogButtonProps) {
   return (
     <IconButton
-      className="bg-black/40"
       icon={<Icon className="text-on-dark h-6 w-6" />}
       label={label}
       onClick={onClick}
       variant="ghost"
+      xstyle={styles.button}
     />
   );
 }

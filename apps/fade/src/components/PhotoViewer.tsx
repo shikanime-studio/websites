@@ -106,7 +106,7 @@ function PlainPhoto({ fileItem, hasGpu }: PlainPhotoProps) {
       <img
         src={url}
         alt={fileItem.handle.name}
-        className="min-h-0 max-w-full rounded-lg object-contain shadow-2xl"
+        className="min-h-0 max-w-full object-contain"
       />
       <figcaption>
         <Text type="label">

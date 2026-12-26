@@ -9,9 +9,11 @@
       "types": "./src/theme/studio.d.ts",
       "default": "./src/theme/studio.js"
     },
+    "./palette": "./src/theme/palette.ts",
     "./parts.css": "./src/parts.css",
     "./styles.css": "./src/styles.css",
-    "./tokens.css": "./src/tokens.css"
+    "./tokens.css": "./src/tokens.css",
+    "./vite": "./src/vite.ts"
   },
   "scripts": {
     "build:theme": "astryx theme build src/theme/studio.ts --icons-specifier @astryxdesign/theme-neutral/built",
@@ -24,7 +26,9 @@
     "@astryxdesign/core": "catalog:",
     "@astryxdesign/theme-neutral": "catalog:",
     "@fontsource-variable/inter": "catalog:runtime",
-    "@fontsource-variable/jetbrains-mono": "catalog:runtime"
+    "@fontsource-variable/jetbrains-mono": "catalog:runtime",
+    "@stylexjs/unplugin": "catalog:",
+    "lightningcss": "catalog:build"
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",

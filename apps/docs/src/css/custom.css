@@ -1,83 +1,111 @@
-/* Shikanime Studio docs theme — the same tokens as the product apps.
- *
- * Docs runs on Docusaurus rather than the shared Astryx layer, so this file
- * maps the studio contract (`--studio-*`, declared in
- * @shikanime-studio/design/styles.css) onto Infima's variables. Change the
- * palette in one place and both surfaces follow.
+/* The studio's look on Docusaurus: the design package's tokens, given to
+ * Infima's variables. The colours live in the package alone.
  */
-@import "@fontsource-variable/bricolage-grotesque";
+@import "@shikanime-studio/design/tokens.css";
 
-:root {
-  /* Studio tokens, copied from packages/design/src/styles.css. */
-  --studio-canvas: #faf6f0;
-  --studio-surface: #ffffff;
-  --studio-ink: #1c1b19;
-  --studio-ink-soft: #6b6357;
-  --studio-line: #e6ddcd;
-  --studio-accent: #cc4c0c;
-  --studio-accent-ink: #b8430a;
-  --studio-header-height: 64px;
+/* Docusaurus names the mode on the root element, and the tokens follow
+ * `color-scheme`. */
+html[data-theme="light"] {
+  color-scheme: light;
+}
 
-  --ifm-color-primary: var(--studio-accent);
-  --ifm-color-primary-dark: #b8430a;
-  --ifm-color-primary-darker: #a8330a;
-  --ifm-color-primary-darkest: #8f2a07;
-  --ifm-color-primary-light: #e2662a;
-  --ifm-color-primary-lighter: #e97540;
-  --ifm-color-primary-lightest: #f18f63;
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-theme] {
+  --ifm-color-primary: var(--studio-signal-ink);
+  --ifm-color-primary-dark: var(--studio-signal-ink);
+  --ifm-color-primary-darker: var(--studio-signal-ink);
+  --ifm-color-primary-darkest: var(--studio-signal-ink);
+  --ifm-color-primary-light: var(--studio-signal-ink);
+  --ifm-color-primary-lighter: var(--studio-signal-ink);
+  --ifm-color-primary-lightest: var(--studio-signal-ink);
+
   --ifm-background-color: var(--studio-canvas);
+  --ifm-background-surface-color: var(--studio-canvas);
+  --ifm-color-content: var(--studio-ink);
+  --ifm-color-content-secondary: var(--studio-muted);
+  --ifm-font-color-base: var(--studio-ink);
+  --ifm-heading-color: var(--studio-ink);
+  --ifm-link-color: var(--studio-signal-ink);
+  --ifm-menu-color: var(--studio-muted);
+  --ifm-menu-color-active: var(--studio-ink);
+  --ifm-menu-color-background-active: var(--studio-surface);
+  --ifm-menu-color-background-hover: var(--studio-surface);
   --ifm-navbar-background-color: var(--studio-canvas);
+  --ifm-navbar-link-color: var(--studio-muted);
+  --ifm-navbar-link-hover-color: var(--studio-ink);
   --ifm-footer-background-color: var(--studio-canvas);
-  --ifm-navbar-shadow: inset 0 -1px 0 var(--studio-line);
+  --ifm-toc-border-color: var(--studio-hairline);
+  --ifm-table-border-color: var(--studio-hairline);
+  --ifm-table-stripe-background: transparent;
+  --ifm-hr-background-color: var(--studio-hairline);
+  --ifm-code-background: var(--studio-surface);
+  --ifm-pre-background: var(--studio-surface);
+  --docusaurus-highlighted-code-line-bg: var(--studio-hairline);
+
+  --ifm-font-family-base: var(--studio-font-sans);
+  --ifm-font-family-monospace: var(--studio-font-mono);
+  --ifm-heading-font-weight: 600;
+  --ifm-global-radius: 0;
+  --ifm-code-border-radius: var(--studio-radius);
+  --ifm-pagination-nav-border-radius: 0;
+  --ifm-breadcrumb-border-radius: var(--studio-radius);
+  --ifm-global-shadow-lw: none;
+  --ifm-global-shadow-md: none;
   --ifm-navbar-height: var(--studio-header-height);
-  --ifm-toc-border-color: var(--studio-line);
-  --docusaurus-highlighted-code-line-bg: rgb(0 0 0 / 8%);
+  --ifm-navbar-shadow: inset 0 -1px 0 var(--studio-hairline);
 }
 
-[data-theme="dark"] {
-  --studio-canvas: #171512;
-  --studio-surface: #211a17;
-  --studio-ink: #f4f1ec;
-  --studio-ink-soft: #c9bdb0;
-  --studio-line: #3a2c24;
-  --studio-accent: #ff9a5c;
-  --studio-accent-ink: #ffb083;
-
-  --ifm-color-primary: var(--studio-accent);
-  --ifm-color-primary-dark: #f18f63;
-  --ifm-color-primary-darker: #ef8350;
-  --ifm-color-primary-darkest: #e97540;
-  --ifm-color-primary-light: #ffab78;
-  --ifm-color-primary-lighter: #ffb88c;
-  --ifm-color-primary-lightest: #ffc7a3;
-  --ifm-background-color: var(--studio-canvas);
-  --ifm-navbar-background-color: var(--studio-canvas);
-  --ifm-footer-background-color: var(--studio-canvas);
-  --docusaurus-highlighted-code-line-bg: rgb(0 0 0 / 20%);
+h1,
+h2,
+h3 {
+  letter-spacing: -0.03em;
 }
 
-/* The band: same height, same hairline, same brand type as the apps. */
-.navbar {
-  box-shadow: inset 0 -1px 0 var(--studio-line);
-  backdrop-filter: blur(14px);
-}
-
+/* The bar and the labels are engraved, as in the apps. */
 .navbar__title,
-.navbar__brand {
-  font-family: "Bricolage Grotesque Variable", var(--ifm-font-family-base);
-  letter-spacing: -0.02em;
-  font-weight: 600;
+.navbar__link,
+.table-of-contents__title,
+.pagination-nav__sublabel,
+.markdown th {
+  font-family: var(--studio-font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .navbar__title {
-  font-size: 17px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  letter-spacing: 0.14em;
 }
 
-.navbar__link {
-  font-size: 0.875rem;
+.navbar__title::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--studio-signal);
+  content: "";
+}
+
+.navbar__link--active {
+  color: var(--studio-ink);
+  box-shadow: inset 0 -2px 0 var(--studio-signal);
+}
+
+.markdown th {
+  background: var(--studio-surface);
+  color: var(--studio-muted);
   font-weight: 500;
 }
 
+.markdown pre {
+  border: 1px solid var(--studio-hairline);
+}
+
 .footer {
-  border-top: 1px solid var(--studio-line);
+  border-top: 1px solid var(--studio-hairline);
 }
