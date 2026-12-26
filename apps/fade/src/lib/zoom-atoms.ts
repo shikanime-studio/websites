@@ -1,7 +1,7 @@
 import type { Size } from "@shikanime-studio/images";
 import type { FileItem } from "./fs";
 import type { Stage, Zoom, ZoomAction } from "./zoom";
-import { Effect, Stream } from "effect";
+import { Effect, Result, Stream } from "effect";
 import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
 import { editedSizeAtom } from "./crop-atoms";
 import { shownEditsAtom } from "./edits-atoms";
@@ -71,6 +71,9 @@ export const shownPlaceAtom = make((get) => {
   return { place: placeOf(whole, stage), ratio: stage.ratio };
 });
 
+const logFailure = (error: unknown) =>
+  Effect.logError("Could not draw the photo up close:", error);
+
 /**
  * What is in view of a photo that is zoomed in, as sharp as the screen can
  * show it. It follows the photo as a whole, which shows until this is there.
@@ -95,12 +98,15 @@ export const closeUpFrameAtom = family((item: FileItem) =>
         Stream.filter((drawing) => drawing !== null),
         Stream.changes,
         photo.frames,
+        Stream.tap(
+          Result.match({
+            onSuccess: () => Effect.void,
+            onFailure: logFailure,
+          }),
+        ),
+        // Without it, the photo as a whole shows instead.
+        Stream.map(Result.getOrNull),
       );
-    }).pipe(
-      Stream.unwrap,
-      Stream.tapError((error) =>
-        Effect.logError("Could not draw the photo up close:", error),
-      ),
-    ),
+    }).pipe(Stream.unwrap, Stream.tapError(logFailure)),
   ),
 );

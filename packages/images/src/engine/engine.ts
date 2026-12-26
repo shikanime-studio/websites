@@ -211,7 +211,6 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
   const pool = createTexturePool(root);
   const canvas = new OffscreenCanvas(1, 1);
   const context = drawOn(canvas);
-  context.configure({ device, format, alphaMode: "premultiplied" });
 
   const effects = new Map<PassPlugin, ReturnType<PassPlugin["create"]>>();
   const effectOf = (plugin: PassPlugin) => {
@@ -459,6 +458,8 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
 
     canvas.width = width;
     canvas.height = height;
+    // For every frame: Firefox forgets it once the bitmap is taken out.
+    context.configure({ device, format, alphaMode: "premultiplied" });
     presentPipeline
       .with(
         root.createBindGroup(outputLayout, {
