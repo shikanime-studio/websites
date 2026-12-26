@@ -41,7 +41,7 @@ export default Alchemy.Stack(
 
     const nishirCnpgBackups = yield* HetznerBucket("nishir-cnpg-backups", {
       name: "shikanime-studio-nishir-cnpg-backups-4f91a83d",
-      location: "fsn1",
+      location: "nbg1",
     }).pipe(adopt(), RemovalPolicy.retain());
 
     return {
