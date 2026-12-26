@@ -1,7 +1,10 @@
-import { Effect } from "effect";
+// @vitest-environment node
+import type { Place } from "./place";
+import { Effect, Stream } from "effect";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { pickDirectory, scanDirectory } from "./fs";
+import { pickDirectory, scanPlace } from "./fs";
+import { memoryPlace } from "./place-fixture";
 
 /** The first bytes of a PNG, which is how a type is told. */
 const png = Uint8Array.from([
@@ -10,18 +13,9 @@ const png = Uint8Array.from([
 ]);
 
 const folderOf = (files: ReadonlyMap<string, boolean>) =>
-  ({
-    async *values() {
-      yield { kind: "directory", name: "a folder" };
-      for (const [name, isPhoto] of files) {
-        const content = isPhoto ? png : "text";
-        yield {
-          ...{ kind: "file", name },
-          getFile: async () => new File([content], name),
-        };
-      }
-    },
-  }) as unknown as FileSystemDirectoryHandle;
+  memoryPlace(
+    Array.from(files, ([name, isPhoto]) => [name, isPhoto ? png : "text"]),
+  );
 
 const stem = fc.constantFrom("a", "b", "c.d", "e");
 const extension = fc.constantFrom(".png", ".raf", ".xmp", "");
@@ -29,14 +23,17 @@ const files = fc
   .array(fc.tuple(stem, extension, fc.boolean()), { maxLength: 16 })
   .map((list) => new Map(list.map(([s, e, isPhoto]) => [s + e, isPhoto])));
 
-describe("scanDirectory", () => {
+const base = (name: string) => name.replace(/\.[^.]*$/, "");
+const scan = ({ vfs }: Place) => Effect.runPromise(scanPlace(vfs));
+
+describe("scanPlace", () => {
   it("lists every file once, by name, behind the photo of the same name", async () => {
     await fc.assert(
       fc.property(files, async (folder) => {
-        const items = await Effect.runPromise(scanDirectory(folderOf(folder)));
-        const names = items.map(({ handle }) => handle.name);
+        const items = await scan(await folderOf(folder));
+        const names = items.map(({ name }) => name);
         const all = items.flatMap((item) => [item, ...item.sidecars]);
-        expect(all.map(({ handle }) => handle.name).sort()).toEqual(
+        expect(all.map(({ name }) => name).sort()).toEqual(
           [...folder.keys()].sort(),
         );
         expect(names).toEqual(
@@ -44,15 +41,32 @@ describe("scanDirectory", () => {
         );
         for (const item of items) {
           const isPhoto = item.mimeType?.startsWith("image/") ?? false;
-          for (const { handle, mimeType } of item.sidecars) {
-            const base = (name: string) => name.replace(/\.[^.]*$/, "");
-            expect(base(handle.name)).toBe(base(item.handle.name));
+          for (const { name, mimeType } of item.sidecars) {
+            expect(base(name)).toBe(base(item.name));
             // Something to look at always comes before what goes with it.
             if (mimeType?.startsWith("image/")) expect(isPhoto).toBe(true);
           }
         }
       }),
     );
+  });
+});
+
+describe("scanPlace, far away", () => {
+  it("tells files by their names, and reads none of them", async () => {
+    const { vfs } = await folderOf(new Map([["a.raf", false], ["b", true]]));
+    const items = await Effect.runPromise(
+      scanPlace({
+        ...vfs,
+        abilities: { ...vfs.abilities, isOffline: false },
+        file: () => Effect.die("read"),
+        read: () => Stream.die("read"),
+      }),
+    );
+    expect(items.map(({ mimeType }) => mimeType)).toEqual([
+      "image/x-fujifilm-raf",
+      undefined,
+    ]);
   });
 });
 
@@ -64,6 +78,7 @@ describe("pickDirectory", () => {
     [new DOMException("No", "AbortError"), "PickCancelled"],
     [new DOMException("No", "SecurityError"), "PickFailed"],
   ])("tells %s apart: %s", async (reason, tag) => {
+    vi.stubGlobal("window", globalThis);
     if (reason) {
       vi.stubGlobal("showDirectoryPicker", async () => {
         throw reason;

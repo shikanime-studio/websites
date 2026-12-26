@@ -1,0 +1,90 @@
+import type { ReadError } from "@shikanime-studio/vfs";
+import {
+  contentsOf,
+  freeName,
+  isName,
+  layerPrivate,
+  makeDirectory,
+  Vfs,
+} from "@shikanime-studio/vfs";
+import { Effect } from "effect";
+
+/** A folder, or the storage that the browser has for Fade. */
+export type KeptPlace = FileSystemDirectoryHandle | "browser";
+
+/**
+ * Where the open photos are. The rest of Fade reads them through `vfs`, and
+ * does not know whether that is a folder on the computer or somewhere else.
+ */
+export interface Place {
+  /** As the user knows it. */
+  readonly name: string;
+  readonly vfs: typeof Vfs.Service;
+  /** What finds it again on the next visit. */
+  readonly kept: KeptPlace;
+  /** Fade put the files there itself, so it can also take them away. */
+  readonly isOwn: boolean;
+}
+
+/** A folder that the user picked. */
+export const folderPlace = (handle: FileSystemDirectoryHandle): Place => ({
+  name: handle.name,
+  vfs: makeDirectory(handle),
+  kept: handle,
+  isOwn: false,
+});
+
+/**
+ * Copies of photos in the storage that the browser has for Fade, for the
+ * browsers that cannot open a folder. Each call gives another place, so that
+ * what shows it reads it again.
+ */
+export const openBrowserPlace: Effect.Effect<Place, ReadError> = Effect.map(
+  Effect.provide(Vfs, layerPrivate("photos")),
+  (vfs) => ({
+    name: "Photos in this browser",
+    vfs,
+    kept: "browser",
+    isOwn: true,
+  }),
+);
+
+/** What some places cannot have in a name. */
+const Unusual = /[^\p{L}\p{N}.-]+/gu;
+const Ending = /\.[\p{L}\p{N}]{1,8}$/u;
+/** Of the start of a name: a character can take four of its 255 bytes. */
+const MaxStart = 50;
+
+/** A name that every place can keep, also with a number behind it. */
+const plain = (name: string): string => {
+  if (isName(name) && isName(`${name} (999)`)) return name;
+  const safe = name.replace(Unusual, "_");
+  const [ending = ""] = Ending.exec(safe) ?? [];
+  const start = Array.from(safe.slice(0, safe.length - ending.length));
+  const short = start.slice(0, MaxStart).join("");
+  return ending ? `${short || "photo"}${ending}` : `${short}_`;
+};
+
+/**
+ * Copies files into a place, beside those of the same name. Gives the names
+ * they have there.
+ */
+export const addFiles = Effect.fnUntraced(function* (
+  { vfs }: Place,
+  files: readonly File[],
+) {
+  const taken = new Set((yield* vfs.list(vfs.root)).map(({ name }) => name));
+  const names: string[] = [];
+  for (const file of files) {
+    const name = freeName(plain(file.name), taken);
+    yield* vfs.create({ folder: vfs.root, name, ...contentsOf(file) });
+    taken.add(name);
+    names.push(name);
+  }
+  return names;
+});
+
+/** Ask the browser not to empty its storage by itself. It may say no. */
+export const keepStorage: Effect.Effect<void> = Effect.ignore(
+  Effect.tryPromise(() => navigator.storage.persist()),
+);

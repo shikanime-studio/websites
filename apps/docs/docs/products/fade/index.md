@@ -13,8 +13,8 @@ Open it at [fade.shikanime.studio](https://fade.shikanime.studio).
 
 ## What you need
 
-- A browser that can open folders and has WebGPU, such as a recent Chrome or
-  Edge on a computer.
+- A browser with WebGPU. Chrome and Edge can also open a folder. In the others
+  you choose photos one by one, or several at once.
 - Without WebGPU a photo can still be looked at, but not edited.
 
 ## Open a folder
@@ -36,6 +36,19 @@ Double-click a photo to see it alone on the screen.
 After a refresh, the folder that was open last comes back with the same photo.
 When your browser wants to ask first, press **Reopen folder**. Fade remembers
 one folder.
+
+### Without folders
+
+Safari and Firefox can't open a folder, and neither can any browser on the
+iPhone. There the button says **Choose photos**, and later **Add photos**. Fade
+copies them into the storage your browser has for it, so they are still there
+on your next visit. The photos are not sent anywhere.
+
+- To take a copy away, press **Remove from this browser** under its details. The
+  photo you chose it from stays where it is.
+- They are copies: keep the originals. Clearing the site's data deletes them,
+  and Safari may do so by itself after seven days in which you don't use Fade.
+- On an iPhone and in Safari this needs version 26 or later.
 
 ## Edit
 
@@ -69,8 +82,8 @@ The tools are tabs at the foot of the screen. One opens under the photo at a
 time, and a second tap on its tab closes it. Swipe across the photo to go to the
 next or the previous one.
 
-Chrome on Android can open folders. Browsers on the iPhone can't, and Fade says
-so.
+Chrome on Android can open folders. On the iPhone you
+[choose photos](#without-folders) instead.
 
 ## Go back, or try something else
 

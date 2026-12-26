@@ -1,24 +1,24 @@
 /* eslint-disable unicorn/throw-new-error -- these declare classes, nothing is thrown */
-import { Effect, Schema, Stream } from "effect";
+import type { FileEntry, ReadError, Vfs } from "@shikanime-studio/vfs";
+import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
+import { Effect, Schema } from "effect";
 import { fileTypeFromBlob } from "file-type";
 
 export interface FileItem {
-  readonly handle: FileSystemFileHandle;
+  /** What the place it is in calls it. */
+  readonly id: string;
+  readonly name: string;
+  readonly read: Effect.Effect<File, ReadError>;
   /** The files that go with it: the same name, with another extension. */
   readonly sidecars: ReadonlyArray<FileItem>;
   readonly mimeType: string | undefined;
 }
 
-export class FolderUnreadable extends Schema.TaggedError<FolderUnreadable>()(
-  "FolderUnreadable",
-  { cause: Schema.Defect() },
-) {}
-
 /** Files opened at once to tell their type. */
 const Concurrency = 16;
 
 const byName = (a: FileItem, b: FileItem) =>
-  a.handle.name.localeCompare(b.handle.name);
+  a.name.localeCompare(b.name);
 
 const Extension = /\.[^.]*$/;
 const Media = /^(?:image|video)\//;
@@ -32,7 +32,7 @@ const isMedia = ({ mimeType }: FileItem): boolean =>
 function group(items: readonly FileItem[]): FileItem[] {
   const groups = new Map<string, FileItem[]>();
   for (const item of items) {
-    const name = baseName(item.handle.name);
+    const name = baseName(item.name);
     groups.set(name, [...(groups.get(name) ?? []), item]);
   }
   return Array.from(groups.values(), (members) => {
@@ -43,27 +43,38 @@ function group(items: readonly FileItem[]): FileItem[] {
     .sort(byName);
 }
 
-const identify = (handle: FileSystemFileHandle) =>
-  Effect.tryPromise(async () => fileTypeFromBlob(await handle.getFile())).pipe(
-    Effect.map((type): FileItem[] => [
-      { handle, sidecars: [], mimeType: type?.mime },
-    ]),
-    Effect.orElseSucceed((): FileItem[] => []),
+/**
+ * What a file is, by its first bytes. Where those have to come over a network,
+ * its name has to do.
+ */
+const identify = (
+  vfs: typeof Vfs.Service,
+  { id, name }: FileEntry,
+): Effect.Effect<FileItem[]> => {
+  const read = vfs.file(id);
+  const type = vfs.abilities.isOffline
+    ? Effect.flatMap(read, (file) =>
+        Effect.tryPromise(async () => (await fileTypeFromBlob(file))?.mime),
+      )
+    : Effect.succeed(mediaTypeOf(name));
+  return type.pipe(
+    Effect.map((mimeType) => [{ id, name, read, sidecars: [], mimeType }]),
+    Effect.orElseSucceed(() => []),
   );
+};
 
-/** The files of a folder, grouped by name. A file that is gone is left out. */
-export const scanDirectory = (
-  directory: FileSystemDirectoryHandle,
-): Effect.Effect<readonly FileItem[], FolderUnreadable> =>
-  Stream.fromAsyncIterable(
-    directory.values(),
-    (cause) => new FolderUnreadable({ cause }),
-  ).pipe(
-    Stream.filter((handle) => handle.kind === "file"),
-    Stream.mapEffect(identify, { concurrency: Concurrency }),
-    Stream.runCollect,
-    Effect.map((items) => group(items.flat())),
+/** The files of a place, grouped by name. A file that is gone is left out. */
+export const scanPlace = Effect.fnUntraced(function* (
+  vfs: typeof Vfs.Service,
+) {
+  const entries = yield* vfs.list(vfs.root);
+  const items = yield* Effect.forEach(
+    entries.filter((entry) => entry.kind === "file"),
+    (entry) => identify(vfs, entry),
+    { concurrency: Concurrency },
   );
+  return group(items.flat());
+});
 
 /** This browser cannot open folders. */
 export class PickerMissing extends Schema.TaggedError<PickerMissing>()(
@@ -94,3 +105,27 @@ export const pickDirectory = Effect.gen(function* () {
         : new PickFailed({ cause }),
   });
 });
+
+/**
+ * Ask the user for files, where folders cannot be opened. None when they
+ * change their mind. Run it in the click, or the browser refuses.
+ */
+export const pickFiles: Effect.Effect<readonly File[]> =
+  Effect.acquireUseRelease(
+    Effect.sync(() => {
+      const input = document.createElement("input");
+      Object.assign(input, { type: "file", multiple: true, hidden: true });
+      // Safari only answers for an input that is on the page.
+      document.body.appendChild(input);
+      return input;
+    }),
+    (input) =>
+      Effect.callback<readonly File[]>((resume) => {
+        const answer = () =>
+          resume(Effect.succeed([...(input.files ?? [])]));
+        input.addEventListener("change", answer);
+        input.addEventListener("cancel", answer);
+        input.click();
+      }),
+    (input) => Effect.sync(() => input.remove()),
+  );
