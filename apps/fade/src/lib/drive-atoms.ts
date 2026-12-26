@@ -1,3 +1,4 @@
+import type { ExportOptions } from "@shikanime-studio/images";
 import type { FnContext } from "effect/reactivity/Atom";
 import type { Problem, Progress, Settled } from "./drive-sync";
 import type { SyncedPlace } from "./folder-store";
@@ -17,10 +18,14 @@ import {
 } from "effect/reactivity/Atom";
 import { toStream } from "effect/reactivity/AtomRegistry";
 import { TRANSFERT_SITE } from "./config";
+import { saveExport } from "./drive-export";
 import { driveFolderFor, sendPhotos, syncEdits } from "./drive-sync";
+import { overlaysAtom } from "./edits-atoms";
 import { EditsStore } from "./edits-store";
+import { exportName } from "./export";
 import { isSamePlace, loadSynced, saveSynced } from "./folder-store";
 import { EditsEnding } from "./fs";
+import { selectedDrawingAtom, selectedItemAtom } from "./gallery-atoms";
 import { galleryAtom } from "./photo-atoms";
 import { isInDrive, openDrivePlace } from "./place";
 import { editsSavedAtom, openPlaceAtom, selectedNameAtom } from "./ui-atoms";
@@ -98,6 +103,20 @@ const driveFolderResultAtom = make((get) =>
 );
 export const driveFolderAtom = make((get) =>
   getOrElse(get(driveFolderResultAtom), () => null),
+);
+
+/** Exports the photo on screen to the drive. Answers with its new name. */
+export const exportToDriveAtom = driveRuntime.fn(
+  (options: ExportOptions, get) =>
+    Effect.gen(function* () {
+      const item = get(selectedItemAtom);
+      const photo = get(selectedDrawingAtom);
+      if (!item || !photo) return null;
+      const folder = get(driveFolderAtom);
+      const file = yield* photo.export(get(overlaysAtom), options);
+      const name = exportName(item.name, options.type);
+      return yield* saveExport(yield* Vfs, folder, name, file);
+    }),
 );
 
 /** Starts or stops syncing the open place. What is in the drive stays there. */

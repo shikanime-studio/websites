@@ -136,6 +136,10 @@ Every edit becomes a version once you rest for half a second. In
 or at 4096, 2048 or 1080 pixels on its longest side. A JPEG keeps the camera,
 the lens and the exposure. It leaves out where the photo was taken.
 
+With a [drive](#sync-with-your-drive), **Save to drive** puts it in a folder
+**Exports**: beside the photos when their folder is in the drive, and in
+`Fade/Exports` when it is not. It never replaces an earlier export.
+
 ## Sync with your drive
 
 This is for people who have a drive in [Transfert](../transfert/index.md).

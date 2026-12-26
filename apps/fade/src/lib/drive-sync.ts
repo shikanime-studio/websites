@@ -66,10 +66,11 @@ export const readEdits = Effect.fnUntraced(function* (text: string) {
   return edits;
 });
 
-/** Every folder that Fade syncs is in this one. */
-const Home = "Fade";
+/** All that Fade puts in the drive is in this folder. */
+export const Home = "Fade";
 
-const folderIn = Effect.fnUntraced(function* (
+/** The folder of this name, which is made when it is not there. */
+export const folderIn = Effect.fnUntraced(function* (
   drive: Drive,
   parent: string,
   name: string,

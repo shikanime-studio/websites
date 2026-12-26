@@ -98,3 +98,34 @@ test("a drive that does not answer can be asked again", async ({
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(photo(page, first)).toBeVisible({ timeout: 20_000 });
 });
+
+test("an export goes beside the photos, and replaces none", async ({
+  context,
+  page,
+}) => {
+  const drive = shoot();
+  await drive.serve(context);
+  await openShoot(page);
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  const save = page.getByRole("button", { name: "Save to drive" });
+  const result = page.getByRole("status", { name: "Drive result" });
+  const isJpeg = (name: string) =>
+    drive.files
+      .get(at(`Exports/${name}`))!
+      .subarray(0, 2)
+      .toString("hex") === "ffd8";
+  for (const name of ["_DSC0385.jpg", "_DSC0385 (2).jpg"]) {
+    await save.click();
+    await expect(result).toHaveText(
+      `Saved in the drive as ${name}, under Exports`,
+      { timeout: 20_000 },
+    );
+    expect(isJpeg(name)).toBe(true);
+  }
+
+  drive.isOpen = false;
+  await save.click();
+  await expect(result).toContainText("signed out of Transfert", {
+    timeout: 20_000,
+  });
+});

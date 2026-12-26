@@ -64,6 +64,7 @@ The editor works without the two secrets. Only signing in needs them.
 | `src/lib/fs.ts`            | the pickers, and listing and grouping the files     |
 | `src/lib/folder-store.ts`  | the last folder, asking to read it again, and which are synced |
 | `src/lib/drive-sync.ts`    | keeping a folder of the drive like the open one     |
+| `src/lib/drive-export.ts`  | saving an export in the drive                       |
 | `src/lib/drive-atoms.ts`   | when to sync, and what came of it                   |
 | `src/lib/edits-merge.ts`   | putting together the edits of two devices. Pure     |
 | `src/lib/assistant.ts`     | what an assistant is answered                       |
