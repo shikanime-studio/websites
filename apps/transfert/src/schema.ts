@@ -1,5 +1,12 @@
-import { relations } from "drizzle-orm";
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { relations, sql } from "drizzle-orm";
+import {
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable("user", {
   id: text("id").primaryKey(),
@@ -28,6 +35,68 @@ export const transfers = sqliteTable("transfer", {
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
 });
+
+/** The files and folders of a drive. The root is not among them. */
+export const driveEntries = sqliteTable(
+  "drive_entry",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    /** The folder it is in, or `root`. */
+    folder: text("folder").notNull(),
+    name: text("name").notNull(),
+    kind: text("kind", { enum: ["file", "folder"] }).notNull(),
+    size: integer("size").notNull().default(0),
+    /** The upload it was filled by, which names its contents in R2. */
+    revision: text("revision").notNull().default(""),
+    /** In milliseconds, like `File`. */
+    modifiedAt: integer("modified_at").notNull(),
+    /** Since when it is deleted, in milliseconds. */
+    deletedAt: integer("deleted_at"),
+  },
+  (table) => [
+    uniqueIndex("drive_entry_name")
+      .on(table.userId, table.folder, table.name)
+      .where(sql`${table.deletedAt} is null`),
+    index("drive_entry_deleted").on(table.userId, table.deletedAt),
+  ],
+);
+
+/** Files on their way into a drive, which nobody can see yet. */
+export const driveUploads = sqliteTable(
+  "drive_upload",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    /** The file it takes the place of, or null for a new one. */
+    entry: text("entry"),
+    /** The only revision it may take the place of, if it matters. */
+    over: text("over"),
+    folder: text("folder").notNull(),
+    name: text("name").notNull(),
+    size: integer("size").notNull(),
+    /** R2's own id, for a file of several parts. */
+    multipart: text("multipart"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [index("drive_upload_user").on(table.userId)],
+);
+
+export const driveParts = sqliteTable(
+  "drive_part",
+  {
+    upload: text("upload")
+      .notNull()
+      .references(() => driveUploads.id, { onDelete: "cascade" }),
+    part: integer("part").notNull(),
+    etag: text("etag").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.upload, table.part] })],
+);
 
 export const sessions = sqliteTable("session", {
   id: text("id").primaryKey(),
@@ -101,6 +170,9 @@ export const accountsRelations = relations(accounts, ({ one }) => ({
 
 export interface Schema extends Record<string, unknown> {
   transfers: typeof transfers;
+  driveEntries: typeof driveEntries;
+  driveUploads: typeof driveUploads;
+  driveParts: typeof driveParts;
   users: typeof users;
   sessions: typeof sessions;
   accounts: typeof accounts;

@@ -61,6 +61,46 @@ to read the files, so it is never listed to anyone but the sender.
 A file on the page comes from a stranger. It is sent with its type fixed
 (`nosniff`), web pages as plain text, and with a policy that lets nothing run.
 
+## The drive
+
+Files that stay, for the people it is turned on for. Fade is to keep photos and
+their edits in it, so a request can come from Fade's own site, with the cookie
+of the session. Pages of any other site are refused before anything is read.
+
+A file is a row in `drive_entry` that points at a content in R2. A content is
+written once, under the id of its upload, and never changed. A new content is
+uploaded beside the old one, and one statement makes the row point at it. So a
+reader sees the old file or the new one, never a half of each.
+
+```mermaid
+sequenceDiagram
+  participant F as Fade
+  participant W as Worker
+  participant D as D1
+  participant R as R2
+  F->>W: begin: name, size, revision it was made from
+  W->>D: is there room? reserve it
+  loop parts of 8 MiB, three at once
+    F->>W: part
+    W->>R: store
+  end
+  F->>W: finish
+  W->>D: still that revision? point at the new content
+  W->>R: delete the old content
+```
+
+When two devices write the same file, the first wins. The second is told that
+the file changed, and can put both together.
+
+| Table          | Holds                                                    |
+| -------------- | -------------------------------------------------------- |
+| `drive_entry`  | files and folders: owner, folder, name, size, revision   |
+| `drive_upload` | contents on their way, which count as used               |
+| `drive_part`   | the parts that have arrived                              |
+
+A deleted file keeps its room for 30 days. After that it goes, with uploads
+given up for two days, when the same person adds something.
+
 ## Expiry
 
 Every read checks `expires_at`, so an expired link stops at once. The rows and

@@ -1,77 +1,79 @@
 ---
-sidebar_position: 1
+sidebar_position: 19
 ---
 
 # Hakurei
 
-`shikanime-studio/hakurei` is the flagship product: a **single-universe
-Touhou MMO with Dofus-like tactical combat** — every player shares one
-Gensokyo. Current state: **playable 2v2 skirmish**.
+Hakurei is an online game with turn-based fights on a grid, in the world of
+Touhou. Everyone plays in the same Gensokyo. The way of fighting is inspired by
+Dofus.
 
-## Architecture
+**State:** fights can be played against the computer. There is no public server,
+so you run both sides from the
+[code](https://github.com/shikanime-studio/hakurei).
 
-A Cargo workspace (`resolver = 3`) of seven crates with one hard rule:
-**the simulation is deterministic and pure**, everything else is a
-projection of it.
+## Play
 
-```mermaid
-flowchart TB
-  subgraph core["hakurei-core — pure sim"]
-    S["step(seed, command)<br/>identical across runs"]
-    S -->|"illegal command:<br/>rejected, no state change"| W[world + progression]
-  end
-  subgraph server["hakurei-server — authoritative"]
-    G[Tonic gRPC 0.13<br/>tls-ring rustls]
-    K[Kameo 0.22 WorldActor]
-    PG["Postgres checkpoints<br/>(optional)"]
-    AI[server-side AI<br/>Youkai Mountain]
-    G --> K --> S
-    K --> PG
-  end
-  subgraph clients
-    APP["hakurei-app<br/>Bevy 0.16 thin client"]
-    CLI["hakurei-client<br/>headless gRPC + command queue"]
-    AG["hakurei-agent<br/>AI player brain"]
-  end
-  subgraph content["hakurei-content"]
-    C[campaign, scenarios,<br/>templates, xp, bosses]
-  end
-  PT[hakurei-playtest<br/>runner + critique]
-  K -->|"Watch deltas<br/>(read-only projection)"| APP
-  K --> CLI
-  CLI --> AG
-  C --> K
-  PT --> CLI
+```sh
+direnv allow                                              # the tools
+cargo run -p hakurei-server -- --addr 127.0.0.1:50051     # first terminal
+cargo run -p hakurei-app                                  # second terminal
 ```
 
-| Crate            | Role                                                   |
-| ---------------- | ------------------------------------------------------ |
-| `hakurei-core`   | deterministic sim; `step(seed, command)` is pure; illegal commands leave state untouched (ADR-002) |
-| `hakurei-server` | authoritative Tonic gRPC server; Kameo `WorldActor`; axum; optional Postgres checkpoints (ADR-004); server-side AI |
-| `hakurei-app`    | Bevy 0.16 2D **thin client** — renders a read-only projection driven by Watch deltas (ADR-005): camera, unit panel, spellbook, turn strip, damage popups |
-| `hakurei-client` | headless shared gRPC client + world projection + command queue, no winit/GPU — consumed by the renderer *and* agent brains |
-| `hakurei-content`| campaign, scenarios, templates, XP, boss attachments such as Meiling |
-| `hakurei-agent`  | AI player: brain, policy, vision_brain, gateway        |
-| `hakurei-playtest`| playtest runner + critique loop                       |
+- **Each turn** you have points to act (AP) and points to move (MP). A spellcard
+  costs AP, a step costs MP.
+- **Click** a cell to move there, or to cast the chosen spellcard. `1`, `2` and
+  `3` choose one, `Esc` puts it back, `Space` ends the turn.
+- **The camera** moves with `WASD` or the arrows, zooms with the wheel, and `F`
+  makes it follow the character whose turn it is.
 
-## Game model
+The server starts a small fight. `HAKUREI_SCENARIO` chooses another one, such as
+`misty_lake` or `scarlet_devil_mansion`.
 
-- 10×10 **isometric grid**, Chebyshev-distance range
-- AoE shapes: single / cross / radius
-- Per-turn **AP/MP budgets**, a Dofus-style action economy
-- Character kits: Reimu, Marisa, Cirno
+## How it is built
 
-## Engineering
+One rule decides everything: **the rules of the game are a pure function**. The
+same start and the same commands always give the same fight. A command that is
+not allowed changes nothing.
 
-- Design docs in `docs/design/` (NORTH-STAR, GDD, architecture,
-  data-model, characters, roadmap, KPI, QA). Decisions live in
-  `docs/adr/`: ADR-002 determinism, ADR-004 checkpoints, ADR-005
-  projection client. Agent instructions live in `docs/agents/`
-- Tests: `cargo test --workspace --exclude hakurei-server`, `e2e_watch`
-  against a live server, `nix flake check --impure`
-- Governance: DCO `Signed-off-by`, linear **signed** squash-rebase
-  `main`, Apache-2.0 © Shikanime Deva; Touhou © ZUN / Team Shanghai
-  Alice
-- A landing page at `hakurei.shikanime.studio`, built with Astro,
-  existed in the `websites` monorepo and was removed. Only the MMO repo
-  remains
+```mermaid
+flowchart LR
+  APP[hakurei-app: the game] --> S
+  CL[hakurei-client: no screen] --> S
+  AG[hakurei-agent: AI player] --> CL
+  PT[hakurei-playtest] --> CL
+  S["hakurei-server: the only truth"] --> CORE[hakurei-core: the rules]
+  CON[hakurei-content: places, enemies] --> S
+  S --> PG[(PostgreSQL, optional)]
+```
+
+| Part               | Does                                                                  |
+| ------------------ | --------------------------------------------------------------------- |
+| `hakurei-core`     | the rules, without network or screen                                  |
+| `hakurei-server`   | holds the world, checks every command, plays the enemies, over gRPC   |
+| `hakurei-app`      | the game on the screen, made with gpui; it only shows what the server says |
+| `hakurei-client`   | a client without a screen, for programs                               |
+| `hakurei-content`  | the places, the fights, the enemies and experience points             |
+| `hakurei-agent`    | an AI that plays                                                      |
+| `hakurei-playtest` | plays fights by itself and judges them                                |
+
+- **The server decides.** A client sends what it wants to do, and gets back what
+  happened. So a changed client can't cheat.
+- **Without a database** the world is lost when the server stops. With
+  `DATABASE_URL` it is saved after every command.
+- **Sign-in** uses OpenID Connect if the server is given an issuer. Without one,
+  the server only listens on your own computer, unless you insist.
+
+## Work on it
+
+```sh
+cargo test --workspace --exclude hakurei-server
+nix flake check --impure
+```
+
+The design is in `docs/design/`, starting with `NORTH-STAR.md`, and the
+decisions are in `docs/adr/`. Commits need a `Signed-off-by` line.
+
+The code is under the Business Source License 1.1: using it in production needs
+a license until it becomes open source in 2030. Touhou Project is © ZUN and Team
+Shanghai Alice; this is an unofficial fan work.

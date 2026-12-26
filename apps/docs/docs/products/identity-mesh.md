@@ -1,13 +1,14 @@
 ---
-sidebar_position: 2
+sidebar_position: 3
+sidebar_label: Sign-in
 ---
 
-# Identity mesh
+# Sign-in
 
 Every studio app signs people in through one identity provider, the
 [Accounts](./accounts/) app at `accounts.shikanime.studio`. It is separate from
-the sign-in of the fleet, which is built on Authelia and LDAP: see
-[Catalog](../services/catalog).
+the sign-in of the private services: see
+[Identity and secrets](../infrastructure/identity-secrets).
 
 Accounts speaks OpenID Connect, and each app is a confidential client of it.
 

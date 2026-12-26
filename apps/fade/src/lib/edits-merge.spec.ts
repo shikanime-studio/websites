@@ -1,0 +1,184 @@
+import type { PhotoEdits, Stamp } from "./edits";
+import { Schema } from "effect";
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import {
+  commit,
+  createEdits,
+  currentFork,
+  forkFrom,
+  GlobalLayerId,
+  history,
+  PhotoEditsSchema,
+  restore,
+  setParam,
+  switchFork,
+} from "./edits";
+import { mergeEdits, sameHistory } from "./edits-merge";
+
+/** Ids of its own for each device, and clocks that do not agree. */
+function device(name: string, skew = 0): Stamp {
+  let count = 0;
+  return { id: () => `${name}${count++}`, now: () => skew + count };
+}
+
+const step = fc.record({
+  kind: fc.constantFrom("edit", "edit", "edit", "draft", "restore", "fork", "switch"),
+  pick: fc.nat(20),
+  value: fc.integer({ min: -4, max: 4 }),
+});
+type Step = typeof step extends fc.Arbitrary<infer A> ? A : never;
+const steps = fc.array(step, { maxLength: 6 });
+
+const at = <A>(items: readonly A[], index: number) =>
+  items[index % items.length]!;
+
+const expose = (edits: PhotoEdits, value: number) =>
+  setParam(edits, GlobalLayerId, "light", "exposure", value);
+
+function perform(edits: PhotoEdits, action: Step, stamp: Stamp): PhotoEdits {
+  const { kind, pick, value } = action;
+  switch (kind) {
+    case "edit":
+      return commit(expose(edits, value), stamp);
+    case "draft":
+      return expose(edits, value);
+    case "restore":
+      return restore(edits, at(edits.versions, pick).id, stamp);
+    case "fork":
+      return forkFrom(edits, at(edits.versions, pick).id, stamp);
+    case "switch":
+      return switchFork(edits, at(edits.forks, pick).id, stamp);
+  }
+}
+
+const work = (edits: PhotoEdits, todo: readonly Step[], stamp: Stamp) =>
+  todo.reduce((all, action) => perform(all, action, stamp), edits);
+
+/** Three devices that went on from the same edits, all saved. */
+const devices = fc
+  .record({
+    before: steps,
+    after: fc.tuple(steps, steps, steps),
+    skews: fc.tuple(fc.nat(9), fc.nat(9), fc.nat(9)),
+  })
+  .map(({ before, after, skews }) => {
+    const first = device("o");
+    const shared = commit(work(createEdits(first), before, first), first);
+    return after.map((todo, index) => {
+      const stamp = device("abc"[index]!, skews[index]);
+      return commit(work(shared, todo, stamp), stamp);
+    }) as [PhotoEdits, PhotoEdits, PhotoEdits];
+  });
+
+const unused: Stamp = {
+  id: () => expect.fail("Everything was saved"),
+  now: () => 0,
+};
+const merge = (a: PhotoEdits, b: PhotoEdits) => mergeEdits(a, b, unused);
+
+const leadsTo = (edits: PhotoEdits, head: string) =>
+  edits.forks.some((fork) =>
+    history({ ...edits, fork: fork.id }).some(({ id }) => id === head),
+  );
+
+describe("mergeEdits", () => {
+  it("gives the same history whoever merges, and in any order", async () => {
+    await fc.assert(
+      fc.property(devices, ([a, b, c]) => {
+        expect(sameHistory(merge(a, b), merge(b, a))).toBe(true);
+        expect(
+          sameHistory(merge(merge(a, b), c), merge(a, merge(b, c))),
+        ).toBe(true);
+        const all = merge(merge(a, b), c);
+        expect(sameHistory(merge(all, b), all)).toBe(true);
+        expect(sameHistory(merge(a, a), a)).toBe(true);
+      }),
+    );
+  });
+
+  it("loses no version, and leaves each line in a fork", async () => {
+    await fc.assert(
+      fc.property(devices, ([a, b]) => {
+        const merged = merge(a, b);
+        expect(Schema.is(PhotoEditsSchema)(merged)).toBe(true);
+        const ids = new Set(merged.versions.map(({ id }) => id));
+        for (const { versions, forks } of [a, b]) {
+          if (versions.length === 1) continue;
+          expect(versions.every(({ id }) => ids.has(id))).toBe(true);
+          expect(forks.every(({ head }) => leadsTo(merged, head))).toBe(true);
+        }
+      }),
+    );
+  });
+
+  it("only moves forward on the line that is on screen", async () => {
+    await fc.assert(
+      fc.property(devices, ([a, b]) => {
+        fc.pre(a.versions.length > 1);
+        const merged = merge(a, b);
+        const { head } = currentFork(a);
+        expect(history(merged).some(({ id }) => id === head)).toBe(true);
+        expect(merged.draft).toEqual(history(merged)[0]!.stack);
+      }),
+    );
+  });
+
+  it("settles when devices take turns with one shared copy", async () => {
+    const turns = fc.array(fc.record({ who: fc.nat(2), todo: steps }), {
+      maxLength: 8,
+    });
+    await fc.assert(
+      fc.property(turns, (all) => {
+        const stamps = ["a", "b", "c"].map((name) => device(name));
+        const local = stamps.map((stamp) => createEdits(stamp));
+        let shared: PhotoEdits | undefined;
+        const sync = (who: number) => {
+          if (shared) local[who] = mergeEdits(local[who]!, shared, stamps[who]!);
+          else local[who] = commit(local[who]!, stamps[who]!);
+          shared = local[who];
+        };
+        for (const { who, todo } of all) {
+          local[who] = work(local[who]!, todo, stamps[who]!);
+          sync(who);
+        }
+        for (const who of [0, 1, 2, 0, 1, 2]) sync(who);
+        for (const edits of local) {
+          expect(sameHistory(edits, shared!)).toBe(true);
+        }
+      }),
+    );
+  });
+
+  it("makes one fork of a line, however much longer it gets", () => {
+    const first = device("o");
+    const shared = createEdits(first);
+    const [me, you] = [device("a"), device("b", 5)];
+    let mine = commit(expose(shared, 1), me);
+    let yours = commit(expose(shared, 2), you);
+    for (const value of [3, 4, 5]) {
+      mine = merge(mine, yours);
+      yours = commit(expose(merge(yours, mine), value), you);
+    }
+    const { forks } = merge(mine, yours);
+    expect(forks.map(({ name }) => name)).toEqual([
+      "Main",
+      "Main: Exposure 2.00",
+    ]);
+  });
+
+  it("saves what is not a version yet", () => {
+    const stamp = device("a");
+    const shared = createEdits(device("o"));
+    const theirs = commit(expose(shared, 1), device("b"));
+    const merged = mergeEdits(expose(shared, 2), theirs, stamp);
+    expect(merged.versions).toHaveLength(3);
+    expect(merged.draft).toEqual(expose(shared, 2).draft);
+  });
+
+  it("takes their edits when mine has none, although I opened it", () => {
+    const theirs = commit(expose(createEdits(device("b")), 1), device("c"));
+    const merged = merge(createEdits(device("a")), theirs);
+    expect(merged).toEqual(theirs);
+  });
+});

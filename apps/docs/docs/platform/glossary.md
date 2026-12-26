@@ -1,57 +1,65 @@
 ---
-sidebar_position: 6
+sidebar_position: 5
 ---
 
 # Glossary
 
-The platform's vocabulary, defined once. Terms are expanded at first
-use elsewhere. This page is the reference.
+## Names
+
+| Name                           | What it is                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------ |
+| **nishir**, **kishar**, **shana** | the three [clusters](../infrastructure/clusters)                            |
+| **automata**                   | the main [agent](../services/agents), and the name it signs with               |
+| **fleet**                      | all the [machines](../infrastructure/machines)                                 |
+| **studio**, **labs**           | the two GitHub organizations: products, and infrastructure                     |
 
 ## Infrastructure
 
-| Term | Meaning |
-| ---- | ------- |
-| **tailnet** | The private Tailscale mesh network (`*.taila659a.ts.net`) joining every host; the only admin plane into the fleet |
-| **A2A** | Agent-to-agent protocol — how Hermes agents talk to each other over the `:9900` API and `:8642` A2A on the tailnet |
-| **RKE2** | Rancher's hardened Kubernetes distribution; what the nishir cluster nodes run, installed by the `knix` Nix module |
-| **knix** | Shikanime Studio's NixOS module set that turns a Nix host into an RKE2 node (`services.knix.*`) |
-| **comin** | Declarative NixOS deployment: each host polls its Git branch and re-activates when it moves |
-| **Flux** | Pull-based, self-healing GitOps operator reconciling the `manifests` repo onto the cluster |
-| **sops / sops-nix** | Encrypted-secrets tooling: secrets live age-encrypted in Git (`*.enc.yaml`), decrypted to env at activation time |
-| **Hermes Agent** | The Nous Research AI agent runtime, running as a service on every host; agents operate the platform through the same Git/PR gates as humans |
-| **KubeVirt** | Kubernetes virtualization; runs the `automata` VM, the A2A hub, as a pod-backed VM |
-| **Longhorn** | Replicated block storage for the cluster; cannot shrink a bound PVC |
-| **Envoy Gateway / Gateway API** | Typed Kubernetes CRs for ingress; one `Gateway` per exposed app, each holding its own tailnet IP |
-| **Envoy AI Gateway** | Envoy Gateway extension for LLM routing: model-based routing, token auth, provider fallback |
+| Word                 | Meaning                                                                          |
+| -------------------- | -------------------------------------------------------------------------------- |
+| **NixOS**            | a Linux whose whole configuration is code                                        |
+| **nix-darwin**       | the same idea for a Mac                                                          |
+| **comin**            | runs on a machine, watches Git and applies the machine's configuration           |
+| **RKE2**             | the Kubernetes distribution of the clusters                                      |
+| **knix**             | the studio's NixOS module that sets up RKE2                                      |
+| **Flux**             | runs in a cluster, watches Git and applies what it finds                         |
+| **Kustomize**        | puts Kubernetes files together: a base, options and changes for one cluster      |
+| **Cluster API**      | lets one cluster create and look after another                                   |
+| **tailnet**          | the private network, made with Tailscale                                         |
+| **Tailscale Funnel** | makes one service of the tailnet reachable from the internet                     |
+| **Envoy Gateway**    | receives requests for an app and applies its rules                               |
+| **Longhorn**         | storage that keeps copies of a volume on several machines                        |
+| **CloudNativePG**    | runs PostgreSQL databases on Kubernetes                                          |
+| **sops**             | encrypts secrets so that they can be kept in Git                                 |
+| **Alchemy**          | describes cloud resources in TypeScript                                          |
 
-## Compute
+## Apps
 
-| Term | Meaning |
-| ---- | ------- |
-| **Strix Halo** | AMD APU in the two inference minis kushira and sashina — Radeon 8060S iGPU with 128 GiB **unified** memory |
-| **GTT** | Graphics Translation Table — the AMD mechanism letting the iGPU address host RAM; on Halo it IS the memory budget, with no VRAM split |
-| **w4b** | halogen-flash's weight format, a 4-bit weights checkpoint; the qwen3.8-flash file pins ~68 GiB |
-| **MTP** | Multi-token prediction — generates several tokens per step; ships as a sidecar in the halogen checkpoint |
-| **TTFT** | Time-to-first-token; the latency users feel. halogen's 13× TTFT win is why it replaced the RPC pair |
-| **prefill** | Processing the prompt before generation begins; the bandwidth-bound phase on unified-memory APUs |
-| **KV cache** | Per-conversation attention state; shares the GTT pool with weights, so context length trades against model size |
-| **RPC pair** | Retired: two llama.cpp processes bridged over RPC to pool both Halo nodes for one model. Removed Oct 2026 |
+| Word               | Meaning                                                                            |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| **Worker**         | a program that runs on Cloudflare; each app is one                                 |
+| **Workers Builds** | builds and deploys an app at Cloudflare when `main` changes                        |
+| **D1**, **R2**     | Cloudflare's database and file storage                                             |
+| **OpenID Connect** | the standard with which an app asks Accounts or Authelia who someone is            |
+| **Effect**         | the TypeScript library that the apps use for server calls and state                |
+| **WebGPU**         | lets a web page use the graphics card; Fade needs it                               |
+| **RAW**            | what the camera's sensor saw, before it is made into a picture                     |
 
-## Process
+## AI and agents
 
-| Term | Meaning |
-| ---- | ------- |
-| **jj** | Jujutsu, the version-control front end used in all repos; workspaces and bookmarks instead of branches/stash |
-| **SEP** | Shikanime Studio Enhancement Proposal — KEP-style cross-org design doc in `shikanime-labs/enhancements` |
-| **ghstack** | Stacked-PR tooling; `sks-*` skill family encodes the org's issue→PR lifecycle for humans and agents |
-| **gitlint CC1** | Commit-lint rule requiring `Signed-off-by`, enforced on `manifests` and `skills` |
-| **wharf / niximgs** | OCI image supply chain: wharf builds images from Nix flakes; niximgs is the app-image catalog (`ghcr.io/shikanime`) |
-| **automata** | Overloaded: the KubeVirt VM that is the A2A hub and the agent signing persona. Context disambiguates |
+| Word                | Meaning                                                                           |
+| ------------------- | --------------------------------------------------------------------------------- |
+| **Hermes Agent**    | the program that the agents run on                                                |
+| **A2A**             | agent to agent: how one agent gives work to another                               |
+| **MCP**             | gives an agent tools, such as reading dashboards                                  |
+| **Honcho**          | remembers what agents and people talked about                                     |
+| **skill**           | written instructions that an agent reads for one kind of task                     |
+| **unified memory**  | memory shared by the processor and the graphics chip; it decides the size of a model |
+| **embedding**       | a text turned into numbers, so that similar texts can be found                    |
 
-## Products
+## Working
 
-| Term | Meaning |
-| ---- | ------- |
-| **Touhou / Gensokyo** | The fan-work universe hakurei is set in, © ZUN / Team Shanghai Alice. "Dofus-like" refers to its tactical, AP/MP-budgeted combat |
-| **better-auth** | Auth library powering the accounts IdP and reiya in the web identity mesh |
-| **D1** | Cloudflare's SQLite database service; reiya's and accounts' datastore |
+| Word    | Meaning                                                                                       |
+| ------- | --------------------------------------------------------------------------------------------- |
+| **SEP** | Shikanime Enhancement Proposal, written before a large change                                 |
+| **PR**  | pull request: a change offered for review                                                     |

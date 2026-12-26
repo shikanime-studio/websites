@@ -13,6 +13,7 @@ import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
 import { useIsPhone } from "../hooks/useIsPhone";
 import { useKeymap } from "../hooks/useKeymap";
+import { assistantLinkAtom } from "../lib/assistant-atoms";
 import { editSessionAtom } from "../lib/edit-session";
 import { toolAtom } from "../lib/tool-atoms";
 
@@ -20,7 +21,9 @@ export const Route = createFileRoute("/")({
   component: App,
   validateSearch: Schema.toStandardSchemaV1(
     Schema.Struct({
-      modal: Schema.optional(Schema.Literals(["settings", "fullscreen", "export"])),
+      modal: Schema.optional(
+        Schema.Literals(["settings", "fullscreen", "export"]),
+      ),
     }),
   ),
 });
@@ -28,6 +31,7 @@ export const Route = createFileRoute("/")({
 function GalleryContainer() {
   useDirectory();
   const gallery = useGallery();
+  useAtomMount(assistantLinkAtom);
   useAtomMount(editSessionAtom);
   const isPhone = useIsPhone();
   const tool = useAtomValue(toolAtom);
