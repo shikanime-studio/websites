@@ -1,6 +1,13 @@
 import * as Alchemy from "alchemy";
+import { adopt } from "alchemy/AdoptPolicy";
+import * as RemovalPolicy from "alchemy/RemovalPolicy";
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
+import {
+  HetznerBucket,
+  HetznerBucketProvider,
+} from "./infra/hetzner-bucket.ts";
 
 // D1 databases consumed by the accounts/hikari/reiya/transfert wrangler
 // configs — migrated from infra/*.tf. Custom domains and DNS records are owned by each
@@ -9,7 +16,7 @@ import * as Effect from "effect/Effect";
 export default Alchemy.Stack(
   "websites",
   {
-    providers: Cloudflare.providers(),
+    providers: Layer.merge(Cloudflare.providers(), HetznerBucketProvider()),
     state: Cloudflare.state(),
   },
   Effect.gen(function* () {
@@ -32,13 +39,10 @@ export default Alchemy.Stack(
       }),
     };
 
-    const nishirPostgresBackups = yield* Cloudflare.R2.Bucket(
-      "nishir-postgres-backups",
-      {
-        name: "nishir-postgres-backups",
-        jurisdiction: "eu",
-      },
-    );
+    const nishirCnpgBackups = yield* HetznerBucket("nishir-cnpg-backups", {
+      name: "shikanime-studio-nishir-cnpg-backups-4f91a83d",
+      location: "fsn1",
+    }).pipe(adopt(), RemovalPolicy.retain());
 
     return {
       databaseIds: {
@@ -47,7 +51,10 @@ export default Alchemy.Stack(
         reiya: databases.reiya.databaseId,
         transfert: databases.transfert.databaseId,
       },
-      nishirPostgresBackupsBucket: nishirPostgresBackups.bucketName,
+      nishirCnpgBackups: {
+        bucket: nishirCnpgBackups.name,
+        endpoint: nishirCnpgBackups.endpoint,
+      },
     };
   }),
 );
