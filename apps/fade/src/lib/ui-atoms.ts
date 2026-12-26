@@ -53,5 +53,8 @@ export const selectedNameAtom = keepAlive(
   }),
 );
 
+/** How often edits were saved on this page, for who waits for the next. */
+export const editsSavedAtom = keepAlive(make(0));
+
 /** Initialised Mixpanel instance. */
 export const mixpanelInstanceAtom = make<Mixpanel | undefined>(undefined);

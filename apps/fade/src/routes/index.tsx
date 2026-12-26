@@ -14,6 +14,7 @@ import { useGallery } from "../hooks/useGallery";
 import { useIsPhone } from "../hooks/useIsPhone";
 import { useKeymap } from "../hooks/useKeymap";
 import { assistantLinkAtom } from "../lib/assistant-atoms";
+import { syncAtom } from "../lib/drive-atoms";
 import { editSessionAtom } from "../lib/edit-session";
 import { toolAtom } from "../lib/tool-atoms";
 
@@ -33,6 +34,7 @@ function GalleryContainer() {
   const gallery = useGallery();
   useAtomMount(assistantLinkAtom);
   useAtomMount(editSessionAtom);
+  useAtomMount(syncAtom);
   const isPhone = useIsPhone();
   const tool = useAtomValue(toolAtom);
 

@@ -14,6 +14,7 @@ import {
   galleryFilesAtom,
   selectedItemAtom,
 } from "./gallery-atoms";
+import { editsSavedAtom } from "./ui-atoms";
 
 const copiedAtom = keepAlive(make<Graph | null>(null));
 
@@ -130,6 +131,7 @@ export const pasteAtom = editsRuntime.fn((_: void, get) =>
       ),
     );
     const pasted = results.filter(Boolean).length;
+    get.registry.update(editsSavedAtom, (count) => count + pasted);
     return { pasted, failed: results.length - pasted };
   }),
 );

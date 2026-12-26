@@ -12,6 +12,8 @@ stay on your computer, unless you let an assistant look at them.
 - Export to JPEG, WebP or PNG, at full size or smaller.
 - After a refresh the same folder and photo are open again. When the browser
   wants to ask first, one button does it.
+- A folder can be synced with a drive in Transfert: photos go up, edits go both
+  ways.
 - An assistant such as Claude can look at the open folder, once you let it.
 
 ## Run it

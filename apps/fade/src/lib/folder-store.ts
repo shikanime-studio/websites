@@ -113,3 +113,34 @@ export const askForFolder = ({ kept }: Place): Effect.Effect<boolean> =>
     : permissionOf(kept, "requestPermission").pipe(
         Effect.orElseSucceed(() => false),
       );
+
+/** A place that is kept the same as a folder of the drive. */
+export interface SyncedPlace {
+  readonly kept: KeptPlace;
+  /** The id of the folder in the drive. */
+  readonly folder: string;
+}
+
+const SyncedKey = "synced";
+
+export const loadSynced: Effect.Effect<
+  readonly SyncedPlace[],
+  FolderStoreFailed
+> = Effect.map(
+  withStore<readonly SyncedPlace[] | undefined>("readonly", (store) =>
+    store.get(SyncedKey),
+  ),
+  (synced) => synced ?? [],
+);
+
+export const saveSynced = (synced: readonly SyncedPlace[]) =>
+  withStore("readwrite", (store) => store.put(synced, SyncedKey));
+
+/** Two handles of one folder are not the same object, nor is a name enough. */
+export const isSamePlace = (
+  one: KeptPlace,
+  other: KeptPlace,
+): Effect.Effect<boolean> =>
+  one === "browser" || other === "browser"
+    ? Effect.succeed(one === other)
+    : Effect.promise(() => one.isSameEntry(other));

@@ -7,6 +7,7 @@ import { activeEditsAtom } from "./edits-atoms";
 import { EditsStore, photoKey } from "./edits-store";
 import { galleryViewAtom } from "./gallery-atoms";
 import { fileAtom } from "./photo-atoms";
+import { editsSavedAtom } from "./ui-atoms";
 
 /** A drag of a slider is one version: it is recorded once it rests this long. */
 const RestDelay = "500 millis";
@@ -32,7 +33,10 @@ export const editPhoto = Effect.fnUntraced(function* (
     if (!active || active.edits === active.saved) return Effect.void;
     const edits = commit(active.edits, systemStamp);
     registry.set(activeEditsAtom, { key, edits, saved: edits });
-    return store.save(key, edits);
+    return Effect.andThen(
+      store.save(key, edits),
+      Effect.sync(() => registry.update(editsSavedAtom, (count) => count + 1)),
+    );
   }).pipe(
     Effect.catch((error) =>
       Effect.logError("Could not save the edits:", error),

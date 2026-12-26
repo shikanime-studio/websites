@@ -41,6 +41,7 @@ pnpm build
 | `VITE_MIXPANEL_API_HOST` | build                | Mixpanel address                         |
 | `VITE_SITE`              | build, optional      | the address of the site                  |
 | `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center       |
+| `VITE_TRANSFERT_SITE`    | build, optional      | the address of Transfert and its drive   |
 
 The editor works without the two secrets. Only signing in needs them.
 
@@ -58,7 +59,10 @@ The editor works without the two secrets. Only signing in needs them.
 | `src/lib/plugins.ts`       | the rendering modules, in the order they run        |
 | `src/lib/place.ts`         | where the open photos are, and adding copies        |
 | `src/lib/fs.ts`            | the pickers, and listing and grouping the files     |
-| `src/lib/folder-store.ts`  | the last folder, and asking to read it again        |
+| `src/lib/folder-store.ts`  | the last folder, asking to read it again, and which are synced |
+| `src/lib/drive-sync.ts`    | keeping a folder of the drive like the open one     |
+| `src/lib/drive-atoms.ts`   | when to sync, and what came of it                   |
+| `src/lib/edits-merge.ts`   | putting together the edits of two devices. Pure     |
 | `src/lib/assistant.ts`     | what an assistant is answered                       |
 | `src/lib/assistant-atoms.ts` | connecting to the assistant's program             |
 | `src/lib/studio-session.ts` | the signed cookie                                  |
@@ -74,6 +78,7 @@ The editor works without the two secrets. Only signing in needs them.
 | `fade-edits:<photo>`     | `localStorage` | an edit on its way to IndexedDB    |
 | `fade-folder`            | IndexedDB      | a handle on the last folder, or `browser` |
 | `photos`                 | private file storage | copies, where folders can't be opened |
+| `fade-drive`             | `localStorage` | whether a drive is connected       |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
 | `fade-settings`          | `localStorage` | theme, and which sections are open |
 | `fade-keymaps`           | `localStorage` | keys that differ from the defaults |

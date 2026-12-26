@@ -34,6 +34,7 @@ import { settingActionAtom, settingsAtom } from "../lib/settings";
 import { CollapsibleSection } from "./CollapsibleSection";
 import { CopySection } from "./CopySection";
 import { CropSection } from "./CropSection";
+import { DriveSection } from "./DriveSection";
 import { Histogram } from "./Histogram";
 import { HistorySection } from "./HistorySection";
 import { ModuleSections } from "./ModuleSections";
@@ -128,6 +129,7 @@ function SidebarContent({ fileItem }: { fileItem: FileItem }) {
   return (
     <>
       <GeneralSection fileItem={fileItem} />
+      <DriveSection />
       <CropSection />
       <RetouchSection />
       <OverlaysSection />

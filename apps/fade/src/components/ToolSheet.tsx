@@ -7,6 +7,7 @@ import { AloneContext } from "../lib/alone-context";
 import { toolAtom } from "../lib/tool-atoms";
 import { CopySection } from "./CopySection";
 import { CropSection } from "./CropSection";
+import { DriveSection } from "./DriveSection";
 import { HistorySection } from "./HistorySection";
 import { ModuleTabs } from "./ModuleSections";
 import { OverlaysSection } from "./OverlaysSection";
@@ -57,6 +58,7 @@ function ToolControls({ tool }: { tool: Tool }) {
       return (
         selectedFile && (
           <>
+            <DriveSection />
             <HistorySection />
             <CopySection />
             <GeneralSection fileItem={selectedFile} />
