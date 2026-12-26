@@ -66,6 +66,7 @@ const snapshot = Effect.gen(function* () {
 export function describeLaws(
   title: string,
   make: Effect.Effect<typeof Vfs.Service>,
+  { numRuns = 60 } = {},
 ) {
   const run = <A, E>(effect: Effect.Effect<A, E, Vfs>) =>
     Effect.runPromise(Effect.provideServiceEffect(effect, Vfs, make));
@@ -134,7 +135,7 @@ export function describeLaws(
             }),
           ),
         ),
-        { numRuns: 60 },
+        { numRuns },
       );
     });
 
@@ -158,7 +159,7 @@ export function describeLaws(
             }),
           ),
         ),
-        { numRuns: 60 },
+        { numRuns },
       );
     });
 
@@ -198,7 +199,7 @@ export function describeLaws(
             }),
           );
         }),
-        { numRuns: 60 },
+        { numRuns },
       );
     });
 
@@ -218,6 +219,32 @@ export function describeLaws(
           const error = yield* Effect.flip(vfs.replace(first.id, late));
           expect(error).toMatchObject({ _tag: "Changed" });
           expect(yield* collect(vfs.read(first.id))).toEqual([2]);
+        }),
+      ));
+
+    it("lets one of two writes at the same instant win, where it says so", () =>
+      run(
+        Effect.gen(function* () {
+          const vfs = yield* Vfs;
+          if (!vfs.abilities.isGuarded) return;
+          const { id, revision: over } = yield* vfs.create({
+            ...{ folder: vfs.root, name: "a" },
+            ...contents(Uint8Array.of(0)),
+          });
+          const results = yield* Effect.forEach(
+            [1, 2, 3, 4],
+            (value) =>
+              vfs
+                .replace(id, { ...contents(Uint8Array.of(value)), over })
+                .pipe(
+                  Effect.as(value),
+                  Effect.catchTag("Changed", () => Effect.succeed(0)),
+                ),
+            { concurrency: "unbounded" },
+          );
+          const winners = results.filter((value) => value > 0);
+          expect(winners).toHaveLength(1);
+          expect(yield* collect(vfs.read(id))).toEqual(winners);
         }),
       ));
 

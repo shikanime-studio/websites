@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./drive": "./src/drive/index.ts",
+    "./laws-fixture": "./src/laws-fixture.ts"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",

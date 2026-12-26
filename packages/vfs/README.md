@@ -26,8 +26,10 @@ program.pipe(Effect.provide(layerDirectory(handle))); // or any other place
 | `layerDirectory(handle)` | a folder that the user picked | no | yes | no |
 | `layerPrivate(name)` | the browser's own storage for the site | no | yes | no |
 | `layerMemory` | the page, for tests | no | yes | yes |
+| `layerDrive({ url })` | the studio's drive in Transfert, for who is signed in | yes | no | yes |
 
-The studio's drive and outside drives are to come, as layers of their own.
+Outside drives are to come, as layers of their own. `layerDrive` is in
+`@shikanime-studio/vfs/drive`, with the contract that Transfert answers to.
 
 `vfs.abilities` holds the last three columns. Guarded means that two writes at
 the same instant can't both win: elsewhere, `over` catches a change that was
