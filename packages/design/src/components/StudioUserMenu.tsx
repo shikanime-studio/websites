@@ -2,6 +2,7 @@ import type { DropdownMenuItemData } from "@astryxdesign/core/DropdownMenu";
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { Button } from "@astryxdesign/core/Button";
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
+import { useSyncExternalStore } from "react";
 import { UserIcon } from "./icons";
 import { StudioByWidth } from "./StudioByWidth";
 
@@ -34,6 +35,8 @@ const english = {
   account: "Your account",
 };
 
+const never = () => () => {};
+
 /** The last thing in every header: who is signed in, or the way to do it. */
 export function StudioUserMenu({
   user,
@@ -45,8 +48,15 @@ export function StudioUserMenu({
   items = [],
   labels = english,
 }: StudioUserMenuProps) {
-  // Nothing, over a way in that turns into a name a moment later.
-  if (user === undefined) {
+  const isInBrowser = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
+
+  // Nothing, over a way in that turns into a name a moment later. A page made
+  // on the server never knows: only the browser asks who is signed in.
+  if (!isInBrowser || user === undefined) {
     return null;
   }
 

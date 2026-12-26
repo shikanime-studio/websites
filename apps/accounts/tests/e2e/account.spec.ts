@@ -50,7 +50,7 @@ test("a signed-in user lands in the account center", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Accounts Center" }),
   ).toBeVisible();
-  await expect(page.getByText(email).first()).toBeVisible();
+  await expect(page.getByRole("main").getByText(email).first()).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Profiles and personal details" }),
   ).toBeVisible();
