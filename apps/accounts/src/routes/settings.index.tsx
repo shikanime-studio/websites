@@ -61,7 +61,7 @@ function Section({
 }) {
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-[15px] font-extrabold">{title}</h2>
+      <h2 className="studio-label">{title}</h2>
       {children}
     </section>
   );
@@ -75,9 +75,7 @@ function AccountsCenterPage() {
   return (
     <div className="flex flex-col gap-8 pb-16">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-[26px] leading-tight font-extrabold">
-          Profiles and personal details
-        </h1>
+        <h1 className="studio-heading">Profiles and personal details</h1>
         <Text size="sm" color="secondary" className="max-w-xl">
           Review the profiles and personal details you have added to this
           Accounts Center.
@@ -158,9 +156,9 @@ function AccountsCenterPage() {
             <a
               key={app.name}
               href={app.href}
-              className="border-border-strong hover:bg-surface focus-visible:ring-primary flex items-center gap-3 border p-3 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+              className="border-border hover:bg-surface focus-visible:ring-primary flex items-center gap-3 border p-3 transition-colors focus-visible:ring-2 focus-visible:outline-none"
             >
-              <span className="bg-accent-muted text-accent flex size-10 shrink-0 items-center justify-center text-sm font-black">
+              <span className="border-border text-primary border flex size-10 shrink-0 items-center justify-center text-sm font-semibold">
                 {app.name.slice(0, 1)}
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
