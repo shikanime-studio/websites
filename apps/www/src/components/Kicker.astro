@@ -1,14 +1,1 @@
----
-import { counter, slides } from '../data/slides'
-
-interface Props {
-  slide: (typeof slides)[number]['id']
-}
-
-const index = slides.findIndex(({ id }) => id === Astro.props.slide)
----
-
-<p class="studio-label studio-kicker">
-  <span class="studio-kicker__index">{counter(index)}</span>
-  <span><slot /></span>
-</p>
+<p class="studio-label"><slot /></p>

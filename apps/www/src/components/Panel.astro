@@ -1,8 +1,8 @@
 ---
-import { counter, slides } from '../data/slides'
+import { slides } from '../data/slides'
 ---
 
-<div class="studio-blueprint panel__grid" aria-hidden="true" data-grid></div>
+<div class="studio-blueprint panel__grid" aria-hidden="true"></div>
 
 <header class="panel panel--top">
   <a class="studio-brand" href="#manifesto">
@@ -10,12 +10,9 @@ import { counter, slides } from '../data/slides'
     <span>Shikanime <span class="studio-brand__studio">// Studio</span></span>
   </a>
   <p class="studio-label panel__place" aria-hidden="true">
-    <span data-counter>{counter(0)}</span> — <span data-label>{slides[0].label}</span>
+    <span data-label>{slides[0].label}</span>
   </p>
   <div class="panel__keys">
-    <button type="button" class="studio-key panel__key" aria-pressed="false" data-toggle-grid>
-      <span class="studio-led studio-led--off panel__led"></span>Grid
-    </button>
     <button type="button" class="studio-key panel__key" aria-pressed="false" data-toggle-dark>
       <span class="studio-led studio-led--off panel__led"></span>Dark
     </button>
@@ -27,7 +24,6 @@ import { counter, slides } from '../data/slides'
     slides.map(({ id, label }, at) => (
       <a href={`#${id}`} aria-label={label} aria-current={at === 0 ? 'true' : undefined} data-rail>
         <span class="rail__label">{label}</span>
-        <span>{String(at + 1).padStart(2, '0')}</span>
         <span class="rail__bar" />
       </a>
     ))
@@ -79,14 +75,7 @@ import { counter, slides } from '../data/slides'
   .panel__grid {
     position: fixed;
     inset: 0;
-    z-index: 30;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s ease;
-  }
-
-  .panel__grid[data-on] {
-    opacity: 1;
+    z-index: -1;
   }
 
   .panel__place {

@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { counter, slideAfterKey, slides } from "./slides";
+import { slideAfterKey, slides } from "./slides";
 
 const deck = fc.integer({ min: 1, max: 99 }).chain((total) =>
   fc.record({
@@ -15,16 +15,6 @@ const ours = fc.oneof(forward, back, fc.constantFrom("Home", "End", "r"));
 describe("slides", () => {
   it("gives every slide its own address", () => {
     expect(new Set(slides.map(({ id }) => id)).size).toBe(slides.length);
-  });
-
-  it("counts from one, on two digits", async () => {
-    await fc.assert(
-      fc.property(deck, ({ index, total }) => {
-        const text = counter(index, total);
-        expect(text).toMatch(/^\d\d \/ \d\d$/);
-        expect(text.split(" / ").map(Number)).toEqual([index + 1, total]);
-      }),
-    );
   });
 
   it("never leaves the deck", async () => {

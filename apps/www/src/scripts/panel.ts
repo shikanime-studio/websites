@@ -1,4 +1,4 @@
-import { counter, slideAfterKey, slides } from "../data/slides";
+import { slideAfterKey, slides } from "../data/slides";
 
 function find<T extends HTMLElement>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -20,7 +20,6 @@ let current = 0;
 
 function show(index: number) {
   current = index;
-  find("[data-counter]").textContent = counter(index);
   find("[data-label]").textContent = slides[index]?.label ?? "";
   find("[data-progress]").style.width =
     `${((index + 1) / slides.length) * 100}%`;
@@ -84,10 +83,6 @@ window.addEventListener("keydown", (event) => {
   if (key === " " && target instanceof Element && target.closest("a, button")) {
     return;
   }
-  if (key === "g") {
-    toggleGrid();
-    return;
-  }
   const index = slideAfterKey(key, current);
   /* On a small window a slide is taller than what shows: let it scroll. */
   const slide = sections[current];
@@ -97,15 +92,6 @@ window.addEventListener("keydown", (event) => {
   event.preventDefault();
   goTo(index);
 });
-
-const gridKey = find("[data-toggle-grid]");
-
-function toggleGrid() {
-  const on = find("[data-grid]").toggleAttribute("data-on");
-  gridKey.setAttribute("aria-pressed", String(on));
-  say(on ? "Grid: on" : "Grid: off");
-}
-gridKey.addEventListener("click", toggleGrid);
 
 const darkKey = find("[data-toggle-dark]");
 const root = document.documentElement;
@@ -127,7 +113,7 @@ darkKey.addEventListener("click", () => {
     /* A browser that keeps nothing still changes this page. */
   }
   showDark();
-  say(`Panel: ${theme}`);
+  say(theme === "dark" ? "Dark" : "Light");
 });
 systemDark.addEventListener("change", showDark);
 showDark();

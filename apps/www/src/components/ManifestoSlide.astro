@@ -1,6 +1,7 @@
 ---
 import Kicker from './Kicker.astro'
 import Slide from './Slide.astro'
+import StudioLogo from './StudioLogo.astro'
 ---
 
 <Slide id="manifesto">
@@ -11,7 +12,8 @@ import Slide from './Slide.astro'
       <path d="M60 0v120M0 60h120"></path>
       <rect x="57" y="57" width="6" height="6" fill="#ff4d00" stroke="none"></rect>
     </svg>
-    <Kicker slide="manifesto">Manifesto</Kicker>
+    <div class="manifesto__logo"><StudioLogo /></div>
+    <Kicker>Manifesto</Kicker>
     <h1 id="manifesto-title" class="studio-display">
       Our<br />dream<span class="manifesto__stop">.</span>
     </h1>
@@ -21,8 +23,8 @@ import Slide from './Slide.astro'
         engineering precision meets quiet play.
       </p>
       <div class="manifesto__keys">
-        <a class="studio-key studio-key--signal" href="#systems">Explore systems <span aria-hidden="true">↓</span></a>
-        <a class="studio-key" href="#index">Index</a>
+        <a class="studio-key studio-key--signal" href="#mission">Our mission <span aria-hidden="true">↓</span></a>
+        <a class="studio-key" href="#ecosystem">Ecosystem</a>
       </div>
     </div>
   </div>
@@ -43,6 +45,11 @@ import Slide from './Slide.astro'
     display: none;
     width: 10rem;
     height: 10rem;
+  }
+
+  .manifesto__logo {
+    width: 13rem;
+    margin-bottom: 1rem;
   }
 
   .manifesto__stop {
