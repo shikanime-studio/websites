@@ -14,6 +14,7 @@ import {
 } from "../components/Explore";
 import { Gallery, GalleryItems } from "../components/Gallery";
 import { Hero } from "../components/Hero";
+import { SearchField } from "../components/SearchField";
 import { useCardResult } from "../hooks/useCardResult";
 import {
   artistsAtom,
@@ -115,6 +116,9 @@ function SearchResults({ query }: { query: string }) {
 
   return (
     <PageShell>
+      <div className="lg:hidden">
+        <SearchField />
+      </div>
       <StudioPageHeader
         actions={
           <Link
@@ -151,6 +155,9 @@ function ExplorePage() {
 
   return (
     <PageShell>
+      <div className="lg:hidden">
+        <SearchField />
+      </div>
       <Hero />
 
       <div className="scrollbar-hide flex w-full gap-3 overflow-x-auto">

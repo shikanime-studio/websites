@@ -1,5 +1,6 @@
 import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
 import { ToastViewport } from "@astryxdesign/core/Toast";
+import { StudioHead } from "@shikanime-studio/design";
 import { studioTheme } from "@shikanime-studio/design/theme";
 import {
   ClientOnly,
@@ -10,6 +11,7 @@ import {
 } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
 import { MixpanelProvider } from "../components/MixpanelProvider";
+import { useIsPhone } from "../hooks/useIsPhone";
 import { useTheme } from "../hooks/useTheme";
 
 export const Route = createRootRoute({
@@ -17,10 +19,6 @@ export const Route = createRootRoute({
     meta: [
       {
         charSet: "utf-8",
-      },
-      {
-        name: "viewport",
-        content: "width=device-width, initial-scale=1",
       },
       {
         title: "Fade",
@@ -31,6 +29,7 @@ export const Route = createRootRoute({
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
       // In dev, StyleX serves its rules from here instead of from app.css.
       ...(import.meta.env.DEV
         ? [{ rel: "stylesheet", href: "/virtual:stylex.css" }]
@@ -53,9 +52,17 @@ function RootComponent() {
     >
       <ClientOnly>
         <AstryxSurface />
-        <ToastViewport position="bottomEnd" maxVisible={4} />
+        <Messages />
       </ClientOnly>
     </MixpanelProvider>
+  );
+}
+
+/** At the foot of the window, unless that is where the tools are. */
+function Messages() {
+  const isPhone = useIsPhone();
+  return (
+    <ToastViewport position={isPhone ? "topEnd" : "bottomEnd"} maxVisible={4} />
   );
 }
 
@@ -73,6 +80,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-astryx-theme="studio">
       <head>
+        <StudioHead name="Fade" />
         <HeadContent />
       </head>
       <body>

@@ -7,6 +7,7 @@ export {
   type StudioFooterProps,
 } from "./components/StudioFooter";
 export { StudioFrame } from "./components/StudioFrame";
+export { StudioHead } from "./components/StudioHead";
 export {
   type RenderLink,
   StudioHeader,
@@ -17,3 +18,4 @@ export { StudioHero } from "./components/StudioHero";
 export { StudioKicker } from "./components/StudioKicker";
 export { StudioMark } from "./components/StudioMark";
 export { StudioPageHeader } from "./components/StudioPageHeader";
+export { type StudioTab, StudioTabBar } from "./components/StudioTabBar";

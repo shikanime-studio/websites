@@ -107,7 +107,11 @@ export const studioTheme = defineTheme({
         ":hover": { borderColor: "var(--color-text-primary)" },
       },
     },
-    "toggle-button": { base: { ...LABEL, fontSize: "12px", ...PRESS } },
+    "toggle-button": {
+      base: { ...LABEL, fontSize: "12px", ...PRESS },
+      // The neutral theme greys the text of the one that is on.
+      "isPressed:true": { color: "var(--color-text-primary)" },
+    },
     "segmented-control-item": { base: { ...LABEL, fontSize: "12px" } },
     tab: { base: { ...LABEL, fontSize: "12px" } },
     badge: {

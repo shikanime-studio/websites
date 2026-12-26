@@ -55,7 +55,7 @@ export function StudioFooter({
           {studioApps.map(({ name, href }) => (
             <a
               aria-current={name === current ? "true" : undefined}
-              className="studio-footer__link"
+              className="studio-footer__link studio-footer__app"
               href={href}
               key={name}
             >

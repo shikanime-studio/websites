@@ -1,47 +1,24 @@
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
-import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioHeader } from "@shikanime-studio/design";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
-import { Menu, Search } from "lucide-react";
-import { useState } from "react";
 import { authClient } from "../lib/auth-client";
 import { sessionAtom } from "../rpc/client";
+import { SearchField } from "./SearchField";
 import { SignInButton } from "./SignInButton";
 
-/** Reiya's slice of the shared header: a search field, two menus and the
+/** Reiya's slice of the shared header: a search field, a menu and the
  *  studio identity. Everything structural comes from the design package. */
 export function Navbar() {
   const session = getOrElse(useAtomValue(sessionAtom), () => null);
   const navigate = useNavigate();
   const toast = useToast();
-  const searched = useRouterState({
-    select: ({ location }) => {
-      const { q } = location.search as { q?: string | number };
-      return q === undefined ? "" : String(q);
-    },
-  });
-  const [query, setQuery] = useState(searched);
-  const [shown, setShown] = useState(searched);
-  if (searched !== shown) {
-    setShown(searched);
-    setQuery(searched);
-  }
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
-
-  const submitSearch = (event: React.FormEvent) => {
-    event.preventDefault();
-    const trimmed = query.trim();
-    void navigate({
-      to: "/explore",
-      search: trimmed.length > 0 ? { q: trimmed } : {},
-    });
-  };
 
   const signOut = () => {
     authClient
@@ -67,14 +44,13 @@ export function Navbar() {
   return (
     <StudioHeader
       actions={
-        <>
-          <div className="hidden md:block">
-            <DropdownMenu
-              alignment="end"
-              button={{ label: "More", variant: "ghost", size: "sm" }}
-              items={moreItems}
-            />
-          </div>
+        // On a phone the tabs lead to all of this.
+        <div className="hidden items-center gap-1.5 md:flex">
+          <DropdownMenu
+            alignment="end"
+            button={{ label: "More", variant: "ghost", size: "sm" }}
+            items={moreItems}
+          />
 
           {session ? (
             <DropdownMenu
@@ -104,32 +80,16 @@ export function Navbar() {
           ) : (
             <SignInButton />
           )}
-        </>
+        </div>
       }
       brand={{
         name: "Reiya",
         href: "/",
       }}
       center={
-        <form
-          action="/explore"
-          className="w-full max-w-xs"
-          method="get"
-          onSubmit={submitSearch}
-          role="search"
-        >
-          <TextInput
-            htmlName="q"
-            isLabelHidden
-            label="Search merch, artists, characters and conventions"
-            onChange={setQuery}
-            placeholder="Search merch, artists, conventions"
-            size="sm"
-            startIcon={<Search aria-hidden className="size-4" />}
-            value={query}
-            width="100%"
-          />
-        </form>
+        <div className="w-full max-w-xs">
+          <SearchField size="sm" />
+        </div>
       }
       links={[
         {
@@ -147,39 +107,6 @@ export function Navbar() {
             ]
           : []),
       ]}
-      menu={
-        <DropdownMenu
-          alignment="end"
-          button={{
-            label: "Menu",
-            variant: "ghost",
-            icon: <Menu className="size-4" />,
-            isIconOnly: true,
-          }}
-          items={[
-            {
-              label: "Explore",
-              onClick: () => void navigate({ to: "/explore" }),
-            },
-            ...(session
-              ? [
-                  {
-                    label: "Following",
-                    onClick: () => void navigate({ to: "/following" }),
-                  },
-                  {
-                    label: "Your profile",
-                    onClick: () => void navigate({ to: "/user" }),
-                  },
-                ]
-              : []),
-            {
-              label: "Privacy notices",
-              onClick: () => void navigate({ to: "/privacy-notices" }),
-            },
-          ]}
-        />
-      }
       renderLink={({ href, className, children, ...rest }) => (
         <Link className={className} to={href} {...rest}>
           {children}

@@ -1,13 +1,18 @@
 import type { ReactNode } from "react";
 
-/** The frame of every page: header, page and footer on the drawing board. */
+/**
+ * The frame of every page: header, page and footer on the drawing board, and
+ * on a phone the app's tabs, a `StudioTabBar`, at its foot.
+ */
 export function StudioFrame({
   header,
   footer,
+  tabs,
   children,
 }: {
   header: ReactNode;
   footer: ReactNode;
+  tabs?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -15,6 +20,7 @@ export function StudioFrame({
       {header}
       <main className="studio-frame__page">{children}</main>
       {footer}
+      {tabs}
     </div>
   );
 }
