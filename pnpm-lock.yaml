@@ -1382,6 +1382,9 @@ importers:
       '@shikanime-studio/preview':
         specifier: workspace:*
         version: link:../../packages/preview
+      '@shikanime-studio/vfs':
+        specifier: workspace:*
+        version: link:../../packages/vfs
       '@stylexjs/stylex':
         specifier: 'catalog:'
         version: 0.19.2
@@ -1803,6 +1806,28 @@ importers:
       jsdom:
         specifier: catalog:test
         version: 30.1.3(@noble/hashes@2.4.0)
+      typescript:
+        specifier: catalog:types
+        version: 5.9.3
+      vitest:
+        specifier: catalog:test
+        version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@26.4.1)(@vitest/coverage-v8@4.1.12)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
+
+  packages/vfs:
+    dependencies:
+      effect:
+        specifier: 'catalog:'
+        version: 4.1.2
+    devDependencies:
+      '@antfu/eslint-config':
+        specifier: catalog:lint
+        version: 7.7.3(@eslint-react/eslint-plugin@2.13.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@typescript-eslint/typescript-estree@8.69.0(typescript@5.9.3))(@typescript-eslint/utils@8.69.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.30)(astro-eslint-parser@1.4.0)(eslint-plugin-astro@1.7.0(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-format@2.0.1(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-jsx-a11y@6.10.2(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-react-hooks@7.1.1(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-react-refresh@0.5.6(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))(prettier-plugin-astro@0.14.1)(typescript@5.9.3)(vitest@4.1.12)
+      eslint:
+        specifier: catalog:lint
+        version: 9.39.5(jiti@2.7.0)
+      fast-check:
+        specifier: catalog:test
+        version: 5.0.1
       typescript:
         specifier: catalog:types
         version: 5.9.3

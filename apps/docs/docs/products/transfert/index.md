@@ -36,6 +36,19 @@ text, and Fujifilm RAW by the JPEG inside it. Other files show an icon. Download
 one file, or all of them as a zip. Going back closes an open file before it
 leaves the page.
 
+## Keep files in the drive
+
+The drive is for a few people: **Drive** shows on top of the page for who has
+one. Its files stay until you delete them, and only you can see them.
+
+- **Add files**, or drop them on the page. When a name is there already, the new
+  file gets a number: `photo (2).jpg`.
+- Open a picture, video, sound, PDF, text or RAW by clicking on it.
+- The button with three dots downloads a file, or deletes it.
+
+Deleting can't be undone on the page. What you delete still counts as used for
+30 days.
+
 ## Good to know
 
 - Anyone who has the link can download the files. Send it only to who they are

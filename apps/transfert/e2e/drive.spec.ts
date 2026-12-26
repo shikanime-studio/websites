@@ -1,0 +1,120 @@
+import type { Page } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+import { checkAddress, DriveOwner, signIn } from "./people";
+import { samples } from "./sample";
+
+/** The drive, against the real server, database and bucket. */
+
+test.describe.configure({ mode: "serial" });
+
+const openDrive = (page: Page, title: string) =>
+  // A new dev server may reload the page while it compiles the app.
+  expect(async () => {
+    await page.goto("/drive");
+    await expect(page.getByRole("heading", { name: title })).toBeVisible({
+      timeout: 10_000,
+    });
+  }).toPass({ timeout: 60_000 });
+
+const act = async (page: Page, name: string, action: string) => {
+  await page.getByRole("button", { name: `Actions for ${name}` }).click();
+  await page.getByRole("menuitem", { name: action }).click();
+};
+
+/** A folder of its own for each test, open. */
+async function newFolder(page: Page) {
+  const name = `Folder ${randomUUID()}`;
+  await page.getByRole("button", { name: "New folder" }).click();
+  await page.getByLabel("Name").fill(name);
+  await page.getByRole("button", { name: "Create" }).click();
+  await page.getByRole("link", { name }).click();
+  await expect(page.getByRole("heading", { name })).toBeVisible();
+  await expect(page.getByText("Nothing here yet")).toBeVisible();
+  return name;
+}
+
+test("who has no drive is told so, and is not shown the way", async ({
+  page,
+}) => {
+  await openDrive(page, "The drive is for a few people");
+  await signIn(page);
+  await openDrive(page, "The drive is for a few people");
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Choose files" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Drive" })).toHaveCount(0);
+});
+
+test.describe("with a drive", () => {
+  test.beforeEach(async ({ page }) => {
+    await signIn(page, DriveOwner);
+    checkAddress(DriveOwner);
+    await openDrive(page, "Your files");
+  });
+
+  test("files are kept, shown, saved and deleted", async ({ page }) => {
+    const folder = await newFolder(page);
+    const files = page
+      .getByRole("list", { name: "Files" })
+      .getByRole("listitem");
+    const input = page.getByLabel("Files to add");
+    const [photo, raf] = samples as [(typeof samples)[0], (typeof samples)[0]];
+    await input.setInputFiles([...samples]);
+    await expect(files).toHaveCount(samples.length);
+    // The same again is another file, not a replacement.
+    await input.setInputFiles(photo);
+    await expect(files).toHaveCount(samples.length + 1);
+    await expect(page.getByText("photo (2).jpg", { exact: true })).toBeVisible();
+
+    await page.reload();
+    await expect(files).toHaveCount(samples.length + 1);
+    await page.getByRole("button", { name: `Preview ${raf.name}` }).click();
+    const shown = page.getByRole("img", { name: raf.name, exact: true });
+    await expect
+      .poll(() =>
+        shown.evaluate((image) => (image as HTMLImageElement).naturalWidth),
+      )
+      .toBeGreaterThan(0);
+    await page.goBack();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    const download = page.waitForEvent("download");
+    await act(page, photo.name, "Download");
+    const saved = await download;
+    expect(saved.suggestedFilename()).toBe(photo.name);
+    expect(readFileSync(await saved.path())).toEqual(photo.buffer);
+
+    await act(page, photo.name, "Delete");
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(files).toHaveCount(samples.length);
+
+    await page.getByRole("link", { name: "Your files" }).click();
+    await act(page, folder, "Delete");
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(page.getByRole("link", { name: folder })).toHaveCount(0);
+  });
+
+  test("on a phone, going back goes up, and it says what went wrong", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const folder = await newFolder(page);
+    await page.goBack();
+    await expect(page.getByRole("heading", { name: "Your files" })).toBeVisible();
+    await page.getByRole("button", { name: "New folder" }).click();
+    await page.getByLabel("Name").fill(folder);
+    await page.getByRole("button", { name: "Create" }).click();
+    await expect(
+      page.getByLabel("Notifications").getByText("There is already something"),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    // Nothing is wider than the screen.
+    const width = await page.evaluate(
+      () => document.documentElement.scrollWidth,
+    );
+    expect(width).toBeLessThanOrEqual(390);
+    await page.getByRole("link", { name: "Send", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Choose files" })).toBeVisible();
+  });
+});

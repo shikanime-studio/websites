@@ -30,8 +30,9 @@ pnpm build
 
 Signing in needs the Accounts app on port 3101 and a client named `transfert` in
 its database: see [Accounts](../accounts/technical#register-an-app). The browser
-tests do without: they put files in the local database, and answer for the API
-when they send some.
+tests do without. For the drive they make an account with a password, which only
+works in development. Elsewhere they put files in the local database, and answer
+for the API when they send some.
 
 ## Settings
 
@@ -39,10 +40,13 @@ when they send some.
 | ------------------------ | -------------------- | --------------------------------------------- |
 | `BETTER_AUTH_SECRET`     | secret / `.dev.vars` | signs the sessions                            |
 | `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `transfert` client of the Accounts Center |
+| `DRIVE_OWNERS`           | secret / `.dev.vars` | who has a drive: addresses, apart by commas   |
 | `VITE_SITE`              | build, optional      | the address of the site                       |
 | `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center            |
+| `VITE_FADE_SITE`         | build, optional      | the address of Fade, which may use the drive  |
 
-The limits are constants in `src/lib/transfert.ts`.
+The limits are constants in `src/lib/transfert.ts`, and that of the drive in
+`src/lib/drive-server.ts`. Without `DRIVE_OWNERS`, nobody has a drive.
 
 ## API
 
@@ -61,6 +65,27 @@ The limits are constants in `src/lib/transfert.ts`.
 `?preview` on a file shows it on the page instead of saving it, and is not
 counted as a download.
 
+### The drive
+
+Only for people in `DRIVE_OWNERS`, and only for their own files. Everyone else
+gets 403, and someone else's file is answered like one that does not exist.
+The page and programs use it through `layerDrive` of
+`@shikanime-studio/vfs/drive`, which holds the contract too.
+
+| Request under `/api/drive`     | What it does                               |
+| ------------------------------ | ------------------------------------------ |
+| `GET /usage`                   | bytes used, and the limit                  |
+| `GET /folders/:id`             | what a folder holds. The top one is `root` |
+| `POST /folders/:id`            | makes a folder in it                       |
+| `GET /entries/:id`             | one file or folder                         |
+| `DELETE /entries/:id`          | deletes it, with all it holds              |
+| `GET /entries/:id/content`     | the content, or `offset` and `length` of it |
+| `GET /entries/:id/file`        | the same for a browser. `Range`, `?preview` |
+| `POST /uploads`                | begins a new file, or a new content of one |
+| `PUT /uploads/:id/:part`       | 8 MiB of it, or what is left               |
+| `POST /uploads/:id`            | puts it in place                           |
+| `DELETE /uploads/:id`          | gives it up                                |
+
 ## Where things are
 
 | Path                      | What it holds                                     |
@@ -72,6 +97,9 @@ counted as a download.
 | `src/lib/byte-range.ts`   | reading a `Range` header                          |
 | `src/lib/transfer-id.ts`  | finding the files behind a link                   |
 | `src/lib/phase.ts`        | the steps of sending: idle, uploading, done, error |
+| `src/lib/drive-server.ts` | who may use the drive, and its requests           |
+| `src/lib/drive-store.ts`  | the files of the drive, in D1 and R2              |
+| `src/lib/drive-atoms.ts`  | what the drive page shows, through the `Vfs`      |
 | `src/schema.ts`           | the tables                                        |
 
 ## Traps
@@ -81,6 +109,9 @@ counted as a download.
   Send files only with the headers of `file-headers.ts`.
 - The limit of 100 MiB for a whole transfer is checked by the page. The server
   checks 100 MiB for each file, 50 files, and the quota.
+- Every statement of `drive-store.ts` names the owner. Keep it so: ids come from
+  the address.
+- The tests of the drive run it on a local D1 and R2, and take about 25 seconds.
 - The zip is made in memory, so larger transfers would need it to be streamed.
 - Two files with the same name in one transfer become one in the zip.
 

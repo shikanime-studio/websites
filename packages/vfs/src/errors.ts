@@ -1,0 +1,58 @@
+/* eslint-disable unicorn/throw-new-error -- these declare classes, nothing is thrown */
+import { Schema } from "effect";
+
+/**
+ * Everything that can go wrong with a file, wherever it is. They are schemas,
+ * so that they can cross from a server or a worker, and say with which status.
+ */
+
+/** Nothing has this id, or not any more. */
+export class NotFound extends Schema.TaggedError<NotFound>()("NotFound", {
+  id: Schema.String,
+}, { httpApiStatus: 404 }) {}
+
+/** Another file or folder of this folder has the name. */
+export class NameTaken extends Schema.TaggedError<NameTaken>()("NameTaken", {
+  name: Schema.String,
+}, { httpApiStatus: 409 }) {}
+
+/** A name that not every place can keep. */
+export class BadName extends Schema.TaggedError<BadName>()("BadName", {
+  name: Schema.String,
+}, { httpApiStatus: 400 }) {}
+
+/** Someone else wrote the file first. Read it again before writing. */
+export class Changed extends Schema.TaggedError<Changed>()("Changed", {
+  id: Schema.String,
+}, { httpApiStatus: 412 }) {}
+
+/** Not signed in, or not allowed. */
+export class Denied extends Schema.TaggedError<Denied>()("Denied", {}, { httpApiStatus: 403 }) {}
+
+/** There is no room left. */
+export class Full extends Schema.TaggedError<Full>()("Full", {}, { httpApiStatus: 507 }) {}
+
+/** The contents were not as long as announced. Nothing was written. */
+export class WrongSize extends Schema.TaggedError<WrongSize>()("WrongSize", {
+  expected: Schema.Finite,
+  actual: Schema.Finite,
+}, { httpApiStatus: 400 }) {}
+
+/** The place can't be reached, or broke down. Trying again may help. */
+export class Unavailable extends Schema.TaggedError<Unavailable>()(
+  "Unavailable",
+  { message: Schema.String }, { httpApiStatus: 503 }) {}
+
+
+export const ReadErrors = [Denied, NotFound, Unavailable] as const;
+export const WriteErrors = [
+  ...ReadErrors,
+  BadName,
+  Changed,
+  Full,
+  NameTaken,
+  WrongSize,
+] as const;
+
+export type ReadError = InstanceType<(typeof ReadErrors)[number]>;
+export type WriteError = InstanceType<(typeof WriteErrors)[number]>;

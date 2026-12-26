@@ -2,10 +2,7 @@ import { LinkProvider } from "@astryxdesign/core/Link";
 import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
 import { ToastViewport } from "@astryxdesign/core/Toast";
 import { RegistryProvider } from "@effect/atom-react";
-import {
-  StudioFooter,
-  StudioHeader,
-} from "@shikanime-studio/design";
+import { StudioFooter } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { studioTheme } from "@shikanime-studio/design/theme";
 import {
@@ -15,6 +12,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
+import { Navbar } from "../components/Navbar";
 import { NotFound } from "../components/NotFound";
 
 export const Route = createRootRoute({
@@ -58,10 +56,7 @@ function RootComponent() {
         <LinkProvider component={RouterLink}>
           <ToastViewport position="bottomEnd" maxVisible={4} />
           <div className="flex min-h-screen flex-col">
-            <StudioHeader
-              brand={{ name: "Transfert", href: "/" }}
-              renderLink={RouterLink}
-            />
+            <Navbar />
             <main className="studio-blueprint flex grow flex-col justify-center">
               <Outlet />
             </main>

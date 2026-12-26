@@ -33,6 +33,9 @@ export function createAuth(db: DrizzleD1Database<typeof schema>) {
         ],
       }),
     ],
+    // Browser tests need real people without the Accounts Center. In
+    // development only: it is left out of every build.
+    ...(import.meta.env.DEV ? { emailAndPassword: { enabled: true } } : {}),
     secret: env.BETTER_AUTH_SECRET,
     baseURL: SITE,
     account: {
