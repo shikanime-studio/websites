@@ -3,6 +3,7 @@ import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Schema } from "effect";
 import { Suspense } from "react";
+import { AssistantExport } from "../components/AssistantExport";
 import { Filmstrip } from "../components/Filmstrip";
 import { MainViewer } from "../components/MainViewer";
 import { Sidebar } from "../components/Sidebar";
@@ -56,6 +57,7 @@ function GalleryContainer() {
   return (
     <div className="bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <ToolBar />
+      <AssistantExport />
       {isPhone ? (
         <>
           <MainViewer />
