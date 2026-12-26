@@ -2,6 +2,7 @@ import type { Rpc, RpcGroup } from "effect/rpc";
 import { Exit, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyGraph } from "../engine/graph-fixture";
 import * as errors from "../errors";
 import { ImageRpcs } from "./contract";
 
@@ -65,7 +66,7 @@ const payloads: {
   thumbnail: fc.record({ ...photo, longEdge: number }),
   render: fc.record({
     photo: text,
-    overlays: fc.array(overlay, { maxLength: 3 }),
+    overlays: anyGraph(overlay),
     options: fc.record({
       ...{ longEdge: number, histogram: fc.boolean() },
       maskOf: fc.option(fc.nat(), { nil: undefined }),
@@ -80,7 +81,7 @@ const payloads: {
   }),
   export: fc.record({
     photo: text,
-    overlays: fc.array(overlay, { maxLength: 3 }),
+    overlays: anyGraph(overlay),
     options: fc.record({
       type: fc.constantFrom("image/jpeg", "image/webp", "image/png"),
       quality: number,

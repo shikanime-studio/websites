@@ -4,8 +4,8 @@ import type { ImageSource } from "../codec/source";
 import type {
   ExportOptions,
   Frame,
+  Graph,
   LoadedPhoto,
-  Overlay,
   RenderEngine,
   RenderOptions,
   RenderPlugin,
@@ -87,12 +87,12 @@ export class Darkroom extends Context.Service<
     ) => Effect.Effect<LoadedInfo, DrawError>;
     readonly render: (
       photo: string,
-      overlays: readonly Overlay[],
+      overlays: Graph,
       options: RenderOptions,
     ) => Effect.Effect<Frame, DrawError>;
     readonly export: (
       photo: string,
-      overlays: readonly Overlay[],
+      overlays: Graph,
       options: ExportOptions,
     ) => Effect.Effect<Blob, DrawError>;
     readonly unload: (photo: string) => Effect.Effect<void>;
@@ -157,7 +157,7 @@ export class Darkroom extends Context.Service<
 
       const render = Effect.fnUntraced(function* (
         id: string,
-        overlays: readonly Overlay[],
+        overlays: Graph,
         options: RenderOptions,
       ) {
         const { engine, photos } = yield* bench;

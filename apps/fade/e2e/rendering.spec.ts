@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import type { LensPlugin, Overlay, Spot, Stroke, View } from "@shikanime-studio/images";
+import type { Graph, LensPlugin, Overlay, Spot, Stroke, View } from "@shikanime-studio/images";
 import type { RafFixture } from "../../../packages/images/src/codec/raf-fixture";
 import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
@@ -75,7 +75,7 @@ const draw = (
   page: Page,
   bytes: Uint8Array,
   type: string,
-  stacks: Overlay[][],
+  stacks: readonly Graph[],
   view?: View,
 ) =>
   page.evaluate(
@@ -85,7 +85,7 @@ const draw = (
         /* @vite-ignore */ path
       );
       const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
-      return draw(new File([bytes], "photo"), type, stacks, view);
+      return draw(new File([bytes], "photo"), type, [...stacks], view);
     },
     { encoded: base64(bytes), type, stacks, view },
   );
@@ -659,4 +659,71 @@ test("a wire is covered along all of it, also through a lens", async ({
   };
   expect(darkest(wired)).toBeLessThan(20);
   expect(darkest(clean)).toBeGreaterThan(75);
+});
+
+test("branches start from the same picture, and are blended", async ({ page }) => {
+  await page.goto("/");
+  const photo = bitmapFile(60, 40);
+  const lit = overlay({ light: { exposure: 0.6 } });
+  const dim = overlay({ light: { exposure: -0.6 } }, {
+    ...{ kind: "linear", angle: 0, position: 0.5 },
+    ...{ softness: 0.5, inverted: false },
+  });
+  const sharp = overlay({ sharpen: { amount: 1 } });
+  const split = (
+    blend: "add" | "mix" | "lighten" | "darken",
+    ...branches: Graph[]
+  ) => ({ branches, blend, opacity: 1 });
+  const graphs: Graph[] = [
+    [],
+    [lit],
+    [dim],
+    [sharp, dim],
+    [split("add", [lit], [])],
+    [split("add", [], [sharp, dim])],
+    [split("mix", [lit], [])],
+    [split("lighten", [lit], [dim])],
+    [split("darken", [lit], [dim])],
+    [split("add", [split("add", [lit], [])], []), dim],
+    [lit, dim],
+    [{ ...split("add", [lit], [dim]), opacity: 0 }],
+  ];
+  const result = await draw(page, photo, "image/bmp", graphs);
+  test.skip(result === null, "No WebGPU here");
+  const [plain, onlyLit, onlyDim, passes, ...rest] = result!.frames;
+  const [added, addedPasses, mixed, light, dark, nested, chain, off] = rest;
+
+  /** The most that any value is off by. */
+  const differ = (a: Frame, expected: (i: number) => number) =>
+    a.data.reduce((most, value, i) => Math.max(most, Math.abs(value - expected(i))), 0);
+  expect(differ(onlyLit!, (i) => plain!.data[i]!)).toBeGreaterThan(10);
+  expect(differ(passes!, (i) => onlyDim!.data[i]!)).toBeGreaterThan(10);
+
+  expect(differ(added!, (i) => onlyLit!.data[i]!)).toBeLessThanOrEqual(1);
+  expect(differ(addedPasses!, (i) => passes!.data[i]!)).toBeLessThanOrEqual(1);
+  expect(differ(nested!, (i) => chain!.data[i]!)).toBeLessThanOrEqual(1);
+  expect(differ(off!, (i) => plain!.data[i]!)).toBe(0);
+  const pair = (i: number) => [onlyLit!.data[i]!, onlyDim!.data[i]!] as const;
+  expect(differ(light!, (i) => Math.max(...pair(i)))).toBeLessThanOrEqual(1);
+  expect(differ(dark!, (i) => Math.min(...pair(i)))).toBeLessThanOrEqual(1);
+  // Where nothing was clamped, which happens after the blend.
+  const half = (i: number) =>
+    onlyLit!.data[i]! === 255
+      ? mixed!.data[i]!
+      : (plain!.data[i]! + onlyLit!.data[i]!) / 2;
+  expect(differ(mixed!, half)).toBeLessThanOrEqual(1);
+
+  // A part of it is the same as in the whole.
+  const view = { scale: 1, left: 10, top: 5, width: 20, height: 12 };
+  const graph = [split("mix", [sharp], [lit])];
+  const [whole, part] = await Promise.all([
+    draw(page, photo, "image/bmp", [graph]),
+    draw(page, photo, "image/bmp", [graph], view),
+  ]);
+  const [all, cut] = [whole!.frames[0]!, part!.frames[0]!];
+  for (const [x, y] of [[0, 0], [19, 0], [7, 6], [19, 11]] as const) {
+    pixel(cut, x, y).forEach((value, i) =>
+      expect(Math.abs(value - pixel(all, x + 10, y + 5)[i]!)).toBeLessThanOrEqual(1),
+    );
+  }
 });

@@ -1,11 +1,13 @@
-import type { Overlay } from "./overlay";
+import type { BlendMode, Graph } from "./graph";
 import type { PassPlugin, RenderPlugin } from "./plugin";
+import { overlaysOf } from "./graph";
 import { isActive } from "./plugin";
 
 /**
- * How a stack of overlays becomes GPU passes. Neighbouring overlays that only
+ * How a graph of overlays becomes GPU passes. Neighbouring overlays that only
  * use color plugins are drawn together. An overlay that needs the whole image
- * is drawn aside, then laid over what is below it through its mask.
+ * is drawn aside, then laid over what is below it through its mask. Numbers are
+ * places in `overlaysOf(graph)`.
  */
 export type Step =
   | { readonly kind: "color"; readonly from: number; readonly to: number }
@@ -13,25 +15,47 @@ export type Step =
       readonly kind: "passes";
       readonly index: number;
       readonly plugins: readonly PassPlugin[];
+    }
+  | {
+      readonly kind: "split";
+      readonly blend: BlendMode;
+      readonly opacity: number;
+      /** Those that change nothing are empty. */
+      readonly branches: ReadonlyArray<readonly Step[]>;
     };
 
 export function planSteps(
-  overlays: readonly Overlay[],
+  graph: Graph,
   plugins: readonly RenderPlugin[],
+  first = 0,
 ): Step[] {
   const passPlugins = plugins.filter((plugin) => plugin.kind === "pass");
   const drawing = plugins.filter(
     (plugin) => plugin.kind === "color" || plugin.kind === "pass",
   );
   const steps: Step[] = [];
-  overlays.forEach(({ modules, opacity }, index) => {
-    if (opacity === 0) return;
-    const active = drawing.filter((plugin) => isActive(plugin, modules));
-    if (active.length === 0) return;
+  let next = first;
+  for (const step of graph) {
+    if ("branches" in step) {
+      const { blend, opacity } = step;
+      const branches = step.branches.map((branch) => {
+        const planned = planSteps(branch, plugins, next);
+        next += overlaysOf(branch).length;
+        return planned;
+      });
+      if (opacity > 0 && branches.some((branch) => branch.length > 0)) {
+        steps.push({ kind: "split", blend, opacity, branches });
+      }
+      continue;
+    }
+    const index = next++;
+    if (step.opacity === 0) continue;
+    const active = drawing.filter((plugin) => isActive(plugin, step.modules));
+    if (active.length === 0) continue;
     const passes = passPlugins.filter((plugin) => active.includes(plugin));
     if (passes.length > 0) {
       steps.push({ kind: "passes", index, plugins: passes });
-      return;
+      continue;
     }
     const last = steps.at(-1);
     if (last?.kind === "color" && last.to === index) {
@@ -39,7 +63,7 @@ export function planSteps(
     } else {
       steps.push({ kind: "color", from: index, to: index + 1 });
     }
-  });
+  }
   return steps;
 }
 

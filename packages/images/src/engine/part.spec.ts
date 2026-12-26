@@ -1,3 +1,4 @@
+import type { Graph } from "./graph";
 import type { Overlay } from "./overlay";
 import type { Area } from "./part";
 import * as fc from "fast-check";
@@ -191,6 +192,17 @@ describe("reachOf", () => {
       width: Infinity,
       height: 0,
     });
+  });
+
+  it("is as far as the branch that looks furthest", () => {
+    const at = (graph: Graph) => reachOf(graph, builtinPlugins, drawn);
+    const near = overlay({ sharpen: { amount: 1 } });
+    const far = overlay({ presence: { clarity: 1 } });
+    const split = (...branches: Graph[]) =>
+      ({ branches, blend: "add", opacity: 1 }) as const;
+    expect(at([near]).width).toBeLessThan(at([far]).width);
+    expect(at([split([near], [far], [])])).toEqual(at([far]));
+    expect(at([split([near, near], []), far])).toEqual(at([near, near, far]));
   });
 
   it("is everything for a pass that does not say", () => {

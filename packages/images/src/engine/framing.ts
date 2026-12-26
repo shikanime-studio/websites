@@ -1,8 +1,9 @@
 import type { LensProfile } from "../codec/raf-lens";
+import type { Graph } from "./graph";
 import type { LensCorrection } from "./lens";
-import type { Overlay } from "./overlay";
 import type { FramePlugin, Point, RenderPlugin } from "./plugin";
 import { d, std } from "typegpu";
+import { overlaysOf } from "./graph";
 import { bend, bendIn, lensOf, LensSchema, toShaderLens, unbend } from "./lens";
 import { isActive, paramValues, PointSchema } from "./plugin";
 
@@ -40,13 +41,14 @@ export const wholePhoto = (size: Size): Framing => ({
 
 /** The photo has one frame: that of the lowest overlay that gives it one. */
 export function framingOf(
-  overlays: readonly Overlay[],
+  graph: Graph,
   plugins: readonly RenderPlugin[],
   photo: FramedPhoto,
 ): Framing {
   const framers = plugins.filter(
     (plugin): plugin is FramePlugin => plugin.kind === "frame",
   );
+  const overlays = overlaysOf(graph);
   const lens = lensOf(overlays, plugins, photo);
   const corrected = (framing: Framing): Framing =>
     lens ? { ...framing, lens } : framing;

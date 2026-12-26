@@ -1,4 +1,4 @@
-import type { Overlay, View } from "@shikanime-studio/images";
+import type { Graph, View } from "@shikanime-studio/images";
 import { ModelTagId } from "@shikanime-studio/images";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { Effect, Exit, Layer, Schedule, Scope } from "effect";
@@ -17,11 +17,11 @@ const pixelsOf = (bitmap: ImageBitmap) => {
   return { width, height, data: [...data] };
 };
 
-/** The pixels of a photo through each stack, or `null` without WebGPU. */
+/** The pixels of a photo through each graph, or `null` without WebGPU. */
 export const draw = (
   file: File,
   mimeType: string,
-  stacks: Overlay[][],
+  stacks: Graph[],
   view?: View,
 ) =>
   Effect.gen(function* () {

@@ -3,7 +3,7 @@ import type { RpcClientError } from "effect/rpc";
 import type { ExifTagEntry } from "../codec/exif";
 import type { LensProfile } from "../codec/raf-lens";
 import type { ImageSource } from "../codec/source";
-import type { ExportOptions, Frame, Overlay, RenderOptions } from "../engine";
+import type { ExportOptions, Frame, Graph, RenderOptions } from "../engine";
 import type {
   AlreadyOpen,
   CopyDamaged,
@@ -25,7 +25,7 @@ type WorkerGone = RpcClientError.RpcClientError;
 
 /** What to draw, and how large. */
 export interface Drawing {
-  readonly overlays: readonly Overlay[];
+  readonly overlays: Graph;
   readonly options: RenderOptions;
 }
 
@@ -40,7 +40,7 @@ export interface OpenPhoto {
   ) => Effect.Effect<Frame, DrawError | WorkerGone>;
   /** The photo drawn at full size, or as large as asked, as a new file. */
   readonly export: (
-    overlays: readonly Overlay[],
+    overlays: Graph,
     options: ExportOptions,
   ) => Effect.Effect<Blob, DrawError | WorkerGone>;
   /**
