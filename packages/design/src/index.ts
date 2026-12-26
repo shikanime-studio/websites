@@ -16,6 +16,14 @@ export {
 } from "./components/StudioHeader";
 export { StudioHero } from "./components/StudioHero";
 export { StudioKicker } from "./components/StudioKicker";
+export {
+  type StudioLanguage,
+  StudioLanguageMenu,
+} from "./components/StudioLanguageMenu";
 export { StudioMark } from "./components/StudioMark";
 export { StudioPageHeader } from "./components/StudioPageHeader";
 export { type StudioTab, StudioTabBar } from "./components/StudioTabBar";
+export {
+  StudioUserMenu,
+  type StudioUserMenuProps,
+} from "./components/StudioUserMenu";

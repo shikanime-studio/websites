@@ -36,41 +36,42 @@ export interface StudioHeaderProps {
   links?: StudioHeaderLink[];
   /** Sits between the links and the actions: search, status, a picker. */
   center?: ReactNode;
-  /** Right-hand cluster: language, notifications, account, sign-in. */
+  /** The app's own keys: an editor's tools, notifications. */
   actions?: ReactNode;
-  /** Small-screen stand-in for `links`, usually a dropdown menu. */
+  /** A `StudioLanguageMenu`, in an app that has more than one language. */
+  language?: ReactNode;
+  /** A `StudioUserMenu`, in an app that people sign in to. */
+  user?: ReactNode;
+  /** Stands in for `links` on a phone. */
   menu?: ReactNode;
-  density?: "regular" | "compact";
   renderLink?: RenderLink;
 }
 
 /**
- * The bar on top of every app: the logo, the name and its light, then links →
- * center → actions, and the way to the other apps, over one hairline.
+ * The bar on top of every app, in one order: the logo, the menu (the other
+ * apps, then this one's pages), what the app itself needs, the language, and
+ * the user in the corner.
  */
 export function StudioHeader({
   brand,
   links = [],
   center,
   actions,
+  language,
+  user,
   menu,
-  density = "regular",
   renderLink = anchor,
 }: StudioHeaderProps) {
   return (
-    <header
-      className={
-        density === "compact"
-          ? "studio-header studio-header--compact"
-          : "studio-header"
-      }
-    >
+    <header className="studio-header">
       <div className="studio-shell studio-header__bar">
         {renderLink({
           href: brand.href,
           className: "studio-brand",
           children: <StudioBrand live name={brand.name} />,
         })}
+
+        <StudioApps current={brand.name} />
 
         {links.length > 0 ? (
           <nav aria-label={brand.name} className="studio-header__links">
@@ -87,13 +88,15 @@ export function StudioHeader({
           </nav>
         ) : null}
 
-        {center ? <div className="studio-header__center">{center}</div> : null}
-
-        <div className="studio-header__actions">{actions}</div>
-
         {menu ? <div className="studio-header__menu">{menu}</div> : null}
 
-        <StudioApps current={brand.name} />
+        {center ? <div className="studio-header__center">{center}</div> : null}
+
+        <div className="studio-header__actions">
+          {actions}
+          {language}
+          {user}
+        </div>
       </div>
     </header>
   );

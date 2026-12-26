@@ -1,6 +1,6 @@
 ---
 import { sections } from '../data/sections'
-import StudioApps from './StudioApps.astro'
+import StudioApps from '@shikanime-studio/design/astro/StudioApps.astro'
 import StudioMark from '@shikanime-studio/design/astro/StudioMark.astro'
 ---
 
@@ -13,6 +13,7 @@ import StudioMark from '@shikanime-studio/design/astro/StudioMark.astro'
       <span>Shikanime <span class="studio-brand__studio">// Studio</span></span>
       <span class="studio-led studio-led--pulse"></span>
     </a>
+    <StudioApps current="Shikanime Studio" />
     <nav class="studio-header__links" aria-label="Sections">
       {
         sections.map(({ id, label }) => (
@@ -27,7 +28,6 @@ import StudioMark from '@shikanime-studio/design/astro/StudioMark.astro'
         <span class="studio-led studio-led--off dark__led"></span>Dark
       </button>
     </div>
-    <StudioApps />
   </div>
 </header>
 
