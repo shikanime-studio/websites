@@ -1,23 +1,19 @@
 import { useTranslator } from "@astryxdesign/core/i18n";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { useAtomRefresh } from "@effect/atom-react";
-import { notificationsAtom, sessionAtom, sortiesAtom } from "../lib/atoms";
 import { authClient } from "../lib/auth-client";
+import { forgetDrafts } from "../lib/draft";
 import { LogOut } from "./icons";
 
 export function LogoutButton() {
-  const refreshSession = useAtomRefresh(sessionAtom);
-  const refreshSorties = useAtomRefresh(sortiesAtom);
-  const refreshNotifications = useAtomRefresh(notificationsAtom);
   const t = useTranslator();
 
   return (
     <IconButton
       clickAction={async () => {
         await authClient.signOut();
-        refreshSession();
-        refreshSorties();
-        refreshNotifications();
+        forgetDrafts(window.sessionStorage);
+        // Loads the app again on purpose: nothing read for them stays.
+        window.location.assign("/");
       }}
       icon={<LogOut />}
       label={t("nav.signOut")}

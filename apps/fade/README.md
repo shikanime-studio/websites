@@ -8,7 +8,9 @@ browser's GPU. Open a directory from disk; nothing is uploaded.
 ## What it does
 
 - **Import**: pick a local directory (`showDirectoryPicker`); the
-  gallery scans it, filtering to supported images.
+  gallery scans it, filtering to supported images. The folder and the photo
+  that were open are there again after a refresh; when the browser wants to
+  ask first, one button does it.
 - **View**: main viewer renders JPEG directly and Fujifilm RAF through a
   demosaicing pipeline (embedded JPEG for previews, CFA data for the
   editor).

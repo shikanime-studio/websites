@@ -1,5 +1,6 @@
 import { useTranslator } from "@astryxdesign/core/i18n";
 import { StudioFooter, StudioMark } from "@shikanime-studio/design";
+import { RouterLink } from "@shikanime-studio/design/router";
 
 export function SiteFooter() {
   const t = useTranslator();
@@ -21,6 +22,7 @@ export function SiteFooter() {
       note={t("landing.footerRights", {
         year: String(new Date().getFullYear()),
       })}
+      renderLink={RouterLink}
     />
   );
 }

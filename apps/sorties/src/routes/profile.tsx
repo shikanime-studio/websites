@@ -1,25 +1,27 @@
+import type { ProfileDraft } from "../lib/draft";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Switch } from "@astryxdesign/core/Switch";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Cause } from "effect";
-import { getOrElse, isFailure, isInitial } from "effect/reactivity/AsyncResult";
+import {
+  getOrElse,
+  isFailure,
+  isInitial,
+  isWaiting,
+} from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { myProfileAtom, sessionAtom } from "../lib/atoms";
+import { EMPTY_PROFILE, profileDraftAtom } from "../lib/draft";
 import { Client } from "../rpc/client";
 import { ApiError } from "../rpc/contract";
 
 export const Route = createFileRoute("/profile")({
   component: ProfileEditorPage,
 });
-
-interface LinkEntry {
-  label: string;
-  url: string;
-}
 
 const AT_PREFIX = /^@/;
 
@@ -29,31 +31,23 @@ function ProfileEditorPage() {
   const [saved, setSaved] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [slug, setSlug] = useState("");
-  const [headline, setHeadline] = useState("");
-  const [bio, setBio] = useState("");
-  const [location, setLocation] = useState("");
-  const [instagram, setInstagram] = useState("");
-  const [acceptRequests, setAcceptRequests] = useState(true);
-  const [links, setLinks] = useState<LinkEntry[]>([]);
-  const myProfile = getOrElse(useAtomValue(myProfileAtom), () => null);
+  const profile = useAtomValue(myProfileAtom);
+  const [draft, setDraft] = useAtom(profileDraftAtom);
+  // What was just saved, until it has been read back.
+  const [sent, setSent] = useState<ProfileDraft | null>(null);
+  const shown: ProfileDraft =
+    draft ??
+    (isWaiting(profile) ? sent : null) ??
+    getOrElse(profile, () => null) ??
+    EMPTY_PROFILE;
+  const { slug, headline, bio, location, instagram, acceptRequests, links } =
+    shown;
+  const change = (patch: Partial<ProfileDraft>) => {
+    setDraft((current) => ({ ...(current ?? shown), ...patch }));
+  };
   const saveMyProfile = useAtomSet(Client.mutation("saveMyProfile"), {
     mode: "promiseExit",
   });
-
-  const [syncedProfile, setSyncedProfile] = useState<typeof myProfile>(null);
-  if (myProfile && myProfile !== syncedProfile) {
-    setSyncedProfile(myProfile);
-    setSlug(myProfile.slug);
-    setHeadline(myProfile.headline);
-    setBio(myProfile.bio);
-    setLocation(myProfile.location);
-    setInstagram(myProfile.instagram);
-    setLinks(
-      myProfile.links.map((link) => ({ label: link.label, url: link.url })),
-    );
-    setAcceptRequests(myProfile.acceptRequests);
-  }
 
   if (!signedIn) {
     return (
@@ -84,6 +78,8 @@ function ProfileEditorPage() {
     setSaving(false);
     if (exit._tag === "Success") {
       setSaved(true);
+      setSent(shown);
+      setDraft(null);
     } else {
       const error = Cause.squash(exit.cause);
       setFailure(
@@ -112,7 +108,9 @@ function ProfileEditorPage() {
               description="Your page lives at /<handle>"
               isRequired
               label="Handle"
-              onChange={setSlug}
+              onChange={(slug) => {
+                change({ slug });
+              }}
               placeholder="shikanime"
               value={slug}
             />
@@ -129,21 +127,27 @@ function ProfileEditorPage() {
             <TextInput
               isOptional
               label="Headline"
-              onChange={setHeadline}
+              onChange={(headline) => {
+                change({ headline });
+              }}
               placeholder="Cosplay & portrait photographer — Paris"
               value={headline}
             />
             <TextArea
               isOptional
               label="Short bio"
-              onChange={setBio}
+              onChange={(bio) => {
+                change({ bio });
+              }}
               rows={3}
               value={bio}
             />
             <TextInput
               isOptional
               label="Based in"
-              onChange={setLocation}
+              onChange={(location) => {
+                change({ location });
+              }}
               placeholder="Paris, France"
               value={location}
             />
@@ -151,14 +155,16 @@ function ProfileEditorPage() {
               description="Handle without @ — links to instagram.com/<handle>"
               isOptional
               label="Instagram"
-              onChange={setInstagram}
+              onChange={(instagram) => {
+                change({ instagram });
+              }}
               placeholder="shikanime"
               value={instagram}
             />
             <Switch
               label="Accept new requests"
               onChange={(checked) => {
-                setAcceptRequests(checked);
+                change({ acceptRequests: checked });
               }}
               value={acceptRequests}
             />
@@ -174,11 +180,11 @@ function ProfileEditorPage() {
                   isRequired
                   label="Label"
                   onChange={(label) => {
-                    setLinks((current) =>
-                      current.map((item, i) =>
+                    change({
+                      links: links.map((item, i) =>
                         i === index ? { ...item, label } : item,
                       ),
-                    );
+                    });
                   }}
                   placeholder="Portfolio"
                   value={link.label}
@@ -187,11 +193,11 @@ function ProfileEditorPage() {
                   isRequired
                   label="URL"
                   onChange={(url) => {
-                    setLinks((current) =>
-                      current.map((item, i) =>
+                    change({
+                      links: links.map((item, i) =>
                         i === index ? { ...item, url } : item,
                       ),
-                    );
+                    });
                   }}
                   placeholder="https://…"
                   value={link.url}
@@ -201,9 +207,7 @@ function ProfileEditorPage() {
                   icon={<span aria-hidden>×</span>}
                   label="Remove"
                   onClick={() => {
-                    setLinks((current) =>
-                      current.filter((_, i) => i !== index),
-                    );
+                    change({ links: links.filter((_, i) => i !== index) });
                   }}
                   size="sm"
                   variant="ghost"
@@ -214,7 +218,7 @@ function ProfileEditorPage() {
               <Button
                 label="Add link"
                 onClick={() => {
-                  setLinks((current) => [...current, { label: "", url: "" }]);
+                  change({ links: [...links, { label: "", url: "" }] });
                 }}
                 size="sm"
                 variant="secondary"
