@@ -158,6 +158,15 @@ too: edits go both ways, within about half a minute.
 - It works while Fade is open. Photos added to the folder are sent the next time
   you open it.
 
+### Open a folder of the drive
+
+On a phone, or a computer without the folder, open it from the drive. Press
+**Open from drive** on the first screen, or under **Drive** in the **Library**
+workspace. Your edits are saved in the drive, beside the photos.
+
+A photo is downloaded when Fade first shows it. The browser keeps up to 4 GB of
+them for the next visit, where it can.
+
 ## Let an assistant help
 
 An assistant such as Claude can look at the photos of the open folder, and tell

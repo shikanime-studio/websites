@@ -15,7 +15,7 @@ import { Effect, Option, Schema } from "effect";
 import { formatOf, PhotoEditsSchema, systemStamp } from "./edits";
 import { activeEditsAtom } from "./edits-atoms";
 import { isUntouched, mergeEdits, sameHistory } from "./edits-merge";
-import { EditsStore, photoKey } from "./edits-store";
+import { EditsStore } from "./edits-store";
 import { EditsEnding } from "./fs";
 import { plainName } from "./place";
 
@@ -193,7 +193,7 @@ const Attempts = 5;
 /** Has both sides hold the same edits of one photo. */
 const syncPhotoEdits = Effect.fnUntraced(function* (
   { drive, folder }: Pair,
-  photo: { readonly name: string; readonly key: string },
+  photo: Pick<FileItem, "name" | "key">,
   listed: FileEntry | undefined,
   settled: Settled,
   registry: AtomRegistry,
@@ -315,21 +315,11 @@ export const syncEdits = Effect.fnUntraced(function* (
   const photos = photosOf(pair).filter((photo) =>
     isSame(photo, there.get(photo.name)),
   );
-  return yield* forEachPhoto(photos, 4, (photo) =>
-    Effect.gen(function* () {
-      const file = yield* Effect.option(photo.read);
-      // Gone since the folder was read.
-      if (Option.isNone(file)) return;
-      const edits = there.get(`${photo.name}${EditsEnding}`);
-      yield* syncPhotoEdits(
-        pair,
-        { name: photo.name, key: photoKey(file.value) },
-        edits?.kind === "file" ? edits : undefined,
-        settled,
-        registry,
-      );
-    }),
-  );
+  return yield* forEachPhoto(photos, 4, (photo) => {
+    const edits = there.get(`${photo.name}${EditsEnding}`);
+    const listed = edits?.kind === "file" ? edits : undefined;
+    return syncPhotoEdits(pair, photo, listed, settled, registry);
+  });
 });
 
 export interface Progress {

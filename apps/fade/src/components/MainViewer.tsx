@@ -1,13 +1,20 @@
 import type { FileItem } from "../lib/fs";
+import type { Place } from "../lib/place";
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Spinner } from "@astryxdesign/core/Spinner";
-import { ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
+import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
+import { ChevronLeft, ChevronRight, CloudOff, ImageOff } from "lucide-react";
 import { Suspense } from "react";
 import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
 import { useLastFolder } from "../hooks/useLastFolder";
+import { useModal } from "../hooks/useModal";
+import { isDriveConnectedAtom } from "../lib/drive-atoms";
+import { silentPlaceAtom } from "../lib/gallery-atoms";
+import { listingAtom } from "../lib/photo-atoms";
+import { isInDrive } from "../lib/place";
 import { FileViewer } from "./FileViewer";
 import { PhotoViewer } from "./PhotoViewer";
 import { ReopenFolder } from "./ReopenFolder";
@@ -56,14 +63,49 @@ export function MainViewer() {
 
 function EmptyMainViewer() {
   const last = useLastFolder();
+  const silent = useAtomValue(silentPlaceAtom);
   return (
     <div className="bg-surface/50 relative flex min-h-0 min-w-0 flex-1 items-center justify-center">
-      {last ? <ReopenFolder {...last} /> : <ChooseFolder />}
+      {last ? (
+        <ReopenFolder {...last} />
+      ) : silent && isInDrive(silent.kept) ? (
+        <SilentDrive place={silent} />
+      ) : (
+        <ChooseFolder />
+      )}
     </div>
   );
 }
 
+/** The folder was in the drive, and is not there now. */
+function SilentDrive({ place }: { place: Place }) {
+  const again = useAtomRefresh(listingAtom(place));
+  const isConnected = useAtomValue(isDriveConnectedAtom);
+  const { setModal } = useModal();
+  return (
+    <EmptyState
+      title={`Fade could not open “${place.name}”`}
+      description="Check your connection, and that you are signed in to Transfert."
+      actions={
+        <>
+          <Button label="Try again" onClick={again} variant="primary" />
+          {isConnected && (
+            <Button
+              label="Open another folder"
+              onClick={() => setModal("drive")}
+              variant="secondary"
+            />
+          )}
+        </>
+      }
+      icon={<CloudOff className="h-16 w-16 opacity-30" />}
+    />
+  );
+}
+
 function ChooseFolder() {
+  const isConnected = useAtomValue(isDriveConnectedAtom);
+  const { setModal } = useModal();
   const { select, canOpenFolders } = useDirectory();
   return (
     <EmptyState
@@ -74,13 +116,22 @@ function ChooseFolder() {
           : "This browser cannot open folders, so Fade keeps copies of the photos you choose. They stay on this device, unless you sync them."
       }
       actions={
-        <Button
-          label={canOpenFolders ? "Choose a folder" : "Choose photos"}
-          onClick={() => {
-            void select();
-          }}
-          variant="primary"
-        />
+        <>
+          <Button
+            label={canOpenFolders ? "Choose a folder" : "Choose photos"}
+            onClick={() => {
+              void select();
+            }}
+            variant="primary"
+          />
+          {isConnected && (
+            <Button
+              label="Open from drive"
+              onClick={() => setModal("drive")}
+              variant="secondary"
+            />
+          )}
+        </>
       }
       icon={<ImageOff className="h-16 w-16 opacity-30" />}
     />

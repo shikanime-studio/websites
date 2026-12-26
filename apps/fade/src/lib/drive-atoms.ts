@@ -1,22 +1,31 @@
 import type { FnContext } from "effect/reactivity/Atom";
 import type { Problem, Progress, Settled } from "./drive-sync";
 import type { SyncedPlace } from "./folder-store";
-import type { Place } from "./place";
+import type { DriveFolder, Place } from "./place";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
 import { Vfs } from "@shikanime-studio/vfs";
 import { driveUsage, layerDrive } from "@shikanime-studio/vfs/drive";
 import { Effect, Layer, Schema, Stream } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";
-import { keepAlive, kvs, make, runtime } from "effect/reactivity/Atom";
+import {
+  family,
+  fn,
+  keepAlive,
+  kvs,
+  make,
+  runtime,
+} from "effect/reactivity/Atom";
 import { toStream } from "effect/reactivity/AtomRegistry";
 import { TRANSFERT_SITE } from "./config";
 import { driveFolderFor, sendPhotos, syncEdits } from "./drive-sync";
 import { EditsStore } from "./edits-store";
 import { isSamePlace, loadSynced, saveSynced } from "./folder-store";
+import { EditsEnding } from "./fs";
 import { galleryAtom } from "./photo-atoms";
-import { editsSavedAtom, openPlaceAtom } from "./ui-atoms";
+import { isInDrive, openDrivePlace } from "./place";
+import { editsSavedAtom, openPlaceAtom, selectedNameAtom } from "./ui-atoms";
 
-/** Keeping the open folder the same as one in the studio's drive. */
+/** Folders of the studio's drive: opening them, and syncing others with them. */
 
 const driveRuntime = runtime(
   // The store is the one of the edit session, since they must take turns.
@@ -41,6 +50,32 @@ export const connectDriveAtom = driveRuntime.fn((_: void, get) =>
   }),
 );
 
+/** A folder of the drive: the folders in it, and how many files it has. */
+export const driveFolderListAtom = family((folder: string) =>
+  driveRuntime.atom(
+    Effect.gen(function* () {
+      const entries = yield* (yield* Vfs).list(folder);
+      const files = entries.filter(
+        ({ kind, name }) => kind === "file" && !name.endsWith(EditsEnding),
+      );
+      return {
+        folders: entries
+          .filter(({ kind }) => kind === "folder")
+          .sort((a, b) => a.name.localeCompare(b.name)),
+        count: files.length,
+      };
+    }),
+  ),
+);
+
+/** Opens a folder of the drive in place of what is open. */
+export const openDriveFolderAtom = fn((folder: DriveFolder, get) =>
+  Effect.map(openDrivePlace(folder), (place) => {
+    get.set(selectedNameAtom, null);
+    get.set(openPlaceAtom, place);
+  }),
+);
+
 const findSynced = Effect.fnUntraced(function* (
   synced: readonly SyncedPlace[],
   { kept }: Place,
@@ -51,11 +86,12 @@ const findSynced = Effect.fnUntraced(function* (
   return undefined;
 });
 
-/** The folder of the drive for the open place; null when it is not synced. */
+/** The folder of the drive for the open place; null when it has none. */
 const driveFolderResultAtom = make((get) =>
   Effect.gen(function* () {
     const place = get(openPlaceAtom);
     if (!place || !get(isDriveConnectedAtom)) return null;
+    if (isInDrive(place.kept)) return place.kept.drive;
     const found = yield* findSynced(yield* loadSynced, place);
     return found?.folder ?? null;
   }).pipe(Effect.orElseSucceed(() => null)),
@@ -179,6 +215,8 @@ export const syncAtom = driveRuntime.atom((get) => {
     const sendUntilDone = Effect.gen(function* () {
       while (!(yield* sendAll)) yield* Effect.sleep(RetryDelay);
     });
-    yield* Effect.all([syncAll, sendUntilDone], { concurrency: "unbounded" });
+    // What is open from the drive is there, or someone removed it since.
+    const toDo = isInDrive(place.kept) ? [syncAll] : [syncAll, sendUntilDone];
+    yield* Effect.all(toDo, { concurrency: "unbounded" });
   });
 });

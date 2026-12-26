@@ -23,9 +23,7 @@ import { engineRuntime } from "./photo-engine";
 
 /** The file itself, or nothing when it is gone. */
 export const fileAtom = family((item: FileItem) =>
-  make(
-    item.read.pipe(Effect.orElseSucceed(() => null)),
-  ),
+  make(item.read.pipe(Effect.orElseSucceed(() => null))),
 );
 
 /** Camera metadata for the info panel. */
@@ -87,12 +85,10 @@ export const drawingAtom = family((item: FileItem) =>
           options: { longEdge: windowLongEdge(), histogram: true, maskOf },
         })),
         frames,
-        Stream.map(
-          (frame): Drawing => ({
-            ...{ width, height, lens, ...frame },
-            export: photo.export,
-          }),
-        ),
+        Stream.map((frame): Drawing => ({
+          ...{ width, height, lens, ...frame },
+          export: photo.export,
+        })),
       );
     }).pipe(
       Stream.unwrap,
@@ -125,16 +121,24 @@ const thumbnailAtoms = family((item: FileItem) =>
 export const thumbnailAtom = (item: FileItem, longEdge: number) =>
   thumbnailAtoms(item)(longEdge);
 
-/** What is in a place. */
-export const galleryAtom = family((place: Place | null) =>
+/** What is in a place, or why it cannot be listed. */
+export const listingAtom = family((place: Place) =>
   make(
+    scanPlace(place.vfs).pipe(
+      Effect.tapError((error) =>
+        Effect.logError("Could not list the folder:", error),
+      ),
+    ),
+  ),
+);
+
+/** The same, and nothing when it cannot be listed. */
+export const galleryAtom = family((place: Place | null) =>
+  make((get) =>
     place
-      ? scanPlace(place.vfs).pipe(
-          Effect.tapError((error) =>
-            Effect.logError("Could not list the folder:", error),
-          ),
-          Effect.orElseSucceed((): readonly FileItem[] => []),
-        )
+      ? get
+          .result(listingAtom(place))
+          .pipe(Effect.orElseSucceed((): readonly FileItem[] => []))
       : Effect.succeed<readonly FileItem[]>([]),
   ),
 );

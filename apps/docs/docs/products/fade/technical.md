@@ -84,8 +84,9 @@ The editor works without the two secrets. Only signing in needs them.
 | ------------------------ | -------------- | ---------------------------------- |
 | `fade-edits`             | IndexedDB      | versions and forks of each photo   |
 | `fade-edits:<photo>`     | `localStorage` | an edit on its way to IndexedDB    |
-| `fade-folder`            | IndexedDB      | a handle on the last folder, or `browser` |
+| `fade-folder`            | IndexedDB      | a handle on the last folder, `browser`, or a folder of the drive |
 | `photos`                 | private file storage | copies, where folders can't be opened |
+| `drive`                  | private file storage | downloaded photos of the drive |
 | `fade-drive`             | `localStorage` | whether a drive is connected       |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
 | `fade-settings`          | `localStorage` | theme, and which panels and sections are open |
