@@ -3,7 +3,7 @@ import { useAtom, useAtomSet } from "@effect/atom-react";
 import { Effect } from "effect";
 import { useCallback } from "react";
 import { pickDirectory } from "../lib/fs";
-import { directoryHandleAtom } from "../lib/ui-atoms";
+import { directoryHandleAtom, selectedNameAtom } from "../lib/ui-atoms";
 
 /**
  * React binding only: the picker and its outcomes live in lib/fs, the handle
@@ -13,13 +13,20 @@ export function useDirectory() {
   const toast = useToast();
   const handle = useAtom(directoryHandleAtom)[0];
   const setHandle = useAtomSet(directoryHandleAtom);
+  const setName = useAtomSet(selectedNameAtom);
   const isSupported =
     typeof window !== "undefined" && "showDirectoryPicker" in window;
 
   const select = useCallback(
     () =>
       pickDirectory.pipe(
-        Effect.map((picked) => setHandle(picked)),
+        Effect.tap((picked) =>
+          Effect.sync(() => {
+          // Another folder, or the same one from its start.
+          setName(null);
+          setHandle(picked);
+        }),
+        ),
         Effect.catchTags({
           PickCancelled: () => Effect.void,
           PickerMissing: () =>
@@ -34,7 +41,7 @@ export function useDirectory() {
         }),
         Effect.runPromise,
       ),
-    [setHandle, toast],
+    [setHandle, setName, toast],
   );
 
   return { handle, select, isSupported };
