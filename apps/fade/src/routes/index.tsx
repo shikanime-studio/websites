@@ -10,6 +10,7 @@ import { Filmstrip } from "../components/Filmstrip";
 import { MainViewer } from "../components/MainViewer";
 import { PanelArea } from "../components/PanelArea";
 import { PhotoGrid } from "../components/PhotoGrid";
+import { SearchPalette } from "../components/SearchPalette";
 import { ToolBar } from "../components/ToolBar";
 import { ToolSheet } from "../components/ToolSheet";
 import { WorkspaceTabs } from "../components/WorkspaceTabs";
@@ -81,6 +82,7 @@ function GalleryContainer() {
       {isPhone ? <PhoneLayout /> : <WideLayout />}
       {hasRoom && <StudioFooter current="Fade" />}
       <WorkspaceTabs />
+      <SearchPalette />
     </div>
   );
 }

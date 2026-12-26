@@ -17,6 +17,7 @@ import {
   stackAtom,
 } from "../lib/edits-atoms";
 import { settingActionAtom, settingsAtom } from "../lib/settings";
+import { soughtAtom } from "../lib/sought-atoms";
 import { Section } from "./CollapsibleSection";
 import { CurvePlot } from "./CurvePlot";
 import { Slider } from "./Slider";
@@ -87,6 +88,11 @@ function ModuleControls({
   const params = Object.entries(plugin.params);
   const groups = [...new Set(params.map(([, spec]) => spec.group ?? ""))];
   const [group, setGroup] = useState(groups[0]!);
+  const sought = useAtomValue(soughtAtom);
+  const soughtSpec =
+    sought?.tool === plugin.id ? plugin.params[sought.param ?? ""] : undefined;
+  const soughtGroup = soughtSpec && (soughtSpec.group ?? "");
+  if (soughtGroup !== undefined && soughtGroup !== group) setGroup(soughtGroup);
   const shown = params.filter(([, spec]) => (spec.group ?? "") === group);
   const set = (param: string, value: number) =>
     dispatch({
@@ -120,6 +126,8 @@ function ModuleControls({
         <Slider
           key={param}
           label={spec.label}
+          tool={plugin.id}
+          param={param}
           min={spec.min}
           max={spec.max}
           step={spec.step}

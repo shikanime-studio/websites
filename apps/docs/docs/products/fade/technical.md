@@ -76,6 +76,9 @@ The editor works without the two secrets. Only signing in needs them.
 | `src/lib/studio-session.ts` | the signed cookie                                  |
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
 | `src/components/workspace-tools.tsx` | the tools of each workspace               |
+| `src/lib/panels.ts`        | where the panels around the photo are. Pure         |
+| `src/lib/search.ts`        | finding entries by name, and amounts. Pure          |
+| `src/hooks/useSearchEntries.ts` | everything the search can find and do          |
 | `src/components/`          | one file per tool or panel                          |
 | `e2e/`                     | Playwright tests and their photos                   |
 

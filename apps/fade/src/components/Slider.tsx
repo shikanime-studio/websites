@@ -2,6 +2,8 @@ import { Slider as AstryxSlider } from "@astryxdesign/core/Slider";
 import { Text } from "@astryxdesign/core/Text";
 import { typographyVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
+import { useRef } from "react";
+import { useSought } from "../hooks/useSought";
 
 const styles = stylex.create({
   value: { fontFamily: typographyVars["--font-family-code"] },
@@ -15,6 +17,8 @@ export function Slider({
   step,
   onChange,
   onDoubleClick,
+  tool,
+  param,
 }: {
   label: string;
   value: number;
@@ -23,10 +27,16 @@ export function Slider({
   step: number;
   onChange: (value: number) => void;
   onDoubleClick?: () => void;
+  /** What the search calls it. */
+  tool?: string;
+  param?: string;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useSought(ref, tool, param);
   return (
     // Across, a finger moves the slider. Up and down, it scrolls the panel.
     <div
+      ref={ref}
       className="flex touch-pan-y flex-col gap-1"
       onDoubleClick={() => {
         if (onDoubleClick) {

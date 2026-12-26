@@ -1,0 +1,78 @@
+import type { SearchEntry } from "./search";
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { plugins } from "./plugins";
+import { amountIn, search } from "./search";
+
+const run = () => undefined;
+const sliders: readonly SearchEntry[] = plugins.flatMap(
+  ({ id, label: detail, params }) =>
+    Object.entries(params).map(([param, { label, min, max }]) => ({
+      ...{ id: `${id}.${param}`, label, detail, group: "Sliders", run },
+      range: { min, max },
+    })),
+);
+const photos: readonly SearchEntry[] = ["_DSC0385.JPG", "beach 2.jpg"].map(
+  (label) => ({ id: label, label, group: "Photos", isSearchedOnly: true, run }),
+);
+const entries = [...sliders, ...photos];
+const slider = fc.constantFrom(...sliders);
+const idsOf = (query: string) => search(query, entries).map(({ id }) => id);
+
+describe("search", () => {
+  it("finds each entry by its name, also half typed and in capitals", async () => {
+    await fc.assert(
+      fc.property(slider, fc.nat(), fc.boolean(), (entry, cut, isLoud) => {
+        const words = `${entry.label} ${entry.detail}`.trim();
+        expect(idsOf(isLoud ? words.toUpperCase() : words)).toContain(entry.id);
+        const start = entry.label.slice(0, 1 + (cut % entry.label.length));
+        const [first] = search(start, entries);
+        expect(first!.label.toLowerCase()).toContain(
+          start.trim().toLowerCase(),
+        );
+      }),
+    );
+  });
+
+  it("keeps an amount within the slider", async () => {
+    const amount = fc.double({ min: -1000, max: 1000, noNaN: true });
+    await fc.assert(
+      fc.property(slider, amount, (entry, typed) => {
+        const query = `${entry.label} ${entry.detail} ${typed.toFixed(2)}`;
+        const found = search(query, entries).find(({ id }) => id === entry.id)!;
+        const { min, max } = entry.range!;
+        expect(found.amount).toBeGreaterThanOrEqual(min);
+        expect(found.amount).toBeLessThanOrEqual(max);
+        const asked = Number(typed.toFixed(2)) + 0;
+        if (asked >= min && asked <= max) expect(found.amount).toBe(asked);
+      }),
+    );
+  });
+
+  it("finds a name that ends in a number, and nothing for nonsense", () => {
+    expect(idsOf("beach 2")).toContain("beach 2.jpg");
+    expect(idsOf("0385")).toEqual(["_DSC0385.JPG"]);
+    expect(idsOf("exposure banana")).toEqual([]);
+  });
+
+  it("offers what there are few of before anything is typed", () => {
+    expect(idsOf(" ")).toEqual(sliders.map(({ id }) => id));
+  });
+});
+
+describe("amountIn", () => {
+  it("reads any number after a name", async () => {
+    await fc.assert(
+      fc.property(fc.integer({ min: -9999, max: 9999 }), (hundredths) => {
+        const amount = hundredths / 100 + 0;
+        expect(amountIn(`light exposure  ${amount} `)).toEqual({
+          ...{ name: "light exposure", amount },
+        });
+      }),
+    );
+    expect(["exposure", "0.5", "exposure 0.5x"].map(amountIn)).toEqual([
+      ...[null, null, null],
+    ]);
+    expect(amountIn("exposure +.5")?.amount).toBe(0.5);
+  });
+});
