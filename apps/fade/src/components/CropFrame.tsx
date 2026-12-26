@@ -1,7 +1,7 @@
 import type { CropParams, Size } from "@shikanime-studio/images";
 import type { PointerEvent, SVGProps } from "react";
 import type { Handle } from "../lib/crop";
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import { Handles, pullHandle } from "../lib/crop";
 
 interface CropFrameProps {
@@ -117,17 +117,27 @@ export function CropFrame(props: CropFrameProps) {
         const x = [left, (left + right) / 2, right][handle.x + 1]!;
         const y = [top, (top + bottom) / 2, bottom][handle.y + 1]!;
         return (
-          // A dot that is as large on screen whatever the size of the photo.
-          <Pull
-            key={nameOf(handle)}
-            handle={handle}
-            frame={props}
-            d={`M${x},${y}h0.01`}
-            strokeWidth={14}
-            strokeLinecap="round"
-            vectorEffect="non-scaling-stroke"
-            pointerEvents="stroke"
-          />
+          // A dot that is as large on screen whatever the size of the photo,
+          // with room around it for a finger.
+          <Fragment key={nameOf(handle)}>
+            <path
+              d={`M${x},${y}h0.01`}
+              strokeWidth={14}
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+              pointerEvents="none"
+            />
+            <Pull
+              handle={handle}
+              frame={props}
+              d={`M${x},${y}h0.01`}
+              stroke="transparent"
+              strokeWidth={36}
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+              pointerEvents="stroke"
+            />
+          </Fragment>
         );
       })}
     </svg>

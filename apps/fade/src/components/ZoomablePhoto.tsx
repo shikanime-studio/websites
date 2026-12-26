@@ -6,6 +6,7 @@ import type { Point } from "../lib/zoom";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useEffect, useRef } from "react";
+import { useGallery } from "../hooks/useGallery";
 import {
   brushAtom,
   isPaintingAtom,
@@ -60,6 +61,9 @@ function pointIn(
     y: (clientY - top) * devicePixelRatio,
   };
 }
+
+/** How far a finger has to go across, in pixels of the page, to turn a photo. */
+const SwipeDistance = 60;
 
 /** The middle of some pointers, and how far the first two are apart. */
 function gripOf(pointers: ReadonlyMap<number, Point>) {
@@ -130,9 +134,11 @@ const isOnPhoto = ({ x, y }: Point) =>
 
 /**
  * Drag with one pointer to move the photo, or to paint with the brush. Two
- * pinch it. While retouching, what a click or a stroke covers is healed.
+ * pinch it. While retouching, what a click or a stroke covers is healed. A
+ * finger that sweeps across a photo shown whole goes to the next one.
  */
-function usePointers() {
+function usePointers(isClose: boolean) {
+  const { navigateNext, navigatePrevious } = useGallery();
   const zoom = useAtomSet(zoomActionAtom);
   const paint = useAtomSet(paintActionAtom);
   const isPainting = useAtomValue(isPaintingAtom);
@@ -144,12 +150,15 @@ function usePointers() {
   const isHealingRef = useRef(false);
   /** Where a click began, until it turns out to be a stroke. */
   const clickRef = useRef<Point>(null);
+  /** Where a finger came down that may sweep the photo away. */
+  const swipeRef = useRef<Point>(null);
   const pointersRef = useRef(new Map<number, Point>());
   const forget = ({ pointerId }: PointerEvent) => {
     pointersRef.current.delete(pointerId);
     isStrokeRef.current = false;
     isHealingRef.current = false;
     clickRef.current = null;
+    swipeRef.current = null;
   };
   return {
     onPointerDown: (event: PointerEvent) => {
@@ -158,6 +167,12 @@ function usePointers() {
       const at = pointIn(event.currentTarget, event);
       pointersRef.current.set(event.pointerId, at);
       const isFirst = pointersRef.current.size === 1;
+      const canSwipe =
+        event.pointerType === "touch" && isFirst && !isClose && !isPainting;
+      swipeRef.current =
+        canSwipe && !isRetouching
+          ? { x: event.clientX, y: event.clientY }
+          : null;
       if (isHealingRef.current) retouch({ _tag: "cancel" });
       const [start] = placesIn(event.currentTarget, event);
       isHealingRef.current = isRetouching && isFirst && isOnPhoto(start!);
@@ -202,6 +217,15 @@ function usePointers() {
     },
     onPointerUp: (event: PointerEvent) => {
       if (isHealingRef.current) retouch({ _tag: "heal" });
+      const from = swipeRef.current;
+      if (from) {
+        const across = event.clientX - from.x;
+        const down = Math.abs(event.clientY - from.y);
+        if (Math.abs(across) >= Math.max(SwipeDistance, 2 * down)) {
+          if (across < 0) navigateNext();
+          else navigatePrevious();
+        }
+      }
       forget(event);
     },
     onLostPointerCapture: (event: PointerEvent) => {
@@ -219,9 +243,9 @@ export function ZoomablePhoto({
   onDoubleClick,
 }: ZoomablePhotoProps) {
   const stageRef = useStage();
-  const pointers = usePointers();
   const zoom = useAtomSet(zoomActionAtom);
   const isClose = useAtomValue(closeUpAtom) !== null;
+  const pointers = usePointers(isClose);
   const isPainting = useAtomValue(isPaintingAtom);
   const isRetouching = useAtomValue(isRetouchingAtom);
   const brush = useAtomValue(brushAtom);

@@ -4,6 +4,14 @@
 
 @theme {
   --animate-fade-in: fade-in 250ms ease;
+  --animate-sheet-in: sheet-in 200ms ease-out;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
 }
 
 @keyframes fade-in {
@@ -27,6 +35,8 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow: hidden;
+  /* The window is the work area: pulling at it moves nothing. */
+  overscroll-behavior: none;
 }
 
 /* Scrollbar styling */

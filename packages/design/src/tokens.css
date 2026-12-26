@@ -41,4 +41,5 @@
   /* One height for the bars, in every app. */
   --studio-header-height: 48px;
   --studio-header-height-compact: 48px;
+  --studio-tabs-height: 56px;
 }

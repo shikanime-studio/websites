@@ -5,6 +5,7 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Blend, Brush, Circle, Eye, EyeOff, Layers, Trash2 } from "lucide-react";
+import { useIsPhone } from "../hooks/useIsPhone";
 import { brushAtom } from "../lib/brush-atoms";
 import { GlobalLayerId } from "../lib/edits";
 import {
@@ -128,6 +129,7 @@ export function OverlaysSection() {
 /** How the next stroke over the photo paints. */
 function BrushControls() {
   const [brush, setBrush] = useAtom(brushAtom);
+  const isPhone = useIsPhone();
   return (
     <>
       <Slider
@@ -152,7 +154,7 @@ function BrushControls() {
         onChange={(erase) => setBrush({ ...brush, erase })}
       />
       <Text type="supporting">
-        Drag over the photo to paint. Hold Alt to erase.
+        Drag over the photo to paint.{!isPhone && " Hold Alt to erase."}
       </Text>
     </>
   );

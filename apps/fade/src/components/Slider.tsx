@@ -25,8 +25,9 @@ export function Slider({
   onDoubleClick?: () => void;
 }) {
   return (
+    // Across, a finger moves the slider. Up and down, it scrolls the panel.
     <div
-      className="flex flex-col gap-1"
+      className="flex touch-pan-y flex-col gap-1"
       onDoubleClick={() => {
         if (onDoubleClick) {
           onDoubleClick();
