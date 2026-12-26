@@ -25,8 +25,7 @@ async function choose(page: Page, button: string, names: readonly string[]) {
   await chooser.setFiles(names.map(path));
 }
 
-const listed = (page: Page) =>
-  page.getByRole("button", { name: /^Select / });
+const listed = (page: Page) => page.getByRole("button", { name: /^Select / });
 
 /** A new dev server may reload the page in the middle of the first load. */
 async function start(page: Page, names: readonly string[]) {

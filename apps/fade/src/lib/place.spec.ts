@@ -10,7 +10,14 @@ describe("addFiles", () => {
   it("keeps every photo, whatever it is called and however often", async () => {
     const name = fc.oneof(
       fc.string(),
-      fc.constantFrom("a.jpg", "a (2).jpg", "a:b?.jpg", "x/..", "é.raf", `${"é".repeat(125)}.jpg`),
+      fc.constantFrom(
+        "a.jpg",
+        "a (2).jpg",
+        "a:b?.jpg",
+        "x/..",
+        "é.raf",
+        `${"é".repeat(125)}.jpg`,
+      ),
     );
     const photos = fc.array(fc.tuple(name, fc.string()), { maxLength: 8 });
     await fc.assert(
