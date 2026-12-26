@@ -6,26 +6,22 @@ import { Suspense, useEffect } from "react";
 import { AssistantExport } from "../components/AssistantExport";
 import { Filmstrip } from "../components/Filmstrip";
 import { MainViewer } from "../components/MainViewer";
-import { PanelBar } from "../components/PanelBar";
+import { PanelArea } from "../components/PanelArea";
 import { PhotoGrid } from "../components/PhotoGrid";
-import { StepGraph } from "../components/StepGraph";
 import { ToolBar } from "../components/ToolBar";
-import { ToolPanel } from "../components/ToolPanel";
 import { ToolSheet } from "../components/ToolSheet";
-import { VersionsPanel } from "../components/VersionsPanel";
 import { WorkspaceTabs } from "../components/WorkspaceTabs";
 import { useCopyKeys } from "../hooks/useCopyKeys";
 import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
 import { useIsPhone } from "../hooks/useIsPhone";
 import { useKeymap } from "../hooks/useKeymap";
-import { usePanels } from "../hooks/usePanels";
 import { useWorkspace } from "../hooks/useWorkspace";
 import { assistantLinkAtom } from "../lib/assistant-atoms";
 import { syncAtom } from "../lib/drive-atoms";
 import { editSessionAtom } from "../lib/edit-session";
 import { workspaceAtom } from "../lib/workspace-atoms";
-import { hasSteps, Workspaces } from "../lib/workspaces";
+import { Workspaces } from "../lib/workspaces";
 
 /** An address of another version of Fade, or a mistyped one, still opens. */
 const oneOf = <const Values extends readonly string[]>(values: Values) =>
@@ -95,7 +91,7 @@ function PhoneLayout() {
       {workspace ? (
         <ToolSheet workspace={workspace} />
       ) : (
-        <div className="border-border flex shrink-0 border-t">
+        <div className="border-border flex h-20 shrink-0 border-t">
           <Filmstrip />
         </div>
       )}
@@ -103,22 +99,13 @@ function PhoneLayout() {
   );
 }
 
-/** The photo between its panels, those that are switched on. */
+/** The photo among its panels. */
 function WideLayout() {
   const { workspace = "color" } = useWorkspace();
-  const { shown } = usePanels();
   return (
-    <>
-      <div className="flex min-h-0 flex-1 overflow-hidden">
-        {shown.versions && <VersionsPanel />}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <MainViewer />
-          {shown.steps && hasSteps(workspace) && <StepGraph />}
-        </div>
-        {shown.tools && <ToolPanel workspace={workspace} />}
-      </div>
-      <PanelBar workspace={workspace} />
-    </>
+    <PanelArea workspace={workspace}>
+      <MainViewer />
+    </PanelArea>
   );
 }
 

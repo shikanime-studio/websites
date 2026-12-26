@@ -65,9 +65,17 @@ the chosen step stay as they are when you go to another.
 | **Effects** | vignette, noise, presence, sharpening, pixel sort, grain      |
 | **Export**  | the photo with its edits, as a file                           |
 
-The buttons at the bottom right switch panels on and off: **Versions**,
-**Steps**, **Scopes** (the levels of the photo), **Photos** and **Tools**. Fade
-remembers your choice.
+Around the photo are panels: **Versions**, **Steps**, **Scopes** (the levels of
+the photo), **Photos** and the tools. Fade remembers how you arrange them.
+
+- **Resize**: drag the edge between two panels, or beside the photo.
+- **Hide**: drag the edge all the way. A short line stays there. Drag it back to
+  show the panel again.
+- **Move**: drag a panel by its title to the left, to the right or under the
+  photo. Versions, Scopes and the tools are only at the sides.
+
+With the keyboard, go to an edge with Tab. The arrows resize, and Enter hides or
+shows.
 
 ### Steps
 

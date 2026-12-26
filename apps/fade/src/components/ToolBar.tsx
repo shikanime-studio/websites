@@ -15,7 +15,7 @@ import { activeEditsAtom } from "../lib/edits-atoms";
 import { WorkspaceLabels, Workspaces } from "../lib/workspaces";
 import { AssistantButton } from "./AssistantButton";
 import { SettingsModal } from "./SettingsModal";
-import { VersionsSheet } from "./VersionsPanel";
+import { VersionsSheet } from "./VersionsSheet";
 
 /** Fade runs the shared band in its compact density: an editor cannot spend
  *  64px on chrome, but the structure is the same as every other app. */
