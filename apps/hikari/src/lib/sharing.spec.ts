@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildIcs,
+  guestsFor,
   parseInviteeInput,
   parseInvitees,
   progressStages,
@@ -127,5 +128,20 @@ describe("progress", () => {
     expect(stages.find((stage) => stage.key === "preview")?.state).toBe(
       "current",
     );
+  });
+});
+
+describe("guestsFor", () => {
+  const commission = {
+    photographerId: "mika",
+    clientId: "aiko",
+    invitees: JSON.stringify([{ name: "Ren", email: "ren@example.com" }]),
+  };
+
+  it("gives the guests to the two who run the shoot, and to nobody else", () => {
+    expect(guestsFor(commission, "mika")).toHaveLength(1);
+    expect(guestsFor(commission, "aiko")).toHaveLength(1);
+    expect(guestsFor(commission, "ren")).toEqual([]);
+    expect(guestsFor(commission, null)).toEqual([]);
   });
 });

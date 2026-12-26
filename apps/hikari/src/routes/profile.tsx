@@ -5,10 +5,12 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Cause } from "effect";
 import { getOrElse, isFailure, isInitial } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { myProfileAtom, sessionAtom } from "../lib/atoms";
 import { Client } from "../rpc/client";
+import { ApiError } from "../rpc/contract";
 
 export const Route = createFileRoute("/profile")({
   component: ProfileEditorPage,
@@ -25,6 +27,7 @@ function ProfileEditorPage() {
   const session = useAtomValue(sessionAtom);
   const signedIn = !isFailure(session) && !isInitial(session) && session.value;
   const [saved, setSaved] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [slug, setSlug] = useState("");
   const [headline, setHeadline] = useState("");
@@ -65,6 +68,7 @@ function ProfileEditorPage() {
   async function save() {
     setSaving(true);
     setSaved(false);
+    setFailure(null);
     const exit = await saveMyProfile({
       payload: {
         slug,
@@ -80,6 +84,11 @@ function ProfileEditorPage() {
     setSaving(false);
     if (exit._tag === "Success") {
       setSaved(true);
+    } else {
+      const error = Cause.squash(exit.cause);
+      setFailure(
+        error instanceof ApiError ? error.message : "Could not save. Try again.",
+      );
     }
   }
 
@@ -223,6 +232,11 @@ function ProfileEditorPage() {
         />
         {saved ? (
           <span className="text-secondary text-[12px]">Saved.</span>
+        ) : null}
+        {failure ? (
+          <span className="text-[12px]" role="alert">
+            {failure}
+          </span>
         ) : null}
         <Link className="text-secondary text-[12px] hover:underline" to="/">
           Back to the board
