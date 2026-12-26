@@ -27,6 +27,15 @@ test("the studio home renders", async ({ page }) => {
   );
 });
 
+test("the opening leads to the mission, before the apps", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Our mission" }).click();
+  await expect(page).toHaveURL(/#mission$/);
+  await expect(
+    page.getByRole("heading", { level: 2, name: /We turn dreams/ }),
+  ).toBeInViewport({ ratio: 1 });
+});
+
 test("the header leads to each section and lights the one on show", async ({
   page,
 }) => {
