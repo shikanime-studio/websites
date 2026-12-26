@@ -1,11 +1,11 @@
 ---
 import { products } from '../data/products'
 import Kicker from './Kicker.astro'
-import Slide from './Slide.astro'
+import Section from './Section.astro'
 ---
 
-<Slide id="ecosystem">
-  <Kicker slide="ecosystem">What we make</Kicker>
+<Section id="ecosystem">
+  <Kicker>What we make</Kicker>
   <h2 id="ecosystem-title" class="studio-title">Studio ecosystem</h2>
   <div class="index" data-index>
     <table>
@@ -63,7 +63,7 @@ import Slide from './Slide.astro'
       }
     </div>
   </div>
-</Slide>
+</Section>
 
 <script>
   import '../scripts/index-table'

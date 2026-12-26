@@ -1,0 +1,88 @@
+---
+import { Image } from 'astro:assets'
+import cubes from '../assets/shikanime-studio-logo.webp'
+---
+
+<section class="studio-shell manifesto" aria-labelledby="manifesto-title">
+  <div class="manifesto__words">
+    <h1 id="manifesto-title" class="studio-display manifesto__title">
+      Our<br />dream<span class="manifesto__stop">.</span>
+    </h1>
+    <p class="manifesto__lede">
+      Cultivating an experience, a universe, and a movement — crafting opinionated tools and minimal interfaces where
+      engineering precision meets quiet play.
+    </p>
+    <a class="studio-key studio-key--signal manifesto__key" href="#mission">
+      Our mission <span aria-hidden="true">↓</span>
+    </a>
+  </div>
+  <Image class="manifesto__cubes" src={cubes} alt="" loading="eager" fetchpriority="high" quality="max" />
+</section>
+
+<style>
+  /* The phone's shape. The next section shows below it, so the page asks to be
+     scrolled. */
+  .manifesto {
+    display: grid;
+    align-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    min-height: calc(100dvh - var(--studio-header-height) - 3rem);
+    padding-block: 2.5rem;
+  }
+
+  .manifesto__words {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+
+  .manifesto__title {
+    font-size: clamp(4rem, 11vw, 9rem);
+  }
+
+  .manifesto__stop {
+    color: var(--studio-signal);
+  }
+
+  .manifesto__lede {
+    max-width: 30rem;
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+
+  .manifesto__key {
+    width: 100%;
+    min-height: 3rem;
+  }
+
+  .manifesto__cubes {
+    justify-self: center;
+    width: 100%;
+    max-width: 29rem;
+    height: auto;
+  }
+
+  @media (min-width: 640px) {
+    .manifesto__key {
+      width: auto;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .manifesto {
+      grid-template-columns: 1.15fr 1fr;
+      align-content: center;
+      min-height: calc(100dvh - var(--studio-header-height) - 5rem);
+    }
+
+    .manifesto__words {
+      gap: 2rem;
+    }
+
+    .manifesto__cubes {
+      justify-self: end;
+    }
+  }
+</style>
