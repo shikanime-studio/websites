@@ -9,7 +9,7 @@ export function NotFound() {
     <div className="flex min-h-[70vh] flex-col items-center justify-center p-6">
       <Card className="w-full max-w-xl" padding={8}>
         <div className="flex flex-col items-center gap-4 text-center">
-          <p className="font-display text-6xl font-black">404</p>
+          <p className="studio-display">404</p>
           <Heading level={1} type="display-3">
             This page is currently in the oven.
           </Heading>

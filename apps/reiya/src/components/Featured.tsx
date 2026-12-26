@@ -56,11 +56,11 @@ export function Featured({
     <div className={`flex w-full flex-col gap-6 ${className}`}>
       {(title ?? viewAllLink) && (
         <div className="flex items-center justify-between px-1">
-          {title && <h2 className="text-xl font-extrabold ">{title}</h2>}
+          {title && <h2 className="studio-heading text-xl">{title}</h2>}
           {viewAllLink && (
             <a
               href={viewAllLink}
-              className="flex items-center gap-1 text-sm font-bold text-primary transition-colors hover:text-secondary"
+              className="flex items-center gap-1 text-sm font-semibold text-primary transition-colors hover:text-secondary"
             >
               View all
               <ArrowRight className="h-3 w-3" />

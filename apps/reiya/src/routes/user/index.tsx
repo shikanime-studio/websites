@@ -57,7 +57,7 @@ function UserPage() {
   return (
     <PageShell className="max-w-2xl">
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-2xl font-extrabold">Your account</h1>
+        <h1 className="studio-heading">Your account</h1>
         <p className="text-secondary text-sm">
           Reiya reads your identity from the Shikanime Studio Accounts Center.
         </p>
@@ -68,7 +68,7 @@ function UserPage() {
           <div className="flex items-center gap-4">
             <Avatar name={user.name} size="lg" src={user.image ?? ""} />
             <div className="flex min-w-0 flex-col">
-              <span className="truncate text-lg font-extrabold">
+              <span className="truncate text-lg font-semibold">
                 {user.name}
               </span>
               <span className="text-secondary truncate text-sm">

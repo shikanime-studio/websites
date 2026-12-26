@@ -33,7 +33,7 @@ interface ExploreSectionHeadProps {
 
 export function ExploreSectionTitle({ children }: { children: ReactNode }) {
   return (
-    <h2 className="flex items-center gap-2 text-xl font-extrabold ">
+    <h2 className="flex items-center gap-2 studio-heading text-xl">
       {children}
     </h2>
   );
@@ -49,7 +49,7 @@ export function ExploreSectionExpend({
   return (
     <a
       href={href}
-      className="flex items-center gap-1 text-sm font-bold text-primary transition-colors hover:text-secondary"
+      className="flex items-center gap-1 text-sm font-semibold text-primary transition-colors hover:text-secondary"
     >
       {children}
       <ArrowRight className="h-3 w-3" />
@@ -186,10 +186,7 @@ function ExploreConventionsContent() {
   return (
     <ExploreSection>
       <ExploreSectionHead>
-        <ExploreSectionTitle>
-          <span className="text-accent font-bold">NEXT</span> Upcoming
-          Conventions
-        </ExploreSectionTitle>
+        <ExploreSectionTitle>Upcoming Conventions</ExploreSectionTitle>
         <ExploreSectionExpend href="/explore?type=events">
           View all events
         </ExploreSectionExpend>
@@ -205,7 +202,7 @@ function ExploreConventionsContent() {
             <button
               type="button"
               key={cat}
-              className="border-border bg-surface text-primary hover:bg-body border px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors"
+              className="border-border hover:border-primary border px-3 py-1.5 text-sm whitespace-nowrap transition-colors"
             >
               {cat}
             </button>
@@ -251,10 +248,10 @@ function ExploreConventionsContent() {
                       {event.price}
                     </span>
                   </div>
-                  <h4 className="truncate text-sm font-bold text-primary">
+                  <h4 className="truncate text-sm font-semibold text-primary">
                     {event.title}
                   </h4>
-                  <div className="text-xs font-bold text-primary">
+                  <div className="text-xs font-semibold text-primary">
                     {event.artist.name}
                   </div>
                 </a>
