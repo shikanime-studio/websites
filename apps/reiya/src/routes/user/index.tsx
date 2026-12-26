@@ -5,6 +5,7 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { PageShell, StudioPageHeader } from "@shikanime-studio/design";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SquareArrowOutUpRight } from "lucide-react";
+import { SignInButton } from "../../components/SignInButton";
 import { authClient } from "../../lib/auth-client";
 import { ACCOUNTS_SITE } from "../../lib/config";
 
@@ -103,7 +104,7 @@ function UserPage() {
               You are not signed in. Sign in with your studio account to follow
               artists and keep your lists in sync.
             </p>
-            <Button href="/" label="Back to the gallery" variant="secondary" />
+            <SignInButton size="md" />
           </div>
         </Card>
       )}

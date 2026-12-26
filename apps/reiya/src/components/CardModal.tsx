@@ -1,6 +1,7 @@
 import type { Card as CardData } from "../rpc/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog } from "@astryxdesign/core/Dialog";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import * as stylex from "@stylexjs/stylex";
 import { Image } from "@unpic/react";
@@ -28,6 +29,7 @@ interface CardModalProps {
 const RE_WHITESPACE = /\s/g;
 
 export function CardModal({ card, onClose }: CardModalProps) {
+  const isPhone = useMediaQuery("(max-width: 767.98px)");
   const [showScrollTop, setShowScrollTop] = useState(false);
   const imageContainerRef = useRef<HTMLDivElement>(null);
 
@@ -54,10 +56,11 @@ export function CardModal({ card, onClose }: CardModalProps) {
       maxHeight="90vh"
       onOpenChange={onClose}
       padding={0}
+      variant={isPhone ? "fullscreen" : "standard"}
       width="min(72rem, 92vw)"
     >
-      <div className="bg-body relative flex max-h-[90vh] flex-col overflow-hidden md:flex-row">
-        <div className="absolute top-4 left-4 z-20">
+      <div className="bg-body relative flex h-dvh flex-col overflow-hidden md:h-auto md:max-h-[90vh] md:flex-row">
+        <div className="absolute top-[max(1rem,env(safe-area-inset-top))] left-4 z-20">
           <IconButton
             icon={<X className="h-5 w-5" />}
             label="Close"
@@ -66,7 +69,7 @@ export function CardModal({ card, onClose }: CardModalProps) {
           />
         </div>
 
-        <div className="absolute top-4 right-4 z-20 flex gap-2 md:hidden">
+        <div className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 z-20 flex gap-2 md:hidden">
           <IconButton
             icon={<Bookmark className="h-4 w-4" />}
             label="Save"
@@ -82,7 +85,7 @@ export function CardModal({ card, onClose }: CardModalProps) {
         <div
           ref={imageContainerRef}
           onScroll={handleScroll}
-          className="scrollbar-hide relative flex h-[40vh] w-full flex-col overflow-y-auto bg-surface md:h-auto md:w-[60%]"
+          className="scrollbar-hide relative flex h-2/5 w-full shrink-0 flex-col overflow-y-auto overscroll-contain bg-surface md:h-auto md:w-[60%]"
         >
           <div className="flex flex-col gap-4 p-4 md:p-8">
             {card.images.map((img) => (
@@ -119,7 +122,7 @@ export function CardModal({ card, onClose }: CardModalProps) {
           </div>
         </div>
 
-        <div className="z-10 flex h-[60vh] w-full flex-col overflow-hidden bg-body border-border border-l md:h-auto md:w-[40%]">
+        <div className="z-10 flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-body border-border md:w-[40%] md:flex-none md:border-l">
           <div className="sticky top-0 z-10 hidden justify-end gap-2 p-4 md:flex">
             <IconButton
               icon={<Bookmark className="h-5 w-5" />}
@@ -133,7 +136,7 @@ export function CardModal({ card, onClose }: CardModalProps) {
             />
           </div>
 
-          <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 pt-2 pb-8 md:px-8">
+          <div className="flex flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-6 pt-2 pb-8 md:px-8">
             <div className="text-sm text-secondary">Illustration</div>
 
             <div className="flex flex-col gap-2">
@@ -219,7 +222,7 @@ export function CardModal({ card, onClose }: CardModalProps) {
             </div>
           </div>
 
-          <div className="sticky bottom-0 mt-auto border-t border-border bg-body p-4">
+          <div className="sticky bottom-0 mt-auto border-t border-border bg-body p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <div className="flex gap-3">
               <Button
                 label="Request this style"

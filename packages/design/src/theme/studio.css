@@ -629,6 +629,10 @@
     transform: translateY(1px);
   }
 
+  .astryx-toggle-button.true {
+    color: var(--color-text-primary);
+  }
+
   .astryx-segmented-control-item {
     font-family: var(--font-family-code);
     font-weight: 500;

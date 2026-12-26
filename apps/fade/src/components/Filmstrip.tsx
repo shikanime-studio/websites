@@ -13,6 +13,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { Activity, Suspense, useEffect, useRef } from "react";
 import { useElementSize } from "../hooks/useElementSize";
 import { useGallery } from "../hooks/useGallery";
+import { useIsPhone, useIsSmall } from "../hooks/useIsPhone";
 import { chosenFilesAtom, pickAtom } from "../lib/copied-atoms";
 import { thumbnailAtom } from "../lib/photo-atoms";
 import { settingActionAtom, settingsAtom } from "../lib/settings";
@@ -34,7 +35,9 @@ const styles = stylex.create({
   },
 });
 
-const ITEM_SIZE = 88;
+/** From one photo to the next. The photo itself is 8 pixels less. */
+const ItemSize = 88;
+const ShortItemSize = 64;
 /** Covers an 80 pixel square, on dense screens too. */
 const ThumbnailLongEdge = 240;
 
@@ -44,19 +47,25 @@ export function Filmstrip() {
   const pick = useAtomSet(pickAtom);
   const ref = useRef<HTMLDivElement>(null);
   const { width } = useElementSize(ref);
+  const isPhone = useIsPhone();
+  const itemSize = useIsSmall() ? ShortItemSize : ItemSize;
 
   const settings = useAtomValue(settingsAtom);
   const setSetting = useAtomSet(settingActionAtom);
-  const isCollapsed = settings.filmstripCollapsed ?? false;
+  const isCollapsed = !isPhone && (settings.filmstripCollapsed ?? false);
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
     horizontal: true,
     count: files.length,
     getScrollElement: () => ref.current,
-    estimateSize: () => ITEM_SIZE,
-    overscan: width > 0 ? Math.ceil(width / ITEM_SIZE) : 5,
+    estimateSize: () => itemSize,
+    overscan: width > 0 ? Math.ceil(width / itemSize) : 5,
   });
+
+  useEffect(() => {
+    virtualizer.measure();
+  }, [itemSize, virtualizer]);
 
   useEffect(() => {
     virtualizer.scrollToIndex(selectedIndex, {
@@ -72,29 +81,32 @@ export function Filmstrip() {
   return (
     <div
       className={`bg-surface border-border relative border-t transition-all duration-250 ${
-        isCollapsed ? "h-4" : "h-30"
+        isCollapsed ? "h-4" : itemSize === ItemSize ? "h-30" : "h-20"
       }`}
     >
-      <IconButton
-        xstyle={styles.handle}
-        variant="secondary"
-        size="sm"
-        label={isCollapsed ? "Expand filmstrip" : "Collapse filmstrip"}
-        onClick={() => {
-          setSetting({
-            _tag: "set",
-            id: "filmstripCollapsed",
-            value: !isCollapsed,
-          });
-        }}
-        icon={
-          isCollapsed ? (
-            <ChevronUp className="h-4 w-4" />
-          ) : (
-            <ChevronDown className="h-4 w-4" />
-          )
-        }
-      />
+      {/* On a phone a tool already takes its place. */}
+      {!isPhone && (
+        <IconButton
+          xstyle={styles.handle}
+          variant="secondary"
+          size="sm"
+          label={isCollapsed ? "Expand filmstrip" : "Collapse filmstrip"}
+          onClick={() => {
+            setSetting({
+              _tag: "set",
+              id: "filmstripCollapsed",
+              value: !isCollapsed,
+            });
+          }}
+          icon={
+            isCollapsed ? (
+              <ChevronUp className="h-4 w-4" />
+            ) : (
+              <ChevronDown className="h-4 w-4" />
+            )
+          }
+        />
+      )}
 
       <Activity mode={isCollapsed ? "hidden" : "visible"}>
         <div
@@ -112,6 +124,7 @@ export function Filmstrip() {
             >
               <FilmstripContent
                 files={files}
+                itemSize={itemSize}
                 modes={modes}
                 selectedIndex={selectedIndex}
                 chosen={chosen}
@@ -139,6 +152,7 @@ function EmptyFilmstrip() {
 
 interface FilmstripContentProps {
   files: ReadonlyArray<FileItem>;
+  itemSize: number;
   modes: Map<number, "visible" | "hidden">;
   selectedIndex: number;
   /** Those chosen together. */
@@ -148,6 +162,7 @@ interface FilmstripContentProps {
 
 function FilmstripContent({
   files,
+  itemSize,
   modes,
   selectedIndex,
   chosen,
@@ -157,7 +172,7 @@ function FilmstripContent({
     <>
       {files.map((fileItem, index) => {
         const mode = modes.get(index) ?? "hidden";
-        const start = index * ITEM_SIZE;
+        const start = index * itemSize;
 
         return (
           <Activity mode={mode} key={fileItem.handle.name}>
@@ -170,7 +185,8 @@ function FilmstripContent({
               }}
               style={{
                 transform: `translateX(${start.toString()}px)`,
-                width: "80px",
+                width: itemSize - 8,
+                height: itemSize - 8,
               }}
             />
           </Activity>
@@ -189,7 +205,7 @@ interface FilmstripItemProps {
 }
 
 const itemClass = (isSelected: boolean, isChosen: boolean) =>
-  `bg-card hover:border-secondary/50 absolute top-4 left-0 h-20 w-20 cursor-pointer overflow-hidden border-2 p-0 transition-all duration-150 hover:-translate-y-0.5 ${
+  `bg-card hover:border-secondary/50 absolute top-3 left-0 cursor-pointer overflow-hidden border-2 p-0 transition-all duration-150 hover:-translate-y-0.5 ${
     isSelected
       ? "border-accent-bg -translate-y-1"
       : isChosen

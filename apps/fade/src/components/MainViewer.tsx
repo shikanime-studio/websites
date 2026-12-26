@@ -1,9 +1,11 @@
 import type { FileItem } from "../lib/fs";
+import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
 import { Suspense } from "react";
+import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
 import { useLastFolder } from "../hooks/useLastFolder";
 import { FileViewer } from "./FileViewer";
@@ -22,8 +24,8 @@ export function MainViewer() {
   const canGoNext = selectedIndex < files.length - 1;
 
   return (
-    <div className="bg-body relative flex min-w-0 flex-1 items-center justify-center">
-      <div className="absolute left-4 z-10">
+    <div className="bg-body relative flex min-h-0 min-w-0 flex-1 items-center justify-center">
+      <div className="absolute left-4 z-10 max-md:portrait:hidden">
         <IconButton
           variant="ghost"
           label="Previous file"
@@ -33,13 +35,13 @@ export function MainViewer() {
         />
       </div>
 
-      <div className="flex h-full min-w-0 flex-1 items-center justify-center p-6">
+      <div className="flex h-full min-w-0 flex-1 items-center justify-center p-6 max-md:portrait:p-2">
         <Suspense fallback={<Spinner size="lg" />}>
           {selectedFile ? <MainViewerContent fileItem={selectedFile} /> : null}
         </Suspense>
       </div>
 
-      <div className="absolute right-4 z-10">
+      <div className="absolute right-4 z-10 max-md:portrait:hidden">
         <IconButton
           variant="ghost"
           label="Next file"
@@ -55,17 +57,35 @@ export function MainViewer() {
 function EmptyMainViewer() {
   const last = useLastFolder();
   return (
-    <div className="bg-surface/50 relative flex min-w-0 flex-1 items-center justify-center">
-      {last ? (
-        <ReopenFolder {...last} />
-      ) : (
-        <EmptyState
-          title="No files loaded"
-          description='Click "Open Folder" to select a directory'
-          icon={<ImageOff className="h-16 w-16 opacity-30" />}
-        />
-      )}
+    <div className="bg-surface/50 relative flex min-h-0 min-w-0 flex-1 items-center justify-center">
+      {last ? <ReopenFolder {...last} /> : <ChooseFolder />}
     </div>
+  );
+}
+
+function ChooseFolder() {
+  const { select, isSupported } = useDirectory();
+  return (
+    <EmptyState
+      title="No files loaded"
+      description={
+        isSupported
+          ? "Your photos stay on this device"
+          : "This browser cannot open folders. Chrome can, on Android or on a computer."
+      }
+      actions={
+        isSupported && (
+          <Button
+            label="Choose a folder"
+            onClick={() => {
+              void select();
+            }}
+            variant="primary"
+          />
+        )
+      }
+      icon={<ImageOff className="h-16 w-16 opacity-30" />}
+    />
   );
 }
 

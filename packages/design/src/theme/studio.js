@@ -465,6 +465,9 @@ export const studioTheme = {
         ":active": {
           "transform": "translateY(1px)"
         }
+      },
+      "isPressed:true": {
+        "color": "var(--color-text-primary)"
       }
     },
     "segmented-control-item": {
