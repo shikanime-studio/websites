@@ -4,9 +4,10 @@ import { useLocale, useTranslator } from "@astryxdesign/core/i18n";
 import { Link } from "@tanstack/react-router";
 import { formatRelative, formatShootDate } from "../lib/format";
 import { COMMISSION_STATUSES } from "../lib/hikari";
-import { thumbColor } from "../lib/thumb";
-import { ArrowUpRight, CalendarIcon, Camera, MapPin } from "./icons";
+import { stepState } from "../lib/status";
+import { ArrowUpRight, CalendarIcon, MapPin } from "./icons";
 import { StatusBadge } from "./StatusBadge";
+import { Viewfinder } from "./Viewfinder";
 
 export function CommissionCard({ commission }: { commission: Commission }) {
   const t = useTranslator();
@@ -20,32 +21,21 @@ export function CommissionCard({ commission }: { commission: Commission }) {
       to="/commissions/$id"
     >
       <Card
-        className="flex h-full flex-col overflow-hidden transition-transform duration-300 group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-[var(--color-text-accent)]"
+        className="flex h-full flex-col overflow-hidden transition-colors group-hover:border-[var(--color-text-primary)] group-focus-visible:ring-2 group-focus-visible:ring-[var(--color-text-accent)]"
         padding={0}
       >
-        <div
-          className="hk-thumb h-28"
-          style={{ background: thumbColor(commission.id) }}
-        >
-          <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between p-3">
-            <span className="hk-sticker">
-              #{String(commission.id).padStart(3, "0")}
-            </span>
-            <span
-              aria-hidden="true"
-              className="hk-avatar"
-              style={{ width: 26, height: 26 }}
-            >
-              <Camera size={12} />
-            </span>
-          </div>
-          <div className="absolute bottom-2.5 left-3 z-10 bg-[var(--color-background-surface)] p-[3px]">
+        <div className="border-border text-secondary bg-surface relative h-28 overflow-hidden border-b">
+          <Viewfinder className="absolute inset-0 size-full opacity-60" />
+          <span className="studio-label bg-body absolute top-3 left-3 px-1.5 py-0.5">
+            #{String(commission.id).padStart(3, "0")}
+          </span>
+          <div className="bg-body absolute bottom-3 left-3">
             <StatusBadge status={commission.status} />
           </div>
         </div>
 
         <div className="flex grow flex-col p-5">
-          <h3 className="hk-display text-primary line-clamp-2 text-[18.5px] leading-[1.15]">
+          <h3 className="studio-heading text-primary line-clamp-2 text-[18.5px] leading-[1.15]">
             {commission.title}
           </h3>
           <p className="text-secondary mt-1.5 line-clamp-1 text-[12.5px] font-medium">
@@ -72,16 +62,9 @@ export function CommissionCard({ commission }: { commission: Commission }) {
           <div aria-hidden="true" className="mt-5 flex items-center gap-1">
             {COMMISSION_STATUSES.map((status, index) => (
               <span
-                className="h-1.5 flex-1 transition-colors"
+                className="studio-step flex-1"
+                data-state={stepState(index, currentIndex)}
                 key={status}
-                style={{
-                  background:
-                    index === currentIndex
-                      ? "var(--studio-sun)"
-                      : index < currentIndex
-                        ? "var(--color-accent)"
-                        : "var(--color-border)",
-                }}
               />
             ))}
           </div>

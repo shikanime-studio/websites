@@ -37,6 +37,7 @@ import {
   nextStatuses,
 } from "../../lib/hikari";
 import { parseInvitees, shareCalendarUrl } from "../../lib/sharing";
+import { stepState } from "../../lib/status";
 import { Client, uploadCommissionPhoto } from "../../rpc/client";
 import { ApiError } from "../../rpc/contract";
 
@@ -218,7 +219,7 @@ function CommissionDetailBody({
       <header className="mt-5 flex flex-wrap items-start justify-between gap-5">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="hk-display text-[clamp(1.9rem,4vw,2.7rem)]">
+            <h1 className="studio-heading text-[clamp(1.9rem,4vw,2.7rem)]">
               {commission.title}
             </h1>
             <StatusBadge status={commission.status} />
@@ -281,7 +282,7 @@ function CommissionDetailBody({
         <div className="flex flex-col gap-5">
           {commission.description ? (
             <Card padding={6}>
-              <p className="hk-eyebrow">{t("detail.brief")}</p>
+              <p className="studio-label">{t("detail.brief")}</p>
               <p className="text-primary mt-3 text-[13.5px] leading-[1.7] whitespace-pre-wrap">
                 {commission.description}
               </p>
@@ -290,7 +291,7 @@ function CommissionDetailBody({
 
           <Card padding={6}>
             <div className="flex items-center justify-between gap-3">
-              <p className="hk-eyebrow">
+              <p className="studio-label">
                 {t("detail.photos")} · {commission.photos.length}
               </p>
             </div>
@@ -356,7 +357,7 @@ function CommissionDetailBody({
         <aside className="flex flex-col gap-5 lg:sticky lg:top-24">
           <Card padding={6}>
             <div className="flex items-center justify-between">
-              <p className="hk-eyebrow">{t("detail.progress")}</p>
+              <p className="studio-label">{t("detail.progress")}</p>
               <span className="text-secondary text-[11px] font-medium">
                 {currentStatusIndex + 1}/5
               </span>
@@ -370,23 +371,8 @@ function CommissionDetailBody({
                   <li className="flex gap-3" key={status}>
                     <div className="flex flex-col items-center">
                       <span
-                        className="flex size-6 shrink-0 items-center justify-center border text-[10px] font-bold"
-                        style={{
-                          borderColor:
-                            done || current
-                              ? "transparent"
-                              : "var(--color-border-emphasized)",
-                          background: done
-                            ? "var(--color-accent)"
-                            : current
-                              ? "var(--studio-sun)"
-                              : "transparent",
-                          color: done
-                            ? "#000000"
-                            : current
-                              ? "#000000"
-                              : "var(--color-text-secondary)",
-                        }}
+                        className="studio-step-number"
+                        data-state={stepState(index, currentStatusIndex)}
                       >
                         {done ? (
                           <Check size={11} />
@@ -401,7 +387,7 @@ function CommissionDetailBody({
                           className="my-1 w-px flex-1"
                           style={{
                             background: done
-                              ? "var(--color-accent)"
+                              ? "var(--color-text-primary)"
                               : "var(--color-border)",
                             minHeight: 18,
                           }}
@@ -438,7 +424,7 @@ function CommissionDetailBody({
             </ol>
 
             <div className="border-border mt-5 border-t pt-4">
-              <p className="hk-eyebrow">{t("detail.nextStep")}</p>
+              <p className="studio-label">{t("detail.nextStep")}</p>
               {followingStatuses.length === 0 ? (
                 <p className="text-secondary mt-2 text-[12.5px]">
                   {t("status.final")}
@@ -468,7 +454,7 @@ function CommissionDetailBody({
           {commission.locationQuery ? (
             <Card className="overflow-hidden p-0" padding={0}>
               <div className="px-6 pt-6 pb-3">
-                <p className="hk-eyebrow">{t("detail.location")}</p>
+                <p className="studio-label">{t("detail.location")}</p>
                 <p className="text-primary mt-2 text-[13px] font-semibold">
                   {commission.locationName}
                 </p>
@@ -483,7 +469,7 @@ function CommissionDetailBody({
           ) : null}
 
           <Card padding={6}>
-            <p className="hk-eyebrow">Cast</p>
+            <p className="studio-label">Cast</p>
             {commission.cast.length > 0 ? (
               <ul className="mt-3 flex flex-col gap-2.5">
                 {(["photographer", "cosplayer", "assistant"] as const).map(
@@ -522,7 +508,7 @@ function CommissionDetailBody({
             )}
             {commission.attendees.length > 0 ? (
               <>
-                <p className="hk-eyebrow mt-4">Joined by link</p>
+                <p className="studio-label mt-4">Joined by link</p>
                 <ul className="mt-2 flex flex-col gap-1.5">
                   {commission.attendees.map((attendee) => (
                     <li
@@ -538,7 +524,7 @@ function CommissionDetailBody({
             ) : null}
             {invitees.length > 0 ? (
               <>
-                <p className="hk-eyebrow mt-4">Calendar guests</p>
+                <p className="studio-label mt-4">Calendar guests</p>
                 <ul className="mt-2 flex flex-col gap-1.5">
                   {invitees.map((invitee) => (
                     <li
@@ -556,7 +542,7 @@ function CommissionDetailBody({
           </Card>
 
           <Card padding={6}>
-            <p className="hk-eyebrow">Invitation links</p>
+            <p className="studio-label">Invitation links</p>
             <div className="mt-3">
               <InvitePanel
                 commissionId={commission.id}
@@ -567,7 +553,7 @@ function CommissionDetailBody({
           </Card>
 
           <Card padding={6}>
-            <p className="hk-eyebrow">Share with the shoot</p>
+            <p className="studio-label">Share with the shoot</p>
             <p className="text-secondary mt-2 text-[12px] leading-snug">
               A private recap with the date, place, crew and every preview as it
               lands. No account needed.
@@ -602,7 +588,7 @@ function CommissionDetailBody({
           </Card>
 
           <Card padding={6}>
-            <p className="hk-eyebrow">{t("detail.calendar")}</p>
+            <p className="studio-label">{t("detail.calendar")}</p>
             {commission.shootingDate ? (
               <p className="text-primary mt-2 text-[13px] font-medium">
                 {formatShootDate(commission.shootingDate, lang, "long")}

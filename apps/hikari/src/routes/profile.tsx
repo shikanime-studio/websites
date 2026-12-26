@@ -86,8 +86,8 @@ function ProfileEditorPage() {
   return (
     <div className="studio-shell max-w-2xl py-10">
       <header className="flex flex-col gap-1.5">
-        <p className="hk-eyebrow">Public profile</p>
-        <h1 className="hk-display text-[clamp(1.7rem,4vw,2.4rem)]">
+        <p className="studio-label">Public profile</p>
+        <h1 className="studio-heading text-[clamp(1.7rem,4vw,2.4rem)]">
           Your page
         </h1>
         <p className="text-secondary text-[12.5px]">
@@ -156,7 +156,7 @@ function ProfileEditorPage() {
       </Card>
 
       <Card className="mt-5" padding={6}>
-        <p className="hk-eyebrow">Links</p>
+        <p className="studio-label">Links</p>
         <div className="mt-3 flex flex-col gap-3">
           {links.map((link, index) => (
             <div className="flex gap-2" key={index}>

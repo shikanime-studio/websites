@@ -30,7 +30,7 @@ function HomeBoot() {
       <span className="hk-live-dot" style={{ opacity: 0.9 }}>
         <HikariMark />
       </span>
-      <span className="hk-eyebrow">{t("home.loading")}</span>
+      <span className="studio-label">{t("home.loading")}</span>
     </div>
   );
 }
@@ -109,7 +109,7 @@ function CommissionsDashboard() {
     <div className="studio-shell py-10 md:py-14">
       <header className="flex flex-wrap items-end justify-between gap-5">
         <div>
-          <h1 className="hk-display text-[clamp(2rem,4vw,2.85rem)]">
+          <h1 className="studio-heading text-[clamp(2rem,4vw,2.85rem)]">
             {t("home.title")}
           </h1>
           <p className="text-secondary mt-2 text-[14px]">

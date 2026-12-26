@@ -29,12 +29,12 @@ export const Route = createRootRoute({
       },
       {
         name: "theme-color",
-        content: "#f5f5f5",
+        content: "#f2f1ec",
         media: "(prefers-color-scheme: light)",
       },
       {
         name: "theme-color",
-        content: "#1b1b1b",
+        content: "#141413",
         media: "(prefers-color-scheme: dark)",
       },
       {
@@ -89,7 +89,7 @@ function RootErrorPanel({ reset }: { reset: () => void }) {
       >
         <Alert size={20} />
       </span>
-      <h1 className="hk-display mt-4 text-[clamp(1.7rem,3.2vw,2.3rem)]">
+      <h1 className="studio-heading mt-4 text-[clamp(1.7rem,3.2vw,2.3rem)]">
         {t("error.title")}
       </h1>
       <p className="text-secondary mt-3 max-w-sm text-[13.5px]">

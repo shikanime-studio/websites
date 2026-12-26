@@ -2,8 +2,9 @@ import { useTranslator } from "@astryxdesign/core/i18n";
 import { StudioHero } from "@shikanime-studio/design";
 import { AccountsSignInButton } from "../AccountsSignInButton";
 import { SiteFooter } from "../Footer";
-import { CalendarIcon, Check, Images, MapPin, Users } from "../icons";
+import { CalendarIcon, Images, MapPin, Users } from "../icons";
 import { SignInButton } from "../SignInButton";
+import { Viewfinder } from "../Viewfinder";
 import { HeroArt } from "./HeroArt";
 
 const STEP_KEYS = [
@@ -23,62 +24,38 @@ export function LandingPage() {
 
   return (
     <>
-      <StudioHero>
-        <div className="grid w-full items-center gap-7 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8">
-          <div className="text-center lg:text-left">
-            <p className="text-primary text-sm font-semibold">
-              {t("landing.eyebrow")}
-            </p>
-
-            <h1 className="hk-display text-primary mt-4 leading-[1.05] text-[clamp(3.2rem,7vw,5.6rem)]">
-              <span className="block">{t("landing.titleTop")}</span>
-              <span className="block">{t("landing.titleAccent")}</span>
-            </h1>
-
-            <p className="text-primary mx-auto mt-5 max-w-[30rem] text-[16.5px] leading-relaxed font-medium text-balance lg:mt-6 lg:mx-0">
-              {t("landing.body")}
-            </p>
-
-            <div className="mt-7 flex flex-col items-center gap-2.5 lg:mt-8 lg:items-start">
-              <AccountsSignInButton />
-              <SignInButton
-                label="Continue with Google"
-                size="sm"
-                variant="ghost"
-              />
-              <p className="text-primary text-[12px] font-medium">
-                One studio account. Google stays as a fallback.
-              </p>
-            </div>
-          </div>
-
-          <div className="mx-auto w-full max-w-[360px] sm:max-w-[420px] lg:max-w-none">
-            <HeroArt />
-          </div>
+      <StudioHero figure={<HeroArt />}>
+        <p className="studio-label">{t("landing.eyebrow")}</p>
+        <h1 className="studio-display">
+          <span className="block">{t("landing.titleTop")}</span>
+          <span className="block">{t("landing.titleAccent")}</span>
+        </h1>
+        <p className="studio-lede">{t("landing.body")}</p>
+        <div className="flex flex-col items-start gap-2.5">
+          <AccountsSignInButton />
+          <SignInButton
+            label="Continue with Google"
+            size="sm"
+            variant="ghost"
+          />
+          <p className="text-secondary text-[12px]">
+            One studio account. Google stays as a fallback.
+          </p>
         </div>
       </StudioHero>
 
-      <section className="border-border border-t">
+      <section>
         <div className="studio-shell py-14 md:py-20">
-          <p className="hk-eyebrow">{t("landing.howTitle")}</p>
-          <h2 className="hk-display mt-3 max-w-xl text-[clamp(1.8rem,3.4vw,2.6rem)]">
+          <p className="studio-label">{t("landing.howTitle")}</p>
+          <h2 className="studio-title mt-3 max-w-xl">
             {t("landing.howHeading")}
           </h2>
-          <ol className="mt-10 grid gap-8 sm:grid-cols-3 sm:gap-6">
+          <ol className="studio-grid mt-10">
             {STEP_KEYS.map((step, index) => (
-              <li
-                className="border-border flex flex-col gap-3 border-t pt-5"
-                key={step.key}
-              >
-                <span className="hk-eyebrow text-secondary">
-                  0{String(index + 1)}
-                </span>
-                <p className="text-primary text-[15px] font-semibold">
-                  {t(step.title)}
-                </p>
-                <p className="text-secondary text-[13px] leading-relaxed">
-                  {t(step.body)}
-                </p>
+              <li className="studio-cell" key={step.key}>
+                <span className="studio-label">0{String(index + 1)}</span>
+                <p className="studio-heading text-xl">{t(step.title)}</p>
+                <p className="text-secondary text-sm">{t(step.body)}</p>
               </li>
             ))}
           </ol>
@@ -91,8 +68,8 @@ export function LandingPage() {
       >
         <div className="studio-shell grid items-center gap-10 py-14 md:py-20 lg:grid-cols-[1fr_0.9fr] lg:gap-16">
           <div>
-            <p className="hk-eyebrow">{t("landing.shareEyebrow")}</p>
-            <h2 className="hk-display mt-3 text-[clamp(1.9rem,3.6vw,2.8rem)]">
+            <p className="studio-label">{t("landing.shareEyebrow")}</p>
+            <h2 className="studio-title mt-3">
               {t("landing.shareTitle")}
             </h2>
             <p className="text-secondary mt-4 max-w-md text-[13.5px] leading-relaxed">
@@ -104,15 +81,7 @@ export function LandingPage() {
                   className="text-primary flex items-start gap-2.5 text-[13px]"
                   key={point}
                 >
-                  <span
-                    className="mt-0.5 flex size-5 shrink-0 items-center justify-center"
-                    style={{
-                      background: "var(--color-accent)",
-                      color: "var(--color-on-accent)",
-                    }}
-                  >
-                    <Check size={11} />
-                  </span>
+                  <span className="studio-led mt-1.5" />
                   {t(point)}
                 </li>
               ))}
@@ -123,15 +92,15 @@ export function LandingPage() {
           </div>
 
           <div className="mx-auto w-full max-w-[380px] lg:mx-0 lg:ml-auto">
-            <div className="border-border-strong bg-surface overflow-hidden border">
+            <div className="border-border bg-body overflow-hidden border">
               <div className="border-border flex items-center justify-between border-b px-5 py-4">
                 <div>
-                  <p className="hk-eyebrow text-secondary">Shooting recap</p>
+                  <p className="studio-label">Shooting recap</p>
                   <p className="text-primary mt-1 text-[13px] font-semibold">
                     Autumn portrait
                   </p>
                 </div>
-                <span className="hk-chip text-[10px]">Scheduled</span>
+                <span className="studio-label studio-tag">Scheduled</span>
               </div>
               <div className="flex flex-col gap-3 px-5 py-4">
                 <p className="text-secondary flex items-center gap-2 text-[11.5px]">
@@ -145,18 +114,15 @@ export function LandingPage() {
                 </p>
               </div>
               <div className="border-border border-t px-5 py-4">
-                <p className="hk-eyebrow text-secondary">Progress</p>
-                <div className="mt-3 flex items-center gap-1.5">
+                <p className="studio-label">Progress</p>
+                <div className="mt-3 flex items-center gap-1">
                   {[1, 2, 3, 4, 5, 6].map((step) => (
                     <span
-                      className="h-1.5 flex-1"
+                      className="studio-step flex-1"
+                      data-state={
+                        step < 3 ? "done" : step === 3 ? "current" : undefined
+                      }
                       key={step}
-                      style={{
-                        background:
-                          step <= 3
-                            ? "var(--color-accent)"
-                            : "var(--color-border)",
-                      }}
                     />
                   ))}
                 </div>
@@ -164,16 +130,11 @@ export function LandingPage() {
                   Booked · Scheduled · Shoot day
                 </p>
               </div>
-              <div className="grid grid-cols-3 gap-1.5 px-5 pb-5">
-                {[
-                  "var(--color-accent)",
-                  "var(--studio-sky)",
-                  "var(--studio-sun)",
-                ].map((background) => (
-                  <span
-                    className="aspect-[4/5]"
-                    key={background}
-                    style={{ background }}
+              <div className="text-secondary grid grid-cols-3 gap-1.5 px-5 pb-5">
+                {["first", "second", "third"].map((photo) => (
+                  <Viewfinder
+                    className="border-border aspect-[4/5] w-full border"
+                    key={photo}
                   />
                 ))}
               </div>
@@ -187,7 +148,7 @@ export function LandingPage() {
 
       <section className="border-border border-t">
         <div className="studio-shell flex flex-col items-center gap-4 py-16 text-center md:py-20">
-          <h2 className="hk-display max-w-xl text-[clamp(1.9rem,4vw,3rem)]">
+          <h2 className="studio-title max-w-xl">
             {t("landing.closingTitle")}
           </h2>
           <p className="text-secondary max-w-md text-[13.5px] leading-relaxed">

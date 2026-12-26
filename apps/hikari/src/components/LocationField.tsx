@@ -235,7 +235,7 @@ export function LocationField({
         alt: "Shoot location pin",
         icon: L.divIcon({
           className: "",
-          html: '<svg width="26" height="36" viewBox="0 0 26 36" aria-hidden="true"><path d="M13 0C5.8 0 0 5.8 0 13c0 9.4 13 23 13 23s13-13.6 13-23C26 5.8 20.2 0 13 0Z" fill="#f5712c"/><circle cx="13" cy="12.5" r="5" fill="#fff"/></svg>',
+          html: '<svg width="26" height="36" viewBox="0 0 26 36" aria-hidden="true"><path d="M13 0C5.8 0 0 5.8 0 13c0 9.4 13 23 13 23s13-13.6 13-23C26 5.8 20.2 0 13 0Z" fill="#ff4d00"/><circle cx="13" cy="12.5" r="5" fill="#1a1a1a"/></svg>',
           iconSize: [26, 36],
           iconAnchor: [13, 35],
         }),

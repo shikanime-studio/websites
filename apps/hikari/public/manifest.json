@@ -4,12 +4,12 @@
   "description": "Plan cosplay photoshoots: book a session, schedule the date and place, share the recap, follow progress to delivery.",
   "display": "standalone",
   "id": "/",
-  "background_color": "#f5f5f5",
+  "background_color": "#f2f1ec",
   "orientation": "portrait-primary",
   "scope": "/",
   "short_name": "Hikari",
   "start_url": "/?source=pwa",
-  "theme_color": "#f5712c",
+  "theme_color": "#ff4d00",
   "categories": ["photo", "productivity"],
   "icons": [
     {

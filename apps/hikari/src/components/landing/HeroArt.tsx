@@ -1,87 +1,39 @@
 import { useTranslator } from "@astryxdesign/core/i18n";
-import { THUMB_COLORS } from "../../lib/thumb";
-import { Camera, Heart, Sparkle } from "../icons";
+import { Viewfinder } from "../Viewfinder";
 
-/** The art stands on orange in both modes, so its ink is always black. */
-const INK = "#000000";
-
+/** A commission as Hikari follows it, seen through the camera. */
 export function HeroArt() {
   const t = useTranslator();
 
   return (
     <div
       aria-hidden="true"
-      className="relative mx-auto aspect-square w-full max-w-[520px] select-none"
+      className="studio-inverse mx-auto w-full border border-(--studio-hairline) max-w-md select-none lg:mr-0"
     >
-      {/* white disc with a camera */}
-      <div
-        className="absolute -top-2 -left-2 flex size-32 -rotate-6 items-center justify-center border-2 sm:top-2 sm:left-0 sm:size-40 lg:size-44"
-        style={{ background: "#f5f5f5", borderColor: INK }}
-      >
-        <Camera className="text-black" size={44} strokeWidth={1.6} />
+      <div className="border-(--studio-hairline) flex items-center justify-between border-b px-5 py-3">
+        <span className="studio-label">{t("landing.previewCommission")}</span>
+        <span className="studio-label">3 / 5</span>
       </div>
-
-      {/* yellow sticker with a heart */}
-      <div
-        className="absolute top-0 right-2 flex size-24 rotate-12 items-center justify-center border-2 sm:size-28 lg:size-32"
-        style={{ background: "var(--studio-sun)", borderColor: INK }}
-      >
-        <Heart className="text-black" size={30} strokeWidth={1.8} />
-      </div>
-
-      {/* sky disc with the event */}
-      <div
-        className="absolute -right-4 bottom-16 hidden size-24 -rotate-6 items-center justify-center border-2 text-[15px] font-black sm:flex sm:size-28 xl:size-32"
-        style={{
-          background: "var(--studio-sky)",
-          borderColor: INK,
-          color: INK,
-        }}
-      >
-        C108
-      </div>
-
-      {/* sparkle */}
-      <Sparkle
-        className="absolute bottom-8 left-6"
-        size={44}
-        strokeWidth={1.4}
-        style={{ color: INK }}
-      />
-
-      {/* the ticket */}
-      <div
-        className="absolute top-1/2 left-1/2 w-[236px] -translate-x-1/2 -translate-y-1/2 -rotate-3 border-2 bg-white p-4 sm:w-[260px] sm:p-5 lg:w-[272px] xl:w-[304px] xl:p-6"
-        style={{
-          borderColor: INK,
-          boxShadow: "7px 7px 0 #000000",
-        }}
-      >
-        <p className="text-[10px] font-black tracking-[0.12em] text-[#525252] uppercase">
-          {t("landing.previewCommission")}
-        </p>
-        <p className="hk-display text-[24px] leading-none text-black sm:text-[28px]">
-          C108 · 14:30
-        </p>
-        <p className="mt-1.5 text-[11.5px] font-bold text-[#525252]">
-          {t("landing.previewMap")}
-        </p>
-
-        <div className="mt-3.5 flex gap-1.5">
-          {THUMB_COLORS.slice(0, 3).map((background) => (
-            <span
-              className="h-12 flex-1 border border-black/10"
-              key={background}
-              style={{ background }}
-            />
-          ))}
-        </div>
-
-        <div className="mt-3.5 flex items-center justify-between">
-          <span className=" bg-(--studio-sun) px-2.5 py-1 text-[11px] font-extrabold text-black">
+      <Viewfinder className="block w-full" />
+      <div className="border-(--studio-hairline) flex flex-col gap-4 border-t p-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <p className="studio-heading">C108 · 14:30</p>
+            <p className="text-sm text-(--studio-muted)">
+              {t("landing.previewMap")}
+            </p>
+          </div>
+          <span className="studio-label flex items-center gap-2">
+            <span className="studio-led" />
             {t("status.scheduled")}
           </span>
-          <span className="text-[10.5px] font-black text-[#525252]">3/5</span>
+        </div>
+        <div className="grid grid-cols-5 gap-1">
+          <span className="studio-step" data-state="done" />
+          <span className="studio-step" data-state="done" />
+          <span className="studio-step" data-state="current" />
+          <span className="studio-step" />
+          <span className="studio-step" />
         </div>
       </div>
     </div>

@@ -58,12 +58,12 @@ function PhotographerProfilePage() {
             src={profile.image}
           />
         ) : (
-          <span className="bg-accent-bg text-on-accent flex size-20 items-center justify-center rounded-full text-2xl font-black">
+          <span className="bg-accent-bg text-on-accent flex size-20 items-center justify-center rounded-full text-2xl font-semibold">
             {profile.name.slice(0, 1).toUpperCase()}
           </span>
         )}
         <div>
-          <h1 className="hk-display text-[clamp(1.8rem,5vw,2.6rem)]">
+          <h1 className="studio-heading text-[clamp(1.8rem,5vw,2.6rem)]">
             {profile.name}
           </h1>
           {profile.headline ? (
@@ -142,7 +142,7 @@ function ProfileSection({
 }) {
   return (
     <section className="mt-10">
-      <p className="hk-eyebrow mb-3">{eyebrow}</p>
+      <p className="studio-label mb-3">{eyebrow}</p>
       <Card padding={0} className="overflow-hidden">
         <div className="divide-y divide-[var(--color-border)]">{children}</div>
       </Card>
@@ -230,7 +230,7 @@ function PastRow({
 
 function StatusTag({ status }: { status: string }) {
   return (
-    <span className="hk-eyebrow shrink-0 border border-[var(--color-border)] px-2.5 py-1 text-[10px]">
+    <span className="studio-label shrink-0 border border-[var(--color-border)] px-2.5 py-1 text-[10px]">
       {status}
     </span>
   );

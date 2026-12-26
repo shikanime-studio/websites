@@ -152,8 +152,8 @@ function NewCommissionPage() {
       </Link>
 
       <header className="mt-5 max-w-2xl">
-        <p className="hk-eyebrow">{t("landing.eyebrow")}</p>
-        <h1 className="hk-display mt-3 text-[clamp(1.9rem,4vw,2.7rem)]">
+        <p className="studio-label">{t("landing.eyebrow")}</p>
+        <h1 className="studio-heading mt-3 text-[clamp(1.9rem,4vw,2.7rem)]">
           {t("form.title")}
         </h1>
         <p className="text-secondary mt-3 text-[13.5px] leading-relaxed">
@@ -165,7 +165,7 @@ function NewCommissionPage() {
         <Card className="p-0" padding={0}>
           <form className="p-6 md:p-8" onSubmit={handleSubmit}>
             <fieldset className="border-0 p-0">
-              <legend className="hk-eyebrow mb-4">
+              <legend className="studio-label mb-4">
                 {t("form.sectionShoot")}
               </legend>
 
@@ -243,7 +243,7 @@ function NewCommissionPage() {
 
             <div className="border-border mt-8 border-t pt-6">
               <fieldset className="border-0 p-0">
-                <legend className="hk-eyebrow mb-4">
+                <legend className="studio-label mb-4">
                   {t("form.sectionBrief")}
                 </legend>
                 <div className="flex flex-col gap-5">
@@ -267,7 +267,7 @@ function NewCommissionPage() {
                   />
 
                   <div className="flex flex-col gap-2">
-                    <p className="hk-eyebrow">Cast</p>
+                    <p className="studio-label">Cast</p>
                     <p className="text-secondary text-[12px] leading-relaxed">
                       A group shoot can have several photographers and
                       cosplayers. People without an account can still be listed
@@ -310,7 +310,7 @@ function NewCommissionPage() {
         </Card>
 
         <Card className="lg:sticky lg:top-24" padding={6}>
-          <p className="hk-eyebrow">{t("form.asideTitle")}</p>
+          <p className="studio-label">{t("form.asideTitle")}</p>
           <ol className="mt-5 flex flex-col gap-4">
             <AsideStep
               icon={<Bell size={15} />}
@@ -365,7 +365,7 @@ function AsideStep({
         {icon}
       </span>
       <div>
-        <span className="hk-eyebrow text-secondary text-[9.5px]">{index}</span>
+        <span className="studio-label text-[9.5px]">{index}</span>
         <p className="text-primary mt-0.5 text-[12.5px] leading-snug">{text}</p>
       </div>
     </li>

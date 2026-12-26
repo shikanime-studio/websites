@@ -7,10 +7,10 @@ export function NotFoundView() {
 
   return (
     <div className="studio-shell flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
-      <p className="hk-display text-[clamp(4rem,12vw,7rem)] leading-none">
+      <p className="studio-heading text-[clamp(4rem,12vw,7rem)] leading-none">
         404
       </p>
-      <h1 className="hk-display mt-4 text-[clamp(1.6rem,3vw,2.2rem)]">
+      <h1 className="studio-heading mt-4 text-[clamp(1.6rem,3vw,2.2rem)]">
         {t("notfound.title")}
       </h1>
       <p className="text-secondary mt-3 text-[13.5px]">{t("notfound.body")}</p>

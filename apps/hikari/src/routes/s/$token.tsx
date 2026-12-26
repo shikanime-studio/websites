@@ -42,13 +42,6 @@ export const Route = createFileRoute("/s/$token")({
   component: SharedShootPage,
 });
 
-const STAGE_STYLES: Record<string, string> = {
-  done: "bg-[var(--color-accent)] text-[var(--color-on-accent)]",
-  current: "bg-[var(--studio-sun)] text-black",
-  upcoming:
-    "bg-[var(--color-background-muted)] text-[var(--color-text-secondary)]",
-};
-
 function SharedShootPage() {
   const recap = Route.useLoaderData();
   const invitees = recap.invitees;
@@ -84,14 +77,14 @@ function SharedShootPage() {
     <div className="studio-shell max-w-3xl py-10 md:py-14">
       <header className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4">
-          <span className="hk-eyebrow">Shooting recap</span>
+          <span className="studio-label">Shooting recap</span>
           <Link className="text-secondary text-[12px] hover:underline" to="/">
             hikari.shikanime.studio
           </Link>
         </div>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="hk-display text-[clamp(2rem,5vw,3rem)]">
+            <h1 className="studio-heading text-[clamp(2rem,5vw,3rem)]">
               {recap.title}
             </h1>
             <p className="text-secondary mt-2 text-[13px]">
@@ -135,7 +128,7 @@ function SharedShootPage() {
       <div className="mt-8 grid gap-5 lg:grid-cols-[1.35fr_1fr] lg:items-start">
         <Card padding={6}>
           <div className="flex items-center justify-between gap-3">
-            <p className="hk-eyebrow">Progress</p>
+            <p className="studio-label">Progress</p>
             <span className="text-secondary text-[11px]">
               {stages.filter((stage) => stage.state === "done").length} of{" "}
               {stages.length}
@@ -146,7 +139,8 @@ function SharedShootPage() {
               <li key={stage.key} className="flex gap-3.5">
                 <div className="flex flex-col items-center">
                   <span
-                    className={`flex size-6 shrink-0 items-center justify-center text-[11px] font-bold ${STAGE_STYLES[stage.state]}`}
+                    className="studio-step-number"
+                    data-state={stage.state}
                   >
                     {stage.state === "done" ? <Check size={12} /> : index + 1}
                   </span>
@@ -178,7 +172,7 @@ function SharedShootPage() {
 
         <div className="flex flex-col gap-5">
           <Card padding={6}>
-            <p className="hk-eyebrow">When and where</p>
+            <p className="studio-label">When and where</p>
             <p className="text-primary mt-3 flex items-center gap-2 text-[13px] font-medium">
               <Clock size={14} />
               {formatShootingDate(recap.shootingDate, recap.timezone)}
@@ -214,7 +208,7 @@ function SharedShootPage() {
           <LocationSharingCard recap={recap} />
 
           <Card padding={6}>
-            <p className="hk-eyebrow">Cast</p>
+            <p className="studio-label">Cast</p>
             {recap.cast.length > 0 ? (
               <ul className="mt-3 flex flex-col gap-2.5">
                 {recap.cast.map((member) => (
@@ -250,7 +244,7 @@ function SharedShootPage() {
       <section className="mt-8">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <p className="hk-eyebrow">Gallery</p>
+            <p className="studio-label">Gallery</p>
             <p className="text-secondary mt-1 text-[12.5px]">
               Previews appear here as the selection is processed.
             </p>
@@ -306,7 +300,7 @@ function PersonRow({ label, email }: { label: string; email: string }) {
   return (
     <li className="flex items-center gap-2.5">
       <span
-        className="text-secondary flex size-7 shrink-0 items-center justify-center text-[10px] font-bold"
+        className="text-secondary flex size-7 shrink-0 items-center justify-center text-[10px] font-semibold"
         style={{ background: "var(--color-background-muted)" }}
       >
         {label.slice(0, 1).toUpperCase()}
@@ -326,7 +320,7 @@ function PersonRow({ label, email }: { label: string; email: string }) {
 function StatusPill({ status }: { status: string }) {
   const label = status.charAt(0).toUpperCase() + status.slice(1);
   return (
-    <span className="hk-eyebrow border border-[var(--color-border)] px-3 py-1.5 text-[10px]">
+    <span className="studio-label border border-[var(--color-border)] px-3 py-1.5 text-[10px]">
       {label}
     </span>
   );
@@ -540,7 +534,7 @@ function LocationSharingCard({ recap }: { recap: SharedCommissionType }) {
   return (
     <Card padding={6}>
       <div className="flex items-center justify-between gap-3">
-        <p className="hk-eyebrow">Location sharing</p>
+        <p className="studio-label">Location sharing</p>
         {sharing ? (
           <span className="text-secondary flex items-center gap-1.5 text-[11px]">
             <span

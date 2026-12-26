@@ -80,8 +80,7 @@ export function NotificationsBell() {
         />
         {unread.length > 0 ? (
           <span
-            className="text-primary pointer-events-none absolute top-0 right-0 flex size-4 items-center justify-center text-[9px] font-bold"
-            style={{ background: "var(--studio-sun)" }}
+            className="bg-accent-bg text-on-accent pointer-events-none absolute top-0 right-0 flex size-4 items-center justify-center text-[9px] font-semibold"
           >
             {unread.length > 9 ? "9+" : unread.length}
           </span>
