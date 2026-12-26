@@ -156,7 +156,7 @@ ends when you press **Stop** or close the tab.
 
 With **Look and edit** it can change sliders, overlays, splits, the crop and
 spots, copy edits to other photos, and go back to a version. Each edit is a
-version in **History** that begins with the assistant's name. **Undo Claude's
+version in **Versions** that begins with the assistant's name. **Undo Claude's
 edits** takes back the last ones in one go, and they stay in the history. When it
 wants to save files, Fade asks you each time, and you choose the folder.
 
