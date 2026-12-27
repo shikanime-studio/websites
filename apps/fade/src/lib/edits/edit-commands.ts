@@ -1,4 +1,5 @@
 import type { ColorRange, ModuleSettings, ParamSpec } from "@shikanime-studio/images";
+import type { Graph } from "./edit-graph";
 import type { Author, PhotoEdits, Stamp } from "./edits";
 import {
   BlendModeSchema,
@@ -280,175 +281,166 @@ const checkColors = (range: ColorRange | null | undefined): Refusal | null => {
   );
 };
 
-const globalIsFixed = (id: string, message: string): Refusal | null =>
-  id === GlobalLayerId ? new NotAllowed({ message }) : null;
+const nothingAgainst = (): Refusal | null => null;
 
-/** Why a command cannot be run on these edits, if it cannot. */
-function refusalOf(edits: PhotoEdits, command: EditCommand): Refusal | null {
-  const { draft, versions, forks } = edits;
-  const steps = stepsIn(draft);
-  const layers = layersIn(draft);
-  const splits = steps.filter(isSplit);
-  switch (command._tag) {
-    case "adjust": {
-      const { layer, module, param, value } = command;
-      const refusal =
-        checkId("overlay", layers, layer) ??
-        checkModules({ [module]: { [param]: value } });
-      if (refusal) return refusal;
-      const kind = findPlugin(module)?.kind;
-      const isWhole = kind === "frame" || kind === "lens";
-      return isWhole && layer !== GlobalLayerId
-        ? new NotAllowed({
-            message: `${module} is for the whole photo: use the overlay "${GlobalLayerId}"`,
-          })
-        : null;
-    }
-    case "crop":
-      return checkModules({ [crop.id]: command.patch });
-    case "heal":
-      return null;
-    case "applyModules":
-      return (
-        checkId("overlay", layers, command.layer) ??
-        checkModules(command.modules)
-      );
-    case "addLayer": {
-      const { kind, id, mask, range, after } = command;
-      if (mask && mask.kind !== (kind === "range" ? "all" : kind)) {
-        return new NotAllowed({
-          message: `The mask is ${mask.kind}, but the overlay is ${kind}`,
-        });
-      }
-      return (
-        checkNew(edits, [id]) ?? checkPlace(edits, after) ?? checkColors(range)
-      );
-    }
-    case "patchLayer": {
-      const { id, patch } = command;
-      return (
-        checkId("overlay", layers, id) ??
-        (patch.mask || patch.range
-          ? globalIsFixed(id, "The global overlay covers the whole photo")
-          : null) ??
-        checkOpacity(patch.opacity) ??
-        checkColors(patch.range)
-      );
-    }
-    case "addSplit": {
-      const { id, branches = [], after } = command;
-      return checkNew(edits, [id, ...branches]) ?? checkPlace(edits, after);
-    }
-    case "patchSplit": {
-      const { id, patch } = command;
-      const isTaken = steps.some(
-        (step) => step.name === patch.name && step.id !== id,
-      );
-      return (
-        checkId("split", splits, id) ??
-        checkOpacity(patch.opacity) ??
-        (isTaken
-          ? new NotAllowed({ message: `There already is a ${patch.name}` })
-          : null)
-      );
-    }
-    case "joinSplit": {
-      const { id, branch } = command;
-      const split = splits.find((candidate) => candidate.id === id);
-      return split
-        ? checkId("branch", split.branches, branch)
-        : new NotFound({ what: "split", id });
-    }
-    case "addBranch":
-      return (
-        checkId("split", splits, command.split) ?? checkNew(edits, [command.id])
-      );
-    case "removeBranch": {
-      const { id } = command;
-      const split = splitOf(draft, id);
-      if (!split) return new NotFound({ what: "branch", id });
-      return split.branches.length > FewestBranches
-        ? null
-        : new NotAllowed({
-            message: `A split has at least ${FewestBranches} branches: join or remove ${JSON.stringify(split.id)}`,
-          });
-    }
-    case "removeStep":
-      return (
-        globalIsFixed(command.id, "The global overlay cannot be removed") ??
-        checkId("step", steps, command.id)
-      );
-    case "moveStep": {
-      const { id, after } = command;
-      const refusal =
-        globalIsFixed(id, "The global overlay stays first") ??
-        checkId("step", steps, id) ??
-        checkPlace(edits, after);
-      if (refusal) return refusal;
-      const moved = steps.filter((step) => step.id === id);
-      return placesIn(moved).includes(after)
-        ? new NotAllowed({ message: "A step cannot follow itself" })
-        : null;
-    }
-    case "showVersion":
-    case "fork":
-      return checkId("version", versions, command.version);
-    case "switchFork":
-      return checkId("fork", forks, command.fork);
-    case "commit":
-      return null;
-  }
+const refuseIf = (isRefused: boolean, message: string): Refusal | null =>
+  isRefused ? new NotAllowed({ message }) : null;
+
+/** What is known of a command: what speaks against it, and what it does. */
+interface Rule<C> {
+  readonly refuse: (edits: PhotoEdits, command: C) => Refusal | null;
+  readonly perform: (edits: PhotoEdits, command: C, stamp: Stamp) => PhotoEdits;
 }
 
-/** Do what a command says, once nothing speaks against it. */
-function perform(
-  edits: PhotoEdits,
-  command: EditCommand,
-  stamp: Stamp,
-): PhotoEdits {
-  switch (command._tag) {
-    case "adjust": {
-      const { layer, module, param, value } = command;
-      return setParam(edits, layer, module, param, value);
-    }
-    case "crop":
-      return Object.entries(command.patch).reduce(
+type Tag = EditCommand["_tag"];
+type Rules = {
+  readonly [T in Tag]: Rule<Extract<EditCommand, { readonly _tag: T }>>;
+};
+
+const splitsIn = (draft: Graph) => stepsIn(draft).filter(isSplit);
+
+/** Every command there is, one entry each. */
+const rules: Rules = {
+  adjust: {
+    refuse: ({ draft }, { layer, module, param, value }) => {
+      const kind = findPlugin(module)?.kind;
+      const isWhole = kind === "frame" || kind === "lens";
+      return (
+        checkId("overlay", layersIn(draft), layer) ??
+        checkModules({ [module]: { [param]: value } }) ??
+        refuseIf(
+          isWhole && layer !== GlobalLayerId,
+          `${module} is for the whole photo: use the overlay "${GlobalLayerId}"`,
+        )
+      );
+    },
+    perform: (edits, { layer, module, param, value }) =>
+      setParam(edits, layer, module, param, value),
+  },
+  crop: {
+    refuse: (_, { patch }) => checkModules({ [crop.id]: patch }),
+    perform: (edits, { patch }) =>
+      Object.entries(patch).reduce(
         (all, [param, value]) =>
           setParam(all, GlobalLayerId, crop.id, param, value),
         edits,
+      ),
+  },
+  heal: {
+    refuse: nothingAgainst,
+    perform: (edits, { spots }) => setSpots(edits, spots),
+  },
+  applyModules: {
+    refuse: ({ draft }, { layer, modules }) =>
+      checkId("overlay", layersIn(draft), layer) ?? checkModules(modules),
+    perform: (edits, { layer, modules }) => setModules(edits, layer, modules),
+  },
+  addLayer: {
+    refuse: (edits, { kind, id, mask, range, after }) =>
+      refuseIf(
+        mask !== undefined && mask.kind !== (kind === "range" ? "all" : kind),
+        `The mask is ${mask?.kind}, but the overlay is ${kind}`,
+      ) ??
+      checkNew(edits, [id]) ??
+      checkPlace(edits, after) ??
+      checkColors(range),
+    perform: (edits, command, stamp) =>
+      addLayer(edits, command.kind, stamp, command),
+  },
+  patchLayer: {
+    refuse: ({ draft }, { id, patch }) =>
+      checkId("overlay", layersIn(draft), id) ??
+      refuseIf(
+        id === GlobalLayerId && Boolean(patch.mask ?? patch.range),
+        "The global overlay covers the whole photo",
+      ) ??
+      checkOpacity(patch.opacity) ??
+      checkColors(patch.range),
+    perform: (edits, { id, patch }) => patchLayer(edits, id, patch),
+  },
+  addSplit: {
+    refuse: (edits, { id, branches = [], after }) =>
+      checkNew(edits, [id, ...branches]) ?? checkPlace(edits, after),
+    perform: (edits, command, stamp) => addSplit(edits, stamp, command),
+  },
+  patchSplit: {
+    refuse: ({ draft }, { id, patch }) =>
+      checkId("split", splitsIn(draft), id) ??
+      checkOpacity(patch.opacity) ??
+      refuseIf(
+        stepsIn(draft).some(
+          (step) => step.name === patch.name && step.id !== id,
+        ),
+        `There already is a ${patch.name}`,
+      ),
+    perform: (edits, { id, patch }) => patchSplit(edits, id, patch),
+  },
+  joinSplit: {
+    refuse: ({ draft }, { id, branch }) => {
+      const splits = splitsIn(draft);
+      const branches = splits.find((split) => split.id === id)?.branches ?? [];
+      return checkId("split", splits, id) ?? checkId("branch", branches, branch);
+    },
+    perform: (edits, { id, branch }) => joinSplit(edits, id, branch),
+  },
+  addBranch: {
+    refuse: (edits, { split, id }) =>
+      checkId("split", splitsIn(edits.draft), split) ?? checkNew(edits, [id]),
+    perform: (edits, { split, id }, stamp) =>
+      addBranch(edits, split, id ?? stamp.id()),
+  },
+  removeBranch: {
+    refuse: ({ draft }, { id }) => {
+      const split = splitOf(draft, id);
+      if (!split) return new NotFound({ what: "branch", id });
+      return refuseIf(
+        split.branches.length <= FewestBranches,
+        `A split has at least ${FewestBranches} branches: join or remove ${JSON.stringify(split.id)}`,
       );
-    case "heal":
-      return setSpots(edits, command.spots);
-    case "applyModules":
-      return setModules(edits, command.layer, command.modules);
-    case "addLayer":
-      return addLayer(edits, command.kind, stamp, command);
-    case "patchLayer":
-      return patchLayer(edits, command.id, command.patch);
-    case "addSplit":
-      return addSplit(edits, stamp, command);
-    case "patchSplit":
-      return patchSplit(edits, command.id, command.patch);
-    case "joinSplit":
-      return joinSplit(edits, command.id, command.branch);
-    case "addBranch":
-      return addBranch(edits, command.split, command.id ?? stamp.id());
-    case "removeBranch":
-      return removeBranch(edits, command.id);
-    case "removeStep":
-      return removeStep(edits, command.id);
-    case "moveStep":
-      return moveStep(edits, command.id, command.after);
-    case "showVersion":
-      return showVersion(edits, command.version, stamp);
-    case "fork":
-      return forkFrom(edits, command.version, stamp);
-    case "switchFork":
-      return switchFork(edits, command.fork, stamp);
-    case "commit":
-      return commit(edits, stamp);
-  }
-}
+    },
+    perform: (edits, { id }) => removeBranch(edits, id),
+  },
+  removeStep: {
+    refuse: ({ draft }, { id }) =>
+      refuseIf(id === GlobalLayerId, "The global overlay cannot be removed") ??
+      checkId("step", stepsIn(draft), id),
+    perform: (edits, { id }) => removeStep(edits, id),
+  },
+  moveStep: {
+    refuse: (edits, { id, after }) => {
+      const steps = stepsIn(edits.draft);
+      const moved = steps.filter((step) => step.id === id);
+      return (
+        refuseIf(id === GlobalLayerId, "The global overlay stays first") ??
+        checkId("step", steps, id) ??
+        checkPlace(edits, after) ??
+        refuseIf(
+          placesIn(moved).includes(after),
+          "A step cannot follow itself",
+        )
+      );
+    },
+    perform: (edits, { id, after }) => moveStep(edits, id, after),
+  },
+  showVersion: {
+    refuse: ({ versions }, { version }) =>
+      checkId("version", versions, version),
+    perform: (edits, { version }, stamp) => showVersion(edits, version, stamp),
+  },
+  fork: {
+    refuse: ({ versions }, { version }) =>
+      checkId("version", versions, version),
+    perform: (edits, { version }, stamp) => forkFrom(edits, version, stamp),
+  },
+  switchFork: {
+    refuse: ({ forks }, { fork }) => checkId("fork", forks, fork),
+    perform: (edits, { fork }, stamp) => switchFork(edits, fork, stamp),
+  },
+  commit: {
+    refuse: nothingAgainst,
+    perform: (edits, _, stamp) => commit(edits, stamp),
+  },
+};
 
 /** The edits after a command, or why it was refused. */
 export function run(
@@ -456,10 +448,12 @@ export function run(
   command: EditCommand,
   stamp: Stamp,
 ): Result.Result<PhotoEdits, Refusal> {
-  const refusal = refusalOf(edits, command);
+  // Found by the tag of this very command, which types cannot follow.
+  const rule = rules[command._tag] as Rule<EditCommand>;
+  const refusal = rule.refuse(edits, command);
   return refusal
     ? Result.fail(refusal)
-    : Result.succeed(perform(edits, command, stamp));
+    : Result.succeed(rule.perform(edits, command, stamp));
 }
 
 /** Which command of a list was refused, and why. */
