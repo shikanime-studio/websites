@@ -7,7 +7,7 @@ import { StudioMark } from "@shikanime-studio/design";
 import { createFileRoute } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
-import { OneTap } from "../components/OneTap";
+import { GoogleButton } from "../components/GoogleButton";
 import { useWords } from "../i18n/messages";
 import { session as studio } from "../lib/auth-client";
 
@@ -40,7 +40,7 @@ function LoginPage() {
               {error}
             </Text>
           ) : null}
-          <OneTap onError={setError} />
+          <GoogleButton onError={setError} />
         </div>
       </Card>
     </div>

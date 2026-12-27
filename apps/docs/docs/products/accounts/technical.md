@@ -13,7 +13,7 @@ The code is in
 | Layer     | Choice                                                           |
 | --------- | ---------------------------------------------------------------- |
 | Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind    |
-| Sign-in   | better-auth: Google One Tap, JWT, `@better-auth/oauth-provider`  |
+| Sign-in   | better-auth: Google, One Tap, JWT, `@better-auth/oauth-provider` |
 | API       | better-auth at `/api/auth`, Effect RPC at `/rpc`                 |
 | Data      | D1 through Drizzle                                               |
 
