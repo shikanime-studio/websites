@@ -66,8 +66,9 @@ test("photos, versions, steps and panels are found by name", async ({
   await expect(versions(page)).toHaveCount(0);
   await search(page, "versions right");
   const { width } = page.viewportSize()!;
+  // It has no place for a moment, while it goes to the other side.
   await expect
-    .poll(async () => (await versions(page).first().boundingBox())!.x)
+    .poll(async () => (await versions(page).first().boundingBox())?.x ?? 0)
     .toBeGreaterThan(width / 2);
 });
 
