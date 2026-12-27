@@ -70,8 +70,9 @@ remembers it.
 
 **Export**, at the top of both, saves the photo with its edits as a file.
 
-Around the photo in Edit are panels: **Versions**, **Steps**, **Scopes** (the levels of
-the photo), **Photos** and the tools. Fade remembers how you arrange them.
+Around the photo in Edit are panels: **Versions**, **Steps**, **Scopes** (the
+levels of the photo), **Photos** and the tools. Fade remembers how you arrange
+them.
 
 - **Resize**: drag the edge between two panels, or beside the photo.
 - **Hide**: drag the edge all the way. A short line stays there. Drag it back to
@@ -132,10 +133,10 @@ for them.
 
 ## On a phone
 
-Library, Frame, Color, Effects and Export are tabs at the foot of the screen. One opens under the photo, and
-shows one tool at a time. A second tap on its tab leaves only the photo. Swipe
-across the photo to go to the next or the previous one, or choose one in
-**Library**.
+Library, Frame, Color, Effects and Export are tabs at the foot of the screen.
+One opens under the photo, and shows one tool at a time. A second tap on its tab
+leaves only the photo. Swipe across the photo to go to the next or the previous
+one, or choose one in **Library**.
 
 In Color and Effects, **+** beside the graph adds, splits, moves and removes
 steps. The versions are behind the clock at the top.
@@ -188,7 +189,8 @@ too: edits go both ways, within about half a minute.
 ### Open a folder of the drive
 
 On a phone, or a computer without the folder, open it from the drive. Press
-**Open from drive** on the first screen, or under **Drive** in the **Library**. Your edits are saved in the drive, beside the photos.
+**Open from drive** on the first screen, or under **Drive** in the **Library**.
+Your edits are saved in the drive, beside the photos.
 
 A photo is downloaded when Fade first shows it. The browser keeps up to 4 GB of
 them for the next visit, where it can.
