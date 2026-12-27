@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import {
   colorsAt,
@@ -78,28 +78,48 @@ test("leaving Frame ends the crop", async ({ page }) => {
   await expect(frame).toHaveCount(0);
 });
 
-test("panels are switched on and off, which is remembered", async ({
+/** Drag something to a point, without letting go. */
+async function drag(page: Page, what: Locator, to: { x: number; y: number }) {
+  const { x, y, width, height } = (await what.boundingBox())!;
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 5 });
+}
+const panel = (page: Page, name: string) =>
+  page.getByRole("region", { name, exact: true }).first();
+const edge = (page: Page, name: string) =>
+  page.getByRole("separator", { name, exact: true });
+
+test("an edge makes panels larger, hides them, and brings them back", async ({
   page,
 }) => {
-  const panels = page.getByRole("group", { name: "Panels" });
-  const toggle = (label: string) => panels.getByRole("button", { name: label });
-  const before = (await photo(page, name).boundingBox())!.height;
-  await expect(versions(page)).toHaveCount(1);
-  for (const label of ["Versions", "Steps", "Photos"]) {
-    await toggle(label).click();
-    await expect(toggle(label)).toHaveAttribute("aria-pressed", "false");
-  }
-  await expect(versions(page)).toHaveCount(0);
-  await expect(page.getByRole("region", { name: "Steps" })).toHaveCount(0);
-  await expect(button(page, `Select ${name}`)).toHaveCount(0);
-  await expect
-    .poll(async () => (await photo(page, name).boundingBox())!.height)
-    .toBeGreaterThan(before + 50);
+  const left = edge(page, "Width of the left side");
+  const widthOf = async () => (await panel(page, "Versions").boundingBox())!.width;
+  const photoHeight = async () => (await photo(page, name).boundingBox())!.height;
+  const before = await widthOf();
+  await drag(page, left, { x: 340, y: 400 });
+  await page.mouse.up();
+  await expect.poll(widthOf).toBeGreaterThan(before + 50);
 
+  await drag(page, left, { x: 5, y: 400 });
+  await page.mouse.up();
+  await expect(versions(page)).toHaveCount(0);
+
+  // The keyboard does the same.
+  const photos = edge(page, "Height of Photos");
+  const height = await photoHeight();
+  await photos.focus();
+  await page.keyboard.press("Enter");
+  await expect(button(page, `Select ${name}`)).toHaveCount(0);
+  await expect.poll(photoHeight).toBeGreaterThan(height + 30);
+
+  // It is remembered.
   await openFolder(page, [{ name, bytes }]);
-  await expect(toggle("Steps")).toHaveAttribute("aria-pressed", "false");
-  await toggle("Steps").click();
-  await expect(page.getByRole("region", { name: "Steps" })).toBeVisible();
+  await expect(button(page, `Select ${name}`)).toHaveCount(0);
+  await expect(versions(page)).toHaveCount(0);
+  await photos.focus();
+  await page.keyboard.press("Enter");
+  await expect(button(page, `Select ${name}`)).toBeVisible();
 
   // What has no panel beside the photo opens over it.
   await page
@@ -107,6 +127,42 @@ test("panels are switched on and off, which is remembered", async ({
     .getByRole("button", { name: "Versions" })
     .click();
   await expect(versions(page)).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(versions(page)).toHaveCount(0);
+
+  await left.focus();
+  await page.keyboard.press("Enter");
+  await expect(versions(page)).toHaveCount(1);
+});
+
+test("a panel is dragged by its title to another side", async ({ page }) => {
+  const { width } = page.viewportSize()!;
+  const title = panel(page, "Versions").getByRole("heading").first();
+  const leftOf = async (of: string) => (await panel(page, of).boundingBox())!.x;
+
+  // Escape leaves it where it was, and so does the photo.
+  await drag(page, title, { x: width - 60, y: 100 });
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await drag(page, title, { x: width / 2, y: 150 });
+  await page.mouse.up();
+  expect(await leftOf("Versions")).toBe(0);
+
+  await drag(page, title, { x: width - 60, y: 100 });
+  await page.mouse.up();
+  await expect.poll(() => leftOf("Versions")).toBeGreaterThan(width / 2);
+  await expect(edge(page, "Width of the left side")).toHaveCount(0);
+
+  // The photos can be at a side as well, in rows.
+  const photos = panel(page, "Photos").getByRole("heading");
+  await drag(page, photos, { x: 40, y: 300 });
+  await page.mouse.up();
+  await expect.poll(() => leftOf("Photos")).toBe(0);
+  await expect(button(page, `Select ${name}`)).toBeVisible();
+
+  await openFolder(page, [{ name, bytes }]);
+  await expect.poll(() => leftOf("Versions")).toBeGreaterThan(width / 2);
+  await expect.poll(() => leftOf("Photos")).toBe(0);
 });
 
 test("edits split in branches, blend, move, and join again", async ({

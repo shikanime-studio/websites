@@ -107,6 +107,10 @@ export const toolsOf = (
       (isFor?.(fileItem) ?? true),
   );
 
+/** Every tool there is, for the search. */
+export const allToolsOf = (workspace: Workspace): readonly Tool[] =>
+  ToolsOf[workspace];
+
 /** What a phone shows first: a tool of the workspace, and not where it goes. */
 export const firstToolOf = (workspace: Workspace): Tool =>
   ToolsOf[workspace][hasSteps(workspace) ? 1 : 0]!;

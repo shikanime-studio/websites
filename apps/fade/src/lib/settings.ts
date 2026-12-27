@@ -1,5 +1,6 @@
 import { Option, Schema } from "effect";
 import { make, writable } from "effect/reactivity/Atom";
+import { Panels } from "./panels";
 
 /** What fade remembers between sessions. */
 export const ThemeSchema = Schema.Literals(["dark", "light"]);
@@ -28,6 +29,7 @@ export const DEFAULT_KEYMAP: Readonly<Record<Command, string>> = {
 };
 
 const Flag = Schema.optional(Schema.Boolean);
+const Stack = Schema.Array(Schema.Literals(Panels));
 
 export const SettingsSchema = Schema.Struct({
   theme: Schema.optional(ThemeSchema),
@@ -40,6 +42,10 @@ export const SettingsSchema = Schema.Struct({
       photos: Flag,
       tools: Flag,
     }),
+  ),
+  /** Which panels are where. Those it does not name are where they start. */
+  arrangement: Schema.optional(
+    Schema.Struct({ left: Stack, right: Stack, bottom: Stack }),
   ),
   sidebarSectionCollapsedInfo: Flag,
   sidebarSectionCollapsedCrop: Flag,
@@ -56,7 +62,6 @@ export const SettingsSchema = Schema.Struct({
 
 export type Settings = typeof SettingsSchema.Type;
 export type SettingId = keyof Settings;
-export type Panel = keyof NonNullable<Settings["panels"]>;
 
 /** The subset of settings holding booleans (panel collapse flags). */
 export type BooleanSettingId = {
