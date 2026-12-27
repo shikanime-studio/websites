@@ -17,6 +17,7 @@ import {
   systemStamp,
 } from "../edits/edits";
 import { EditsStore } from "../edits/edits-store";
+import { pluginIdsAtom, switchPluginAtom } from "../plugins/plugin-atoms";
 import { memoryPlace } from "../projects/place-fixture";
 import { openPlaceAtom } from "../ui-atoms";
 import { answerAssistant } from "./assistant";
@@ -104,6 +105,49 @@ describe("edit_photo", () => {
       }),
       { numRuns: 25 },
     );
+  });
+
+  it("changes nothing with what the user switched off, and says so", async () => {
+    const { registry, ask, editsOf } = await openFolder();
+    const uses: ReadonlyArray<readonly [string, string, DraftCommand]> = [
+      ["light", "Light", expose(1)],
+      ["crop", "Crop", { _tag: "crop", patch: { angle: 2 } }],
+      [
+        "grain",
+        "Grain",
+        {
+          ...{ _tag: "applyModules", layer: "global" },
+          modules: { grain: { amount: 1 } },
+        },
+      ],
+    ];
+    const list = async () => {
+      const reply = await ask({ tool: "list_modules", input: {} });
+      return JSON.stringify(reply._tag === "answer" && reply.value);
+    };
+    for (const [id, label, command] of uses) {
+      const request = {
+        tool: "edit_photo",
+        input: { photo: "a.jpg", commands: [command] },
+      };
+      expect(await list()).toContain(`"id":"${id}","label"`);
+      registry.set(switchPluginAtom, { id, isOn: false });
+      expect(await list()).not.toContain(`"id":"${id}","label"`);
+      expect(await ask(request)).toMatchObject({
+        _tag: "failure",
+        message: expect.stringContaining(`${label} is switched off`),
+      });
+      expect(editsOf("a.jpg")).toBeUndefined();
+    }
+    for (const [id] of uses) registry.set(switchPluginAtom, { id, isOn: true });
+    await expect
+      .poll(() => registry.get(pluginIdsAtom))
+      .toEqual(expect.arrayContaining(uses.map(([id]) => id)));
+    const [, , command] = uses[0]!;
+    const input = { photo: "a.jpg", commands: [command] };
+    expect(await ask({ tool: "edit_photo", input })).toMatchObject({
+      _tag: "answer",
+    });
   });
 
   it("does all or nothing, and says which command was wrong", async () => {

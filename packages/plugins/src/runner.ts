@@ -65,7 +65,7 @@ interface Run {
   readonly uses: ReadonlySet<Run>;
   state: PluginState;
   services: Context.Context<never>;
-  fiber?: Fiber.Fiber<void>;
+  fiber?: Fiber.Fiber<void> | undefined;
 }
 
 const CORE = "core";

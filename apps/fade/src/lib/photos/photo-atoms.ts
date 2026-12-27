@@ -8,6 +8,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { family, make } from "effect/reactivity/Atom";
 import { shownEditsAtom } from "../edits/edits-atoms";
 import { photoKey } from "../edits/edits-store";
+import { pluginIdsAtom } from "../plugins/plugin-atoms";
 import { shownScopesAtom } from "../scopes/scope-atoms";
 import { kindsFor } from "../scopes/scopes";
 import { scanPlace } from "./fs";
@@ -58,14 +59,29 @@ export const windowLongEdge = () =>
     Math.max(window.innerWidth, window.innerHeight) * window.devicePixelRatio,
   );
 
-/** A photo on the GPU, for as long as something shows it. */
+/**
+ * A photo on the GPU, for as long as something shows it. It is drawn and
+ * exported with the plugins that are on then, but `frames` is told which.
+ */
 export const openPhotoAtom = family((item: FileItem) =>
-  engineRuntime.atom(
+  engineRuntime.atom((get) =>
     Effect.gen(function* () {
       const file = yield* item.read;
       const key = item.isKeyFixed ? item.key : photoKey(file);
       const engine = yield* PhotoEngine;
-      const photo = yield* engine.open({ file, mimeType: item.mimeType });
+      const opened = yield* engine.open({ file, mimeType: item.mimeType });
+      const plugins = Effect.sync(() => get.registry.get(pluginIdsAtom));
+      const photo: OpenPhoto = {
+        ...opened,
+        render: ({ overlays, options }) =>
+          Effect.flatMap(plugins, (plugins) =>
+            opened.render({ overlays, options: { plugins, ...options } }),
+          ),
+        export: (overlays, options) =>
+          Effect.flatMap(plugins, (plugins) =>
+            opened.export(overlays, { plugins, ...options }),
+          ),
+      };
       return { photo, key };
     }),
   ),
@@ -86,7 +102,7 @@ const drawnAtom = family((item: FileItem) =>
         if (shown?.key !== key) return null;
         const { overlays, maskOf } = shown;
         const scopes = kindsFor(read(shownScopesAtom));
-        return { overlays, maskOf, scopes };
+        return { overlays, maskOf, scopes, plugins: read(pluginIdsAtom) };
       });
       return get.stream(wanted).pipe(
         Stream.filter((drawing) => drawing !== null),

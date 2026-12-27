@@ -2,6 +2,7 @@ import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { isCroppingAtom, isRetouchingAtom } from "../edits/edits-atoms";
+import { switchPluginAtom } from "../plugins/plugin-atoms";
 import { frameToolAtom, workspaceAtom } from "./workspace-atoms";
 import { Places, Workspaces } from "./workspaces";
 
@@ -19,6 +20,27 @@ describe("frameToolAtom", () => {
         expect(registry.get(frameToolAtom)).toBe(last);
         expect(registry.get(isCroppingAtom)).toBe(last === "crop");
         expect(registry.get(isRetouchingAtom)).toBe(last === "heal");
+      }),
+    );
+  });
+});
+
+describe("the crop while its plugin is off", () => {
+  it("cannot be held, and is put down when that happens", async () => {
+    await fc.assert(
+      fc.property(tool, tool, (before, after) => {
+        localStorage.clear();
+        const registry = makeRegistry();
+        registry.set(switchPluginAtom, { id: "crop", isOn: true });
+        registry.set(frameToolAtom, before);
+        registry.set(switchPluginAtom, { id: "crop", isOn: false });
+        const kept = before === "crop" ? null : before;
+        expect(registry.get(frameToolAtom)).toBe(kept);
+        registry.set(frameToolAtom, after);
+        expect(registry.get(frameToolAtom)).toBe(
+          after === "crop" ? null : after,
+        );
+        registry.set(switchPluginAtom, { id: "crop", isOn: true });
       }),
     );
   });

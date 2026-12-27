@@ -1,0 +1,94 @@
+import { crop } from "@shikanime-studio/images";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
+import * as fc from "fast-check";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  effectsAtom,
+  leftOutOf,
+  pluginIdsAtom,
+  pluginsAtom,
+  switchPluginAtom,
+} from "./plugin-atoms";
+import { plugins } from "./plugins";
+
+afterEach(() => localStorage.clear());
+
+const ids = plugins.map(({ id }) => id);
+const turn = fc.record({ id: fc.constantFrom(...ids), isOn: fc.boolean() });
+
+/** The rest of what is on after these, in the order that Fade runs them. */
+const after = (turns: ReadonlyArray<{ id: string; isOn: boolean }>) => {
+  const isOn = new Map(turns.map((one) => [one.id, one.isOn]));
+  return ids.filter((id) => isOn.get(id) ?? true);
+};
+
+describe("pluginsAtom", () => {
+  it("has those that are on once they run, whatever was switched before", async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.array(turn), fc.boolean(), async (turns, isSlow) => {
+        localStorage.clear();
+        const registry = makeRegistry();
+        registry.set(switchPluginAtom, { id: crop.id, isOn: true });
+        const stop = registry.mount(pluginsAtom);
+        expect(registry.get(pluginIdsAtom)).toEqual(ids);
+        for (const one of turns) {
+          registry.set(switchPluginAtom, one);
+          if (isSlow) await Promise.resolve();
+        }
+        await expect
+          .poll(() => registry.get(pluginIdsAtom), { interval: 1 })
+          .toEqual(after(turns));
+        // From the plugins that run, and not only from the setting.
+        await expect
+          .poll(
+            () =>
+              AsyncResult.getOrElse(registry.get(effectsAtom), () => []).map(
+                ({ id }) => id,
+              ),
+            { interval: 1 },
+          )
+          .toEqual(after(turns));
+        stop();
+        registry.dispose();
+      }),
+      { numRuns: 40 },
+    );
+  });
+});
+
+describe("leftOutOf", () => {
+  it("names what the edits change with, and only when it is not drawn", async () => {
+    const used = fc.array(
+      fc.dictionary(
+        fc.constantFrom(...ids, "future"),
+        // Where every slider starts, or somewhere else.
+        fc.boolean(),
+      ),
+    );
+    await fc.assert(
+      fc.property(used, fc.subarray(ids), (overlays, on) => {
+        const settings = overlays.map((modules) =>
+          Object.fromEntries(
+            Object.entries(modules).map(([id, isMoved]) => {
+              const params = plugins.find((one) => one.id === id)?.params ?? {};
+              const [name, spec] = Object.entries(params)[0] ?? ["x", null];
+              const { default: usual = 0, max = 1, min = 0 } = spec ?? {};
+              const moved = usual === max ? min : max;
+              return [id, { [name]: isMoved ? moved : usual }];
+            }),
+          ),
+        );
+        const { off, unknown } = leftOutOf(settings, on);
+        expect(off.map(({ id }) => id)).toEqual(
+          ids.filter(
+            (id) => !on.includes(id) && overlays.some((one) => one[id]),
+          ),
+        );
+        expect(unknown).toEqual(
+          overlays.some((one) => "future" in one) ? ["future"] : [],
+        );
+      }),
+    );
+  });
+});

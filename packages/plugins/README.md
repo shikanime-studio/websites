@@ -2,8 +2,8 @@
 
 Runs an app as a set of plugins that can be switched on and off while it is
 open. It takes its ideas from [Cordis](https://github.com/cordiverse/cordis) and
-builds them on Effect. Fade is going to be made of these plugins; nothing uses
-the package yet.
+builds them on Effect. In Fade each effect and color tool is one of these plugins
+(`apps/fade/src/lib/plugins/plugin-atoms.ts`), and the rest is to follow.
 
 ```ts
 class Panels extends Context.Service<Panels, OpenList<Panel>>()("fade/Panels") {}

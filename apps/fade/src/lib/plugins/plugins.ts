@@ -2,9 +2,9 @@ import type { RenderPlugin } from "@shikanime-studio/images";
 import { builtinPlugins } from "@shikanime-studio/images";
 
 /**
- * The rendering modules of Fade, in the order they run. The worker draws with
- * this list and a workspace shows its sliders, so adding a module here is all
- * it takes.
+ * The rendering modules that Fade has, in the order they run. Adding one here is
+ * all it takes. Which of them are switched on is in `plugin-atoms.ts`: edits can
+ * hold settings of any of these, so what reads or changes edits goes by this.
  */
 export const plugins: readonly RenderPlugin[] = builtinPlugins;
 

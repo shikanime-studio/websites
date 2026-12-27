@@ -1,4 +1,4 @@
-import type { Params, ParamValues, PassPlugin } from "./plugin";
+import type { Params, ParamValues, PassPlugin, Stage } from "./plugin";
 import tgpu, { common, d, std } from "typegpu";
 import { definePassPlugin, WorkingFormat } from "./plugin";
 
@@ -22,6 +22,7 @@ export interface KernelPlugin<P extends Params> {
   readonly label: string;
   readonly icon?: string;
   readonly hint?: string;
+  readonly stage?: Stage;
   readonly params: P;
   /**
    * What the kernel needs to know, in pixels of the drawing. `scale` is how

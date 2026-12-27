@@ -19,6 +19,7 @@ import { useWords } from "../i18n/messages";
 import { AccountMenu } from "./AccountMenu";
 import { AssistantSettings } from "./assistant/AssistantSettings";
 import { DriveSettings } from "./drive/DriveSettings";
+import { PluginSettings } from "./plugins/PluginSettings";
 import { usePlaceLinks } from "./workspace/place-links";
 
 /** What holds for all photos. The open ones stay open behind this page. */
@@ -53,6 +54,9 @@ export function SettingsPage({ back }: { back: string }) {
         <div className="flex max-w-2xl flex-col gap-8">
           <Group title={t("settings.appearance")}>
             <ThemeSetting />
+          </Group>
+          <Group title={t("plugins")}>
+            <PluginSettings />
           </Group>
           <Group title={t("drive")}>
             <DriveSettings />
@@ -90,7 +94,8 @@ function ThemeSetting() {
       <SegmentedControl
         label={t("settings.theme")}
         onChange={(value) =>
-          setTheme(value === "light" || value === "dark" ? value : undefined)}
+          setTheme(value === "light" || value === "dark" ? value : undefined)
+        }
         value={theme ?? "system"}
       >
         <SegmentedControlItem

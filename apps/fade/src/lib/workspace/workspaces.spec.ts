@@ -4,11 +4,13 @@ import { hasSteps, modulesOf, workspaceOf, Workspaces } from "./workspaces";
 
 describe("workspaces", () => {
   it("have every module once, in the order they run", () => {
-    const placed = Workspaces.flatMap(modulesOf);
+    const placed = Workspaces.flatMap((one) => modulesOf(one, plugins));
     expect(new Set(placed)).toEqual(new Set(plugins));
     expect(placed).toHaveLength(plugins.length);
     for (const workspace of Workspaces) {
-      const order = modulesOf(workspace).map((one) => plugins.indexOf(one));
+      const order = modulesOf(workspace, plugins).map((one) =>
+        plugins.indexOf(one),
+      );
       expect(order).toEqual([...order].sort((a, b) => a - b));
     }
   });

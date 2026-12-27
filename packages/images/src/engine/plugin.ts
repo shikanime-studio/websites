@@ -41,6 +41,21 @@ export const PointSchema = d.struct({
 });
 export type Point = d.Infer<typeof PointSchema>;
 
+/**
+ * When a module runs, from first to last. The frame, the lens and what changes
+ * colors are always before what needs the whole image.
+ */
+export const Stages = [
+  "frame",
+  "lens",
+  "tone",
+  "color",
+  "detail",
+  "effect",
+  "finish",
+] as const;
+export type Stage = (typeof Stages)[number];
+
 /** Which tools a module is among: those for color, or those for effects. */
 export type PluginWorkspace = "color" | "effects";
 
@@ -102,6 +117,8 @@ interface PluginBase<P extends Params> {
   /** Among the effects unless it says. */
   readonly workspace?: PluginWorkspace;
   readonly controls?: readonly Control[];
+  /** That of its kind unless it says: see `stageOf`. */
+  readonly stage?: Stage;
   readonly params: P;
 }
 
@@ -110,14 +127,9 @@ interface PluginBase<P extends Params> {
  * one pass, so adding one costs no texture. Colors are sRGB encoded and may go
  * above 1; the engine clamps them when it draws the result.
  */
-export interface ColorPlugin<P extends Params = Params>
-  extends PluginBase<P> {
+export interface ColorPlugin<P extends Params = Params> extends PluginBase<P> {
   readonly kind: "color";
-  readonly apply: (
-    color: d.v3f,
-    params: ParamValues<P>,
-    at: Point,
-  ) => d.v3f;
+  readonly apply: (color: d.v3f, params: ParamValues<P>, at: Point) => d.v3f;
 }
 
 /** The texture every pass reads and writes. */
@@ -125,7 +137,10 @@ export type WorkingTexture = TgpuTexture<{
   size: readonly [number, number];
   format: typeof WorkingFormat;
 }> &
-StorageFlag & { readonly usableAsSampled: true; readonly usableAsRender: true };
+  StorageFlag & {
+    readonly usableAsSampled: true;
+    readonly usableAsRender: true;
+  };
 
 export const WorkingFormat = "rgba16float";
 
@@ -146,8 +161,7 @@ export interface PassInput<P extends Params> {
 }
 
 /** Sees the whole image, and records whatever GPU work it needs. */
-export interface PassPlugin<P extends Params = Params>
-  extends PluginBase<P> {
+export interface PassPlugin<P extends Params = Params> extends PluginBase<P> {
   readonly kind: "pass";
   /**
    * How far from a pixel, in pixels of the drawing, its color may depend on
@@ -162,8 +176,7 @@ export interface PassPlugin<P extends Params = Params>
 }
 
 /** Decides which part of the photo is shown. Its mask and opacity do nothing. */
-export interface FramePlugin<P extends Params = Params>
-  extends PluginBase<P> {
+export interface FramePlugin<P extends Params = Params> extends PluginBase<P> {
   readonly kind: "frame";
   readonly frame: (photo: Size, params: ParamValues<P>) => Framing;
 }
@@ -172,8 +185,7 @@ export interface FramePlugin<P extends Params = Params>
  * Says what the lens did to the photo, for the engine to undo. Its mask and
  * opacity do nothing. By default it goes by what the camera knows, if anything.
  */
-export interface LensPlugin<P extends Params = Params>
-  extends PluginBase<P> {
+export interface LensPlugin<P extends Params = Params> extends PluginBase<P> {
   readonly kind: "lens";
   readonly lens: (
     known: LensProfile | undefined,
@@ -183,26 +195,40 @@ export interface LensPlugin<P extends Params = Params>
 
 export type RenderPlugin = ColorPlugin | PassPlugin | FramePlugin | LensPlugin;
 
+const StageOfKind: Readonly<Record<RenderPlugin["kind"], Stage>> = {
+  frame: "frame",
+  lens: "lens",
+  color: "color",
+  pass: "effect",
+};
+
+export const stageOf = ({
+  kind,
+  stage = StageOfKind[kind],
+}: Pick<RenderPlugin, "kind" | "stage">): Stage => stage;
+
+/** Negative when the first runs before the second, by their stages. */
+export const compareStages = (
+  a: Pick<RenderPlugin, "kind" | "stage">,
+  b: Pick<RenderPlugin, "kind" | "stage">,
+): number => Stages.indexOf(stageOf(a)) - Stages.indexOf(stageOf(b));
+
 /** Keep the parameter names in the types of `apply`. */
 export const defineColorPlugin = <const P extends Params>(
   plugin: Omit<ColorPlugin<P>, "kind">,
-): ColorPlugin =>
-  ({ ...plugin, kind: "color" }) as unknown as ColorPlugin;
+): ColorPlugin => ({ ...plugin, kind: "color" }) as unknown as ColorPlugin;
 
 export const definePassPlugin = <const P extends Params>(
   plugin: Omit<PassPlugin<P>, "kind">,
-): PassPlugin =>
-  ({ ...plugin, kind: "pass" }) as unknown as PassPlugin;
+): PassPlugin => ({ ...plugin, kind: "pass" }) as unknown as PassPlugin;
 
 export const defineFramePlugin = <const P extends Params>(
   plugin: Omit<FramePlugin<P>, "kind">,
-): FramePlugin =>
-  ({ ...plugin, kind: "frame" }) as unknown as FramePlugin;
+): FramePlugin => ({ ...plugin, kind: "frame" }) as unknown as FramePlugin;
 
 export const defineLensPlugin = <const P extends Params>(
   plugin: Omit<LensPlugin<P>, "kind">,
-): LensPlugin =>
-  ({ ...plugin, kind: "lens" }) as unknown as LensPlugin;
+): LensPlugin => ({ ...plugin, kind: "lens" }) as unknown as LensPlugin;
 
 /** What an overlay asks of the plugins, by plugin id then parameter name. */
 export const ModuleSettingsSchema = Schema.Record(
@@ -257,7 +283,8 @@ export function checkPlugins(plugins: readonly RenderPlugin[]): void {
     const names = Object.keys(params);
     if (names.length === 0) throw new Error(`${id} has no parameters`);
     for (const name of [id, ...names]) {
-      if (!Identifier.test(name)) throw new Error(`${name} is not a valid name`);
+      if (!Identifier.test(name))
+        throw new Error(`${name} is not a valid name`);
     }
     for (const control of controls) {
       const unknown = paramsOf(control).find((name) => !names.includes(name));
