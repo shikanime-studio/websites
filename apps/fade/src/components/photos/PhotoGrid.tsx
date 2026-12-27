@@ -5,13 +5,12 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Suspense, useEffect, useRef } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
+import { useHold } from "../../hooks/photos/useHold";
 import { useElementSize } from "../../hooks/useElementSize";
 import { useWords } from "../../i18n/messages";
-import {
-  chosenFilesAtom,
-  howToPick,
-  pickAtom,
-} from "../../lib/edits/copied-atoms";
+import { howToPick, pickAtom } from "../../lib/photos/chosen-atoms";
+import { chosenAtom } from "../../lib/ui-atoms";
+import { ChosenMark } from "./ChosenMark";
 import { Thumbnail } from "./Thumbnail";
 
 const FewestColumns = 3;
@@ -26,7 +25,7 @@ const Gap = 4;
 export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
   const t = useWords();
   const { files, selectedIndex } = useGallery();
-  const chosen = useAtomValue(chosenFilesAtom);
+  const chosen = useAtomValue(chosenAtom);
   const pick = useAtomSet(pickAtom);
   const ref = useRef<HTMLDivElement>(null);
   const { width } = useElementSize(ref);
@@ -85,8 +84,11 @@ export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
                     key={fileItem.name}
                     fileItem={fileItem}
                     isSelected={index * columns + i === selectedIndex}
-                    isChosen={chosen.includes(fileItem)}
+                    isChosen={chosen.has(fileItem.name)}
                     onOpen={onOpen}
+                    onHold={() =>
+                      pick({ index: index * columns + i, more: "hold" })
+                    }
                     onSelect={(event) =>
                       pick({ index: index * columns + i, ...howToPick(event) })
                     }
@@ -104,6 +106,7 @@ function GridPhoto({
   isSelected,
   isChosen,
   onOpen,
+  onHold,
   onSelect,
 }: {
   fileItem: FileItem;
@@ -111,16 +114,19 @@ function GridPhoto({
   /** Whether it is one of those chosen together. */
   isChosen: boolean;
   onOpen: (() => void) | undefined;
+  onHold: () => void;
   onSelect: (event: MouseEvent) => void;
 }) {
   const t = useWords();
+  const hold = useHold(onHold);
   return (
     <button
+      {...hold}
       type="button"
       aria-label={t("photos.select", { name: fileItem.name })}
       aria-current={isSelected}
       aria-pressed={isChosen}
-      className={`bg-card aspect-square overflow-hidden border-2 p-0 ${
+      className={`bg-card relative aspect-square touch-manipulation select-none overflow-hidden border-2 p-0 ${
         isSelected
           ? "border-accent-bg"
           : isChosen
@@ -139,6 +145,7 @@ function GridPhoto({
       >
         <Thumbnail fileItem={fileItem} />
       </Suspense>
+      <ChosenMark isSelected={isSelected} isChosen={isChosen} />
     </button>
   );
 }

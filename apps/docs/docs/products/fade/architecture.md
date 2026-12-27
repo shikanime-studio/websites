@@ -67,6 +67,13 @@ overlay it is for. `run` answers with the new edits, or says why it refused.
 `runAll` runs several as one version, or none of them. A version can say that an
 assistant made it. The interface has no other way to change edits.
 
+With several photos chosen, the commands for the photo on screen are noted, and
+run on the others once they rest for half a second. New steps get their id
+before that, so each photo knows them by the same one. A command that a photo
+refuses, such as one for a step that it lacks, is passed over. What each photo
+went from and to is kept until the page closes, and undoing shows the version
+from before.
+
 ```mermaid
 flowchart LR
   A[Original] --> B[Exposure 0.20] --> C[Contrast 0.10]

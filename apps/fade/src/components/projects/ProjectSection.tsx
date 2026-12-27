@@ -6,7 +6,7 @@ import { Effect } from "effect";
 import { useState } from "react";
 import { useAddPhotos } from "../../hooks/projects/useAddPhotos";
 import { useWords } from "../../i18n/messages";
-import { chosenFilesAtom } from "../../lib/edits/copied-atoms";
+import { chosenFilesAtom } from "../../lib/photos/chosen-atoms";
 import { galleryFilesAtom } from "../../lib/photos/gallery-atoms";
 import {
   openedProjectAtom,
@@ -38,9 +38,7 @@ export function ProjectSection() {
             <AddPhotos isDisabled={isAdding} onPick={(one) => void add(one)} />
           </>
         ) : (
-          <Text>
-            {t("project.notYet")}
-          </Text>
+          <Text>{t("project.notYet")}</Text>
         )}
         <MakeProject />
       </div>
