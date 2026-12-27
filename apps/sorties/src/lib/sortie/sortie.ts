@@ -3,28 +3,18 @@ import { Schema } from "effect";
 
 export type { SortieKind, SortieStatus };
 
-const SortieStatusSchema = Schema.Literals([
+export const SORTIE_KINDS = ["shoot", "outing"] as const;
+
+export const SORTIE_STATUSES = [
   "requested",
   "accepted",
   "scheduled",
   "completed",
   "delivered",
-]);
+] as const;
 
-/** Whether something from outside, like an address, names a kind. */
-export const isKind: (value: unknown) => value is SortieKind = Schema.is(
-  Schema.Literals(["outing", "shoot"]),
-);
-
-const decodeStatus = Schema.decodeUnknownOption(SortieStatusSchema);
-
-export const SORTIE_STATUSES: ReadonlyArray<SortieStatus> = [
-  "requested",
-  "accepted",
-  "scheduled",
-  "completed",
-  "delivered",
-];
+export const isSortieKind = Schema.is(Schema.Literals(SORTIE_KINDS));
+export const isSortieStatus = Schema.is(Schema.Literals(SORTIE_STATUSES));
 
 const NEXT: Readonly<Record<SortieStatus, readonly SortieStatus[]>> = {
   requested: ["accepted"],
@@ -71,10 +61,6 @@ export function statusKey(kind: SortieKind, status: SortieStatus) {
     default:
       return `status.${status}` as const;
   }
-}
-
-export function isSortieStatus(value: string): value is SortieStatus {
-  return decodeStatus(value)._tag === "Some";
 }
 
 /** A map of a place, which needs no key and no script. */

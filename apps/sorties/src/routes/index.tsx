@@ -17,16 +17,14 @@ import { useTypedText } from "../hooks/useTypedText";
 import { useWords } from "../i18n/messages";
 import { sortiesAtom } from "../lib/atoms";
 import { isSignedIn } from "../lib/signed-in";
-import { SORTIE_STATUSES } from "../lib/sortie/sortie";
-
-const STATUSES: ReadonlySet<unknown> = new Set(SORTIE_STATUSES);
+import { isSortieStatus, SORTIE_STATUSES } from "../lib/sortie/sortie";
 
 /** As many as can be looked over without a search. */
 const FEW = 6;
 
 interface BoardSearch {
-  q?: string;
-  status?: SortieStatus;
+  q?: string | undefined;
+  status?: SortieStatus | undefined;
 }
 
 export const Route = createFileRoute("/")({
@@ -35,9 +33,7 @@ export const Route = createFileRoute("/")({
     ...(typeof search.q === "string" || typeof search.q === "number"
       ? { q: String(search.q) }
       : {}),
-    ...(STATUSES.has(search.status)
-      ? { status: search.status as SortieStatus }
-      : {}),
+    ...(isSortieStatus(search.status) ? { status: search.status } : {}),
   }),
   // A filter does not change who is asking.
   shouldReload: ({ cause }) => cause !== "stay",
@@ -71,11 +67,9 @@ function YourSorties() {
   const t = useWords();
   const navigate = Route.useNavigate();
   const { q = "", status: filter = "all" } = Route.useSearch();
-  const narrow = (patch: {
-    [K in keyof BoardSearch]: BoardSearch[K] | undefined;
-  }) => {
+  const narrow = (patch: BoardSearch) => {
     void navigate({
-      search: ((current: BoardSearch) => ({ ...current, ...patch })) as never,
+      search: (current) => ({ ...current, ...patch }),
       replace: true,
       resetScroll: false,
     });
@@ -137,7 +131,7 @@ function YourSorties() {
             label={t("detail.status")}
             onChange={(value) => {
               narrow({
-                status: value === "all" ? undefined : (value as SortieStatus),
+                status: isSortieStatus(value) ? value : undefined,
               });
             }}
             options={[

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Day, Interval, PersonBusy } from "../../lib/planner/planner";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { Fragment } from "react";
@@ -7,6 +8,11 @@ import { FIRST_HOUR, overlaps, SLOT_MINUTES } from "../../lib/planner/planner";
 
 const WEEK = 7;
 const PER_HOUR = 60 / SLOT_MINUTES;
+
+/** Tells the style sheet which part of the people is free, from 0 to 1. */
+const shade = (free: number): CSSProperties & { "--free": number } => ({
+  "--free": free,
+});
 
 /**
  * Free time as a picture: a column for each day, and the darker, the more
@@ -74,10 +80,7 @@ export function AvailabilityGrid({
                             : "",
                       ].join(" ")}
                       key={index}
-                      style={{
-                        ["--free" as string]:
-                          1 - slot.busyIds.length / people.length,
-                      }}
+                      style={shade(1 - slot.busyIds.length / people.length)}
                     />
                   ) : (
                     <span key={index} />
@@ -107,7 +110,7 @@ function Legend({ free, label }: { free: number; label: string }) {
     <span className="flex items-center gap-2">
       <span
         className="calendar-cell border-border w-3 border"
-        style={{ ["--free" as string]: free }}
+        style={shade(free)}
       />
       {label}
     </span>

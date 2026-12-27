@@ -4,8 +4,8 @@ import { Denied } from "@shikanime-studio/vfs";
 import { DriveAccess, DriveOwner, PartSize } from "@shikanime-studio/vfs/drive";
 import { Context, Effect, Layer, Stream } from "effect";
 import {
-  Etag,
   HttpRouter,
+  HttpServer,
   HttpServerError,
   HttpServerRequest,
   HttpServerResponse,
@@ -137,7 +137,7 @@ const Access = Layer.effect(
 const Api = HttpApiBuilder.layer(TransfertDriveApi).pipe(
   Layer.provide([DriveHandlers, LinkHandlers]),
   Layer.provide(Access),
-  Layer.provide(Etag.layer),
+  Layer.provide(HttpServer.layerServices),
 );
 
 const run = (request: Request, options: DriveServerOptions) =>
@@ -159,9 +159,8 @@ const run = (request: Request, options: DriveServerOptions) =>
     Effect.map((response) => HttpServerResponse.toWeb(response)),
     Effect.scoped,
     Effect.provideService(DriveServer, options),
-    Effect.runPromise as (
-      effect: Effect.Effect<Response, unknown, unknown>,
-    ) => Promise<Response>,
+    Effect.provide(HttpServer.layerServices),
+    Effect.runPromise,
   );
 
 const FilePath = /^\/api\/drive\/entries\/([^/]+)\/file$/;

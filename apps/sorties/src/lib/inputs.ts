@@ -1,3 +1,4 @@
+import { readEach } from "@shikanime-studio/app/read-each";
 import { Effect, Schema, SchemaTransformation } from "effect";
 import { CreateSortieInput, ProfileLink, Role, Status } from "../rpc/contract";
 import { isInviteToken } from "./cast";
@@ -38,8 +39,10 @@ function isTimeZone(value: string): boolean {
   }
 }
 
-const Latitude = Schema.Finite.check(isBetween({ minimum: -90, maximum: 90 }));
-const Longitude = Schema.Finite.check(
+export const Latitude = Schema.Finite.check(
+  isBetween({ minimum: -90, maximum: 90 }),
+);
+export const Longitude = Schema.Finite.check(
   isBetween({ minimum: -180, maximum: 180 }),
 );
 
@@ -105,6 +108,10 @@ export const Profile = Schema.Struct({
   acceptRequests: Schema.Boolean,
 });
 
+/** The links kept with a profile. One that cannot be read is left out. */
+export const parseLinks: (json: string) => (typeof ProfileLink.Type)[] =
+  readEach(ProfileLink);
+
 /** A handle someone typed in the address bar. */
 export const HandleText = line(48).check(isMinLength(2));
 
@@ -145,7 +152,18 @@ export const Position = Schema.Struct({
 export const Stop = Schema.Struct({ stop: Schema.Literal(true) });
 
 /** "48.85,2.35" */
-export const CoordinatesText = Schema.String.check(isPattern(COORDINATES));
+export const CoordinatesText = Schema.String.check(isPattern(COORDINATES)).pipe(
+  Schema.decodeTo(
+    Schema.Tuple([Schema.Finite, Schema.Finite]),
+    SchemaTransformation.transform({
+      decode: (text) => {
+        const [lat = "", lon = ""] = text.split(",");
+        return [Number(lat), Number(lon)] as const;
+      },
+      encode: ([lat, lon]) => `${String(lat)},${String(lon)}`,
+    }),
+  ),
+);
 
 /** Part of the name of a place. */
 export const PlaceQuery = line(120).check(isMinLength(3));

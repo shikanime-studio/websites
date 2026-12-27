@@ -1,11 +1,10 @@
 import type { SortieRole } from "../schema";
 import type { CharacterRef } from "./types";
+import { Schema } from "effect";
 
-export const SORTIE_ROLES: SortieRole[] = [
-  "photographer",
-  "cosplayer",
-  "assistant",
-];
+export const SORTIE_ROLES = ["photographer", "cosplayer", "assistant"] as const;
+
+export const isSortieRole = Schema.is(Schema.Literals(SORTIE_ROLES));
 
 const NAME_MAX = 80;
 const HALF_CHARACTER = /[\uD800-\uDBFF]$/;

@@ -1,6 +1,6 @@
 import { studioRpc } from "@shikanime-studio/app/rpc-client";
 import { createIsomorphicFn } from "@tanstack/react-start";
-import { Effect } from "effect";
+import { Effect, Layer } from "effect";
 import { ApiError, group } from "./contract";
 
 /** Written in the app, so that its server stays out of what browsers load. */
@@ -11,7 +11,12 @@ const send = createIsomorphicFn()
   })
   .client((): typeof fetch => (input, init) => fetch(input, init));
 
-export const { Client, run } = studioRpc("sorties/Rpc", group, send);
+export const { Client, run } = studioRpc(
+  "sorties/Rpc",
+  group,
+  send,
+  Layer.empty,
+);
 
 /** For loaders. */
 export const getPublicProfile = (slug: string) =>

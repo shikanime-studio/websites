@@ -14,7 +14,9 @@ export interface BooleanFlag {
 }
 
 /** The registry an app declares: local name → FlagShip key + fallback. */
-export type BooleanFlags = Record<string, BooleanFlag>;
+export type BooleanFlags<Name extends string = string> = Readonly<
+  Record<Name, BooleanFlag>
+>;
 
 /** What an app gets back: the same local names, resolved to booleans. */
-export type ResolvedFlags<F extends BooleanFlags> = Record<keyof F, boolean>;
+export type ResolvedFlags<Name extends string> = Record<Name, boolean>;

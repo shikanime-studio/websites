@@ -90,10 +90,10 @@ export const Route = createFileRoute("/api/t/$")({
         const rows = (exact ? [exact] : dbRows).filter(
           (row) => row.expiresAt.getTime() >= Date.now(),
         );
-        if (rows.length === 0) {
+        const first = rows[0];
+        if (!first) {
           return new Response("not found", { status: 404 });
         }
-        const first = rows[0] as (typeof rows)[number];
         // A zip is made anew each time, and always sent whole.
         const part =
           rows.length === 1
@@ -123,7 +123,7 @@ export const Route = createFileRoute("/api/t/$")({
             entries[name] = new Uint8Array(await object.arrayBuffer());
           }
         }
-        const zipped = zipSync(entries) as Uint8Array;
+        const zipped = zipSync(entries);
         return new Response(new Uint8Array(zipped), {
           headers: downloadHeaders(`${splat}.zip`),
         });

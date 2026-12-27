@@ -20,39 +20,11 @@ export const Route = createFileRoute("/$photographer")({
   component: PhotographerProfilePage,
 });
 
-interface PublicProfileView {
-  name: string;
-  image: string | null;
-  headline: string;
-  bio: string;
-  location: string;
-  instagram: string;
-  links: Array<{ label: string; url: string }>;
-  acceptRequests: boolean;
-  plans: Array<{
-    id: number;
-    title: string;
-    characterName: string;
-    shootingDate: string | null;
-    timezone: string;
-    locationName: string;
-    status: string;
-  }>;
-  past: Array<{
-    id: number;
-    title: string;
-    characterName: string;
-    shootingDate: string | null;
-    locationName: string;
-    photoCount: number;
-  }>;
-}
-
 const WWW_PREFIX = /^www\./;
 
 function PhotographerProfilePage() {
   const t = useWords();
-  const profile = Route.useLoaderData() as PublicProfileView;
+  const profile = Route.useLoaderData();
   const { photographer } = Route.useParams();
   return (
     <>

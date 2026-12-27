@@ -1,3 +1,19 @@
+import { Schema } from "effect";
+import { Latitude, Longitude } from "../inputs";
+
+/** Where the others are, as the server tells it. */
+export const SharedLocations = Schema.Struct({
+  locations: Schema.Array(
+    Schema.Struct({
+      name: Schema.String,
+      lat: Latitude,
+      lng: Longitude,
+      updatedAt: Schema.DateFromString,
+    }),
+  ),
+});
+export type SharedLocation = (typeof SharedLocations.Type)["locations"][number];
+
 /**
  * How long a position is shown after it was last sent. A browser that closes,
  * loses its network or runs out of battery may never say that it stopped, so

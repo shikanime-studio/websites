@@ -108,25 +108,28 @@ export function findOpenings(input: {
   const length = input.durationMinutes * 60_000;
   return input.days.flatMap((day) => {
     const openings: Opening[] = [];
-    let run = null as Interval | null;
-    const close = () => {
-      if (run && run.endsAt - run.startsAt >= length) {
+    // Where the time that is free now began, and how far it goes.
+    let from: number | null = null;
+    let until = 0;
+    const close = (start: number | null) => {
+      if (start !== null && until - start >= length) {
         openings.push({
-          startsAt: run.startsAt,
-          endsAt: run.startsAt + length,
-          freeUntil: run.endsAt,
+          startsAt: start,
+          endsAt: start + length,
+          freeUntil: until,
         });
       }
-      run = null;
     };
     for (const slot of day.slots) {
       if (slot.busyIds.length > 0 || slot.startsAt < input.notBefore) {
-        close();
+        close(from);
+        from = null;
       } else {
-        run = { startsAt: run?.startsAt ?? slot.startsAt, endsAt: slot.endsAt };
+        from ??= slot.startsAt;
+        until = slot.endsAt;
       }
     }
-    close();
+    close(from);
     return openings;
   });
 }
