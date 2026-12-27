@@ -6,11 +6,11 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
 import { useNavigate } from "@tanstack/react-router";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
+import { Bell, Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useWords } from "../i18n/messages";
 import { notificationsAtom } from "../lib/atoms";
 import { Client } from "../rpc/client";
-import { Bell, Check } from "./icons";
 
 export function NotificationsBell() {
   const t = useWords();
@@ -71,7 +71,7 @@ export function NotificationsBell() {
         <IconButton
           aria-expanded={open}
           aria-label={t("nav.notifications")}
-          icon={<Bell />}
+          icon={<Bell size={20} />}
           label={t("nav.notifications")}
           onClick={() => {
             setOpen((current) => !current);

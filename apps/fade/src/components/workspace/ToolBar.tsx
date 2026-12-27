@@ -8,19 +8,19 @@ import { useGallery } from "../../hooks/photos/useGallery";
 import { useIsPhone, useIsWide } from "../../hooks/useIsPhone";
 import { useModal } from "../../hooks/useModal";
 import { usePanels } from "../../hooks/workspace/usePanels";
+import { usePlaceLinks } from "../../hooks/workspace/usePlaceLinks";
 import {
   useSettingsAddress,
   useWorkspace,
 } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
 import { activeEditsAtom } from "../../lib/edits/edits-atoms";
+import { WorkspaceIcons } from "../../lib/icons";
 import { isSearchingAtom } from "../../lib/workspace/sought-atoms";
 import { AccountMenu } from "../AccountMenu";
 import { AssistantButton } from "../assistant/AssistantButton";
 import { VersionsSheet } from "../edits/VersionsSheet";
 import { FadePath } from "../FadePath";
-import { WorkspaceIcons } from "../icons";
-import { usePlaceLinks } from "./place-links";
 
 /** The header that every app shares, with the editor's own keys in it. */
 export function ToolBar() {

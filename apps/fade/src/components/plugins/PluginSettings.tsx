@@ -2,10 +2,10 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { useAtom } from "@effect/atom-react";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
+import { toolIcon } from "../../lib/icons";
 import { switchPluginAtom } from "../../lib/plugins/plugin-atoms";
 import { plugins } from "../../lib/plugins/plugins";
 import { EditGroups, modulesOf } from "../../lib/workspace/workspaces";
-import { toolIcon } from "../icons";
 
 /** Every rendering module, by where its settings are, to switch on or off. */
 export function PluginSettings() {

@@ -4,13 +4,13 @@ import {
   StudioSettings,
   StudioSettingsGroup,
 } from "@shikanime-studio/design/settings";
+import { usePlaceLinks } from "../hooks/workspace/usePlaceLinks";
 import { useWords } from "../i18n/messages";
 import { AccountMenu } from "./AccountMenu";
 import { AssistantSettings } from "./assistant/AssistantSettings";
 import { DriveSettings } from "./drive/DriveSettings";
 import { FadePath } from "./FadePath";
 import { PluginSettings } from "./plugins/PluginSettings";
-import { usePlaceLinks } from "./workspace/place-links";
 
 /** What holds for all photos. The open ones stay open behind this page. */
 export function SettingsPage({

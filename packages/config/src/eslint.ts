@@ -26,12 +26,11 @@ const nameOf = (
 
 /** How files are called, by the folder they are in. See `AGENTS.md`. */
 const named: TypedFlatConfigItem[] = [
-  nameOf(["src/{lib,rpc,i18n,workers,data,scripts}/**/*.ts"], {
+  nameOf(["src/{lib,rpc,i18n,workers,data,scripts}/**/*.{ts,tsx}"], {
     kebabCase: true,
   }),
-  // A file with several small parts, or none, is not called after one.
+  // Each is called after the component it holds. What is not one is elsewhere.
   nameOf(["src/components/**/*.{ts,tsx,astro}", "src/layouts/**/*"], {
-    kebabCase: true,
     pascalCase: true,
   }),
   nameOf(["src/hooks/**/*.{ts,tsx}"], { camelCase: true }),

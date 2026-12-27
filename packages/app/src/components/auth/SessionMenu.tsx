@@ -1,6 +1,6 @@
 import type { DropdownMenuItemData } from "@astryxdesign/core/DropdownMenu";
 import { StudioUserMenu } from "@shikanime-studio/design";
-import { useDoors, useStudioUser } from "./use-session";
+import { useDoors, useStudioUser } from "../../auth/use-session";
 
 /** `StudioUserMenu`, for who is signed in to this app. */
 export function SessionMenu({

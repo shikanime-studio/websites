@@ -2,7 +2,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { Camera, Images, MapPin } from "../components/icons";
+import { Camera, Images, MapPin } from "lucide-react";
 import { SortiePath } from "../components/SortiePath";
 import { useWords } from "../i18n/messages";
 import { formatShootDate } from "../lib/format";

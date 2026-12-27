@@ -831,6 +831,9 @@ importers:
       leaflet:
         specifier: catalog:runtime
         version: 1.9.4
+      lucide-react:
+        specifier: catalog:runtime
+        version: 0.577.0(react@19.2.8)
       react:
         specifier: catalog:runtime
         version: 19.2.8

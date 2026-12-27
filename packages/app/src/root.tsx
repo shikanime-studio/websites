@@ -1,7 +1,7 @@
 import type { Catalogs } from "@shikanime-studio/design/i18n";
 import type { ReactNode } from "react";
 import type { StudioSession } from "./auth/studio-session";
-import type { OneTap } from "./one-tap-prompt";
+import type { OneTap } from "./components/auth/OneTapPrompt";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { LinkProvider } from "@astryxdesign/core/Link";
 import { Theme } from "@astryxdesign/core/theme";
@@ -17,7 +17,7 @@ import {
 import { studioTheme } from "@shikanime-studio/design/theme";
 import { HeadContent, Scripts } from "@tanstack/react-router";
 import { SessionContext } from "./auth/use-session";
-import { OneTapPrompt } from "./one-tap-prompt";
+import { OneTapPrompt } from "./components/auth/OneTapPrompt";
 
 export interface StudioSurfaceProps {
   /** The app's words. */

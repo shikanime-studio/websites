@@ -4,7 +4,7 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { useLocation } from "@tanstack/react-router";
-import { failureCode } from "./failure-code";
+import { failureCode } from "../../failure-code";
 
 /** Where someone ends up who called a sign-in off, or whose sign-in failed. */
 export function SignInFailed() {

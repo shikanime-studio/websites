@@ -1,8 +1,8 @@
 import type { StudioHeaderLink } from "@shikanime-studio/design";
 import type { Place } from "../../lib/workspace/workspaces";
 import { useWords } from "../../i18n/messages";
+import { PlaceIcons } from "../../lib/icons";
 import { Places } from "../../lib/workspace/workspaces";
-import { PlaceIcons } from "../icons";
 
 const Addresses: Readonly<Record<Place, string>> = {
   library: "/?workspace=library",

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { FileItem } from "../../lib/photos/fs";
+import type { AtHand, Tool } from "../../lib/workspace/workspace-tools";
 import type { EditGroup, Place } from "../../lib/workspace/workspaces";
-import type { AtHand, Tool } from "./workspace-tools";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useAtomValue } from "@effect/atom-react";
@@ -13,12 +13,12 @@ import { useSought } from "../../hooks/workspace/useSought";
 import { useWords } from "../../i18n/messages";
 import { isDriveConnectedAtom } from "../../lib/drive/drive-atoms";
 import { hasLayerAtom, isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
+import { WorkspaceIcons } from "../../lib/icons";
 import { pluginsAtom } from "../../lib/plugins/plugin-atoms";
 import { soughtGroup } from "../../lib/workspace/sought-atoms";
+import { stepTool, toolsInGroup, toolsOf } from "../../lib/workspace/workspace-tools";
 import { EditGroups } from "../../lib/workspace/workspaces";
-import { WorkspaceIcons } from "../icons";
 import { OffNotice } from "./OffNotice";
-import { stepTool, toolsInGroup, toolsOf } from "./workspace-tools";
 
 /** Every tool of the place, one under the other. */
 export function ToolPanel({ place }: { place: Place }) {

@@ -61,15 +61,20 @@ export function dayFromNow(days: number): string {
   );
 }
 
-/** A click before the page is alive does nothing, and gives no error. */
+/**
+ * A click before the page is alive does nothing, and gives no error. The first
+ * page of a new development server takes its time: the app is compiled then.
+ */
 export async function whenAlive(page: Page) {
   await expect
-    .poll(() =>
-      page.evaluate(() =>
-        [...document.querySelectorAll("button")].some((button) =>
-          Object.keys(button).some((key) => key.startsWith("__reactProps")),
+    .poll(
+      () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll("button")].some((button) =>
+            Object.keys(button).some((key) => key.startsWith("__reactProps")),
+          ),
         ),
-      ),
+      { timeout: 20_000 },
     )
     .toBe(true);
 }

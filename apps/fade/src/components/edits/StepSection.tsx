@@ -17,9 +17,9 @@ import {
   isMaskShownAtom,
   selectedNodeAtom,
 } from "../../lib/edits/edits-atoms";
+import { toolIcon } from "../../lib/icons";
 import { brushAtom } from "../../lib/masks/brush-atoms";
 import { CollapsibleSection } from "../CollapsibleSection";
-import { toolIcon } from "../icons";
 import { RangeControls } from "../masks/RangeControls";
 import { Slider } from "../Slider";
 

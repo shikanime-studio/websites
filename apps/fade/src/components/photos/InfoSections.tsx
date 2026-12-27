@@ -12,9 +12,9 @@ import { use } from "react";
 import { useWords } from "../../i18n/messages";
 import { AloneContext } from "../../lib/alone-context";
 import { editedSizeAtom } from "../../lib/crop/crop-atoms";
+import { toolIcon } from "../../lib/icons";
 import { exifAtom, fileAtom } from "../../lib/photos/photo-atoms";
 import { CollapsibleSection } from "../CollapsibleSection";
-import { toolIcon } from "../icons";
 import { RemovePhoto } from "../projects/RemovePhoto";
 
 /** The same in every language. */

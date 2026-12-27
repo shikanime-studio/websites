@@ -21,10 +21,10 @@ import {
   waitingNotice,
 } from "../../lib/drive/drive-message";
 import { Drives } from "../../lib/drive/drives";
+import { toolIcon } from "../../lib/icons";
 import { isInDrive, isProject } from "../../lib/projects/place";
 import { openPlaceAtom } from "../../lib/ui-atoms";
 import { CollapsibleSection } from "../CollapsibleSection";
-import { toolIcon } from "../icons";
 import { ConnectGoogle } from "./ConnectGoogle";
 
 /** Many notices say the same thing: something is wrong with the drive. */

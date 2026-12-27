@@ -13,7 +13,6 @@ import { ChosenBar } from "../components/photos/ChosenBar";
 import { Filmstrip } from "../components/photos/Filmstrip";
 import { MainViewer } from "../components/photos/MainViewer";
 import { PhotoGrid } from "../components/photos/PhotoGrid";
-import { ownPanels } from "../components/workspace/own-panels";
 import { PanelArea } from "../components/workspace/PanelArea";
 import { SearchPalette } from "../components/workspace/SearchPalette";
 import { ToolBar } from "../components/workspace/ToolBar";
@@ -31,6 +30,7 @@ import {
   isArrivingAtom,
 } from "../lib/projects/project-atoms";
 import { openPlaceAtom, waitingFolderAtom } from "../lib/ui-atoms";
+import { ownPanels } from "../lib/workspace/own-panels";
 import { ownPanelsAtom } from "../lib/workspace/panel-atoms";
 import { workspaceAtom } from "../lib/workspace/workspace-atoms";
 

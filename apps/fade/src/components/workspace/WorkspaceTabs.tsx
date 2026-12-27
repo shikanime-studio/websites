@@ -5,14 +5,14 @@ import { useGallery } from "../../hooks/photos/useGallery";
 import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWorkspace } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
+import { PlaceIcons, WorkspaceIcons } from "../../lib/icons";
 import { pluginsAtom } from "../../lib/plugins/plugin-atoms";
 import {
   frameToolAtom,
   shownToolAtom,
 } from "../../lib/workspace/workspace-atoms";
+import { phoneToolOf } from "../../lib/workspace/workspace-tools";
 import { Places, Workspaces } from "../../lib/workspace/workspaces";
-import { PlaceIcons, WorkspaceIcons } from "../icons";
-import { phoneToolOf } from "./workspace-tools";
 
 /**
  * The workspaces under the thumb. On a phone held upright, a second tap on the

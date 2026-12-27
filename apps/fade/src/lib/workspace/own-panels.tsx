@@ -1,4 +1,4 @@
-import type { Panel } from "../../lib/workspace/panel-atoms";
+import type { Panel } from "./panel-atoms";
 import {
   ChartColumn,
   GalleryHorizontal,
@@ -6,13 +6,13 @@ import {
   Workflow,
   Wrench,
 } from "lucide-react";
-import { StepGraph } from "../edits/StepGraph";
-import { VersionList } from "../edits/VersionList";
+import { StepGraph } from "../../components/edits/StepGraph";
+import { VersionList } from "../../components/edits/VersionList";
+import { Filmstrip } from "../../components/photos/Filmstrip";
+import { PhotoGrid } from "../../components/photos/PhotoGrid";
+import { ScopesPanel } from "../../components/scopes/ScopesPanel";
+import { ToolPanel } from "../../components/workspace/ToolPanel";
 import { PlaceIcons } from "../icons";
-import { Filmstrip } from "../photos/Filmstrip";
-import { PhotoGrid } from "../photos/PhotoGrid";
-import { ScopesPanel } from "../scopes/ScopesPanel";
-import { ToolPanel } from "./ToolPanel";
 
 /**
  * The panels that Fade comes with. What needs height, such as a list of

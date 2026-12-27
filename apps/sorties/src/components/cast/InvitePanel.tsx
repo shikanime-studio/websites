@@ -6,6 +6,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
+import { Check, Plus } from "lucide-react";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import {
@@ -15,7 +16,6 @@ import {
   SORTIE_ROLES,
 } from "../../lib/cast";
 import { Client } from "../../rpc/client";
-import { Check, Plus } from "../icons";
 
 /** How long a link can last, in days. Zero is for ever. */
 const DAY_OPTIONS = [0, 7, 30];
@@ -127,7 +127,7 @@ export function InvitePanel({
         />
         <div className="flex items-end">
           <Button
-            icon={<Plus />}
+            icon={<Plus size={20} />}
             isLoading={busy}
             label={t("invite.create")}
             onClick={create}
@@ -164,7 +164,7 @@ export function InvitePanel({
                   : t("invite.never")}
               </span>
               <Button
-                icon={copiedId === invite.id ? <Check /> : undefined}
+                icon={copiedId === invite.id ? <Check size={20} /> : undefined}
                 label={t(
                   copiedId === invite.id ? "sortie.copied" : "sortie.copyLink",
                 )}

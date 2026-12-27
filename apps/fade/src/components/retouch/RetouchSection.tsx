@@ -7,15 +7,15 @@ import { Trash2 } from "lucide-react";
 import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import { activeEditsAtom, isRetouchingAtom } from "../../lib/edits/edits-atoms";
+import { toolIcon } from "../../lib/icons";
 import {
   retouchActionAtom,
   selectedSpotAtom,
   spotsAtom,
   spotToolAtom,
 } from "../../lib/retouch/retouch-atoms";
+import { rowStyles } from "../../lib/row-styles";
 import { CollapsibleSection } from "../CollapsibleSection";
-import { toolIcon } from "../icons";
-import { rowStyles } from "../row-styles";
 import { Slider } from "../Slider";
 
 /** Dust, blemishes and whatever else should not have been there. */

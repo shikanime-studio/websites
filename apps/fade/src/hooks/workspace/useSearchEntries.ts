@@ -15,13 +15,6 @@ import {
   Split,
   Undo2,
 } from "lucide-react";
-import {
-  LayerIcons,
-  PlaceIcons,
-  toolIcon,
-  WorkspaceIcons,
-} from "../../components/icons";
-import { allToolsOf } from "../../components/workspace/workspace-tools";
 import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
@@ -42,11 +35,13 @@ import {
   lastSharedChangeAtom,
   undoAllAtom,
 } from "../../lib/edits/together-atoms";
+import { LayerIcons, PlaceIcons, toolIcon, WorkspaceIcons } from "../../lib/icons";
 import { chooseAtom } from "../../lib/photos/chosen-atoms";
 import { pluginsAtom } from "../../lib/plugins/plugin-atoms";
 import { canBeIn, dockOf, Docks } from "../../lib/workspace/panels";
 import { soughtAtom, soughtGroup } from "../../lib/workspace/sought-atoms";
 import { shownToolAtom } from "../../lib/workspace/workspace-atoms";
+import { allToolsOf } from "../../lib/workspace/workspace-tools";
 import {
   isEditGroup,
   modulesOf,

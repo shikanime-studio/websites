@@ -9,16 +9,16 @@ import { useModuleWords } from "../../i18n/module-words";
 import { AloneContext } from "../../lib/alone-context";
 import { isDriveConnectedAtom } from "../../lib/drive/drive-atoms";
 import { hasLayerAtom, isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
+import { toolIcon } from "../../lib/icons";
 import { pluginsAtom } from "../../lib/plugins/plugin-atoms";
 import {
   frameToolAtom,
   shownToolAtom,
 } from "../../lib/workspace/workspace-atoms";
+import { phoneToolOf, toolsOf } from "../../lib/workspace/workspace-tools";
 import { hasSteps, isEditGroup } from "../../lib/workspace/workspaces";
 import { StepGraph } from "../edits/StepGraph";
-import { toolIcon } from "../icons";
 import { OffNotice } from "./OffNotice";
-import { phoneToolOf, toolsOf } from "./workspace-tools";
 
 /** The tools of a workspace on a phone: one at a time, under the photo. */
 export function ToolSheet({ workspace }: { workspace: Workspace }) {
