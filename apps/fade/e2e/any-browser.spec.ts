@@ -44,7 +44,24 @@ const test = base.extend<{ context: BrowserContext }>({
     await context.close();
     await rm(folder, { recursive: true, force: true });
   },
-  page: async ({ context }, run) => run(await context.newPage()),
+  page: async ({ context }, run, info) => {
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(String(error)));
+    page.on("console", (message) => {
+      if (["error", "warning"].includes(message.type())) {
+        errors.push(message.text());
+      }
+    });
+    await run(page);
+    if (info.status === info.expectedStatus) return;
+    // Playwright says this by itself only of the pages that it opened.
+    const shown = await page.locator("body").ariaSnapshot();
+    await info.attach("what was on the page", {
+      body: [...errors, shown].join("\n"),
+      contentType: "text/plain",
+    });
+  },
 });
 
 const [first, second] = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;

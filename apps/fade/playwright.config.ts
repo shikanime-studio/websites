@@ -33,7 +33,8 @@ export default defineConfig({
   testIgnore: "google-drive.spec.ts",
   // Without a GPU the processor draws, and two tests keep it busy.
   ...(env.CI && { workers: 2 }),
-  // A photo can take longer than the usual 5 seconds to draw there.
+  // Longer than usual, as every photo that is drawn takes seconds there.
+  timeout: 120_000,
   expect: { timeout: 15_000 },
   // One that passes only the second time is listed as flaky, with a trace.
   retries: env.CI ? 1 : 0,
