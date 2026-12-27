@@ -21,7 +21,7 @@ export function DriveSettings() {
   return (
     <div className="flex items-center justify-between gap-4">
       <p className="text-secondary text-xs opacity-80">
-        {`${Drives[connected].name} is connected. Under Drive in the Library, sync a folder or open one from the drive.`}
+        {`${OfferedDrives.length > 1 ? Drives[connected].name : "Your drive"} is connected. Under Drive in the Library, sync a folder or open one from the drive.`}
       </p>
       <Button
         label="Disconnect drive"

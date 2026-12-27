@@ -42,11 +42,15 @@ pnpm build
 | `VITE_SITE`              | build, optional      | the address of the site                  |
 | `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center       |
 | `VITE_TRANSFERT_SITE`    | build, optional      | the address of Transfert and its drive   |
+| `VITE_GOOGLE_DRIVE`      | build, optional      | `true` offers Google Drive. Off for now  |
 | `VITE_PUBLIC_GOOGLE_CLIENT_ID` | build, optional | the client of Google, as in Accounts    |
 
 The editor works without the two secrets. Only signing in needs them.
 
-Google Drive needs three things in the studio's Google project: the Google Drive
+Google Drive is in the code and switched off: nobody sees it, and nothing is
+loaded from Google. `pnpm test:e2e:google` tests it switched on, against a
+stand-in. Before it is offered, it needs three things in the studio's Google
+project: the Google Drive
 API turned on, the scope `drive.file` on the consent screen, and the address of
 Fade among the JavaScript origins of the client.
 

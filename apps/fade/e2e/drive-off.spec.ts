@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { fixture, openFolder } from "./folder";
+import { enter, fixture, openFolder, openSettings } from "./folder";
 
 /** Google Drive is in the code, and nobody is to see it yet. */
 test("google Drive is not offered, also to who had it", async ({
@@ -16,12 +16,12 @@ test("google Drive is not offered, also to who had it", async ({
     localStorage.setItem("fade-drive-kind", `"google"`);
   });
   await openFolder(page, [fixture("_DSC0385.JPG")]);
-  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await enter(page, "Export");
   await expect(page.getByRole("button", { name: "Export photo" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Save to drive" })).toHaveCount(
     0,
   );
-  await page.getByRole("button", { name: "Settings" }).click();
+  await openSettings(page);
   await expect(
     page.getByRole("button", { name: "Connect drive" }),
   ).toBeVisible();

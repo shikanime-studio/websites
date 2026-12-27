@@ -31,7 +31,6 @@ program.pipe(Effect.provide(layerDirectory(handle))); // or any other place
 
 `layerDrive` is in `@shikanime-studio/vfs/drive`, with the contract that
 Transfert answers to. `layerGoogle` is in `@shikanime-studio/vfs/google`.
-Dropbox and OneDrive are to come.
 
 `vfs.abilities` holds the last three columns. Guarded means that two writes at
 the same instant can't both win: elsewhere, `over` catches a change that was

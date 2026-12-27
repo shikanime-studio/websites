@@ -3,7 +3,7 @@ import type { GoogleServer } from "@shikanime-studio/vfs/google-fixture";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { makeGoogleServer } from "@shikanime-studio/vfs/google-fixture";
-import { enter, fixture, openFolder, photo, press, slider } from "./folder";
+import { enter, fixture, leaveSettings, openFolder, openSettings, photo, press, slider } from "./folder";
 
 /** Someone's Google Drive in place of the studio's. */
 
@@ -62,10 +62,10 @@ test("a folder is synced with Google Drive, and opens from there", async ({
 
   const page = await mine.newPage();
   await openFolder(page, [camera]);
-  await page.getByRole("button", { name: "Settings" }).click();
+  await openSettings(page);
   await page.getByRole("button", { name: "Connect Google Drive" }).click();
   await expect(page.getByText("Google Drive is connected")).toBeVisible();
-  await page.getByRole("button", { name: "Done" }).click();
+  await leaveSettings(page);
   await enter(page, "Library");
   await page.getByRole("switch", { name: "Sync this folder" }).click();
   await expect(page.getByText("Everything is synced")).toBeVisible({
