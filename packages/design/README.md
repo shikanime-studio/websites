@@ -17,6 +17,7 @@ the apps.
 | Parts    | `src/parts.css`        | Keys, labels, lights, grids, readouts, header               |
 | Theme    | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`             |
 | Styles   | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app       |
+| Marks    | `src/marks.ts`         | The logo of each product                                    |
 | React    | `src/components/`      | Header, path, hero, kicker, page shell, logo                |
 | Words    | `src/i18n/`            | The languages, and the words of the shared parts            |
 | Settings | `src/settings/`        | The settings page of every app, and the theme               |
@@ -54,6 +55,20 @@ the apps.
   `--duration-fast` and `--duration-medium-min`.
 - **Labels are true.** A number, a state or a version on the panel is a real
   one.
+
+## The logos
+
+The studio has its cubes (`src/mark.ts`), and each product a mark of its own
+(`src/marks.ts`), made from one such cube.
+
+- **One orange, no ground.** A mark is flat `signal`, on light and on dark
+  alike. Only an icon on a home screen has a ground, the dark `canvas`.
+- **Faces, not lines.** Its edges are upright or at 30 degrees, and one narrow
+  gap parts two faces. It has to be told apart at 16px.
+- **The studio's logo leads.** It stays in the header of every app. A product's
+  mark is for the tab, the home screen, and wherever the product stands alone.
+
+[`icons`](../icons) draws the icons of the apps from them.
 
 ## On a site without Astryx
 

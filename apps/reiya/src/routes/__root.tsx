@@ -20,7 +20,6 @@ export const Route = createRootRoute({
       css: appCss,
       title: APP_NAME,
       description: wordIn(currentLanguage(), "app.description"),
-      links: [{ rel: "icon", href: "/favicon.ico" }],
     }),
   component: RootComponent,
   notFoundComponent: NotFound,
