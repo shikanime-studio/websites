@@ -5,12 +5,14 @@ import { useGallery } from "../../hooks/photos/useGallery";
 import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWorkspace } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
+import { pluginsAtom } from "../../lib/plugins/plugin-atoms";
 import {
   frameToolAtom,
   shownToolAtom,
 } from "../../lib/workspace/workspace-atoms";
 import { Places, Workspaces } from "../../lib/workspace/workspaces";
 import { PlaceIcons, WorkspaceIcons } from "../icons";
+import { phoneToolOf } from "./workspace-tools";
 
 /**
  * The workspaces under the thumb. On a phone held upright, a second tap on the
@@ -23,15 +25,16 @@ export function WorkspaceTabs() {
   const { selectedFile } = useGallery();
   const isPhone = useIsPhone();
   const holdFrameTool = useAtomSet(frameToolAtom);
-  const { frame = "crop" } = useAtomValue(shownToolAtom);
+  const taken = useAtomValue(shownToolAtom);
+  const plugins = useAtomValue(pluginsAtom);
 
   const select = (next: Workspace) => {
     const isOpen = next === workspace;
     open(isOpen ? undefined : next);
     // There is no room for a button that starts it as well.
-    if (next === "frame" && !isOpen && frame !== "lens") {
-      holdFrameTool(frame === "heal" ? "heal" : "crop");
-    }
+    if (next !== "frame" || isOpen) return;
+    const { id: tool } = phoneToolOf(next, plugins, taken.frame);
+    if (tool === "crop" || tool === "heal") holdFrameTool(tool);
   };
 
   if (!isPhone) {

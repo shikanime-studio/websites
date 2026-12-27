@@ -82,7 +82,8 @@ Fade among the JavaScript origins of the client.
 | `src/lib/edits/step-atoms.ts`    | splitting, moving and removing the chosen step      |
 | `src/lib/edits/graph-layout.ts`  | where the steps and wires of the graph are drawn    |
 | `src/lib/workspace/workspaces.ts`    | the workspaces, the two places of a wide window, and which modules are where |
-| `src/lib/plugins/plugins.ts`       | the rendering modules, in the order they run        |
+| `src/lib/plugins/plugins.ts`       | the rendering modules there are, in the order they run |
+| `src/lib/plugins/plugin-atoms.ts`  | which of them are on, as plugins that a runner starts and stops |
 | `src/lib/projects/projects.ts`      | what a project is: photos, sources, names. Pure     |
 | `src/lib/projects/project-place.ts` | the photos of a project as one `Place`              |
 | `src/lib/projects/projects-store.ts` | saving projects, and the pictures on their cards   |
@@ -131,7 +132,7 @@ Fade among the JavaScript origins of the client.
 | `fade-google`            | `sessionStorage` | access to Google Drive, for an hour |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
 | `fade-visit`             | `sessionStorage` | that this tab has been here, so a refresh does not go to the projects |
-| `fade-settings`          | `localStorage` | theme, and which panels and sections are open |
+| `fade-settings`          | `localStorage` | theme, which panels and sections are open, and which plugins are off |
 | `fade-keymaps`           | `localStorage` | keys that differ from the defaults |
 | `fade-presets`           | `localStorage` | your presets                       |
 | `fade-export`            | `localStorage` | the last export options            |
@@ -144,11 +145,15 @@ There is no screen to change keys yet: `fade-keymaps` is only read.
 ## Common changes
 
 - **A new effect:** write a plugin in `packages/images/src/engine/plugins`, and
-  add it to `builtinPlugins`. The worker draws it and the Effects group
-  shows its sliders. With `workspace: "color"` it is in Color, and with `controls`
-  it has wheels or curves to drag. Its `icon` is the name of a Lucide icon, which
+  add it to `builtinPlugins`. The worker draws it, the Effects group shows its
+  sliders, and Settings can switch it off. Its `stage` says when it runs. With
+  `workspace: "color"` it is in Color, and with `controls` it has wheels or
+  curves to drag. Its `icon` is the name of a Lucide icon, which
   `icons.ts` has to know. Its names in each language go in
   `src/i18n/module-messages.ts`; without them it shows its own, and a test fails.
+- **Something that draws or measures a photo:** take the modules from
+  `pluginsAtom`, which has those that are on. Code that reads or changes edits
+  takes them from `plugins.ts`, since edits keep the settings of what is off.
 - **A new text:** add it to `src/i18n/messages.ts` in each language. See the
   README of `packages/design`.
 - **A new tool:** write a component, and add it to a list in

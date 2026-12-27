@@ -140,6 +140,14 @@ parameters: a `wheel` for a hue and an amount, or a `curve` through points. A
 control only sets those parameters, so sliders, search and assistants know
 nothing of it. `controlCurveAt` is what a curve does at a place, to plot it.
 
+`stage` says when it runs: `frame`, `lens`, `tone`, `color`, `detail`, `effect`
+or `finish`, in this order (`compareStages`). Without it, a color plugin is
+`color` and a pass is `effect`. The engine draws in the order of the list it is
+given, so sort that when it comes from several places.
+
+With `plugins`, a list of ids, a frame or an export is drawn as if only those
+were there (`choosePlugins`). The graph can still hold settings of the others.
+
 A pass that also says how far it looks (`reach`) can draw a part of a photo
 without the rest. One that does not is given all of it.
 

@@ -245,6 +245,19 @@ With a [drive](#sync-with-your-drive), **Save to drive** puts it in a folder
 **Exports**: beside the photos when their folder is in the drive, and in
 `Fade/Exports` when it is not. It never replaces an earlier export.
 
+## Switch tools off
+
+In **Settings**, under **Plugins**, are the effects and color tools that Fade is
+made of, the crop and the lens too. Switch off what you don't use, and it leaves
+the panels, the phone's tabs and the search. An assistant can't use it either.
+
+A photo is shown and exported without what is off, also when it was edited with
+it. Fade then says so above the tools and in the export, with a button that
+switches it on. Nothing is lost: the edits keep the settings, and the photo is
+as it was once the tool is on again.
+
+The choice is for this browser and all projects in it.
+
 ## Sync with your drive
 
 This is for people who have a drive in [Transfert](../transfert/index.md).

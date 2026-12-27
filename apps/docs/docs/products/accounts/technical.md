@@ -74,6 +74,7 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 | ----------------------------- | --------------------------------------------------- |
 | `src/lib/auth.ts`             | better-auth and its plugins                         |
 | `src/routes/consent.tsx`      | the question whether an app may use the account     |
+| `src/routes/one-tap.tsx`      | the prompt that apps show over their page           |
 | `src/routes/settings/`        | the settings                                        |
 | `src/rpc/`                    | who is signed in, and the apps with access          |
 | `src/lib/scopes.ts`           | what each permission means, in words                |
@@ -84,6 +85,10 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 
 ## Traps
 
+- On `localhost` every port shares its cookies, so in development the apps name
+  theirs after their port.
+- `pnpm test:e2e` also starts Transfert on port 5173, and gives it a new secret
+  in the local database.
 - What Better Auth says comes from its `i18n` plugin, in the language of the
   reader. Its page for failed sign-ins is only in English, so `/sign-in-failed`
   takes its place. Both are set up in `packages/app`.

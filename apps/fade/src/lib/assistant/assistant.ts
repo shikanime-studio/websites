@@ -26,11 +26,17 @@ import { Effect, Schema } from "effect";
 import { Base64 } from "effect/encoding";
 import { getResult } from "effect/reactivity/AtomRegistry";
 import { drawnGraph, isSplit } from "../edits/edit-graph";
-import { createEdits, globalLayer, history, shownVersion, systemStamp } from "../edits/edits";
+import {
+  createEdits,
+  globalLayer,
+  history,
+  shownVersion,
+  systemStamp,
+} from "../edits/edits";
 import { builtinPresets, presetsAtom } from "../edits/presets";
 import { galleryActionAtom } from "../photos/gallery-atoms";
 import { exifAtom, openPhotoAtom } from "../photos/photo-atoms";
-import { plugins } from "../plugins/plugins";
+import { pluginsAtom } from "../plugins/plugin-atoms";
 import { editingAnswers, tryCommands } from "./assistant-edits";
 import {
   cannot,
@@ -236,11 +242,13 @@ const answers: Answers = {
   ) {
     const { item } = yield* photoOf(registry, photo);
     const saved = yield* stackOf(yield* editsOf(registry, item), version);
-    const stack = commands ? yield* tryCommands(saved, commands) : saved;
+    const stack = commands
+      ? yield* tryCommands(registry, saved, commands)
+      : saved;
     const overlays = drawnGraph(stack);
     const drawn = yield* Effect.gen(function* () {
       const { photo: open } = yield* getResult(registry, openPhotoAtom(item));
-      const { size } = framingOf(overlays, plugins, open);
+      const { size } = framingOf(overlays, registry.get(pluginsAtom), open);
       const full = area && {
         width: Math.max(1, area.width * size.width),
         height: Math.max(1, area.height * size.height),
@@ -287,17 +295,19 @@ const answers: Answers = {
   list_modules: (_, registry) =>
     Effect.sync(() => ({
       value: {
-        modules: plugins.map(({ id, label, hint, kind, params }) => ({
-          ...{ id, label, hint },
-          // These are of the whole photo, and only the first overlay has them.
-          onlyGlobal: kind === "frame" || kind === "lens",
-          settings: Object.entries(params).map(
-            ([name, { label, min, max, step, default: normal }]) => ({
-              ...{ id: name, label, min, max, step },
-              default: normal,
-            }),
-          ),
-        })),
+        modules: registry
+          .get(pluginsAtom)
+          .map(({ id, label, hint, kind, params }) => ({
+            ...{ id, label, hint },
+            // These are of the whole photo, and only the first overlay has them.
+            onlyGlobal: kind === "frame" || kind === "lens",
+            settings: Object.entries(params).map(
+              ([name, { label, min, max, step, default: normal }]) => ({
+                ...{ id: name, label, min, max, step },
+                default: normal,
+              }),
+            ),
+          })),
         presets: [...builtinPresets, ...registry.get(presetsAtom)],
       },
     })),

@@ -50,12 +50,14 @@ export const Route = createFileRoute("/api/studio/callback")({
         if (!code || !state || !flow) return fail(url.searchParams.get("error") ?? "missing_code_or_state");
 
         let verifier: string | undefined;
+        let isQuiet = false;
         try {
           const decoded = JSON.parse(
             atob(flow.replaceAll("-", "+").replaceAll("_", "/")),
-          ) as { state?: string; verifier?: string };
+          ) as { state?: string; verifier?: string; isQuiet?: boolean };
           if (decoded.state !== state) return fail("state_mismatch");
           verifier = decoded.verifier;
+          isQuiet = decoded.isQuiet === true;
         } catch {
           return fail("unreadable_flow_cookie");
         }
@@ -105,7 +107,7 @@ export const Route = createFileRoute("/api/studio/callback")({
         return new Response(null, {
           status: 302,
           headers: {
-            location: "/",
+            location: isQuiet ? "/api/studio/session" : "/",
             "set-cookie": `${SESSION_COOKIE}=${encodeURIComponent(cookie)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${
               import.meta.env.DEV ? "" : "; Secure"
             }`,

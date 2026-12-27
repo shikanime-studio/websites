@@ -1,6 +1,7 @@
 import type { Catalogs } from "@shikanime-studio/design/i18n";
 import type { ComponentProps, ReactNode } from "react";
 import type { StudioSession } from "./auth/studio-session";
+import type { OneTap } from "./one-tap-prompt";
 import { LinkProvider } from "@astryxdesign/core/Link";
 import { Theme } from "@astryxdesign/core/theme";
 import { RegistryProvider } from "@effect/atom-react";
@@ -10,12 +11,15 @@ import { RouterLink } from "@shikanime-studio/design/router";
 import { studioTheme } from "@shikanime-studio/design/theme";
 import { HeadContent, Scripts } from "@tanstack/react-router";
 import { SessionContext } from "./auth/use-session";
+import { OneTapPrompt } from "./one-tap-prompt";
 
 export interface StudioSurfaceProps {
   /** The app's words. */
   catalogs: Catalogs;
   /** Who is there, and the ways in and out. */
   session: StudioSession;
+  /** Offers to sign in with one tap, over every page. */
+  oneTap?: OneTap | undefined;
   mode?: ComponentProps<typeof Theme>["mode"];
   children: ReactNode;
 }
@@ -24,6 +28,7 @@ export interface StudioSurfaceProps {
 export function StudioSurface({
   catalogs,
   session,
+  oneTap,
   mode = "system",
   children,
 }: StudioSurfaceProps) {
@@ -31,7 +36,10 @@ export function StudioSurface({
     <Theme mode={mode} theme={studioTheme}>
       <StudioI18n catalogs={catalogs}>
         <LinkProvider component={RouterLink}>
-          <SessionContext value={session}>{children}</SessionContext>
+          <SessionContext value={session}>
+            {children}
+            {oneTap && <OneTapPrompt {...oneTap} />}
+          </SessionContext>
         </LinkProvider>
       </StudioI18n>
     </Theme>

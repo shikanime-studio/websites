@@ -12,7 +12,7 @@ import { returnPath } from "./studio-session";
 /** The session of the app around. `StudioRoot` gives it. */
 export const SessionContext = createContext<StudioSession | null>(null);
 
-function useSession(): StudioSession {
+export function useSession(): StudioSession {
   const session = use(SessionContext);
   if (!session) throw new Error("There is no StudioRoot with a session here.");
   return session;

@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as R404RouteImport } from './routes/404'
 import { Route as ConsentRouteImport } from './routes/consent'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as OneTapRouteImport } from './routes/one-tap'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
@@ -39,6 +40,11 @@ const ConsentRoute = ConsentRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OneTapRoute = OneTapRouteImport.update({
+  id: '/one-tap',
+  path: '/one-tap',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/404': typeof R404Route
   '/consent': typeof ConsentRoute
   '/login': typeof LoginRoute
+  '/one-tap': typeof OneTapRoute
   '/settings': typeof SettingsRouteWithChildren
   '/sign-in-failed': typeof SignInFailedRoute
   '/settings/profile': typeof SettingsProfileRoute
@@ -95,6 +102,7 @@ export interface FileRoutesByTo {
   '/404': typeof R404Route
   '/consent': typeof ConsentRoute
   '/login': typeof LoginRoute
+  '/one-tap': typeof OneTapRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/security': typeof SettingsSecurityRoute
@@ -108,6 +116,7 @@ export interface FileRoutesById {
   '/404': typeof R404Route
   '/consent': typeof ConsentRoute
   '/login': typeof LoginRoute
+  '/one-tap': typeof OneTapRoute
   '/settings': typeof SettingsRouteWithChildren
   '/sign-in-failed': typeof SignInFailedRoute
   '/settings/profile': typeof SettingsProfileRoute
@@ -123,6 +132,7 @@ export interface FileRouteTypes {
     | '/404'
     | '/consent'
     | '/login'
+    | '/one-tap'
     | '/settings'
     | '/sign-in-failed'
     | '/settings/profile'
@@ -136,6 +146,7 @@ export interface FileRouteTypes {
     | '/404'
     | '/consent'
     | '/login'
+    | '/one-tap'
     | '/sign-in-failed'
     | '/settings/profile'
     | '/settings/security'
@@ -148,6 +159,7 @@ export interface FileRouteTypes {
     | '/404'
     | '/consent'
     | '/login'
+    | '/one-tap'
     | '/settings'
     | '/sign-in-failed'
     | '/settings/profile'
@@ -162,6 +174,7 @@ export interface RootRouteChildren {
   R404Route: typeof R404Route
   ConsentRoute: typeof ConsentRoute
   LoginRoute: typeof LoginRoute
+  OneTapRoute: typeof OneTapRoute
   SettingsRoute: typeof SettingsRouteWithChildren
   SignInFailedRoute: typeof SignInFailedRoute
   RpcIndexRoute: typeof RpcIndexRoute
@@ -196,6 +209,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/one-tap': {
+      id: '/one-tap'
+      path: '/one-tap'
+      fullPath: '/one-tap'
+      preLoaderRoute: typeof OneTapRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -271,6 +291,7 @@ const rootRouteChildren: RootRouteChildren = {
   R404Route: R404Route,
   ConsentRoute: ConsentRoute,
   LoginRoute: LoginRoute,
+  OneTapRoute: OneTapRoute,
   SettingsRoute: SettingsRouteWithChildren,
   SignInFailedRoute: SignInFailedRoute,
   RpcIndexRoute: RpcIndexRoute,

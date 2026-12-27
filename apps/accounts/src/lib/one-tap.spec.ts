@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { oneTapDestination } from "../lib/one-tap";
+import { oneTapDestination } from "./one-tap";
 
 describe("oneTapDestination", () => {
   it("follows the provider continuation for a signed OAuth request", () => {

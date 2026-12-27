@@ -60,6 +60,9 @@ const photo = {
   mimeType: Schema.optional(Schema.String),
 };
 
+/** Ids of those to draw with. Without them, all that the worker has. */
+const plugins = Schema.optional(Schema.Array(Schema.String));
+
 const sides = { width: Schema.Finite, height: Schema.Finite };
 
 const FieldValue = Schema.Union([Schema.Finite, Schema.String]);
@@ -107,12 +110,17 @@ export class ImageRpcs extends RpcGroup.make(
         histogram: Schema.optional(Schema.Boolean),
         scopes: Schema.optional(Schema.Array(ScopeKindSchema)),
         maskOf: Schema.optional(Schema.Finite),
+        plugins,
       }),
     },
     success: Schema.Struct({
       // A frame is moved to the page, not copied.
       bitmap: Transferable.schema(Bitmap, (bitmap) => [bitmap]),
-      area: Schema.Struct({ ...sides, left: Schema.Finite, top: Schema.Finite }),
+      area: Schema.Struct({
+        ...sides,
+        left: Schema.Finite,
+        top: Schema.Finite,
+      }),
       whole: Schema.Struct(sides),
       histogram: Schema.NullOr(Levels),
       scopes: Schema.NullOr(Cells),
@@ -124,7 +132,7 @@ export class ImageRpcs extends RpcGroup.make(
     payload: {
       photo: Schema.String,
       overlays: GraphSchema,
-      options: ExportOptionsSchema,
+      options: Schema.Struct({ ...ExportOptionsSchema.fields, plugins }),
     },
     success: BlobSchema,
     error: DrawError,

@@ -17,7 +17,11 @@ import { allToolsOf } from "../../components/workspace/workspace-tools";
 import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
-import { canPasteAtom, copiedEditsAtom, pasteAtom } from "../../lib/edits/copied-atoms";
+import {
+  canPasteAtom,
+  copiedEditsAtom,
+  pasteAtom,
+} from "../../lib/edits/copied-atoms";
 import { stepsIn } from "../../lib/edits/edit-graph";
 import { GlobalLayerId, history, shownVersion } from "../../lib/edits/edits";
 import {
@@ -26,7 +30,14 @@ import {
   selectedLayerAtom,
   stackAtom,
 } from "../../lib/edits/edits-atoms";
-import { canBeIn, dockOf, Docks, isPanelOf, Panels } from "../../lib/workspace/panels";
+import { pluginsAtom } from "../../lib/plugins/plugin-atoms";
+import {
+  canBeIn,
+  dockOf,
+  Docks,
+  isPanelOf,
+  Panels,
+} from "../../lib/workspace/panels";
 import { soughtAtom, soughtGroup } from "../../lib/workspace/sought-atoms";
 import { shownToolAtom } from "../../lib/workspace/workspace-atoms";
 import {
@@ -55,6 +66,7 @@ function useToolEntries(): readonly SearchEntry[] {
   const seek = useAtomSet(soughtAtom);
   const layer = useAtomValue(selectedLayerAtom);
   const dispatch = useAtomSet(editActionAtom);
+  const plugins = useAtomValue(pluginsAtom);
 
   const workspaces = Workspaces.map((id) => ({
     id: `workspace:${id}`,
@@ -92,17 +104,19 @@ function useToolEntries(): readonly SearchEntry[] {
     if (!isPhone || sought.param !== undefined) seek(sought);
   };
   const tools = Workspaces.flatMap((workspace) =>
-    allToolsOf(workspace)
+    allToolsOf(workspace, plugins)
       .filter(({ isForPhone }) => isPhone || !isForPhone)
       .map(({ id, label }) => ({
-      id: `tool:${workspace}.${id}`,
-      ...{ group: t("panel.tools"), detail: t(`workspace.${workspace}`) },
-      label: typeof label === "string" ? t(label) : modules.label(label),
-      icon: toolIcon(id),
-      run: () => goTo(workspace, { tool: id }),
-    })),
+        id: `tool:${workspace}.${id}`,
+        ...{ group: t("panel.tools"), detail: t(`workspace.${workspace}`) },
+        label: typeof label === "string" ? t(label) : modules.label(label),
+        icon: toolIcon(id),
+        run: () => goTo(workspace, { tool: id }),
+      })),
   );
-  const sliders = Workspaces.flatMap(modulesOf).flatMap((plugin) =>
+  const sliders = Workspaces.flatMap((workspace) =>
+    modulesOf(workspace, plugins),
+  ).flatMap((plugin) =>
     Object.entries(plugin.params)
       // The sides of a crop are dragged, and turns have buttons.
       .filter(([param]) => plugin.id !== crop.id || param === "angle")
@@ -155,7 +169,9 @@ function useEditEntries(): readonly SearchEntry[] {
     run: () => void,
     isOffered = true,
   ): readonly SearchEntry[] =>
-    isOffered ? [{ id: `do:${label}`, group: t("search.edit"), label, icon, run }] : [];
+    isOffered
+      ? [{ id: `do:${label}`, group: t("search.edit"), label, icon, run }]
+      : [];
   const { id: shown } = shownVersion(active.edits);
   return [
     ...actions.flatMap(({ label, icon, run, isDisabled }) =>
@@ -165,7 +181,11 @@ function useEditEntries(): readonly SearchEntry[] {
     ...does(t("copy.pasteEdits"), ClipboardPaste, paste, canPaste),
     ...stepsIn(graph).map((step) => ({
       id: `step:${step.id}`,
-      ...{ group: t("panel.steps"), label: words.step(step.name), isSearchedOnly: true },
+      ...{
+        group: t("panel.steps"),
+        label: words.step(step.name),
+        isSearchedOnly: true,
+      },
       icon: "branches" in step ? Split : LayerIcons[step.mask.kind],
       run: () => dispatch({ _tag: "select", id: step.id }),
     })),
@@ -174,7 +194,8 @@ function useEditEntries(): readonly SearchEntry[] {
       ...{ group: t("panel.versions"), isSearchedOnly: true },
       label: words.version(active.edits, version),
       icon: PanelIcons.versions,
-      detail: version.id === shown ? t("version.shownNow") : version.author?.name,
+      detail:
+        version.id === shown ? t("version.shownNow") : version.author?.name,
       run: () => dispatch({ _tag: "showVersion", version: version.id }),
     })),
   ];

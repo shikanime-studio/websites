@@ -1,3 +1,4 @@
+export * from "./chosen-plugins";
 export * from "./color-math";
 export * from "./encode";
 export * from "./engine";

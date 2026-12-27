@@ -1,0 +1,144 @@
+import type { Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import { expect, test } from "@playwright/test";
+import {
+  enter,
+  fixture,
+  leaveSettings,
+  openFolder,
+  openSettings,
+  photo,
+  picture,
+  press,
+  settled,
+  slider,
+  versions,
+} from "./folder";
+
+/** Switching off what Fade is made of, and what that does to a photo. */
+
+const camera = fixture("_DSC0385.JPG");
+const { name } = camera;
+
+const plugin = (page: Page, label: string) =>
+  page.getByRole("switch", { name: label, exact: true });
+const notice = (page: Page, text: string) =>
+  page.getByRole("status").filter({ hasText: text });
+
+async function turn(page: Page, label: string, isOn: boolean) {
+  await openSettings(page);
+  await plugin(page, label).click();
+  await expect(plugin(page, label)).toBeChecked({ checked: isOn });
+  await leaveSettings(page);
+  await expect(photo(page, name)).toBeVisible();
+}
+
+/** The exported photo is as wide as this. */
+const exportedSize = (page: Page) =>
+  page.getByRole("group", { name: "Export tools" }).getByText("pixels").last();
+
+test("an effect that is off is not drawn, and is back with its settings", async ({
+  page,
+}) => {
+  await openFolder(page, [camera]);
+  const original = await settled(page, name);
+  await enter(page, "Color");
+  await press(page, "Exposure", "ArrowRight", 20);
+  await expect.poll(() => picture(page, name)).not.toBe(original);
+  const bright = await settled(page, name);
+  await expect(versions(page)).toHaveCount(2);
+
+  await turn(page, "Light", false);
+  await expect.poll(() => picture(page, name)).toBe(original);
+  await expect(slider(page, "Exposure")).toHaveCount(0);
+  await expect(slider(page, "Temperature")).toBeVisible();
+  await expect(versions(page)).toHaveCount(2);
+  // The search does not lead to what is not there.
+  await page.keyboard.press("Control+k");
+  await page.keyboard.type("exposure");
+  // Only the version is found, by its label.
+  await expect(page.getByRole("option")).toHaveText([/Shown now/]);
+  await page.keyboard.press("Escape");
+
+  // It is remembered, and the photo says what it is without.
+  await page.reload();
+  await expect(photo(page, name)).toBeVisible();
+  await expect.poll(() => picture(page, name)).toBe(original);
+  await expect(notice(page, "This photo uses Light")).toBeVisible();
+  await page.getByRole("button", { name: "Switch on" }).click();
+  await expect.poll(() => picture(page, name)).toBe(bright);
+  await expect(notice(page, "This photo uses Light")).toHaveCount(0);
+  await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "1");
+});
+
+test("without the crop, a photo is shown and exported whole", async ({
+  page,
+}) => {
+  await openFolder(page, [camera]);
+  await enter(page, "Frame");
+  await page.getByRole("button", { name: "Turn right", exact: true }).click();
+  await enter(page, "Export");
+  await expect(exportedSize(page)).toHaveText("876 × 584 pixels");
+  await page.keyboard.press("Escape");
+
+  await turn(page, "Crop", false);
+  await enter(page, "Frame");
+  await expect(page.getByRole("button", { name: "Crop photo" })).toHaveCount(0);
+  await enter(page, "Export");
+  await expect(exportedSize(page)).toHaveText("584 × 876 pixels");
+  const tools = page.getByRole("group", { name: "Export tools" });
+  await expect(tools.getByText("This photo uses Crop")).toBeVisible();
+
+  await page.evaluate(() => {
+    Reflect.deleteProperty(window, "showSaveFilePicker");
+    Reflect.deleteProperty(Window.prototype, "showSaveFilePicker");
+  });
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    tools.getByRole("button", { name: "Export photo" }).click(),
+  ]);
+  const base64 = await readFile(await download.path(), "base64");
+  const size = await page.evaluate(async (data) => {
+    const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+    const { width, height } = await createImageBitmap(new Blob([bytes]));
+    return [width, height];
+  }, base64);
+  expect(size).toEqual([584, 876]);
+});
+
+test.describe("on a phone", () => {
+  test.use({
+    viewport: { width: 390, height: 700 },
+    hasTouch: true,
+    isMobile: true,
+  });
+
+  test("a workspace shows what is left of its tools", async ({ page }) => {
+    await openFolder(page, [camera]);
+    await openSettings(page);
+    const group = page.getByRole("group", { name: "Effects plugins" });
+    for (const one of await group.getByRole("switch").all()) await one.tap();
+    await plugin(page, "Crop").tap();
+    const width = await page.evaluate(
+      () => document.documentElement.scrollWidth,
+    );
+    expect(width).toBe(390);
+    await leaveSettings(page);
+
+    const tab = (label: string) =>
+      page
+        .getByRole("navigation", { name: "Workspaces" })
+        .getByRole("button", { name: label });
+    const tool = (label: string) =>
+      page.getByRole("tab", { name: label, exact: true });
+    await tab("Frame").tap();
+    await expect(tool("Lens")).toHaveAttribute("aria-selected", "true");
+    await expect(tool("Crop")).toHaveCount(0);
+    await expect(page.getByRole("img", { name: "Crop frame" })).toHaveCount(0);
+    await tab("Effects").tap();
+    await expect(page.getByRole("region", { name: "Effects" })).toBeVisible();
+    await expect(tool("Grain")).toHaveCount(0);
+    await tab("Color").tap();
+    await expect(slider(page, "Exposure")).toBeVisible();
+  });
+});

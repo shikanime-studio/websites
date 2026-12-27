@@ -13,9 +13,11 @@ import { useSought } from "../../hooks/workspace/useSought";
 import { useWords } from "../../i18n/messages";
 import { isDriveConnectedAtom } from "../../lib/drive/drive-atoms";
 import { hasLayerAtom, isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
+import { pluginsAtom } from "../../lib/plugins/plugin-atoms";
 import { soughtGroup } from "../../lib/workspace/sought-atoms";
 import { EditGroups } from "../../lib/workspace/workspaces";
 import { WorkspaceIcons } from "../icons";
+import { OffNotice } from "./OffNotice";
 import { stepTool, toolsInGroup, toolsOf } from "./workspace-tools";
 
 /** Every tool of the place, one under the other. */
@@ -33,10 +35,11 @@ function PlaceTools({ place }: { place: Place }) {
   const isLoading = useAtomValue(isLoadingEditsAtom);
   const hasLayer = useAtomValue(hasLayerAtom);
   const hasDrive = useAtomValue(isDriveConnectedAtom);
+  const plugins = useAtomValue(pluginsAtom);
   if (!selectedFile)
     return <EmptyState title={t("photos.noneSelected")} isCompact />;
 
-  const atHand = { hasLayer, hasDrive, isPhone: false };
+  const atHand = { hasLayer, hasDrive, isPhone: false, plugins };
   return (
     <div
       role="group"
@@ -52,6 +55,7 @@ function PlaceTools({ place }: { place: Place }) {
         </div>
       ) : (
         <>
+          <OffNotice className="px-4 pt-4" />
           <div className="px-4">
             <Tools fileItem={selectedFile} tools={[stepTool]} />
           </div>
