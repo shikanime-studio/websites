@@ -112,16 +112,24 @@ remembers it.
 **Export**, at the top of both, saves the photo with its edits as a file.
 
 Around the photo in Edit are panels: **Versions**, **Steps**, [**Scopes**](#scopes),
-**Photos** and the tools. Fade remembers how you arrange them.
+**Photos** and the tools. Fade remembers how you arrange them, in the Library and
+in Edit each by itself.
 
+- **Move**: drag a panel by its title. A dashed box shows where it goes: next to
+  the photo or another panel, along a whole side, or into the space of another
+  one, as a tab.
 - **Resize**: drag the edge between two panels, or beside the photo.
-- **Hide**: drag the edge all the way. A short line stays there. Drag it back to
-  show the panel again.
-- **Move**: drag a panel by its title to the left, to the right or under the
-  photo. Versions, Scopes and the tools are only at the sides.
+- **Fold**: press the **−** in its title, press the title twice, or drag its edge
+  all the way. Its title stays, or its icon when a whole side is folded. Press
+  that to unfold it.
+- **Pull out**: drag Frame, Color or Effects out of the tools by its name, or
+  press the button beside it, and it is a panel of its own. **···** in its title
+  has **Put back**.
+- **Start over**: search for `put the panels back`.
 
-With the keyboard, go to an edge with Tab. The arrows resize, and Enter hides or
-shows.
+Without a mouse, **···** in the title of a panel has all the moves, and so has
+the search. Go to an edge with Tab: the arrows resize, and Enter folds or
+unfolds.
 
 ### Scopes
 

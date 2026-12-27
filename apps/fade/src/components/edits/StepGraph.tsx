@@ -1,15 +1,8 @@
 import type { Metrics, PlacedNode, Wire } from "../../lib/edits/graph-layout";
-import type { Dock } from "../../lib/workspace/panels";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { MoreMenu } from "@astryxdesign/core/MoreMenu";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import {
-  Eye,
-  EyeOff,
-  Image,
-  Plus,
-  Split,
-} from "lucide-react";
+import { Eye, EyeOff, Image, Plus, Split } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { useStepActions } from "../../hooks/edits/useStepActions";
 import { useIsSmall } from "../../hooks/useIsPhone";
@@ -35,17 +28,20 @@ const Small: Metrics = {
   gap: { x: 24, y: 8 },
 };
 
-/** Without a dock, it is as high as a small window can spare. */
-const viewClass = (dock: Dock | undefined): string => {
-  if (!dock) return "border-border max-h-[18dvh] shrink-0 border-b";
-  return dock === "bottom" ? "h-full" : "h-full flex-col-reverse";
+/** Of the room that a panel has for it. */
+type Shape = "wide" | "tall";
+
+/** Without a shape, it is as high as a small window can spare. */
+const viewClass = (shape: Shape | undefined): string => {
+  if (!shape) return "border-border max-h-[18dvh] shrink-0 border-b";
+  return shape === "wide" ? "h-full" : "h-full flex-col-reverse";
 };
 
 /**
  * The steps of the edit, from the photo on the left to the picture on the
  * right. What is chosen here is what the tools change.
  */
-export function StepGraph({ dock }: { dock?: Dock }) {
+export function StepGraph({ shape }: { shape?: Shape }) {
   const t = useWords();
   const isSmall = useIsSmall();
   const metrics = isSmall ? Small : Wide;
@@ -75,7 +71,7 @@ export function StepGraph({ dock }: { dock?: Dock }) {
   return (
     <section
       aria-label={t("panel.steps")}
-      className={`bg-surface flex ${viewClass(dock)}`}
+      className={`bg-surface flex ${viewClass(shape)}`}
     >
       <div
         ref={ref}
@@ -118,7 +114,7 @@ export function StepGraph({ dock }: { dock?: Dock }) {
       </div>
       <div
         className={`border-border flex shrink-0 items-center p-1 ${
-          dock === "left" || dock === "right" ? "border-b" : "border-l"
+          shape === "tall" ? "border-b" : "border-l"
         }`}
       >
         {isSmall ? (
@@ -133,9 +129,13 @@ export function StepGraph({ dock }: { dock?: Dock }) {
             }))}
           />
         ) : (
-          <div role="group" aria-label={t("graph.change")} className={`grid gap-1 ${
-              dock === "bottom" ? "grid-cols-5" : "grid-cols-9"
-            }`}>
+          <div
+            role="group"
+            aria-label={t("graph.change")}
+            className={`grid gap-1 ${
+              shape === "wide" ? "grid-cols-5" : "grid-cols-9"
+            }`}
+          >
             {actions.map(({ label, icon: Icon, isDisabled, run }) => (
               <IconButton
                 key={label}
@@ -232,9 +232,7 @@ function GraphNode({
         ) : (
           <>
             <Split aria-hidden className="h-4 w-4 shrink-0" />
-            <span className="studio-label truncate">
-              {blend}
-            </span>
+            <span className="studio-label truncate">{blend}</span>
           </>
         )}
       </button>

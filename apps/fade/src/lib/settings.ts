@@ -1,5 +1,6 @@
 import { Option, Schema } from "effect";
 import { make, writable } from "effect/reactivity/Atom";
+import { PartSchema } from "./workspace/grid";
 
 /** What fade remembers between sessions. */
 export const CommandSchema = Schema.Literals([
@@ -26,14 +27,15 @@ export const DEFAULT_KEYMAP: Readonly<Record<Command, string>> = {
 
 const Flag = Schema.optional(Schema.Boolean);
 const Stack = Schema.Array(Schema.String);
+const Shown = Schema.Record(Schema.String, Schema.Boolean);
+const Arranged = Schema.Struct({ left: Stack, right: Stack, bottom: Stack });
 
 export const SettingsSchema = Schema.Struct({
-  /** Which panels are shown, by id. One never switched fits the window. */
-  panels: Schema.optional(Schema.Record(Schema.String, Schema.Boolean)),
-  /** Ids of panels, by where they are. Others are where they start. */
-  arrangement: Schema.optional(
-    Schema.Struct({ left: Stack, right: Stack, bottom: Stack }),
-  ),
+  /** For each place, where its panels are around the photo. */
+  layouts: Schema.optional(Schema.Record(Schema.String, PartSchema)),
+  /** The same for all places, from before there was a grid. Only read. */
+  panels: Schema.optional(Shown),
+  arrangement: Schema.optional(Arranged),
   /** Ids of the scopes that are shown. Another Fade may know others. */
   scopes: Schema.optional(Schema.Array(Schema.String)),
   sidebarSectionCollapsedInfo: Flag,

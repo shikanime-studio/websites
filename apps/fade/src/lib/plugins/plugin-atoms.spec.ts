@@ -64,8 +64,15 @@ describe("pluginsAtom", () => {
 
 describe("panelsAtom", () => {
   const panel = (id: string): Panel => ({
-    ...{ id, title: "panel.tools", icon: Wrench, docks: ["left"] },
-    ...{ places: ["edit"], order: 0, stretch: 0, height: 80, startsIn: "any" },
+    ...{ id, title: "panel.tools", icon: Wrench, side: "left" },
+    ...{
+      places: ["edit"],
+      order: 0,
+      stretch: 0,
+      width: 80,
+      height: 80,
+      startsIn: "any",
+    },
     Show: () => null,
   });
 

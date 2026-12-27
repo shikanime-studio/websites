@@ -9,21 +9,26 @@ import {
   settingActionAtom,
   takeOldTheme,
 } from "./settings";
+import { grids } from "./workspace/grid.arbitrary";
 
 afterEach(() => localStorage.clear());
+
+const arrangement = fc.record({
+  left: fc.array(fc.string()),
+  right: fc.array(fc.string()),
+  bottom: fc.array(fc.string()),
+});
+/** Of any panel, also of one that this Fade does not have. */
+const panels = fc.dictionary(fc.constantFrom("tools", "future"), fc.boolean());
 
 const settings: fc.Arbitrary<Settings> = fc.record(
   {
     openGroups: fc.dictionary(fc.string(), fc.boolean()),
     sidebarSectionCollapsedCrop: fc.boolean(),
     collapsedModules: fc.array(fc.string()),
-    // Of any panel, also of one that this Fade does not have.
-    panels: fc.dictionary(fc.constantFrom("tools", "future"), fc.boolean()),
-    arrangement: fc.record({
-      left: fc.array(fc.string()),
-      right: fc.array(fc.string()),
-      bottom: fc.array(fc.string()),
-    }),
+    panels,
+    arrangement,
+    layouts: fc.dictionary(fc.constantFrom("library", "edit", "future"), grids),
   },
   { requiredKeys: [] },
 );
@@ -73,6 +78,7 @@ describe("what is remembered between visits", () => {
       { scopes: "all" },
       { panels: { versions: "maybe" } },
       { arrangement: { left: [1], right: [], bottom: [] } },
+      { layouts: { edit: { _tag: "line", axis: "around", parts: [] } } },
       { notYet: [1, 2] },
     );
     await fc.assert(

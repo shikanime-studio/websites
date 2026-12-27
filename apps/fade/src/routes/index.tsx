@@ -122,7 +122,7 @@ function WideLayout() {
   const { files } = useGallery();
   const isBrowsing = place === "library" && files.length > 0;
   return (
-    <PanelArea place={place}>
+    <PanelArea>
       {isBrowsing ? (
         <PhotoGrid onOpen={() => openPlace("edit")} />
       ) : (
