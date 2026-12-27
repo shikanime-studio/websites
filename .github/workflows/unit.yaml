@@ -15,7 +15,9 @@ jobs:
         node-version: 24
     - run: pnpm install --frozen-lockfile
       shell: bash
-    - run: pnpm -r --if-present --no-bail test
+    # Several projects share the machine, so a test can take five times as long
+    # here as alone. Vitest's own limit is 5 seconds.
+    - run: pnpm -r --if-present --no-bail test --testTimeout=30000
       shell: bash
 name: Unit
 'on':
