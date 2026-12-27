@@ -8,7 +8,7 @@ setup("the dev server compiles the app", async ({ page }) => {
   await page.goto("/projects");
   await page.evaluate(
     async (path) => void (await import(path)),
-    "/e2e/harness.ts",
+    "/tests/e2e/harness.ts",
   );
   await page.goto("/settings");
   await openFolder(page, [fixture("_DSC0385.JPG")]);
