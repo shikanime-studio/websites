@@ -140,6 +140,22 @@ sequenceDiagram
 - An edit is noted in `localStorage` before it goes to IndexedDB, because a page
   that closes does not wait for a database.
 
+## Large folders
+
+The files of a folder are listed at once, by name and without opening them, so a
+photo can be chosen before it is loaded. A thumbnail is made only for photos on
+screen, and then for as many on both sides. The rest waits until someone scrolls
+there.
+
+- The filmstrip and the grid say which photos they have near the screen. The
+  nearest that waits is next, so photos that were scrolled past are skipped.
+- Three photos are decoded at once. While it is decoded, one of 45 megapixels
+  takes 180 MB, and all of a folder at once would crash the tab.
+- Thumbnails stay for five minutes after they leave the screen.
+- The photo in the middle waits for none of them.
+- A file is told by the ending of its name. Only one without a known ending is
+  opened to look at its first bytes.
+
 ## Drawing
 
 A format only decides how its pixels reach the first texture. JPEG is decoded by

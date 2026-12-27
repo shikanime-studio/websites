@@ -40,6 +40,7 @@ async function openFolder() {
   registry.set(openPlaceAtom, place);
   const saved = new Map<string, PhotoEdits>();
   const store = Layer.succeed(EditsStore, {
+    keys: Effect.sync(() => new Set(saved.keys())),
     remove: () => Effect.void,
     load: (key) => Effect.sync(() => Option.fromUndefinedOr(saved.get(key))),
     save: (key, edits) => Effect.sync(() => void saved.set(key, edits)),

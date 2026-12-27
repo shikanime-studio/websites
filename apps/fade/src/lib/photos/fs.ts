@@ -21,6 +21,17 @@ export interface FileItem {
   readonly mimeType: string | undefined;
 }
 
+/**
+ * Of cameras, but for the RAF that every app knows. Only here, where a preview
+ * costs no download.
+ */
+const RawTypes: Readonly<Record<string, string>> = {
+  ...{ arw: "image/x-sony-arw", nef: "image/x-nikon-nef" },
+  ...{ cr2: "image/x-canon-cr2", cr3: "image/x-canon-cr3" },
+  ...{ dng: "image/x-adobe-dng", orf: "image/x-olympus-orf" },
+  rw2: "image/x-panasonic-rw2",
+};
+
 /** Files opened at once to tell their type. */
 const Concurrency = 16;
 
@@ -47,9 +58,15 @@ function group(items: readonly FileItem[]): FileItem[] {
   }).sort(byName);
 }
 
+const rawTypeOf = (name: string): string | undefined => {
+  const extension = Extension.exec(name)?.[0].slice(1).toLowerCase() ?? "";
+  return Object.hasOwn(RawTypes, extension) ? RawTypes[extension] : undefined;
+};
+
 /**
- * What a file is, by its first bytes. Where those have to come over a network,
- * its name has to do.
+ * What a file is, by its name: opening each file of a large folder takes long.
+ * Only one whose name says nothing is told by its first bytes, unless those
+ * have to come over a network.
  */
 const identify = (
   vfs: typeof Vfs.Service,
@@ -59,11 +76,14 @@ const identify = (
   const read = vfs.file(id);
   const key = keyOf?.(id) ?? photoKey({ name, size, lastModified: modifiedAt });
   const isKeyFixed = keyOf !== undefined;
-  const type = vfs.abilities.isOffline
-    ? Effect.flatMap(read, (file) =>
-        Effect.tryPromise(async () => (await fileTypeFromBlob(file))?.mime),
-      )
-    : Effect.succeed(mediaTypeOf(name));
+  const { isOffline } = vfs.abilities;
+  const named = mediaTypeOf(name) ?? (isOffline ? rawTypeOf(name) : undefined);
+  const type =
+    named === undefined && isOffline
+      ? Effect.flatMap(read, (file) =>
+          Effect.tryPromise(async () => (await fileTypeFromBlob(file))?.mime),
+        )
+      : Effect.succeed(named);
   return type.pipe(
     Effect.map((mimeType) => [
       { id, key, isKeyFixed, name, size, read, sidecars: [], mimeType },

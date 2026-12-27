@@ -39,6 +39,7 @@ describe("pasteOn", () => {
             registry.set(activeEditsAtom, { key, edits, saved: edits });
           };
           const store = Layer.succeed(EditsStore, {
+            keys: Effect.succeed(new Set<string>()),
             remove: () => Effect.void,
             load: () =>
               Effect.sync(() => {

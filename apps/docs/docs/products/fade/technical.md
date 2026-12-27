@@ -79,6 +79,8 @@ Fade among the JavaScript origins of the client.
 | `src/lib/edits/edits-store.ts`   | saving and loading edits                            |
 | `src/lib/edits/edit-session.ts`  | recording a version, and saving it on the way out   |
 | `src/lib/photos/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
+| `src/lib/photos/nearby-atoms.ts`  | which photos are near the screen, and load first    |
+| `src/lib/photos/turns.ts`         | a few pieces of work at once, the nearest first     |
 | `src/lib/edits/step-atoms.ts`    | splitting, moving and removing the chosen step      |
 | `src/lib/edits/graph-layout.ts`  | where the steps and wires of the graph are drawn    |
 | `src/lib/workspace/workspaces.ts`    | the workspaces, the two places of a wide window, and which modules are where |
