@@ -3,7 +3,7 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { Bandage, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { useIsPhone } from "../hooks/useIsPhone";
 import { activeEditsAtom, isRetouchingAtom } from "../lib/edits-atoms";
 import {
@@ -13,6 +13,7 @@ import {
   spotToolAtom,
 } from "../lib/retouch-atoms";
 import { CollapsibleSection } from "./CollapsibleSection";
+import { toolIcon } from "./icons";
 import { rowStyles } from "./row-styles";
 import { Slider } from "./Slider";
 
@@ -31,7 +32,7 @@ export function RetouchSection() {
     <CollapsibleSection
       title="Retouch"
       id="sidebarSectionCollapsedRetouch"
-      icon={Bandage}
+      icon={toolIcon("heal")}
     >
       <div className="flex flex-col gap-4">
         <Button

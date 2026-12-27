@@ -6,7 +6,9 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import {
   Eye,
   EyeOff,
+  Image,
   Plus,
+  Split,
 } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { useIsSmall } from "../hooks/useIsPhone";
@@ -177,7 +179,8 @@ function GraphNode({
   const dispatch = useAtomSet(editActionAtom);
   if (node.kind === "photo") {
     return (
-      <div className="border-border studio-label flex h-full items-center justify-center border">
+      <div className="border-border studio-label flex h-full items-center justify-center gap-2 border">
+        <Image aria-hidden className="h-4 w-4" />
         Photo
       </div>
     );
@@ -221,9 +224,12 @@ function GraphNode({
             <span className="truncate">{name}</span>
           </>
         ) : (
-          <span className="studio-label truncate">
-            {BlendLabels[node.split.blend].name}
-          </span>
+          <>
+            <Split aria-hidden className="h-4 w-4 shrink-0" />
+            <span className="studio-label truncate">
+              {BlendLabels[node.split.blend].name}
+            </span>
+          </>
         )}
       </button>
       <IconButton

@@ -48,6 +48,7 @@ const near = (
 export const mixer = defineColorPlugin({
   id: "mixer",
   label: "Color mixer",
+  icon: "swatch-book",
   params,
   apply: (color, p) => {
     "use gpu";

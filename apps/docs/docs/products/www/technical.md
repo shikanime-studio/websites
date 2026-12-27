@@ -49,8 +49,9 @@ reader's language.
 
 ## A new section
 
-Add it to `sections.ts` and its name to `messages.ts`, write its component around `Section.astro`, and put it
-in `index.astro` at the same place in the order.
+Add it to `sections.ts` and its name to `messages.ts`, write its component
+around `Section.astro`, and put it in `index.astro` at the same place in the
+order.
 
 ## Deploy
 

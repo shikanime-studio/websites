@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import type { PointerEvent, ReactNode } from "react";
 import type { Panel } from "../lib/panels";
 import { useAtom } from "@effect/atom-react";
@@ -34,6 +35,7 @@ function targetOf(panel: Panel, event: PointerEvent<HTMLElement>) {
 interface PanelFrameProps {
   panel: Panel;
   title: string;
+  icon: LucideIcon;
   height?: number | undefined;
   children: ReactNode;
 }
@@ -42,6 +44,7 @@ interface PanelFrameProps {
 export function PanelFrame({
   panel,
   title,
+  icon: Icon,
   height,
   children,
 }: PanelFrameProps) {
@@ -95,7 +98,10 @@ export function PanelFrame({
         onPointerUp={end}
         onPointerCancel={end}
       >
-        <h2 className="studio-label m-0">{title}</h2>
+        <h2 className="studio-label m-0 flex items-center gap-2">
+          <Icon aria-hidden className="h-3.5 w-3.5" />
+          {title}
+        </h2>
       </header>
       <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto">
         {children}

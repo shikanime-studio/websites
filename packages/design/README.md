@@ -201,7 +201,8 @@ export function Files({ count }: { count: number }) {
 - The Astro sites build their pages once for each language, at `/`, `/fr/` and
   `/ja/`: `languagePages` of `src/i18n/paths.ts` gives the pages, and
   `StudioLanguageHead.astro` leads a reader from `/` to theirs.
-- `StudioApps`, `StudioUserMenu`, `StudioFooter` and Astryx's parts bring their own words.
+- `StudioApps`, `StudioUserMenu`, `StudioFooter` and Astryx's parts bring their
+  own words.
 
 ## Moving between pages
 

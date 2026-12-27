@@ -125,6 +125,7 @@ export const sortLine = tgpu.computeFn({
 export const pixelSort = definePassPlugin({
   id: "pixelSort",
   label: "Pixel sort",
+  icon: "arrow-down-wide-narrow",
   params: {
     length: { label: "Length", default: 0, min: 0, max: 1, step: 0.01 },
     low: { label: "From brightness", default: 0.25, min: 0, max: 1, step: 0.01 },

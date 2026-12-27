@@ -96,6 +96,7 @@ const params = Object.fromEntries(
 export const curve = defineColorPlugin({
   id: "curve",
   label: "Curve",
+  icon: "spline",
   params,
   apply: (color, p) => {
     "use gpu";

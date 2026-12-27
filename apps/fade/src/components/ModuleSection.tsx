@@ -7,7 +7,6 @@ import {
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { paramValues } from "@shikanime-studio/images";
-import { SlidersHorizontal } from "lucide-react";
 import { use, useState } from "react";
 import { AloneContext } from "../lib/alone-context";
 import { GlobalLayerId, globalLayerOf } from "../lib/edits";
@@ -20,6 +19,7 @@ import { settingActionAtom, settingsAtom } from "../lib/settings";
 import { soughtAtom } from "../lib/sought-atoms";
 import { Section } from "./CollapsibleSection";
 import { CurvePlot } from "./CurvePlot";
+import { toolIcon } from "./icons";
 import { Slider } from "./Slider";
 
 /** The lens is that of the whole photo. All else is for the chosen overlay. */
@@ -61,7 +61,7 @@ export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
           ? plugin.label
           : `${plugin.label}: ${layer.name}`
       }
-      icon={SlidersHorizontal}
+      icon={toolIcon(plugin.id)}
       isOpen={!collapsedModules.includes(plugin.id)}
       onOpenChange={(isOpen) =>
         setSetting({

@@ -15,12 +15,12 @@ import {
   ModelTagId,
 } from "@shikanime-studio/images";
 import { FileIcon, formatBytes, mediaTypeOf } from "@shikanime-studio/preview";
-import { Camera, Files, Info } from "lucide-react";
 import { use } from "react";
 import { AloneContext } from "../lib/alone-context";
 import { editedSizeAtom } from "../lib/crop-atoms";
 import { exifAtom, fileAtom } from "../lib/photo-atoms";
 import { CollapsibleSection } from "./CollapsibleSection";
+import { toolIcon } from "./icons";
 import { RemovePhoto } from "./RemovePhoto";
 
 export function GeneralSection({ fileItem }: { fileItem: FileItem }) {
@@ -34,7 +34,7 @@ export function GeneralSection({ fileItem }: { fileItem: FileItem }) {
     <CollapsibleSection
       title="Info"
       id="sidebarSectionCollapsedInfo"
-      icon={Info}
+      icon={toolIcon("info")}
     >
       <MetadataList>
         <MetadataListItem label="Filename">
@@ -84,7 +84,7 @@ export function CameraSection({ fileItem }: { fileItem: FileItem }) {
     <CollapsibleSection
       title="Camera"
       id="sidebarSectionCollapsedCamera"
-      icon={Camera}
+      icon={toolIcon("camera")}
     >
       <MetadataList>
         {(make ?? model) && (
@@ -143,7 +143,7 @@ export function GroupedFilesSection({ fileItem }: { fileItem: FileItem }) {
     <CollapsibleSection
       title="Grouped Files"
       id="sidebarSectionCollapsedGroupedFiles"
-      icon={Files}
+      icon={toolIcon("files")}
     >
       <div className="flex flex-col gap-2">
         {sidecars.map((sidecarItem) => (
