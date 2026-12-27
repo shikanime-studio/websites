@@ -120,6 +120,7 @@ function NewSortieForm() {
           <div>
             <SegmentedControl
               label={t("form.dateMode")}
+              layout="fill"
               onChange={(value) => {
                 change({ knowsDate: value === "known" });
               }}

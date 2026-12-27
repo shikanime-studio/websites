@@ -442,6 +442,17 @@ for (const scheme of ["light", "dark"] as const) {
           document.documentElement.clientWidth,
       );
       expect(tooWide, path).toBeLessThanOrEqual(0);
+      // A panel hides what is wider than itself, and a choice shortens its own
+      // words, so the page is no wider in either case.
+      const cutOff = await host.page
+        .getByRole("radiogroup")
+        .evaluateAll((groups) =>
+          groups
+            .flatMap((group) => [group, ...group.querySelectorAll("*")])
+            .filter((part) => part.scrollWidth > part.clientWidth + 1)
+            .map((part) => part.textContent),
+        );
+      expect(cutOff, path).toEqual([]);
     }
   });
 }
