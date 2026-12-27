@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import type { RenderPlugin } from "@shikanime-studio/images";
 import type { Color, Workspace } from "./folder";
 import { expect, test } from "@playwright/test";
+import { plugins } from "../../src/lib/plugins/plugins";
 import { modulesOf, Workspaces } from "../../src/lib/workspace/workspaces";
 import { colorChart, grayRamp } from "./chart";
 import {
@@ -110,7 +111,7 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
 const title = (id: string) => id[0]!.toUpperCase() + id.slice(1);
 
 for (const workspace of Workspaces) {
-  for (const plugin of modulesOf(workspace)) {
+  for (const plugin of modulesOf(workspace, plugins)) {
     // The crop has a tool of its own, tested in crop.spec.ts.
     if (plugin.kind === "frame") continue;
     test(`${plugin.label}: each slider changes the photo, and goes back`, async ({

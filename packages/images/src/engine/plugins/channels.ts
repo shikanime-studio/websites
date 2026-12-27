@@ -24,6 +24,7 @@ export const channels = defineColorPlugin({
   id: "channels",
   label: "RGB mixer",
   icon: "shuffle",
+  stage: "tone",
   hint: "How much of each channel goes into red, green and blue. Shares that add up to 1 keep grays gray.",
   workspace: "color",
   params,
@@ -31,7 +32,10 @@ export const channels = defineColorPlugin({
     "use gpu";
     return d.vec3f(
       std.dot(color, d.vec3f(p.redFromRed, p.redFromGreen, p.redFromBlue)),
-      std.dot(color, d.vec3f(p.greenFromRed, p.greenFromGreen, p.greenFromBlue)),
+      std.dot(
+        color,
+        d.vec3f(p.greenFromRed, p.greenFromGreen, p.greenFromBlue),
+      ),
       std.dot(color, d.vec3f(p.blueFromRed, p.blueFromGreen, p.blueFromBlue)),
     );
   },

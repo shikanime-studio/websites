@@ -5,6 +5,7 @@ import { Effect, Result, Stream } from "effect";
 import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
 import { editedSizeAtom } from "../crop/crop-atoms";
 import { shownEditsAtom } from "../edits/edits-atoms";
+import { pluginIdsAtom } from "../plugins/plugin-atoms";
 import { selectedDrawingAtom } from "./gallery-atoms";
 import { openPhotoAtom, windowLongEdge } from "./photo-atoms";
 import { engineRuntime } from "./photo-engine";
@@ -30,10 +31,7 @@ export const zoomActionAtom = writable(
   (ctx, action: ZoomAction) => {
     const stage = ctx.get(stageAtom);
     if (!stage) return;
-    ctx.set(
-      chosenZoomAtom,
-      reduceZoom(ctx.get(chosenZoomAtom), action, stage),
-    );
+    ctx.set(chosenZoomAtom, reduceZoom(ctx.get(chosenZoomAtom), action, stage));
   },
 );
 
@@ -91,6 +89,7 @@ export const closeUpFrameAtom = family((item: FileItem) =>
           options: {
             ...{ longEdge: windowLongEdge(), view: closeUp.view },
             maskOf: shown.maskOf,
+            plugins: read(pluginIdsAtom),
           },
         };
       });

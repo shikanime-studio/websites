@@ -10,7 +10,7 @@ import {
   selectedLayerAtom,
 } from "../edits/edits-atoms";
 import { selectedDrawingAtom } from "../photos/gallery-atoms";
-import { plugins } from "../plugins/plugins";
+import { pluginsAtom } from "../plugins/plugin-atoms";
 import { workspaceAtom } from "../workspace/workspace-atoms";
 import { hasSteps } from "../workspace/workspaces";
 import {
@@ -54,7 +54,11 @@ export const paintActionAtom = writable(
     const photo = ctx.get(selectedDrawingAtom);
     const id = ctx.get(selectedLayerAtom)?.id;
     if (!mask || !photo || id === undefined) return;
-    const framing = framingOf(ctx.get(overlaysAtom), plugins, photo);
+    const framing = framingOf(
+      ctx.get(overlaysAtom),
+      ctx.get(pluginsAtom),
+      photo,
+    );
     const placeOf = (at: Point) => photoPlaceOf(framing, at);
     const next = {
       start: ({ at, erase }: Extract<PaintAction, { _tag: "start" }>) =>
@@ -65,6 +69,10 @@ export const paintActionAtom = writable(
     };
     const painted = next[action._tag](action as never);
     if (painted === mask) return;
-    ctx.set(editActionAtom, { _tag: "patchLayer", id, patch: { mask: painted } });
+    ctx.set(editActionAtom, {
+      _tag: "patchLayer",
+      id,
+      patch: { mask: painted },
+    });
   },
 );

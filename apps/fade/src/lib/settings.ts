@@ -63,6 +63,8 @@ export const SettingsSchema = Schema.Struct({
   openGroups: Schema.optional(Schema.Record(Schema.String, Schema.Boolean)),
   /** Ids of the rendering modules whose section is closed. */
   collapsedModules: Schema.optional(Schema.Array(Schema.String)),
+  /** Ids of the rendering modules that are switched off. */
+  pluginsOff: Schema.optional(Schema.Array(Schema.String)),
 });
 
 export type Settings = typeof SettingsSchema.Type;
@@ -111,15 +113,20 @@ function legacyEntries(raw: unknown): Array<unknown> | null {
     : null;
 }
 
+type Fields = Readonly<Record<string, unknown>>;
+
+const isFields = (value: unknown): value is Fields =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
 /** What is stored under a key, or an empty object for what cannot be read. */
-function readStored(key: string, idName: string, valueName: string): unknown {
+function readStored(key: string, idName: string, valueName: string): Fields {
   const text = storage()?.getItem(key) ?? "{}";
   const raw = Option.getOrElse(
     Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown))(text),
     () => ({}),
   );
   const entries = legacyEntries(raw);
-  if (!entries) return raw;
+  if (!entries) return isFields(raw) ? raw : {};
   return Object.fromEntries(
     entries.flatMap((entry) => {
       const fields = new Object(entry) as Record<string, unknown>;
@@ -129,13 +136,21 @@ function readStored(key: string, idName: string, valueName: string): unknown {
   );
 }
 
-export const readSettings = (): Settings =>
-  Option.getOrElse(
-    Schema.decodeUnknownOption(SettingsSchema)(
-      readStored(SETTINGS_KEY, "id", "value"),
-    ),
-    () => ({}),
+const storedSettings = () => readStored(SETTINGS_KEY, "id", "value");
+
+/** Each by itself, so that one this Fade does not know costs no other. */
+export function readSettings(): Settings {
+  const stored = storedSettings();
+  return Object.fromEntries(
+    Object.entries(SettingsSchema.fields).flatMap(([id, schema]) => {
+      if (!Object.hasOwn(stored, id)) return [];
+      const read = Schema.decodeUnknownOption(schema as Schema.Codec<unknown>)(
+        stored[id],
+      );
+      return Option.isSome(read) ? [[id, read.value]] : [];
+    }),
   );
+}
 
 export const readKeymaps = (): Record<Command, string> => ({
   ...DEFAULT_KEYMAP,
@@ -171,12 +186,10 @@ export type SettingAction = {
 export const settingActionAtom = writable(
   (get) => get(settingsAtom),
   (ctx, action: SettingAction) => {
-    const next: Settings = {
-      ...ctx.get(settingsAtom),
-      [action.id]: action.value,
-    };
-    persist(SETTINGS_KEY, next);
-    ctx.set(settingsAtom, next);
+    const change = { [action.id]: action.value };
+    // Over what is stored, which another Fade may have put more in.
+    persist(SETTINGS_KEY, { ...storedSettings(), ...change });
+    ctx.set(settingsAtom, { ...ctx.get(settingsAtom), ...change });
   },
 );
 

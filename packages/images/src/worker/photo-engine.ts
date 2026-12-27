@@ -3,7 +3,7 @@ import type { RpcClientError } from "effect/rpc";
 import type { ExifTagEntry } from "../codec/exif/exif";
 import type { LensProfile } from "../codec/raf/raf-lens";
 import type { ImageSource } from "../codec/source";
-import type { ExportOptions, Frame, Graph, RenderOptions } from "../engine";
+import type { Frame, Graph, RenderOptions } from "../engine";
 import type {
   AlreadyOpen,
   CopyDamaged,
@@ -13,7 +13,7 @@ import type {
   StorageFailed,
   UnreadablePhoto,
 } from "../errors";
-import type { DrawError } from "./darkroom";
+import type { DrawError, DrawnExport } from "./darkroom";
 import type { FieldValues, OpenedCopy } from "./workspace";
 import { BrowserWorker } from "@effect/platform-browser";
 import { Context, Effect, Layer, Schedule, Stream } from "effect";
@@ -41,7 +41,7 @@ export interface OpenPhoto {
   /** The photo drawn at full size, or as large as asked, as a new file. */
   readonly export: (
     overlays: Graph,
-    options: ExportOptions,
+    options: DrawnExport,
   ) => Effect.Effect<Blob, DrawError | WorkerGone>;
   /**
    * Draw each drawing in turn. When they come faster than frames, only the
