@@ -8,12 +8,14 @@ import StudioMark from '@shikanime-studio/design/astro/StudioMark.astro'
 
 <header class="studio-header">
   <div class="studio-shell studio-header__bar">
-    <a class="studio-brand" href="/">
-      <StudioMark />
-      <span>Shikanime <span class="studio-brand__studio">// Studio</span></span>
-      <span class="studio-led studio-led--pulse"></span>
-    </a>
-    <StudioApps current="Shikanime Studio" />
+    <div class="studio-brand">
+      <a class="studio-brand__home" href="/" aria-label="Shikanime Studio">
+        <StudioMark />
+      </a>
+      <StudioApps current="Shikanime Studio">
+        Shikanime <span class="studio-brand__studio">// Studio</span>
+      </StudioApps>
+    </div>
     <nav class="studio-header__links" aria-label="Sections">
       {
         sections.map(({ id, label }) => (

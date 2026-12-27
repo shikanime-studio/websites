@@ -40,23 +40,12 @@ export function ToolBar() {
           name: "Fade",
           href: "/",
         }}
-        center={<ToolBarStatus />}
         links={placeLinks(place)}
         renderLink={(props) => <RouterLink {...props} />}
         user={<AccountMenu />}
       />
       <VersionsSheet />
     </>
-  );
-}
-
-function ToolBarStatus() {
-  const { files, selectedIndex } = useGallery();
-
-  return (
-    <span className="text-secondary font-mono text-xs tabular-nums">
-      {files.length > 0 ? `${selectedIndex + 1} / ${files.length}` : ""}
-    </span>
   );
 }
 

@@ -176,6 +176,10 @@ test("an edge makes panels larger, hides them, and brings them back", async ({
   await page.keyboard.press("Escape");
   await expect(versions(page)).toHaveCount(0);
 
+  // The sheet gives the focus back once it is gone.
+  await expect(
+    page.getByRole("banner").getByRole("button", { name: "Versions" }),
+  ).toBeFocused();
   await left.focus();
   await page.keyboard.press("Enter");
   await expect(versions(page)).toHaveCount(1);
