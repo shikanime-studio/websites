@@ -1,4 +1,4 @@
-import type { RenderPlugin } from "@shikanime-studio/images";
+import type { Control, RenderPlugin } from "@shikanime-studio/images";
 import type { Say } from "./messages";
 import { isMessageKey, useWords } from "./messages";
 
@@ -16,6 +16,8 @@ export function moduleWords(t: Say) {
     param: ({ id, params }: RenderPlugin, param: string) =>
       sayOr(t, `param.${id}.${param}`, params[param]?.label ?? param),
     group,
+    /** A wheel or a curve, by what it is called in English. */
+    control: ({ label }: Control) => sayOr(t, `control.${label}`, label),
   };
 }
 

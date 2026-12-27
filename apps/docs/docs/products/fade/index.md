@@ -103,14 +103,13 @@ remembers it.
 | Group       | What is in it                                                 |
 | ----------- | ------------------------------------------------------------- |
 | **Frame**   | cropping, correcting the lens, healing spots                  |
-| **Color**   | light, curve, color, color mixer, color tone, presets         |
+| **Color**   | light, wheels, curves, color, mixers, color tone, presets      |
 | **Effects** | vignette, noise, presence, sharpening, pixel sort, grain      |
 
 **Export**, at the top of both, saves the photo with its edits as a file.
 
-Around the photo in Edit are panels: **Versions**, **Steps**, **Scopes** (the
-levels of the photo), **Photos** and the tools. Fade remembers how you arrange
-them.
+Around the photo in Edit are panels: **Versions**, **Steps**, [**Scopes**](#scopes),
+**Photos** and the tools. Fade remembers how you arrange them.
 
 - **Resize**: drag the edge between two panels, or beside the photo.
 - **Hide**: drag the edge all the way. A short line stays there. Drag it back to
@@ -120,6 +119,26 @@ them.
 
 With the keyboard, go to an edge with Tab. The arrows resize, and Enter hides or
 shows.
+
+### Scopes
+
+Scopes measure the colors of the photo with its edits, so you need not trust your
+eyes or your screen. Switch on as many as you like:
+
+| Scope       | What it shows                                                  |
+| ----------- | -------------------------------------------------------------- |
+| Levels      | how often each level occurs, for red, green and blue           |
+| Waveform    | the levels from left to right in the photo. White is where all three agree |
+| Parade      | the same for red, green and blue side by side, to see a color cast |
+| Vectorscope | the hues around the middle, further out the stronger. Gray is in the middle |
+
+On the vectorscope, the line at the upper left is where skin of any tone lies,
+and the squares are the pure colors. Most photos are near gray: **2.5×** looks
+closer.
+
+Point at the photo with the mouse to read a color in numbers and to see where it
+is on every scope. H is its hue in degrees, S how far it is from gray, and L how
+bright it is. On a phone, **Scopes** is a tool of the Color workspace.
 
 ### Search
 
@@ -134,8 +153,8 @@ tools, sliders, photos, versions, steps and panels. Enter takes the first result
 
 A graph under the photo shows the edit as steps, from left
 to right. Choose a step, and the tools change that step only. **Global** is the
-whole photo. Buttons beside the graph add a linear or radial gradient, or a mask
-that you paint by hand.
+whole photo. Buttons beside the graph add a linear or radial gradient, a mask
+that you paint by hand, or a [color range](#color-ranges).
 
 - **Split** gives the chosen step a second branch beside it. Both start from the
   same picture. Where they meet, choose how they become one: **Add** all that
@@ -144,6 +163,21 @@ that you paint by hand.
 - The arrows move a step earlier or later, also into a branch and out of it.
 - The eye hides a step, or a whole split, without losing it.
 - When one of two branches is empty, removing it joins the split again.
+
+### Color ranges
+
+A step can be for some colors only, such as the blue of a sky.
+
+1. Press **Add color range** beside the graph, or turn on **Only a color range**
+   in the settings of a step that has a mask.
+2. Click the color in the photo, or drag over several. Until the step changes
+   something, the photo shows what is in the range in color and the rest in gray.
+   **Show mask** does so later.
+3. Hold Shift, or choose **Add**, to make the range larger.
+
+The strips show which hues, saturations and brightnesses are in the range, and
+the sliders under them change each. **Range softness** lets it fade out instead
+of ending at once. Press **Pick** again to drag the photo as before.
 
 ### Tools
 
@@ -156,13 +190,22 @@ that you paint by hand.
 | Copy to other photos | takes the edits of one photo to the photos you chose            |
 | Lens                | distortion, dark corners and color fringes, from the RAW file's own data |
 | Light               | exposure, contrast, highlights, shadows, whites, blacks         |
+| Color wheels        | lift, gamma, gain and offset: a hue and a brightness for the blacks, what is between, the whites, and everything |
+| RGB mixer           | what red, green and blue are made of, also to swap them         |
 | Curve               | tone curve, for all channels or one                             |
 | Color               | temperature, tint, vibrance, saturation, hue                    |
-| Color mixer         | hue, saturation and brightness of eight ranges of color         |
-| Color tone          | tints for shadows, midtones and highlights                      |
+| Color mixer         | curves over the hues: another hue, saturation or brightness for eight of them |
+| Saturation curves   | saturation by brightness and by saturation, brightness by saturation |
+| Color tone          | tints for shadows, midtones and highlights, without a change in brightness |
 | Vignette, Grain     | effects of a lens and of film                                   |
 | Noise reduction, Presence, Sharpening | detail, clarity and dehaze                    |
 | Pixel sort          | sorts runs of pixels by brightness                              |
+
+Drag the dot of a **wheel** towards a hue: the photo goes the same way on the
+[vectorscope](#scopes). The bar under it makes that part brighter or darker. Drag
+the points of a **curve** up and down. While you point at the photo, a dashed line
+shows where its color is on the curve, and so which point changes it. A double
+click puts a wheel, a point or a slider back.
 
 To copy edits, press `Ctrl`+`Shift`+`C` (`Cmd` on a Mac), choose photos by
 clicking them with `Ctrl` or `Shift` held, and press

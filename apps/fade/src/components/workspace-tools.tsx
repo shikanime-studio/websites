@@ -17,6 +17,7 @@ import { ModuleSection } from "./ModuleSection";
 import { PresetsSection } from "./PresetsSection";
 import { ProjectSection } from "./ProjectSection";
 import { RetouchSection } from "./RetouchSection";
+import { ScopesPanel } from "./ScopesPanel";
 import { StepSection } from "./StepSection";
 
 /** A tool that stands on its own, wherever it is put. */
@@ -26,6 +27,8 @@ export interface Tool {
   readonly label: MessageKey | RenderPlugin;
   /** Whether it is for an overlay, and has nothing to change in a split. */
   readonly isForLayer?: boolean;
+  /** Whether a wide window has a panel for it, and no need of it here. */
+  readonly isForPhone?: boolean;
   /** Whether it is only for who connected a drive. */
   readonly isForDrive?: boolean;
   /** Whether it has something to say of this file. Without it, always. */
@@ -37,6 +40,7 @@ export interface Tool {
 export interface AtHand {
   readonly hasLayer: boolean;
   readonly hasDrive: boolean;
+  readonly isPhone: boolean;
 }
 
 const modules = (workspace: Workspace): readonly Tool[] =>
@@ -94,6 +98,12 @@ const ToolsOf: Readonly<Record<Workspace, readonly Tool[]>> = {
       isForLayer: true,
       render: () => <PresetsSection />,
     },
+    {
+      id: "scopes",
+      label: "panel.scopes",
+      isForPhone: true,
+      render: () => <ScopesPanel className="h-72" />,
+    },
   ],
   effects: [step, ...modules("effects")],
   export: [{ id: "export", label: "export", render: () => <ExportSection /> }],
@@ -103,12 +113,13 @@ const ToolsOf: Readonly<Record<Workspace, readonly Tool[]>> = {
 export const toolsOf = (
   workspace: Workspace,
   fileItem: FileItem,
-  { hasLayer, hasDrive }: AtHand,
+  { hasLayer, hasDrive, isPhone }: AtHand,
 ): readonly Tool[] =>
   ToolsOf[workspace].filter(
-    ({ isForLayer, isForDrive, isFor }) =>
+    ({ isForLayer, isForDrive, isForPhone, isFor }) =>
       (hasLayer || !isForLayer) &&
       (hasDrive || !isForDrive) &&
+      (isPhone || !isForPhone) &&
       (isFor?.(fileItem) ?? true),
   );
 

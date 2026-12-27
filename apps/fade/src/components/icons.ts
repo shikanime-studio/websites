@@ -11,6 +11,7 @@ import {
   Brush,
   Camera,
   ChartColumn,
+  ChartSpline,
   Circle,
   ClipboardCopy,
   Cloud,
@@ -28,8 +29,11 @@ import {
   History,
   Images,
   Info,
+  LoaderPinwheel,
   Palette,
+  Pipette,
   Share,
+  Shuffle,
   SlidersHorizontal,
   Sparkles,
   Spline,
@@ -70,6 +74,7 @@ const ToolIcons = {
   heal: Bandage,
   step: Workflow,
   presets: Bookmark,
+  scopes: ChartColumn,
   export: FileDown,
 } as const satisfies Readonly<Record<string, LucideIcon>>;
 
@@ -77,12 +82,15 @@ const ToolIcons = {
 const ModuleIcons: ReadonlyMap<string, LucideIcon> = new Map([
   ["aperture", Aperture],
   ["arrow-down-wide-narrow", ArrowDownWideNarrow],
+  ["chart-spline", ChartSpline],
   ["crop", Crop],
   ["droplet", Droplet],
   ["eclipse", Eclipse],
   ["focus", Focus],
   ["grip", Grip],
   ["gem", Gem],
+  ["loader-pinwheel", LoaderPinwheel],
+  ["shuffle", Shuffle],
   ["spline", Spline],
   ["sun", Sun],
   ["swatch-book", SwatchBook],
@@ -104,12 +112,13 @@ export function toolIcon(id: string): LucideIcon {
 
 export const ownToolIds = Object.keys(ToolIcons);
 
-/** An overlay, by the part of the photo that it changes. */
-export const LayerIcons: Readonly<Record<Mask["kind"], LucideIcon>> = {
+/** An overlay, by the part or the colors of the photo that it changes. */
+export const LayerIcons: Readonly<Record<Mask["kind"] | "range", LucideIcon>> = {
   all: Square,
   linear: Blend,
   radial: Circle,
   brush: Brush,
+  range: Pipette,
 };
 
 export const PanelIcons: Readonly<Record<Panel, LucideIcon>> = {

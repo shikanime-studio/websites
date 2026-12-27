@@ -33,8 +33,8 @@ flowchart LR
 ## Edits are data
 
 A photo has a graph of **overlays**. The first covers the whole image and holds
-the global settings. The others have a mask. An overlay names the modules it
-uses and their settings, and holds no pixels.
+the global settings. The others have a mask, a range of colors, or both. An
+overlay names the modules it uses and their settings, and holds no pixels.
 
 Overlays follow each other, and a **split** holds branches that start from the
 same picture and are blended again. A branch can split too. There are no loose
@@ -126,7 +126,7 @@ sequenceDiagram
   participant D as Storage
   S->>A: adjust exposure
   A->>W: draw these overlays
-  W-->>S: frame and histogram
+  W-->>S: frame and scopes
   Note over A: at rest for 500 ms
   A->>D: record a version
 ```
@@ -135,6 +135,8 @@ sequenceDiagram
   newest is drawn.
 - On screen, only as many pixels are drawn as the window has. Up close, only the
   part in view.
+- The scopes are counted on the graphics card, for each frame, and only those that
+  are shown.
 - An edit is noted in `localStorage` before it goes to IndexedDB, because a page
   that closes does not wait for a database.
 
@@ -143,8 +145,9 @@ sequenceDiagram
 A format only decides how its pixels reach the first texture. JPEG is decoded by
 the browser. A RAF has its sensor data read and demosaiced, for X-Trans and
 Bayer. Then every photo goes through the same plugins, in this order: crop,
-lens, light, curve, color, color mixer, color tone, vignette, noise reduction,
-presence, sharpening, pixel sort, grain.
+lens, light, color wheels, RGB mixer, curve, color, color mixer, saturation
+curves, color tone, vignette, noise reduction, presence, sharpening, pixel sort,
+grain.
 
 When the graphics card is lost, the next drawing starts a new engine and loads
 the photo again.

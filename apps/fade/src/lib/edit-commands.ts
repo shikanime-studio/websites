@@ -1,7 +1,8 @@
-import type { ModuleSettings, ParamSpec } from "@shikanime-studio/images";
+import type { ColorRange, ModuleSettings, ParamSpec } from "@shikanime-studio/images";
 import type { Author, PhotoEdits, Stamp } from "./edits";
 import {
   BlendModeSchema,
+  ColorRangeSchema,
   crop,
   MaskSchema,
   ModuleSettingsSchema,
@@ -88,10 +89,14 @@ export const DraftCommandSchema = Schema.TaggedUnion({
    * is, and so is the lens unless the overlay is the global one.
    */
   applyModules: { layer: Schema.String, modules: ModuleSettingsSchema },
-  /** A mask must be of the same kind. */
+  /**
+   * A mask must be of the same kind. An overlay of the kind "range" is for
+   * colors of the whole photo, and any other can have a range too.
+   */
   addLayer: {
     kind: Schema.Literals(NewLayerKinds),
     mask: Schema.optionalKey(MaskSchema),
+    range: Schema.optionalKey(ColorRangeSchema),
     ...newStep,
   },
   patchLayer: {
@@ -100,6 +105,8 @@ export const DraftCommandSchema = Schema.TaggedUnion({
       visible: Schema.optionalKey(Schema.Boolean),
       opacity: Schema.optionalKey(Schema.Finite),
       mask: Schema.optionalKey(MaskSchema),
+      /** Only these colors, or with null all of them again. */
+      range: Schema.optionalKey(Schema.NullOr(ColorRangeSchema)),
     }),
   },
   /**
@@ -261,6 +268,22 @@ const checkOpacity = (opacity: number | undefined): Refusal | null =>
     ? null
     : checkRange("opacity", opacity, { min: 0, max: 1 });
 
+const checkColors = (range: ColorRange | null | undefined): Refusal | null => {
+  if (!range) return null;
+  const { inverted: _, ...numbers } = range;
+  const { saturationLow, saturationHigh, brightnessLow, brightnessHigh } = range;
+  const isBackwards =
+    saturationLow > saturationHigh || brightnessLow > brightnessHigh;
+  return (
+    firstOf(Object.entries(numbers), ([name, value]) =>
+      checkRange(`range.${name}`, value, { min: 0, max: 1 }),
+    ) ??
+    (isBackwards
+      ? new NotAllowed({ message: "The range ends before it starts" })
+      : null)
+  );
+};
+
 const globalIsFixed = (id: string, message: string): Refusal | null =>
   id === GlobalLayerId ? new NotAllowed({ message }) : null;
 
@@ -295,22 +318,25 @@ function refusalOf(edits: PhotoEdits, command: EditCommand): Refusal | null {
         checkModules(command.modules)
       );
     case "addLayer": {
-      const { kind, id, mask, after } = command;
-      if (mask && mask.kind !== kind) {
+      const { kind, id, mask, range, after } = command;
+      if (mask && mask.kind !== (kind === "range" ? "all" : kind)) {
         return new NotAllowed({
           message: `The mask is ${mask.kind}, but the overlay is ${kind}`,
         });
       }
-      return checkNew(edits, [id]) ?? checkPlace(edits, after);
+      return (
+        checkNew(edits, [id]) ?? checkPlace(edits, after) ?? checkColors(range)
+      );
     }
     case "patchLayer": {
       const { id, patch } = command;
       return (
         checkId("overlay", layers, id) ??
-        (patch.mask
+        (patch.mask || patch.range
           ? globalIsFixed(id, "The global overlay covers the whole photo")
           : null) ??
-        checkOpacity(patch.opacity)
+        checkOpacity(patch.opacity) ??
+        checkColors(patch.range)
       );
     }
     case "addSplit": {

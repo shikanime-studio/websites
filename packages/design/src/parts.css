@@ -452,6 +452,11 @@ a.studio-cell:hover {
   word-break: auto-phrase;
 }
 
+/* Its letters are as wide as they are high, and need no space between them. */
+.astryx-segmented-control-item:lang(ja) {
+  letter-spacing: 0;
+}
+
 .studio-hero__reticle {
   position: absolute;
   top: 2rem;
@@ -467,15 +472,7 @@ a.studio-cell:hover {
     padding-block: 7rem;
   }
 
-  /* Japanese fills the whole height of a line, and breaks between words only
-   where it is told to. */
-:is(.studio-display, .studio-title, .studio-heading):lang(ja) {
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  word-break: auto-phrase;
-}
-
-.studio-hero__reticle {
+  .studio-hero__reticle {
     display: block;
   }
 }

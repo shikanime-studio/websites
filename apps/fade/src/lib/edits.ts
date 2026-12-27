@@ -1,6 +1,11 @@
-import type { Mask, ModuleSettings, Spot } from "@shikanime-studio/images";
+import type {
+  ColorRange,
+  Mask,
+  ModuleSettings,
+  Spot,
+} from "@shikanime-studio/images";
 import type { Branch, Graph, Layer, Split, Step } from "./edit-graph";
-import { paramValues } from "@shikanime-studio/images";
+import { everyColor, paramValues } from "@shikanime-studio/images";
 import { Equal, Schema } from "effect";
 import {
   FewestBranches,
@@ -72,7 +77,12 @@ export type PhotoEdits = typeof PhotoEditsSchema.Type;
 export type SplitPatch = Partial<
   Pick<Split, "name" | "visible" | "opacity" | "blend">
 >;
-export type LayerPatch = Partial<Pick<Layer, "visible" | "opacity" | "mask">>;
+export type LayerPatch = Partial<
+  Pick<Layer, "visible" | "opacity" | "mask">
+> & {
+  /** Without one, it is for every color. */
+  readonly range?: ColorRange | null;
+};
 
 /** Where ids and times come from, so transitions stay predictable in tests. */
 export interface Stamp {
@@ -154,7 +164,7 @@ export type Change =
     }
   | { readonly kind: "module"; readonly in?: string; readonly module: string }
   | {
-      readonly kind: "opacity" | "addBranch" | "removeBranch" | "mask" | "heal";
+      readonly kind: "opacity" | "addBranch" | "removeBranch" | "mask" | "range" | "heal";
       readonly in?: string;
     }
   | {
@@ -213,6 +223,7 @@ function changesOf(old: Step, now: Step): Change[] {
     if (after! < before!) changes.push({ kind: "removeBranch", ...place });
   } else if (!isSplit(old) && !isSplit(now)) {
     if (!same(now.mask, old.mask)) changes.push({ kind: "mask", ...place });
+    if (!same(now.range, old.range)) changes.push({ kind: "range", ...place });
     if (!same(now.spots ?? [], old.spots ?? [])) changes.push({ kind: "heal" });
   }
   return changes;
@@ -273,6 +284,8 @@ function nameOf(change: Change): string {
       return "Add branch";
     case "removeBranch":
       return "Remove branch";
+    case "range":
+      return "Color range";
     case "opacity":
     case "mask":
     case "heal":
@@ -486,14 +499,12 @@ export const patchLayer = (
   layerId: string,
   patch: LayerPatch,
 ): PhotoEdits =>
-  updateLayer(edits, layerId, (layer) => {
-    // The global overlay is what makes the panel global: its mask is fixed.
-    const { mask = layer.mask, ...rest } = patch;
-    return {
-      ...layer,
-      ...rest,
-      mask: layerId === GlobalLayerId ? layer.mask : mask,
-    };
+  updateLayer(edits, layerId, ({ range: old, ...layer }) => {
+    const { mask = layer.mask, range = old, ...rest } = patch;
+    const patched = { ...layer, ...rest };
+    // The global overlay is what makes the panel global: it covers everything.
+    if (layerId === GlobalLayerId) return patched;
+    return { ...patched, mask, ...(range && { range }) };
   });
 
 /** Heal these spots of the photo, and no others. */
@@ -505,7 +516,7 @@ export const setSpots = (
     spots.length > 0 ? { ...layer, spots } : layer,
   );
 
-export const NewLayerKinds = ["linear", "radial", "brush"] as const;
+export const NewLayerKinds = ["linear", "radial", "brush", "range"] as const;
 export type NewLayerKind = (typeof NewLayerKinds)[number];
 
 const newMasks = {
@@ -525,6 +536,7 @@ const newMasks = {
     inverted: false,
   },
   brush: { kind: "brush", strokes: [], inverted: false },
+  range: { kind: "all" },
 } as const satisfies Record<NewLayerKind, Mask>;
 
 /** A name that no step has: this one, or with the first number that is free. */
@@ -556,6 +568,7 @@ const addStep = (edits: PhotoEdits, step: Step, after?: string): PhotoEdits => (
 
 export interface NewLayer extends NewStep {
   readonly mask?: Mask;
+  readonly range?: ColorRange;
 }
 
 /** Add a neutral overlay. Its name is numbered if it is taken. */
@@ -565,11 +578,13 @@ export function addLayer(
   stamp: Stamp,
   own: NewLayer = {},
 ): PhotoEdits {
+  const range = own.range ?? (kind === "range" ? everyColor : undefined);
   const layer: Layer = {
     ...globalLayer,
     id: own.id ?? stamp.id(),
     name: freeName(edits, kind, own.name),
     mask: own.mask ?? newMasks[kind],
+    ...(range && { range }),
   };
   return addStep(edits, layer, own.after);
 }
@@ -681,11 +696,13 @@ export const globalLayerOf = (graph: Graph): Layer =>
 
 /**
  * Which builds of Fade can read these edits: 1 for all that have versions, 2
- * for those that know of splits. Others must leave them alone.
+ * for those that know of splits, 3 for those that know of color ranges. Others
+ * must leave them alone.
  */
-export const formatOf = ({ versions, draft }: PhotoEdits): 1 | 2 =>
-  [draft, ...versions.map(({ stack }) => stack)].some((graph) =>
-    graph.some(isSplit),
-  )
-    ? 2
-    : 1;
+export function formatOf({ versions, draft }: PhotoEdits): 1 | 2 | 3 {
+  const graphs = [draft, ...versions.map(({ stack }) => stack)];
+  if (graphs.some((graph) => layersIn(graph).some(({ range }) => range))) {
+    return 3;
+  }
+  return graphs.some((graph) => graph.some(isSplit)) ? 2 : 1;
+}

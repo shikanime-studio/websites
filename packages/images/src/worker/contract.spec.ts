@@ -3,6 +3,7 @@ import { Exit, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { anyGraph } from "../engine/graph-fixture";
+import { ScopeKinds } from "../engine/scopes";
 import * as errors from "../errors";
 import { ImageRpcs } from "./contract";
 
@@ -32,10 +33,19 @@ const mask = fc.oneof(
     ...{ size: number, ...shape },
   }),
 );
-const plainOverlay = fc.record({
-  modules: fc.dictionary(text, fc.dictionary(text, number)),
-  ...{ opacity: number, mask },
+const range = fc.record({
+  ...{ hue: number, hueWidth: number },
+  ...{ saturationLow: number, saturationHigh: number },
+  ...{ brightnessLow: number, brightnessHigh: number },
+  ...{ softness: number, inverted: fc.boolean() },
 });
+const plainOverlay = fc.record(
+  {
+    modules: fc.dictionary(text, fc.dictionary(text, number)),
+    ...{ opacity: number, mask, range },
+  },
+  { requiredKeys: ["modules", "opacity", "mask"] },
+);
 const spot = fc.record({
   ...{ x: number, y: number, fromX: number, fromY: number },
   path: fc.array(number),
@@ -69,6 +79,7 @@ const payloads: {
     overlays: anyGraph(overlay),
     options: fc.record({
       ...{ longEdge: number, histogram: fc.boolean() },
+      scopes: fc.option(fc.subarray([...ScopeKinds]), { nil: undefined }),
       maskOf: fc.option(fc.nat(), { nil: undefined }),
       view: fc.option(
         fc.record({

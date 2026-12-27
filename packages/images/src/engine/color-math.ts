@@ -31,6 +31,32 @@ export const hueOf = (color: d.v3f): number => {
   return std.fract(sixths / 6);
 };
 
+/** Red, green and blue, for code that is no shader. */
+export type Rgb = readonly [red: number, green: number, blue: number];
+
+/** `hueColor` outside a shader. */
+export function hueRgb(hue: number): Rgb {
+  const { x, y, z } = hueColor(hue);
+  return [x, y, z];
+}
+
+/** What a color is: its hue, how far it is from gray, and how bright. */
+export function measureColor(rgb: Rgb) {
+  const color = d.vec3f(...rgb);
+  return {
+    hue: hueOf(color),
+    chroma: Math.max(...rgb) - Math.min(...rgb),
+    brightness: luma(color),
+  };
+}
+
+/** A hue without brightness: what it adds to a color, and takes from it. */
+export const tintOf = (turns: number): d.v3f => {
+  "use gpu";
+  const pure = hueColor(turns);
+  return pure.sub(luma(pure));
+};
+
 /** Turn a color around the gray axis, by a fraction of the wheel. */
 export const rotateHue = (color: d.v3f, turns: number): d.v3f => {
   "use gpu";

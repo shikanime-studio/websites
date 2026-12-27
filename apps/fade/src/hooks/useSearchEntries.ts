@@ -92,7 +92,9 @@ function useToolEntries(): readonly SearchEntry[] {
     if (!isPhone || sought.param !== undefined) seek(sought);
   };
   const tools = Workspaces.flatMap((workspace) =>
-    allToolsOf(workspace).map(({ id, label }) => ({
+    allToolsOf(workspace)
+      .filter(({ isForPhone }) => isPhone || !isForPhone)
+      .map(({ id, label }) => ({
       id: `tool:${workspace}.${id}`,
       ...{ group: t("panel.tools"), detail: t(`workspace.${workspace}`) },
       label: typeof label === "string" ? t(label) : modules.label(label),

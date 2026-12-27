@@ -1,8 +1,14 @@
 import type { EditCommand } from "./edit-commands";
 import type { Branch, Graph, Layer, Step } from "./edit-graph";
 import type { PhotoEdits } from "./edits";
-import { Effect, Result } from "effect";
-import { keepAlive, make, writable } from "effect/reactivity/Atom";
+import { Effect, Equal, Result } from "effect";
+import {
+  family,
+  keepAlive,
+  make,
+  withEquality,
+  writable,
+} from "effect/reactivity/Atom";
 import { withoutCut } from "./crop";
 import { run } from "./edit-commands";
 import {
@@ -12,7 +18,13 @@ import {
   nodeOf,
   placesIn,
 } from "./edit-graph";
-import { globalLayer, GlobalLayerId, systemStamp } from "./edits";
+import {
+  globalLayer,
+  GlobalLayerId,
+  globalLayerOf,
+  systemStamp,
+} from "./edits";
+import { findPlugin } from "./plugins";
 
 export interface ActiveEdits {
   readonly key: string;
@@ -46,6 +58,27 @@ export const selectedLayerAtom = make((get): Layer | null => {
   return "modules" in node ? node : null;
 });
 
+/** Whether edits have loaded, and whether an overlay is chosen in them. */
+export const isLoadingEditsAtom = make((get) => get(activeEditsAtom) === null);
+export const hasLayerAtom = make((get) => get(selectedLayerAtom) !== null);
+
+/**
+ * The settings of one module, and the overlay that it changes: the lens is that
+ * of the whole photo, and all else is for the chosen one. It stays the same
+ * while other modules change, so that one slider does not draw all others anew.
+ */
+export const moduleLayerAtom = family((module: string) =>
+  make((get) => {
+    const isWhole = findPlugin(module)?.kind === "lens";
+    const layer = isWhole
+      ? globalLayerOf(get(stackAtom))
+      : get(selectedLayerAtom);
+    if (!layer) return null;
+    const { [module]: settings = {} } = layer.modules;
+    return { id: layer.id, name: layer.name, settings };
+  }).pipe(withEquality(Equal.equals)),
+);
+
 export const overlaysAtom = make((get) => drawnGraph(get(stackAtom)));
 
 /** Whether the photo is shown with what is cut off, to change that. */
@@ -54,17 +87,23 @@ export const isCroppingAtom = keepAlive(make(false));
 /** Whether a click on the photo heals a spot. */
 export const isRetouchingAtom = keepAlive(make(false));
 
-/** Whether the mask of the selected overlay shows as a red veil. */
+/** What picking a color from the photo does to the range, while it is on. */
+export type PickMode = "replace" | "add";
+export const pickModeAtom = keepAlive(make<PickMode | null>(null));
+
+/** Whether the photo shows what the selected overlay covers. */
 export const isMaskShownAtom = keepAlive(make(false));
 
 /** Which of the overlays that are drawn to show the mask of. */
 const shownMaskAtom = make((get): number | undefined => {
   const layer = get(selectedLayerAtom);
   if (!layer) return undefined;
-  const { id, mask, modules } = layer;
-  // Until it changes the photo, painting would otherwise show nothing.
-  const isBlank = mask.kind === "brush" && Object.keys(modules).length === 0;
-  if (mask.kind === "all" || get(isCroppingAtom)) return undefined;
+  const { id, mask, modules, range } = layer;
+  // Until it changes the photo, painting or picking would show nothing.
+  const isBlank =
+    (mask.kind === "brush" || range !== undefined) &&
+    Object.keys(modules).length === 0;
+  if ((mask.kind === "all" && !range) || get(isCroppingAtom)) return undefined;
   if (get(isRetouchingAtom)) return undefined;
   if (!isBlank && !get(isMaskShownAtom)) return undefined;
   const visible = filterSteps(get(stackAtom), (step) => step.visible);
@@ -133,6 +172,7 @@ export const editActionAtom = writable(
   (ctx, action: EditAction) => {
     if (action._tag === "select") {
       ctx.set(selectedIdAtom, action.id);
+      ctx.set(pickModeAtom, null);
       return;
     }
     const active = ctx.get(activeEditsAtom);
@@ -151,6 +191,7 @@ export const editActionAtom = writable(
     if (ChangesGraph.has(action._tag)) {
       const { draft } = active.edits;
       ctx.set(selectedIdAtom, chosenAfter(draft, edits.draft, id));
+      ctx.set(pickModeAtom, null);
     }
   },
 );

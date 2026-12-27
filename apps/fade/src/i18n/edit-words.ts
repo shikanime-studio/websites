@@ -18,11 +18,12 @@ import { moduleWords } from "./module-words";
  */
 
 const NumberedFork = /^Fork (\d+)$/;
-const NumberedStep = /^(Linear|Radial|Brush|Split) (\d+)$/;
+const NumberedStep = /^(Linear|Radial|Brush|Range|Split) (\d+)$/;
 const StepKeys = {
   Linear: "step.linear",
   Radial: "step.radial",
   Brush: "step.brush",
+  Range: "step.range",
   Split: "step.split",
 } as const;
 
@@ -69,6 +70,7 @@ function changeName(
     case "addBranch":
     case "removeBranch":
     case "mask":
+    case "range":
     case "heal":
       return t(`change.${change.kind}`);
   }

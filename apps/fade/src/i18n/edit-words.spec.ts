@@ -1,5 +1,6 @@
 import type { PhotoEdits, Stamp } from "../lib/edits";
 import { languages } from "@shikanime-studio/design/i18n";
+import { everyColor } from "@shikanime-studio/images";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { stepsIn } from "../lib/edit-graph";
@@ -39,11 +40,14 @@ const step = fc.constantFrom(
   (edits: PhotoEdits) => addLayer(edits, "linear", stamp),
   (edits: PhotoEdits) => addLayer(edits, "radial", stamp),
   (edits: PhotoEdits) => addLayer(edits, "brush", stamp),
+  (edits: PhotoEdits) => addLayer(edits, "range", stamp),
   (edits: PhotoEdits) => addSplit(edits, stamp),
   (edits: PhotoEdits) =>
     patchLayer(edits, stepsIn(edits.draft).at(-1)!.id, { visible: false }),
   (edits: PhotoEdits) =>
     patchLayer(edits, stepsIn(edits.draft).at(-1)!.id, { opacity: 0.5 }),
+  (edits: PhotoEdits) =>
+    patchLayer(edits, stepsIn(edits.draft).at(-1)!.id, { range: everyColor }),
 );
 /** The edits after some that were saved together, over and over. */
 const edited = fc

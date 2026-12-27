@@ -1,5 +1,4 @@
-import type { RenderPlugin } from "@shikanime-studio/images";
-import type { Layer } from "../lib/edit-graph";
+import type { ModuleSettings, RenderPlugin } from "@shikanime-studio/images";
 import {
   SegmentedControl,
   SegmentedControlItem,
@@ -12,38 +11,23 @@ import { useEditWords } from "../i18n/edit-words";
 import { useWords } from "../i18n/messages";
 import { useModuleWords } from "../i18n/module-words";
 import { AloneContext } from "../lib/alone-context";
-import { GlobalLayerId, globalLayerOf } from "../lib/edits";
-import {
-  editActionAtom,
-  selectedLayerAtom,
-  stackAtom,
-} from "../lib/edits-atoms";
+import { GlobalLayerId } from "../lib/edits";
+import { editActionAtom, moduleLayerAtom } from "../lib/edits-atoms";
 import { settingActionAtom, settingsAtom } from "../lib/settings";
 import { soughtAtom } from "../lib/sought-atoms";
 import { Section } from "./CollapsibleSection";
-import { CurvePlot } from "./CurvePlot";
 import { toolIcon } from "./icons";
+import { ModuleControl } from "./ModuleControl";
 import { Slider } from "./Slider";
 
-/** The lens is that of the whole photo. All else is for the chosen overlay. */
-function useLayerFor({ kind }: RenderPlugin): Layer | null {
-  const stack = useAtomValue(stackAtom);
-  const selected = useAtomValue(selectedLayerAtom);
-  return kind === "lens" ? globalLayerOf(stack) : selected;
-}
-
-const CurveColors: Readonly<Record<string, string>> = {
-  Red: "#ff5c5c",
-  Green: "#4ade80",
-  Blue: "#60a5fa",
-};
+type ModuleParams = ModuleSettings[string];
 
 /** The settings of one plugin, on the chosen overlay if it can have them. */
 export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
   const t = useWords();
   const modules = useModuleWords();
   const { step } = useEditWords();
-  const layer = useLayerFor(plugin);
+  const layer = useAtomValue(moduleLayerAtom(plugin.id));
   const { collapsedModules = [] } = useAtomValue(settingsAtom);
   const setSetting = useAtomSet(settingActionAtom);
   const isAlone = use(AloneContext);
@@ -56,7 +40,7 @@ export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
         {layer.id !== GlobalLayerId && (
           <Text type="supporting">{t("step.onlyOn", { name: step(layer.name) })}</Text>
         )}
-        <ModuleControls plugin={plugin} layer={layer} />
+        <ModuleControls plugin={plugin} {...layer} />
       </>
     );
   }
@@ -80,22 +64,25 @@ export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
         })
       }
     >
-      <ModuleControls plugin={plugin} layer={layer} />
+      <ModuleControls plugin={plugin} {...layer} />
     </Section>
   );
 }
 
 function ModuleControls({
   plugin,
-  layer,
+  id,
+  settings,
 }: {
   plugin: RenderPlugin;
-  layer: Layer;
+  /** The overlay that it changes. */
+  id: string;
+  settings: ModuleParams;
 }) {
   const t = useWords();
   const modules = useModuleWords();
   const dispatch = useAtomSet(editActionAtom);
-  const values = paramValues(plugin, layer.modules);
+  const values = paramValues(plugin, { [plugin.id]: settings });
   const params = Object.entries(plugin.params);
   const groups = [...new Set(params.map(([, spec]) => spec.group ?? ""))];
   const [group, setGroup] = useState(groups[0]!);
@@ -107,12 +94,19 @@ function ModuleControls({
   const shown = params.filter(([, spec]) => (spec.group ?? "") === group);
   const set = (param: string, value: number) =>
     dispatch({
-      ...{ _tag: "adjust", layer: layer.id, module: plugin.id },
+      ...{ _tag: "adjust", layer: id, module: plugin.id },
       ...{ param, value },
     });
 
   return (
     <div className="flex flex-col gap-4">
+      <ModuleControl
+        plugin={plugin}
+        values={values}
+        group={group}
+        onGroup={setGroup}
+        onChange={set}
+      />
       {groups.length > 1 && (
         <SegmentedControl
           label={t("step.groups", { module: modules.label(plugin) })}
@@ -124,14 +118,6 @@ function ModuleControls({
             <SegmentedControlItem key={name} value={name} label={modules.group(name)} />
           ))}
         </SegmentedControl>
-      )}
-      {plugin.id === "curve" && (
-        <CurvePlot
-          offsets={shown.map(([param]) => values[param]!)}
-          limit={shown[0]![1].max}
-          color={CurveColors[group] ?? "white"}
-          onChange={(index, offset) => set(shown[index]![0], offset)}
-        />
       )}
       {shown.map(([param, spec]) => (
         <Slider

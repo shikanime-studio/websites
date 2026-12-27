@@ -7,6 +7,7 @@ import { createEdits, GlobalLayerId, systemStamp } from "./edits";
 import {
   activeEditsAtom,
   editActionAtom,
+  moduleLayerAtom,
   overlaysAtom,
   selectedLayerAtom,
 } from "./edits-atoms";
@@ -93,5 +94,34 @@ describe("editActionAtom", () => {
     act({ _tag: "adjust", layer: GlobalLayerId, module, param, value: 1 });
     const [global] = layersIn(registry.get(activeEditsAtom)!.edits.draft);
     expect(global!.modules).toEqual({ light: { exposure: 1 } });
+  });
+});
+
+describe("moduleLayerAtom", () => {
+  it("tells a module of its own changes, and of no others", () => {
+    const { registry, act } = open();
+    const told: string[] = [];
+    for (const id of ["light", "color"]) {
+      registry.subscribe(moduleLayerAtom(id), () => told.push(id));
+    }
+    const adjust = (module: string, param: string, value: number) =>
+      act({ _tag: "adjust", module, param, value });
+    adjust("light", "exposure", 1);
+    expect(told.splice(0)).toEqual(["light"]);
+    adjust("color", "tint", 0.5);
+    expect(told.splice(0)).toEqual(["color"]);
+    expect(registry.get(moduleLayerAtom("light"))).toEqual({
+      ...{ id: GlobalLayerId, name: "Global", settings: { exposure: 1 } },
+    });
+    // Another overlay has settings of its own.
+    act({ _tag: "addLayer", kind: "radial" });
+    expect(told.splice(0).sort()).toEqual(["color", "light"]);
+  });
+
+  it("keeps the lens with the whole photo", () => {
+    const { registry, act } = open();
+    act({ _tag: "addLayer", kind: "radial" });
+    expect(registry.get(moduleLayerAtom("lens"))?.id).toBe(GlobalLayerId);
+    expect(registry.get(moduleLayerAtom("light"))?.id).not.toBe(GlobalLayerId);
   });
 });

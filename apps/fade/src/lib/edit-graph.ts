@@ -180,6 +180,10 @@ export const drawnGraph = (graph: Graph): DrawnGraph =>
         const drawn = branches.map(({ steps }) => drawnGraph(steps));
         return { branches: drawn, blend, opacity };
       }
-      const { modules, mask, opacity, spots } = step;
-      return { modules, mask, opacity, ...(spots && { spots }) };
+      const { modules, mask, opacity, range, spots } = step;
+      return {
+        ...{ modules, mask, opacity },
+        ...(range && { range }),
+        ...(spots && { spots }),
+      };
     });

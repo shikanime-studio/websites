@@ -1,4 +1,4 @@
-import type { Mask } from "@shikanime-studio/images";
+import type { ColorRange, Mask } from "@shikanime-studio/images";
 import type { Layer, Split } from "../lib/edit-graph";
 import { Button } from "@astryxdesign/core/Button";
 import { Selector } from "@astryxdesign/core/Selector";
@@ -11,6 +11,7 @@ import { useIsPhone } from "../hooks/useIsPhone";
 import { useEditWords } from "../i18n/edit-words";
 import { useWords } from "../i18n/messages";
 import { brushAtom } from "../lib/brush-atoms";
+import { GlobalLayerId } from "../lib/edits";
 import {
   activeEditsAtom,
   editActionAtom,
@@ -19,6 +20,7 @@ import {
 } from "../lib/edits-atoms";
 import { CollapsibleSection } from "./CollapsibleSection";
 import { toolIcon } from "./icons";
+import { RangeControls } from "./RangeControls";
 import { Slider } from "./Slider";
 
 /** How the step chosen in the graph goes into the photo, whatever it changes. */
@@ -74,8 +76,14 @@ function OpacitySlider({
 
 function LayerControls({ layer }: { layer: Layer }) {
   const dispatch = useAtomSet(editActionAtom);
-  const { id, mask, opacity } = layer;
-  const change = (patch: { opacity?: number; mask?: Mask }) =>
+  const t = useWords();
+  const [isShown, setIsShown] = useAtom(isMaskShownAtom);
+  const { id, mask, opacity, range } = layer;
+  const change = (patch: {
+    opacity?: number;
+    mask?: Mask;
+    range?: ColorRange | null;
+  }) =>
     dispatch({ _tag: "patchLayer", id, patch });
   return (
     <>
@@ -84,6 +92,15 @@ function LayerControls({ layer }: { layer: Layer }) {
         onChange={(value) => change({ opacity: value })}
       />
       <MaskControls mask={mask} onChange={(value) => change({ mask: value })} />
+      {id !== GlobalLayerId && (
+        <RangeControls
+          range={range}
+          onChange={(value) => change({ range: value })}
+        />
+      )}
+      {(mask.kind !== "all" || range) && (
+        <Switch label={t("step.showMask")} value={isShown} onChange={setIsShown} />
+      )}
     </>
   );
 }
@@ -168,7 +185,6 @@ function MaskControls({
   onChange: (mask: Mask) => void;
 }) {
   const t = useWords();
-  const [isShown, setIsShown] = useAtom(isMaskShownAtom);
   if (mask.kind === "all") return null;
   const unit = { min: 0, max: 1, step: 0.01 };
 
@@ -228,7 +244,6 @@ function MaskControls({
         value={mask.inverted}
         onChange={(inverted) => onChange({ ...mask, inverted })}
       />
-      <Switch label={t("step.showMask")} value={isShown} onChange={setIsShown} />
     </>
   );
 }

@@ -13,6 +13,7 @@ import { useWords } from "../i18n/messages";
 import {
   activeEditsAtom,
   editActionAtom,
+  pickModeAtom,
   selectedNodeAtom,
 } from "../lib/edits-atoms";
 import { stepActionAtom } from "../lib/step-atoms";
@@ -25,7 +26,12 @@ interface StepAction {
   readonly run: () => void;
 }
 
-const NewLayers: readonly NewLayerKind[] = ["linear", "radial", "brush"];
+const NewLayers: readonly NewLayerKind[] = [
+  "linear",
+  "radial",
+  "brush",
+  "range",
+];
 
 /** What can be done where the graph is chosen. */
 export function useStepActions(): readonly StepAction[] {
@@ -35,6 +41,7 @@ export function useStepActions(): readonly StepAction[] {
   const node = useAtomValue(selectedNodeAtom);
   const [can, act] = useAtom(stepActionAtom);
   const dispatch = useAtomSet(editActionAtom);
+  const pick = useAtomSet(pickModeAtom);
   const showTool = useAtomSet(shownToolAtom);
 
   return [
@@ -43,6 +50,7 @@ export function useStepActions(): readonly StepAction[] {
       label: t(`graph.${kind}`),
       run: () => {
         dispatch({ _tag: "addLayer", kind, after: node.id });
+        if (kind === "range") pick("replace");
         // Where it goes comes before what it does.
         showTool({ workspace: "color", tool: "step" });
         showTool({ workspace: "effects", tool: "step" });
