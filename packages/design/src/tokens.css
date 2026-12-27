@@ -49,6 +49,7 @@
 
   /* One height for the bars, in every app. */
   --studio-header-height: 48px;
+  --studio-path-height: 40px;
   --studio-tabs-height: 56px;
 
   /* Two speeds: what changes in its place, and what comes in. */

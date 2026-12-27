@@ -18,8 +18,8 @@ import { isSearchingAtom } from "../../lib/workspace/sought-atoms";
 import { AccountMenu } from "../AccountMenu";
 import { AssistantButton } from "../assistant/AssistantButton";
 import { VersionsSheet } from "../edits/VersionsSheet";
+import { FadePath } from "../FadePath";
 import { WorkspaceIcons } from "../icons";
-import { OpenProject } from "../projects/OpenProject";
 import { usePlaceLinks } from "./place-links";
 
 /** The header that every app shares, with the editor's own keys in it. */
@@ -42,7 +42,6 @@ export function ToolBar() {
             }}
           />
         }
-        center={<OpenProject />}
         brand={{
           name: "Fade",
           href: "/",
@@ -52,6 +51,7 @@ export function ToolBar() {
         settings={settings}
         user={<AccountMenu />}
       />
+      <FadePath />
       <VersionsSheet />
     </>
   );
@@ -91,7 +91,6 @@ function ToolBarActions({
           variant="ghost"
         />
       )}
-      {!isWide && <OpenProject isIconOnly />}
       <AssistantButton href={settings} />
       {(isPhone || place === "library" || !hasVersions) && (
         <IconButton

@@ -1,4 +1,3 @@
-import { ToastViewport } from "@astryxdesign/core/Toast";
 import { studioHead } from "@shikanime-studio/app/head";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
@@ -6,6 +5,7 @@ import { createRootRoute, Outlet, useMatchRoute } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
 import { Navbar } from "../components/Navbar";
 import { NotFound } from "../components/NotFound";
+import { TabBar } from "../components/TabBar";
 import { catalogs, wordIn } from "../i18n/messages";
 import { session } from "../lib/auth-client";
 
@@ -36,12 +36,12 @@ function RootComponent() {
   }
   return (
     <StudioRoot catalogs={catalogs} session={session}>
-      <ToastViewport position="bottomEnd" maxVisible={4} />
-      <div className="flex min-h-screen flex-col">
+      <div className="studio-frame">
         <Navbar />
         <main className="grow">
           <Outlet />
         </main>
+        <TabBar />
       </div>
     </StudioRoot>
   );

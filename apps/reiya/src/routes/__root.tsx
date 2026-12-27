@@ -1,6 +1,4 @@
 import type { ReactNode } from "react";
-import { useMediaQuery } from "@astryxdesign/core/hooks";
-import { ToastViewport } from "@astryxdesign/core/Toast";
 import { studioHead } from "@shikanime-studio/app/head";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
 import { StudioFrame } from "@shikanime-studio/design";
@@ -30,18 +28,12 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
-  const isPhone = useMediaQuery("(max-width: 767.98px)");
   return (
     <StudioRoot
       catalogs={catalogs}
       oneTap={{ accountsSite: ACCOUNTS_SITE, app: "reiya" }}
       session={session}
     >
-      {/* On a phone the tabs are at the foot, so messages come from above. */}
-      <ToastViewport
-        maxVisible={4}
-        position={isPhone ? "topEnd" : "bottomEnd"}
-      />
       <StudioFrame header={<Navbar />} tabs={<TabBar />}>
         <Outlet />
       </StudioFrame>

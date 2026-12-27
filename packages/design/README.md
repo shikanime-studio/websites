@@ -17,7 +17,7 @@ the apps.
 | Parts    | `src/parts.css`        | Keys, labels, lights, grids, readouts, header               |
 | Theme    | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`             |
 | Styles   | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app       |
-| React    | `src/components/`      | Header, hero, kicker, page shell, logo                      |
+| React    | `src/components/`      | Header, path, hero, kicker, page shell, logo                |
 | Words    | `src/i18n/`            | The languages, and the words of the shared parts            |
 | Settings | `src/settings/`        | The settings page of every app, and the theme               |
 | Router   | `src/router/`          | How an app moves between its pages without reloading        |
@@ -146,6 +146,12 @@ client-only editor or a server-rendered app.
   `public/apple-touch-icon.png` and the manifest's icons. Astryx's keys grow for
   a finger by themselves (`styles.css`). What sticks to an edge adds
   `env(safe-area-inset-*)`.
+- **A line leads back** from every page below those that the header leads to. The
+  page puts a `StudioPath` before its `PageShell`: the pages above it, each a
+  link, then its own name. It stays under the header while the page moves, and a
+  long one moves sideways and shows its end. A link there goes up, whatever was
+  open before; the browser's own button goes back. No page draws a back link of
+  its own.
 - **There is no footer.** The other apps are in the header. A page that has to
   be found, such as a privacy notice, is linked from the app's first page.
 - **The page** is one column, `--studio-page` wide, on the faint grid. It opens
@@ -222,7 +228,7 @@ import {
   StudioSettingsGroup,
 } from "@shikanime-studio/design/settings";
 
-<StudioSettings>
+<StudioSettings above={[{ href: "/", label: t("nav.home") }]}>
   <StudioSettingsGroup title={t("drive")}>
     <StudioSetting name={t("drive.sync")} hint={t("drive.syncWhy")}>
       <DriveSwitch />
@@ -231,7 +237,7 @@ import {
 </StudioSettings>;
 ```
 
-- An app with nothing of its own gives `StudioSettings` to its route as it is.
+- An app with nothing of its own gives `StudioSettings` only what is `above`.
 - Accounts has it at `/preferences`: its `/settings` is the account.
 - The theme and the language are each one cookie for all of `shikanime.studio`.
   The server writes them on `<html>`, so nothing flashes, and a page that comes

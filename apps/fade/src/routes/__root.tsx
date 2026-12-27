@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { ToastViewport } from "@astryxdesign/core/Toast";
 import { studioHead } from "@shikanime-studio/app/head";
 import { StudioDocument, StudioSurface } from "@shikanime-studio/app/root";
 import { chooseTheme, themeInCookie } from "@shikanime-studio/design/settings";
@@ -8,7 +7,6 @@ import { useEffect } from "react";
 import appCss from "../assets/global.css?url";
 import { Background } from "../components/Background";
 import { MixpanelProvider } from "../components/MixpanelProvider";
-import { useIsPhone } from "../hooks/useIsPhone";
 import { catalogs } from "../i18n/messages";
 import { ACCOUNTS_SITE } from "../lib/config";
 import { takeOldTheme } from "../lib/settings";
@@ -44,14 +42,6 @@ function RootComponent() {
   );
 }
 
-/** At the foot of the window, unless that is where the tools are. */
-function Messages() {
-  const isPhone = useIsPhone();
-  return (
-    <ToastViewport position={isPhone ? "topEnd" : "bottomEnd"} maxVisible={4} />
-  );
-}
-
 /** Not `StudioRoot`: Fade's state is read outside of its pages too. */
 function Surface() {
   useEffect(() => {
@@ -66,7 +56,6 @@ function Surface() {
     >
       <Outlet />
       <Background />
-      <Messages />
     </StudioSurface>
   );
 }

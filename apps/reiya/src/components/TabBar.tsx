@@ -2,7 +2,7 @@ import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { StudioTabBar } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useRouterState } from "@tanstack/react-router";
-import { Compass, Heart, House, UserRound } from "lucide-react";
+import { Compass, Heart, House } from "lucide-react";
 import { useWords } from "../i18n/messages";
 
 /** Reiya's pages on a phone, in place of the header's links. */
@@ -27,7 +27,6 @@ export function TabBar() {
         tab("/", t("nav.home"), House),
         tab("/explore", t("nav.explore"), Compass),
         ...(session ? [tab("/following", t("nav.following"), Heart)] : []),
-        tab("/user", t("nav.you"), UserRound),
       ]}
     />
   );

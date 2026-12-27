@@ -35,8 +35,9 @@ Each project has **edits of its own**. The same photo can be in two of them and
 look another way in each. What you change in one does not change the other. A
 photo starts with the edits that it had where you took it from.
 
-The name of the open project is in the bar at the top. Press it to go to the
-others. A project opens on the photo you left it on.
+The name of the open project is on the line under the header. Press **Projects**
+before it to go to the others. The settings have the same line, which leads back
+to your photos. A project opens on the photo you left it on.
 
 | Key       | What it does            |
 | --------- | ----------------------- |

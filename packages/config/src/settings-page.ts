@@ -6,9 +6,7 @@ const mismatch = /hydrat/i;
 
 /** The key in the header of every app that leads to its settings. */
 export const settingsKey = (page: Page) =>
-  page
-    .getByRole("banner")
-    .getByRole("link", { name: settingsName });
+  page.getByRole("banner").getByRole("link", { name: settingsName });
 
 /**
  * Chooses something that all apps share, such as a language by its own name, on
@@ -94,6 +92,19 @@ export function testSharedSettings(from: string) {
       await expect(html).not.toHaveAttribute("data-theme");
     });
   }
+
+  test("the line under the navbar leads out of the settings", async ({
+    page,
+  }) => {
+    await page.goto(from);
+    await settingsKey(page).click();
+    const way = page.getByRole("navigation", { name: "Where this page is" });
+    await expect(way.locator("[aria-current]")).toHaveText("Settings");
+    await way.getByRole("link").last().click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Settings" }),
+    ).toHaveCount(0);
+  });
 
   test("the settings fit the narrowest phone, in any language", async ({
     page,

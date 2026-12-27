@@ -49,6 +49,10 @@ An app that opens from the home screen of a phone gives `StudioDocument` its
 An app whose state is read outside of its pages too, such as Fade, takes
 `StudioSurface` instead of `StudioRoot`: the same without a state of its own.
 
+Both also hold the place where `useToast` shows its messages: at the foot of the
+window, and on a phone at the top, away from the tabs. An app adds no
+`ToastViewport` of its own.
+
 ## One tap
 
 ```tsx

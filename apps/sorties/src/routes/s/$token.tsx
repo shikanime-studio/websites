@@ -19,6 +19,7 @@ import { LiveLocations } from "../../components/sortie/LiveLocations";
 import { StatusBadge } from "../../components/sortie/StatusBadge";
 import { StatusControls } from "../../components/sortie/StatusControls";
 import { Track } from "../../components/sortie/Track";
+import { SortiePath } from "../../components/SortiePath";
 import { useWords } from "../../i18n/messages";
 import { planAtom } from "../../lib/atoms";
 import { charactersText, isInviteToken } from "../../lib/cast";
@@ -72,69 +73,72 @@ function SharedSortiePage() {
   const isShoot = sortie.kind === "shoot";
 
   return (
-    <PageShell>
-      <Header plan={plan} sortie={sortie} />
-      {isShoot ? <Progress sortie={sortie} /> : null}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
-        <div className="flex flex-col gap-6">
-          {sortie.description ? (
-            <Panel label={t("detail.brief")}>
-              <p className="whitespace-pre-wrap">{sortie.description}</p>
-            </Panel>
-          ) : null}
-          {plan ? <Planner plan={plan} token={token} /> : null}
-          {isShoot ? <Gallery sortie={sortie} /> : null}
-        </div>
-        <div className="flex flex-col gap-6">
-          <Panel label={isShoot ? t("people.cast") : t("people.title")}>
-            {isShoot ? (
-              <CallSheet cast={sortie.cast} joined={sortie.attendees} />
-            ) : (
-              <dl className="studio-readout">
-                <div>
-                  <dt>{t("people.organiser")}</dt>
-                  <dd>{sortie.photographerName}</dd>
-                </div>
-                {sortie.attendees.map((name) => (
-                  <div key={name}>
-                    <dt>{t("people.joined")}</dt>
-                    <dd>{name}</dd>
+    <>
+      <SortiePath current={sortie.title} />
+      <PageShell>
+        <Header plan={plan} sortie={sortie} />
+        {isShoot ? <Progress sortie={sortie} /> : null}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
+          <div className="flex flex-col gap-6">
+            {sortie.description ? (
+              <Panel label={t("detail.brief")}>
+                <p className="whitespace-pre-wrap">{sortie.description}</p>
+              </Panel>
+            ) : null}
+            {plan ? <Planner plan={plan} token={token} /> : null}
+            {isShoot ? <Gallery sortie={sortie} /> : null}
+          </div>
+          <div className="flex flex-col gap-6">
+            <Panel label={isShoot ? t("people.cast") : t("people.title")}>
+              {isShoot ? (
+                <CallSheet cast={sortie.cast} joined={sortie.attendees} />
+              ) : (
+                <dl className="studio-readout">
+                  <div>
+                    <dt>{t("people.organiser")}</dt>
+                    <dd>{sortie.photographerName}</dd>
                   </div>
-                ))}
-              </dl>
-            )}
-            {isStandingKnown ? (
-              <JoinControls
-                invite={invite}
-                isSignedIn={user !== null}
-                standing={standing}
+                  {sortie.attendees.map((name) => (
+                    <div key={name}>
+                      <dt>{t("people.joined")}</dt>
+                      <dd>{name}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {isStandingKnown ? (
+                <JoinControls
+                  invite={invite}
+                  isSignedIn={user !== null}
+                  standing={standing}
+                  token={token}
+                />
+              ) : (
+                <StudioLoading />
+              )}
+            </Panel>
+            {standing === "owner" ? (
+              <CopyLink url={`${SITE}/s/${token}`} />
+            ) : null}
+            {standing === "owner" && !isShoot ? (
+              <StatusControls
+                id={sortie.id}
+                isDated={sortie.shootingDate !== null}
+                kind={sortie.kind}
+                status={sortie.status}
                 token={token}
               />
-            ) : (
-              <StudioLoading />
-            )}
-          </Panel>
-          {standing === "owner" ? (
-            <CopyLink url={`${SITE}/s/${token}`} />
-          ) : null}
-          {standing === "owner" && !isShoot ? (
-            <StatusControls
-              id={sortie.id}
-              isDated={sortie.shootingDate !== null}
-              kind={sortie.kind}
-              status={sortie.status}
+            ) : null}
+            <LiveLocations
+              canShare={standing !== "visitor"}
+              myName={user?.name ?? null}
               token={token}
             />
-          ) : null}
-          <LiveLocations
-            canShare={standing !== "visitor"}
-            myName={user?.name ?? null}
-            token={token}
-          />
+          </div>
         </div>
-      </div>
-      <p className="studio-label">{t("sortie.privateNote")}</p>
-    </PageShell>
+        <p className="studio-label">{t("sortie.privateNote")}</p>
+      </PageShell>
+    </>
   );
 }
 

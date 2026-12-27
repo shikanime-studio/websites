@@ -2,8 +2,10 @@ import type { Catalogs } from "@shikanime-studio/design/i18n";
 import type { ReactNode } from "react";
 import type { StudioSession } from "./auth/studio-session";
 import type { OneTap } from "./one-tap-prompt";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { LinkProvider } from "@astryxdesign/core/Link";
 import { Theme } from "@astryxdesign/core/theme";
+import { ToastViewport } from "@astryxdesign/core/Toast";
 import { RegistryProvider } from "@effect/atom-react";
 import { StudioHead, StudioThemeColor } from "@shikanime-studio/design";
 import { StudioI18n, useLanguage } from "@shikanime-studio/design/i18n";
@@ -27,7 +29,20 @@ export interface StudioSurfaceProps {
   children: ReactNode;
 }
 
-/** The look, the words, the links and the session of an app. */
+/**
+ * What `useToast` says, over the page. On a phone the tabs are at the foot, so
+ * it comes from above. Only the parts inside it find this place.
+ */
+function Messages({ children }: { children: ReactNode }) {
+  const isPhone = useMediaQuery("(max-width: 767.98px)");
+  return (
+    <ToastViewport maxVisible={4} position={isPhone ? "topEnd" : "bottomEnd"}>
+      {children}
+    </ToastViewport>
+  );
+}
+
+/** The look, the words, the links, the messages and the session of an app. */
 export function StudioSurface({
   catalogs,
   session,
@@ -39,8 +54,10 @@ export function StudioSurface({
       <StudioI18n catalogs={catalogs}>
         <LinkProvider component={RouterLink}>
           <SessionContext value={session}>
-            {children}
-            {oneTap && <OneTapPrompt {...oneTap} />}
+            <Messages>
+              {children}
+              {oneTap && <OneTapPrompt {...oneTap} />}
+            </Messages>
           </SessionContext>
         </LinkProvider>
       </StudioI18n>
