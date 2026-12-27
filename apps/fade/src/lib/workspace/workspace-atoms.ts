@@ -1,6 +1,8 @@
 import type { Place, Workspace } from "./workspaces";
+import { crop } from "@shikanime-studio/images";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import { isCroppingAtom, isRetouchingAtom } from "../edits/edits-atoms";
+import { pluginIdsAtom } from "../plugins/plugin-atoms";
 import { retouchActionAtom } from "../retouch/retouch-atoms";
 
 /** What changes the meaning of a finger or a click on the photo. */
@@ -16,7 +18,8 @@ export const frameToolAtom = writable(
     return get(isRetouchingAtom) ? "heal" : null;
   },
   (ctx, tool: FrameTool | null) => {
-    ctx.set(isCroppingAtom, tool === "crop");
+    const canCrop = ctx.get(pluginIdsAtom).includes(crop.id);
+    ctx.set(isCroppingAtom, tool === "crop" && canCrop);
     if (ctx.get(isRetouchingAtom) !== (tool === "heal")) {
       ctx.set(retouchActionAtom, { _tag: "toggle" });
     }
@@ -32,7 +35,8 @@ const currentAtom = keepAlive(make<Workspace | Place | undefined>(undefined));
 export const workspaceAtom = writable(
   (get) => get(currentAtom),
   (ctx, workspace: Workspace | Place | undefined) => {
-    if (workspace !== "frame" && workspace !== "edit") ctx.set(frameToolAtom, null);
+    if (workspace !== "frame" && workspace !== "edit")
+      ctx.set(frameToolAtom, null);
     ctx.set(currentAtom, workspace);
   },
 );

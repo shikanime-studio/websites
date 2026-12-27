@@ -9,6 +9,7 @@ import { MixpanelProvider } from "../components/MixpanelProvider";
 import { useIsPhone } from "../hooks/useIsPhone";
 import { useTheme } from "../hooks/useTheme";
 import { catalogs } from "../i18n/messages";
+import { ACCOUNTS_SITE } from "../lib/config";
 import { session } from "../lib/studio";
 
 const AppName = "Fade";
@@ -56,6 +57,7 @@ function Surface() {
     <StudioSurface
       catalogs={catalogs}
       mode={theme ?? "system"}
+      oneTap={{ accountsSite: ACCOUNTS_SITE, app: "fade" }}
       session={session}
     >
       <Outlet />

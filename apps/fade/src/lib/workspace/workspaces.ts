@@ -1,5 +1,4 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
-import { plugins } from "../plugins/plugins";
 
 /**
  * One kind of work each, in the order of work. A phone shows them one at a
@@ -41,7 +40,10 @@ export function workspaceOf({
   return workspace;
 }
 
-export const modulesOf = (workspace: Workspace): readonly RenderPlugin[] =>
+export const modulesOf = (
+  workspace: Workspace,
+  plugins: readonly RenderPlugin[],
+): readonly RenderPlugin[] =>
   plugins.filter((plugin) => workspaceOf(plugin) === workspace);
 
 /** Whether the steps of the edit are shown, to choose which one is changed. */

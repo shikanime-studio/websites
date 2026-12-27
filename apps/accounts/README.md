@@ -6,6 +6,7 @@ app asks it who someone is and keeps no password of its own.
 **Live:** <https://accounts.shikanime.studio>
 
 - Sign-in with Google.
+- Sign-in with one tap, on a prompt that every app shows over its own page.
 - Settings: name, active sessions, and the apps that use the account.
 - Asks before an app may use an account for the first time.
 - In English, French and Japanese.

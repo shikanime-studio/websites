@@ -6,6 +6,7 @@ import type { Author, PhotoEdits } from "../edits/edits";
 import type { EditsStore } from "../edits/edits-store";
 import type { FileItem } from "../photos/fs";
 import type { Answered, CannotDo } from "./assistant-photos";
+import { crop } from "@shikanime-studio/images";
 import { Effect, Result, Schema } from "effect";
 import { changeEdits } from "../edits/change-edits";
 import { defaultPasteOptions, pasteInto } from "../edits/copied";
@@ -16,6 +17,8 @@ import {
   shownVersion,
   systemStamp,
 } from "../edits/edits";
+import { pluginIdsAtom } from "../plugins/plugin-atoms";
+import { findPlugin } from "../plugins/plugins";
 import { askToExportAtom } from "./assistant-export-atoms";
 import { cannot, editsOf, isEdited, keyOf, photoOf } from "./assistant-photos";
 
@@ -42,8 +45,29 @@ const authorOf = (by: string): Author => ({
   name: by.trim().slice(0, 40) || "Assistant",
 });
 
+function modulesIn(command: DraftCommand): readonly string[] {
+  switch (command._tag) {
+    case "adjust":
+      return [command.module];
+    case "crop":
+      return [crop.id];
+    case "applyModules":
+      return Object.keys(command.modules);
+    default:
+      return [];
+  }
+}
+
+/** One that the user switched off would change nothing that shows. */
+function switchedOff(command: DraftCommand, on: readonly string[]) {
+  const off = modulesIn(command).find(
+    (id) => findPlugin(id) && !on.includes(id),
+  );
+  return off && findPlugin(off)!.label;
+}
+
 /** One at a time, so that an error says which command it is of. */
-const readCommands = (commands: readonly unknown[]) =>
+const readCommands = (registry: AtomRegistry, commands: readonly unknown[]) =>
   Effect.forEach(commands, (command, index) =>
     Schema.decodeUnknownEffect(DraftCommandSchema)(command, {
       onExcessProperty: "error",
@@ -51,6 +75,16 @@ const readCommands = (commands: readonly unknown[]) =>
       Effect.mapError(({ message }) =>
         cannot(`Command ${index + 1} is not valid: ${message}`),
       ),
+      Effect.tap((read) => {
+        const label = switchedOff(read, registry.get(pluginIdsAtom));
+        return label === undefined
+          ? Effect.void
+          : Effect.fail(
+              cannot(
+                `Command ${index + 1} was refused: ${label} is switched off. The user can switch it on in Fade, in Settings under Plugins.`,
+              ),
+            );
+      }),
     ),
   );
 
@@ -73,10 +107,11 @@ const runCommands = (
 
 /** What a photo would be made of after these commands, saving nothing. */
 export const tryCommands = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
   stack: Graph,
   commands: readonly unknown[],
 ) {
-  const read = yield* readCommands(commands);
+  const read = yield* readCommands(registry, commands);
   const edits = { ...createEdits(systemStamp), draft: stack };
   const tried = runCommands(edits, read, undefined, authorOf(""));
   return (yield* Effect.fromResult(tried)).draft;
@@ -130,7 +165,7 @@ export const editingAnswers: EditingAnswers = {
     by,
   ) {
     const { item } = yield* photoOf(registry, photo);
-    const read = yield* readCommands(commands);
+    const read = yield* readCommands(registry, commands);
     const edits = yield* change(registry, item, (before) => {
       const stale = staleness(before, base);
       return stale === null

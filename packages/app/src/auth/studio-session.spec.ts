@@ -73,6 +73,41 @@ describe("the session of an app", () => {
   });
 });
 
+describe("signing in behind the page", () => {
+  const startedWith = (data: unknown) => {
+    const signIn = {
+      social: vi.fn(() => Promise.resolve({ data, error: null })),
+    };
+    const client = { ...clientWith("fine"), signIn };
+    return { client, session: studioSession(client) };
+  };
+
+  it("gives the address of Accounts without going there", async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.webUrl(), async (url) => {
+        const { client, session } = startedWith({ url, redirect: false });
+        expect(await Effect.runPromise(session.quietSignIn)).toBe(url);
+        expect(client.signIn.social).toHaveBeenCalledWith(
+          expect.objectContaining({ disableRedirect: true }),
+        );
+      }),
+    );
+  });
+
+  it("fails when there is no address", async () => {
+    const failures = await Promise.all([
+      Effect.runPromise(Effect.flip(startedWith(null).session.quietSignIn)),
+      Effect.runPromise(
+        Effect.flip(studioSession(clientWith("refused")).quietSignIn),
+      ),
+    ]);
+    expect(failures.map(({ answer }) => answer)).toEqual([
+      null,
+      { message: "No" },
+    ]);
+  });
+});
+
 describe("the way back after signing in", () => {
   it("never leads to another site", () => {
     const parts = fc.constantFrom("/", "\\", "a", ".", ":", "%2f", "@", "?");

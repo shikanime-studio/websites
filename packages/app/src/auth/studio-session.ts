@@ -1,7 +1,7 @@
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import type { AuthError } from "../auth-words";
 import type { StudioUser } from "./session";
-import { Data, Effect } from "effect";
+import { Data, Effect, Schema } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { studioUserOf } from "./session";
 
@@ -19,8 +19,17 @@ export interface StudioSession {
   readonly userAtom: Atom.Atom<AsyncResult<StudioUser | null, unknown>>;
   /** Leaves for the page where they sign in, and comes back to `returnTo`. */
   readonly signIn: (returnTo: string) => Effect.Effect<void, SessionFailure>;
+  /** Asked anew, for what decides where to go. In the browser only. */
+  readonly isSignedIn: () => Promise<boolean>;
+  /**
+   * The address that signs in who Accounts knows, without leaving the page. It
+   * ends on a small page of the app.
+   */
+  readonly quietSignIn: Effect.Effect<string, SessionFailure>;
   readonly signOut: Effect.Effect<void, SessionFailure>;
 }
+
+const Started = Schema.Struct({ url: Schema.String });
 
 /** The part of a Better Auth client that every app uses the same way. */
 export interface AuthClient<
@@ -31,7 +40,8 @@ export interface AuthClient<
     social: (asked: {
       provider: "accounts";
       callbackURL: string;
-    }) => Promise<{ error: AuthError | null }>;
+      disableRedirect?: boolean;
+    }) => Promise<{ data: unknown; error: AuthError | null }>;
   };
   signOut: () => Promise<{ error: AuthError | null }>;
 }
@@ -75,7 +85,6 @@ export function studioSession<
     userAtom: Atom.mapResult(sessionAtom, (data) =>
       data ? studioUserOf(data.user) : null,
     ),
-    /** Asked anew, for what decides where to go. In the browser only. */
     isSignedIn: () =>
       Effect.runPromise(Effect.map(session, (data) => data !== null)),
     signIn: (returnTo: string) =>
@@ -87,6 +96,22 @@ export function studioSession<
           }),
         ),
       ),
+    quietSignIn: ask(() =>
+      client.signIn.social({
+        provider: "accounts",
+        callbackURL: "/api/auth/ok",
+        disableRedirect: true,
+      }),
+    ).pipe(
+      Effect.flatMap(({ data }) => Schema.decodeUnknownEffect(Started)(data)),
+      Effect.mapBoth({
+        onFailure: (error) =>
+          error instanceof SessionFailure
+            ? error
+            : new SessionFailure({ answer: null }),
+        onSuccess: ({ url }) => url,
+      }),
+    ),
     signOut: ask(() => client.signOut()).pipe(
       Effect.andThen(
         Effect.sync(() => {

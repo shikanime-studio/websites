@@ -22,6 +22,7 @@ import {
 import { exportAtom, exportOptionsAtom } from "../../lib/export/export-atoms";
 import { ConnectGoogle } from "../drive/ConnectGoogle";
 import { Slider } from "../Slider";
+import { OffNotice } from "../workspace/OffNotice";
 
 const Formats: Readonly<Record<ExportFormat, string>> = {
   "image/jpeg": "JPEG",
@@ -45,6 +46,7 @@ export function ExportSection() {
 
   return (
     <div className="flex flex-col gap-5">
+      <OffNotice />
       <SegmentedControl
         label={t("export.format")}
         value={type}
@@ -136,7 +138,8 @@ function ExportStatus() {
   if (result.waiting) return null;
   return AsyncResult.match(result, {
     onInitial: () => null,
-    onSuccess: ({ value }) => value && <Text>{t("export.saved", { name: value })}</Text>,
+    onSuccess: ({ value }) =>
+      value && <Text>{t("export.saved", { name: value })}</Text>,
     onFailure: ({ cause }) => <Text>{t(failureOf(cause))}</Text>,
   });
 }

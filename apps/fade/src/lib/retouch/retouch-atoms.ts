@@ -12,7 +12,7 @@ import {
 } from "../edits/edits-atoms";
 import { photoPlaceOf } from "../masks/brush";
 import { selectedDrawingAtom } from "../photos/gallery-atoms";
-import { plugins } from "../plugins/plugins";
+import { pluginsAtom } from "../plugins/plugin-atoms";
 import { defaultSpot, extendStroke, newSpot, patchSpot } from "./retouch";
 
 const noSpots: readonly Spot[] = [];
@@ -45,7 +45,7 @@ export const healStrokeAtom = make((get) => get(strokeAtom));
 
 export const retouchFramingAtom = make((get) => {
   const photo = get(selectedDrawingAtom);
-  return photo && framingOf(get(overlaysAtom), plugins, photo);
+  return photo && framingOf(get(overlaysAtom), get(pluginsAtom), photo);
 });
 
 /** Reads the photo as it is on screen, by place in the whole photo. */
@@ -73,7 +73,11 @@ export type RetouchAction =
   | { readonly _tag: "heal" }
   /** It was the first finger of a pinch. */
   | { readonly _tag: "cancel" }
-  | { readonly _tag: "move"; readonly end: "spot" | "source"; readonly to: Point }
+  | {
+      readonly _tag: "move";
+      readonly end: "spot" | "source";
+      readonly to: Point;
+    }
   | { readonly _tag: "tool"; readonly patch: Partial<SpotTool> }
   | { readonly _tag: "select"; readonly index: number | null }
   | { readonly _tag: "remove"; readonly index: number }
@@ -118,7 +122,10 @@ export const retouchActionAtom = writable(
         const colorAt = readerOf(photo.bitmap, ({ x, y }) =>
           frameUvOf(framing, [x, y]),
         );
-        change([...spots, newSpot(stroke, ctx.get(spotToolAtom), photo, colorAt)]);
+        change([
+          ...spots,
+          newSpot(stroke, ctx.get(spotToolAtom), photo, colorAt),
+        ]);
         ctx.set(chosenSpotAtom, spots.length);
         break;
       }
@@ -132,7 +139,8 @@ export const retouchActionAtom = writable(
       case "tool":
         // The next spot is as this one was left.
         ctx.set(toolAtom, { ...ctx.get(toolAtom), ...action.patch });
-        if (index !== null) change(patchSpot(spots, index, action.patch, photo));
+        if (index !== null)
+          change(patchSpot(spots, index, action.patch, photo));
         break;
       case "select":
         ctx.set(chosenSpotAtom, action.index);

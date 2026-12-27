@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { MessageKey } from "../../i18n/messages";
 import type { FileItem } from "../../lib/photos/fs";
 import type { EditGroup, Workspace } from "../../lib/workspace/workspaces";
+import { crop } from "@shikanime-studio/images";
 import { hasSteps, modulesOf } from "../../lib/workspace/workspaces";
 import { CropSection } from "../crop/CropSection";
 import { DriveSection } from "../drive/DriveSection";
@@ -29,6 +30,8 @@ export interface Tool {
   readonly isForLayer?: boolean;
   /** Whether a wide window has a panel for it, and no need of it here. */
   readonly isForPhone?: boolean;
+  /** The plugin that it is no use without. */
+  readonly plugin?: string;
   /** Whether it is only for who connected a drive. */
   readonly isForDrive?: boolean;
   /** Whether it has something to say of this file. Without it, always. */
@@ -41,13 +44,21 @@ export interface AtHand {
   readonly hasLayer: boolean;
   readonly hasDrive: boolean;
   readonly isPhone: boolean;
+  /** The plugins that are switched on. */
+  readonly plugins: readonly RenderPlugin[];
 }
 
-const modules = (workspace: Workspace): readonly Tool[] =>
-  modulesOf(workspace)
+/** Those of a workspace that are switched on. A crop has a tool of its own. */
+const moduleTools = (
+  workspace: Workspace,
+  plugins: readonly RenderPlugin[],
+): readonly Tool[] =>
+  modulesOf(workspace, plugins)
     .filter(({ kind }) => kind !== "frame")
     .map((plugin) => ({
-      ...{ id: plugin.id, label: plugin, isForLayer: true },
+      ...{ id: plugin.id, label: plugin },
+      // The lens is that of the whole photo, whatever is chosen.
+      isForLayer: plugin.kind !== "lens",
       render: () => <ModuleSection plugin={plugin} />,
     }));
 
@@ -57,7 +68,8 @@ const step: Tool = {
   render: () => <StepSection />,
 };
 
-const ToolsOf: Readonly<Record<Workspace, readonly Tool[]>> = {
+/** The tools of Fade itself, and where those of the modules go. */
+const ToolsOf: Readonly<Record<Workspace, ReadonlyArray<Tool | "modules">>> = {
   library: [
     {
       id: "info",
@@ -85,13 +97,16 @@ const ToolsOf: Readonly<Record<Workspace, readonly Tool[]>> = {
     },
   ],
   frame: [
-    { id: "crop", label: "crop", render: () => <CropSection /> },
-    ...modules("frame").map((tool) => ({ ...tool, isForLayer: false })),
+    {
+      ...{ id: "crop", label: "crop", plugin: crop.id },
+      render: () => <CropSection />,
+    },
+    "modules",
     { id: "heal", label: "retouch.heal", render: () => <RetouchSection /> },
   ],
   color: [
     step,
-    ...modules("color"),
+    "modules",
     {
       id: "presets",
       label: "presets",
@@ -105,27 +120,36 @@ const ToolsOf: Readonly<Record<Workspace, readonly Tool[]>> = {
       render: () => <ScopesPanel className="h-72" />,
     },
   ],
-  effects: [step, ...modules("effects")],
+  effects: [step, "modules"],
   export: [{ id: "export", label: "export", render: () => <ExportSection /> }],
 };
+
+/** Every tool of a workspace, with those of the plugins that are on. */
+export function allToolsOf(
+  workspace: Workspace,
+  plugins: readonly RenderPlugin[],
+): readonly Tool[] {
+  const isOn = (plugin: string) => plugins.some(({ id }) => id === plugin);
+  return ToolsOf[workspace]
+    .flatMap((tool) =>
+      tool === "modules" ? moduleTools(workspace, plugins) : [tool],
+    )
+    .filter(({ plugin }) => plugin === undefined || isOn(plugin));
+}
 
 /** The tools of a workspace that have something to show or change now. */
 export const toolsOf = (
   workspace: Workspace,
   fileItem: FileItem,
-  { hasLayer, hasDrive, isPhone }: AtHand,
+  { hasLayer, hasDrive, isPhone, plugins }: AtHand,
 ): readonly Tool[] =>
-  ToolsOf[workspace].filter(
+  allToolsOf(workspace, plugins).filter(
     ({ isForLayer, isForDrive, isForPhone, isFor }) =>
       (hasLayer || !isForLayer) &&
       (hasDrive || !isForDrive) &&
       (isPhone || !isForPhone) &&
       (isFor?.(fileItem) ?? true),
   );
-
-/** Every tool there is, for the search. */
-export const allToolsOf = (workspace: Workspace): readonly Tool[] =>
-  ToolsOf[workspace];
 
 /** What Edit shows over its groups. In them it would be there twice. */
 export const stepTool = step;
@@ -138,6 +162,19 @@ export const toolsInGroup = (
 ): readonly Tool[] =>
   toolsOf(group, fileItem, atHand).filter((tool) => tool !== step);
 
-/** What a phone shows first: a tool of the workspace, and not where it goes. */
-export const firstToolOf = (workspace: Workspace): Tool =>
-  ToolsOf[workspace][hasSteps(workspace) ? 1 : 0]!;
+/**
+ * What a phone shows: the last tool that was taken, or else the first one that
+ * changes something. Only the steps are left when all others are off.
+ */
+export function phoneToolOf(
+  workspace: Workspace,
+  plugins: readonly RenderPlugin[],
+  taken: string | undefined,
+): Tool {
+  const tools = allToolsOf(workspace, plugins);
+  return (
+    tools.find(({ id }) => id === taken) ??
+    tools[hasSteps(workspace) ? 1 : 0] ??
+    step
+  );
+}

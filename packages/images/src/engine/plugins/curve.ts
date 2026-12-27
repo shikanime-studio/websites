@@ -107,7 +107,8 @@ const bend = (
   return curveAt(heights, std.saturate(1 + whites), x);
 };
 
-type CurveParam = `${(typeof CurveChannels)[number]}${(typeof CurveKnots)[number]}`;
+type CurveParam =
+  `${(typeof CurveChannels)[number]}${(typeof CurveKnots)[number]}`;
 
 const groupOf = (channel: (typeof CurveChannels)[number]) =>
   channel[0]!.toUpperCase() + channel.slice(1);
@@ -133,6 +134,7 @@ export const curve = defineColorPlugin({
   id: "curve",
   label: "Curve",
   icon: "spline",
+  stage: "tone",
   workspace: "color",
   controls: CurveChannels.map((channel) => ({
     ...{ kind: "curve", label: "Tone curve", group: groupOf(channel) },
@@ -146,14 +148,56 @@ export const curve = defineColorPlugin({
   apply: (color, p) => {
     "use gpu";
     const all = d.vec3f(
-      bend(color.x, p.allBlacks, p.allShadows, p.allMidtones, p.allHighlights, p.allWhites),
-      bend(color.y, p.allBlacks, p.allShadows, p.allMidtones, p.allHighlights, p.allWhites),
-      bend(color.z, p.allBlacks, p.allShadows, p.allMidtones, p.allHighlights, p.allWhites),
+      bend(
+        color.x,
+        p.allBlacks,
+        p.allShadows,
+        p.allMidtones,
+        p.allHighlights,
+        p.allWhites,
+      ),
+      bend(
+        color.y,
+        p.allBlacks,
+        p.allShadows,
+        p.allMidtones,
+        p.allHighlights,
+        p.allWhites,
+      ),
+      bend(
+        color.z,
+        p.allBlacks,
+        p.allShadows,
+        p.allMidtones,
+        p.allHighlights,
+        p.allWhites,
+      ),
     );
     return d.vec3f(
-      bend(all.x, p.redBlacks, p.redShadows, p.redMidtones, p.redHighlights, p.redWhites),
-      bend(all.y, p.greenBlacks, p.greenShadows, p.greenMidtones, p.greenHighlights, p.greenWhites),
-      bend(all.z, p.blueBlacks, p.blueShadows, p.blueMidtones, p.blueHighlights, p.blueWhites),
+      bend(
+        all.x,
+        p.redBlacks,
+        p.redShadows,
+        p.redMidtones,
+        p.redHighlights,
+        p.redWhites,
+      ),
+      bend(
+        all.y,
+        p.greenBlacks,
+        p.greenShadows,
+        p.greenMidtones,
+        p.greenHighlights,
+        p.greenWhites,
+      ),
+      bend(
+        all.z,
+        p.blueBlacks,
+        p.blueShadows,
+        p.blueMidtones,
+        p.blueHighlights,
+        p.blueWhites,
+      ),
     );
   },
 });

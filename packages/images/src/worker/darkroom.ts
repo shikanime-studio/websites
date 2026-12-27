@@ -16,14 +16,7 @@ import type {
   OutOfGpuMemory,
   UnreadablePhoto,
 } from "../errors";
-import {
-  Context,
-  Duration,
-  Effect,
-  Exit,
-  Layer,
-  ScopedCache,
-} from "effect";
+import { Context, Duration, Effect, Exit, Layer, ScopedCache } from "effect";
 import { readExif } from "../codec/exif/exif-read";
 import {
   encodePhoto,
@@ -46,6 +39,9 @@ export type DrawError =
   | NotOpen
   | OutOfGpuMemory
   | UnreadablePhoto;
+
+/** The file to make, and the plugins to draw it with, by id. */
+export type DrawnExport = ExportOptions & Pick<RenderOptions, "plugins">;
 
 /** A way to start an engine, with a signal for when its GPU is gone. */
 export class Gpu extends Context.Service<
@@ -93,7 +89,7 @@ export class Darkroom extends Context.Service<
     readonly export: (
       photo: string,
       overlays: Graph,
-      options: ExportOptions,
+      options: DrawnExport,
     ) => Effect.Effect<Blob, DrawError>;
     readonly unload: (photo: string) => Effect.Effect<void>;
   }
@@ -181,9 +177,9 @@ export class Darkroom extends Context.Service<
           const source = sources.get(id);
           if (!source) return yield* new NotOpen({ id });
           const tags = yield* readExif(source);
-          const { longEdge = Infinity } = options;
+          const { longEdge = Infinity, plugins } = options;
           const { bitmap } = yield* render(id, overlays, {
-            longEdge,
+            ...{ longEdge, plugins },
             once: true,
           });
           return yield* encodePhoto(bitmap, options, tags);

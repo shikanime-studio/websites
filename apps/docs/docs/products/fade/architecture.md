@@ -156,6 +156,14 @@ lens, light, color wheels, RGB mixer, curve, color, color mixer, saturation
 curves, color tone, vignette, noise reduction, presence, sharpening, pixel sort,
 grain.
 
+Each of these is a plugin in the page too, which a runner
+([`packages/plugins`](https://github.com/shikanime-studio/websites/tree/main/packages/plugins))
+starts and stops as it is switched on and off in Settings. It adds its module to
+a list, and the panels, the search, the assistant and the drawing go by that
+list. The worker always has all modules. Each drawing names those to use, so
+switching one compiles no shader and needs no message of its own. What the edits
+ask of the others is left out of the drawing, and stays in the edits.
+
 When the graphics card is lost, the next drawing starts a new engine and loads
 the photo again.
 

@@ -19,6 +19,7 @@ them.
 - Several photos chosen by touch, mouse or keys are edited together, and one
   press undoes it on all of them.
 - Color wheels, an RGB mixer, and curves over tones, hues and saturation.
+- Every effect and color tool is a plugin that can be switched off.
 - Every edit is a version. Go back to any of them, or fork from it.
 - Export to JPEG, WebP or PNG, at full size or smaller.
 - After a refresh the same project and photo are open again. When the browser
@@ -52,6 +53,8 @@ Nothing has to be set up, except for signing in.
   edit model, drawing
 - [`packages/images`](../../packages/images/README.md): reading and drawing
   photos
+- [`packages/plugins`](../../packages/plugins/README.md): starting and stopping
+  what Fade is made of
 - [`packages/vfs`](../../packages/vfs/README.md): reading files, wherever they
   are
 - [`packages/fade-mcp`](../../packages/fade-mcp/README.md): the program that

@@ -9,6 +9,8 @@
     "./auth/server": "./src/auth/server.ts",
     "./auth/session": "./src/auth/session.ts",
     "./head": "./src/head.ts",
+    "./one-tap": "./src/one-tap.ts",
+    "./one-tap-prompt": "./src/one-tap-prompt.tsx",
     "./root": "./src/root.tsx",
     "./rpc-client": "./src/rpc-client.ts",
     "./rpc-server": "./src/rpc-server.ts",

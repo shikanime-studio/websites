@@ -1,6 +1,7 @@
 import type { Scope } from "effect";
 import type { TgpuRoot, TgpuTextureView } from "typegpu";
 import type { LensProfile } from "../codec/raf/raf-lens";
+import type { Chosen } from "./chosen-plugins";
 import type { Graph } from "./graph/graph";
 import type { Step } from "./graph/plan";
 import type { Area, View } from "./part";
@@ -12,6 +13,7 @@ import type { ScopeKind, Scopes } from "./scopes/scopes";
 import { Effect } from "effect";
 import tgpu, { common, d, std } from "typegpu";
 import { DrawFailed, messageOf, NoGpu, OutOfGpuMemory } from "../errors";
+import { choosePlugins } from "./chosen-plugins";
 import { inputOf, overlaysOf } from "./graph/graph";
 import { fitSize, planSteps } from "./graph/plan";
 import { clampArea, growArea, partOf, reachOf, scaleSize } from "./part";
@@ -75,6 +77,8 @@ export interface RenderOptions {
   readonly scopes?: readonly ScopeKind[] | undefined;
   /** Show what an overlay covers, by its place in `overlaysOf`. */
   readonly maskOf?: number | undefined;
+  /** Ids of the plugins to draw with. Without it, all that there are. */
+  readonly plugins?: readonly string[] | undefined;
   /** Nothing is drawn at this size again: do not keep textures for it. */
   readonly once?: boolean | undefined;
 }
@@ -191,7 +195,7 @@ function drawOn(canvas: OffscreenCanvas): GPUCanvasContext {
   return context;
 }
 
-function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
+function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
   const root = tgpu.initFromDevice({ device });
   const vertex = common.fullScreenTriangle;
   const format = navigator.gpu.getPreferredCanvasFormat();
@@ -213,7 +217,7 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
   const turn = root.createBuffer(Turn).$usage("uniform");
   const lensBuffer = root.createBuffer(LensSchema).$usage("uniform");
   const start = root.createBuffer(d.vec2u).$usage("uniform");
-  const develop = createDevelopStage(root, plugins);
+  const develop = createDevelopStage(root, installed);
   let blend: ReturnType<typeof createBlendStage> | undefined;
   const countHistogram = createHistogramStage(root);
   let countScopes: ReturnType<typeof createScopesStage> | undefined;
@@ -292,7 +296,7 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
   /** Every step draws into a new texture and gives the old one back. */
   function draw(
     photo: LoadedPhoto,
-    graph: Graph,
+    { graph, plugins }: Chosen,
     { frame, whole, area, scale, drawnPhoto }: Placement,
   ): WorkingTexture {
     const { width, height } = area;
@@ -430,9 +434,12 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
 
   async function render(
     photo: LoadedPhoto,
-    graph: Graph,
-    { longEdge, view, histogram, scopes = [], maskOf, once }: RenderOptions,
+    asked: Graph,
+    options: RenderOptions,
   ): Promise<Frame> {
+    const { longEdge, view, histogram, scopes = [], maskOf, once } = options;
+    const chosen = choosePlugins(asked, installed, options.plugins);
+    const { graph, plugins } = chosen;
     const frame = framingOf(graph, plugins, photo);
     const whole = view
       ? scaleSize(frame.size, view.scale)
@@ -460,9 +467,9 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
       maskOf === undefined ? undefined : overlaysOf(graph)[maskOf];
     // Before the rest: the masks go by the overlays that were drawn last.
     const given = overlayShown?.range
-      ? draw(photo, inputOf(graph, maskOf!), placement)
+      ? draw(photo, { graph: inputOf(graph, maskOf!), plugins }, placement)
       : null;
-    let image = draw(photo, graph, placement);
+    let image = draw(photo, chosen, placement);
     const counting = histogram
       ? countHistogram(image, drawn.width, drawn.height)
       : null;

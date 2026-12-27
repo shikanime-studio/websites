@@ -26,6 +26,13 @@ export const signInPage = "/api/studio/login";
  */
 export const session: StudioSession = {
   userAtom: make(fetchStudioSession),
+  isSignedIn: () =>
+    Effect.runPromise(
+      fetchStudioSession.pipe(
+        Effect.map((user) => user !== null),
+        Effect.orElseSucceed(() => false),
+      ),
+    ),
   signIn: () =>
     Effect.try({
       try: () => {
@@ -33,6 +40,8 @@ export const session: StudioSession = {
       },
       catch: () => new SessionFailure({ answer: null }),
     }),
+  // The open photo stays as it is.
+  quietSignIn: Effect.succeed(`${signInPage}?quietly=true`),
   signOut: Effect.tryPromise({
     try: () => fetch("/api/studio/logout", { method: "POST" }),
     catch: () => new SessionFailure({ answer: null }),

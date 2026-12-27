@@ -8,7 +8,7 @@ import {
   overlaysAtom,
 } from "../edits/edits-atoms";
 import { selectedDrawingAtom } from "../photos/gallery-atoms";
-import { plugins } from "../plugins/plugins";
+import { pluginsAtom } from "../plugins/plugin-atoms";
 import {
   cropOf,
   fitRatio,
@@ -29,13 +29,16 @@ export const cropAtom = make((get) => {
 /** How large the photo is with its edits, at full size. */
 export const editedSizeAtom = make((get) => {
   const photo = get(selectedDrawingAtom);
-  return photo && framingOf(get(overlaysAtom), plugins, photo).size;
+  return photo && framingOf(get(overlaysAtom), get(pluginsAtom), photo).size;
 });
 
 /** How large it would be with all of its sides. */
 const uncutSizeAtom = make((get) => {
   const photo = get(selectedDrawingAtom);
-  return photo && framingOf(withoutCut(get(overlaysAtom)), plugins, photo).size;
+  return (
+    photo &&
+    framingOf(withoutCut(get(overlaysAtom)), get(pluginsAtom), photo).size
+  );
 });
 
 const chosenAspectAtom = keepAlive(make<Aspect>("Free"));

@@ -60,6 +60,32 @@ describe("what is remembered between visits", () => {
     );
   });
 
+  it("keeps what another Fade put there, and loses nothing else to it", async () => {
+    const unread = fc.constantFrom(
+      { theme: "sepia" },
+      { panels: { versions: "maybe" } },
+      { arrangement: { left: ["future"], right: [], bottom: [] } },
+      { notYet: [1, 2] },
+    );
+    await fc.assert(
+      fc.property(settings, unread, fc.boolean(), (chosen, other, isOpen) => {
+        const stored = { ...chosen, ...other };
+        localStorage.setItem("fade-settings", JSON.stringify(stored));
+        const known: Settings = { ...chosen };
+        if ("theme" in other) delete (known as { theme?: unknown }).theme;
+        expect(readSettings()).toEqual(known);
+
+        const id = "sidebarSectionCollapsedInfo";
+        const registry = makeRegistry();
+        registry.set(settingActionAtom, { _tag: "set", id, value: isOpen });
+        expect(JSON.parse(localStorage.getItem("fade-settings")!)).toEqual({
+          ...stored,
+          [id]: isOpen,
+        });
+      }),
+    );
+  });
+
   it("is the defaults when it cannot be read", async () => {
     const text = fc.oneof(fc.string(), fc.json());
     await fc.assert(

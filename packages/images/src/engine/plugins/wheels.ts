@@ -24,7 +24,9 @@ const params = Object.fromEntries(
 /** How far a wheel moves each channel: a hue one way, a level all alike. */
 const pull = (hue: number, amount: number, level: number): d.v3f => {
   "use gpu";
-  return tintOf(hue).mul(amount * 0.8).add(level);
+  return tintOf(hue)
+    .mul(amount * 0.8)
+    .add(level);
 };
 
 /**
@@ -36,6 +38,7 @@ export const wheels = defineColorPlugin({
   id: "wheels",
   label: "Color wheels",
   icon: "loader-pinwheel",
+  stage: "tone",
   hint: "Lift moves the blacks, gain the whites, gamma what is between them, and offset everything.",
   workspace: "color",
   controls: Wheels.map((wheel) => ({

@@ -567,6 +567,9 @@ importers:
       '@shikanime-studio/images':
         specifier: workspace:*
         version: link:../../packages/images
+      '@shikanime-studio/plugins':
+        specifier: workspace:*
+        version: link:../../packages/plugins
       '@shikanime-studio/preview':
         specifier: workspace:*
         version: link:../../packages/preview

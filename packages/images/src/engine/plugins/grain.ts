@@ -51,7 +51,7 @@ export const grainAt = (at: d.v2f, roughness: number): number => {
   const askew = d.vec2f(at.x * 0.8 - at.y * 0.6, at.x * 0.6 + at.y * 0.8);
   const even = (noiseAt(at) + noiseAt(askew.add(71.3))) / 2;
   const clump = noiseAt(askew.mul(0.23).add(19.7)) * 0.5 + 0.5;
-  return even * std.mix(1, clump * 1.5, roughness) / (1 + roughness * 0.5);
+  return (even * std.mix(1, clump * 1.5, roughness)) / (1 + roughness * 0.5);
 };
 
 /** Film shows its grain in the midtones, and none in black or white. */
@@ -94,6 +94,7 @@ export const grain = definePassPlugin({
   id: "grain",
   label: "Grain",
   icon: "grip",
+  stage: "finish",
   params: {
     amount: { label: "Grain", default: 0, min: 0, max: 1, step: 0.01 },
     size: { label: "Grain size", default: 0.25, min: 0, max: 1, step: 0.01 },

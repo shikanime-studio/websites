@@ -88,30 +88,25 @@ const mapLayout = tgpu.bindGroupLayout({
 });
 const pixelIn = { position: d.builtin.position };
 
-export const shrink = tgpu.fragmentFn({ in: pixelIn, out: d.vec4f })(
-  ({ position }) => {
-    "use gpu";
-    const cell = layout.$.settings.cell;
-    const start = std
-      .floor(position.xy)
-      .mul(cell)
-      .add(layout.$.settings.first);
-    const last = d.vec2f(std.textureDimensions(layout.$.source)).sub(1);
-    let sum = d.vec4f(0);
-    for (let y = 0; y < Samples; y++) {
-      for (let x = 0; x < Samples; x++) {
-        const at = start.add(
-          d.vec2f(d.f32(x) + 0.5, d.f32(y) + 0.5).mul(cell / Samples),
-        );
-        const pixel = d.vec2u(std.clamp(at, d.vec2f(0), last));
-        sum = sum.add(
-          statsOf(std.textureLoad(layout.$.source, pixel, 0).xyz),
-        );
-      }
+export const shrink = tgpu.fragmentFn({ in: pixelIn, out: d.vec4f })(({
+  position,
+}) => {
+  "use gpu";
+  const cell = layout.$.settings.cell;
+  const start = std.floor(position.xy).mul(cell).add(layout.$.settings.first);
+  const last = d.vec2f(std.textureDimensions(layout.$.source)).sub(1);
+  let sum = d.vec4f(0);
+  for (let y = 0; y < Samples; y++) {
+    for (let x = 0; x < Samples; x++) {
+      const at = start.add(
+        d.vec2f(d.f32(x) + 0.5, d.f32(y) + 0.5).mul(cell / Samples),
+      );
+      const pixel = d.vec2u(std.clamp(at, d.vec2f(0), last));
+      sum = sum.add(statsOf(std.textureLoad(layout.$.source, pixel, 0).xyz));
     }
-    return sum.div(Samples * Samples);
-  },
-);
+  }
+  return sum.div(Samples * Samples);
+});
 
 /** The average of the map around a cell. */
 const areaAt = (position: d.v2f): d.v4f => {
@@ -128,42 +123,38 @@ const areaAt = (position: d.v2f): d.v4f => {
   return sum.div((2 * Reach + 1) ** 2);
 };
 
-export const describeArea = tgpu.fragmentFn({ in: pixelIn, out: d.vec4f })(
-  ({ position }) => {
-    "use gpu";
-    return coefficientsOf(areaAt(position.xy));
-  },
-);
+export const describeArea = tgpu.fragmentFn({ in: pixelIn, out: d.vec4f })(({
+  position,
+}) => {
+  "use gpu";
+  return coefficientsOf(areaAt(position.xy));
+});
 
-export const smooth = tgpu.fragmentFn({ in: pixelIn, out: d.vec4f })(
-  ({ position }) => {
-    "use gpu";
-    return areaAt(position.xy);
-  },
-);
+export const smooth = tgpu.fragmentFn({ in: pixelIn, out: d.vec4f })(({
+  position,
+}) => {
+  "use gpu";
+  return areaAt(position.xy);
+});
 
-export const finish = tgpu.fragmentFn({ in: pixelIn, out: d.vec4f })(
-  ({ position }) => {
-    "use gpu";
-    const settings = layout.$.settings;
-    const texel = std.textureLoad(
-      layout.$.source,
-      d.vec2u(position.xy),
-      0,
-    );
-    const at = position.xy
-      .sub(settings.first)
-      .div(settings.map.mul(settings.cell));
-    const around = std.textureSampleLevel(
-      mapLayout.$.map,
-      mapLayout.$.linear,
-      at,
-      0,
-    );
-    const color = applyPresence(texel.xyz, around, settings.strength);
-    return d.vec4f(color, texel.w);
-  },
-);
+export const finish = tgpu.fragmentFn({ in: pixelIn, out: d.vec4f })(({
+  position,
+}) => {
+  "use gpu";
+  const settings = layout.$.settings;
+  const texel = std.textureLoad(layout.$.source, d.vec2u(position.xy), 0);
+  const at = position.xy
+    .sub(settings.first)
+    .div(settings.map.mul(settings.cell));
+  const around = std.textureSampleLevel(
+    mapLayout.$.map,
+    mapLayout.$.linear,
+    at,
+    0,
+  );
+  const color = applyPresence(texel.xyz, around, settings.strength);
+  return d.vec4f(color, texel.w);
+});
 
 function createStage(root: TgpuRoot) {
   const targets = { format: WorkingFormat } as const;
@@ -175,7 +166,11 @@ function createStage(root: TgpuRoot) {
   const settings = root.createBuffer(Settings).$usage("uniform");
   const pipelines = {
     shrink: root.createRenderPipeline({ vertex, fragment: shrink, targets }),
-    describe: root.createRenderPipeline({ vertex, fragment: describeArea, targets }),
+    describe: root.createRenderPipeline({
+      vertex,
+      fragment: describeArea,
+      targets,
+    }),
     smooth: root.createRenderPipeline({ vertex, fragment: smooth, targets }),
     finish: root.createRenderPipeline({ vertex, fragment: finish, targets }),
   };
@@ -208,6 +203,7 @@ export const presence = definePassPlugin({
   id: "presence",
   label: "Presence",
   icon: "gem",
+  stage: "detail",
   params: {
     clarity: { label: "Clarity", default: 0, min: -1, max: 1, step: 0.01 },
     dehaze: { label: "Dehaze", default: 0, min: -1, max: 1, step: 0.01 },
