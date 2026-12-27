@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { eq } from "drizzle-orm";
+import { identity } from "../../../../lib/auth";
 import { SITE } from "../../../../lib/config";
 import { createD1Database } from "../../../../lib/db";
-import { getSessionUser } from "../../../../lib/session";
 import { buildIcs, parseInvitees } from "../../../../lib/sortie/sharing";
 import { standingOf } from "../../../../rpc/database";
 import * as schema from "../../../../schema";
@@ -32,10 +32,9 @@ export const Route = createFileRoute("/api/share/$token/calendar")({
         }
         // Anyone with the link gets the date; the addresses of the people who
         // were invited are for those who take part.
-        const viewer = await getSessionUser(request);
+        const viewer = await identity.userOf(request.headers);
         const isMember =
-          viewer !== null &&
-          (await standingOf(db, sortie, viewer.id)) !== null;
+          viewer !== null && (await standingOf(db, sortie, viewer.id)) !== null;
         const url = `${SITE}/s/${sortie.shareToken}`;
         const ics = buildIcs(
           {

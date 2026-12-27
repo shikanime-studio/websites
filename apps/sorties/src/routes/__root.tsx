@@ -11,6 +11,7 @@ import { SiteFooter } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
 import { NotFound } from "../components/NotFound";
 import { catalogs, useWords, wordIn } from "../i18n/messages";
+import { session } from "../lib/auth-client";
 
 export const Route = createRootRoute({
   head: () => {
@@ -45,7 +46,7 @@ export const Route = createRootRoute({
 
 function RootError({ reset }: ErrorComponentProps) {
   return (
-    <StudioRoot catalogs={catalogs}>
+    <StudioRoot catalogs={catalogs} session={session}>
       <RootErrorPanel reset={reset} />
     </StudioRoot>
   );
@@ -74,7 +75,7 @@ function RootErrorPanel({ reset }: { reset: () => void }) {
 
 function RootComponent() {
   return (
-    <StudioRoot catalogs={catalogs}>
+    <StudioRoot catalogs={catalogs} session={session}>
       <div className="flex min-h-dvh flex-col">
         <Navbar />
         <main className="flex grow flex-col">

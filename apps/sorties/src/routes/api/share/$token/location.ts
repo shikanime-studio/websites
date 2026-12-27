@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { identity } from "../../../../lib/auth";
 import { createD1Database } from "../../../../lib/db";
-import { getSessionUser } from "../../../../lib/session";
 import { positionsOf, removePosition } from "../../../../lib/sortie/positions";
 import { standingOf } from "../../../../rpc/database";
 import * as schema from "../../../../schema";
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/api/share/$token/location")({
     handlers: {
       /** Upsert the caller's latest position for this shoot. */
       POST: async ({ request, params }) => {
-        const user = await getSessionUser(request);
+        const user = await identity.userOf(request.headers);
         if (!user) {
           return Response.json({ error: "Unauthorized" }, { status: 401 });
         }
@@ -75,7 +75,7 @@ export const Route = createFileRoute("/api/share/$token/location")({
       },
       /** Stop sharing: remove the caller's position entirely. */
       DELETE: async ({ request, params }) => {
-        const user = await getSessionUser(request);
+        const user = await identity.userOf(request.headers);
         if (!user) {
           return Response.json({ error: "Unauthorized" }, { status: 401 });
         }

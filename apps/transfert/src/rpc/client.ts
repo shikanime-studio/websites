@@ -1,11 +1,11 @@
 import type { ForApi } from "effect/http-api/HttpApiClient";
-import type { SessionUser, TransferRow } from "./contract";
+import type { TransferRow } from "./contract";
 import { Effect } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
 import { TransfertApi } from "./contract";
 
-export type { SessionUser, TransferRow };
+export type { TransferRow };
 
 type RawApi = ForApi<typeof TransfertApi>;
 
@@ -38,8 +38,6 @@ function withClient<A>(
 }
 
 export const client = {
-  getSession: (): Promise<SessionUser | null> =>
-    withClient((rpc) => rpc.getSession()),
   createTransfer: (input: {
     files: Array<{ filename: string; size: number }>;
   }): Promise<{ url: string }> =>

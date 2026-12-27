@@ -1,48 +1,25 @@
-import { LinkProvider } from "@astryxdesign/core/Link";
-import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
+import type { ReactNode } from "react";
 import { ToastViewport } from "@astryxdesign/core/Toast";
-import { StudioHead } from "@shikanime-studio/design";
-import { StudioI18n, useLanguage } from "@shikanime-studio/design/i18n";
-import { RouterLink } from "@shikanime-studio/design/router";
-import { studioTheme } from "@shikanime-studio/design/theme";
-import {
-  ClientOnly,
-  createRootRoute,
-  HeadContent,
-  Outlet,
-  Scripts,
-} from "@tanstack/react-router";
+import { studioHead } from "@shikanime-studio/app/head";
+import { StudioDocument, StudioSurface } from "@shikanime-studio/app/root";
+import { ClientOnly, createRootRoute, Outlet } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
 import { Background } from "../components/Background";
 import { MixpanelProvider } from "../components/MixpanelProvider";
 import { useIsPhone } from "../hooks/useIsPhone";
 import { useTheme } from "../hooks/useTheme";
 import { catalogs } from "../i18n/messages";
+import { session } from "../lib/studio";
 
 const AppName = "Fade";
 
 export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      {
-        charSet: "utf-8",
-      },
-      {
-        title: AppName,
-      },
-    ],
-    links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-      { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
-      // In dev, StyleX serves its rules from here instead of from app.css.
-      ...(import.meta.env.DEV
-        ? [{ rel: "stylesheet", href: "/virtual:stylex.css" }]
-        : []),
-    ],
-  }),
+  head: () =>
+    studioHead({
+      css: appCss,
+      title: AppName,
+      links: [{ rel: "icon", href: "/icon.svg", type: "image/svg+xml" }],
+    }),
   component: RootComponent,
   shellComponent: RootDocument,
 });
@@ -58,10 +35,7 @@ function RootComponent() {
       }}
     >
       <ClientOnly>
-        <StudioI18n catalogs={catalogs}>
-          <AstryxSurface />
-          <Messages />
-        </StudioI18n>
+        <Surface />
       </ClientOnly>
     </MixpanelProvider>
   );
@@ -75,30 +49,22 @@ function Messages() {
   );
 }
 
-function AstryxSurface() {
+/** Not `StudioRoot`: Fade's state is read outside of its pages too. */
+function Surface() {
   const { theme } = useTheme();
-
   return (
-    <AstryxTheme theme={studioTheme} mode={theme ?? "system"}>
-      <LinkProvider component={RouterLink}>
-        <Outlet />
-        <Background />
-      </LinkProvider>
-    </AstryxTheme>
+    <StudioSurface
+      catalogs={catalogs}
+      mode={theme ?? "system"}
+      session={session}
+    >
+      <Outlet />
+      <Background />
+      <Messages />
+    </StudioSurface>
   );
 }
 
-function RootDocument({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang={useLanguage()} data-astryx-theme="studio">
-      <head>
-        <StudioHead name={AppName} />
-        <HeadContent />
-      </head>
-      <body>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  );
+function RootDocument({ children }: { children: ReactNode }) {
+  return <StudioDocument installAs={AppName}>{children}</StudioDocument>;
 }

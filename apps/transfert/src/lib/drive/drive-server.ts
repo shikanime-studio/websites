@@ -1,11 +1,7 @@
-import type { SessionUser } from "../../rpc/contract";
+import type { StudioUser } from "@shikanime-studio/app/auth/session";
 import type { DriveFiles, DriveStore } from "./drive-store";
 import { Denied } from "@shikanime-studio/vfs";
-import {
-  DriveAccess,
-  DriveOwner,
-  PartSize,
-} from "@shikanime-studio/vfs/drive";
+import { DriveAccess, DriveOwner, PartSize } from "@shikanime-studio/vfs/drive";
 import { Context, Effect, Layer, Stream } from "effect";
 import {
   Etag,
@@ -23,7 +19,7 @@ import { makeDriveStore } from "./drive-store";
 /** What one person can keep: 100 GB, as the page counts them. */
 export const DRIVE_QUOTA_BYTES = 100 * 1024 ** 3;
 
-export type DriveUser = Pick<SessionUser, "id" | "email"> & {
+export type DriveUser = Pick<StudioUser, "id" | "email"> & {
   readonly emailVerified: boolean;
 };
 
@@ -75,36 +71,39 @@ const withDrive = <A, E, R>(
     return yield* use(makeDriveStore(files, { id, quota }));
   });
 
-const DriveHandlers = HttpApiBuilder.group(TransfertDriveApi, "drive", (handlers) =>
-  handlers
-    .handle("usage", () => withDrive(({ usage }) => usage))
-    .handle("list", ({ params: { id } }) =>
-      withDrive((drive) => drive.list(id)),
-    )
-    .handle("makeFolder", ({ params: { id }, payload: { name } }) =>
-      withDrive((drive) => drive.makeFolder(id, name)),
-    )
-    .handle("stat", ({ params: { id } }) =>
-      withDrive((drive) => drive.stat(id)),
-    )
-    .handle("remove", ({ params: { id } }) =>
-      withDrive((drive) => drive.remove(id)),
-    )
-    .handle("read", ({ params: { id }, query }) =>
-      withDrive((drive) => drive.read(id, query)),
-    )
-    .handle("begin", ({ payload }) =>
-      withDrive((drive) => drive.begin(payload)),
-    )
-    .handle("fill", ({ params: { id, part }, payload }) =>
-      withDrive((drive) => drive.fill(id, part, payload)),
-    )
-    .handle("finish", ({ params: { id } }) =>
-      withDrive((drive) => drive.finish(id)),
-    )
-    .handle("cancel", ({ params: { id } }) =>
-      withDrive((drive) => drive.cancel(id)),
-    ),
+const DriveHandlers = HttpApiBuilder.group(
+  TransfertDriveApi,
+  "drive",
+  (handlers) =>
+    handlers
+      .handle("usage", () => withDrive(({ usage }) => usage))
+      .handle("list", ({ params: { id } }) =>
+        withDrive((drive) => drive.list(id)),
+      )
+      .handle("makeFolder", ({ params: { id }, payload: { name } }) =>
+        withDrive((drive) => drive.makeFolder(id, name)),
+      )
+      .handle("stat", ({ params: { id } }) =>
+        withDrive((drive) => drive.stat(id)),
+      )
+      .handle("remove", ({ params: { id } }) =>
+        withDrive((drive) => drive.remove(id)),
+      )
+      .handle("read", ({ params: { id }, query }) =>
+        withDrive((drive) => drive.read(id, query)),
+      )
+      .handle("begin", ({ payload }) =>
+        withDrive((drive) => drive.begin(payload)),
+      )
+      .handle("fill", ({ params: { id, part }, payload }) =>
+        withDrive((drive) => drive.fill(id, part, payload)),
+      )
+      .handle("finish", ({ params: { id } }) =>
+        withDrive((drive) => drive.finish(id)),
+      )
+      .handle("cancel", ({ params: { id } }) =>
+        withDrive((drive) => drive.cancel(id)),
+      ),
 );
 
 const LinkHandlers = HttpApiBuilder.group(
@@ -152,7 +151,10 @@ const run = (request: Request, options: DriveServerOptions) =>
   }).pipe(
     // A request that makes no sense is answered so, instead of breaking.
     Effect.catchCause((cause) =>
-      Effect.map(HttpServerError.causeResponse(cause), ([response]) => response),
+      Effect.map(
+        HttpServerError.causeResponse(cause),
+        ([response]) => response,
+      ),
     ),
     Effect.map((response) => HttpServerResponse.toWeb(response)),
     Effect.scoped,
@@ -225,7 +227,7 @@ export async function driveHttp(
   const headers = new Headers({
     "cache-control": "private, no-store",
     "cross-origin-resource-policy": "same-site",
-    "vary": "origin",
+    vary: "origin",
     "x-content-type-options": "nosniff",
   });
   if (isKnown) {

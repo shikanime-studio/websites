@@ -1,15 +1,11 @@
+import type { StudioSession } from "@shikanime-studio/app/auth/client";
+import { SessionFailure } from "@shikanime-studio/app/auth/client";
+import { StudioUserSchema } from "@shikanime-studio/app/auth/session";
 import { Effect, Schema } from "effect";
 import { make } from "effect/reactivity/Atom";
 
 const SessionResponseSchema = Schema.Struct({
-  user: Schema.NullOr(
-    Schema.Struct({
-      id: Schema.String,
-      name: Schema.String,
-      email: Schema.String,
-      image: Schema.NullOr(Schema.String),
-    }),
-  ),
+  user: Schema.NullOr(StudioUserSchema),
 });
 
 const fetchStudioSession = Effect.tryPromise({
@@ -22,12 +18,29 @@ const fetchStudioSession = Effect.tryPromise({
   catch: () => null,
 });
 
-/** The signed-in studio identity, or null when Fade is used anonymously. */
-export const studioSessionAtom = make(fetchStudioSession);
-
-export async function signOutOfStudio(): Promise<void> {
-  await fetch("/api/studio/logout", { method: "POST" });
-  window.location.reload();
-}
-
 export const signInPage = "/api/studio/login";
+
+/**
+ * Fade asks the Accounts Center through its own Worker, and works without an
+ * account too: then there is no one.
+ */
+export const session: StudioSession = {
+  userAtom: make(fetchStudioSession),
+  signIn: () =>
+    Effect.try({
+      try: () => {
+        window.location.assign(signInPage);
+      },
+      catch: () => new SessionFailure({ answer: null }),
+    }),
+  signOut: Effect.tryPromise({
+    try: () => fetch("/api/studio/logout", { method: "POST" }),
+    catch: () => new SessionFailure({ answer: null }),
+  }).pipe(
+    Effect.andThen(
+      Effect.sync(() => {
+        window.location.reload();
+      }),
+    ),
+  ),
+};

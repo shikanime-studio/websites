@@ -1,10 +1,10 @@
 import type { LucideIcon } from "lucide-react";
 import type { MessageKey } from "../i18n/messages";
+import { useSignOut } from "@shikanime-studio/app/auth/client";
 import { StudioMark, studioSite } from "@shikanime-studio/design";
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { CircleUserRound, LogOut, ShieldCheck } from "lucide-react";
 import { useWords } from "../i18n/messages";
-import { signOut } from "../lib/sign-out";
 
 interface NavItem {
   to: "/settings" | "/settings/security";
@@ -30,6 +30,7 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 export function AccountCenterLayout() {
+  const signOut = useSignOut();
   const t = useWords();
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
@@ -92,7 +93,9 @@ export function AccountCenterLayout() {
                           aria-hidden
                           className={active ? "" : "text-secondary"}
                         />
-                        <span className="whitespace-nowrap">{t(item.label)}</span>
+                        <span className="whitespace-nowrap">
+                          {t(item.label)}
+                        </span>
                       </Link>
                     </li>
                   );
@@ -104,7 +107,9 @@ export function AccountCenterLayout() {
                     className="text-secondary hover:text-primary flex items-center gap-3 px-3.5 py-2.5 text-left text-sm font-medium transition-colors lg:w-full"
                   >
                     <LogOut size={18} aria-hidden className="text-secondary" />
-                    <span className="whitespace-nowrap">{t("nav.signOut")}</span>
+                    <span className="whitespace-nowrap">
+                      {t("nav.signOut")}
+                    </span>
                   </button>
                 </li>
               </ul>

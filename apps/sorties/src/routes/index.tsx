@@ -4,31 +4,20 @@ import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import {
-  useAtomRefresh,
-  useAtomSuspense,
-  useAtomValue,
-} from "@effect/atom-react";
+import { useAtomRefresh, useAtomSuspense } from "@effect/atom-react";
+import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { PageShell } from "@shikanime-studio/design";
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
-import { createIsomorphicFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
-import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
+import { isFailure } from "effect/reactivity/AsyncResult";
 import { Suspense } from "react";
 import { Plus } from "../components/icons";
 import { LandingPage } from "../components/LandingPage";
 import { SortieCard } from "../components/sortie/SortieCard";
 import { useTypedText } from "../hooks/useTypedText";
 import { useWords } from "../i18n/messages";
-import { sessionAtom, sortiesAtom } from "../lib/atoms";
-import { getSessionUser } from "../lib/session";
+import { sortiesAtom } from "../lib/atoms";
+import { isSignedIn } from "../lib/signed-in";
 import { SORTIE_STATUSES } from "../lib/sortie/sortie";
-import { getSession } from "../rpc/client";
-
-/** On the server only the request itself says who is asking. */
-const isSignedIn = createIsomorphicFn()
-  .server(async () => (await getSessionUser(getRequest())) !== null)
-  .client(async () => (await getSession()) !== null);
 
 const STATUSES: ReadonlySet<unknown> = new Set(SORTIE_STATUSES);
 
@@ -38,10 +27,7 @@ interface BoardSearch {
 }
 
 export const Route = createFileRoute("/")({
-  validateSearch: (search: {
-    q?: unknown;
-    status?: unknown;
-  }): BoardSearch => ({
+  validateSearch: (search: { q?: unknown; status?: unknown }): BoardSearch => ({
     // An address keeps what was typed, so a number comes back as one.
     ...(typeof search.q === "string" || typeof search.q === "number"
       ? { q: String(search.q) }
@@ -69,10 +55,8 @@ function Loading() {
 function HomePage() {
   const wasSignedIn = Route.useLoaderData();
   // Signing out changes the session without loading the page again.
-  const isSignedInNow = getOrElse(
-    useAtomValue(sessionAtom),
-    () => wasSignedIn,
-  );
+  const user = useStudioUser();
+  const isSignedInNow = user === undefined ? wasSignedIn : user !== null;
   return isSignedInNow ? (
     // The list is read with the cookies of the browser, not on the server.
     <ClientOnly fallback={<Loading />}>
@@ -172,8 +156,7 @@ function Board() {
               label={t("detail.status")}
               onChange={(value) => {
                 narrow({
-                  status:
-                    value === "all" ? undefined : (value as SortieStatus),
+                  status: value === "all" ? undefined : (value as SortieStatus),
                 });
               }}
               options={[

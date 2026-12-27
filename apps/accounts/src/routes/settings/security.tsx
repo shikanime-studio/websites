@@ -11,10 +11,7 @@ import {
   useAtomValue,
 } from "@effect/atom-react";
 import { refusalOf } from "@shikanime-studio/app/auth-words";
-import {
-  formattingTag,
-  useLanguage,
-} from "@shikanime-studio/design/i18n";
+import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Effect } from "effect";
@@ -30,11 +27,10 @@ import { useWords } from "../../i18n/messages";
 import {
   accountsAtom,
   authorizedClientsAtom,
-  sessionAtom,
   sessionsAtom,
 } from "../../lib/atoms";
-import { authClient } from "../../lib/auth-client";
-import { callRpc } from "../../rpc/client";
+import { authClient, session as studio } from "../../lib/auth-client";
+import { run } from "../../rpc/client";
 
 const styles = stylex.create({
   clip: { overflow: "hidden" },
@@ -59,6 +55,8 @@ const SYSTEMS: Array<[RegExp, string]> = [
 ];
 
 export const Route = createFileRoute("/settings/security")({
+  // Theirs alone, and read with the cookies of the browser.
+  ssr: "data-only",
   component: SecuritySettingsPage,
 });
 
@@ -67,7 +65,7 @@ function SecuritySettingsPage() {
   const language = useLanguage();
   const day = (when: Date | string | number) =>
     new Date(when).toLocaleDateString(formattingTag[language]);
-  const session = getOrElse(useAtomValue(sessionAtom), () => null);
+  const session = getOrElse(useAtomValue(studio.sessionAtom), () => null);
   const currentSessionId = session?.session?.id ?? null;
   const refreshSessions = useAtomRefresh(sessionsAtom);
   const toast = useToast();
@@ -94,7 +92,7 @@ function SecuritySettingsPage() {
     setRevoking(clientId);
     const program = Effect.gen(function* () {
       yield* Effect.tryPromise({
-        try: () => callRpc("revokeClientAccess", { clientId }),
+        try: () => run((client) => client("revokeClientAccess", { clientId })),
         catch: () => {
           toast({ body: t("security.removeFailed"), type: "error" });
           return null;
@@ -300,9 +298,7 @@ function SecuritySettingsPage() {
                     <Badge
                       key={item.id}
                       variant="neutral"
-                      label={
-                        describeProvider(item.providerId)
-                      }
+                      label={describeProvider(item.providerId)}
                     />
                   ))
                 )}

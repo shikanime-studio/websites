@@ -1,36 +1,22 @@
-import type { SessionUser, TransferRow } from "./contract";
+import type { StudioUser } from "@shikanime-studio/app/auth/session";
+import type { TransferRow } from "./contract";
 import { env as cloudflareEnv } from "cloudflare:workers";
 import { and, eq, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { HttpServerRequest } from "effect/http";
 import { HttpApiBuilder, HttpApiError } from "effect/http-api";
-import { createAuth } from "../lib/auth";
+import { identity } from "../lib/auth";
 import { createD1Database, inTransfer } from "../lib/db";
 import { liveRows, reserveTransfer } from "../lib/transfer-store";
 import { uploadIntentSchema } from "../lib/transfert";
 import { transfers } from "../schema";
 import { TransfertApi } from "./contract";
 
-type Headers = globalThis.Headers;
+/** The headers of a request, as Effect keeps them. */
+type Asked = Readonly<Record<string, string>>;
 
-async function sessionUser(headers: Headers): Promise<SessionUser | null> {
-  const request = new Request("http://local/", { headers });
-  const db = createD1Database();
-  const auth = createAuth(db);
-  const session = await auth.api.getSession({ headers: request.headers });
-  if (!session?.user) {
-    return null;
-  }
-  return {
-    id: session.user.id,
-    name: session.user.name,
-    email: session.user.email,
-    image: session.user.image ?? null,
-  };
-}
-
-function requireUser(headers: Headers): Promise<SessionUser> {
-  return sessionUser(headers).then((user) => {
+function requireUser(headers: Asked): Promise<StudioUser> {
+  return identity.userOf(new Headers(Object.entries(headers))).then((user) => {
     if (!user) {
       throw new Error("Sign in to send files.");
     }
@@ -42,7 +28,7 @@ const toInternalServerError = () => new HttpApiError.InternalServerError();
 
 const requestHeaders = Effect.map(
   HttpServerRequest.HttpServerRequest,
-  (request) => request.headers as unknown as Headers,
+  (request) => request.headers as Asked,
 );
 
 export const TransfertHandlers = HttpApiBuilder.group(
@@ -50,11 +36,6 @@ export const TransfertHandlers = HttpApiBuilder.group(
   "transfert",
   (handlers) =>
     handlers
-      .handle("getSession", () =>
-        Effect.flatMap(requestHeaders, (headers) =>
-          Effect.promise(() => sessionUser(headers)),
-        ),
-      )
       .handle("createTransfer", ({ payload }) =>
         Effect.flatMap(requestHeaders, (headers) =>
           Effect.tryPromise(async () => {

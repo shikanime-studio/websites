@@ -14,7 +14,7 @@ import { getOrElse } from "effect/reactivity/AsyncResult";
 import { AppWindow, Check } from "lucide-react";
 import { useState } from "react";
 import { useWords } from "../i18n/messages";
-import { sessionAtom } from "../lib/atoms";
+import { session as studio } from "../lib/auth-client";
 import { scopeWords } from "../lib/scopes";
 
 const styles = stylex.create({
@@ -53,7 +53,7 @@ function ConsentPage() {
   const { client_id: clientId, scope } = useSearch({
     from: "/consent",
   });
-  const session = getOrElse(useAtomValue(sessionAtom), () => null);
+  const session = getOrElse(useAtomValue(studio.sessionAtom), () => null);
   const toast = useToast();
 
   const [pending, setPending] = useState(false);
@@ -120,9 +120,7 @@ function ConsentPage() {
             <Heading level={1} type="display-3">
               {t("consent.signInTitle")}
             </Heading>
-            <Text color="secondary">
-              {t("consent.signInBody")}
-            </Text>
+            <Text color="secondary">{t("consent.signInBody")}</Text>
             <Button
               label={t("consent.signIn")}
               variant="primary"
@@ -199,7 +197,12 @@ function ConsentPage() {
           </div>
         </div>
       </Card>
-      <Text size="sm" color="secondary" justify="center" xstyle={styles.footnote}>
+      <Text
+        size="sm"
+        color="secondary"
+        justify="center"
+        xstyle={styles.footnote}
+      >
         {t("consent.footnote")}{" "}
         <Link
           to="/settings/security"

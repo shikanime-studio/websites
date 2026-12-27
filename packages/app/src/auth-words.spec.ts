@@ -3,8 +3,8 @@ import { languages } from "@shikanime-studio/design/i18n/languages";
 import { betterAuth } from "better-auth";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { authWords } from "./auth";
 import { refusalOf } from "./auth-words";
+import { authWords } from "./auth/server";
 
 const site = "https://app.example.test";
 const auth = betterAuth({
@@ -42,9 +42,9 @@ describe("authWords", () => {
       fc.asyncProperty(language, language, async (chosen, asked) => {
         const cookie = languageCookie(chosen, { hostname, protocol });
         const headers = {
-          "cookie": cookie.split(";")[0]!,
+          cookie: cookie.split(";")[0]!,
           "accept-language": asked,
-          "origin": site,
+          origin: site,
         };
         expect(await refusal(headers)).toBe(Wrong[chosen]);
       }),
@@ -53,7 +53,9 @@ describe("authWords", () => {
   });
 
   it("follows the browser until one is chosen, else it is in English", async () => {
-    expect(await refusal({ "accept-language": "ja-JP,en;q=0.5" })).toBe(Wrong.ja);
+    expect(await refusal({ "accept-language": "ja-JP,en;q=0.5" })).toBe(
+      Wrong.ja,
+    );
     expect(await refusal({ "accept-language": "de-DE" })).toBe(Wrong.en);
   });
 });

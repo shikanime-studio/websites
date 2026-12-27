@@ -8,6 +8,7 @@ import appCss from "../assets/global.css?url";
 import { Navbar } from "../components/Navbar";
 import { NotFound } from "../components/NotFound";
 import { catalogs, wordIn } from "../i18n/messages";
+import { session } from "../lib/auth-client";
 
 const APP_NAME = "Transfert";
 
@@ -25,7 +26,7 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   return (
-    <StudioRoot catalogs={catalogs}>
+    <StudioRoot catalogs={catalogs} session={session}>
       <ToastViewport position="bottomEnd" maxVisible={4} />
       <div className="flex min-h-screen flex-col">
         <Navbar />

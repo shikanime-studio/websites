@@ -1,6 +1,6 @@
+import { CurrentUser } from "@shikanime-studio/app/auth/session";
 import { and, eq } from "drizzle-orm";
 import { Effect } from "effect";
-import { createAuth } from "../lib/auth";
 import { createD1Database } from "../lib/db";
 import {
   oauthAccessTokens,
@@ -8,7 +8,7 @@ import {
   oauthConsents,
   oauthRefreshTokens,
 } from "../schema";
-import { group, Unauthorized } from "./contract";
+import { group } from "./contract";
 
 /** D1 may hand JSON columns back as strings; never trust the shape. */
 export function normalizeScopes(value: unknown): string[] {
@@ -27,27 +27,7 @@ export function normalizeScopes(value: unknown): string[] {
     : [];
 }
 
-const sessionUserFor = async (headers: Headers) => {
-  const auth = createAuth(createD1Database());
-  const session = await auth.api.getSession({ headers });
-  return session?.user ?? null;
-};
-
-export const isSignedInFor = async (headers: Headers): Promise<boolean> =>
-  Boolean(await sessionUserFor(headers));
-
-export const requireSessionFor = async (headers: Headers): Promise<boolean> => {
-  if (!(await sessionUserFor(headers))) {
-    throw new Unauthorized({});
-  }
-  return true;
-};
-
-export const listAuthorizedClientsFor = async (headers: Headers) => {
-  const user = await sessionUserFor(headers);
-  if (!user) {
-    throw new Unauthorized({});
-  }
+export const listAuthorizedClientsFor = async (userId: string) => {
   const db = createD1Database();
   const rows = await db
     .select({
@@ -58,7 +38,7 @@ export const listAuthorizedClientsFor = async (headers: Headers) => {
     })
     .from(oauthConsents)
     .innerJoin(oauthClients, eq(oauthClients.clientId, oauthConsents.clientId))
-    .where(eq(oauthConsents.userId, user.id));
+    .where(eq(oauthConsents.userId, userId));
   return rows.map((row) => ({
     clientId: row.clientId,
     name: row.name,
@@ -69,14 +49,9 @@ export const listAuthorizedClientsFor = async (headers: Headers) => {
 
 export const revokeClientAccessFor = async (
   clientId: string,
-  headers: Headers,
+  userId: string,
 ): Promise<void> => {
-  const user = await sessionUserFor(headers);
-  if (!user) {
-    throw new Unauthorized({});
-  }
   const db = createD1Database();
-  const userId = user.id;
   await db
     .delete(oauthAccessTokens)
     .where(
@@ -103,32 +78,13 @@ export const revokeClientAccessFor = async (
     );
 };
 
-const guarded = <A>(run: () => Promise<A>): Effect.Effect<A, Unauthorized> =>
-  Effect.tryPromise({
-    try: run,
-    // Fail closed: any session-read failure is a typed Unauthorized.
-    catch: (error) =>
-      error instanceof Unauthorized ? error : new Unauthorized({}),
-  });
-
 export const handlersLayer = group.toLayer({
-  isSignedIn: (_payload, options) =>
-    Effect.promise(() =>
-      isSignedInFor(new Headers(Object.entries(options.headers))),
+  listAuthorizedClients: () =>
+    Effect.flatMap(CurrentUser, ({ id }) =>
+      Effect.promise(() => listAuthorizedClientsFor(id)),
     ),
-  requireSession: (_payload, options) =>
-    guarded(() =>
-      requireSessionFor(new Headers(Object.entries(options.headers))),
-    ),
-  listAuthorizedClients: (_payload, options) =>
-    guarded(() =>
-      listAuthorizedClientsFor(new Headers(Object.entries(options.headers))),
-    ),
-  revokeClientAccess: (payload, options) =>
-    guarded(() =>
-      revokeClientAccessFor(
-        payload.clientId,
-        new Headers(Object.entries(options.headers)),
-      ),
+  revokeClientAccess: ({ clientId }) =>
+    Effect.flatMap(CurrentUser, ({ id }) =>
+      Effect.promise(() => revokeClientAccessFor(clientId, id)),
     ),
 });

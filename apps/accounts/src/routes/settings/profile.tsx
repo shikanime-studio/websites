@@ -13,8 +13,7 @@ import { getOrElse } from "effect/reactivity/AsyncResult";
 import { ArrowLeft, Mail } from "lucide-react";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
-import { sessionAtom } from "../../lib/atoms";
-import { authClient } from "../../lib/auth-client";
+import { authClient, session as studio } from "../../lib/auth-client";
 import { nameDraftAtom } from "../../lib/draft";
 
 const styles = stylex.create({
@@ -22,14 +21,16 @@ const styles = stylex.create({
 });
 
 export const Route = createFileRoute("/settings/profile")({
+  // Theirs alone, and read with the cookies of the browser.
+  ssr: "data-only",
   component: ProfileSettingsPage,
 });
 
 function ProfileSettingsPage() {
   const t = useWords();
-  const session = getOrElse(useAtomValue(sessionAtom), () => null);
+  const session = getOrElse(useAtomValue(studio.sessionAtom), () => null);
   const userName = session?.user?.name ?? "";
-  const refreshSession = useAtomRefresh(sessionAtom);
+  const refreshSession = useAtomRefresh(studio.sessionAtom);
   const [draft, setDraft] = useAtom(nameDraftAtom);
   // What was just saved, until it has been read back.
   const [sent, setSent] = useState<string | null>(null);
@@ -79,7 +80,9 @@ function ProfileSettingsPage() {
       <Card padding={0} xstyle={styles.clip}>
         <div className="flex items-center gap-4 px-5 py-5">
           <Avatar
-            name={session?.user?.name ?? session?.user?.email ?? t("yourAccount")}
+            name={
+              session?.user?.name ?? session?.user?.email ?? t("yourAccount")
+            }
             src={session?.user?.image ?? ""}
             size="lg"
           />
@@ -148,9 +151,7 @@ function ProfileSettingsPage() {
               <Text weight="medium">{t("profile.email")}</Text>
               <Badge
                 variant={verified ? "info" : "warning"}
-                label={t(
-                  verified ? "profile.verified" : "profile.notVerified",
-                )}
+                label={t(verified ? "profile.verified" : "profile.notVerified")}
               />
             </div>
             <Text size="sm" color="secondary">

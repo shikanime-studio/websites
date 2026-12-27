@@ -1,5 +1,6 @@
 import type { Catalogs } from "@shikanime-studio/design/i18n";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import type { StudioSession } from "./auth/studio-session";
 import { LinkProvider } from "@astryxdesign/core/Link";
 import { Theme } from "@astryxdesign/core/theme";
 import { RegistryProvider } from "@effect/atom-react";
@@ -8,22 +9,43 @@ import { StudioI18n, useLanguage } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { studioTheme } from "@shikanime-studio/design/theme";
 import { HeadContent, Scripts } from "@tanstack/react-router";
+import { SessionContext } from "./auth/use-session";
 
-/** What every page of an app needs around it: state, look, words and links. */
-export function StudioRoot({
-  catalogs,
-  children,
-}: {
+export interface StudioSurfaceProps {
+  /** The app's words. */
   catalogs: Catalogs;
+  /** Who is there, and the ways in and out. */
+  session: StudioSession;
+  mode?: ComponentProps<typeof Theme>["mode"];
   children: ReactNode;
-}) {
+}
+
+/** The look, the words, the links and the session of an app. */
+export function StudioSurface({
+  catalogs,
+  session,
+  mode = "system",
+  children,
+}: StudioSurfaceProps) {
+  return (
+    <Theme mode={mode} theme={studioTheme}>
+      <StudioI18n catalogs={catalogs}>
+        <LinkProvider component={RouterLink}>
+          <SessionContext value={session}>{children}</SessionContext>
+        </LinkProvider>
+      </StudioI18n>
+    </Theme>
+  );
+}
+
+/**
+ * What every page of an app needs around it: `StudioSurface`, with a state of
+ * its own, so that two people never share one on the server.
+ */
+export function StudioRoot(props: StudioSurfaceProps) {
   return (
     <RegistryProvider>
-      <Theme mode="system" theme={studioTheme}>
-        <StudioI18n catalogs={catalogs}>
-          <LinkProvider component={RouterLink}>{children}</LinkProvider>
-        </StudioI18n>
-      </Theme>
+      <StudioSurface {...props} />
     </RegistryProvider>
   );
 }

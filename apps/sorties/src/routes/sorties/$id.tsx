@@ -10,6 +10,7 @@ import {
   useAtomSuspense,
   useAtomValue,
 } from "@effect/atom-react";
+import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { PageShell, StudioKicker } from "@shikanime-studio/design";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { Cause, Effect, Exit } from "effect";
@@ -26,12 +27,7 @@ import { StatusBadge } from "../../components/sortie/StatusBadge";
 import { StatusControls } from "../../components/sortie/StatusControls";
 import { Track } from "../../components/sortie/Track";
 import { useWords } from "../../i18n/messages";
-import {
-  planAtom,
-  sessionAtom,
-  sortieAtom,
-  sortiesAtom,
-} from "../../lib/atoms";
+import { planAtom, sortieAtom, sortiesAtom } from "../../lib/atoms";
 import { charactersText } from "../../lib/cast";
 import { SITE } from "../../lib/config";
 import { formatShootDate, formatTimestamp } from "../../lib/format";
@@ -51,9 +47,9 @@ export const Route = createFileRoute("/sorties/$id")({
 
 function ShootPage() {
   const { id } = Route.useParams();
-  const session = getOrElse(useAtomValue(sessionAtom), () => null);
+  const user = useStudioUser();
   const t = useWords();
-  if (!session) {
+  if (!user) {
     return (
       <PageShell>
         <EmptyState
@@ -234,7 +230,7 @@ function Shoot({ sortie }: { sortie: SortieDetail }) {
           {sortie.isPhotographer ? (
             <StatusControls
               id={sortie.id}
- isDated={sortie.shootingDate !== null}
+              isDated={sortie.shootingDate !== null}
               kind="shoot"
               status={sortie.status}
               token={token}

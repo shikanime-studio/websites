@@ -5,7 +5,7 @@ import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCategoryName } from "../hooks/useCategoryName";
 import { useWords } from "../i18n/messages";
-import { pageData } from "../rpc/page-data";
+import { getCategories } from "../rpc/client";
 
 const styles = stylex.create({
   lead: { maxWidth: "36rem" },
@@ -18,7 +18,7 @@ interface CategoryRow {
 }
 
 export const Route = createFileRoute("/")({
-  loader: () => pageData<Array<CategoryRow>>("getCategories"),
+  loader: getCategories,
   component: HomePage,
 });
 
@@ -38,9 +38,7 @@ function HomePage() {
   return (
     <div>
       <StudioHero>
-        <h1 className="studio-display">
-          {t("home.title")}
-        </h1>
+        <h1 className="studio-display">{t("home.title")}</h1>
         <Text size="lg" textWrap="balance" xstyle={styles.lead}>
           {t("home.lead")}
         </Text>
@@ -111,9 +109,7 @@ function HomePage() {
 
         <section id="for-artists" className="flex scroll-mt-16 flex-col gap-6">
           <StudioKicker>{t("home.circles")}</StudioKicker>
-          <h2 className="studio-title max-w-2xl">
-            {t("home.circlesTitle")}
-          </h2>
+          <h2 className="studio-title max-w-2xl">{t("home.circlesTitle")}</h2>
           <p className="text-secondary max-w-xl text-base">
             {t("home.circlesLead")}
           </p>

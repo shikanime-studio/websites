@@ -23,16 +23,10 @@ import {
   artistsAtom,
   charactersAtom,
   eventsAtom,
+  getCategories,
   merchsAtom,
   showcasesAtom,
 } from "../rpc/client";
-import { pageData } from "../rpc/page-data";
-
-interface CategoryRow {
-  id: number;
-  name: string;
-  icon: string | null;
-}
 
 export const Route = createFileRoute("/explore")({
   validateSearch: (search: {
@@ -51,7 +45,7 @@ export const Route = createFileRoute("/explore")({
   },
   // The categories are the same whatever is searched or opened.
   shouldReload: ({ cause }) => cause !== "stay",
-  loader: () => pageData<Array<CategoryRow>>("getCategories"),
+  loader: getCategories,
   component: ExplorePage,
 });
 

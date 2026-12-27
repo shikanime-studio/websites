@@ -8,8 +8,6 @@ import { Client } from "../rpc/client";
 const KEPT = { timeToLive: "5 minutes" } as const;
 const revalidated = swr({ staleTime: "5 seconds" });
 
-export const sessionAtom = Client.query("getSession", undefined);
-
 export const flagsAtom = Client.query("getFlags", undefined);
 
 export const sortiesAtom = revalidated(

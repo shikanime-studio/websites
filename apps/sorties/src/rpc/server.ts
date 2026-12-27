@@ -1,6 +1,6 @@
 import { answerRpc } from "@shikanime-studio/app/rpc-server";
 import { Layer } from "effect";
-import { createAuth } from "../lib/auth";
+import { createAuth, identity } from "../lib/auth";
 import { GOOGLE_API } from "../lib/config";
 import { createD1Database } from "../lib/db";
 import { googleCalendar } from "../lib/planner/calendar";
@@ -10,7 +10,7 @@ import { handlersLayer } from "./handlers";
 
 /** The access token of a linked account, which better-auth renews when it is old. */
 const tokenOf = async (account: { id: string; userId: string }) => {
-  const auth = createAuth(createD1Database());
+  const auth = createAuth();
   const { accessToken } = await auth.api.getAccessToken({
     body: { accountId: account.id, userId: account.userId },
   });
@@ -20,6 +20,7 @@ const tokenOf = async (account: { id: string; userId: string }) => {
 const services = Layer.mergeAll(
   googleCalendar({ api: GOOGLE_API, tokenOf }),
   Layer.sync(Database, () => createD1Database()),
+  identity.layer,
 );
 
 /** Answers one RPC request, whether it came over the network or from a loader. */

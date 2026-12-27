@@ -5,17 +5,13 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Cause } from "effect";
-import {
-  getOrElse,
-  isFailure,
-  isInitial,
-  isWaiting,
-} from "effect/reactivity/AsyncResult";
+import { getOrElse, isWaiting } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { useWords } from "../i18n/messages";
-import { myProfileAtom, sessionAtom } from "../lib/atoms";
+import { myProfileAtom } from "../lib/atoms";
 import { EMPTY_PROFILE, profileDraftAtom } from "../lib/draft";
 import { Client } from "../rpc/client";
 import { ApiError } from "../rpc/contract";
@@ -30,8 +26,7 @@ const SAMPLE = { handle: "shikanime", location: "Paris", url: "https://…" };
 
 function ProfileEditorPage() {
   const t = useWords();
-  const session = useAtomValue(sessionAtom);
-  const signedIn = !isFailure(session) && !isInitial(session) && session.value;
+  const user = useStudioUser();
   const [saved, setSaved] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -53,12 +48,10 @@ function ProfileEditorPage() {
     mode: "promiseExit",
   });
 
-  if (!signedIn) {
+  if (!user) {
     return (
       <div className="studio-shell py-16 text-center">
-        <p className="text-secondary text-sm">
-          {t("profile.signIn")}
-        </p>
+        <p className="text-secondary text-sm">{t("profile.signIn")}</p>
       </div>
     );
   }
@@ -87,9 +80,7 @@ function ProfileEditorPage() {
     } else {
       const error = Cause.squash(exit.cause);
       setFailure(
-        error instanceof ApiError
-          ? error.message
-          : t("profile.saveFailed"),
+        error instanceof ApiError ? error.message : t("profile.saveFailed"),
       );
     }
   }
@@ -99,9 +90,7 @@ function ProfileEditorPage() {
       <header className="flex flex-col gap-1.5">
         <p className="studio-label">{t("profile.kicker")}</p>
         <h1 className="studio-title">{t("profile.title")}</h1>
-        <p className="text-secondary text-[12.5px]">
-          {t("profile.intro")}
-        </p>
+        <p className="text-secondary text-[12.5px]">{t("profile.intro")}</p>
       </header>
 
       <div className="mt-6 flex flex-col gap-5">

@@ -1,5 +1,5 @@
 /** What a call to Better Auth from a page comes back with when it is refused. */
-interface AuthError {
+export interface AuthError {
   message?: string | undefined;
   /** Only there once `authWords` has put `message` in the reader's language. */
   originalMessage?: unknown;

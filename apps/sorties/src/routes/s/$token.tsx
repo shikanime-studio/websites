@@ -2,6 +2,7 @@ import type { Plan, SharedSortie } from "../../lib/types";
 import { Button } from "@astryxdesign/core/Button";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { useAtomValue } from "@effect/atom-react";
+import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { PageShell, StudioKicker } from "@shikanime-studio/design";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
@@ -15,7 +16,7 @@ import { StatusBadge } from "../../components/sortie/StatusBadge";
 import { StatusControls } from "../../components/sortie/StatusControls";
 import { Track } from "../../components/sortie/Track";
 import { useWords } from "../../i18n/messages";
-import { planAtom, sessionAtom } from "../../lib/atoms";
+import { planAtom } from "../../lib/atoms";
 import { charactersText, isInviteToken } from "../../lib/cast";
 import { SITE } from "../../lib/config";
 import { formatDuration, formatShootDate } from "../../lib/format";
@@ -57,7 +58,7 @@ function SharedSortiePage() {
   const { invite } = Route.useSearch();
   const t = useWords();
   const token = sortie.shareToken;
-  const session = getOrElse(useAtomValue(sessionAtom), () => null);
+  const user = useStudioUser() ?? null;
   const plan = getOrElse(useAtomValue(planAtom(token)), () => null);
   const standing = plan?.viewer ?? "visitor";
   const isShoot = sortie.kind === "shoot";
@@ -96,7 +97,7 @@ function SharedSortiePage() {
             )}
             <JoinControls
               invite={invite}
-              isSignedIn={session !== null}
+              isSignedIn={user !== null}
               standing={standing}
               token={token}
             />
@@ -107,7 +108,7 @@ function SharedSortiePage() {
           {standing === "owner" && !isShoot ? (
             <StatusControls
               id={sortie.id}
- isDated={sortie.shootingDate !== null}
+              isDated={sortie.shootingDate !== null}
               kind={sortie.kind}
               status={sortie.status}
               token={token}
@@ -115,7 +116,7 @@ function SharedSortiePage() {
           ) : null}
           <LiveLocations
             canShare={standing !== "visitor"}
-            myName={session?.name ?? null}
+            myName={user?.name ?? null}
             token={token}
           />
         </div>
@@ -125,13 +126,7 @@ function SharedSortiePage() {
   );
 }
 
-function Header({
-  sortie,
-  plan,
-}: {
-  sortie: SharedSortie;
-  plan: Plan | null;
-}) {
+function Header({ sortie, plan }: { sortie: SharedSortie; plan: Plan | null }) {
   const t = useWords();
   const lang = useLocale();
   const place =

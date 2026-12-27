@@ -56,7 +56,7 @@ flowchart LR
 | Package             | Gives                                                         | Used by                           |
 | ------------------- | ------------------------------------------------------------- | --------------------------------- |
 | `packages/design`   | colors, header, footer, the list of apps, links between pages | every app; Links and Docs in part |
-| `packages/app`      | sign-in, calls to the server, addresses, the root of the page | Accounts, Reiya, Sorties, Transfert |
+| `packages/app`      | sign-in, calls to the server, addresses, the root of the page | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/config`   | how a workspace is built, linted and tested                   | every app but Hikari              |
 | `packages/images`   | reads, edits and draws photos                                 | Fade                              |
 | `packages/preview`  | shows files of any kind                                       | Fade, Transfert                   |

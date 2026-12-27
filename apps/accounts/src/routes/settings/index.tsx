@@ -14,7 +14,7 @@ import {
   SquareArrowOutUpRight,
 } from "lucide-react";
 import { useWords } from "../../i18n/messages";
-import { sessionAtom } from "../../lib/atoms";
+import { session as studio } from "../../lib/auth-client";
 
 const styles = stylex.create({
   clip: { overflow: "hidden" },
@@ -22,6 +22,8 @@ const styles = stylex.create({
 });
 
 export const Route = createFileRoute("/settings/")({
+  // Theirs alone, and read with the cookies of the browser.
+  ssr: "data-only",
   component: AccountsCenterPage,
 });
 
@@ -75,7 +77,7 @@ function Section({
 
 function AccountsCenterPage() {
   const t = useWords();
-  const session = getOrElse(useAtomValue(sessionAtom), () => null);
+  const session = getOrElse(useAtomValue(studio.sessionAtom), () => null);
   const name = session?.user?.name ?? t("yourAccount");
   const email = session?.user?.email ?? "";
 
@@ -127,7 +129,11 @@ function AccountsCenterPage() {
             to="/settings/profile"
           />
           <Divider />
-          <DetailRow label={t("overview.name")} value={name} to="/settings/profile" />
+          <DetailRow
+            label={t("overview.name")}
+            value={name}
+            to="/settings/profile"
+          />
         </Card>
       </Section>
 

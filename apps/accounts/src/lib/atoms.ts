@@ -3,30 +3,6 @@ import { make, setIdleTTL, swr } from "effect/reactivity/Atom";
 import { Client } from "../rpc/client";
 import { authClient } from "./auth-client";
 
-
-export interface SessionUser {
-  name: string;
-  email: string;
-  emailVerified: boolean;
-  image?: string | null | undefined;
-}
-
-export interface SessionData {
-  user?: SessionUser;
-  session?: { id?: string };
-}
-
-/** The auth client resolves cookies in the browser; SSR renders the empty state. */
-export const sessionAtom = make(
-  Effect.tryPromise({
-    try: async (): Promise<SessionData | null> => {
-      const { data, error } = await authClient.getSession();
-      return error ? null : (data ?? null);
-    },
-    catch: () => null,
-  }),
-);
-
 /**
  * Kept for a while after its page is left, so that coming back shows it at
  * once. It is then read again behind what is on the screen.

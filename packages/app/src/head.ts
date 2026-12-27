@@ -12,7 +12,7 @@ export function studioHead(
     /** The address of the app's `global.css`. */
     css: string;
     title: string;
-    description: string;
+    description?: string;
     meta?: Tags;
     links?: Tags;
   },
@@ -22,7 +22,9 @@ export function studioHead(
     meta: [
       { charSet: "utf-8" },
       { title },
-      { name: "description", content: description },
+      ...(description === undefined
+        ? []
+        : [{ name: "description", content: description }]),
       ...meta,
     ],
     links: [

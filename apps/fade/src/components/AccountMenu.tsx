@@ -1,20 +1,5 @@
-import { useAtomValue } from "@effect/atom-react";
-import { StudioUserMenu } from "@shikanime-studio/design";
-import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
-import {
-  signInPage,
-  signOutOfStudio,
-  studioSessionAtom,
-} from "../lib/studio";
+import { SessionMenu } from "@shikanime-studio/app/auth/client";
+import { signInPage } from "../lib/studio";
 
 /** Who is signed in to the studio, in the header of every page. */
-export function AccountMenu() {
-  const session = useAtomValue(studioSessionAtom);
-  return (
-    <StudioUserMenu
-      onSignOut={signOutOfStudio}
-      signIn={signInPage}
-      user={isInitial(session) ? undefined : getOrElse(session, () => null)}
-    />
-  );
-}
+export const AccountMenu = () => <SessionMenu signInPage={signInPage} />;

@@ -1,10 +1,12 @@
 const en = {
   signIn: "Sign in",
   signOut: "Sign out",
+  signOutFailed: "Failed to sign out",
   signInFailed: "Sign-in failed",
   signInFailedBody: "You are not signed in. Please try again.",
   signInCalledOff: "Sign-in called off",
-  signInCalledOffBody: "You are not signed in. You can sign in whenever you like.",
+  signInCalledOffBody:
+    "You are not signed in. You can sign in whenever you like.",
   goBack: "Go back",
   errorCode: "Error code:",
   account: "Your account",
@@ -29,6 +31,7 @@ export const studioWords = {
   fr: {
     signIn: "Se connecter",
     signOut: "Se déconnecter",
+    signOutFailed: "La déconnexion a échoué",
     signInFailed: "La connexion a échoué",
     signInFailedBody: "Rien n'a changé. Vous pouvez réessayer.",
     signInCalledOff: "Connexion annulée",
@@ -51,12 +54,13 @@ export const studioWords = {
   ja: {
     signIn: "ログイン",
     signOut: "ログアウト",
+    signOutFailed: "ログアウトできませんでした",
     signInFailed: "ログインできませんでした",
     signInFailedBody: "ログインしていません。もう一度お試しください。",
     signInCalledOff: "ログインを中止しました",
     signInCalledOffBody: "ログインしていません。いつでもログインできます。",
     goBack: "戻る",
-    errorCode: "エラーコード:",
+    errorCode: "エラーコード：",
     account: "アカウント",
     language: "言語",
     footer: "フッター",

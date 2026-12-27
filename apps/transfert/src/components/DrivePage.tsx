@@ -15,6 +15,7 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { SignInButton } from "@shikanime-studio/app/auth/client";
 import { PageShell, StudioPageHeader } from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { useWindowInAddress } from "@shikanime-studio/design/router";
@@ -39,7 +40,6 @@ import {
 } from "../lib/drive/drive-atoms";
 import { messageOf } from "../lib/drive/drive-message";
 import { LinkReady } from "./LinkReady";
-import { SignInButton } from "./SignInButton";
 
 /** One folder of the drive, found by the ids on the way to it. */
 export function DrivePage({ path }: { path: string }) {
@@ -149,9 +149,7 @@ function FolderView({ folder, path }: { folder: Folder; path: string }) {
           ))}
         </ul>
       ) : null}
-      {files.length > 0 ? (
-        <Files files={files} onRemove={setRemoving} />
-      ) : null}
+      {files.length > 0 ? <Files files={files} onRemove={setRemoving} /> : null}
       {entries.length === 0 ? (
         <EmptyState
           description={t("drive.emptyBody")}
@@ -299,7 +297,11 @@ function Chosen({
             })}
           </span>
           <span className="flex gap-2">
-            <Button label={t("drive.clear")} onClick={onClear} variant="ghost" />
+            <Button
+              label={t("drive.clear")}
+              onClick={onClear}
+              variant="ghost"
+            />
             <Button
               clickAction={async () => {
                 const link = makeLink(files.map(({ id }) => id));
@@ -496,7 +498,8 @@ function Usage() {
         t("drive.usage", {
           used: formatBytes(usage.used, language),
           quota: formatBytes(usage.quota, language),
-        })}
+        })
+      }
       hasValueLabel
       label={t("drive.used")}
       max={usage.quota}

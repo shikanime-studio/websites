@@ -1,12 +1,17 @@
-import { rpcProtocol } from "@shikanime-studio/app/rpc-client";
+import { studioRpc } from "@shikanime-studio/app/rpc-client";
+import { createIsomorphicFn } from "@tanstack/react-start";
 import { swr } from "effect/reactivity/Atom";
-import { Service as AtomRpcService } from "effect/reactivity/AtomRpc";
 import { group } from "./contract";
 
-export const Client = AtomRpcService()("reiya/Rpc", {
-  group,
-  protocol: rpcProtocol(),
-});
+/** Written in the app, so that its server stays out of what browsers load. */
+const send = createIsomorphicFn()
+  .server((): typeof fetch => async (input, init) => {
+    const { handleRpc } = await import("./server");
+    return handleRpc(new Request(input, init));
+  })
+  .client((): typeof fetch => (input, init) => fetch(input, init));
+
+export const { Client, run } = studioRpc("reiya/Rpc", group, send);
 
 /**
  * Kept for a while after its page is left, so that coming back shows it at
@@ -30,5 +35,8 @@ export const charactersAtom = revalidated(
 export const showcasesAtom = revalidated(
   Client.query("getShowcases", undefined, KEPT),
 );
-export const sessionAtom = Client.query("getSessionUser", undefined);
 export const categoriesAtom = Client.query("getCategories", undefined);
+
+/** For loaders. */
+export const getCategories = () =>
+  run((client) => client("getCategories", undefined));

@@ -59,7 +59,8 @@ test("a sign-in that can't start says so, in the chosen language", async ({
     route.fulfill({
       status: 429,
       json: { code: "SLOW_DOWN", message: told, originalMessage: "Too many" },
-    }));
+    }),
+  );
   await page.goto("/", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Language" }).click();
   await page.getByRole("menuitem", { name: "Français" }).click();
@@ -73,8 +74,9 @@ test("a sign-in that can't start says so, in the chosen language", async ({
   // What it says in English gives way to the app's own words.
   await page.unroute("**/api/auth/sign-in/social");
   await page.route("**/api/auth/sign-in/social", (route) =>
-    route.fulfill({ status: 500, json: { message: "Out of order" } }));
+    route.fulfill({ status: 500, json: { message: "Out of order" } }),
+  );
   await signIn.click();
-  await expect(notices.getByText("L'espace compte est injoignable")).toBeVisible();
+  await expect(notices.getByText("La connexion a échoué")).toBeVisible();
   await expect(page.getByText("Out of order")).toHaveCount(0);
 });

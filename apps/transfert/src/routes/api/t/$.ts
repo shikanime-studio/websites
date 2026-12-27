@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 import { eq, sql } from "drizzle-orm";
 import { zipSync } from "fflate";
-import { createAuth } from "../../../lib/auth";
+import { identity } from "../../../lib/auth";
 import { partOf } from "../../../lib/byte-range";
 import { createD1Database, inTransfer } from "../../../lib/db";
 import { downloadHeaders, previewHeaders } from "../../../lib/file-headers";
@@ -44,11 +44,8 @@ export const Route = createFileRoute("/api/t/$")({
       POST: async ({ params, request }) => {
         const splat = params._splat ?? "";
         const db = createD1Database();
-        const auth = createAuth(db);
-        const session = await auth.api.getSession({
-          headers: request.headers,
-        });
-        if (!session?.user) {
+        const user = await identity.userOf(request.headers);
+        if (!user) {
           return new Response("unauthorized", { status: 401 });
         }
         const [row] = await db
@@ -59,7 +56,7 @@ export const Route = createFileRoute("/api/t/$")({
         if (!row || row.expiresAt.getTime() < Date.now()) {
           return new Response("not found", { status: 404 });
         }
-        if (row.userId !== session.user.id) {
+        if (row.userId !== user.id) {
           return new Response("forbidden", { status: 403 });
         }
         const form = await request.formData();

@@ -4,15 +4,17 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./auth": "./src/auth.ts",
     "./auth-words": "./src/auth-words.ts",
+    "./auth/client": "./src/auth/client.ts",
+    "./auth/server": "./src/auth/server.ts",
+    "./auth/session": "./src/auth/session.ts",
     "./head": "./src/head.ts",
     "./root": "./src/root.tsx",
     "./rpc-client": "./src/rpc-client.ts",
     "./rpc-server": "./src/rpc-server.ts",
     "./sign-in-failed": "./src/sign-in-failed.tsx",
-    "./styles.css": "./src/styles.css",
-    "./site": "./src/site.ts"
+    "./site": "./src/site.ts",
+    "./styles.css": "./src/styles.css"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",
