@@ -13,7 +13,6 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
-import { SiteFooter } from "../components/Footer";
 import { Alert, HikariMark } from "../components/icons";
 import { Navbar } from "../components/Navbar";
 import { NotFoundView } from "../components/NotFoundView";
@@ -123,7 +122,6 @@ function RootComponent() {
               <main className="flex grow flex-col">
                 <Outlet />
               </main>
-              <SiteFooter />
             </div>
           </I18nProvider>
         </LinkProvider>

@@ -1,7 +1,6 @@
 import { ToastViewport } from "@astryxdesign/core/Toast";
 import { studioHead } from "@shikanime-studio/app/head";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
-import { StudioFooter } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import {
   createRootRoute,
@@ -58,7 +57,6 @@ function RootComponent() {
         <main className="studio-blueprint flex grow flex-col justify-center">
           <Outlet />
         </main>
-        <StudioFooter current={APP_NAME} />
       </div>
     </StudioRoot>
   );

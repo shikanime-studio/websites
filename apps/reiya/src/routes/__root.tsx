@@ -7,7 +7,6 @@ import { StudioFrame } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { createRootRoute, Outlet } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
-import { Footer } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
 import { NotFound } from "../components/NotFound";
 import { TabBar } from "../components/TabBar";
@@ -43,7 +42,7 @@ function RootComponent() {
         maxVisible={4}
         position={isPhone ? "topEnd" : "bottomEnd"}
       />
-      <StudioFrame footer={<Footer />} header={<Navbar />} tabs={<TabBar />}>
+      <StudioFrame header={<Navbar />} tabs={<TabBar />}>
         <Outlet />
       </StudioFrame>
     </StudioRoot>

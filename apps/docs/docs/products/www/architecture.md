@@ -20,7 +20,7 @@ flowchart LR
   links to them. The scripts mark the section on show, switch light and dark,
   copy the email address, and show the description of the app that is chosen.
 - **One list of apps.** `packages/design/src/apps.ts` feeds this page and the
-  header and footer of the apps. An app without a description here does not pass
+  header of the apps. An app without a description here does not pass
   the type check.
 - **The scroll position is the truth.** The section that crosses the middle of
   the window is the current one, whether it was reached by link or scrolling.

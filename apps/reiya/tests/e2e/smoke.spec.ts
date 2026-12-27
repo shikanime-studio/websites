@@ -14,6 +14,14 @@ test("unknown routes show the not-found view", async ({ page }) => {
   await expect(page.getByText(/not found/i).first()).toBeVisible();
 });
 
+test("the first page leads to the privacy notice", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "How Reiya handles your data" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Privacy notice" }),
+  ).toBeVisible();
+});
+
 test("the header offers one studio sign-in", async ({ page }) => {
   await page.goto("/");
 

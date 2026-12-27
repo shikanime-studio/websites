@@ -37,7 +37,6 @@ html[data-theme] {
   --ifm-navbar-background-color: var(--studio-canvas);
   --ifm-navbar-link-color: var(--studio-muted);
   --ifm-navbar-link-hover-color: var(--studio-ink);
-  --ifm-footer-background-color: var(--studio-canvas);
   --ifm-toc-border-color: var(--studio-hairline);
   --ifm-table-border-color: var(--studio-hairline);
   --ifm-table-stripe-background: transparent;
@@ -105,8 +104,4 @@ h3 {
 
 .markdown pre {
   border: 1px solid var(--studio-hairline);
-}
-
-.footer {
-  border-top: 1px solid var(--studio-hairline);
 }
