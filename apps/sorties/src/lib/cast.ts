@@ -31,6 +31,21 @@ export function normalizeCast(entries: CastEntry[]): CastEntry[] {
   return out;
 }
 
+/** Who is on set: those named, whoever leads, and whoever asked them to. */
+export function castOf(
+  named: readonly CastEntry[],
+  lead: string,
+  asker: string | null,
+): CastEntry[] {
+  const isLed = named.some(({ role }) => role === "photographer");
+  const led: CastEntry[] = isLed
+    ? [...named]
+    : [{ role: "photographer", name: lead }, ...named];
+  return asker === null || led.some(({ name }) => name === asker)
+    ? led
+    : [...led, { role: "cosplayer", name: asker }];
+}
+
 export interface CharacterEntry {
   name: string;
   series: string;

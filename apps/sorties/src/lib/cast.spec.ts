@@ -1,5 +1,8 @@
+import type { CastEntry } from "./cast";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  castOf,
   createInviteToken,
   inviteUrl,
   isInviteToken,
@@ -96,5 +99,34 @@ describe("invitation links", () => {
         now,
       ),
     ).toBe(true);
+  });
+});
+
+describe("castOf", () => {
+  const name = fc.constantFrom("Aiko", "Ren", "Yui");
+  const role = fc.constantFrom("photographer", "cosplayer", "assistant");
+  const named: fc.Arbitrary<CastEntry[]> = fc.array(fc.record({ role, name }));
+
+  it("has someone who leads, and whoever asked them to", async () => {
+    await fc.assert(
+      fc.property(named, name, fc.option(name), (named, lead, asker) => {
+        const cast = castOf(named, lead, asker);
+        expect(cast.some((entry) => entry.role === "photographer")).toBe(true);
+        if (asker !== null) {
+          expect(cast.map((entry) => entry.name)).toContain(asker);
+        }
+      }),
+    );
+  });
+
+  it("keeps those who were named, and adds no one twice", async () => {
+    await fc.assert(
+      fc.property(named, name, fc.option(name), (named, lead, asker) => {
+        const cast = castOf(named, lead, asker);
+        expect(cast.filter((entry) => named.includes(entry))).toEqual(named);
+        // Whoever is complete already stays as they are.
+        expect(castOf(cast, lead, asker)).toEqual(cast);
+      }),
+    );
   });
 });

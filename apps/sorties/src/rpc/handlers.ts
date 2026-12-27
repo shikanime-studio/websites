@@ -8,6 +8,7 @@ import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { z } from "zod";
 import {
+  castOf,
   createInviteToken,
   isInviteToken,
   isInviteUsable,
@@ -187,79 +188,71 @@ async function implGetSortie(user: StudioUser, idRaw: string) {
   };
 }
 
-/** Upserts the series and characters a shoot is photographing. */
+type Database = ReturnType<typeof createD1Database>;
+
+/** The series of this name, which is new when nobody has named it before. */
+async function seriesNamed(
+  db: Database,
+  name: string,
+  now: Date,
+): Promise<number | null> {
+  const find = db
+    .select({ id: schema.series.id })
+    .from(schema.series)
+    .where(eq(schema.series.name, name))
+    .limit(1);
+  const add = db
+    .insert(schema.series)
+    .values({ name, createdAt: now })
+    .onConflictDoNothing()
+    .returning({ id: schema.series.id });
+  return findOrAdd(find, add);
+}
+
+async function characterNamed(
+  db: Database,
+  name: string,
+  seriesId: number | null,
+  now: Date,
+): Promise<number | null> {
+  const { characters } = schema;
+  const isInSeries =
+    seriesId === null
+      ? isNull(characters.seriesId)
+      : eq(characters.seriesId, seriesId);
+  const find = db
+    .select({ id: characters.id })
+    .from(characters)
+    .where(and(eq(characters.name, name), isInSeries))
+    .limit(1);
+  const add = db
+    .insert(characters)
+    .values({ name, seriesId, createdAt: now })
+    .onConflictDoNothing()
+    .returning({ id: characters.id });
+  return findOrAdd(find, add);
+}
+
+type Ids = PromiseLike<ReadonlyArray<{ id: number }>>;
+
+/** Queries run when they are awaited, and may run again. */
+async function findOrAdd(find: Ids, add: Ids): Promise<number | null> {
+  // Adds nothing when someone else was faster: then it is there to be found.
+  const row = (await find)[0] ?? (await add)[0] ?? (await find)[0];
+  return row?.id ?? null;
+}
+
+/** The characters a shoot is photographing, added when they are new. */
 async function resolveCharacters(
-  db: ReturnType<typeof createD1Database>,
+  db: Database,
   entries: CharacterEntry[],
 ): Promise<number[]> {
   const ids: number[] = [];
   const now = new Date();
-  for (const entry of normalizeCharacters(entries)) {
-    let seriesId: number | null = null;
-    if (entry.series.length > 0) {
-      const existing = await db
-        .select({ id: schema.series.id })
-        .from(schema.series)
-        .where(eq(schema.series.name, entry.series))
-        .limit(1);
-      if (existing[0]) {
-        seriesId = existing[0].id;
-      } else {
-        const created = await db
-          .insert(schema.series)
-          .values({ name: entry.series, createdAt: now })
-          .onConflictDoNothing()
-          .returning({ id: schema.series.id });
-        if (created[0]) {
-          seriesId = created[0].id;
-        } else {
-          const raced = await db
-            .select({ id: schema.series.id })
-            .from(schema.series)
-            .where(eq(schema.series.name, entry.series))
-            .limit(1);
-          seriesId = raced[0]?.id ?? null;
-        }
-      }
-    }
-    const match = await db
-      .select({ id: schema.characters.id })
-      .from(schema.characters)
-      .where(
-        and(
-          eq(schema.characters.name, entry.name),
-          seriesId === null
-            ? isNull(schema.characters.seriesId)
-            : eq(schema.characters.seriesId, seriesId),
-        ),
-      )
-      .limit(1);
-    if (match[0]) {
-      ids.push(match[0].id);
-    } else {
-      const created = await db
-        .insert(schema.characters)
-        .values({ name: entry.name, seriesId, createdAt: now })
-        .onConflictDoNothing()
-        .returning({ id: schema.characters.id });
-      if (created[0]) {
-        ids.push(created[0].id);
-        continue;
-      }
-      const raced = await db
-        .select({ id: schema.characters.id })
-        .from(schema.characters)
-        .where(
-          and(
-            eq(schema.characters.name, entry.name),
-            seriesId === null
-              ? isNull(schema.characters.seriesId)
-              : eq(schema.characters.seriesId, seriesId),
-          ),
-        )
-        .limit(1);
-      if (raced[0]) ids.push(raced[0].id);
-    }
+  for (const { name, series } of normalizeCharacters(entries)) {
+    const seriesId = series ? await seriesNamed(db, series, now) : null;
+    const id = await characterNamed(db, name, seriesId, now);
+    if (id !== null) ids.push(id);
   }
   return ids;
 }
@@ -326,87 +319,75 @@ async function listCast(
   }));
 }
 
+/**
+ * A request may name a photographer, but the plan can also start as a
+ * self-managed shoot: the creator holds the lead role until someone accepts an
+ * invite.
+ */
+async function leadOf(
+  db: Database,
+  user: StudioUser,
+  email: string | undefined,
+): Promise<{ id: string; name: string | null }> {
+  if (!email) return user;
+  const [named] = await db
+    .select({ id: schema.users.id, name: schema.users.name })
+    .from(schema.users)
+    .where(eq(schema.users.email, email))
+    .limit(1);
+  if (!named) throw new Error("No account found for this photographer email");
+  return named;
+}
+
+async function insertCharacters(
+  db: Database,
+  sortieId: number,
+  entries: CharacterEntry[],
+): Promise<void> {
+  const ids = await resolveCharacters(db, entries);
+  if (ids.length === 0) return;
+  await db
+    .insert(schema.sortieCharacters)
+    .values(
+      ids.map((characterId, position) => ({ sortieId, characterId, position })),
+    );
+}
+
 async function implCreateSortie(
   user: StudioUser,
   rawInput: CreateSortieInputType,
 ) {
-  const input = createSchema.parse(rawInput);
+  const { photographerEmail, window, invitees, characters, cast, ...input } =
+    createSchema.parse(rawInput);
   const db = createD1Database();
-  // A request may name a photographer, but the plan can also start as a
-  // self-managed shoot: the creator holds the lead role until someone
-  // accepts an invite.
   const isShoot = input.kind === "shoot";
-  const photographerRow =
-    isShoot && input.photographerEmail
-      ? (
-          await db
-            .select({ id: schema.users.id, name: schema.users.name })
-            .from(schema.users)
-            .where(eq(schema.users.email, input.photographerEmail))
-            .limit(1)
-        )[0]
-      : { id: user.id, name: user.name };
-  if (!photographerRow) {
-    throw new Error("No account found for this photographer email");
-  }
+  const lead = await leadOf(db, user, isShoot ? photographerEmail : undefined);
+  // There is nobody to ask when you run it yourself.
+  const isOwn = lead.id === user.id;
   const now = new Date();
-  const inserted = await db
+  const [sortie] = await db
     .insert(schema.sorties)
     .values({
-      kind: input.kind,
-      title: input.title,
-      description: input.description,
-      // There is nobody to ask when you run it yourself.
-      status: photographerRow.id === user.id ? "accepted" : "requested",
-      ...input.window,
-      photographerId: photographerRow.id,
+      ...input,
+      ...window,
+      status: isOwn ? "accepted" : "requested",
+      photographerId: lead.id,
       clientId: user.id,
-      characterName: input.characterName,
-      shootingDate: input.shootingDate ?? null,
-      timezone: input.timezone,
-      locationName: input.locationName,
-      locationQuery: input.locationQuery,
-      locationLat: input.locationLat ?? null,
-      locationLng: input.locationLng ?? null,
       shareToken: createShareToken(),
-      invitees: serializeInvitees(input.invitees),
+      invitees: serializeInvitees(invitees),
       createdAt: now,
       updatedAt: now,
     })
     .returning();
-  const sortie = inserted[0];
-  if (!sortie) {
-    throw new Error("Failed to create sortie");
-  }
+  if (!sortie) throw new Error("Failed to create sortie");
   if (!isShoot) return sortie;
-  const characterIds = await resolveCharacters(db, input.characters);
-  if (characterIds.length > 0) {
-    await db.insert(schema.sortieCharacters).values(
-      characterIds.map((characterId, position) => ({
-        sortieId: sortie.id,
-        characterId,
-        position,
-      })),
-    );
-  }
-  const castEntries: CastEntry[] = [...input.cast];
-  if (!castEntries.some((entry) => entry.role === "photographer")) {
-    castEntries.unshift({
-      role: "photographer",
-      name: photographerRow.name ?? "",
-    });
-  }
-  if (
-    photographerRow.id !== user.id &&
-    !castEntries.some((entry) => entry.name === user.name)
-  ) {
-    // The person who filed the request is on set too.
-    castEntries.push({ role: "cosplayer", name: user.name });
-  }
-  await insertCast(db, sortie.id, castEntries, now);
-  if (photographerRow.id === user.id) return sortie;
+
+  await insertCharacters(db, sortie.id, characters);
+  const onSet = castOf(cast, lead.name ?? "", isOwn ? null : user.name);
+  await insertCast(db, sortie.id, onSet, now);
+  if (isOwn) return sortie;
   await db.insert(schema.notifications).values({
-    userId: photographerRow.id,
+    userId: lead.id,
     type: "sortie_requested",
     title: "New sortie request",
     message: `${user.name} requested: ${input.title}`,
@@ -645,6 +626,17 @@ async function implSaveMyProfile(user: StudioUser, rawInput: unknown) {
   return { slug: data.slug };
 }
 
+/** What someone who never saved a profile starts from. */
+const NO_PROFILE = {
+  slug: "",
+  headline: "",
+  bio: "",
+  location: "",
+  instagram: "",
+  links: "[]",
+  acceptRequests: true,
+};
+
 async function implGetMyProfile(user: StudioUser) {
   const db = createD1Database();
   const rows = await db
@@ -652,18 +644,16 @@ async function implGetMyProfile(user: StudioUser) {
     .from(schema.photographerProfiles)
     .where(eq(schema.photographerProfiles.userId, user.id))
     .limit(1);
-  const row = rows[0];
+  const { slug, headline, bio, location, instagram, links, acceptRequests } =
+    rows[0] ?? NO_PROFILE;
   return {
-    slug: row?.slug ?? "",
-    headline: row?.headline ?? "",
-    bio: row?.bio ?? "",
-    location: row?.location ?? "",
-    instagram: row?.instagram ?? "",
-    links: JSON.parse(row?.links || "[]") as Array<{
-      label: string;
-      url: string;
-    }>,
-    acceptRequests: row?.acceptRequests ?? true,
+    slug,
+    headline,
+    bio,
+    location,
+    instagram,
+    acceptRequests,
+    links: JSON.parse(links || "[]") as Array<{ label: string; url: string }>,
     name: user.name,
   };
 }
