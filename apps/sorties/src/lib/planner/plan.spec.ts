@@ -1,6 +1,6 @@
 // @vitest-environment node
-import type { LinkedAccount } from "../lib/planner/calendar";
-import type { Interval } from "../lib/planner/planner";
+import type { LinkedAccount } from "./calendar";
+import type { Interval } from "./planner";
 import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
@@ -8,11 +8,10 @@ import { Effect, Exit, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { Calendar, CalendarUnavailable } from "../lib/planner/calendar";
-import { instantAt } from "../lib/planner/zone";
-import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../lib/scopes";
-import * as schema from "../schema";
-import { Database } from "./database";
+import * as schema from "../../schema";
+import { Database } from "../database";
+import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../scopes";
+import { Calendar, CalendarUnavailable } from "./calendar";
 import {
   chooseDate,
   FRESH_MS,
@@ -21,6 +20,7 @@ import {
   refreshPlan,
   setWindow,
 } from "./plan";
+import { instantAt } from "./zone";
 
 const migrations = readdirSync("migrations")
   .filter((name) => name.endsWith(".sql"))
@@ -223,10 +223,7 @@ describe("reading the calendars", () => {
   it("ends up with what the calendar said last, whatever it said before", async () => {
     const calendar = fc.uniqueArray(
       fc
-        .tuple(
-          fc.integer({ min: 0, max: 60 }),
-          fc.integer({ min: 1, max: 5 }),
-        )
+        .tuple(fc.integer({ min: 0, max: 60 }), fc.integer({ min: 1, max: 5 }))
         .map(([hour, length]) => ({
           startsAt: at("2026-06-02T00:00") + hour * 3_600_000,
           endsAt: at("2026-06-02T00:00") + (hour + length) * 3_600_000,
@@ -308,7 +305,11 @@ describe("choosing the date", () => {
       [startsAt, startsAt + 1],
     ] as const) {
       const exit = await run(
-        chooseDate("owner", { token: TOKEN, startsAt: when, writeEvent: false }),
+        chooseDate("owner", {
+          token: TOKEN,
+          startsAt: when,
+          writeEvent: false,
+        }),
         now,
       );
       expect(Exit.isFailure(exit)).toBe(true);

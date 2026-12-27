@@ -35,7 +35,7 @@ export const Route = createRootRoute({
       ],
       links: [
         { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
-        { rel: "manifest", href: "/manifest.json" },
+        { rel: "manifest", href: "/site.webmanifest" },
         { rel: "apple-touch-icon", href: "/icon-192.svg" },
       ],
     });

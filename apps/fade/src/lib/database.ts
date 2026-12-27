@@ -1,4 +1,3 @@
-/* eslint-disable unicorn/throw-new-error -- this declares a class, nothing is thrown */
 import { Effect, Schema } from "effect";
 
 /**

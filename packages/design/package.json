@@ -17,6 +17,7 @@
     "./mark": "./src/mark.ts",
     "./palette": "./src/theme/palette.ts",
     "./parts.css": "./src/parts.css",
+    "./ports": "./src/ports.ts",
     "./router": "./src/router/index.ts",
     "./styles.css": "./src/styles.css",
     "./tokens.css": "./src/tokens.css",
@@ -27,7 +28,8 @@
     "check": "tsc -p tsconfig.json --noEmit && astryx theme build src/theme/studio.ts --icons-specifier @astryxdesign/theme-neutral/built --check",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@astryxdesign/core": "catalog:",

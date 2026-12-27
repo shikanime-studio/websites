@@ -21,7 +21,6 @@ export const studioUserOf = ({
 }): StudioUser => ({ id, name, email, image });
 
 /** Only who is signed in may ask for this. */
-// eslint-disable-next-line unicorn/throw-new-error -- TaggedError factory returns the class to extend
 export class NotSignedIn extends Schema.TaggedError<NotSignedIn>()(
   "NotSignedIn",
   {},

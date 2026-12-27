@@ -16,6 +16,28 @@ const ignored = [
   "test-results/**",
 ];
 
+const nameOf = (
+  files: string[],
+  cases: Record<string, true>,
+): TypedFlatConfigItem => ({
+  files,
+  rules: { "unicorn/filename-case": ["error", { cases }] },
+});
+
+/** How files are called, by the folder they are in. See `AGENTS.md`. */
+const named: TypedFlatConfigItem[] = [
+  nameOf(["src/{lib,rpc,i18n,workers,data,scripts}/**/*.ts"], {
+    kebabCase: true,
+  }),
+  // A file with several small parts, or none, is not called after one.
+  nameOf(["src/components/**/*.{ts,tsx,astro}", "src/layouts/**/*"], {
+    kebabCase: true,
+    pascalCase: true,
+  }),
+  nameOf(["src/hooks/**/*.{ts,tsx}"], { camelCase: true }),
+  nameOf(["scripts/**/*", "tests/**/*.ts"], { kebabCase: true }),
+];
+
 const common: TypedFlatConfigItem[] = [
   { ignores: ignored },
   {
@@ -35,8 +57,14 @@ const common: TypedFlatConfigItem[] = [
     // Hex casing is style, not correctness, and the rule's configured value
     // differs between the local and CI configs. Pick "off" so both agree.
     files: ["**/*.ts", "**/*.tsx"],
-    rules: { "unicorn/number-literal-case": "off" },
+    rules: {
+      "unicorn/number-literal-case": "off",
+      // Its fix breaks the errors of Effect: it turns `extends
+      // Schema.TaggedError` into `extends new Schema.TaggedError`.
+      "unicorn/throw-new-error": "off",
+    },
   },
+  ...named,
 ];
 
 /** The options of a workspace whose components are written in React. */

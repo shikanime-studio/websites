@@ -25,7 +25,7 @@ const { secret } = JSON.parse(readFileSync(out, "utf8"));
 rmSync(folder, { recursive: true });
 
 run("pnpm", ["--dir", "../transfert", "db:migrate:local"]);
-const server = spawn("pnpm", ["dev", "--port", "5173", "--strictPort"], {
+const server = spawn("pnpm", ["dev"], {
   cwd: "../transfert",
   stdio: "inherit",
   env: {

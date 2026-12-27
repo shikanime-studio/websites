@@ -1,13 +1,8 @@
-/** The port each app's development server takes, unless it is told another. */
-const developmentPorts = {
-  accounts: 3101,
-  fade: 3000,
-  reiya: 3103,
-  sorties: 5173,
-  transfert: 5173,
-};
+import type { AppName } from "@shikanime-studio/design/ports";
+import { developmentSite } from "@shikanime-studio/design/ports";
 
-export type SiteName = keyof typeof developmentPorts;
+/** The apps that find each other: those that people sign in to. */
+export type SiteName = Exclude<AppName, "docs" | "links" | "www">;
 
 /**
  * Where an app lives. Workers builds do not inject Vite variables, so the
@@ -20,8 +15,6 @@ export function siteOf(
 ): string {
   return (
     override ??
-    (isDevelopment
-      ? `http://localhost:${String(developmentPorts[name])}`
-      : `https://${name}.shikanime.studio`)
+    (isDevelopment ? developmentSite(name) : `https://${name}.shikanime.studio`)
   );
 }

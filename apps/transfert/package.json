@@ -6,10 +6,9 @@
   "scripts": {
     "build": "vite build",
     "check": "tsc --noEmit",
-    "check:fix": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "wrangler d1 migrations apply transfert",
     "db:migrate:local": "wrangler d1 migrations apply transfert --local",
+    "db:migrate:remote": "wrangler d1 migrations apply transfert --remote",
     "db:studio": "drizzle-kit studio",
     "deploy": "wrangler deploy",
     "dev": "vite dev",
@@ -19,8 +18,9 @@
     "start": "vite dev",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:watch": "vitest",
     "types": "wrangler types src/worker-configuration.d.ts",
-    "upload": "wrangler versions upload"
+    "upload": "pnpm run build && wrangler versions upload"
   },
   "dependencies": {
     "@astryxdesign/core": "catalog:",
@@ -34,7 +34,6 @@
     "@tanstack/react-start": "catalog:runtime",
     "@tanstack/router-plugin": "catalog:build",
     "better-auth": "catalog:runtime",
-    "drizzle-kit": "catalog:script",
     "drizzle-orm": "catalog:runtime",
     "effect": "catalog:",
     "fflate": "catalog:",
@@ -50,9 +49,9 @@
     "@types/node": "catalog:types",
     "@types/react": "catalog:types",
     "@types/react-dom": "catalog:types",
+    "drizzle-kit": "catalog:script",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
-    "playwright": "catalog:test",
     "typescript": "catalog:types",
     "vite": "catalog:build",
     "vitest": "catalog:test",

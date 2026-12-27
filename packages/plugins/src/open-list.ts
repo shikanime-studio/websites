@@ -1,4 +1,3 @@
-/* eslint-disable unicorn/throw-new-error -- these declare classes, nothing is thrown */
 import type { Scope } from "effect";
 import { Effect, Schema, Stream, SubscriptionRef } from "effect";
 import { CurrentPlugin } from "./plugin";

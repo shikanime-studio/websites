@@ -1,3 +1,4 @@
+import type { AppName } from "@shikanime-studio/design/ports";
 import type { AstroUserConfig } from "astro";
 import cloudflare from "@astrojs/cloudflare";
 import sitemap from "@astrojs/sitemap";
@@ -5,10 +6,11 @@ import {
   defaultLanguage,
   languages,
 } from "@shikanime-studio/design/i18n/languages";
+import { developmentPorts } from "@shikanime-studio/design/ports";
 import tailwindcss from "@tailwindcss/vite";
 
 /** How a site made of Astro pages is built for Cloudflare. */
-export function studioSite(site: string): AstroUserConfig {
+export function studioSite(name: AppName, site: string): AstroUserConfig {
   return {
     integrations: [
       sitemap({
@@ -26,6 +28,7 @@ export function studioSite(site: string): AstroUserConfig {
       inspectorPort: false,
     }),
     site,
+    server: { port: developmentPorts[name] },
     vite: {
       plugins: [tailwindcss()],
       css: {

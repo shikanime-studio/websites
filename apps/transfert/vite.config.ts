@@ -1,4 +1,4 @@
 import { studioApp } from "@shikanime-studio/config/vite";
 import { defineConfig } from "vite";
 
-export default defineConfig({ plugins: [studioApp()] });
+export default defineConfig({ plugins: [studioApp("transfert")] });

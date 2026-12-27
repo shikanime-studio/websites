@@ -1,4 +1,3 @@
-/* eslint-disable unicorn/throw-new-error -- this declares a class, nothing is thrown */
 import type { Reply } from "@shikanime-studio/fade-mcp";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { PhotoEdits } from "../edits/edits";

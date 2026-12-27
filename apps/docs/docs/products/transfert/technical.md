@@ -125,6 +125,6 @@ The page and programs use it through `layerDrive` of
 Merging to `main` does **not** deploy it. After a merge, in `apps/transfert`:
 
 ```sh
-pnpm db:migrate --remote       # only when there is a new migration
+pnpm db:migrate:remote         # only when there is a new migration
 pnpm build && pnpm run deploy
 ```

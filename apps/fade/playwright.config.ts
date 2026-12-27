@@ -1,16 +1,11 @@
 import type { PlaywrightTestConfig } from "@playwright/test";
 import process from "node:process";
 import { defineConfig } from "@playwright/test";
-import z from "zod";
+import { developmentSite } from "@shikanime-studio/design/ports";
 
-const env = z
-  .object({
-    CI: z
-      .string()
-      .transform((v) => v === "true")
-      .default(false),
-  })
-  .parse(process.env);
+const { CI } = process.env;
+const isCI = CI === "true";
+const url = developmentSite("fade");
 
 const chromium: PlaywrightTestConfig["use"] = {
   browserName: "chromium",
@@ -32,17 +27,15 @@ export default defineConfig({
   // It is switched off. See playwright.google.config.ts.
   testIgnore: "google-drive.spec.ts",
   // Without a GPU the processor draws, and two tests keep it busy.
-  ...(env.CI && { workers: 2 }),
+  ...(isCI && { workers: 2 }),
   // Longer than usual, as every photo that is drawn takes seconds there.
   timeout: 240_000,
   expect: { timeout: 60_000 },
   // One that passes only the second time is listed as flaky, with a trace.
-  retries: env.CI ? 1 : 0,
-  reporter: env.CI
-    ? [["github"], ["list"], ["html", { open: "never" }]]
-    : "list",
+  retries: isCI ? 1 : 0,
+  reporter: isCI ? [["github"], ["list"], ["html", { open: "never" }]] : "list",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: url,
     trace: "on-first-retry",
     // Without a GPU, a dot that pulses keeps every processor busy.
     contextOptions: { reducedMotion: "reduce" },
@@ -63,8 +56,8 @@ export default defineConfig({
   ],
   webServer: {
     command: "pnpm dev",
-    url: "http://localhost:3000",
-    reuseExistingServer: !env.CI,
+    url,
+    reuseExistingServer: !isCI,
     env: {
       VITE_MIXPANEL_TOKEN: "test",
       // Nobody answers there: a test does not wait for the network.

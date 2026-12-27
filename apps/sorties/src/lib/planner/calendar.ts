@@ -9,7 +9,6 @@ import {
 } from "effect/http";
 
 /** The calendar could not be read or written: the link expired, or Google did not answer. */
-// eslint-disable-next-line unicorn/throw-new-error -- TaggedError factory returns the class to extend
 export class CalendarUnavailable extends Schema.TaggedError<CalendarUnavailable>()(
   "CalendarUnavailable",
   { cause: Schema.Defect() },

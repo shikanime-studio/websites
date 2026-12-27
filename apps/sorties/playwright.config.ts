@@ -2,8 +2,8 @@ import { studioBrowserTests } from "@shikanime-studio/config/playwright";
 import { googlePort } from "./tests/e2e/google";
 
 export default studioBrowserTests({
-  port: 3107,
-  command: "pnpm db:migrate:local && pnpm dev --port 3107 --strictPort",
+  app: "sorties",
+  command: "pnpm db:migrate:local && pnpm dev",
   env: {
     VITE_SITE: "http://localhost:3107",
     VITE_GOOGLE_API: `http://localhost:${googlePort}`,
