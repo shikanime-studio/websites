@@ -5,11 +5,12 @@ import { Bot } from "lucide-react";
 import { assistantStateAtom } from "../lib/assistant-atoms";
 
 interface AssistantButtonProps {
-  onClick: () => void;
+  /** Where to see what it does, and stop it. */
+  href: string;
 }
 
 /** Says that an assistant can see the photos, for as long as it can. */
-export function AssistantButton({ onClick }: AssistantButtonProps) {
+export function AssistantButton({ href }: AssistantButtonProps) {
   const { connected } = useAtomValue(assistantStateAtom);
   const isSmall = useMediaQuery("(max-width: 639px)");
   if (connected.size === 0) return null;
@@ -18,7 +19,7 @@ export function AssistantButton({ onClick }: AssistantButtonProps) {
       icon={<Bot className="h-4 w-4" />}
       isIconOnly={isSmall}
       label="Assistant connected"
-      onClick={onClick}
+      href={href}
       size="sm"
       variant="ghost"
     />

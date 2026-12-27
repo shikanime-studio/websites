@@ -11,7 +11,9 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import {
   fixture,
+  leaveSettings,
   openFolder,
+  openSettings,
   photo,
   press,
   select,
@@ -85,7 +87,7 @@ async function connect(page: Page, may: "Look only" | "Look and edit") {
   const code = /(?:[0-9A-Z]{4}-){3}[0-9A-Z]{4}/.exec(
     refused.content[0]!.text!,
   )![0];
-  await page.getByRole("button", { name: "Settings" }).click();
+  await openSettings(page);
   await page.getByRole("radio", { name: may }).click();
   await page.getByLabel("Code from the assistant").fill(code);
   await page.getByRole("button", { name: "Connect", exact: true }).click();
@@ -155,6 +157,7 @@ test("an assistant looks at photos once the user lets it, until stopped", async 
   const { width, height } = part.structuredContent!.preview!;
   // A part covers whole pixels, so it may be one larger.
   expect(Math.abs(Math.max(width, height) - 200)).toBeLessThanOrEqual(1);
+  await leaveSettings(page);
   await expect(photo(page, names[0])).toBeVisible();
 
   const edit = { photo: names[1], commands: [expose(0.5)] };
@@ -167,14 +170,13 @@ test("an assistant looks at photos once the user lets it, until stopped", async 
 
   // It goes on after a refresh, and not after it is stopped.
   await page.reload();
-  await expect(
-    page.getByRole("button", { name: "Assistant connected" }),
-  ).toBeVisible({ timeout: 20_000 });
+  const connected = page.getByRole("link", { name: "Assistant connected" });
+  await expect(connected).toBeVisible({ timeout: 20_000 });
   expect((await call("list_photos")).isError).toBe(false);
+  await connected.click();
   await page.getByRole("button", { name: "Stop" }).click();
-  await expect(
-    page.getByRole("button", { name: "Assistant connected" }),
-  ).toBeHidden();
+  await leaveSettings(page);
+  await expect(connected).toBeHidden();
   expect((await call("list_photos")).isError).toBe(true);
 });
 
@@ -186,7 +188,7 @@ test("an assistant edits, and the user undoes it or saves the result", async ({
   await press(page, "Exposure", "ArrowRight", 4);
   await expect(versions(page)).toHaveCount(2);
   await connect(page, "Look and edit");
-  await page.keyboard.press("Escape");
+  await leaveSettings(page);
 
   // Trying an edit shows it to the assistant, and leaves no trace.
   const [onScreen, other] = names;
@@ -265,10 +267,22 @@ test("an assistant edits, and the user undoes it or saves the result", async ({
   await expect(dialog).toBeHidden();
 });
 
+test("stopping an assistant is not undone by the same press", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await connect(page, "Look only");
+  await page.getByRole("button", { name: "Stop" }).click();
+  await expect(
+    page.getByRole("button", { name: "Connect", exact: true }),
+  ).toBeVisible();
+  expect((await call("list_photos")).isError).toBe(true);
+});
+
 test("another code connects nothing, and the user is told", async ({
   page,
 }) => {
-  await page.goto("/?modal=settings");
+  await page.goto("/settings");
   await page.getByLabel("Code from the assistant").fill("0000-0000-0000-0000");
   await page.getByRole("button", { name: "Connect", exact: true }).click();
   await expect(page.getByText("The assistant has another code.")).toBeVisible();
