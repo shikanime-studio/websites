@@ -67,7 +67,8 @@ export default defineConfig({
     reuseExistingServer: !env.CI,
     env: {
       VITE_MIXPANEL_TOKEN: "test",
-      VITE_MIXPANEL_API_HOST: "https://api-eu.mixpanel.com",
+      // Nobody answers there: a test does not wait for the network.
+      VITE_MIXPANEL_API_HOST: "http://localhost:9",
     },
   },
 });

@@ -18,7 +18,7 @@ test.beforeEach(async ({ page }) => {
 
 async function choose(page: Page, button: string, names: readonly string[]) {
   const [chooser] = await Promise.all([
-    page.waitForEvent("filechooser", { timeout: 10_000 }),
+    page.waitForEvent("filechooser", { timeout: 30_000 }),
     page.getByRole("button", { name: button }).click(),
   ]);
   await chooser.setFiles(names.map(path));

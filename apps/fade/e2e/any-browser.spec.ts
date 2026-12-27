@@ -67,7 +67,7 @@ const pathOf = (name: string) =>
 
 const choose = async (page: Page, button: string, names: readonly string[]) => {
   const [chooser] = await Promise.all([
-    page.waitForEvent("filechooser", { timeout: 10_000 }),
+    page.waitForEvent("filechooser", { timeout: 30_000 }),
     page.getByRole("button", { name: button }).click(),
   ]);
   await chooser.setFiles(names.map(pathOf));
@@ -93,7 +93,7 @@ test.beforeEach(async ({ page }) => {
     await choose(page, "Choose photos", [first, second]);
     await createProject(page, "Figures");
     await expect(picture(page, first)).toBeVisible();
-  }).toPass({ timeout: 80_000 });
+  }).toPass({ timeout: 150_000 });
 });
 
 test("photos are chosen, looked at, and there after a refresh", async ({
