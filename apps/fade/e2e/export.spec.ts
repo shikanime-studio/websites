@@ -75,7 +75,6 @@ const openExport = async (page: Page) => {
 };
 
 test.beforeEach(async ({ page }) => {
-  test.setTimeout(90000);
   await openFolder(page, [{ name, bytes }]);
   await preparePicker(page);
 });

@@ -23,11 +23,7 @@ async function setRangeValue(locator: Locator, value: number) {
 
 const [first, second] = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
 
-test("imports an image and adjusts lighting controls", async ({
-  page,
-}, testInfo) => {
-  testInfo.setTimeout(90000);
-
+test("imports an image and adjusts lighting controls", async ({ page }) => {
   await page.goto("/");
   // The first page load of a new dev server compiles the app.
   await expect(page.getByText("No projects yet")).toBeVisible({

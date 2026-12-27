@@ -30,7 +30,6 @@ const lose = (page: Page) =>
   });
 
 test("the next edit is drawn after the GPU is lost", async ({ page }) => {
-  test.setTimeout(120_000);
   await page.route(/images\.worker/, async (route) => {
     const response = await route.fetch();
     await route.fulfill({ response, body: fragile + (await response.text()) });

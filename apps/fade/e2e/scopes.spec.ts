@@ -11,7 +11,12 @@ const Bands = [
   [120, 120, 120],
   [40, 60, 220],
 ] as const;
-const bands = bitmapFile("bands.bmp", 240, 160, (x) => Bands[Math.floor(x / 80)]!);
+const bands = bitmapFile(
+  "bands.bmp",
+  240,
+  160,
+  (x) => Bands[Math.floor(x / 80)]!,
+);
 
 const scope = (page: Page, name: string) =>
   page.getByRole("img", { name, exact: true });
@@ -37,25 +42,34 @@ const lit = (page: Page, name: string) =>
     return cells;
   });
 
-test("the scopes show the levels and the hues of the photo", async ({ page }) => {
+test("the scopes show the levels and the hues of the photo", async ({
+  page,
+}) => {
   await openFolder(page, [bands]);
   await expect(scope(page, "Histogram")).toBeVisible();
 
   // Three colors, so three places: the middle, towards red, towards blue.
-  await expect.poll(async () => (await lit(page, "Vectorscope")).length).toBe(3);
+  await expect
+    .poll(async () => (await lit(page, "Vectorscope")).length)
+    .toBe(3);
   const hues = await lit(page, "Vectorscope");
-  expect(hues.some(({ x, y }) => Math.hypot(x - 0.5, y - 0.5) < 0.01)).toBe(true);
+  expect(hues.some(({ x, y }) => Math.hypot(x - 0.5, y - 0.5) < 0.01)).toBe(
+    true,
+  );
   expect(hues.some(({ x, y }) => y < 0.25 && x < 0.5)).toBe(true);
   expect(hues.some(({ x, y }) => x > 0.75 && y > 0.5)).toBe(true);
 
   await toggle(page, "Waveform").click();
-  await expect.poll(async () => (await lit(page, "Waveform")).length).toBeGreaterThan(200);
+  await expect
+    .poll(async () => (await lit(page, "Waveform")).length)
+    .toBeGreaterThan(200);
   // Each channel is at its level, in its third of the photo.
   for (const { x, y, color } of await lit(page, "Waveform")) {
     const band = Bands[Math.min(2, Math.floor(x * 3))]!;
     const level = Math.round((1 - y) * 255);
     color.forEach((light, channel) => {
-      if (light > 60) expect(Math.abs(band[channel]! - level)).toBeLessThanOrEqual(1);
+      if (light > 60)
+        expect(Math.abs(band[channel]! - level)).toBeLessThanOrEqual(1);
     });
   }
 

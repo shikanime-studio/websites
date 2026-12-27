@@ -15,10 +15,6 @@ const user = {
 const signIn = (page: Page) =>
   page.getByRole("banner").getByRole("link", { name: "Sign in" });
 
-test.beforeEach(() => {
-  test.setTimeout(90_000);
-});
-
 test("someone signs in, is named, and signs out", async ({ page }) => {
   let isSignedIn = false;
   await page.route("**/api/studio/session", (route) =>

@@ -1,5 +1,5 @@
 import type { BrowserContext, Page } from "@playwright/test";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test as base, expect } from "@playwright/test";
@@ -57,10 +57,7 @@ const test = base.extend<{ context: BrowserContext }>({
     if (info.status === info.expectedStatus) return;
     // Playwright says this by itself only of the pages that it opened.
     const shown = await page.locator("body").ariaSnapshot();
-    await info.attach("what was on the page", {
-      body: [...errors, shown].join("\n"),
-      contentType: "text/plain",
-    });
+    await writeFile(info.outputPath("page.md"), [...errors, shown].join("\n"));
   },
 });
 
@@ -90,7 +87,6 @@ const isDrawn = (page: Page, name: string) =>
     .toBeGreaterThan(100);
 
 test.beforeEach(async ({ page }) => {
-  test.setTimeout(120_000);
   // A new dev server may reload the page in the middle of the first load.
   await expect(async () => {
     await page.goto("/projects?new=true");

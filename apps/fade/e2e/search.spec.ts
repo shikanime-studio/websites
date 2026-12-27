@@ -1,13 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import {
-  fixture,
-  openFolder,
-  photo,
-  press,
-  slider,
-  versions,
-} from "./folder";
+import { fixture, openFolder, photo, press, slider, versions } from "./folder";
 
 /** Finding and doing things by their name, without a mouse. */
 
@@ -15,7 +8,9 @@ const names = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
 
 const search = async (page: Page, query: string) => {
   await page.keyboard.press("Control+k");
-  const field = page.getByRole("dialog", { name: "Search" }).getByRole("combobox");
+  const field = page
+    .getByRole("dialog", { name: "Search" })
+    .getByRole("combobox");
   await field.pressSequentially(query);
   await expect(page.getByRole("option").first()).toHaveAttribute(
     "aria-selected",
@@ -26,7 +21,6 @@ const search = async (page: Page, query: string) => {
 };
 
 test.beforeEach(async ({ page }) => {
-  test.setTimeout(90_000);
   await openFolder(page, names.map(fixture));
 });
 
@@ -34,7 +28,10 @@ test("a slider is found in any workspace, and set by typing", async ({
   page,
 }) => {
   await search(page, "exposure 0.5");
-  await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "0.5");
+  await expect(slider(page, "Exposure")).toHaveAttribute(
+    "aria-valuenow",
+    "0.5",
+  );
   await expect(versions(page).first()).toContainText("Exposure 0.50");
 
   // In another workspace, ready for the arrow keys.
@@ -42,7 +39,10 @@ test("a slider is found in any workspace, and set by typing", async ({
   await expect(page).toHaveURL(/workspace=effects/);
   await expect(slider(page, "Dehaze")).toBeFocused();
   await page.keyboard.press("ArrowRight");
-  await expect(slider(page, "Dehaze")).not.toHaveAttribute("aria-valuenow", "0");
+  await expect(slider(page, "Dehaze")).not.toHaveAttribute(
+    "aria-valuenow",
+    "0",
+  );
 
   // One of a group that is not on screen.
   await search(page, "mixer blue saturation");

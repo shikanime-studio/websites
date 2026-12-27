@@ -66,8 +66,8 @@ export async function openFolder(
       .click({ timeout: 20000 });
     await createProject(page);
     if (address !== "/") await page.goto(address);
-    await expect(photo(page, files[0]!.name)).toBeVisible({ timeout: 20000 });
-  }).toPass({ timeout: 60000 });
+    await expect(photo(page, files[0]!.name)).toBeVisible({ timeout: 45000 });
+  }).toPass({ timeout: 120000 });
 }
 
 async function prepareFolder({

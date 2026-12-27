@@ -13,7 +13,12 @@ const [Red, Green, Blue, Gray] = [
   [120, 120, 120],
 ] as const satisfies readonly Color[];
 const Bands: readonly Color[] = [Red, Green, Blue, Gray];
-const bands = bitmapFile("bands.bmp", 240, 160, (x) => Bands[Math.floor(x / 60)]!);
+const bands = bitmapFile(
+  "bands.bmp",
+  240,
+  160,
+  (x) => Bands[Math.floor(x / 60)]!,
+);
 
 const button = (page: Page, label: string) =>
   page.getByRole("button", { name: label, exact: true });
@@ -38,23 +43,28 @@ const spread = ([r, g, b]: Color) => Math.max(r, g, b) - Math.min(r, g, b);
 const isGray = (color: Color) => spread(color) < 3;
 
 test.beforeEach(async ({ page }) => {
-  test.setTimeout(90_000);
   await openFolder(page, [bands]);
 });
 
-test("a step is for the colors that are picked, and no others", async ({ page }) => {
+test("a step is for the colors that are picked, and no others", async ({
+  page,
+}) => {
   await button(page, "Add color range").click();
   await pick(page, 1);
   // Until the step does something, what it is for is shown.
-  await expect.poll(async () => (await seen(page)).map(isGray)).toEqual([
-    ...[true, false, true, true],
-  ]);
+  await expect
+    .poll(async () => (await seen(page)).map(isGray))
+    .toEqual([...[true, false, true, true]]);
   expect((await seen(page))[1]).toEqual(Green);
   await expect(versions(page).first()).toContainText("Range 1");
 
   await press(page, "Exposure", "ArrowRight", 30);
   await expect.poll(async () => (await seen(page))[1]![1]).toBeGreaterThan(210);
-  expect((await seen(page)).filter((_, i) => i !== 1)).toEqual([Red, Blue, Gray]);
+  expect((await seen(page)).filter((_, i) => i !== 1)).toEqual([
+    Red,
+    Blue,
+    Gray,
+  ]);
 
   // Another color with Shift, and the first one stays.
   await page.keyboard.down("Shift");
@@ -74,14 +84,20 @@ test("a step is for the colors that are picked, and no others", async ({ page })
 test("colors are picked as they were before the step", async ({ page }) => {
   await button(page, "Add color range").click();
   await pick(page, 1);
-  await expect(slider(page, "Range hue")).toHaveAttribute("aria-valuenow", "0.33");
+  await expect(slider(page, "Range hue")).toHaveAttribute(
+    "aria-valuenow",
+    "0.33",
+  );
   await press(page, "Saturation", "Home");
   await expect.poll(async () => isGray((await seen(page))[1]!)).toBe(true);
   // It is gray on screen, but the step is still given a green.
   await pick(page, 0);
   await expect.poll(async () => isGray((await seen(page))[0]!)).toBe(true);
   await pick(page, 1);
-  await expect(slider(page, "Range hue")).toHaveAttribute("aria-valuenow", "0.33");
+  await expect(slider(page, "Range hue")).toHaveAttribute(
+    "aria-valuenow",
+    "0.33",
+  );
   await expect.poll(async () => (await seen(page))[0]).toEqual(Red);
 });
 
@@ -89,7 +105,9 @@ test("a mask with a range is for those colors within it", async ({ page }) => {
   await button(page, "Add linear").click();
   await press(page, "Softness", "Home");
   await press(page, "Exposure", "ArrowRight", 30);
-  await expect.poll(async () => (await seen(page, 0.2))[0]![0]).toBeGreaterThan(210);
+  await expect
+    .poll(async () => (await seen(page, 0.2))[0]![0])
+    .toBeGreaterThan(210);
   await page.getByRole("switch", { name: "Only a color range" }).click();
   await pick(page, 2);
   await expect.poll(async () => (await seen(page, 0.2))[0]).toEqual(Red);
@@ -99,5 +117,7 @@ test("a mask with a range is for those colors within it", async ({ page }) => {
   expect(await seen(page, 0.8)).toEqual(Bands);
   // Without it, the mask is for everything again.
   await page.getByRole("switch", { name: "Only a color range" }).click();
-  await expect.poll(async () => (await seen(page, 0.2))[0]![0]).toBeGreaterThan(210);
+  await expect
+    .poll(async () => (await seen(page, 0.2))[0]![0])
+    .toBeGreaterThan(210);
 });

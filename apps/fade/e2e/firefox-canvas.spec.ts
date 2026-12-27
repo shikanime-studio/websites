@@ -38,7 +38,6 @@ const name = "_DSC0385.JPG";
 test("edits are drawn where a canvas forgets its configuration", async ({
   page,
 }) => {
-  test.setTimeout(120_000);
   let workers = 0;
   await page.route(/images\.worker/, async (route) => {
     const response = await route.fetch();
@@ -62,7 +61,6 @@ test("edits are drawn where a canvas forgets its configuration", async ({
 test("a drawing that fails says why, and the next edit is drawn", async ({
   page,
 }) => {
-  test.setTimeout(120_000);
   await page.route(/images\.worker/, async (route) => {
     const response = await route.fetch();
     await route.fulfill({ response, body: failing + (await response.text()) });

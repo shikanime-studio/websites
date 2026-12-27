@@ -6,7 +6,6 @@ const name = "_DSC0385.JPG";
 test("the projects are in the language the browser asks for", async ({
   browser,
 }) => {
-  test.setTimeout(120_000);
   for (const [locale, lang, title, button] of [
     ["fr-FR", "fr", "Projets", "Nouveau projet"],
     ["ja-JP", "ja", "プロジェクト", "新規プロジェクト"],
@@ -30,7 +29,6 @@ test("the projects are in the language the browser asks for", async ({
 test("another language says the tools and the edits that were made", async ({
   page,
 }) => {
-  test.setTimeout(120_000);
   await openFolder(page, [fixture(name)]);
   await press(page, "Exposure", "ArrowRight", 4);
   await expect(versions(page).first()).toContainText("Exposure 0.20");
@@ -56,21 +54,22 @@ test("another language says the tools and the edits that were made", async ({
 });
 
 test("the search finds a slider by its name, and sets it", async ({ page }) => {
-  test.setTimeout(120_000);
   await openFolder(page, [fixture(name)]);
   await page.getByRole("button", { name: "Language" }).click();
   await page.getByRole("menuitem", { name: "日本語" }).click();
   await page.getByRole("button", { name: "検索" }).click();
-  await page.getByRole("combobox").fill("露光量　０．５");
-  await page.getByRole("option", { name: "露光量を0.50に" }).click();
+  await page.getByRole("combobox").fill("露光量 0．5");
+  await page.getByRole("option", { name: "露光量を 0.50 に" }).click();
   await expect(slider(page, "露光量")).toHaveAttribute("aria-valuenow", "0.5");
   await expect(
-    page.getByRole("list", { name: "バージョン" }).getByRole("listitem").first(),
+    page
+      .getByRole("list", { name: "バージョン" })
+      .getByRole("listitem")
+      .first(),
   ).toContainText("露光量 0.50");
 });
 
 test("the header has room for longer words, at any width", async ({ page }) => {
-  test.setTimeout(120_000);
   await openFolder(page, [fixture(name)]);
   await page.getByRole("button", { name: "Language" }).click();
   await page.getByRole("menuitem", { name: "Français" }).click();

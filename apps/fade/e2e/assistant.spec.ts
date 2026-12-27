@@ -102,7 +102,6 @@ const expose = (value: number) => ({
 test("an assistant looks at photos once the user lets it, until stopped", async ({
   page,
 }) => {
-  test.setTimeout(120_000);
   await openFolder(page, names.map(fixture));
   await press(page, "Exposure", "ArrowRight", 4);
   await expect(versions(page)).toHaveCount(2);
@@ -183,7 +182,6 @@ test("an assistant looks at photos once the user lets it, until stopped", async 
 test("an assistant edits, and the user undoes it or saves the result", async ({
   page,
 }) => {
-  test.setTimeout(150_000);
   await openFolder(page, names.map(fixture));
   await press(page, "Exposure", "ArrowRight", 4);
   await expect(versions(page)).toHaveCount(2);

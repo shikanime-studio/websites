@@ -14,7 +14,6 @@ const editsOf = (name: string) => `${at(name)}.fade.json`;
 test.use({ viewport: { width: 390, height: 844 } });
 
 test.beforeEach(async ({ page }) => {
-  test.setTimeout(120_000);
   await page.addInitScript(() => {
     Reflect.deleteProperty(window, "showDirectoryPicker");
     localStorage.setItem("fade-drive-kind", `"studio"`);

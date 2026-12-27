@@ -23,7 +23,7 @@ jobs:
       working-directory: apps/fade
     - if: ${{ failure() }}
       name: Show the pages of failed tests
-      run: tail -n +1 test-results/*/error-context.md
+      run: tail -n +1 test-results/*/*.md
       shell: bash
       working-directory: apps/fade
     - if: ${{ always() }}

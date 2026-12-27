@@ -13,10 +13,6 @@ import {
 
 const names = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
 
-test.beforeEach(() => {
-  test.setTimeout(120_000);
-});
-
 test("settings are a page, and the photos wait behind it", async ({ page }) => {
   await openFolder(page, names.map(fixture));
   await press(page, "Exposure", "ArrowRight", 4);

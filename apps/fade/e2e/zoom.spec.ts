@@ -78,7 +78,6 @@ const middle = async (page: Page) => {
 };
 
 test.beforeEach(async ({ page }) => {
-  test.setTimeout(90000);
   await openFolder(page, [file]);
   // The keys do nothing before the size of the photo is known.
   await expect(level(page)).toBeVisible();

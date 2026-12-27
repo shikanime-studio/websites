@@ -25,10 +25,6 @@ const [first, second, third] = [
   ReturnType<typeof fixture>,
 ];
 
-test.beforeEach(() => {
-  test.setTimeout(150_000);
-});
-
 const card = (page: Page, name: string) =>
   page.getByRole("article", { name, exact: true });
 const listed = (page: Page) => page.getByRole("button", { name: /^Select / });
