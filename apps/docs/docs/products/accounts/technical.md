@@ -61,12 +61,9 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 | App       | Client      | Callback                      |
 | --------- | ----------- | ----------------------------- |
 | Fade      | `fade`      | `/api/studio/callback`        |
-| Hikari    | `hikari`    | `/api/auth/callback/accounts` |
 | Reiya     | `reiya`     | `/api/auth/callback/accounts` |
 | Sorties   | `sorties`   | `/api/auth/callback/accounts` |
 | Transfert | `transfert` | `/api/auth/callback/accounts` |
-
-`sorties` still has to be registered on the live database.
 
 ## Where things are
 

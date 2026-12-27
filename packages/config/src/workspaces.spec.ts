@@ -8,7 +8,7 @@ import { faultsOf, scripts } from "./workspaces";
 
 const root = fileURLToPath(new URL("../../..", import.meta.url));
 
-/** Being replaced by Sorties, so it is left as it is. */
+/** Not an app any more: it only sends people to Sorties. */
 const leftAlone = ["apps/hikari"];
 
 const kindOf = (path: string): Kind => {

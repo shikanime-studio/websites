@@ -2,10 +2,10 @@
 // Registers a confidential OAuth client for one of the studio apps.
 //
 //   node scripts/register-client.mjs \
-//     --id hikari --name Hikari \
-//     --redirect https://hikari.shikanime.studio/api/auth/oauth2/callback/accounts \
-//     --redirect http://localhost:3102/api/auth/oauth2/callback/accounts \
-//     --out /secure/path/hikari-client.json --local
+//     --id sorties --name Sorties \
+//     --redirect https://sorties.shikanime.studio/api/auth/callback/accounts \
+//     --redirect http://localhost:3107/api/auth/callback/accounts \
+//     --out /secure/path/sorties-client.json --local
 //
 // The provider stores only a SHA-256 hash of the secret; the plaintext is
 // written once to --out so it can be installed as a Worker secret.

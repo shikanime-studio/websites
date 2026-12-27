@@ -146,12 +146,12 @@ test("the ecosystem tells about the app that is chosen", async ({ page }) => {
   await page.goto("/#ecosystem");
   await expect(page.getByRole("heading", { name: "Fade" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Hikari" }).click();
-  await expect(page.getByRole("heading", { name: "Hikari" })).toBeVisible();
+  await page.getByRole("button", { name: "Sorties" }).click();
+  await expect(page.getByRole("heading", { name: "Sorties" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Fade" })).toBeHidden();
-  await expect(page.getByRole("link", { name: "Open Hikari" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Open Sorties" })).toHaveAttribute(
     "href",
-    "https://hikari.shikanime.studio",
+    "https://sorties.shikanime.studio",
   );
 });
 

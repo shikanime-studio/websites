@@ -6,10 +6,10 @@ sidebar_label: Sorties
 # Sorties
 
 Sorties plans photoshoots and days out on one link: say what it is, send the
-link, and choose a date that everyone has free. It will replace
-[Hikari](../hikari/), and does all that Hikari does.
+link, and choose a date that everyone has free.
 
-It is **not online yet**. Its address will be `sorties.shikanime.studio`.
+Open it at [sorties.shikanime.studio](https://sorties.shikanime.studio). It took
+over from Hikari: links to `hikari.shikanime.studio` lead to the same page here.
 
 ## Two kinds
 

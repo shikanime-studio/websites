@@ -23,12 +23,14 @@ flowchart LR
 | [Fade](./fade/)           | TanStack Start | none                | none            | deployed             |
 | [Transfert](./transfert/) | TanStack Start | `transfert`         | `transfert`     | by hand              |
 | [Sorties](./sorties/)     | TanStack Start | `hikari`            | `hikari`        | by hand              |
-| [Hikari](./hikari/)       | TanStack Start | `hikari`            | `hikari`        | deployed             |
 | [Reiya](./reiya/)         | TanStack Start | `reiya`             | none            | deployed             |
 | [Accounts](./accounts/)   | TanStack Start | `accounts`          | none            | deployed             |
 | [Studio site](./www/)     | Astro          | none                | none            | deployed             |
 | [Links](./links/)         | Astro          | none                | none            | deployed             |
 | [Docs](./docs/)           | Docusaurus     | none                | none            | deployed             |
+
+The database and the files of Sorties are named after Hikari, the app it took
+over from. A small Worker in `apps/hikari` sends the old address to Sorties.
 
 ## From a merge to the page
 
@@ -73,8 +75,6 @@ The tables are described with Drizzle, and each change is a file in
 | ------------------------ | ------------------ |
 | `pnpm db:migrate:local`  | the local database |
 | `pnpm db:migrate:remote` | the live database  |
-
-Hikari still has `pnpm db:migrate`, for its local database.
 
 Apply a migration before the code that needs it, and keep it such that the old
 code still works with it.
