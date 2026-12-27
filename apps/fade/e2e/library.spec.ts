@@ -181,7 +181,8 @@ const answer = (page: Page, error: string) =>
 
 test("a folder that is not opened leaves the one that is", async ({ page }) => {
   await openFolder(page, [camera]);
-  const open = page.getByRole("button", { name: "Open Folder" });
+  await enter(page, "Library");
+  const open = page.getByRole("button", { name: "Choose a folder" });
   const failed = page
     .getByLabel("Notifications")
     .getByText("Failed to open that directory");

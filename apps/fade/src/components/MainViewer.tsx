@@ -1,5 +1,6 @@
 import type { FileItem } from "../lib/fs";
 import type { Place } from "../lib/place";
+import type { Project } from "../lib/projects";
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { IconButton } from "@astryxdesign/core/IconButton";
@@ -7,18 +8,19 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { ChevronLeft, ChevronRight, CloudOff, ImageOff } from "lucide-react";
 import { Suspense } from "react";
-import { useDirectory } from "../hooks/useDirectory";
+import { useAddPhotos } from "../hooks/useAddPhotos";
 import { useGallery } from "../hooks/useGallery";
 import { useLastFolder } from "../hooks/useLastFolder";
-import { useModal } from "../hooks/useModal";
-import { isDriveConnectedAtom } from "../lib/drive-atoms";
 import { silentPlaceAtom } from "../lib/gallery-atoms";
 import { listingAtom } from "../lib/photo-atoms";
 import { isInDrive, kindOf } from "../lib/place";
+import { openedProjectAtom } from "../lib/project-atoms";
+import { AddPhotos } from "./AddPhotos";
 import { ConnectGoogle } from "./ConnectGoogle";
 import { FileViewer } from "./FileViewer";
 import { PhotoViewer } from "./PhotoViewer";
 import { ReopenFolder } from "./ReopenFolder";
+import { SourceList } from "./SourceList";
 
 export function MainViewer() {
   const { selectedFile, files, selectedIndex, navigateNext, navigatePrevious } =
@@ -65,14 +67,23 @@ export function MainViewer() {
 function EmptyMainViewer() {
   const last = useLastFolder();
   const silent = useAtomValue(silentPlaceAtom);
+  const project = useAtomValue(openedProjectAtom);
   return (
     <div className="bg-surface/50 relative flex min-h-0 min-w-0 flex-1 items-center justify-center">
       {last ? (
         <ReopenFolder {...last} />
       ) : silent && isInDrive(silent.kept) ? (
         <SilentDrive place={silent} />
+      ) : project ? (
+        <EmptyProject project={project} />
       ) : (
-        <ChooseFolder />
+        <EmptyState
+          title="No files loaded"
+          icon={<ImageOff className="h-16 w-16 opacity-30" />}
+          actions={
+            <Button label="Projects" href="/projects" variant="primary" />
+          }
+        />
       )}
     </div>
   );
@@ -81,8 +92,6 @@ function EmptyMainViewer() {
 /** The folder was in the drive, and is not there now. */
 function SilentDrive({ place }: { place: Place }) {
   const again = useAtomRefresh(listingAtom(place));
-  const isConnected = useAtomValue(isDriveConnectedAtom);
-  const { setModal } = useModal();
   const kind = isInDrive(place.kept) ? kindOf(place.kept) : "studio";
   return (
     <EmptyState
@@ -95,16 +104,13 @@ function SilentDrive({ place }: { place: Place }) {
       actions={
         <>
           {kind === "google" && (
-            <ConnectGoogle label="Connect to Google Drive" onConnected={again} />
-          )}
-          <Button label="Try again" onClick={again} variant="primary" />
-          {isConnected && (
-            <Button
-              label="Open another folder"
-              onClick={() => setModal("drive")}
-              variant="secondary"
+            <ConnectGoogle
+              label="Connect to Google Drive"
+              onConnected={again}
             />
           )}
+          <Button label="Try again" onClick={again} variant="primary" />
+          <Button label="Projects" href="/projects" variant="secondary" />
         </>
       }
       icon={<CloudOff className="h-16 w-16 opacity-30" />}
@@ -112,38 +118,28 @@ function SilentDrive({ place }: { place: Place }) {
   );
 }
 
-function ChooseFolder() {
-  const isConnected = useAtomValue(isDriveConnectedAtom);
-  const { setModal } = useModal();
-  const { select, canOpenFolders } = useDirectory();
+/** A project of which nothing can be shown, or that has nothing in it. */
+function EmptyProject({ project }: { project: Project }) {
+  const { add, isAdding } = useAddPhotos();
+  const isEmpty = project.photos.length === 0;
   return (
-    <EmptyState
-      title="No files loaded"
-      description={
-        canOpenFolders
-          ? "Your photos stay on this device, unless you sync them"
-          : "This browser cannot open folders, so Fade keeps copies of the photos you choose. They stay on this device, unless you sync them."
-      }
-      actions={
-        <>
-          <Button
-            label={canOpenFolders ? "Choose a folder" : "Choose photos"}
-            onClick={() => {
-              void select();
-            }}
-            variant="primary"
-          />
-          {isConnected && (
-            <Button
-              label="Open from drive"
-              onClick={() => setModal("drive")}
-              variant="secondary"
-            />
-          )}
-        </>
-      }
-      icon={<ImageOff className="h-16 w-16 opacity-30" />}
-    />
+    <div className="flex max-w-sm flex-col items-center gap-6 p-6">
+      <EmptyState
+        title={
+          isEmpty
+            ? `There are no photos in “${project.name}”`
+            : `The photos of “${project.name}” can't be read now`
+        }
+        icon={<ImageOff className="h-16 w-16 opacity-30" />}
+      />
+      {isEmpty ? (
+        <AddPhotos isDisabled={isAdding} onPick={(one) => void add(one)} />
+      ) : (
+        <div className="w-full">
+          <SourceList project={project} />
+        </div>
+      )}
+    </div>
   );
 }
 

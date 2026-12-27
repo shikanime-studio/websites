@@ -1,9 +1,13 @@
 import { Spinner } from "@astryxdesign/core/Spinner";
-import { useAtomSet } from "@effect/atom-react";
+import {
+  useAtom,
+  useAtomSet,
+  useAtomSuspense,
+  useAtomValue,
+} from "@effect/atom-react";
 import { StudioFooter } from "@shikanime-studio/design";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, useEffect } from "react";
-import { DriveBrowser } from "../components/DriveBrowser";
 import { Filmstrip } from "../components/Filmstrip";
 import { MainViewer } from "../components/MainViewer";
 import { PanelArea } from "../components/PanelArea";
@@ -13,12 +17,13 @@ import { ToolBar } from "../components/ToolBar";
 import { ToolSheet } from "../components/ToolSheet";
 import { WorkspaceTabs } from "../components/WorkspaceTabs";
 import { useCopyKeys } from "../hooks/useCopyKeys";
-import { useDirectory } from "../hooks/useDirectory";
 import { useGallery } from "../hooks/useGallery";
 import { useHasRoom, useIsPhone } from "../hooks/useIsPhone";
 import { useKeymap } from "../hooks/useKeymap";
 import { useWorkspace } from "../hooks/useWorkspace";
 import { editorSearch } from "../lib/address";
+import { choosesFirstAtom, isArrivingAtom } from "../lib/project-atoms";
+import { openPlaceAtom, waitingFolderAtom } from "../lib/ui-atoms";
 import { workspaceAtom } from "../lib/workspace-atoms";
 
 export const Route = createFileRoute("/")({
@@ -27,7 +32,6 @@ export const Route = createFileRoute("/")({
 });
 
 function GalleryContainer() {
-  useDirectory();
   const gallery = useGallery();
   useCopyKeys();
   const isPhone = useIsPhone();
@@ -35,6 +39,7 @@ function GalleryContainer() {
   const { workspace } = useWorkspace();
   const enter = useAtomSet(workspaceAtom);
   useEffect(() => enter(workspace), [enter, workspace]);
+  const isLeaving = useGoesToProjects();
 
   useKeymap("navigateNext", () => {
     if (gallery.files.length === 0) return;
@@ -53,16 +58,33 @@ function GalleryContainer() {
     gallery.selectFile(gallery.files.length - 1);
   });
 
+  if (isLeaving) return <Navigate to="/projects" replace />;
   return (
     <div className="bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <ToolBar />
-      <DriveBrowser />
       {isPhone ? <PhoneLayout /> : <WideLayout />}
       {hasRoom && <StudioFooter current="Fade" />}
       <WorkspaceTabs />
       <SearchPalette />
     </div>
   );
+}
+
+/** With nothing open, or on a new visit that was not to a certain page. */
+function useGoesToProjects(): boolean {
+  const place = useAtomValue(openPlaceAtom);
+  const waiting = useAtomValue(waitingFolderAtom);
+  const choosesFirst = useAtomSuspense(choosesFirstAtom).value;
+  const [isArriving, setIsArriving] = useAtom(isArrivingAtom);
+  const { workspace, modal } = Route.useSearch();
+  const isBare = workspace === undefined && modal === undefined;
+  const isLeaving =
+    (place === null && waiting === null) ||
+    (isArriving && isBare && choosesFirst);
+  useEffect(() => {
+    if (!isLeaving) setIsArriving(false);
+  }, [isLeaving, setIsArriving]);
+  return isLeaving;
 }
 
 /** The photo, and under it the tools or the other photos. */

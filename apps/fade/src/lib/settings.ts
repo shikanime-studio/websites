@@ -48,6 +48,7 @@ export const SettingsSchema = Schema.Struct({
     Schema.Struct({ left: Stack, right: Stack, bottom: Stack }),
   ),
   sidebarSectionCollapsedInfo: Flag,
+  sidebarSectionCollapsedProject: Flag,
   sidebarSectionCollapsedCrop: Flag,
   sidebarSectionCollapsedRetouch: Flag,
   sidebarSectionCollapsedStep: Flag,

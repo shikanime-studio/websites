@@ -5,9 +5,9 @@ sidebar_label: Fade
 
 # Fade
 
-Fade develops photos in the browser. It opens a folder on your computer, draws
+Fade develops photos in the browser. It gathers your photos in projects, draws
 JPEG and Fujifilm RAW files on your graphics card, and exports the result. The
-photos stay on your computer, unless you sync a folder or let an assistant see
+photos stay on your computer, unless you sync a project or let an assistant see
 them.
 
 Open it at [fade.shikanime.studio](https://fade.shikanime.studio).
@@ -18,11 +18,23 @@ Open it at [fade.shikanime.studio](https://fade.shikanime.studio).
   you choose photos one by one, or several at once.
 - Without WebGPU a photo can still be looked at, but not edited.
 
-## Open a folder
+## Projects
 
-Press **Open Folder** and choose one. Files with the same name and another
-extension, such as `DSC1.RAF` and `DSC1.JPG`, are grouped: the filmstrip shows
-one of them, and the panel lists the others under **Grouped Files**.
+Fade opens on your **projects**. A project keeps the photos of a shoot together,
+with their edits. It points to your files, and never moves or changes them.
+
+1. Press **New project**, and give it a name. Without one it is called after the
+   folder.
+2. Add photos: **Choose a folder**, **Choose photos**, or **Choose from drive**
+   when you connected a [drive](#sync-with-your-drive). You can add several.
+3. Press **Create project**.
+
+Each project has **edits of its own**. The same photo can be in two of them and
+look another way in each. What you change in one does not change the other. A
+photo starts with the edits that it had where you took it from.
+
+The name of the open project is in the bar at the top. Press it to go to the
+others. A project opens on the photo you left it on.
 
 | Key       | What it does            |
 | --------- | ----------------------- |
@@ -34,21 +46,47 @@ one of them, and the panel lists the others under **Grouped Files**.
 
 Double-click a photo to see it alone on the screen.
 
-After a refresh, the folder that was open last comes back with the same photo.
-When your browser wants to ask first, press **Reopen folder**. Fade remembers
-one folder.
+Files with the same name and another extension, such as `DSC1.RAF` and
+`DSC1.JPG`, are grouped: the filmstrip shows one of them, and the panel lists
+the others under **Grouped Files**. When two folders have a photo of the same
+name, the second is called `DSC1 (2).JPG` in the project.
+
+After a refresh, the project that was open comes back with the same photo. When
+your browser wants to ask first, press **Reopen**.
+
+### Change a project
+
+Everything is under **Project** in the **Library** workspace.
+
+- **Add photos** in the same ways as at the start. Choosing a folder again adds
+  what is new in it.
+- **Take photos out** with **Remove from project**, under the details of a
+  photo. This deletes the edits they have in it. The files stay where they are.
+- **Make another project** of some photos: choose them in the filmstrip with
+  `Ctrl` or `Shift` held, and press **New project of 5 photos**. It starts with
+  a copy of their edits.
+- **Find a folder** that was moved or renamed: press **Find the folder**. The
+  edits were never lost, and show again.
+
+To rename or delete a project, press the dots on its card. Deleting it deletes
+its edits, and never the photos.
+
+If you used Fade before it had projects, your folder still opens with its
+edits. Press **Make a project** under **Project** to go on in one. It takes a
+copy of the edits.
 
 ### Without folders
 
 Safari and Firefox can't open a folder, and neither can any browser on the
-iPhone. There the button says **Choose photos**, and later **Add photos**. Fade
-copies them into the storage your browser has for it, so they are still there
-on your next visit. They are not sent anywhere, unless you sync them.
+iPhone. There you use **Choose photos**. Fade copies them into the storage your
+browser has for it, so they are still there on your next visit. They are not
+sent anywhere, unless you sync them. In Chrome and Edge, **Choose photos** does
+the same.
 
-- To take a copy away, press **Remove from this browser** under its details. The
-  photo you chose it from stays where it is.
 - They are copies: keep the originals. Clearing the site's data deletes them,
   and Safari may do so by itself after seven days in which you don't use Fade.
+- A copy is deleted when no project has it any more. The photo you chose it from
+  stays where it is.
 - On an iPhone and in Safari this needs version 26 or later.
 
 ## Edit
@@ -59,7 +97,7 @@ the chosen step stay as they are when you go to another.
 
 | Workspace   | What it is for                                                |
 | ----------- | ------------------------------------------------------------- |
-| **Library** | what a photo is, copying its edits to others, sync            |
+| **Library** | what a photo is, its project, copying edits, sync             |
 | **Frame**   | cropping, correcting the lens, healing spots                  |
 | **Color**   | light, curve, color, color mixer, color tone, presets         |
 | **Effects** | vignette, noise, presence, sharpening, pixel sort, grain      |
@@ -164,12 +202,13 @@ This is for people who have a drive in [Transfert](../transfert/index.md).
 
 1. Sign in to Transfert in the same browser.
 2. In Fade, open **Settings** and press **Connect drive**. This uploads nothing.
-3. Open a folder, and turn on **Sync this folder** under **Drive** in the
+3. Open a project, and turn on **Sync this project** under **Drive** in the
    **Library** workspace.
 
-Its photos then go to `Fade/<folder>` in the drive, with the edits of each in a
-file beside it. Open the same folder on another computer and turn sync on there
-too: edits go both ways, within about half a minute.
+Its photos then go to `Fade/<project>` in the drive, with the edits of each in a
+file beside it. On another computer, make a project of the same name with the
+same photos and turn sync on there too: edits go both ways, within about half a
+minute.
 
 - When two devices edited the same photo, nothing is lost. One line of edits
   goes on, and the other becomes a fork in **Versions**.
@@ -177,21 +216,20 @@ too: edits go both ways, within about half a minute.
   stays in the other.
 - A photo with the same name as another one in the drive is left alone, and
   Fade says so.
-- It works while Fade is open. Photos added to the folder are sent the next time
-  you open it.
+- It works while Fade is open. Each project is synced on its own.
 
 ### Open a folder of the drive
 
-On a phone, or a computer without the folder, open it from the drive. Press
-**Open from drive** on the first screen, or under **Drive** in the **Library**
-workspace. Your edits are saved in the drive, beside the photos.
+On a phone, or a computer without the folder, start a project from the drive with
+**Choose from drive**. Its edits are saved in the drive, beside the photos,
+unless another project here already does that.
 
 A photo is downloaded when Fade first shows it. The browser keeps up to 4 GB of
 them for the next visit, where it can.
 
 ## Let an assistant help
 
-An assistant such as Claude can look at the photos of the open folder, and tell
+An assistant such as Claude can look at the photos of the open project, and tell
 you what it would do with them. If you choose so, it can also edit them.
 
 1. Install the program that connects the two, as
@@ -219,8 +257,8 @@ wants to save files, Fade asks you each time, and you choose the folder.
 - Your photo files are not changed. Edits are kept in this browser, on this
   computer. Without sync another browser does not see them, and clearing the
   site's data deletes them.
-- Edits belong to a file by its name, size and date. After a rename, Fade shows
-  the photo without its edits.
+- A project finds a photo by its name in the folder. After you rename the file,
+  Fade says that it was not found, and keeps the edits.
 - Some RAW files are shown by the JPEG inside them: compressed ones, those of
   SuperCCD sensors, and those too large for the graphics card.
 - Signing in is optional. It shows your name and picture, and nothing else.

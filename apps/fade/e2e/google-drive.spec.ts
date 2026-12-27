@@ -3,7 +3,17 @@ import type { GoogleServer } from "@shikanime-studio/vfs/google-fixture";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { makeGoogleServer } from "@shikanime-studio/vfs/google-fixture";
-import { enter, fixture, leaveSettings, openFolder, openSettings, photo, press, slider } from "./folder";
+import {
+  createProject,
+  enter,
+  fixture,
+  leaveSettings,
+  openFolder,
+  openSettings,
+  photo,
+  press,
+  slider,
+} from "./folder";
 
 /** Someone's Google Drive in place of the studio's. */
 
@@ -36,11 +46,13 @@ async function serve(context: BrowserContext, server: GoogleServer) {
     const body = request.postDataBuffer();
     const answer = await server.fetch(request.url(), {
       method: request.method(),
-      headers: await request.allHeaders().then((all) =>
-        Object.fromEntries(
-          Object.entries(all).filter(([name]) => !name.startsWith(":")),
+      headers: await request
+        .allHeaders()
+        .then((all) =>
+          Object.fromEntries(
+            Object.entries(all).filter(([name]) => !name.startsWith(":")),
+          ),
         ),
-      ),
       ...(body && { body: new Uint8Array(body) }),
     });
     return route.fulfill({
@@ -56,7 +68,10 @@ test("a folder is synced with Google Drive, and opens from there", async ({
 }) => {
   test.setTimeout(180_000);
   const server = makeGoogleServer({ pageSize: 100 });
-  const [mine, theirs] = [await browser.newContext(), await browser.newContext()];
+  const [mine, theirs] = [
+    await browser.newContext(),
+    await browser.newContext(),
+  ];
   await serve(mine, server);
   await serve(theirs, server);
 
@@ -74,9 +89,7 @@ test("a folder is synced with Google Drive, and opens from there", async ({
   expect(server.names()).toEqual(["Fade", camera.name, "shoot"]);
   await enter(page, "Color");
   await press(page, "Exposure", "ArrowRight", 5);
-  await expect
-    .poll(() => server.names(), { timeout: 60_000 })
-    .toContain(edits);
+  await expect.poll(() => server.names(), { timeout: 60_000 }).toContain(edits);
   const value = await slider(page, "Exposure").getAttribute("aria-valuenow");
 
   // The access of Google is lost, as it is after an hour.
@@ -93,15 +106,14 @@ test("a folder is synced with Google Drive, and opens from there", async ({
   await other.addInitScript(() => {
     localStorage.setItem("fade-drive-kind", `"google"`);
   });
-  await other.goto("/");
-  await other.getByRole("button", { name: "Open from drive" }).click();
-  const dialog = other.getByRole("dialog", { name: "Open from drive" });
-  await dialog
-    .getByRole("button", { name: "Connect to Google Drive" })
-    .click();
+  await other.goto("/projects?new=true");
+  await other.getByRole("button", { name: "Choose from drive" }).click();
+  const dialog = other.getByRole("dialog", { name: "Choose from drive" });
+  await dialog.getByRole("button", { name: "Connect to Google Drive" }).click();
   await dialog.getByRole("button", { name: "Fade" }).click();
   await dialog.getByRole("button", { name: "shoot" }).click();
-  await dialog.getByRole("button", { name: "Open this folder" }).click();
+  await dialog.getByRole("button", { name: "Choose this folder" }).click();
+  await createProject(other);
   await expect(photo(other, camera.name)).toBeVisible({ timeout: 20_000 });
   await expect(slider(other, "Exposure")).toHaveAttribute(
     "aria-valuenow",

@@ -1,12 +1,10 @@
-import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioHeader } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
-import { FolderOpen, History, ImagePlus, Search, Settings } from "lucide-react";
-import { useDirectory } from "../hooks/useDirectory";
+import { History, Search, Settings } from "lucide-react";
 import { useGallery } from "../hooks/useGallery";
-import { useIsPhone, useIsWide } from "../hooks/useIsPhone";
+import { useIsPhone } from "../hooks/useIsPhone";
 import { useModal } from "../hooks/useModal";
 import { usePanels } from "../hooks/usePanels";
 import { useSettingsAddress, useWorkspace } from "../hooks/useWorkspace";
@@ -15,6 +13,7 @@ import { isSearchingAtom } from "../lib/sought-atoms";
 import { WorkspaceLabels, Workspaces } from "../lib/workspaces";
 import { AccountMenu } from "./AccountMenu";
 import { AssistantButton } from "./AssistantButton";
+import { OpenProject } from "./OpenProject";
 import { VersionsSheet } from "./VersionsSheet";
 
 /** The header that every app shares, with the editor's own keys in it. */
@@ -54,9 +53,12 @@ function ToolBarStatus() {
   const { files, selectedIndex } = useGallery();
 
   return (
-    <span className="text-secondary font-mono text-xs tabular-nums">
-      {files.length > 0 ? `${selectedIndex + 1} / ${files.length}` : ""}
-    </span>
+    <div className="flex min-w-0 items-center gap-3">
+      <OpenProject />
+      <span className="text-secondary font-mono text-xs whitespace-nowrap tabular-nums">
+        {files.length > 0 ? `${selectedIndex + 1} / ${files.length}` : ""}
+      </span>
+    </div>
   );
 }
 
@@ -69,8 +71,6 @@ function ToolBarActions({ onVersionsClick }: ToolBarActionsProps) {
   const hasEdits = useAtomValue(activeEditsAtom) !== null;
   const isPhone = useIsPhone();
   const { shown } = usePanels();
-  const { select, canOpenFolders } = useDirectory();
-  const isWide = useIsWide();
   const openSearch = useAtomSet(isSearchingAtom);
 
   return (
@@ -86,22 +86,6 @@ function ToolBarActions({ onVersionsClick }: ToolBarActionsProps) {
         />
       )}
       <AssistantButton href={settings} />
-      <Button
-        icon={
-          canOpenFolders ? (
-            <FolderOpen className="h-4 w-4" />
-          ) : (
-            <ImagePlus className="h-4 w-4" />
-          )
-        }
-        isIconOnly={!isWide}
-        label={canOpenFolders ? "Open Folder" : "Add photos"}
-        onClick={() => {
-          void select();
-        }}
-        size="sm"
-        variant="secondary"
-      />
       {(isPhone || !shown.versions) && (
         <IconButton
           icon={<History className="h-4.5 w-4.5" />}

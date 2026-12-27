@@ -4,7 +4,7 @@ import type { PhotoEdits } from "./edits";
 import { Effect, Option, Semaphore } from "effect";
 import { createEdits, shownVersion, systemStamp } from "./edits";
 import { activeEditsAtom } from "./edits-atoms";
-import { EditsStore, photoKey } from "./edits-store";
+import { EditsStore } from "./edits-store";
 import { editsSavedAtom } from "./ui-atoms";
 
 /** Two changes of a stored photo at once would each lose the other. */
@@ -15,13 +15,12 @@ const oneAtATime = Semaphore.makeUnsafe(1);
  * meanwhile. Answers with its edits, also when they are as they were.
  */
 export const changeEdits = <E>(
-  file: File,
+  key: string,
   change: (edits: PhotoEdits) => Result.Result<PhotoEdits, E>,
   registry: AtomRegistry,
 ) =>
   Effect.gen(function* () {
     const store = yield* EditsStore;
-    const key = photoKey(file);
     const activeHere = () => {
       const active = registry.get(activeEditsAtom);
       return active?.key === key ? active : null;

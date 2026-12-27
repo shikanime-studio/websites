@@ -6,7 +6,6 @@ import { crop } from "@shikanime-studio/images";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { allToolsOf } from "../components/workspace-tools";
 import { canPasteAtom, copiedEditsAtom, pasteAtom } from "../lib/copied-atoms";
-import { isDriveConnectedAtom } from "../lib/drive-atoms";
 import { stepsIn } from "../lib/edit-graph";
 import { GlobalLayerId, history, shownVersion } from "../lib/edits";
 import {
@@ -24,10 +23,8 @@ import {
   workspaceOf,
   Workspaces,
 } from "../lib/workspaces";
-import { useDirectory } from "./useDirectory";
 import { useGallery } from "./useGallery";
 import { useIsPhone } from "./useIsPhone";
-import { useModal } from "./useModal";
 import { usePanels } from "./usePanels";
 import { useStepActions } from "./useStepActions";
 import { useWorkspace } from "./useWorkspace";
@@ -162,9 +159,6 @@ function usePanelEntries(): readonly SearchEntry[] {
 /** Everything that the search can find and do now. */
 export function useSearchEntries(): readonly SearchEntry[] {
   const { files, selectFile } = useGallery();
-  const { select, canOpenFolders } = useDirectory();
-  const isDriveConnected = useAtomValue(isDriveConnectedAtom);
-  const { setModal } = useModal();
   const { workspace } = useSearch({ from: "/" });
   const navigate = useNavigate();
   return [
@@ -177,18 +171,13 @@ export function useSearchEntries(): readonly SearchEntry[] {
       run: () => selectFile(index),
     })),
     {
-      ...{ id: "open", group: "Fade" },
-      label: canOpenFolders ? "Open folder" : "Add photos",
-      run: () => void select(),
+      ...{ id: "projects", group: "Fade", label: "Projects" },
+      run: () => void navigate({ to: "/projects" }),
     },
-    ...(isDriveConnected
-      ? [
-          {
-            ...{ id: "drive", group: "Fade", label: "Open from drive" },
-            run: () => setModal("drive"),
-          },
-        ]
-      : []),
+    {
+      ...{ id: "new-project", group: "Fade", label: "New project" },
+      run: () => void navigate({ to: "/projects", search: { new: true } }),
+    },
     {
       ...{ id: "settings", group: "Fade", label: "Settings" },
       run: () => void navigate({ to: "/settings", search: { workspace } }),

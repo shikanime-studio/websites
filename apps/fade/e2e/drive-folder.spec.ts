@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { FakeDrive } from "./drive";
-import { fixture, photo, slider } from "./folder";
+import { createProject, fixture, photo, slider } from "./folder";
 
 /** Working on photos of the drive on a phone, which has no folder of its own. */
 
@@ -30,19 +30,20 @@ function shoot() {
 }
 
 async function openShoot(page: Page) {
-  const dialog = page.getByRole("dialog", { name: "Open from drive" });
+  const dialog = page.getByRole("dialog", { name: "Choose from drive" });
   // A new dev server may reload the page in the middle of the first load.
   await expect(async () => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "Open from drive" }).click();
+    await page.goto("/projects?new=true");
+    await page.getByRole("button", { name: "Choose from drive" }).click();
     await dialog.getByRole("button", { name: "Fade" }).click({ timeout: 5000 });
   }).toPass({ timeout: 60_000 });
-  const open = dialog.getByRole("button", { name: "Open this folder" });
+  const open = dialog.getByRole("button", { name: "Choose this folder" });
   await expect(open).toBeDisabled();
   await dialog.getByRole("button", { name: "shoot" }).click();
   await expect(dialog.getByText("2 files")).toBeVisible();
   await open.click();
   await expect(dialog).toBeHidden();
+  await createProject(page);
   await expect(photo(page, first)).toBeVisible({ timeout: 20_000 });
 }
 
@@ -78,7 +79,9 @@ test("a folder of the drive opens, is edited, and is downloaded once", async ({
   await page.getByRole("button", { name: "Library", exact: true }).click();
   await page.getByRole("tab", { name: "Drive" }).click();
   await expect(page.getByText("Everything is synced")).toBeVisible();
-  await expect(page.getByRole("switch")).toHaveCount(0);
+  await expect(
+    page.getByRole("switch", { name: "Sync this project" }),
+  ).toBeChecked();
 });
 
 test("a drive that does not answer can be asked again", async ({
@@ -91,11 +94,11 @@ test("a drive that does not answer can be asked again", async ({
 
   drive.isOpen = false;
   await page.reload();
-  await expect(page.getByText("could not open “shoot”")).toBeVisible({
+  await expect(page.getByText("The drive does not answer")).toBeVisible({
     timeout: 20_000,
   });
   drive.isOpen = true;
-  await page.getByRole("button", { name: "Try again" }).click();
+  await page.getByRole("button", { name: "Try shoot again" }).click();
   await expect(photo(page, first)).toBeVisible({ timeout: 20_000 });
 });
 

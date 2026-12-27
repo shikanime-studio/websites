@@ -8,16 +8,11 @@ import type { EditsStore } from "./edits-store";
 import type { FileItem } from "./fs";
 import { Effect, Result, Schema } from "effect";
 import { askToExportAtom } from "./assistant-export-atoms";
-import { cannot, editsOf, fileOf, isEdited, photoOf } from "./assistant-photos";
+import { cannot, editsOf, isEdited, keyOf, photoOf } from "./assistant-photos";
 import { changeEdits } from "./change-edits";
 import { defaultPasteOptions, pasteInto } from "./copied";
 import { DraftCommandSchema, run, runAll } from "./edit-commands";
-import {
-  createEdits,
-  currentFork,
-  shownVersion,
-  systemStamp,
-} from "./edits";
+import { createEdits, currentFork, shownVersion, systemStamp } from "./edits";
 
 /**
  * What an assistant can change. Each call adds one version to a photo, with the
@@ -101,8 +96,8 @@ const change = Effect.fnUntraced(function* (
   item: FileItem,
   update: (edits: PhotoEdits) => Result.Result<PhotoEdits, CannotDo>,
 ) {
-  const file = yield* fileOf(item);
-  return yield* changeEdits(file, update, registry).pipe(
+  const key = yield* keyOf(item);
+  return yield* changeEdits(key, update, registry).pipe(
     Effect.catchTag("KeyValueStoreError", (error) =>
       Effect.andThen(
         Effect.logError("Could not save the edits of the assistant:", error),

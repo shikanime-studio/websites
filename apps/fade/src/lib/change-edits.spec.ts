@@ -38,6 +38,7 @@ const setUp = (
   meanwhile: (moment: Moment) => void = () => {},
 ) => {
   return Layer.succeed(EditsStore, {
+    remove: () => Effect.void,
     load: () =>
       Effect.sync(() => {
         const loaded = Option.fromUndefinedOr(state.stored);
@@ -68,7 +69,7 @@ describe("changeEdits", () => {
         };
         open("before");
         const answered = await changeEdits(
-          file,
+          key,
           (edits) => Result.succeed(changes[name](edits)),
           registry,
         ).pipe(Effect.provide(setUp(state, open)), Effect.runPromise);
@@ -89,7 +90,7 @@ describe("changeEdits", () => {
       fc.asyncProperty(fc.integer({ min: 1, max: 6 }), async (count) => {
         const state: { stored?: PhotoEdits } = {};
         const change = changeEdits(
-          file,
+          key,
           (edits) => Result.succeed(changes.edit(edits)),
           AtomRegistry.make(),
         );
@@ -110,14 +111,14 @@ describe("changeEdits", () => {
     const store = setUp(state);
     const registry = AtomRegistry.make();
     const attempt = (change: () => Result.Result<PhotoEdits, string>) =>
-      changeEdits(file, change, registry).pipe(
+      changeEdits(key, change, registry).pipe(
         Effect.exit,
         Effect.provide(store),
         Effect.runPromise,
       );
     const refused = await attempt(() => Result.fail("no"));
     expect(refused._tag).toBe("Failure");
-    await changeEdits(file, (edits) => Result.succeed(edits), registry).pipe(
+    await changeEdits(key, (edits) => Result.succeed(edits), registry).pipe(
       Effect.provide(store),
       Effect.runPromise,
     );
