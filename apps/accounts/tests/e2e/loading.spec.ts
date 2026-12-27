@@ -26,11 +26,12 @@ test("a settings page keeps its title while its content is read", async ({
     await route.continue();
   });
   await page.goto("/settings/security");
-  const loading = page.getByRole("status", { name: "Loading" });
-  await expect(loading).toBeVisible();
+  // The first page of a cold server is compiled before it shows.
   await expect(
     page.getByRole("heading", { name: "Password and security" }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 20_000 });
+  const loading = page.getByRole("status", { name: "Loading" });
+  await expect(loading).toBeVisible();
 
   letGo();
   await expect(page.getByText("This device")).toBeVisible();

@@ -254,10 +254,12 @@ is signed out, before it is known.
 | The work of a button            | Its own `isLoading`                     |
 
 ```tsx
-<h1 className="studio-heading">{t("security")}</h1>
-<Suspense fallback={<StudioContentLoading />}>
-  <Security />
-</Suspense>
+<>
+  <h1 className="studio-heading">{t("security")}</h1>
+  <Suspense fallback={<StudioContentLoading />}>
+    <Security />
+  </Suspense>
+</>
 ```
 
 - The title stays outside of the `Suspense`, and what reads the data is a
