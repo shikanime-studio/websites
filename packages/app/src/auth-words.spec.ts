@@ -61,8 +61,8 @@ describe("authWords", () => {
 });
 
 describe("refusalOf", () => {
-  it("leaves out what is only in English", () => {
-    fc.assert(
+  it("leaves out what is only in English", async () => {
+    await fc.assert(
       fc.property(fc.string(), (message) => {
         expect(refusalOf({ message }, "own words")).toBe("own words");
       }),

@@ -65,6 +65,20 @@ const common: TypedFlatConfigItem[] = [
     },
   },
   ...named,
+  {
+    // It gives a promise: what fails later is not put down to its test.
+    files: ["**/*.spec.ts", "**/*.spec.tsx", "**/*-fixture.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "ExpressionStatement > CallExpression[callee.object.name='fc'][callee.property.name=/^(assert|check)$/]",
+          message: "Await the property, or the test ends before it does.",
+        },
+      ],
+    },
+  },
 ];
 
 /** The options of a workspace whose components are written in React. */

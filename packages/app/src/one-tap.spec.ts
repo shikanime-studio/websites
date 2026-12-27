@@ -1,14 +1,10 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import {
-  oneTapPage,
-  readOneTapMessage,
-  writeOneTapMessage,
-} from "./one-tap";
+import { oneTapPage, readOneTapMessage, writeOneTapMessage } from "./one-tap";
 
 describe("what the prompt tells the app", () => {
-  it("arrives as it was sent, when there is room for it", () => {
-    fc.assert(
+  it("arrives as it was sent, when there is room for it", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 480 }), (height) => {
         expect(readOneTapMessage(writeOneTapMessage({ height }))).toEqual({
           height,
@@ -20,8 +16,8 @@ describe("what the prompt tells the app", () => {
     );
   });
 
-  it("never takes more room than a prompt needs", () => {
-    fc.assert(
+  it("never takes more room than a prompt needs", async () => {
+    await fc.assert(
       fc.property(fc.double(), (height) => {
         const message = readOneTapMessage(writeOneTapMessage({ height }));
         const room =
@@ -32,8 +28,8 @@ describe("what the prompt tells the app", () => {
     );
   });
 
-  it("is nothing when something else sent it", () => {
-    fc.assert(
+  it("is nothing when something else sent it", async () => {
+    await fc.assert(
       fc.property(fc.anything(), (data) => {
         expect(readOneTapMessage(data)).toBeNull();
         expect(

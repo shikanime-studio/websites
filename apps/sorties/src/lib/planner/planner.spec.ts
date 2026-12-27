@@ -56,8 +56,8 @@ const plans = fc
   });
 
 describe("findOpenings", () => {
-  it("never offers a time that someone does not have", () => {
-    fc.assert(
+  it("never offers a time that someone does not have", async () => {
+    await fc.assert(
       fc.property(plans, ({ plan, people, notBefore }) => {
         const days = buildDays({ ...plan, people });
         for (const opening of findOpenings({
@@ -94,8 +94,8 @@ describe("findOpenings", () => {
     );
   });
 
-  it("misses no time that everyone has", () => {
-    fc.assert(
+  it("misses no time that everyone has", async () => {
+    await fc.assert(
       fc.property(plans, ({ plan, people, notBefore }) => {
         fc.pre(people.length > 0);
         const days = buildDays({ ...plan, people });
@@ -128,8 +128,8 @@ describe("findOpenings", () => {
     );
   });
 
-  it("offers nothing when no calendar was read", () => {
-    fc.assert(
+  it("offers nothing when no calendar was read", async () => {
+    await fc.assert(
       fc.property(plans, ({ plan }) => {
         const days = buildDays({ ...plan, people: [] });
         expect(
@@ -161,8 +161,8 @@ describe("clashes", () => {
     ),
   });
 
-  it("are new, and in the way", () => {
-    fc.assert(
+  it("are new, and in the way", async () => {
+    await fc.assert(
       fc.property(cases, ({ from, length, ...rest }) => {
         const sortie = { startsAt: from, endsAt: from + length };
         for (const clash of clashes({ sortie, ...rest })) {
@@ -173,8 +173,8 @@ describe("clashes", () => {
     );
   });
 
-  it("never include the event of the sortie itself", () => {
-    fc.assert(
+  it("never include the event of the sortie itself", async () => {
+    await fc.assert(
       fc.property(cases, ({ from, length, ...rest }) => {
         const sortie = { startsAt: from, endsAt: from + length };
         const event = { ...sortie, firstSeenAt: rest.chosenAt + 1 };
@@ -191,8 +191,8 @@ describe("clashes", () => {
 });
 
 describe("firstWindow", () => {
-  it("starts after today is over at the place of the sortie", () => {
-    fc.assert(
+  it("starts after today is over at the place of the sortie", async () => {
+    await fc.assert(
       fc.property(starts, zones, (day, timeZone) => {
         const now = Date.parse(day);
         const { windowStart } = firstWindow(timeZone, now);

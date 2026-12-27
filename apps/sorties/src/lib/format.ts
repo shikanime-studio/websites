@@ -58,10 +58,7 @@ export function formatDuration(minutes: number, locale: string): string {
           unit,
           unitDisplay: "short",
         }).format(value);
-  return [
-    part(Math.floor(minutes / 60), "hour"),
-    part(minutes % 60, "minute"),
-  ]
+  return [part(Math.floor(minutes / 60), "hour"), part(minutes % 60, "minute")]
     .flat()
     .join(" ");
 }
@@ -77,11 +74,13 @@ export function formatShootDate(
   style: "short" | "long" = "short",
 ): string {
   const hasTime = value.includes("T");
-  const date = hasTime ? new Date(value) : new Date(`${value}T12:00:00`);
+  // The time on the clocks there. Those of the reader may skip it in spring.
+  const date = new Date(hasTime ? `${value}Z` : `${value}T00:00Z`);
   if (Number.isNaN(date.getTime())) {
     return value;
   }
   return new Intl.DateTimeFormat(intlLocale(locale), {
+    timeZone: "UTC",
     weekday: style === "long" ? "long" : "short",
     day: "numeric",
     month: style === "long" ? "long" : "short",

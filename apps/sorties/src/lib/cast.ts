@@ -8,6 +8,11 @@ export const SORTIE_ROLES: SortieRole[] = [
 ];
 
 const NAME_MAX = 80;
+const HALF_CHARACTER = /[\uD800-\uDBFF]$/;
+
+/** A name of 80 at most, that ends in a whole character and no space. */
+const toName = (text: string): string =>
+  text.trim().slice(0, NAME_MAX).replace(HALF_CHARACTER, "").trimEnd();
 
 export interface CastEntry {
   role: SortieRole;
@@ -20,7 +25,7 @@ export function normalizeCast(entries: readonly CastEntry[]): CastEntry[] {
   const seen = new Set<string>();
   const out: CastEntry[] = [];
   for (const entry of entries) {
-    const name = entry.name.trim().slice(0, NAME_MAX);
+    const name = toName(entry.name);
     if (name.length === 0) continue;
     const key = `${entry.role}:${name.toLowerCase()}`;
     if (seen.has(key)) continue;
@@ -58,9 +63,9 @@ export function normalizeCharacters(
   const seen = new Set<string>();
   const out: CharacterEntry[] = [];
   for (const entry of entries) {
-    const name = entry.name.trim().slice(0, NAME_MAX);
+    const name = toName(entry.name);
     if (name.length === 0) continue;
-    const series = entry.series.trim().slice(0, NAME_MAX);
+    const series = toName(entry.series);
     const key = `${series.toLowerCase()}:${name.toLowerCase()}`;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -68,6 +73,18 @@ export function normalizeCharacters(
     if (out.length >= 8) break;
   }
   return out;
+}
+
+/** Where the parenthesis that ends `text` opens: "Saber (Fate (2004))". */
+function lastOpening(text: string): number {
+  if (!text.endsWith(")")) return -1;
+  let depth = 0;
+  for (let at = text.length - 1; at >= 0; at -= 1) {
+    if (text[at] === ")") depth += 1;
+    if (text[at] === "(") depth -= 1;
+    if (depth === 0) return at;
+  }
+  return -1;
 }
 
 /** Splits "Character — Series" or "Character (Series)" into its two parts. */
@@ -81,8 +98,8 @@ export function parseCharacterInput(raw: string): CharacterEntry | null {
       series: value.slice(emDash + 3).trim(),
     };
   }
-  const open = value.lastIndexOf("(");
-  if (open > 0 && value.endsWith(")")) {
+  const open = lastOpening(value);
+  if (open > 0) {
     const name = value.slice(0, open).trim();
     const series = value.slice(open + 1, -1).trim();
     if (name.length > 0 && series.length > 0) {

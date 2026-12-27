@@ -11,8 +11,8 @@ const storageOf = (kept = new Map<string, string>()) => ({
 });
 
 describe("the prompt once closed", () => {
-  it("rests for seven days, and not one moment more", () => {
-    fc.assert(
+  it("rests for seven days, and not one moment more", async () => {
+    await fc.assert(
       fc.property(time, fc.nat(2 * week), (closedAt, later) => {
         const storage = storageOf();
         restPrompt(storage, closedAt);
@@ -21,8 +21,8 @@ describe("the prompt once closed", () => {
     );
   });
 
-  it("does not rest when nobody closed it, or when that can't be read", () => {
-    fc.assert(
+  it("does not rest when nobody closed it, or when that can't be read", async () => {
+    await fc.assert(
       fc.property(time, fc.string(), (now, junk) => {
         expect(isPromptResting(storageOf(), now)).toBe(false);
         fc.pre(Number.isNaN(Number(junk)));

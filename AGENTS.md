@@ -43,7 +43,10 @@ workspace monorepo.
 - `scripts` — What is run by hand
 
 A test stands beside its module: `<module>.ts` and `<module>.spec.ts`. What only
-tests use is a `<module>-fixture.ts`.
+tests use is a `<module>-fixture.ts`. It states laws and checks them over
+generated values with fast-check, or over every state where there are few. Await
+each `fc.assert`. A user story is a Playwright test, with values from
+`generated` of `packages/config`.
 
 Once a folder has more than about fifteen modules, its files go in a folder per
 subject, not per kind of file: `lib/crop/crop.ts` and `lib/crop/crop-atoms.ts`,
