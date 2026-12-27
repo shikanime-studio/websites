@@ -107,6 +107,7 @@ sequenceDiagram
 
 - **Its own service:** one place to look after sign-in, whatever the app is
   built with. Fade has no database, and is a client like the others.
-- **Apps can't register themselves:** only the studio's own apps are clients.
+- **Apps can't register themselves:** only the studio's own apps are clients, and
+  nobody can add or change one through `/api/auth`, signed in or not.
 - **Failing closed:** when a session can't be read, the answer is "not signed
   in".
