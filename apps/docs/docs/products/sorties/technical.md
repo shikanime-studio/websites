@@ -91,8 +91,8 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 
 ## Traps
 
-- The database is Hikari's, and Hikari is live. A migration must keep both apps
-  working, so it only adds.
+- The database and the bucket are named `hikari`, after the app that Sorties took
+  over from.
 - A Worker can't reach itself through its own address. On the server, loaders
   call the handlers directly (`src/rpc/client.ts`).
 - A new page at the top level needs its name in `RESERVED_SLUGS`, or a
@@ -103,6 +103,9 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 
 ## Deploy
 
-Merging to `main` does not deploy it. The steps to put it online are in the
-app's
-[README](https://github.com/shikanime-studio/websites/blob/main/apps/sorties/README.md#taking-over-from-hikari).
+Merging to `main` does not deploy it. In `apps/sorties`:
+
+```sh
+pnpm db:migrate:remote   # when there is a new migration
+pnpm build && pnpm run deploy
+```

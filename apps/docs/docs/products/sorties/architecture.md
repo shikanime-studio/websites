@@ -5,14 +5,12 @@ sidebar_label: Architecture
 
 # Sorties: architecture
 
-One Worker serves the pages and the API. It shares its database and its bucket
-with [Hikari](../hikari/).
+One Worker serves the pages and the API.
 
 ```mermaid
 flowchart LR
   B[Browser] -->|Effect RPC, photos| W[Worker: sorties]
-  H[Worker: hikari] --> D1
-  H --> R2
+  H[Worker: hikari] -->|same page| W
   W --> D1[(D1: hikari)]
   W --> R2[(R2: hikari)]
   W -->|sign-in| ACC[Accounts Center]
@@ -21,7 +19,10 @@ flowchart LR
   W -->|flags| F[Cloudflare Flagship]
 ```
 
-## Shared with Hikari
+## What it took over from Hikari
+
+The database and the bucket are still named `hikari`. The Worker of that name
+only sends its visitors to the same page on Sorties.
 
 A shoot is a row of `commissions`. `src/schema.ts` gives the tables new names in
 the code and leaves them as they are in the database, so no data has to move and

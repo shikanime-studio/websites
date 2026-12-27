@@ -11,7 +11,6 @@ Accounts is an OpenID Connect provider. The other apps are its clients.
 flowchart LR
   subgraph apps["Apps"]
     FADE[Fade]
-    HIKARI[Hikari]
     REIYA[Reiya]
     SORTIES[Sorties]
     TRANSFERT[Transfert]

@@ -1,10 +1,4 @@
 {
-  "compilerOptions": { "baseUrl": ".", "types": ["vite/client"] },
-  "extends": [
-    "@tsconfig/node-lts/tsconfig.json",
-    "@tsconfig/node-ts/tsconfig.json",
-    "@tsconfig/vite-react/tsconfig.json",
-    "@tsconfig/strictest/tsconfig.json"
-  ],
-  "include": ["**/*.ts", "**/*.tsx", "vite.config.ts"]
+  "extends": "@shikanime-studio/config/tsconfig/library.json",
+  "compilerOptions": { "lib": ["ES2023", "WebWorker"] }
 }

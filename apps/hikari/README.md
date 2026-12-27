@@ -1,28 +1,19 @@
 # Hikari
 
-Plans cosplay photoshoots, from the request to the delivered photos, on one
-link. [Sorties](../sorties/README.md) will replace it, so it only gets fixes.
+Hikari is now part of [Sorties](../sorties/README.md). What is left here is a
+Worker that sends <https://hikari.shikanime.studio> to the same page on
+<https://sorties.shikanime.studio>, so that links people shared keep working.
 
-**Live:** <https://hikari.shikanime.studio>
-
-## Run it
+It also removes the offline copy that Hikari left in browsers.
 
 ```sh
-pnpm install             # once, at the root of the repository
-pnpm db:migrate          # the local database
-pnpm dev --port 3102
-pnpm check && pnpm lint
-pnpm test                # Vitest
-pnpm test:e2e            # Playwright
+pnpm check && pnpm lint && pnpm test
+pnpm dev   # http://localhost:3102
 ```
 
-`pnpm dev` reads the feature flags from Cloudflare and needs a login there.
+The database and the bucket named `hikari` belong to Sorties, and stay.
 
-Its database and bucket are shared with Sorties. New migrations go in
-`apps/sorties`, and must keep both apps working.
+## Go back
 
-## Documentation
-
-- [Using Hikari](../docs/docs/products/hikari/index.md)
-- [Technical](../docs/docs/products/hikari/technical.md)
-- [Architecture](../docs/docs/products/hikari/architecture.md)
+Revert the commit that made this change, or choose the version before it of the
+Worker `hikari` at Cloudflare. Browsers don't remember the redirect.

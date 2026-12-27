@@ -15,8 +15,7 @@ Accounts speaks OpenID Connect, and each app is a confidential client of it.
 | App       | How it connects                                 | Where its session is |
 | --------- | ----------------------------------------------- | -------------------- |
 | Reiya     | better-auth, generic OAuth with PKCE            | its D1 database      |
-| Hikari    | better-auth, generic OAuth with PKCE, or Google         | its D1 database      |
-| Sorties   | better-auth, generic OAuth with PKCE            | the database of Hikari |
+| Sorties   | better-auth, generic OAuth with PKCE            | its D1 database      |
 | Transfert | better-auth, generic OAuth with PKCE            | its D1 database      |
 | Fade      | its own four routes, with PKCE                  | a signed cookie      |
 

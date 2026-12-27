@@ -55,6 +55,6 @@ a rule of ESLint in `src/eslint.ts`.
   `CLOUDFLARE_API_TOKEN`.
 - `packages/design` keeps its own config files, because this package is built
   on it.
-- `apps/hikari` keeps its own too, until `sorties` replaces it. So do the
-  browser tests of `fade` and `transfert`, which have little in common with the
-  others.
+- The browser tests of `fade` and `transfert` keep their own too: they have
+  little in common with the others. `apps/hikari` is only a redirect, and has
+  few of the scripts.
