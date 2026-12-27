@@ -1,0 +1,39 @@
+import { randomUUID } from "node:crypto";
+import { expect, test } from "@playwright/test";
+
+/** What is on the screen while the server takes its time. */
+
+test("a settings page keeps its title while its content is read", async ({
+  page,
+  baseURL,
+}) => {
+  const answer = await page.request.post("/api/auth/sign-up/email", {
+    headers: { origin: baseURL ?? "" },
+    data: {
+      name: "Yuna",
+      email: `yuna-${randomUUID()}@example.test`,
+      password: "a-password-for-tests",
+    },
+  });
+  expect(answer.status()).toBe(200);
+
+  let letGo = () => {};
+  const isLetGo = new Promise<void>((resolve) => {
+    letGo = resolve;
+  });
+  await page.route("**/api/auth/list-sessions", async (route) => {
+    await isLetGo;
+    await route.continue();
+  });
+  await page.goto("/settings/security");
+  // The first page of a cold server is compiled before it shows.
+  await expect(
+    page.getByRole("heading", { name: "Password and security" }),
+  ).toBeVisible({ timeout: 20_000 });
+  const loading = page.getByRole("status", { name: "Loading" });
+  await expect(loading).toBeVisible();
+
+  letGo();
+  await expect(page.getByText("This device")).toBeVisible();
+  await expect(loading).toHaveCount(0);
+});

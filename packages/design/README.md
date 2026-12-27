@@ -48,6 +48,9 @@ the apps.
   orange, the rest are lines (`studio-step`, `studio-step-number`).
 - **Motion is mechanical.** A key goes down by 1px. A light pulses only on what
   runs right now. Everything stops for those who ask for less motion.
+- **Two speeds.** What changes in its place takes `--studio-motion-change`, and
+  what comes in takes `--studio-motion-arrive`. They are Astryx's own
+  `--duration-fast` and `--duration-medium-min`.
 - **Labels are true.** A number, a state or a version on the panel is a real
   one.
 
@@ -232,6 +235,41 @@ a route whose `validateSearch` lets `open` through.
 
 A document that does load, on the site or in links, gets the same transition
 from `parts.css`.
+
+In an app, Tailwind's `transition-*` has the right speed by itself, so never add
+a `duration-*` in numbers. What comes in takes `animate-fade-in`, and what rises
+from the foot of a phone takes `animate-sheet-in`.
+
+## While something loads
+
+A page never stays blank, and never says that there is nothing, or that someone
+is signed out, before it is known.
+
+| What is waited for              | What shows                              |
+| ------------------------------- | --------------------------------------- |
+| The next page                   | `StudioPageLoading`, through the router |
+| What stands under a known title | `StudioContentLoading`                  |
+| A list or panel of known shape  | Astryx's `Skeleton` in `StudioWaiting`  |
+| A photo, a tool, an answer      | `StudioLoading`                         |
+| The work of a button            | Its own `isLoading`                     |
+
+```tsx
+<>
+  <h1 className="studio-heading">{t("security")}</h1>
+  <Suspense fallback={<StudioContentLoading />}>
+    <Security />
+  </Suspense>
+</>
+```
+
+- The title stays outside of the `Suspense`, and what reads the data is a
+  component inside of it. A page that suspends as a whole takes its title away,
+  or keeps the page before it on the screen.
+- `studioRouterOptions` shows the outline of a page that takes more than 0.3 s,
+  under the same header. `StudioLoading` waits 0.2 s, so that what is quick does
+  not flash.
+- `useStudioUser()` is `undefined` until it is known who is there. That is
+  loading, not signed out.
 
 ## Styling an app
 

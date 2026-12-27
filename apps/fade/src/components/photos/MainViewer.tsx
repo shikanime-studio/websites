@@ -4,8 +4,8 @@ import type { Project } from "../../lib/projects/projects";
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { Spinner } from "@astryxdesign/core/Spinner";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
+import { StudioLoading } from "@shikanime-studio/design";
 import { ChevronLeft, ChevronRight, CloudOff, ImageOff } from "lucide-react";
 import { Suspense } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
@@ -48,7 +48,7 @@ export function MainViewer() {
       </div>
 
       <div className="flex h-full min-w-0 flex-1 items-center justify-center p-6 max-md:portrait:p-2">
-        <Suspense fallback={<Spinner size="lg" />}>
+        <Suspense fallback={<StudioLoading size="lg" />}>
           {selectedFile ? <MainViewerContent fileItem={selectedFile} /> : null}
         </Suspense>
       </div>
@@ -84,7 +84,11 @@ function EmptyMainViewer() {
           title={t("photos.none")}
           icon={<ImageOff className="h-16 w-16 opacity-30" />}
           actions={
-            <Button label={t("fade.projects")} href="/projects" variant="primary" />
+            <Button
+              label={t("fade.projects")}
+              href="/projects"
+              variant="primary"
+            />
           }
         />
       )}
@@ -109,8 +113,16 @@ function SilentDrive({ place }: { place: Place }) {
               onConnected={again}
             />
           )}
-          <Button label={t("fade.tryAgain")} onClick={again} variant="primary" />
-          <Button label={t("fade.projects")} href="/projects" variant="secondary" />
+          <Button
+            label={t("fade.tryAgain")}
+            onClick={again}
+            variant="primary"
+          />
+          <Button
+            label={t("fade.projects")}
+            href="/projects"
+            variant="secondary"
+          />
         </>
       }
       icon={<CloudOff className="h-16 w-16 opacity-30" />}

@@ -4,8 +4,8 @@ import type { EditGroup, Place } from "../../lib/workspace/workspaces";
 import type { AtHand, Tool } from "./workspace-tools";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { Spinner } from "@astryxdesign/core/Spinner";
 import { useAtomValue } from "@effect/atom-react";
+import { StudioLoading } from "@shikanime-studio/design";
 import { Suspense, useRef } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useEditGroups } from "../../hooks/workspace/useEditGroups";
@@ -23,13 +23,7 @@ import { stepTool, toolsInGroup, toolsOf } from "./workspace-tools";
 /** Every tool of the place, one under the other. */
 export function ToolPanel({ place }: { place: Place }) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex h-full items-center justify-center py-10">
-          <Spinner size="md" shade="subtle" />
-        </div>
-      }
-    >
+    <Suspense fallback={<StudioLoading />}>
       <PlaceTools place={place} />
     </Suspense>
   );

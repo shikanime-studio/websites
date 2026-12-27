@@ -1,7 +1,7 @@
 import type { Workspace } from "../../lib/workspace/workspaces";
-import { Spinner } from "@astryxdesign/core/Spinner";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioLoading } from "@shikanime-studio/design";
 import { Suspense } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useWords } from "../../i18n/messages";
@@ -86,13 +86,7 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
         aria-busy={isLoading}
         className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain p-4"
       >
-        <Suspense
-          fallback={
-            <div className="flex justify-center py-6">
-              <Spinner size="md" shade="subtle" />
-            </div>
-          }
-        >
+        <Suspense fallback={<StudioLoading />}>
           {isEditGroup(workspace) && <OffNotice />}
           <AloneContext value>{tool.render(selectedFile)}</AloneContext>
         </Suspense>

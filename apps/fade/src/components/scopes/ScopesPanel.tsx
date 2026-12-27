@@ -2,9 +2,9 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Drawing } from "../../lib/photos/photo-atoms";
 import type { ScopeId } from "../../lib/scopes/scopes";
-import { Spinner } from "@astryxdesign/core/Spinner";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { useAtom, useAtomValue } from "@effect/atom-react";
+import { StudioLoading } from "@shikanime-studio/design";
 import { AudioWaveform, ChartArea, Columns3, Radar } from "lucide-react";
 import { useId } from "react";
 import { useWords } from "../../i18n/messages";
@@ -87,9 +87,7 @@ export function ScopesPanel({ className = "" }: { className?: string }) {
             className={`relative min-h-0 overflow-hidden bg-black ${id === "vectorscope" ? "flex-2" : "flex-1"}`}
           >
             {(drawing && pictureOf(id, drawing)) ?? (
-              <div className="flex h-full items-center justify-center">
-                <Spinner shade="onMedia" aria-label={t("scope.loading")} />
-              </div>
+              <StudioLoading label={t("scope.loading")} shade="onMedia" />
             )}
           </div>
         ))}
