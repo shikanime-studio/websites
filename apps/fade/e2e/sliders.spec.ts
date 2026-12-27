@@ -92,6 +92,8 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
           await expect.poll(() => picture(page, file)).toBe(plain);
           // Moved again before this is noted, nothing would have changed.
           await expect(versions(page).first()).toContainText(need);
+          // An older version can say the same, so the pause is waited for too.
+          await page.waitForTimeout(700);
         }
       });
     }
