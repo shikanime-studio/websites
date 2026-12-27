@@ -38,7 +38,6 @@ const shows = (page: Page, check: (now: Lit) => boolean) =>
   expect.poll(async () => check(await lit(page))).toBe(true);
 
 test("a radial mask goes where its sliders say", async ({ page }) => {
-  test.setTimeout(90_000);
   await openFolder(page, [gray]);
   await button(page, "Add radial").click();
   await press(page, "Exposure", "ArrowRight", 20);
@@ -64,7 +63,6 @@ test("a radial mask goes where its sliders say", async ({ page }) => {
 });
 
 test("a linear mask turns and moves", async ({ page }) => {
-  test.setTimeout(90_000);
   await openFolder(page, [gray]);
   await button(page, "Add linear").click();
   await press(page, "Exposure", "ArrowRight", 20);
@@ -87,7 +85,6 @@ test("a linear mask turns and moves", async ({ page }) => {
 });
 
 test("a brush is as large and as soft as it is set", async ({ page }) => {
-  test.setTimeout(90_000);
   await openFolder(page, [gray]);
   await button(page, "Add brush").click();
   await press(page, "Exposure", "ArrowRight", 20);
@@ -117,7 +114,6 @@ const steps = [0.1, 0.26, 0.42, 0.58, 0.74, 0.9];
 const grid = steps.flatMap((y) => steps.map((x) => [x, y] as const));
 
 test("branches are blended as each blend mode says", async ({ page }) => {
-  test.setTimeout(150_000);
   const { name } = colorChart;
   await openFolder(page, [colorChart]);
   const seen = async () => {

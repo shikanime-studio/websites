@@ -7,7 +7,6 @@ const photos = names.map(fixture);
 test("edits are versioned per photo, forked, and survive a reload", async ({
   page,
 }) => {
-  test.setTimeout(90000);
   await openFolder(page, photos);
   await expect(versions(page)).toHaveCount(1);
 
@@ -27,14 +26,18 @@ test("edits are versioned per photo, forked, and survive a reload", async ({
   await select(page, names[1]);
   await expect(versions(page)).toHaveCount(1);
   await select(page, names[0]);
-  await expect(page.getByRole("button", { name: "Hide Radial 1" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Hide Radial 1" }),
+  ).toBeVisible();
 
   // Going back shows a version and adds none.
   const before = await versions(page).count();
   await page.getByRole("button", { name: "Original", exact: true }).click();
   await expect(versions(page).last()).toHaveAttribute("aria-current", "true");
   await expect(versions(page)).toHaveCount(before);
-  await expect(page.getByRole("button", { name: "Hide Radial 1" })).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "Hide Radial 1" }),
+  ).toBeHidden();
   await expect(exposure).toHaveAttribute("aria-valuenow", "0");
 
   // It is still what shows after a reload.
@@ -49,7 +52,9 @@ test("edits are versioned per photo, forked, and survive a reload", async ({
   await page.getByRole("combobox", { name: "Fork" }).click();
   await page.getByRole("option", { name: "Main" }).click();
   await expect(versions(page)).toHaveCount(before);
-  await expect(page.getByRole("button", { name: "Hide Radial 1" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Hide Radial 1" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Global", exact: true }).click();
 
   // A fork leaves the first line of edits as it was.

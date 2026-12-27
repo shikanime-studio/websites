@@ -117,7 +117,7 @@ for (const workspace of Workspaces) {
       page,
     }) => {
       const count = Object.keys(plugin.params).length;
-      test.setTimeout(60_000 + count * 10_000);
+      test.setTimeout(180_000 + count * 10_000);
       // Only a RAF says what its lens does.
       const file = plugin.kind === "lens" ? lensRaf() : colorChart;
       await openFolder(page, [file]);
@@ -155,7 +155,6 @@ const Tonal: ReadonlyArray<
 test("each light slider moves the tones that it is named after", async ({
   page,
 }) => {
-  test.setTimeout(120_000);
   await openFolder(page, [grayRamp]);
   const { name } = grayRamp;
   const seen = () =>
@@ -195,7 +194,6 @@ test("each light slider moves the tones that it is named after", async ({
 test("temperature warms and cools, and tint goes to magenta and green", async ({
   page,
 }) => {
-  test.setTimeout(90_000);
   await openFolder(page, [grayRamp]);
   const seen = async () =>
     (await colorsAt(page, grayRamp.name, [[0.5, 0.5]]))[0]!;

@@ -28,7 +28,6 @@ const warmth = (list: readonly Color[]) => mean(list.map(([r, , b]) => r - b));
 test("each preset has a look of its own, in place of the last", async ({
   page,
 }) => {
-  test.setTimeout(90_000);
   const { name } = colorChart;
   await openFolder(page, [colorChart]);
   const plain = await picture(page, name);
@@ -59,7 +58,6 @@ test("each preset has a look of its own, in place of the last", async ({
 });
 
 test("the levels are those of the photo as edited", async ({ page }) => {
-  test.setTimeout(90_000);
   await openFolder(page, [grayRamp]);
   /** Where the middle of the levels of red is, from 0 to 255. */
   const middle = () =>
@@ -84,7 +82,6 @@ test("the levels are those of the photo as edited", async ({ page }) => {
 });
 
 test("a section that is closed stays closed", async ({ page }) => {
-  test.setTimeout(90_000);
   await openFolder(page, [colorChart]);
   const section = button(page, "Light");
   await expect(slider(page, "Exposure")).toBeVisible();

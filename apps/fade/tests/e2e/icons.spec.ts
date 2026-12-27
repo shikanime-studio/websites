@@ -23,7 +23,6 @@ const iconOf = async (shown: Locator): Promise<string> => {
 test("each effect has its own icon, and the same in the search and on a phone", async ({
   page,
 }) => {
-  test.setTimeout(120_000);
   await openFolder(page, [{ name, bytes }]);
   await enter(page, "Effects");
 
@@ -43,9 +42,7 @@ test("each effect has its own icon, and the same in the search and on a phone", 
   expect(inSearch).toEqual(inPanel);
   await page.keyboard.press("Escape");
 
-  const workspace = await iconOf(
-    groupButton(page, "Effects"),
-  );
+  const workspace = await iconOf(groupButton(page, "Effects"));
   await page.setViewportSize({ width: 390, height: 700 });
   const tab = page
     .getByRole("navigation", { name: "Workspaces" })
@@ -61,7 +58,6 @@ test("each effect has its own icon, and the same in the search and on a phone", 
 test("the header fits in a window that is too narrow for their names", async ({
   page,
 }) => {
-  test.setTimeout(120_000);
   await openFolder(page, [{ name, bytes }]);
   for (const width of [768, 1024, 1240]) {
     await page.setViewportSize({ width, height: 700 });

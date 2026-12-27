@@ -51,7 +51,6 @@ const [plain, high, low, compressed, jpeg, notes] = files.map(
 ) as [string, string, string, string, string, string];
 
 test.beforeEach(async ({ page }) => {
-  test.setTimeout(90000);
   await openFolder(page, files);
 });
 
@@ -65,7 +64,13 @@ test("a RAF shows what its sensor saw, however it is stored", async ({
     await enter(page, "Color");
     await expect(photo(page, name)).toBeVisible();
     const colors = await colorsAt(page, name, [
-      ...[[0, 0], [1, 0], [0.5, 0.5], [0, 1], [1, 1]],
+      ...[
+        [0, 0],
+        [1, 0],
+        [0.5, 0.5],
+        [0, 1],
+        [1, 1],
+      ],
     ] as Array<[number, number]>);
     const [first] = colors;
     expect(first![0]).toBeGreaterThan(first![1] + 20);
@@ -138,7 +143,10 @@ test("a photo opens full screen, edited", async ({ page }) => {
       });
     })
     .toBeLessThan(2);
-  await page.getByRole("dialog").getByRole("button", { name: "Next file" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Next file" })
+    .click();
   await expect(photo(page, high)).toHaveCount(2);
   await page.keyboard.press("Escape");
   await expect(photo(page, high)).toHaveCount(1);

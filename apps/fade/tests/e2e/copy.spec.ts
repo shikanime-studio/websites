@@ -1,6 +1,14 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { enter, fixture, openFolder, press, select, slider, versions } from "./folder";
+import {
+  enter,
+  fixture,
+  openFolder,
+  press,
+  select,
+  slider,
+  versions,
+} from "./folder";
 
 /** Taking the edits of one photo to others. */
 
@@ -8,12 +16,12 @@ const names = ["_DSC0385.JPG", "_DSC0455.JPG", "_DSC0466.JPG"] as const;
 
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
-const inFilmstrip = (page: Page, name: string) => button(page, `Select ${name}`);
+const inFilmstrip = (page: Page, name: string) =>
+  button(page, `Select ${name}`);
 
 test("edits are copied to several photos at once, and can be undone", async ({
   page,
 }) => {
-  test.setTimeout(90000);
   await openFolder(page, names.map(fixture));
   await press(page, "Exposure", "ArrowRight", 4);
   await button(page, "Add linear").click();
@@ -63,7 +71,6 @@ test("edits are copied to several photos at once, and can be undone", async ({
 test("the keyboard copies and pastes, with what is asked for", async ({
   page,
 }) => {
-  test.setTimeout(90000);
   await openFolder(page, names.map(fixture));
   await press(page, "Exposure", "ArrowRight", 2);
   await enter(page, "Frame");

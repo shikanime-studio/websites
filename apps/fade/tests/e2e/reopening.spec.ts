@@ -21,7 +21,7 @@ test("a refresh leaves the folder and the photo open", async ({ page }) => {
   await expect(photo(page, photos[1]!)).toBeVisible();
 
   await page.reload();
-  await expect(photo(page, photos[1]!)).toBeVisible({ timeout: 20_000 });
+  await expect(photo(page, photos[1]!)).toBeVisible();
   await expect(
     page.getByRole("button", { name: `Select ${photos[1]!}` }),
   ).toHaveAttribute("aria-current", "true");
@@ -41,7 +41,7 @@ test("one button asks again, and leads back to the same photo", async ({
   await expect(page.getByText("“shoot”")).toBeVisible();
   await expect(reopen).toBeInViewport();
   await reopen.click();
-  await expect(photo(page, photos[1]!)).toBeVisible({ timeout: 20_000 });
+  await expect(photo(page, photos[1]!)).toBeVisible();
 });
 
 test("someone who says no can still be asked again", async ({ page }) => {

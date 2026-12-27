@@ -102,7 +102,6 @@ const expose = (value: number) => ({
 test("an assistant looks at photos once the user lets it, until stopped", async ({
   page,
 }) => {
-  test.setTimeout(120_000);
   await openFolder(page, names.map(fixture));
   await press(page, "Exposure", "ArrowRight", 4);
   await expect(versions(page)).toHaveCount(2);
@@ -166,12 +165,12 @@ test("an assistant looks at photos once the user lets it, until stopped", async 
   expect(denied.content[0]!.text).toContain("Look and edit");
 
   await call("show_photo", { photo: names[1] });
-  await expect(photo(page, names[1])).toBeVisible({ timeout: 20_000 });
+  await expect(photo(page, names[1])).toBeVisible();
 
   // It goes on after a refresh, and not after it is stopped.
   await page.reload();
   const connected = page.getByRole("link", { name: "Assistant connected" });
-  await expect(connected).toBeVisible({ timeout: 20_000 });
+  await expect(connected).toBeVisible();
   expect((await call("list_photos")).isError).toBe(false);
   await connected.click();
   await page.getByRole("button", { name: "Stop" }).click();
@@ -183,7 +182,6 @@ test("an assistant looks at photos once the user lets it, until stopped", async 
 test("an assistant edits, and the user undoes it or saves the result", async ({
   page,
 }) => {
-  test.setTimeout(150_000);
   await openFolder(page, names.map(fixture));
   await press(page, "Exposure", "ArrowRight", 4);
   await expect(versions(page)).toHaveCount(2);
@@ -237,7 +235,7 @@ test("an assistant edits, and the user undoes it or saves the result", async ({
   // A photo that is not on screen has its edits when it is opened.
   await call("copy_edits", { from: onScreen, to: [other] });
   await select(page, other);
-  await expect(photo(page, other)).toBeVisible({ timeout: 20_000 });
+  await expect(photo(page, other)).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Claude: Paste edits", exact: true }),
   ).toBeVisible();

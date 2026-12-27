@@ -1,9 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
-const photo = readFileSync(
-  new URL("./fixtures/_DSC0385.JPG", import.meta.url),
-);
+const photo = readFileSync(new URL("./fixtures/_DSC0385.JPG", import.meta.url));
 
 /**
  * Drives the real worker over the real private file system: unit tests only

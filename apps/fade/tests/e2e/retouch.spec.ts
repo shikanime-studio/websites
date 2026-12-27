@@ -25,11 +25,7 @@ const mark = (page: Page, label: string) =>
 const circle = (page: Page, label: string) =>
   page.locator(`circle[aria-label="${label}"]`);
 
-async function drag(
-  page: Page,
-  label: string,
-  to: readonly [number, number],
-) {
+async function drag(page: Page, label: string, to: readonly [number, number]) {
   const box = (await circle(page, label).boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
@@ -38,7 +34,6 @@ async function drag(
 }
 
 test.beforeEach(async ({ page }) => {
-  test.setTimeout(90000);
   await openFolder(page, [{ name, bytes }], "/?workspace=frame");
   await page.getByRole("button", { name: "Heal spots" }).click();
 });
@@ -75,9 +70,9 @@ test("a spot is covered by a place that can be moved", async ({ page }) => {
 test("spots are added, removed and undone, also up close", async ({ page }) => {
   const before = await brightness(page, Spot);
   await page.keyboard.press("z");
-  await expect(
-    page.getByRole("status", { name: "Zoom level" }),
-  ).toHaveText("100%");
+  await expect(page.getByRole("status", { name: "Zoom level" })).toHaveText(
+    "100%",
+  );
   // Moving the photo is not a click.
   await page.mouse.move(...(await placeOf(page, [0.5, 0.5])));
   await page.mouse.wheel(0, -60);
@@ -109,7 +104,11 @@ test("spots are added, removed and undone, also up close", async ({ page }) => {
 
 test("what is painted over is covered, and moves as one", async ({ page }) => {
   // Across the dress, on both sides of its middle.
-  const path = [[0.44, 0.34], [0.5, 0.36], [0.56, 0.4]] as const;
+  const path = [
+    [0.44, 0.34],
+    [0.5, 0.36],
+    [0.56, 0.4],
+  ] as const;
   const levels = () => Promise.all(path.map((at) => brightness(page, at)));
   const before = await levels();
   await page
@@ -136,9 +135,7 @@ test("what is painted over is covered, and moves as one", async ({ page }) => {
   await page.mouse.down();
   await page.mouse.move(...(await placeOf(page, Dark)), { steps: 5 });
   await page.mouse.up();
-  await expect
-    .poll(async () => Math.max(...(await levels())))
-    .toBeLessThan(90);
+  await expect.poll(async () => Math.max(...(await levels()))).toBeLessThan(90);
 
   // It is one spot, and goes as one.
   await expect(circle(page, "Spot 2")).toHaveCount(0);

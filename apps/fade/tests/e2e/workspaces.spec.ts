@@ -15,7 +15,10 @@ import {
 /** Going from one workspace to another, and editing in branches. */
 
 const { name, bytes } = fixture("_DSC0385.JPG");
-const middle = [[0.5, 0.36], [0.45, 0.5]] as const;
+const middle = [
+  [0.5, 0.36],
+  [0.45, 0.5],
+] as const;
 
 const button = (page: Page, label: string) =>
   page.getByRole("button", { name: label, exact: true });
@@ -38,7 +41,6 @@ const steps = (page: Page) =>
     );
 
 test.beforeEach(async ({ page }) => {
-  test.setTimeout(90000);
   await openFolder(page, [{ name, bytes }]);
 });
 
@@ -140,8 +142,10 @@ test("an edge makes panels larger, hides them, and brings them back", async ({
   page,
 }) => {
   const left = edge(page, "Width of the left side");
-  const widthOf = async () => (await panel(page, "Versions").boundingBox())!.width;
-  const photoHeight = async () => (await photo(page, name).boundingBox())!.height;
+  const widthOf = async () =>
+    (await panel(page, "Versions").boundingBox())!.width;
+  const photoHeight = async () =>
+    (await photo(page, name).boundingBox())!.height;
   const before = await widthOf();
   await drag(page, left, { x: 340, y: 400 });
   await page.mouse.up();
@@ -226,9 +230,11 @@ test("edits split in branches, blend, move, and join again", async ({
   const alone = await seen();
 
   await button(page, "Split").click();
-  await expect.poll(() => steps(page)).toEqual([
-    ...["Photo", "Global", "Radial 1", "Empty branch", "Split 1: Add"],
-  ]);
+  await expect
+    .poll(() => steps(page))
+    .toEqual([
+      ...["Photo", "Global", "Radial 1", "Empty branch", "Split 1: Add"],
+    ]);
   // Nothing is chosen that these could change.
   await expect(slider(page, "Exposure")).toHaveCount(0);
   await button(page, "Add radial").click();
@@ -249,15 +255,17 @@ test("edits split in branches, blend, move, and join again", async ({
   // Out of its branch, which can then be removed.
   await button(page, "Radial 2").click();
   await button(page, "Move later").click();
-  await expect.poll(() => steps(page)).toEqual([
-    ...["Photo", "Global", "Radial 1", "Empty branch", "Split 1: Lighten"],
-    "Radial 2",
-  ]);
+  await expect
+    .poll(() => steps(page))
+    .toEqual([
+      ...["Photo", "Global", "Radial 1", "Empty branch", "Split 1: Lighten"],
+      "Radial 2",
+    ]);
   await button(page, "Empty branch").click();
   await button(page, "Remove branch").click();
-  await expect.poll(() => steps(page)).toEqual([
-    ...["Photo", "Global", "Radial 1", "Radial 2"],
-  ]);
+  await expect
+    .poll(() => steps(page))
+    .toEqual([...["Photo", "Global", "Radial 1", "Radial 2"]]);
 
   await button(page, "Original").click();
   await expect.poll(seen).toEqual(original);

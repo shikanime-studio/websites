@@ -1,0 +1,60 @@
+%YAML 1.1
+---
+jobs:
+  fade:
+    name: Fade (${{ matrix.shard }}/6)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v7
+    - run: corepack enable pnpm
+      shell: bash
+    - uses: actions/setup-node@v7
+      with:
+        cache: pnpm
+        node-version: 24
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+    - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      shell: bash
+      working-directory: apps/fade
+    - run: pnpm test:e2e --shard=${{ matrix.shard }}/6
+      shell: bash
+      working-directory: apps/fade
+    - if: ${{ failure() }}
+      name: Show the pages of failed tests
+      run: tail -n +1 test-results/*/*.md
+      shell: bash
+      working-directory: apps/fade
+    - if: ${{ always() }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: fade-browser-tests-${{ matrix.shard }}
+        path: apps/fade/playwright-report
+        retention-days: 7
+    strategy:
+      fail-fast: false
+      matrix:
+        shard:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+  result:
+    name: Result
+    if: ${{ always() }}
+    needs:
+    - fade
+    runs-on: ubuntu-latest
+    steps:
+    - if: ${{ needs.fade.result != 'success' }}
+      run: exit 1
+      shell: bash
+name: Browser
+'on':
+  workflow_call: {}
+  workflow_dispatch: {}
+permissions:
+  contents: read
