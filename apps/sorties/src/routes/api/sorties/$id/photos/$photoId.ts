@@ -3,8 +3,8 @@ import { env } from "cloudflare:workers";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { identity } from "../../../../../lib/auth";
+import { standingOf } from "../../../../../lib/database";
 import { createD1Database } from "../../../../../lib/db";
-import { standingOf } from "../../../../../rpc/database";
 import * as schema from "../../../../../schema";
 
 export const Route = createFileRoute("/api/sorties/$id/photos/$photoId")({

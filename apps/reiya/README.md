@@ -15,9 +15,9 @@ the conventions where they sell it.
 
 ```sh
 pnpm install             # once, at the root of the repository
-pnpm db:migrate          # the local database
+pnpm db:migrate:local
 pnpm db:seed             # made-up content
-pnpm dev --port 3103
+pnpm dev                 # http://localhost:3103
 pnpm check && pnpm lint
 pnpm test                # Vitest
 pnpm test:e2e            # Playwright

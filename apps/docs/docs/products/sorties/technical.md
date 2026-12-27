@@ -23,7 +23,7 @@ The code is in
 
 ```sh
 pnpm db:migrate:local
-pnpm dev --port 3107
+pnpm dev                     # http://localhost:3107
 pnpm check && pnpm lint && pnpm test
 pnpm test:e2e
 pnpm build
@@ -82,9 +82,9 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 | `src/lib/planner/calendar.ts` | Google Calendar, as a service that tests replace           |
 | `src/lib/planner/zone.ts`     | time on the clock of a place, and instants                 |
 | `src/lib/sortie/sharing.ts`  | tokens, guests, calendar links, `.ics`                     |
-| `src/rpc/plan.ts`     | the planner's requests                                     |
+| `src/lib/planner/plan.ts` | the planner's requests                                     |
 | `src/rpc/handlers.ts` | the other requests                                         |
-| `src/rpc/database.ts` | who takes part in a sortie, and as what                    |
+| `src/lib/database.ts` | who takes part in a sortie, and as what                    |
 | `src/lib/draft.ts`    | what was typed and not sent, for one tab                   |
 | `src/i18n/messages.ts` | the texts in English, French and Japanese                |
 

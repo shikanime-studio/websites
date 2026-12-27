@@ -24,6 +24,9 @@ workspace monorepo.
 - `packages/*` — What apps share. Set up a new app from `packages/config`
   (build, lint, types, tests) and `packages/app` (sign-in, calls to the
   server, addresses, page root), and change it there, not in one app
+- Every workspace has the same scripts for the same things (`dev`, `check`,
+  `lint`, `test`, `test:e2e`, `build`), its versions from the catalog, and a
+  `README.md` that says how to run it
 - Each app has its own `wrangler.jsonc` and deploys to Cloudflare via Wrangler
 
 ### Inside an app
@@ -32,7 +35,8 @@ workspace monorepo.
   its folder (`settings/profile.tsx`, not `settings.profile.tsx`)
 - `src/components` — Components, `PascalCase.tsx`
 - `src/hooks` — Hooks, `useName.ts`
-- `src/lib` — Everything without a page, `kebab-case.ts`
+- `src/lib` — Everything without a page, `kebab-case.ts`. That includes what
+  `src/rpc` calls
 - `src/rpc` — `contract.ts`, `client.ts`, `handlers.ts` and `server.ts`
 - `src/i18n` — The words of the app
 - `tests/e2e` — Playwright tests, with their helpers

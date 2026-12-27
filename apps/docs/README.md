@@ -9,7 +9,7 @@ app, and the machines, clusters and services behind the studio.
 
 ```sh
 pnpm install             # once, at the root of the repository
-pnpm dev                 # http://localhost:3000
+pnpm dev                 # http://localhost:3104
 pnpm lint
 pnpm test                # Vitest
 pnpm test:e2e            # Playwright

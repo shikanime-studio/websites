@@ -21,9 +21,9 @@ The code is in
 ## Commands
 
 ```sh
-pnpm db:migrate              # the local database
+pnpm db:migrate:local
 pnpm db:seed                 # fills it with made-up content
-pnpm dev --port 3103
+pnpm dev                     # http://localhost:3103
 pnpm check && pnpm lint && pnpm test
 pnpm test:e2e
 pnpm build
@@ -74,4 +74,4 @@ first answer with the same shape, `CardData`.
 ## Deploy
 
 Merging to `main` deploys it. Apply a new migration first:
-`pnpm db:migrate --remote`.
+`pnpm db:migrate:remote`.

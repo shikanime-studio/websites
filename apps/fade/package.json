@@ -5,16 +5,19 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
+    "check": "tsc --noEmit",
     "deploy": "wrangler deploy",
-    "dev": "vite dev --port 3000",
+    "dev": "vite dev",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "preview": "vite preview",
+    "start": "vite dev",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:google": "playwright test -c playwright.google.config.ts",
     "test:e2e:ui": "playwright test --ui",
     "test:watch": "vitest",
+    "types": "wrangler types src/worker-configuration.d.ts",
     "upload": "pnpm run build && wrangler versions upload"
   },
   "dependencies": {
@@ -56,14 +59,11 @@
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
     "jsdom": "catalog:test",
-    "playwright": "catalog:test",
     "typescript": "catalog:types",
     "unplugin-typegpu": "catalog:build",
     "vite": "catalog:build",
     "vitest": "catalog:test",
-    "web-vitals": "catalog:runtime",
-    "wrangler": "catalog:infra",
-    "zod": "catalog:runtime"
+    "wrangler": "catalog:infra"
   },
   "engines": {
     "node": ">=22",

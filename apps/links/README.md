@@ -8,7 +8,7 @@ One page of links for each person of the studio, to put in a profile elsewhere.
 
 ```sh
 pnpm install             # once, at the root of the repository
-pnpm dev                 # http://localhost:4321
+pnpm dev                 # http://localhost:3105
 pnpm check && pnpm lint
 pnpm test                # Vitest
 pnpm test:e2e            # Playwright

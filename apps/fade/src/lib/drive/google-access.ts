@@ -1,4 +1,3 @@
-/* eslint-disable unicorn/throw-new-error -- this declares a class, nothing is thrown */
 import { Denied } from "@shikanime-studio/vfs";
 import { Clock, Effect, Option, Schema } from "effect";
 import { GOOGLE_CLIENT_ID } from "../config";

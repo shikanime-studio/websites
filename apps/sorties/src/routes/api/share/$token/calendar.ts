@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { eq } from "drizzle-orm";
 import { identity } from "../../../../lib/auth";
 import { SITE } from "../../../../lib/config";
+import { standingOf } from "../../../../lib/database";
 import { createD1Database } from "../../../../lib/db";
 import { buildIcs, parseInvitees } from "../../../../lib/sortie/sharing";
-import { standingOf } from "../../../../rpc/database";
 import * as schema from "../../../../schema";
 
 export const Route = createFileRoute("/api/share/$token/calendar")({

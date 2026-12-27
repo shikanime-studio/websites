@@ -1,14 +1,19 @@
+import type { AppName } from "@shikanime-studio/design/ports";
+import {
+  developmentPorts,
+  developmentSite,
+} from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
 import { studioBrowserTests } from "./playwright";
 
-const port = fc.integer({ min: 1024, max: 65_535 });
+const apps = fc.constantFrom(...(Object.keys(developmentPorts) as AppName[]));
 
 it("opens the pages of the server it starts", () => {
   fc.assert(
-    fc.property(port, fc.string(), (number, command) => {
-      const { use, webServer } = studioBrowserTests({ port: number, command });
-      const url = `http://localhost:${String(number)}`;
+    fc.property(apps, fc.string(), (app, command) => {
+      const { use, webServer } = studioBrowserTests({ app, command });
+      const url = developmentSite(app);
       expect(use?.baseURL).toBe(url);
       expect(webServer).toMatchObject({ command, url });
     }),
@@ -17,14 +22,13 @@ it("opens the pages of the server it starts", () => {
 
 it("lets an app add to how its pages are opened, and change the rest", () => {
   const { fullyParallel, use, workers } = studioBrowserTests({
-    port: 3000,
-    command: "pnpm dev",
+    app: "fade",
     fullyParallel: false,
     use: { timezoneId: "Europe/Paris" },
     workers: 1,
   });
   expect(use).toMatchObject({
-    baseURL: "http://localhost:3000",
+    baseURL: developmentSite("fade"),
     timezoneId: "Europe/Paris",
   });
   expect(fullyParallel).toBe(false);

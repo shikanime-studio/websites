@@ -13,7 +13,7 @@ There is no React.
 ## Commands
 
 ```sh
-pnpm dev                     # http://localhost:4321
+pnpm dev                     # http://localhost:3106
 pnpm check && pnpm lint && pnpm test
 pnpm test:e2e
 pnpm build

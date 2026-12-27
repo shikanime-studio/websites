@@ -1,4 +1,3 @@
-/* eslint-disable unicorn/throw-new-error -- these declare classes, nothing is thrown */
 import type { Scope } from "effect";
 import type { Socket, SocketError } from "effect/socket/Socket";
 import { Effect, Schema } from "effect";

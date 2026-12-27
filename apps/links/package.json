@@ -6,7 +6,6 @@
   "scripts": {
     "build": "astro build",
     "check": "astro check",
-    "check:fix": "astro check --fix",
     "deploy": "wrangler deploy",
     "dev": "astro dev",
     "lint": "eslint .",

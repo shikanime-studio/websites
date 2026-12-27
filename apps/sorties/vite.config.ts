@@ -8,6 +8,6 @@ export default defineConfig({
   plugins: [
     // Flags come from Cloudflare, which needs a login. The browser tests do
     // without, and get the fallback of every flag.
-    studioApp({ remoteBindings: SORTIES_OFFLINE !== "true" }),
+    studioApp("sorties", { remoteBindings: SORTIES_OFFLINE !== "true" }),
   ],
 });

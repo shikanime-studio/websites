@@ -159,8 +159,6 @@ export const EditCommandSchema = Schema.Union([
 ]);
 export type EditCommand = typeof EditCommandSchema.Type;
 
-/* eslint-disable unicorn/throw-new-error -- these declare classes, nothing is thrown */
-
 /** The command names something that is not there. */
 export class NotFound extends Schema.TaggedError<NotFound>()("NotFound", {
   what: Schema.Literals(["step", "overlay", "split", "branch", "version", "fork", "module", "parameter"]),
@@ -187,8 +185,6 @@ export class OutOfRange extends Schema.TaggedError<OutOfRange>()("OutOfRange", {
 export class NotAllowed extends Schema.TaggedError<NotAllowed>()("NotAllowed", {
   message: Schema.String,
 }) {}
-
-/* eslint-enable unicorn/throw-new-error */
 
 export const RefusalSchema = Schema.Union([NotFound, OutOfRange, NotAllowed]);
 export type Refusal = typeof RefusalSchema.Type;
