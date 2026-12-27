@@ -11,14 +11,6 @@ export const Workspaces = [
 ] as const;
 export type Workspace = (typeof Workspaces)[number];
 
-export const WorkspaceLabels: Readonly<Record<Workspace, string>> = {
-  library: "Library",
-  frame: "Frame",
-  color: "Color",
-  effects: "Effects",
-  export: "Export",
-};
-
 const ColorModules: ReadonlySet<string> = new Set([
   "light",
   "curve",

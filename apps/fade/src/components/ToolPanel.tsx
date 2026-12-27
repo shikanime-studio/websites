@@ -6,9 +6,9 @@ import { useAtomValue } from "@effect/atom-react";
 import { Suspense, useRef } from "react";
 import { useGallery } from "../hooks/useGallery";
 import { useSought } from "../hooks/useSought";
+import { useWords } from "../i18n/messages";
 import { isDriveConnectedAtom } from "../lib/drive-atoms";
 import { activeEditsAtom, selectedLayerAtom } from "../lib/edits-atoms";
-import { WorkspaceLabels } from "../lib/workspaces";
 import { toolsOf } from "./workspace-tools";
 
 /** Every tool of the workspace, one under the other. */
@@ -29,16 +29,19 @@ export function ToolPanel({ workspace }: { workspace: Workspace }) {
 }
 
 function Tools({ workspace }: { workspace: Workspace }) {
+  const t = useWords();
   const { selectedFile } = useGallery();
   const isLoading = useAtomValue(activeEditsAtom) === null;
   const hasLayer = useAtomValue(selectedLayerAtom) !== null;
   const hasDrive = useAtomValue(isDriveConnectedAtom);
-  if (!selectedFile) return <EmptyState title="No image selected" isCompact />;
+  if (!selectedFile) return <EmptyState title={t("photos.noneSelected")} isCompact />;
 
   return (
     <div
       role="group"
-      aria-label={`${WorkspaceLabels[workspace]} tools`}
+      aria-label={t("workspace.tools", {
+        workspace: t(`workspace.${workspace}`),
+      })}
       aria-busy={isLoading}
     >
       {toolsOf(workspace, selectedFile, { hasLayer, hasDrive }).map(

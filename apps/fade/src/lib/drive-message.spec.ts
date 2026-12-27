@@ -1,0 +1,42 @@
+import type { SyncState } from "./drive-atoms";
+import { languages } from "@shikanime-studio/design/i18n";
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { useWords } from "../i18n/messages";
+import { hookIn } from "../i18n/testing";
+import { syncNotices, syncStatus } from "./drive-message";
+
+const [en, fr, ja] = languages.map(({ code }) => hookIn(code, useWords));
+const settled = {
+  photos: { sending: null, problems: [], strangers: [], stopped: null },
+  edits: { isSynced: true, problems: [], stopped: null },
+} as unknown as SyncState;
+
+describe("syncStatus", () => {
+  it("counts what is being sent, in every language", async () => {
+    await fc.assert(
+      fc.property(fc.integer({ min: 1, max: 900 }), (total) => {
+        const sending = { ...settled.photos, sending: { total, done: 0 } };
+        for (const t of [en!, fr!, ja!]) {
+          const status = syncStatus({ ...settled, photos: sending }, t);
+          expect(status).toContain(String(total));
+        }
+      }),
+    );
+    expect(syncStatus(settled, fr!)).toBe("Tout est synchronisé");
+  });
+});
+
+describe("syncNotices", () => {
+  it("says a problem once, with the photo it is of", () => {
+    const problem = { name: "a.jpg", error: { _tag: "Full" } };
+    const state = {
+      ...settled,
+      photos: { ...settled.photos, problems: [problem, problem] },
+    } as unknown as SyncState;
+    expect(syncNotices(state, "studio", fr!)).toEqual([
+      "a.jpg\u00A0: Il n'y a plus de place dans le drive.",
+    ]);
+    expect(syncNotices(settled, "studio", ja!)).toEqual([]);
+  });
+});

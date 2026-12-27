@@ -1,6 +1,7 @@
 import type { PointerEvent } from "react";
 import { CurveKnots, curveThrough } from "@shikanime-studio/images";
 import { useRef } from "react";
+import { useWords } from "../i18n/messages";
 
 interface CurvePlotProps {
   /** How far each point is from the straight line, from black to white. */
@@ -22,6 +23,7 @@ export function CurvePlot({
   color,
   onChange,
 }: CurvePlotProps) {
+  const t = useWords();
   const ref = useRef<SVGSVGElement>(null);
   const heights = offsets.map((offset, i) => clamp(i / 4 + offset, 0, 1));
   const path = Samples.map((x) => {
@@ -42,7 +44,7 @@ export function CurvePlot({
       ref={ref}
       viewBox="-4 -4 108 108"
       role="img"
-      aria-label="Tone curve"
+      aria-label={t("curve.plot")}
       className="border-border w-full touch-none overflow-visible border bg-black"
     >
       <path

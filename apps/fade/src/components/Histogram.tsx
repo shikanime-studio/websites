@@ -1,5 +1,6 @@
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { useAtomValue } from "@effect/atom-react";
+import { useWords } from "../i18n/messages";
 import { selectedDrawingAtom } from "../lib/gallery-atoms";
 
 interface HistogramProps {
@@ -7,11 +8,12 @@ interface HistogramProps {
 }
 
 function HistogramSkeleton({ className = "" }: { className?: string }) {
+  const t = useWords();
   return (
     <div
       className={`relative flex h-32 w-full items-center justify-center overflow-hidden bg-overlay ${className}`}
     >
-      <Spinner aria-label="Loading histogram" />
+      <Spinner aria-label={t("histogram.loading")} />
     </div>
   );
 }

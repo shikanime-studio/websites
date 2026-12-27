@@ -4,6 +4,7 @@ import type { Point } from "../lib/zoom";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { frameUvOf, pathOf } from "@shikanime-studio/images";
 import { useRef } from "react";
+import { useWords } from "../i18n/messages";
 import {
   healStrokeAtom,
   retouchActionAtom,
@@ -32,6 +33,7 @@ const round = {
 
 /** What each spot covers, and where the selected gets its cover. */
 export function SpotMarks() {
+  const t = useWords();
   const shown = useAtomValue(shownPlaceAtom);
   const framing = useAtomValue(retouchFramingAtom);
   const height = useAtomValue(shownHeightAtom);
@@ -82,7 +84,7 @@ export function SpotMarks() {
         <Mark
           // Spots have no name but their place in the list.
           key={`spot ${String(index)}`}
-          label={`Spot ${index + 1}`}
+          label={t("retouch.spot", { number: index + 1 })}
           index={index}
           end="spot"
           isSelected={index === selected}
@@ -91,7 +93,7 @@ export function SpotMarks() {
       ))}
       {current && selected !== null && (
         <Mark
-          label={`Source of spot ${selected + 1}`}
+          label={t("retouch.source", { number: selected + 1 })}
           index={selected}
           end="source"
           isSelected

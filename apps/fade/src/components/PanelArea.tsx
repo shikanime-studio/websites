@@ -7,9 +7,10 @@ import { useAtomValue } from "@effect/atom-react";
 import { Fragment } from "react";
 import { useGallery } from "../hooks/useGallery";
 import { usePanels } from "../hooks/usePanels";
+import { useWords } from "../i18n/messages";
 import { heldPanelAtom } from "../lib/panel-atoms";
-import { fillOf, PanelLabels } from "../lib/panels";
-import { hasSteps, WorkspaceLabels } from "../lib/workspaces";
+import { fillOf } from "../lib/panels";
+import { hasSteps } from "../lib/workspaces";
 import { Filmstrip } from "./Filmstrip";
 import { Histogram } from "./Histogram";
 import { PanelIcons, WorkspaceIcons } from "./icons";
@@ -59,8 +60,10 @@ export function PanelArea({
   );
 }
 
-const titleOf = (panel: Panel, workspace: Workspace): string =>
-  panel === "tools" ? WorkspaceLabels[workspace] : PanelLabels[panel];
+const titleOf = (panel: Panel, workspace: Workspace) =>
+  panel === "tools"
+    ? (`workspace.${workspace}` as const)
+    : (`panel.${panel}` as const);
 
 const iconOf = (panel: Panel, workspace: Workspace): LucideIcon =>
   panel === "tools" ? WorkspaceIcons[workspace] : PanelIcons[panel];
@@ -84,6 +87,7 @@ interface DockProps<D extends Dock = Dock> {
 }
 
 function SideDock({ dock, workspace }: DockProps<"left" | "right">) {
+  const t = useWords();
   const { panels, visible, show } = usePanelsIn(dock, workspace);
   const isHidden = visible.length === 0;
   const { size, props } = useResizable({
@@ -103,7 +107,7 @@ function SideDock({ dock, workspace }: DockProps<"left" | "right">) {
       hasDivider
       isAlwaysVisible={isHidden}
       isReversed={dock === "right"}
-      label={`Width of the ${dock} side`}
+      label={t(`panel.width.${dock}`)}
       resizable={props}
     />
   );
@@ -123,6 +127,7 @@ function SideDock({ dock, workspace }: DockProps<"left" | "right">) {
 
 /** The panels of a dock. At a side, one of them takes the height that is left. */
 function Stack({ dock, workspace }: DockProps) {
+  const t = useWords();
   const { panels, visible, show } = usePanelsIn(dock, workspace);
   const fill = dock === "bottom" ? undefined : fillOf(visible);
   const middle = fill ? panels.indexOf(fill) : -1;
@@ -135,7 +140,7 @@ function Stack({ dock, workspace }: DockProps) {
       {panels.map((panel, index) => (
         <Fragment key={panel}>
           {panel === fill ? (
-            <PanelFrame panel={panel} title={titleOf(panel, workspace)}
+            <PanelFrame panel={panel} title={t(titleOf(panel, workspace))}
               icon={iconOf(panel, workspace)}>
               <Contents dock={dock} panel={panel} workspace={workspace} />
             </PanelFrame>
@@ -171,7 +176,8 @@ function SizedPanel({
   isBeforeFill,
   onHide,
 }: SizedPanelProps) {
-  const title = titleOf(panel, workspace);
+  const t = useWords();
+  const title = t(titleOf(panel, workspace));
   const { size, props } = useResizable({
     autoSaveId: `fade-${panel}`,
     defaultSize: Heights[panel],
@@ -189,7 +195,7 @@ function SizedPanel({
       hasDivider
       isAlwaysVisible={isHidden}
       isReversed={!isBeforeFill}
-      label={`Height of ${title}`}
+      label={t("panel.height", { panel: title })}
       // Clear of the title below it, which is dragged too.
       pillPlacement="start"
       resizable={props}

@@ -11,6 +11,7 @@ import { Suspense } from "react";
 import { useAddPhotos } from "../hooks/useAddPhotos";
 import { useGallery } from "../hooks/useGallery";
 import { useLastFolder } from "../hooks/useLastFolder";
+import { useWords } from "../i18n/messages";
 import { silentPlaceAtom } from "../lib/gallery-atoms";
 import { listingAtom } from "../lib/photo-atoms";
 import { isInDrive, kindOf } from "../lib/place";
@@ -23,6 +24,7 @@ import { ReopenFolder } from "./ReopenFolder";
 import { SourceList } from "./SourceList";
 
 export function MainViewer() {
+  const t = useWords();
   const { selectedFile, files, selectedIndex, navigateNext, navigatePrevious } =
     useGallery();
 
@@ -38,7 +40,7 @@ export function MainViewer() {
       <div className="absolute left-4 z-10 max-md:portrait:hidden">
         <IconButton
           variant="ghost"
-          label="Previous file"
+          label={t("photos.previous")}
           icon={<ChevronLeft className="h-8 w-8" />}
           isDisabled={!canGoPrevious}
           onClick={navigatePrevious}
@@ -54,7 +56,7 @@ export function MainViewer() {
       <div className="absolute right-4 z-10 max-md:portrait:hidden">
         <IconButton
           variant="ghost"
-          label="Next file"
+          label={t("photos.next")}
           icon={<ChevronRight className="h-8 w-8" />}
           isDisabled={!canGoNext}
           onClick={navigateNext}
@@ -65,6 +67,7 @@ export function MainViewer() {
 }
 
 function EmptyMainViewer() {
+  const t = useWords();
   const last = useLastFolder();
   const silent = useAtomValue(silentPlaceAtom);
   const project = useAtomValue(openedProjectAtom);
@@ -78,10 +81,10 @@ function EmptyMainViewer() {
         <EmptyProject project={project} />
       ) : (
         <EmptyState
-          title="No files loaded"
+          title={t("photos.none")}
           icon={<ImageOff className="h-16 w-16 opacity-30" />}
           actions={
-            <Button label="Projects" href="/projects" variant="primary" />
+            <Button label={t("fade.projects")} href="/projects" variant="primary" />
           }
         />
       )}
@@ -91,26 +94,23 @@ function EmptyMainViewer() {
 
 /** The folder was in the drive, and is not there now. */
 function SilentDrive({ place }: { place: Place }) {
+  const t = useWords();
   const again = useAtomRefresh(listingAtom(place));
   const kind = isInDrive(place.kept) ? kindOf(place.kept) : "studio";
   return (
     <EmptyState
-      title={`Fade could not open “${place.name}”`}
-      description={
-        kind === "google"
-          ? "Google Drive needs you to connect again on each visit."
-          : "Check your connection, and that you are signed in to Transfert."
-      }
+      title={t("drive.couldNotOpen", { name: place.name })}
+      description={t(`drive.silent.${kind}`)}
       actions={
         <>
           {kind === "google" && (
             <ConnectGoogle
-              label="Connect to Google Drive"
+              label={t("drive.connectGoogle")}
               onConnected={again}
             />
           )}
-          <Button label="Try again" onClick={again} variant="primary" />
-          <Button label="Projects" href="/projects" variant="secondary" />
+          <Button label={t("fade.tryAgain")} onClick={again} variant="primary" />
+          <Button label={t("fade.projects")} href="/projects" variant="secondary" />
         </>
       }
       icon={<CloudOff className="h-16 w-16 opacity-30" />}
@@ -120,16 +120,15 @@ function SilentDrive({ place }: { place: Place }) {
 
 /** A project of which nothing can be shown, or that has nothing in it. */
 function EmptyProject({ project }: { project: Project }) {
+  const t = useWords();
   const { add, isAdding } = useAddPhotos();
   const isEmpty = project.photos.length === 0;
   return (
     <div className="flex max-w-sm flex-col items-center gap-6 p-6">
       <EmptyState
-        title={
-          isEmpty
-            ? `There are no photos in “${project.name}”`
-            : `The photos of “${project.name}” can't be read now`
-        }
+        title={t(isEmpty ? "photos.noneIn" : "photos.unreadable", {
+          name: project.name,
+        })}
         icon={<ImageOff className="h-16 w-16 opacity-30" />}
       />
       {isEmpty ? (

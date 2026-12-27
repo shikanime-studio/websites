@@ -1,24 +1,27 @@
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioHeader } from "@shikanime-studio/design";
+import { StudioLanguagePicker } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { History, Search, Settings } from "lucide-react";
 import { useIsPhone, useIsWide } from "../hooks/useIsPhone";
 import { useModal } from "../hooks/useModal";
 import { usePanels } from "../hooks/usePanels";
 import { useSettingsAddress, useWorkspace } from "../hooks/useWorkspace";
+import { useWords } from "../i18n/messages";
 import { activeEditsAtom } from "../lib/edits-atoms";
 import { isSearchingAtom } from "../lib/sought-atoms";
 import { AccountMenu } from "./AccountMenu";
 import { AssistantButton } from "./AssistantButton";
 import { OpenProject } from "./OpenProject";
 import { VersionsSheet } from "./VersionsSheet";
-import { workspaceLinks } from "./workspace-links";
+import { useWorkspaceLinks } from "./workspace-links";
 
 /** The header that every app shares, with the editor's own keys in it. */
 export function ToolBar() {
   const { setModal } = useModal();
   const { workspace } = useWorkspace();
+  const links = useWorkspaceLinks(workspace);
 
   return (
     <>
@@ -35,7 +38,8 @@ export function ToolBar() {
           name: "Fade",
           href: "/",
         }}
-        links={workspaceLinks(workspace)}
+        language={<StudioLanguagePicker />}
+        links={links}
         renderLink={(props) => <RouterLink {...props} />}
         user={<AccountMenu />}
       />
@@ -49,6 +53,7 @@ interface ToolBarActionsProps {
 }
 
 function ToolBarActions({ onVersionsClick }: ToolBarActionsProps) {
+  const t = useWords();
   const settings = useSettingsAddress();
   const hasEdits = useAtomValue(activeEditsAtom) !== null;
   const isPhone = useIsPhone();
@@ -61,8 +66,8 @@ function ToolBarActions({ onVersionsClick }: ToolBarActionsProps) {
       {!isPhone && (
         <IconButton
           icon={<Search className="h-4.5 w-4.5" />}
-          label="Search"
-          tooltip="Search (Ctrl K or ⌘ K)"
+          label={t("fade.search")}
+          tooltip={t("fade.searchKeys")}
           onClick={() => openSearch(true)}
           size="sm"
           variant="ghost"
@@ -73,7 +78,7 @@ function ToolBarActions({ onVersionsClick }: ToolBarActionsProps) {
       {(isPhone || !shown.versions) && (
         <IconButton
           icon={<History className="h-4.5 w-4.5" />}
-          label="Versions"
+          label={t("panel.versions")}
           isDisabled={!hasEdits}
           onClick={onVersionsClick}
           size="sm"
@@ -82,7 +87,7 @@ function ToolBarActions({ onVersionsClick }: ToolBarActionsProps) {
       )}
       <IconButton
         icon={<Settings className="h-4.5 w-4.5" />}
-        label="Settings"
+        label={t("fade.settings")}
         href={settings}
         size="sm"
         variant="ghost"

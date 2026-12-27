@@ -1,3 +1,4 @@
+import type { MessageKey } from "../i18n/messages";
 import type { Picked } from "../lib/project-atoms";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
@@ -12,16 +13,13 @@ import { useNavigate } from "@tanstack/react-router";
 import { Cause, Exit, Option } from "effect";
 import { X } from "lucide-react";
 import { useState } from "react";
+import { useWords } from "../i18n/messages";
 import { createProjectAtom } from "../lib/project-atoms";
-import { AddPhotos, CopiesNote } from "./AddPhotos";
-import { photosText } from "./photos-text";
+import { AddPhotos } from "./AddPhotos";
 
-const Failed = "The project could not be made. Try again.";
-const reasonOf = (tag: string | undefined): string => {
-  if (tag === "Full") {
-    return "This browser has no more room for copies of photos. Choose fewer.";
-  }
-  return tag === "NothingPicked" ? "The photos are no longer there." : Failed;
+const reasonOf = (tag: string | undefined): MessageKey => {
+  if (tag === "Full") return "project.full";
+  return tag === "NothingPicked" ? "project.gone" : "project.failed";
 };
 
 /** Asks for a name and photos, and opens the project that they make. */
@@ -35,9 +33,10 @@ export function NewProject({
   /** What is in it from the start. */
   readonly picked?: Picked | undefined;
 }) {
+  const t = useWords();
   return (
     <Dialog
-      aria-label="New project"
+      aria-label={t("project.new")}
       isOpen={isOpen}
       onOpenChange={(open) => (open ? null : onClose())}
       purpose="form"
@@ -55,9 +54,10 @@ function Form({
   first: Picked | undefined;
   onClose: () => void;
 }) {
+  const t = useWords();
   const [name, setName] = useState("");
   const [picked, setPicked] = useState<readonly Picked[]>(first ? [first] : []);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<MessageKey | null>(null);
   const [creating, create] = useAtom(createProjectAtom, {
     mode: "promiseExit",
   });
@@ -87,7 +87,7 @@ function Form({
       <Layout
         header={
           <DialogHeader
-            title="New project"
+            title={t("project.new")}
             onOpenChange={(open) => (open ? null : onClose())}
           />
         }
@@ -95,30 +95,30 @@ function Form({
           <LayoutContent>
             <div className="flex flex-col gap-5">
               <TextInput
-                label="Name"
+                label={t("project.name")}
                 onChange={setName}
-                placeholder={suggested || "Name of the shoot"}
+                placeholder={suggested || t("project.nameHint")}
                 value={name}
                 width="100%"
               />
               <div
                 role="group"
-                aria-label="Photos"
+                aria-label={t("photos")}
                 className="flex flex-col gap-3"
               >
-                <Text type="label">Photos</Text>
+                <Text type="label">{t("photos")}</Text>
                 {picked.length > 0 && (
                   <List>
                     {picked.map(({ id, name, count }) => (
                       <ListItem
                         key={id}
                         label={name}
-                        description={photosText(count)}
+                        description={t("photos.count", { count })}
                         endContent={
                           <IconButton
                             icon={<X className="h-4 w-4" />}
                             isDisabled={creating.waiting}
-                            label={`Leave out ${name}`}
+                            label={t("project.leaveOut", { name })}
                             onClick={() =>
                               setPicked(picked.filter((one) => one.id !== id))
                             }
@@ -134,9 +134,9 @@ function Form({
                   isDisabled={creating.waiting}
                   onPick={(one) => setPicked((before) => [...before, one])}
                 />
-                <Text type="supporting">{CopiesNote}</Text>
+                <Text type="supporting">{t("add.copies")}</Text>
               </div>
-              {error && <Banner status="error" title={error} />}
+              {error && <Banner status="error" title={t(error)} />}
             </div>
           </LayoutContent>
         }
@@ -145,7 +145,7 @@ function Form({
             <Button
               isDisabled={picked.length === 0}
               isLoading={creating.waiting}
-              label="Create project"
+              label={t("project.create")}
               type="submit"
               variant="primary"
             />

@@ -11,6 +11,8 @@ import { useAtom } from "@effect/atom-react";
 import { useEffect, useRef } from "react";
 import { useKeydown } from "../hooks/useKeydown";
 import { useSearchEntries } from "../hooks/useSearchEntries";
+import { useAmount } from "../i18n/amounts";
+import { useWords } from "../i18n/messages";
 import { search } from "../lib/search";
 import { isSearchingAtom } from "../lib/sought-atoms";
 
@@ -36,6 +38,8 @@ export function SearchPalette() {
 }
 
 function OpenPalette({ onClose }: { onClose: () => void }) {
+  const t = useWords();
+  const amount = useAmount();
   const entries = useSearchEntries();
   const foundRef = useRef<readonly Found[]>([]);
   const find = (query: string) => {
@@ -47,10 +51,10 @@ function OpenPalette({ onClose }: { onClose: () => void }) {
   return (
     <CommandPalette<Item>
       isOpen
-      label="Search"
+      label={t("fade.search")}
       searchSource={{ search: find, bootstrap: () => find("") }}
       input={
-        <CommandPaletteInput placeholder="Tool, slider, photo or version, or “exposure 0.5”" />
+        <CommandPaletteInput placeholder={t("search.hint")} />
       }
       footer={
         <>
@@ -69,7 +73,10 @@ function OpenPalette({ onClose }: { onClose: () => void }) {
           <span className="flex-1 truncate">
             {auxiliaryData?.amount === undefined
               ? label
-              : `${label} to ${auxiliaryData.amount.toFixed(2)}`}
+              : t("search.setTo", {
+                  label,
+                  amount: amount(auxiliaryData.amount),
+                })}
           </span>
           {auxiliaryData?.detail && (
             <Text type="supporting">{auxiliaryData.detail}</Text>

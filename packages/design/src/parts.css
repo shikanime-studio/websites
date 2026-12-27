@@ -612,6 +612,24 @@ a.studio-cell:hover {
   }
 }
 
+/* An app whose links have icons has many of them, and other languages have
+   longer words. The studio's name goes first, then the words of the keys. */
+@media (max-width: 1399.98px) {
+  .studio-header:has(.studio-nav-link > svg) .studio-brand__studio {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 899.98px) {
+  .studio-header:has(.studio-nav-link > svg) .studio-on-phone {
+    display: contents;
+  }
+
+  .studio-header:has(.studio-nav-link > svg) .studio-from-tablet {
+    display: none;
+  }
+}
+
 .studio-nav-link {
   display: inline-flex;
   align-items: center;

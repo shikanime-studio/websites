@@ -13,6 +13,9 @@ import {
   WorkspaceIcons,
 } from "../components/icons";
 import { allToolsOf } from "../components/workspace-tools";
+import { useEditWords } from "../i18n/edit-words";
+import { useWords } from "../i18n/messages";
+import { useModuleWords } from "../i18n/module-words";
 import { canPasteAtom, copiedEditsAtom, pasteAtom } from "../lib/copied-atoms";
 import { stepsIn } from "../lib/edit-graph";
 import { GlobalLayerId, history, shownVersion } from "../lib/edits";
@@ -22,12 +25,11 @@ import {
   selectedLayerAtom,
   stackAtom,
 } from "../lib/edits-atoms";
-import { canBeIn, dockOf, Docks, PanelLabels, Panels } from "../lib/panels";
+import { canBeIn, dockOf, Docks, Panels } from "../lib/panels";
 import { soughtAtom } from "../lib/sought-atoms";
 import { shownToolAtom } from "../lib/workspace-atoms";
 import {
   modulesOf,
-  WorkspaceLabels,
   workspaceOf,
   Workspaces,
 } from "../lib/workspaces";
@@ -39,6 +41,8 @@ import { useWorkspace } from "./useWorkspace";
 
 /** The workspaces, their tools, and every slider of those. */
 function useToolEntries(): readonly SearchEntry[] {
+  const t = useWords();
+  const modules = useModuleWords();
   const { open } = useWorkspace();
   const { show } = usePanels();
   const { files } = useGallery();
@@ -50,7 +54,7 @@ function useToolEntries(): readonly SearchEntry[] {
 
   const workspaces = Workspaces.map((id) => ({
     id: `workspace:${id}`,
-    ...{ group: "Workspaces", label: WorkspaceLabels[id] },
+    ...{ group: t("workspaces"), label: t(`workspace.${id}`) },
     icon: WorkspaceIcons[id],
     run: () => open(id),
   }));
@@ -68,7 +72,8 @@ function useToolEntries(): readonly SearchEntry[] {
   const tools = Workspaces.flatMap((workspace) =>
     allToolsOf(workspace).map(({ id, label }) => ({
       id: `tool:${workspace}.${id}`,
-      ...{ group: "Tools", label, detail: WorkspaceLabels[workspace] },
+      ...{ group: t("panel.tools"), detail: t(`workspace.${workspace}`) },
+      label: typeof label === "string" ? t(label) : modules.label(label),
       icon: toolIcon(id),
       run: () => goTo(workspace, { tool: id }),
     })),
@@ -77,11 +82,17 @@ function useToolEntries(): readonly SearchEntry[] {
     Object.entries(plugin.params)
       // The sides of a crop are dragged, and turns have buttons.
       .filter(([param]) => plugin.id !== crop.id || param === "angle")
-      .map(([param, { label, group, min, max }]) => ({
+      .map(([param, { group, min, max }]) => ({
         id: `slider:${plugin.id}.${param}`,
-        ...{ group: "Sliders", label, range: { min, max } },
+        ...{ group: t("search.sliders"), range: { min, max } },
+        label: modules.param(plugin, param),
         icon: toolIcon(plugin.id),
-        detail: group ? `${plugin.label}, ${group}` : plugin.label,
+        detail: group
+          ? t("search.inGroup", {
+              module: modules.label(plugin),
+              group: modules.group(group),
+            })
+          : modules.label(plugin),
         isSearchedOnly: true,
         run: (value?: number) => {
           goTo(workspaceOf(plugin), { tool: plugin.id, param });
@@ -103,6 +114,8 @@ function useToolEntries(): readonly SearchEntry[] {
 
 /** What is in the edit: its steps, its versions, and what can be done to it. */
 function useEditEntries(): readonly SearchEntry[] {
+  const t = useWords();
+  const words = useEditWords();
   const active = useAtomValue(activeEditsAtom);
   const graph = useAtomValue(stackAtom);
   const dispatch = useAtomSet(editActionAtom);
@@ -118,50 +131,52 @@ function useEditEntries(): readonly SearchEntry[] {
     run: () => void,
     isOffered = true,
   ): readonly SearchEntry[] =>
-    isOffered ? [{ id: `do:${label}`, group: "Edit", label, icon, run }] : [];
+    isOffered ? [{ id: `do:${label}`, group: t("search.edit"), label, icon, run }] : [];
   const { id: shown } = shownVersion(active.edits);
   return [
     ...actions.flatMap(({ label, icon, run, isDisabled }) =>
       does(label, icon, run, !isDisabled),
     ),
-    ...does("Copy edits", toolIcon("copy"), copy),
-    ...does("Paste edits", ClipboardPaste, paste, canPaste),
+    ...does(t("copy"), toolIcon("copy"), copy),
+    ...does(t("copy.pasteEdits"), ClipboardPaste, paste, canPaste),
     ...stepsIn(graph).map((step) => ({
       id: `step:${step.id}`,
-      ...{ group: "Steps", label: step.name, isSearchedOnly: true },
+      ...{ group: t("panel.steps"), label: words.step(step.name), isSearchedOnly: true },
       icon: "branches" in step ? Split : LayerIcons[step.mask.kind],
       run: () => dispatch({ _tag: "select", id: step.id }),
     })),
-    ...history(active.edits).map(({ id, label, author }) => ({
-      id: `version:${id}`,
-      ...{ group: "Versions", label, isSearchedOnly: true },
+    ...history(active.edits).map((version) => ({
+      id: `version:${version.id}`,
+      ...{ group: t("panel.versions"), isSearchedOnly: true },
+      label: words.version(active.edits, version),
       icon: PanelIcons.versions,
-      detail: id === shown ? "Shown now" : author?.name,
-      run: () => dispatch({ _tag: "showVersion", version: id }),
+      detail: version.id === shown ? t("version.shownNow") : version.author?.name,
+      run: () => dispatch({ _tag: "showVersion", version: version.id }),
     })),
   ];
 }
 
 /** Showing, hiding and moving panels. A phone has none. */
 function usePanelEntries(): readonly SearchEntry[] {
+  const t = useWords();
   const { shown, show, arrangement, move } = usePanels();
   if (useIsPhone()) return [];
   return Panels.flatMap((panel) => {
-    const name = PanelLabels[panel];
+    const name = t(`panel.${panel}`);
     const icon = PanelIcons[panel];
-    const verb = shown[panel] ? "Hide" : "Show";
     return [
       {
         id: `panel:${panel}`,
-        ...{ group: "Panels", label: `${verb} ${name}`, icon },
+        ...{ group: t("panels"), icon },
+        label: t(shown[panel] ? "panel.hide" : "panel.show", { panel: name }),
         run: () => show([panel], !shown[panel]),
       },
       ...Docks.filter(
         (dock) => canBeIn(panel, dock) && dock !== dockOf(arrangement, panel),
       ).map((dock) => ({
         id: `panel:${panel}.${dock}`,
-        ...{ group: "Panels", icon, isSearchedOnly: true },
-        label: `Move ${name} to the ${dock}`,
+        ...{ group: t("panels"), icon, isSearchedOnly: true },
+        label: t(`panel.move.${dock}`, { panel: name }),
         run: () => {
           move(panel, dock);
           show([panel], true);
@@ -173,6 +188,7 @@ function usePanelEntries(): readonly SearchEntry[] {
 
 /** Everything that the search can find and do now. */
 export function useSearchEntries(): readonly SearchEntry[] {
+  const t = useWords();
   const { files, selectFile } = useGallery();
   const { workspace } = useSearch({ from: "/" });
   const navigate = useNavigate();
@@ -182,22 +198,22 @@ export function useSearchEntries(): readonly SearchEntry[] {
     ...usePanelEntries(),
     ...files.map(({ name }, index) => ({
       id: `photo:${name}`,
-      ...{ group: "Photos", label: name, isSearchedOnly: true },
+      ...{ group: t("photos"), label: name, isSearchedOnly: true },
       icon: Image,
       run: () => selectFile(index),
     })),
     {
-      ...{ id: "projects", group: "Fade", label: "Projects" },
+      ...{ id: "projects", group: "Fade", label: t("fade.projects") },
       icon: toolIcon("project"),
       run: () => void navigate({ to: "/projects" }),
     },
     {
-      ...{ id: "new-project", group: "Fade", label: "New project" },
+      ...{ id: "new-project", group: "Fade", label: t("project.new") },
       icon: Plus,
       run: () => void navigate({ to: "/projects", search: { new: true } }),
     },
     {
-      ...{ id: "settings", group: "Fade", label: "Settings" },
+      ...{ id: "settings", group: "Fade", label: t("fade.settings") },
       icon: Settings,
       run: () => void navigate({ to: "/settings", search: { workspace } }),
     },

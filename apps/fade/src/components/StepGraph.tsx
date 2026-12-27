@@ -13,13 +13,14 @@ import {
 import { useEffect, useMemo, useRef } from "react";
 import { useIsSmall } from "../hooks/useIsPhone";
 import { useStepActions } from "../hooks/useStepActions";
+import { useEditWords } from "../i18n/edit-words";
+import { useWords } from "../i18n/messages";
 import {
   editActionAtom,
   selectedNodeAtom,
   stackAtom,
 } from "../lib/edits-atoms";
 import { layoutGraph } from "../lib/graph-layout";
-import { BlendLabels } from "./blend-labels";
 import { MaskThumb } from "./MaskThumb";
 
 const Wide: Metrics = {
@@ -45,6 +46,7 @@ const viewClass = (dock: Dock | undefined): string => {
  * right. What is chosen here is what the tools change.
  */
 export function StepGraph({ dock }: { dock?: Dock }) {
+  const t = useWords();
   const isSmall = useIsSmall();
   const metrics = isSmall ? Small : Wide;
   const graph = useAtomValue(stackAtom);
@@ -72,7 +74,7 @@ export function StepGraph({ dock }: { dock?: Dock }) {
 
   return (
     <section
-      aria-label="Steps"
+      aria-label={t("panel.steps")}
       className={`bg-surface flex ${viewClass(dock)}`}
     >
       <div
@@ -96,7 +98,7 @@ export function StepGraph({ dock }: { dock?: Dock }) {
               return <path key={path} d={path} opacity={0.6} />;
             })}
           </svg>
-          <ol aria-label="Graph" className="relative m-0 list-none p-0">
+          <ol aria-label={t("graph")} className="relative m-0 list-none p-0">
             {nodes.map((node) => (
               <li
                 key={node.id}
@@ -121,7 +123,7 @@ export function StepGraph({ dock }: { dock?: Dock }) {
       >
         {isSmall ? (
           <MoreMenu
-            label="Change steps"
+            label={t("graph.change")}
             icon={<Plus className="h-5 w-5" />}
             placement="above"
             alignment="end"
@@ -131,7 +133,7 @@ export function StepGraph({ dock }: { dock?: Dock }) {
             }))}
           />
         ) : (
-          <div role="group" aria-label="Change steps" className={`grid gap-1 ${
+          <div role="group" aria-label={t("graph.change")} className={`grid gap-1 ${
               dock === "bottom" ? "grid-cols-4" : "grid-cols-8"
             }`}>
             {actions.map(({ label, icon: Icon, isDisabled, run }) => (
@@ -176,12 +178,14 @@ function GraphNode({
   node: PlacedNode;
   isSelected: boolean;
 }) {
+  const t = useWords();
+  const words = useEditWords();
   const dispatch = useAtomSet(editActionAtom);
   if (node.kind === "photo") {
     return (
       <div className="border-border studio-label flex h-full items-center justify-center gap-2 border">
         <Image aria-hidden className="h-4 w-4" />
-        Photo
+        {t("photos.view")}
       </div>
     );
   }
@@ -190,20 +194,22 @@ function GraphNode({
     return (
       <button
         type="button"
-        aria-label="Empty branch"
+        aria-label={t("step.emptyBranch")}
         aria-pressed={isSelected}
         className={`studio-label h-full w-full cursor-pointer border border-dashed ${
           isSelected ? "border-accent-bg" : "border-border"
         }`}
         onClick={choose}
       >
-        Empty
+        {t("step.empty")}
       </button>
     );
   }
 
   const step = node.kind === "layer" ? node.layer : node.split;
-  const { id, name, visible } = step;
+  const { id, visible } = step;
+  const name = words.step(step.name);
+  const blend = node.kind === "split" ? t(`blend.${node.split.blend}`) : "";
   const patch = { visible: !visible };
   return (
     <div className={nodeClass(isSelected, !visible)}>
@@ -212,7 +218,7 @@ function GraphNode({
         aria-label={
           node.kind === "layer"
             ? name
-            : `${name}: ${BlendLabels[node.split.blend].name}`
+            : t("change.at", { step: name, change: blend })
         }
         aria-pressed={isSelected}
         className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 text-primary px-2 text-left text-sm"
@@ -227,7 +233,7 @@ function GraphNode({
           <>
             <Split aria-hidden className="h-4 w-4 shrink-0" />
             <span className="studio-label truncate">
-              {BlendLabels[node.split.blend].name}
+              {blend}
             </span>
           </>
         )}
@@ -236,7 +242,7 @@ function GraphNode({
         icon={
           visible ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />
         }
-        label={`${visible ? "Hide" : "Show"} ${name}`}
+        label={t(visible ? "step.hide" : "step.show", { name })}
         size="sm"
         variant="ghost"
         onClick={() =>

@@ -12,8 +12,8 @@ export const PresetSchema = Schema.Struct({
 });
 export type Preset = typeof PresetSchema.Type;
 
-/** What Fade comes with. */
-export const builtinPresets: readonly Preset[] = [
+/** What Fade comes with. Its page has their names in every language. */
+export const builtinPresets = [
   {
     id: "punchy",
     name: "Punchy",
@@ -47,7 +47,7 @@ export const builtinPresets: readonly Preset[] = [
       colorTone: { highlightsHue: 0.11, highlightsAmount: 0.25 },
     },
   },
-];
+] as const satisfies readonly Preset[];
 
 /** The first free name of its kind, so two presets never read the same. */
 export function freeName(name: string, taken: readonly Preset[]): string {

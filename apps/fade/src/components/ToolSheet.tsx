@@ -4,17 +4,21 @@ import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Suspense } from "react";
 import { useGallery } from "../hooks/useGallery";
+import { useWords } from "../i18n/messages";
+import { useModuleWords } from "../i18n/module-words";
 import { AloneContext } from "../lib/alone-context";
 import { isDriveConnectedAtom } from "../lib/drive-atoms";
 import { activeEditsAtom, selectedLayerAtom } from "../lib/edits-atoms";
 import { frameToolAtom, shownToolAtom } from "../lib/workspace-atoms";
-import { hasSteps, WorkspaceLabels } from "../lib/workspaces";
+import { hasSteps } from "../lib/workspaces";
 import { toolIcon } from "./icons";
 import { StepGraph } from "./StepGraph";
 import { firstToolOf, toolsOf } from "./workspace-tools";
 
 /** The tools of a workspace on a phone: one at a time, under the photo. */
 export function ToolSheet({ workspace }: { workspace: Workspace }) {
+  const t = useWords();
+  const modules = useModuleWords();
   const { selectedFile } = useGallery();
   const isLoading = useAtomValue(activeEditsAtom) === null;
   const hasLayer = useAtomValue(selectedLayerAtom) !== null;
@@ -30,14 +34,16 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
   return (
     <section
       key={workspace}
-      aria-label={WorkspaceLabels[workspace]}
+      aria-label={t(`workspace.${workspace}`)}
       className="bg-surface border-border animate-sheet-in flex max-h-[48dvh] shrink-0 flex-col border-t"
     >
       {hasSteps(workspace) && <StepGraph />}
       {tools.length > 1 && (
         <div className="border-border shrink-0 border-b px-2">
           <TabList
-            aria-label={`Tools of ${WorkspaceLabels[workspace]}`}
+            aria-label={t("workspace.toolsOf", {
+              workspace: t(`workspace.${workspace}`),
+            })}
             role="tablist"
             value={tool.id}
             onChange={(next) => {
@@ -52,7 +58,7 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
                 <Tab
                   key={id}
                   value={id}
-                  label={label}
+                  label={typeof label === "string" ? t(label) : modules.label(label)}
                   icon={<Icon aria-hidden className="h-4 w-4" />}
                   panelId="fade-tool"
                 />
@@ -65,7 +71,9 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
         key={tool.id}
         id="fade-tool"
         role="group"
-        aria-label={`${WorkspaceLabels[workspace]} tools`}
+        aria-label={t("workspace.tools", {
+        workspace: t(`workspace.${workspace}`),
+      })}
         aria-busy={isLoading}
         className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain p-4"
       >

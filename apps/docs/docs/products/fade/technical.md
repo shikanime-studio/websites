@@ -105,6 +105,9 @@ Fade among the JavaScript origins of the client.
 | `src/lib/panels.ts`        | where the panels around the photo are. Pure         |
 | `src/lib/search.ts`        | finding entries by name, and amounts. Pure          |
 | `src/hooks/useSearchEntries.ts` | everything the search can find and do          |
+| `src/i18n/messages.ts`     | every word of Fade, in each language                |
+| `src/i18n/module-messages.ts` | the names of the rendering modules and sliders   |
+| `src/i18n/edit-words.ts`   | saved steps and versions, in the reader's language  |
 | `src/components/`          | one file per tool or panel                          |
 | `e2e/`                     | Playwright tests and their photos                   |
 
@@ -137,7 +140,11 @@ There is no screen to change keys yet: `fade-keymaps` is only read.
 - **A new effect:** write a plugin in `packages/images/src/engine/plugins`, and
   add it to `builtinPlugins`. The worker draws it and the Effects workspace
   shows its sliders. For another workspace, name it in `workspaces.ts`. Its
-  `icon` is the name of a Lucide icon, which `icons.ts` has to know.
+  `icon` is the name of a Lucide icon, which `icons.ts` has to know. Its names in
+  each language go in `src/i18n/module-messages.ts`; without them it shows its
+  own, and a test fails.
+- **A new text:** add it to `src/i18n/messages.ts` in each language. See the
+  README of `packages/design`.
 - **A new tool:** write a component, and add it to a list in
   `workspace-tools.tsx`. It then shows on phones and in wide windows. Its icon
   goes in `icons.ts`, under its id.
@@ -153,6 +160,9 @@ There is no screen to change keys yet: `fade-keymaps` is only read.
 
 ## Traps
 
+- Steps, forks and versions are saved with English names, and `edit-words.ts`
+  translates them when they are shown. Never save a translated one: another
+  device may be in another language, and assistants read them too.
 - Wrap Effect's `kvs` atoms in `keepAlive`. One that is let go and read again at
   once can write its default over what was stored.
 - A field of a TypeGPU struct can't have a name that WGSL reserves, such as

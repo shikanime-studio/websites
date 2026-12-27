@@ -2,16 +2,18 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtom, useAtomMount } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { useWords } from "../i18n/messages";
 import { connectDriveAtom, googleReadyAtom } from "../lib/drive-atoms";
 
 /** Google asks in a window of its own, which only a click can open. */
 export function ConnectGoogle({
-  label = "Connect again",
+  label,
   onConnected,
 }: {
   readonly label?: string;
   readonly onConnected?: () => void;
 }) {
+  const t = useWords();
   useAtomMount(googleReadyAtom);
   const [connecting, connect] = useAtom(connectDriveAtom, {
     mode: "promiseExit",
@@ -20,7 +22,7 @@ export function ConnectGoogle({
     <>
       <Button
         isLoading={connecting.waiting}
-        label={label}
+        label={label ?? t("drive.connectAgain")}
         onClick={async () => {
           const exit = await connect("google");
           if (exit._tag === "Success") onConnected?.();
@@ -31,7 +33,7 @@ export function ConnectGoogle({
       {!connecting.waiting && AsyncResult.isFailure(connecting) && (
         <Banner
           status="warning"
-          title="Google Drive was not connected. Allow its window, and say yes to the files that Fade makes."
+          title={t("drive.googleRefused")}
         />
       )}
     </>

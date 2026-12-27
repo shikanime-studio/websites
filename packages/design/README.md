@@ -154,8 +154,8 @@ Astro pages write the same classes by hand, as the site does.
 
 ## One set of languages
 
-The apps speak English, French and Japanese (`src/i18n/languages.ts`), all but
-Fade, which follows, and the docs, which are in English. The first page is in
+The apps speak English, French and Japanese (`src/i18n/languages.ts`). Only the
+docs are in English alone. The first page is in
 the language that the browser asks for. A choice in the header is kept in one
 cookie for all of `shikanime.studio`, so the other apps follow.
 

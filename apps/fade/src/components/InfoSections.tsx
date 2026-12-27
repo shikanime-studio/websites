@@ -5,6 +5,7 @@ import {
 } from "@astryxdesign/core/MetadataList";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSuspense, useAtomValue } from "@effect/atom-react";
+import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import {
   ExposureTimeTagId,
   FNumberTagId,
@@ -16,6 +17,7 @@ import {
 } from "@shikanime-studio/images";
 import { FileIcon, formatBytes, mediaTypeOf } from "@shikanime-studio/preview";
 import { use } from "react";
+import { useWords } from "../i18n/messages";
 import { AloneContext } from "../lib/alone-context";
 import { editedSizeAtom } from "../lib/crop-atoms";
 import { exifAtom, fileAtom } from "../lib/photo-atoms";
@@ -23,8 +25,13 @@ import { CollapsibleSection } from "./CollapsibleSection";
 import { toolIcon } from "./icons";
 import { RemovePhoto } from "./RemovePhoto";
 
+/** The same in every language. */
+const Iso = "ISO";
+
 export function GeneralSection({ fileItem }: { fileItem: FileItem }) {
+  const t = useWords();
   const { name } = fileItem;
+  const language = useLanguage();
   const file = useAtomSuspense(fileAtom(fileItem)).value;
   const size = useAtomValue(editedSizeAtom);
 
@@ -32,27 +39,27 @@ export function GeneralSection({ fileItem }: { fileItem: FileItem }) {
 
   return (
     <CollapsibleSection
-      title="Info"
+      title={t("info")}
       id="sidebarSectionCollapsedInfo"
       icon={toolIcon("info")}
     >
       <MetadataList>
-        <MetadataListItem label="Filename">
+        <MetadataListItem label={t("info.name")}>
           <span className="text-sm font-medium break-all" title={name}>
             {name}
           </span>
         </MetadataListItem>
 
         {size && (
-          <MetadataListItem label="Dimensions">
+          <MetadataListItem label={t("info.dimensions")}>
             <span className="text-sm font-medium">
               {size.width} × {size.height}
             </span>
           </MetadataListItem>
         )}
 
-        <MetadataListItem label="File Size">
-          <span className="text-sm font-medium">{formatBytes(file.size)}</span>
+        <MetadataListItem label={t("info.size")}>
+          <span className="text-sm font-medium">{formatBytes(file.size, formattingTag[language])}</span>
         </MetadataListItem>
       </MetadataList>
       <RemovePhoto fileItem={fileItem} />
@@ -61,12 +68,14 @@ export function GeneralSection({ fileItem }: { fileItem: FileItem }) {
 }
 
 export function CameraSection({ fileItem }: { fileItem: FileItem }) {
+  const t = useWords();
   const exifData = useAtomSuspense(exifAtom(fileItem)).value;
 
   const isAlone = use(AloneContext);
+  const numbers = new Intl.NumberFormat(formattingTag[useLanguage()]);
   if (exifData.length === 0) {
     return isAlone ? (
-      <Text type="supporting">This file does not say how it was taken.</Text>
+      <Text type="supporting">{t("info.noCamera")}</Text>
     ) : null;
   }
 
@@ -82,13 +91,13 @@ export function CameraSection({ fileItem }: { fileItem: FileItem }) {
 
   return (
     <CollapsibleSection
-      title="Camera"
+      title={t("info.camera")}
       id="sidebarSectionCollapsedCamera"
       icon={toolIcon("camera")}
     >
       <MetadataList>
         {(make ?? model) && (
-          <MetadataListItem label="Camera">
+          <MetadataListItem label={t("info.camera")}>
             <span className="text-sm font-medium">
               {[make, model].filter(Boolean).join(" ")}
             </span>
@@ -96,23 +105,25 @@ export function CameraSection({ fileItem }: { fileItem: FileItem }) {
         )}
 
         {lensModel && (
-          <MetadataListItem label="Lens">
+          <MetadataListItem label={t("info.lens")}>
             <span className="text-sm font-medium">{lensModel}</span>
           </MetadataListItem>
         )}
 
         <div className="grid grid-cols-2 gap-4">
           {fNumber && (
-            <MetadataListItem label="Aperture">
-              <span className="text-sm font-medium">f/{fNumber}</span>
+            <MetadataListItem label={t("info.aperture")}>
+              <span className="text-sm font-medium">
+                f/{numbers.format(fNumber)}
+              </span>
             </MetadataListItem>
           )}
 
           {exposureTime && (
-            <MetadataListItem label="Shutter">
+            <MetadataListItem label={t("info.shutter")}>
               <span className="text-sm font-medium">
                 {exposureTime >= 1
-                  ? exposureTime
+                  ? numbers.format(exposureTime)
                   : `1/${Math.round(1 / exposureTime).toString()}`}
                 s
               </span>
@@ -120,14 +131,14 @@ export function CameraSection({ fileItem }: { fileItem: FileItem }) {
           )}
 
           {iso && (
-            <MetadataListItem label="ISO">
+            <MetadataListItem label={Iso}>
               <span className="text-sm font-medium">{iso}</span>
             </MetadataListItem>
           )}
 
           {focalLength && (
-            <MetadataListItem label="Focal Length">
-              <span className="text-sm font-medium">{focalLength}mm</span>
+            <MetadataListItem label={t("info.focal")}>
+              <span className="text-sm font-medium">{`${numbers.format(focalLength)}mm`}</span>
             </MetadataListItem>
           )}
         </div>
@@ -137,11 +148,12 @@ export function CameraSection({ fileItem }: { fileItem: FileItem }) {
 }
 
 export function GroupedFilesSection({ fileItem }: { fileItem: FileItem }) {
+  const t = useWords();
   const { sidecars } = fileItem;
 
   return (
     <CollapsibleSection
-      title="Grouped Files"
+      title={t("info.grouped")}
       id="sidebarSectionCollapsedGroupedFiles"
       icon={toolIcon("files")}
     >

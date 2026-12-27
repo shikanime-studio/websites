@@ -5,6 +5,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { useWords } from "../i18n/messages";
 import { lookOf } from "../lib/edits";
 import { editActionAtom, selectedLayerAtom } from "../lib/edits-atoms";
 import { builtinPresets, presetsAtom } from "../lib/presets";
@@ -14,6 +15,7 @@ import { rowStyles } from "./row-styles";
 
 /** Looks to put on the selected overlay, in place of its settings. */
 export function PresetsSection() {
+  const t = useWords();
   const layer = useAtomValue(selectedLayerAtom);
   const dispatch = useAtomSet(editActionAtom);
   const [presets, change] = useAtom(presetsAtom);
@@ -22,10 +24,10 @@ export function PresetsSection() {
   if (!layer) return null;
   const modules = lookOf(layer.modules);
 
-  const button = (preset: Preset) => (
+  const button = (preset: Preset, name: string) => (
     <Button
       xstyle={rowStyles.name}
-      label={preset.name}
+      label={name}
       size="sm"
       variant="ghost"
       onClick={() =>
@@ -36,25 +38,25 @@ export function PresetsSection() {
 
   return (
     <CollapsibleSection
-      title="Presets"
+      title={t("presets")}
       id="sidebarSectionCollapsedPresets"
       icon={toolIcon("presets")}
     >
       <ul
-        aria-label="Presets"
+        aria-label={t("presets")}
         className="m-0 mb-4 flex list-none flex-col gap-1 p-0"
       >
         {builtinPresets.map((preset) => (
           <li key={preset.id} className="flex">
-            {button(preset)}
+            {button(preset, t(`preset.${preset.id}`))}
           </li>
         ))}
         {presets.map((preset) => (
           <li key={preset.id} className="flex items-center gap-1">
-            {button(preset)}
+            {button(preset, preset.name)}
             <IconButton
               icon={<Trash2 className="h-4 w-4" />}
-              label={`Delete preset ${preset.name}`}
+              label={t("presets.delete", { name: preset.name })}
               size="sm"
               variant="ghost"
               onClick={() => change({ _tag: "delete", id: preset.id })}
@@ -66,21 +68,25 @@ export function PresetsSection() {
         className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2"
         onSubmit={(event) => {
           event.preventDefault();
-          change({ _tag: "save", name, modules });
+          change({
+            _tag: "save",
+            name: name.trim() || t("presets.unnamed"),
+            modules,
+          });
           setName("");
         }}
       >
         <TextInput
-          label="New preset"
+          label={t("presets.new")}
           size="sm"
           width="100%"
-          placeholder="Name"
+          placeholder={t("project.name")}
           value={name}
           onChange={setName}
         />
         <IconButton
           icon={<Plus className="h-4 w-4" />}
-          label="Save as preset"
+          label={t("presets.save")}
           size="sm"
           type="submit"
           variant="secondary"

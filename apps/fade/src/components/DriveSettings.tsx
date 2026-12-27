@@ -4,6 +4,7 @@ import { Link } from "@astryxdesign/core/Link";
 import { useAtom, useAtomMount, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { useWords } from "../i18n/messages";
 import {
   connectDriveAtom,
   connectedDriveAtom,
@@ -14,6 +15,7 @@ import { Drives, isOffered, OfferedDrives } from "../lib/drives";
 
 /** Connecting uploads nothing: each folder is turned on by itself. */
 export function DriveSettings() {
+  const t = useWords();
   const connected = useAtomValue(connectedDriveAtom);
   const disconnect = useAtomSet(disconnectDriveAtom);
 
@@ -21,10 +23,12 @@ export function DriveSettings() {
   return (
     <div className="flex items-center justify-between gap-4">
       <p className="text-secondary text-xs opacity-80">
-        {`${OfferedDrives.length > 1 ? Drives[connected].name : "Your drive"} is connected. Under Drive in the Library, sync a folder or open one from the drive.`}
+        {OfferedDrives.length > 1
+          ? t("drive.connectedNamed", { drive: Drives[connected].name })
+          : t("drive.connected")}
       </p>
       <Button
-        label="Disconnect drive"
+        label={t("drive.disconnect")}
         onClick={() => disconnect()}
         size="sm"
         variant="secondary"
@@ -40,6 +44,7 @@ function PrepareGoogle() {
 }
 
 function ChooseDrive() {
+  const t = useWords();
   const [connecting, connect] = useAtom(connectDriveAtom);
   const isChoice = OfferedDrives.length > 1;
   return (
@@ -47,16 +52,18 @@ function ChooseDrive() {
       {isOffered("google") && <PrepareGoogle />}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="text-secondary flex-1 basis-48 text-xs opacity-80">
-          {isChoice
-            ? "Keep photos and edits in a drive, to go on with them on another device. In Google Drive, Fade sees only the files it puts there."
-            : "Keep photos and edits in your Transfert drive, to go on with them on another device."}
+          {t(isChoice ? "drive.whyAny" : "drive.why")}
         </p>
         <div className="flex flex-wrap gap-2">
           {OfferedDrives.map((kind) => (
             <Button
               key={kind}
               isDisabled={connecting.waiting}
-              label={isChoice ? `Connect ${Drives[kind].name}` : "Connect drive"}
+              label={
+                isChoice
+                  ? t("drive.connectNamed", { drive: Drives[kind].name })
+                  : t("drive.connect")
+              }
               onClick={() => connect(kind)}
               size="sm"
               variant="secondary"
@@ -72,12 +79,13 @@ function ChooseDrive() {
 }
 
 function ConnectFailed({ cause }: { cause: Cause.Cause<unknown> }) {
+  const t = useWords();
   const { _tag } = Cause.squash(cause) as { readonly _tag?: string };
   if (_tag === "GoogleRefused") {
     return (
       <Banner
         status="warning"
-        title="Google Drive was not connected. Allow its window, and say yes to the files that Fade makes."
+        title={t("drive.googleRefused")}
       />
     );
   }
@@ -85,11 +93,11 @@ function ConnectFailed({ cause }: { cause: Cause.Cause<unknown> }) {
     <Banner
       description={
         <Link href={Drives.studio.page} isExternalLink>
-          Open Transfert to sign in
+          {t("drive.signIn")}
         </Link>
       }
       status="warning"
-      title="Fade could not open a drive. You may be signed out of Transfert, or have no drive."
+      title={t("drive.connectFailed")}
     />
   );
 }

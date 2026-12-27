@@ -1,0 +1,36 @@
+import { catalogFaults } from "@shikanime-studio/design/i18n";
+import { tools } from "@shikanime-studio/fade-mcp";
+import { describe, expect, it } from "vitest";
+import { plugins } from "../lib/plugins";
+import { builtinPresets } from "../lib/presets";
+import { catalogs } from "./messages";
+import { moduleMessages } from "./module-messages";
+
+it("says the same in every language", () => {
+  expect(catalogFaults(catalogs)).toEqual([]);
+});
+
+describe("the names that come from elsewhere", () => {
+  it("has each module, with its settings, as it names itself", () => {
+    const named = plugins.flatMap(({ id, label, hint, params }) => [
+      [`module.${id}`, label],
+      ...(hint === undefined ? [] : [[`hint.${id}`, hint]]),
+      ...Object.entries(params).flatMap(([param, spec]) => [
+        [`param.${id}.${param}`, spec.label],
+        ...(spec.group === undefined ? [] : [[`group.${spec.group}`, spec.group]]),
+      ]),
+    ]);
+    expect(moduleMessages.en).toEqual(Object.fromEntries(named));
+  });
+
+  it("has each tool of an assistant, and each preset", () => {
+    const named = [
+      ...Object.entries(tools).map(([id, { title }]) => [
+        `assistant.tool.${id}`,
+        title,
+      ]),
+      ...builtinPresets.map(({ id, name }) => [`preset.${id}`, name]),
+    ];
+    expect(catalogs.en).toMatchObject(Object.fromEntries(named));
+  });
+});

@@ -4,8 +4,9 @@ import { StudioTabBar } from "@shikanime-studio/design";
 import { useGallery } from "../hooks/useGallery";
 import { useIsPhone } from "../hooks/useIsPhone";
 import { useWorkspace } from "../hooks/useWorkspace";
+import { useWords } from "../i18n/messages";
 import { frameToolAtom, shownToolAtom } from "../lib/workspace-atoms";
-import { WorkspaceLabels, Workspaces } from "../lib/workspaces";
+import { Workspaces } from "../lib/workspaces";
 import { WorkspaceIcons } from "./icons";
 
 /**
@@ -13,6 +14,7 @@ import { WorkspaceIcons } from "./icons";
  * open one leaves only the photo.
  */
 export function WorkspaceTabs() {
+  const t = useWords();
   const { workspace, open } = useWorkspace();
   const { selectedFile } = useGallery();
   const isPhone = useIsPhone();
@@ -34,11 +36,11 @@ export function WorkspaceTabs() {
 
   return (
     <StudioTabBar
-      label="Workspaces"
+      label={t("workspaces")}
       tabs={Workspaces.map((id) => {
         const Icon = WorkspaceIcons[id];
         return {
-          label: WorkspaceLabels[id],
+          label: t(`workspace.${id}`),
           icon: <Icon aria-hidden />,
           active: id === workspace,
           isDisabled: !selectedFile,

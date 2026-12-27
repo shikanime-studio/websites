@@ -2,6 +2,7 @@ import { LinkProvider } from "@astryxdesign/core/Link";
 import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
 import { ToastViewport } from "@astryxdesign/core/Toast";
 import { StudioHead } from "@shikanime-studio/design";
+import { StudioI18n, useLanguage } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { studioTheme } from "@shikanime-studio/design/theme";
 import {
@@ -16,6 +17,9 @@ import { Background } from "../components/Background";
 import { MixpanelProvider } from "../components/MixpanelProvider";
 import { useIsPhone } from "../hooks/useIsPhone";
 import { useTheme } from "../hooks/useTheme";
+import { catalogs } from "../i18n/messages";
+
+const AppName = "Fade";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -24,7 +28,7 @@ export const Route = createRootRoute({
         charSet: "utf-8",
       },
       {
-        title: "Fade",
+        title: AppName,
       },
     ],
     links: [
@@ -54,8 +58,10 @@ function RootComponent() {
       }}
     >
       <ClientOnly>
-        <AstryxSurface />
-        <Messages />
+        <StudioI18n catalogs={catalogs}>
+          <AstryxSurface />
+          <Messages />
+        </StudioI18n>
       </ClientOnly>
     </MixpanelProvider>
   );
@@ -84,9 +90,9 @@ function AstryxSurface() {
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-astryx-theme="studio">
+    <html lang={useLanguage()} data-astryx-theme="studio">
       <head>
-        <StudioHead name="Fade" />
+        <StudioHead name={AppName} />
         <HeadContent />
       </head>
       <body>
