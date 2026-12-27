@@ -4,8 +4,7 @@ import type { PhotoEdits } from "../edits/edits";
 import type { FileItem } from "../photos/fs";
 import { Effect, Schema } from "effect";
 import { getResult } from "effect/reactivity/AtomRegistry";
-import { activeEditsAtom } from "../edits/edits-atoms";
-import { EditsStore } from "../edits/edits-store";
+import { editsOfPhoto } from "../export/draw-photo";
 import { editsKeyOf } from "../photos/fs";
 import { galleryViewAtom } from "../photos/gallery-atoms";
 import { openPlaceAtom, waitingFolderAtom } from "../ui-atoms";
@@ -73,13 +72,9 @@ export const editsOf = Effect.fnUntraced(function* (
   item: FileItem,
 ) {
   const key = yield* keyOf(item);
-  const active = registry.get(activeEditsAtom);
-  if (active?.key === key) return active.edits;
-  const { load } = yield* EditsStore;
-  const stored = yield* load(key).pipe(
+  return yield* editsOfPhoto(registry, key).pipe(
     Effect.mapError(() => cannot("The saved edits could not be read.")),
   );
-  return stored.valueOrUndefined ?? null;
 });
 
 export const isEdited = (edits: PhotoEdits | null) =>

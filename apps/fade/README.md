@@ -21,7 +21,8 @@ them.
 - Color wheels, an RGB mixer, and curves over tones, hues and saturation.
 - Every effect and color tool is a plugin that can be switched off.
 - Every edit is a version. Go back to any of them, or fork from it.
-- Export to JPEG, WebP or PNG, at full size or smaller.
+- Export one, several or all photos to JPEG, WebP or PNG, at full size or
+  smaller.
 - After a refresh the same project and photo are open again. When the browser
   wants to ask first, one button does it.
 - A project can be synced with a drive in Transfert: photos go up, edits go both

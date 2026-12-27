@@ -97,6 +97,9 @@ Fade among the JavaScript origins of the client.
 | `src/lib/projects/place.ts`         | where the open photos are, and adding copies        |
 | `src/lib/photos/fs.ts`            | the pickers, and listing and grouping the files     |
 | `src/lib/projects/folder-store.ts`  | what was open last, asking to read it again, and what is synced |
+| `src/lib/export/export-atoms.ts` | which photos are exported, and how far that is      |
+| `src/lib/export/export-each.ts`  | one photo after the other, and which failed. Pure   |
+| `src/lib/export/draw-photo.ts`   | a photo with its edits as a file, on screen or not  |
 | `src/lib/drive/drive-sync.ts`    | keeping a folder of the drive like the open one     |
 | `src/lib/drive/drive-export.ts`  | saving an export in the drive                       |
 | `src/lib/drive/drive-atoms.ts`   | when to sync, and what came of it                   |
