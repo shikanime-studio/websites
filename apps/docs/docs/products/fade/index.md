@@ -17,6 +17,8 @@ Open it at [fade.shikanime.studio](https://fade.shikanime.studio).
 - A browser with WebGPU. Chrome and Edge can also open a folder. In the others
   you choose photos one by one, or several at once.
 - Without WebGPU a photo can still be looked at, but not edited.
+- What your browser can't do stays in its place, greyed out, with the reason next
+  to it.
 
 ## Projects
 

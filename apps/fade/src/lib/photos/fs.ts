@@ -139,9 +139,13 @@ export class PickFailed extends Schema.TaggedError<PickFailed>()("PickFailed", {
   cause: Schema.Defect(),
 }) {}
 
+/** Whether this browser can open folders. Without, photos can only be copied. */
+export const canOpenFolders = (): boolean =>
+  typeof window !== "undefined" && "showDirectoryPicker" in window;
+
 /** Ask the user for a folder. Run it in the click, or the browser refuses. */
 export const pickDirectory = Effect.gen(function* () {
-  if (typeof window === "undefined" || !("showDirectoryPicker" in window)) {
+  if (!canOpenFolders()) {
     return yield* new PickerMissing();
   }
   return yield* Effect.tryPromise({

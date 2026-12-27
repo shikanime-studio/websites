@@ -100,12 +100,45 @@ test("photos are chosen, looked at, and there after a refresh", async ({
   page,
 }) => {
   await isDrawn(page, first);
-  await expect(page.getByText("this browser has no WebGPU")).toBeVisible();
+  await expect(
+    page.getByText("Edits are not shown and zoom is off"),
+  ).toBeVisible();
   await page.keyboard.press("ArrowRight");
   await isDrawn(page, second);
 
   await page.reload();
   await isDrawn(page, second);
+});
+
+test("what this browser can't do is there, but off, with the reason", async ({
+  page,
+}) => {
+  await isDrawn(page, first);
+  const zoom = page.getByRole("group", { name: "Zoom" });
+  await expect(zoom).toHaveAccessibleDescription(/no WebGPU/);
+  await expect(zoom.getByRole("button")).toHaveCount(3);
+  for (const button of await zoom.getByRole("button").all()) {
+    await expect(button).toBeDisabled();
+  }
+
+  const scopes = page.getByRole("group", { name: "Scopes" }).first();
+  await expect(scopes).toHaveAccessibleDescription(/no WebGPU/);
+  await expect(scopes.getByRole("button", { name: "Waveform" })).toBeDisabled();
+  await expect(page.getByLabel("Loading scope")).toHaveCount(0);
+
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: "Export" })
+    .click();
+  const save = page.getByRole("button", { name: "Export photo" });
+  await expect(save).toBeDisabled();
+  await expect(save).toHaveAccessibleDescription(/no WebGPU/);
+
+  await page.goto("/projects?new=true");
+  const folder = page.getByRole("button", { name: "Choose a folder" });
+  await expect(folder).toBeDisabled();
+  await expect(folder).toHaveAccessibleDescription(/can't open folders/);
+  await expect(page.getByText("This browser can't open folders")).toBeVisible();
 });
 
 test("the workspaces open, and the library knows the camera", async ({

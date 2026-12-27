@@ -12,8 +12,13 @@ import {
 } from "../../lib/photos/zoom-atoms";
 import { workspaceAtom } from "../../lib/workspace/workspace-atoms";
 
+interface ZoomControlsProps {
+  /** The id of the words that say why it can't zoom, where it can't. */
+  offBecause?: string;
+}
+
 /** How large the photo is shown, and buttons to change that. */
-export function ZoomControls() {
+export function ZoomControls({ offBecause }: ZoomControlsProps) {
   const t = useWords();
   const zoom = useAtomSet(zoomActionAtom);
   const scale = useAtomValue(shownScaleAtom);
@@ -27,13 +32,16 @@ export function ZoomControls() {
   useKeymap("zoomOut", further);
   useKeymap("toggleZoom", toggle);
   const hasTool = useAtomValue(workspaceAtom) !== undefined;
-  if (scale === null || (isPhone && hasTool && !isClose)) return null;
+  const isOff = offBecause !== undefined;
+  if (scale === null && !isOff) return null;
+  if (isPhone && hasTool && !isClose) return null;
 
   return (
     <div
       role="group"
       aria-label={t("zoom")}
-      className="bg-surface border-border absolute border bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 p-1"
+      aria-describedby={offBecause}
+      className={`bg-surface border-border flex items-center gap-1 border p-1 ${isOff ? "" : "absolute bottom-2 left-1/2 -translate-x-1/2"}`}
     >
       {!isPhone && (
         <IconButton
@@ -41,7 +49,7 @@ export function ZoomControls() {
           label={t("zoom.out")}
           size="sm"
           variant="ghost"
-          isDisabled={!isClose}
+          isDisabled={isOff || !isClose}
           onClick={further}
         />
       )}
@@ -50,7 +58,7 @@ export function ZoomControls() {
         role="status"
         aria-label={t("zoom.level")}
       >
-        {Math.round(scale * 100)}%
+        {scale === null ? "–" : `${Math.round(scale * 100)}%`}
       </span>
       {!isPhone && (
         <IconButton
@@ -58,6 +66,7 @@ export function ZoomControls() {
           label={t("zoom.in")}
           size="sm"
           variant="ghost"
+          isDisabled={isOff}
           onClick={closer}
         />
       )}
@@ -65,6 +74,7 @@ export function ZoomControls() {
         label={t(isClose ? "zoom.fit" : "zoom.full")}
         size="sm"
         variant="ghost"
+        isDisabled={isOff}
         onClick={toggle}
       />
     </div>
