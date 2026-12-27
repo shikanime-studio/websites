@@ -42,6 +42,13 @@ export const isInDrive = (kept: KeptPlace): kept is DriveFolder =>
 export const kindOf = ({ kind }: Pick<DriveFolder, "kind">): DriveKind =>
   kind ?? "studio";
 
+/** What tells one place from another, for as long as Fade is open. */
+const identityOf = (kept: KeptPlace) => {
+  if (isProject(kept)) return `project ${kept.project}`;
+  if (isInDrive(kept)) return `${kindOf(kept)} ${kept.drive}`;
+  return kept;
+};
+
 /**
  * Where the open photos are. The rest of Fade reads them through `vfs`, and
  * does not know whether that is a folder on the computer or somewhere else.
@@ -60,6 +67,16 @@ export interface Place {
    */
   readonly keyOf?: (id: string) => string;
 }
+
+/**
+ * Whether these are one place, as it was and as it is now: a project that was
+ * renamed, or that has more photos, is still that project.
+ */
+export const isSamePlace = (one: Place | null, other: Place | null): boolean =>
+  one === other ||
+  (one !== null &&
+    other !== null &&
+    identityOf(one.kept) === identityOf(other.kept));
 
 /** A folder that the user picked. */
 export const folderPlace = (handle: FileSystemDirectoryHandle): Place => ({
@@ -128,11 +145,13 @@ export const plainName = (name: string): string => {
 
 /**
  * Copies files into a place, beside those of the same name. Gives the names
- * they have there.
+ * they have there, and each to `onAdded` once it is, for who has to know of
+ * those that are there when a later one fails.
  */
 export const addFiles = Effect.fnUntraced(function* (
   { vfs }: Place,
   files: readonly File[],
+  onAdded?: (name: string) => void,
 ) {
   const taken = new Set((yield* vfs.list(vfs.root)).map(({ name }) => name));
   const names: string[] = [];
@@ -141,6 +160,7 @@ export const addFiles = Effect.fnUntraced(function* (
     yield* vfs.create({ folder: vfs.root, name, ...contentsOf(file) });
     taken.add(name);
     names.push(name);
+    onAdded?.(name);
   }
   return names;
 });

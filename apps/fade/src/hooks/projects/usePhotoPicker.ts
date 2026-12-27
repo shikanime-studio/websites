@@ -4,8 +4,16 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { Effect } from "effect";
 import { useWords } from "../../i18n/messages";
 import { pickDirectory, pickFiles } from "../../lib/photos/fs";
-import { folderPlace, keepStorage, openDrivePlace } from "../../lib/projects/place";
-import { copiesOf, wantedFiles, wholePlace } from "../../lib/projects/project-atoms";
+import {
+  folderPlace,
+  keepStorage,
+  openDrivePlace,
+} from "../../lib/projects/place";
+import {
+  copiesOf,
+  wantedFiles,
+  wholePlace,
+} from "../../lib/projects/project-atoms";
 import { countPhotos } from "../../lib/projects/projects";
 
 /** A folder, once it is known that there is something in it. */
@@ -21,9 +29,6 @@ const pickedPlace = (place: Place) =>
 export function usePhotoPicker(onPick: (picked: Picked) => void) {
   const t = useWords();
   const toast = useToast();
-  /** Without it, photos can only be copied. */
-  const canOpenFolders =
-    typeof window !== "undefined" && "showDirectoryPicker" in window;
 
   const fail = (body: string) =>
     Effect.sync(() => {
@@ -42,9 +47,7 @@ export function usePhotoPicker(onPick: (picked: Picked) => void) {
         PickCancelled: () => Effect.void,
         PickerMissing: () => Effect.void,
       }),
-      Effect.catch(() =>
-        fail(t("add.folderFailed")),
-      ),
+      Effect.catch(() => fail(t("add.folderFailed"))),
       Effect.runPromise,
     );
 
@@ -70,5 +73,5 @@ export function usePhotoPicker(onPick: (picked: Picked) => void) {
       Effect.runPromise,
     );
 
-  return { pickFolder, pickPhotos, pickDrive, canOpenFolders };
+  return { pickFolder, pickPhotos, pickDrive };
 }

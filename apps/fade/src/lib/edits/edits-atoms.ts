@@ -1,4 +1,5 @@
-import type { EditCommand } from "./edit-commands";
+import type { Chosen } from "../ui-atoms";
+import type { DraftCommand, EditCommand } from "./edit-commands";
 import type { Branch, Graph, Layer, Step } from "./edit-graph";
 import type { PhotoEdits } from "./edits";
 import { Effect, Equal, Result } from "effect";
@@ -11,6 +12,7 @@ import {
 } from "effect/reactivity/Atom";
 import { withoutCut } from "../crop/crop";
 import { findPlugin } from "../plugins/plugins";
+import { chosenAtom, isEditingTogetherAtom } from "../ui-atoms";
 import { run } from "./edit-commands";
 import {
   drawnGraph,
@@ -20,11 +22,14 @@ import {
   placesIn,
 } from "./edit-graph";
 import {
+  commit,
   globalLayer,
   GlobalLayerId,
   globalLayerOf,
+  shownVersion,
   systemStamp,
 } from "./edits";
+import { isForAll, withIds } from "./together";
 
 export interface ActiveEdits {
   readonly key: string;
@@ -39,8 +44,7 @@ export const activeEditsAtom = keepAlive(make<ActiveEdits | null>(null));
 const selectedIdAtom = keepAlive(make(GlobalLayerId));
 
 export const stackAtom = make(
-  (get): Graph =>
-    get(activeEditsAtom)?.edits.draft ?? [globalLayer],
+  (get): Graph => get(activeEditsAtom)?.edits.draft ?? [globalLayer],
 );
 
 /**
@@ -157,6 +161,62 @@ function chosenAfter(before: Graph, after: Graph, chosen: string): string {
   return earlier.find(isNode) ?? chosen;
 }
 
+/** Edits of the photo on screen that the others chosen with it are to have. */
+export interface WaitingEdits {
+  readonly key: string;
+  readonly chosen: Chosen;
+  /** The version of the photo on screen that they started from. */
+  readonly before: string;
+  /** The one with all of them, once something else was done to the photo. */
+  readonly after?: string;
+  readonly commands: readonly DraftCommand[];
+}
+
+/** Those that rest for a moment, so that a drag of a slider goes as one. */
+export const waitingEditsAtom = keepAlive(make<readonly WaitingEdits[]>([]));
+
+/**
+ * Note a command for the other photos. A list of commands starts and ends with
+ * a version, so that all photos can go back to where they were. Answers with
+ * the edits to run it on, and what waits once it has run.
+ */
+function noteForOthers(
+  waiting: readonly WaitingEdits[],
+  { key, edits }: ActiveEdits,
+  command: EditCommand,
+  chosen: Chosen | null,
+): { base: PhotoEdits; waiting: readonly WaitingEdits[] } {
+  const last = waiting.at(-1);
+  const open = last?.key === key && last.after === undefined ? last : null;
+  const shared = chosen && isForAll(command) ? { chosen, command } : null;
+  if (open && open.chosen === shared?.chosen) {
+    const commands = [...open.commands, shared.command];
+    return {
+      base: edits,
+      waiting: [...waiting.slice(0, -1), { ...open, commands }],
+    };
+  }
+  if (!open && !shared) return { base: edits, waiting };
+  const base = commit(edits, systemStamp);
+  const { id } = shownVersion(base);
+  return {
+    base,
+    waiting: [
+      ...(open ? [...waiting.slice(0, -1), { ...open, after: id }] : waiting),
+      ...(shared
+        ? [
+            {
+              key,
+              before: id,
+              chosen: shared.chosen,
+              commands: [shared.command],
+            },
+          ]
+        : []),
+    ],
+  };
+}
+
 const ChangesGraph: ReadonlySet<EditAction["_tag"]> = new Set([
   "addLayer",
   "addSplit",
@@ -176,9 +236,17 @@ export const editActionAtom = writable(
       return;
     }
     const active = ctx.get(activeEditsAtom);
-    const command = toCommand(action, ctx.get(selectedLayerAtom));
-    if (!active || !command) return;
-    const result = run(active.edits, command, systemStamp);
+    const asked = toCommand(action, ctx.get(selectedLayerAtom));
+    if (!active || !asked) return;
+    const command = withIds(asked, systemStamp);
+    const chosen = ctx.get(chosenAtom);
+    const { base, waiting } = noteForOthers(
+      ctx.get(waitingEditsAtom),
+      active,
+      command,
+      chosen.size > 1 && ctx.get(isEditingTogetherAtom) ? chosen : null,
+    );
+    const result = run(base, command, systemStamp);
     if (Result.isFailure(result)) {
       // The panel only offers what can be done, so this is a mistake in it.
       Effect.runFork(Effect.logError("An edit was refused:", result.failure));
@@ -186,6 +254,7 @@ export const editActionAtom = writable(
     }
     const edits = result.success;
     if (edits === active.edits) return;
+    ctx.set(waitingEditsAtom, waiting);
     const { id } = ctx.get(selectedNodeAtom);
     ctx.set(activeEditsAtom, { ...active, edits });
     if (ChangesGraph.has(action._tag)) {

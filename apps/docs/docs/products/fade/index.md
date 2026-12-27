@@ -17,6 +17,8 @@ Open it at [fade.shikanime.studio](https://fade.shikanime.studio).
 - A browser with WebGPU. Chrome and Edge can also open a folder. In the others
   you choose photos one by one, or several at once.
 - Without WebGPU a photo can still be looked at, but not edited.
+- What your browser can't do stays in its place, greyed out, with the reason next
+  to it.
 
 ## Projects
 
@@ -207,8 +209,27 @@ the points of a **curve** up and down. While you point at the photo, a dashed li
 shows where its color is on the curve, and so which point changes it. A double
 click puts a wheel, a point or a slider back.
 
-To copy edits, press `Ctrl`+`Shift`+`C` (`Cmd` on a Mac), choose photos by
-clicking them with `Ctrl` or `Shift` held, and press
+### Several photos at once
+
+Choose photos in **Library** or in the row of photos:
+
+- by touch: press **Choose several**, or hold a finger on a photo, and tap the
+  others. Hold a finger on another one to take all between them.
+- with a mouse: click with `Ctrl` (`Cmd` on a Mac) held for one more or less,
+  or with `Shift` held for all between. `Ctrl`+`A` chooses all.
+
+A bar says how many are chosen. While **Edit together** is on, what you change
+on the photo on screen goes to all of them: sliders, presets and steps with
+their masks. A slider sets the same value on each. The crop, healed spots and
+versions stay with their own photo. The arrow keys go from one chosen photo to
+the next.
+
+The arrow in the bar undoes the last change on all of them at once. A photo that
+you edited since is left as it is. **Done** or `Escape` goes back to one photo.
+Each photo has the change as a version of its own, so you can also go back on
+one of them later.
+
+To copy all edits of a photo, press `Ctrl`+`Shift`+`C`, choose photos, and press
 `Ctrl`+`Shift`+`V`. The crop and the healed spots only go along when you ask
 for them.
 

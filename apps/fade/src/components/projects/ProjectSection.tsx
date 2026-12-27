@@ -7,7 +7,7 @@ import { Effect } from "effect";
 import { Suspense, useState } from "react";
 import { useAddPhotos } from "../../hooks/projects/useAddPhotos";
 import { useWords } from "../../i18n/messages";
-import { chosenFilesAtom } from "../../lib/edits/copied-atoms";
+import { chosenFilesAtom } from "../../lib/photos/chosen-atoms";
 import { galleryFilesAtom } from "../../lib/photos/gallery-atoms";
 import {
   openedProjectAtom,

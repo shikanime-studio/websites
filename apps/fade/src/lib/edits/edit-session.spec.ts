@@ -20,6 +20,7 @@ type Name = keyof typeof files;
 function fakeStore() {
   const saves: Array<readonly [string, PhotoEdits]> = [];
   const layer = Layer.succeed(EditsStore, {
+    keys: Effect.sync(() => new Set(saves.map(([key]) => key))),
     remove: () => Effect.void,
     load: (key) =>
       Effect.sync(() => {

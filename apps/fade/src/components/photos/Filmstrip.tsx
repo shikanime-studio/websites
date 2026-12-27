@@ -1,19 +1,18 @@
-import type { MouseEvent } from "react";
+import type { PickAction } from "../../lib/photos/chosen-atoms";
 import type { FileItem } from "../../lib/photos/fs";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { Activity, Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
+import { useHold } from "../../hooks/photos/useHold";
+import { useNearby } from "../../hooks/photos/useNearby";
 import { useElementSize } from "../../hooks/useElementSize";
 import { useWords } from "../../i18n/messages";
-import {
-  chosenFilesAtom,
-  howToPick,
-  pickAtom,
-} from "../../lib/edits/copied-atoms";
-import { openPlaceAtom } from "../../lib/ui-atoms";
+import { howToPick, pickAtom } from "../../lib/photos/chosen-atoms";
+import { chosenAtom } from "../../lib/ui-atoms";
+import { ChosenMark } from "./ChosenMark";
 import { Thumbnail } from "./Thumbnail";
 
 /** Around the photos, and for the bar that scrolls them. */
@@ -25,11 +24,14 @@ const SmallestPhoto = 40;
 export function Filmstrip() {
   const t = useWords();
   const { files, selectedIndex } = useGallery();
-  const chosen = useAtomValue(chosenFilesAtom);
+  const chosen = useAtomValue(chosenAtom);
   const pick = useAtomSet(pickAtom);
   const ref = useRef<HTMLDivElement>(null);
   const { width, height } = useElementSize(ref);
   const itemSize = Math.max(SmallestPhoto, height - Margin) + Gap;
+
+  /** As many as fit, so that a swipe to either side finds them loaded. */
+  const beside = width > 0 ? Math.ceil(width / itemSize) : 5;
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
@@ -37,8 +39,9 @@ export function Filmstrip() {
     count: files.length,
     getScrollElement: () => ref.current,
     estimateSize: () => itemSize,
-    overscan: width > 0 ? Math.ceil(width / itemSize) : 5,
+    overscan: beside,
   });
+  useNearby({ files, range: virtualizer.range, beside });
 
   useEffect(() => {
     virtualizer.measure();
@@ -50,10 +53,6 @@ export function Filmstrip() {
       behavior: "smooth",
     });
   }, [selectedIndex, virtualizer]);
-
-  const modes = new Map(
-    virtualizer.getVirtualItems().map((v) => [v.index, "visible" as const]),
-  );
 
   return (
     <div
@@ -71,14 +70,25 @@ export function Filmstrip() {
             width: `${virtualizer.getTotalSize().toString()}px`,
           }}
         >
-          <FilmstripContent
-            files={files}
-            itemSize={itemSize}
-            modes={modes}
-            selectedIndex={selectedIndex}
-            chosen={chosen}
-            onPick={(index, event) => pick({ index, ...howToPick(event) })}
-          />
+          {virtualizer.getVirtualItems().map(({ index }) => {
+            const fileItem = files[index];
+            if (!fileItem) return null;
+            const start = index * itemSize;
+            return (
+              <FilmstripItem
+                key={fileItem.name}
+                fileItem={fileItem}
+                isSelected={index === selectedIndex}
+                isChosen={chosen.has(fileItem.name)}
+                onPick={(more) => pick({ index, more })}
+                style={{
+                  transform: `translateX(${start.toString()}px)`,
+                  width: itemSize - Gap,
+                  height: itemSize - Gap,
+                }}
+              />
+            );
+          })}
         </div>
       )}
     </div>
@@ -94,65 +104,16 @@ function EmptyFilmstrip() {
   );
 }
 
-interface FilmstripContentProps {
-  files: ReadonlyArray<FileItem>;
-  itemSize: number;
-  modes: Map<number, "visible" | "hidden">;
-  selectedIndex: number;
-  /** Those chosen together. */
-  chosen: readonly FileItem[];
-  onPick: (index: number, event: MouseEvent) => void;
-}
-
-function FilmstripContent({
-  files,
-  itemSize,
-  modes,
-  selectedIndex,
-  chosen,
-  onPick,
-}: FilmstripContentProps) {
-  const isFar = useAtomValue(openPlaceAtom)?.vfs.abilities.isOffline === false;
-  return (
-    <>
-      {files.map((fileItem, index) => {
-        const mode = modes.get(index) ?? "hidden";
-        const start = index * itemSize;
-        // What is hidden loads as well, which is a download for a drive.
-        if (mode === "hidden" && isFar) return null;
-
-        return (
-          <Activity mode={mode} key={fileItem.name}>
-            <FilmstripItem
-              fileItem={fileItem}
-              isSelected={index === selectedIndex}
-              isChosen={chosen.includes(fileItem)}
-              onClick={(event) => {
-                onPick(index, event);
-              }}
-              style={{
-                transform: `translateX(${start.toString()}px)`,
-                width: itemSize - Gap,
-                height: itemSize - Gap,
-              }}
-            />
-          </Activity>
-        );
-      })}
-    </>
-  );
-}
-
 interface FilmstripItemProps {
   fileItem: FileItem;
   isSelected: boolean;
   isChosen: boolean;
-  onClick: (event: MouseEvent) => void;
+  onPick: (more: PickAction["more"]) => void;
   style: React.CSSProperties;
 }
 
 const itemClass = (isSelected: boolean, isChosen: boolean) =>
-  `bg-card hover:border-secondary/50 absolute top-3 left-0 cursor-pointer overflow-hidden border-2 p-0 transition hover:-translate-y-0.5 ${
+  `bg-card hover:border-secondary/50 absolute top-3 left-0 cursor-pointer touch-manipulation select-none overflow-hidden border-2 p-0 transition hover:-translate-y-0.5 ${
     isSelected
       ? "border-accent-bg -translate-y-1"
       : isChosen
@@ -172,21 +133,24 @@ function FilmstripItemSkeleton({
   fileItem,
   isSelected,
   isChosen,
-  onClick,
+  onPick,
   style,
 }: FilmstripItemProps) {
   const t = useWords();
   const { name } = fileItem;
+  const hold = useHold(() => onPick("hold"));
   return (
     <button
+      {...hold}
       className={itemClass(isSelected, isChosen)}
       style={style}
-      onClick={onClick}
+      onClick={(event) => onPick(howToPick(event).more)}
       aria-label={t("photos.select", { name })}
       aria-current={isSelected ? "true" : "false"}
       aria-pressed={isChosen}
     >
       <StudioLoading />
+      <ChosenMark isSelected={isSelected} isChosen={isChosen} />
     </button>
   );
 }
@@ -195,17 +159,19 @@ function FilmstripItemContent({
   fileItem,
   isSelected,
   isChosen,
-  onClick,
+  onPick,
   style,
 }: FilmstripItemProps) {
   const t = useWords();
   const { name } = fileItem;
+  const hold = useHold(() => onPick("hold"));
 
   return (
     <button
+      {...hold}
       className={itemClass(isSelected, isChosen)}
       style={style}
-      onClick={onClick}
+      onClick={(event) => onPick(howToPick(event).more)}
       aria-label={t("photos.select", { name })}
       aria-current={isSelected ? "true" : "false"}
       aria-pressed={isChosen}
@@ -216,6 +182,7 @@ function FilmstripItemContent({
           isSelected ? "" : "bg-linear-to-t from-black/30 to-transparent"
         }`}
       />
+      <ChosenMark isSelected={isSelected} isChosen={isChosen} />
     </button>
   );
 }

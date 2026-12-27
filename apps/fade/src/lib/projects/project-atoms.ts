@@ -9,7 +9,14 @@ import type { SourceState } from "./project-place";
 import type { NewPhoto, Project, ProjectPhoto, Source } from "./projects";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { Effect, Equal, Option, Schema, Stream } from "effect";
-import { family, fn, keepAlive, make, runtime } from "effect/reactivity/Atom";
+import {
+  batch,
+  family,
+  fn,
+  keepAlive,
+  make,
+  runtime,
+} from "effect/reactivity/Atom";
 import { getResult, toStream } from "effect/reactivity/AtomRegistry";
 import { commit, systemStamp } from "../edits/edits";
 import { activeEditsAtom } from "../edits/edits-atoms";
@@ -156,9 +163,7 @@ export const wholePlace = (place: Place) =>
 export const copiesOf = Effect.fnUntraced(function* (files: readonly File[]) {
   const place = yield* openBrowserPlace;
   const names = new Set<string>();
-  yield* Effect.forEach(files, (file) =>
-    Effect.map(addFiles(place, [file]), ([name]) => void names.add(name!)),
-  ).pipe(
+  yield* addFiles(place, files, (name) => names.add(name)).pipe(
     Effect.tapError(() =>
       Effect.forEach(names, (name) => Effect.ignore(place.vfs.remove(name))),
     ),
@@ -203,13 +208,18 @@ export function openPhotos(
   });
 }
 
-/** The edits that a photo has, also those that are not saved yet. */
+/**
+ * The edits that a photo has, also those that are not saved yet. `saved` has
+ * the photos that have any.
+ */
 const editsNow = Effect.fnUntraced(function* (
   key: string,
+  saved: ReadonlySet<string>,
   registry: AtomRegistry,
 ) {
   const active = registry.get(activeEditsAtom);
   if (active?.key === key) return commit(active.edits, systemStamp);
+  if (!saved.has(key)) return undefined;
   const store = yield* EditsStore;
   return Option.getOrUndefined(yield* store.load(key));
 });
@@ -224,6 +234,7 @@ const withAdditions = Effect.fnUntraced(function* (
   registry: AtomRegistry,
 ) {
   const store = yield* EditsStore;
+  const saved = yield* store.keys;
   let project = before;
   for (const { kept, name, files } of additions) {
     let source: Source | undefined;
@@ -239,7 +250,7 @@ const withAdditions = Effect.fnUntraced(function* (
     yield* Effect.forEach(
       project.photos.filter(({ id }) => !known.has(id)),
       Effect.fnUntraced(function* ({ id, file }: ProjectPhoto) {
-        const edits = yield* editsNow(keys.get(file)!, registry);
+        const edits = yield* editsNow(keys.get(file)!, saved, registry);
         if (edits) yield* store.save(projectKey(project.id, id), edits);
       }),
       { concurrency: 8, discard: true },
@@ -315,8 +326,11 @@ const show = Effect.fnUntraced(function* (
   if (project.exportOptions) {
     registry.set(exportOptionsAtom, project.exportOptions);
   }
-  registry.set(selectedNameAtom, project.shown);
-  registry.set(openPlaceAtom, place);
+  // At once, so that the project before does not go to another of its photos.
+  batch(() => {
+    registry.set(selectedNameAtom, project.shown);
+    registry.set(openPlaceAtom, place);
+  });
   registry.refresh(projectsAtom);
 });
 

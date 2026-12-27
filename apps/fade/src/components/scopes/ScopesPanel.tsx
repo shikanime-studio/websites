@@ -6,8 +6,12 @@ import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
 import { AudioWaveform, ChartArea, Columns3, Radar } from "lucide-react";
+import { useId } from "react";
 import { useWords } from "../../i18n/messages";
-import { selectedDrawingAtom } from "../../lib/photos/gallery-atoms";
+import {
+  hasNoGpuAtom,
+  selectedDrawingAtom,
+} from "../../lib/photos/gallery-atoms";
 import {
   pointedColorAtom,
   shownScopesAtom,
@@ -42,12 +46,15 @@ export function ScopesPanel({ className = "" }: { className?: string }) {
   const t = useWords();
   const drawing = useAtomValue(selectedDrawingAtom);
   const [shown, toggle] = useAtom(shownScopesAtom);
+  const hasNoGpu = useAtomValue(hasNoGpuAtom);
+  const noGpu = useId();
 
   return (
     <div className={`flex min-h-0 flex-col ${className}`}>
       <div
         role="group"
         aria-label={t("panel.scopes")}
+        aria-describedby={hasNoGpu ? noGpu : undefined}
         className="border-border flex shrink-0 gap-1 border-b px-3 py-1"
       >
         {ScopeIds.map((id) => {
@@ -60,6 +67,7 @@ export function ScopesPanel({ className = "" }: { className?: string }) {
               isIconOnly
               label={t(`scope.${id}`)}
               tooltip={t(`scope.${id}.hint`)}
+              isDisabled={hasNoGpu}
               isPressed={shown.includes(id)}
               onPressedChange={() => toggle(id)}
             />
@@ -67,7 +75,12 @@ export function ScopesPanel({ className = "" }: { className?: string }) {
         })}
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-px">
-        {shown.map((id) => (
+        {hasNoGpu && (
+          <p id={noGpu} className="text-secondary m-0 p-3 text-xs">
+            {t("scope.noGpu")}
+          </p>
+        )}
+        {(hasNoGpu ? [] : shown).map((id) => (
           <div
             key={id}
             // A circle needs more height than a strip.
