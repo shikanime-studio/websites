@@ -36,6 +36,9 @@ export function createAuth() {
           scopes: ["openid", "profile", "email", "offline_access"],
           grantTypes: ["authorization_code", "refresh_token"],
           allowDynamicClientRegistration: false,
+          // Without this anyone who is signed in can add an app. The studio's
+          // are added by scripts/register-client.mjs, which asks nobody here.
+          clientPrivileges: () => false,
           codeExpiresIn: 600,
           accessTokenExpiresIn: 3600,
           refreshTokenExpiresIn: 2_592_000,
