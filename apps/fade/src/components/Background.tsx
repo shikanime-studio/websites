@@ -2,6 +2,7 @@ import { useAtomMount } from "@effect/atom-react";
 import { assistantLinkAtom } from "../lib/assistant/assistant-atoms";
 import { syncAtom } from "../lib/drive/drive-atoms";
 import { editSessionAtom } from "../lib/edits/edit-session";
+import { editTogetherAtom } from "../lib/edits/together-atoms";
 import {
   makeCoverAtom,
   rememberProjectAtom,
@@ -15,6 +16,7 @@ import { AssistantExport } from "./assistant/AssistantExport";
 export function Background() {
   useAtomMount(assistantLinkAtom);
   useAtomMount(editSessionAtom);
+  useAtomMount(editTogetherAtom);
   useAtomMount(syncAtom);
   useAtomMount(rememberProjectAtom);
   useAtomMount(makeCoverAtom);

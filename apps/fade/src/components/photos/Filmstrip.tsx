@@ -1,4 +1,4 @@
-import type { MouseEvent } from "react";
+import type { PickAction } from "../../lib/photos/chosen-atoms";
 import type { FileItem } from "../../lib/photos/fs";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Spinner } from "@astryxdesign/core/Spinner";
@@ -6,14 +6,13 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Suspense, useEffect, useRef } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
+import { useHold } from "../../hooks/photos/useHold";
 import { useNearby } from "../../hooks/photos/useNearby";
 import { useElementSize } from "../../hooks/useElementSize";
 import { useWords } from "../../i18n/messages";
-import {
-  chosenFilesAtom,
-  howToPick,
-  pickAtom,
-} from "../../lib/edits/copied-atoms";
+import { howToPick, pickAtom } from "../../lib/photos/chosen-atoms";
+import { chosenAtom } from "../../lib/ui-atoms";
+import { ChosenMark } from "./ChosenMark";
 import { Thumbnail } from "./Thumbnail";
 
 /** Around the photos, and for the bar that scrolls them. */
@@ -25,7 +24,7 @@ const SmallestPhoto = 40;
 export function Filmstrip() {
   const t = useWords();
   const { files, selectedIndex } = useGallery();
-  const chosen = useAtomValue(chosenFilesAtom);
+  const chosen = useAtomValue(chosenAtom);
   const pick = useAtomSet(pickAtom);
   const ref = useRef<HTMLDivElement>(null);
   const { width, height } = useElementSize(ref);
@@ -80,8 +79,8 @@ export function Filmstrip() {
                 key={fileItem.name}
                 fileItem={fileItem}
                 isSelected={index === selectedIndex}
-                isChosen={chosen.includes(fileItem)}
-                onClick={(event) => pick({ index, ...howToPick(event) })}
+                isChosen={chosen.has(fileItem.name)}
+                onPick={(more) => pick({ index, more })}
                 style={{
                   transform: `translateX(${start.toString()}px)`,
                   width: itemSize - Gap,
@@ -109,12 +108,12 @@ interface FilmstripItemProps {
   fileItem: FileItem;
   isSelected: boolean;
   isChosen: boolean;
-  onClick: (event: MouseEvent) => void;
+  onPick: (more: PickAction["more"]) => void;
   style: React.CSSProperties;
 }
 
 const itemClass = (isSelected: boolean, isChosen: boolean) =>
-  `bg-card hover:border-secondary/50 absolute top-3 left-0 cursor-pointer overflow-hidden border-2 p-0 transition-all duration-150 hover:-translate-y-0.5 ${
+  `bg-card hover:border-secondary/50 absolute top-3 left-0 cursor-pointer touch-manipulation select-none overflow-hidden border-2 p-0 transition-all duration-150 hover:-translate-y-0.5 ${
     isSelected
       ? "border-accent-bg -translate-y-1"
       : isChosen
@@ -134,16 +133,18 @@ function FilmstripItemSkeleton({
   fileItem,
   isSelected,
   isChosen,
-  onClick,
+  onPick,
   style,
 }: FilmstripItemProps) {
   const t = useWords();
   const { name } = fileItem;
+  const hold = useHold(() => onPick("hold"));
   return (
     <button
+      {...hold}
       className={itemClass(isSelected, isChosen)}
       style={style}
-      onClick={onClick}
+      onClick={(event) => onPick(howToPick(event).more)}
       aria-label={t("photos.select", { name })}
       aria-current={isSelected ? "true" : "false"}
       aria-pressed={isChosen}
@@ -151,6 +152,7 @@ function FilmstripItemSkeleton({
       <div className="flex h-full w-full items-center justify-center">
         <Spinner size="md" shade="subtle" />
       </div>
+      <ChosenMark isSelected={isSelected} isChosen={isChosen} />
     </button>
   );
 }
@@ -159,17 +161,19 @@ function FilmstripItemContent({
   fileItem,
   isSelected,
   isChosen,
-  onClick,
+  onPick,
   style,
 }: FilmstripItemProps) {
   const t = useWords();
   const { name } = fileItem;
+  const hold = useHold(() => onPick("hold"));
 
   return (
     <button
+      {...hold}
       className={itemClass(isSelected, isChosen)}
       style={style}
-      onClick={onClick}
+      onClick={(event) => onPick(howToPick(event).more)}
       aria-label={t("photos.select", { name })}
       aria-current={isSelected ? "true" : "false"}
       aria-pressed={isChosen}
@@ -180,6 +184,7 @@ function FilmstripItemContent({
           isSelected ? "" : "bg-linear-to-t from-black/30 to-transparent"
         }`}
       />
+      <ChosenMark isSelected={isSelected} isChosen={isChosen} />
     </button>
   );
 }

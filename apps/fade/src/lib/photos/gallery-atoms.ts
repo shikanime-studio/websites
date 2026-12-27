@@ -6,6 +6,7 @@ import { Effect } from "effect";
 import { getOrElse, isFailure, isSuccess } from "effect/reactivity/AsyncResult";
 import { fn, make, writable } from "effect/reactivity/Atom";
 import {
+  chosenAtom,
   openPlaceAtom,
   rememberedFolderAtom,
   selectedNameAtom,
@@ -84,27 +85,39 @@ export const selectedDrawingAtom = make((get): Drawing | null => {
 });
 
 /** What the scopes show of it. */
-export const scopesAtom = make((get) => get(selectedDrawingAtom)?.scopes ?? null);
+export const scopesAtom = make(
+  (get) => get(selectedDrawingAtom)?.scopes ?? null,
+);
 
 export type GalleryAction =
   | { readonly _tag: "select"; readonly index: number }
   | { readonly _tag: "next" }
   | { readonly _tag: "previous" };
 
-/** Index transitions, clamped against the listing the viewer is looking at. */
+/**
+ * Index transitions, clamped against the listing the viewer is looking at. With
+ * photos chosen together, the next is the next of those.
+ */
 export const galleryActionAtom = writable(
   (get) => indexOfName(get(galleryFilesAtom), get(selectedNameAtom)),
   (ctx, action: GalleryAction) => {
     const files = ctx.get(galleryFilesAtom);
-    const current = indexOfName(files, ctx.get(selectedNameAtom));
+    const chosen = ctx.get(chosenAtom);
+    const among =
+      action._tag === "select" || chosen.size === 0
+        ? files
+        : files.filter(({ name }) => chosen.has(name));
+    const current = indexOfName(among, ctx.get(selectedNameAtom));
     const target =
       action._tag === "select"
         ? action.index
         : action._tag === "next"
           ? current + 1
           : current - 1;
-    const file = files[clampIndex(target, files.length)];
-    if (file) ctx.set(selectedNameAtom, file.name);
+    const file = among[clampIndex(target, among.length)];
+    if (!file) return;
+    if (!chosen.has(file.name)) ctx.set(chosenAtom, new Map());
+    ctx.set(selectedNameAtom, file.name);
   },
 );
 

@@ -5,7 +5,15 @@ import type { Workspace } from "../../lib/workspace/workspaces";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { crop } from "@shikanime-studio/images";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { ClipboardPaste, Image, Plus, Settings, Split } from "lucide-react";
+import {
+  CheckCheck,
+  ClipboardPaste,
+  Image,
+  Plus,
+  Settings,
+  Split,
+  Undo2,
+} from "lucide-react";
 import {
   LayerIcons,
   PanelIcons,
@@ -30,6 +38,11 @@ import {
   selectedLayerAtom,
   stackAtom,
 } from "../../lib/edits/edits-atoms";
+import {
+  lastSharedChangeAtom,
+  undoAllAtom,
+} from "../../lib/edits/together-atoms";
+import { chooseAtom } from "../../lib/photos/chosen-atoms";
 import { pluginsAtom } from "../../lib/plugins/plugin-atoms";
 import {
   canBeIn,
@@ -161,6 +174,9 @@ function useEditEntries(): readonly SearchEntry[] {
   const copy = useAtomSet(copiedEditsAtom);
   const paste = useAtomSet(pasteAtom);
   const canPaste = useAtomValue(canPasteAtom);
+  const choose = useAtomSet(chooseAtom);
+  const undoAll = useAtomSet(undoAllAtom);
+  const canUndoAll = useAtomValue(lastSharedChangeAtom) !== null;
   if (!active) return [];
 
   const does = (
@@ -179,6 +195,8 @@ function useEditEntries(): readonly SearchEntry[] {
     ),
     ...does(t("copy"), toolIcon("copy"), copy),
     ...does(t("copy.pasteEdits"), ClipboardPaste, paste, canPaste),
+    ...does(t("chosen.all"), CheckCheck, () => choose("all")),
+    ...does(t("chosen.undoAll"), Undo2, undoAll, canUndoAll),
     ...stepsIn(graph).map((step) => ({
       id: `step:${step.id}`,
       ...{

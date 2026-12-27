@@ -17,9 +17,11 @@ import { activeEditsAtom } from "../../lib/edits/edits-atoms";
 import { CollapsibleSection } from "../CollapsibleSection";
 import { toolIcon } from "../icons";
 
-const Options = ["overlays", "crop", "healing"] as const satisfies ReadonlyArray<
-  keyof PasteOptions
->;
+const Options = [
+  "overlays",
+  "crop",
+  "healing",
+] as const satisfies ReadonlyArray<keyof PasteOptions>;
 
 /** Takes the edits of the photo on screen to others. */
 export function CopySection() {
@@ -70,11 +72,9 @@ export function CopySection() {
             onChange={(value) => setOptions({ ...options, [key]: value })}
           />
         ))}
-        {!isPhone && (
-          <Text type="supporting">
-            {t("copy.several")}
-          </Text>
-        )}
+        <Text type="supporting">
+          {t(isPhone ? "copy.severalByTouch" : "copy.several")}
+        </Text>
         <div role="status" aria-label={t("copy.result")}>
           {!pasting.waiting &&
             AsyncResult.match(pasting, {

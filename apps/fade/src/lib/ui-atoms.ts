@@ -1,4 +1,5 @@
 import type { Mixpanel } from "mixpanel-browser";
+import type { FileItem } from "./photos/fs";
 import type { Place } from "./projects/place";
 import type { Theme } from "./settings";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
@@ -60,6 +61,40 @@ export const selectedNameAtom = keepAlive(
     defaultValue: () => null,
   }),
 );
+
+/** Photos of one place that were chosen together, by name. */
+export type Chosen = ReadonlyMap<string, FileItem>;
+
+const noneChosen: Chosen = new Map();
+
+const chosenInAtom = keepAlive(
+  make<{ readonly vfs: Place["vfs"]; readonly items: Chosen } | null>(null),
+);
+
+/**
+ * The photos chosen together, or none when it is only the one on screen, which
+ * is always among them. Going to another photo or place leaves them.
+ */
+export const chosenAtom = writable(
+  (get): Chosen => {
+    const chosen = get(chosenInAtom);
+    const name = get(selectedNameAtom);
+    return chosen !== null &&
+      chosen.items.size > 1 &&
+      chosen.vfs === get(openPlaceAtom)?.vfs &&
+      name !== null &&
+      chosen.items.has(name)
+      ? chosen.items
+      : noneChosen;
+  },
+  (ctx, items: Chosen) => {
+    const place = ctx.get(openPlaceAtom);
+    ctx.set(chosenInAtom, place && { vfs: place.vfs, items });
+  },
+);
+
+/** Whether an edit goes to all photos chosen together, and not to one. */
+export const isEditingTogetherAtom = keepAlive(make(true));
 
 /** How often edits were saved on this page, for who waits for the next. */
 export const editsSavedAtom = keepAlive(make(0));

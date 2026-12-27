@@ -78,6 +78,9 @@ Fade among the JavaScript origins of the client.
 | `src/lib/edits/edits-atoms.ts`   | the edits on screen, changed by `editActionAtom`    |
 | `src/lib/edits/edits-store.ts`   | saving and loading edits                            |
 | `src/lib/edits/edit-session.ts`  | recording a version, and saving it on the way out   |
+| `src/lib/edits/together.ts`      | which commands suit other photos, and running them there. Pure |
+| `src/lib/edits/together-atoms.ts` | changing the chosen photos, and undoing that as one |
+| `src/lib/photos/chosen-atoms.ts`  | choosing several photos                             |
 | `src/lib/photos/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
 | `src/lib/photos/nearby-atoms.ts`  | which photos are near the screen, and load first    |
 | `src/lib/photos/turns.ts`         | a few pieces of work at once, the nearest first     |

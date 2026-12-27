@@ -70,7 +70,3 @@ export function pasteInto(
   const stack = [pasted, ...overlays];
   return replaceDraft(edits, stack, "Paste edits", stamp, author);
 }
-
-/** All from one place in a list to another, in either direction. */
-export const rangeOf = <A>(list: readonly A[], from: number, to: number): A[] =>
-  list.slice(Math.min(from, to), Math.max(from, to) + 1);
