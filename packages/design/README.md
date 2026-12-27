@@ -124,10 +124,10 @@ client-only editor or a server-rendered app.
 ```
 
 - **The header** has one order in every app: the logo and the app's name, the
-  menu (the other apps, then the app's own `links`), what the app itself needs
-  (`actions`), the `language`, and the `user` in the corner. An app without
+  app's own pages (`links`), what the app itself needs (`actions`), the
+  `language`, the `user`, and the other apps in the corner. An app without
   translations or accounts leaves its place out.
-- **Both bands run from edge to edge**, so that the logo and the user stay where
+- **Both bands run from edge to edge**, so that the logo and the apps stay where
   they are from one app to the next. Only the page between them has a column.
 - **A phone comes first.** There the header holds one line at 320px: the logo,
   the app's name and light, icons for the actions, and the squares for the other

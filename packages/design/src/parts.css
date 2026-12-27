@@ -617,7 +617,6 @@ a.studio-cell:hover {
 
 /* The way to the studio and its other apps, from any header. */
 .studio-apps__key {
-  margin-right: 0.375rem;
   padding: 0.25rem 0.625rem;
   font-size: 0.8125rem;
 }
@@ -647,7 +646,7 @@ a.studio-cell:hover {
 .studio-apps {
   position: fixed;
   inset: calc(env(safe-area-inset-top) + var(--studio-header-height) + 0.5rem)
-    auto auto 1rem;
+    1rem auto auto;
   width: 17rem;
   max-width: calc(100vw - 2rem);
   margin: 0;
@@ -658,12 +657,11 @@ a.studio-cell:hover {
 }
 
 /* Under its key, where the browser can tell where that is. */
-@supports (position-area: bottom span-right) {
+@supports (position-area: bottom span-left) {
   .studio-apps {
     inset: auto;
     margin-top: 0.75rem;
-    position-area: bottom span-right;
-    position-try-fallbacks: flip-inline;
+    position-area: bottom span-left;
   }
 }
 

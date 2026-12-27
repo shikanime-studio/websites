@@ -48,9 +48,9 @@ export interface StudioHeaderProps {
 }
 
 /**
- * The bar on top of every app, in one order: the logo, the menu (the other
- * apps, then this one's pages), what the app itself needs, the language, and
- * the user in the corner.
+ * The bar on top of every app, in one order: the logo, the app's pages, what
+ * the app itself needs, the language, the user, and the way to the other apps
+ * in the corner.
  */
 export function StudioHeader({
   brand,
@@ -70,8 +70,6 @@ export function StudioHeader({
           className: "studio-brand",
           children: <StudioBrand live name={brand.name} />,
         })}
-
-        <StudioApps current={brand.name} />
 
         {links.length > 0 ? (
           <nav aria-label={brand.name} className="studio-header__links">
@@ -97,6 +95,8 @@ export function StudioHeader({
           {language}
           {user}
         </div>
+
+        <StudioApps current={brand.name} />
       </div>
     </header>
   );
