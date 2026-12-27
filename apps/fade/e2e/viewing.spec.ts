@@ -88,31 +88,28 @@ test("a RAF that cannot be read shows the JPEG inside it", async ({ page }) => {
 });
 
 test("the keyboard and the arrows go through the folder", async ({ page }) => {
-  const isAt = (name: string, position: number) =>
-    Promise.all([
-      expect(
-        page.getByRole("button", { name: `Select ${name}` }),
-      ).toHaveAttribute("aria-current", "true"),
-      expect(page.getByText(`${position} / ${files.length}`)).toBeVisible(),
-    ]);
-  await isAt(plain, 1);
+  const isAt = (name: string) =>
+    expect(
+      page.getByRole("button", { name: `Select ${name}` }),
+    ).toHaveAttribute("aria-current", "true");
+  await isAt(plain);
   await expect(
     page.getByRole("button", { name: "Previous file" }),
   ).toBeDisabled();
   await page.keyboard.press("ArrowRight");
-  await isAt(high, 2);
+  await isAt(high);
   await page.getByRole("button", { name: "Next file" }).click();
-  await isAt(low, 3);
+  await isAt(low);
   await page.keyboard.press("ArrowLeft");
-  await isAt(high, 2);
+  await isAt(high);
   await page.keyboard.press("End");
-  await isAt(notes, files.length);
+  await isAt(notes);
   await expect(page.getByRole("button", { name: "Next file" })).toBeDisabled();
   // It is not a photo, so it is shown with nothing to edit it with.
   await expect(page.getByText("Some notes")).toBeVisible();
   await expect(photo(page, notes)).toHaveCount(0);
   await page.keyboard.press("Home");
-  await isAt(plain, 1);
+  await isAt(plain);
 
   // The same keys on a slider move the slider, and nothing else.
   await select(page, high);
@@ -122,7 +119,7 @@ test("the keyboard and the arrows go through the folder", async ({ page }) => {
     "aria-valuenow",
     (await slider(page, "Exposure").getAttribute("aria-valuemin"))!,
   );
-  await isAt(high, 2);
+  await isAt(high);
 });
 
 test("a photo opens full screen, edited", async ({ page }) => {

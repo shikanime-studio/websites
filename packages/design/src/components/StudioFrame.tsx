@@ -11,7 +11,8 @@ export function StudioFrame({
   children,
 }: {
   header: ReactNode;
-  footer: ReactNode;
+  /** Left out by an editor, whose photo needs the room. */
+  footer?: ReactNode;
   tabs?: ReactNode;
   children: ReactNode;
 }) {
