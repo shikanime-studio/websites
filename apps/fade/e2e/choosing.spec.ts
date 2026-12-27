@@ -47,6 +47,17 @@ test("chosen photos open, and are there after a refresh", async ({ page }) => {
   await expect(listed(page)).toHaveCount(2);
 });
 
+test("photos open while the browser still asks to keep them", async ({
+  page,
+}) => {
+  // Firefox waits for the user here, who may never answer.
+  await page.addInitScript(() => {
+    StorageManager.prototype.persist = () => new Promise(() => {});
+  });
+  await start(page, [first]);
+  await expect(listed(page)).toHaveCount(1);
+});
+
 test("a photo chosen twice is there twice", async ({ page }) => {
   await start(page, [first]);
   await choose(page, "Add photos", [first]);

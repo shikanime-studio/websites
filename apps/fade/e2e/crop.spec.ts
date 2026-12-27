@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import type { Color } from "./folder";
 import { expect, test } from "@playwright/test";
+import { Aspects } from "../src/lib/crop";
 import {
   colorsAt,
   fixture,
@@ -85,7 +86,9 @@ test("a corner cuts the photo, and history brings it back", async ({
   await pull(frame, "top-left", 0.25, 0.5);
   // The mouse is on whole pixels of the screen, the crop is not.
   await expect
-    .poll(async () => Number(await slider(page, "Crop left").getAttribute("aria-valuenow")))
+    .poll(async () =>
+      Number(await slider(page, "Crop left").getAttribute("aria-valuenow")),
+    )
     .toBeCloseTo(0.25, 1);
   // All of it is still there, to change the crop.
   await showsWhat(page, original);
@@ -154,11 +157,51 @@ test("a shape is kept, and straightening leaves no empty corner", async ({
         const canvas = element as HTMLCanvasElement;
         const context = canvas.getContext("2d")!;
         const [w, h] = [canvas.width - 1, canvas.height - 1];
-        const alphas = [[0, 0], [w, 0], [0, h], [w, h]].map(
-          ([x, y]) => context.getImageData(x!, y!, 1, 1).data[3],
-        );
+        const alphas = [
+          [0, 0],
+          [w, 0],
+          [0, h],
+          [w, h],
+        ].map(([x, y]) => context.getImageData(x!, y!, 1, 1).data[3]);
         return { alphas, isSmaller: canvas.width < 584 };
       }),
     )
     .toEqual({ alphas: [255, 255, 255, 255], isSmaller: true });
+});
+
+test("every shape has the sides that it says", async ({ page }) => {
+  await button(page, "Crop photo").click();
+  const size = async () => {
+    const text = await page.getByText(/^\d+ × \d+$/).textContent();
+    return text!.split(" × ").map(Number) as [number, number];
+  };
+  for (const shape of Aspects) {
+    if (shape === "Free") continue;
+    await page.getByRole("combobox", { name: "Shape" }).click();
+    await page.getByRole("option", { name: shape, exact: true }).click();
+    const [across, down] =
+      shape === "Original" ? [width, height] : shape.split(":").map(Number);
+    await expect
+      .poll(async () => {
+        const [w, h] = await size();
+        // Whole pixels are off by one at most, on either side.
+        return Math.abs(w * down! - h * across!) <= across! + down!;
+      }, shape)
+      .toBe(true);
+  }
+});
+
+test("each side can be cut by its slider", async ({ page }) => {
+  await button(page, "Crop photo").click();
+  for (const [side, w, h] of [
+    ["Crop left", 0.9, 1],
+    ["Crop right", 0.8, 1],
+    ["Crop top", 0.8, 0.9],
+    ["Crop bottom", 0.8, 0.8],
+  ] as const) {
+    await press(page, side, "ArrowRight", 10);
+    await dimensions(page, Math.round(width * w), Math.round(height * h));
+  }
+  await button(page, "Reset crop").click();
+  await dimensions(page, width, height);
 });

@@ -16,7 +16,7 @@
 
 - Dev server: `pnpm dev` (Vite, port 3000)
 - Unit tests: `pnpm test`
-- E2E tests: `pnpm test:e2e`
+- E2E tests: `pnpm test:e2e`. With Chromium only, add `--project=chromium`
 - Install Playwright browsers (one-time): `pnpm exec playwright install`
 
 ## Deploy
