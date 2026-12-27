@@ -14,6 +14,7 @@ import { Route as PhotographerRouteImport } from './routes/$photographer'
 import { Route as R404RouteImport } from './routes/404'
 import { Route as NewRouteImport } from './routes/new'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as ApiPlacesRouteImport } from './routes/api/places'
 import { Route as CommissionsIdRouteImport } from './routes/commissions/$id'
 import { Route as CommissionsNewRouteImport } from './routes/commissions/new'
@@ -50,6 +51,11 @@ const NewRoute = NewRouteImport.update({
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInFailedRoute = SignInFailedRouteImport.update({
+  id: '/sign-in-failed',
+  path: '/sign-in-failed',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPlacesRoute = ApiPlacesRouteImport.update({
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/404': typeof R404Route
   '/new': typeof NewRoute
   '/profile': typeof ProfileRoute
+  '/sign-in-failed': typeof SignInFailedRoute
   '/api/places': typeof ApiPlacesRoute
   '/commissions/$id': typeof CommissionsIdRoute
   '/commissions/new': typeof CommissionsNewRoute
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/404': typeof R404Route
   '/new': typeof NewRoute
   '/profile': typeof ProfileRoute
+  '/sign-in-failed': typeof SignInFailedRoute
   '/api/places': typeof ApiPlacesRoute
   '/commissions/$id': typeof CommissionsIdRoute
   '/commissions/new': typeof CommissionsNewRoute
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/404': typeof R404Route
   '/new': typeof NewRoute
   '/profile': typeof ProfileRoute
+  '/sign-in-failed': typeof SignInFailedRoute
   '/api/places': typeof ApiPlacesRoute
   '/commissions/$id': typeof CommissionsIdRoute
   '/commissions/new': typeof CommissionsNewRoute
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/404'
     | '/new'
     | '/profile'
+    | '/sign-in-failed'
     | '/api/places'
     | '/commissions/$id'
     | '/commissions/new'
@@ -200,6 +210,7 @@ export interface FileRouteTypes {
     | '/404'
     | '/new'
     | '/profile'
+    | '/sign-in-failed'
     | '/api/places'
     | '/commissions/$id'
     | '/commissions/new'
@@ -219,6 +230,7 @@ export interface FileRouteTypes {
     | '/404'
     | '/new'
     | '/profile'
+    | '/sign-in-failed'
     | '/api/places'
     | '/commissions/$id'
     | '/commissions/new'
@@ -239,6 +251,7 @@ export interface RootRouteChildren {
   R404Route: typeof R404Route
   NewRoute: typeof NewRoute
   ProfileRoute: typeof ProfileRoute
+  SignInFailedRoute: typeof SignInFailedRoute
   ApiPlacesRoute: typeof ApiPlacesRoute
   CommissionsIdRoute: typeof CommissionsIdRoute
   CommissionsNewRoute: typeof CommissionsNewRoute
@@ -287,6 +300,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in-failed': {
+      id: '/sign-in-failed'
+      path: '/sign-in-failed'
+      fullPath: '/sign-in-failed'
+      preLoaderRoute: typeof SignInFailedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/places': {
@@ -393,6 +413,7 @@ const rootRouteChildren: RootRouteChildren = {
   R404Route: R404Route,
   NewRoute: NewRoute,
   ProfileRoute: ProfileRoute,
+  SignInFailedRoute: SignInFailedRoute,
   ApiPlacesRoute: ApiPlacesRoute,
   CommissionsIdRoute: CommissionsIdRoute,
   CommissionsNewRoute: CommissionsNewRoute,

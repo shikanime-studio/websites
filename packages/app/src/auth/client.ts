@@ -2,8 +2,7 @@ export { SessionMenu } from "./SessionMenu";
 export { SignInButton } from "./SignInButton";
 export {
   type AuthClient,
-  SignInFailed,
-  SignOutFailed,
+  SessionFailure,
   type StudioSession,
   studioSession,
 } from "./studio-session";

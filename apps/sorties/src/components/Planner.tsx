@@ -8,6 +8,7 @@ import { DateTimeInput } from "@astryxdesign/core/DateTimeInput";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
+import { refusalOf } from "@shikanime-studio/app/auth-words";
 import { useRouter } from "@tanstack/react-router";
 import { Cause, Exit } from "effect";
 import { useCallback, useEffect, useState } from "react";
@@ -246,7 +247,9 @@ function OpenPlanner({
   const me = plan.people.find((person) => person.isMe);
   const connect = (scopes: string[]) =>
     connectGoogle(scopes).then(({ error }) => {
-      if (error) toast({ body: t("plan.connectFailed"), type: "error" });
+      if (!error) return;
+      const body = refusalOf(error, t("plan.connectFailed"));
+      toast({ body, type: "error" });
     });
 
   return (

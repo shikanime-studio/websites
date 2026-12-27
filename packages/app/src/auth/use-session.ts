@@ -1,11 +1,12 @@
 import type { StudioUser } from "./session";
-import type { StudioSession } from "./studio-session";
+import type { SessionFailure, StudioSession } from "./studio-session";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomValue } from "@effect/atom-react";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
-import { Effect, Exit } from "effect";
+import { Effect } from "effect";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { createContext, use, useSyncExternalStore } from "react";
+import { refusalOf } from "../auth-words";
 import { returnPath } from "./studio-session";
 
 /** The session of the app around. `StudioRoot` gives it. */
@@ -40,11 +41,16 @@ export function useDoors() {
   const words = useStudioWords();
   const toast = useToast();
   const attempt = async (
-    step: Effect.Effect<void, unknown>,
-    failure: string,
+    step: Effect.Effect<void, SessionFailure>,
+    own: string,
   ) => {
-    const exit = await Effect.runPromiseExit(step);
-    if (Exit.isFailure(exit)) toast({ body: failure, type: "error" });
+    const failure = await Effect.runPromise(
+      Effect.match(step, {
+        onFailure: ({ answer }) => (answer ? refusalOf(answer, own) : own),
+        onSuccess: () => null,
+      }),
+    );
+    if (failure !== null) toast({ body: failure, type: "error" });
   };
   return {
     signIn: (returnTo?: string) =>

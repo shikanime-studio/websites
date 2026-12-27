@@ -1,5 +1,5 @@
 import type { StudioSession } from "@shikanime-studio/app/auth/client";
-import { SignInFailed, SignOutFailed } from "@shikanime-studio/app/auth/client";
+import { SessionFailure } from "@shikanime-studio/app/auth/client";
 import { StudioUserSchema } from "@shikanime-studio/app/auth/session";
 import { Effect, Schema } from "effect";
 import { make } from "effect/reactivity/Atom";
@@ -31,11 +31,11 @@ export const session: StudioSession = {
       try: () => {
         window.location.assign(signInPage);
       },
-      catch: () => new SignInFailed(),
+      catch: () => new SessionFailure({ answer: null }),
     }),
   signOut: Effect.tryPromise({
     try: () => fetch("/api/studio/logout", { method: "POST" }),
-    catch: () => new SignOutFailed(),
+    catch: () => new SessionFailure({ answer: null }),
   }).pipe(
     Effect.andThen(
       Effect.sync(() => {

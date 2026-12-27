@@ -6,6 +6,7 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtom, useAtomRefresh, useAtomValue } from "@effect/atom-react";
+import { refusalOf } from "@shikanime-studio/app/auth-words";
 import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
@@ -34,18 +35,19 @@ function ProfileSettingsPage() {
   // What was just saved, until it has been read back.
   const [sent, setSent] = useState<string | null>(null);
   const name = draft ?? sent ?? userName;
-  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">(
-    "idle",
-  );
+  const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const [refusal, setRefusal] = useState<string | null>(null);
 
   async function handleSave() {
     if (!name.trim() || name === userName) {
       return;
     }
     setStatus("saving");
+    setRefusal(null);
     const { error } = await authClient.updateUser({ name: name.trim() });
     if (error) {
-      setStatus("error");
+      setStatus("idle");
+      setRefusal(refusalOf(error, t("profile.saveFailed")));
       return;
     }
     setSent(name.trim());
@@ -118,9 +120,9 @@ function ProfileSettingsPage() {
             onChange={setDraft}
             onEnter={handleSave}
           />
-          {status === "error" ? (
+          {refusal !== null ? (
             <Text color="accent" size="sm" weight="semibold" role="alert">
-              {t("profile.saveFailed")}
+              {refusal}
             </Text>
           ) : null}
           <div className="flex items-center justify-end gap-3">

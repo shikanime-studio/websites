@@ -12,7 +12,7 @@ function clientWith(answer: "fine" | "refused" | "unreachable") {
       ? Promise.reject(new Error("Offline"))
       : Promise.resolve(
           answer === "refused"
-            ? { data: null, error: { status: 500 } }
+            ? { data: null, error: { message: "No" } }
             : { data, error: null },
         );
   return {
@@ -44,11 +44,16 @@ describe("the session of an app", () => {
       fc.asyncProperty(troubles, async (trouble) => {
         const forget = vi.fn();
         const session = studioSession(clientWith(trouble), { forget });
-        const exits = await Promise.all([
-          Effect.runPromiseExit(session.signIn("/")),
-          Effect.runPromiseExit(session.signOut),
+        const failures = await Promise.all([
+          Effect.runPromise(Effect.flip(session.signIn("/"))),
+          Effect.runPromise(Effect.flip(session.signOut)),
         ]);
-        expect(exits.map((exit) => exit._tag)).toEqual(["Failure", "Failure"]);
+        // What the server said is kept, for the page to show.
+        const answer = trouble === "refused" ? { message: "No" } : null;
+        expect(failures.map((failure) => failure.answer)).toEqual([
+          answer,
+          answer,
+        ]);
         // They are still signed in, so nothing of theirs is lost.
         expect(forget).not.toHaveBeenCalled();
       }),

@@ -1,33 +1,39 @@
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
+import type { AuthError } from "../auth-words";
 import type { StudioUser } from "./session";
 import { Data, Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { studioUserOf } from "./session";
 
-export class SignInFailed extends Data.TaggedError("SignInFailed") {}
-export class SignOutFailed extends Data.TaggedError("SignOutFailed") {}
+/**
+ * Why someone could not get in or out: what Better Auth answered, or null when
+ * it could not be reached.
+ */
+export class SessionFailure extends Data.TaggedError("SessionFailure")<{
+  readonly answer: AuthError | null;
+}> {}
 
 /** How the pages of an app know who is there, and let them in and out. */
 export interface StudioSession {
   /** Who is signed in, or null. It stays unknown on the server. */
   readonly userAtom: Atom.Atom<AsyncResult<StudioUser | null, unknown>>;
   /** Leaves for the page where they sign in, and comes back to `returnTo`. */
-  readonly signIn: (returnTo: string) => Effect.Effect<void, SignInFailed>;
-  readonly signOut: Effect.Effect<void, SignOutFailed>;
+  readonly signIn: (returnTo: string) => Effect.Effect<void, SessionFailure>;
+  readonly signOut: Effect.Effect<void, SessionFailure>;
 }
 
 /** The part of a Better Auth client that every app uses the same way. */
 export interface AuthClient<
   Data extends { user: Parameters<typeof studioUserOf>[0] },
 > {
-  getSession: () => Promise<{ data: Data | null; error: unknown }>;
+  getSession: () => Promise<{ data: Data | null; error: AuthError | null }>;
   signIn: {
     social: (asked: {
       provider: "accounts";
       callbackURL: string;
-    }) => Promise<{ error: unknown }>;
+    }) => Promise<{ error: AuthError | null }>;
   };
-  signOut: () => Promise<{ error: unknown }>;
+  signOut: () => Promise<{ error: AuthError | null }>;
 }
 
 /** The session of an app that has a Better Auth server of its own. */
@@ -43,19 +49,19 @@ export function studioSession<
   } = {},
 ) {
   // Better Auth resolves with the error of an answer, and rejects without one.
-  const ask = <A extends { error: unknown }, E>(
-    call: () => Promise<A>,
-    failure: () => E,
-  ) =>
-    Effect.tryPromise({ try: call, catch: failure }).pipe(
-      Effect.filterOrFail((answer) => !answer.error, failure),
+  const ask = <A extends { error: AuthError | null }>(call: () => Promise<A>) =>
+    Effect.tryPromise({
+      try: call,
+      catch: () => new SessionFailure({ answer: null }),
+    }).pipe(
+      Effect.filterOrFail(
+        ({ error }) => !error,
+        ({ error }) => new SessionFailure({ answer: error }),
+      ),
     );
 
   /** The session as this app's Better Auth has it, or null. */
-  const session = ask(
-    () => client.getSession(),
-    () => null,
-  ).pipe(
+  const session = ask(() => client.getSession()).pipe(
     Effect.map(({ data }) => data),
     Effect.orElseSucceed(() => null),
   );
@@ -74,19 +80,14 @@ export function studioSession<
       Effect.runPromise(Effect.map(session, (data) => data !== null)),
     signIn: (returnTo: string) =>
       Effect.asVoid(
-        ask(
-          () =>
-            client.signIn.social({
-              provider: "accounts",
-              callbackURL: returnTo,
-            }),
-          () => new SignInFailed(),
+        ask(() =>
+          client.signIn.social({
+            provider: "accounts",
+            callbackURL: returnTo,
+          }),
         ),
       ),
-    signOut: ask(
-      () => client.signOut(),
-      () => new SignOutFailed(),
-    ).pipe(
+    signOut: ask(() => client.signOut()).pipe(
       Effect.andThen(
         Effect.sync(() => {
           forget();

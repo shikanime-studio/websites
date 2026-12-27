@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./auth-words": "./src/auth-words.ts",
     "./auth/client": "./src/auth/client.ts",
     "./auth/server": "./src/auth/server.ts",
     "./auth/session": "./src/auth/session.ts",
@@ -11,7 +12,9 @@
     "./root": "./src/root.tsx",
     "./rpc-client": "./src/rpc-client.ts",
     "./rpc-server": "./src/rpc-server.ts",
-    "./site": "./src/site.ts"
+    "./sign-in-failed": "./src/sign-in-failed.tsx",
+    "./site": "./src/site.ts",
+    "./styles.css": "./src/styles.css"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",
@@ -21,6 +24,7 @@
   },
   "dependencies": {
     "@astryxdesign/core": "catalog:",
+    "@better-auth/i18n": "catalog:runtime",
     "@effect/atom-react": "catalog:",
     "@shikanime-studio/design": "workspace:*",
     "@tanstack/react-router": "catalog:runtime",

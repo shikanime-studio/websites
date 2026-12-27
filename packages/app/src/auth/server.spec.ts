@@ -6,7 +6,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { studioRpc } from "../rpc-client";
 import { answerRpc } from "../rpc-server";
-import { studioAuth, studioIdentity } from "./server";
+import { authWords, studioAuth, studioIdentity } from "./server";
 import {
   CurrentUser,
   NotSignedIn,
@@ -115,6 +115,7 @@ describe("the sign-in server of an app", () => {
   it("has the plugins of every app before its own", () => {
     const { plugins } = studioAuth({ ...app, accounts, plugins: [jwt()] });
     expect(plugins.map(({ id }) => id)).toEqual([
+      authWords().id,
       genericOAuth({ config: [] }).id,
       "jwt",
     ]);

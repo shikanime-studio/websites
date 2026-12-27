@@ -3,6 +3,7 @@
  * the design package. Only what no other app has is here.
  */
 @import "@shikanime-studio/design/styles.css";
+@import "@shikanime-studio/app/styles.css";
 
 @layer components {
   /* Free time, a column for each day. The more people are busy, the paler. */

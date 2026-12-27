@@ -599,6 +599,7 @@ const RESERVED_SLUGS = new Set([
   "new",
   "profile",
   "rpc",
+  "sign-in-failed",
   "sorties",
 ]);
 

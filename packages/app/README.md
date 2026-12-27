@@ -8,16 +8,19 @@ and this package puts the rest around it:
 - people come from Better Auth and the Accounts Center, through `./auth`;
 - Effect holds it together: services say who is asking, atoms what is shown.
 
-| Entry          | Gives                                                                  |
-| -------------- | ---------------------------------------------------------------------- |
-| `./site`       | `siteOf`: where an app lives, in development and deployed              |
-| `./auth/server` | `studioAuth`: what Better Auth is told. `studioIdentity`: who is asking |
-| `./auth/session` | `SignedIn`, `Visited`: what a call needs. `CurrentUser`, `Visitor`: who made it |
-| `./auth/client` | `studioSession`, `useStudioUser`, `useSignOut`, `SessionMenu`, `SignInButton` |
-| `./rpc-server` | `answerRpc`: answers a call with the app's handlers                    |
-| `./rpc-client` | `studioRpc`: how the app's pages and loaders make that call            |
-| `./head`       | `studioHead`: title, description and styles of every page              |
-| `./root`       | `StudioDocument`, `StudioRoot`: the page, its look, words, links and session |
+| Entry              | Gives                                                                           |
+| ------------------ | ------------------------------------------------------------------------------- |
+| `./site`           | `siteOf`: where an app lives, in development and deployed                       |
+| `./auth/server`    | `studioAuth`: what Better Auth is told. `studioIdentity`: who is asking         |
+| `./auth/session`   | `SignedIn`, `Visited`: what a call needs. `CurrentUser`, `Visitor`: who made it |
+| `./auth-words`     | `refusalOf`: what to tell someone whose request was refused                     |
+| `./sign-in-failed` | `SignInFailed`: the page of a sign-in that failed or was called off             |
+| `./styles.css`     | lets Tailwind find the class names of this package                              |
+| `./auth/client`    | `studioSession`, `useStudioUser`, `useSignOut`, `SessionMenu`, `SignInButton`   |
+| `./rpc-server`     | `answerRpc`: answers a call with the app's handlers                             |
+| `./rpc-client`     | `studioRpc`: how the app's pages and loaders make that call                     |
+| `./head`           | `studioHead`: title, description and styles of every page                       |
+| `./root`           | `StudioDocument`, `StudioRoot`: the page, its look, words, links and session    |
 
 ## The root of an app
 
@@ -73,6 +76,11 @@ export const identity = studioIdentity(createAuth);
 - `identity.layer` goes with the handlers of the app's calls.
 - An app gives its Better Auth plugins to `studioAuth`, which puts the ones of
   every app before them. A `plugins` next to it would replace those.
+- Every app answers in the reader's language: the one chosen with the switch of
+  the header, else the one the browser asks for, else English. It is Better
+  Auth's own `i18n` plugin, which `studioAuth` adds.
+- An app has the route `/sign-in-failed`, with `SignInFailed` as its page.
+  `studioAuth` sends failed sign-ins there: Better Auth's own page is in English.
 - Browser tests can make people with an address and a password, in development
   only.
 - Secrets and the database stay in the app: only an app knows its own
@@ -88,6 +96,10 @@ export const session = studioSession(authClient);
 `StudioRoot` takes that `session`. Any page then has `useStudioUser()`, which is
 `undefined` until it is known and always on the server, `<SessionMenu />` for
 the header and `<SignInButton />`. They say so when signing in or out fails.
+
+For other calls, Better Auth's client never throws when it is refused: look at
+the `error` it gives back, and show `refusalOf(error, "the app's own words")`. A
+message without a translation is in English, so the app's own words replace it.
 
 ## Calls that need someone
 

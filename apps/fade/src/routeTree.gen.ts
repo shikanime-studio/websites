@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as ApiStudioCallbackRouteImport } from './routes/api/studio/callback'
 import { Route as ApiStudioLoginRouteImport } from './routes/api/studio/login'
 import { Route as ApiStudioLogoutRouteImport } from './routes/api/studio/logout'
@@ -30,6 +31,11 @@ const ProjectsRoute = ProjectsRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInFailedRoute = SignInFailedRouteImport.update({
+  id: '/sign-in-failed',
+  path: '/sign-in-failed',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiStudioCallbackRoute = ApiStudioCallbackRouteImport.update({
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
+  '/sign-in-failed': typeof SignInFailedRoute
   '/api/studio/callback': typeof ApiStudioCallbackRoute
   '/api/studio/login': typeof ApiStudioLoginRoute
   '/api/studio/logout': typeof ApiStudioLogoutRoute
@@ -66,6 +73,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
+  '/sign-in-failed': typeof SignInFailedRoute
   '/api/studio/callback': typeof ApiStudioCallbackRoute
   '/api/studio/login': typeof ApiStudioLoginRoute
   '/api/studio/logout': typeof ApiStudioLogoutRoute
@@ -76,6 +84,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
+  '/sign-in-failed': typeof SignInFailedRoute
   '/api/studio/callback': typeof ApiStudioCallbackRoute
   '/api/studio/login': typeof ApiStudioLoginRoute
   '/api/studio/logout': typeof ApiStudioLogoutRoute
@@ -87,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/projects'
     | '/settings'
+    | '/sign-in-failed'
     | '/api/studio/callback'
     | '/api/studio/login'
     | '/api/studio/logout'
@@ -96,6 +106,7 @@ export interface FileRouteTypes {
     | '/'
     | '/projects'
     | '/settings'
+    | '/sign-in-failed'
     | '/api/studio/callback'
     | '/api/studio/login'
     | '/api/studio/logout'
@@ -105,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/projects'
     | '/settings'
+    | '/sign-in-failed'
     | '/api/studio/callback'
     | '/api/studio/login'
     | '/api/studio/logout'
@@ -115,6 +127,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ProjectsRoute: typeof ProjectsRoute
   SettingsRoute: typeof SettingsRoute
+  SignInFailedRoute: typeof SignInFailedRoute
   ApiStudioCallbackRoute: typeof ApiStudioCallbackRoute
   ApiStudioLoginRoute: typeof ApiStudioLoginRoute
   ApiStudioLogoutRoute: typeof ApiStudioLogoutRoute
@@ -142,6 +155,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in-failed': {
+      id: '/sign-in-failed'
+      path: '/sign-in-failed'
+      fullPath: '/sign-in-failed'
+      preLoaderRoute: typeof SignInFailedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/studio/callback': {
@@ -179,6 +199,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ProjectsRoute: ProjectsRoute,
   SettingsRoute: SettingsRoute,
+  SignInFailedRoute: SignInFailedRoute,
   ApiStudioCallbackRoute: ApiStudioCallbackRoute,
   ApiStudioLoginRoute: ApiStudioLoginRoute,
   ApiStudioLogoutRoute: ApiStudioLogoutRoute,
