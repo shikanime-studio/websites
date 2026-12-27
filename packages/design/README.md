@@ -124,10 +124,11 @@ client-only editor or a server-rendered app.
 </StudioFrame>
 ```
 
-- **The header** has one order in every app: the logo and the app's name, the
-  menu (the other apps, then the app's own `links`), what the app itself needs
-  (`actions`), the `language`, and the `user` in the corner. An app without
-  accounts leaves its place out.
+- **The header** has one order in every app: the logo, the app's name, the app's
+  own pages (`links`), what the app itself needs (`actions`), the `language`,
+  and the `user` in the corner. An app without accounts leaves its place
+  out. The logo leads to the app's first page, and the name opens the
+  list of apps.
 - **Both bands run from edge to edge**, so that the logo and the user stay where
   they are from one app to the next. Only the page between them has a column.
 - **A phone comes first.** There the header holds one line at 320px: the logo,
@@ -147,10 +148,9 @@ client-only editor or a server-rendered app.
 - **No numbers** on labels, sections or cells, unless they count something real.
 - `src/apps.ts` is the one list of apps. An app joins it when it is online.
 
-An editor that fills the window, such as Fade, has the same header and footer,
-with no frame between them. On a phone its tabs are its tools, and the footer
-leaves when a photo opens. Astro pages write the same classes by
-hand, as the site does.
+An editor that fills the window, such as Fade, has the same header, and neither
+frame nor footer: the photo has the room. On a phone its tabs are its tools.
+Astro pages write the same classes by hand, as the site does.
 
 ## One set of languages
 

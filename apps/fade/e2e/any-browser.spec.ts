@@ -87,14 +87,11 @@ test("photos are chosen, looked at, and there after a refresh", async ({
 }) => {
   await isDrawn(page, first);
   await expect(page.getByText("this browser has no WebGPU")).toBeVisible();
-  await expect(page.getByText("1 / 2")).toBeVisible();
   await page.keyboard.press("ArrowRight");
   await isDrawn(page, second);
-  await expect(page.getByText("2 / 2")).toBeVisible();
 
   await page.reload();
   await isDrawn(page, second);
-  await expect(page.getByText("2 / 2")).toBeVisible();
 });
 
 test("the workspaces open, and the library knows the camera", async ({

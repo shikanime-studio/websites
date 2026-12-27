@@ -1,29 +1,33 @@
 import { studioApps, studioSite } from "../apps";
 import { useStudioWords } from "../i18n/words";
+import { StudioName } from "./StudioBrand";
 
 /**
- * The way from any app to the studio and to the other apps. The browser opens
- * and closes the list, so it works before the page's scripts have run.
+ * The name of the app, which opens the way to the studio and the other apps.
+ * The browser opens and closes the list, so it works before the page's scripts
+ * have run.
  */
 export function StudioApps({ current }: { current: string }) {
   const words = useStudioWords();
   return (
     <>
       <button
-        className="studio-key studio-apps__key"
+        aria-label={`${current}: ${words.changeApp}`}
+        className="studio-apps__key"
         popoverTarget="studio-apps"
         type="button"
       >
+        <StudioName name={current} />
         <svg
           aria-hidden="true"
-          className="studio-apps__icon"
-          height="12"
-          viewBox="0 0 12 12"
-          width="12"
+          className="studio-apps__arrow"
+          height="10"
+          viewBox="0 0 10 10"
+          width="10"
         >
-          <path d="M0 0h5v5H0zM7 0h5v5H7zM0 7h5v5H0zM7 7h5v5H7z" />
+          <path d="M1 3l4 4 4-4" />
         </svg>
-        <span className="studio-apps__word">{words.apps}</span>
+        <span className="studio-led studio-led--pulse" />
       </button>
       <nav
         aria-label={words.studioApps}

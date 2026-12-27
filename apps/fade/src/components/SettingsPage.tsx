@@ -6,7 +6,6 @@ import {
 } from "@astryxdesign/core";
 import {
   PageShell,
-  StudioFooter,
   StudioFrame,
   StudioHeader,
   StudioPageHeader,
@@ -46,7 +45,6 @@ export function SettingsPage({ back }: { back: string }) {
           user={<AccountMenu />}
         />
       }
-      footer={<StudioFooter current="Fade" />}
     >
       <PageShell>
         <StudioPageHeader title="Settings" />

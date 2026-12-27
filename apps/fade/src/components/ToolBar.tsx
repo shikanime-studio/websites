@@ -5,7 +5,6 @@ import { StudioHeader } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { FolderOpen, History, ImagePlus, Search, Settings } from "lucide-react";
 import { useDirectory } from "../hooks/useDirectory";
-import { useGallery } from "../hooks/useGallery";
 import { useIsPhone, useIsWide } from "../hooks/useIsPhone";
 import { useModal } from "../hooks/useModal";
 import { usePanels } from "../hooks/usePanels";
@@ -36,7 +35,6 @@ export function ToolBar() {
           name: "Fade",
           href: "/",
         }}
-        center={<ToolBarStatus />}
         links={Workspaces.map((id) => ({
           href: `/?workspace=${id}`,
           label: WorkspaceLabels[id],
@@ -47,16 +45,6 @@ export function ToolBar() {
       />
       <VersionsSheet />
     </>
-  );
-}
-
-function ToolBarStatus() {
-  const { files, selectedIndex } = useGallery();
-
-  return (
-    <span className="text-secondary font-mono text-xs tabular-nums">
-      {files.length > 0 ? `${selectedIndex + 1} / ${files.length}` : ""}
-    </span>
   );
 }
 

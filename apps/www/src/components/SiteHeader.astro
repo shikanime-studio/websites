@@ -19,12 +19,14 @@ const words = messages[language]
 
 <header class="studio-header">
   <div class="studio-shell studio-header__bar">
-    <a class="studio-brand" href={pathIn(language, '/')}>
-      <StudioMark />
-      <span>Shikanime <span class="studio-brand__studio">// Studio</span></span>
-      <span class="studio-led studio-led--pulse"></span>
-    </a>
-    <StudioApps current="Shikanime Studio" language={language} />
+    <div class="studio-brand">
+      <a class="studio-brand__home" href={pathIn(language, '/')} aria-label="Shikanime Studio">
+        <StudioMark />
+      </a>
+      <StudioApps current="Shikanime Studio" language={language}>
+        Shikanime <span class="studio-brand__studio">// Studio</span>
+      </StudioApps>
+    </div>
     <nav class="studio-header__links" aria-label={words.sections}>
       {
         sections.map(({ id }) => (
