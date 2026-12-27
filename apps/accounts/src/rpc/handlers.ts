@@ -1,5 +1,6 @@
+import type { SiteName } from "@shikanime-studio/app/site";
 import { CurrentUser } from "@shikanime-studio/app/auth/session";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { Effect } from "effect";
 import { createD1Database } from "../lib/db";
 import {
@@ -47,6 +48,51 @@ export const listAuthorizedClientsFor = async (userId: string) => {
   }));
 };
 
+/** What the studio's apps ask for, which the prompt says before the tap. */
+const appScopes = ["openid", "profile", "email"];
+
+/**
+ * Remembers that someone let an app use their account, as the consent page
+ * does. It is then listed with the others, and can be taken back.
+ */
+export const allowAppFor = async (
+  app: SiteName,
+  userId: string,
+): Promise<void> => {
+  // Accounts is no client of itself.
+  if (app === "accounts") return;
+  const db = createD1Database();
+  const [known] = await db
+    .select({ id: oauthConsents.id, scopes: oauthConsents.scopes })
+    .from(oauthConsents)
+    .where(
+      and(
+        eq(oauthConsents.userId, userId),
+        eq(oauthConsents.clientId, app),
+        isNull(oauthConsents.referenceId),
+      ),
+    );
+  const now = new Date();
+  if (known) {
+    const scopes = [
+      ...new Set([...normalizeScopes(known.scopes), ...appScopes]),
+    ];
+    await db
+      .update(oauthConsents)
+      .set({ scopes, updatedAt: now })
+      .where(eq(oauthConsents.id, known.id));
+    return;
+  }
+  await db.insert(oauthConsents).values({
+    id: crypto.randomUUID(),
+    clientId: app,
+    userId,
+    scopes: appScopes,
+    createdAt: now,
+    updatedAt: now,
+  });
+};
+
 export const revokeClientAccessFor = async (
   clientId: string,
   userId: string,
@@ -82,6 +128,10 @@ export const handlersLayer = group.toLayer({
   listAuthorizedClients: () =>
     Effect.flatMap(CurrentUser, ({ id }) =>
       Effect.promise(() => listAuthorizedClientsFor(id)),
+    ),
+  allowApp: ({ app }) =>
+    Effect.flatMap(CurrentUser, ({ id }) =>
+      Effect.promise(() => allowAppFor(app, id)),
     ),
   revokeClientAccess: ({ clientId }) =>
     Effect.flatMap(CurrentUser, ({ id }) =>

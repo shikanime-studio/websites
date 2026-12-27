@@ -29,7 +29,9 @@ async function challenge(verifier: string): Promise<string> {
 export const Route = createFileRoute("/api/studio/login")({
   server: {
     handlers: {
-      GET: async () => {
+      GET: async ({ request }) => {
+        // Asked from behind a page of Fade, which needs no second Fade.
+        const isQuiet = new URL(request.url).searchParams.has("quietly");
         const state = randomToken(16);
         const verifier = randomToken(32);
         const redirectUri = `${SITE}${CALLBACK_PATH}`;
@@ -42,7 +44,7 @@ export const Route = createFileRoute("/api/studio/login")({
         url.searchParams.set("code_challenge", await challenge(verifier));
         url.searchParams.set("code_challenge_method", "S256");
 
-        const flow = btoa(JSON.stringify({ state, verifier }))
+        const flow = btoa(JSON.stringify({ state, verifier, isQuiet }))
           .replaceAll("+", "-")
           .replaceAll("/", "_")
           .replaceAll("=", "");

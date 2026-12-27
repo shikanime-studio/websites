@@ -5,9 +5,10 @@ import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Text } from "@astryxdesign/core/Text";
+import { OneTapPrompt } from "@shikanime-studio/app/one-tap-prompt";
 import { StudioHero, StudioMark } from "@shikanime-studio/design";
 import * as stylex from "@stylexjs/stylex";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import {
   ChevronRight,
   Fingerprint,
@@ -15,6 +16,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useWords } from "../i18n/messages";
+import { SITE } from "../lib/config";
 import { isSignedIn } from "../lib/signed-in";
 
 const styles = stylex.create({
@@ -120,8 +122,14 @@ function AccountPreview() {
 
 function HomePage() {
   const t = useWords();
+  const navigate = useNavigate();
   return (
     <div className="pb-20">
+      <OneTapPrompt
+        accountsSite={SITE}
+        app="accounts"
+        onSignedIn={() => navigate({ to: "/settings" })}
+      />
       <StudioHero>
         <h1 className="studio-display">{t("home.title")}</h1>
         <Text size="lg" textWrap="balance" xstyle={styles.lead}>

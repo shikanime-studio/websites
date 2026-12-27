@@ -5,13 +5,15 @@ import { studioHead } from "@shikanime-studio/app/head";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
 import { StudioKicker } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
-import { createRootRoute, Outlet } from "@tanstack/react-router";
+import { createRootRoute, Outlet, useParams } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
 import { SiteFooter } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
 import { NotFound } from "../components/NotFound";
 import { catalogs, useWords, wordIn } from "../i18n/messages";
+import { planAtom } from "../lib/atoms";
 import { session } from "../lib/auth-client";
+import { ACCOUNTS_SITE } from "../lib/config";
 
 export const Route = createRootRoute({
   head: () => {
@@ -74,8 +76,20 @@ function RootErrorPanel({ reset }: { reset: () => void }) {
 }
 
 function RootComponent() {
+  const { token } = useParams({ strict: false });
   return (
-    <StudioRoot catalogs={catalogs} session={session}>
+    <StudioRoot
+      catalogs={catalogs}
+      oneTap={{
+        accountsSite: ACCOUNTS_SITE,
+        app: "sorties",
+        // A plan says who is reading it.
+        onSignedIn: (registry) => {
+          if (token) registry.refresh(planAtom(token));
+        },
+      }}
+      session={session}
+    >
       <div className="flex min-h-dvh flex-col">
         <Navbar />
         <main className="flex grow flex-col">
