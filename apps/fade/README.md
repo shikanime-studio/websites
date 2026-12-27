@@ -13,9 +13,10 @@ them.
   fold. On a phone the groups are tabs under the thumb.
 - Scopes: levels, waveform, RGB parade and vectorscope, with the color under the
   pointer marked on them.
-- Edits as a graph of steps, for the whole photo or behind a mask, which can
-  split in branches and blend again. With presets, and copying from photo to
-  photo.
+- Edits as a graph of steps, for the whole photo, behind a mask or for a range
+  of colors, which can split in branches and blend again. With presets, and
+  copying from photo to photo.
+- Color wheels, an RGB mixer, and curves over tones, hues and saturation.
 - Every edit is a version. Go back to any of them, or fork from it.
 - Export to JPEG, WebP or PNG, at full size or smaller.
 - After a refresh the same project and photo are open again. When the browser

@@ -33,8 +33,8 @@ flowchart LR
 ## Edits are data
 
 A photo has a graph of **overlays**. The first covers the whole image and holds
-the global settings. The others have a mask. An overlay names the modules it
-uses and their settings, and holds no pixels.
+the global settings. The others have a mask, a range of colors, or both. An
+overlay names the modules it uses and their settings, and holds no pixels.
 
 Overlays follow each other, and a **split** holds branches that start from the
 same picture and are blended again. A branch can split too. There are no loose

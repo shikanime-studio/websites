@@ -90,6 +90,7 @@ Fade among the JavaScript origins of the client.
 | `src/lib/drive-sync.ts`    | keeping a folder of the drive like the open one     |
 | `src/lib/drive-export.ts`  | saving an export in the drive                       |
 | `src/lib/drive-atoms.ts`   | when to sync, and what came of it                   |
+| `src/lib/color-picks.ts`   | the colors under the pointer, for a color range     |
 | `src/lib/drives.ts`        | the drives there are, each as a `Vfs`               |
 | `src/lib/google-access.ts` | asking for access to Google Drive, and keeping it   |
 | `src/lib/edits-merge.ts`   | putting together the edits of two devices. Pure     |

@@ -33,10 +33,19 @@ const mask = fc.oneof(
     ...{ size: number, ...shape },
   }),
 );
-const plainOverlay = fc.record({
-  modules: fc.dictionary(text, fc.dictionary(text, number)),
-  ...{ opacity: number, mask },
+const range = fc.record({
+  ...{ hue: number, hueWidth: number },
+  ...{ saturationLow: number, saturationHigh: number },
+  ...{ brightnessLow: number, brightnessHigh: number },
+  ...{ softness: number, inverted: fc.boolean() },
 });
+const plainOverlay = fc.record(
+  {
+    modules: fc.dictionary(text, fc.dictionary(text, number)),
+    ...{ opacity: number, mask, range },
+  },
+  { requiredKeys: ["modules", "opacity", "mask"] },
+);
 const spot = fc.record({
   ...{ x: number, y: number, fromX: number, fromY: number },
   path: fc.array(number),

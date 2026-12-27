@@ -31,6 +31,7 @@ import {
   Info,
   LoaderPinwheel,
   Palette,
+  Pipette,
   Share,
   Shuffle,
   SlidersHorizontal,
@@ -111,12 +112,13 @@ export function toolIcon(id: string): LucideIcon {
 
 export const ownToolIds = Object.keys(ToolIcons);
 
-/** An overlay, by the part of the photo that it changes. */
-export const LayerIcons: Readonly<Record<Mask["kind"], LucideIcon>> = {
+/** An overlay, by the part or the colors of the photo that it changes. */
+export const LayerIcons: Readonly<Record<Mask["kind"] | "range", LucideIcon>> = {
   all: Square,
   linear: Blend,
   radial: Circle,
   brush: Brush,
+  range: Pipette,
 };
 
 export const PanelIcons: Readonly<Record<Panel, LucideIcon>> = {

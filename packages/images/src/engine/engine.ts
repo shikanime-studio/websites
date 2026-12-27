@@ -16,7 +16,7 @@ import { blendAt, createBlendStage } from "./blend";
 import { createDemosaicStage } from "./demosaic";
 import { createDevelopStage } from "./develop";
 import { framingOf } from "./framing";
-import { overlaysOf } from "./graph";
+import { inputOf, overlaysOf } from "./graph";
 import { createHistogramStage } from "./histogram";
 import { bendIn, createLensReader, LensSchema, toShaderLens } from "./lens";
 import { clampArea, growArea, partOf, reachOf, scaleSize } from "./part";
@@ -68,7 +68,7 @@ export interface RenderOptions {
   readonly view?: View | undefined;
   readonly histogram?: boolean | undefined;
   readonly scopes?: readonly ScopeKind[] | undefined;
-  /** Show the mask of an overlay as a red veil, by its place in `overlaysOf`. */
+  /** Show what an overlay covers, by its place in `overlaysOf`. */
   readonly maskOf?: number | undefined;
   /** Nothing is drawn at this size again: do not keep textures for it. */
   readonly once?: boolean | undefined;
@@ -447,10 +447,17 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
     const reach = reachOf(graph, plugins, { photo: drawnPhoto, scale });
     const drawn = growArea(area, reach, whole);
     pool.resize(drawn.width, drawn.height);
-    let image = draw(photo, graph, {
+    const placement = {
       ...{ frame, whole, scale, drawnPhoto },
       area: drawn,
-    });
+    };
+    const overlayShown =
+      maskOf === undefined ? undefined : overlaysOf(graph)[maskOf];
+    // Before the rest: the masks go by the overlays that were drawn last.
+    const given = overlayShown?.range
+      ? draw(photo, inputOf(graph, maskOf!), placement)
+      : null;
+    let image = draw(photo, graph, placement);
     const counting = histogram
       ? countHistogram(image, drawn.width, drawn.height)
       : null;
@@ -459,9 +466,10 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
       scopes.length > 0
         ? countScopes!(image, drawn.width, drawn.height, scopes)
         : null;
-    if (maskOf !== undefined && maskOf < overlaysOf(graph).length) {
+    if (overlayShown) {
       const revealed = pool.take();
-      develop.reveal(image, revealed, maskOf);
+      develop.reveal(image, given ?? image, revealed, maskOf!);
+      if (given) pool.release(given);
       pool.release(image);
       image = revealed;
     }
