@@ -17,6 +17,10 @@ export const CardData = Schema.Struct({
   images: Schema.Array(ImageRef),
   artist: Schema.Struct({
     name: Schema.String,
+    /** Why there is no name, for the page to say in the reader's language. */
+    nameless: Schema.optional(
+      Schema.Literals(["online", "original", "unknown"]),
+    ),
     avatar: ImageRef,
     verified: Schema.optional(Schema.Boolean),
     level: Schema.optional(Schema.Number),
@@ -24,6 +28,8 @@ export const CardData = Schema.Struct({
   rating: Schema.Number,
   reviewCount: Schema.Number,
   price: Schema.optional(Schema.String),
+  /** When an event starts, as an ISO date. */
+  startsAt: Schema.optional(Schema.String),
 });
 
 export const Category = Schema.Struct({

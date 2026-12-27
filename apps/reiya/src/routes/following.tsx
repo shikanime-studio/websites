@@ -2,6 +2,7 @@ import type { FollowingTab } from "../lib/following";
 import { PageShell, StudioPageHeader } from "@shikanime-studio/design";
 import { createFileRoute } from "@tanstack/react-router";
 import { Following as FollowingComponent } from "../components/Following";
+import { useWords } from "../i18n/messages";
 import { isFollowingTab } from "../lib/following";
 
 export const Route = createFileRoute("/following")({
@@ -17,14 +18,15 @@ export const Route = createFileRoute("/following")({
 });
 
 function FollowingPage() {
+  const t = useWords();
   const { tab } = Route.useSearch();
   const navigate = Route.useNavigate();
   return (
     <PageShell>
       <StudioPageHeader
-        kicker="Your list"
-        lede="The artists, characters and events you keep coming back to."
-        title="Following"
+        kicker={t("following.kicker")}
+        lede={t("following.lead")}
+        title={t("nav.following")}
       />
       <FollowingComponent
         onTab={(next) => {

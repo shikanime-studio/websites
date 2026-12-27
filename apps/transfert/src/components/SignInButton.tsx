@@ -1,6 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useState } from "react";
+import { useWords } from "../i18n/messages";
 import { authClient } from "../lib/auth-client";
 
 /** The studio identity: one button, one Accounts Center, every app. */
@@ -12,6 +13,7 @@ export function SignInButton({
   /** Where to be once signed in. */
   callbackURL?: string;
 }) {
+  const t = useWords();
   const [isLoading, setIsLoading] = useState(false);
   const toast = useToast();
 
@@ -27,7 +29,7 @@ export function SignInButton({
           .catch(() => {
             setIsLoading(false);
             toast({
-              body: "Could not reach the Accounts Center",
+              body: t("signIn.failed"),
               type: "error",
             });
           });
@@ -38,7 +40,7 @@ export function SignInButton({
         </span>
       }
       isLoading={isLoading}
-      label="Sign in"
+      label={t("signIn")}
       size={size}
       variant="primary"
     />

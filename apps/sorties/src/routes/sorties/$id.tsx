@@ -3,7 +3,7 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { FileInput } from "@astryxdesign/core/FileInput";
-import { useLocale, useTranslator } from "@astryxdesign/core/i18n";
+import { useLocale } from "@astryxdesign/core/i18n";
 import { useToast } from "@astryxdesign/core/Toast";
 import {
   useAtomRefresh,
@@ -25,6 +25,7 @@ import { SignInButton } from "../../components/SignInButton";
 import { StatusBadge } from "../../components/StatusBadge";
 import { StatusControls } from "../../components/StatusControls";
 import { Track } from "../../components/Track";
+import { useWords } from "../../i18n/messages";
 import {
   planAtom,
   sessionAtom,
@@ -51,7 +52,7 @@ export const Route = createFileRoute("/sorties/$id")({
 function ShootPage() {
   const { id } = Route.useParams();
   const session = getOrElse(useAtomValue(sessionAtom), () => null);
-  const t = useTranslator();
+  const t = useWords();
   if (!session) {
     return (
       <PageShell>
@@ -77,7 +78,7 @@ function ShootPage() {
 }
 
 function LoadedShoot({ id }: { id: string }) {
-  const t = useTranslator();
+  const t = useWords();
   const refresh = useAtomRefresh(sortieAtom(id));
   const result = useAtomSuspense(sortieAtom(id), { includeFailure: true });
   if (isFailure(result)) {
@@ -113,7 +114,7 @@ function LoadedShoot({ id }: { id: string }) {
 }
 
 function Shoot({ sortie }: { sortie: SortieDetail }) {
-  const t = useTranslator();
+  const t = useWords();
   const lang = useLocale();
   const token = sortie.shareToken;
   const plan = getOrElse(useAtomValue(planAtom(token)), () => null);
@@ -281,7 +282,7 @@ function Shoot({ sortie }: { sortie: SortieDetail }) {
 }
 
 function Photos({ sortie }: { sortie: SortieDetail }) {
-  const t = useTranslator();
+  const t = useWords();
   const lang = useLocale();
   const toast = useToast();
   const [isBusy, setIsBusy] = useState(false);

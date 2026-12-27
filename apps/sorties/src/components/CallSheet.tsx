@@ -1,5 +1,5 @@
 import type { CastMember } from "../lib/types";
-import { useTranslator } from "@astryxdesign/core/i18n";
+import { useWords } from "../i18n/messages";
 import { SORTIE_ROLES } from "../lib/cast";
 
 /** Who does what on a shoot, and who else is coming. */
@@ -10,7 +10,7 @@ export function CallSheet({
   cast: readonly CastMember[];
   joined: readonly string[];
 }) {
-  const t = useTranslator();
+  const t = useWords();
   const names = new Set(cast.map((member) => member.name));
   // Accepting an invitation puts someone on both lists.
   const others = joined.filter((name) => !names.has(name));

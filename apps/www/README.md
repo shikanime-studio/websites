@@ -15,8 +15,8 @@ pnpm test                # Vitest
 pnpm test:e2e            # Playwright
 ```
 
-The apps it lists come from `packages/design/src/apps.ts`, with their
-descriptions in `src/data/products.ts`.
+The apps it lists come from `packages/design/src/apps.ts`. Everything the site
+says, in English, French and Japanese, is in `src/i18n/messages.ts`.
 
 ## Documentation
 

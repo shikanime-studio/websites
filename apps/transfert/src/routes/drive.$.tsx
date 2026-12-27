@@ -1,5 +1,7 @@
+import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { DrivePage } from "../components/DrivePage";
+import { wordIn } from "../i18n/messages";
 
 /** The address names every folder on the way, so going back goes up. */
 export const Route = createFileRoute("/drive/$")({
@@ -7,7 +9,7 @@ export const Route = createFileRoute("/drive/$")({
   ssr: false,
   validateSearch: (search: { open?: unknown }): { open?: string } =>
     search.open === undefined ? {} : { open: String(search.open) },
-  head: () => ({ meta: [{ title: "Drive | Transfert" }] }),
+  head: () => ({ meta: [{ title: `${wordIn(currentLanguage(), "nav.drive")} | Transfert` }] }),
   component: DriveRoute,
 });
 

@@ -1,27 +1,32 @@
 ---
+import type { Language } from '@shikanime-studio/design/i18n/languages'
 import { Image } from 'astro:assets'
 import AvatarHappy from '../assets/avatar-happy.webp'
 import Avatar from '../assets/avatar.webp'
+import { messages } from '../i18n/messages'
 import LinkList from './LinkList.astro'
 
 interface Props {
+  language: Language
   handle: string
   motto: string
+  /** The language the motto is written in, whatever that of the page. */
+  mottoLanguage: Language
   links: ReadonlyArray<{ name: string; href: string }>
 }
 
-const { handle, motto, links } = Astro.props
+const { language, handle, motto, mottoLanguage, links } = Astro.props
 ---
 
 <div class="profile">
   <label class="profile__face">
-    <input type="checkbox" class="sr-only" aria-label="Smile" />
+    <input type="checkbox" class="sr-only" aria-label={messages[language].smile} />
     <Image src={Avatar} alt="" width="112" height="112" quality="max" loading="eager" />
     <Image src={AvatarHappy} alt="" width="112" height="112" quality="max" class="profile__smile" />
   </label>
   <div>
     <h1 class="studio-title profile__handle">@{handle}</h1>
-    <p class="profile__motto">{motto}</p>
+    <p class="profile__motto" lang={mottoLanguage}>{motto}</p>
   </div>
 </div>
 <LinkList links={links} />

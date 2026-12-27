@@ -25,10 +25,18 @@ straight to the other apps.
 **Dark** switches between light and dark, and the browser remembers it. Without
 a choice the page follows the system.
 
+## Language
+
+The site is in English, French and Japanese. It starts in the language your browser
+asks for. Change it in the header: the other apps follow. Each language has
+its own address, `/`, `/fr/` and `/ja/`, so a link to one stays in it.
+
 ## Change what it says
 
 - **The apps:** their names and addresses are in `packages/design/src/apps.ts`,
-  which every app shares. Their descriptions are in `src/data/products.ts`.
+  which every app shares. What each is for is in
+  `packages/design/src/i18n/studioWords.ts`.
+- **The words:** all of them, in every language, are in `src/i18n/messages.ts`.
 - **The sections:** one component each in `src/components`.
 
 The site measures how it is used with Mixpanel, including recordings of

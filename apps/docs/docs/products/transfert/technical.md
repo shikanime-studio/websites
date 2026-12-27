@@ -98,6 +98,7 @@ The page and programs use it through `layerDrive` of
 | `src/lib/byte-range.ts`   | reading a `Range` header                          |
 | `src/lib/transfer-id.ts`  | finding the files behind a link                   |
 | `src/lib/phase.ts`        | the steps of sending: idle, uploading, done, error |
+| `src/i18n/messages.ts`    | the texts in English, French and Japanese         |
 | `src/lib/drive-server.ts` | who may use the drive, and its requests           |
 | `src/lib/drive-store.ts`  | the files of the drive, in D1 and R2              |
 | `src/lib/drive-link.ts`   | links to files of the drive                       |

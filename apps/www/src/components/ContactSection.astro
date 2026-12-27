@@ -1,22 +1,31 @@
 ---
+import type { Language } from '@shikanime-studio/design/i18n/languages'
 import StudioFooter from '@shikanime-studio/design/astro/StudioFooter.astro'
+import { messages } from '../i18n/messages'
 import Kicker from './Kicker.astro'
 import Section from './Section.astro'
 
+interface Props {
+  language: Language
+}
+
+const { language } = Astro.props
+const words = messages[language]
 const email = 'contact@shikanime.studio'
 ---
 
 <Section id="contact" class="studio-inverse studio-blueprint">
-  <Kicker>Contact</Kicker>
+  <Kicker>{words.contact}</Kicker>
   <h2 id="contact-title" class="studio-display contact__title">
-    Say hello<span class="contact__stop">.</span>
+    {words['contact.title']}<span class="contact__stop">{words['opening.stop']}</span>
   </h2>
-  <p class="contact__lede">A question, a dream of your own, or something that broke? Write to us.</p>
+  <p class="contact__lede">{words['contact.lead']}</p>
   <a class="contact__email" href={`mailto:${email}`}>{email}</a>
   <p class="contact__careers">
-    Want to work with us? <a href="https://linkedin.com/company/shikanimestudio/jobs">See careers on LinkedIn</a>
+    {words['contact.careers']}{' '}
+    <a href="https://linkedin.com/company/shikanimestudio/jobs">{words['contact.careersLink']}</a>
   </p>
-  <StudioFooter slot="foot" />
+  <StudioFooter language={language} slot="foot" />
 </Section>
 
 <style>

@@ -1,5 +1,5 @@
 import { Button } from "@astryxdesign/core/Button";
-import { useTranslator } from "@astryxdesign/core/i18n";
+import { useWords } from "../i18n/messages";
 import { authClient } from "../lib/auth-client";
 
 /** Sign in through the studio's Accounts Center. */
@@ -15,7 +15,7 @@ export function SignInButton({
   size?: "sm" | "md" | "lg";
   variant?: "primary" | "secondary" | "ghost";
 }) {
-  const t = useTranslator();
+  const t = useWords();
   return (
     <Button
       clickAction={async () => {

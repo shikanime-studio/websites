@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import type { Sortie } from "../lib/types";
-import { useLocale, useTranslator } from "@astryxdesign/core/i18n";
+import { useLocale } from "@astryxdesign/core/i18n";
 import { Link } from "@tanstack/react-router";
+import { useWords } from "../i18n/messages";
 import { formatShootDate } from "../lib/format";
 import { StatusBadge } from "./StatusBadge";
 
 export function SortieCard({ sortie }: { sortie: Sortie }) {
-  const t = useTranslator();
+  const t = useWords();
   const lang = useLocale();
 
   return (

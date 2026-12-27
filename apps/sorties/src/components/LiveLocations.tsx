@@ -1,6 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
-import { useLocale, useTranslator } from "@astryxdesign/core/i18n";
+import { useLocale } from "@astryxdesign/core/i18n";
 import { useEffect, useRef, useState } from "react";
+import { useWords } from "../i18n/messages";
 import { formatRelative } from "../lib/format";
 import { shareLive } from "../lib/live";
 import { Panel } from "./Panel";
@@ -23,7 +24,7 @@ export function LiveLocations({
   myName: string | null;
   token: string;
 }) {
-  const t = useTranslator();
+  const t = useWords();
   const lang = useLocale();
   const [sharing, setSharing] = useState(false);
   const [error, setError] = useState<string | null>(null);

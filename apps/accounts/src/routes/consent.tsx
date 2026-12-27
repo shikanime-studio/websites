@@ -13,8 +13,9 @@ import { Cause, Effect, Exit } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { AppWindow, Check } from "lucide-react";
 import { useState } from "react";
+import { useWords } from "../i18n/messages";
 import { sessionAtom } from "../lib/atoms";
-import { describeScope } from "../lib/scopes";
+import { scopeWords } from "../lib/scopes";
 
 const styles = stylex.create({
   footnote: { marginBlockStart: spacingVars["--spacing-6"] },
@@ -48,6 +49,7 @@ export const Route = createFileRoute("/consent")({
 });
 
 function ConsentPage() {
+  const t = useWords();
   const { client_id: clientId, scope } = useSearch({
     from: "/consent",
   });
@@ -98,19 +100,17 @@ function ConsentPage() {
       program.pipe(Effect.ensuring(Effect.sync(() => setPending(false)))),
     );
     if (Exit.isFailure(exit)) {
-      const error = Cause.squash(exit.cause);
-      toast({
-        body: error instanceof Error ? error.message : "Consent failed",
-        type: "error",
-      });
+      // The reason is for us: it says nothing to who reads it.
+      console.error(Cause.squash(exit.cause));
+      toast({ body: t("consent.failed"), type: "error" });
     }
   }
 
   const scopes = (scope ?? "").split(" ").filter(Boolean);
-  const permissions = scopes.map((value) => ({
-    value,
-    label: describeScope(value),
-  }));
+  const permissions = scopes.map((value) => {
+    const words = scopeWords(value);
+    return { value, label: words ? t(words) : value };
+  });
 
   if (!session?.user) {
     return (
@@ -118,13 +118,13 @@ function ConsentPage() {
         <Card padding={6}>
           <div className="flex flex-col items-center gap-4 text-center">
             <Heading level={1} type="display-3">
-              Sign in to continue
+              {t("consent.signInTitle")}
             </Heading>
             <Text color="secondary">
-              An application is waiting for your approval.
+              {t("consent.signInBody")}
             </Text>
             <Button
-              label="Sign in"
+              label={t("consent.signIn")}
               variant="primary"
               onClick={() => {
                 window.location.assign(`/login${window.location.search}`);
@@ -142,7 +142,7 @@ function ConsentPage() {
         <div className="flex flex-col items-center gap-5 text-center">
           <div className="flex items-center gap-3">
             <Avatar
-              name={session.user.name ?? session.user.email ?? "User"}
+              name={session.user.name ?? session.user.email ?? t("yourAccount")}
               src={session.user.image ?? ""}
               size="lg"
             />
@@ -155,13 +155,10 @@ function ConsentPage() {
           </div>
           <div className="flex flex-col gap-2">
             <Heading level={1} type="display-3">
-              Allow access?
+              {t("consent.title")}
             </Heading>
             <Text color="secondary" textWrap="balance">
-              <span className="text-primary font-semibold">
-                {clientId ?? "An application"}
-              </span>{" "}
-              wants to use your Shikanime Studio account.
+              {t("consent.body", { app: clientId ?? t("consent.anApp") })}
             </Text>
           </div>
 
@@ -184,7 +181,7 @@ function ConsentPage() {
 
           <div className="flex w-full flex-col gap-2">
             <Button
-              label="Allow"
+              label={t("consent.allow")}
               variant="primary"
               isDisabled={pending}
               onClick={() => {
@@ -192,7 +189,7 @@ function ConsentPage() {
               }}
             />
             <Button
-              label="Not now"
+              label={t("consent.deny")}
               variant="secondary"
               isDisabled={pending}
               onClick={() => {
@@ -203,14 +200,13 @@ function ConsentPage() {
         </div>
       </Card>
       <Text size="sm" color="secondary" justify="center" xstyle={styles.footnote}>
-        You can remove access anytime in{" "}
+        {t("consent.footnote")}{" "}
         <Link
           to="/settings/security"
           className="hover:text-primary font-medium transition-colors"
         >
-          Apps and websites
+          {t("apps")}
         </Link>
-        .
       </Text>
     </div>
   );

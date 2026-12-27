@@ -4,18 +4,21 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomValue } from "@effect/atom-react";
 import { isFailure } from "effect/reactivity/AsyncResult";
 import { useEffect } from "react";
+import { useWords } from "../i18n/messages";
 
 /** Reads a result atom, toasting once per failure. */
 export function useCardResult<A, E>(
   atom: Atom<AsyncResult<readonly A[], E>>,
-  message = "Failed to load content",
+  message?: string,
 ): AsyncResult<readonly A[], E> {
   const result = useAtomValue(atom);
   const toast = useToast();
+  const t = useWords();
+  const body = message ?? t("loadFailed");
   useEffect(() => {
     if (isFailure(result)) {
-      toast({ body: message, type: "error" });
+      toast({ body, type: "error" });
     }
-  }, [result, toast, message]);
+  }, [result, toast, body]);
   return result;
 }

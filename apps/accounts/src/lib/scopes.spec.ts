@@ -1,20 +1,25 @@
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { describeScope } from "./scopes";
+import { catalogs } from "../i18n/messages";
+import { scopeWords } from "./scopes";
 
-describe("describeScope", () => {
-  it("explains the identity scopes in plain words", () => {
-    expect(describeScope("openid")).toBe("Confirm your identity");
-    expect(describeScope("profile")).toBe("Your name and profile picture");
-    expect(describeScope("email")).toBe("Your email address");
+const known = ["openid", "profile", "email", "offline_access"];
+
+describe("the words for a scope", () => {
+  it("are there for the ones the Accounts Center gives", () => {
+    for (const scope of known) {
+      expect(catalogs.en).toHaveProperty([scopeWords(scope) ?? "none"]);
+    }
+    expect(catalogs.en["scope.openid"]).toBe("Confirm your identity");
   });
 
-  it("explains offline access", () => {
-    expect(describeScope("offline_access")).toBe(
-      "Stay connected while you're away",
+  it("are none for any other", () => {
+    fc.assert(
+      fc.property(fc.string(), (scope) => {
+        fc.pre(!known.includes(scope));
+        expect(scopeWords(scope)).toBeUndefined();
+      }),
     );
-  });
-
-  it("falls back to the raw scope for unknown values", () => {
-    expect(describeScope("custom:write")).toBe("custom:write");
+    expect(scopeWords("toString")).toBeUndefined();
   });
 });

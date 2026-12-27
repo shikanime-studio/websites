@@ -4,6 +4,7 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import { Download } from "lucide-react";
 import { FilePreview } from "./FilePreview";
 import { PreviewDialog } from "./PreviewDialog";
+import { usePreviewWords } from "./words";
 
 interface PreviewLightboxProps {
   files: readonly PreviewFile[];
@@ -14,6 +15,7 @@ interface PreviewLightboxProps {
 
 /** One file at a time over the whole window, with the arrows to the others. */
 export function PreviewLightbox({ files, open, onOpen }: PreviewLightboxProps) {
+  const words = usePreviewWords();
   const index = open ?? -1;
   const file = files[index];
   const goTo = (target: number) =>
@@ -26,7 +28,7 @@ export function PreviewLightbox({ files, open, onOpen }: PreviewLightboxProps) {
 
   return (
     <PreviewDialog
-      label={file?.name ?? "Preview"}
+      label={file?.name ?? words.preview}
       onClose={() => onOpen(null)}
       onNext={next}
       onPrevious={previous}
@@ -38,10 +40,10 @@ export function PreviewLightbox({ files, open, onOpen }: PreviewLightboxProps) {
           <Button
             href={file.downloadUrl}
             icon={<Download className="h-4 w-4" />}
-            label={`Download ${file.name}`}
+            label={words.downloadOf(file.name)}
             size="sm"
           >
-            Download
+            {words.download}
           </Button>
         </div>
       ) : null}

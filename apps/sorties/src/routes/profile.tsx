@@ -14,6 +14,7 @@ import {
   isWaiting,
 } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
+import { useWords } from "../i18n/messages";
 import { myProfileAtom, sessionAtom } from "../lib/atoms";
 import { EMPTY_PROFILE, profileDraftAtom } from "../lib/draft";
 import { Client } from "../rpc/client";
@@ -24,8 +25,11 @@ export const Route = createFileRoute("/profile")({
 });
 
 const AT_PREFIX = /^@/;
+const INSTAGRAM = "Instagram";
+const SAMPLE = { handle: "shikanime", location: "Paris", url: "https://…" };
 
 function ProfileEditorPage() {
+  const t = useWords();
   const session = useAtomValue(sessionAtom);
   const signedIn = !isFailure(session) && !isInitial(session) && session.value;
   const [saved, setSaved] = useState(false);
@@ -53,7 +57,7 @@ function ProfileEditorPage() {
     return (
       <div className="studio-shell py-16 text-center">
         <p className="text-secondary text-sm">
-          Sign in to edit your public profile.
+          {t("profile.signIn")}
         </p>
       </div>
     );
@@ -85,7 +89,7 @@ function ProfileEditorPage() {
       setFailure(
         error instanceof ApiError
           ? error.message
-          : "Could not save. Try again.",
+          : t("profile.saveFailed"),
       );
     }
   }
@@ -93,11 +97,10 @@ function ProfileEditorPage() {
   return (
     <div className="studio-shell max-w-2xl py-10">
       <header className="flex flex-col gap-1.5">
-        <p className="studio-label">Public profile</p>
-        <h1 className="studio-title">Your page</h1>
+        <p className="studio-label">{t("profile.kicker")}</p>
+        <h1 className="studio-title">{t("profile.title")}</h1>
         <p className="text-secondary text-[12.5px]">
-          One link for everything: who you are, what is coming up, and the work
-          you have delivered.
+          {t("profile.intro")}
         </p>
       </header>
 
@@ -105,13 +108,13 @@ function ProfileEditorPage() {
         <Card padding={6}>
           <div className="flex flex-col gap-5">
             <TextInput
-              description="Your page lives at /<handle>"
+              description={t("profile.handleHint")}
               isRequired
-              label="Handle"
+              label={t("profile.handle")}
               onChange={(slug) => {
                 change({ slug });
               }}
-              placeholder="shikanime"
+              placeholder={SAMPLE.handle}
               value={slug}
             />
             {slug ? (
@@ -121,21 +124,21 @@ function ProfileEditorPage() {
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                Open your page →
+                {t("profile.open")} →
               </a>
             ) : null}
             <TextInput
               isOptional
-              label="Headline"
+              label={t("profile.headline")}
               onChange={(headline) => {
                 change({ headline });
               }}
-              placeholder="Cosplay & portrait photographer — Paris"
+              placeholder={t("profile.headlinePlaceholder")}
               value={headline}
             />
             <TextArea
               isOptional
-              label="Short bio"
+              label={t("profile.bio")}
               onChange={(bio) => {
                 change({ bio });
               }}
@@ -144,25 +147,25 @@ function ProfileEditorPage() {
             />
             <TextInput
               isOptional
-              label="Based in"
+              label={t("profile.location")}
               onChange={(location) => {
                 change({ location });
               }}
-              placeholder="Paris, France"
+              placeholder={SAMPLE.location}
               value={location}
             />
             <TextInput
-              description="Handle without @ — links to instagram.com/<handle>"
+              description={t("profile.instagramHint")}
               isOptional
-              label="Instagram"
+              label={INSTAGRAM}
               onChange={(instagram) => {
                 change({ instagram });
               }}
-              placeholder="shikanime"
+              placeholder={SAMPLE.handle}
               value={instagram}
             />
             <Switch
-              label="Accept new requests"
+              label={t("profile.accept")}
               onChange={(checked) => {
                 change({ acceptRequests: checked });
               }}
@@ -172,13 +175,13 @@ function ProfileEditorPage() {
         </Card>
 
         <Card padding={6}>
-          <p className="studio-label">Links</p>
+          <p className="studio-label">{t("profile.links")}</p>
           <div className="mt-3 flex flex-col gap-3">
             {links.map((link, index) => (
               <div className="flex gap-2" key={index}>
                 <TextInput
                   isRequired
-                  label="Label"
+                  label={t("profile.linkLabel")}
                   onChange={(label) => {
                     change({
                       links: links.map((item, i) =>
@@ -186,12 +189,12 @@ function ProfileEditorPage() {
                       ),
                     });
                   }}
-                  placeholder="Portfolio"
+                  placeholder={t("profile.linkPlaceholder")}
                   value={link.label}
                 />
                 <TextInput
                   isRequired
-                  label="URL"
+                  label={t("profile.linkUrl")}
                   onChange={(url) => {
                     change({
                       links: links.map((item, i) =>
@@ -199,13 +202,13 @@ function ProfileEditorPage() {
                       ),
                     });
                   }}
-                  placeholder="https://…"
+                  placeholder={SAMPLE.url}
                   value={link.url}
                 />
                 <Button
-                  aria-label="Remove link"
+                  aria-label={t("profile.removeLink")}
                   icon={<span aria-hidden>×</span>}
-                  label="Remove"
+                  label={t("profile.remove")}
                   onClick={() => {
                     change({ links: links.filter((_, i) => i !== index) });
                   }}
@@ -216,7 +219,7 @@ function ProfileEditorPage() {
             ))}
             {links.length < 8 ? (
               <Button
-                label="Add link"
+                label={t("profile.addLink")}
                 onClick={() => {
                   change({ links: [...links, { label: "", url: "" }] });
                 }}
@@ -232,14 +235,14 @@ function ProfileEditorPage() {
         <Button
           isDisabled={saving || slug.trim().length < 2}
           isLoading={saving}
-          label="Save profile"
+          label={t("profile.save")}
           onClick={() => {
             void save();
           }}
           variant="primary"
         />
         {saved ? (
-          <span className="text-secondary text-xs">Saved.</span>
+          <span className="text-secondary text-xs">{t("profile.saved")}</span>
         ) : null}
         {failure ? (
           <span className="text-xs" role="alert">
@@ -247,7 +250,7 @@ function ProfileEditorPage() {
           </span>
         ) : null}
         <Link className="text-secondary text-xs hover:underline" to="/">
-          Back to the board
+          {t("profile.back")}
         </Link>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { studioApps, studioSite } from "../apps";
+import { useStudioWords } from "../i18n/words";
 import { StudioName } from "./StudioBrand";
 
 /**
@@ -7,10 +8,11 @@ import { StudioName } from "./StudioBrand";
  * have run.
  */
 export function StudioApps({ current }: { current: string }) {
+  const words = useStudioWords();
   return (
     <>
       <button
-        aria-label={`${current}: change app`}
+        aria-label={`${current}: ${words.changeApp}`}
         className="studio-apps__key"
         popoverTarget="studio-apps"
         type="button"
@@ -28,12 +30,12 @@ export function StudioApps({ current }: { current: string }) {
         <span className="studio-led studio-led--pulse" />
       </button>
       <nav
-        aria-label="Studio apps"
+        aria-label={words.studioApps}
         className="studio-apps"
         id="studio-apps"
         popover="auto"
       >
-        {[studioSite, ...studioApps].map(({ name, purpose, href }) => (
+        {[studioSite, ...studioApps].map(({ name, href }) => (
           <a
             aria-current={name === current ? "true" : undefined}
             className="studio-apps__link"
@@ -41,7 +43,7 @@ export function StudioApps({ current }: { current: string }) {
             key={name}
           >
             {name}
-            <span className="studio-apps__purpose">{purpose}</span>
+            <span className="studio-apps__purpose">{words[`purpose.${name}`]}</span>
           </a>
         ))}
       </nav>

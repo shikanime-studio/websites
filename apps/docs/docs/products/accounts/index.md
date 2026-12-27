@@ -29,6 +29,11 @@ account, and shows what it will read: your name, your picture, your email.
 Removing an app deletes its permission and its keys to your account. You may
 stay signed in to that app until its own session ends.
 
+## Language
+
+Accounts is in English, French and Japanese. It starts in the language your browser
+asks for. Change it in the header: the other apps follow.
+
 ## Good to know
 
 - Signing out of one app does not sign you out of the others.

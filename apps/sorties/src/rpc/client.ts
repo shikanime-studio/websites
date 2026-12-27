@@ -1,4 +1,3 @@
-import type { Locale } from "../schema";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { Effect, Layer } from "effect";
 import {
@@ -65,13 +64,6 @@ export const getSharedSortie = (token: string) =>
 
 export const getSession = () =>
   runRpc(Effect.flatMap(Client, (client) => client("getSession", undefined)));
-
-export const setUserPreferences = (locale: Locale) =>
-  runRpc(
-    Effect.flatMap(Client, (client) =>
-      client("setUserPreferences", { locale }),
-    ),
-  );
 
 /** Photo upload is multipart; RPC payloads are schema-encoded JSON, so this stays a plain route. */
 export const uploadSortiePhoto = (id: number, file: File) => {

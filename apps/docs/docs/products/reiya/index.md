@@ -29,6 +29,13 @@ signed in to the other apps.
 On a phone, the pages are tabs at the foot of the screen, and an item fills the
 screen.
 
+## Language
+
+Reiya is in English, French and Japanese. It starts in the language your browser
+asks for. Change it in the header: the other apps follow.
+
+The privacy notice is in English only.
+
 ## Not there yet
 
 Some of what the pages show does not work yet:

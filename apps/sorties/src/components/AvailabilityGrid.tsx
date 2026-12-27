@@ -1,6 +1,7 @@
 import type { Day, Interval, PersonBusy } from "../lib/planner";
-import { useLocale, useTranslator } from "@astryxdesign/core/i18n";
+import { useLocale } from "@astryxdesign/core/i18n";
 import { Fragment } from "react";
+import { useWords } from "../i18n/messages";
 import { formatDay } from "../lib/format";
 import { FIRST_HOUR, overlaps, SLOT_MINUTES } from "../lib/planner";
 
@@ -23,7 +24,7 @@ export function AvailabilityGrid({
   chosen: Interval | null;
   now: number;
 }) {
-  const t = useTranslator();
+  const t = useWords();
   const lang = useLocale();
   const weeks = Array.from({ length: Math.ceil(days.length / WEEK) }, (_, i) =>
     days.slice(i * WEEK, (i + 1) * WEEK),

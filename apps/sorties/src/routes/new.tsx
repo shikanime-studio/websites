@@ -4,7 +4,6 @@ import type { SortieKind } from "../lib/sortie";
 import { Button } from "@astryxdesign/core/Button";
 import { DateTimeInput } from "@astryxdesign/core/DateTimeInput";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { useTranslator } from "@astryxdesign/core/i18n";
 import {
   SegmentedControl,
   SegmentedControlItem,
@@ -24,6 +23,7 @@ import { LocationField } from "../components/LocationField";
 import { Panel } from "../components/Panel";
 import { SignInButton } from "../components/SignInButton";
 import { WindowFields } from "../components/WindowFields";
+import { useWords } from "../i18n/messages";
 import { flagsAtom, sessionAtom } from "../lib/atoms";
 import { normalizeCast, normalizeCharacters } from "../lib/cast";
 import { EMPTY_SORTIE, sortieDraftAtom } from "../lib/draft";
@@ -31,6 +31,8 @@ import { firstWindow } from "../lib/planner";
 import { parseInviteeInput } from "../lib/sharing";
 import { Client } from "../rpc/client";
 import { ApiError } from "../rpc/contract";
+
+const SAMPLE_EMAIL = "photographer@example.com";
 
 export const Route = createFileRoute("/new")({
   component: NewSortiePage,
@@ -51,7 +53,7 @@ function useTimeZone(): string {
 }
 
 function NewSortiePage() {
-  const t = useTranslator();
+  const t = useWords();
   const session = useAtomValue(sessionAtom);
   if (isSuccess(session) && !session.value) {
     return (
@@ -68,7 +70,7 @@ function NewSortiePage() {
 }
 
 function NewSortieForm() {
-  const t = useTranslator();
+  const t = useWords();
   const navigate = useNavigate();
   const toast = useToast();
   const createSortie = useAtomSet(Client.mutation("createSortie"), {
@@ -266,7 +268,7 @@ function NewSortieForm() {
                 onChange={(photographerEmail) => {
                   change({ photographerEmail });
                 }}
-                placeholder="photographer@example.com"
+                placeholder={SAMPLE_EMAIL}
                 {...(isAttempted && emailError
                   ? { status: { type: "error" as const, message: emailError } }
                   : {})}

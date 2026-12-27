@@ -3,6 +3,11 @@ import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
 import { ToastViewport } from "@astryxdesign/core/Toast";
 import { RegistryProvider } from "@effect/atom-react";
 import { StudioFooter } from "@shikanime-studio/design";
+import {
+  currentLanguage,
+  StudioI18n,
+  useLanguage,
+} from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { studioTheme } from "@shikanime-studio/design/theme";
 import {
@@ -14,16 +19,19 @@ import {
 import appCss from "../assets/global.css?url";
 import { Navbar } from "../components/Navbar";
 import { NotFound } from "../components/NotFound";
+import { catalogs, wordIn } from "../i18n/messages";
+
+const APP_NAME = "Transfert";
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Transfert" },
+      { title: APP_NAME },
       {
         name: "description",
-        content: "Send files with a link. After a week they are gone.",
+        content: wordIn(currentLanguage(), "app.description"),
       },
       {
         name: "theme-color",
@@ -53,6 +61,7 @@ function RootComponent() {
   return (
     <RegistryProvider>
       <AstryxTheme theme={studioTheme} mode="system">
+        <StudioI18n catalogs={catalogs}>
         <LinkProvider component={RouterLink}>
           <ToastViewport position="bottomEnd" maxVisible={4} />
           <div className="flex min-h-screen flex-col">
@@ -63,6 +72,7 @@ function RootComponent() {
             <StudioFooter current="Transfert" />
           </div>
         </LinkProvider>
+        </StudioI18n>
       </AstryxTheme>
     </RegistryProvider>
   );
@@ -70,7 +80,7 @@ function RootComponent() {
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-astryx-theme="studio">
+    <html lang={useLanguage()} data-astryx-theme="studio">
       <head>
         <HeadContent />
       </head>
