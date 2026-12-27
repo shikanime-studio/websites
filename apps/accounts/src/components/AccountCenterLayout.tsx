@@ -1,12 +1,14 @@
 import type { LucideIcon } from "lucide-react";
-import { StudioMark } from "@shikanime-studio/design";
+import type { MessageKey } from "../i18n/messages";
+import { StudioMark, studioSite } from "@shikanime-studio/design";
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { CircleUserRound, LogOut, ShieldCheck } from "lucide-react";
+import { useWords } from "../i18n/messages";
 import { signOut } from "../lib/sign-out";
 
 interface NavItem {
   to: "/settings" | "/settings/security";
-  label: string;
+  label: MessageKey;
   icon: LucideIcon;
   isActive: (pathname: string) => boolean;
 }
@@ -14,20 +16,21 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   {
     to: "/settings",
-    label: "Profiles and personal details",
+    label: "profilesAndDetails",
     icon: CircleUserRound,
     isActive: (pathname) =>
       pathname === "/settings" || pathname.startsWith("/settings/profile"),
   },
   {
     to: "/settings/security",
-    label: "Password and security",
+    label: "security",
     icon: ShieldCheck,
     isActive: (pathname) => pathname.startsWith("/settings/security"),
   },
 ];
 
 export function AccountCenterLayout() {
+  const t = useWords();
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
@@ -37,7 +40,7 @@ export function AccountCenterLayout() {
       <div className="studio-shell">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-16">
           <nav
-            aria-label="Accounts Center"
+            aria-label={t("center")}
             className="min-w-0 lg:sticky lg:top-10 lg:self-start"
           >
             <div className="hidden flex-col gap-3 lg:flex">
@@ -47,29 +50,28 @@ export function AccountCenterLayout() {
               >
                 <StudioMark size={28} />
                 <span className="text-sm font-semibold tracking-tight">
-                  Shikanime Studio
+                  {studioSite.name}
                 </span>
               </Link>
-              <h2 className="studio-heading mt-2">Accounts Center</h2>
+              <h2 className="studio-heading mt-2">{t("center")}</h2>
               <p className="text-secondary text-sm leading-relaxed">
-                Manage your connected experiences and account settings across
-                Shikanime Studio apps.
+                {t("nav.lead")}
               </p>
               <a
                 href="https://shikanime.studio"
                 className="text-accent w-fit text-sm font-semibold hover:underline"
               >
-                Learn more
+                {t("nav.learnMore")}
               </a>
             </div>
 
             <p className="studio-heading mb-3 text-xl lg:hidden">
-              Accounts Center
+              {t("center")}
             </p>
 
             <div className="mt-0 lg:mt-8">
               <p className="studio-label hidden pb-3 lg:block">
-                Account settings
+                {t("nav.settings")}
               </p>
               <ul className="flex flex-wrap gap-2 pb-1 lg:flex-col lg:flex-nowrap lg:gap-0.5 lg:pb-0">
                 {NAV_ITEMS.map((item) => {
@@ -90,7 +92,7 @@ export function AccountCenterLayout() {
                           aria-hidden
                           className={active ? "" : "text-secondary"}
                         />
-                        <span className="whitespace-nowrap">{item.label}</span>
+                        <span className="whitespace-nowrap">{t(item.label)}</span>
                       </Link>
                     </li>
                   );
@@ -102,7 +104,7 @@ export function AccountCenterLayout() {
                     className="text-secondary hover:text-primary flex items-center gap-3 px-3.5 py-2.5 text-left text-sm font-medium transition-colors lg:w-full"
                   >
                     <LogOut size={18} aria-hidden className="text-secondary" />
-                    <span className="whitespace-nowrap">Sign out</span>
+                    <span className="whitespace-nowrap">{t("nav.signOut")}</span>
                   </button>
                 </li>
               </ul>

@@ -1,4 +1,6 @@
 const letters = "/\\p{L}{2}/u";
+// A message key has no capital at its start and no space in it.
+const phrase = "/^\\p{Lu}.*\\p{Ll}|\\p{L}\\s/u";
 const spoken = "/^(?:label|title|description|placeholder|alt|heading|body|aria-label|kicker|lede)$/";
 const message = "Put visible words in src/i18n, in every language.";
 
@@ -25,8 +27,8 @@ export const studioWordsLint: {
         `JSXAttribute[name.name=${spoken}] > JSXExpressionContainer TemplateElement[value.raw=${letters}]`,
         `JSXAttribute[name.name=${spoken}] > JSXExpressionContainer > ConditionalExpression > Literal[value=${letters}]`,
         `JSXElement > JSXExpressionContainer > ConditionalExpression > Literal[value=${letters}]`,
-        `Property[key.name=${spoken}] > Literal[value=${letters}]`,
-        `Property[key.name=${spoken}] > ConditionalExpression > Literal[value=${letters}]`,
+        `Property[key.name=${spoken}] > Literal[value=${phrase}]`,
+        `Property[key.name=${spoken}] > ConditionalExpression > Literal[value=${phrase}]`,
       ].map((selector) => ({ selector, message })),
     ],
   },

@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import type { MessageKey } from "../i18n/messages";
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
@@ -15,6 +16,7 @@ import {
   LayoutGrid,
   ShieldCheck,
 } from "lucide-react";
+import { useWords } from "../i18n/messages";
 import { callRpc } from "../rpc/client";
 
 const styles = stylex.create({
@@ -37,31 +39,35 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-const FEATURES: Array<{ icon: LucideIcon; title: string; body: string }> = [
+const FEATURES: Array<{
+  icon: LucideIcon;
+  title: MessageKey;
+  body: MessageKey;
+}> = [
   {
     icon: Fingerprint,
-    title: "One sign-in, everywhere",
-    body: "The same identity follows you across every Shikanime Studio app and device.",
+    title: "home.everywhereTitle",
+    body: "home.everywhereBody",
   },
   {
     icon: LayoutGrid,
-    title: "Apps you choose",
-    body: "See what you have connected and remove access whenever you change your mind.",
+    title: "home.appsTitle",
+    body: "home.appsBody",
   },
   {
     icon: ShieldCheck,
-    title: "Yours to control",
-    body: "Update your name, review your sessions, and keep your account safe.",
+    title: "home.controlTitle",
+    body: "home.controlBody",
   },
 ];
 
-const PREVIEW_ROWS = [
-  "Personal details",
-  "Password and security",
-  "Apps and websites",
-];
+const PREVIEW_ROWS = ["details", "security", "apps"] as const;
+
+const APP_NAME = "Accounts";
+const SAMPLE = { name: "Shikanime Deva", email: "william@shikanime.studio" };
 
 function AccountPreview() {
+  const t = useWords();
   return (
     <Card padding={0} width="100%" xstyle={styles.clip}>
       <div className="grid sm:grid-cols-[150px_minmax(0,1fr)]">
@@ -69,28 +75,28 @@ function AccountPreview() {
           <div className="mb-3 flex items-center gap-2">
             <StudioMark size={24} />
             <Text size="sm" weight="semibold">
-              Accounts
+              {APP_NAME}
             </Text>
           </div>
           <span className="nav-current px-2.5 py-2 text-xs font-semibold">
-            Profiles
+            {t("profiles")}
           </span>
           <span className="text-secondary px-2.5 py-2 text-xs">
-            Password and security
+            {t("security")}
           </span>
           <span className="text-secondary px-2.5 py-2 text-xs">
-            Apps and websites
+            {t("apps")}
           </span>
         </div>
         <div className="flex flex-col">
           <div className="flex items-center gap-3 px-4 py-4">
-            <Avatar name="Shikanime Deva" size="md" />
+            <Avatar name={SAMPLE.name} size="md" />
             <div className="flex min-w-0 flex-col">
               <Text size="sm" weight="semibold">
-                Shikanime Deva
+                {SAMPLE.name}
               </Text>
               <Text size="sm" color="secondary" maxLines={1}>
-                william@shikanime.studio
+                {SAMPLE.email}
               </Text>
             </div>
           </div>
@@ -102,7 +108,7 @@ function AccountPreview() {
                 className="border-border flex items-center gap-3 border-b px-4 py-2.5 last:border-b-0"
               >
                 <Text size="sm" xstyle={styles.grow}>
-                  {row}
+                  {t(row)}
                 </Text>
                 <ChevronRight
                   size={15}
@@ -119,21 +125,21 @@ function AccountPreview() {
 }
 
 function HomePage() {
+  const t = useWords();
   return (
     <div className="pb-20">
       <StudioHero>
         <h1 className="studio-display">
-          One account for all our apps.
+          {t("home.title")}
         </h1>
         <Text size="lg" textWrap="balance" xstyle={styles.lead}>
-          Sign in once, and you are in everywhere. Change your name, your
-          password or the apps you trust in one place.
+          {t("home.lead")}
         </Text>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-          <Button href="/login" label="Continue" variant="primary" size="lg" />
+          <Button href="/login" label={t("home.continue")} variant="primary" size="lg" />
           <Button
             href="https://shikanime.studio"
-            label="Visit the studio"
+            label={t("home.studio")}
             variant="secondary"
             size="lg"
           />
@@ -149,9 +155,9 @@ function HomePage() {
                 <feature.icon size={17} aria-hidden />
               </span>
               <div className="flex flex-col gap-1">
-                <Text weight="semibold">{feature.title}</Text>
+                <Text weight="semibold">{t(feature.title)}</Text>
                 <Text size="sm" color="secondary">
-                  {feature.body}
+                  {t(feature.body)}
                 </Text>
               </div>
             </li>

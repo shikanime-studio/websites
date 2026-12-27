@@ -10,6 +10,10 @@ import {
   useAtomSuspense,
   useAtomValue,
 } from "@effect/atom-react";
+import {
+  formattingTag,
+  useLanguage,
+} from "@shikanime-studio/design/i18n";
 import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Effect } from "effect";
@@ -21,6 +25,7 @@ import {
   SquareArrowOutUpRight,
 } from "lucide-react";
 import { Suspense, useState } from "react";
+import { useWords } from "../i18n/messages";
 import {
   accountsAtom,
   authorizedClientsAtom,
@@ -34,10 +39,7 @@ const styles = stylex.create({
   clip: { overflow: "hidden" },
 });
 
-const PROVIDER_LABELS: Record<string, string> = {
-  google: "Google",
-  credential: "Email and password",
-};
+const GOOGLE = "Google";
 
 const BROWSERS: Array<[RegExp, string]> = [
   [/Edg\/[\d.]+/, "Edge"],
@@ -60,6 +62,10 @@ export const Route = createFileRoute("/settings/security")({
 });
 
 function SecuritySettingsPage() {
+  const t = useWords();
+  const language = useLanguage();
+  const day = (when: Date | string | number) =>
+    new Date(when).toLocaleDateString(formattingTag[language]);
   const session = getOrElse(useAtomValue(sessionAtom), () => null);
   const currentSessionId = session?.session?.id ?? null;
   const refreshSessions = useAtomRefresh(sessionsAtom);
@@ -76,14 +82,8 @@ function SecuritySettingsPage() {
     const program = Effect.gen(function* () {
       yield* Effect.tryPromise({
         try: () => authClient.revokeOtherSessions(),
-        catch: (error) => {
-          toast({
-            body:
-              error instanceof Error
-                ? error.message
-                : "Failed to sign out other devices",
-            type: "error",
-          });
+        catch: () => {
+          toast({ body: t("security.signOutOthersFailed"), type: "error" });
           return null;
         },
       });
@@ -99,14 +99,8 @@ function SecuritySettingsPage() {
     const program = Effect.gen(function* () {
       yield* Effect.tryPromise({
         try: () => callRpc("revokeClientAccess", { clientId }),
-        catch: (error) => {
-          toast({
-            body:
-              error instanceof Error
-                ? error.message
-                : "Failed to revoke access",
-            type: "error",
-          });
+        catch: () => {
+          toast({ body: t("security.removeFailed"), type: "error" });
           return null;
         },
       });
@@ -122,9 +116,14 @@ function SecuritySettingsPage() {
     const browser = BROWSERS.find(([pattern]) => pattern.test(ua))?.[1];
     const system = SYSTEMS.find(([pattern]) => pattern.test(ua))?.[1];
     if (browser && system) {
-      return `${browser} on ${system}`;
+      return t("security.device", { browser, system });
     }
-    return "Unknown device";
+    return t("security.unknownDevice");
+  }
+
+  function describeProvider(id: string): string {
+    if (id === "google") return GOOGLE;
+    return id === "credential" ? t("security.password") : id;
   }
 
   const otherSessions = (sessions ?? []).filter(
@@ -140,12 +139,12 @@ function SecuritySettingsPage() {
           className="text-secondary hover:text-primary flex w-fit items-center gap-1.5 text-sm font-medium transition-colors"
         >
           <ArrowLeft size={16} aria-hidden />
-          Accounts Center
+          {t("center")}
         </Link>
         <div className="flex flex-col gap-2">
-          <h1 className="studio-heading">Password and security</h1>
+          <h1 className="studio-heading">{t("security")}</h1>
           <Text size="sm" color="secondary">
-            Review the devices and apps that can reach your account.
+            {t("security.lead")}
           </Text>
         </div>
       </div>
@@ -159,14 +158,14 @@ function SecuritySettingsPage() {
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-col gap-1">
-                  <Text weight="semibold">Where you're signed in</Text>
+                  <Text weight="semibold">{t("security.devices")}</Text>
                   <Text size="sm" color="secondary">
-                    Devices with an active session on your account.
+                    {t("security.devicesHint")}
                   </Text>
                 </div>
                 {otherSessions.length > 0 ? (
                   <Button
-                    label="Sign out other devices"
+                    label={t("security.signOutOthers")}
                     variant="secondary"
                     size="sm"
                     isDisabled={signingOut}
@@ -183,13 +182,13 @@ function SecuritySettingsPage() {
                 <li className="flex items-center justify-between gap-4 py-3">
                   <div className="flex flex-col gap-0.5">
                     <Text size="sm" weight="medium">
-                      This device
+                      {t("security.thisDevice")}
                     </Text>
                     <Text size="sm" color="secondary">
-                      Current session
+                      {t("security.current")}
                     </Text>
                   </div>
-                  <Badge variant="neutral" label="Active now" />
+                  <Badge variant="neutral" label={t("security.active")} />
                 </li>
                 {otherSessions.map((item) => (
                   <li
@@ -201,8 +200,7 @@ function SecuritySettingsPage() {
                         {describeSessionDevice(item.userAgent)}
                       </Text>
                       <Text size="sm" color="secondary">
-                        Signed in{" "}
-                        {new Date(item.createdAt).toLocaleDateString("en")}
+                        {t("security.signedIn", { date: day(item.createdAt) })}
                         {item.ipAddress ? ` · ${item.ipAddress}` : ""}
                       </Text>
                     </div>
@@ -220,19 +218,19 @@ function SecuritySettingsPage() {
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-3">
               <div className="flex flex-col gap-1">
-                <Text weight="semibold">Apps and websites</Text>
+                <Text weight="semibold">{t("apps")}</Text>
                 <Text size="sm" color="secondary">
-                  Apps you've allowed to use your Shikanime Studio account.
+                  {t("security.appsHint")}
                 </Text>
               </div>
 
               {authorizedClients.length === 0 ? (
                 <div className="bg-body flex flex-col gap-1 px-4 py-3">
                   <Text size="sm" weight="medium">
-                    No apps yet
+                    {t("security.noApps")}
                   </Text>
                   <Text size="sm" color="secondary">
-                    When an application asks for access, it will appear here.
+                    {t("security.noAppsHint")}
                   </Text>
                 </div>
               ) : (
@@ -252,16 +250,15 @@ function SecuritySettingsPage() {
                             {client.name ?? client.clientId}
                           </Text>
                           <Text size="sm" color="secondary">
-                            Authorized{" "}
                             {client.authorizedAt
-                              ? new Date(
-                                  client.authorizedAt,
-                                ).toLocaleDateString("en")
-                              : ""}
+                              ? t("security.authorized", {
+                                  date: day(client.authorizedAt),
+                                })
+                              : t("security.authorizedUndated")}
                           </Text>
                         </div>
                         <Button
-                          label="Remove access"
+                          label={t("security.removeAccess")}
                           variant="secondary"
                           size="sm"
                           isDisabled={revoking === client.clientId}
@@ -295,20 +292,20 @@ function SecuritySettingsPage() {
               <KeyRound size={18} aria-hidden />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <Text weight="semibold">How you sign in</Text>
+              <Text weight="semibold">{t("security.methods")}</Text>
               <Text size="sm" color="secondary">
-                Sign-in checks are handled by the provider below.
+                {t("security.methodsHint")}
               </Text>
               <div className="flex flex-wrap gap-2">
                 {(accounts ?? []).length === 0 ? (
-                  <Badge variant="neutral" label="Google" />
+                  <Badge variant="neutral" label={GOOGLE} />
                 ) : (
                   (accounts ?? []).map((item) => (
                     <Badge
                       key={item.id}
                       variant="neutral"
                       label={
-                        PROVIDER_LABELS[item.providerId] ?? item.providerId
+                        describeProvider(item.providerId)
                       }
                     />
                   ))

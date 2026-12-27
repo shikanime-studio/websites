@@ -1,4 +1,5 @@
 import antfu from "@antfu/eslint-config";
+import { studioWordsLint } from "@shikanime-studio/design/i18n/lint";
 import pluginRouter from "@tanstack/eslint-plugin-router";
 
 export default antfu(
@@ -41,5 +42,6 @@ export default antfu(
       "dot-notation": "off",
     },
   },
+  studioWordsLint,
   ...pluginRouter.configs["flat/recommended"],
 );
