@@ -55,7 +55,7 @@ const { language, handle, motto, mottoLanguage, links } = Astro.props
     position: absolute;
     inset: 0;
     opacity: 0;
-    transition: opacity 0.15s ease;
+    transition: opacity var(--studio-motion-change) var(--studio-motion-ease);
   }
 
   :checked ~ .profile__smile {

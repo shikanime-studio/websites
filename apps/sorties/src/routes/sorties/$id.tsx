@@ -11,10 +11,15 @@ import {
   useAtomValue,
 } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
-import { PageShell, StudioKicker } from "@shikanime-studio/design";
+import {
+  PageShell,
+  StudioKicker,
+  StudioLoading,
+  StudioPageLoading,
+} from "@shikanime-studio/design";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { Cause, Effect, Exit } from "effect";
-import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
+import { getOrElse, isFailure, isInitial } from "effect/reactivity/AsyncResult";
 import { Suspense, useState } from "react";
 import { CallSheet } from "../../components/cast/CallSheet";
 import { InvitePanel } from "../../components/cast/InvitePanel";
@@ -49,7 +54,8 @@ function ShootPage() {
   const { id } = Route.useParams();
   const user = useStudioUser();
   const t = useWords();
-  if (!user) {
+  if (user === undefined) return <StudioPageLoading />;
+  if (user === null) {
     return (
       <PageShell>
         <EmptyState
@@ -61,13 +67,7 @@ function ShootPage() {
     );
   }
   return (
-    <Suspense
-      fallback={
-        <PageShell>
-          <p className="studio-label">{t("home.loading")}</p>
-        </PageShell>
-      }
-    >
+    <Suspense fallback={<StudioPageLoading />}>
       <LoadedShoot id={id} />
     </Suspense>
   );
@@ -113,7 +113,8 @@ function Shoot({ sortie }: { sortie: SortieDetail }) {
   const t = useWords();
   const lang = useLocale();
   const token = sortie.shareToken;
-  const plan = getOrElse(useAtomValue(planAtom(token)), () => null);
+  const planned = useAtomValue(planAtom(token));
+  const plan = getOrElse(planned, () => null);
   // Choosing the date in the planner changes the plan before this shoot.
   const shootingDate = plan?.shootingDate ?? sortie.shootingDate;
   const invitees = parseInvitees(sortie.invitees);
@@ -215,6 +216,7 @@ function Shoot({ sortie }: { sortie: SortieDetail }) {
             </Panel>
           ) : null}
           {plan ? <Planner plan={plan} token={token} /> : null}
+          {isInitial(planned) ? <StudioLoading /> : null}
           <Photos sortie={sortie} />
           {sortie.isOwner ? (
             <Panel label={t("detail.invites")}>

@@ -1,3 +1,5 @@
+import { StudioPageLoading } from "../components/StudioLoading";
+
 /** What the router says about a change of address. */
 export interface AddressChange {
   readonly fromLocation?: unknown;
@@ -31,6 +33,11 @@ if (typeof window !== "undefined") {
 export const studioRouterOptions = {
   scrollRestoration: true,
   defaultPreloadStaleTime: 0,
+  // A page that takes longer than this gives way to its outline, which then
+  // stays long enough to be seen.
+  defaultPendingComponent: StudioPageLoading,
+  defaultPendingMs: 300,
+  defaultPendingMinMs: 300,
   defaultViewTransition: {
     // Not on the first page, and not for a filter or a tab in the address:
     // the page would freeze at every letter typed.

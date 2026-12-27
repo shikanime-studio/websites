@@ -2,8 +2,9 @@ import type { Picked } from "../../lib/projects/project-atoms";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
+import { StudioLoading } from "@shikanime-studio/design";
 import { Effect } from "effect";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useAddPhotos } from "../../hooks/projects/useAddPhotos";
 import { useWords } from "../../i18n/messages";
 import { chosenFilesAtom } from "../../lib/edits/copied-atoms";
@@ -34,13 +35,13 @@ export function ProjectSection() {
       <div className="flex flex-col gap-4">
         {project ? (
           <>
-            <SourceList project={project} />
+            <Suspense fallback={<StudioLoading />}>
+              <SourceList project={project} />
+            </Suspense>
             <AddPhotos isDisabled={isAdding} onPick={(one) => void add(one)} />
           </>
         ) : (
-          <Text>
-            {t("project.notYet")}
-          </Text>
+          <Text>{t("project.notYet")}</Text>
         )}
         <MakeProject />
       </div>

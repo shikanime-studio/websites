@@ -6,9 +6,10 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
+import { StudioContentLoading } from "@shikanime-studio/design";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Cause } from "effect";
-import { getOrElse, isWaiting } from "effect/reactivity/AsyncResult";
+import { getOrElse, isInitial, isWaiting } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { useWords } from "../i18n/messages";
 import { myProfileAtom } from "../lib/atoms";
@@ -48,7 +49,11 @@ function ProfileEditorPage() {
     mode: "promiseExit",
   });
 
-  if (!user) {
+  // Over an empty form, which would be saved in place of what is not read yet.
+  const isLoading =
+    user === undefined || (draft === null && isInitial(profile));
+
+  if (user === null) {
     return (
       <div className="studio-shell py-16 text-center">
         <p className="text-secondary text-sm">{t("profile.signIn")}</p>
@@ -85,13 +90,27 @@ function ProfileEditorPage() {
     }
   }
 
+  const header = (
+    <header className="flex flex-col gap-1.5">
+      <p className="studio-label">{t("profile.kicker")}</p>
+      <h1 className="studio-title">{t("profile.title")}</h1>
+      <p className="text-secondary text-[12.5px]">{t("profile.intro")}</p>
+    </header>
+  );
+  if (isLoading) {
+    return (
+      <div className="studio-shell max-w-2xl py-10">
+        {header}
+        <div className="mt-6">
+          <StudioContentLoading />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="studio-shell max-w-2xl py-10">
-      <header className="flex flex-col gap-1.5">
-        <p className="studio-label">{t("profile.kicker")}</p>
-        <h1 className="studio-title">{t("profile.title")}</h1>
-        <p className="text-secondary text-[12.5px]">{t("profile.intro")}</p>
-      </header>
+      {header}
 
       <div className="mt-6 flex flex-col gap-5">
         <Card padding={6}>

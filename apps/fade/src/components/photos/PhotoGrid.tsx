@@ -1,7 +1,7 @@
 import type { MouseEvent } from "react";
 import type { FileItem } from "../../lib/photos/fs";
-import { Spinner } from "@astryxdesign/core/Spinner";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioLoading } from "@shikanime-studio/design";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Suspense, useEffect, useRef } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
@@ -130,13 +130,7 @@ function GridPhoto({
       onClick={onSelect}
       onDoubleClick={onOpen}
     >
-      <Suspense
-        fallback={
-          <div className="flex h-full items-center justify-center">
-            <Spinner size="md" shade="subtle" />
-          </div>
-        }
-      >
+      <Suspense fallback={<StudioLoading />}>
         <Thumbnail fileItem={fileItem} />
       </Suspense>
     </button>

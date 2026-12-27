@@ -1,7 +1,7 @@
 import type { Workspace } from "../../lib/workspace/workspaces";
-import { Spinner } from "@astryxdesign/core/Spinner";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioLoading } from "@shikanime-studio/design";
 import { Suspense } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useWords } from "../../i18n/messages";
@@ -9,7 +9,10 @@ import { useModuleWords } from "../../i18n/module-words";
 import { AloneContext } from "../../lib/alone-context";
 import { isDriveConnectedAtom } from "../../lib/drive/drive-atoms";
 import { hasLayerAtom, isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
-import { frameToolAtom, shownToolAtom } from "../../lib/workspace/workspace-atoms";
+import {
+  frameToolAtom,
+  shownToolAtom,
+} from "../../lib/workspace/workspace-atoms";
 import { hasSteps } from "../../lib/workspace/workspaces";
 import { StepGraph } from "../edits/StepGraph";
 import { toolIcon } from "../icons";
@@ -27,7 +30,11 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
   const holdFrameTool = useAtomSet(frameToolAtom);
   if (!selectedFile) return null;
 
-  const tools = toolsOf(workspace, selectedFile, { hasLayer, hasDrive, isPhone: true });
+  const tools = toolsOf(workspace, selectedFile, {
+    hasLayer,
+    hasDrive,
+    isPhone: true,
+  });
   const wanted = taken[workspace] ?? firstToolOf(workspace).id;
   const tool = tools.find(({ id }) => id === wanted) ?? tools[0]!;
 
@@ -58,7 +65,9 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
                 <Tab
                   key={id}
                   value={id}
-                  label={typeof label === "string" ? t(label) : modules.label(label)}
+                  label={
+                    typeof label === "string" ? t(label) : modules.label(label)
+                  }
                   icon={<Icon aria-hidden className="h-4 w-4" />}
                   panelId="fade-tool"
                 />
@@ -72,18 +81,12 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
         id="fade-tool"
         role="group"
         aria-label={t("workspace.tools", {
-        workspace: t(`workspace.${workspace}`),
-      })}
+          workspace: t(`workspace.${workspace}`),
+        })}
         aria-busy={isLoading}
         className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain p-4"
       >
-        <Suspense
-          fallback={
-            <div className="flex justify-center py-6">
-              <Spinner size="md" shade="subtle" />
-            </div>
-          }
-        >
+        <Suspense fallback={<StudioLoading />}>
           <AloneContext value>{tool.render(selectedFile)}</AloneContext>
         </Suspense>
       </div>

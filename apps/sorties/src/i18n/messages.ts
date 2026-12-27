@@ -33,7 +33,6 @@ const en = {
 
   "home.title": "Sorties",
   "home.subtitle": "The shoots and outings you are part of.",
-  "home.loading": "Loading…",
   "home.emptyTitle": "No sorties yet",
   "home.emptyBody": "Plan a shoot or an outing, or open a link you were sent.",
   "home.dateTbd": "No date yet",
@@ -329,7 +328,6 @@ const fr: Record<keyof typeof en, string> = {
 
   "home.title": "Sorties",
   "home.subtitle": "Les shootings et sorties auxquels vous participez.",
-  "home.loading": "Chargement…",
   "home.emptyTitle": "Aucune sortie pour l'instant",
   "home.emptyBody": "Organisez un shooting ou une sortie, ou ouvrez un lien reçu.",
   "home.dateTbd": "Pas encore de date",
@@ -625,7 +623,6 @@ const ja: Record<keyof typeof en, string> = {
 
   "home.title": "予定",
   "home.subtitle": "参加している撮影とおでかけ。",
-  "home.loading": "読み込み中…",
   "home.emptyTitle": "まだ予定はありません",
   "home.emptyBody": "撮影やおでかけを計画するか、届いたリンクを開いてください。",
   "home.dateTbd": "日時未定",

@@ -4,8 +4,8 @@ import type { EditGroup, Place } from "../../lib/workspace/workspaces";
 import type { AtHand, Tool } from "./workspace-tools";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { Spinner } from "@astryxdesign/core/Spinner";
 import { useAtomValue } from "@effect/atom-react";
+import { StudioLoading } from "@shikanime-studio/design";
 import { Suspense, useRef } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useEditGroups } from "../../hooks/workspace/useEditGroups";
@@ -21,13 +21,7 @@ import { stepTool, toolsInGroup, toolsOf } from "./workspace-tools";
 /** Every tool of the place, one under the other. */
 export function ToolPanel({ place }: { place: Place }) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex h-full items-center justify-center py-10">
-          <Spinner size="md" shade="subtle" />
-        </div>
-      }
-    >
+    <Suspense fallback={<StudioLoading />}>
       <PlaceTools place={place} />
     </Suspense>
   );
@@ -39,7 +33,8 @@ function PlaceTools({ place }: { place: Place }) {
   const isLoading = useAtomValue(isLoadingEditsAtom);
   const hasLayer = useAtomValue(hasLayerAtom);
   const hasDrive = useAtomValue(isDriveConnectedAtom);
-  if (!selectedFile) return <EmptyState title={t("photos.noneSelected")} isCompact />;
+  if (!selectedFile)
+    return <EmptyState title={t("photos.noneSelected")} isCompact />;
 
   const atHand = { hasLayer, hasDrive, isPhone: false };
   return (
@@ -105,7 +100,9 @@ function ToolGroup({
         trigger={
           <div className="flex items-center gap-2 py-1.5">
             <Icon aria-hidden className="h-4.5 w-4.5" />
-            <span className="studio-label font-bold">{t(`workspace.${group}`)}</span>
+            <span className="studio-label font-bold">
+              {t(`workspace.${group}`)}
+            </span>
           </div>
         }
       >

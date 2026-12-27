@@ -1,8 +1,8 @@
 import type { MouseEvent } from "react";
 import type { FileItem } from "../../lib/photos/fs";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { Spinner } from "@astryxdesign/core/Spinner";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioLoading } from "@shikanime-studio/design";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Activity, Suspense, useEffect, useRef } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
@@ -152,7 +152,7 @@ interface FilmstripItemProps {
 }
 
 const itemClass = (isSelected: boolean, isChosen: boolean) =>
-  `bg-card hover:border-secondary/50 absolute top-3 left-0 cursor-pointer overflow-hidden border-2 p-0 transition-all duration-150 hover:-translate-y-0.5 ${
+  `bg-card hover:border-secondary/50 absolute top-3 left-0 cursor-pointer overflow-hidden border-2 p-0 transition hover:-translate-y-0.5 ${
     isSelected
       ? "border-accent-bg -translate-y-1"
       : isChosen
@@ -186,9 +186,7 @@ function FilmstripItemSkeleton({
       aria-current={isSelected ? "true" : "false"}
       aria-pressed={isChosen}
     >
-      <div className="flex h-full w-full items-center justify-center">
-        <Spinner size="md" shade="subtle" />
-      </div>
+      <StudioLoading />
     </button>
   );
 }

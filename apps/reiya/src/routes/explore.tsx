@@ -1,7 +1,8 @@
 import { Button } from "@astryxdesign/core/Button";
 import { PageShell, StudioPageHeader } from "@shikanime-studio/design";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { getOrElse } from "effect/reactivity/AsyncResult";
+import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
+import { GalleryLoading } from "../components/items/CardsLoading";
 import {
   ExploreArtists,
   ExploreCharacters,
@@ -12,7 +13,8 @@ import {
   ExploreSectionTitle,
   ExploreShowcase,
 } from "../components/items/Explore";
-import { Gallery, GalleryItems } from "../components/items/Gallery";
+import { GalleryItems } from "../components/items/Gallery";
+import { GalleryColumns } from "../components/items/GalleryColumns";
 import { Hero } from "../components/items/Hero";
 import { SearchField } from "../components/SearchField";
 import { useArtistName } from "../hooks/useArtistName";
@@ -56,35 +58,19 @@ function SearchResults({ query }: { query: string }) {
   const t = useWords();
   const artistName = useArtistName();
   const needle = query.toLowerCase();
-  const merchs = getOrElse(
-    useCardResult(merchsAtom, t("search.failed")),
-    () => [],
-  );
-  const artists = getOrElse(
-    useCardResult(artistsAtom, t("search.failed")),
-    () => [],
-  );
-  const events = getOrElse(
-    useCardResult(eventsAtom, t("search.failed")),
-    () => [],
-  );
-  const characters = getOrElse(
-    useCardResult(charactersAtom, t("search.failed")),
-    () => [],
-  );
-  const showcases = getOrElse(
-    useCardResult(showcasesAtom, t("search.failed")),
-    () => [],
-  );
+  const failed = t("search.failed");
+  const kinds = [
+    useCardResult(merchsAtom, failed),
+    useCardResult(showcasesAtom, failed),
+    useCardResult(artistsAtom, failed),
+    useCardResult(charactersAtom, failed),
+    useCardResult(eventsAtom, failed),
+  ];
+  const isSearching = kinds.some(isInitial);
 
   const seen = new Set<string>();
-  const results = [
-    ...merchs,
-    ...showcases,
-    ...artists,
-    ...characters,
-    ...events,
-  ]
+  const results = kinds
+    .flatMap((kind) => [...getOrElse(kind, () => [])])
     .filter((card) => MATCHES([card.title, artistName(card.artist)], needle))
     .filter((card) => {
       const key = String(card.id);
@@ -109,13 +95,18 @@ function SearchResults({ query }: { query: string }) {
           </Link>
         }
         kicker={t("search.kicker")}
-        lede={t("search.count", { count: results.length })}
+        // None is only true once every kind has answered.
+        lede={isSearching ? null : t("search.count", { count: results.length })}
         title={t("search.title", { query })}
       />
 
-      <Gallery>
-        <GalleryItems items={results} onSelect={() => {}} />
-      </Gallery>
+      <GalleryColumns>
+        {isSearching && results.length === 0 ? (
+          <GalleryLoading />
+        ) : (
+          <GalleryItems items={results} onSelect={() => {}} />
+        )}
+      </GalleryColumns>
     </PageShell>
   );
 }

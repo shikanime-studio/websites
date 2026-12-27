@@ -1,7 +1,7 @@
 import type { FileItem } from "../../lib/photos/fs";
-import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomSuspense, useAtomValue } from "@effect/atom-react";
+import { StudioLoading } from "@shikanime-studio/design";
 import { NoPreview, PreviewDialog } from "@shikanime-studio/preview";
 import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -21,11 +21,12 @@ export function PhotoViewer({ fileItem }: { fileItem: FileItem }) {
   const t = useWords();
   const drawing = useAtomValue(drawingAtom(fileItem));
   return AsyncResult.match(drawing, {
-    onInitial: () => (
-      <Spinner size="lg" shade="onMedia" aria-label={t("photos.loading")} />
-    ),
+    onInitial: () => <StudioLoading label={t("photos.loading")} size="lg" />,
     onFailure: ({ cause }) => (
-      <PlainPhoto fileItem={fileItem} why={t(...whyPlain(Cause.squash(cause)))} />
+      <PlainPhoto
+        fileItem={fileItem}
+        why={t(...whyPlain(Cause.squash(cause)))}
+      />
     ),
     onSuccess: ({ value }) => (
       <EditedPhoto fileItem={fileItem} bitmap={value.bitmap} />

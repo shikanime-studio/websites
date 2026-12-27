@@ -72,6 +72,16 @@ describe("studio theme", () => {
     expect(css).toContain(`--studio-radius: ${tokens["--radius-element"]};`);
   });
 
+  it("moves at the two speeds of `tokens.css`", () => {
+    const tokens = resolveThemeTokens(studioTheme, { mode: "light" });
+    const motion = (name: string) =>
+      new RegExp(`--studio-motion-${name}: ([^;]+);`).exec(css)?.[1];
+
+    expect(motion("change")).toBe(tokens["--duration-fast"]);
+    expect(motion("arrive")).toBe(tokens["--duration-medium-min"]);
+    expect(motion("ease")).toBe(tokens["--ease-standard"]);
+  });
+
   it("keeps fields and the focus line visible (3:1)", async () => {
     await fc.assert(
       fc.property(

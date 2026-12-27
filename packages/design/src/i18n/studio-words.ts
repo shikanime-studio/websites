@@ -1,4 +1,5 @@
 const en = {
+  loading: "Loading",
   signIn: "Sign in",
   signOut: "Sign out",
   signOutFailed: "Failed to sign out",
@@ -29,6 +30,7 @@ export type StudioWord = keyof typeof en;
 export const studioWords = {
   en,
   fr: {
+    loading: "Chargement",
     signIn: "Se connecter",
     signOut: "Se déconnecter",
     signOutFailed: "La déconnexion a échoué",
@@ -52,6 +54,7 @@ export const studioWords = {
     "purpose.Docs": "Comment ça marche",
   },
   ja: {
+    loading: "読み込み中",
     signIn: "ログイン",
     signOut: "ログアウト",
     signOutFailed: "ログアウトできませんでした",

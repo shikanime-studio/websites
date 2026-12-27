@@ -41,4 +41,17 @@
   /* One height for the bars, in every app. */
   --studio-header-height: 48px;
   --studio-tabs-height: 56px;
+
+  /* Two speeds: what changes in its place, and what comes in. */
+  --studio-motion-change: 125ms;
+  --studio-motion-arrive: 225ms;
+  --studio-motion-ease: cubic-bezier(0.24, 1, 0.4, 1);
+}
+
+/* Everything timed by them is then there at once. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --studio-motion-change: 0.01ms;
+    --studio-motion-arrive: 0.01ms;
+  }
 }

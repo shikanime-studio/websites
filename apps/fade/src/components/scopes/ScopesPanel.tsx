@@ -2,13 +2,16 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Drawing } from "../../lib/photos/photo-atoms";
 import type { ScopeId } from "../../lib/scopes/scopes";
-import { Spinner } from "@astryxdesign/core/Spinner";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { useAtom, useAtomValue } from "@effect/atom-react";
+import { StudioLoading } from "@shikanime-studio/design";
 import { AudioWaveform, ChartArea, Columns3, Radar } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { selectedDrawingAtom } from "../../lib/photos/gallery-atoms";
-import { pointedColorAtom, shownScopesAtom } from "../../lib/scopes/scope-atoms";
+import {
+  pointedColorAtom,
+  shownScopesAtom,
+} from "../../lib/scopes/scope-atoms";
 import { describeColor, ScopeIds } from "../../lib/scopes/scopes";
 import { Histogram } from "./Histogram";
 import { Vectorscope } from "./Vectorscope";
@@ -28,15 +31,9 @@ function pictureOf(id: ScopeId, { histogram, scopes }: Drawing): ReactNode {
       return histogram && <Histogram histogram={histogram} />;
     case "waveform":
     case "parade":
-      return (
-        scopes?.waveform && (
-          <Waveform isParade={id === "parade"} />
-        )
-      );
+      return scopes?.waveform && <Waveform isParade={id === "parade"} />;
     case "vectorscope":
-      return (
-        scopes?.vectorscope && <Vectorscope />
-      );
+      return scopes?.vectorscope && <Vectorscope />;
   }
 }
 
@@ -77,9 +74,7 @@ export function ScopesPanel({ className = "" }: { className?: string }) {
             className={`relative min-h-0 overflow-hidden bg-black ${id === "vectorscope" ? "flex-2" : "flex-1"}`}
           >
             {(drawing && pictureOf(id, drawing)) ?? (
-              <div className="flex h-full items-center justify-center">
-                <Spinner shade="onMedia" aria-label={t("scope.loading")} />
-              </div>
+              <StudioLoading label={t("scope.loading")} shade="onMedia" />
             )}
           </div>
         ))}

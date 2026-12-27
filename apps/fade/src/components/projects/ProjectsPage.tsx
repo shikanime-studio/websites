@@ -6,7 +6,7 @@ import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Layout, LayoutContent, LayoutFooter } from "@astryxdesign/core/Layout";
 import { MoreMenu } from "@astryxdesign/core/MoreMenu";
-import { Spinner } from "@astryxdesign/core/Spinner";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
@@ -15,6 +15,7 @@ import {
   StudioFrame,
   StudioHeader,
   StudioPageHeader,
+  StudioWaiting,
 } from "@shikanime-studio/design";
 import {
   formattingTag,
@@ -22,6 +23,7 @@ import {
   useLanguage,
 } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
+import * as stylex from "@stylexjs/stylex";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Cause, Exit } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -44,6 +46,10 @@ import { toolIcon } from "../icons";
 import { NewProject } from "./NewProject";
 
 const ProjectIcon = toolIcon("project");
+
+const styles = stylex.create({
+  cover: { aspectRatio: "3 / 2" },
+});
 
 /** Where Fade begins: the projects, and making one. */
 export function ProjectsPage() {
@@ -120,15 +126,10 @@ function ProjectList() {
   const t = useWords();
   const result = useAtomValue(projectsAtom);
   if (AsyncResult.isFailure(result)) {
-    return (
-      <Banner
-        status="error"
-        title={t("project.listFailed")}
-      />
-    );
+    return <Banner status="error" title={t("project.listFailed")} />;
   }
   if (!AsyncResult.isSuccess(result)) {
-    return <Spinner size="md" shade="subtle" />;
+    return <ProjectsLoading />;
   }
   if (result.value.length === 0) {
     return (
@@ -150,6 +151,23 @@ function ProjectList() {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** The outline of a few projects, where they will be. */
+function ProjectsLoading() {
+  return (
+    <StudioWaiting>
+      <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2].map((index) => (
+          <div key={index} className="flex flex-col gap-3">
+            <Skeleton height="auto" index={index} xstyle={styles.cover} />
+            <Skeleton height={18} index={index} width="60%" />
+            <Skeleton height={14} index={index} width="40%" />
+          </div>
+        ))}
+      </div>
+    </StudioWaiting>
   );
 }
 
@@ -216,16 +234,19 @@ function ProjectCard({ project }: { project: Project }) {
 
 /** The first photos: a large one, and two beside it. */
 function Cover({ id }: { id: string }) {
-  const urls = AsyncResult.getOrElse(useAtomValue(coverAtom(id)), () => []);
+  const cover = useAtomValue(coverAtom(id));
+  const urls = AsyncResult.getOrElse(cover, () => []);
   const [first, ...others] = urls;
   return (
     <span className="border-border bg-card group-hover:border-border-strong flex aspect-3/2 gap-1 overflow-hidden border">
       {first ? (
         <img
           alt=""
-          className="h-full min-w-0 flex-2 object-cover"
+          className="animate-fade-in h-full min-w-0 flex-2 object-cover"
           src={first}
         />
+      ) : AsyncResult.isInitial(cover) ? (
+        <Skeleton />
       ) : (
         <span className="text-secondary flex flex-1 items-center justify-center">
           <ProjectIcon className="h-10 w-10 opacity-30" />

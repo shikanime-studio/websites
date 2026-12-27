@@ -1,10 +1,10 @@
-import { Spinner } from "@astryxdesign/core/Spinner";
 import {
   useAtom,
   useAtomSet,
   useAtomSuspense,
   useAtomValue,
 } from "@effect/atom-react";
+import { StudioLoading } from "@shikanime-studio/design";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, useEffect } from "react";
 import { ExportDialog } from "../components/export/ExportDialog";
@@ -129,8 +129,8 @@ function App() {
   return (
     <Suspense
       fallback={
-        <div className="flex h-dvh items-center justify-center">
-          <Spinner size="lg" />
+        <div className="h-dvh">
+          <StudioLoading size="lg" />
         </div>
       }
     >

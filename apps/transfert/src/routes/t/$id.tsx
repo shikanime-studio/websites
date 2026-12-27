@@ -67,7 +67,7 @@ function DownloadPage() {
       label={t("receive.label")}
       title={
         meta === null
-          ? "…"
+          ? null
           : meta.live
             ? t("receive.ready", { count: meta.files.length })
             : t("receive.expired")
@@ -104,11 +104,9 @@ function DownloadPage() {
             />
           )}
         </>
-      ) : meta !== null ? (
-        <Text color="secondary">
-          {t("receive.gone")}
-        </Text>
-      ) : null}
+      ) : (
+        <Text color="secondary">{t("receive.gone")}</Text>
+      )}
       <PreviewLightbox files={files} onOpen={setLightbox} open={lightbox} />
     </Panel>
   );
