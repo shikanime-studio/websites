@@ -1,6 +1,6 @@
 import type { Plan, SharedSortie } from "../../lib/types";
 import { Button } from "@astryxdesign/core/Button";
-import { useLocale, useTranslator } from "@astryxdesign/core/i18n";
+import { useLocale } from "@astryxdesign/core/i18n";
 import { useAtomValue } from "@effect/atom-react";
 import { PageShell, StudioKicker } from "@shikanime-studio/design";
 import { createFileRoute, notFound } from "@tanstack/react-router";
@@ -14,6 +14,7 @@ import { Planner } from "../../components/Planner";
 import { StatusBadge } from "../../components/StatusBadge";
 import { StatusControls } from "../../components/StatusControls";
 import { Track } from "../../components/Track";
+import { useWords } from "../../i18n/messages";
 import { planAtom, sessionAtom } from "../../lib/atoms";
 import { charactersText, isInviteToken } from "../../lib/cast";
 import { SITE } from "../../lib/config";
@@ -54,7 +55,7 @@ export const Route = createFileRoute("/s/$token")({
 function SharedSortiePage() {
   const sortie = Route.useLoaderData();
   const { invite } = Route.useSearch();
-  const t = useTranslator();
+  const t = useWords();
   const token = sortie.shareToken;
   const session = getOrElse(useAtomValue(sessionAtom), () => null);
   const plan = getOrElse(useAtomValue(planAtom(token)), () => null);
@@ -131,7 +132,7 @@ function Header({
   sortie: SharedSortie;
   plan: Plan | null;
 }) {
-  const t = useTranslator();
+  const t = useWords();
   const lang = useLocale();
   const place =
     sortie.locationLat !== null && sortie.locationLng !== null
@@ -241,7 +242,7 @@ function Header({
 }
 
 function Progress({ sortie }: { sortie: SharedSortie }) {
-  const t = useTranslator();
+  const t = useWords();
   const stages = progressStages({
     status: sortie.status,
     shootingDate: sortie.shootingDate,
@@ -262,7 +263,7 @@ function Progress({ sortie }: { sortie: SharedSortie }) {
 }
 
 function Gallery({ sortie }: { sortie: SharedSortie }) {
-  const t = useTranslator();
+  const t = useWords();
   return (
     <Panel
       aside={<span className="studio-label">{sortie.photos.length}</span>}

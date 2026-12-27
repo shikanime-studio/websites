@@ -10,9 +10,9 @@ import type {
   SortieDetailType,
   SortieType,
 } from "../rpc/contract";
-import type { Locale, SortieKind, SortieRole, SortieStatus } from "../schema";
+import type { SortieKind, SortieRole, SortieStatus } from "../schema";
 
-export type { Locale, SortieKind, SortieRole, SortieStatus };
+export type { SortieKind, SortieRole, SortieStatus };
 export type Sortie = SortieType;
 export type SortieList = ReadonlyArray<SortieType>;
 export type NotificationItem = NotificationItemType;

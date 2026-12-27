@@ -1,0 +1,64 @@
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { catalogFaults } from "./faults";
+
+const word = fc.stringMatching(/^[a-z]{1,8}$/);
+const words = fc.dictionary(
+  word,
+  fc
+    .tuple(word, fc.array(word, { maxLength: 3 }))
+    .map(([text, blanks]) =>
+      [text, ...blanks.map((name) => `{${name}}`)].join(" "),
+    ),
+  { minKeys: 1, noNullPrototype: true },
+);
+
+describe("the faults of an app's words", () => {
+  it("are none when every language says the same", () => {
+    fc.assert(
+      fc.property(words, (en) => {
+        expect(catalogFaults({ en, fr: en, ja: en })).toEqual([]);
+      }),
+    );
+  });
+
+  it("name a message that is missing, empty, or in one language only", () => {
+    fc.assert(
+      fc.property(words, (en) => {
+        const [key = ""] = Object.keys(en);
+        const { [key]: _, ...rest } = en;
+        expect(catalogFaults({ en, fr: rest, ja: en })).toEqual([
+          `fr ${key}: missing`,
+        ]);
+        expect(catalogFaults({ en, fr: en, ja: { ...en, [key]: " " } })).toEqual(
+          [`ja ${key}: empty`],
+        );
+        expect(catalogFaults({ en: rest, fr: rest, ja: en })).toEqual([
+          `ja ${key}: not in English`,
+        ]);
+      }),
+    );
+  });
+
+  it("name a blank that was lost, also one that is formatted", () => {
+    const en = { files: "{count, plural, one {# file} other {# files}}" };
+    expect(
+      catalogFaults({
+        en,
+        fr: { files: "{count, plural, one {# fichier} other {# fichiers}}" },
+        ja: { files: "ファイル" },
+      }),
+    ).toEqual(["ja files: has {}, not {count}"]);
+  });
+
+  it("name an apostrophe that would hide a blank", () => {
+    const en = { of: "The photos of {name}" };
+    expect(
+      catalogFaults({
+        en,
+        fr: { of: "Les photos d'{name}" },
+        ja: { of: "{name}の写真" },
+      }),
+    ).toEqual(["fr of: '{ hides a blank"]);
+  });
+});

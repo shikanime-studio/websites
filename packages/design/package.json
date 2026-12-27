@@ -12,6 +12,8 @@
     "./apps": "./src/apps.ts",
     "./astro/*": "./src/astro/*",
     "./footer": "./src/components/StudioFooter.tsx",
+    "./i18n": "./src/i18n/index.ts",
+    "./i18n/*": "./src/i18n/*.ts",
     "./mark": "./src/mark.ts",
     "./palette": "./src/theme/palette.ts",
     "./parts.css": "./src/parts.css",
@@ -39,6 +41,7 @@
     "@antfu/eslint-config": "catalog:lint",
     "@astryxdesign/cli": "catalog:",
     "@tanstack/react-router": "catalog:runtime",
+    "@tanstack/react-start": "catalog:runtime",
     "@types/node": "catalog:types",
     "@types/react": "catalog:types",
     "eslint": "catalog:lint",
@@ -49,10 +52,14 @@
   },
   "peerDependencies": {
     "@tanstack/react-router": "^1.170.0",
+    "@tanstack/react-start": "^1.168.0",
     "react": "^19.0.0"
   },
   "peerDependenciesMeta": {
     "@tanstack/react-router": {
+      "optional": true
+    },
+    "@tanstack/react-start": {
       "optional": true
     }
   }

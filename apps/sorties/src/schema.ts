@@ -22,6 +22,7 @@ export type SortieStatus =
   | "delivered";
 
 /** BCP 47 language codes the app ships catalogs for. */
+/** The language chosen in Hikari. Sorties follows the one all apps share. */
 export type Locale = "en" | "fr" | "ja";
 
 export const users = sqliteTable("user", {

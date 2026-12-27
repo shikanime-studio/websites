@@ -1,13 +1,13 @@
-import { useTranslator } from "@astryxdesign/core/i18n";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioHeader, StudioUserMenu } from "@shikanime-studio/design";
+import { StudioLanguagePicker } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useRouterState } from "@tanstack/react-router";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
+import { useWords } from "../i18n/messages";
 import { sessionAtom } from "../lib/atoms";
 import { authClient } from "../lib/auth-client";
 import { forgetDrafts } from "../lib/draft";
-import { LanguagePicker } from "./LanguagePicker";
 import { NotificationsBell } from "./NotificationsBell";
 
 export function Navbar() {
@@ -15,7 +15,7 @@ export function Navbar() {
   const session = isInitial(result)
     ? undefined
     : getOrElse(result, () => null);
-  const t = useTranslator();
+  const t = useWords();
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
@@ -27,7 +27,7 @@ export function Navbar() {
         name: "Sorties",
         href: "/",
       }}
-      language={<LanguagePicker />}
+      language={<StudioLanguagePicker />}
       links={
         session
           ? [
@@ -47,11 +47,6 @@ export function Navbar() {
       renderLink={RouterLink}
       user={
         <StudioUserMenu
-          labels={{
-            signIn: t("nav.signIn"),
-            signOut: t("nav.signOut"),
-            account: t("nav.account"),
-          }}
           signIn={async () => {
             await authClient.signIn.social({
               provider: "accounts",

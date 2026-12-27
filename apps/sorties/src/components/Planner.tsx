@@ -5,12 +5,13 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { DateTimeInput } from "@astryxdesign/core/DateTimeInput";
-import { useLocale, useTranslator } from "@astryxdesign/core/i18n";
+import { useLocale } from "@astryxdesign/core/i18n";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
 import { useRouter } from "@tanstack/react-router";
 import { Cause, Exit } from "effect";
 import { useCallback, useEffect, useState } from "react";
+import { useWords } from "../i18n/messages";
 import { authClient } from "../lib/auth-client";
 import {
   formatDay,
@@ -45,7 +46,7 @@ export function Planner({ plan, token }: { plan: Plan; token: string }) {
 
 /** Calls the server, and shows what went wrong. */
 function usePlanCalls(token: string) {
-  const t = useTranslator();
+  const t = useWords();
   const toast = useToast();
   const router = useRouter();
   const [isBusy, setIsBusy] = useState(false);
@@ -107,7 +108,7 @@ function usePlanCalls(token: string) {
 }
 
 function StartPlanning({ plan, token }: { plan: Plan; token: string }) {
-  const t = useTranslator();
+  const t = useWords();
   const [isOpen, setIsOpen] = useState(false);
   const [initial] = useState(() => firstWindow(plan.timezone, Date.now()));
   return (
@@ -138,7 +139,7 @@ function WindowForm({
   token: string;
   onSaved?: () => void;
 }) {
-  const t = useTranslator();
+  const t = useWords();
   const { isBusy, saveWindow } = usePlanCalls(token);
   const [value, setValue] = useState(initial);
   return (
@@ -180,7 +181,7 @@ function OpenPlanner({
   token: string;
   windowStart: string;
 }) {
-  const t = useTranslator();
+  const t = useWords();
   const lang = useLocale();
   const toast = useToast();
   const isOwner = plan.viewer === "owner";

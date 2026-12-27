@@ -118,7 +118,7 @@ test("the header holds the logo, the menu, the language and the user, in this or
     const inOrder = [
       header.getByRole("link", { name: "Sorties", exact: true }).first(),
       header.getByRole("button", { name: "Apps" }),
-      header.getByRole("button", { name: "Select language" }),
+      header.getByRole("button", { name: "Language" }),
       header.getByRole("button", { name: "Yui" }),
     ];
     let end = 0;
@@ -131,10 +131,10 @@ test("the header holds the logo, the menu, the language and the user, in this or
     expect(end).toBeLessThanOrEqual(width);
   }
 
-  await header.getByRole("button", { name: "Select language" }).click();
+  await header.getByRole("button", { name: "Language" }).click();
   await page.getByRole("menuitem", { name: "Français" }).click();
   await expect(
-    header.getByRole("button", { name: "Choisir la langue" }),
+    header.getByRole("button", { name: "Langue" }),
   ).toBeVisible();
 });
 

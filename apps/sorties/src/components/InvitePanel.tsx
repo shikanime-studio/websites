@@ -1,12 +1,13 @@
 import type { InviteLink } from "../lib/types";
 import type { SortieRole } from "../schema";
 import { Button } from "@astryxdesign/core/Button";
-import { useTranslator } from "@astryxdesign/core/i18n";
 import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
+import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import { useState } from "react";
+import { useWords } from "../i18n/messages";
 import {
   inviteUrl,
   isInviteUsable,
@@ -15,11 +16,8 @@ import {
 import { Client } from "../rpc/client";
 import { Check, Plus } from "./icons";
 
-const DAY_OPTIONS = [
-  { label: "No expiry", value: "0" },
-  { label: "7 days", value: "7" },
-  { label: "30 days", value: "30" },
-];
+/** How long a link can last, in days. Zero is for ever. */
+const DAY_OPTIONS = [0, 7, 30];
 
 /**
  * Invitations are links, not account lookups. Pick a role, get a URL, send it
@@ -34,7 +32,8 @@ export function InvitePanel({
   shareToken: string;
   invites: readonly InviteLink[];
 }) {
-  const t = useTranslator();
+  const t = useWords();
+  const language = useLanguage();
   const createInvite = useAtomSet(Client.mutation("createInvite"), {
     mode: "promiseExit",
   });
@@ -68,7 +67,7 @@ export function InvitePanel({
     }).then((exit) => {
       setBusy(false);
       if (exit._tag === "Failure") {
-        toast({ body: "Could not create the link", type: "error" });
+        toast({ body: t("invite.createFailed"), type: "error" });
         return;
       }
       setLabel("");
@@ -81,7 +80,7 @@ export function InvitePanel({
       reactivityKeys: [{ sortie: [String(sortieId)] }],
     }).then((exit) => {
       if (exit._tag === "Failure") {
-        toast({ body: "Could not revoke the link", type: "error" });
+        toast({ body: t("invite.revokeFailed"), type: "error" });
       }
     });
   }
@@ -89,14 +88,12 @@ export function InvitePanel({
   return (
     <div className="flex flex-col gap-4">
       <p className="text-secondary text-xs leading-relaxed">
-        Send the link to a photographer, cosplayer or assistant. Opening it
-        signs them in through the studio account and puts them on the cast with
-        the role you picked — no username lookup.
+        {t("invite.intro")}
       </p>
 
       <div className="grid gap-2 sm:grid-cols-[150px_minmax(0,1fr)_130px_auto]">
         <Selector
-          label="Role"
+          label={t("cast.role")}
           onChange={(value) => {
             setRole(value as SortieRole);
           }}
@@ -108,16 +105,22 @@ export function InvitePanel({
           value={role}
         />
         <TextInput
-          label="Note (optional)"
+          label={t("invite.note")}
           onChange={setLabel}
-          placeholder="Make-up artist"
+          placeholder={t("invite.notePlaceholder")}
           size="sm"
           value={label}
         />
         <Selector
-          label="Expires"
+          label={t("invite.expires")}
           onChange={setDays}
-          options={DAY_OPTIONS}
+          options={DAY_OPTIONS.map((count) => ({
+            label:
+              count === 0
+                ? t("invite.never")
+                : t("invite.days", { days: count }),
+            value: String(count),
+          }))}
           size="sm"
           value={days}
         />
@@ -125,7 +128,7 @@ export function InvitePanel({
           <Button
             icon={<Plus />}
             isLoading={busy}
-            label="Create link"
+            label={t("invite.create")}
             onClick={create}
             size="sm"
             variant="primary"
@@ -135,8 +138,7 @@ export function InvitePanel({
 
       {active.length === 0 ? (
         <p className="text-secondary text-[11.5px]">
-          No active links. Anyone with the recap URL can still view the shoot,
-          but only a link created here adds them to the cast.
+          {t("invite.none")}
         </p>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -153,12 +155,18 @@ export function InvitePanel({
               </span>
               <span className="text-secondary text-[10.5px]">
                 {invite.expiresAt
-                  ? `until ${new Date(invite.expiresAt).toLocaleDateString("en-GB")}`
-                  : "no expiry"}
+                  ? t("invite.until", {
+                      date: new Date(invite.expiresAt).toLocaleDateString(
+                        formattingTag[language],
+                      ),
+                    })
+                  : t("invite.never")}
               </span>
               <Button
                 icon={copiedId === invite.id ? <Check /> : undefined}
-                label={copiedId === invite.id ? "Copied" : "Copy link"}
+                label={t(
+                  copiedId === invite.id ? "sortie.copied" : "sortie.copyLink",
+                )}
                 onClick={() => {
                   copy(invite);
                 }}
@@ -166,7 +174,7 @@ export function InvitePanel({
                 variant="secondary"
               />
               <Button
-                label="Revoke"
+                label={t("invite.revoke")}
                 onClick={() => {
                   revoke(invite);
                 }}

@@ -18,6 +18,7 @@ the apps.
 | Theme  | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`             |
 | Styles | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app       |
 | React  | `src/components/`      | Header, footer, hero, kicker, page shell, logo              |
+| Words  | `src/i18n/`            | The languages, the switch, and the words of the shared parts |
 | Router | `src/router/`          | How an app moves between its pages without reloading        |
 | Build  | `src/vite.ts`          | How an app's StyleX is compiled, and where its rules land   |
 
@@ -94,7 +95,7 @@ import { studioTheme } from "@shikanime-studio/design/theme";
   links={[
     { href: "/explore", label: "Explore", active: pathname === "/explore" },
   ]}
-  language={<LanguagePicker />}
+  language={<StudioLanguagePicker />}
   user={<StudioUserMenu user={user} signIn="/login" onSignOut={signOut} />}
   renderLink={({ href, children, ...rest }) => (
     <Link to={href} {...rest}>
@@ -126,7 +127,7 @@ client-only editor or a server-rendered app.
 - **The header** has one order in every app: the logo and the app's name, the
   menu (the other apps, then the app's own `links`), what the app itself needs
   (`actions`), the `language`, and the `user` in the corner. An app without
-  translations or accounts leaves its place out.
+  accounts leaves its place out.
 - **Both bands run from edge to edge**, so that the logo and the user stay where
   they are from one app to the next. Only the page between them has a column.
 - **A phone comes first.** There the header holds one line at 320px: the logo,
@@ -150,6 +151,43 @@ An editor that fills the window, such as Fade, has the same header and footer,
 with no frame between them. On a phone its tabs are its tools, and the footer
 leaves when a photo opens. Astro pages write the same classes by
 hand, as the site does.
+
+## One set of languages
+
+Every app speaks English, French and Japanese (`src/i18n/languages.ts`). The
+first page is in the language that the browser asks for. A choice in the header
+is kept in one cookie for all of `shikanime.studio`, so the other apps follow.
+
+An app writes its words once in each language, in `src/i18n/messages.ts`:
+
+```ts
+import { defineCatalogs } from "@shikanime-studio/design/i18n";
+
+export const { catalogs, useWords, wordIn } = defineCatalogs({
+  en: { "files.count": "{count, plural, one {# file} other {# files}}" },
+  fr: { "files.count": "{count, plural, one {# fichier} other {# fichiers}}" },
+  ja: { "files.count": "{count}件のファイル" },
+});
+```
+
+```tsx
+<html lang={useLanguage()}>…</html>
+<StudioI18n catalogs={catalogs}>…</StudioI18n>
+
+const t = useWords();
+<p>{t("files.count", { count })}</p>;
+```
+
+- The compiler refuses a language that misses a message. `catalogFaults`, in the
+  app's `messages.spec.ts`, finds an empty one and a lost blank.
+- `studioWordsLint`, in the app's ESLint config, refuses words written straight
+  into a component.
+- A message is a whole sentence. The order of words is not the same everywhere,
+  so never glue pieces together.
+- Dates and numbers take `formattingTag[useLanguage()]`.
+- Outside of a component, `wordIn(currentLanguage(), key)` gives the words, for
+  the title of a page.
+- `StudioUserMenu`, `StudioFooter` and Astryx's parts bring their own words.
 
 ## Moving between pages
 
