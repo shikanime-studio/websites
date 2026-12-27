@@ -39,11 +39,16 @@ test("a language that was chosen stays, on every page and after a refresh", asyn
   page.on("console", (message) => {
     if (/hydrat|missing key/i.test(message.text())) errors.push(message.text());
   });
-  await page.goto("/");
-  await whenAlive(page);
-  await page.getByRole("button", { name: "Language" }).click();
-  await page.getByRole("menuitem", { name: "Français" }).click();
-  await expect(title(page, TITLES.Français)).toBeVisible();
+  // The first visit after the server starts can load the page twice, while it
+  // still prepares the scripts.
+  await expect(async () => {
+    await page.context().clearCookies();
+    await page.goto("/");
+    await whenAlive(page);
+    await page.getByRole("button", { name: "Language" }).click();
+    await page.getByRole("menuitem", { name: "Français" }).click();
+    await expect(title(page, TITLES.Français)).toBeVisible();
+  }).toPass();
   await expect(page).toHaveTitle("Sorties — shootings et sorties entre amis");
 
   await page.reload();
