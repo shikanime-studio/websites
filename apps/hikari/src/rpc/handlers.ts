@@ -2,7 +2,7 @@ import type { BooleanFlags } from "@shikanime-studio/flags";
 import type { CastEntry, CharacterEntry } from "../lib/cast";
 import type { CommissionStatus } from "../schema";
 import type { CreateCommissionInputType } from "./contract";
-import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { z } from "zod";
 import {
@@ -524,7 +524,8 @@ async function implGetPublicProfile(slugRaw: string) {
     .where(
       and(
         eq(schema.commissions.photographerId, profile.userId),
-        ne(schema.commissions.status, "refused" as CommissionStatus),
+        // A request is between two people until the photographer accepts it.
+        inArray(schema.commissions.status, ["accepted", "scheduled"]),
       ),
     )
     .orderBy(desc(schema.commissions.shootingDate));
@@ -564,9 +565,7 @@ async function implGetPublicProfile(slugRaw: string) {
     instagram: profile.instagram,
     links: JSON.parse(profile.links || "[]"),
     acceptRequests: profile.acceptRequests,
-    plans: upcoming.filter(
-      (item) => !["completed", "delivered"].includes(item.status),
-    ),
+    plans: upcoming,
     past: pastRows.map((row) => ({ ...row, photoCount: row.photoCount ?? 0 })),
   };
 }
