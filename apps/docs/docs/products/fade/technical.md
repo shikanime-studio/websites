@@ -37,7 +37,7 @@ of Safari. Playwright's builds of those have no WebGPU on Linux. Install all
 three once with `pnpm exec playwright install`, or run
 `pnpm test:e2e --project=chromium`.
 
-GitHub runs all of them on every pull request, two at a time in four parts. They
+GitHub runs all of them on every pull request, two at a time in six parts. They
 start with `e2e/warm-up.setup.ts`, since a new dev server is slow and reloads
 pages while it compiles.
 

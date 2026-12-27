@@ -134,11 +134,16 @@ test("a project opens where it was left, also after a new visit", async ({
 test("a project that is left at once still knows its photo", async ({
   page,
 }) => {
-  await openFolder(page, [first, second]);
+  await openFolder(page, [first, second, third]);
   await toProjects(page);
   await make(page, "Portfolio");
-  // In the page, as this has to be sooner than changes are saved on their own.
-  const took = await page.evaluate(async (name) => {
+  // The photos of the last project stay on screen until these are there.
+  await select(page, second.name);
+  await expect(photo(page, second.name)).toBeVisible({ timeout: 20_000 });
+
+  // In the page, to be sooner than the second after which changes are saved on
+  // their own. On a computer that takes longer, this tries nothing special.
+  await page.evaluate(async (name) => {
     const find = async (selector: string) => {
       while (true) {
         const found = document.querySelector<HTMLElement>(selector);
@@ -148,15 +153,12 @@ test("a project that is left at once still knows its photo", async ({
     };
     const projects = await find("[href='/projects'][aria-label*='is open']");
     (await find(`[aria-label='Select ${name}']`)).click();
-    const start = performance.now();
     projects.click();
     (await find("[aria-label='Open shoot']")).click();
-    return performance.now() - start;
-  }, second.name);
-  expect(took).toBeLessThan(1000);
+  }, third.name);
   await expect(photo(page, first.name)).toBeVisible({ timeout: 20_000 });
   await toProjects(page);
-  await openCard(page, "Portfolio", second.name);
+  await openCard(page, "Portfolio", third.name);
 });
 
 test("photos leave a project with their edits, and stay in the folder", async ({

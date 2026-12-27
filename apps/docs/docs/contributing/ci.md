@@ -25,7 +25,7 @@ flowchart LR
 
 - **Drafts are not checked.** Mark the pull request as ready to start the
   checks.
-- **Fade is tried in browsers.** `browser.yaml` runs its Playwright tests in four
+- **Fade is tried in browsers.** `browser.yaml` runs its Playwright tests in six
   parts, and each leaves a report on its run. A test that passes only the second
   time is listed as flaky, and is still to be fixed.
 - **Unit tests are not run there.** Run `pnpm test` before you push.

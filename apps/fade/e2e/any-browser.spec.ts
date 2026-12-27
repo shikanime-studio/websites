@@ -12,11 +12,14 @@ import { createProject, slider } from "./folder";
 
 const test = base.extend<{ context: BrowserContext }>({
   // WebKit keeps no files for a page that is in private, as pages are here.
-  context: async ({ playwright, browserName, baseURL, launchOptions }, run) => {
+  context: async (
+    { playwright, browserName, baseURL, launchOptions, contextOptions },
+    run,
+  ) => {
     const folder = await mkdtemp(path.join(tmpdir(), "fade-"));
     const context = await playwright[browserName].launchPersistentContext(
       folder,
-      { ...launchOptions, baseURL: baseURL! },
+      { ...launchOptions, ...contextOptions, baseURL: baseURL! },
     );
     await context.addInitScript(() => {
       Reflect.deleteProperty(window, "showDirectoryPicker");

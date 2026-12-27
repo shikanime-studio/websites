@@ -2,7 +2,7 @@
 ---
 jobs:
   fade:
-    name: Fade (${{ matrix.shard }}/4)
+    name: Fade (${{ matrix.shard }}/6)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -18,7 +18,12 @@ jobs:
     - run: pnpm exec playwright install --with-deps chromium firefox webkit
       shell: bash
       working-directory: apps/fade
-    - run: pnpm test:e2e --shard=${{ matrix.shard }}/4
+    - run: pnpm test:e2e --shard=${{ matrix.shard }}/6
+      shell: bash
+      working-directory: apps/fade
+    - if: ${{ failure() }}
+      name: Show the pages of failed tests
+      run: tail -n +1 test-results/*/error-context.md
       shell: bash
       working-directory: apps/fade
     - if: ${{ always() }}
@@ -35,6 +40,8 @@ jobs:
         - 2
         - 3
         - 4
+        - 5
+        - 6
   result:
     name: Result
     if: ${{ always() }}
