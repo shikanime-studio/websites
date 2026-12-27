@@ -33,13 +33,15 @@ function* namesFor(name: string): Generator<string> {
 interface Sending {
   readonly far: Place;
   readonly near: Place;
+  /** What a folder of `far` holds now, never as it was last seen. */
+  readonly listNow: Place["list"];
   readonly journal: OpenJournal;
   /** Removes bytes that nobody needs any more. */
   readonly discard: (content: string) => Effect.Effect<void>;
 }
 
 /** Takes everything that waits to the far place, one after the other. */
-export function makeSend({ far, near, journal, discard }: Sending) {
+export function makeSend({ far, near, listNow, journal, discard }: Sending) {
   const isSameFile = (id: string, content: string) =>
     Effect.gen(function* () {
       let offset = 0;
@@ -106,17 +108,34 @@ export function makeSend({ far, near, journal, discard }: Sending) {
       Effect.flatMap(restore(made), (there) => arrive(waiting, there, true)),
     );
 
-  const entryNamed = (folder: string, name: string) =>
-    Effect.map(far.list(folder), (entries) =>
-      entries.find((entry) => entry.name === name),
+  /** What waits, if an earlier try took it there and its answer was lost. */
+  const findArrived = Effect.fnUntraced(function* (
+    waiting: Waiting,
+    { folder, name }: NonNullable<Waiting["tried"]>,
+  ) {
+    const entries = yield* Effect.catchTag(listNow(folder), "NotFound", () =>
+      Effect.succeed([]),
     );
+    const other = entries.find((entry) => entry.name === name);
+    if (waiting.kind === "folder") {
+      return other?.kind === "folder" ? other : null;
+    }
+    if (other?.kind !== "file" || other.size !== waiting.size) return null;
+    return (yield* isSameFile(other.id, waiting.content)) ? other : null;
+  });
 
   /** Under the first name that is free, unless it is there already. */
   const sendNew = Effect.fnUntraced(function* (
     waiting: Waiting,
     folder: string,
   ) {
+    // Looked at first: a name before it may have become free since.
+    const before =
+      waiting.tried && (yield* findArrived(waiting, waiting.tried));
+    if (before) return yield* arrive(waiting, before, false);
     for (const name of namesFor(waiting.name)) {
+      const tried = { folder, name };
+      yield* journal.changeOne(waiting.id, (one) => ({ ...one, tried }));
       const made: Effect.Effect<Entry, WriteError> =
         waiting.kind === "folder"
           ? far.makeFolder(folder, name)
@@ -132,15 +151,8 @@ export function makeSend({ far, near, journal, discard }: Sending) {
         ),
       );
       if (isMade) return;
-      const other = yield* entryNamed(folder, name);
-      // This page, or another, closed before it could write down that it came.
-      const isIt =
-        waiting.kind === "folder"
-          ? other?.kind === "folder"
-          : other?.kind === "file" &&
-            other.size === waiting.size &&
-            (yield* isSameFile(other.id, waiting.content));
-      if (other && isIt) return yield* arrive(waiting, other, false);
+      const there = yield* findArrived(waiting, tried);
+      if (there) return yield* arrive(waiting, there, false);
     }
   });
 
