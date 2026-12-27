@@ -1,6 +1,6 @@
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { oauthProvider } from "@better-auth/oauth-provider";
-import { studioAuth, testSignIn } from "@shikanime-studio/app/auth";
+import { authWords, studioAuth, testSignIn } from "@shikanime-studio/app/auth";
 import { betterAuth } from "better-auth";
 import { jwt, oneTap } from "better-auth/plugins";
 import { env } from "cloudflare:workers";
@@ -22,6 +22,7 @@ export function createAuth(db: DrizzleD1Database<typeof schema>) {
     }),
     ...testSignIn,
     plugins: [
+      authWords(),
       oneTap(),
       // Signs this server's own tokens; the provider derives its issuer from
       // this plugin's jwt.issuer option (falls back to baseURL).

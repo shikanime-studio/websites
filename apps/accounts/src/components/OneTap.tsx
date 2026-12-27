@@ -1,3 +1,4 @@
+import { refusalOf } from "@shikanime-studio/app/auth-words";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { useEffect, useRef } from "react";
 import { useWords } from "../i18n/messages";
@@ -50,7 +51,7 @@ export function OneTap({ onError }: OneTapProps) {
         },
         onError: (ctx) => {
           console.error(ctx.error);
-          onError?.(t("login.failed"));
+          onError?.(refusalOf(ctx.error, t("login.failed")));
         },
       },
     );

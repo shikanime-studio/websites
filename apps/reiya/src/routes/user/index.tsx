@@ -9,32 +9,12 @@ import { SignInButton } from "../../components/SignInButton";
 import { useWords } from "../../i18n/messages";
 import { authClient } from "../../lib/auth-client";
 import { ACCOUNTS_SITE } from "../../lib/config";
-
-const rpcFetch = async <T,>(tag: string): Promise<T> => {
-  if (import.meta.env.SSR) {
-    const { getCategoriesRows, getSessionUserFor } =
-      await import("../../rpc/handlers");
-    const headers = new Headers();
-    const value =
-      tag === "getCategories"
-        ? await getCategoriesRows()
-        : await getSessionUserFor(headers);
-    return value as T;
-  }
-  const res = await fetch("/rpc", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify([{ _tag: "Request", id: 1, tag, payload: undefined }]),
-  });
-  const batch: unknown = await res.json();
-  const exit = (batch as Array<{ exit?: { value?: unknown } }>)[0]?.exit;
-  return exit?.value as T;
-};
+import { pageData } from "../../rpc/page-data";
 
 type SessionRow = { name: string; email: string; image?: string | null } | null;
 
 export const Route = createFileRoute("/user/")({
-  loader: () => rpcFetch<SessionRow>("getSessionUser"),
+  loader: () => pageData<SessionRow>("getSessionUser"),
   component: UserPage,
 });
 

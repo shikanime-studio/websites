@@ -5,10 +5,13 @@
   "type": "module",
   "exports": {
     "./auth": "./src/auth.ts",
+    "./auth-words": "./src/auth-words.ts",
     "./head": "./src/head.ts",
     "./root": "./src/root.tsx",
     "./rpc-client": "./src/rpc-client.ts",
     "./rpc-server": "./src/rpc-server.ts",
+    "./sign-in-failed": "./src/sign-in-failed.tsx",
+    "./styles.css": "./src/styles.css",
     "./site": "./src/site.ts"
   },
   "scripts": {
@@ -19,6 +22,7 @@
   },
   "dependencies": {
     "@astryxdesign/core": "catalog:",
+    "@better-auth/i18n": "catalog:runtime",
     "@effect/atom-react": "catalog:",
     "@shikanime-studio/design": "workspace:*",
     "@tanstack/react-router": "catalog:runtime",

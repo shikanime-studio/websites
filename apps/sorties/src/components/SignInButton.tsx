@@ -1,4 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
+import { useToast } from "@astryxdesign/core/Toast";
+import { refusalOf } from "@shikanime-studio/app/auth-words";
+import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { useWords } from "../i18n/messages";
 import { authClient } from "../lib/auth-client";
 
@@ -16,10 +19,17 @@ export function SignInButton({
   variant?: "primary" | "secondary" | "ghost";
 }) {
   const t = useWords();
+  const studio = useStudioWords();
+  const toast = useToast();
   return (
     <Button
       clickAction={async () => {
-        await authClient.signIn.social({ provider: "accounts", callbackURL });
+        const { error } = await authClient.signIn.social({
+          provider: "accounts",
+          callbackURL,
+        });
+        if (!error) return;
+        toast({ body: refusalOf(error, studio.signInFailed), type: "error" });
       }}
       label={label ?? t("nav.continue")}
       size={size}

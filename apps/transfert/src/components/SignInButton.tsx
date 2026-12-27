@@ -1,5 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
+import { refusalOf } from "@shikanime-studio/app/auth-words";
 import { useState } from "react";
 import { useWords } from "../i18n/messages";
 import { authClient } from "../lib/auth-client";
@@ -23,13 +24,11 @@ export function SignInButton({
         setIsLoading(true);
         return authClient.signIn
           .social({ provider: "accounts", callbackURL })
-          .then(() => {
+          .then(({ error }) => {
             setIsLoading(false);
-          })
-          .catch(() => {
-            setIsLoading(false);
+            if (!error) return;
             toast({
-              body: t("signIn.failed"),
+              body: refusalOf(error, t("signIn.failed")),
               type: "error",
             });
           });

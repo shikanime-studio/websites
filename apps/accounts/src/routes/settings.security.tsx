@@ -10,6 +10,7 @@ import {
   useAtomSuspense,
   useAtomValue,
 } from "@effect/atom-react";
+import { refusalOf } from "@shikanime-studio/app/auth-words";
 import {
   formattingTag,
   useLanguage,
@@ -79,19 +80,14 @@ function SecuritySettingsPage() {
 
   async function signOutOthers() {
     setSigningOut(true);
-    const program = Effect.gen(function* () {
-      yield* Effect.tryPromise({
-        try: () => authClient.revokeOtherSessions(),
-        catch: () => {
-          toast({ body: t("security.signOutOthersFailed"), type: "error" });
-          return null;
-        },
-      });
-      yield* Effect.sync(() => {
-        refreshSessions();
-      });
-    }).pipe(Effect.ensuring(Effect.sync(() => setSigningOut(false))));
-    await Effect.runPromise(program);
+    const { error } = await authClient.revokeOtherSessions();
+    setSigningOut(false);
+    if (error) {
+      const own = t("security.signOutOthersFailed");
+      toast({ body: refusalOf(error, own), type: "error" });
+      return;
+    }
+    refreshSessions();
   }
 
   async function revokeClient(clientId: string) {

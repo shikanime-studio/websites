@@ -43,6 +43,7 @@ catalogs:
     "@astrojs/partytown": ^2.1.7
     "@astrojs/react": ^5.0.7
     "@astrojs/sitemap": ^3.7.4
+    "@better-auth/i18n": 1.7.16
     "@better-auth/passkey": 1.7.16
     "@cloudflare/flagship": ^0.6.0
     "@openfeature/server-sdk": ^1.23.0

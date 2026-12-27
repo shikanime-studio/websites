@@ -94,3 +94,20 @@ test("the header has room for longer words, at any width", async ({ page }) => {
       .toBe(0);
   }
 });
+
+test("a sign-in that was called off says so, in the reader's language", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const context = await browser.newContext({ locale: "fr-FR" });
+  const page = await context.newPage();
+  // A new dev server may reload the page while it compiles the app.
+  await expect(async () => {
+    await page.goto("/api/studio/callback?error=access_denied&state=none");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Connexion annulée" }),
+    ).toBeVisible({ timeout: 10_000 });
+  }).toPass({ timeout: 60_000 });
+  await expect(page).toHaveURL(/\/sign-in-failed\?error=access_denied$/);
+  await context.close();
+});
