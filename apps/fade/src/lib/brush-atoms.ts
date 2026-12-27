@@ -17,6 +17,7 @@ import {
 } from "./edits-atoms";
 import { selectedDrawingAtom } from "./gallery-atoms";
 import { plugins } from "./plugins";
+import { isPickingAtom } from "./range-atoms";
 import { workspaceAtom } from "./workspace-atoms";
 import { hasSteps } from "./workspaces";
 
@@ -28,7 +29,10 @@ const paintedMaskAtom = make((get): BrushMask | null => {
   const layer = get(selectedLayerAtom);
   // The brush is a tool of the workspaces that show what it paints on.
   const isBusy =
-    !hasSteps(get(workspaceAtom)) || get(isCroppingAtom) || get(isRetouchingAtom);
+    !hasSteps(get(workspaceAtom)) ||
+    get(isCroppingAtom) ||
+    get(isRetouchingAtom) ||
+    get(isPickingAtom);
   return !isBusy && layer?.visible && layer.mask.kind === "brush"
     ? layer.mask
     : null;

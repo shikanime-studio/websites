@@ -110,8 +110,8 @@ tools, sliders, photos, versions, steps and panels. Enter takes the first result
 
 In Color and Effects, a graph under the photo shows the edit as steps, from left
 to right. Choose a step, and the tools change that step only. **Global** is the
-whole photo. Buttons beside the graph add a linear or radial gradient, or a mask
-that you paint by hand.
+whole photo. Buttons beside the graph add a linear or radial gradient, a mask
+that you paint by hand, or a [color range](#color-ranges).
 
 - **Split** gives the chosen step a second branch beside it. Both start from the
   same picture. Where they meet, choose how they become one: **Add** all that
@@ -120,6 +120,21 @@ that you paint by hand.
 - The arrows move a step earlier or later, also into a branch and out of it.
 - The eye hides a step, or a whole split, without losing it.
 - When one of two branches is empty, removing it joins the split again.
+
+### Color ranges
+
+A step can be for some colors only, such as the blue of a sky.
+
+1. Press **Add color range** beside the graph, or turn on **Only a color range**
+   in the settings of a step that has a mask.
+2. Click the color in the photo, or drag over several. Until the step changes
+   something, the photo shows what is in the range in color and the rest in gray.
+   **Show mask** does so later.
+3. Hold Shift, or choose **Add**, to make the range larger.
+
+The strips show which hues, saturations and brightnesses are in the range, and
+the sliders under them change each. **Range softness** lets it fade out instead
+of ending at once. Press **Pick** again to drag the photo as before.
 
 ### Tools
 

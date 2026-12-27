@@ -132,7 +132,7 @@ export function StepGraph({ dock }: { dock?: Dock }) {
           />
         ) : (
           <div role="group" aria-label="Change steps" className={`grid gap-1 ${
-              dock === "bottom" ? "grid-cols-4" : "grid-cols-8"
+              dock === "bottom" ? "grid-cols-5" : "grid-cols-9"
             }`}>
             {actions.map(({ label, icon: Icon, isDisabled, run }) => (
               <IconButton
@@ -220,7 +220,7 @@ function GraphNode({
       >
         {node.kind === "layer" ? (
           <>
-            <MaskThumb mask={node.layer.mask} />
+            <MaskThumb mask={node.layer.mask} range={node.layer.range} />
             <span className="truncate">{name}</span>
           </>
         ) : (

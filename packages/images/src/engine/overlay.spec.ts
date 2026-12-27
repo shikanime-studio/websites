@@ -2,6 +2,7 @@ import type { Mask } from "./overlay";
 import * as fc from "fast-check";
 import { d } from "typegpu";
 import { describe, expect, it } from "vitest";
+import { everyColor, rangeWeight } from "./color-range";
 import { coverageAt, toCoverage } from "./overlay";
 
 const fraction = fc.double({ min: 0, max: 1, noNaN: true });
@@ -22,16 +23,17 @@ const point = fc.record({
     .map(([x, y]) => d.vec2f(x, y)),
 });
 
+const gray = d.vec3f(0.5);
 type At = Parameters<typeof coverageAt>[1];
 const amount = (mask: Mask, at: At, opacity = 1) =>
-  coverageAt(toCoverage({ modules: {}, mask, opacity }), at, 0);
+  coverageAt(toCoverage({ modules: {}, mask, opacity }), at, 0, gray);
 
 describe("coverageAt", () => {
   it("is what was painted for a brush, and nothing else is", async () => {
     await fc.assert(
       fc.property(shaped, point, fraction, fraction, (mask, at, painted, by) => {
         const of = (mask: Mask, value: number) =>
-          coverageAt(toCoverage({ modules: {}, mask, opacity: by }), at, value);
+          coverageAt(toCoverage({ modules: {}, mask, opacity: by }), at, value, gray);
         const brush = { kind: "brush", strokes: [], inverted: false } as const;
         expect(of(brush, painted)).toBeCloseTo(painted * by, 5);
         const inverted = { ...brush, inverted: true };
@@ -105,6 +107,20 @@ describe("coverageAt", () => {
           amount(around, at(0, distance)),
           2,
         );
+      }),
+    );
+  });
+
+  it("takes only the colors of a range, of what the mask covers", async () => {
+    const channel = fraction;
+    await fc.assert(
+      fc.property(shaped, point, channel, channel, channel, (mask, at, r, g, b) => {
+        const range = { ...everyColor, hue: 0.6, hueWidth: 0.3 };
+        const overlay = { modules: {}, mask, opacity: 0.5, range };
+        const color = d.vec3f(r, g, b);
+        const covered = coverageAt(toCoverage(overlay), at, 0, color);
+        const share = rangeWeight(range, [r, g, b]);
+        expect(covered).toBeCloseTo(amount(mask, at, 0.5) * share, 5);
       }),
     );
   });

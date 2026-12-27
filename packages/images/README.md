@@ -160,6 +160,12 @@ that paint or erase, kept as points and drawn on a texture as large as the
 photo, up to 4096 pixels. A stroke that grows is added to what is there. With
 `maskOf`, a frame shows the mask of one overlay as a red veil.
 
+An overlay can also have a `range` (`ColorRange`): hues, saturations and
+brightnesses. Of what the mask covers, it then changes those colors only, as they
+are before the overlay. `rangeOf(colors)` is the range around some colors, and
+`inputOf(graph, place)` draws what an overlay is given, to pick them from. With
+`maskOf`, what is in the range stays in color and the rest turns gray.
+
 ### Spots
 
 An overlay can also have `spots`: places of the photo that are covered with

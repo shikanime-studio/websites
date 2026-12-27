@@ -11,6 +11,7 @@ import { LayerIcons } from "../components/icons";
 import {
   activeEditsAtom,
   editActionAtom,
+  pickModeAtom,
   selectedNodeAtom,
 } from "../lib/edits-atoms";
 import { stepActionAtom } from "../lib/step-atoms";
@@ -27,6 +28,7 @@ const NewLayers: ReadonlyArray<readonly [NewLayerKind, string]> = [
   ["linear", "Add linear"],
   ["radial", "Add radial"],
   ["brush", "Add brush"],
+  ["range", "Add color range"],
 ];
 
 /** What can be done where the graph is chosen. */
@@ -35,6 +37,7 @@ export function useStepActions(): readonly StepAction[] {
   const node = useAtomValue(selectedNodeAtom);
   const [can, act] = useAtom(stepActionAtom);
   const dispatch = useAtomSet(editActionAtom);
+  const pick = useAtomSet(pickModeAtom);
   const showTool = useAtomSet(shownToolAtom);
 
   return [
@@ -42,6 +45,7 @@ export function useStepActions(): readonly StepAction[] {
       ...{ label, icon: LayerIcons[kind], isDisabled: isLoading },
       run: () => {
         dispatch({ _tag: "addLayer", kind, after: node.id });
+        if (kind === "range") pick("replace");
         // Where it goes comes before what it does.
         showTool({ workspace: "color", tool: "step" });
         showTool({ workspace: "effects", tool: "step" });

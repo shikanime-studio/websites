@@ -174,7 +174,8 @@
           "enum": [
             "linear",
             "radial",
-            "brush"
+            "brush",
+            "range"
           ]
         },
         "mask": {
@@ -311,6 +312,46 @@
               "additionalProperties": true
             }
           ]
+        },
+        "range": {
+          "type": "object",
+          "properties": {
+            "hue": {
+              "type": "number"
+            },
+            "hueWidth": {
+              "type": "number"
+            },
+            "saturationLow": {
+              "type": "number"
+            },
+            "saturationHigh": {
+              "type": "number"
+            },
+            "brightnessLow": {
+              "type": "number"
+            },
+            "brightnessHigh": {
+              "type": "number"
+            },
+            "softness": {
+              "type": "number"
+            },
+            "inverted": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "hue",
+            "hueWidth",
+            "saturationLow",
+            "saturationHigh",
+            "brightnessLow",
+            "brightnessHigh",
+            "softness",
+            "inverted"
+          ],
+          "additionalProperties": true
         },
         "id": {
           "type": "string",
@@ -483,6 +524,53 @@
                     "inverted"
                   ],
                   "additionalProperties": true
+                }
+              ]
+            },
+            "range": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "hue": {
+                      "type": "number"
+                    },
+                    "hueWidth": {
+                      "type": "number"
+                    },
+                    "saturationLow": {
+                      "type": "number"
+                    },
+                    "saturationHigh": {
+                      "type": "number"
+                    },
+                    "brightnessLow": {
+                      "type": "number"
+                    },
+                    "brightnessHigh": {
+                      "type": "number"
+                    },
+                    "softness": {
+                      "type": "number"
+                    },
+                    "inverted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "hue",
+                    "hueWidth",
+                    "saturationLow",
+                    "saturationHigh",
+                    "brightnessLow",
+                    "brightnessHigh",
+                    "softness",
+                    "inverted"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
                 }
               ]
             }

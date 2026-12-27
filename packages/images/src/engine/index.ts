@@ -1,4 +1,5 @@
 export * from "./color-math";
+export * from "./color-range";
 export * from "./encode";
 export * from "./engine";
 export * from "./framing";

@@ -52,3 +52,31 @@ export const overlaysOf = (graph: Graph): readonly Overlay[] =>
   graph.flatMap((step) =>
     "branches" in step ? step.branches.flatMap(overlaysOf) : [step],
   );
+
+/** Without what it changes. Its frame and its spots are of the whole photo. */
+const silenced = (graph: Graph): Graph =>
+  overlaysOf(graph).map((overlay) => ({ ...overlay, opacity: 0 }));
+
+/**
+ * What an overlay is given to change, as a graph: all that is drawn before it.
+ * Every overlay keeps its place in `overlaysOf`.
+ */
+export function inputOf(graph: Graph, place: number): Graph {
+  let left = place;
+  return graph.flatMap((step): Graph => {
+    const first = left;
+    const count = overlaysOf([step]).length;
+    left -= count;
+    if (first < 0) return silenced([step]);
+    if (first >= count) return [step];
+    if (!("branches" in step)) return silenced([step]);
+    // Its branch goes on from the picture before the split.
+    let before = first;
+    return step.branches.flatMap((branch) => {
+      const at = before;
+      const size = overlaysOf(branch).length;
+      before -= size;
+      return at >= 0 && at < size ? inputOf(branch, at) : silenced(branch);
+    });
+  });
+}
