@@ -61,6 +61,7 @@ first two answer with the same shape, `CardData`.
 | `src/hooks/useCardResult.ts`  | says once that a list could not be loaded      |
 | `src/components/Gallery.tsx`  | the grid of cards, and the window that opens, in `?open=` |
 | `src/lib/following.ts`        | the tabs of **Following**, in `?tab=`          |
+| `src/i18n/messages.ts`        | the texts in English, French and Japanese      |
 | `src/seed.ts`                 | makes the made-up content                      |
 
 ## Traps

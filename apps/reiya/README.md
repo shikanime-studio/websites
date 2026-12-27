@@ -7,6 +7,7 @@ the conventions where they sell it.
 
 - Explore by kind, and search titles and makers.
 - Sign-in with a Shikanime Studio account.
+- In English, French and Japanese.
 - Following and filters are drawn but do not work yet: see
   [what is not there yet](../docs/docs/products/reiya/index.md#not-there-yet).
 

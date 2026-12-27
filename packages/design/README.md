@@ -154,9 +154,10 @@ Astro pages write the same classes by hand, as the site does.
 
 ## One set of languages
 
-Every app speaks English, French and Japanese (`src/i18n/languages.ts`). The
-first page is in the language that the browser asks for. A choice in the header
-is kept in one cookie for all of `shikanime.studio`, so the other apps follow.
+The apps speak English, French and Japanese (`src/i18n/languages.ts`), all but
+Fade, which follows, and the docs, which are in English. The first page is in
+the language that the browser asks for. A choice in the header is kept in one
+cookie for all of `shikanime.studio`, so the other apps follow.
 
 An app writes its words once in each language, in `src/i18n/messages.ts`:
 
@@ -197,7 +198,10 @@ export function Files({ count }: { count: number }) {
 - Dates and numbers take `formattingTag[useLanguage()]`.
 - Outside of a component, `wordIn(currentLanguage(), key)` gives the words, for
   the title of a page.
-- `StudioUserMenu`, `StudioFooter` and Astryx's parts bring their own words.
+- The Astro sites build their pages once for each language, at `/`, `/fr/` and
+  `/ja/`: `languagePages` of `src/i18n/paths.ts` gives the pages, and
+  `StudioLanguageHead.astro` leads a reader from `/` to theirs.
+- `StudioApps`, `StudioUserMenu`, `StudioFooter` and Astryx's parts bring their own words.
 
 ## Moving between pages
 

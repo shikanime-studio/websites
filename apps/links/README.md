@@ -14,7 +14,7 @@ pnpm test                # Vitest
 pnpm test:e2e            # Playwright
 ```
 
-The links of a person are in `src/pages/<name>/index.astro`.
+The links of a person are in `src/pages/[...language]/<name>/index.astro`.
 
 ## Documentation
 

@@ -7,7 +7,7 @@ sidebar_label: Architecture
 
 ```mermaid
 flowchart LR
-  P["pages/name/index.astro"] --> PROFILE[Profile]
+  P["pages/…language/name/index.astro"] --> PROFILE[Profile]
   PROFILE --> LIST[LinkList]
   P --> LAYOUT[BaseLayout]
   P -->|build| HTML[HTML]

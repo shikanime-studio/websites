@@ -79,6 +79,7 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 | `src/lib/scopes.ts`           | what each permission means, in words                |
 | `src/lib/apps.ts`             | the apps listed on the pages                        |
 | `src/lib/draft.ts`            | a name typed and not saved, for one tab             |
+| `src/i18n/messages.ts`        | the texts in English, French and Japanese           |
 | `src/schema.ts`               | the tables                                          |
 
 ## Traps
