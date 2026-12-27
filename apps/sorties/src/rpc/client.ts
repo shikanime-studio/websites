@@ -1,11 +1,8 @@
+import { rpcProtocol } from "@shikanime-studio/app/rpc-client";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { Effect, Layer } from "effect";
-import {
-  Fetch,
-  layer as FetchHttpClientLayer,
-} from "effect/http/FetchHttpClient";
 import { Service as AtomRpcService } from "effect/reactivity/AtomRpc";
-import { RpcClient, RpcSerialization } from "effect/rpc";
+import { RpcClient } from "effect/rpc";
 import { ApiError, group } from "./contract";
 
 /** On the server nothing goes over the network, so that address leads nowhere. */
@@ -23,11 +20,7 @@ const rpcFetch = createIsomorphicFn()
   })
   .client((): typeof fetch => (input, init) => fetch(input, init));
 
-const protocol = RpcClient.layerProtocolHttp({ url: rpcUrl }).pipe(
-  Layer.provideMerge(FetchHttpClientLayer),
-  Layer.provideMerge(Layer.sync(Fetch, rpcFetch)),
-  Layer.provideMerge(RpcSerialization.layerJson),
-);
+const protocol = rpcProtocol({ url: rpcUrl, fetch: rpcFetch });
 
 export const Client = AtomRpcService()("sorties/Rpc", {
   group,
@@ -57,9 +50,7 @@ export const getPublicProfile = (slug: string) =>
 
 export const getSharedSortie = (token: string) =>
   runRpc(
-    Effect.flatMap(Client, (client) =>
-      client("getSharedSortie", { token }),
-    ),
+    Effect.flatMap(Client, (client) => client("getSharedSortie", { token })),
   );
 
 export const getSession = () =>

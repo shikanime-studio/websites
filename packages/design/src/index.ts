@@ -23,6 +23,7 @@ export {
 export { StudioMark } from "./components/StudioMark";
 export { StudioPageHeader } from "./components/StudioPageHeader";
 export { type StudioTab, StudioTabBar } from "./components/StudioTabBar";
+export { StudioThemeColor } from "./components/StudioThemeColor";
 export {
   StudioUserMenu,
   type StudioUserMenuProps,

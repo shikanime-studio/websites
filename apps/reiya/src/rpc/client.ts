@@ -1,19 +1,11 @@
-import { Layer } from "effect";
-import { layer as FetchHttpClientLayer } from "effect/http/FetchHttpClient";
+import { rpcProtocol } from "@shikanime-studio/app/rpc-client";
 import { swr } from "effect/reactivity/Atom";
 import { Service as AtomRpcService } from "effect/reactivity/AtomRpc";
-
-import { RpcClient, RpcSerialization } from "effect/rpc";
 import { group } from "./contract";
-
-const protocol = RpcClient.layerProtocolHttp({ url: "/rpc" }).pipe(
-  Layer.provideMerge(FetchHttpClientLayer),
-  Layer.provideMerge(RpcSerialization.layerJson),
-);
 
 export const Client = AtomRpcService()("reiya/Rpc", {
   group,
-  protocol,
+  protocol: rpcProtocol(),
 });
 
 /**

@@ -25,11 +25,9 @@
     "react-dom": "catalog:runtime"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "catalog:lint",
+    "@shikanime-studio/config": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
-    "@testing-library/dom": "catalog:test",
     "@testing-library/react": "catalog:test",
-    "@testing-library/user-event": "catalog:test",
     "@types/react": "catalog:types",
     "@types/react-dom": "catalog:types",
     "eslint": "catalog:lint",

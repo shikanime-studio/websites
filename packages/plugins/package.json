@@ -16,7 +16,7 @@
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "catalog:lint",
+    "@shikanime-studio/config": "workspace:*",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
     "typescript": "catalog:types",

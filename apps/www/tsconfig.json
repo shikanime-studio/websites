@@ -1,11 +1,1 @@
-{
-  "compilerOptions": { "types": ["astro/client"] },
-  "exclude": ["dist"],
-  "extends": [
-    "@tsconfig/node-lts/tsconfig.json",
-    "@tsconfig/node-ts/tsconfig.json",
-    "@tsconfig/strictest/tsconfig.json",
-    "astro/tsconfigs/strict"
-  ],
-  "include": [".astro/types.d.ts", "**/*"]
-}
+{ "extends": "@shikanime-studio/config/tsconfig/site.json" }

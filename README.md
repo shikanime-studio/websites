@@ -22,6 +22,8 @@ on it, and how it is built. This file is the map.
 
 | Package                                         | What                                                       |
 | ----------------------------------------------- | ---------------------------------------------------------- |
+| [@shikanime-studio/app](packages/app)           | How an app is wired: sign-in, calls, addresses, page root  |
+| [@shikanime-studio/config](packages/config)     | How every workspace is built, checked and tested           |
 | [@shikanime-studio/design](packages/design)     | Shared design layer for the product apps                   |
 | [@shikanime-studio/fade-mcp](packages/fade-mcp) | Lets an assistant look at the photos open in fade          |
 | [@shikanime-studio/flags](packages/flags)       | Shared feature-flag layer                                  |

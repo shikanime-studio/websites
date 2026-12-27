@@ -1,0 +1,45 @@
+{
+  "name": "@shikanime-studio/app",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./auth": "./src/auth.ts",
+    "./head": "./src/head.ts",
+    "./root": "./src/root.tsx",
+    "./rpc-client": "./src/rpc-client.ts",
+    "./rpc-server": "./src/rpc-server.ts",
+    "./site": "./src/site.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "catalog:",
+    "@effect/atom-react": "catalog:",
+    "@shikanime-studio/design": "workspace:*",
+    "@tanstack/react-router": "catalog:runtime",
+    "@tanstack/react-start": "catalog:runtime",
+    "better-auth": "catalog:runtime",
+    "drizzle-orm": "catalog:runtime",
+    "effect": "catalog:",
+    "react": "catalog:runtime",
+    "react-dom": "catalog:runtime"
+  },
+  "devDependencies": {
+    "@shikanime-studio/config": "workspace:*",
+    "@types/node": "catalog:types",
+    "@types/react": "catalog:types",
+    "@types/react-dom": "catalog:types",
+    "drizzle-kit": "catalog:script",
+    "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
+    "jsdom": "catalog:test",
+    "typescript": "catalog:types",
+    "vite": "catalog:build",
+    "vitest": "catalog:test"
+  }
+}

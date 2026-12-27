@@ -1,16 +1,11 @@
-// Workers builds do not inject Vite variables, so the deployed bundle needs
-// canonical fallbacks. Local development can still override them in `.env`.
-export const SITE =
-  import.meta.env.VITE_SITE ??
-  (import.meta.env.DEV
-    ? "http://localhost:5173"
-    : "https://sorties.shikanime.studio");
+import { siteOf } from "@shikanime-studio/app/site";
 
-export const ACCOUNTS_SITE =
-  import.meta.env.VITE_ACCOUNTS_SITE ??
-  (import.meta.env.DEV
-    ? "http://localhost:3101"
-    : "https://accounts.shikanime.studio");
+export const SITE = siteOf("sorties", import.meta.env.VITE_SITE);
+
+export const ACCOUNTS_SITE = siteOf(
+  "accounts",
+  import.meta.env.VITE_ACCOUNTS_SITE,
+);
 
 export const GOOGLE_CLIENT_ID =
   import.meta.env.VITE_PUBLIC_GOOGLE_CLIENT_ID ??
