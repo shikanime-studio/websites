@@ -19,8 +19,8 @@ const instants = fc
   .map((minutes) => minutes * minute);
 
 describe("wall time", () => {
-  it("comes back from an instant that shows the same time on the clock", () => {
-    fc.assert(
+  it("comes back from an instant that shows the same time on the clock", async () => {
+    await fc.assert(
       fc.property(instants, zones, (instant, zone) => {
         const wall = wallTime(instant, zone);
         const back = instantAt(wall, zone);
@@ -43,8 +43,8 @@ describe("wall time", () => {
 });
 
 describe("dateRange", () => {
-  it("counts days on the calendar, one after the other", () => {
-    fc.assert(
+  it("counts days on the calendar, one after the other", async () => {
+    await fc.assert(
       fc.property(instants, fc.integer({ min: 0, max: 60 }), (from, count) => {
         const start = new Date(from).toISOString().slice(0, 10);
         const days = dateRange(start, count);
@@ -57,8 +57,8 @@ describe("dateRange", () => {
 });
 
 describe("isDate", () => {
-  it("takes every day of a month, and no day after its last", () => {
-    fc.assert(
+  it("takes every day of a month, and no day after its last", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 1990, max: 2090 }),
         fc.integer({ min: 1, max: 12 }),
@@ -74,8 +74,8 @@ describe("isDate", () => {
     );
   });
 
-  it("takes nothing else", () => {
-    fc.assert(
+  it("takes nothing else", async () => {
+    await fc.assert(
       fc.property(fc.string(), (text) => {
         fc.pre(!/^\d{4}-\d{2}-\d{2}$/.test(text));
         expect(isDate(text)).toBe(false);

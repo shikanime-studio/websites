@@ -29,7 +29,9 @@ const google = (
   googleCalendar({ api: "https://google.test", tokenOf }).pipe(
     Layer.provide(
       Layer.succeed(FetchHttpClient.Fetch, ((input, init) =>
-        Promise.resolve(answer(new Request(input as string, init as RequestInit)))) as typeof fetch),
+        Promise.resolve(
+          answer(new Request(input as string, init as RequestInit)),
+        )) as typeof fetch),
     ),
   );
 
@@ -77,7 +79,9 @@ describe("googleCalendar", () => {
       "a calendar it could not read",
       () =>
         Response.json({
-          calendars: { primary: { errors: [{ reason: "notFound" }], busy: [] } },
+          calendars: {
+            primary: { errors: [{ reason: "notFound" }], busy: [] },
+          },
         }),
     ],
     ["nothing", () => Promise.reject(new TypeError("offline"))],
@@ -111,33 +115,56 @@ describe("googleCalendar", () => {
       Effect.runPromise,
     ));
 
-  it("writes the event with its guests, and has Google invite them", async () => {
-    let written: unknown;
-    let url = "";
-    const layer = google(async (request) => {
-      url = request.url;
-      written = await request.json();
-      return Response.json({ id: "event" });
+  it("writes the event as it is, and has Google invite the guests", async () => {
+    const text = fc.string({ unit: "grapheme" });
+    const events = fc.record({
+      time: intervals.filter((times) => times.length > 0),
+      title: text,
+      details: text,
+      location: text,
+      guests: fc.array(fc.emailAddress(), { maxLength: 4 }),
+      link: fc.option(fc.webUrl()),
     });
-    const event = await Effect.runPromise(
-      Effect.gen(function* () {
-        return yield* (yield* Calendar).create(account, {
-          startsAt: span.startsAt,
-          endsAt: span.startsAt + 3_600_000,
-          title: "Picnic",
-          details: "Bring a hat",
-          location: "The river",
-          timeZone: "Europe/Paris",
-          guests: ["ren@example.com"],
+    await fc.assert(
+      fc.asyncProperty(events, async ({ time, link, ...event }) => {
+        const asked: Request[] = [];
+        const layer = google((request) => {
+          asked.push(request);
+          return Response.json({
+            id: "event",
+            ...(link && { htmlLink: link }),
+          });
         });
-      }).pipe(Effect.provide(layer)),
+        const { startsAt, endsAt } = time[0]!;
+        const made = await Effect.runPromise(
+          Effect.gen(function* () {
+            return yield* (yield* Calendar).create(account, {
+              ...event,
+              startsAt,
+              endsAt,
+              timeZone: "Europe/Paris",
+            });
+          }).pipe(Effect.provide(layer)),
+        );
+        expect(made).toEqual({ id: "event", link });
+        expect(asked).toHaveLength(1);
+        expect(asked[0]?.url).toContain("sendUpdates=all");
+        expect(await asked[0]?.json()).toEqual({
+          summary: event.title,
+          description: event.details,
+          location: event.location,
+          start: {
+            dateTime: new Date(startsAt).toISOString(),
+            timeZone: "Europe/Paris",
+          },
+          end: {
+            dateTime: new Date(endsAt).toISOString(),
+            timeZone: "Europe/Paris",
+          },
+          attendees: event.guests.map((email) => ({ email })),
+        });
+      }),
+      { numRuns: 30 },
     );
-    expect(event).toEqual({ id: "event", link: null });
-    expect(url).toContain("sendUpdates=all");
-    expect(written).toMatchObject({
-      summary: "Picnic",
-      start: { dateTime: "2026-06-01T00:00:00.000Z" },
-      attendees: [{ email: "ren@example.com" }],
-    });
   });
 });

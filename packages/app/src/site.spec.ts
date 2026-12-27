@@ -11,8 +11,8 @@ const name = fc.constantFrom(
 );
 
 describe("the address of an app", () => {
-  it("is its own under shikanime.studio once deployed", () => {
-    fc.assert(
+  it("is its own under shikanime.studio once deployed", async () => {
+    await fc.assert(
       fc.property(name, (app) => {
         expect(siteOf(app, undefined, false)).toBe(
           `https://${app}.shikanime.studio`,
@@ -21,8 +21,8 @@ describe("the address of an app", () => {
     );
   });
 
-  it("is on this computer in development", () => {
-    fc.assert(
+  it("is on this computer in development", async () => {
+    await fc.assert(
       fc.property(name, (app) => {
         expect(new URL(siteOf(app, undefined, true)).hostname).toBe(
           "localhost",
@@ -31,8 +31,8 @@ describe("the address of an app", () => {
     );
   });
 
-  it("is the one it is given, wherever it runs", () => {
-    fc.assert(
+  it("is the one it is given, wherever it runs", async () => {
+    await fc.assert(
       fc.property(
         name,
         fc.webUrl(),
@@ -44,8 +44,8 @@ describe("the address of an app", () => {
     );
   });
 
-  it("is an origin, which other addresses are made from", () => {
-    fc.assert(
+  it("is an origin, which other addresses are made from", async () => {
+    await fc.assert(
       fc.property(name, fc.boolean(), (app, isDevelopment) => {
         const site = siteOf(app, undefined, isDevelopment);
         expect(new URL(site).origin).toBe(site);

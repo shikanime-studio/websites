@@ -109,9 +109,9 @@ describe("signing in behind the page", () => {
 });
 
 describe("the way back after signing in", () => {
-  it("never leads to another site", () => {
+  it("never leads to another site", async () => {
     const parts = fc.constantFrom("/", "\\", "a", ".", ":", "%2f", "@", "?");
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(parts), (path) => {
         const site = "https://reiya.shikanime.studio";
         const back = returnPath(path.join(""));
@@ -120,9 +120,9 @@ describe("the way back after signing in", () => {
     );
   });
 
-  it("is the page they were on", () => {
+  it("is the page they were on", async () => {
     const step = fc.stringMatching(/^[\w-]{1,8}$/);
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(step), (steps) => {
         const path = `/${steps.join("/")}`;
         expect(returnPath(path)).toBe(path);

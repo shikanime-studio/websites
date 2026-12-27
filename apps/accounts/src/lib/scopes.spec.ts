@@ -13,8 +13,8 @@ describe("the words for a scope", () => {
     expect(catalogs.en["scope.openid"]).toBe("Confirm your identity");
   });
 
-  it("are none for any other", () => {
-    fc.assert(
+  it("are none for any other", async () => {
+    await fc.assert(
       fc.property(fc.string(), (scope) => {
         fc.pre(!known.includes(scope));
         expect(scopeWords(scope)).toBeUndefined();

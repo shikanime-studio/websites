@@ -18,8 +18,10 @@ function identity() {
  * Creates the test identity once, then reuses it on later runs. The calls run
  * from the page so they carry the Origin header and real session cookies.
  */
-export async function signIn(page: Page): Promise<{ email: string }> {
-  const who = identity();
+export async function signIn(
+  page: Page,
+  who = identity(),
+): Promise<ReturnType<typeof identity>> {
   await page.goto("/login");
   const result = await page.evaluate(async ({ email, password, name }) => {
     const post = (path: string, body: unknown) =>
@@ -40,5 +42,5 @@ export async function signIn(page: Page): Promise<{ email: string }> {
     return { status: signIn.status, body: await signIn.text() };
   }, who);
   expect(result.status, result.body).toBe(200);
-  return { email: who.email };
+  return who;
 }

@@ -26,14 +26,23 @@ export async function signIn(
   if (!made.ok()) expect((await send("sign-in", {})).status()).toBe(200);
 }
 
-/** As the Accounts Center does for an address that it has checked. */
-export function checkAddress(email: string) {
+function change(statement: string) {
   execFileSync(
     "pnpm",
     [
       ...["exec", "wrangler", "d1", "execute", "transfert", "--local"],
-      ...["--command", `update user set email_verified = 1 where email = '${email}'`],
+      ...["--command", statement],
     ],
     { stdio: "pipe" },
   );
+}
+
+/** As the Accounts Center does for an address that it has checked. */
+export function checkAddress(email: string) {
+  change(`update user set email_verified = 1 where email = '${email}'`);
+}
+
+/** As if the link had been sent more than a week ago. */
+export function expireTransfer(id: string) {
+  change(`update transfer set expires_at = 1 where id like '${id}/%'`);
 }

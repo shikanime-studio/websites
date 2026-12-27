@@ -10,8 +10,8 @@ const other = fc
   .map(([key, value]) => `${key}=${value}`);
 
 describe("the cookie with the language", () => {
-  it("is read back among any others", () => {
-    fc.assert(
+  it("is read back among any others", async () => {
+    await fc.assert(
       fc.property(
         fc.array(other),
         language,
@@ -44,9 +44,9 @@ describe("the cookie with the language", () => {
 
   it("stays on the address it was made on anywhere else", () => {
     for (const hostname of ["localhost", "notshikanime.studio", "a.dev"]) {
-      expect(languageCookie("fr", { hostname, protocol: "https:" })).not.toMatch(
-        /Domain/,
-      );
+      expect(
+        languageCookie("fr", { hostname, protocol: "https:" }),
+      ).not.toMatch(/Domain/);
     }
   });
 });
