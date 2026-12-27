@@ -1,4 +1,3 @@
-import type { SortieKind } from "../../lib/sortie/sortie";
 import { Button } from "@astryxdesign/core/Button";
 import { useLocale } from "@astryxdesign/core/i18n";
 import {
@@ -10,6 +9,7 @@ import { useNewSortie } from "../../hooks/useNewSortie";
 import { useWords } from "../../i18n/messages";
 import { formatDay } from "../../lib/format";
 import { dateRange } from "../../lib/planner/zone";
+import { isSortieKind } from "../../lib/sortie/sortie";
 
 /** What it is, and the link: all it takes to begin. */
 export function QuickSortie() {
@@ -31,7 +31,7 @@ export function QuickSortie() {
           label={t("form.kind")}
           layout="fill"
           onChange={(value) => {
-            change({ kind: value as SortieKind });
+            if (isSortieKind(value)) change({ kind: value });
           }}
           value={draft.kind}
         >

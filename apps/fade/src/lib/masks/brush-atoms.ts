@@ -1,6 +1,7 @@
 import type { Point } from "../photos/zoom";
 import type { Brush, BrushMask } from "./brush";
 import { framingOf } from "@shikanime-studio/images";
+import { Match } from "effect";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import {
   editActionAtom,
@@ -60,14 +61,12 @@ export const paintActionAtom = writable(
       photo,
     );
     const placeOf = (at: Point) => photoPlaceOf(framing, at);
-    const next = {
-      start: ({ at, erase }: Extract<PaintAction, { _tag: "start" }>) =>
+    const painted = Match.valueTags(action, {
+      start: ({ at, erase }) =>
         startStroke(mask, { ...ctx.get(brushAtom), erase }, placeOf(at)),
-      move: ({ to }: Extract<PaintAction, { _tag: "move" }>) =>
-        continueStroke(mask, to.map(placeOf), photo),
+      move: ({ to }) => continueStroke(mask, to.map(placeOf), photo),
       undo: () => ({ ...mask, strokes: mask.strokes.slice(0, -1) }),
-    };
-    const painted = next[action._tag](action as never);
+    });
     if (painted === mask) return;
     ctx.set(editActionAtom, {
       _tag: "patchLayer",

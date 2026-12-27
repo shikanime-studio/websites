@@ -274,21 +274,19 @@ export const isMoved = (before: Graph, after: Graph): boolean =>
 export const MostNamed = 2;
 
 type Kind = Change["kind"];
+/** The change of a kind. Types follow it from its kind to its name. */
+type ChangeOf<K extends Kind> = {
+  readonly [P in K]: { readonly kind: P } & Change;
+}[K];
 type ChangeNames<A extends unknown[]> = {
-  readonly [K in Kind]: (
-    change: Extract<Change, { readonly kind: K }>,
-    ...more: A
-  ) => string;
+  readonly [K in Kind]: (change: ChangeOf<K>, ...more: A) => string;
 };
 
 /** Says a change in words, given how to say each kind of change. */
 export const nameWith =
   <A extends unknown[]>(names: ChangeNames<A>) =>
-  (change: Change, ...more: A): string => {
-    // Found by the kind of this very change, which types cannot follow.
-    const name = names[change.kind] as (change: Change, ...more: A) => string;
-    return name(change, ...more);
-  };
+  <K extends Kind>(change: ChangeOf<K>, ...more: A): string =>
+    names[change.kind](change, ...more);
 
 const titleAndName = (change: { kind: Kind; name: string }) =>
   `${title(change.kind)} ${change.name}`;

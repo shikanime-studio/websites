@@ -4,7 +4,8 @@ import type {
   ModuleSettings,
   Size,
 } from "@shikanime-studio/images";
-import { crop, paramValues, SmallestCrop } from "@shikanime-studio/images";
+import { cropValues, SmallestCrop } from "@shikanime-studio/images";
+import { Equal, Schema } from "effect";
 
 /**
  * The crop as something to pull at. Sides are how much is cut off, as fractions
@@ -12,16 +13,14 @@ import { crop, paramValues, SmallestCrop } from "@shikanime-studio/images";
  */
 
 export const cropOf = (modules: ModuleSettings): CropParams =>
-  paramValues(crop, modules) as CropParams;
+  cropValues(modules);
 
 export type Sides = Pick<CropParams, "left" | "top" | "right" | "bottom">;
 
 export const uncropped: CropParams = cropOf({});
 
 export const isCropped = (values: CropParams): boolean =>
-  Object.entries(uncropped).some(
-    ([key, value]) => values[key as keyof CropParams] !== value,
-  );
+  !Equal.equals(values, uncropped);
 
 /** What to draw while cropping: the photo turned, with all of its sides. */
 export const withoutCut = (graph: Graph): Graph =>
@@ -69,6 +68,7 @@ export const Aspects = [
   ...["1:1", "5:4", "4:5", "4:3", "3:4", "3:2", "2:3", "16:9", "9:16"],
 ] as const;
 export type Aspect = (typeof Aspects)[number];
+export const isAspect = Schema.is(Schema.Literals(Aspects));
 
 /**
  * How many times wider than tall the rest is to be, counted in fractions of a
@@ -77,7 +77,7 @@ export type Aspect = (typeof Aspects)[number];
 export function ratioOf(aspect: Aspect, frame: Size): number | null {
   if (aspect === "Free") return null;
   if (aspect === "Original") return 1;
-  const [width, height] = aspect.split(":").map(Number) as [number, number];
+  const [width = 1, height = 1] = aspect.split(":").map(Number);
   return ((width / height) * frame.height) / frame.width;
 }
 

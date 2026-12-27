@@ -9,11 +9,12 @@ import { Denied, NotFound, Vfs } from "@shikanime-studio/vfs";
 import { Effect, Result, Stream } from "effect";
 import {
   folderPlace,
+  isHandle,
   isInDrive,
   openBrowserPlace,
   openDrivePlace,
 } from "./place";
-import { isHandle, keptOf, projectKey } from "./projects";
+import { keptOf, projectKey } from "./projects";
 
 /** The photos of a project as one place, so that nothing else has to know. */
 

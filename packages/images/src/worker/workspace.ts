@@ -63,13 +63,12 @@ const MetaSchema = Schema.Struct({
 type Meta = typeof MetaSchema.Type;
 const MetaJson = Schema.fromJsonString(MetaSchema);
 
-/** The parts of the API the DOM library leaves to the worker one. */
-type OpfsFile = FileSystemFileHandle & {
-  createSyncAccessHandle: () => Promise<ByteStore>;
-};
-type OpfsDirectory = FileSystemDirectoryHandle & {
-  keys: () => AsyncIterable<string>;
-};
+/** What the DOM library leaves to the worker one: only workers have it. */
+interface OpfsFile extends FileSystemFileHandle {
+  readonly createSyncAccessHandle: () => Promise<ByteStore>;
+}
+const isOpfsFile = (handle: FileSystemFileHandle): handle is OpfsFile =>
+  "createSyncAccessHandle" in handle;
 
 interface Session {
   readonly id: string;
@@ -222,7 +221,7 @@ export class Workspace extends Context.Service<
       ) {
         const names = yield* storage(async () => {
           const all: string[] = [];
-          for await (const name of (root as OpfsDirectory).keys()) {
+          for await (const name of root.keys()) {
             all.push(name);
           }
           return all;
@@ -253,7 +252,8 @@ export class Workspace extends Context.Service<
             const handle = await directory.getFileHandle(name, {
               create: true,
             });
-            return (handle as OpfsFile).createSyncAccessHandle();
+            if (!isOpfsFile(handle)) throw new Error("Not in a worker");
+            return handle.createSyncAccessHandle();
           }),
           (store) => Effect.sync(() => store.close()),
         );

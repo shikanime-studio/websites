@@ -293,9 +293,14 @@ interface Rule<C> {
 }
 
 type Tag = EditCommand["_tag"];
-type Rules = {
-  readonly [T in Tag]: Rule<Extract<EditCommand, { readonly _tag: T }>>;
-};
+/** The command with a tag. Types follow it from its tag to its rule. */
+type CommandOf<T extends Tag> = {
+  readonly [K in T]: { readonly _tag: K } & Extract<
+    EditCommand,
+    { readonly _tag: K }
+  >;
+}[T];
+type Rules = { readonly [T in Tag]: Rule<CommandOf<T>> };
 
 const splitsIn = (draft: Graph) => stepsIn(draft).filter(isSplit);
 
@@ -443,13 +448,12 @@ const rules: Rules = {
 };
 
 /** The edits after a command, or why it was refused. */
-export function run(
+export function run<T extends Tag>(
   edits: PhotoEdits,
-  command: EditCommand,
+  command: CommandOf<T>,
   stamp: Stamp,
 ): Result.Result<PhotoEdits, Refusal> {
-  // Found by the tag of this very command, which types cannot follow.
-  const rule = rules[command._tag] as Rule<EditCommand>;
+  const rule: Rule<CommandOf<T>> = rules[command._tag];
   const refusal = rule.refuse(edits, command);
   return refusal
     ? Result.fail(refusal)

@@ -21,7 +21,7 @@ function initMixpanel(
     mixpanel.init(token, config ?? {});
     return mixpanel;
   }
-  return mixpanel.init(token, config ?? {}, name) as Mixpanel;
+  return mixpanel.init(token, config ?? {}, name);
 }
 
 export function MixpanelProvider({

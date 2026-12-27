@@ -1,25 +1,22 @@
-import type { ParamSpec } from "../plugin";
+import { String } from "effect";
 import { d, std } from "typegpu";
 import { tintOf } from "../color-math";
-import { defineColorPlugin } from "../plugin";
+import { defineColorPlugin, paramTable } from "../plugin";
 
 /** What each wheel moves, from what Resolve and film labs call it. */
 export const Wheels = ["lift", "gamma", "gain", "offset"] as const;
-type Wheel = (typeof Wheels)[number];
 
-const titleOf = (wheel: Wheel) => wheel[0]!.toUpperCase() + wheel.slice(1);
-
-const params = Object.fromEntries(
+const params = paramTable(
   Wheels.flatMap((wheel) => {
-    const group = titleOf(wheel);
+    const group = String.capitalize(wheel);
     const share = { group, default: 0, max: 1, step: 0.01 };
     return [
       [`${wheel}Hue`, { label: `${group} hue`, min: 0, ...share }],
       [`${wheel}Amount`, { label: `${group} amount`, min: 0, ...share }],
       [`${wheel}Level`, { label: `${group} brightness`, min: -1, ...share }],
-    ];
+    ] as const;
   }),
-) as Record<`${Wheel}${"Hue" | "Amount" | "Level"}`, ParamSpec>;
+);
 
 /** How far a wheel moves each channel: a hue one way, a level all alike. */
 const pull = (hue: number, amount: number, level: number): d.v3f => {
@@ -42,7 +39,7 @@ export const wheels = defineColorPlugin({
   hint: "Lift moves the blacks, gain the whites, gamma what is between them, and offset everything.",
   workspace: "color",
   controls: Wheels.map((wheel) => ({
-    ...{ kind: "wheel", label: titleOf(wheel), group: titleOf(wheel) },
+    ...{ kind: "wheel", label: String.capitalize(wheel), group: String.capitalize(wheel) },
     ...{ hue: `${wheel}Hue`, amount: `${wheel}Amount` },
     level: `${wheel}Level`,
   })),

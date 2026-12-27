@@ -10,7 +10,8 @@ export async function generated<T>(
   what: string,
   arbitrary: Arbitrary<T>,
 ): Promise<T> {
-  const [value] = (await sample(arbitrary, { numRuns: 1 })) as [T];
+  const [value] = await sample(arbitrary, { numRuns: 1 });
+  if (value === undefined) throw new Error(`Nothing was drawn for "${what}"`);
   await test.info().attach(what, {
     body: JSON.stringify(value),
     contentType: "text/plain",

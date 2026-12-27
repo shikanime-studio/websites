@@ -1,5 +1,5 @@
 import type { Project } from "./projects";
-import { Effect, Option } from "effect";
+import { Effect, Option, Schema } from "effect";
 import { makeDatabase } from "../database";
 import { projectFrom } from "./projects";
 
@@ -13,6 +13,7 @@ const isKept = typeof indexedDB !== "undefined";
 export const listProjects = Effect.gen(function* () {
   if (!isKept) return [];
   const records = yield* ask("projects", "readonly", (store) => store.getAll());
+  if (!Array.isArray(records)) return [];
   const projects = records.flatMap((record) =>
     Option.toArray(projectFrom(record)),
   );
@@ -45,13 +46,18 @@ export const changeProject = (
   );
 
 /** The pictures on the card of a project, and which photos they are of. */
-export interface Cover {
-  readonly photos: readonly string[];
-  readonly pictures: readonly Blob[];
-}
+const CoverSchema = Schema.Struct({
+  photos: Schema.Array(Schema.String),
+  pictures: Schema.Array(Schema.instanceOf(Blob)),
+});
+export type Cover = typeof CoverSchema.Type;
+const isCover = Schema.is(CoverSchema);
 
 export const loadCover = (id: string) =>
-  ask<Cover | undefined>("covers", "readonly", (store) => store.get(id));
+  Effect.map(
+    ask("covers", "readonly", (store) => store.get(id)),
+    (cover) => (isCover(cover) ? cover : undefined),
+  );
 
 export const saveCover = (id: string, cover: Cover) =>
   ask("covers", "readwrite", (store) => store.put(cover, id));

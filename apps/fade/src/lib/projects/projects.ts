@@ -1,11 +1,11 @@
 import type { ExportOptions } from "@shikanime-studio/images";
-import type { DriveFolder, SourceKept } from "./place";
+import type { SourceKept } from "./place";
 import { ExportOptionsSchema } from "@shikanime-studio/images";
 import { freeName } from "@shikanime-studio/vfs";
 import { Option, Schema } from "effect";
 
 import { baseName } from "../photos/fs";
-import { isInDrive } from "./place";
+import { isDriveFolder, isHandle, isInDrive } from "./place";
 
 /**
  * A project as data: which photos it has, wherever they are, and where the user
@@ -15,10 +15,6 @@ import { isInDrive } from "./place";
  * store of all edits, under keys of its own, so that a photo can look another
  * way in each project.
  */
-
-export const isHandle = (kept: unknown): kept is FileSystemDirectoryHandle =>
-  typeof FileSystemDirectoryHandle !== "undefined" &&
-  kept instanceof FileSystemDirectoryHandle;
 
 /**
  * Where photos come from: a kind of place, and what finds it again. Both are
@@ -84,9 +80,8 @@ export function sourceOf(id: string, name: string, kept: SourceKept): Source {
 /** The place that a source is, or nothing for a kind that is not known here. */
 export function keptOf({ kind, data }: Source): SourceKept | null {
   if (kind === "browser") return "browser";
-  if (typeof data !== "object" || data === null) return null;
   if (kind === "folder" && isHandle(data)) return data;
-  return kind === "drive" && "drive" in data ? (data as DriveFolder) : null;
+  return kind === "drive" && isDriveFolder(data) ? data : null;
 }
 
 const isProjectRecord = Schema.is(ProjectSchema);

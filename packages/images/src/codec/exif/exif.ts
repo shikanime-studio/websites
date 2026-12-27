@@ -30,19 +30,13 @@ export const DateTimeOriginalTagId = 0x9003;
 export const FocalLengthTagId = 0x920a;
 export const LensModelTagId = 0xa434;
 
-export type ExifTagEntry =
-  | { tagId: typeof MakeTagId; value: string }
-  | { tagId: typeof ModelTagId; value: string }
-  | { tagId: typeof ExifOffsetTagId; value: number }
-  | { tagId: typeof ExposureTimeTagId; value: number }
-  | { tagId: typeof FNumberTagId; value: number }
-  | { tagId: typeof ISOTagId; value: number }
-  | { tagId: typeof DateTimeOriginalTagId; value: string }
-  | { tagId: typeof FocalLengthTagId; value: number }
-  | { tagId: typeof LensModelTagId; value: string }
-  | { tagId: number; value: unknown };
+/** A damaged file can have any value for a tag: see `cameraOf`. */
+export interface ExifTagEntry {
+  readonly tagId: number;
+  readonly value: unknown;
+}
 
-export function sizeOf(type: ExifType): number {
+export function sizeOf(type: number): number {
   switch (type) {
     case ByteExifType:
     case AsciiExifType:
@@ -60,7 +54,7 @@ export function sizeOf(type: ExifType): number {
   }
 }
 
-export function isContainer(type: ExifType) {
+export function isContainer(type: number) {
   return type === AsciiExifType || type === ByteExifType;
 }
 
@@ -97,12 +91,12 @@ export class ExifDataView<T extends ArrayBufferLike> extends DataView<T> {
   getTagHeader(offset: number, littleEndian?: boolean) {
     return {
       tagId: this.getUint16(offset, littleEndian),
-      type: this.getUint16(offset + 2, littleEndian) as ExifType,
+      type: this.getUint16(offset + 2, littleEndian),
       count: this.getUint32(offset + 4, littleEndian),
     };
   }
 
-  getValue(offset: number, type: ExifType, littleEndian?: boolean) {
+  getValue(offset: number, type: number, littleEndian?: boolean) {
     switch (type) {
       case ShortExifType:
         return this.getUint16(offset, littleEndian);
@@ -117,7 +111,7 @@ export class ExifDataView<T extends ArrayBufferLike> extends DataView<T> {
     }
   }
 
-  getContainer(offset: number, type: ExifType, count: number) {
+  getContainer(offset: number, type: number, count: number) {
     switch (type) {
       case AsciiExifType:
         return this.getAscii(offset, count);

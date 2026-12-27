@@ -1,5 +1,3 @@
-import type { ExifTagEntry } from "../codec/exif/exif";
-import type { Histogram, Scopes } from "../engine";
 import { Schema, SchemaGetter } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { Transferable } from "effect/workers";
@@ -51,9 +49,21 @@ const FileHandle = cloned(
   isObjectWith<FileSystemFileHandle>("createWritable", "getFile"),
 );
 const Bitmap = cloned(isObjectWith<ImageBitmap>("width", "height", "close"));
-const Tags = cloned((value): value is ExifTagEntry[] => Array.isArray(value));
-const Levels = cloned(isObjectWith<Histogram>("r", "g", "b"));
-const Cells = cloned(isObjectWith<Scopes>("waveform", "vectorscope"));
+const Tags = cloned(
+  Schema.is(
+    Schema.Array(
+      Schema.Struct({ tagId: Schema.Finite, value: Schema.Unknown }),
+    ),
+  ),
+);
+const Bars = Schema.Array(Schema.Finite);
+const Levels = cloned(
+  Schema.is(Schema.Struct({ r: Bars, g: Bars, b: Bars })),
+);
+const CellsOf = Schema.NullOr(Schema.Uint8Array);
+const Cells = cloned(
+  Schema.is(Schema.Struct({ waveform: CellsOf, vectorscope: CellsOf })),
+);
 
 const photo = {
   file: FileSchema,

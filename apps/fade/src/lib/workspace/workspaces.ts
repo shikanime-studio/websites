@@ -1,4 +1,5 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
+import { Schema } from "effect";
 
 /**
  * One kind of work each, in the order of work. A phone shows them one at a
@@ -25,8 +26,7 @@ export const EditGroups = [
 ] as const satisfies readonly Workspace[];
 export type EditGroup = (typeof EditGroups)[number];
 
-export const isEditGroup = (workspace: Workspace): workspace is EditGroup =>
-  (EditGroups as readonly Workspace[]).includes(workspace);
+export const isEditGroup = Schema.is(Schema.Literals(EditGroups));
 
 export const placeOf = (workspace: Workspace | undefined): Place =>
   workspace === "library" ? "library" : "edit";

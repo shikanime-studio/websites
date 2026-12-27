@@ -1,7 +1,28 @@
 import { Effect, Stream } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { inParts } from "./parts";
+import { inParts, ownBytes } from "./parts";
+
+describe("ownBytes", () => {
+  it("keeps the bytes, and copies them only from shared memory", async () => {
+    await fc.assert(
+      fc.property(
+        fc.uint8Array(),
+        fc.nat(8),
+        fc.boolean(),
+        (bytes, offset, isShared) => {
+          const Memory = isShared ? SharedArrayBuffer : ArrayBuffer;
+          const memory = new Memory(offset + bytes.length);
+          const chunk = new Uint8Array(memory, offset);
+          chunk.set(bytes);
+          const own = ownBytes(chunk);
+          expect([...own]).toEqual([...bytes]);
+          expect(own.buffer === chunk.buffer).toBe(!isShared);
+        },
+      ),
+    );
+  });
+});
 
 describe("inParts", () => {
   it("keeps the bytes, in parts that are full but for the last", async () => {

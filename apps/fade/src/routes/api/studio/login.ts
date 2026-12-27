@@ -1,29 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Base64Url } from "effect/encoding";
 import { ACCOUNTS_SITE, CALLBACK_PATH, SITE } from "../../../lib/config";
-
-/** One-time PKCE + state, kept in a short-lived httpOnly cookie. */
-const FLOW_COOKIE = "fade_studio_flow";
+import { FLOW_COOKIE, writeFlow } from "../../../lib/studio-flow";
 
 const randomToken = (bytes: number) =>
   Array.from(crypto.getRandomValues(new Uint8Array(bytes)), (byte) =>
     byte.toString(16).padStart(2, "0"),
   ).join("");
 
-function base64url(bytes: Uint8Array): string {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary)
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replaceAll("=", "");
-}
-
 async function challenge(verifier: string): Promise<string> {
   const digest = await crypto.subtle.digest(
     "SHA-256",
     new TextEncoder().encode(verifier),
   );
-  return base64url(new Uint8Array(digest));
+  return Base64Url.encode(new Uint8Array(digest));
 }
 
 export const Route = createFileRoute("/api/studio/login")({
@@ -44,10 +34,7 @@ export const Route = createFileRoute("/api/studio/login")({
         url.searchParams.set("code_challenge", await challenge(verifier));
         url.searchParams.set("code_challenge_method", "S256");
 
-        const flow = btoa(JSON.stringify({ state, verifier, isQuiet }))
-          .replaceAll("+", "-")
-          .replaceAll("/", "_")
-          .replaceAll("=", "");
+        const flow = writeFlow({ state, verifier, isQuiet });
 
         return new Response(null, {
           status: 302,

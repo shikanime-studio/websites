@@ -1,7 +1,6 @@
-import type { ParamSpec } from "../plugin";
 import { d, std } from "typegpu";
 import { hueOf, luma, rotateHue } from "../color-math";
-import { defineColorPlugin } from "../plugin";
+import { defineColorPlugin, paramTable } from "../plugin";
 
 const Ranges = [
   "red",
@@ -17,7 +16,7 @@ const Ranges = [
 const Centers = [0, 1 / 12, 1 / 6, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 5 / 6] as const;
 const Properties = ["Hue", "Saturation", "Brightness"] as const;
 
-const params = Object.fromEntries(
+const params = paramTable(
   Properties.flatMap((property) =>
     Ranges.map((range) => [
       `${range}${property}`,
@@ -26,12 +25,9 @@ const params = Object.fromEntries(
         group: property,
         ...{ default: 0, min: -1, max: 1, step: 0.01 },
       },
-    ]),
+    ] as const),
   ),
-) as Record<
-  `${(typeof Ranges)[number]}${(typeof Properties)[number]}`,
-  ParamSpec
->;
+);
 
 /** 1 at `center`, down to 0 at the ranges next to it. */
 const near = (

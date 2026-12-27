@@ -64,6 +64,16 @@ const common: TypedFlatConfigItem[] = [
       "unicorn/throw-new-error": "off",
     },
   },
+  {
+    // A cast says what something is without looking. What comes in is read
+    // with a schema, and the rest is for the compiler to work out. Tests may
+    // still pass off a stand-in as the real thing.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["**/*.spec.ts", "**/*-fixture.ts"],
+    rules: {
+      "ts/consistent-type-assertions": ["error", { assertionStyle: "never" }],
+    },
+  },
   ...named,
   {
     // It gives a promise: what fails later is not put down to its test.

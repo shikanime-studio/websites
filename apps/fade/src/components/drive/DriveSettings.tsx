@@ -2,7 +2,7 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Link } from "@astryxdesign/core/Link";
 import { useAtom, useAtomMount, useAtomSet, useAtomValue } from "@effect/atom-react";
-import { Cause } from "effect";
+import { Cause, Predicate } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
 import {
@@ -80,8 +80,7 @@ function ChooseDrive() {
 
 function ConnectFailed({ cause }: { cause: Cause.Cause<unknown> }) {
   const t = useWords();
-  const { _tag } = Cause.squash(cause) as { readonly _tag?: string };
-  if (_tag === "GoogleRefused") {
+  if (Predicate.isTagged(Cause.squash(cause), "GoogleRefused")) {
     return (
       <Banner
         status="warning"

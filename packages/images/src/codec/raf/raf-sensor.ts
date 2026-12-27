@@ -242,7 +242,7 @@ function readLayout(header: DataView, at: number | undefined) {
 }
 
 function readPixels(
-  cfa: DataView,
+  cfa: DataView<ArrayBuffer>,
   block: SensorBlock,
 ): Result.Result<Uint16Array<ArrayBuffer>, SensorProblem> {
   const { width, height, bits, offset, length } = block;
@@ -254,7 +254,7 @@ function readPixels(
   if (offset + byteLength > cfa.byteLength) return Result.fail("malformed");
 
   const start = cfa.byteOffset + offset;
-  const buffer = cfa.buffer as ArrayBuffer;
+  const { buffer } = cfa;
   if (isPacked) {
     const packed = new DataView(buffer, start, byteLength);
     return Result.succeed(
@@ -303,7 +303,7 @@ export function readSensor(
 function sensorOf(
   view: DataView,
   header: DataView,
-  cfa: DataView,
+  cfa: DataView<ArrayBuffer>,
 ): Result.Result<SensorImage, SensorProblem> {
   const block = isTiff(cfa) ? readTiffBlock(cfa) : readBareBlock(cfa, header);
   if (!block) return Result.fail("malformed");

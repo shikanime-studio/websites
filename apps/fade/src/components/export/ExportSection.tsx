@@ -8,8 +8,8 @@ import {
 import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomValue } from "@effect/atom-react";
-import { fitSize } from "@shikanime-studio/images";
-import { Cause } from "effect";
+import { ExportFormatSchema, fitSize } from "@shikanime-studio/images";
+import { Cause, Predicate, Schema } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useId } from "react";
 import { useWords } from "../../i18n/messages";
@@ -26,6 +26,7 @@ import { ConnectGoogle } from "../drive/ConnectGoogle";
 import { Slider } from "../Slider";
 import { OffNotice } from "../workspace/OffNotice";
 
+const isFormat = Schema.is(ExportFormatSchema);
 const Formats: Readonly<Record<ExportFormat, string>> = {
   "image/jpeg": "JPEG",
   "image/webp": "WebP",
@@ -55,9 +56,9 @@ export function ExportSection() {
       <SegmentedControl
         label={t("export.format")}
         value={type}
-        onChange={(value) =>
-          setOptions({ ...options, type: value as ExportFormat })
-        }
+        onChange={(value) => {
+          if (isFormat(value)) setOptions({ ...options, type: value });
+        }}
       >
         {Object.entries(Formats).map(([value, label]) => (
           <SegmentedControlItem key={value} value={value} label={label} />
@@ -131,18 +132,18 @@ export function ExportSection() {
 }
 
 /** What went wrong, by what to tell someone. */
-const Failures: Readonly<Record<string, MessageKey>> = {
-  OutOfGpuMemory: "export.OutOfGpuMemory",
-  ExportFailed: "export.ExportFailed",
-  Full: "sync.Full",
-  Unavailable: "drive.noAnswer",
-};
+const Failures = [
+  ["OutOfGpuMemory", "export.OutOfGpuMemory"],
+  ["ExportFailed", "export.ExportFailed"],
+  ["Full", "sync.Full"],
+  ["Unavailable", "drive.noAnswer"],
+] as const;
 
-const tagOf = (cause: Cause.Cause<unknown>) =>
-  (Cause.squash(cause) as { readonly _tag?: string })._tag ?? "";
-
-const failureOf = (cause: Cause.Cause<unknown>): MessageKey =>
-  Failures[tagOf(cause)] ?? "export.failed";
+function failureOf(cause: Cause.Cause<unknown>): MessageKey {
+  const error = Cause.squash(cause);
+  const known = Failures.find(([tag]) => Predicate.isTagged(error, tag));
+  return known?.[1] ?? "export.failed";
+}
 
 function ExportStatus() {
   const t = useWords();
@@ -173,7 +174,7 @@ function DriveStatus() {
         </Text>
       ),
     onFailure: ({ cause }) =>
-      tagOf(cause) === "Denied" ? (
+      Predicate.isTagged(Cause.squash(cause), "Denied") ? (
         <>
           <Text>{t(`drive.signedOut.${kind}`)}</Text>
           {kind === "google" && <ConnectGoogle />}

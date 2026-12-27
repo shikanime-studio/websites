@@ -6,15 +6,7 @@ import {
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSuspense, useAtomValue } from "@effect/atom-react";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
-import {
-  ExposureTimeTagId,
-  FNumberTagId,
-  FocalLengthTagId,
-  ISOTagId,
-  LensModelTagId,
-  MakeTagId,
-  ModelTagId,
-} from "@shikanime-studio/images";
+import { cameraOf } from "@shikanime-studio/images";
 import { FileIcon, formatBytes, mediaTypeOf } from "@shikanime-studio/preview";
 import { use } from "react";
 import { useWords } from "../../i18n/messages";
@@ -79,15 +71,8 @@ export function CameraSection({ fileItem }: { fileItem: FileItem }) {
     ) : null;
   }
 
-  const tags = Object.fromEntries(exifData.map((e) => [e.tagId, e.value]));
-
-  const make = tags[MakeTagId] as string | undefined;
-  const model = tags[ModelTagId] as string | undefined;
-  const lensModel = tags[LensModelTagId] as string | undefined;
-  const fNumber = tags[FNumberTagId] as number | undefined;
-  const exposureTime = tags[ExposureTimeTagId] as number | undefined;
-  const iso = tags[ISOTagId] as number | undefined;
-  const focalLength = tags[FocalLengthTagId] as number | undefined;
+  const { make, model, lens, iso, aperture, exposureSeconds, focalLengthMm } =
+    cameraOf(exifData);
 
   return (
     <CollapsibleSection
@@ -104,27 +89,27 @@ export function CameraSection({ fileItem }: { fileItem: FileItem }) {
           </MetadataListItem>
         )}
 
-        {lensModel && (
+        {lens && (
           <MetadataListItem label={t("info.lens")}>
-            <span className="text-sm font-medium">{lensModel}</span>
+            <span className="text-sm font-medium">{lens}</span>
           </MetadataListItem>
         )}
 
         <div className="grid grid-cols-2 gap-4">
-          {fNumber && (
+          {aperture && (
             <MetadataListItem label={t("info.aperture")}>
               <span className="text-sm font-medium">
-                f/{numbers.format(fNumber)}
+                f/{numbers.format(aperture)}
               </span>
             </MetadataListItem>
           )}
 
-          {exposureTime && (
+          {exposureSeconds && (
             <MetadataListItem label={t("info.shutter")}>
               <span className="text-sm font-medium">
-                {exposureTime >= 1
-                  ? numbers.format(exposureTime)
-                  : `1/${Math.round(1 / exposureTime).toString()}`}
+                {exposureSeconds >= 1
+                  ? numbers.format(exposureSeconds)
+                  : `1/${Math.round(1 / exposureSeconds).toString()}`}
                 s
               </span>
             </MetadataListItem>
@@ -136,9 +121,9 @@ export function CameraSection({ fileItem }: { fileItem: FileItem }) {
             </MetadataListItem>
           )}
 
-          {focalLength && (
+          {focalLengthMm && (
             <MetadataListItem label={t("info.focal")}>
-              <span className="text-sm font-medium">{`${numbers.format(focalLength)}mm`}</span>
+              <span className="text-sm font-medium">{`${numbers.format(focalLengthMm)}mm`}</span>
             </MetadataListItem>
           )}
         </div>
