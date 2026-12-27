@@ -55,7 +55,7 @@ flowchart LR
 
 | Package             | Gives                                                         | Used by                           |
 | ------------------- | ------------------------------------------------------------- | --------------------------------- |
-| `packages/design`   | colors, header, footer, the list of apps, links between pages | every app; Links and Docs in part |
+| `packages/design`   | colors, header, the list of apps,         links between pages | every app; Links and Docs in part |
 | `packages/app`      | sign-in, calls to the server, addresses, the root of the page | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/config`   | how a workspace is built, linted and tested                   | every app but Hikari              |
 | `packages/images`   | reads, edits and draws photos                                 | Fade                              |
@@ -70,8 +70,8 @@ The apps with a server are put together the same way, with TanStack Start:
 - **Reading and writing** goes through Effect: a contract with schemas, handlers
   on the server, atoms in the page.
 - **The look** comes from `packages/design`, on Astryx components.
-- **The list of apps** in the header and footer is
-  `packages/design/src/apps.ts`. An app joins it when it is online.
+- **The list of apps** in the header is `packages/design/src/apps.ts`.
+  An app joins it when it is online.
 - **Moving between pages** never loads the app again: links go through the
   `RouterLink` of `packages/design/router`. An open item or tab is in the
   address, so it survives a refresh, and going back closes an open item.

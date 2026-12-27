@@ -1,7 +1,6 @@
 import { ToastViewport } from "@astryxdesign/core/Toast";
 import { studioHead } from "@shikanime-studio/app/head";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
-import { StudioFooter } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { createRootRoute, Outlet, useMatchRoute } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
@@ -43,7 +42,6 @@ function RootComponent() {
         <main className="grow">
           <Outlet />
         </main>
-        <StudioFooter current={APP_NAME} />
       </div>
     </StudioRoot>
   );

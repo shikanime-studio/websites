@@ -145,6 +145,13 @@ function HomePage() {
             variant="primary"
           />
         </section>
+
+        <Link
+          className="text-secondary hover:text-primary w-fit text-sm underline"
+          to="/privacy-notices"
+        >
+          {t("user.privacy")}
+        </Link>
       </div>
     </div>
   );

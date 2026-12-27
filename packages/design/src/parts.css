@@ -28,7 +28,7 @@
   max-width: 28rem;
 }
 
-/* Every page: its header, itself and its footer, down to the window's foot. */
+/* Every page: its header and itself, down to the window's foot. */
 .studio-frame {
   display: flex;
   flex-direction: column;
@@ -501,9 +501,8 @@ a.studio-cell:hover {
 }
 
 /* From edge to edge, so that the logo and the user keep their corners from one
-   app to the next, whatever the width of the page between the two bands. */
-.studio-header__bar,
-.studio-footer__inner {
+   app to the next, whatever the width of the page below. */
+.studio-header__bar {
   max-width: none;
 }
 
@@ -851,71 +850,6 @@ a.studio-cell:hover {
 
 .studio-languages__link[aria-current] {
   box-shadow: inset 2px 0 0 var(--studio-signal);
-}
-
-/* ---------------------------------------------------------------------------
- * Footer bar
- * ------------------------------------------------------------------------- */
-
-.studio-footer {
-  margin-top: auto;
-  background: var(--studio-canvas);
-  border-top: 1px solid var(--studio-hairline);
-}
-
-.studio-footer__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem 1.5rem;
-  padding-block: 1.25rem;
-}
-
-/* With room for one line, a band as thin as the header. */
-@media (min-width: 1100px) {
-  .studio-footer__inner {
-    padding-block: 0;
-    min-height: var(--studio-header-height);
-  }
-}
-
-.studio-footer__links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1.25rem;
-}
-
-.studio-footer__link,
-.studio-footer__note {
-  margin: 0;
-  color: var(--studio-muted);
-  font-family: var(--studio-font-mono);
-  font-size: 0.8125rem;
-  letter-spacing: 0.1em;
-  text-decoration: none;
-  text-transform: uppercase;
-}
-
-@media (pointer: coarse) {
-  .studio-footer__link {
-    padding-block: 0.75rem;
-  }
-}
-
-.studio-footer__link:hover,
-.studio-footer__link[aria-current] {
-  color: var(--studio-ink);
-}
-
-/* An app with tabs keeps them in reach, and its footer short: the way to the
-   other apps is in the header. */
-@media (max-width: 767.98px) {
-  .studio-frame:has(.studio-tabs) .studio-footer .studio-brand,
-  .studio-frame:has(.studio-tabs) .studio-footer__app {
-    display: none;
-  }
 }
 
 /* ---------------------------------------------------------------------------

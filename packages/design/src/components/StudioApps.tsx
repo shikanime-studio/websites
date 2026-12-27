@@ -1,6 +1,6 @@
 import { studioApps, studioSite } from "../apps";
 import { useStudioWords } from "../i18n/words";
-import { StudioName } from "./StudioBrand";
+import { StudioName } from "./StudioName";
 
 /**
  * The name of the app, which opens the way to the studio and the other apps.

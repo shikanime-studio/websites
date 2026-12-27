@@ -12,7 +12,6 @@ const en = {
   errorCode: "Error code:",
   account: "Your account",
   language: "Language",
-  footer: "Footer",
   changeApp: "change app",
   studioApps: "Studio apps",
   "purpose.Shikanime Studio": "The studio",
@@ -26,7 +25,7 @@ const en = {
 
 export type StudioWord = keyof typeof en;
 
-/** The words of the parts that every app shares: the header and the footer. */
+/** The words of the parts that every app shares. */
 export const studioWords = {
   en,
   fr: {
@@ -42,7 +41,6 @@ export const studioWords = {
     errorCode: "Code d'erreur :",
     account: "Votre compte",
     language: "Langue",
-    footer: "Pied de page",
     changeApp: "changer d'app",
     studioApps: "Les apps du studio",
     "purpose.Shikanime Studio": "Le studio",
@@ -66,7 +64,6 @@ export const studioWords = {
     errorCode: "エラーコード：",
     account: "アカウント",
     language: "言語",
-    footer: "フッター",
     changeApp: "アプリを切り替える",
     studioApps: "スタジオのアプリ",
     "purpose.Shikanime Studio": "スタジオ",

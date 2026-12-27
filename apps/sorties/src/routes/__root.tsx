@@ -7,7 +7,6 @@ import { StudioKicker } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { createRootRoute, Outlet, useParams } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
-import { SiteFooter } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
 import { NotFound } from "../components/NotFound";
 import { catalogs, useWords, wordIn } from "../i18n/messages";
@@ -95,7 +94,6 @@ function RootComponent() {
         <main className="flex grow flex-col">
           <Outlet />
         </main>
-        <SiteFooter />
       </div>
     </StudioRoot>
   );

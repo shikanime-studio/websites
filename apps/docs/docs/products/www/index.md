@@ -16,7 +16,7 @@ one page that says what the studio dreams of and makes, and leads to its apps.
 | Opening   | "Let's make life fun again", beside the painted cubes     |
 | Mission   | the studio's dream, what it does for it, and with whom    |
 | Ecosystem | the apps: what each does, for whom, and a link to open it |
-| Contact   | the email address, careers, and the footer                |
+| Contact   | the email address and careers                             |
 
 Each section fills the screen, and scrolling comes to rest on it. The header
 leads to each section and marks the one on show. **Apps** leads

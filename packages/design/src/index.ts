@@ -1,11 +1,6 @@
 export { type StudioApp, studioApps, studioSite } from "./apps";
 export { PageShell } from "./components/PageShell";
 export { StudioApps } from "./components/StudioApps";
-export {
-  StudioFooter,
-  type StudioFooterLink,
-  type StudioFooterProps,
-} from "./components/StudioFooter";
 export { StudioFrame } from "./components/StudioFrame";
 export { StudioHead } from "./components/StudioHead";
 export {
