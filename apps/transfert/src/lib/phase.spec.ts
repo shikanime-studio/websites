@@ -8,7 +8,9 @@ const phase = fc.oneof(
   fc.constant(Phase.Idle()),
   fc.constant(Phase.Uploading()),
   fc.webPath().map((url) => Phase.Done({ url })),
-  fc.string().map((message) => phaseError({ message })),
+  fc
+    .constantFrom("tooLarge" as const, "failed" as const)
+    .map((reason) => phaseError({ reason })),
 );
 
 describe("reduce", () => {
@@ -21,14 +23,14 @@ describe("reduce", () => {
     );
   });
 
-  it("carries the link or the message, and forgets both on reset", async () => {
+  it("carries the link or the reason, and forgets both on reset", async () => {
     await fc.assert(
       fc.property(phase, fc.string(), (from, text) => {
         expect(reduce(from, { _tag: "linkReady", url: text })).toEqual(
           Phase.Done({ url: text }),
         );
-        expect(reduce(from, { _tag: "fail", message: text })).toEqual(
-          phaseError({ message: text }),
+        expect(reduce(from, { _tag: "fail" })).toEqual(
+          phaseError({ reason: "failed" }),
         );
         expect(reduce(from, { _tag: "reset" })).toEqual(Phase.Idle());
       }),

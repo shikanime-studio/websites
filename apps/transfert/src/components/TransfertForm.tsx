@@ -1,7 +1,9 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
-import { PreviewGallery, PreviewLightbox } from "@shikanime-studio/preview";
+import { useLanguage } from "@shikanime-studio/design/i18n";
+import { formatBytes, PreviewGallery, PreviewLightbox } from "@shikanime-studio/preview";
 import { useMemo, useRef, useState } from "react";
+import { useWords } from "../i18n/messages";
 import { client } from "../lib/api-client";
 import { Phase, reduce } from "../lib/phase";
 import { LinkReady } from "./LinkReady";
@@ -13,6 +15,7 @@ const FilePicker = ({
   onPick: (files: Array<File>) => void;
   message: string | undefined;
 }) => {
+  const t = useWords();
   const inputRef = useRef<HTMLInputElement>(null);
   return (
     <>
@@ -29,7 +32,7 @@ const FilePicker = ({
         }}
       />
       <Button
-        label="Choose files"
+        label={t("send.choose")}
         variant="primary"
         clickAction={() => inputRef.current?.click()}
         width="100%"
@@ -62,6 +65,8 @@ function PickedFiles({ picked }: { picked: readonly File[] }) {
 }
 
 export function TransfertForm({ maxBytes }: { maxBytes: number }) {
+  const t = useWords();
+  const language = useLanguage();
   const [phase, setPhase] = useState<Phase>(Phase.Idle());
   const [picked, setPicked] = useState<Array<File>>([]);
 
@@ -97,12 +102,8 @@ export function TransfertForm({ maxBytes }: { maxBytes: number }) {
       }
       setPhase((current) => reduce(current, { _tag: "linkReady", url }));
     } catch (error) {
-      setPhase((current) =>
-        reduce(current, {
-          _tag: "fail",
-          message: error instanceof Error ? error.message : "Upload failed.",
-        }),
-      );
+      console.error(error);
+      setPhase((current) => reduce(current, { _tag: "fail" }));
     }
   }
 
@@ -110,7 +111,7 @@ export function TransfertForm({ maxBytes }: { maxBytes: number }) {
     return (
       <div className="flex w-full flex-col gap-3">
         <LinkReady
-          again="Send another"
+          again={t("send.again")}
           onAgain={() => {
             setPhase(Phase.Idle());
             setPicked([]);
@@ -126,7 +127,7 @@ export function TransfertForm({ maxBytes }: { maxBytes: number }) {
       <div className="flex w-full flex-col gap-3">
         <Button
           isLoading
-          label={`Uploading ${String(picked.length)} file${picked.length === 1 ? "" : "s"}…`}
+          label={t("send.uploading", { count: picked.length })}
           variant="primary"
           width="100%"
         />
@@ -134,7 +135,10 @@ export function TransfertForm({ maxBytes }: { maxBytes: number }) {
       </div>
     );
   }
-  const message = phase._tag === "Error" ? phase.message : undefined;
+  const message =
+    phase._tag === "Error"
+      ? t(`send.${phase.reason}`, { limit: formatBytes(maxBytes, language) })
+      : undefined;
   return (
     <div className="flex w-full flex-col gap-3">
       <FilePicker onPick={upload} message={message} />

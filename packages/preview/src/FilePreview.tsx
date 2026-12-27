@@ -8,6 +8,7 @@ import { FileIcon } from "./FileIcon";
 import { kindOf, mediaTypeOf } from "./media-type";
 import { NoPreview } from "./NoPreview";
 import { previewTextAtom, previewUrlAtom } from "./preview-atoms";
+import { usePreviewWords } from "./words";
 
 /**
  * A file as large as there is room for: a photo, RAW or not, a video, a sound,
@@ -114,5 +115,5 @@ function MediaPreview({ file, type, kind }: MediaPreviewProps) {
 }
 
 function Loading({ file }: { file: PreviewFile }) {
-  return <Spinner aria-label={`Loading ${file.name}`} size="lg" />;
+  return <Spinner aria-label={usePreviewWords().loading(file.name)} size="lg" />;
 }

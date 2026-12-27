@@ -7,14 +7,18 @@ import { useEffect, useState } from "react";
 import { Panel } from "../components/Panel";
 import { SignInButton } from "../components/SignInButton";
 import { TransfertForm } from "../components/TransfertForm";
+import { useWords } from "../i18n/messages";
 import { client } from "../lib/api-client";
 import { MAX_UPLOAD_SIZE, TRANSFER_TTL_DAYS } from "../lib/transfert";
+
+const APP_NAME = "Transfert";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
 function HomePage() {
+  const t = useWords();
   const [user, setUser] = useState<{
     name: string;
     email: string;
@@ -31,9 +35,9 @@ function HomePage() {
   }, []);
 
   return (
-    <Panel label="Send files" title="Transfert">
+    <Panel label={t("home.label")} title={APP_NAME}>
       <Text color="secondary">
-        {`Send files with a link. After ${String(TRANSFER_TTL_DAYS)} days they are gone.`}
+        {t("home.lead", { days: TRANSFER_TTL_DAYS })}
       </Text>
       {user ? (
         <SignedInArea email={user.email} />
@@ -41,7 +45,7 @@ function HomePage() {
         <div className="flex flex-col items-start gap-3">
           <SignInButton size="md" />
           <Text color="secondary" size="sm">
-            Sign in with your Shikanime Studio account to send files.
+            {t("home.signIn")}
           </Text>
         </div>
       ) : null}
@@ -59,6 +63,7 @@ interface TransferRow {
 }
 
 function SignedInArea({ email }: { email: string }) {
+  const t = useWords();
   const [transfers, setTransfers] = useState<Array<TransferRow>>([]);
 
   const refresh = () =>
@@ -109,7 +114,7 @@ function SignedInArea({ email }: { email: string }) {
       <TransfertForm maxBytes={MAX_UPLOAD_SIZE} />
       {linkRows.length > 0 ? (
         <div className="flex w-full flex-col gap-2">
-          <h2 className="studio-label">Your live transfers</h2>
+          <h2 className="studio-label">{t("home.transfers")}</h2>
           {linkRows.map((row) => (
             <div
               key={row.id}
@@ -119,20 +124,20 @@ function SignedInArea({ email }: { email: string }) {
               <span className="flex shrink-0 items-center gap-2">
                 {row.unseen > 0 ? (
                   <Badge
-                    label={`+${String(row.unseen)} new`}
+                    label={t("home.unseen", { count: row.unseen })}
                     variant="success"
                   />
                 ) : (
                   <span className="text-secondary font-mono text-xs">
-                    {`${String(row.downloads)} downloads`}
+                    {t("home.downloads", { count: row.downloads })}
                   </span>
                 )}
                 <IconButton
                   icon={<Trash2 className="h-4 w-4" />}
-                  label={`Revoke ${row.filename}`}
+                  label={t("home.revoke", { name: row.filename })}
                   onClick={() => revoke(row.id)}
                   size="sm"
-                  tooltip="Revoke link"
+                  tooltip={t("home.revokeHint")}
                   variant="ghost"
                 />
               </span>
