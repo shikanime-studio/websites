@@ -5,7 +5,6 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { Cloud } from "lucide-react";
 import { useModal } from "../hooks/useModal";
 import {
   connectedDriveAtom,
@@ -19,6 +18,7 @@ import { isInDrive } from "../lib/place";
 import { openPlaceAtom } from "../lib/ui-atoms";
 import { CollapsibleSection } from "./CollapsibleSection";
 import { ConnectGoogle } from "./ConnectGoogle";
+import { toolIcon } from "./icons";
 
 /** Many notices say the same thing: something is wrong with the drive. */
 const MaxNotices = 3;
@@ -41,7 +41,7 @@ export function DriveSection() {
     <CollapsibleSection
       title="Drive"
       id="sidebarSectionCollapsedDrive"
-      icon={Cloud}
+      icon={toolIcon("drive")}
     >
       <div className="flex flex-col gap-3">
         {isThere ? (

@@ -93,6 +93,7 @@ export const grainFragment = tgpu.fragmentFn({
 export const grain = definePassPlugin({
   id: "grain",
   label: "Grain",
+  icon: "grip",
   params: {
     amount: { label: "Grain", default: 0, min: 0, max: 1, step: 0.01 },
     size: { label: "Grain size", default: 0.25, min: 0, max: 1, step: 0.01 },

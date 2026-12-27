@@ -1,21 +1,12 @@
-import type { LucideIcon } from "lucide-react";
 import type { Workspace } from "../lib/workspaces";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioTabBar } from "@shikanime-studio/design";
-import { Crop, Images, Palette, Share, Sparkles } from "lucide-react";
 import { useGallery } from "../hooks/useGallery";
 import { useIsPhone } from "../hooks/useIsPhone";
 import { useWorkspace } from "../hooks/useWorkspace";
 import { frameToolAtom, shownToolAtom } from "../lib/workspace-atoms";
 import { WorkspaceLabels, Workspaces } from "../lib/workspaces";
-
-const Icons: Readonly<Record<Workspace, LucideIcon>> = {
-  library: Images,
-  frame: Crop,
-  color: Palette,
-  effects: Sparkles,
-  export: Share,
-};
+import { WorkspaceIcons } from "./icons";
 
 /**
  * The workspaces under the thumb. On a phone held upright, a second tap on the
@@ -45,7 +36,7 @@ export function WorkspaceTabs() {
     <StudioTabBar
       label="Workspaces"
       tabs={Workspaces.map((id) => {
-        const Icon = Icons[id];
+        const Icon = WorkspaceIcons[id];
         return {
           label: WorkspaceLabels[id],
           icon: <Icon aria-hidden />,

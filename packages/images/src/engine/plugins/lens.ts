@@ -12,6 +12,7 @@ const amount = { default: 0, min: -1, max: 1, step: 0.01 };
 export const lens = defineLensPlugin({
   id: "lens",
   label: "Lens",
+  icon: "aperture",
   hint: "The camera's correction is for RAW photos. Others already have it.",
   params: {
     profile: {

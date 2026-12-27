@@ -597,6 +597,9 @@ a.studio-cell:hover {
 }
 
 .studio-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0.375rem 0.625rem;
   border-radius: var(--studio-radius);
   color: var(--studio-muted);
@@ -606,6 +609,24 @@ a.studio-cell:hover {
   text-decoration: none;
   text-transform: uppercase;
   transition: color 0.15s ease;
+}
+
+.studio-nav-link > svg {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Too narrow for an icon and a word each. The word is still read out. */
+@media (max-width: 1239.98px) {
+  .studio-nav-link > svg + .studio-nav-link__label {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .studio-nav-link:hover {
