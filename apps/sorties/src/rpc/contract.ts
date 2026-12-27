@@ -277,6 +277,8 @@ export const CreateSortieInput = Schema.Struct({
   title: Schema.String,
   description: Schema.String,
   photographerEmail: Schema.optional(Schema.String),
+  /** The end of the address of their page. It goes before an email. */
+  photographerHandle: Schema.optional(Schema.String),
   characterName: Schema.String,
   characters: Schema.Array(
     Schema.Struct({ name: Schema.String, series: Schema.String }),

@@ -9,10 +9,12 @@ import {
 } from "@astryxdesign/core/SegmentedControl";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { PageShell } from "@shikanime-studio/design";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
+import { Option, Schema } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useEffect } from "react";
 import { CastEditor } from "../components/cast/CastEditor";
@@ -20,37 +22,50 @@ import { CharacterPicker } from "../components/cast/CharacterPicker";
 import { Panel } from "../components/Panel";
 import { WindowFields } from "../components/planner/WindowFields";
 import { SignInButton } from "../components/SignInButton";
+import { AskedPhotographer } from "../components/sortie/AskedPhotographer";
 import { LocationField } from "../components/sortie/LocationField";
 import { SortiePath } from "../components/SortiePath";
 import { useNewSortie } from "../hooks/useNewSortie";
 import { useWords } from "../i18n/messages";
 import { flagsAtom } from "../lib/atoms";
 import { sortieDraftAtom } from "../lib/draft";
+import { Handle } from "../lib/inputs";
 import { isKind } from "../lib/sortie/sortie";
+import { getPublicProfile } from "../rpc/client";
 
 const SAMPLE_EMAIL = "photographer@example.com";
 
+/** The router reads a handle of digits alone as a number. */
+const handleIn = (given: unknown): { for?: string } =>
+  Option.match(Schema.decodeUnknownOption(Handle)(String(given ?? "")), {
+    onNone: () => ({}),
+    onSome: (handle) => ({ for: handle }),
+  });
+
 export const Route = createFileRoute("/new")({
-  // A link can say what it is for, as "Request a shoot" does.
-  validateSearch: (search: { kind?: unknown }): { kind?: SortieKind } =>
-    isKind(search.kind) ? { kind: search.kind } : {},
+  // A link can say what it is for and whom to ask, as "Request a shoot" does.
+  validateSearch: (search: {
+    kind?: unknown;
+    for?: unknown;
+  }): { kind?: SortieKind; for?: string } => ({
+    ...(isKind(search.kind) ? { kind: search.kind } : {}),
+    ...handleIn(search.for),
+  }),
+  loaderDeps: ({ search }) => ({ handle: search.for }),
+  loader: ({ deps: { handle } }) =>
+    handle === undefined ? null : getPublicProfile(handle),
   component: NewSortiePage,
 });
 
 function NewSortiePage() {
   const t = useWords();
   const user = useStudioUser();
-  const { kind } = Route.useSearch();
+  const here = useLocation({ select: ({ href }) => href });
   if (user === null) {
     return (
       <PageShell>
         <EmptyState
-          actions={
-            <SignInButton
-              callbackURL={kind ? `/new?kind=${kind}` : "/new"}
-              size="md"
-            />
-          }
+          actions={<SignInButton callbackURL={here} size="md" />}
           headingLevel={1}
           title={t("form.signIn")}
         />
@@ -71,14 +86,33 @@ function NewSortieForm() {
   const date = draft.date as ISODateTimeString | null;
   const { location } = draft;
   const isShoot = kind === "shoot";
-  const { kind: asked } = Route.useSearch();
+  const { kind: asked, for: handle } = Route.useSearch();
+  const profile = Route.useLoaderData();
   const navigate = Route.useNavigate();
+  const toast = useToast();
   useEffect(() => {
-    if (!asked) return;
-    setDraft((current) => ({ ...current, kind: asked }));
+    if (!asked && !handle) return;
+    const isOpen = profile?.acceptRequests === true;
+    setDraft((current) => ({
+      ...current,
+      kind: isOpen ? "shoot" : (asked ?? current.kind),
+      ...(handle
+        ? {
+            photographer: isOpen
+              ? { handle: profile.slug, name: profile.name }
+              : null,
+          }
+        : {}),
+    }));
+    if (handle && !isOpen) {
+      toast({
+        body: t(profile ? "public.closed" : "form.photographerUnknown"),
+        type: "error",
+      });
+    }
     // Said once: what is chosen after that stays, also after a refresh.
     void navigate({ search: {}, replace: true });
-  }, [asked, navigate, setDraft]);
+  }, [asked, handle, navigate, profile, setDraft, t, toast]);
 
   return (
     <>
@@ -188,21 +222,30 @@ function NewSortieForm() {
             />
             {isShoot ? (
               <>
-                <TextInput
-                  description={t("form.fieldPhotographerHint")}
-                  isOptional
-                  label={t("form.fieldPhotographer")}
-                  onChange={(photographerEmail) => {
-                    change({ photographerEmail });
-                  }}
-                  placeholder={SAMPLE_EMAIL}
-                  {...statusOf(
-                    faults.photographerEmail,
-                    t("form.emailInvalid"),
-                  )}
-                  type="email"
-                  value={photographerEmail}
-                />
+                {draft.photographer ? (
+                  <AskedPhotographer
+                    name={draft.photographer.name}
+                    onRemove={() => {
+                      change({ photographer: null });
+                    }}
+                  />
+                ) : (
+                  <TextInput
+                    description={t("form.fieldPhotographerHint")}
+                    isOptional
+                    label={t("form.fieldPhotographer")}
+                    onChange={(photographerEmail) => {
+                      change({ photographerEmail });
+                    }}
+                    placeholder={SAMPLE_EMAIL}
+                    {...statusOf(
+                      faults.photographerEmail,
+                      t("form.emailInvalid"),
+                    )}
+                    type="email"
+                    value={photographerEmail}
+                  />
+                )}
                 <CharacterPicker
                   onChange={(characters) => {
                     change({ characters });

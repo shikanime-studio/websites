@@ -30,6 +30,7 @@ const sorties: fc.Arbitrary<SortieDraft> = fc.record({
     place: fc.option(fc.record({ label: text, lat: degrees, lon: degrees })),
   }),
   guests: text,
+  photographer: fc.option(fc.record({ handle: text, name: text })),
   photographerEmail: text,
   characters: fc.array(fc.record({ name: text, series: text })),
   cast: fc.array(
