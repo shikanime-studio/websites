@@ -21,6 +21,7 @@ import {
   zoomActionAtom,
 } from "../lib/zoom-atoms";
 import { BrushRing } from "./BrushRing";
+import { ColorPointer } from "./ColorPointer";
 import { PhotoCanvas } from "./PhotoCanvas";
 import { SpotMarks } from "./SpotMarks";
 import { ZoomControls } from "./ZoomControls";
@@ -287,6 +288,7 @@ export function ZoomablePhoto({
             className="animate-fade-in max-h-full max-w-full object-contain"
           />
         )}
+        <ColorPointer bitmap={bitmap} />
         {isPainting && <BrushRing size={brush.size} softness={brush.softness} />}
         {isRetouching && (
           <>

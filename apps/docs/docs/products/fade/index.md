@@ -108,9 +108,8 @@ remembers it.
 
 **Export**, at the top of both, saves the photo with its edits as a file.
 
-Around the photo in Edit are panels: **Versions**, **Steps**, **Scopes** (the
-levels of the photo), **Photos** and the tools. Fade remembers how you arrange
-them.
+Around the photo in Edit are panels: **Versions**, **Steps**, [**Scopes**](#scopes),
+**Photos** and the tools. Fade remembers how you arrange them.
 
 - **Resize**: drag the edge between two panels, or beside the photo.
 - **Hide**: drag the edge all the way. A short line stays there. Drag it back to
@@ -120,6 +119,26 @@ them.
 
 With the keyboard, go to an edge with Tab. The arrows resize, and Enter hides or
 shows.
+
+### Scopes
+
+Scopes measure the colors of the photo with its edits, so you need not trust your
+eyes or your screen. Switch on as many as you like:
+
+| Scope       | What it shows                                                  |
+| ----------- | -------------------------------------------------------------- |
+| Levels      | how often each level occurs, for red, green and blue           |
+| Waveform    | the levels from left to right in the photo. White is where all three agree |
+| Parade      | the same for red, green and blue side by side, to see a color cast |
+| Vectorscope | the hues around the middle, further out the stronger. Gray is in the middle |
+
+On the vectorscope, the line at the upper left is where skin of any tone lies,
+and the squares are the pure colors. Most photos are near gray: **2.5×** looks
+closer.
+
+Point at the photo with the mouse to read a color in numbers and to see where it
+is on every scope. H is its hue in degrees, S how far it is from gray, and L how
+bright it is. On a phone, **Scopes** is a tool of the Color workspace.
 
 ### Search
 

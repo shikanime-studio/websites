@@ -11,6 +11,8 @@ them.
   edits of their own in each.
 - Two places: a Library of all photos, and Edit with every tool in groups that
   fold. On a phone the groups are tabs under the thumb.
+- Scopes: levels, waveform, RGB parade and vectorscope, with the color under the
+  pointer marked on them.
 - Edits as a graph of steps, for the whole photo or behind a mask, which can
   split in branches and blend again. With presets, and copying from photo to
   photo.

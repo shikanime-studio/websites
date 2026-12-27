@@ -126,7 +126,7 @@ sequenceDiagram
   participant D as Storage
   S->>A: adjust exposure
   A->>W: draw these overlays
-  W-->>S: frame and histogram
+  W-->>S: frame and scopes
   Note over A: at rest for 500 ms
   A->>D: record a version
 ```
@@ -135,6 +135,8 @@ sequenceDiagram
   newest is drawn.
 - On screen, only as many pixels are drawn as the window has. Up close, only the
   part in view.
+- The scopes are counted on the graphics card, for each frame, and only those that
+  are shown.
 - An edit is noted in `localStorage` before it goes to IndexedDB, because a page
   that closes does not wait for a database.
 

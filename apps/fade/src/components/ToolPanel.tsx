@@ -39,7 +39,7 @@ function PlaceTools({ place }: { place: Place }) {
   const hasDrive = useAtomValue(isDriveConnectedAtom);
   if (!selectedFile) return <EmptyState title="No image selected" isCompact />;
 
-  const atHand = { hasLayer, hasDrive };
+  const atHand = { hasLayer, hasDrive, isPhone: false };
   return (
     <div
       role="group"

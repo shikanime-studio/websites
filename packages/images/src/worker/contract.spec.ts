@@ -3,6 +3,7 @@ import { Exit, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { anyGraph } from "../engine/graph-fixture";
+import { ScopeKinds } from "../engine/scopes";
 import * as errors from "../errors";
 import { ImageRpcs } from "./contract";
 
@@ -69,6 +70,7 @@ const payloads: {
     overlays: anyGraph(overlay),
     options: fc.record({
       ...{ longEdge: number, histogram: fc.boolean() },
+      scopes: fc.option(fc.subarray([...ScopeKinds]), { nil: undefined }),
       maskOf: fc.option(fc.nat(), { nil: undefined }),
       view: fc.option(
         fc.record({

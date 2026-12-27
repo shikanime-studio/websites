@@ -83,6 +83,9 @@ export const selectedDrawingAtom = make((get): Drawing | null => {
   return getOrElse(get(drawingAtom(item)), () => null);
 });
 
+/** What the scopes show of it. */
+export const scopesAtom = make((get) => get(selectedDrawingAtom)?.scopes ?? null);
+
 export type GalleryAction =
   | { readonly _tag: "select"; readonly index: number }
   | { readonly _tag: "next" }

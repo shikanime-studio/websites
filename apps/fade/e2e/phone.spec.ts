@@ -211,6 +211,7 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       "Color mixer": "Red hue",
       "Color tone": "Midtones hue",
       Presets: "Punchy",
+      Scopes: "H",
     },
     Effects: {
       Step: "Opacity",

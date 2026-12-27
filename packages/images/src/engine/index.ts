@@ -13,3 +13,4 @@ export * from "./plan";
 export * from "./plugin";
 export * from "./plugins";
 export { outlineOf, pathOf, spotPieces } from "./retouch";
+export * from "./scopes";
