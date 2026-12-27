@@ -60,6 +60,26 @@ describe("search", () => {
   });
 });
 
+describe("search, in other languages", () => {
+  const named = (label: string): SearchEntry => ({
+    ...{ id: label, label, group: "Sliders", run },
+    range: { min: -5, max: 5 },
+  });
+  const words = [named("Température"), named("ノイズ軽減"), named("露光量")];
+  const found = (query: string) =>
+    search(query, words).map(({ id, amount }) => [id, amount]);
+
+  it("does without accents, and finds the middle of a Japanese name", () => {
+    expect(found("temp")).toEqual([["Température", undefined]]);
+    expect(found("軽減")).toEqual([["ノイズ軽減", undefined]]);
+  });
+
+  it("reads a comma, and the wide digits of a Japanese keyboard", () => {
+    expect(found("temperature 0,5")).toEqual([["Température", 0.5]]);
+    expect(found("露光量　０．５")).toEqual([["露光量", 0.5]]);
+  });
+});
+
 describe("amountIn", () => {
   it("reads any number after a name", async () => {
     await fc.assert(

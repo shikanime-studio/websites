@@ -8,6 +8,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { LayerIcons } from "../components/icons";
+import { useEditWords } from "../i18n/edit-words";
+import { useWords } from "../i18n/messages";
 import {
   activeEditsAtom,
   editActionAtom,
@@ -24,15 +26,17 @@ interface StepAction {
   readonly run: () => void;
 }
 
-const NewLayers: ReadonlyArray<readonly [NewLayerKind, string]> = [
-  ["linear", "Add linear"],
-  ["radial", "Add radial"],
-  ["brush", "Add brush"],
-  ["range", "Add color range"],
+const NewLayers: readonly NewLayerKind[] = [
+  "linear",
+  "radial",
+  "brush",
+  "range",
 ];
 
 /** What can be done where the graph is chosen. */
 export function useStepActions(): readonly StepAction[] {
+  const t = useWords();
+  const words = useEditWords();
   const isLoading = useAtomValue(activeEditsAtom) === null;
   const node = useAtomValue(selectedNodeAtom);
   const [can, act] = useAtom(stepActionAtom);
@@ -41,8 +45,9 @@ export function useStepActions(): readonly StepAction[] {
   const showTool = useAtomSet(shownToolAtom);
 
   return [
-    ...NewLayers.map(([kind, label]) => ({
-      ...{ label, icon: LayerIcons[kind], isDisabled: isLoading },
+    ...NewLayers.map((kind) => ({
+      ...{ icon: LayerIcons[kind], isDisabled: isLoading },
+      label: t(`graph.${kind}`),
       run: () => {
         dispatch({ _tag: "addLayer", kind, after: node.id });
         if (kind === "range") pick("replace");
@@ -52,19 +57,22 @@ export function useStepActions(): readonly StepAction[] {
       },
     })),
     {
-      ...{ label: "Split", icon: SplitIcon, isDisabled: !can.split },
+      ...{ label: t("graph.split"), icon: SplitIcon, isDisabled: !can.split },
       run: () => act({ _tag: "split" }),
     },
     {
-      ...{ label: "Move earlier", icon: ArrowLeft, isDisabled: !can.earlier },
+      ...{ label: t("graph.earlier"), icon: ArrowLeft, isDisabled: !can.earlier },
       run: () => act({ _tag: "earlier" }),
     },
     {
-      ...{ label: "Move later", icon: ArrowRight, isDisabled: !can.later },
+      ...{ label: t("graph.later"), icon: ArrowRight, isDisabled: !can.later },
       run: () => act({ _tag: "later" }),
     },
     {
-      label: `Remove ${"steps" in node ? "branch" : node.name}`,
+      label:
+        "steps" in node
+          ? t("graph.removeBranch")
+          : t("graph.remove", { name: words.step(node.name) }),
       ...{ icon: Trash2, isDisabled: !can.remove },
       run: () => act({ _tag: "remove" }),
     },

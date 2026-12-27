@@ -6,9 +6,10 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { AudioWaveform, ChartArea, Columns3, Radar } from "lucide-react";
+import { useWords } from "../i18n/messages";
 import { selectedDrawingAtom } from "../lib/gallery-atoms";
 import { pointedColorAtom, shownScopesAtom } from "../lib/scope-atoms";
-import { describeColor, ScopeHints, ScopeIds, ScopeLabels } from "../lib/scopes";
+import { describeColor, ScopeIds } from "../lib/scopes";
 import { Histogram } from "./Histogram";
 import { Vectorscope } from "./Vectorscope";
 import { Waveform } from "./Waveform";
@@ -41,6 +42,7 @@ function pictureOf(id: ScopeId, { histogram, scopes }: Drawing): ReactNode {
 
 /** The colors of the photo as edited, in as many ways as are switched on. */
 export function ScopesPanel({ className = "" }: { className?: string }) {
+  const t = useWords();
   const drawing = useAtomValue(selectedDrawingAtom);
   const [shown, toggle] = useAtom(shownScopesAtom);
 
@@ -48,7 +50,7 @@ export function ScopesPanel({ className = "" }: { className?: string }) {
     <div className={`flex min-h-0 flex-col ${className}`}>
       <div
         role="group"
-        aria-label="Scopes"
+        aria-label={t("panel.scopes")}
         className="border-border flex shrink-0 gap-1 border-b px-3 py-1"
       >
         {ScopeIds.map((id) => {
@@ -59,8 +61,8 @@ export function ScopesPanel({ className = "" }: { className?: string }) {
               size="sm"
               icon={<Icon className="h-4 w-4" />}
               isIconOnly
-              label={ScopeLabels[id]}
-              tooltip={ScopeHints[id]}
+              label={t(`scope.${id}`)}
+              tooltip={t(`scope.${id}.hint`)}
               isPressed={shown.includes(id)}
               onPressedChange={() => toggle(id)}
             />
@@ -76,7 +78,7 @@ export function ScopesPanel({ className = "" }: { className?: string }) {
           >
             {(drawing && pictureOf(id, drawing)) ?? (
               <div className="flex h-full items-center justify-center">
-                <Spinner shade="onMedia" aria-label="Loading scope" />
+                <Spinner shade="onMedia" aria-label={t("scope.loading")} />
               </div>
             )}
           </div>
@@ -89,6 +91,7 @@ export function ScopesPanel({ className = "" }: { className?: string }) {
 
 /** The color under the pointer, in numbers. */
 function Readout() {
+  const t = useWords();
   const pointed = useAtomValue(pointedColorAtom);
   const levels = pointed?.color.map((level) => Math.round(level * 255));
   const { hue, saturation, brightness } = pointed
@@ -104,7 +107,7 @@ function Readout() {
   ] as const;
   return (
     <dl
-      aria-label="Color under the pointer"
+      aria-label={t("scope.pointed")}
       className="border-border text-secondary m-0 flex h-6 shrink-0 items-center gap-2 border-t px-2 font-mono text-[10px] tabular-nums"
     >
       <span

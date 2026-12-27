@@ -1,4 +1,5 @@
 import type { ExportFormat } from "@shikanime-studio/images";
+import type { MessageKey } from "../i18n/messages";
 import { Button } from "@astryxdesign/core/Button";
 import {
   SegmentedControl,
@@ -10,6 +11,7 @@ import { useAtom, useAtomValue } from "@effect/atom-react";
 import { fitSize } from "@shikanime-studio/images";
 import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { useWords } from "../i18n/messages";
 import { editedSizeAtom } from "../lib/crop-atoms";
 import {
   connectedDriveAtom,
@@ -17,7 +19,6 @@ import {
   exportToDriveAtom,
   isDriveConnectedAtom,
 } from "../lib/drive-atoms";
-import { Drives } from "../lib/drives";
 import { exportAtom, exportOptionsAtom } from "../lib/export-atoms";
 import { ConnectGoogle } from "./ConnectGoogle";
 import { Slider } from "./Slider";
@@ -29,15 +30,11 @@ const Formats: Readonly<Record<ExportFormat, string>> = {
 };
 
 const FullSize = "full";
-const Sizes = [
-  { value: FullSize, label: "Full size" },
-  { value: "4096", label: "4096 pixels" },
-  { value: "2048", label: "2048 pixels" },
-  { value: "1080", label: "1080 pixels" },
-];
+const Sizes = [FullSize, "4096", "2048", "1080"];
 
 /** The photo with its edits, as a file of its own. */
 export function ExportSection() {
+  const t = useWords();
   const [options, setOptions] = useAtom(exportOptionsAtom);
   const [result, run] = useAtom(exportAtom);
   const isDriveConnected = useAtomValue(isDriveConnectedAtom);
@@ -49,7 +46,7 @@ export function ExportSection() {
   return (
     <div className="flex flex-col gap-5">
       <SegmentedControl
-        label="Format"
+        label={t("export.format")}
         value={type}
         onChange={(value) =>
           setOptions({ ...options, type: value as ExportFormat })
@@ -61,7 +58,7 @@ export function ExportSection() {
       </SegmentedControl>
       {type !== "image/png" && (
         <Slider
-          label="Quality"
+          label={t("export.quality")}
           min={0.1}
           max={1}
           step={0.01}
@@ -70,8 +67,14 @@ export function ExportSection() {
         />
       )}
       <Selector
-        label="Longest side"
-        options={Sizes}
+        label={t("export.longest")}
+        options={Sizes.map((value) => ({
+          value,
+          label:
+            value === FullSize
+              ? t("export.full")
+              : t("export.pixels", { size: value }),
+        }))}
         value={longEdge ? String(longEdge) : FullSize}
         onChange={(value) =>
           setOptions({
@@ -81,11 +84,13 @@ export function ExportSection() {
         }
       />
       {final && (
-        <Text type="label">{`${final.width} × ${final.height} pixels`}</Text>
+        <Text type="label">
+          {t("export.size", { width: final.width, height: final.height })}
+        </Text>
       )}
       <Button
         variant="primary"
-        label="Export photo"
+        label={t("export.photo")}
         isLoading={result.waiting}
         isDisabled={!final}
         onClick={() => run(options)}
@@ -93,17 +98,17 @@ export function ExportSection() {
       {isDriveConnected && (
         <Button
           variant="secondary"
-          label="Save to drive"
+          label={t("export.drive")}
           isLoading={sent.waiting}
           isDisabled={!final}
           onClick={() => send(options)}
         />
       )}
-      <div role="status" aria-label="Export result">
+      <div role="status" aria-label={t("export.result")}>
         <ExportStatus />
       </div>
       {isDriveConnected && (
-        <div role="status" aria-label="Drive result">
+        <div role="status" aria-label={t("export.driveResult")}>
           <DriveStatus />
         </div>
       )}
@@ -111,33 +116,33 @@ export function ExportSection() {
   );
 }
 
-/** What to tell someone when there is no file, by what went wrong. */
-const Failures: Readonly<Record<string, string>> = {
-  OutOfGpuMemory:
-    "This size does not fit in the memory of your GPU. Try a smaller one.",
-  ExportFailed: "The file could not be written.",
-  Full: "There is no room left in the drive.",
-  Unavailable: "The drive did not answer. Try again.",
+/** What went wrong, by what to tell someone. */
+const Failures: Readonly<Record<string, MessageKey>> = {
+  OutOfGpuMemory: "export.OutOfGpuMemory",
+  ExportFailed: "export.ExportFailed",
+  Full: "sync.Full",
+  Unavailable: "drive.noAnswer",
 };
 
 const tagOf = (cause: Cause.Cause<unknown>) =>
   (Cause.squash(cause) as { readonly _tag?: string })._tag ?? "";
 
-const failureText = (cause: Cause.Cause<unknown>) => {
-  return Failures[tagOf(cause)] ?? "The photo could not be exported.";
-};
+const failureOf = (cause: Cause.Cause<unknown>): MessageKey =>
+  Failures[tagOf(cause)] ?? "export.failed";
 
 function ExportStatus() {
+  const t = useWords();
   const result = useAtomValue(exportAtom);
   if (result.waiting) return null;
   return AsyncResult.match(result, {
     onInitial: () => null,
-    onSuccess: ({ value }) => value && <Text>{`Saved as ${value}`}</Text>,
-    onFailure: ({ cause }) => <Text>{failureText(cause)}</Text>,
+    onSuccess: ({ value }) => value && <Text>{t("export.saved", { name: value })}</Text>,
+    onFailure: ({ cause }) => <Text>{t(failureOf(cause))}</Text>,
   });
 }
 
 function DriveStatus() {
+  const t = useWords();
   const result = useAtomValue(exportToDriveAtom);
   const connected = useAtomValue(connectedDriveAtom);
   const kind = useAtomValue(driveFolderAtom)?.kind ?? connected ?? "studio";
@@ -145,15 +150,15 @@ function DriveStatus() {
   return AsyncResult.match(result, {
     onInitial: () => null,
     onSuccess: ({ value }) =>
-      value && <Text>{`Saved in the drive as ${value}, under Exports`}</Text>,
+      value && <Text>{t("export.savedDrive", { name: value })}</Text>,
     onFailure: ({ cause }) =>
       tagOf(cause) === "Denied" ? (
         <>
-          <Text>{Drives[kind].signedOut}</Text>
+          <Text>{t(`drive.signedOut.${kind}`)}</Text>
           {kind === "google" && <ConnectGoogle />}
         </>
       ) : (
-        <Text>{failureText(cause)}</Text>
+        <Text>{t(failureOf(cause))}</Text>
       ),
   });
 }

@@ -8,6 +8,8 @@ import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { crop as plugin } from "@shikanime-studio/images";
 import * as stylex from "@stylexjs/stylex";
 import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from "lucide-react";
+import { useWords } from "../i18n/messages";
+import { useModuleWords } from "../i18n/module-words";
 import { Aspects, isCropped, pullHandle, uncropped } from "../lib/crop";
 import {
   aspectAtom,
@@ -26,10 +28,10 @@ const styles = stylex.create({
 });
 
 const Turns = [
-  ["Turn left", RotateCcw, "left"],
-  ["Turn right", RotateCw, "right"],
-  ["Flip horizontally", FlipHorizontal2, "horizontally"],
-  ["Flip vertically", FlipVertical2, "vertically"],
+  [RotateCcw, "left"],
+  [RotateCw, "right"],
+  [FlipHorizontal2, "horizontally"],
+  [FlipVertical2, "vertically"],
 ] as const;
 
 const SideSliders = [
@@ -41,6 +43,8 @@ const SideSliders = [
 
 /** Which part of the photo to keep, and which way up. */
 export function CropSection() {
+  const t = useWords();
+  const modules = useModuleWords();
   const active = useAtomValue(activeEditsAtom);
   const dispatch = useAtomSet(editActionAtom);
   const [isCropping, setCropping] = useAtom(isCroppingAtom);
@@ -57,7 +61,7 @@ export function CropSection() {
 
   return (
     <CollapsibleSection
-      title="Crop"
+      title={t("crop")}
       id="sidebarSectionCollapsedCrop"
       icon={toolIcon("crop")}
     >
@@ -65,16 +69,16 @@ export function CropSection() {
         <div className="flex gap-1">
           <Button
             xstyle={styles.toggle}
-            label={isCropping ? "Done" : "Crop photo"}
+            label={t(isCropping ? "fade.done" : "crop.photo")}
             size="sm"
             variant={isCropping ? "primary" : "secondary"}
             onClick={() => setCropping(!isCropping)}
           />
-          {Turns.map(([label, Icon, turn]) => (
+          {Turns.map(([Icon, turn]) => (
             <IconButton
-              key={label}
+              key={turn}
               icon={<Icon className="h-4 w-4" />}
-              label={label}
+              label={t(`crop.${turn}`)}
               size="sm"
               variant="ghost"
               onClick={() => turnPhoto(turn)}
@@ -88,15 +92,23 @@ export function CropSection() {
         )}
         {isCropping && (
           <Selector
-            label="Shape"
+            label={t("crop.shape")}
             size="sm"
-            options={Aspects.map((value) => ({ value, label: value }))}
+            options={Aspects.map((value) => ({
+              value,
+              label:
+                value === "Free"
+                  ? t("crop.free")
+                  : value === "Original"
+                    ? t("crop.original")
+                    : value,
+            }))}
             value={aspect}
             onChange={(value) => setAspect((value ?? "Free") as Aspect)}
           />
         )}
         <Slider
-          label={angle!.label}
+          label={modules.param(plugin, "angle")}
           tool="crop"
           param="angle"
           min={angle!.min}
@@ -109,11 +121,11 @@ export function CropSection() {
         {isCropping && (
           <>
             {SideSliders.map(([side, handle]) => {
-              const { label, min, max } = plugin.params[side]!;
+              const { min, max } = plugin.params[side]!;
               return (
                 <Slider
                   key={side}
-                  label={label}
+                  label={modules.param(plugin, side)}
                   min={min}
                   max={max}
                   step={0.01}
@@ -128,7 +140,7 @@ export function CropSection() {
               );
             })}
             <Button
-              label="Reset crop"
+              label={t("crop.reset")}
               size="sm"
               variant="ghost"
               isDisabled={!isCropped(crop)}

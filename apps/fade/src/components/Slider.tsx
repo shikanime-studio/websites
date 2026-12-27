@@ -4,6 +4,7 @@ import { typographyVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 import { useRef } from "react";
 import { useSought } from "../hooks/useSought";
+import { useAmount } from "../i18n/amounts";
 
 const styles = stylex.create({
   value: { fontFamily: typographyVars["--font-family-code"] },
@@ -31,6 +32,7 @@ export function Slider({
   tool?: string;
   param?: string;
 }) {
+  const amount = useAmount();
   const ref = useRef<HTMLDivElement>(null);
   useSought(ref, tool, param);
   return (
@@ -49,7 +51,7 @@ export function Slider({
           {label}
         </Text>
         <Text type="label" color="secondary" hasTabularNumbers xstyle={styles.value}>
-          {value.toFixed(2)}
+          {amount(value)}
         </Text>
       </div>
       <AstryxSlider

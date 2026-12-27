@@ -1,9 +1,11 @@
+import type { MessageKey } from "../i18n/messages";
 import type { SourceState } from "../lib/project-place";
 import type { Project } from "../lib/projects";
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom, useAtomSet, useAtomSuspense } from "@effect/atom-react";
 import { Cause, Effect, Exit, Option } from "effect";
+import { useWords } from "../i18n/messages";
 import { pickDirectory } from "../lib/fs";
 import { folderPlace } from "../lib/place";
 import {
@@ -12,7 +14,6 @@ import {
   sourcesAtom,
 } from "../lib/project-atoms";
 import { countPhotos, photosOf } from "../lib/projects";
-import { photosText } from "./photos-text";
 
 const isFolder = ({ source }: SourceState): boolean => source.kind === "folder";
 
@@ -21,24 +22,21 @@ const isAsking = (state: SourceState): boolean =>
   isFolder(state) && state.reach === "asks";
 
 /** Why some photos do not show, or nothing when all of them do. */
-function problemOf(state: SourceState): string | null {
+function problemOf(state: SourceState): MessageKey | null {
   const { reach, missing, source } = state;
-  if (reach === "here") {
-    return missing > 0 ? `${photosText(missing)} not found` : null;
-  }
-  if (source.kind === "drive") {
-    return "The drive does not answer, or you are signed out of it";
-  }
-  return isAsking(state) ? "Your browser wants to ask first" : "Not connected";
+  if (reach === "here") return missing > 0 ? "source.missing" : null;
+  if (source.kind === "drive") return "source.drive";
+  return isAsking(state) ? "source.asks" : "source.away";
 }
 
 /** Where the photos of a project come from, and what to do when they are gone. */
 export function SourceList({ project }: { project: Project }) {
+  const t = useWords();
   const states = useAtomSuspense(sourcesAtom).value;
   const askAgain = useAtomSet(askAgainAtom);
   return (
     <ul
-      aria-label="Photos from"
+      aria-label={t("source")}
       className="m-0 flex list-none flex-col gap-3 p-0"
     >
       {states.map((state) => {
@@ -57,17 +55,16 @@ export function SourceList({ project }: { project: Project }) {
             </div>
             {problem && (
               <p className="text-secondary m-0 text-xs">
-                {`${problem}. Their edits are safe.`}
+                {t(problem, { count: missing })}
               </p>
             )}
             {reach !== "here" && !canFind && (
               <Button
-                label={isAsking(state) ? "Allow" : "Try again"}
-                aria-label={
-                  isAsking(state)
-                    ? `Allow reading ${source.name}`
-                    : `Try ${source.name} again`
-                }
+                label={t(isAsking(state) ? "source.allow" : "fade.tryAgain")}
+                aria-label={t(
+                  isAsking(state) ? "source.allowOf" : "source.tryOf",
+                  { name: source.name },
+                )}
                 onClick={() => askAgain()}
                 size="sm"
                 variant="secondary"
@@ -82,6 +79,7 @@ export function SourceList({ project }: { project: Project }) {
 }
 
 function FindFolder({ source, name }: { source: string; name: string }) {
+  const t = useWords();
   const [moving, move] = useAtom(moveSourceAtom, { mode: "promiseExit" });
   const toast = useToast();
   const find = async () => {
@@ -91,16 +89,16 @@ function FindFolder({ source, name }: { source: string; name: string }) {
     const exit = await move({ source, place });
     if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause)) {
       toast({
-        body: `The photos of “${name}” are not in that folder.`,
+        body: t("source.notThere", { name }),
         type: "error",
       });
     }
   };
   return (
     <Button
-      aria-label={`Find the folder of ${name}`}
+      aria-label={t("source.findOf", { name })}
       isLoading={moving.waiting}
-      label="Find the folder"
+      label={t("source.find")}
       onClick={() => void find()}
       size="sm"
       variant="secondary"

@@ -2,7 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import type { RenderPlugin } from "@shikanime-studio/images";
 import type { Color, Workspace } from "./folder";
 import { expect, test } from "@playwright/test";
-import { modulesOf, WorkspaceLabels, Workspaces } from "../src/lib/workspaces";
+import { modulesOf, Workspaces } from "../src/lib/workspaces";
 import { colorChart, grayRamp } from "./chart";
 import {
   colorsAt,
@@ -107,6 +107,8 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
   }
 }
 
+const title = (id: string) => id[0]!.toUpperCase() + id.slice(1);
+
 for (const workspace of Workspaces) {
   for (const plugin of modulesOf(workspace)) {
     // The crop has a tool of its own, tested in crop.spec.ts.
@@ -120,7 +122,7 @@ for (const workspace of Workspaces) {
       const file = plugin.kind === "lens" ? lensRaf() : colorChart;
       await openFolder(page, [file]);
       if (workspace !== "color") {
-        await enter(page, WorkspaceLabels[workspace] as Workspace);
+        await enter(page, title(workspace) as Workspace);
       }
       await moves(page, file.name, plugin);
     });

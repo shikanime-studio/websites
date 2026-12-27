@@ -146,7 +146,7 @@ Press **Ctrl K**, or **⌘ K** on a Mac, to find and do anything by its name:
 tools, sliders, photos, versions, steps and panels. Enter takes the first result.
 
 - `exposure` goes to the slider, ready for the arrow keys.
-- `exposure 0.5` sets it.
+- `exposure 0.5` sets it. In French, `exposition 0,5` does too.
 - `add radial`, `hide versions` or `move photos to the left` do what they say.
 
 ### Steps
@@ -300,6 +300,13 @@ spots, copy edits to other photos, and go back to a version. Each edit is a
 version in **Versions** that begins with the assistant's name. **Undo Claude's
 edits** takes back the last ones in one go, and they stay in the history. When it
 wants to save files, Fade asks you each time, and you choose the folder.
+
+## Language
+
+Fade is in English, French and Japanese. It starts in the language your browser
+asks for. Change it in the header: the other apps follow. The steps and versions
+of your photos change with it. The names that you or an assistant gave stay as
+they are.
 
 ## Good to know
 

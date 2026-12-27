@@ -7,6 +7,9 @@ import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { paramValues } from "@shikanime-studio/images";
 import { use, useState } from "react";
+import { useEditWords } from "../i18n/edit-words";
+import { useWords } from "../i18n/messages";
+import { useModuleWords } from "../i18n/module-words";
 import { AloneContext } from "../lib/alone-context";
 import { GlobalLayerId } from "../lib/edits";
 import { editActionAtom, moduleLayerAtom } from "../lib/edits-atoms";
@@ -21,6 +24,9 @@ type ModuleParams = ModuleSettings[string];
 
 /** The settings of one plugin, on the chosen overlay if it can have them. */
 export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
+  const t = useWords();
+  const modules = useModuleWords();
+  const { step } = useEditWords();
   const layer = useAtomValue(moduleLayerAtom(plugin.id));
   const { collapsedModules = [] } = useAtomValue(settingsAtom);
   const setSetting = useAtomSet(settingActionAtom);
@@ -32,7 +38,7 @@ export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
     return (
       <>
         {layer.id !== GlobalLayerId && (
-          <Text type="supporting">{`Only on ${layer.name}`}</Text>
+          <Text type="supporting">{t("step.onlyOn", { name: step(layer.name) })}</Text>
         )}
         <ModuleControls plugin={plugin} {...layer} />
       </>
@@ -42,8 +48,11 @@ export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
     <Section
       title={
         layer.id === GlobalLayerId
-          ? plugin.label
-          : `${plugin.label}: ${layer.name}`
+          ? modules.label(plugin)
+          : t("step.module", {
+              module: modules.label(plugin),
+              name: step(layer.name),
+            })
       }
       icon={toolIcon(plugin.id)}
       isOpen={!collapsedModules.includes(plugin.id)}
@@ -70,6 +79,8 @@ function ModuleControls({
   id: string;
   settings: ModuleParams;
 }) {
+  const t = useWords();
+  const modules = useModuleWords();
   const dispatch = useAtomSet(editActionAtom);
   const values = paramValues(plugin, { [plugin.id]: settings });
   const params = Object.entries(plugin.params);
@@ -98,20 +109,20 @@ function ModuleControls({
       />
       {groups.length > 1 && (
         <SegmentedControl
-          label={`${plugin.label} group`}
+          label={t("step.groups", { module: modules.label(plugin) })}
           size="sm"
           value={group}
           onChange={setGroup}
         >
           {groups.map((name) => (
-            <SegmentedControlItem key={name} value={name} label={name} />
+            <SegmentedControlItem key={name} value={name} label={modules.group(name)} />
           ))}
         </SegmentedControl>
       )}
       {shown.map(([param, spec]) => (
         <Slider
           key={param}
-          label={spec.label}
+          label={modules.param(plugin, param)}
           tool={plugin.id}
           param={param}
           min={spec.min}
@@ -124,7 +135,7 @@ function ModuleControls({
       ))}
       {plugin.hint && (
         <Text type="supporting">
-          {plugin.hint}
+          {modules.hint(plugin)}
         </Text>
       )}
     </div>

@@ -6,6 +6,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { Suspense, useEffect, useRef } from "react";
 import { useElementSize } from "../hooks/useElementSize";
 import { useGallery } from "../hooks/useGallery";
+import { useWords } from "../i18n/messages";
 import { chosenFilesAtom, howToPick, pickAtom } from "../lib/copied-atoms";
 import { Thumbnail } from "./Thumbnail";
 
@@ -19,6 +20,7 @@ const Gap = 4;
  * of them open it, where there is something to open.
  */
 export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
+  const t = useWords();
   const { files, selectedIndex } = useGallery();
   const chosen = useAtomValue(chosenFilesAtom);
   const pick = useAtomSet(pickAtom);
@@ -54,7 +56,7 @@ export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
     <div
       ref={ref}
       role="group"
-      aria-label="All photos"
+      aria-label={t("photos.all")}
       className="bg-body h-full min-h-0 flex-1 overflow-y-auto overscroll-contain"
     >
       <div
@@ -107,10 +109,11 @@ function GridPhoto({
   onOpen: (() => void) | undefined;
   onSelect: (event: MouseEvent) => void;
 }) {
+  const t = useWords();
   return (
     <button
       type="button"
-      aria-label={`Select ${fileItem.name}`}
+      aria-label={t("photos.select", { name: fileItem.name })}
       aria-current={isSelected}
       aria-pressed={isChosen}
       className={`bg-card aspect-square overflow-hidden border-2 p-0 ${

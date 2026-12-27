@@ -8,6 +8,8 @@ import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { BlendModes } from "@shikanime-studio/images";
 import { GitBranchPlus } from "lucide-react";
 import { useIsPhone } from "../hooks/useIsPhone";
+import { useEditWords } from "../i18n/edit-words";
+import { useWords } from "../i18n/messages";
 import { brushAtom } from "../lib/brush-atoms";
 import { GlobalLayerId } from "../lib/edits";
 import {
@@ -16,7 +18,6 @@ import {
   isMaskShownAtom,
   selectedNodeAtom,
 } from "../lib/edits-atoms";
-import { BlendLabels } from "./blend-labels";
 import { CollapsibleSection } from "./CollapsibleSection";
 import { toolIcon } from "./icons";
 import { RangeControls } from "./RangeControls";
@@ -24,21 +25,24 @@ import { Slider } from "./Slider";
 
 /** How the step chosen in the graph goes into the photo, whatever it changes. */
 export function StepSection() {
+  const t = useWords();
+  const { step } = useEditWords();
   const active = useAtomValue(activeEditsAtom);
   const node = useAtomValue(selectedNodeAtom);
   if (!active) return null;
 
   return (
     <CollapsibleSection
-      title={`Step: ${"steps" in node ? "Empty branch" : node.name}`}
+      title={t("step.title", {
+        name: "steps" in node ? t("step.emptyBranch") : step(node.name),
+      })}
       id="sidebarSectionCollapsedStep"
       icon={toolIcon("step")}
     >
       <div className="flex flex-col gap-4">
         {"steps" in node ? (
           <Text type="supporting">
-            This branch is the photo as it was before the split. Add an overlay
-            to change it.
+            {t("step.emptyHint")}
           </Text>
         ) : "branches" in node ? (
           <SplitControls split={node} />
@@ -57,9 +61,10 @@ function OpacitySlider({
   value: number;
   onChange: (opacity: number) => void;
 }) {
+  const t = useWords();
   return (
     <Slider
-      label="Opacity"
+      label={t("step.opacity")}
       value={value}
       min={0}
       max={1}
@@ -71,6 +76,7 @@ function OpacitySlider({
 
 function LayerControls({ layer }: { layer: Layer }) {
   const dispatch = useAtomSet(editActionAtom);
+  const t = useWords();
   const [isShown, setIsShown] = useAtom(isMaskShownAtom);
   const { id, mask, opacity, range } = layer;
   const change = (patch: {
@@ -93,23 +99,24 @@ function LayerControls({ layer }: { layer: Layer }) {
         />
       )}
       {(mask.kind !== "all" || range) && (
-        <Switch label="Show mask" value={isShown} onChange={setIsShown} />
+        <Switch label={t("step.showMask")} value={isShown} onChange={setIsShown} />
       )}
     </>
   );
 }
 
 function SplitControls({ split }: { split: Split }) {
+  const t = useWords();
   const dispatch = useAtomSet(editActionAtom);
   const { id, blend, opacity } = split;
   return (
     <>
       <Selector
-        label="Blend"
+        label={t("step.blend")}
         size="sm"
         options={BlendModes.map((value) => ({
           value,
-          label: BlendLabels[value].name,
+          label: t(`blend.${value}`),
         }))}
         value={blend}
         onChange={(value) => {
@@ -117,7 +124,7 @@ function SplitControls({ split }: { split: Split }) {
           if (mode) dispatch({ _tag: "patchSplit", id, patch: { blend: mode } });
         }}
       />
-      <Text type="supporting">{BlendLabels[blend].hint}</Text>
+      <Text type="supporting">{t(`blend.${blend}.hint`)}</Text>
       <OpacitySlider
         value={opacity}
         onChange={(value) =>
@@ -126,7 +133,7 @@ function SplitControls({ split }: { split: Split }) {
       />
       <Button
         icon={<GitBranchPlus className="h-4 w-4" />}
-        label="Add branch"
+        label={t("step.addBranch")}
         size="sm"
         variant="secondary"
         onClick={() => dispatch({ _tag: "addBranch", split: id })}
@@ -137,12 +144,13 @@ function SplitControls({ split }: { split: Split }) {
 
 /** How the next stroke over the photo paints. */
 function BrushControls() {
+  const t = useWords();
   const [brush, setBrush] = useAtom(brushAtom);
   const isPhone = useIsPhone();
   return (
     <>
       <Slider
-        label="Brush size"
+        label={t("step.brushSize")}
         min={0.005}
         max={0.3}
         step={0.005}
@@ -150,7 +158,7 @@ function BrushControls() {
         onChange={(size) => setBrush({ ...brush, size })}
       />
       <Slider
-        label="Brush softness"
+        label={t("step.brushSoftness")}
         min={0}
         max={1}
         step={0.01}
@@ -158,12 +166,12 @@ function BrushControls() {
         onChange={(softness) => setBrush({ ...brush, softness })}
       />
       <Switch
-        label="Erase"
+        label={t("step.erase")}
         value={brush.erase}
         onChange={(erase) => setBrush({ ...brush, erase })}
       />
       <Text type="supporting">
-        Drag over the photo to paint.{!isPhone && " Hold Alt to erase."}
+        {t(isPhone ? "step.paintPhone" : "step.paint")}
       </Text>
     </>
   );
@@ -176,6 +184,7 @@ function MaskControls({
   mask: Mask;
   onChange: (mask: Mask) => void;
 }) {
+  const t = useWords();
   if (mask.kind === "all") return null;
   const unit = { min: 0, max: 1, step: 0.01 };
 
@@ -185,7 +194,7 @@ function MaskControls({
       {mask.kind === "linear" && (
         <>
           <Slider
-            label="Angle"
+            label={t("step.angle")}
             min={-180}
             max={180}
             step={1}
@@ -194,7 +203,7 @@ function MaskControls({
           />
           <Slider
             {...unit}
-            label="Position"
+            label={t("step.position")}
             value={mask.position}
             onChange={(position) => onChange({ ...mask, position })}
           />
@@ -204,19 +213,19 @@ function MaskControls({
         <>
           <Slider
             {...unit}
-            label="Center X"
+            label={t("step.centerX")}
             value={mask.x}
             onChange={(x) => onChange({ ...mask, x })}
           />
           <Slider
             {...unit}
-            label="Center Y"
+            label={t("step.centerY")}
             value={mask.y}
             onChange={(y) => onChange({ ...mask, y })}
           />
           <Slider
             {...unit}
-            label="Size"
+            label={t("step.size")}
             value={mask.size}
             onChange={(size) => onChange({ ...mask, size })}
           />
@@ -225,13 +234,13 @@ function MaskControls({
       {mask.kind !== "brush" && (
       <Slider
         {...unit}
-        label="Softness"
+        label={t("step.softness")}
         value={mask.softness}
         onChange={(softness) => onChange({ ...mask, softness })}
       />
       )}
       <Switch
-        label="Invert mask"
+        label={t("step.invert")}
         value={mask.inverted}
         onChange={(inverted) => onChange({ ...mask, inverted })}
       />

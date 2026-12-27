@@ -1,4 +1,5 @@
 import type { Control, RenderPlugin } from "@shikanime-studio/images";
+import { useModuleWords } from "../i18n/module-words";
 import { ColorWheel } from "./ColorWheel";
 import { CurvePlot } from "./CurvePlot";
 
@@ -25,6 +26,7 @@ export function ModuleControl({
   onGroup,
   onChange,
 }: ModuleControlsProps) {
+  const words = useModuleWords();
   const controls = plugin.controls ?? [];
   const wheels = controls.filter(
     (control): control is Extract<Control, { kind: "wheel" }> =>
@@ -40,10 +42,13 @@ export function ModuleControl({
         <div
           className={`grid gap-4 ${wheels.length % 3 === 0 ? "grid-cols-3" : "grid-cols-2"}`}
         >
-          {wheels.map(({ label, group: own, hue, amount, level }) => (
+          {wheels.map((wheel) => {
+            const { label, group: own, hue, amount, level } = wheel;
+            return (
+
             <ColorWheel
               key={label}
-              label={label}
+              label={words.control(wheel)}
               hue={values[hue]!}
               amount={values[amount]!}
               level={level === undefined ? undefined : values[level]!}
@@ -54,7 +59,8 @@ export function ModuleControl({
               onLevel={(value) => level !== undefined && onChange(level, value)}
               onTake={() => own !== undefined && onGroup(own)}
             />
-          ))}
+            );
+          })}
         </div>
       )}
       {curves.map(
@@ -62,6 +68,7 @@ export function ModuleControl({
           control.kind === "curve" && (
             <CurvePlot
               key={control.label}
+              label={words.control(control)}
               control={control}
               values={control.points.map(({ param }) => values[param]!)}
               limit={plugin.params[control.points[0]!.param]!.max}

@@ -13,20 +13,6 @@ export type Dock = (typeof Docks)[number];
 
 export type Arrangement = Readonly<Record<Dock, readonly Panel[]>>;
 
-export const PanelLabels: Readonly<Record<Panel, string>> = {
-  versions: "Versions",
-  steps: "Steps",
-  scopes: "Scopes",
-  photos: "Photos",
-  tools: "Tools",
-};
-
-export const DockLabels: Readonly<Record<Dock, string>> = {
-  left: "left",
-  right: "right",
-  bottom: "bottom",
-};
-
 export const initialArrangement: Arrangement = {
   left: ["versions"],
   right: ["scopes", "tools"],

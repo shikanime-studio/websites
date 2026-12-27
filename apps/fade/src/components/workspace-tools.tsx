@@ -1,4 +1,6 @@
+import type { RenderPlugin } from "@shikanime-studio/images";
 import type { ReactNode } from "react";
+import type { MessageKey } from "../i18n/messages";
 import type { FileItem } from "../lib/fs";
 import type { EditGroup, Workspace } from "../lib/workspaces";
 import { hasSteps, modulesOf } from "../lib/workspaces";
@@ -21,7 +23,8 @@ import { StepSection } from "./StepSection";
 /** A tool that stands on its own, wherever it is put. */
 export interface Tool {
   readonly id: string;
-  readonly label: string;
+  /** Its words, or the module that it is for. */
+  readonly label: MessageKey | RenderPlugin;
   /** Whether it is for an overlay, and has nothing to change in a split. */
   readonly isForLayer?: boolean;
   /** Whether a wide window has a panel for it, and no need of it here. */
@@ -44,13 +47,13 @@ const modules = (workspace: Workspace): readonly Tool[] =>
   modulesOf(workspace)
     .filter(({ kind }) => kind !== "frame")
     .map((plugin) => ({
-      ...{ id: plugin.id, label: plugin.label, isForLayer: true },
+      ...{ id: plugin.id, label: plugin, isForLayer: true },
       render: () => <ModuleSection plugin={plugin} />,
     }));
 
 const step: Tool = {
   id: "step",
-  label: "Step",
+  label: "step",
   render: () => <StepSection />,
 };
 
@@ -58,52 +61,52 @@ const ToolsOf: Readonly<Record<Workspace, readonly Tool[]>> = {
   library: [
     {
       id: "info",
-      label: "Info",
+      label: "info",
       render: (fileItem) => <GeneralSection fileItem={fileItem} />,
     },
     {
       id: "camera",
-      label: "Camera",
+      label: "info.camera",
       render: (fileItem) => <CameraSection fileItem={fileItem} />,
     },
-    { id: "project", label: "Project", render: () => <ProjectSection /> },
-    { id: "copy", label: "Copy edits", render: () => <CopySection /> },
+    { id: "project", label: "project", render: () => <ProjectSection /> },
+    { id: "copy", label: "copy", render: () => <CopySection /> },
     {
       id: "drive",
-      label: "Drive",
+      label: "drive",
       isForDrive: true,
       render: () => <DriveSection />,
     },
     {
       id: "files",
-      label: "Files",
+      label: "info.files",
       isFor: ({ sidecars }) => sidecars.length > 0,
       render: (fileItem) => <GroupedFilesSection fileItem={fileItem} />,
     },
   ],
   frame: [
-    { id: "crop", label: "Crop", render: () => <CropSection /> },
+    { id: "crop", label: "crop", render: () => <CropSection /> },
     ...modules("frame").map((tool) => ({ ...tool, isForLayer: false })),
-    { id: "heal", label: "Heal", render: () => <RetouchSection /> },
+    { id: "heal", label: "retouch.heal", render: () => <RetouchSection /> },
   ],
   color: [
     step,
     ...modules("color"),
     {
       id: "presets",
-      label: "Presets",
+      label: "presets",
       isForLayer: true,
       render: () => <PresetsSection />,
     },
     {
       id: "scopes",
-      label: "Scopes",
+      label: "panel.scopes",
       isForPhone: true,
       render: () => <ScopesPanel className="h-72" />,
     },
   ],
   effects: [step, ...modules("effects")],
-  export: [{ id: "export", label: "Export", render: () => <ExportSection /> }],
+  export: [{ id: "export", label: "export", render: () => <ExportSection /> }],
 };
 
 /** The tools of a workspace that have something to show or change now. */

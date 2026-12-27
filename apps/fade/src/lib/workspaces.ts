@@ -14,22 +14,9 @@ export const Workspaces = [
 ] as const;
 export type Workspace = (typeof Workspaces)[number];
 
-export const WorkspaceLabels: Readonly<Record<Workspace, string>> = {
-  library: "Library",
-  frame: "Frame",
-  color: "Color",
-  effects: "Effects",
-  export: "Export",
-};
-
 /** Where one is in a window with room for panels. */
 export const Places = ["library", "edit"] as const;
 export type Place = (typeof Places)[number];
-
-export const PlaceLabels: Readonly<Record<Place, string>> = {
-  library: "Library",
-  edit: "Edit",
-};
 
 /** What Edit holds, as groups of tools under each other. */
 export const EditGroups = [

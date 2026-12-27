@@ -1,6 +1,7 @@
 import type { StudioHeaderLink } from "@shikanime-studio/design";
 import type { Place } from "../lib/workspaces";
-import { PlaceLabels, Places } from "../lib/workspaces";
+import { useWords } from "../i18n/messages";
+import { Places } from "../lib/workspaces";
 import { PlaceIcons } from "./icons";
 
 const Addresses: Readonly<Record<Place, string>> = {
@@ -9,13 +10,15 @@ const Addresses: Readonly<Record<Place, string>> = {
 };
 
 /** The places in the header of a wide window, from any page. */
-export const placeLinks = (open?: Place): StudioHeaderLink[] =>
-  Places.map((id) => {
+export function usePlaceLinks(open?: Place): StudioHeaderLink[] {
+  const t = useWords();
+  return Places.map((id) => {
     const Icon = PlaceIcons[id];
     return {
       href: Addresses[id],
-      label: PlaceLabels[id],
+      label: t(`place.${id}`),
       icon: <Icon aria-hidden />,
       active: id === open,
     };
   });
+}

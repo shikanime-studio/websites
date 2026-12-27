@@ -17,20 +17,6 @@ export const ScopeIds = [
 ] as const;
 export type ScopeId = (typeof ScopeIds)[number];
 
-export const ScopeLabels: Readonly<Record<ScopeId, string>> = {
-  histogram: "Levels",
-  waveform: "Waveform",
-  parade: "Parade",
-  vectorscope: "Vectorscope",
-};
-
-export const ScopeHints: Readonly<Record<ScopeId, string>> = {
-  histogram: "Levels: how often each one occurs",
-  waveform: "Waveform: levels from left to right in the photo",
-  parade: "Parade: red, green and blue beside each other",
-  vectorscope: "Vectorscope: hues, further out the stronger",
-};
-
 export const initialScopes: readonly ScopeId[] = ["histogram", "vectorscope"];
 
 /** The ones that this Fade has, in the order of the list. */

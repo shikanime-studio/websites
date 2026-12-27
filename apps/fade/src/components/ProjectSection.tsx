@@ -5,6 +5,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { Effect } from "effect";
 import { useState } from "react";
 import { useAddPhotos } from "../hooks/useAddPhotos";
+import { useWords } from "../i18n/messages";
 import { chosenFilesAtom } from "../lib/copied-atoms";
 import { galleryFilesAtom } from "../lib/gallery-atoms";
 import {
@@ -21,11 +22,12 @@ import { SourceList } from "./SourceList";
 
 /** What the open project is made of, and making another one from it. */
 export function ProjectSection() {
+  const t = useWords();
   const project = useAtomValue(openedProjectAtom);
   const { add, isAdding } = useAddPhotos();
   return (
     <CollapsibleSection
-      title="Project"
+      title={t("project")}
       id="sidebarSectionCollapsedProject"
       icon={toolIcon("project")}
     >
@@ -37,8 +39,7 @@ export function ProjectSection() {
           </>
         ) : (
           <Text>
-            These photos are not in a project yet. A project starts with the
-            edits they have.
+            {t("project.notYet")}
           </Text>
         )}
         <MakeProject />
@@ -49,6 +50,7 @@ export function ProjectSection() {
 
 /** Of the photos chosen together, or of all when they are not in one yet. */
 function MakeProject() {
+  const t = useWords();
   const place = useAtomValue(openPlaceAtom);
   const project = useAtomValue(openedProjectAtom);
   const chosen = useAtomValue(chosenFilesAtom);
@@ -58,8 +60,8 @@ function MakeProject() {
 
   const label =
     chosen.length > 0
-      ? `New project of ${chosen.length} photos`
-      : "Make a project";
+      ? t("project.newOf", { count: chosen.length })
+      : t("project.make");
   return (
     <>
       <Button
@@ -67,7 +69,7 @@ function MakeProject() {
         onClick={() =>
           setPicked({
             id: place.name,
-            name: place.name,
+            name: place.isOwn ? t("photos.here") : place.name,
             count: chosen.length || files.length,
             additions:
               chosen.length > 0

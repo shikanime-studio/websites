@@ -5,6 +5,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Trash2 } from "lucide-react";
 import { useIsPhone } from "../hooks/useIsPhone";
+import { useWords } from "../i18n/messages";
 import { activeEditsAtom, isRetouchingAtom } from "../lib/edits-atoms";
 import {
   retouchActionAtom,
@@ -19,6 +20,7 @@ import { Slider } from "./Slider";
 
 /** Dust, blemishes and whatever else should not have been there. */
 export function RetouchSection() {
+  const t = useWords();
   const active = useAtomValue(activeEditsAtom);
   const isRetouching = useAtomValue(isRetouchingAtom);
   const spots = useAtomValue(spotsAtom);
@@ -30,13 +32,13 @@ export function RetouchSection() {
 
   return (
     <CollapsibleSection
-      title="Retouch"
+      title={t("retouch")}
       id="sidebarSectionCollapsedRetouch"
       icon={toolIcon("heal")}
     >
       <div className="flex flex-col gap-4">
         <Button
-          label={isRetouching ? "Done healing" : "Heal spots"}
+          label={t(isRetouching ? "retouch.stop" : "retouch.start")}
           size="sm"
           variant={isRetouching ? "primary" : "secondary"}
           onClick={() => retouch({ _tag: "toggle" })}
@@ -44,13 +46,10 @@ export function RetouchSection() {
         {isRetouching && (
           <>
             <Text type="supporting">
-              {isPhone ? "Tap" : "Click on"} a spot, or paint over what should
-              go. Drag what is marked to move it, or the place it is covered
-              with. {isPhone ? "Two" : "The wheel or two"} fingers move the
-              photo.
+              {t(isPhone ? "retouch.howPhone" : "retouch.how")}
             </Text>
             <Slider
-              label="Spot size"
+              label={t("retouch.size")}
               min={0.005}
               max={0.2}
               step={0.005}
@@ -60,13 +59,13 @@ export function RetouchSection() {
               }
             />
             <Switch
-              label="Copy without matching colors"
+              label={t("retouch.clone")}
               value={clone}
               onChange={(value) =>
                 retouch({ _tag: "tool", patch: { clone: value } })
               }
             />
-            <ul aria-label="Spots" className="m-0 list-none p-0">
+            <ul aria-label={t("retouch.spots")} className="m-0 list-none p-0">
               {spots.map((spot, index) => (
                 <li
                   key={`${spot.x},${spot.y},${spot.fromX},${spot.fromY}`}
@@ -74,7 +73,7 @@ export function RetouchSection() {
                 >
                   <Button
                     xstyle={rowStyles.name}
-                    label={`Spot ${index + 1}`}
+                    label={t("retouch.spot", { number: index + 1 })}
                     size="sm"
                     variant={index === selected ? "secondary" : "ghost"}
                     aria-pressed={index === selected}
@@ -82,7 +81,7 @@ export function RetouchSection() {
                   />
                   <IconButton
                     icon={<Trash2 className="h-4 w-4" />}
-                    label={`Remove spot ${index + 1}`}
+                    label={t("retouch.remove", { number: index + 1 })}
                     size="sm"
                     variant="ghost"
                     onClick={() => retouch({ _tag: "remove", index })}

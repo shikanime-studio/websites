@@ -6,6 +6,7 @@ import { useRef } from "react";
 import { pointedColorAtom } from "../lib/scope-atoms";
 
 interface CurvePlotProps {
+  label: string;
   control: CurveControl;
   /** Of each point: how far it is from where it does nothing. */
   values: readonly number[];
@@ -28,6 +29,7 @@ const Grounds: Readonly<Record<CurveControl["axis"], string>> = {
 
 /** A curve whose points can be dragged. The sliders below do the same. */
 export function CurvePlot({
+  label,
   control,
   values,
   limit,
@@ -63,7 +65,7 @@ export function CurvePlot({
         ref={ref}
         viewBox={`-4 -4 108 ${height + 8}`}
         role="img"
-        aria-label={control.label}
+        aria-label={label}
         className="block w-full touch-none overflow-visible"
       >
         <path

@@ -4,6 +4,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { Cloud, FolderOpen, ImagePlus } from "lucide-react";
 import { useState } from "react";
 import { usePhotoPicker } from "../hooks/usePhotoPicker";
+import { useWords } from "../i18n/messages";
 import { isDriveConnectedAtom } from "../lib/drive-atoms";
 import { DriveBrowser } from "./DriveBrowser";
 
@@ -15,6 +16,7 @@ export function AddPhotos({
   readonly onPick: (picked: Picked) => void;
   readonly isDisabled?: boolean;
 }) {
+  const t = useWords();
   const isConnected = useAtomValue(isDriveConnectedAtom);
   const [isBrowsing, setIsBrowsing] = useState(false);
   const { pickFolder, pickPhotos, pickDrive, canOpenFolders } =
@@ -25,7 +27,7 @@ export function AddPhotos({
         <Button
           icon={<FolderOpen className="h-4 w-4" />}
           isDisabled={isDisabled}
-          label="Choose a folder"
+          label={t("add.folder")}
           onClick={() => void pickFolder()}
           size="sm"
           variant="secondary"
@@ -34,7 +36,7 @@ export function AddPhotos({
       <Button
         icon={<ImagePlus className="h-4 w-4" />}
         isDisabled={isDisabled}
-        label="Choose photos"
+        label={t("add.photos")}
         onClick={() => void pickPhotos()}
         size="sm"
         variant="secondary"
@@ -43,7 +45,7 @@ export function AddPhotos({
         <Button
           icon={<Cloud className="h-4 w-4" />}
           isDisabled={isDisabled}
-          label="Choose from drive"
+          label={t("add.drive")}
           onClick={() => setIsBrowsing(true)}
           size="sm"
           variant="secondary"
@@ -57,7 +59,3 @@ export function AddPhotos({
     </div>
   );
 }
-
-/** Where photos that are not in a folder go, which matters to who picks them. */
-export const CopiesNote =
-  "From a folder, your photos stay where they are. Of single photos, Fade keeps copies in this browser.";

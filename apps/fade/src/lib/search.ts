@@ -24,15 +24,20 @@ export interface Found extends SearchEntry {
 
 const MostFound = 50;
 
-const Separators = /[\s:,]+/;
-const NameAndAmount = /^(.*\S)\s+([+-]?(?:\d+(?:\.\d*)?|\.\d+))$/;
+const Separators = /[\s:,、]+/;
+const NameAndAmount = /^(.*\S)\s+([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))$/;
+const Accents = /[\u0300-\u036F]/g;
+
+/** Without accents, and with the wide digits of Japanese as plain ones. */
+const folded = (text: string): string =>
+  text.normalize("NFKC").toLowerCase().normalize("NFD").replace(Accents, "");
 
 const wordsOf = (text: string): string[] =>
-  text.toLowerCase().split(Separators).filter(Boolean);
+  folded(text).split(Separators).filter(Boolean);
 
 /** Lower is better. Null if a word of the query is nowhere in the entry. */
 function distance(words: readonly string[], entry: SearchEntry): number | null {
-  const label = entry.label.toLowerCase();
+  const label = folded(entry.label);
   const starts = wordsOf(label);
   const others = wordsOf(`${entry.group} ${entry.detail ?? ""}`);
   let total = label.startsWith(words.join(" ")) ? 0 : 1;
@@ -45,12 +50,17 @@ function distance(words: readonly string[], entry: SearchEntry): number | null {
   return total;
 }
 
-/** "exposure 0.5" is a name and an amount. Adding 0 makes of -0 a plain 0. */
+/**
+ * "exposure 0.5" is a name and an amount, as is "exposition 0,5". Adding 0 makes
+ * of -0 a plain 0.
+ */
 export function amountIn(
   query: string,
 ): { readonly name: string; readonly amount: number } | null {
-  const [, name, amount] = NameAndAmount.exec(query.trim()) ?? [];
-  return name === undefined ? null : { name, amount: Number(amount) + 0 };
+  const typed = query.normalize("NFKC").trim();
+  const [, name, amount = ""] = NameAndAmount.exec(typed) ?? [];
+  if (name === undefined) return null;
+  return { name, amount: Number(amount.replace(",", ".")) + 0 };
 }
 
 /** What fits what was typed, best first. */

@@ -7,6 +7,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { Activity, Suspense, useEffect, useRef } from "react";
 import { useElementSize } from "../hooks/useElementSize";
 import { useGallery } from "../hooks/useGallery";
+import { useWords } from "../i18n/messages";
 import { chosenFilesAtom, howToPick, pickAtom } from "../lib/copied-atoms";
 import { openPlaceAtom } from "../lib/ui-atoms";
 import { Thumbnail } from "./Thumbnail";
@@ -18,6 +19,7 @@ const SmallestPhoto = 40;
 
 /** The photos in a row, as large as its height allows. */
 export function Filmstrip() {
+  const t = useWords();
   const { files, selectedIndex } = useGallery();
   const chosen = useAtomValue(chosenFilesAtom);
   const pick = useAtomSet(pickAtom);
@@ -51,7 +53,7 @@ export function Filmstrip() {
 
   return (
     <div
-      aria-label="Filmstrip"
+      aria-label={t("photos.filmstrip")}
       className="bg-surface scrollbar-thin h-full w-full min-w-0 flex-1 overflow-x-auto overflow-y-hidden"
       ref={ref}
       role="group"
@@ -80,9 +82,10 @@ export function Filmstrip() {
 }
 
 function EmptyFilmstrip() {
+  const t = useWords();
   return (
     <div className="flex h-full items-center justify-center">
-      <EmptyState title="Your files will appear here" isCompact />
+      <EmptyState title={t("photos.filmstripEmpty")} isCompact />
     </div>
   );
 }
@@ -168,13 +171,14 @@ function FilmstripItemSkeleton({
   onClick,
   style,
 }: FilmstripItemProps) {
+  const t = useWords();
   const { name } = fileItem;
   return (
     <button
       className={itemClass(isSelected, isChosen)}
       style={style}
       onClick={onClick}
-      aria-label={`Select ${name}`}
+      aria-label={t("photos.select", { name })}
       aria-current={isSelected ? "true" : "false"}
       aria-pressed={isChosen}
     >
@@ -192,6 +196,7 @@ function FilmstripItemContent({
   onClick,
   style,
 }: FilmstripItemProps) {
+  const t = useWords();
   const { name } = fileItem;
 
   return (
@@ -199,7 +204,7 @@ function FilmstripItemContent({
       className={itemClass(isSelected, isChosen)}
       style={style}
       onClick={onClick}
-      aria-label={`Select ${name}`}
+      aria-label={t("photos.select", { name })}
       aria-current={isSelected ? "true" : "false"}
       aria-pressed={isChosen}
     >

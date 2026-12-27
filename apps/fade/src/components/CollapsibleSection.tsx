@@ -29,7 +29,7 @@ export function Section({
         onOpenChange={onOpenChange}
         trigger={
           <div className="text-secondary flex items-center gap-2">
-            {Icon && <Icon className="h-4.5 w-4.5" />}
+            {Icon && <Icon className="h-4.5 w-4.5 shrink-0" />}
             <span className="studio-label">{title}</span>
           </div>
         }

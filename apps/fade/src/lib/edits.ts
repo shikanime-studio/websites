@@ -153,46 +153,78 @@ const same = (a: unknown, b: unknown): boolean => Equal.equals(a, b);
 
 const title = (key: string): string => key[0]!.toUpperCase() + key.slice(1);
 
-/** "Exposure 0.20" for each parameter that differs. */
+/** One thing that is not as it was, with the step it is in if not the photo. */
+export type Change =
+  | {
+      readonly kind: "param";
+      readonly in?: string;
+      readonly module: string;
+      readonly param: string;
+      readonly value: number;
+    }
+  | { readonly kind: "module"; readonly in?: string; readonly module: string }
+  | {
+      readonly kind: "opacity" | "addBranch" | "removeBranch" | "mask" | "range" | "heal";
+      readonly in?: string;
+    }
+  | {
+      readonly kind: "blend";
+      readonly in?: string;
+      readonly blend: Split["blend"];
+    }
+  | { readonly kind: "add" | "remove" | "show" | "hide"; readonly name: string }
+  | { readonly kind: "rename"; readonly old: string; readonly name: string };
+
+/** Each parameter that differs. */
 function changedParams(before: ModuleSettings, after: ModuleSettings) {
   const ids = new Set([...Object.keys(before), ...Object.keys(after)]);
-  return [...ids].flatMap((id) => {
-    const plugin = findPlugin(id);
+  return [...ids].flatMap((module): Change[] => {
+    const plugin = findPlugin(module);
     if (!plugin) return [];
     const [old, now] = [before, after].map((m) => paramValues(plugin, m));
-    const changed = Object.entries(plugin.params).filter(
-      ([param]) => old![param] !== now![param],
+    const changed = Object.keys(plugin.params).filter(
+      (param) => old![param] !== now![param],
     );
     // Its numbers are pulled at together, and say little on their own.
-    if (plugin.kind === "frame") return changed.length > 0 ? [plugin.label] : [];
-    return changed
-      .map(([param, { label }]) => `${label} ${now![param]!.toFixed(2)}`);
+    if (plugin.kind === "frame") {
+      return changed.length > 0 ? [{ kind: "module", module }] : [];
+    }
+    return changed.map((param) => ({
+      ...{ kind: "param", module, param, value: now![param]! },
+    }));
   });
 }
 
 /** What changed in an overlay, or in a split itself. */
-function changesOf(old: Step, now: Step): string[] {
-  const prefix = now.id === GlobalLayerId ? "" : `${now.name}: `;
-  const changes: string[] = [];
+function changesOf(old: Step, now: Step): Change[] {
+  const place = now.id === GlobalLayerId ? {} : { in: now.name };
+  const changes: Change[] = [];
   if (!isSplit(old) && !isSplit(now)) {
     changes.push(
-      ...changedParams(old.modules, now.modules).map((c) => prefix + c),
+      ...changedParams(old.modules, now.modules).map((change) => ({
+        ...change,
+        ...place,
+      })),
     );
   }
   if (now.visible !== old.visible) {
-    changes.push(`${now.visible ? "Show" : "Hide"} ${now.name}`);
+    changes.push({ kind: now.visible ? "show" : "hide", name: now.name });
   }
-  if (now.name !== old.name) changes.push(`Rename ${old.name} to ${now.name}`);
-  if (now.opacity !== old.opacity) changes.push(`${prefix}Opacity`);
+  if (now.name !== old.name) {
+    changes.push({ kind: "rename", old: old.name, name: now.name });
+  }
+  if (now.opacity !== old.opacity) changes.push({ kind: "opacity", ...place });
   if (isSplit(old) && isSplit(now)) {
-    if (now.blend !== old.blend) changes.push(`${prefix}Blend, ${now.blend}`);
+    if (now.blend !== old.blend) {
+      changes.push({ kind: "blend", blend: now.blend, ...place });
+    }
     const [before, after] = [old, now].map(({ branches }) => branches.length);
-    if (after! > before!) changes.push(`${prefix}Add branch`);
-    if (after! < before!) changes.push(`${prefix}Remove branch`);
+    if (after! > before!) changes.push({ kind: "addBranch", ...place });
+    if (after! < before!) changes.push({ kind: "removeBranch", ...place });
   } else if (!isSplit(old) && !isSplit(now)) {
-    if (!same(now.mask, old.mask)) changes.push(`${prefix}Mask`);
-    if (!same(now.range, old.range)) changes.push(`${prefix}Color range`);
-    if (!same(now.spots ?? [], old.spots ?? [])) changes.push("Heal");
+    if (!same(now.mask, old.mask)) changes.push({ kind: "mask", ...place });
+    if (!same(now.range, old.range)) changes.push({ kind: "range", ...place });
+    if (!same(now.spots ?? [], old.spots ?? [])) changes.push({ kind: "heal" });
   }
   return changes;
 }
@@ -205,22 +237,78 @@ const outlineOf = (graph: Graph): unknown[] =>
       : step.id,
   );
 
-/** Name a version after what changed in it. */
-export function describeChange(before: Graph, after: Graph): string {
+/** What changed from one stack to another, but for the order of the steps. */
+export function changesBetween(before: Graph, after: Graph): readonly Change[] {
   const [old, now] = [stepsIn(before), stepsIn(after)];
   const lacks = (steps: readonly Step[]) => (step: Step) =>
     !steps.some(({ id }) => id === step.id);
-  const changes = [
-    ...now.filter(lacks(old)).map(({ name }) => `Add ${name}`),
-    ...old.filter(lacks(now)).map(({ name }) => `Remove ${name}`),
+  return [
+    ...now.filter(lacks(old)).map(({ name }) => ({ kind: "add", name }) as const),
+    ...old
+      .filter(lacks(now))
+      .map(({ name }) => ({ kind: "remove", name }) as const),
     ...now.flatMap((step) => {
       const known = old.find(({ id }) => id === step.id);
       return known ? changesOf(known, step) : [];
     }),
   ];
-  if (changes.length > 2) return `${changes.length} changes`;
-  if (changes.length > 0) return changes.join(", ");
-  return same(outlineOf(before), outlineOf(after)) ? "No change" : "Move steps";
+}
+
+/** Whether steps are elsewhere, or there are others. */
+export const isMoved = (before: Graph, after: Graph): boolean =>
+  !same(outlineOf(before), outlineOf(after));
+
+/** Up to this many changes are named, and more are counted. */
+export const MostNamed = 2;
+
+/** "Exposure 0.20", which is how a change is saved in every language. */
+function nameOf(change: Change): string {
+  switch (change.kind) {
+    case "param": {
+      const { module, param, value } = change;
+      const { label } = findPlugin(module)!.params[param]!;
+      return `${label} ${value.toFixed(2)}`;
+    }
+    case "module":
+      return findPlugin(change.module)!.label;
+    case "blend":
+      return `Blend, ${change.blend}`;
+    case "rename":
+      return `Rename ${change.old} to ${change.name}`;
+    case "add":
+    case "remove":
+    case "show":
+    case "hide":
+      return `${title(change.kind)} ${change.name}`;
+    case "addBranch":
+      return "Add branch";
+    case "removeBranch":
+      return "Remove branch";
+    case "range":
+      return "Color range";
+    case "opacity":
+    case "mask":
+    case "heal":
+      return title(change.kind);
+  }
+}
+
+/**
+ * Name a version after what changed in it. The name is saved, so it is in
+ * English; `src/i18n/edit-words.ts` says it in the language of the reader.
+ */
+export function describeChange(before: Graph, after: Graph): string {
+  const changes = changesBetween(before, after);
+  if (changes.length > MostNamed) return `${changes.length} changes`;
+  if (changes.length === 0) {
+    return isMoved(before, after) ? "Move steps" : "No change";
+  }
+  return changes
+    .map((change) => {
+      const name = nameOf(change);
+      return "in" in change ? `${change.in}: ${name}` : name;
+    })
+    .join(", ");
 }
 
 /**
