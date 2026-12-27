@@ -16,6 +16,7 @@ import {
 import {
   LayerIcons,
   PanelIcons,
+  PlaceIcons,
   toolIcon,
   WorkspaceIcons,
 } from "../components/icons";
@@ -30,16 +31,19 @@ import {
   selectedLayerAtom,
   stackAtom,
 } from "../lib/edits-atoms";
-import { canBeIn, dockOf, Docks, PanelLabels, Panels } from "../lib/panels";
-import { soughtAtom } from "../lib/sought-atoms";
+import { canBeIn, dockOf, Docks, isPanelOf, PanelLabels, Panels } from "../lib/panels";
+import { soughtAtom, soughtGroup } from "../lib/sought-atoms";
 import { shownToolAtom } from "../lib/workspace-atoms";
 import {
+  isEditGroup,
   modulesOf,
+  PlaceLabels,
   WorkspaceLabels,
   workspaceOf,
   Workspaces,
 } from "../lib/workspaces";
 import { useDirectory } from "./useDirectory";
+import { useEditGroups } from "./useEditGroups";
 import { useGallery } from "./useGallery";
 import { useIsPhone } from "./useIsPhone";
 import { useModal } from "./useModal";
@@ -49,7 +53,8 @@ import { useWorkspace } from "./useWorkspace";
 
 /** The workspaces, their tools, and every slider of those. */
 function useToolEntries(): readonly SearchEntry[] {
-  const { open } = useWorkspace();
+  const { open, openPlace } = useWorkspace();
+  const { setOpen } = useEditGroups();
   const { show } = usePanels();
   const { files } = useGallery();
   const isPhone = useIsPhone();
@@ -62,14 +67,32 @@ function useToolEntries(): readonly SearchEntry[] {
     id: `workspace:${id}`,
     ...{ group: "Workspaces", label: WorkspaceLabels[id] },
     icon: WorkspaceIcons[id],
-    run: () => open(id),
+    run: () => {
+      open(id);
+      if (isPhone || !isEditGroup(id)) return;
+      setOpen(id, true);
+      seek({ tool: soughtGroup(id) });
+    },
   }));
-  if (files.length === 0) return workspaces;
+  const places = isPhone
+    ? []
+    : [
+        {
+          id: "place:edit",
+          ...{ group: "Workspaces", label: PlaceLabels.edit },
+          icon: PlaceIcons.edit,
+          run: () => openPlace("edit"),
+        },
+      ];
+  if (files.length === 0) return [...places, ...workspaces];
 
   const goTo = (workspace: Workspace, sought: Sought) => {
     // A split has no settings. The whole photo always does.
     if (!layer) dispatch({ _tag: "select", id: GlobalLayerId });
     open(workspace);
+    // It is all there is to see there.
+    if (workspace === "export") return;
+    if (isEditGroup(workspace)) setOpen(workspace, true);
     show(["tools"], true);
     showTool({ workspace, tool: sought.tool });
     // A phone shows one tool at a time, so it is on screen already.
@@ -108,7 +131,7 @@ function useToolEntries(): readonly SearchEntry[] {
         },
       })),
   );
-  return [...workspaces, ...tools, ...sliders];
+  return [...places, ...workspaces, ...tools, ...sliders];
 }
 
 /** What is in the edit: its steps, its versions, and what can be done to it. */
@@ -155,8 +178,9 @@ function useEditEntries(): readonly SearchEntry[] {
 /** Showing, hiding and moving panels. A phone has none. */
 function usePanelEntries(): readonly SearchEntry[] {
   const { shown, show, arrangement, move } = usePanels();
+  const { place } = useWorkspace();
   if (useIsPhone()) return [];
-  return Panels.flatMap((panel) => {
+  return Panels.filter((panel) => isPanelOf(place, panel)).flatMap((panel) => {
     const name = PanelLabels[panel];
     const icon = PanelIcons[panel];
     const verb = shown[panel] ? "Hide" : "Show";

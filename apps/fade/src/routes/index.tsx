@@ -4,6 +4,7 @@ import { StudioFooter } from "@shikanime-studio/design";
 import { createFileRoute } from "@tanstack/react-router";
 import { Suspense, useEffect } from "react";
 import { DriveBrowser } from "../components/DriveBrowser";
+import { ExportDialog } from "../components/ExportDialog";
 import { Filmstrip } from "../components/Filmstrip";
 import { MainViewer } from "../components/MainViewer";
 import { PanelArea } from "../components/PanelArea";
@@ -32,9 +33,10 @@ function GalleryContainer() {
   useCopyKeys();
   const isPhone = useIsPhone();
   const hasRoom = useHasRoom(gallery.files.length > 0);
-  const { workspace } = useWorkspace();
+  const { workspace, place } = useWorkspace();
   const enter = useAtomSet(workspaceAtom);
-  useEffect(() => enter(workspace), [enter, workspace]);
+  const current = isPhone ? workspace : place;
+  useEffect(() => enter(current), [enter, current]);
 
   useKeymap("navigateNext", () => {
     if (gallery.files.length === 0) return;
@@ -57,6 +59,7 @@ function GalleryContainer() {
     <div className="bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <ToolBar />
       <DriveBrowser />
+      <ExportDialog />
       {isPhone ? <PhoneLayout /> : <WideLayout />}
       {hasRoom && <StudioFooter current="Fade" />}
       <WorkspaceTabs />
@@ -84,12 +87,18 @@ function PhoneLayout() {
   );
 }
 
-/** The photo among its panels. */
+/** The photo among its panels, or all photos to choose one from. */
 function WideLayout() {
-  const { workspace = "color" } = useWorkspace();
+  const { place, openPlace } = useWorkspace();
+  const { files } = useGallery();
+  const isBrowsing = place === "library" && files.length > 0;
   return (
-    <PanelArea workspace={workspace}>
-      <MainViewer />
+    <PanelArea place={place}>
+      {isBrowsing ? (
+        <PhotoGrid onOpen={() => openPlace("edit")} />
+      ) : (
+        <MainViewer />
+      )}
     </PanelArea>
   );
 }

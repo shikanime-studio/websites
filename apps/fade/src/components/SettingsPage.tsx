@@ -18,7 +18,7 @@ import { useTheme } from "../hooks/useTheme";
 import { AccountMenu } from "./AccountMenu";
 import { AssistantSettings } from "./AssistantSettings";
 import { DriveSettings } from "./DriveSettings";
-import { workspaceLinks } from "./workspace-links";
+import { placeLinks } from "./place-links";
 
 /** What holds for all photos. The open ones stay open behind this page. */
 export function SettingsPage({ back }: { back: string }) {
@@ -38,7 +38,7 @@ export function SettingsPage({ back }: { back: string }) {
             />
           }
           brand={{ name: "Fade", href: back }}
-          links={workspaceLinks()}
+          links={placeLinks()}
           renderLink={(props) => <RouterLink {...props} />}
           user={<AccountMenu />}
         />

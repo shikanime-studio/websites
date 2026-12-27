@@ -1,7 +1,7 @@
 import type { Mask } from "@shikanime-studio/images";
 import type { LucideIcon } from "lucide-react";
 import type { Panel } from "../lib/panels";
-import type { Workspace } from "../lib/workspaces";
+import type { Place, Workspace } from "../lib/workspaces";
 import {
   Aperture,
   ArrowDownWideNarrow,
@@ -33,6 +33,7 @@ import {
   Sparkles,
   Spline,
   Square,
+  SquarePen,
   Sun,
   SwatchBook,
   Triangle,
@@ -50,6 +51,11 @@ export const WorkspaceIcons: Readonly<Record<Workspace, LucideIcon>> = {
   color: Palette,
   effects: Sparkles,
   export: Share,
+};
+
+export const PlaceIcons: Readonly<Record<Place, LucideIcon>> = {
+  library: WorkspaceIcons.library,
+  edit: SquarePen,
 };
 
 /** The tools that are not a rendering module. */

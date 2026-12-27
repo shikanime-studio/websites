@@ -77,7 +77,7 @@ Fade among the JavaScript origins of the client.
 | `src/lib/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
 | `src/lib/step-atoms.ts`    | splitting, moving and removing the chosen step      |
 | `src/lib/graph-layout.ts`  | where the steps and wires of the graph are drawn    |
-| `src/lib/workspaces.ts`    | the workspaces, and which modules are in each       |
+| `src/lib/workspaces.ts`    | the workspaces, the two places of a wide window, and which modules are where |
 | `src/lib/plugins.ts`       | the rendering modules, in the order they run        |
 | `src/lib/place.ts`         | where the open photos are, and adding copies        |
 | `src/lib/fs.ts`            | the pickers, and listing and grouping the files     |
@@ -128,8 +128,8 @@ There is no screen to change keys yet: `fade-keymaps` is only read.
 ## Common changes
 
 - **A new effect:** write a plugin in `packages/images/src/engine/plugins`, and
-  add it to `builtinPlugins`. The worker draws it and the Effects workspace
-  shows its sliders. For another workspace, name it in `workspaces.ts`. Its
+  add it to `builtinPlugins`. The worker draws it and the Effects group
+  shows its sliders. For another one, name it in `workspaces.ts`. Its
   `icon` is the name of a Lucide icon, which `icons.ts` has to know.
 - **A new tool:** write a component, and add it to a list in
   `workspace-tools.tsx`. It then shows on phones and in wide windows. Its icon

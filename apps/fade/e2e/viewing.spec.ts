@@ -58,11 +58,12 @@ test.beforeEach(async ({ page }) => {
 test("a RAF shows what its sensor saw, however it is stored", async ({
   page,
 }) => {
-  await enter(page, "Library");
   for (const name of [plain, high, low]) {
+    await enter(page, "Library");
     await select(page, name);
-    await expect(photo(page, name)).toBeVisible();
     await expect(page.getByText("108 × 72")).toBeVisible();
+    await enter(page, "Color");
+    await expect(photo(page, name)).toBeVisible();
     const colors = await colorsAt(page, name, [
       ...[[0, 0], [1, 0], [0.5, 0.5], [0, 1], [1, 1]],
     ] as Array<[number, number]>);

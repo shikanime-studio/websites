@@ -4,6 +4,7 @@ import {
   colorsAt,
   enter,
   fixture,
+  groupButton,
   openFolder,
   photo,
   press,
@@ -41,7 +42,7 @@ test.beforeEach(async ({ page }) => {
   await openFolder(page, [{ name, bytes }]);
 });
 
-test("each workspace has its own tools, around the same photo", async ({
+test("every tool is beside one photo, in groups that fold", async ({
   page,
 }) => {
   const stage = page.getByRole("group", { name: /^Photo/ });
@@ -50,31 +51,76 @@ test("each workspace has its own tools, around the same photo", async ({
   await page.keyboard.press("z");
   await expect(button(page, "Fit")).toBeVisible();
 
-  await enter(page, "Effects");
-  await expect(slider(page, "Exposure")).toHaveCount(0);
+  await expect(slider(page, "Dehaze")).toHaveCount(0);
+  await groupButton(page, "Effects").click();
   await expect(slider(page, "Dehaze")).toBeVisible();
-  await expect(button(page, "Radial 1")).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await enter(page, "Library");
-  await expect(page.getByText("584 × 876")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Steps" })).toHaveCount(0);
+  await expect(slider(page, "Exposure")).toBeVisible();
+  // Where the step goes is asked once, and not in each group.
+  await expect(slider(page, "Center X")).toHaveCount(1);
+  await groupButton(page, "Color").click();
+  await expect(slider(page, "Exposure")).toHaveCount(0);
   await expect(button(page, "Fit")).toBeVisible();
   // It was never taken away and put back.
   await expect(stage).toHaveAttribute("data-kept", "yes");
 
-  await page.goBack();
+  // It is remembered.
+  await openFolder(page, [{ name, bytes }]);
   await expect(slider(page, "Dehaze")).toBeVisible();
-  await expect(page).toHaveURL(/workspace=effects/);
+  await expect(slider(page, "Exposure")).toHaveCount(0);
 });
 
-test("leaving Frame ends the crop", async ({ page }) => {
+test("the Library has all photos, and one opens in Edit", async ({ page }) => {
+  const other = fixture("_DSC0455.JPG");
+  await openFolder(page, [{ name, bytes }, other]);
+  await enter(page, "Library");
+  const photos = page.getByRole("group", { name: "All photos" });
+  await expect(photos.getByRole("button")).toHaveCount(2);
+  await expect(page.getByText("584 × 876")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Steps" })).toHaveCount(0);
+
+  await button(page, `Select ${other.name}`).dblclick();
+  await expect(photo(page, other.name)).toBeVisible();
+  await expect(slider(page, "Exposure")).toBeVisible();
+  await page.goBack();
+  await expect(photos).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(button(page, `Select ${name}`)).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+});
+
+test("addresses of the five workspaces lead to the same tools", async ({
+  page,
+}) => {
+  const at = (workspace: string) =>
+    openFolder(page, [{ name, bytes }], `/?workspace=${workspace}`);
+  await at("effects");
+  await expect(slider(page, "Dehaze")).toBeVisible();
+  await at("frame");
+  await expect(button(page, "Crop photo")).toBeVisible();
+  // The folder opens by itself, and the export lies over it.
+  await page.goto("/?workspace=export");
+  const dialog = page.getByRole("dialog", { name: "Export" });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(page).not.toHaveURL(/export/);
+});
+
+test("folding Frame ends the crop, and so does leaving", async ({ page }) => {
   await enter(page, "Frame");
   await button(page, "Crop photo").click();
   const frame = page.getByRole("img", { name: "Crop frame" });
   await expect(frame).toBeVisible();
+  await groupButton(page, "Frame").click();
+  await expect(frame).toHaveCount(0);
+  await groupButton(page, "Frame").click();
+  await button(page, "Crop photo").click();
+  await expect(frame).toBeVisible();
+  await enter(page, "Library");
   await enter(page, "Color");
+  await expect(photo(page, name)).toBeVisible();
   await expect(frame).toHaveCount(0);
 });
 

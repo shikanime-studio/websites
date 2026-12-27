@@ -106,9 +106,12 @@ test("the workspaces open, and the library knows the camera", async ({
   const tools = page.getByRole("group", { name: "Library tools" });
   await expect(tools.getByText("SONY ILCE-7CM2")).toBeVisible();
   await expect(tools.getByText("1/640s")).toBeVisible();
-  await go("Effects");
+  await go("Edit");
+  await page
+    .getByRole("group", { name: "Effects" })
+    .getByRole("button", { name: "Effects" })
+    .click();
   await expect(slider(page, "Dehaze")).toBeVisible();
-  await go("Color");
   await expect(slider(page, "Exposure")).toBeVisible();
 
   // An edit is kept, for a browser that can show it.

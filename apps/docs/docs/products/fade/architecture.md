@@ -80,8 +80,13 @@ through atoms, and does not know where it is shown. A workspace is a list of
 them, in `workspace-tools.tsx`. A wide window shows the whole list beside the
 photo, and a phone shows one tool of it at a time under the photo.
 
-The workspace is in the address, so a refresh and the back button keep to it. It
-is not a page of its own, so the photo stays on screen when it changes.
+A phone shows the workspaces as tabs. A wide window has only two places, the
+Library and Edit. Edit shows Frame, Color and Effects as groups that fold, in one
+panel, and Export is a dialog. Which is which is in `workspaces.ts`.
+
+The workspace is in the address, so a refresh and the back button keep to it. A
+wide window reads the same addresses: `?workspace=effects` is Edit, with that
+group open unless it was folded by hand.
 
 ## From a slider to the screen
 
