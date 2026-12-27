@@ -87,13 +87,37 @@ async function prepareFolder({
 
 export type Workspace = "Library" | "Frame" | "Color" | "Effects" | "Export";
 
-/** Go to other tools, in a window that is wide enough for links to them. */
+/** Go to other tools, in a window that is wide enough for panels. */
 export async function enter(page: Page, workspace: Workspace) {
-  const link = page
-    .getByRole("banner")
-    .getByRole("link", { name: workspace, exact: true });
+  const header = page.getByRole("banner");
+  if (workspace === "Export") {
+    await header.getByRole("button", { name: workspace }).click();
+    return;
+  }
+  const isLibrary = workspace === "Library";
+  const link = header.getByRole("link", {
+    name: isLibrary ? workspace : "Edit",
+    exact: true,
+  });
   await link.click();
   await expect(link).toHaveAttribute("aria-current", "page");
+  if (!isLibrary) await unfold(page, workspace);
+}
+
+/** The button that folds and unfolds a group of tools in Edit. */
+export const groupButton = (page: Page, name: string) =>
+  page
+    .getByRole("group", { name, exact: true })
+    .getByRole("button", { name, exact: true })
+    .first();
+
+async function unfold(page: Page, name: string) {
+  const button = groupButton(page, name);
+  await expect(button).toBeVisible();
+  if ((await button.getAttribute("aria-expanded")) === "false") {
+    await button.click();
+  }
+  await expect(button).toHaveAttribute("aria-expanded", "true");
 }
 
 export const select = (page: Page, name: string) =>
@@ -160,11 +184,11 @@ export async function press(
   key: "Home" | "End" | "ArrowLeft" | "ArrowRight",
   times = 1,
 ) {
-  // The edits of a photo that was just selected may still be loading.
-  await expect(page.getByRole("group", { name: ToolsOfAny })).toHaveAttribute(
-    "aria-busy",
-    "false",
-  );
+  // The edits of a photo that was just selected may still be loading. The
+  // export lies over the tools that say so.
+  await expect(
+    page.getByRole("group", { name: ToolsOfAny }).last(),
+  ).toHaveAttribute("aria-busy", "false");
   const thumb = slider(page, name);
   await thumb.focus();
   for (let i = 0; i < times; i++) await thumb.press(key);

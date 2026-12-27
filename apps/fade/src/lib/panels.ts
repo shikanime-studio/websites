@@ -1,3 +1,5 @@
+import type { Place } from "./workspaces";
+
 /**
  * Where the panels around the photo are, as data. Each is in one dock, and the
  * panels of a dock are stacked from top to bottom.
@@ -16,6 +18,10 @@ export const initialArrangement: Arrangement = {
   right: ["scopes", "tools"],
   bottom: ["steps", "photos"],
 };
+
+/** In the Library the photos have the middle, and there is nothing to edit. */
+export const isPanelOf = (place: Place, panel: Panel): boolean =>
+  place === "edit" || panel === "tools";
 
 /** Lists of settings need height. A strip under the photo has none. */
 export const canBeIn = (panel: Panel, dock: Dock): boolean =>

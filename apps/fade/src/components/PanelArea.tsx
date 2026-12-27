@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Dock, Panel } from "../lib/panels";
-import type { Workspace } from "../lib/workspaces";
+import type { Place } from "../lib/workspaces";
 import { ResizeHandle, useResizable } from "@astryxdesign/core/Resizable";
 import { useAtomValue } from "@effect/atom-react";
 import { Fragment } from "react";
@@ -9,11 +9,10 @@ import { useGallery } from "../hooks/useGallery";
 import { usePanels } from "../hooks/usePanels";
 import { useWords } from "../i18n/messages";
 import { heldPanelAtom } from "../lib/panel-atoms";
-import { fillOf } from "../lib/panels";
-import { hasSteps } from "../lib/workspaces";
+import { fillOf, isPanelOf } from "../lib/panels";
 import { Filmstrip } from "./Filmstrip";
 import { Histogram } from "./Histogram";
-import { PanelIcons, WorkspaceIcons } from "./icons";
+import { PanelIcons, PlaceIcons } from "./icons";
 import { AreaAttribute, PanelFrame } from "./PanelFrame";
 import { PhotoGrid } from "./PhotoGrid";
 import { StepGraph } from "./StepGraph";
@@ -38,10 +37,10 @@ const HidesBelow = 48;
  * hides them when it is dragged all the way, and stays there to bring them back.
  */
 export function PanelArea({
-  workspace,
+  place,
   children,
 }: {
-  workspace: Workspace;
+  place: Place;
   children: ReactNode;
 }) {
   return (
@@ -49,33 +48,33 @@ export function PanelArea({
       {...{ [AreaAttribute]: "" }}
       className="relative flex min-h-0 flex-1 overflow-hidden"
     >
-      <SideDock dock="left" workspace={workspace} />
+      <SideDock dock="left" place={place} />
       <div className="flex min-w-0 flex-1 flex-col">
         {children}
-        <Stack dock="bottom" workspace={workspace} />
+        <Stack dock="bottom" place={place} />
       </div>
-      <SideDock dock="right" workspace={workspace} />
+      <SideDock dock="right" place={place} />
       <DropMark />
     </div>
   );
 }
 
-const titleOf = (panel: Panel, workspace: Workspace) =>
+const titleOf = (panel: Panel, place: Place) =>
   panel === "tools"
-    ? (`workspace.${workspace}` as const)
+    ? (`place.${place}` as const)
     : (`panel.${panel}` as const);
 
-const iconOf = (panel: Panel, workspace: Workspace): LucideIcon =>
-  panel === "tools" ? WorkspaceIcons[workspace] : PanelIcons[panel];
+const iconOf = (panel: Panel, place: Place): LucideIcon =>
+  panel === "tools" ? PlaceIcons[place] : PanelIcons[panel];
 
 /** The panels of a dock that have something to show here. */
-function usePanelsIn(dock: Dock, workspace: Workspace) {
+function usePanelsIn(dock: Dock, place: Place) {
   const { arrangement, shown, show } = usePanels();
   const { selectedFile } = useGallery();
   const isPhoto = selectedFile?.mimeType?.startsWith("image/") ?? false;
   const panels = arrangement[dock].filter(
     (panel) =>
-      (panel !== "steps" || hasSteps(workspace)) &&
+      isPanelOf(place, panel) &&
       (panel !== "scopes" || isPhoto),
   );
   return { panels, visible: panels.filter((panel) => shown[panel]), show };
@@ -83,12 +82,12 @@ function usePanelsIn(dock: Dock, workspace: Workspace) {
 
 interface DockProps<D extends Dock = Dock> {
   dock: D;
-  workspace: Workspace;
+  place: Place;
 }
 
-function SideDock({ dock, workspace }: DockProps<"left" | "right">) {
+function SideDock({ dock, place }: DockProps<"left" | "right">) {
   const t = useWords();
-  const { panels, visible, show } = usePanelsIn(dock, workspace);
+  const { panels, visible, show } = usePanelsIn(dock, place);
   const isHidden = visible.length === 0;
   const { size, props } = useResizable({
     autoSaveId: `fade-${dock}`,
@@ -118,7 +117,7 @@ function SideDock({ dock, workspace }: DockProps<"left" | "right">) {
         className="flex max-w-[40vw] shrink-0 flex-col overflow-hidden"
         style={{ width: size }}
       >
-        {!isHidden && <Stack dock={dock} workspace={workspace} />}
+        {!isHidden && <Stack dock={dock} place={place} />}
       </div>
       {dock === "left" && edge}
     </>
@@ -126,9 +125,9 @@ function SideDock({ dock, workspace }: DockProps<"left" | "right">) {
 }
 
 /** The panels of a dock. At a side, one of them takes the height that is left. */
-function Stack({ dock, workspace }: DockProps) {
+function Stack({ dock, place }: DockProps) {
   const t = useWords();
-  const { panels, visible, show } = usePanelsIn(dock, workspace);
+  const { panels, visible, show } = usePanelsIn(dock, place);
   const fill = dock === "bottom" ? undefined : fillOf(visible);
   const middle = fill ? panels.indexOf(fill) : -1;
 
@@ -140,9 +139,9 @@ function Stack({ dock, workspace }: DockProps) {
       {panels.map((panel, index) => (
         <Fragment key={panel}>
           {panel === fill ? (
-            <PanelFrame panel={panel} title={t(titleOf(panel, workspace))}
-              icon={iconOf(panel, workspace)}>
-              <Contents dock={dock} panel={panel} workspace={workspace} />
+            <PanelFrame panel={panel} title={t(titleOf(panel, place))}
+              icon={iconOf(panel, place)}>
+              <Contents dock={dock} panel={panel} place={place} />
             </PanelFrame>
           ) : (
             <SizedPanel
@@ -150,7 +149,7 @@ function Stack({ dock, workspace }: DockProps) {
               isBeforeFill={index < middle}
               isHidden={!visible.includes(panel)}
               panel={panel}
-              workspace={workspace}
+              place={place}
               onHide={(isHidden) => show([panel], !isHidden)}
             />
           )}
@@ -171,13 +170,13 @@ interface SizedPanelProps extends DockProps {
 function SizedPanel({
   dock,
   panel,
-  workspace,
+  place,
   isHidden,
   isBeforeFill,
   onHide,
 }: SizedPanelProps) {
   const t = useWords();
-  const title = t(titleOf(panel, workspace));
+  const title = t(titleOf(panel, place));
   const { size, props } = useResizable({
     autoSaveId: `fade-${panel}`,
     defaultSize: Heights[panel],
@@ -207,11 +206,11 @@ function SizedPanel({
       {!isHidden && (
         <PanelFrame
           height={size}
-          icon={iconOf(panel, workspace)}
+          icon={iconOf(panel, place)}
           panel={panel}
           title={title}
         >
-          <Contents dock={dock} panel={panel} workspace={workspace} />
+          <Contents dock={dock} panel={panel} place={place} />
         </PanelFrame>
       )}
       {isBeforeFill && edge}
@@ -219,7 +218,7 @@ function SizedPanel({
   );
 }
 
-function Contents({ dock, panel, workspace }: DockProps & { panel: Panel }) {
+function Contents({ dock, panel, place }: DockProps & { panel: Panel }) {
   switch (panel) {
     case "versions":
       return (
@@ -234,7 +233,7 @@ function Contents({ dock, panel, workspace }: DockProps & { panel: Panel }) {
     case "photos":
       return dock === "bottom" ? <Filmstrip /> : <PhotoGrid />;
     case "tools":
-      return <ToolPanel workspace={workspace} />;
+      return <ToolPanel place={place} />;
   }
 }
 

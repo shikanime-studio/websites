@@ -94,10 +94,12 @@ test("a project gathers folders, and tells photos of one name apart", async ({
     { name: first.name, bytes: third.bytes },
   ]);
   await page.getByRole("button", { name: "Choose a folder" }).click();
+  await expect(listed(page)).toHaveCount(3);
+  await enter(page, "Color");
   await expect(photo(page, "_DSC0385 (2).JPG")).toBeVisible({
     timeout: 20_000,
   });
-  await expect(listed(page)).toHaveCount(3);
+  await enter(page, "Library");
   await expect(sources(page)).toHaveText([
     /^shoot\s*2$/,
     /^second camera\s*1$/,
@@ -141,9 +143,11 @@ test("photos leave a project with their edits, and stay in the folder", async ({
   await page.getByRole("button", { name: "Remove from project" }).click();
   await question.getByRole("button", { name: "Remove" }).click();
   await expect(listed(page)).toHaveCount(1);
+  await enter(page, "Color");
   await expect(photo(page, second.name)).toBeVisible({ timeout: 20_000 });
 
   // It is still where it was.
+  await enter(page, "Library");
   await page.getByRole("button", { name: "Choose a folder" }).click();
   await expect(listed(page)).toHaveCount(2);
 });

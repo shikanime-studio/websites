@@ -2,7 +2,7 @@ import type { RenderPlugin } from "@shikanime-studio/images";
 import type { ReactNode } from "react";
 import type { MessageKey } from "../i18n/messages";
 import type { FileItem } from "../lib/fs";
-import type { Workspace } from "../lib/workspaces";
+import type { EditGroup, Workspace } from "../lib/workspaces";
 import { hasSteps, modulesOf } from "../lib/workspaces";
 import { CopySection } from "./CopySection";
 import { CropSection } from "./CropSection";
@@ -115,6 +115,17 @@ export const toolsOf = (
 /** Every tool there is, for the search. */
 export const allToolsOf = (workspace: Workspace): readonly Tool[] =>
   ToolsOf[workspace];
+
+/** What Edit shows over its groups. In them it would be there twice. */
+export const stepTool = step;
+
+/** What a group of Edit has to change now. */
+export const toolsInGroup = (
+  group: EditGroup,
+  fileItem: FileItem,
+  atHand: AtHand,
+): readonly Tool[] =>
+  toolsOf(group, fileItem, atHand).filter((tool) => tool !== step);
 
 /** What a phone shows first: a tool of the workspace, and not where it goes. */
 export const firstToolOf = (workspace: Workspace): Tool =>

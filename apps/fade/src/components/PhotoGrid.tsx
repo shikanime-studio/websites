@@ -10,22 +10,28 @@ import { useWords } from "../i18n/messages";
 import { chosenFilesAtom, howToPick, pickAtom } from "../lib/copied-atoms";
 import { Thumbnail } from "./Thumbnail";
 
-const Columns = 3;
+const FewestColumns = 3;
+/** No photo is asked to be wider, as long as there is room for another. */
+const WidestPhoto = 220;
 const Gap = 4;
 
-/** All photos of the folder, in rows. A tap chooses the one to work on. */
-export function PhotoGrid() {
+/**
+ * All photos of the folder, in rows. A tap chooses the one to work on, and two
+ * of them open it, where there is something to open.
+ */
+export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
   const t = useWords();
   const { files, selectedIndex } = useGallery();
   const chosen = useAtomValue(chosenFilesAtom);
   const pick = useAtomSet(pickAtom);
   const ref = useRef<HTMLDivElement>(null);
   const { width } = useElementSize(ref);
-  const row = Math.max(1, (width + Gap) / Columns);
+  const columns = Math.max(FewestColumns, Math.ceil(width / WidestPhoto));
+  const row = Math.max(1, (width + Gap) / columns);
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
-    count: Math.ceil(files.length / Columns),
+    count: Math.ceil(files.length / columns),
     getScrollElement: () => ref.current,
     estimateSize: () => row,
     overscan: 2,
@@ -34,9 +40,17 @@ export function PhotoGrid() {
   useEffect(() => {
     virtualizer.measure();
     // Only when it opens: a tap must not move what is under the finger.
-    virtualizer.scrollToIndex(Math.floor(selectedIndex / Columns));
+    virtualizer.scrollToIndex(Math.floor(selectedIndex / columns));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [row, virtualizer]);
+
+  // The keyboard goes to photos that are out of sight.
+  useEffect(() => {
+    const isUnderPointer = document.activeElement?.ariaCurrent === "true";
+    if (isUnderPointer) return;
+    virtualizer.scrollToIndex(Math.floor(selectedIndex / columns));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedIndex]);
 
   return (
     <div
@@ -53,19 +67,24 @@ export function PhotoGrid() {
           virtualizer.getVirtualItems().map(({ index, start }) => (
             <div
               key={index}
-              className="absolute grid w-full grid-cols-3"
-              style={{ gap: Gap, top: start }}
+              className="absolute grid w-full"
+              style={{
+                gap: Gap,
+                gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+                top: start,
+              }}
             >
               {files
-                .slice(index * Columns, (index + 1) * Columns)
+                .slice(index * columns, (index + 1) * columns)
                 .map((fileItem, i) => (
                   <GridPhoto
                     key={fileItem.name}
                     fileItem={fileItem}
-                    isSelected={index * Columns + i === selectedIndex}
+                    isSelected={index * columns + i === selectedIndex}
                     isChosen={chosen.includes(fileItem)}
+                    onOpen={onOpen}
                     onSelect={(event) =>
-                      pick({ index: index * Columns + i, ...howToPick(event) })
+                      pick({ index: index * columns + i, ...howToPick(event) })
                     }
                   />
                 ))}
@@ -80,12 +99,14 @@ function GridPhoto({
   fileItem,
   isSelected,
   isChosen,
+  onOpen,
   onSelect,
 }: {
   fileItem: FileItem;
   isSelected: boolean;
   /** Whether it is one of those chosen together. */
   isChosen: boolean;
+  onOpen: (() => void) | undefined;
   onSelect: (event: MouseEvent) => void;
 }) {
   const t = useWords();
@@ -103,6 +124,7 @@ function GridPhoto({
             : "border-transparent"
       }`}
       onClick={onSelect}
+      onDoubleClick={onOpen}
     >
       <Suspense
         fallback={

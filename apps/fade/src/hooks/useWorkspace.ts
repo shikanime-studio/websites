@@ -1,27 +1,32 @@
-import type { Workspace } from "../lib/workspaces";
+import type { Place, Workspace } from "../lib/workspaces";
 import { useNavigate, useSearch } from "@tanstack/react-router";
+import { placeOf } from "../lib/workspaces";
 import { useIsPhone } from "./useIsPhone";
-
-/** Where a window with room for tools starts. */
-const First: Workspace = "color";
 
 /**
  * The workspace in the address, so that a refresh and the back button keep to
- * it. Without one a phone shows only the photos.
+ * it. Without one a phone shows only the photos, and any other window has Edit.
  */
 export function useWorkspace() {
   const { workspace } = useSearch({ from: "/" });
-  const isPhone = useIsPhone();
   const navigate = useNavigate();
+  const isPhone = useIsPhone();
 
   const open = (next: Workspace | undefined) => {
+    // Where there is a button for it, the photo stays as it is behind it.
+    const change =
+      next === "export" && !isPhone
+        ? { modal: "export" as const }
+        : { workspace: next };
     void navigate({
       to: "/",
-      search: (prev: Record<string, unknown>) => ({ ...prev, workspace: next }),
+      search: (prev: Record<string, unknown>) => ({ ...prev, ...change }),
     });
   };
+  const openPlace = (next: Place) =>
+    open(next === "library" ? "library" : undefined);
 
-  return { workspace: workspace ?? (isPhone ? undefined : First), open };
+  return { workspace, place: placeOf(workspace), open, openPlace };
 }
 
 /** The settings, which lead back to this workspace. */

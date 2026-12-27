@@ -19,13 +19,13 @@ import { useWords } from "../i18n/messages";
 import { AccountMenu } from "./AccountMenu";
 import { AssistantSettings } from "./AssistantSettings";
 import { DriveSettings } from "./DriveSettings";
-import { useWorkspaceLinks } from "./workspace-links";
+import { usePlaceLinks } from "./place-links";
 
 /** What holds for all photos. The open ones stay open behind this page. */
 export function SettingsPage({ back }: { back: string }) {
   const t = useWords();
   const isWide = useIsWide();
-  const links = useWorkspaceLinks();
+  const links = usePlaceLinks();
   return (
     <StudioFrame
       header={

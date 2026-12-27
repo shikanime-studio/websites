@@ -17,7 +17,7 @@ export const workspaceSearch = Schema.toStandardSchemaV1(
 );
 
 export const editorSearch = Schema.toStandardSchemaV1(
-  Schema.Struct({ workspace, modal: oneOf(["fullscreen", "versions"]) }),
+  Schema.Struct({ workspace, modal: oneOf(["fullscreen", "versions", "export"]) }),
 );
 
 /** `new` asks for a name and photos at once. */

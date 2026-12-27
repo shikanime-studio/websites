@@ -23,7 +23,7 @@ test("a refresh leaves the folder and the photo open", async ({ page }) => {
   await page.reload();
   await expect(photo(page, photos[1]!)).toBeVisible({ timeout: 20_000 });
   await expect(
-    page.getByRole("button", { name: `Select ${photos[1]}` }),
+    page.getByRole("button", { name: `Select ${photos[1]!}` }),
   ).toHaveAttribute("aria-current", "true");
 });
 

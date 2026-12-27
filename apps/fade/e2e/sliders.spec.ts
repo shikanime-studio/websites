@@ -82,7 +82,10 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
           await press(page, label, isAtMost ? "Home" : "End");
         }
         await expect.poll(() => picture(page, file)).not.toBe(before);
-        await expect(versions(page).first()).toContainText(label);
+        // Noted together with what came before it, it is only counted.
+        await expect(versions(page).first()).toContainText(
+          new RegExp(`${label}|\\d+ changes`),
+        );
 
         await reset(tools, label);
         await expect(thumb).toHaveAttribute("aria-valuenow", String(usual));
@@ -92,6 +95,8 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
           await expect.poll(() => picture(page, file)).toBe(plain);
           // Moved again before this is noted, nothing would have changed.
           await expect(versions(page).first()).toContainText(need);
+          // An older version can say the same, so the pause is waited for too.
+          await page.waitForTimeout(700);
         }
       });
     }

@@ -6,26 +6,23 @@ import { useIsPhone } from "../hooks/useIsPhone";
 import { useWorkspace } from "../hooks/useWorkspace";
 import { useWords } from "../i18n/messages";
 import { frameToolAtom, shownToolAtom } from "../lib/workspace-atoms";
-import { Workspaces } from "../lib/workspaces";
-import { WorkspaceIcons } from "./icons";
+import { Places, Workspaces } from "../lib/workspaces";
+import { PlaceIcons, WorkspaceIcons } from "./icons";
 
 /**
  * The workspaces under the thumb. On a phone held upright, a second tap on the
- * open one leaves only the photo.
+ * open one leaves only the photo. On its side there are the places instead, as
+ * the tools are beside the photo.
  */
 export function WorkspaceTabs() {
   const t = useWords();
-  const { workspace, open } = useWorkspace();
+  const { workspace, place, open, openPlace } = useWorkspace();
   const { selectedFile } = useGallery();
   const isPhone = useIsPhone();
   const holdFrameTool = useAtomSet(frameToolAtom);
   const { frame = "crop" } = useAtomValue(shownToolAtom);
 
   const select = (next: Workspace) => {
-    if (!isPhone) {
-      open(next);
-      return;
-    }
     const isOpen = next === workspace;
     open(isOpen ? undefined : next);
     // There is no room for a button that starts it as well.
@@ -34,6 +31,23 @@ export function WorkspaceTabs() {
     }
   };
 
+  if (!isPhone) {
+    return (
+      <StudioTabBar
+        label={t("workspaces")}
+        tabs={Places.map((id) => {
+          const Icon = PlaceIcons[id];
+          return {
+            label: t(`place.${id}`),
+            icon: <Icon aria-hidden />,
+            active: id === place,
+            isDisabled: !selectedFile,
+            onSelect: () => openPlace(id),
+          };
+        })}
+      />
+    );
+  }
   return (
     <StudioTabBar
       label={t("workspaces")}
