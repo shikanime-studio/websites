@@ -31,6 +31,7 @@ function open(count: number, broken?: string) {
   registry.set(activeEditsAtom, { key: names[0]!, edits, saved: edits });
 
   const store = Layer.succeed(EditsStore, {
+    keys: Effect.sync(() => new Set(stored.keys())),
     remove: () => Effect.void,
     load: (key) =>
       key === broken

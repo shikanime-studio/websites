@@ -27,6 +27,11 @@ export class EditsStore extends Context.Service<
       key: string,
     ) => Effect.Effect<Option.Option<PhotoEdits>, KeyValueStoreError>;
     /**
+     * The photos that have edits. Asking once costs less than loading those of
+     * each photo of a large folder, most of which have none.
+     */
+    readonly keys: Effect.Effect<ReadonlySet<string>, KeyValueStoreError>;
+    /**
      * A page that is closing does not wait for a database. What is to be saved
      * is noted before the first pause of this effect, and is safe from then on.
      */
@@ -72,6 +77,11 @@ export class EditsStore extends Context.Service<
             const text = yield* database.get(key);
             return Schema.decodeUnknownOption(EditsJson)(text);
           }),
+          keys: Effect.map(
+            // First the notes: one that is moved meanwhile is in the database.
+            Effect.all([pending.keys, database.keys]),
+            (all) => new Set(all.flat()),
+          ),
           save: Effect.fnUntraced(function* (key, edits) {
             const text = Schema.encodeSync(EditsJson)(edits);
             yield* pending.set(key, text).pipe(
