@@ -1,5 +1,5 @@
 import type { MessageKey, Say } from "../../i18n/messages";
-import type { DriveProblem, SyncState } from "./drive-atoms";
+import type { DriveProblem, SyncState, WaitingState } from "./drive-atoms";
 import type { DriveKind } from "./drives";
 
 /** The words for a drive that did not do it. */
@@ -54,6 +54,20 @@ export function syncNotices(
       : []),
     ...new Set(single),
   ];
+}
+
+/** What waits for the drive, and why, where that is not a lack of network. */
+export function waitingNotice(
+  { count, stopped }: WaitingState,
+  kind: DriveKind,
+  t: Say,
+): string | null {
+  if (count === 0) return null;
+  const isAway = !stopped || stopped._tag === "Unavailable";
+  return [
+    t("sync.waiting", { count }),
+    ...(isAway ? [] : [t(driveProblem(stopped, kind))]),
+  ].join(" ");
 }
 
 /** Whether connecting again would help. */

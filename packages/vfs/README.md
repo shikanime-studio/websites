@@ -36,9 +36,55 @@ Transfert answers to. `layerGoogle` is in `@shikanime-studio/vfs/google`.
 the same instant can't both win: elsewhere, `over` catches a change that was
 made before the write, and not one made during it.
 
-`makeCached(far, near)` keeps a copy in one place of each file that was read
-whole from another, so that a drive is not asked for it twice. `within(place,
-folder)` is one folder of a place, as a place of its own.
+`within(place, folder)` is one folder of a place, as a place of its own.
+
+## Tiers
+
+A drive is slow, and not always there. In front of it go places that are faster,
+and an app reads and writes all of them as one `Vfs`:
+
+```ts
+const tiers = yield* makeTiers([
+  memoryTier(128 * MiB),
+  privateTier("drive", 4096 * MiB),
+]);
+const cached = makeCached(makeRemembered(drive, lists), tiers);
+const { vfs, send, waiting } = makeOutbox(cached, outbox);
+```
+
+| Part | What it does |
+| --- | --- |
+| `makeTiers(tiers)` | copies by name, looked for in the fastest place first |
+| `makeCached(far, tiers)` | reads files from their copies, and downloads each content once |
+| `makeRemembered(far, near)` | lists folders as they were last seen, while `far` is unavailable |
+| `makeOutbox(far, near)` | keeps new files in `near` at once, and takes them to `far` with `send` |
+
+Reading:
+
+- What no tier has is fetched into the slowest one, which has the most room. It
+  goes up to a faster one when it is asked for again, and takes no more than an
+  eighth of it.
+- A tier that is full lets go of what was not asked for longest, but never of a
+  file that this page was given. It may then hold more than its room until the
+  next visit.
+- `tiers.get(name, contents)` also keeps what is not a file of a place, such as
+  a preview. A name stands for one content for ever, so put its revision in it.
+- A tier that fails, or is not there, is left out.
+
+Writing:
+
+- A new file has its place in the list at once, and keeps its id when it has
+  arrived. Nothing leaves `near` before `far` has it.
+- Nothing in `far` is written over. A name that someone else took by then gets a
+  number, and a file whose folder is gone goes to the top.
+- Replacing or removing what `far` already has does not wait, and fails without
+  a network: later, it could undo what another device did since. An app that can
+  merge, as Fade does with edits, asks the drive itself.
+- Without room nearby, a new file goes straight to `far`.
+- `send` does not run by itself. The app says when, and `browserTurn` keeps two
+  tabs from doing it at once.
+- When the answer to an upload is lost, and the file is changed or removed here
+  before the next try, `far` can keep the earlier contents as a file of its own.
 
 ## What holds everywhere
 
@@ -85,5 +131,9 @@ against the real one yet.
 ## Limits
 
 - A browser may empty its own storage, so that is a place for a copy. Safari
-  does so after seven days of use without a visit to the site.
+  does so after seven days of use without a visit to the site. A file that waits
+  in an outbox is the only copy until it is sent: ask for
+  `navigator.storage.persist()`.
+- An outbox does not know whose drive it is for. When someone else signs in to
+  the drive in this browser, what waits goes to theirs.
 - Moving and renaming are not there yet.

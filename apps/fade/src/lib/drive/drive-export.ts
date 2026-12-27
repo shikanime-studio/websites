@@ -11,7 +11,8 @@ const Attempts = 5;
 
 /**
  * Puts an exported photo in the drive, beside the photos of `folder` when they
- * are there. Never replaces one: answers with the name that was free.
+ * are there. Never replaces one: answers with the file, under a name that was
+ * free. Without a network that is told when it is sent.
  */
 export const saveExport = Effect.fnUntraced(function* (
   drive: typeof Vfs.Service,
@@ -22,13 +23,17 @@ export const saveExport = Effect.fnUntraced(function* (
   const parent = folder ?? (yield* folderIn(drive, drive.root, Home));
   const exports = yield* folderIn(drive, parent, Exports);
   const save = Effect.gen(function* () {
-    const taken = new Set((yield* drive.list(exports)).map(({ name }) => name));
+    const entries = yield* Effect.catchTag(
+      drive.list(exports),
+      "Unavailable",
+      () => Effect.succeed([]),
+    );
+    const taken = new Set(entries.map(({ name }) => name));
     const free = freeName(plainName(name), taken);
-    const { name: saved } = yield* drive.create({
+    return yield* drive.create({
       ...{ folder: exports, name: free },
       ...contentsOf(file),
     });
-    return saved;
   });
   return yield* Effect.retry(save, {
     times: Attempts,

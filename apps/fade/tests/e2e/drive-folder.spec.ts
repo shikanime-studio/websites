@@ -126,3 +126,36 @@ test("an export goes beside the photos, and replaces none", async ({
   await save.click();
   await expect(result).toContainText("signed out of Transfert");
 });
+
+test("without a network, seen photos open and exports wait for the drive", async ({
+  context,
+  page,
+}) => {
+  const drive = shoot();
+  await drive.serve(context);
+  await openShoot(page);
+  const save = page.getByRole("button", { name: "Save to drive" });
+  const result = page.getByRole("status", { name: "Drive result" });
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await save.click();
+  await expect(result).toContainText("Saved in the drive as _DSC0385.jpg");
+
+  drive.isReachable = false;
+  await page.reload();
+  await expect(photo(page, first)).toBeVisible();
+  // It opens where it was left, which was at the export.
+  await save.click();
+  await expect(result).toContainText("Kept in this browser");
+  const exported = at("Exports/_DSC0385 (2).jpg");
+  expect(drive.files.has(exported)).toBe(false);
+
+  // Also when Fade was closed in the meantime.
+  await page.reload();
+  await expect(photo(page, first)).toBeVisible();
+  drive.isReachable = true;
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect.poll(() => drive.files.has(exported)).toBe(true);
+  expect(drive.files.get(exported)!.subarray(0, 2).toString("hex")).toBe(
+    "ffd8",
+  );
+});

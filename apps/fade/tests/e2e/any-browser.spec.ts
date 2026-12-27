@@ -1,9 +1,11 @@
 import type { BrowserContext, Page } from "@playwright/test";
+import { Buffer } from "node:buffer";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test as base, expect } from "@playwright/test";
-import { createProject, slider } from "./folder";
+import { FakeDrive } from "./drive";
+import { createProject, fixture, slider } from "./folder";
 
 /**
  * What Fade does in every browser, also one that opens no folder and has no
@@ -172,4 +174,36 @@ test("the workspaces open, and the library knows the camera", async ({
   await expect(version).toBeVisible();
   await page.reload();
   await expect(version).toBeVisible();
+});
+
+test("photos of the drive that were seen open without a network", async ({
+  context,
+  page,
+}) => {
+  const drive = new FakeDrive();
+  for (const name of [first, second]) {
+    drive.put(`shoot/${name}`, Buffer.from(fixture(name).bytes));
+  }
+  await drive.serve(context);
+  await page.evaluate(() =>
+    localStorage.setItem("fade-drive-kind", `"studio"`),
+  );
+  await page.goto("/projects?new=true");
+  await page.getByRole("button", { name: "Choose from drive" }).click();
+  const dialog = page.getByRole("dialog", { name: "Choose from drive" });
+  await dialog.getByRole("button", { name: "shoot" }).click();
+  await dialog.getByRole("button", { name: "Choose this folder" }).click();
+  await expect(dialog).toBeHidden();
+  await createProject(page, "From the drive");
+  await isDrawn(page, first);
+  await page.keyboard.press("ArrowRight");
+  await isDrawn(page, second);
+
+  drive.isReachable = false;
+  await page.reload();
+  await isDrawn(page, second);
+  await page.keyboard.press("ArrowLeft");
+  await isDrawn(page, first);
+  expect(drive.downloads.get(`shoot/${first}`)).toBe(1);
+  expect(drive.downloads.get(`shoot/${second}`)).toBe(1);
 });

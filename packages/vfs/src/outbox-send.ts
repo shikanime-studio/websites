@@ -1,0 +1,243 @@
+import type { Entry } from "./entry";
+import type { ReadError, WriteError } from "./errors";
+import type {
+  OpenJournal,
+  Waiting,
+  WaitingFile,
+  WaitingFolder,
+} from "./outbox-journal";
+import type { Vfs } from "./vfs";
+import { Effect, Stream } from "effect";
+import { isName } from "./entry";
+import { NameTaken, NotFound } from "./errors";
+import { freeName } from "./free-name";
+import { JournalName } from "./outbox-journal";
+
+type Place = typeof Vfs.Service;
+
+/** Bytes that no journal knows are left by a page that closed as it wrote. */
+const LeftoverAge = 24 * 60 * 60 * 1000;
+
+/** The wanted name first, and then others like it. */
+function* namesFor(name: string): Generator<string> {
+  const taken = new Set<string>();
+  for (;;) {
+    const like = freeName(name, taken);
+    // It may have no room for a number.
+    const next = isName(like) ? like : freeName("file", taken);
+    taken.add(next);
+    yield next;
+  }
+}
+
+interface Sending {
+  readonly far: Place;
+  readonly near: Place;
+  readonly journal: OpenJournal;
+  /** Removes bytes that nobody needs any more. */
+  readonly discard: (content: string) => Effect.Effect<void>;
+}
+
+/** Takes everything that waits to the far place, one after the other. */
+export function makeSend({ far, near, journal, discard }: Sending) {
+  const isSameFile = (id: string, content: string) =>
+    Effect.gen(function* () {
+      let offset = 0;
+      let isSame = true;
+      yield* far.read(id).pipe(
+        Stream.takeWhile(() => isSame),
+        Stream.runForEach((chunk) =>
+          Effect.gen(function* () {
+            const { length } = chunk;
+            const own = near.read(content, { offset, length });
+            const bytes = (yield* Stream.runCollect(own)).flatMap((part) => [
+              ...part,
+            ]);
+            isSame &&=
+              bytes.length === length &&
+              bytes.every((byte, index) => byte === chunk[index]);
+            offset += length;
+          }),
+        ),
+      );
+      return isSame;
+    });
+
+  /** It is in the far place now, as `there`. */
+  const arrive = Effect.fnUntraced(function* (
+    waiting: Waiting,
+    there: Entry,
+    isOurs: boolean,
+  ) {
+    const isWanted = yield* journal.change((before) => {
+      const now = before.waiting.find(({ id }) => id === waiting.id);
+      if (!now) return Effect.succeed([false, before] as const);
+      const isFile = waiting.kind === "file" && there.kind === "file";
+      if (isFile && now.kind === "file" && now.content !== waiting.content) {
+        const earlier = { id: there.id, revision: there.revision };
+        const all = before.waiting.map((one) =>
+          one === now ? { ...now, earlier } : one,
+        );
+        return Effect.succeed([true, { ...before, waiting: all }] as const);
+      }
+      const arrived = {
+        ...{ id: waiting.id, there: there.id },
+        ...(isFile && {
+          revisions: { here: waiting.content, there: there.revision },
+        }),
+      };
+      return Effect.succeed([
+        true,
+        {
+          ...before,
+          waiting: before.waiting.filter((one) => one !== now),
+          arrived: [...before.arrived, arrived],
+        },
+      ] as const);
+    });
+    // Someone removed it while it was on its way.
+    if (!isWanted && isOurs) yield* Effect.ignore(far.remove(there.id));
+    if (waiting.kind === "file") yield* discard(waiting.content);
+  });
+
+  /** Writes down what `make` made, also when nobody waits for it any more. */
+  const make = <E>(waiting: Waiting, made: Effect.Effect<Entry, E>) =>
+    Effect.uninterruptibleMask((restore) =>
+      Effect.flatMap(restore(made), (there) => arrive(waiting, there, true)),
+    );
+
+  const entryNamed = (folder: string, name: string) =>
+    Effect.map(far.list(folder), (entries) =>
+      entries.find((entry) => entry.name === name),
+    );
+
+  /** Under the first name that is free, unless it is there already. */
+  const sendNew = Effect.fnUntraced(function* (
+    waiting: Waiting,
+    folder: string,
+  ) {
+    for (const name of namesFor(waiting.name)) {
+      const made: Effect.Effect<Entry, WriteError> =
+        waiting.kind === "folder"
+          ? far.makeFolder(folder, name)
+          : far.create({
+              ...{ folder, name, size: waiting.size },
+              bytes: near.read(waiting.content),
+            });
+      const isMade = yield* make(waiting, made).pipe(
+        Effect.as(true),
+        Effect.catchIf(
+          (error) => error instanceof NameTaken,
+          () => Effect.succeed(false),
+        ),
+      );
+      if (isMade) return;
+      const other = yield* entryNamed(folder, name);
+      // This page, or another, closed before it could write down that it came.
+      const isIt =
+        waiting.kind === "folder"
+          ? other?.kind === "folder"
+          : other?.kind === "file" &&
+            other.size === waiting.size &&
+            (yield* isSameFile(other.id, waiting.content));
+      if (other && isIt) return yield* arrive(waiting, other, false);
+    }
+  });
+
+  const sendFile = Effect.fnUntraced(function* (
+    waiting: WaitingFile,
+    folder: string,
+  ) {
+    const { size, content, earlier } = waiting;
+    if (!earlier) return yield* sendNew(waiting, folder);
+    const bytes = near.read(content);
+    const { id, revision: over } = earlier;
+    yield* make(waiting, far.replace(id, { size, bytes, over })).pipe(
+      // Someone else changed or removed it there, so this is another file.
+      Effect.catchIf(
+        ({ _tag }) => _tag === "Changed" || _tag === "NotFound",
+        () =>
+          journal.changeOne(waiting.id, (one) => {
+            if (one.kind === "folder") return one;
+            const { earlier: _, ...rest } = one;
+            return rest;
+          }),
+      ),
+    );
+  });
+
+  /** Whether the bytes are there. The browser may have emptied its storage. */
+  const isWhole = ({ content, size }: WaitingFile) =>
+    near.stat(content).pipe(
+      Effect.map((kept) => kept.kind === "file" && kept.size === size),
+      Effect.catchTag("NotFound", () => Effect.succeed(false)),
+    );
+
+  const drop = (waiting: WaitingFile) =>
+    Effect.andThen(
+      Effect.logError("The bytes of a file are gone:", waiting.name),
+      journal.change((before) =>
+        Effect.succeed([
+          undefined,
+          {
+            ...before,
+            // One that was written again has other bytes, and stays.
+            waiting: before.waiting.filter(
+              (one) => one.kind === "folder" || one.content !== waiting.content,
+            ),
+          },
+        ] as const),
+      ),
+    );
+
+  /** Its folder is gone, and it should not go with it. */
+  const toTop = ({ id }: Waiting) =>
+    journal.changeOne(id, (one) => ({ ...one, folder: far.root }));
+
+  const sendOne = Effect.fnUntraced(function* (
+    waiting: WaitingFile | WaitingFolder,
+    folder: string,
+  ) {
+    if (waiting.kind === "file" && !(yield* isWhole(waiting))) {
+      return yield* drop(waiting);
+    }
+    const sent =
+      waiting.kind === "file"
+        ? sendFile(waiting, folder)
+        : sendNew(waiting, folder);
+    yield* Effect.catchIf(
+      sent,
+      (error) => error instanceof NotFound && folder !== far.root,
+      () =>
+        // The bytes may be gone since, which the next look will tell.
+        waiting.kind === "file"
+          ? Effect.flatMap(isWhole(waiting), (isThere) =>
+              isThere ? toTop(waiting) : Effect.void,
+            )
+          : toTop(waiting),
+    );
+  });
+
+  const sweep = Effect.gen(function* () {
+    const { waiting } = yield* journal.now;
+    const known = new Set(
+      waiting.flatMap((one) => (one.kind === "file" ? [one.content] : [])),
+    );
+    const oldest = Date.now() - LeftoverAge;
+    for (const kept of yield* near.list(near.root)) {
+      if (kept.kind === "folder" || kept.name === JournalName) continue;
+      if (known.has(kept.id) || kept.modifiedAt > oldest) continue;
+      yield* near.remove(kept.id);
+    }
+  });
+
+  return Effect.gen(function* () {
+    yield* Effect.ignore(sweep);
+    for (;;) {
+      const now = yield* journal.now;
+      const [first] = now.waiting;
+      if (!first) return;
+      yield* sendOne(first, now.real(first.folder));
+    }
+  }) satisfies Effect.Effect<void, ReadError | WriteError>;
+}

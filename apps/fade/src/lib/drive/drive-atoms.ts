@@ -25,11 +25,11 @@ import { EditsEnding } from "../photos/fs";
 import { selectedDrawingAtom, selectedItemAtom } from "../photos/gallery-atoms";
 import { galleryAtom } from "../photos/photo-atoms";
 import { isSamePlace, loadSynced, saveSynced } from "../projects/folder-store";
-import { isInDrive, kindOf } from "../projects/place";
+import { isInDrive, keepStorage, kindOf } from "../projects/place";
 import { editsSavedAtom, openPlaceAtom } from "../ui-atoms";
 import { saveExport } from "./drive-export";
 import { driveFolderFor, sendPhotos, syncEdits } from "./drive-sync";
-import { DriveKindSchema, driveOf, isOffered } from "./drives";
+import { DriveKindSchema, driveOf, isOffered, nearDrive } from "./drives";
 import { connectGoogle, forgetGoogle, loadGoogle } from "./google-access";
 
 /** Folders of a drive: opening them, and syncing others with them. */
@@ -87,8 +87,8 @@ export const driveFolderListAtom = family((folder: string) =>
   make((get) =>
     Effect.gen(function* () {
       get(googleAccessAtom);
-      const drive = yield* driveOf(get(connectedDriveAtom) ?? "studio");
-      const entries = yield* drive.list(folder);
+      const drive = yield* nearDrive(get(connectedDriveAtom) ?? "studio");
+      const entries = yield* drive.vfs.list(folder);
       const files = entries.filter(
         ({ kind, name }) => kind === "file" && !name.endsWith(EditsEnding),
       );
@@ -130,7 +130,67 @@ export const driveFolderAtom = make((get) =>
   getOrElse(get(driveFolderResultAtom), () => null),
 );
 
-/** Exports the photo on screen to the drive. Answers with its new name. */
+/** Another one each time that a file was kept for the drive. */
+const keptAtom = keepAlive(make(0));
+
+/** The files that the drive does not have yet. */
+export interface WaitingState {
+  readonly count: number;
+  /** Why the last try did not send them. */
+  readonly stopped: DriveProblem | null;
+}
+const NothingWaits: WaitingState = { count: 0, stopped: null };
+export const waitingAtom = keepAlive(make(NothingWaits));
+
+/** Files that could not be sent are tried again after this. */
+const WaitingDelay = "30 seconds";
+
+/** The network is back, as far as the browser can tell. */
+const online = Stream.suspend(() => Stream.fromEventListener(window, "online"));
+
+/** Sends what waits for the drive, for as long as something mounts this. */
+export const sendWaitingAtom = make((get) => {
+  const kind = get(connectedDriveAtom);
+  const { registry } = get;
+  if (!kind) {
+    return Effect.sync(() => registry.set(waitingAtom, NothingWaits));
+  }
+  if (kind === "google") get(googleAccessAtom);
+  return Effect.gen(function* () {
+    const { send, waiting } = yield* nearDrive(kind);
+    for (;;) {
+      const kept = registry.get(keptAtom);
+      const stopped = yield* send.pipe(
+        Effect.as(null),
+        Effect.catch((error) => Effect.succeed(error)),
+      );
+      const files = yield* Effect.orElseSucceed(waiting, () => []);
+      registry.set(waitingAtom, { count: files.length, stopped });
+      const another = toStream(registry, keptAtom).pipe(
+        Stream.filter((count) => count !== kept),
+        Stream.runHead,
+      );
+      yield* files.length === 0
+        ? another
+        : Effect.raceAllFirst([
+            another,
+            Stream.runHead(online),
+            Effect.sleep(WaitingDelay),
+          ]);
+    }
+  });
+});
+
+/** What became of an export: its name, and whether the drive has it yet. */
+export interface DriveExport {
+  readonly name: string;
+  readonly isWaiting: boolean;
+}
+
+/**
+ * Exports the photo on screen to the drive. It is kept in the browser before it
+ * is sent, so a drive that does not answer is no failure.
+ */
 export const exportToDriveAtom = driveRuntime.fn(
   (options: ExportOptions, get) =>
     Effect.gen(function* () {
@@ -143,12 +203,21 @@ export const exportToDriveAtom = driveRuntime.fn(
       if (!kind) return null;
       const file = yield* photo.export(get(overlaysAtom), options);
       const name = exportName(item.name, options.type);
-      return yield* saveExport(
-        yield* driveOf(kind),
-        beside?.folder ?? null,
-        name,
-        file,
+      // Firefox asks the user, and an export does not wait for the answer.
+      yield* Effect.forkDetach(keepStorage);
+      const { vfs, send, waiting } = yield* nearDrive(kind);
+      const folder = beside?.folder ?? null;
+      const saved = yield* saveExport(vfs, folder, name, file);
+      yield* Effect.ignore(send);
+      const left = yield* Effect.orElseSucceed(waiting, () => []);
+      get.set(keptAtom, get(keptAtom) + 1);
+      const isWaiting = left.some(({ id }) => id === saved.id);
+      // Another device may have taken the name in the meantime.
+      const { name: last } = yield* Effect.orElseSucceed(
+        vfs.stat(saved.id),
+        () => saved,
       );
+      return { name: last, isWaiting } satisfies DriveExport;
     }),
 );
 
