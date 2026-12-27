@@ -3,6 +3,7 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import * as stylex from "@stylexjs/stylex";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { usePreviewWords } from "./words";
 
 const styles = stylex.create({
   // Dark in both modes, since it sits on the picture.
@@ -32,6 +33,7 @@ export function PreviewDialog({
   onNext,
   children,
 }: PreviewDialogProps) {
+  const words = usePreviewWords();
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -59,12 +61,12 @@ export function PreviewDialog({
         >
           {children}
           <div className="absolute top-4 right-4">
-            <DialogButton label="Close preview" onClick={onClose} icon={X} />
+            <DialogButton label={words.close} onClick={onClose} icon={X} />
           </div>
           {onPrevious ? (
             <div className="absolute left-4">
               <DialogButton
-                label="Previous file"
+                label={words.previous}
                 onClick={onPrevious}
                 icon={ChevronLeft}
               />
@@ -73,7 +75,7 @@ export function PreviewDialog({
           {onNext ? (
             <div className="absolute right-4">
               <DialogButton
-                label="Next file"
+                label={words.next}
                 onClick={onNext}
                 icon={ChevronRight}
               />

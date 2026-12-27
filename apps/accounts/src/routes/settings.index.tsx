@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   SquareArrowOutUpRight,
 } from "lucide-react";
+import { useWords } from "../i18n/messages";
 import { sessionAtom } from "../lib/atoms";
 
 const styles = stylex.create({
@@ -73,21 +74,21 @@ function Section({
 }
 
 function AccountsCenterPage() {
+  const t = useWords();
   const session = getOrElse(useAtomValue(sessionAtom), () => null);
-  const name = session?.user?.name ?? "Your account";
+  const name = session?.user?.name ?? t("yourAccount");
   const email = session?.user?.email ?? "";
 
   return (
     <div className="flex flex-col gap-8 pb-16">
       <header className="flex flex-col gap-2">
-        <h1 className="studio-heading">Profiles and personal details</h1>
+        <h1 className="studio-heading">{t("profilesAndDetails")}</h1>
         <Text size="sm" color="secondary" xstyle={styles.lead}>
-          Review the profiles and personal details you have added to this
-          Accounts Center.
+          {t("overview.lead")}
         </Text>
       </header>
 
-      <Section title="Profiles">
+      <Section title={t("profiles")}>
         <Card padding={0} xstyle={styles.clip}>
           <Link
             to="/settings/profile"
@@ -113,43 +114,43 @@ function AccountsCenterPage() {
             to="/settings/profile"
             className="text-accent block px-4 py-3 text-sm font-semibold hover:underline"
           >
-            Edit profile
+            {t("overview.editProfile")}
           </Link>
         </Card>
       </Section>
 
-      <Section title="Personal details">
+      <Section title={t("details")}>
         <Card padding={0} xstyle={styles.clip}>
           <DetailRow
-            label="Contact info"
-            value={email || "Add your email"}
+            label={t("overview.contact")}
+            value={email || t("overview.addEmail")}
             to="/settings/profile"
           />
           <Divider />
-          <DetailRow label="Name" value={name} to="/settings/profile" />
+          <DetailRow label={t("overview.name")} value={name} to="/settings/profile" />
         </Card>
       </Section>
 
-      <Section title="Password and security">
+      <Section title={t("security")}>
         <Card padding={0} xstyle={styles.clip}>
           <DetailRow
             icon={ShieldCheck}
-            label="Sign-in and security"
-            value="How you sign in to your account"
+            label={t("overview.signIn")}
+            value={t("overview.signInHint")}
             to="/settings/security"
           />
           <Divider />
           <DetailRow
             icon={MonitorSmartphone}
-            label="Where you're signed in"
-            value="Devices and active sessions"
+            label={t("security.devices")}
+            value={t("overview.devicesHint")}
             to="/settings/security"
           />
           <Divider />
           <DetailRow
             icon={SquareArrowOutUpRight}
-            label="Apps and websites"
-            value="Apps that can use your account"
+            label={t("apps")}
+            value={t("overview.appsHint")}
             to="/settings/security"
           />
         </Card>

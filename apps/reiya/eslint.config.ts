@@ -1,4 +1,5 @@
 import antfu from "@antfu/eslint-config";
+import { studioWordsLint } from "@shikanime-studio/design/i18n/lint";
 import pluginRouter from "@tanstack/eslint-plugin-router";
 
 export default antfu(
@@ -33,6 +34,12 @@ export default antfu(
     rules: {
       "react-refresh/only-export-components": "off",
     },
+  },
+  studioWordsLint,
+  {
+    // A legal text, in English only until someone who can answers for it.
+    files: ["src/routes/privacy-notices.tsx"],
+    rules: { "no-restricted-syntax": "off" },
   },
   ...pluginRouter.configs["flat/recommended"],
 );

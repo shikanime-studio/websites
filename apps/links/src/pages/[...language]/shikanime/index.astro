@@ -1,0 +1,30 @@
+---
+import type { Language } from '@shikanime-studio/design/i18n/languages'
+import Profile from '../../../components/Profile.astro'
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+import { languagePages } from '@shikanime-studio/design/i18n/paths'
+
+export const prerender = true
+
+export const getStaticPaths = languagePages
+
+interface Props {
+  language: Language
+}
+
+const { language } = Astro.props
+---
+
+<BaseLayout language={language} title="Shikanime" description="もう一度人生を楽しくしましょう！">
+  <Profile
+    language={language}
+    handle="shikanime"
+    motto="もう一度人生を楽しくしましょう！"
+    mottoLanguage="ja"
+    links={[
+      { name: 'Instagram', href: 'https://instagram.com/shikanime' },
+      { name: 'MyAnimeList', href: 'https://myanimelist.net/profile/freakyshika' },
+      { name: 'X', href: 'https://x.com/shikanimedeva' },
+    ]}
+  />
+</BaseLayout>

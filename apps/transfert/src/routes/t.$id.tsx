@@ -1,5 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
+import { useLanguage } from "@shikanime-studio/design/i18n";
 import { useWindowInAddress } from "@shikanime-studio/design/router";
 import {
   formatBytes,
@@ -9,6 +10,7 @@ import {
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Panel } from "../components/Panel";
+import { useWords } from "../i18n/messages";
 import { client } from "../lib/api-client";
 import { TRANSFER_TTL_DAYS } from "../lib/transfert";
 
@@ -26,6 +28,8 @@ interface MetaFile {
 
 function DownloadPage() {
   const { id } = Route.useParams();
+  const t = useWords();
+  const language = useLanguage();
   const [meta, setMeta] = useState<{
     files: ReadonlyArray<MetaFile>;
     live: boolean;
@@ -60,34 +64,41 @@ function DownloadPage() {
 
   return (
     <Panel
-      label="Receive files"
+      label={t("receive.label")}
       title={
         meta === null
           ? "…"
           : meta.live
-            ? meta.files.length === 1
-              ? "Download ready"
-              : `${String(meta.files.length)} files ready`
-            : "Link expired"
+            ? t("receive.ready", { count: meta.files.length })
+            : t("receive.expired")
       }
     >
       {meta?.live ? (
         <>
           <Text color="secondary">
-            {`${meta.files.length === 1 ? (meta.files[0]?.filename ?? "") : `${String(meta.files.length)} files`} · ${formatBytes(totalSize)} · expires in ${String(TRANSFER_TTL_DAYS)} days`}
+            {t("receive.about", {
+              what:
+                meta.files.length === 1
+                  ? (meta.files[0]?.filename ?? "")
+                  : t("receive.files", { count: meta.files.length }),
+              size: formatBytes(totalSize, language),
+              days: TRANSFER_TTL_DAYS,
+            })}
           </Text>
           <PreviewGallery columns={3} files={files} onOpen={setLightbox} />
           {meta.files.length > 1 ? (
             <Button
               href={`/api/t/${id}`}
-              label={`Download all · ${formatBytes(totalSize)}`}
+              label={t("receive.downloadAll", {
+                size: formatBytes(totalSize, language),
+              })}
               variant="primary"
               width="100%"
             />
           ) : (
             <Button
               href={`/api/t/${meta.files[0]?.id ?? id}`}
-              label="Download"
+              label={t("receive.download")}
               variant="primary"
               width="100%"
             />
@@ -95,7 +106,7 @@ function DownloadPage() {
         </>
       ) : meta !== null ? (
         <Text color="secondary">
-          The files were deleted or the link has expired.
+          {t("receive.gone")}
         </Text>
       ) : null}
       <PreviewLightbox files={files} onOpen={setLightbox} open={lightbox} />

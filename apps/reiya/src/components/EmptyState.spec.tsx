@@ -1,10 +1,17 @@
+import { InternationalizationProvider } from "@astryxdesign/core/i18n";
+import { messagesOf } from "@shikanime-studio/design/i18n";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { catalogs } from "../i18n/messages";
 import { EmptyState } from "./EmptyState";
 
 describe("empty state", () => {
   it("has a neutral default message", () => {
-    render(<EmptyState />);
+    render(
+      <InternationalizationProvider locale="en" messages={messagesOf(catalogs)}>
+        <EmptyState />
+      </InternationalizationProvider>,
+    );
 
     expect(screen.getByText("No items found")).toBeInTheDocument();
     expect(

@@ -2,7 +2,6 @@ import type { SortieStatus } from "../lib/sortie";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { useTranslator } from "@astryxdesign/core/i18n";
 import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import {
@@ -20,6 +19,7 @@ import { Plus } from "../components/icons";
 import { LandingPage } from "../components/LandingPage";
 import { SortieCard } from "../components/SortieCard";
 import { useTypedText } from "../hooks/useTypedText";
+import { useWords } from "../i18n/messages";
 import { sessionAtom, sortiesAtom } from "../lib/atoms";
 import { getSessionUser } from "../lib/session";
 import { SORTIE_STATUSES } from "../lib/sortie";
@@ -57,7 +57,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Loading() {
-  const t = useTranslator();
+  const t = useWords();
   return (
     <div className="studio-shell flex items-center gap-3 py-20">
       <span className="studio-led studio-led--pulse" />
@@ -86,7 +86,7 @@ function HomePage() {
 }
 
 function Board() {
-  const t = useTranslator();
+  const t = useWords();
   const navigate = Route.useNavigate();
   const { q = "", status: filter = "all" } = Route.useSearch();
   const narrow = (patch: {

@@ -9,6 +9,7 @@ can look at the files and download them, without an account.
 - Previews of images, RAW photos, video, sound, PDF and text.
 - A drive that keeps files, for the people it is turned on for.
 - Counts downloads, and lets the sender revoke a link.
+- In English, French and Japanese.
 
 ## Run it
 

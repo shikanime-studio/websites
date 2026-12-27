@@ -1,13 +1,12 @@
-export const LOCALE_MAP = {
-  en: "en-GB",
-  fr: "fr-FR",
-  ja: "ja-JP",
-} as const;
+import {
+  formattingTag,
+  languageOf,
+} from "@shikanime-studio/design/i18n/languages";
 
-export type Locale = keyof typeof LOCALE_MAP;
-
-const intlLocale = (locale: string): string =>
-  LOCALE_MAP[locale as Locale] ?? locale;
+const intlLocale = (locale: string): string => {
+  const language = languageOf(locale);
+  return language === undefined ? locale : formattingTag[language];
+};
 
 /** "Wed 3 Jun, 14:30–16:30", at the place of the sortie. */
 export function formatInterval(

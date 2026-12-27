@@ -3,6 +3,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtomValue } from "@effect/atom-react";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useEffect, useRef, useState } from "react";
+import { useWords } from "../i18n/messages";
 import { searchCharactersAtom } from "../lib/atoms";
 import { parseCharacterInput } from "../lib/cast";
 
@@ -13,6 +14,7 @@ export interface CharacterRef {
 }
 
 const LOOKUP_DEBOUNCE_MS = 280;
+const SAMPLE = "Hu Tao — Genshin Impact";
 
 /** Character/series picker: type, pick a known character, or add a new pair. */
 export function CharacterPicker({
@@ -22,6 +24,7 @@ export function CharacterPicker({
   value: CharacterEntry[];
   onChange: (next: CharacterEntry[]) => void;
 }) {
+  const t = useWords();
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
   const results = getOrElse(
@@ -62,10 +65,10 @@ export function CharacterPicker({
     <div className="flex flex-col gap-2" ref={containerRef}>
       <div className="relative">
         <TextInput
-          description="One per shoot, or several for a group. Add “Name — Series”."
-          label="Characters"
+          description={t("character.hint")}
+          label={t("character.label")}
           onChange={setQuery}
-          placeholder="Hu Tao — Genshin Impact"
+          placeholder={SAMPLE}
           value={query}
         />
         {open && query.trim().length >= 2 ? (
@@ -95,8 +98,7 @@ export function CharacterPicker({
                 className="text-secondary px-3 py-2 text-[11.5px]"
                 role="status"
               >
-                Nothing in the studio list yet — it is added when you send the
-                request.
+                {t("character.unknown")}
               </p>
             ) : null}
             {typed ? (
@@ -107,7 +109,7 @@ export function CharacterPicker({
                 }}
                 type="button"
               >
-                Add “{typed.name}”
+                {t("character.add", { name: typed.name })}
                 {typed.series ? (
                   <span className="text-secondary"> · {typed.series}</span>
                 ) : null}

@@ -1,20 +1,30 @@
 ---
+import type { Language } from '@shikanime-studio/design/i18n/languages'
 import { Image } from 'astro:assets'
 import cubes from '../assets/shikanime-studio-logo.webp'
+import { messages } from '../i18n/messages'
+
+interface Props {
+  language: Language
+}
+
+const { language } = Astro.props
+const words = messages[language]
 ---
 
 <section class="studio-shell manifesto" aria-labelledby="manifesto-title">
   <Image class="manifesto__cubes" src={cubes} alt="" loading="eager" fetchpriority="high" quality="max" />
   <div class="manifesto__words">
     <h1 id="manifesto-title" class="studio-display manifesto__title">
-      Let’s make<br />life fun again<span class="manifesto__stop">.</span>
+      {words['opening.first']}<br />{words['opening.second']}<span class="manifesto__stop">{words['opening.stop']}</span
+      >
     </h1>
     <p class="manifesto__lede">
-      We are proud dreamers, and this is our dream. Our apps help you plan a cosplay shoot, edit the photos, send them
-      to friends, and find artists at your next convention.
+      {words['opening.lead']}
     </p>
     <a class="studio-key studio-key--signal manifesto__key" href="#mission">
-      Our mission <span aria-hidden="true">↓</span>
+      {words['mission.kicker']}
+      <span aria-hidden="true">↓</span>
     </a>
   </div>
 </section>

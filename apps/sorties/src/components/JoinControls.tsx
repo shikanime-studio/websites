@@ -1,10 +1,10 @@
 import { Button } from "@astryxdesign/core/Button";
-import { useTranslator } from "@astryxdesign/core/i18n";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { Exit } from "effect";
 import { useState } from "react";
+import { useWords } from "../i18n/messages";
 import { Client } from "../rpc/client";
 import { SignInButton } from "./SignInButton";
 
@@ -20,7 +20,7 @@ export function JoinControls({
   standing: "visitor" | "member" | "owner";
   token: string;
 }) {
-  const t = useTranslator();
+  const t = useWords();
   const toast = useToast();
   const router = useRouter();
   const navigate = useNavigate();

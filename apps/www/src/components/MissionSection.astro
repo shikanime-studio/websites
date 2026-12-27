@@ -1,28 +1,25 @@
 ---
+import type { Language } from '@shikanime-studio/design/i18n/languages'
+import { messages } from '../i18n/messages'
 import Kicker from './Kicker.astro'
 import Section from './Section.astro'
 
-const mission = [
-  {
-    question: 'Our dream',
-    answer: 'Bring the joy back into life, for everyone who loves anime, comics and games.',
-  },
-  {
-    question: 'What we do for it',
-    answer:
-      'We make small apps that each do one job well: organise a photoshoot, edit photos, send files, find the artists behind the merch.',
-  },
-  {
-    question: 'Who dreams with us',
-    answer: 'Photographers, cosplayers, artists and fans: people who make things because they love to.',
-  },
-]
+interface Props {
+  language: Language
+}
+
+const { language } = Astro.props
+const words = messages[language]
+const mission = (['dream', 'work', 'people'] as const).map((part) => ({
+  question: words[`mission.${part}`],
+  answer: words[`mission.${part}Text`],
+}))
 ---
 
 <Section id="mission">
-  <Kicker>Our mission</Kicker>
+  <Kicker>{words['mission.kicker']}</Kicker>
   <h2 id="mission-title" class="studio-display mission__title">
-    We turn dreams into things you can use<span class="mission__stop">.</span>
+    {words['mission.title']}<span class="mission__stop">{words['opening.stop']}</span>
   </h2>
   <dl class="mission">
     {

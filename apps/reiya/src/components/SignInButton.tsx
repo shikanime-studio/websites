@@ -1,10 +1,14 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
+import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { useState } from "react";
+import { useWords } from "../i18n/messages";
 import { authClient } from "../lib/auth-client";
 
 /** The studio identity: one button, one Accounts Center, every app. */
 export function SignInButton({ size = "sm" }: { size?: "sm" | "md" | "lg" }) {
+  const t = useWords();
+  const studio = useStudioWords();
   const [isLoading, setIsLoading] = useState(false);
   const toast = useToast();
 
@@ -20,7 +24,7 @@ export function SignInButton({ size = "sm" }: { size?: "sm" | "md" | "lg" }) {
           .catch(() => {
             setIsLoading(false);
             toast({
-              body: "Could not reach the Accounts Center",
+              body: t("signIn.failed"),
               type: "error",
             });
           });
@@ -31,7 +35,7 @@ export function SignInButton({ size = "sm" }: { size?: "sm" | "md" | "lg" }) {
         </span>
       }
       isLoading={isLoading}
-      label="Sign in"
+      label={studio.signIn}
       size={size}
       variant="primary"
     />

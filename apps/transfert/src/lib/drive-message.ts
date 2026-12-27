@@ -1,3 +1,5 @@
+import type { Language } from "@shikanime-studio/design/i18n";
+import type { MessageKey } from "../i18n/messages";
 import { formatBytes } from "@shikanime-studio/preview";
 import { ReadErrors, WriteErrors } from "@shikanime-studio/vfs";
 import { Match, Schema } from "effect";
@@ -7,23 +9,27 @@ const isKnown = Schema.is(
   Schema.Union([...ReadErrors, ...WriteErrors, LinkTooLarge, LinksFull]),
 );
 
+/** The words, and what goes in their blanks. */
+type Message = [key: MessageKey, blanks?: Record<string, string>];
+
 /** What to tell someone when the drive could not do it. */
-export function messageOf(error: unknown): string {
-  if (!isKnown(error)) return "Something went wrong. Try again.";
+export function messageOf(error: unknown, language: Language): Message {
+  if (!isKnown(error)) return ["problem.unknown"];
   return Match.value(error).pipe(
     Match.tagsExhaustive({
-      BadName: ({ name }) => `“${name}” can't be a name. Try another one.`,
-      Changed: () => "The file changed in the meantime. Look at it again.",
-      Denied: () => "You are signed out, or have no drive.",
-      Full: () => "There is not enough room left in the drive.",
-      LinksFull: () =>
-        "Your links hold as much as they can. Revoke one, or wait for one to expire.",
-      LinkTooLarge: ({ limit }) =>
-        `A link holds up to ${formatBytes(limit)}. Choose fewer files.`,
-      NameTaken: ({ name }) => `There is already something called “${name}”.`,
-      NotFound: () => "It is not there any more.",
-      Unavailable: () => "The drive did not answer. Try again.",
-      WrongSize: () => "The file changed while it was sent. Try again.",
+      BadName: ({ name }): Message => ["problem.badName", { name }],
+      Changed: (): Message => ["problem.changed"],
+      Denied: (): Message => ["problem.denied"],
+      Full: (): Message => ["problem.full"],
+      LinksFull: (): Message => ["problem.linksFull"],
+      LinkTooLarge: ({ limit }): Message => [
+        "problem.linkTooLarge",
+        { limit: formatBytes(limit, language) },
+      ],
+      NameTaken: ({ name }): Message => ["problem.nameTaken", { name }],
+      NotFound: (): Message => ["problem.notFound"],
+      Unavailable: (): Message => ["problem.unavailable"],
+      WrongSize: (): Message => ["problem.wrongSize"],
     }),
   );
 }

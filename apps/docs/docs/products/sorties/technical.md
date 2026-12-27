@@ -86,7 +86,7 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 | `src/rpc/handlers.ts` | the other requests                                         |
 | `src/rpc/database.ts` | who takes part in a sortie, and as what                    |
 | `src/lib/draft.ts`    | what was typed and not sent, for one tab                   |
-| `src/i18n/messages.ts` | the texts in three languages                              |
+| `src/i18n/messages.ts` | the texts in English, French and Japanese                |
 
 ## Traps
 

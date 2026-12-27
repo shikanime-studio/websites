@@ -3,14 +3,17 @@ import type { CardList } from "../rpc/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { Carousel } from "@astryxdesign/core/Carousel";
 import { Spinner } from "@astryxdesign/core/Spinner";
+import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import * as stylex from "@stylexjs/stylex";
-import { Image } from "@unpic/react";
 
+import { Image } from "@unpic/react";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { ArrowRight } from "lucide-react";
 import { Activity } from "react";
+import { useArtistName } from "../hooks/useArtistName";
 import { useCardResult } from "../hooks/useCardResult";
+import { useWords } from "../i18n/messages";
 import {
   artistsAtom,
   charactersAtom,
@@ -26,6 +29,25 @@ import { Tabs } from "./Tabs";
 const styles = stylex.create({
   regions: { width: "100%" },
 });
+
+const REGIONS = [
+  "usa",
+  "europe",
+  "japan",
+  "asia",
+  "online",
+  "popup",
+] as const;
+
+const FILTERS = [
+  "random",
+  "latest",
+  "ai",
+  "gamemakers",
+  "verified",
+  "basePrice",
+  "availability",
+] as const;
 
 interface ExploreSectionProps {
   className?: string;
@@ -84,6 +106,7 @@ export function ExploreSection({
 }
 
 function ExploreFeaturedContent() {
+  const t = useWords();
   const result = useCardResult(showcasesAtom);
   const items: CardList = getOrElse(result, () => []);
 
@@ -91,7 +114,7 @@ function ExploreFeaturedContent() {
     <>
       <Activity mode={isInitial(result) ? "visible" : "hidden"}>
         <div className="flex justify-center py-12">
-          <Spinner aria-label="Loading" size="lg" />
+          <Spinner aria-label={t("loading")} size="lg" />
         </div>
       </Activity>
       <Activity mode={isInitial(result) ? "hidden" : "visible"}>
@@ -111,6 +134,7 @@ export function ExploreFeatured({ className, children }: ExploreSectionProps) {
 }
 
 function ExploreArtistsContent() {
+  const t = useWords();
   const result = useCardResult(artistsAtom);
   const items: CardList = getOrElse(result, () => []);
 
@@ -118,7 +142,7 @@ function ExploreArtistsContent() {
     <>
       <Activity mode={isInitial(result) ? "visible" : "hidden"}>
         <div className="flex justify-center py-12">
-          <Spinner aria-label="Loading" size="lg" />
+          <Spinner aria-label={t("loading")} size="lg" />
         </div>
       </Activity>
       <Activity mode={isInitial(result) ? "hidden" : "visible"}>
@@ -138,6 +162,7 @@ export function ExploreArtists({ className, children }: ExploreSectionProps) {
 }
 
 function ExploreCharactersContent() {
+  const t = useWords();
   const result = useCardResult(charactersAtom);
   const items: CardList = getOrElse(result, () => []);
 
@@ -145,7 +170,7 @@ function ExploreCharactersContent() {
     <>
       <Activity mode={isInitial(result) ? "visible" : "hidden"}>
         <div className="flex justify-center py-12">
-          <Spinner aria-label="Loading" size="lg" />
+          <Spinner aria-label={t("loading")} size="lg" />
         </div>
       </Activity>
       <Activity mode={isInitial(result) ? "hidden" : "visible"}>
@@ -168,33 +193,44 @@ export function ExploreCharacters({
 }
 
 function ExploreConventionsContent() {
+  const t = useWords();
+  const artistName = useArtistName();
+  const day = new Intl.DateTimeFormat(formattingTag[useLanguage()], {
+    month: "short",
+    day: "numeric",
+    // The same day on the server and in every browser.
+    timeZone: "UTC",
+  });
   const result = useCardResult(eventsAtom);
   const events: CardList = getOrElse(result, () => []);
 
   return (
     <ExploreSection>
       <ExploreSectionHead>
-        <ExploreSectionTitle>Upcoming Conventions</ExploreSectionTitle>
+        <ExploreSectionTitle>{t("explore.events")}</ExploreSectionTitle>
         <ExploreSectionExpend href="/explore?type=events">
-          View all events
+          {t("explore.allEvents")}
         </ExploreSectionExpend>
       </ExploreSectionHead>
       <Carousel
         hasButtons={false}
         hasEdgeFade={false}
-        aria-label="Upcoming conventions"
+        aria-label={t("explore.events")}
         xstyle={styles.regions}
       >
-        {["USA", "Europe", "Japan", "Asia", "Online", "Popup Shops"].map(
-          (cat) => (
-            <Button key={cat} label={cat} size="sm" variant="secondary" />
-          ),
-        )}
+        {REGIONS.map((region) => (
+          <Button
+            key={region}
+            label={t(`region.${region}`)}
+            size="sm"
+            variant="secondary"
+          />
+        ))}
       </Carousel>
 
       <Activity mode={isInitial(result) ? "visible" : "hidden"}>
         <div className="flex h-64 w-full items-center justify-center">
-          <Spinner aria-label="Loading" size="lg" />
+          <Spinner aria-label={t("loading")} size="lg" />
         </div>
       </Activity>
 
@@ -227,14 +263,14 @@ function ExploreConventionsContent() {
                   ) : null}
                   <div className="flex items-center gap-1">
                     <span className="text-xs text-secondary">
-                      {event.price}
+                      {event.startsAt && day.format(new Date(event.startsAt))}
                     </span>
                   </div>
                   <h4 className="truncate text-sm font-semibold text-primary">
                     {event.title}
                   </h4>
                   <div className="text-xs font-semibold text-primary">
-                    {event.artist.name}
+                    {artistName(event.artist)}
                   </div>
                 </RouterLink>
               );
@@ -242,8 +278,8 @@ function ExploreConventionsContent() {
           </div>
         ) : (
           <EmptyState
-            title="No conventions found"
-            description="Check back later for upcoming events."
+            title={t("explore.noEvents")}
+            description={t("explore.noEventsHint")}
           />
         )}
       </Activity>
@@ -256,33 +292,26 @@ export function ExploreConventions() {
 }
 
 function ExploreShowcaseContent() {
-  const filters = [
-    "Random",
-    "Latest",
-    "AI",
-    "Gamemakers",
-    "Verified",
-    "Base price",
-    "Availability",
-  ];
+  const t = useWords();
 
   return (
     <Tabs
-      defaultTab="Merch Findings"
+      defaultTab="findings"
       tabs={[
-        { label: "Featured Artists & Circles", content: null },
+        { value: "artists", label: t("explore.artists"), content: null },
         {
-          label: "Merch Findings",
+          value: "findings",
+          label: t("explore.findings"),
           content: (
             <div className="flex flex-col gap-6">
               <FilterBar>
-                <FilterButton label="Category" hasDropdown />
-                <FilterButton label="Licenses" hasDropdown />
-                <FilterButton label="Service options" hasDropdown />
-                <FilterButton label="Price" hasDropdown />
-                <FilterButton label="On sale" />
-                {filters.map((label) => (
-                  <FilterButton key={label} label={label} />
+                <FilterButton label={t("filter.category")} hasDropdown />
+                <FilterButton label={t("filter.licenses")} hasDropdown />
+                <FilterButton label={t("filter.service")} hasDropdown />
+                <FilterButton label={t("filter.price")} hasDropdown />
+                <FilterButton label={t("filter.sale")} />
+                {FILTERS.map((filter) => (
+                  <FilterButton key={filter} label={t(`filter.${filter}`)} />
                 ))}
               </FilterBar>
 

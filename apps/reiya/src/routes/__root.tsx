@@ -4,6 +4,7 @@ import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
 import { ToastViewport } from "@astryxdesign/core/Toast";
 import { RegistryProvider } from "@effect/atom-react";
 import { StudioFrame, StudioHead } from "@shikanime-studio/design";
+import { currentLanguage, StudioI18n, useLanguage } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { studioTheme } from "@shikanime-studio/design/theme";
 import {
@@ -17,6 +18,9 @@ import { Footer } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
 import { NotFound } from "../components/NotFound";
 import { TabBar } from "../components/TabBar";
+import { catalogs, wordIn } from "../i18n/messages";
+
+const APP_NAME = "Reiya";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -25,11 +29,11 @@ export const Route = createRootRoute({
         charSet: "utf-8",
       },
       {
-        title: "Reiya",
+        title: APP_NAME,
       },
       {
         name: "description",
-        content: "Let's bankrupt together",
+        content: wordIn(currentLanguage(), "app.description"),
       },
     ],
     links: [
@@ -54,14 +58,16 @@ function RootComponent() {
   return (
     <RegistryProvider>
       <AstryxTheme theme={studioTheme} mode="system">
-        <LinkProvider component={RouterLink}>
-          {/* On a phone the tabs are at the foot, so messages come from above. */}
-          <ToastViewport
-            maxVisible={4}
-            position={isPhone ? "topEnd" : "bottomEnd"}
-          />
-          <RootLayout />
-        </LinkProvider>
+        <StudioI18n catalogs={catalogs}>
+          <LinkProvider component={RouterLink}>
+            {/* On a phone the tabs are at the foot, so messages come from above. */}
+            <ToastViewport
+              maxVisible={4}
+              position={isPhone ? "topEnd" : "bottomEnd"}
+            />
+            <RootLayout />
+          </LinkProvider>
+        </StudioI18n>
       </AstryxTheme>
     </RegistryProvider>
   );
@@ -69,7 +75,7 @@ function RootComponent() {
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html data-astryx-theme="studio" lang="en">
+    <html data-astryx-theme="studio" lang={useLanguage()}>
       <head>
         <StudioHead name="Reiya" />
         <HeadContent />

@@ -1,15 +1,18 @@
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioHeader, StudioUserMenu } from "@shikanime-studio/design";
+import { StudioLanguagePicker } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useRouterState } from "@tanstack/react-router";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { useWords } from "../i18n/messages";
 import { authClient } from "../lib/auth-client";
 import { usageAtom } from "../lib/drive-atoms";
 import { sessionAtom } from "../lib/session";
 
 /** The way to the drive is only shown to who has one. */
 export function Navbar() {
+  const t = useWords();
   const hasDrive = AsyncResult.isSuccess(useAtomValue(usageAtom));
   const session = useAtomValue(sessionAtom);
   const toast = useToast();
@@ -17,12 +20,13 @@ export function Navbar() {
     select: ({ location }) => location.pathname.startsWith("/drive"),
   });
   const links = [
-    { href: "/", label: "Send", active: !isDrive },
-    { href: "/drive", label: "Drive", active: isDrive },
+    { href: "/", label: t("nav.send"), active: !isDrive },
+    { href: "/drive", label: t("nav.drive"), active: isDrive },
   ];
   return (
     <StudioHeader
       brand={{ name: "Transfert", href: "/" }}
+      language={<StudioLanguagePicker />}
       links={hasDrive ? links : []}
       // The links are hidden on a phone, where one place to go is enough.
       menu={
@@ -30,8 +34,8 @@ export function Navbar() {
           ? RouterLink({
               className: "studio-nav-link",
               ...(isDrive
-                ? { href: "/", children: "Send" }
-                : { href: "/drive", children: "Drive" }),
+                ? { href: "/", children: t("nav.send") }
+                : { href: "/drive", children: t("nav.drive") }),
             })
           : null
       }
@@ -48,7 +52,7 @@ export function Navbar() {
                 () => {},
                 () => {
                   toast({
-                    body: "Could not reach the Accounts Center",
+                    body: t("signIn.failed"),
                     type: "error",
                   });
                 },

@@ -5,6 +5,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
 import { Effect } from "effect";
 import { useEffect, useRef, useState } from "react";
+import { useWords } from "../i18n/messages";
 import "leaflet/dist/leaflet.css";
 
 export interface SelectedPlace {
@@ -19,6 +20,8 @@ export interface LocationValue {
   place: SelectedPlace | null;
 }
 
+const SAMPLE = "Parc de Bercy, Paris";
+
 /** Debounced place lookup: Google Places when configured, OSM otherwise. */
 export function LocationField({
   value,
@@ -30,6 +33,7 @@ export function LocationField({
   /** Flag `place-pin`: the draggable map, or the older read-only embed. */
   interactivePin?: boolean;
 }) {
+  const t = useWords();
   const [results, setResults] = useState<SelectedPlace[]>([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -44,7 +48,7 @@ export function LocationField({
    *  the person booking it, and the map makes the guess easy to correct. */
   function locateMe() {
     if (!("geolocation" in navigator)) {
-      toast({ body: "This browser has no location access.", type: "error" });
+      toast({ body: t("place.unsupported"), type: "error" });
       return;
     }
     setLocating(true);
@@ -69,7 +73,7 @@ export function LocationField({
             onChange({
               text: `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`,
               place: {
-                label: "Current location",
+                label: t("place.current"),
                 lat: latitude,
                 lon: longitude,
               },
@@ -81,7 +85,7 @@ export function LocationField({
       },
       () => {
         setLocating(false);
-        toast({ body: "Location permission was declined.", type: "error" });
+        toast({ body: t("place.denied"), type: "error" });
       },
       { enableHighAccuracy: true, timeout: 8000 },
     );
@@ -194,8 +198,11 @@ export function LocationField({
 
   // The drag handler is bound once, so it reads the latest commit through a ref.
   const commitRef = useRef(commitPin);
+  const pinWords = { title: t("place.label"), alt: t("place.pin") };
+  const pinWordsRef = useRef(pinWords);
   useEffect(() => {
     commitRef.current = commitPin;
+    pinWordsRef.current = pinWords;
   });
 
   const pinLat = value.place?.lat ?? null;
@@ -231,8 +238,8 @@ export function LocationField({
       const pin = L.marker([pinLat, pinLon], {
         draggable: true,
         keyboard: true,
-        title: "Location",
-        alt: "Location pin",
+        title: pinWordsRef.current.title,
+        alt: pinWordsRef.current.alt,
         icon: L.divIcon({
           className: "",
           html: '<svg width="26" height="36" viewBox="0 0 26 36" aria-hidden="true"><path d="M13 0C5.8 0 0 5.8 0 13c0 9.4 13 23 13 23s13-13.6 13-23C26 5.8 20.2 0 13 0Z" fill="#ff4d00"/><circle cx="13" cy="12.5" r="5" fill="#fff"/></svg>',
@@ -272,20 +279,20 @@ export function LocationField({
   return (
     <div className="relative" ref={containerRef}>
       <TextInput
-        description="Type an address or place, then pick a suggestion."
+        description={t("place.hint")}
         isOptional
-        label="Location"
+        label={t("place.label")}
         onChange={(text) => {
           selectingRef.current = false;
           onChange({ text, place: null });
         }}
-        placeholder="Parc de Bercy, Paris"
+        placeholder={SAMPLE}
         value={value.text}
       />
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <Button
           isLoading={locating}
-          label={locating ? "Locating…" : "Use my location"}
+          label={t(locating ? "place.locating" : "place.locate")}
           onClick={locateMe}
           size="sm"
           variant="ghost"
@@ -293,7 +300,7 @@ export function LocationField({
         {value.place ? (
           <Button
             href={`https://www.google.com/maps/search/?api=1&query=${String(value.place.lat ?? "")},${String(value.place.lon ?? "")}`}
-            label="Open in Maps"
+            label={t("place.openMaps")}
             rel="noopener noreferrer"
             size="sm"
             target="_blank"
@@ -306,8 +313,7 @@ export function LocationField({
           <div className="border-border mt-2 overflow-hidden border">
             <div className="h-56 w-full" ref={mapHostRef} />
             <p className="text-secondary px-3 py-2 text-xs">
-              Drag the pin, or tap the map, to put it exactly where it
-              happens.
+              {t("place.dragPin")}
             </p>
           </div>
         ) : (
@@ -318,7 +324,7 @@ export function LocationField({
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               src={`https://www.google.com/maps?q=${String(pinLat)},${String(pinLon)}&z=15&output=embed`}
-              title="Selected location"
+              title={t("place.selected")}
             />
           </div>
         )
@@ -330,12 +336,13 @@ export function LocationField({
         >
           {loading ? (
             <div className="text-secondary flex items-center gap-2 px-3 py-2.5 text-xs">
-              <Spinner aria-label="Searching places" size="sm" /> Searching…
+              <Spinner aria-label={t("place.searchingPlaces")} size="sm" />
+              {t("place.searching")}
             </div>
           ) : null}
           {!loading && results.length === 0 && missed ? (
             <p className="text-secondary px-3 py-2.5 text-xs" role="status">
-              No place matched yet — keep typing, or tap “Use my location”.
+              {t("place.noMatch")}
             </p>
           ) : null}
           {results.map((place) => (

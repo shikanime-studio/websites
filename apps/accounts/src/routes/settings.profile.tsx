@@ -11,6 +11,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { ArrowLeft, Mail } from "lucide-react";
 import { useState } from "react";
+import { useWords } from "../i18n/messages";
 import { sessionAtom } from "../lib/atoms";
 import { authClient } from "../lib/auth-client";
 import { nameDraftAtom } from "../lib/draft";
@@ -24,6 +25,7 @@ export const Route = createFileRoute("/settings/profile")({
 });
 
 function ProfileSettingsPage() {
+  const t = useWords();
   const session = getOrElse(useAtomValue(sessionAtom), () => null);
   const userName = session?.user?.name ?? "";
   const refreshSession = useAtomRefresh(sessionAtom);
@@ -62,12 +64,12 @@ function ProfileSettingsPage() {
           className="text-secondary hover:text-primary flex w-fit items-center gap-1.5 text-sm font-medium transition-colors"
         >
           <ArrowLeft size={16} aria-hidden />
-          Accounts Center
+          {t("center")}
         </Link>
         <div className="flex flex-col gap-2">
-          <h1 className="studio-heading">Personal details</h1>
+          <h1 className="studio-heading">{t("details")}</h1>
           <Text size="sm" color="secondary">
-            This is how you appear across Shikanime Studio applications.
+            {t("profile.lead")}
           </Text>
         </div>
       </div>
@@ -75,13 +77,13 @@ function ProfileSettingsPage() {
       <Card padding={0} xstyle={styles.clip}>
         <div className="flex items-center gap-4 px-5 py-5">
           <Avatar
-            name={session?.user?.name ?? session?.user?.email ?? "User"}
+            name={session?.user?.name ?? session?.user?.email ?? t("yourAccount")}
             src={session?.user?.image ?? ""}
             size="lg"
           />
           <div className="flex min-w-0 flex-col gap-1">
             <Text size="lg" weight="semibold">
-              {session?.user?.name ?? "Your account"}
+              {session?.user?.name ?? t("yourAccount")}
             </Text>
             <Text size="sm" color="secondary">
               {session?.user?.email ?? ""}
@@ -91,10 +93,10 @@ function ProfileSettingsPage() {
         <Divider />
         <div className="flex flex-col gap-1 px-5 py-4">
           <Text size="sm" weight="semibold">
-            Profile picture
+            {t("profile.picture")}
           </Text>
           <Text size="sm" color="secondary">
-            Your Google profile picture is used automatically.
+            {t("profile.pictureHint")}
           </Text>
         </div>
       </Card>
@@ -102,30 +104,30 @@ function ProfileSettingsPage() {
       <Card padding={5}>
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-1">
-            <Text weight="semibold">Name</Text>
+            <Text weight="semibold">{t("overview.name")}</Text>
             <Text size="sm" color="secondary">
-              Shown to applications you sign in to.
+              {t("profile.nameHint")}
             </Text>
           </div>
           <TextInput
-            label="Display name"
+            label={t("profile.displayName")}
             value={name}
             onChange={setDraft}
             onEnter={handleSave}
           />
           {status === "error" ? (
             <Text color="accent" size="sm" weight="semibold" role="alert">
-              Could not save. Try again.
+              {t("profile.saveFailed")}
             </Text>
           ) : null}
           <div className="flex items-center justify-end gap-3">
             {status === "saved" ? (
               <Text size="sm" color="secondary">
-                Saved
+                {t("profile.saved")}
               </Text>
             ) : null}
             <Button
-              label={status === "saving" ? "Saving…" : "Save"}
+              label={t(status === "saving" ? "profile.saving" : "profile.save")}
               variant="primary"
               isDisabled={status === "saving" || unchanged}
               onClick={handleSave}
@@ -141,17 +143,19 @@ function ProfileSettingsPage() {
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <div className="flex flex-wrap items-center gap-2">
-              <Text weight="medium">Email</Text>
+              <Text weight="medium">{t("profile.email")}</Text>
               <Badge
                 variant={verified ? "info" : "warning"}
-                label={verified ? "Verified" : "Not verified"}
+                label={t(
+                  verified ? "profile.verified" : "profile.notVerified",
+                )}
               />
             </div>
             <Text size="sm" color="secondary">
               {session?.user?.email ?? ""}
             </Text>
             <Text size="sm" color="secondary">
-              Used to sign in. Contact support to change it.
+              {t("profile.emailHint")}
             </Text>
           </div>
         </div>

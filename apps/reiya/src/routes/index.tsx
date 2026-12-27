@@ -3,6 +3,8 @@ import { Text } from "@astryxdesign/core/Text";
 import { StudioHero, StudioKicker } from "@shikanime-studio/design";
 import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useCategoryName } from "../hooks/useCategoryName";
+import { useWords } from "../i18n/messages";
 
 const styles = stylex.create({
   lead: { maxWidth: "36rem" },
@@ -48,6 +50,8 @@ const FALLBACK_CATEGORIES: Array<CategoryRow> = [
 ];
 
 function HomePage() {
+  const t = useWords();
+  const categoryName = useCategoryName();
   const rows = Route.useLoaderData();
   const categories = rows.length > 0 ? rows : FALLBACK_CATEGORIES;
 
@@ -55,17 +59,21 @@ function HomePage() {
     <div>
       <StudioHero>
         <h1 className="studio-display">
-          Find merch and artists&#8288;—without the algorithm.
+          {t("home.title")}
         </h1>
         <Text size="lg" textWrap="balance" xstyle={styles.lead}>
-          See what artists are making, and find the conventions where they sell
-          it.
+          {t("home.lead")}
         </Text>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-          <Button href="/explore" label="Explore" size="lg" variant="primary" />
+          <Button
+            href="/explore"
+            label={t("nav.explore")}
+            size="lg"
+            variant="primary"
+          />
           <Button
             href="#for-artists"
-            label="For artists"
+            label={t("home.forArtists")}
             size="lg"
             variant="secondary"
           />
@@ -75,12 +83,12 @@ function HomePage() {
       <div className="studio-shell flex flex-col gap-16 py-12 sm:gap-20 sm:py-16">
         <section className="flex flex-col gap-5">
           <div className="flex items-center justify-between gap-4">
-            <h2 className="studio-label">Browse by category</h2>
+            <h2 className="studio-label">{t("home.browse")}</h2>
             <Link
               to="/explore"
               className="text-accent text-sm font-medium hover:underline"
             >
-              Explore all →
+              {t("home.exploreAll")}
             </Link>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -91,58 +99,57 @@ function HomePage() {
                 className="border-border hover:border-primary inline-flex items-center gap-2 border px-3.5 py-2 text-sm transition-colors"
               >
                 <span className="text-base leading-none">{category.icon}</span>
-                {category.name}
+                {categoryName(category.name)}
               </Link>
             ))}
           </div>
         </section>
 
         <section className="flex flex-col gap-6">
-          <StudioKicker>How it works</StudioKicker>
-          <h2 className="studio-title">Explore → Follow → Plan</h2>
+          <StudioKicker>{t("home.how")}</StudioKicker>
+          <h2 className="studio-title">{t("home.howTitle")}</h2>
           <p className="text-secondary max-w-xl text-base">
-            Lightweight browsing for fans, and a clean home for artists.
+            {t("home.howLead")}
           </p>
           <Cells
             cells={[
               {
-                title: "Explore",
-                body: "Merch, artists, and events in one place.",
+                title: t("nav.explore"),
+                body: t("home.exploreBody"),
               },
               {
-                title: "Follow",
-                body: "Save creators and characters you want to revisit.",
+                title: t("home.follow"),
+                body: t("home.followBody"),
               },
               {
-                title: "Plan",
-                body: "Find what's available and where to get it.",
+                title: t("home.plan"),
+                body: t("home.planBody"),
               },
             ]}
           />
         </section>
 
         <section id="for-artists" className="flex scroll-mt-16 flex-col gap-6">
-          <StudioKicker>For artists & circles</StudioKicker>
+          <StudioKicker>{t("home.circles")}</StudioKicker>
           <h2 className="studio-title max-w-2xl">
-            Be discoverable without feeding an algorithm.
+            {t("home.circlesTitle")}
           </h2>
           <p className="text-secondary max-w-xl text-base">
-            Make it easy for fans to find you, your merch, and your con
-            schedule.
+            {t("home.circlesLead")}
           </p>
           <Cells
             cells={[
               {
-                title: "Artist-friendly",
-                body: "Simple pages that load fast and read well.",
+                title: t("home.friendly"),
+                body: t("home.friendlyBody"),
               },
               {
-                title: "Convention-first",
-                body: "Built for real booths, weekends, and small drops.",
+                title: t("home.convention"),
+                body: t("home.conventionBody"),
               },
               {
-                title: "Built in public",
-                body: "Tell us what would actually make this useful for you.",
+                title: t("home.public"),
+                body: t("home.publicBody"),
               },
             ]}
           />
@@ -150,15 +157,14 @@ function HomePage() {
 
         <section className="border-border flex flex-wrap items-end justify-between gap-6 border-t pt-8">
           <div className="flex flex-col gap-3">
-            <h2 className="studio-title">Ready to browse?</h2>
+            <h2 className="studio-title">{t("home.ready")}</h2>
             <p className="text-secondary max-w-2xl text-base">
-              Start in Explore, then come back when you need something new to
-              draw, buy, or find for your next con.
+              {t("home.readyBody")}
             </p>
           </div>
           <Button
             href="/explore"
-            label="Go to Explore"
+            label={t("home.go")}
             size="lg"
             variant="primary"
           />

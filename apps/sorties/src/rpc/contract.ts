@@ -45,7 +45,6 @@ export const Status = Schema.Literals([
   "completed",
   "delivered",
 ]);
-export const Locale = Schema.Literals(["en", "fr", "ja"]);
 
 export const SessionUser = Schema.Struct({
   id: Schema.String,
@@ -228,13 +227,6 @@ export const NotificationItem = Schema.Struct({
   createdAt: Schema.Date,
 });
 export type NotificationItemType = (typeof NotificationItem)["Type"];
-
-export const UserPreferencesRow = Schema.Struct({
-  userId: Schema.String,
-  locale: Schema.NullOr(Locale),
-  updatedAt: Schema.Date,
-});
-export type UserPreferencesRowType = (typeof UserPreferencesRow)["Type"];
 
 export const Ok = Schema.Struct({ ok: Schema.Literal(true) });
 
@@ -420,15 +412,6 @@ export const group = RpcGroup.make(
   Rpc.make("changeSortieStatus", {
     payload: Schema.Struct({ id: Schema.Number, status: Status }),
     success: Sortie,
-    error: ApiError,
-  }),
-  Rpc.make("getUserPreferences", {
-    success: Schema.NullOr(UserPreferencesRow),
-    error: ApiError,
-  }),
-  Rpc.make("setUserPreferences", {
-    payload: Schema.Struct({ locale: Locale }),
-    success: Schema.Struct({ locale: Locale }),
     error: ApiError,
   }),
   Rpc.make("listNotifications", {

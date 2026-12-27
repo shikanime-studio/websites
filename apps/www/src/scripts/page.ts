@@ -57,7 +57,7 @@ darkKey.addEventListener("click", () => {
     /* A browser that keeps nothing still changes this page. */
   }
   showDark();
-  say(theme === "dark" ? "Dark" : "Light");
+  say(darkKey.dataset[theme] ?? "");
 });
 systemDark.addEventListener("change", showDark);
 showDark();

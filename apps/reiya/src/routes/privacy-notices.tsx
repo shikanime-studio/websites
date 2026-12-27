@@ -1,19 +1,32 @@
 import { PageShell, StudioPageHeader } from "@shikanime-studio/design";
+import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import { createFileRoute } from "@tanstack/react-router";
+import { useWords } from "../i18n/messages";
 
 export const Route = createFileRoute("/privacy-notices")({
   component: PrivacyNoticesPage,
 });
 
+const UPDATED = new Date("2023-09-25");
+
 function PrivacyNoticesPage() {
+  const t = useWords();
+  const language = useLanguage();
+  const date = new Intl.DateTimeFormat(formattingTag[language], {
+    dateStyle: "long",
+    timeZone: "UTC",
+  }).format(UPDATED);
   return (
     <PageShell>
       <StudioPageHeader
-        kicker="Legal"
-        lede="Last updated 25 September 2023"
-        title="Privacy notice"
+        kicker={t("privacy.kicker")}
+        lede={t("privacy.updated", { date })}
+        title={t("privacy.title")}
       />
-      <article className="prose fadein studio-measure">
+      {language !== "en" && (
+        <p className="text-secondary text-sm">{t("privacy.english")}</p>
+      )}
+      <article lang="en" className="prose fadein studio-measure">
       <section>
         <p>
           This privacy notice for Shikanime Studio ('we', 'us' , or 'our'),
