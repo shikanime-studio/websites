@@ -48,7 +48,8 @@ const peopleOf = ({ kind, characters, cast }: SortieDraft) =>
 
 const NOWHERE = { label: "", lat: null, lon: null };
 
-const placeOf = ({ location }: SortieDraft) => {
+/** What is kept of a place, or of none. */
+export const placeOf = (location: SortieDraft["location"]) => {
   const { label, lat, lon } = location.place ?? NOWHERE;
   return {
     locationName: label,
@@ -67,6 +68,10 @@ const whenOf = (
     ? { shootingDate: date?.slice(0, 16) || undefined }
     : { window: days };
 
+/** Something was typed, and no place was picked for it. */
+export const isUnpicked = ({ text, place }: SortieDraft["location"]) =>
+  text.trim() !== "" && !place;
+
 /** What to ask the server for, or the first thing to correct before that. */
 export function readDraft(
   draft: SortieDraft,
@@ -77,8 +82,7 @@ export function readDraft(
   if (faults.title || faults.photographerEmail) {
     return Result.fail(Problem.Fields());
   }
-  const { text, place } = draft.location;
-  if (text.trim() && !place) return Result.fail(Problem.NoPlace());
+  if (isUnpicked(draft.location)) return Result.fail(Problem.NoPlace());
   const { invitees, invalid } = parseInviteeInput(draft.guests);
   if (invalid.length > 0) return Result.fail(Problem.Guests({ invalid }));
 
@@ -92,7 +96,7 @@ export function readDraft(
     characters,
     cast,
     ...whenOf(draft, days),
-    ...placeOf(draft),
+    ...placeOf(draft.location),
     timezone,
     invitees,
   });

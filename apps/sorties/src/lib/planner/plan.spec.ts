@@ -18,6 +18,7 @@ import {
   getPlan,
   leaveSortie,
   refreshPlan,
+  setPlace,
   setWindow,
 } from "./plan";
 import { instantAt } from "./zone";
@@ -192,6 +193,54 @@ describe("who sees what", () => {
     expect(plan.guests.map((guest) => guest.email)).toEqual([
       "aiko@example.com",
     ]);
+  });
+});
+
+describe("the place", () => {
+  const degrees = (most: number) =>
+    fc.option(fc.integer({ min: -most, max: most }), { nil: undefined });
+  const place = fc.record({
+    locationName: fc.string(),
+    locationQuery: fc.string(),
+    locationLat: degrees(90),
+    locationLng: degrees(180),
+  });
+  const kept = async ({ db }: Awaited<ReturnType<typeof outing>>) => {
+    const [sortie] = await db.select().from(schema.sorties);
+    const { locationName, locationQuery, locationLat, locationLng } = sortie!;
+    return { locationName, locationQuery, locationLat, locationLng };
+  };
+
+  it("is the last one the owner gave, with nothing of the one before", async () => {
+    const world = await outing({});
+    await fc.assert(
+      fc.asyncProperty(place, async (next) => {
+        valueOf(await world.run(setPlace("owner", { token: TOKEN, ...next })));
+        expect(await kept(world)).toEqual({
+          ...next,
+          locationLat: next.locationLat ?? null,
+          locationLng: next.locationLng ?? null,
+        });
+      }),
+    );
+  });
+
+  it("is not for anyone else to change", async () => {
+    const world = await outing({});
+    const before = await kept(world);
+    await fc.assert(
+      fc.asyncProperty(
+        fc.constantFrom("guest", "stranger"),
+        place,
+        async (viewer, next) => {
+          const exit = await world.run(
+            setPlace(viewer, { token: TOKEN, ...next }),
+          );
+          expect(Exit.isFailure(exit)).toBe(true);
+          expect(await kept(world)).toEqual(before);
+        },
+      ),
+    );
   });
 });
 

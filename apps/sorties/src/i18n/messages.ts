@@ -3,7 +3,6 @@ import { defineCatalogs } from "@shikanime-studio/design/i18n";
 
 const en = {
   "nav.sorties": "Sorties",
-  "nav.newSortie": "New sortie",
   "nav.notifications": "Notifications",
   "nav.profile": "Your page",
   "nav.continue": "Continue with Shikanime Studio",
@@ -31,11 +30,13 @@ const en = {
   "landing.shootBody": "For photographers and cosplayers: a request, a call sheet, links that invite by role, progress up to delivery, and a private gallery.",
   "landing.outingBody": "For friends: dinner, a museum, a walk. A place, a date, and who is coming.",
 
-  "home.title": "Sorties",
-  "home.subtitle": "The shoots and outings you are part of.",
+  "start.title": "What are you planning?",
+  "start.submit": "Get the link",
+  "start.days": "We look for a date between {from} and {to}.",
+  "start.more": "More details",
+  "start.list": "Your sorties",
+
   "home.loading": "Loading…",
-  "home.emptyTitle": "No sorties yet",
-  "home.emptyBody": "Plan a shoot or an outing, or open a link you were sent.",
   "home.dateTbd": "No date yet",
   "home.filterAll": "All",
   "home.search": "Search a title, character or place",
@@ -253,6 +254,10 @@ const en = {
   "invite.createFailed": "Could not create the link",
   "invite.revokeFailed": "Could not revoke the link",
 
+  "place.add": "Add a place",
+  "place.change": "Change the place",
+  "place.save": "Save the place",
+  "place.cancel": "Cancel",
   "place.hint": "Type an address or place, then pick a suggestion.",
   "place.label": "Location",
   "place.pin": "Location pin",
@@ -299,7 +304,6 @@ const en = {
 
 const fr: Record<keyof typeof en, string> = {
   "nav.sorties": "Sorties",
-  "nav.newSortie": "Nouvelle sortie",
   "nav.notifications": "Notifications",
   "nav.profile": "Votre page",
   "nav.continue": "Continuer avec Shikanime Studio",
@@ -327,11 +331,13 @@ const fr: Record<keyof typeof en, string> = {
   "landing.shootBody": "Pour photographes et cosplayeurs : une demande, une équipe, des liens d'invitation par rôle, un suivi jusqu'à la livraison et une galerie privée.",
   "landing.outingBody": "Entre amis : un dîner, un musée, une balade. Un lieu, une date, et qui vient.",
 
-  "home.title": "Sorties",
-  "home.subtitle": "Les shootings et sorties auxquels vous participez.",
+  "start.title": "Que prévoyez-vous ?",
+  "start.submit": "Obtenir le lien",
+  "start.days": "Nous cherchons une date entre le {from} et le {to}.",
+  "start.more": "Plus de détails",
+  "start.list": "Vos sorties",
+
   "home.loading": "Chargement…",
-  "home.emptyTitle": "Aucune sortie pour l'instant",
-  "home.emptyBody": "Organisez un shooting ou une sortie, ou ouvrez un lien reçu.",
   "home.dateTbd": "Pas encore de date",
   "home.filterAll": "Toutes",
   "home.search": "Titre, personnage ou lieu",
@@ -549,6 +555,10 @@ const fr: Record<keyof typeof en, string> = {
   "invite.createFailed": "Le lien n'a pas pu être créé",
   "invite.revokeFailed": "Le lien n'a pas pu être révoqué",
 
+  "place.add": "Ajouter un lieu",
+  "place.change": "Changer le lieu",
+  "place.save": "Enregistrer le lieu",
+  "place.cancel": "Annuler",
   "place.hint": "Saisissez une adresse ou un lieu, puis choisissez une suggestion.",
   "place.label": "Lieu",
   "place.pin": "Repère du lieu",
@@ -595,7 +605,6 @@ const fr: Record<keyof typeof en, string> = {
 
 const ja: Record<keyof typeof en, string> = {
   "nav.sorties": "予定",
-  "nav.newSortie": "新しい予定",
   "nav.notifications": "通知",
   "nav.profile": "自分のページ",
   "nav.continue": "Shikanime Studio で続ける",
@@ -623,11 +632,13 @@ const ja: Record<keyof typeof en, string> = {
   "landing.shootBody": "撮影者とコスプレイヤーのために。依頼、参加者一覧、役割ごとの招待リンク、納品までの進み具合、非公開ギャラリー。",
   "landing.outingBody": "友だちと。食事、美術館、散歩。場所と日時と、来る人。",
 
-  "home.title": "予定",
-  "home.subtitle": "参加している撮影とおでかけ。",
+  "start.title": "何を計画しますか？",
+  "start.submit": "リンクを取得",
+  "start.days": "{from}から{to}の間で日程を探します。",
+  "start.more": "詳しく設定",
+  "start.list": "あなたの予定",
+
   "home.loading": "読み込み中…",
-  "home.emptyTitle": "まだ予定はありません",
-  "home.emptyBody": "撮影やおでかけを計画するか、届いたリンクを開いてください。",
   "home.dateTbd": "日時未定",
   "home.filterAll": "すべて",
   "home.search": "題名・キャラクター・場所で検索",
@@ -845,6 +856,10 @@ const ja: Record<keyof typeof en, string> = {
   "invite.createFailed": "リンクを作成できませんでした",
   "invite.revokeFailed": "リンクを無効にできませんでした",
 
+  "place.add": "場所を追加",
+  "place.change": "場所を変更",
+  "place.save": "場所を保存",
+  "place.cancel": "キャンセル",
   "place.hint": "住所や場所を入力して、候補から選んでください。",
   "place.label": "場所",
   "place.pin": "場所のピン",
