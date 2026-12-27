@@ -1,0 +1,475 @@
+import type { TgpuBuffer, TgpuRoot, TgpuTextureView, UniformFlag } from "typegpu";
+import type { Spot } from "../graph/overlay";
+import type { WorkingTexture } from "../plugin";
+import type { Framing, Size } from "./framing";
+import type { LensCorrection } from "./lens";
+import { Equal } from "effect";
+import tgpu, { d, std } from "typegpu";
+import { WorkingFormat } from "../plugin";
+import { coverOf, PieceSchema, piecesOf } from "./brush";
+import { frameUvOf, FramingSchema, placeIn, toShaderFraming } from "./framing";
+import { createLensReader, LensSchema } from "./lens";
+
+/**
+ * Covers spots of the photo with a clean place of it, before anything else is
+ * done. A spot is round, or as long as the stroke that painted it. A copy keeps
+ * the colors of the clean place. Healing keeps its texture, and bends its colors
+ * so that they meet those around the spot.
+ */
+
+/** Places on the edge of a round spot whose colors are compared. */
+const RoundPlaces = 32;
+/** At most as many for a long one, which has them further apart. */
+const MostPlaces = 1024;
+/** Part of the radius over which the edge fades. */
+const Softness = 0.25;
+
+/** A place on the edge of a spot, in photo heights. */
+export const EdgeSchema = d.struct({
+  at: d.vec2f,
+  spot: d.u32,
+  /** How much of the edge it stands for. */
+  weight: d.f32,
+  /** What to add there for the clean place to match. */
+  change: d.vec3f,
+});
+export type Edge = d.Infer<typeof EdgeSchema>;
+
+/**
+ * What to add inside of a spot. The difference at the edge is carried inwards as
+ * heat would spread (in a round spot, the Poisson kernel), so that no seam and
+ * no bump shows.
+ */
+export const createHealer =
+  (edgeAt: (index: number) => Edge) =>
+  (first: number, count: number, place: d.v2f): d.v3f => {
+    "use gpu";
+    let sum = d.vec3f(0);
+    let weights = d.f32(0);
+    for (let i = d.u32(0); i < count; i++) {
+      const edge = edgeAt(first + i);
+      const away = edge.at.sub(place);
+      // A place on the edge itself must not divide by nothing.
+      const weight = edge.weight / std.max(std.dot(away, away), 0.00000001);
+      sum = sum.add(edge.change.mul(weight));
+      weights += weight;
+    }
+    return sum.div(std.max(weights, 0.00000001));
+  };
+
+type Pair = readonly [number, number];
+
+/** Where the photo as displayed is in the one stored, turned by quarters. */
+export function storedPlaceOf(quarterTurns: number, [x, y]: Pair): Pair {
+  const angle = (quarterTurns * Math.PI) / 2;
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+  const [across, down] = [x - 0.5, y - 0.5];
+  return [cos * across + sin * down + 0.5, cos * down - sin * across + 0.5];
+}
+
+/** Where a spot was painted: x and y in turns, as fractions of the photo. */
+export const pathOf = ({ x, y, path = [] }: Spot): number[] => [
+  ...[x, y],
+  ...path.map((offset, i) => offset + (i % 2 === 0 ? x : y)),
+];
+
+type Piece = ReturnType<typeof piecesOf>[number];
+
+/** A spot as a stroke of the brush, in photo heights. */
+export const spotPieces = (spot: Spot, photo: Size): Piece[] =>
+  piecesOf(
+    {
+      ...{ points: pathOf(spot), size: spot.size },
+      ...{ softness: Softness, erase: false },
+    },
+    photo.width / photo.height,
+  );
+
+export interface Outline {
+  readonly places: ReadonlyArray<{
+    readonly at: Pair;
+    readonly weight: number;
+  }>;
+  /** How far apart they are, at most. */
+  readonly spacing: number;
+}
+
+/** The places around all of the pieces of a spot, and in none of them. */
+export function outlineOf(pieces: readonly Piece[], radius: number): Outline {
+  const lines = pieces.map(({ start, end }) => {
+    const [x, y] = [end.x - start.x, end.y - start.y];
+    return { from: [start.x, start.y] as Pair, x, y, length: Math.hypot(x, y) };
+  });
+  const total = lines.reduce((sum, { length }) => sum + 2 * length, 0);
+  const spacing = Math.max(
+    (2 * Math.PI * radius) / RoundPlaces,
+    (total + 2 * Math.PI * radius) / MostPlaces,
+  );
+  // Those on another piece are in the middle of the spot.
+  const isOutside = ([x, y]: Pair) =>
+    lines.every((line) => {
+      const [across, down] = [x - line.from[0], y - line.from[1]];
+      const along =
+        (across * line.x + down * line.y) / Math.max(line.length ** 2, 1e-20);
+      const nearest = Math.min(Math.max(along, 0), 1);
+      const away = Math.hypot(across - line.x * nearest, down - line.y * nearest);
+      return away > radius * 0.999;
+    });
+  const last = lines.at(-1)!;
+  const joints = [
+    ...lines.map(({ from }) => from),
+    ...(last.length > 0
+      ? [[last.from[0] + last.x, last.from[1] + last.y] as const]
+      : []),
+  ];
+  const round = Math.max(8, Math.ceil((2 * Math.PI * radius) / spacing));
+  const arcs = joints.flatMap(([x, y]) =>
+    Array.from({ length: round }, (_, i) => {
+      const angle = (i * 2 * Math.PI) / round;
+      return {
+        at: [
+          x + radius * Math.cos(angle),
+          y + radius * Math.sin(angle),
+        ] as const,
+        weight: (2 * Math.PI * radius) / round,
+      };
+    }),
+  );
+  const sides = lines.flatMap(({ from, x, y, length }) => {
+    const count = Math.ceil(length / spacing);
+    return [1, -1].flatMap((side) =>
+      Array.from({ length: count }, (_, i) => {
+        const part = (i + 0.5) / count;
+        return {
+          at: [
+            from[0] + x * part - (side * radius * y) / length,
+            from[1] + y * part + (side * radius * x) / length,
+          ] as const,
+          weight: length / count,
+        };
+      }),
+    );
+  });
+  return {
+    places: [...arcs, ...sides].filter(({ at }) => isOutside(at)),
+    spacing,
+  };
+}
+
+/** Places along a side of the box around a spot, where a lens bends it. */
+const BoxSteps = 8;
+
+/** The part of what is drawn that a spot is in, as low and high corner. */
+export function boxOf(
+  pieces: readonly Piece[],
+  radius: number,
+  framing: Framing,
+  photo: Size,
+): d.v4f {
+  const aspect = photo.width / photo.height;
+  const ends = pieces.flatMap(({ start, end }) => [start, end]);
+  const sideOf = (axis: "x" | "y") => {
+    const values = ends.map((end) => end[axis]);
+    return [Math.min(...values) - radius, Math.max(...values) + radius] as const;
+  };
+  const [[left, right], [top, bottom]] = [sideOf("x"), sideOf("y")];
+  const edge = Array.from({ length: BoxSteps + 1 }, (_, i) => {
+    const part = i / BoxSteps;
+    const [x, y] = [left + (right - left) * part, top + (bottom - top) * part];
+    return [[x, top], [x, bottom], [left, y], [right, y]] as const;
+  }).flat();
+  const drawn = edge.map(([x, y]) => frameUvOf(framing, [x / aspect, y]));
+  const range = (axis: 0 | 1) => {
+    const values = drawn.map((at) => at[axis]);
+    const [low, high] = [Math.min(...values), Math.max(...values)];
+    // Between two of the steps the lens bends it a little further.
+    const margin = (high - low) / 50;
+    return [low - margin, high + margin] as const;
+  };
+  const [across, down] = [range(0), range(1)];
+  return d.vec4f(across[0], down[0], across[1], down[1]);
+}
+
+/** A spot as the shader needs it. */
+export const SpotPlaceSchema = d.struct({
+  /** From the spot to its clean place, as fractions of the photo. */
+  shift: d.vec2f,
+  firstPiece: d.u32,
+  pieces: d.u32,
+  firstEdge: d.u32,
+  edges: d.u32,
+  /** The copy of the photo in which edge places are a pixel apart. */
+  level: d.f32,
+  clone: d.u32,
+});
+
+const PhotoSchema = d.struct({
+  /** From the photo as displayed to the one stored, from their middles. */
+  x: d.vec2f,
+  y: d.vec2f,
+  aspect: d.f32,
+});
+
+const photoLayout = tgpu.bindGroupLayout({
+  spots: { storage: d.arrayOf(SpotPlaceSchema) },
+  stored: { uniform: PhotoSchema },
+  photo: { texture: d.texture2d(d.f32) },
+  linear: { sampler: "filtering" },
+  lens: { uniform: LensSchema },
+});
+const compareLayout = tgpu.bindGroupLayout({
+  edges: { storage: d.arrayOf(EdgeSchema), access: "mutable" },
+});
+const drawLayout = tgpu.bindGroupLayout({
+  framing: { uniform: FramingSchema },
+  boxes: { storage: d.arrayOf(d.vec4f) },
+  pieces: { storage: d.arrayOf(PieceSchema) },
+  edges: { storage: d.arrayOf(EdgeSchema) },
+});
+
+const storedAt = (uv: d.v2f): d.v2f => {
+  "use gpu";
+  const stored = photoLayout.$.stored;
+  const from = uv.sub(0.5);
+  return d.vec2f(std.dot(stored.x, from), std.dot(stored.y, from)).add(0.5);
+};
+
+/** The copy of the photo that `readEdge` reads: a smaller one for each step. */
+const edgeLevel = tgpu.privateVar(d.f32);
+
+const readEdge = createLensReader((uv) => {
+  "use gpu";
+  return std.textureSampleLevel(
+    photoLayout.$.photo,
+    photoLayout.$.linear,
+    uv,
+    edgeLevel.$,
+  );
+});
+
+const readSource = createLensReader((uv) => {
+  "use gpu";
+  return std.textureSample(photoLayout.$.photo, photoLayout.$.linear, uv);
+});
+
+const CompareGroup = 64;
+
+/** What each edge place differs by from its counterpart. */
+export const compareEdges = tgpu.computeFn({
+  workgroupSize: [CompareGroup],
+  in: { id: d.builtin.globalInvocationId },
+})(({ id }) => {
+  "use gpu";
+  if (id.x < std.arrayLength(compareLayout.$.edges)) {
+    const edge = compareLayout.$.edges[id.x]!;
+    const spot = photoLayout.$.spots[edge.spot]!;
+    const uv = edge.at.div(d.vec2f(photoLayout.$.stored.aspect, 1));
+    edgeLevel.$ = spot.level;
+    const lens = photoLayout.$.lens;
+    const blemish = readEdge(lens, storedAt(uv));
+    const clean = readEdge(lens, storedAt(uv.add(spot.shift)));
+    compareLayout.$.edges[id.x]!.change = blemish.xyz.sub(clean.xyz);
+  }
+});
+
+const corners = tgpu.const(d.arrayOf(d.vec2f, 6), [
+  d.vec2f(0, 0),
+  d.vec2f(1, 0),
+  d.vec2f(0, 1),
+  d.vec2f(0, 1),
+  d.vec2f(1, 0),
+  d.vec2f(1, 1),
+]);
+
+export const spotVertex = tgpu.vertexFn({
+  in: { vertex: d.builtin.vertexIndex, index: d.builtin.instanceIndex },
+  out: {
+    position: d.builtin.position,
+    uv: d.vec2f,
+    index: d.interpolate("flat", d.u32),
+  },
+})(({ vertex, index }) => {
+  "use gpu";
+  const box = drawLayout.$.boxes[index]!;
+  const uv = std.mix(box.xy, box.zw, corners.$[vertex]!);
+  return {
+    position: d.vec4f(uv.x * 2 - 1, 1 - uv.y * 2, 0, 1),
+    uv,
+    index,
+  };
+});
+
+const changeAt = createHealer((index) => {
+  "use gpu";
+  return EdgeSchema(drawLayout.$.edges[index]!);
+});
+
+export const spotFragment = tgpu.fragmentFn({
+  in: { uv: d.vec2f, index: d.interpolate("flat", d.u32) },
+  out: d.vec4f,
+})(({ uv, index }) => {
+  "use gpu";
+  const spot = photoLayout.$.spots[index]!;
+  const at = placeIn(drawLayout.$.framing, uv).uv;
+  const from = storedAt(at.add(spot.shift));
+  const clean = readSource(photoLayout.$.lens, from).xyz;
+  const place = at.mul(d.vec2f(photoLayout.$.stored.aspect, 1));
+  let cover = d.f32(0);
+  for (let i = d.u32(0); i < spot.pieces; i++) {
+    const piece = drawLayout.$.pieces[spot.firstPiece + i]!;
+    cover = std.max(cover, coverOf(piece, place));
+  }
+  let color = d.vec3f(clean);
+  if (spot.clone === 0 && cover > 0) {
+    const change = changeAt(spot.firstEdge, spot.edges, place);
+    color = std.max(clean.add(change), d.vec3f(0));
+  }
+  return d.vec4f(color, cover);
+});
+
+/** What is healed, and in which photo. */
+export interface Retouched {
+  readonly spots: readonly Spot[];
+  /** As displayed, at full size. */
+  readonly photo: Size;
+  readonly quarterTurns: number;
+  readonly view: TgpuTextureView<d.WgslTexture2d<d.F32>>;
+  readonly lens: LensCorrection | undefined;
+}
+
+/** All spots of a photo, one after the other, as the shader reads them. */
+export function placeSpots(spots: readonly Spot[], photo: Size) {
+  const shapes = spots.map((spot) => {
+    const pieces = spotPieces(spot, photo);
+    return { spot, pieces, outline: outlineOf(pieces, spot.size) };
+  });
+  const pieces = shapes.flatMap((shape) => shape.pieces);
+  const edges = shapes.flatMap(({ outline }, index) =>
+    outline.places.map(({ at, weight }) => ({
+      ...{ at: d.vec2f(...at), spot: index, weight },
+      change: d.vec3f(),
+    })),
+  );
+  let [firstPiece, firstEdge] = [0, 0];
+  const places = shapes.map(({ spot, pieces, outline }) => {
+    const place = {
+      shift: d.vec2f(spot.fromX - spot.x, spot.fromY - spot.y),
+      ...{ firstPiece, pieces: pieces.length },
+      ...{ firstEdge, edges: outline.places.length },
+      level: Math.max(0, Math.log2(outline.spacing * photo.height)),
+      clone: Number(spot.clone),
+    };
+    firstPiece += pieces.length;
+    firstEdge += outline.places.length;
+    return place;
+  });
+  return { shapes, places, pieces, edges };
+}
+
+/** Draws the spots over the photo, before its overlays. */
+export function createRetouchStage(root: TgpuRoot) {
+  const compare = root.createComputePipeline({ compute: compareEdges });
+  const pipeline = root.createRenderPipeline({
+    vertex: spotVertex,
+    fragment: spotFragment,
+    targets: {
+      format: WorkingFormat,
+      blend: {
+        color: {
+          srcFactor: "src-alpha",
+          dstFactor: "one-minus-src-alpha",
+          operation: "add",
+        },
+        // The photo stays as opaque as it was.
+        alpha: { srcFactor: "zero", dstFactor: "one", operation: "add" },
+      },
+    },
+  });
+  const linear = root.createSampler({
+    magFilter: "linear",
+    minFilter: "linear",
+    mipmapFilter: "linear",
+  });
+  const stored = root.createBuffer(PhotoSchema).$usage("uniform");
+  const framingBuffer = root.createBuffer(FramingSchema).$usage("uniform");
+
+  /** Compare the edges, which only changes with the spots or the photo. */
+  function prepare(
+    { spots, photo, view }: Retouched,
+    lens: TgpuBuffer<typeof LensSchema> & UniformFlag,
+  ) {
+    const { shapes, ...lists } = placeSpots(spots, photo);
+    const places = root
+      .createBuffer(
+        d.arrayOf(SpotPlaceSchema, lists.places.length),
+        lists.places,
+      )
+      .$usage("storage");
+    const pieces = root
+      .createBuffer(d.arrayOf(PieceSchema, lists.pieces.length), lists.pieces)
+      .$usage("storage");
+    const edges = root
+      .createBuffer(d.arrayOf(EdgeSchema, lists.edges.length), lists.edges)
+      .$usage("storage");
+    const photoGroup = root.createBindGroup(photoLayout, {
+      ...{ spots: places, stored, photo: view, linear, lens },
+    });
+    compare
+      .with(photoGroup)
+      .with(root.createBindGroup(compareLayout, { edges }))
+      .dispatchWorkgroups(Math.ceil(lists.edges.length / CompareGroup));
+    return {
+      ...{ shapes, pieces, edges, photoGroup },
+      destroy: () => [places, pieces, edges].forEach((it) => it.destroy()),
+    };
+  }
+  let last: { of: Retouched; prepared: ReturnType<typeof prepare> } | undefined;
+
+  return (
+    image: WorkingTexture,
+    wanted: Retouched,
+    framing: Framing,
+    lens: TgpuBuffer<typeof LensSchema> & UniformFlag,
+  ) => {
+    const { spots, photo, quarterTurns, view } = wanted;
+    if (spots.length === 0) return;
+    /** Where one step across or down the photo goes in the one stored. */
+    const [across, down] = ([[1.5, 0.5], [0.5, 1.5]] as const).map((step) =>
+      storedPlaceOf(quarterTurns, step).map((value) => value - 0.5),
+    ) as [number[], number[]];
+    stored.write({
+      x: d.vec2f(across[0]!, down[0]!),
+      y: d.vec2f(across[1]!, down[1]!),
+      aspect: photo.width / photo.height,
+    });
+    framingBuffer.write(toShaderFraming(framing, photo, framing.size.width));
+
+    const isSame =
+      last?.of.view === view &&
+      Equal.equals(last.of.spots, spots) &&
+      Equal.equals(last.of.lens, wanted.lens);
+    if (!last || !isSame) {
+      last?.prepared.destroy();
+      last = { of: wanted, prepared: prepare(wanted, lens) };
+    }
+    const { shapes, pieces, edges, photoGroup } = last.prepared;
+    const boxes = root
+      .createBuffer(
+        d.arrayOf(d.vec4f, shapes.length),
+        shapes.map((shape) =>
+          boxOf(shape.pieces, shape.spot.size, framing, photo),
+        ),
+      )
+      .$usage("storage");
+    pipeline
+      .with(photoGroup)
+      .with(
+        root.createBindGroup(drawLayout, {
+          ...{ framing: framingBuffer, boxes, pieces, edges },
+        }),
+      )
+      .withColorAttachment({ view: image, loadOp: "load", storeOp: "store" })
+      .draw(6, shapes.length);
+    boxes.destroy();
+  };
+}

@@ -2,10 +2,10 @@ import type { LoadedPhoto, PhotoSource, RenderEngine } from "../engine";
 import { Deferred, Effect, Layer } from "effect";
 import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ModelTagId } from "../codec/exif";
-import { buildTiff, wrapJpeg } from "../codec/exif-fixture";
-import { readExif } from "../codec/exif-read";
-import { buildRaf, XTrans } from "../codec/raf-fixture";
+import { ModelTagId } from "../codec/exif/exif";
+import { buildTiff, wrapJpeg } from "../codec/exif/exif-fixture";
+import { readExif } from "../codec/exif/exif-read";
+import { buildRaf, XTrans } from "../codec/raf/raf-fixture";
 import { NoGpu, OutOfGpuMemory } from "../errors";
 import { Darkroom, Gpu } from "./darkroom";
 

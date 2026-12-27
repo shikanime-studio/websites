@@ -46,7 +46,7 @@ for the API when they send some.
 | `VITE_FADE_SITE`         | build, optional      | the address of Fade, which may use the drive  |
 
 The limits are constants in `src/lib/transfert.ts`, and that of the drive in
-`src/lib/drive-server.ts`. Without `DRIVE_OWNERS`, nobody has a drive.
+`src/lib/drive/drive-server.ts`. Without `DRIVE_OWNERS`, nobody has a drive.
 
 ## API
 
@@ -91,19 +91,19 @@ The page and programs use it through `layerDrive` of
 
 | Path                      | What it holds                                     |
 | ------------------------- | ------------------------------------------------- |
-| `src/lib/contract.ts`     | the API as schemas, for the page and the server   |
-| `src/lib/api-handlers.ts` | what each request does                            |
+| `src/rpc/contract.ts`     | the API as schemas, for the page and the server   |
+| `src/rpc/handlers.ts` | what each request does                            |
 | `src/routes/api/t/$.ts`   | sending and receiving file contents               |
 | `src/lib/file-headers.ts` | the headers a file is sent with                   |
 | `src/lib/byte-range.ts`   | reading a `Range` header                          |
 | `src/lib/transfer-id.ts`  | finding the files behind a link                   |
 | `src/lib/phase.ts`        | the steps of sending: idle, uploading, done, error |
 | `src/i18n/messages.ts`    | the texts in English, French and Japanese         |
-| `src/lib/drive-server.ts` | who may use the drive, and its requests           |
-| `src/lib/drive-store.ts`  | the files of the drive, in D1 and R2              |
-| `src/lib/drive-link.ts`   | links to files of the drive                       |
+| `src/lib/drive/drive-server.ts` | who may use the drive, and its requests           |
+| `src/lib/drive/drive-store.ts`  | the files of the drive, in D1 and R2              |
+| `src/lib/drive/drive-link.ts`   | links to files of the drive                       |
 | `src/lib/transfer-store.ts` | room for the files of a new link                |
-| `src/lib/drive-atoms.ts`  | what the drive page shows, through the `Vfs`      |
+| `src/lib/drive/drive-atoms.ts`  | what the drive page shows, through the `Vfs`      |
 | `src/schema.ts`           | the tables                                        |
 
 ## Traps

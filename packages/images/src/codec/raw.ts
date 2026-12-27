@@ -1,7 +1,7 @@
 import type { UnreadablePhoto } from "../errors";
 import type { ImageSource } from "./source";
 import { Effect } from "effect";
-import { RafDataView } from "./raf";
+import { RafDataView } from "./raf/raf";
 import { readBytes } from "./source";
 
 /** `null` for a file that is not a RAW one. */

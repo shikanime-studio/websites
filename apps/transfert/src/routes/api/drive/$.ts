@@ -3,7 +3,7 @@ import { env } from "cloudflare:workers";
 import { createAuth } from "../../../lib/auth";
 import { FADE_SITE, SITE } from "../../../lib/config";
 import { createD1Database } from "../../../lib/db";
-import { driveHttp } from "../../../lib/drive-server";
+import { driveHttp } from "../../../lib/drive/drive-server";
 
 function answer({ request }: { request: Request }): Promise<Response> {
   const db = createD1Database();

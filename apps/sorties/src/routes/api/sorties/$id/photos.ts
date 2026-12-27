@@ -8,7 +8,7 @@ import {
   isAllowedImageType,
   MAX_PHOTO_BYTES,
   photoObjectKey,
-} from "../../../../lib/sortie";
+} from "../../../../lib/sortie/sortie";
 import * as schema from "../../../../schema";
 
 export const Route = createFileRoute("/api/sorties/$id/photos")({

@@ -1,5 +1,5 @@
 import { Effect, Schema } from "effect";
-import { Workspaces } from "./workspaces";
+import { Workspaces } from "./workspace/workspaces";
 
 /** An address of another version of Fade, or a mistyped one, still opens. */
 const oneOf = <const Values extends readonly string[]>(values: Values) =>

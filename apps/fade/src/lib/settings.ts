@@ -1,6 +1,6 @@
 import { Option, Schema } from "effect";
 import { make, writable } from "effect/reactivity/Atom";
-import { Panels } from "./panels";
+import { Panels } from "./workspace/panels";
 
 /** What fade remembers between sessions. */
 export const ThemeSchema = Schema.Literals(["dark", "light"]);

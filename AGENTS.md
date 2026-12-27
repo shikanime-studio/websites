@@ -26,6 +26,27 @@ workspace monorepo.
   server, addresses, page root), and change it there, not in one app
 - Each app has its own `wrangler.jsonc` and deploys to Cloudflare via Wrangler
 
+### Inside an app
+
+- `src/routes` or `src/pages` — One file per address. Pages below another go in
+  its folder (`settings/profile.tsx`, not `settings.profile.tsx`)
+- `src/components` — Components, `PascalCase.tsx`
+- `src/hooks` — Hooks, `useName.ts`
+- `src/lib` — Everything without a page, `kebab-case.ts`
+- `src/rpc` — `contract.ts`, `client.ts`, `handlers.ts` and `server.ts`
+- `src/i18n` — The words of the app
+- `tests/e2e` — Playwright tests, with their helpers
+- `scripts` — What is run by hand
+
+A test stands beside its module: `<module>.ts` and `<module>.spec.ts`. What only
+tests use is a `<module>-fixture.ts`.
+
+Once a folder has more than about fifteen modules, its files go in a folder per
+subject, not per kind of file: `lib/crop/crop.ts` and `lib/crop/crop-atoms.ts`,
+not `lib/atoms/crop.ts`. A subject has the same name in `lib`, `components` and
+`hooks`. Files keep their full name, so that each can be found by it. What
+belongs to no subject stays at the top. The same goes for `packages/*/src`.
+
 ## Commit Style
 
 - Plain-text capitalized title, no conventional-commit prefix

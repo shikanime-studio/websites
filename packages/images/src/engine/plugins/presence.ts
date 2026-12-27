@@ -1,5 +1,5 @@
 import type { TgpuRoot } from "typegpu";
-import type { Size } from "../framing";
+import type { Size } from "../passes/framing";
 import tgpu, { common, d, std } from "typegpu";
 import { luma } from "../color-math";
 import { definePassPlugin, WorkingFormat } from "../plugin";

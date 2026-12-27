@@ -1,4 +1,4 @@
-import { curveValue } from "../../codec/raf-lens";
+import { curveValue } from "../../codec/raf/raf-lens";
 import { defineLensPlugin } from "../plugin";
 
 /** What the sliders do at most, at a corner. */

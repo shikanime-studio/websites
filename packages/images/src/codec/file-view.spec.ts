@@ -2,7 +2,7 @@ import type { ByteRange } from "./file-view";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { analyzeTiff } from "./analyze";
-import { buildTiff } from "./exif-fixture";
+import { buildTiff } from "./exif/exif-fixture";
 import { addRange, FileDataView } from "./file-view";
 import { applyRelocation } from "./mutate";
 import { createMemoryStore } from "./store";

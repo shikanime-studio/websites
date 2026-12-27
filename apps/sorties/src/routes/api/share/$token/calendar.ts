@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { SITE } from "../../../../lib/config";
 import { createD1Database } from "../../../../lib/db";
 import { getSessionUser } from "../../../../lib/session";
-import { buildIcs, parseInvitees } from "../../../../lib/sharing";
+import { buildIcs, parseInvitees } from "../../../../lib/sortie/sharing";
 import { standingOf } from "../../../../rpc/database";
 import * as schema from "../../../../schema";
 

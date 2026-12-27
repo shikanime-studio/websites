@@ -1,5 +1,5 @@
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
-import type { SortieStatus } from "../lib/sortie";
+import type { SortieStatus } from "../lib/sortie/sortie";
 import { eq } from "drizzle-orm";
 import { Context } from "effect";
 import * as schema from "../schema";

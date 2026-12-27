@@ -11,7 +11,7 @@ export const studioSite = {
 
 /**
  * Every app that is online, in the order each of them lists the others. What
- * each is for is in `i18n/studioWords.ts`, in every language.
+ * each is for is in `i18n/studio-words.ts`, in every language.
  */
 export const studioApps = [
   {

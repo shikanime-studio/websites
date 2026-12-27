@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ModelTagId } from "../codec/exif";
-import { buildTiff } from "../codec/exif-fixture";
+import { ModelTagId } from "../codec/exif/exif";
+import { buildTiff } from "../codec/exif/exif-fixture";
 import { NoGpu, StorageFailed } from "../errors";
 import { serveImageWorker } from "./entry";
 import { PhotoEngine } from "./photo-engine";

@@ -5,7 +5,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Camera, Images, MapPin } from "../components/icons";
 import { useWords } from "../i18n/messages";
 import { formatShootDate } from "../lib/format";
-import { isSortieStatus, statusKey } from "../lib/sortie";
+import { isSortieStatus, statusKey } from "../lib/sortie/sortie";
 import { getPublicProfile } from "../rpc/client";
 
 export const Route = createFileRoute("/$photographer")({

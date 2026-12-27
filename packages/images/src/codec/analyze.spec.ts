@@ -1,16 +1,16 @@
-import type { TiffFixture } from "./exif-fixture";
+import type { TiffFixture } from "./exif/exif-fixture";
 import { readFileSync } from "node:fs";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { validate } from "./analysis";
 import { analyze, analyzeJpeg, analyzeRaf, analyzeTiff } from "./analyze";
-import { buildTiff, wrapJpeg } from "./exif-fixture";
+import { buildTiff, wrapJpeg } from "./exif/exif-fixture";
 import { FileDataView } from "./file-view";
 import { JpegDataView } from "./img";
 import { read } from "./mutate";
 import { createMemoryStore } from "./store";
 
-const Fixtures = "../../../../apps/fade/e2e/fixtures/";
+const Fixtures = "../../../../apps/fade/tests/e2e/fixtures/";
 const photo = new Uint8Array(
   readFileSync(new URL(`${Fixtures}_DSC0385.JPG`, import.meta.url)),
 );

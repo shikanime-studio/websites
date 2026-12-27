@@ -1,5 +1,5 @@
 import type { Scope } from "effect";
-import type { LensProfile } from "../codec/raf-lens";
+import type { LensProfile } from "../codec/raf/raf-lens";
 import type { ImageSource } from "../codec/source";
 import type {
   ExportOptions,
@@ -24,7 +24,7 @@ import {
   Layer,
   ScopedCache,
 } from "effect";
-import { readExif } from "../codec/exif-read";
+import { readExif } from "../codec/exif/exif-read";
 import {
   encodePhoto,
   makeRenderEngine,

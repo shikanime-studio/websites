@@ -1,5 +1,5 @@
 import type { Mixpanel } from "mixpanel-browser";
-import type { Place } from "./place";
+import type { Place } from "./projects/place";
 import type { Theme } from "./settings";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
 import { Effect, Schema } from "effect";
@@ -11,7 +11,7 @@ import {
   runtime,
   writable,
 } from "effect/reactivity/Atom";
-import { loadFolder, saveFolder } from "./folder-store";
+import { loadFolder, saveFolder } from "./projects/folder-store";
 
 /** Persisted light/dark preference. */
 export const themeAtom = make<Theme | undefined>(undefined);

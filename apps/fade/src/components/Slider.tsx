@@ -3,7 +3,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { typographyVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 import { useRef } from "react";
-import { useSought } from "../hooks/useSought";
+import { useSought } from "../hooks/workspace/useSought";
 import { useAmount } from "../i18n/amounts";
 
 const styles = stylex.create({

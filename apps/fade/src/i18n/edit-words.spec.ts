@@ -1,9 +1,9 @@
-import type { PhotoEdits, Stamp } from "../lib/edits";
+import type { PhotoEdits, Stamp } from "../lib/edits/edits";
 import { languages } from "@shikanime-studio/design/i18n";
 import { everyColor } from "@shikanime-studio/images";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { stepsIn } from "../lib/edit-graph";
+import { stepsIn } from "../lib/edits/edit-graph";
 import {
   addLayer,
   addSplit,
@@ -15,8 +15,8 @@ import {
   replaceDraft,
   setParam,
   shownVersion,
-} from "../lib/edits";
-import { plugins } from "../lib/plugins";
+} from "../lib/edits/edits";
+import { plugins } from "../lib/plugins/plugins";
 import { useEditWords } from "./edit-words";
 import { hookIn } from "./testing";
 
