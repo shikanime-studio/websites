@@ -17,7 +17,7 @@ flowchart LR
     TRANSFERT[Transfert]
   end
   apps -->|OpenID Connect| ACC[Worker: accounts]
-  ACC -->|One Tap| GOOGLE[Google]
+  ACC -->|OAuth, One Tap| GOOGLE[Google]
   ACC --> D1[(D1: accounts)]
 ```
 
