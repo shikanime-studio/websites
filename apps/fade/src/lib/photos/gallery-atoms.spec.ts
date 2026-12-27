@@ -1,6 +1,7 @@
 // @vitest-environment node
+import type { Place } from "../projects/place";
 import type { FileItem } from "./fs";
-import { Effect } from "effect";
+import { Deferred, Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
@@ -11,6 +12,7 @@ import {
   galleryViewAtom,
   indexOfName,
   removePhotoAtom,
+  selectedItemAtom,
 } from "./gallery-atoms";
 
 const item = (name: string) =>
@@ -39,9 +41,65 @@ describe("the photo that was selected", () => {
   });
 });
 
+/** Enough of a JPEG to be told by its first bytes. */
+const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70]);
+
+describe("a place that opens over another", () => {
+  /** A place that is read only once it may be. */
+  const slowPlace = async (kept: Place["kept"], name: string) => {
+    const place = await memoryPlace([[name, jpeg]]);
+    const mayRead = Effect.runSync(Deferred.make<void>());
+    const list: typeof place.vfs.list = (folder) =>
+      Effect.andThen(Deferred.await(mayRead), place.vfs.list(folder));
+    return {
+      place: { ...place, kept, vfs: { ...place.vfs, list } },
+      answer: () => Effect.runSync(Deferred.succeed(mayRead, undefined)),
+    };
+  };
+  const project = (id: string) => ({ project: id });
+  const drive = (id: string) => ({ drive: id, name: "shoot" });
+
+  /** Opens both, the second of which is not read yet. */
+  const openBoth = async (before: Place["kept"], after: Place["kept"]) => {
+    const registry = AtomRegistry.make();
+    registry.mount(galleryViewAtom);
+    registry.mount(selectedItemAtom);
+    const shown = () => registry.get(selectedItemAtom)?.name;
+    const [one, other] = await Promise.all([
+      slowPlace(before, "a.jpg"),
+      slowPlace(after, "b.jpg"),
+    ]);
+    one.answer();
+    registry.set(openPlaceAtom, one.place);
+    await vi.waitFor(() => expect(shown()).toBe("a.jpg"));
+    registry.set(openPlaceAtom, other.place);
+    return { shown, answer: other.answer };
+  };
+
+  it.each([
+    [project("one"), project("other")],
+    [drive("one"), drive("other")],
+    [drive("one"), { ...drive("one"), kind: "google" as const }],
+    [project("one"), "browser" as const],
+  ])("takes the photos of the one before away: %j, %j", async (one, other) => {
+    const { shown, answer } = await openBoth(one, other);
+    expect(shown()).toBeUndefined();
+    answer();
+    await vi.waitFor(() => expect(shown()).toBe("b.jpg"));
+  });
+
+  it.each([[project("one")], [drive("one")], ["browser" as const]])(
+    "keeps its own on screen while it is read again: %j",
+    async (kept) => {
+      const { shown, answer } = await openBoth(kept, kept);
+      expect(shown()).toBe("a.jpg");
+      answer();
+      await vi.waitFor(() => expect(shown()).toBe("b.jpg"));
+    },
+  );
+});
+
 describe("a photo that is removed", () => {
-  /** Enough of a JPEG to be told by its first bytes. */
-  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70]);
   const read = (registry: AtomRegistry.AtomRegistry) =>
     Effect.runPromise(AtomRegistry.getResult(registry, galleryViewAtom));
 

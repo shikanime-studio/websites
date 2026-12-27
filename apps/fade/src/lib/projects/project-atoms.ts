@@ -9,7 +9,14 @@ import type { SourceState } from "./project-place";
 import type { NewPhoto, Project, ProjectPhoto, Source } from "./projects";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { Effect, Equal, Option, Schema, Stream } from "effect";
-import { family, fn, keepAlive, make, runtime } from "effect/reactivity/Atom";
+import {
+  batch,
+  family,
+  fn,
+  keepAlive,
+  make,
+  runtime,
+} from "effect/reactivity/Atom";
 import { getResult, toStream } from "effect/reactivity/AtomRegistry";
 import { commit, systemStamp } from "../edits/edits";
 import { activeEditsAtom } from "../edits/edits-atoms";
@@ -319,8 +326,11 @@ const show = Effect.fnUntraced(function* (
   if (project.exportOptions) {
     registry.set(exportOptionsAtom, project.exportOptions);
   }
-  registry.set(selectedNameAtom, project.shown);
-  registry.set(openPlaceAtom, place);
+  // At once, so that the project before does not go to another of its photos.
+  batch(() => {
+    registry.set(selectedNameAtom, project.shown);
+    registry.set(openPlaceAtom, place);
+  });
   registry.refresh(projectsAtom);
 });
 
