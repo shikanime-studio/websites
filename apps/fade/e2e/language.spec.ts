@@ -48,7 +48,7 @@ test("another language says the tools and the edits that were made", async ({
 
   // What was chosen stays, and so does what was saved in English.
   await page.reload();
-  await expect(photo(page, name)).toBeVisible({ timeout: 20_000 });
+  await expect(photo(page, name)).toBeVisible();
   await expect(history).toHaveCount(3);
   await expect(history.nth(1)).toContainText("Exposition 0,20");
 });

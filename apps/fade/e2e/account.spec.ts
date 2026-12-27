@@ -34,13 +34,13 @@ test("someone signs in, is named, and signs out", async ({ page }) => {
   await signIn(page).click();
 
   // The folder is still open when they come back.
-  await expect(photo(page, camera.name)).toBeVisible({ timeout: 20_000 });
+  await expect(photo(page, camera.name)).toBeVisible();
   await expect(signIn(page)).toHaveCount(0);
   await page.getByRole("button", { name: user.name }).click();
   await expect(page.getByRole("menu").getByText(user.email)).toBeVisible();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
-  await expect(signIn(page)).toBeVisible({ timeout: 20_000 });
-  await expect(photo(page, camera.name)).toBeVisible({ timeout: 20_000 });
+  await expect(signIn(page)).toBeVisible();
+  await expect(photo(page, camera.name)).toBeVisible();
 });
 
 test("Fade works when nobody can say who is signed in", async ({ page }) => {

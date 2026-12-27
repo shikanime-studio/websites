@@ -45,17 +45,17 @@ async function start(page: Page, names: readonly string[]) {
     await page.goto("/projects?new=true");
     await choose(page, "Choose photos", names);
     await createProject(page, "Figures");
-    await expect(photo(page, names[0]!)).toBeVisible({ timeout: 20_000 });
+    await expect(photo(page, names[0]!)).toBeVisible();
   }).toPass({ timeout: 60_000 });
 }
 
 test("chosen photos open, and are there after a refresh", async ({ page }) => {
   await start(page, [first]);
   await add(page, [second]);
-  await expect(photo(page, second)).toBeVisible({ timeout: 20_000 });
+  await expect(photo(page, second)).toBeVisible();
 
   await page.reload();
-  await expect(photo(page, second)).toBeVisible({ timeout: 20_000 });
+  await expect(photo(page, second)).toBeVisible();
   await page.getByRole("button", { name: "Library", exact: true }).click();
   await expect(listed(page)).toHaveCount(2);
 });
@@ -74,9 +74,7 @@ test("photos open while the browser still asks to keep them", async ({
 test("a photo chosen twice is there twice", async ({ page }) => {
   await start(page, [first]);
   await add(page, [first]);
-  await expect(photo(page, "_DSC0385 (2).JPG")).toBeVisible({
-    timeout: 20_000,
-  });
+  await expect(photo(page, "_DSC0385 (2).JPG")).toBeVisible();
   expect(fixture(first).bytes.length).toBe(
     await page.evaluate(async () => {
       const root = await navigator.storage.getDirectory();

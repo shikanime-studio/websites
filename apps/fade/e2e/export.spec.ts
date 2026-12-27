@@ -102,9 +102,7 @@ test("a photo is exported at full size, with its edits and camera", async ({
   const tools = await openExport(page);
   await expect(tools.getByText("876 × 584 pixels")).toBeVisible();
   await tools.getByRole("button", { name: "Export photo" }).click();
-  await expect(tools.getByText("Saved as _DSC0385.jpg")).toBeVisible({
-    timeout: 20000,
-  });
+  await expect(tools.getByText("Saved as _DSC0385.jpg")).toBeVisible();
 
   const file = await readExport(page, "_DSC0385.jpg");
   expect([file.width, file.height]).toEqual([876, 584]);
@@ -132,9 +130,7 @@ test("a photo is exported in another format and size, which are remembered", asy
   // It is never made larger than it is.
   await expect(tools.getByText("584 × 876 pixels")).toBeVisible();
   await tools.getByRole("button", { name: "Export photo" }).click();
-  await expect(tools.getByText("Saved as _DSC0385.webp")).toBeVisible({
-    timeout: 20000,
-  });
+  await expect(tools.getByText("Saved as _DSC0385.webp")).toBeVisible();
   const { width, height, start } = await readExport(page, "_DSC0385.webp");
   expect([width, height]).toEqual([584, 876]);
   expect(String.fromCharCode(...start.slice(8))).toBe("WEBP");
@@ -162,9 +158,7 @@ test("a photo is made smaller, and a PNG is what is on screen", async ({
   await page.getByRole("option", { name: "1080 pixels" }).click();
   await expect(tools.getByText("1080 × 540 pixels")).toBeVisible();
   await tools.getByRole("button", { name: "Export photo" }).click();
-  await expect(tools.getByText("Saved as _BIG.png")).toBeVisible({
-    timeout: 20000,
-  });
+  await expect(tools.getByText("Saved as _BIG.png")).toBeVisible();
   const file = await readExport(page, "_BIG.png");
   expect([file.width, file.height]).toEqual([1080, 540]);
   expect(String.fromCharCode(...file.start.slice(1, 4))).toBe("PNG");

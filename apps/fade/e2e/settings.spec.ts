@@ -26,7 +26,7 @@ test("settings are a page, and the photos wait behind it", async ({ page }) => {
   await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
 
   await leaveSettings(page);
-  await expect(photo(page, names[0])).toBeVisible({ timeout: 20_000 });
+  await expect(photo(page, names[0])).toBeVisible();
   await expect(versions(page)).toHaveCount(2);
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",
@@ -71,6 +71,6 @@ test.describe("on a phone", () => {
     );
     expect(width).toBe(320);
     await leaveSettings(page);
-    await expect(photo(page, names[0])).toBeVisible({ timeout: 20_000 });
+    await expect(photo(page, names[0])).toBeVisible();
   });
 });

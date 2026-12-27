@@ -34,7 +34,7 @@ test("imports an image and adjusts lighting controls", async ({ page }) => {
   await page.getByRole("button", { name: "Choose a folder" }).click();
   await createProject(page);
   await select(page, second);
-  await expect(photo(page, second)).toBeVisible({ timeout: 20000 });
+  await expect(photo(page, second)).toBeVisible();
 
   await expect(page.getByRole("button", { name: /^LIGHT$/i })).toBeVisible();
 

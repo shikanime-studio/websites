@@ -72,7 +72,7 @@ test("a drawing that fails says why, and the next edit is drawn", async ({
   await press(page, "Exposure", "End");
   await expect(
     page.getByText("the photo could not be drawn (The GPU is having a break)"),
-  ).toBeVisible({ timeout: 20_000 });
+  ).toBeVisible();
   await breakGpu(page, false);
   await press(page, "Exposure", "ArrowLeft");
   await expect(photo(page, name)).toBeVisible();

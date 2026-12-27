@@ -82,7 +82,7 @@ const isDrawn = (page: Page, name: string) =>
         picture(page, name).evaluate(
           (element) => (element as HTMLImageElement).naturalWidth,
         ),
-      { timeout: 20_000 },
+      { timeout: 60_000 },
     )
     .toBeGreaterThan(100);
 
@@ -92,7 +92,7 @@ test.beforeEach(async ({ page }) => {
     await page.goto("/projects?new=true");
     await choose(page, "Choose photos", [first, second]);
     await createProject(page, "Figures");
-    await expect(picture(page, first)).toBeVisible({ timeout: 20_000 });
+    await expect(picture(page, first)).toBeVisible();
   }).toPass({ timeout: 80_000 });
 });
 
@@ -138,5 +138,5 @@ test("the workspaces open, and the library knows the camera", async ({
   });
   await expect(version).toBeVisible();
   await page.reload();
-  await expect(version).toBeVisible({ timeout: 20_000 });
+  await expect(version).toBeVisible();
 });

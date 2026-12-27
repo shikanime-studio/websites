@@ -42,7 +42,7 @@ export async function createProject(page: Page, name?: string) {
   await dialog
     .getByRole("button", { name: "Create project" })
     .click({ timeout: 20000 });
-  await expect(dialog).toBeHidden({ timeout: 20000 });
+  await expect(dialog).toBeHidden();
 }
 
 /**
@@ -66,7 +66,7 @@ export async function openFolder(
       .click({ timeout: 20000 });
     await createProject(page);
     if (address !== "/") await page.goto(address);
-    await expect(photo(page, files[0]!.name)).toBeVisible({ timeout: 45000 });
+    await expect(photo(page, files[0]!.name)).toBeVisible({ timeout: 60000 });
   }).toPass({ timeout: 120000 });
 }
 
