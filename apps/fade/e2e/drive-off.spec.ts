@@ -21,6 +21,7 @@ test("google Drive is not offered, also to who had it", async ({
   await expect(page.getByRole("button", { name: "Save to drive" })).toHaveCount(
     0,
   );
+  await page.keyboard.press("Escape");
   await openSettings(page);
   await expect(
     page.getByRole("button", { name: "Connect drive" }),

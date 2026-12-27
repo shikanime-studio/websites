@@ -7,6 +7,7 @@ import {
 } from "@effect/atom-react";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, useEffect } from "react";
+import { ExportDialog } from "../components/ExportDialog";
 import { Filmstrip } from "../components/Filmstrip";
 import { MainViewer } from "../components/MainViewer";
 import { PanelArea } from "../components/PanelArea";
@@ -34,9 +35,10 @@ function GalleryContainer() {
   const gallery = useGallery();
   useCopyKeys();
   const isPhone = useIsPhone();
-  const { workspace } = useWorkspace();
+  const { workspace, place } = useWorkspace();
   const enter = useAtomSet(workspaceAtom);
-  useEffect(() => enter(workspace), [enter, workspace]);
+  const current = isPhone ? workspace : place;
+  useEffect(() => enter(current), [enter, current]);
   const isLeaving = useGoesToProjects();
 
   useKeymap("navigateNext", () => {
@@ -60,6 +62,7 @@ function GalleryContainer() {
   return (
     <div className="bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <ToolBar />
+      <ExportDialog />
       {isPhone ? <PhoneLayout /> : <WideLayout />}
       <WorkspaceTabs />
       <SearchPalette />
@@ -103,12 +106,18 @@ function PhoneLayout() {
   );
 }
 
-/** The photo among its panels. */
+/** The photo among its panels, or all photos to choose one from. */
 function WideLayout() {
-  const { workspace = "color" } = useWorkspace();
+  const { place, openPlace } = useWorkspace();
+  const { files } = useGallery();
+  const isBrowsing = place === "library" && files.length > 0;
   return (
-    <PanelArea workspace={workspace}>
-      <MainViewer />
+    <PanelArea place={place}>
+      {isBrowsing ? (
+        <PhotoGrid onOpen={() => openPlace("edit")} />
+      ) : (
+        <MainViewer />
+      )}
     </PanelArea>
   );
 }

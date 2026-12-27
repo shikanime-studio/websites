@@ -70,8 +70,7 @@ export function CopySection() {
         ))}
         {!isPhone && (
           <Text type="supporting">
-            Hold Ctrl, Command or Shift in the filmstrip to choose several
-            photos.
+            Hold Ctrl, Command or Shift to choose several photos.
           </Text>
         )}
         <div role="status" aria-label="Paste result">

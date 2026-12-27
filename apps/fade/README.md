@@ -9,8 +9,8 @@ them.
 
 - Projects: photos from one or several folders, the browser or a drive, with
   edits of their own in each.
-- Five workspaces: Library, Frame, Color, Effects and Export, on a phone as well
-  as in a wide window.
+- Two places: a Library of all photos, and Edit with every tool in groups that
+  fold. On a phone the groups are tabs under the thumb.
 - Edits as a graph of steps, for the whole photo or behind a mask, which can
   split in branches and blend again. With presets, and copying from photo to
   photo.

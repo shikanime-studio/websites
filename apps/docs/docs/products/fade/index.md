@@ -91,20 +91,26 @@ the same.
 
 ## Edit
 
-The work is divided into five **workspaces**, named at the top of the window. Each
-shows only its own tools, on the right. The photo, how close you look at it and
-the chosen step stay as they are when you go to another.
+There are two places, named at the top of the window:
 
-| Workspace   | What it is for                                                |
+- **Library** has all photos of the folder. It says what the chosen photo is,
+  copies its edits to others, and syncs. Double-click a photo to edit it.
+- **Edit** has one photo, its steps, and every tool on the right.
+
+The tools of Edit are in three groups. Fold away those you don't use, and Fade
+remembers it.
+
+| Group       | What is in it                                                 |
 | ----------- | ------------------------------------------------------------- |
-| **Library** | what a photo is, its project, copying edits, sync             |
 | **Frame**   | cropping, correcting the lens, healing spots                  |
 | **Color**   | light, curve, color, color mixer, color tone, presets         |
 | **Effects** | vignette, noise, presence, sharpening, pixel sort, grain      |
-| **Export**  | the photo with its edits, as a file                           |
 
-Around the photo are panels: **Versions**, **Steps**, **Scopes** (the levels of
-the photo), **Photos** and the tools. Fade remembers how you arrange them.
+**Export**, at the top of both, saves the photo with its edits as a file.
+
+Around the photo in Edit are panels: **Versions**, **Steps**, **Scopes** (the
+levels of the photo), **Photos** and the tools. Fade remembers how you arrange
+them.
 
 - **Resize**: drag the edge between two panels, or beside the photo.
 - **Hide**: drag the edge all the way. A short line stays there. Drag it back to
@@ -126,7 +132,7 @@ tools, sliders, photos, versions, steps and panels. Enter takes the first result
 
 ### Steps
 
-In Color and Effects, a graph under the photo shows the edit as steps, from left
+A graph under the photo shows the edit as steps, from left
 to right. Choose a step, and the tools change that step only. **Global** is the
 whole photo. Buttons beside the graph add a linear or radial gradient, or a mask
 that you paint by hand.
@@ -158,17 +164,17 @@ that you paint by hand.
 | Noise reduction, Presence, Sharpening | detail, clarity and dehaze                    |
 | Pixel sort          | sorts runs of pixels by brightness                              |
 
-To copy edits, press `Ctrl`+`Shift`+`C` (`Cmd` on a Mac), choose photos in the
-filmstrip by clicking them with `Ctrl` or `Shift` held, and press
+To copy edits, press `Ctrl`+`Shift`+`C` (`Cmd` on a Mac), choose photos by
+clicking them with `Ctrl` or `Shift` held, and press
 `Ctrl`+`Shift`+`V`. The crop and the healed spots only go along when you ask
 for them.
 
 ## On a phone
 
-The workspaces are tabs at the foot of the screen. One opens under the photo, and
-shows one tool at a time. A second tap on its tab leaves only the photo. Swipe
-across the photo to go to the next or the previous one, or choose one in
-**Library**.
+Library, Frame, Color, Effects and Export are tabs at the foot of the screen.
+One opens under the photo, and shows one tool at a time. A second tap on its tab
+leaves only the photo. Swipe across the photo to go to the next or the previous
+one, or choose one in **Library**.
 
 In Color and Effects, **+** beside the graph adds, splits, moves and removes
 steps. The versions are behind the clock at the top.
@@ -203,7 +209,7 @@ This is for people who have a drive in [Transfert](../transfert/index.md).
 1. Sign in to Transfert in the same browser.
 2. In Fade, open **Settings** and press **Connect drive**. This uploads nothing.
 3. Open a project, and turn on **Sync this project** under **Drive** in the
-   **Library** workspace.
+   **Library**.
 
 Its photos then go to `Fade/<project>` in the drive, with the edits of each in a
 file beside it. On another computer, make a project of the same name with the
