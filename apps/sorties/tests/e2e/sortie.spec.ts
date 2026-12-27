@@ -1,6 +1,7 @@
 import type { Server } from "node:http";
 import type { Person } from "./people";
 import { Buffer } from "node:buffer";
+import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { startGoogle } from "./google";
 import { dayFromNow, linkCalendar, person, whenAlive } from "./people";
@@ -244,6 +245,50 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
   await expect(
     cosplayer.page.getByRole("button", { name: /^Move to/ }),
   ).toHaveCount(0);
+});
+
+test("a request shows on the photographer's page once it is accepted", async ({
+  browser,
+}) => {
+  const photographer = await person(browser, "Mika");
+  const client = await person(browser, "Sora");
+  const visitor = await (await browser.newContext()).newPage();
+  const handle = `mika-${randomUUID().slice(0, 8)}`;
+  const title = `Request ${randomUUID()}`;
+  await photographer.page.goto("/profile");
+  await whenAlive(photographer.page);
+  await photographer.page
+    .getByRole("textbox", { name: /^Handle/ })
+    .fill(handle);
+  await photographer.page.getByLabel("Headline").fill("Portraits");
+  await photographer.page.getByRole("button", { name: "Save profile" }).click();
+  await expect(photographer.page.getByText("Saved.")).toBeVisible();
+
+  await client.page.goto("/new");
+  await whenAlive(client.page);
+  await client.page.getByRole("radio", { name: "Shoot" }).click();
+  await client.page.getByLabel("Title").fill(title);
+  await client.page
+    .getByLabel("Photographer's email")
+    .fill(photographer.email);
+  await client.page
+    .getByRole("button", { name: "Create and get the link" })
+    .click();
+  await client.page.waitForURL(SHARED);
+  await visitor.goto(`/${handle}`);
+  await expect(visitor.getByText("Portraits")).toBeVisible();
+  await expect(visitor.getByText(title)).toHaveCount(0);
+
+  await photographer.page.goto("/");
+  await photographer.page.getByRole("link", { name: title }).click();
+  await photographer.page
+    .getByRole("button", { name: "Move to Accepted" })
+    .click();
+  await expect(
+    photographer.page.getByRole("button", { name: "Move to Accepted" }),
+  ).toHaveCount(0);
+  await visitor.reload();
+  await expect(visitor.getByText(title)).toBeVisible();
 });
 
 test("a handle cannot be taken from someone else", async ({ browser }) => {
