@@ -1,20 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { eq } from "drizzle-orm";
-import { z } from "zod";
+import { Option, Schema } from "effect";
 import { identity } from "../../../../lib/auth";
 import { standingOf } from "../../../../lib/database";
 import { createD1Database } from "../../../../lib/db";
+import { Position, Stop } from "../../../../lib/inputs";
 import { positionsOf, removePosition } from "../../../../lib/sortie/positions";
 import * as schema from "../../../../schema";
 
-const locationSchema = z.object({
-  lat: z.number().finite().min(-90).max(90),
-  lng: z.number().finite().min(-180).max(180),
-  accuracy: z.number().finite().min(0).max(100_000).optional(),
-});
-
-/** What a page sends as it closes, when it can only send a POST. */
-const stopSchema = z.object({ stop: z.literal(true) });
+const isStop = Schema.is(Stop);
+const readPosition = Schema.decodeUnknownOption(Position);
 
 export const Route = createFileRoute("/api/share/$token/location")({
   server: {
@@ -37,18 +32,18 @@ export const Route = createFileRoute("/api/share/$token/location")({
           return Response.json({ error: "Not found" }, { status: 404 });
         }
         const body: unknown = await request.json().catch(() => null);
-        if (stopSchema.safeParse(body).success) {
+        if (isStop(body)) {
           await removePosition(db, sortie.id, user.id);
           return Response.json({ ok: true });
         }
         if (!(await standingOf(db, sortie, user.id))) {
           return Response.json({ error: "Not attending" }, { status: 403 });
         }
-        const parsed = locationSchema.safeParse(body);
-        if (!parsed.success) {
+        const parsed = readPosition(body);
+        if (Option.isNone(parsed)) {
           return Response.json({ error: "Invalid body" }, { status: 400 });
         }
-        const input = parsed.data;
+        const input = parsed.value;
         await db
           .insert(schema.sortieLocations)
           .values({

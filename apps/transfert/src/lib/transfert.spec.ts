@@ -1,6 +1,13 @@
+import { Option, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { expiryDate, newTransferId, TRANSFER_ID_LENGTH } from "./transfert";
+import {
+  expiryDate,
+  MAX_UPLOAD_SIZE,
+  newTransferId,
+  TRANSFER_ID_LENGTH,
+  UploadIntentSchema,
+} from "./transfert";
 
 describe("newTransferId", () => {
   it("is safe in an address, and follows from the random bytes", async () => {
@@ -23,6 +30,41 @@ describe("expiryDate", () => {
       fc.property(date, (now) => {
         const later = expiryDate(now).getTime() - now.getTime();
         expect(later).toBe(7 * 24 * 60 * 60 * 1000);
+      }),
+    );
+  });
+});
+
+describe("uploadIntentSchema", () => {
+  const takes = (files: unknown) =>
+    Option.isSome(Schema.decodeUnknownOption(UploadIntentSchema)({ files }));
+
+  it("takes files with a name that are not too large", async () => {
+    const size = fc.oneof(
+      fc.integer({ min: -1, max: MAX_UPLOAD_SIZE + 1 }),
+      fc.constantFrom(-1, 0, 1, 1.5, MAX_UPLOAD_SIZE, MAX_UPLOAD_SIZE + 1),
+    );
+    await fc.assert(
+      fc.property(fc.nat(260), size, (length, size) => {
+        const isTaken =
+          length >= 1 &&
+          length <= 255 &&
+          Number.isInteger(size) &&
+          size >= 1 &&
+          size <= MAX_UPLOAD_SIZE;
+        expect(takes([{ filename: "x".repeat(length), size }])).toBe(isTaken);
+      }),
+    );
+  });
+
+  it("takes 1 to 50 of them", async () => {
+    await fc.assert(
+      fc.property(fc.nat(60), (count) => {
+        const files = Array.from({length: count}).fill({
+          filename: "photo.jpg",
+          size: 1,
+        });
+        expect(takes(files)).toBe(count >= 1 && count <= 50);
       }),
     );
   });

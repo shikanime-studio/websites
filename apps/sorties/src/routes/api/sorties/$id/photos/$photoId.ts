@@ -1,17 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 import { and, eq } from "drizzle-orm";
-import { z } from "zod";
 import { identity } from "../../../../../lib/auth";
 import { standingOf } from "../../../../../lib/database";
 import { createD1Database } from "../../../../../lib/db";
+import { readId } from "../../../../../lib/inputs";
 import * as schema from "../../../../../schema";
 
 export const Route = createFileRoute("/api/sorties/$id/photos/$photoId")({
   params: {
     parse: ({ id, photoId }: Record<string, string>) => ({
-      id: z.coerce.number().int().positive().parse(id),
-      photoId: z.coerce.number().int().positive().parse(photoId),
+      id: readId(id),
+      photoId: readId(photoId),
     }),
   },
   server: {

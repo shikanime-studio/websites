@@ -81,7 +81,7 @@ export function parseInvitees(json: string): Invitee[] {
   }
 }
 
-export function serializeInvitees(invitees: Invitee[]): string {
+export function serializeInvitees(invitees: readonly Invitee[]): string {
   return JSON.stringify(invitees);
 }
 

@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { defineConfig } from "drizzle-kit";
-import { z } from "zod";
+import { Schema } from "effect";
 
 const localDatabases = ".wrangler/state/v3/d1/miniflare-D1DatabaseObject";
 
@@ -13,11 +13,13 @@ const base = {
   schema: "./src/schema.ts",
 } satisfies Config;
 
-const remoteEnv = z.object({
-  CLOUDFLARE_ACCOUNT_ID: z.string().min(1),
-  CLOUDFLARE_API_TOKEN: z.string().min(1),
-  CLOUDFLARE_DATABASE_ID: z.string().min(1),
-});
+const readRemote = Schema.decodeUnknownSync(
+  Schema.Struct({
+    CLOUDFLARE_ACCOUNT_ID: Schema.NonEmptyString,
+    CLOUDFLARE_API_TOKEN: Schema.NonEmptyString,
+    CLOUDFLARE_DATABASE_ID: Schema.NonEmptyString,
+  }),
+);
 
 /** The database `vite dev` works on. */
 function localConfig(root: string): Config {
@@ -33,7 +35,7 @@ function localConfig(root: string): Config {
 
 /** The database people use. */
 function remoteConfig(env: NodeJS.ProcessEnv): Config {
-  const remote = remoteEnv.parse(env);
+  const remote = readRemote(env);
   return {
     ...base,
     driver: "d1-http",

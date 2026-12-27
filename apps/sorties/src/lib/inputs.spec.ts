@@ -1,0 +1,129 @@
+import { Option, Schema } from "effect";
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import {
+  CharacterQuery,
+  CoordinatesText,
+  Handle,
+  Id,
+  NewInvite,
+  NewSortie,
+  Position,
+  Profile,
+  read,
+  readId,
+  ShareToken,
+} from "./inputs";
+
+const space = fc.constantFrom("", " ", "\t", "\n ");
+const word = fc.stringMatching(/^[a-z]{1,8}$/);
+const takes = (schema: Schema.ConstraintDecoder<unknown>, input: unknown) =>
+  Option.isSome(Schema.decodeUnknownOption(schema)(input));
+
+const sortie = {
+  kind: "shoot",
+  title: "Autumn portraits",
+  description: "",
+  characterName: "",
+  characters: [],
+  cast: [],
+  locationName: "",
+  locationQuery: "",
+  timezone: "Europe/Paris",
+  invitees: [],
+};
+const profile = {
+  slug: "mika",
+  headline: "",
+  bio: "",
+  location: "",
+  instagram: "",
+  links: [],
+  acceptRequests: true,
+};
+
+describe("text from outside", () => {
+  it("loses the spaces around it, and has a longest length", async () => {
+    await fc.assert(
+      fc.property(space, fc.nat(100), space, (before, length, after) => {
+        const text = "x".repeat(length);
+        const input = `${before}${text}${after}`;
+        expect(takes(CharacterQuery, input)).toBe(length <= 80);
+        if (length <= 80) expect(read(CharacterQuery, input)).toBe(text);
+      }),
+    );
+  });
+
+  it("is the same address or handle in capitals", async () => {
+    await fc.assert(
+      fc.property(space, word, (before, name) => {
+        const email = `${name}@example.com`;
+        const photographerEmail = `${before}${email.toUpperCase()}`;
+        expect(
+          read(NewSortie, { ...sortie, photographerEmail }).photographerEmail,
+        ).toBe(email);
+        const handle = `${name}-1`;
+        expect(read(Handle, `${before}${handle.toUpperCase()}`)).toBe(handle);
+      }),
+    );
+  });
+});
+
+describe("numbers from outside", () => {
+  it("are ids when whole and above zero, also in an address", async () => {
+    await fc.assert(
+      fc.property(fc.oneof(fc.integer(), fc.double()), (value) => {
+        const isId = Number.isSafeInteger(value) && value > 0;
+        expect(takes(Id, value)).toBe(isId);
+        // The router reads the ids of an address twice.
+        const readTwice = () => readId(readId(String(value)));
+        if (isId) expect(readTwice()).toBe(value);
+        else expect(readTwice).toThrow();
+      }),
+    );
+    expect(() => readId("")).toThrow();
+    expect(() => readId("one")).toThrow();
+  });
+
+  it("are a position on Earth, or nothing", async () => {
+    const degrees = fc.oneof(
+      fc.double({ min: -200, max: 200 }),
+      fc.constantFrom(-180, -90, 90, 180),
+    );
+    await fc.assert(
+      fc.property(degrees, degrees, (lat, lng) => {
+        const isOnEarth = Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+        expect(takes(Position, { lat, lng })).toBe(isOnEarth);
+      }),
+    );
+    expect(takes(CoordinatesText, "48.85,-2.35")).toBe(true);
+    expect(takes(CoordinatesText, "48.85")).toBe(false);
+  });
+});
+
+describe("what is wrong", () => {
+  it.each([
+    [NewSortie, { ...sortie, title: " " }, "title"],
+    [NewSortie, { ...sortie, timezone: "Mars/Olympus" }, "Unknown timezone"],
+    [NewSortie, { ...sortie, shootingDate: "soon" }, "YYYY-MM-DD"],
+    [NewSortie, { ...sortie, photographerEmail: "mika" }, "an email address"],
+    [Profile, { ...profile, slug: "é" }, "letters, digits or dashes"],
+    [
+      Profile,
+      { ...profile, links: [{ label: "", url: "mika" }] },
+      "Expected a link",
+    ],
+    [ShareToken, "nope", "link"],
+  ])("is said in words", (schema, input, words) => {
+    expect(() => read(schema, input)).toThrow(words);
+  });
+});
+
+it("gives an invitation no name and no end, unless asked", () => {
+  expect(read(NewInvite, { sortieId: 1, role: "assistant" })).toEqual({
+    sortieId: 1,
+    role: "assistant",
+    label: "",
+    days: 0,
+  });
+});

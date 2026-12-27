@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { Schema } from "effect";
 
 /** Transfer lifetime in days. */
 export const TRANSFER_TTL_DAYS = 7;
@@ -32,14 +32,17 @@ export interface UploadIntent {
   expiresAt: string;
 }
 
-export const uploadIntentSchema = z.object({
-  files: z
-    .array(
-      z.object({
-        filename: z.string().min(1).max(255),
-        size: z.number().int().positive().max(MAX_UPLOAD_SIZE),
-      }),
-    )
-    .min(1)
-    .max(50),
+/** The files of one transfer. */
+export const UploadIntentSchema = Schema.Struct({
+  files: Schema.Array(
+    Schema.Struct({
+      filename: Schema.String.check(
+        Schema.isMinLength(1),
+        Schema.isMaxLength(255),
+      ),
+      size: Schema.Int.check(
+        Schema.isBetween({ minimum: 1, maximum: MAX_UPLOAD_SIZE }),
+      ),
+    }),
+  ).check(Schema.isMinLength(1), Schema.isMaxLength(50)),
 });
