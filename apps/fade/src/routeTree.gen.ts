@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ApiStudioCallbackRouteImport } from './routes/api/studio/callback'
 import { Route as ApiStudioLoginRouteImport } from './routes/api/studio/login'
 import { Route as ApiStudioLogoutRouteImport } from './routes/api/studio/logout'
@@ -18,6 +19,11 @@ import { Route as ApiStudioSessionRouteImport } from './routes/api/studio/sessio
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiStudioCallbackRoute = ApiStudioCallbackRouteImport.update({
@@ -43,6 +49,7 @@ const ApiStudioSessionRoute = ApiStudioSessionRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/settings': typeof SettingsRoute
   '/api/studio/callback': typeof ApiStudioCallbackRoute
   '/api/studio/login': typeof ApiStudioLoginRoute
   '/api/studio/logout': typeof ApiStudioLogoutRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/settings': typeof SettingsRoute
   '/api/studio/callback': typeof ApiStudioCallbackRoute
   '/api/studio/login': typeof ApiStudioLoginRoute
   '/api/studio/logout': typeof ApiStudioLogoutRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/settings': typeof SettingsRoute
   '/api/studio/callback': typeof ApiStudioCallbackRoute
   '/api/studio/login': typeof ApiStudioLoginRoute
   '/api/studio/logout': typeof ApiStudioLogoutRoute
@@ -67,6 +76,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/settings'
     | '/api/studio/callback'
     | '/api/studio/login'
     | '/api/studio/logout'
@@ -74,6 +84,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/settings'
     | '/api/studio/callback'
     | '/api/studio/login'
     | '/api/studio/logout'
@@ -81,6 +92,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/settings'
     | '/api/studio/callback'
     | '/api/studio/login'
     | '/api/studio/logout'
@@ -89,6 +101,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SettingsRoute: typeof SettingsRoute
   ApiStudioCallbackRoute: typeof ApiStudioCallbackRoute
   ApiStudioLoginRoute: typeof ApiStudioLoginRoute
   ApiStudioLogoutRoute: typeof ApiStudioLogoutRoute
@@ -102,6 +115,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/studio/callback': {
@@ -137,6 +157,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SettingsRoute: SettingsRoute,
   ApiStudioCallbackRoute: ApiStudioCallbackRoute,
   ApiStudioLoginRoute: ApiStudioLoginRoute,
   ApiStudioLogoutRoute: ApiStudioLogoutRoute,

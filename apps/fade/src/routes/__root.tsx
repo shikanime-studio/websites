@@ -1,6 +1,8 @@
+import { LinkProvider } from "@astryxdesign/core/Link";
 import { Theme as AstryxTheme } from "@astryxdesign/core/theme";
 import { ToastViewport } from "@astryxdesign/core/Toast";
 import { StudioHead } from "@shikanime-studio/design";
+import { RouterLink } from "@shikanime-studio/design/router";
 import { studioTheme } from "@shikanime-studio/design/theme";
 import {
   ClientOnly,
@@ -10,6 +12,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
+import { Background } from "../components/Background";
 import { MixpanelProvider } from "../components/MixpanelProvider";
 import { useIsPhone } from "../hooks/useIsPhone";
 import { useTheme } from "../hooks/useTheme";
@@ -71,7 +74,10 @@ function AstryxSurface() {
 
   return (
     <AstryxTheme theme={studioTheme} mode={theme ?? "system"}>
-      <Outlet />
+      <LinkProvider component={RouterLink}>
+        <Outlet />
+        <Background />
+      </LinkProvider>
     </AstryxTheme>
   );
 }

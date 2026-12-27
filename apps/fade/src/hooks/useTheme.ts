@@ -5,7 +5,7 @@ import { settingActionAtom, settingsAtom } from "../lib/settings";
 
 /**
  * React binding only: the preference lives in the settings atom, which also
- * owns persistence. The hook keeps the `{ theme, setTheme }` shape the modal
+ * owns persistence. The hook keeps the `{ theme, setTheme }` shape the page
  * already uses.
  */
 export function useTheme() {
