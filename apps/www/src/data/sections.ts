@@ -1,11 +1,9 @@
-export interface Section {
-  id: string;
-  label: string;
-}
-
-/** The sections of the front page that its header leads to, in their order. */
+/**
+ * The sections of the front page that its header leads to, in their order. The
+ * words for each are in `i18n/messages.ts`, under its id.
+ */
 export const sections = [
-  { id: "mission", label: "Mission" },
-  { id: "ecosystem", label: "Ecosystem" },
-  { id: "contact", label: "Contact" },
-] as const satisfies readonly Section[];
+  { id: "mission" },
+  { id: "ecosystem" },
+  { id: "contact" },
+] as const satisfies readonly { id: string }[];

@@ -1,28 +1,37 @@
 ---
+import type { Language } from '../i18n/languages'
 import { studioApps, studioSite } from '../apps'
+import { studioWords } from '../i18n/studioWords'
 
 interface Props {
   /** The name of the place that shows it. */
   current: string
+  language: Language
 }
 
-const { current } = Astro.props
+const { current, language } = Astro.props
+const words = studioWords[language]
 ---
 
 <!-- The same as components/StudioApps.tsx, for the sites made with Astro. The name goes inside. -->
-<button type="button" class="studio-apps__key" popovertarget="studio-apps" aria-label={`${current}: change app`}>
+<button
+  type="button"
+  class="studio-apps__key"
+  popovertarget="studio-apps"
+  aria-label={`${current}: ${words.changeApp}`}
+>
   <span><slot /></span>
   <svg class="studio-apps__arrow" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
     <path d="M1 3l4 4 4-4"></path>
   </svg>
   <span class="studio-led studio-led--pulse"></span>
 </button>
-<nav id="studio-apps" class="studio-apps" popover aria-label="Studio apps">
+<nav id="studio-apps" class="studio-apps" popover aria-label={words.studioApps}>
   {
-    [studioSite, ...studioApps].map(({ name, purpose, href }) => (
+    [studioSite, ...studioApps].map(({ name, href }) => (
       <a class="studio-apps__link" href={href} aria-current={name === current ? 'true' : undefined}>
         {name}
-        <span class="studio-apps__purpose">{purpose}</span>
+        <span class="studio-apps__purpose">{words[`purpose.${name}`]}</span>
       </a>
     ))
   }

@@ -1,8 +1,9 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
-import { useLocale, useTranslator } from "@astryxdesign/core/i18n";
+import { useLocale } from "@astryxdesign/core/i18n";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Camera, Images, MapPin } from "../components/icons";
+import { useWords } from "../i18n/messages";
 import { formatShootDate } from "../lib/format";
 import { isSortieStatus, statusKey } from "../lib/sortie";
 import { getPublicProfile } from "../rpc/client";
@@ -49,6 +50,7 @@ interface PublicProfileView {
 const WWW_PREFIX = /^www\./;
 
 function PhotographerProfilePage() {
+  const t = useWords();
   const profile = Route.useLoaderData() as PublicProfileView;
   return (
     <div className="studio-shell max-w-2xl py-10 md:py-14">
@@ -84,11 +86,11 @@ function PhotographerProfilePage() {
         ) : null}
         {profile.acceptRequests ? (
           <Link className="mt-1" search={{}} to="/new">
-            <Button label="Request a shoot" size="md" variant="primary" />
+            <Button label={t("public.request")} size="md" variant="primary" />
           </Link>
         ) : (
           <p className="text-secondary text-xs">
-            Not taking requests right now.
+            {t("public.closed")}
           </p>
         )}
       </header>
@@ -165,7 +167,7 @@ function PlanRow({
     status: string;
   };
 }) {
-  const t = useTranslator();
+  const t = useWords();
   const lang = useLocale();
   return (
     <div className="flex items-center gap-3 px-4 py-3.5">
@@ -235,7 +237,7 @@ function PastRow({
 }
 
 function StatusTag({ status }: { status: string }) {
-  const t = useTranslator();
+  const t = useWords();
   return (
     <span className="studio-label shrink-0 border border-[var(--color-border)] px-2.5 py-1 text-xs">
       {isSortieStatus(status) ? t(statusKey("shoot", status)) : status}

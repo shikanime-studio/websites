@@ -4,7 +4,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import { Tabs } from "./Tabs";
 
 const names = ["Merchs", "Events", "Artists", "Characters"];
-const tabs = names.map((label) => ({ label, content: `All ${label}` }));
+const tabs = names.map((label) => ({
+  value: label.toLowerCase(),
+  label,
+  content: `All ${label}`,
+}));
 
 afterEach(cleanup);
 
@@ -15,7 +19,7 @@ describe("tabs", () => {
         fc.constantFrom(...names),
         fc.array(fc.constantFrom(...names), { maxLength: 6 }),
         (first, choices) => {
-          render(<Tabs defaultTab={first} tabs={tabs} />);
+          render(<Tabs defaultTab={first.toLowerCase()} tabs={tabs} />);
           for (const name of choices) {
             fireEvent.click(screen.getByRole("tab", { name }));
           }

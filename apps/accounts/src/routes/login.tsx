@@ -8,6 +8,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { OneTap } from "../components/OneTap";
+import { useWords } from "../i18n/messages";
 import { sessionAtom } from "../lib/atoms";
 
 export const Route = createFileRoute("/login")({
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/login")({
 });
 
 function LoginPage() {
+  const t = useWords();
   const session = getOrElse(useAtomValue(sessionAtom), () => null);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,10 +31,10 @@ function LoginPage() {
           <StudioMark size={56} />
           <div className="flex flex-col gap-2">
             <Heading level={1} type="display-3">
-              Welcome back
+              {t("login.title")}
             </Heading>
             <Text color="secondary">
-              Sign in to your Shikanime Studio account.
+              {t("login.body")}
             </Text>
           </div>
           {error ? (
@@ -48,20 +50,21 @@ function LoginPage() {
 }
 
 function SignedInNotice() {
+  const t = useWords();
   return (
     <div className="studio-shell studio-shell--narrow flex flex-col py-20 sm:py-28">
       <Card padding={6}>
         <div className="flex flex-col items-center gap-4 text-center">
           <StudioMark size={48} />
           <Heading level={1} type="display-3">
-            You're signed in
+            {t("login.doneTitle")}
           </Heading>
           <Text color="secondary">
-            You can close this tab and return to the application you came from.
+            {t("login.doneBody")}
           </Text>
           <Button
             href="/settings"
-            label="Open Accounts Center"
+            label={t("login.openCenter")}
             variant="secondary"
           />
         </div>

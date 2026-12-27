@@ -1,4 +1,5 @@
 import antfu from "@antfu/eslint-config";
+import { studioWordsLint } from "@shikanime-studio/design/i18n/lint";
 
 export default antfu(
   {
@@ -45,4 +46,5 @@ export default antfu(
       "react-refresh/only-export-components": "off",
     },
   },
+  studioWordsLint,
 );

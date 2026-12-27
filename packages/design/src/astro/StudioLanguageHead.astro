@@ -1,0 +1,22 @@
+---
+import type { Language } from '../i18n/languages'
+import { defaultLanguage, languages } from '../i18n/languages'
+import { pathIn } from '../i18n/paths'
+
+// For the head of a page that is written in every language.
+const codes = languages.map(({ code }) => code)
+const at = (code: Language) => new URL(pathIn(code, Astro.url.pathname), Astro.site).href
+---
+
+<link rel="alternate" hreflang="x-default" href={at(defaultLanguage)} />
+{codes.map((code) => <link rel="alternate" hreflang={code} href={at(code)} />)}
+<script is:inline define:vars={{ defaultLanguage, codes }}>
+  // Before the first paint, from the address that says no language: to the one
+  // chosen in any app, or else the first one that the browser asks for.
+  const chosen = /(?:^|;\s*)studio-language=([a-z]+)/.exec(document.cookie)?.[1]
+  const asked = navigator.languages.map((tag) => tag.toLowerCase().split('-')[0])
+  const language = [chosen, ...asked].find((code) => codes.includes(code))
+  if (document.documentElement.lang === defaultLanguage && language && language !== defaultLanguage) {
+    location.replace(`/${language}${location.pathname}${location.search}${location.hash}`)
+  }
+</script>

@@ -3,9 +3,11 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useState } from "react";
+import { useWords } from "../i18n/messages";
 
 /** Searches everything, and shows what the address already searches for. */
 export function SearchField({ size = "md" }: { size?: "sm" | "md" }) {
+  const t = useWords();
   const navigate = useNavigate();
   const searched = useRouterState({
     select: ({ location }) => {
@@ -40,9 +42,9 @@ export function SearchField({ size = "md" }: { size?: "sm" | "md" }) {
       <TextInput
         htmlName="q"
         isLabelHidden
-        label="Search merch, artists, characters and conventions"
+        label={t("search.label")}
         onChange={setQuery}
-        placeholder="Search merch, artists, conventions"
+        placeholder={t("search.placeholder")}
         size={size}
         startIcon={<Search aria-hidden className="size-4" />}
         value={query}

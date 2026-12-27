@@ -8,6 +8,7 @@ app asks it who someone is and keeps no password of its own.
 - Sign-in with Google.
 - Settings: name, active sessions, and the apps that use the account.
 - Asks before an app may use an account for the first time.
+- In English, French and Japanese.
 
 ## Run it
 

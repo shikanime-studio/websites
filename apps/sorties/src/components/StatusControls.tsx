@@ -1,11 +1,11 @@
 import type { SortieKind, SortieStatus } from "../lib/sortie";
 import { Button } from "@astryxdesign/core/Button";
-import { useTranslator } from "@astryxdesign/core/i18n";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
 import { useRouter } from "@tanstack/react-router";
 import { Exit } from "effect";
 import { useState } from "react";
+import { useWords } from "../i18n/messages";
 import { nextStatuses, statusKey } from "../lib/sortie";
 import { Client } from "../rpc/client";
 import { Panel } from "./Panel";
@@ -24,7 +24,7 @@ export function StatusControls({
   status: SortieStatus;
   token: string;
 }) {
-  const t = useTranslator();
+  const t = useWords();
   const toast = useToast();
   const router = useRouter();
   const [isBusy, setIsBusy] = useState(false);

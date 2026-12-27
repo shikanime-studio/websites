@@ -10,16 +10,17 @@ the apps.
 
 ## What is shared
 
-| Layer  | File                   | Owns                                                        |
-| ------ | ---------------------- | ----------------------------------------------------------- |
-| Colour | `src/theme/palette.ts` | Every colour, in light and dark. The one place to change it |
-| Tokens | `src/tokens.css`       | Colours, fonts, corners and measures, as `--studio-*`       |
-| Parts  | `src/parts.css`        | Keys, labels, lights, grids, readouts, header, footer       |
-| Theme  | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`             |
-| Styles | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app       |
-| React  | `src/components/`      | Header, footer, hero, kicker, page shell, logo              |
-| Router | `src/router/`          | How an app moves between its pages without reloading        |
-| Build  | `src/vite.ts`          | How an app's StyleX is compiled, and where its rules land   |
+| Layer  | File                   | Owns                                                         |
+| ------ | ---------------------- | ------------------------------------------------------------ |
+| Colour | `src/theme/palette.ts` | Every colour, in light and dark. The one place to change it  |
+| Tokens | `src/tokens.css`       | Colours, fonts, corners and measures, as `--studio-*`        |
+| Parts  | `src/parts.css`        | Keys, labels, lights, grids, readouts, header, footer        |
+| Theme  | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`              |
+| Styles | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app        |
+| React  | `src/components/`      | Header, footer, hero, kicker, page shell, logo               |
+| Words  | `src/i18n/`            | The languages, the switch, and the words of the shared parts |
+| Router | `src/router/`          | How an app moves between its pages without reloading         |
+| Build  | `src/vite.ts`          | How an app's StyleX is compiled, and where its rules land    |
 
 ## The look
 
@@ -94,7 +95,7 @@ import { studioTheme } from "@shikanime-studio/design/theme";
   links={[
     { href: "/explore", label: "Explore", active: pathname === "/explore" },
   ]}
-  language={<LanguagePicker />}
+  language={<StudioLanguagePicker />}
   user={<StudioUserMenu user={user} signIn="/login" onSignOut={signOut} />}
   renderLink={({ href, children, ...rest }) => (
     <Link to={href} {...rest}>
@@ -125,8 +126,8 @@ client-only editor or a server-rendered app.
 
 - **The header** has one order in every app: the logo, the app's name, the app's
   own pages (`links`), what the app itself needs (`actions`), the `language`,
-  and the `user` in the corner. An app without translations or accounts leaves
-  its place out. The logo leads to the app's first page, and the name opens the
+  and the `user` in the corner. An app without accounts leaves its place
+  out. The logo leads to the app's first page, and the name opens the
   list of apps.
 - **Both bands run from edge to edge**, so that the logo and the user stay where
   they are from one app to the next. Only the page between them has a column.
@@ -150,6 +151,58 @@ client-only editor or a server-rendered app.
 An editor that fills the window, such as Fade, has the same header, and neither
 frame nor footer: the photo has the room. On a phone its tabs are its tools.
 Astro pages write the same classes by hand, as the site does.
+
+## One set of languages
+
+The apps speak English, French and Japanese (`src/i18n/languages.ts`), all but
+Fade, which follows, and the docs, which are in English. The first page is in
+the language that the browser asks for. A choice in the header is kept in one
+cookie for all of `shikanime.studio`, so the other apps follow.
+
+An app writes its words once in each language, in `src/i18n/messages.ts`:
+
+```ts
+import { defineCatalogs } from "@shikanime-studio/design/i18n";
+
+export const { catalogs, useWords, wordIn } = defineCatalogs({
+  en: { "files.count": "{count, plural, one {# file} other {# files}}" },
+  fr: { "files.count": "{count, plural, one {# fichier} other {# fichiers}}" },
+  ja: { "files.count": "{count}件のファイル" },
+});
+```
+
+```tsx
+// Once, in the root of the app, whose page has `<html lang={useLanguage()}>`.
+export function Root() {
+  return (
+    <StudioI18n catalogs={catalogs}>
+      <Files count={3} />
+    </StudioI18n>
+  );
+}
+
+export function Files({ count }: { count: number }) {
+  const t = useWords();
+  return <p>{t("files.count", { count })}</p>;
+}
+```
+
+- The compiler refuses a language that misses a message. `catalogFaults`, in the
+  app's `messages.spec.ts`, finds an empty one and a lost blank.
+- `studioWordsLint`, in the app's ESLint config, refuses words written straight
+  into a component.
+- A message is a whole sentence. The order of words is not the same everywhere,
+  so never glue pieces together.
+- French puts a no-break space before `:`, `;`, `?` and `!`, and inside `« »`.
+  `catalogFaults` finds the ones that are plain.
+- Dates and numbers take `formattingTag[useLanguage()]`.
+- Outside of a component, `wordIn(currentLanguage(), key)` gives the words, for
+  the title of a page.
+- The Astro sites build their pages once for each language, at `/`, `/fr/` and
+  `/ja/`: `languagePages` of `src/i18n/paths.ts` gives the pages, and
+  `StudioLanguageHead.astro` leads a reader from `/` to theirs.
+- `StudioApps`, `StudioUserMenu`, `StudioFooter` and Astryx's parts bring their
+  own words.
 
 ## Moving between pages
 

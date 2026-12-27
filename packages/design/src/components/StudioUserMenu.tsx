@@ -3,6 +3,7 @@ import { Avatar } from "@astryxdesign/core/Avatar";
 import { Button } from "@astryxdesign/core/Button";
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
 import { useSyncExternalStore } from "react";
+import { useStudioWords } from "../i18n/words";
 import { UserIcon } from "./icons";
 import { StudioByWidth } from "./StudioByWidth";
 
@@ -26,14 +27,7 @@ export interface StudioUserMenuProps {
   onAccount?: () => void;
   /** The app's own pages for them, between the account and the way out. */
   items?: DropdownMenuItemData[];
-  labels?: { signIn: string; signOut: string; account: string };
 }
-
-const english = {
-  signIn: "Sign in",
-  signOut: "Sign out",
-  account: "Your account",
-};
 
 const never = () => () => {};
 
@@ -46,8 +40,8 @@ export function StudioUserMenu({
     window.location.assign(accountPage);
   },
   items = [],
-  labels = english,
 }: StudioUserMenuProps) {
+  const words = useStudioWords();
   const isInBrowser = useSyncExternalStore(
     never,
     () => true,
@@ -70,7 +64,7 @@ export function StudioUserMenu({
               : { clickAction: signIn })}
             icon={<UserIcon />}
             isIconOnly={isIconOnly}
-            label={labels.signIn}
+            label={words.signIn}
             size="sm"
             variant="primary"
           />
@@ -79,7 +73,7 @@ export function StudioUserMenu({
     );
   }
 
-  const name = user.name || labels.account;
+  const name = user.name || words.account;
   return (
     <StudioByWidth>
       {(isIconOnly) => (
@@ -92,7 +86,7 @@ export function StudioUserMenu({
             isIconOnly,
             icon: (
               <Avatar
-                name={user.name || user.email || "You"}
+                name={user.name || user.email || words.account}
                 size={isIconOnly ? "sm" : "xsm"}
                 src={user.image ?? ""}
               />
@@ -107,7 +101,7 @@ export function StudioUserMenu({
             },
             ...items,
             { type: "divider" },
-            { label: labels.signOut, onClick: () => void onSignOut() },
+            { label: words.signOut, onClick: () => void onSignOut() },
           ]}
         />
       )}

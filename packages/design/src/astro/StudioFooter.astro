@@ -1,13 +1,16 @@
 ---
+import type { Language } from '../i18n/languages'
 import { studioApps, studioSite } from '../apps'
+import { studioWords } from '../i18n/studioWords'
 import StudioMark from './StudioMark.astro'
 
 interface Props {
   /** The name of the app that shows it. */
   current?: string
+  language: Language
 }
 
-const { current } = Astro.props
+const { current, language } = Astro.props
 ---
 
 <!-- The same as components/StudioFooter.tsx, for the sites made with Astro. -->
@@ -17,7 +20,7 @@ const { current } = Astro.props
       <StudioMark />
       {studioSite.name}
     </a>
-    <nav class="studio-footer__links" aria-label="Footer">
+    <nav class="studio-footer__links" aria-label={studioWords[language].footer}>
       {
         studioApps.map(({ name, href }) => (
           <a class="studio-footer__link" href={href} aria-current={name === current ? 'true' : undefined}>

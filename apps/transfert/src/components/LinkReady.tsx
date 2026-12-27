@@ -1,6 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useState } from "react";
+import { useWords } from "../i18n/messages";
 
 /** A new link, to copy. */
 export function LinkReady({
@@ -14,11 +15,12 @@ export function LinkReady({
   again: string;
   onAgain: () => void;
 }) {
+  const t = useWords();
   const [copied, setCopied] = useState(false);
   const full = `${window.location.origin}${url}`;
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="studio-heading text-xl">Link ready</h2>
+      <h2 className="studio-heading text-xl">{t("link.ready")}</h2>
       <code className="bg-surface border-border w-full border px-3 py-2 font-mono text-sm break-all">
         {full}
       </code>
@@ -29,7 +31,7 @@ export function LinkReady({
             setTimeout(setCopied, 2000, false);
           });
         }}
-        label={copied ? "Copied!" : "Copy link"}
+        label={t(copied ? "link.copied" : "link.copy")}
         variant="primary"
         width="100%"
       />
@@ -40,7 +42,7 @@ export function LinkReady({
         width="100%"
       />
       <Text color="secondary" size="sm">
-        Anyone with this link can download until it expires.
+        {t("link.hint")}
       </Text>
     </div>
   );

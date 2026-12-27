@@ -1,4 +1,6 @@
+import { useLanguage } from "@shikanime-studio/design/i18n";
 import { useEffect, useRef } from "react";
+import { useWords } from "../i18n/messages";
 import { authClient } from "../lib/auth-client";
 import { oneTapDestination } from "../lib/one-tap";
 
@@ -7,6 +9,8 @@ interface OneTapProps {
 }
 
 export function OneTap({ onError }: OneTapProps) {
+  const t = useWords();
+  const language = useLanguage();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const startedRef = useRef(false);
 
@@ -29,6 +33,7 @@ export function OneTap({ onError }: OneTapProps) {
             size: "large",
             text: "continue_with",
             shape: "rectangular",
+            locale: language,
           },
         },
       },
@@ -44,11 +49,12 @@ export function OneTap({ onError }: OneTapProps) {
           );
         },
         onError: (ctx) => {
-          onError?.(ctx.error.message ?? "Sign-in failed");
+          console.error(ctx.error);
+          onError?.(t("login.failed"));
         },
       },
     );
-  }, [onError]);
+  }, [language, onError, t]);
 
   return (
     <div className="flex flex-col items-center gap-4">

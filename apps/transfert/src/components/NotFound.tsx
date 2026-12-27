@@ -1,6 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import * as stylex from "@stylexjs/stylex";
+import { useWords } from "../i18n/messages";
 import { Panel } from "./Panel";
 
 const styles = stylex.create({
@@ -8,14 +9,15 @@ const styles = stylex.create({
 });
 
 export function NotFound() {
+  const t = useWords();
   return (
-    <Panel label="404" title="This page doesn't exist">
+    <Panel label="404" title={t("notFound.title")}>
       <Text color="secondary">
-        The page you're looking for may have moved or never existed.
+        {t("notFound.body")}
       </Text>
       <Button
         href="/"
-        label="Go home"
+        label={t("notFound.home")}
         variant="primary"
         xstyle={styles.action}
       />

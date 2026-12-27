@@ -5,6 +5,7 @@ import { RouterLink } from "@shikanime-studio/design/router";
 import * as stylex from "@stylexjs/stylex";
 import { Image } from "@unpic/react";
 import { ArrowRight } from "lucide-react";
+import { useWords } from "../i18n/messages";
 import { Card, CardBookmark, CardCarousel, CardInfo, CardStatus } from "./Card";
 import { EmptyState } from "./EmptyState";
 
@@ -24,6 +25,7 @@ interface FeaturedCarouselItemProps {
 }
 
 function FeaturedCarouselItem({ item }: FeaturedCarouselItemProps) {
+  const t = useWords();
   return (
     <div className="w-70 min-w-70 sm:w-[320px] sm:min-w-[320px]">
       <Card>
@@ -31,11 +33,14 @@ function FeaturedCarouselItem({ item }: FeaturedCarouselItemProps) {
           <CardCarousel
             title={item.title}
             href={item.href}
-            images={item.images.map((img) => (
+            images={item.images.map((img, i) => (
               <Image
                 key={img.src}
                 src={img.src}
-                alt={`${item.title} - image`}
+                alt={t("gallery.image", {
+                  title: item.title,
+                  number: i + 1,
+                })}
                 width={img.width}
                 height={img.height}
                 layout="constrained"
@@ -66,6 +71,7 @@ export function Featured({
   className = "",
   viewAllLink,
 }: FeaturedProps) {
+  const t = useWords();
   return (
     <div className={`flex w-full flex-col gap-6 ${className}`}>
       {(title ?? viewAllLink) && (
@@ -76,7 +82,7 @@ export function Featured({
               href={viewAllLink}
               className="flex items-center gap-1 text-sm font-semibold text-primary transition-colors hover:text-secondary"
             >
-              View all
+              {t("viewAll")}
               <ArrowRight className="h-3 w-3" />
             </RouterLink>
           )}
@@ -95,8 +101,8 @@ export function Featured({
         </Carousel>
       ) : (
         <EmptyState
-          title="No items yet"
-          description="We couldn't find any items to display in this section."
+          title={t("featured.none")}
+          description={t("featured.noneHint")}
         />
       )}
     </div>

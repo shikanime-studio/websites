@@ -1,24 +1,29 @@
 ---
+import type { Language } from '@shikanime-studio/design/i18n/languages'
 import StudioApps from '@shikanime-studio/design/astro/StudioApps.astro'
 import StudioFooter from '@shikanime-studio/design/astro/StudioFooter.astro'
+import StudioLanguageHead from '@shikanime-studio/design/astro/StudioLanguageHead.astro'
+import StudioLanguages from '@shikanime-studio/design/astro/StudioLanguages.astro'
 import StudioMark from '@shikanime-studio/design/astro/StudioMark.astro'
 import '../assets/global.css'
 
 interface Props {
+  language: Language
   title?: string
   description?: string
 }
 
-const { title, description } = Astro.props
+const { language, title, description } = Astro.props
 ---
 
-<html lang="en">
+<html lang={language}>
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {Astro.isPrerendered && <StudioLanguageHead />}
     <link rel="sitemap" href="/sitemap-index.xml" />
   </head>
   <body>
@@ -28,9 +33,12 @@ const { title, description } = Astro.props
           <a class="studio-brand__home" href="https://shikanime.studio" aria-label="Shikanime Studio">
             <StudioMark />
           </a>
-          <StudioApps current="Links">
+          <StudioApps current="Links" language={language}>
             <span class="studio-brand__studio">Shikanime // </span>Links
           </StudioApps>
+        </div>
+        <div class="studio-header__actions">
+          <StudioLanguages language={language} />
         </div>
       </div>
     </header>
@@ -39,7 +47,7 @@ const { title, description } = Astro.props
         <slot />
       </div>
     </main>
-    <StudioFooter />
+    <StudioFooter language={language} />
     <script>
       import mixpanel from 'mixpanel-browser'
 

@@ -41,12 +41,17 @@ const wideFallback = (name: string, palette: string) => ({
   height: 400,
 });
 
+const named = (
+  name: string | null | undefined,
+  nameless: NonNullable<Card["artist"]["nameless"]>,
+) => (name ? { name } : { name: "", nameless });
+
 const merchCard = (item: ItemWithMaker): Card => ({
   id: item.id,
   title: item.name,
   images: normalizeImages(item.imageUrls),
   artist: {
-    name: item.maker?.name ?? "Unknown",
+    ...named(item.maker?.name, "unknown"),
     avatar: makerAvatar(item.maker),
   },
   rating: 5,
@@ -92,7 +97,7 @@ const eventCard = (event: Event): Card => ({
       : wideFallback(event.name, "ffe4e6/be123c"),
   ],
   artist: {
-    name: event.location ?? "Online",
+    ...named(event.location, "online"),
     avatar: {
       src: "https://placehold.co/100x100/e2e8f0/64748b?text=EV",
       width: 100,
@@ -103,10 +108,7 @@ const eventCard = (event: Event): Card => ({
   rating: 5,
   reviewCount: Math.floor(Math.random() * 100) + 10,
   status: "OPEN",
-  price: new Date(event.startsAt).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-  }),
+  startsAt: new Date(event.startsAt).toISOString(),
   href: `/events/${String(event.id)}`,
 });
 
@@ -123,7 +125,7 @@ const characterCard = (char: Character): Card => ({
       : wideFallback(char.name, "ffe4e6/be123c"),
   ],
   artist: {
-    name: "Original Character",
+    ...named(undefined, "original"),
     avatar: {
       src: "https://placehold.co/100x100/e2e8f0/64748b?text=OC",
       width: 100,
@@ -143,7 +145,7 @@ const showcaseCard = (item: RecentItem): Card => ({
   title: item.name,
   images: normalizeImages(item.imageUrls),
   artist: {
-    name: item.maker?.name ?? "Unknown Artist",
+    ...named(item.maker?.name, "unknown"),
     avatar: makerAvatar(item.maker),
     verified: true,
     level: Math.floor(Math.random() * 20) + 1,

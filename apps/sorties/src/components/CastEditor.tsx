@@ -1,8 +1,8 @@
 import type { SortieRole } from "../schema";
 import { Button } from "@astryxdesign/core/Button";
-import { useTranslator } from "@astryxdesign/core/i18n";
 import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { useWords } from "../i18n/messages";
 import { SORTIE_ROLES } from "../lib/cast";
 import { Plus } from "./icons";
 
@@ -20,7 +20,7 @@ export function CastEditor({
   value: CastDraft[];
   onChange: (next: CastDraft[]) => void;
 }) {
-  const t = useTranslator();
+  const t = useWords();
   function update(index: number, patch: Partial<CastDraft>) {
     onChange(value.map((row, i) => (i === index ? { ...row, ...patch } : row)));
   }
@@ -31,7 +31,7 @@ export function CastEditor({
         <div className="flex items-end gap-2" key={row.id}>
           <div className="w-[150px] shrink-0">
             <Selector
-              label="Role"
+              label={t("cast.role")}
               onChange={(role) => {
                 update(index, { role: role as SortieRole });
               }}
@@ -45,18 +45,18 @@ export function CastEditor({
           </div>
           <div className="min-w-0 flex-1">
             <TextInput
-              label="Name"
+              label={t("cast.name")}
               onChange={(name) => {
                 update(index, { name });
               }}
-              placeholder="Name as it should appear on the call sheet"
+              placeholder={t("cast.namePlaceholder")}
               size="sm"
               value={row.name}
             />
           </div>
           <Button
-            aria-label="Remove person"
-            label="Remove"
+            aria-label={t("cast.removePerson")}
+            label={t("cast.remove")}
             onClick={() => {
               onChange(value.filter((_, i) => i !== index));
             }}
@@ -69,7 +69,7 @@ export function CastEditor({
         <div>
           <Button
             icon={<Plus />}
-            label="Add someone"
+            label={t("cast.add")}
             onClick={() => {
               onChange([
                 ...value,

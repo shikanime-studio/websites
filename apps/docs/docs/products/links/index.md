@@ -16,11 +16,17 @@ elsewhere.
 
 Press the face on a page, and it smiles.
 
+## Language
+
+Links is in English, French and Japanese. It starts in the language your browser
+asks for. Change it in the header: the other apps follow. Each language has
+its own address, as `/fr/shikanime`. A motto stays as its author wrote it.
+
 ## Change a page
 
-The links are in the page itself: `src/pages/<name>/index.astro`. For a new
-person, copy one of those folders, and add the page to the list in
-`src/pages/404.astro`.
+The links are in the page itself:
+`src/pages/[...language]/<name>/index.astro`. For a new person, copy one of
+those folders, and add the page to the list in `src/pages/404.astro`.
 
 The site measures how it is used with Mixpanel, including recordings of
 sessions.

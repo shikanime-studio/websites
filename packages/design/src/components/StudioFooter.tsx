@@ -1,6 +1,7 @@
 import type { RenderLink } from "./StudioHeader";
 import { Fragment } from "react";
 import { studioApps, studioSite } from "../apps";
+import { useStudioWords } from "../i18n/words";
 import { StudioBrand } from "./StudioBrand";
 
 export interface StudioFooterLink {
@@ -38,7 +39,7 @@ export function StudioFooter({
           <StudioBrand name={studioSite.name} />
         </a>
 
-        <nav aria-label="Footer" className="studio-footer__links">
+        <nav aria-label={useStudioWords().footer} className="studio-footer__links">
           {links.map((link) => (
             <Fragment key={link.href}>
               {renderLink({

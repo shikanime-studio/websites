@@ -217,9 +217,8 @@ test("a folder that moved is found again, and the edits with it", async ({
   const find = page.getByRole("button", { name: "Find the folder of shoot" });
   await answerFolder(page, "wrong", [third]);
   await find.click();
-  await expect(
-    page.getByLabel("Notifications").getByText("are not in that folder"),
-  ).toBeVisible();
+  // Said a second time for screen readers.
+  await expect(page.getByText("are not in that folder").first()).toBeVisible();
   await answerFolder(page, "moved", [first, second]);
   await find.click();
   await expect(photo(page, first.name)).toBeVisible({ timeout: 20_000 });

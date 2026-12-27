@@ -1,0 +1,55 @@
+const en = {
+  signIn: "Sign in",
+  signOut: "Sign out",
+  account: "Your account",
+  language: "Language",
+  footer: "Footer",
+  changeApp: "change app",
+  studioApps: "Studio apps",
+  "purpose.Shikanime Studio": "The studio",
+  "purpose.Fade": "Photo editing",
+  "purpose.Hikari": "Photoshoots",
+  "purpose.Reiya": "Merch and artists",
+  "purpose.Transfert": "Sending files",
+  "purpose.Accounts": "Your account",
+  "purpose.Docs": "How it works",
+};
+
+export type StudioWord = keyof typeof en;
+
+/** The words of the parts that every app shares: the header and the footer. */
+export const studioWords = {
+  en,
+  fr: {
+    signIn: "Se connecter",
+    signOut: "Se déconnecter",
+    account: "Votre compte",
+    language: "Langue",
+    footer: "Pied de page",
+    changeApp: "changer d'app",
+    studioApps: "Les apps du studio",
+    "purpose.Shikanime Studio": "Le studio",
+    "purpose.Fade": "Retouche photo",
+    "purpose.Hikari": "Séances photo",
+    "purpose.Reiya": "Goodies et artistes",
+    "purpose.Transfert": "Envoi de fichiers",
+    "purpose.Accounts": "Votre compte",
+    "purpose.Docs": "Comment ça marche",
+  },
+  ja: {
+    signIn: "ログイン",
+    signOut: "ログアウト",
+    account: "アカウント",
+    language: "言語",
+    footer: "フッター",
+    changeApp: "アプリを切り替える",
+    studioApps: "スタジオのアプリ",
+    "purpose.Shikanime Studio": "スタジオ",
+    "purpose.Fade": "写真編集",
+    "purpose.Hikari": "撮影",
+    "purpose.Reiya": "グッズとアーティスト",
+    "purpose.Transfert": "ファイル送信",
+    "purpose.Accounts": "アカウント",
+    "purpose.Docs": "使い方と仕組み",
+  },
+} as const satisfies Record<string, Record<StudioWord, string>>;

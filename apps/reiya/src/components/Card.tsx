@@ -14,6 +14,8 @@ import {
   Files,
 } from "lucide-react";
 import { useRef, useState } from "react";
+import { useArtistName } from "../hooks/useArtistName";
+import { useWords } from "../i18n/messages";
 
 const styles = stylex.create({
   pictures: { height: "100%", position: "relative", width: "100%", zIndex: 10 },
@@ -39,6 +41,7 @@ export function CardInfo({
   reviewCount,
   onClick,
 }: CardInfoProps) {
+  const artistName = useArtistName()(artist);
   const handleTitleClick = (e: MouseEvent) => {
     if (onClick) {
       e.preventDefault();
@@ -61,13 +64,13 @@ export function CardInfo({
               src={artist.avatar.src}
               width={artist.avatar.width}
               height={artist.avatar.height}
-              alt={artist.name}
+              alt={artistName}
               layout="constrained"
               className="h-5 w-5 overflow-hidden rounded-full ring-1 ring-border"
             />
           </div>
           <span className="max-w-25 truncate text-sm font-medium text-secondary">
-            {artist.name}
+            {artistName}
           </span>
           {artist.verified && (
             <CircleCheck className="text-accent h-3.5 w-3.5" />
@@ -146,12 +149,13 @@ export function CardNavigation({
   onNextClick,
   onPrevClick,
 }: CardNavigationProps) {
+  const t = useWords();
   return (
     <>
       <div className="absolute top-1/2 right-2 z-20 -translate-y-1/2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
         <IconButton
           variant="secondary"
-          label="Next image"
+          label={t("card.next")}
           icon={<ChevronRight className="h-4 w-4" />}
           onClick={onNextClick}
         />
@@ -159,7 +163,7 @@ export function CardNavigation({
       <div className="absolute top-1/2 left-2 z-20 -translate-y-1/2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
         <IconButton
           variant="secondary"
-          label="Previous image"
+          label={t("card.previous")}
           icon={<ChevronLeft className="h-4 w-4" />}
           onClick={onPrevClick}
         />
@@ -173,12 +177,13 @@ export interface CardStatusProps {
 }
 
 export function CardStatus({ status }: CardStatusProps) {
+  const t = useWords();
   if (status !== "OPEN") return null;
 
   return (
     <div className="studio-label bg-body text-primary absolute top-3 left-3 z-20 flex items-center gap-1.5 px-2 py-1">
       <span className="studio-led" />
-      Open
+      {t("card.open")}
     </div>
   );
 }
@@ -188,11 +193,12 @@ export interface CardBookmarkProps {
 }
 
 export function CardBookmark({ onClick }: CardBookmarkProps) {
+  const t = useWords();
   return (
     <div className="absolute top-3 right-3 z-20">
       <IconButton
         icon={<Bookmark className="h-4 w-4" />}
-        label="Save"
+        label={t("card.save")}
         {...(onClick && { onClick })}
         size="sm"
         variant="secondary"

@@ -1,8 +1,9 @@
 import type { DateInputProps } from "@astryxdesign/core/DateInput";
 import { DateInput } from "@astryxdesign/core/DateInput";
-import { useLocale, useTranslator } from "@astryxdesign/core/i18n";
+import { useLocale } from "@astryxdesign/core/i18n";
 import { NumberInput } from "@astryxdesign/core/NumberInput";
 import { Selector } from "@astryxdesign/core/Selector";
+import { useWords } from "../i18n/messages";
 import { formatDuration } from "../lib/format";
 import { DURATIONS, MAX_WINDOW_DAYS } from "../lib/planner";
 
@@ -20,7 +21,7 @@ export function WindowFields({
   value: WindowValue;
   onChange: (next: WindowValue) => void;
 }) {
-  const t = useTranslator();
+  const t = useWords();
   const lang = useLocale();
   // One that was set elsewhere stays in the list.
   const durations = [...new Set([...DURATIONS, value.durationMinutes])].sort(

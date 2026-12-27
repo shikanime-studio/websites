@@ -1,12 +1,12 @@
 import { Button } from "@astryxdesign/core/Button";
-import { useTranslator } from "@astryxdesign/core/i18n";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useState } from "react";
+import { useWords } from "../i18n/messages";
 import { Panel } from "./Panel";
 
 /** The one link of a sortie, to send around. */
 export function CopyLink({ url }: { url: string }) {
-  const t = useTranslator();
+  const t = useWords();
   const [isCopied, setIsCopied] = useState(false);
   return (
     <Panel label={t("sortie.shareTitle")}>

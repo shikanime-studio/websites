@@ -938,36 +938,6 @@ async function implChangeSortieStatus(request: Request, rawInput: unknown) {
   return row;
 }
 
-async function implGetUserPreferences(request: Request) {
-  const user = await requireUser(request);
-  const db = createD1Database();
-  const rows = await db
-    .select()
-    .from(schema.userPreferences)
-    .where(eq(schema.userPreferences.userId, user.id))
-    .limit(1);
-  return rows[0] ?? null;
-}
-
-const implSetUserPreferencesSchema = z.object({
-  locale: z.enum(["en", "fr", "ja"]),
-});
-
-async function implSetUserPreferences(request: Request, rawInput: unknown) {
-  const data = implSetUserPreferencesSchema.parse(rawInput);
-  const user = await requireUser(request);
-  const db = createD1Database();
-  const now = new Date();
-  await db
-    .insert(schema.userPreferences)
-    .values({ userId: user.id, locale: data.locale, updatedAt: now })
-    .onConflictDoUpdate({
-      target: schema.userPreferences.userId,
-      set: { locale: data.locale, updatedAt: now },
-    });
-  return { locale: data.locale };
-}
-
 async function implListNotifications(request: Request) {
   const user = await requireUser(request);
   const db = createD1Database();
@@ -1085,10 +1055,6 @@ export const handlersLayer = group.toLayer({
     call(() => implJoinByInvite(reqOf(options.headers), payload)),
   changeSortieStatus: (payload, options) =>
     call(() => implChangeSortieStatus(reqOf(options.headers), payload)),
-  getUserPreferences: (_payload, options) =>
-    call(() => implGetUserPreferences(reqOf(options.headers))),
-  setUserPreferences: (payload, options) =>
-    call(() => implSetUserPreferences(reqOf(options.headers), payload)),
   listNotifications: (_payload, options) =>
     call(() => implListNotifications(reqOf(options.headers))),
   markNotificationRead: ({ id }, options) =>

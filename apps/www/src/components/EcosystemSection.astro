@@ -1,24 +1,35 @@
 ---
-import { products } from '../data/products'
+import type { Language } from '@shikanime-studio/design/i18n/languages'
+import { studioWords } from '@shikanime-studio/design/i18n/studioWords'
+import { studioApps } from '@shikanime-studio/design/apps'
+import { messages } from '../i18n/messages'
 import Kicker from './Kicker.astro'
 import Section from './Section.astro'
+
+interface Props {
+  language: Language
+}
+
+const { language } = Astro.props
+const words = messages[language]
+const shared = studioWords[language]
 ---
 
 <Section id="ecosystem">
-  <Kicker>What we make</Kicker>
-  <h2 id="ecosystem-title" class="studio-title">Studio ecosystem</h2>
+  <Kicker>{words['apps.kicker']}</Kicker>
+  <h2 id="ecosystem-title" class="studio-title">{words['apps.title']}</h2>
   <div class="index" data-index>
     <table>
       <thead>
         <tr class="studio-label">
-          <th scope="col">App</th>
-          <th scope="col" class="index__kind">For</th>
-          <th scope="col"><span class="sr-only">Address</span></th>
+          <th scope="col">{words['apps.app']}</th>
+          <th scope="col" class="index__kind">{words['apps.for']}</th>
+          <th scope="col"><span class="sr-only">{words['apps.address']}</span></th>
         </tr>
       </thead>
       <tbody>
         {
-          products.map(({ name, purpose, href }, at) => (
+          studioApps.map(({ name, href }, at) => (
             <tr>
               <td>
                 <button
@@ -31,13 +42,13 @@ import Section from './Section.astro'
                 </button>
                 <span class="index__brief">
                   <span class="index__label">{name}</span>
-                  {purpose}
+                  {shared[`purpose.${name}`]}
                 </span>
               </td>
-              <td class="index__meta index__kind">{purpose}</td>
+              <td class="index__meta index__kind">{shared[`purpose.${name}`]}</td>
               <td class="index__open">
-                <a href={href} aria-label={`Open ${name}`}>
-                  Open <span aria-hidden="true">↗</span>
+                <a href={href} aria-label={`${words['apps.open']} ${name}`}>
+                  {words['apps.open']} <span aria-hidden="true">↗</span>
                 </a>
               </td>
             </tr>
@@ -47,18 +58,18 @@ import Section from './Section.astro'
     </table>
     <div class="index__readouts" aria-live="polite">
       {
-        products.map(({ name, purpose, description, audience, href }, at) => (
+        studioApps.map(({ name, href }, at) => (
           <div class="index__readout" data-readout={name} hidden={at !== 0}>
-            <p class="studio-label">{purpose}</p>
+            <p class="studio-label">{shared[`purpose.${name}`]}</p>
             <h3>{name}</h3>
-            <p class="index__text">{description}</p>
+            <p class="index__text">{words[`${name}.description`]}</p>
             <dl class="studio-readout">
               <div>
-                <dt>Made for</dt>
-                <dd>{audience}</dd>
+                <dt>{words['apps.madeFor']}</dt>
+                <dd>{words[`${name}.audience`]}</dd>
               </div>
               <div>
-                <dt>Address</dt>
+                <dt>{words['apps.address']}</dt>
                 <dd>{new URL(href).hostname}</dd>
               </div>
             </dl>
