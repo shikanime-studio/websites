@@ -11,6 +11,11 @@ const SortieStatusSchema = Schema.Literals([
   "delivered",
 ]);
 
+/** Whether something from outside, like an address, names a kind. */
+export const isKind: (value: unknown) => value is SortieKind = Schema.is(
+  Schema.Literals(["outing", "shoot"]),
+);
+
 const decodeStatus = Schema.decodeUnknownOption(SortieStatusSchema);
 
 export const SORTIE_STATUSES: ReadonlyArray<SortieStatus> = [

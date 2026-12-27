@@ -35,8 +35,8 @@ export function QuickSortie() {
           }}
           value={draft.kind}
         >
-          <SegmentedControlItem label={t("kind.shoot")} value="shoot" />
           <SegmentedControlItem label={t("kind.outing")} value="outing" />
+          <SegmentedControlItem label={t("kind.shoot")} value="shoot" />
         </SegmentedControl>
         <TextInput
           label={t("form.fieldTitle")}

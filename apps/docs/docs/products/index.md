@@ -13,7 +13,7 @@ pages here: how to use it, how to work on it, and how it is built.
 | -------------------------- | -------------------------- | ---------------------------------------------- |
 | [Fade](./fade/)            | fade.shikanime.studio      | edits photos, RAW and JPEG, on your own computer |
 | [Transfert](./transfert/)  | transfert.shikanime.studio | sends files with a link that expires           |
-| [Sorties](./sorties/)      | not live yet               | photoshoots and days out, planned on one link  |
+| [Sorties](./sorties/)      | not live yet               | going out together, planned on one link        |
 | [Hikari](./hikari/)        | hikari.shikanime.studio    | cosplay photoshoots, until Sorties replaces it |
 | [Reiya](./reiya/)          | reiya.shikanime.studio     | merch, artists and conventions                 |
 | [Accounts](./accounts/)    | accounts.shikanime.studio  | one sign-in for every app                      |

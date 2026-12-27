@@ -85,7 +85,7 @@ function PhotographerProfilePage() {
           </p>
         ) : null}
         {profile.acceptRequests ? (
-          <Link className="mt-1" search={{}} to="/new">
+          <Link className="mt-1" search={{ kind: "shoot" }} to="/new">
             <Button label={t("public.request")} size="md" variant="primary" />
           </Link>
         ) : (

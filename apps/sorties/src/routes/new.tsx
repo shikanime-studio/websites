@@ -9,11 +9,12 @@ import {
 } from "@astryxdesign/core/SegmentedControl";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { useAtomValue } from "@effect/atom-react";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { PageShell } from "@shikanime-studio/design";
 import { createFileRoute } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
+import { useEffect } from "react";
 import { CastEditor } from "../components/cast/CastEditor";
 import { CharacterPicker } from "../components/cast/CharacterPicker";
 import { Panel } from "../components/Panel";
@@ -23,21 +24,27 @@ import { LocationField } from "../components/sortie/LocationField";
 import { useNewSortie } from "../hooks/useNewSortie";
 import { useWords } from "../i18n/messages";
 import { flagsAtom } from "../lib/atoms";
+import { sortieDraftAtom } from "../lib/draft";
+import { isKind } from "../lib/sortie/sortie";
 
 const SAMPLE_EMAIL = "photographer@example.com";
 
 export const Route = createFileRoute("/new")({
+  // A link can say what it is for, as "Request a shoot" does.
+  validateSearch: (search: { kind?: unknown }): { kind?: SortieKind } =>
+    isKind(search.kind) ? { kind: search.kind } : {},
   component: NewSortiePage,
 });
 
 function NewSortiePage() {
   const t = useWords();
   const user = useStudioUser();
+  const { kind } = Route.useSearch();
   if (user === null) {
     return (
       <PageShell>
         <EmptyState
-          actions={<SignInButton callbackURL="/new" size="md" />}
+          actions={<SignInButton callbackURL={kind ? `/new?kind=${kind}` : "/new"} size="md" />}
           headingLevel={1}
           title={t("form.signIn")}
         />
@@ -50,6 +57,7 @@ function NewSortiePage() {
 function NewSortieForm() {
   const t = useWords();
   const flags = getOrElse(useAtomValue(flagsAtom), () => null);
+  const setDraft = useAtomSet(sortieDraftAtom);
   const { draft, change, days, faults, statusOf, isSubmitting, submit } =
     useNewSortie();
   const { kind, title, description, knowsDate, guests, photographerEmail } =
@@ -57,6 +65,14 @@ function NewSortieForm() {
   const date = draft.date as ISODateTimeString | null;
   const { location } = draft;
   const isShoot = kind === "shoot";
+  const { kind: asked } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  useEffect(() => {
+    if (!asked) return;
+    setDraft((current) => ({ ...current, kind: asked }));
+    // Said once: what is chosen after that stays, also after a refresh.
+    void navigate({ search: {}, replace: true });
+  }, [asked, navigate, setDraft]);
 
   return (
     <PageShell>
@@ -74,8 +90,8 @@ function NewSortieForm() {
               }}
               value={kind}
             >
-              <SegmentedControlItem label={t("kind.shoot")} value="shoot" />
               <SegmentedControlItem label={t("kind.outing")} value="outing" />
+              <SegmentedControlItem label={t("kind.shoot")} value="shoot" />
             </SegmentedControl>
           </div>
           <TextInput

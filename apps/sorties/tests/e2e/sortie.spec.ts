@@ -119,6 +119,32 @@ test("a place can be added after the link is made, by who runs it", async ({
   );
 });
 
+test("the form is for an outing, until it is a photoshoot", async ({
+  browser,
+}) => {
+  const { page } = await person(browser, "Nami");
+  const outing = page.getByRole("radio", { name: "Outing" });
+  const shoot = page.getByRole("radio", { name: "Photoshoot" });
+  const photographer = page.getByLabel("Photographer's email");
+  await page.goto("/new");
+  await whenAlive(page);
+  await expect(outing).toBeChecked();
+  await expect(photographer).toHaveCount(0);
+  await expect(page.getByLabel("Characters")).toHaveCount(0);
+  await expect(page.getByText("Call sheet")).toHaveCount(0);
+  await shoot.click();
+  await expect(photographer).toBeVisible();
+
+  // Hikari only knew photoshoots, so its form opens on one, and says so once.
+  await outing.click();
+  await page.goto("/commissions/new");
+  await expect(shoot).toBeChecked();
+  await expect(page).toHaveURL("/new");
+  await outing.click();
+  await page.reload();
+  await expect(outing).toBeChecked();
+});
+
 test("friends find a date that suits their calendars", async ({ browser }) => {
   const host = await person(browser, "Aiko");
   const guest = await person(browser, "Ren");
