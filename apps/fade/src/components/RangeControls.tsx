@@ -6,6 +6,7 @@ import { useAtom, useAtomSet } from "@effect/atom-react";
 import { everyColor, hueRgb, rangeWeight } from "@shikanime-studio/images";
 import { Pipette, Plus } from "lucide-react";
 import { useIsPhone } from "../hooks/useIsPhone";
+import { useWords } from "../i18n/messages";
 import { pickModeAtom } from "../lib/edits-atoms";
 import { Slider } from "./Slider";
 
@@ -55,11 +56,12 @@ export function RangeControls({
   range: ColorRange | undefined;
   onChange: (range: ColorRange | null) => void;
 }) {
+  const t = useWords();
   const setMode = useAtomSet(pickModeAtom);
   return (
     <>
       <Switch
-        label="Only a color range"
+        label={t("range.only")}
         value={range !== undefined}
         onChange={(isOn) => {
           onChange(isOn ? everyColor : null);
@@ -72,11 +74,11 @@ export function RangeControls({
 }
 
 function PickHint() {
+  const t = useWords();
   const isPhone = useIsPhone();
   return (
     <Text type="supporting">
-      Click a color in the photo, or drag over several.
-      {!isPhone && " Hold Shift to add to the range."}
+      {t(isPhone ? "range.hintPhone" : "range.hint")}
     </Text>
   );
 }
@@ -90,6 +92,7 @@ function RangeSettings({
   range: ColorRange;
   onChange: (range: ColorRange) => void;
 }) {
+  const t = useWords();
   const [mode, setMode] = useAtom(pickModeAtom);
   const patch = (change: Partial<ColorRange>) =>
     onChange({ ...range, ...change });
@@ -100,36 +103,36 @@ function RangeSettings({
         <ToggleButton
           icon={<Pipette className="h-4 w-4" />}
           isPressed={mode === "replace"}
-          label="Pick"
+          label={t("range.pick")}
           size="sm"
           onPressedChange={(isOn) => setMode(isOn ? "replace" : null)}
         />
         <ToggleButton
           icon={<Plus className="h-4 w-4" />}
           isPressed={mode === "add"}
-          label="Add"
+          label={t("range.add")}
           size="sm"
           onPressedChange={(isOn) => setMode(isOn ? "add" : null)}
         />
       </div>
       {mode && <PickHint />}
-      <RangeStrip label="Hues in the range" stops={hueStops(range)} />
+      <RangeStrip label={t("range.hues")} stops={hueStops(range)} />
       <Slider
         {...unit}
-        label="Range hue"
+        label={t("range.hue")}
         value={range.hue}
         onChange={(hue) => patch({ hue })}
       />
       <Slider
         {...unit}
-        label="Hue width"
+        label={t("range.hueWidth")}
         value={range.hueWidth}
         onChange={(hueWidth) => patch({ hueWidth })}
       />
-      <RangeStrip label="Saturation in the range" stops={saturationStops(range)} />
+      <RangeStrip label={t("range.saturations")} stops={saturationStops(range)} />
       <Slider
         {...unit}
-        label="Lowest saturation"
+        label={t("range.saturationLow")}
         value={saturationLow}
         onChange={(low) =>
           patch({ saturationLow: low, saturationHigh: Math.max(low, saturationHigh) })
@@ -137,16 +140,16 @@ function RangeSettings({
       />
       <Slider
         {...unit}
-        label="Highest saturation"
+        label={t("range.saturationHigh")}
         value={saturationHigh}
         onChange={(high) =>
           patch({ saturationHigh: high, saturationLow: Math.min(high, saturationLow) })
         }
       />
-      <RangeStrip label="Brightness in the range" stops={brightnessStops(range)} />
+      <RangeStrip label={t("range.brightnesses")} stops={brightnessStops(range)} />
       <Slider
         {...unit}
-        label="Lowest brightness"
+        label={t("range.brightnessLow")}
         value={brightnessLow}
         onChange={(low) =>
           patch({ brightnessLow: low, brightnessHigh: Math.max(low, brightnessHigh) })
@@ -154,7 +157,7 @@ function RangeSettings({
       />
       <Slider
         {...unit}
-        label="Highest brightness"
+        label={t("range.brightnessHigh")}
         value={brightnessHigh}
         onChange={(high) =>
           patch({ brightnessHigh: high, brightnessLow: Math.min(high, brightnessLow) })
@@ -162,12 +165,12 @@ function RangeSettings({
       />
       <Slider
         {...unit}
-        label="Range softness"
+        label={t("range.softness")}
         value={range.softness}
         onChange={(softness) => patch({ softness })}
       />
       <Switch
-        label="Invert range"
+        label={t("range.invert")}
         value={range.inverted}
         onChange={(inverted) => patch({ inverted })}
       />

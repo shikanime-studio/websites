@@ -1,6 +1,7 @@
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { ScopeSize } from "@shikanime-studio/images";
 import { useCallback } from "react";
+import { useWords } from "../i18n/messages";
 import { scopesAtom } from "../lib/gallery-atoms";
 import { isVectorscopeCloseAtom, pointedColorAtom } from "../lib/scope-atoms";
 import {
@@ -16,6 +17,7 @@ const Closer = 2.5;
 
 /** The hues of the photo around the middle, further out the stronger. */
 export function Vectorscope() {
+  const t = useWords();
   const vectorscope = useAtomValue(scopesAtom)?.vectorscope;
   const [isClose, setIsClose] = useAtom(isVectorscopeCloseAtom);
   const paint = useCallback(
@@ -29,7 +31,7 @@ export function Vectorscope() {
       <div className="relative aspect-square h-full">
         <div className="absolute inset-0" style={{ scale }}>
           <ScopePicture
-            label="Vectorscope"
+            label={t("scope.vectorscope")}
             paint={paint}
             width={ScopeSize}
             height={ScopeSize}
@@ -40,8 +42,8 @@ export function Vectorscope() {
       <button
         type="button"
         aria-pressed={isClose}
-        aria-label="Closer to gray"
-        title="Closer to gray, where most photos are"
+        aria-label={t("scope.closer")}
+        title={t("scope.closerHint")}
         className="absolute right-1 bottom-1 cursor-pointer border border-white/30 px-1 font-mono text-[10px] text-white/70 aria-pressed:bg-white aria-pressed:text-black"
         onClick={() => setIsClose(!isClose)}
       >
@@ -55,6 +57,7 @@ const Box = 5;
 
 /** The six colors of a test chart, the line of skin tones, and the pointer. */
 function Graticule({ scale }: { scale: number }) {
+  const t = useWords();
   const pointed = useAtomValue(pointedColorAtom);
   const mark = pointed && placeOnVectorscope(pointed.color);
   return (
@@ -71,7 +74,7 @@ function Graticule({ scale }: { scale: number }) {
         d={`M50,50L${SkinTone.x * 100},${SkinTone.y * 100}`}
         className="stroke-white/60"
       >
-        <title>Skin tones</title>
+        <title>{t("scope.skin")}</title>
       </path>
       {Targets.map(({ label, x, y }) => (
         <g key={label}>

@@ -5,6 +5,7 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { Cause, Exit } from "effect";
 import { useState } from "react";
+import { useWords } from "../i18n/messages";
 import { chosenFilesAtom } from "../lib/copied-atoms";
 import { removePhotoAtom } from "../lib/gallery-atoms";
 import { openedProjectAtom, removeFromProjectAtom } from "../lib/project-atoms";
@@ -19,6 +20,7 @@ export function RemovePhoto({ fileItem }: { fileItem: FileItem }) {
 }
 
 function RemoveFromProject({ fileItem }: { fileItem: FileItem }) {
+  const t = useWords();
   const chosen = useAtomValue(chosenFilesAtom);
   const [removing, remove] = useAtom(removeFromProjectAtom, {
     mode: "promiseExit",
@@ -28,19 +30,15 @@ function RemoveFromProject({ fileItem }: { fileItem: FileItem }) {
   return (
     <Remove
       label={
-        isOne
-          ? "Remove from project"
-          : `Remove ${items.length} photos from project`
+        isOne ? t("remove.one") : t("remove.many", { count: items.length })
       }
-      description={
-        isOne
-          ? "Its edits in this project are deleted for good. The photo you chose stays where it is."
-          : "Their edits in this project are deleted for good. The photos you chose stay where they are."
-      }
+      description={t(isOne ? "remove.oneWhy" : "remove.manyWhy")}
       isLoading={removing.waiting}
       onRemove={() => remove(items)}
       title={
-        isOne ? `Remove ${fileItem.name}?` : `Remove ${items.length} photos?`
+        isOne
+          ? t("remove.oneTitle", { name: fileItem.name })
+          : t("remove.manyTitle", { count: items.length })
       }
     />
   );
@@ -48,14 +46,15 @@ function RemoveFromProject({ fileItem }: { fileItem: FileItem }) {
 
 /** A file in a folder of the user is never Fade's to delete. */
 function RemoveCopy({ fileItem }: { fileItem: FileItem }) {
+  const t = useWords();
   const [removing, remove] = useAtom(removePhotoAtom, { mode: "promiseExit" });
   return (
     <Remove
-      label="Remove from this browser"
-      description="This is Fade's copy. The photo you chose it from stays where it is."
+      label={t("remove.copy")}
+      description={t("remove.copyWhy")}
       isLoading={removing.waiting}
       onRemove={() => remove(fileItem)}
-      title={`Remove ${fileItem.name}?`}
+      title={t("remove.oneTitle", { name: fileItem.name })}
     />
   );
 }
@@ -73,6 +72,7 @@ function Remove({
   readonly isLoading: boolean;
   readonly onRemove: () => Promise<Exit.Exit<unknown, unknown>>;
 }) {
+  const t = useWords();
   const [isAsking, setIsAsking] = useState(false);
   const toast = useToast();
   return (
@@ -85,7 +85,7 @@ function Remove({
         width="100%"
       />
       <AlertDialog
-        actionLabel="Remove"
+        actionLabel={t("remove")}
         description={description}
         isActionLoading={isLoading}
         isOpen={isAsking}
@@ -93,7 +93,7 @@ function Remove({
           const exit = await onRemove();
           setIsAsking(false);
           if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause)) {
-            toast({ body: "The photo could not be removed.", type: "error" });
+            toast({ body: t("remove.failed"), type: "error" });
           }
         }}
         onOpenChange={setIsAsking}

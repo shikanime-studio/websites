@@ -1,0 +1,119 @@
+import type { PhotoEdits, Stamp } from "../lib/edits";
+import { languages } from "@shikanime-studio/design/i18n";
+import { everyColor } from "@shikanime-studio/images";
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { stepsIn } from "../lib/edit-graph";
+import {
+  addLayer,
+  addSplit,
+  commit,
+  createEdits,
+  forkFrom,
+  GlobalLayerId,
+  patchLayer,
+  replaceDraft,
+  setParam,
+  shownVersion,
+} from "../lib/edits";
+import { plugins } from "../lib/plugins";
+import { useEditWords } from "./edit-words";
+import { hookIn } from "./testing";
+
+const stamp: Stamp = { id: () => crypto.randomUUID(), now: () => 0 };
+const [en, fr, ja] = languages.map(({ code }) => hookIn(code, useEditWords));
+
+const setting = fc
+  .constantFrom(
+    ...plugins.flatMap((plugin) =>
+      Object.keys(plugin.params).map((param) => ({ plugin, param })),
+    ),
+  )
+  .chain(({ plugin, param }) => {
+    const { min, max } = plugin.params[param]!;
+    return fc.double({ min, max, noNaN: true }).map(
+      (value) => (edits: PhotoEdits) =>
+        setParam(edits, GlobalLayerId, plugin.id, param, value),
+    );
+  });
+const step = fc.constantFrom(
+  (edits: PhotoEdits) => addLayer(edits, "linear", stamp),
+  (edits: PhotoEdits) => addLayer(edits, "radial", stamp),
+  (edits: PhotoEdits) => addLayer(edits, "brush", stamp),
+  (edits: PhotoEdits) => addLayer(edits, "range", stamp),
+  (edits: PhotoEdits) => addSplit(edits, stamp),
+  (edits: PhotoEdits) =>
+    patchLayer(edits, stepsIn(edits.draft).at(-1)!.id, { visible: false }),
+  (edits: PhotoEdits) =>
+    patchLayer(edits, stepsIn(edits.draft).at(-1)!.id, { opacity: 0.5 }),
+  (edits: PhotoEdits) =>
+    patchLayer(edits, stepsIn(edits.draft).at(-1)!.id, { range: everyColor }),
+);
+/** The edits after some that were saved together, over and over. */
+const edited = fc
+  .array(fc.array(fc.oneof(setting, step), { minLength: 1, maxLength: 3 }), {
+    maxLength: 4,
+  })
+  .map((rounds) =>
+    rounds.reduce(
+      (edits, changes) =>
+        commit(
+          changes.reduce((next, change) => change(next), edits),
+          stamp,
+        ),
+      createEdits(stamp),
+    ),
+  );
+
+describe("useEditWords", () => {
+  it("says of each version in English what was saved with it", async () => {
+    await fc.assert(
+      fc.property(edited, (edits) => {
+        for (const version of edits.versions) {
+          expect(en!.version(edits, version)).toBe(version.label);
+        }
+      }),
+    );
+  });
+
+  it("says a version, a step and a fork in the reader's language", () => {
+    const first = createEdits(stamp);
+    const lit = commit(
+      setParam(first, GlobalLayerId, "light", "exposure", 0.5),
+      stamp,
+    );
+    const radial = commit(addLayer(lit, "radial", stamp), stamp);
+    const names = [first, lit, radial].map((edits) => shownVersion(edits));
+    expect(names.map((version) => fr!.version(radial, version))).toEqual([
+      "Original",
+      "Exposition 0,50",
+      "Ajout de Radial 1",
+    ]);
+    expect(names.map((version) => ja!.version(radial, version))).toEqual([
+      "オリジナル",
+      "露光量 0.50",
+      "円形 1を追加",
+    ]);
+    expect(fr!.step("Global")).toBe("Global");
+    expect(ja!.step("Brush 12")).toBe("ブラシ 12");
+    const { forks } = forkFrom(lit, first.versions[0]!.id, stamp);
+    expect(forks.map(({ name }) => fr!.fork(name))).toEqual([
+      "Principale",
+      "Variante 1",
+    ]);
+  });
+
+  it("leaves alone what a person or an assistant wrote", () => {
+    const edits = setParam(
+      createEdits(stamp),
+      ...([GlobalLayerId, "light", "exposure", 1] as const),
+    );
+    const named = replaceDraft(
+      createEdits(stamp),
+      ...([edits.draft, "Brighter sky", stamp] as const),
+    );
+    expect(ja!.version(named, shownVersion(named))).toBe("Brighter sky");
+    expect(ja!.step("Sky")).toBe("Sky");
+    expect(ja!.fork("Main: Sky")).toBe("Main: Sky");
+  });
+});

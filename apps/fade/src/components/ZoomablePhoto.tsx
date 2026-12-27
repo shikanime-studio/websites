@@ -7,6 +7,7 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useEffect, useRef } from "react";
 import { useGallery } from "../hooks/useGallery";
+import { useWords } from "../i18n/messages";
 import {
   brushAtom,
   isPaintingAtom,
@@ -258,6 +259,7 @@ export function ZoomablePhoto({
   bitmap,
   onDoubleClick,
 }: ZoomablePhotoProps) {
+  const t = useWords();
   const stageRef = useStage();
   const zoom = useAtomSet(zoomActionAtom);
   const isClose = useAtomValue(closeUpAtom) !== null;
@@ -295,7 +297,7 @@ export function ZoomablePhoto({
       <div
         ref={stageRef}
         role="group"
-        aria-label={isClose ? "Photo, zoomed in" : "Photo"}
+        aria-label={t(isClose ? "photos.viewClose" : "photos.view")}
         tabIndex={isClose ? 0 : -1}
         className={`relative flex h-full w-full touch-none items-center justify-center ${isClose ? "overflow-hidden" : ""} ${cursor}`}
         {...pointers}

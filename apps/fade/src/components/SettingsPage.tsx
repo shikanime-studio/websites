@@ -10,18 +10,22 @@ import {
   StudioHeader,
   StudioPageHeader,
 } from "@shikanime-studio/design";
+import { StudioLanguagePicker } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { ArrowLeft, Monitor, Moon, Sun } from "lucide-react";
 import { useIsWide } from "../hooks/useIsPhone";
 import { useTheme } from "../hooks/useTheme";
+import { useWords } from "../i18n/messages";
 import { AccountMenu } from "./AccountMenu";
 import { AssistantSettings } from "./AssistantSettings";
 import { DriveSettings } from "./DriveSettings";
-import { placeLinks } from "./place-links";
+import { usePlaceLinks } from "./place-links";
 
 /** What holds for all photos. The open ones stay open behind this page. */
 export function SettingsPage({ back }: { back: string }) {
+  const t = useWords();
   const isWide = useIsWide();
+  const links = usePlaceLinks();
   return (
     <StudioFrame
       header={
@@ -31,28 +35,29 @@ export function SettingsPage({ back }: { back: string }) {
               href={back}
               icon={<ArrowLeft className="h-4 w-4" />}
               isIconOnly={!isWide}
-              label="Back to photos"
+              label={t("fade.back")}
               size="sm"
               variant="secondary"
             />
           }
           brand={{ name: "Fade", href: back }}
-          links={placeLinks()}
+          language={<StudioLanguagePicker />}
+          links={links}
           renderLink={(props) => <RouterLink {...props} />}
           user={<AccountMenu />}
         />
       }
     >
       <PageShell>
-        <StudioPageHeader title="Settings" />
+        <StudioPageHeader title={t("fade.settings")} />
         <div className="flex max-w-2xl flex-col gap-8">
-          <Group title="Appearance">
+          <Group title={t("settings.appearance")}>
             <ThemeSetting />
           </Group>
-          <Group title="Drive">
+          <Group title={t("drive")}>
             <DriveSettings />
           </Group>
-          <Group title="Assistant">
+          <Group title={t("assistant")}>
             <AssistantSettings />
           </Group>
         </div>
@@ -71,35 +76,36 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function ThemeSetting() {
+  const t = useWords();
   const { theme, setTheme } = useTheme();
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <span className="font-medium">Theme</span>
+        <span className="font-medium">{t("settings.theme")}</span>
         <p className="text-secondary mt-0.5 text-xs opacity-80">
-          Light, dark, or the same as your device
+          {t("settings.themeHint")}
         </p>
       </div>
 
       <SegmentedControl
-        label="Theme"
+        label={t("settings.theme")}
         onChange={(value) =>
           setTheme(value === "light" || value === "dark" ? value : undefined)}
         value={theme ?? "system"}
       >
         <SegmentedControlItem
           icon={<Monitor className="h-4 w-4" />}
-          label="System"
+          label={t("settings.system")}
           value="system"
         />
         <SegmentedControlItem
           icon={<Sun className="h-4 w-4" />}
-          label="Light"
+          label={t("settings.light")}
           value="light"
         />
         <SegmentedControlItem
           icon={<Moon className="h-4 w-4" />}
-          label="Dark"
+          label={t("settings.dark")}
           value="dark"
         />
       </SegmentedControl>

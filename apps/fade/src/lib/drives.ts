@@ -20,19 +20,16 @@ interface DriveInfo {
   readonly name: string;
   /** Where its owner sees the files. */
   readonly page: string;
-  readonly signedOut: string;
 }
 
 export const Drives: Readonly<Record<DriveKind, DriveInfo>> = {
   studio: {
     name: "Transfert",
     page: `${TRANSFERT_SITE}/drive`,
-    signedOut: "You are signed out of Transfert, or have no drive.",
   },
   google: {
     name: "Google Drive",
     page: "https://drive.google.com",
-    signedOut: "Google Drive needs you to connect again.",
   },
 };
 

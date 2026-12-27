@@ -7,10 +7,12 @@ import { useGallery } from "../hooks/useGallery";
 import { useIsPhone } from "../hooks/useIsPhone";
 import { useModal } from "../hooks/useModal";
 import { useWorkspace } from "../hooks/useWorkspace";
+import { useWords } from "../i18n/messages";
 import { ExportSection } from "./ExportSection";
 
 /** The export over the photo. A phone has it under the photo, as a workspace. */
 export function ExportDialog() {
+  const t = useWords();
   const { modal } = useModal();
   const { workspace } = useWorkspace();
   const { selectedFile } = useGallery();
@@ -32,7 +34,7 @@ export function ExportDialog() {
 
   return (
     <Dialog
-      aria-label="Export"
+      aria-label={t("export")}
       isOpen={isOpen}
       width={400}
       onOpenChange={(open) => (open ? null : close())}
@@ -41,13 +43,13 @@ export function ExportDialog() {
         <Layout
           header={
             <DialogHeader
-              title="Export"
+              title={t("export")}
               onOpenChange={(open) => (open ? null : close())}
             />
           }
           content={
             <LayoutContent>
-              <div role="group" aria-label="Export tools">
+              <div role="group" aria-label={t("workspace.tools", { workspace: t("workspace.export") })}>
                 <Suspense fallback={<Spinner size="md" shade="subtle" />}>
                   <ExportSection />
                 </Suspense>

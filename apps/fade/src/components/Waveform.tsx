@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { ScopeSize } from "@shikanime-studio/images";
 import { useCallback } from "react";
+import { useWords } from "../i18n/messages";
 import { scopesAtom } from "../lib/gallery-atoms";
 import { pointedColorAtom } from "../lib/scope-atoms";
 import { paradePixels, waveformPixels } from "../lib/scopes";
@@ -15,6 +16,7 @@ interface WaveformProps {
 
 /** The levels of the photo from left to right, from black at the bottom. */
 export function Waveform({ isParade = false }: WaveformProps) {
+  const t = useWords();
   const waveform = useAtomValue(scopesAtom)?.waveform;
   const paint = useCallback(
     () => (isParade ? paradePixels : waveformPixels)(waveform!),
@@ -24,7 +26,7 @@ export function Waveform({ isParade = false }: WaveformProps) {
   return (
     <>
       <ScopePicture
-        label={isParade ? "RGB parade" : "Waveform"}
+        label={t(isParade ? "scope.parade.plot" : "scope.waveform")}
         paint={paint}
         width={isParade ? ScopeSize * 3 : ScopeSize}
         height={ScopeSize}

@@ -1,4 +1,3 @@
-import type { AssistantRun } from "../lib/assistant-runs";
 import type { Version } from "../lib/edits";
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
@@ -6,8 +5,11 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import * as stylex from "@stylexjs/stylex";
 import { GitFork, Undo2 } from "lucide-react";
+import { useEditWords } from "../i18n/edit-words";
+import { useWords } from "../i18n/messages";
 import { latestRun } from "../lib/assistant-runs";
 import { currentFork, history, shownVersion } from "../lib/edits";
 import { activeEditsAtom, editActionAtom } from "../lib/edits-atoms";
@@ -17,26 +19,24 @@ const styles = stylex.create({
   version: { justifyContent: "flex-start", minWidth: 0 },
 });
 
-const time = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "short",
-  timeStyle: "short",
-});
-
-const labelOf = ({ author, label }: Version) =>
-  author ? `${author.name}: ${label}` : label;
-
-/** What the user did since goes too, so it has to say so. */
-const undoLabel = ({ author, later }: AssistantRun) =>
-  later === 0
-    ? `Undo ${author.name}'s edits`
-    : `Undo ${author.name}'s edits and ${later} after them`;
-
 /** Every saved version of the current fork, newest first, and which one shows. */
 export function VersionList() {
+  const t = useWords();
+  const words = useEditWords();
+  const time = new Intl.DateTimeFormat(formattingTag[useLanguage()], {
+    dateStyle: "short",
+    timeStyle: "short",
+  });
   const active = useAtomValue(activeEditsAtom);
   const dispatch = useAtomSet(editActionAtom);
   if (!active) return null;
   const { edits } = active;
+  const labelOf = (version: Version) => {
+    const label = words.version(edits, version);
+    return version.author
+      ? t("version.by", { name: version.author.name, version: label })
+      : label;
+  };
   const run = latestRun(edits);
   const shown = shownVersion(edits);
 
@@ -44,11 +44,11 @@ export function VersionList() {
       <div className="flex flex-col gap-4">
         {edits.forks.length > 1 && (
           <Selector
-            label="Fork"
+            label={t("version.fork")}
             size="sm"
             options={edits.forks.map(({ id, name }) => ({
               value: id,
-              label: name,
+              label: words.fork(name),
             }))}
             value={currentFork(edits).id}
             onChange={(fork) => {
@@ -59,7 +59,10 @@ export function VersionList() {
         {run && (
           <Button
             icon={<Undo2 className="h-4 w-4" />}
-            label={undoLabel(run)}
+            label={t(run.later === 0 ? "version.undo" : "version.undoLater", {
+              name: run.author.name,
+              count: run.later,
+            })}
             size="sm"
             variant="secondary"
             onClick={() =>
@@ -68,7 +71,7 @@ export function VersionList() {
           />
         )}
         <ol
-          aria-label="Versions"
+          aria-label={t("panel.versions")}
           className="m-0 flex list-none flex-col gap-1 p-0"
         >
           {history(edits).map((version) => (
@@ -93,7 +96,7 @@ export function VersionList() {
               </div>
               <IconButton
                 icon={<GitFork className="h-4 w-4" />}
-                label={`Fork from ${labelOf(version)}`}
+                label={t("version.forkFrom", { version: labelOf(version) })}
                 size="sm"
                 variant="ghost"
                 onClick={() => dispatch({ _tag: "fork", version: version.id })}
@@ -103,7 +106,7 @@ export function VersionList() {
         </ol>
         {edits.shown !== undefined && (
           <Text type="supporting">
-            Your next edit starts a fork here. The newer versions stay.
+            {t("version.old")}
           </Text>
         )}
       </div>

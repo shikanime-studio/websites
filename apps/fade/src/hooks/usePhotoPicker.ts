@@ -2,6 +2,7 @@ import type { DriveFolder, Place } from "../lib/place";
 import type { Picked } from "../lib/project-atoms";
 import { useToast } from "@astryxdesign/core/Toast";
 import { Effect } from "effect";
+import { useWords } from "../i18n/messages";
 import { pickDirectory, pickFiles } from "../lib/fs";
 import { folderPlace, keepStorage, openDrivePlace } from "../lib/place";
 import { copiesOf, wantedFiles, wholePlace } from "../lib/project-atoms";
@@ -18,6 +19,7 @@ const pickedPlace = (place: Place) =>
 
 /** Asks for photos, and hands on what was picked. Says so when it can't. */
 export function usePhotoPicker(onPick: (picked: Picked) => void) {
+  const t = useWords();
   const toast = useToast();
   /** Without it, photos can only be copied. */
   const canOpenFolders =
@@ -30,7 +32,7 @@ export function usePhotoPicker(onPick: (picked: Picked) => void) {
   const hand = (picked: Picked) =>
     picked.count > 0
       ? Effect.sync(() => onPick(picked))
-      : fail(`There are no photos in “${picked.name}”.`);
+      : fail(t("add.empty", { name: picked.name }));
 
   const pickFolder = () =>
     pickDirectory.pipe(
@@ -41,7 +43,7 @@ export function usePhotoPicker(onPick: (picked: Picked) => void) {
         PickerMissing: () => Effect.void,
       }),
       Effect.catch(() =>
-        fail("Failed to open that directory. Try a different one."),
+        fail(t("add.folderFailed")),
       ),
       Effect.runPromise,
     );
@@ -54,7 +56,7 @@ export function usePhotoPicker(onPick: (picked: Picked) => void) {
       yield* Effect.forkDetach(keepStorage);
       yield* hand({
         id: crypto.randomUUID(),
-        name: "Photos in this browser",
+        name: t("photos.here"),
         count: countPhotos(files),
         additions: copiesOf(files),
       });
@@ -64,7 +66,7 @@ export function usePhotoPicker(onPick: (picked: Picked) => void) {
     openDrivePlace(folder).pipe(
       Effect.flatMap(pickedPlace),
       Effect.flatMap(hand),
-      Effect.catch(() => fail("The drive did not answer. Try again.")),
+      Effect.catch(() => fail(t("drive.noAnswer"))),
       Effect.runPromise,
     );
 

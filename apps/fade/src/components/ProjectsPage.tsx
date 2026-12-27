@@ -16,6 +16,11 @@ import {
   StudioHeader,
   StudioPageHeader,
 } from "@shikanime-studio/design";
+import {
+  formattingTag,
+  StudioLanguagePicker,
+  useLanguage,
+} from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Cause, Exit } from "effect";
@@ -23,6 +28,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ArrowLeft, Plus, Settings } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useIsWide } from "../hooks/useIsPhone";
+import { useWords } from "../i18n/messages";
 import {
   coverAtom,
   deleteProjectAtom,
@@ -36,12 +42,12 @@ import { openPlaceAtom, waitingFolderAtom } from "../lib/ui-atoms";
 import { AccountMenu } from "./AccountMenu";
 import { toolIcon } from "./icons";
 import { NewProject } from "./NewProject";
-import { photosText } from "./photos-text";
 
 const ProjectIcon = toolIcon("project");
 
 /** Where Fade begins: the projects, and making one. */
 export function ProjectsPage() {
+  const t = useWords();
   const isWide = useIsWide();
   const navigate = useNavigate();
   const { new: isCreating = false } = useSearch({ from: "/projects" });
@@ -69,7 +75,7 @@ export function ProjectsPage() {
                   href="/"
                   icon={<ArrowLeft className="h-4 w-4" />}
                   isIconOnly={!isWide}
-                  label="Back to photos"
+                  label={t("fade.back")}
                   size="sm"
                   variant="secondary"
                 />
@@ -78,13 +84,14 @@ export function ProjectsPage() {
                 href="/settings"
                 icon={<Settings className="h-4.5 w-4.5" />}
                 isIconOnly
-                label="Settings"
+                label={t("fade.settings")}
                 size="sm"
                 variant="ghost"
               />
             </div>
           }
           brand={{ name: "Fade", href: "/projects" }}
+          language={<StudioLanguagePicker />}
           renderLink={(props) => <RouterLink {...props} />}
           user={<AccountMenu />}
         />
@@ -92,11 +99,11 @@ export function ProjectsPage() {
     >
       <PageShell>
         <StudioPageHeader
-          title="Projects"
+          title={t("fade.projects")}
           actions={
             <Button
               icon={<Plus className="h-4 w-4" />}
-              label="New project"
+              label={t("project.new")}
               onClick={create}
               variant="primary"
             />
@@ -110,12 +117,13 @@ export function ProjectsPage() {
 }
 
 function ProjectList() {
+  const t = useWords();
   const result = useAtomValue(projectsAtom);
   if (AsyncResult.isFailure(result)) {
     return (
       <Banner
         status="error"
-        title="Fade can't read projects in this browser."
+        title={t("project.listFailed")}
       />
     );
   }
@@ -125,15 +133,15 @@ function ProjectList() {
   if (result.value.length === 0) {
     return (
       <EmptyState
-        title="No projects yet"
-        description="A project keeps the photos of a shoot together, with their edits. Your photos stay on this device, unless you sync them."
+        title={t("project.none")}
+        description={t("project.noneWhy")}
         icon={<ProjectIcon className="h-16 w-16 opacity-30" />}
       />
     );
   }
   return (
     <ul
-      aria-label="Projects"
+      aria-label={t("fade.projects")}
       className="m-0 grid list-none grid-cols-1 gap-x-6 gap-y-10 p-0 sm:grid-cols-2 lg:grid-cols-3"
     >
       {result.value.map((project) => (
@@ -145,21 +153,23 @@ function ProjectList() {
   );
 }
 
-const dateText = (time: number): string =>
-  new Date(time).toLocaleDateString("en", { dateStyle: "medium" });
-
 function ProjectCard({ project }: { project: Project }) {
+  const t = useWords();
   const { id, name, photos, editedAt } = project;
   const [opening, open] = useAtom(openProjectAtom, { mode: "promiseExit" });
   const [asks, setAsks] = useState<"rename" | "delete" | null>(null);
   const navigate = useNavigate();
   const toast = useToast();
+  const date = new Date(editedAt).toLocaleDateString(
+    formattingTag[useLanguage()],
+    { dateStyle: "medium" },
+  );
 
   const enter = async () => {
     const exit = await open(id);
     if (Exit.isSuccess(exit)) void navigate({ to: "/" });
     else if (!Cause.hasInterruptsOnly(exit.cause)) {
-      toast({ body: `“${name}” could not be opened.`, type: "error" });
+      toast({ body: t("project.openFailed", { name }), type: "error" });
     }
   };
 
@@ -167,7 +177,7 @@ function ProjectCard({ project }: { project: Project }) {
     <article aria-label={name}>
       <button
         type="button"
-        aria-label={`Open ${name}`}
+        aria-label={t("project.open", { name })}
         className="group block w-full cursor-pointer border-0 bg-transparent p-0"
         disabled={opening.waiting}
         onClick={() => void enter()}
@@ -178,15 +188,15 @@ function ProjectCard({ project }: { project: Project }) {
         <div className="min-w-0">
           <h2 className="m-0 truncate text-base font-medium">{name}</h2>
           <p className="text-secondary m-0 mt-0.5 text-sm">
-            {`${photosText(countPhotos(photos))}, edited ${dateText(editedAt)}`}
+            {t("project.summary", { count: countPhotos(photos), date })}
           </p>
         </div>
         <MoreMenu
-          label={`More for ${name}`}
+          label={t("project.more", { name })}
           size="sm"
           items={[
-            { label: "Rename", onClick: () => setAsks("rename") },
-            { label: "Delete", onClick: () => setAsks("delete") },
+            { label: t("project.rename"), onClick: () => setAsks("rename") },
+            { label: t("project.delete"), onClick: () => setAsks("delete") },
           ]}
         />
       </div>
@@ -244,9 +254,10 @@ interface AskProps {
 }
 
 function Rename({ isOpen, onClose, project }: AskProps) {
+  const t = useWords();
   return (
     <Dialog
-      aria-label="Rename project"
+      aria-label={t("project.renameTitle")}
       isOpen={isOpen}
       onOpenChange={(open) => (open ? null : onClose())}
       purpose="form"
@@ -260,6 +271,7 @@ function RenameForm({
   onClose,
   project: { id, name: before },
 }: Omit<AskProps, "isOpen">) {
+  const t = useWords();
   const [name, setName] = useState(before);
   const [renaming, rename] = useAtom(renameProjectAtom, {
     mode: "promiseExit",
@@ -271,7 +283,7 @@ function RenameForm({
         event.preventDefault();
         const exit = await rename({ id, name });
         if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause)) {
-          toast({ body: "The project could not be renamed.", type: "error" });
+          toast({ body: t("project.renameFailed"), type: "error" });
         }
         onClose();
       }}
@@ -279,14 +291,14 @@ function RenameForm({
       <Layout
         header={
           <DialogHeader
-            title="Rename project"
+            title={t("project.renameTitle")}
             onOpenChange={(open) => (open ? null : onClose())}
           />
         }
         content={
           <LayoutContent>
             <TextInput
-              label="Name"
+              label={t("project.name")}
               onChange={setName}
               value={name}
               width="100%"
@@ -298,7 +310,7 @@ function RenameForm({
             <Button
               isDisabled={name.trim() === ""}
               isLoading={renaming.waiting}
-              label="Rename"
+              label={t("project.rename")}
               type="submit"
               variant="primary"
             />
@@ -310,23 +322,24 @@ function RenameForm({
 }
 
 function Delete({ isOpen, onClose, project }: AskProps) {
+  const t = useWords();
   const [deleting, run] = useAtom(deleteProjectAtom, { mode: "promiseExit" });
   const toast = useToast();
   return (
     <AlertDialog
-      actionLabel="Delete"
-      description="Its edits are deleted for good. The photos you chose stay where they are."
+      actionLabel={t("project.delete")}
+      description={t("project.deleteWhy")}
       isActionLoading={deleting.waiting}
       isOpen={isOpen}
       onAction={async () => {
         const exit = await run(project.id);
         if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause)) {
-          toast({ body: "The project could not be deleted.", type: "error" });
+          toast({ body: t("project.deleteFailed"), type: "error" });
         }
         onClose();
       }}
       onOpenChange={(open) => (open ? null : onClose())}
-      title={`Delete “${project.name}”?`}
+      title={t("project.deleteTitle", { name: project.name })}
     />
   );
 }

@@ -7,8 +7,9 @@ import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useGallery } from "../hooks/useGallery";
 import { useModal } from "../hooks/useModal";
+import { useWords } from "../i18n/messages";
 import { cropAtom, cropRatioAtom } from "../lib/crop-atoms";
-import { reasonOf } from "../lib/draw-reason";
+import { whyPlain } from "../lib/draw-reason";
 import { editActionAtom, isCroppingAtom } from "../lib/edits-atoms";
 import { drawingAtom, thumbnailAtom } from "../lib/photo-atoms";
 import { CropFrame } from "./CropFrame";
@@ -17,13 +18,14 @@ import { ZoomablePhoto } from "./ZoomablePhoto";
 
 /** A photo of any format, drawn with its edits. */
 export function PhotoViewer({ fileItem }: { fileItem: FileItem }) {
+  const t = useWords();
   const drawing = useAtomValue(drawingAtom(fileItem));
   return AsyncResult.match(drawing, {
     onInitial: () => (
-      <Spinner size="lg" shade="onMedia" aria-label="Loading image" />
+      <Spinner size="lg" shade="onMedia" aria-label={t("photos.loading")} />
     ),
     onFailure: ({ cause }) => (
-      <PlainPhoto fileItem={fileItem} reason={reasonOf(Cause.squash(cause))} />
+      <PlainPhoto fileItem={fileItem} why={t(...whyPlain(Cause.squash(cause)))} />
     ),
     onSuccess: ({ value }) => (
       <EditedPhoto fileItem={fileItem} bitmap={value.bitmap} />
@@ -93,11 +95,11 @@ const PlainLongEdge = 2048;
 interface PlainPhotoProps {
   fileItem: FileItem;
   /** Why there are no edits to see. */
-  reason: string;
+  why: string;
 }
 
 /** Without a GPU, or on one that fails, the photo can still be looked at. */
-function PlainPhoto({ fileItem, reason }: PlainPhotoProps) {
+function PlainPhoto({ fileItem, why }: PlainPhotoProps) {
   const url = useAtomSuspense(thumbnailAtom(fileItem, PlainLongEdge)).value;
   if (!url) return <NoPreview type={fileItem.mimeType} />;
 
@@ -109,7 +111,7 @@ function PlainPhoto({ fileItem, reason }: PlainPhotoProps) {
         className="min-h-0 max-w-full object-contain"
       />
       <figcaption>
-        <Text type="label">Edits are not shown: {reason}</Text>
+        <Text type="label">{why}</Text>
       </figcaption>
     </figure>
   );

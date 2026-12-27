@@ -1,12 +1,11 @@
+import type { Blanks } from "@shikanime-studio/design/i18n";
+import type { MessageKey } from "../i18n/messages";
 import { NoGpu, OutOfGpuMemory } from "@shikanime-studio/images";
 
-/** Why a photo could not be drawn, to be read after "Edits are not shown:". */
-export function reasonOf(error: unknown): string {
-  if (error instanceof NoGpu) return "this browser has no WebGPU.";
-  if (error instanceof OutOfGpuMemory)
-    return "the photo needs more graphics memory than there is.";
+/** The words for why a photo shows without its edits. */
+export function whyPlain(error: unknown): readonly [MessageKey, Blanks?] {
+  if (error instanceof NoGpu) return ["noEdits.gpu"];
+  if (error instanceof OutOfGpuMemory) return ["noEdits.memory"];
   const said = error instanceof Error ? error.message.trim() : "";
-  return said
-    ? `the photo could not be drawn (${said}).`
-    : "the photo could not be drawn.";
+  return said ? ["noEdits.said", { said }] : ["noEdits.draw"];
 }

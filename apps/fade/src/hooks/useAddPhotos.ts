@@ -2,10 +2,12 @@ import type { Picked } from "../lib/project-atoms";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom } from "@effect/atom-react";
 import { Cause, Exit, Option } from "effect";
+import { useWords } from "../i18n/messages";
 import { addToProjectAtom } from "../lib/project-atoms";
 
 /** Adds what is picked to the open project, and says so when it can't. */
 export function useAddPhotos() {
+  const t = useWords();
   const [adding, run] = useAtom(addToProjectAtom, { mode: "promiseExit" });
   const toast = useToast();
   const add = async (picked: Picked) => {
@@ -14,9 +16,7 @@ export function useAddPhotos() {
     const tag = Option.getOrUndefined(Cause.findErrorOption(exit.cause))?._tag;
     toast({
       body:
-        tag === "Full"
-          ? "This browser has no more room for copies of photos. Remove some first."
-          : "The photos could not be added. Try again.",
+        t(tag === "Full" ? "add.full" : "add.failed"),
       type: "error",
     });
   };

@@ -1,3 +1,4 @@
+import type { MessageKey } from "../i18n/messages";
 import type { Place } from "../lib/place";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Link } from "@astryxdesign/core/Link";
@@ -5,6 +6,7 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { useWords } from "../i18n/messages";
 import {
   connectedDriveAtom,
   driveFolderAtom,
@@ -22,13 +24,14 @@ import { toolIcon } from "./icons";
 /** Many notices say the same thing: something is wrong with the drive. */
 const MaxNotices = 3;
 
-const labelOf = ({ kept, isOwn }: Place): string => {
-  if (isProject(kept)) return "Sync this project";
-  return isOwn ? "Sync these photos" : "Sync this folder";
+const labelOf = ({ kept, isOwn }: Place): MessageKey => {
+  if (isProject(kept)) return "drive.syncProject";
+  return isOwn ? "drive.syncPhotos" : "drive.syncFolder";
 };
 
 /** Syncs the open photos with the drive, for who connected one. */
 export function DriveSection() {
+  const t = useWords();
   const connected = useAtomValue(connectedDriveAtom);
   const place = useAtomValue(openPlaceAtom);
   const folder = useAtomValue(driveFolderAtom);
@@ -39,20 +42,20 @@ export function DriveSection() {
   const isOn = folder !== null;
   const kind = folder?.kind ?? connected;
   const isThere = isInDrive(place.kept);
-  const notices = isOn ? syncNotices(state, kind) : [];
+  const notices = isOn ? syncNotices(state, kind, t) : [];
   return (
     <CollapsibleSection
-      title="Drive"
+      title={t("drive")}
       id="sidebarSectionCollapsedDrive"
       icon={toolIcon("drive")}
     >
       <div className="flex flex-col gap-3">
         {isThere ? (
-          <Text>This folder is in your drive. Your edits are saved there.</Text>
+          <Text>{t("drive.isThere")}</Text>
         ) : (
           <Switch
-            label={labelOf(place)}
-            description={`Uploads its photos and edits to ${Drives[kind].name}.`}
+            label={t(labelOf(place))}
+            description={t("drive.syncHint", { drive: Drives[kind].name })}
             isLoading={setting.waiting}
             onChange={(value) => setSync(value)}
             value={isOn}
@@ -61,15 +64,15 @@ export function DriveSection() {
         {isOn && (
           <>
             <Text role="status" type="supporting">
-              {syncStatus(state)}
+              {syncStatus(state, t)}
             </Text>
             <Link href={Drives[kind].page} isExternalLink>
-              Open the drive
+              {t("drive.open")}
             </Link>
           </>
         )}
         {AsyncResult.isFailure(setting) && !setting.waiting && (
-          <Banner status="error" title="The drive did not answer. Try again." />
+          <Banner status="error" title={t("drive.noAnswer")} />
         )}
         {isOn && kind === "google" && isSignedOut(state) && <ConnectGoogle />}
         {notices.slice(0, MaxNotices).map((notice) => (
@@ -77,7 +80,7 @@ export function DriveSection() {
         ))}
         {notices.length > MaxNotices && (
           <Text type="supporting">
-            {`And ${notices.length - MaxNotices} more like this`}
+            {t("drive.moreNotices", { count: notices.length - MaxNotices })}
           </Text>
         )}
       </div>

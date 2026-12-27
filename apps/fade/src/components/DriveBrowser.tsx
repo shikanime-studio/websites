@@ -13,6 +13,7 @@ import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ChevronRight, FolderClosed } from "lucide-react";
 import { useState } from "react";
+import { useWords } from "../i18n/messages";
 import { connectedDriveAtom, driveFolderListAtom } from "../lib/drive-atoms";
 import { Drives } from "../lib/drives";
 import { ConnectGoogle } from "./ConnectGoogle";
@@ -25,9 +26,10 @@ interface DriveBrowserProps {
 
 /** Looks for a folder of the drive. */
 export function DriveBrowser({ isOpen, onClose, onPick }: DriveBrowserProps) {
+  const t = useWords();
   return (
     <Dialog
-      aria-label="Choose from drive"
+      aria-label={t("add.drive")}
       isOpen={isOpen}
       onOpenChange={(open) => (open ? null : onClose())}
     >
@@ -36,14 +38,12 @@ export function DriveBrowser({ isOpen, onClose, onPick }: DriveBrowserProps) {
   );
 }
 
-const filesText = (count: number) =>
-  count === 0 ? "No files" : `${count} ${count === 1 ? "file" : "files"}`;
-
 /** As it is on each visit to Google Drive, so it is no error. */
 const isDenied = (cause: Cause.Cause<{ readonly _tag: string }>) =>
   (Cause.squash(cause) as { readonly _tag?: string })._tag === "Denied";
 
 function Folders({ onClose, onPick }: Omit<DriveBrowserProps, "isOpen">) {
+  const t = useWords();
   const kind = useAtomValue(connectedDriveAtom) ?? "studio";
   const [path, setPath] = useState<readonly DriveFolder[]>([
     { drive: Root, kind, name: Drives[kind].name },
@@ -62,7 +62,7 @@ function Folders({ onClose, onPick }: Omit<DriveBrowserProps, "isOpen">) {
     <Layout
       header={
         <DialogHeader
-          title="Choose from drive"
+          title={t("add.drive")}
           onOpenChange={(open) => (open ? null : onClose())}
         />
       }
@@ -82,16 +82,16 @@ function Folders({ onClose, onPick }: Omit<DriveBrowserProps, "isOpen">) {
             </Breadcrumbs>
             {isLocked ? (
               <>
-                <Text>{Drives[kind].signedOut}</Text>
-                <ConnectGoogle label="Connect to Google Drive" />
+                <Text>{t(`drive.signedOut.${kind}`)}</Text>
+                <ConnectGoogle label={t("drive.connectGoogle")} />
               </>
             ) : AsyncResult.isFailure(listing) && !listing.waiting ? (
               <Banner
                 status="error"
-                title={`The drive did not answer. You may be signed out of ${Drives[kind].name}.`}
+                title={t("drive.notListed", { drive: Drives[kind].name })}
                 endContent={
                   <Button
-                    label="Try again"
+                    label={t("fade.tryAgain")}
                     onClick={again}
                     size="sm"
                     variant="secondary"
@@ -115,7 +115,9 @@ function Folders({ onClose, onPick }: Omit<DriveBrowserProps, "isOpen">) {
                     ))}
                   </List>
                 )}
-                <Text type="supporting">{filesText(found.count)}</Text>
+                <Text type="supporting">
+                  {t("drive.files", { count: found.count })}
+                </Text>
               </>
             ) : (
               <Spinner size="md" shade="subtle" />
@@ -127,7 +129,7 @@ function Folders({ onClose, onPick }: Omit<DriveBrowserProps, "isOpen">) {
         <LayoutFooter>
           <Button
             variant="primary"
-            label="Choose this folder"
+            label={t("drive.chooseThis")}
             isDisabled={!found || found.count === 0}
             isLoading={isPicking}
             onClick={async () => {

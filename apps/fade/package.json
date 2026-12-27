@@ -45,6 +45,7 @@
     "@playwright/test": "catalog:test",
     "@shikanime-studio/config": "workspace:*",
     "@tanstack/devtools-vite": "catalog:build",
+    "@testing-library/react": "catalog:test",
     "@types/node": "catalog:types",
     "@types/react": "catalog:types",
     "@types/react-dom": "catalog:types",

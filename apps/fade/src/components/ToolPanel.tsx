@@ -10,10 +10,11 @@ import { Suspense, useRef } from "react";
 import { useEditGroups } from "../hooks/useEditGroups";
 import { useGallery } from "../hooks/useGallery";
 import { useSought } from "../hooks/useSought";
+import { useWords } from "../i18n/messages";
 import { isDriveConnectedAtom } from "../lib/drive-atoms";
 import { hasLayerAtom, isLoadingEditsAtom } from "../lib/edits-atoms";
 import { soughtGroup } from "../lib/sought-atoms";
-import { EditGroups, PlaceLabels, WorkspaceLabels } from "../lib/workspaces";
+import { EditGroups } from "../lib/workspaces";
 import { WorkspaceIcons } from "./icons";
 import { stepTool, toolsInGroup, toolsOf } from "./workspace-tools";
 
@@ -33,17 +34,18 @@ export function ToolPanel({ place }: { place: Place }) {
 }
 
 function PlaceTools({ place }: { place: Place }) {
+  const t = useWords();
   const { selectedFile } = useGallery();
   const isLoading = useAtomValue(isLoadingEditsAtom);
   const hasLayer = useAtomValue(hasLayerAtom);
   const hasDrive = useAtomValue(isDriveConnectedAtom);
-  if (!selectedFile) return <EmptyState title="No image selected" isCompact />;
+  if (!selectedFile) return <EmptyState title={t("photos.noneSelected")} isCompact />;
 
   const atHand = { hasLayer, hasDrive, isPhone: false };
   return (
     <div
       role="group"
-      aria-label={`${PlaceLabels[place]} tools`}
+      aria-label={t("workspace.tools", { workspace: t(`place.${place}`) })}
       aria-busy={isLoading}
     >
       {place === "library" ? (
@@ -82,6 +84,7 @@ function ToolGroup({
   fileItem: FileItem;
   atHand: AtHand;
 }) {
+  const t = useWords();
   const { isOpen, setOpen } = useEditGroups();
   const ref = useRef<HTMLDivElement>(null);
   useSought(ref, soughtGroup(group));
@@ -93,7 +96,7 @@ function ToolGroup({
     <div
       ref={ref}
       role="group"
-      aria-label={WorkspaceLabels[group]}
+      aria-label={t(`workspace.${group}`)}
       className="border-border-strong border-t px-4"
     >
       <Collapsible
@@ -102,7 +105,7 @@ function ToolGroup({
         trigger={
           <div className="flex items-center gap-2 py-1.5">
             <Icon aria-hidden className="h-4.5 w-4.5" />
-            <span className="studio-label font-bold">{WorkspaceLabels[group]}</span>
+            <span className="studio-label font-bold">{t(`workspace.${group}`)}</span>
           </div>
         }
       >

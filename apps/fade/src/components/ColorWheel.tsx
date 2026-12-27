@@ -2,6 +2,8 @@ import type { PointerEvent } from "react";
 import { chromaAt, hueRgb, hueTowards } from "@shikanime-studio/images";
 import { useRef } from "react";
 
+import { useWords } from "../i18n/messages";
+
 interface ColorWheelProps {
   label: string;
   /** In turns, from 0 to 1. */
@@ -49,6 +51,7 @@ export function ColorWheel({
   onLevel,
   onTake,
 }: ColorWheelProps) {
+  const t = useWords();
   const { x, y } = directionOf(hue);
 
   const pull = (event: PointerEvent<HTMLDivElement>) => {
@@ -65,7 +68,7 @@ export function ColorWheel({
     <div className="flex min-w-0 flex-col items-center gap-2">
       <div
         role="img"
-        aria-label={`${label} wheel`}
+        aria-label={t("wheel", { name: label })}
         className="relative aspect-square w-full max-w-36 cursor-crosshair touch-none rounded-full"
         style={{ background: Hues }}
         onPointerDown={(event) => {

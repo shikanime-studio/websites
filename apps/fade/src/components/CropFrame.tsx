@@ -2,6 +2,7 @@ import type { CropParams, Size } from "@shikanime-studio/images";
 import type { PointerEvent, SVGProps } from "react";
 import type { Handle } from "../lib/crop";
 import { Fragment, useRef } from "react";
+import { useWords } from "../i18n/messages";
 import { Handles, pullHandle } from "../lib/crop";
 
 interface CropFrameProps {
@@ -70,6 +71,7 @@ function Pull({
 
 /** What stays of the photo, to pull at. The sliders beside it do the same. */
 export function CropFrame(props: CropFrameProps) {
+  const t = useWords();
   const { size, crop } = props;
   const { width, height } = size;
   const [left, top] = [crop.left * width, crop.top * height];
@@ -88,7 +90,7 @@ export function CropFrame(props: CropFrameProps) {
     <svg
       viewBox={`0 0 ${width} ${height}`}
       role="img"
-      aria-label="Crop frame"
+      aria-label={t("crop.frame")}
       className="absolute inset-0 h-full w-full touch-none overflow-visible"
       fill="none"
       stroke="white"

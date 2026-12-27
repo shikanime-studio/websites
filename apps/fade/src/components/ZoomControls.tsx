@@ -4,11 +4,13 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Minus, Plus } from "lucide-react";
 import { useIsPhone } from "../hooks/useIsPhone";
 import { useKeymap } from "../hooks/useKeymap";
+import { useWords } from "../i18n/messages";
 import { workspaceAtom } from "../lib/workspace-atoms";
 import { closeUpAtom, shownScaleAtom, zoomActionAtom } from "../lib/zoom-atoms";
 
 /** How large the photo is shown, and buttons to change that. */
 export function ZoomControls() {
+  const t = useWords();
   const zoom = useAtomSet(zoomActionAtom);
   const scale = useAtomValue(shownScaleAtom);
   const isClose = useAtomValue(closeUpAtom) !== null;
@@ -26,13 +28,13 @@ export function ZoomControls() {
   return (
     <div
       role="group"
-      aria-label="Zoom"
+      aria-label={t("zoom")}
       className="bg-surface border-border absolute border bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 p-1"
     >
       {!isPhone && (
         <IconButton
           icon={<Minus className="h-4 w-4" />}
-          label="Zoom out"
+          label={t("zoom.out")}
           size="sm"
           variant="ghost"
           isDisabled={!isClose}
@@ -42,21 +44,21 @@ export function ZoomControls() {
       <span
         className="w-12 text-center font-mono text-xs tabular-nums"
         role="status"
-        aria-label="Zoom level"
+        aria-label={t("zoom.level")}
       >
         {Math.round(scale * 100)}%
       </span>
       {!isPhone && (
         <IconButton
           icon={<Plus className="h-4 w-4" />}
-          label="Zoom in"
+          label={t("zoom.in")}
           size="sm"
           variant="ghost"
           onClick={closer}
         />
       )}
       <Button
-        label={isClose ? "Fit" : "Full size"}
+        label={t(isClose ? "zoom.fit" : "zoom.full")}
         size="sm"
         variant="ghost"
         onClick={toggle}
