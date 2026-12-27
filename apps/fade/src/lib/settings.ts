@@ -1,6 +1,5 @@
 import { Option, Schema } from "effect";
 import { make, writable } from "effect/reactivity/Atom";
-import { Panels } from "./workspace/panels";
 
 /** What fade remembers between sessions. */
 export const ThemeSchema = Schema.Literals(["dark", "light"]);
@@ -29,21 +28,13 @@ export const DEFAULT_KEYMAP: Readonly<Record<Command, string>> = {
 };
 
 const Flag = Schema.optional(Schema.Boolean);
-const Stack = Schema.Array(Schema.Literals(Panels));
+const Stack = Schema.Array(Schema.String);
 
 export const SettingsSchema = Schema.Struct({
   theme: Schema.optional(ThemeSchema),
-  /** Which panels are shown. One that was never switched fits the window. */
-  panels: Schema.optional(
-    Schema.Struct({
-      versions: Flag,
-      steps: Flag,
-      scopes: Flag,
-      photos: Flag,
-      tools: Flag,
-    }),
-  ),
-  /** Which panels are where. Those it does not name are where they start. */
+  /** Which panels are shown, by id. One never switched fits the window. */
+  panels: Schema.optional(Schema.Record(Schema.String, Schema.Boolean)),
+  /** Ids of panels, by where they are. Others are where they start. */
   arrangement: Schema.optional(
     Schema.Struct({ left: Stack, right: Stack, bottom: Stack }),
   ),

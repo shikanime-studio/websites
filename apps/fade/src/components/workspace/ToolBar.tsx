@@ -73,7 +73,10 @@ function ToolBarActions({
   const { place } = useWorkspace();
   const { selectedFile } = useGallery();
   const isWide = useIsWide();
-  const { shown } = usePanels();
+  const { panels, isShown } = usePanels();
+  const hasVersions = panels.some(
+    (panel) => panel.id === "versions" && isShown(panel),
+  );
   const openSearch = useAtomSet(isSearchingAtom);
 
   return (
@@ -90,7 +93,7 @@ function ToolBarActions({
       )}
       {!isWide && <OpenProject isIconOnly />}
       <AssistantButton href={settings} />
-      {(isPhone || place === "library" || !shown.versions) && (
+      {(isPhone || place === "library" || !hasVersions) && (
         <IconButton
           icon={<History className="h-4.5 w-4.5" />}
           label={t("panel.versions")}

@@ -123,6 +123,21 @@ The workspace is in the address, so a refresh and the back button keep to it. A
 wide window reads the same addresses: `?workspace=effects` is Edit, with that
 group open unless it was folded by hand.
 
+## Panels are an open list
+
+The parts around the photo are plugins as well. Each says in one place what it
+is called, which docks it can be in and where it starts, how tall it is, and
+what it shows. Fade draws the frame, the title and the edges, and never asks for
+a panel by its name to lay it out. The ones that Fade has are in
+`own-panels.tsx`.
+
+`arrange` in `panels.ts` turns those and what is stored into where each panel
+is:
+
+- Every panel is in one dock, once, and only where it can be.
+- One that is new goes where it says that it starts, and moves no other.
+- One that is stored but not there keeps its spot, to be back in it later.
+
 ## From a slider to the screen
 
 ```mermaid

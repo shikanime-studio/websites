@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import type { PointerEvent, ReactNode } from "react";
-import type { Panel } from "../../lib/workspace/panels";
+import type { Panel } from "../../lib/workspace/panel-atoms";
 import { useAtom } from "@effect/atom-react";
 import { useRef } from "react";
 import { useKeydown } from "../../hooks/useKeydown";
@@ -26,8 +26,7 @@ function targetOf(panel: Panel, event: PointerEvent<HTMLElement>) {
   );
   const boxes = Array.from(frames, (frame) => {
     const { top, height } = frame.getBoundingClientRect();
-    const { panel: other } = frame.dataset;
-    return { panel: other as Panel, top, height };
+    return { id: frame.getAttribute("data-panel")!, top, height };
   });
   return { dock, before: panelBelow(y, boxes) };
 }
@@ -50,8 +49,10 @@ export function PanelFrame({
 }: PanelFrameProps) {
   const { move } = usePanels();
   const [held, hold] = useAtom(heldPanelAtom);
-  const isHeld = held?.panel === panel;
-  const startRef = useRef<{ readonly x: number; readonly y: number } | null>(null);
+  const isHeld = held?.panel.id === panel.id;
+  const startRef = useRef<{ readonly x: number; readonly y: number } | null>(
+    null,
+  );
 
   useKeydown(({ key }) => {
     if (!isHeld || key !== "Escape") return;
@@ -82,13 +83,13 @@ export function PanelFrame({
   return (
     <section
       aria-label={title}
-      data-panel={panel}
+      data-panel={panel.id}
       className={`bg-surface relative flex min-h-0 flex-col ${
         height === undefined ? "flex-1" : "shrink-0"
       } ${isHeld ? "opacity-50" : ""}`}
       style={{ height }}
     >
-      {!isHeld && held?.to?.before === panel && (
+      {!isHeld && held?.to?.before === panel.id && (
         <div className="bg-accent-bg absolute inset-x-0 top-0 z-10 h-0.5" />
       )}
       <header
