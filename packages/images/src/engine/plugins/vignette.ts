@@ -12,6 +12,7 @@ const awayFromMiddle = (inFrame: d.v2f): number => {
 export const vignette = defineColorPlugin({
   id: "vignette",
   label: "Vignette",
+  icon: "focus",
   params: {
     amount: { label: "Vignette", default: 0, min: -1, max: 1, step: 0.01 },
     size: { label: "Vignette size", default: 0.7, min: 0, max: 1, step: 0.01 },

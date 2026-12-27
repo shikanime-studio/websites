@@ -3,7 +3,6 @@ import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
 import { Effect } from "effect";
-import { Images } from "lucide-react";
 import { useState } from "react";
 import { useAddPhotos } from "../hooks/useAddPhotos";
 import { chosenFilesAtom } from "../lib/copied-atoms";
@@ -16,6 +15,7 @@ import {
 import { openPlaceAtom } from "../lib/ui-atoms";
 import { AddPhotos } from "./AddPhotos";
 import { CollapsibleSection } from "./CollapsibleSection";
+import { toolIcon } from "./icons";
 import { NewProject } from "./NewProject";
 import { SourceList } from "./SourceList";
 
@@ -27,7 +27,7 @@ export function ProjectSection() {
     <CollapsibleSection
       title="Project"
       id="sidebarSectionCollapsedProject"
-      icon={Images}
+      icon={toolIcon("project")}
     >
       <div className="flex flex-col gap-4">
         {project ? (

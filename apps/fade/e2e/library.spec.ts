@@ -213,12 +213,17 @@ test("keys that were changed do what they were changed to", async ({
       JSON.stringify({ navigateNext: "j", navigatePrevious: "k" }),
     ),
   );
-  await openFolder(page, [camera, fixture("_DSC0455.JPG")]);
-  await expect(page.getByText("1 / 2")).toBeVisible();
+  const next = fixture("_DSC0455.JPG");
+  await openFolder(page, [camera, next]);
+  const isOpen = (name: string) =>
+    expect(
+      page.getByRole("button", { name: `Select ${name}` }),
+    ).toHaveAttribute("aria-current", "true");
+  await isOpen(camera.name);
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByText("1 / 2")).toBeVisible();
+  await isOpen(camera.name);
   await page.keyboard.press("j");
-  await expect(page.getByText("2 / 2")).toBeVisible();
+  await isOpen(next.name);
   await page.keyboard.press("k");
-  await expect(page.getByText("1 / 2")).toBeVisible();
+  await isOpen(camera.name);
 });

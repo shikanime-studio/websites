@@ -264,3 +264,14 @@ test("a folder from before projects opens, and becomes one with its edits", asyn
   );
   await expect(versions(page)).toHaveCount(2);
 });
+
+test("a small phone leads back to the projects", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("link", { name: "Sign in" })).toBeInViewport({
+    ratio: 1,
+  });
+  await header.getByRole("link", { name: "Projects, shoot is open" }).click();
+  await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
+});

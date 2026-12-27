@@ -20,7 +20,7 @@ import { RouterLink } from "@shikanime-studio/design/router";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Cause, Exit } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { ArrowLeft, Images, Plus, Settings } from "lucide-react";
+import { ArrowLeft, Plus, Settings } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useIsWide } from "../hooks/useIsPhone";
 import {
@@ -34,8 +34,11 @@ import {
 import { countPhotos } from "../lib/projects";
 import { openPlaceAtom, waitingFolderAtom } from "../lib/ui-atoms";
 import { AccountMenu } from "./AccountMenu";
+import { toolIcon } from "./icons";
 import { NewProject } from "./NewProject";
 import { photosText } from "./photos-text";
+
+const ProjectIcon = toolIcon("project");
 
 /** Where Fade begins: the projects, and making one. */
 export function ProjectsPage() {
@@ -86,7 +89,6 @@ export function ProjectsPage() {
           user={<AccountMenu />}
         />
       }
-      footer={null}
     >
       <PageShell>
         <StudioPageHeader
@@ -125,7 +127,7 @@ function ProjectList() {
       <EmptyState
         title="No projects yet"
         description="A project keeps the photos of a shoot together, with their edits. Your photos stay on this device, unless you sync them."
-        icon={<Images className="h-16 w-16 opacity-30" />}
+        icon={<ProjectIcon className="h-16 w-16 opacity-30" />}
       />
     );
   }
@@ -216,7 +218,7 @@ function Cover({ id }: { id: string }) {
         />
       ) : (
         <span className="text-secondary flex flex-1 items-center justify-center">
-          <Images className="h-10 w-10 opacity-30" />
+          <ProjectIcon className="h-10 w-10 opacity-30" />
         </span>
       )}
       {others.length > 0 && (

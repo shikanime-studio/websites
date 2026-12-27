@@ -82,7 +82,7 @@ test("a folder is synced with Google Drive, and opens from there", async ({
   await expect(page.getByText("Google Drive is connected")).toBeVisible();
   await leaveSettings(page);
   await enter(page, "Library");
-  await page.getByRole("switch", { name: "Sync this folder" }).click();
+  await page.getByRole("switch", { name: "Sync this project" }).click();
   await expect(page.getByText("Everything is synced")).toBeVisible({
     timeout: 20_000,
   });

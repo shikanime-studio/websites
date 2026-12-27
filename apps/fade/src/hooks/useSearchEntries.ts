@@ -1,9 +1,17 @@
+import type { LucideIcon } from "lucide-react";
 import type { SearchEntry } from "../lib/search";
 import type { Sought } from "../lib/sought-atoms";
 import type { Workspace } from "../lib/workspaces";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { crop } from "@shikanime-studio/images";
 import { useNavigate, useSearch } from "@tanstack/react-router";
+import { ClipboardPaste, Image, Plus, Settings, Split } from "lucide-react";
+import {
+  LayerIcons,
+  PanelIcons,
+  toolIcon,
+  WorkspaceIcons,
+} from "../components/icons";
 import { allToolsOf } from "../components/workspace-tools";
 import { canPasteAtom, copiedEditsAtom, pasteAtom } from "../lib/copied-atoms";
 import { stepsIn } from "../lib/edit-graph";
@@ -43,6 +51,7 @@ function useToolEntries(): readonly SearchEntry[] {
   const workspaces = Workspaces.map((id) => ({
     id: `workspace:${id}`,
     ...{ group: "Workspaces", label: WorkspaceLabels[id] },
+    icon: WorkspaceIcons[id],
     run: () => open(id),
   }));
   if (files.length === 0) return workspaces;
@@ -60,6 +69,7 @@ function useToolEntries(): readonly SearchEntry[] {
     allToolsOf(workspace).map(({ id, label }) => ({
       id: `tool:${workspace}.${id}`,
       ...{ group: "Tools", label, detail: WorkspaceLabels[workspace] },
+      icon: toolIcon(id),
       run: () => goTo(workspace, { tool: id }),
     })),
   );
@@ -70,6 +80,7 @@ function useToolEntries(): readonly SearchEntry[] {
       .map(([param, { label, group, min, max }]) => ({
         id: `slider:${plugin.id}.${param}`,
         ...{ group: "Sliders", label, range: { min, max } },
+        icon: toolIcon(plugin.id),
         detail: group ? `${plugin.label}, ${group}` : plugin.label,
         isSearchedOnly: true,
         run: (value?: number) => {
@@ -103,25 +114,28 @@ function useEditEntries(): readonly SearchEntry[] {
 
   const does = (
     label: string,
+    icon: LucideIcon,
     run: () => void,
     isOffered = true,
   ): readonly SearchEntry[] =>
-    isOffered ? [{ id: `do:${label}`, group: "Edit", label, run }] : [];
+    isOffered ? [{ id: `do:${label}`, group: "Edit", label, icon, run }] : [];
   const { id: shown } = shownVersion(active.edits);
   return [
-    ...actions.flatMap(({ label, run, isDisabled }) =>
-      does(label, run, !isDisabled),
+    ...actions.flatMap(({ label, icon, run, isDisabled }) =>
+      does(label, icon, run, !isDisabled),
     ),
-    ...does("Copy edits", copy),
-    ...does("Paste edits", paste, canPaste),
-    ...stepsIn(graph).map(({ id, name }) => ({
-      id: `step:${id}`,
-      ...{ group: "Steps", label: name, isSearchedOnly: true },
-      run: () => dispatch({ _tag: "select", id }),
+    ...does("Copy edits", toolIcon("copy"), copy),
+    ...does("Paste edits", ClipboardPaste, paste, canPaste),
+    ...stepsIn(graph).map((step) => ({
+      id: `step:${step.id}`,
+      ...{ group: "Steps", label: step.name, isSearchedOnly: true },
+      icon: "branches" in step ? Split : LayerIcons[step.mask.kind],
+      run: () => dispatch({ _tag: "select", id: step.id }),
     })),
     ...history(active.edits).map(({ id, label, author }) => ({
       id: `version:${id}`,
       ...{ group: "Versions", label, isSearchedOnly: true },
+      icon: PanelIcons.versions,
       detail: id === shown ? "Shown now" : author?.name,
       run: () => dispatch({ _tag: "showVersion", version: id }),
     })),
@@ -134,18 +148,19 @@ function usePanelEntries(): readonly SearchEntry[] {
   if (useIsPhone()) return [];
   return Panels.flatMap((panel) => {
     const name = PanelLabels[panel];
+    const icon = PanelIcons[panel];
     const verb = shown[panel] ? "Hide" : "Show";
     return [
       {
         id: `panel:${panel}`,
-        ...{ group: "Panels", label: `${verb} ${name}` },
+        ...{ group: "Panels", label: `${verb} ${name}`, icon },
         run: () => show([panel], !shown[panel]),
       },
       ...Docks.filter(
         (dock) => canBeIn(panel, dock) && dock !== dockOf(arrangement, panel),
       ).map((dock) => ({
         id: `panel:${panel}.${dock}`,
-        ...{ group: "Panels", isSearchedOnly: true },
+        ...{ group: "Panels", icon, isSearchedOnly: true },
         label: `Move ${name} to the ${dock}`,
         run: () => {
           move(panel, dock);
@@ -168,18 +183,22 @@ export function useSearchEntries(): readonly SearchEntry[] {
     ...files.map(({ name }, index) => ({
       id: `photo:${name}`,
       ...{ group: "Photos", label: name, isSearchedOnly: true },
+      icon: Image,
       run: () => selectFile(index),
     })),
     {
       ...{ id: "projects", group: "Fade", label: "Projects" },
+      icon: toolIcon("project"),
       run: () => void navigate({ to: "/projects" }),
     },
     {
       ...{ id: "new-project", group: "Fade", label: "New project" },
+      icon: Plus,
       run: () => void navigate({ to: "/projects", search: { new: true } }),
     },
     {
       ...{ id: "settings", group: "Fade", label: "Settings" },
+      icon: Settings,
       run: () => void navigate({ to: "/settings", search: { workspace } }),
     },
   ];

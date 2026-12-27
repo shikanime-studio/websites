@@ -17,6 +17,7 @@ const cast = (turns: number, strength: number): d.v3f => {
 export const colorTone = defineColorPlugin({
   id: "colorTone",
   label: "Color tone",
+  icon: "eclipse",
   params: {
     shadowsHue: { label: "Shadows hue", ...hue },
     shadowsAmount: { label: "Shadows amount", ...amount },

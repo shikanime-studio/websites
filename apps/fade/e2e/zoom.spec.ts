@@ -159,7 +159,7 @@ test("the keyboard zooms and moves, and does not change photo", async ({
   await expect
     .poll(async () => (await middle(page))[0] - start[0])
     .toBeGreaterThan(step - 2);
-  await expect(page.getByText("1 / 1")).toBeVisible();
+  await expect(photo(page, name)).toBeVisible();
 
   await page.keyboard.press("+");
   await expect(level(page)).toHaveText("200%");

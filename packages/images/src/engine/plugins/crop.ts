@@ -80,6 +80,7 @@ export function frameCrop(photo: Size, values: CropParams): Framing {
 export const crop = defineFramePlugin({
   id: "crop",
   label: "Crop",
+  icon: "crop",
   params,
   frame: frameCrop,
 });

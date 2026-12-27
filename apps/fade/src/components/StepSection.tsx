@@ -6,7 +6,7 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { BlendModes } from "@shikanime-studio/images";
-import { GitBranchPlus, Workflow } from "lucide-react";
+import { GitBranchPlus } from "lucide-react";
 import { useIsPhone } from "../hooks/useIsPhone";
 import { brushAtom } from "../lib/brush-atoms";
 import {
@@ -17,6 +17,7 @@ import {
 } from "../lib/edits-atoms";
 import { BlendLabels } from "./blend-labels";
 import { CollapsibleSection } from "./CollapsibleSection";
+import { toolIcon } from "./icons";
 import { Slider } from "./Slider";
 
 /** How the step chosen in the graph goes into the photo, whatever it changes. */
@@ -29,7 +30,7 @@ export function StepSection() {
     <CollapsibleSection
       title={`Step: ${"steps" in node ? "Empty branch" : node.name}`}
       id="sidebarSectionCollapsedStep"
-      icon={Workflow}
+      icon={toolIcon("step")}
     >
       <div className="flex flex-col gap-4">
         {"steps" in node ? (

@@ -8,24 +8,20 @@ test("the photo editor boots", async ({ page }) => {
   await expect(page).toHaveTitle(/Fade/);
 });
 
-test("the editor has the header and the footer of every app", async ({
+test("the editor has the header of every app, and leaves the rest to the photo", async ({
   page,
 }) => {
   test.setTimeout(90_000);
-  // A lower window leaves the room to the photo.
-  await page.setViewportSize({ width: 1440, height: 1000 });
   await openFolder(page, [fixture("_DSC0385.JPG")]);
   const header = page.getByRole("banner");
-  await expect(header.getByRole("button", { name: "Apps" })).toBeVisible();
+  await expect(
+    header.getByRole("button", { name: "Fade: change app" }),
+  ).toBeVisible();
   await expect(header.getByRole("link", { name: "Sign in" })).toHaveAttribute(
     "href",
     "/api/studio/login",
   );
-  await expect(
-    page
-      .getByRole("navigation", { name: "Footer" })
-      .getByRole("link", { name: "Transfert" }),
-  ).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("contentinfo")).toHaveCount(0);
 });
 
 test("the header fits the smallest phone", async ({ page }) => {

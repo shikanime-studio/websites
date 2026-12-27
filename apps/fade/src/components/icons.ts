@@ -1,0 +1,115 @@
+import type { Mask } from "@shikanime-studio/images";
+import type { LucideIcon } from "lucide-react";
+import type { Panel } from "../lib/panels";
+import type { Workspace } from "../lib/workspaces";
+import {
+  Aperture,
+  ArrowDownWideNarrow,
+  Bandage,
+  Blend,
+  Bookmark,
+  Brush,
+  Camera,
+  ChartColumn,
+  Circle,
+  ClipboardCopy,
+  Cloud,
+  Crop,
+  Droplet,
+  Eclipse,
+  FileDown,
+  Files,
+  Focus,
+  Folders,
+  Frame,
+  GalleryHorizontal,
+  Gem,
+  Grip,
+  History,
+  Images,
+  Info,
+  Palette,
+  Share,
+  SlidersHorizontal,
+  Sparkles,
+  Spline,
+  Square,
+  Sun,
+  SwatchBook,
+  Triangle,
+  Waves,
+  Workflow,
+  Wrench,
+} from "lucide-react";
+import { findPlugin } from "../lib/plugins";
+
+/** One icon for each thing, the same wherever that thing is shown. */
+
+export const WorkspaceIcons: Readonly<Record<Workspace, LucideIcon>> = {
+  library: Images,
+  frame: Frame,
+  color: Palette,
+  effects: Sparkles,
+  export: Share,
+};
+
+/** The tools that are not a rendering module. */
+const ToolIcons = {
+  info: Info,
+  camera: Camera,
+  copy: ClipboardCopy,
+  drive: Cloud,
+  files: Files,
+  project: Folders,
+  heal: Bandage,
+  step: Workflow,
+  presets: Bookmark,
+  export: FileDown,
+} as const satisfies Readonly<Record<string, LucideIcon>>;
+
+/** What a rendering module can name as its icon, as Lucide names them. */
+const ModuleIcons: ReadonlyMap<string, LucideIcon> = new Map([
+  ["aperture", Aperture],
+  ["arrow-down-wide-narrow", ArrowDownWideNarrow],
+  ["crop", Crop],
+  ["droplet", Droplet],
+  ["eclipse", Eclipse],
+  ["focus", Focus],
+  ["grip", Grip],
+  ["gem", Gem],
+  ["spline", Spline],
+  ["sun", Sun],
+  ["swatch-book", SwatchBook],
+  ["triangle", Triangle],
+  ["waves", Waves],
+]);
+
+/** For a module that names none, or one that is not in the list. */
+export const SomeModuleIcon = SlidersHorizontal;
+
+/** The icon of a tool, by its id. That of a module is the id of its plugin. */
+export function toolIcon(id: string): LucideIcon {
+  const icon = findPlugin(id)?.icon;
+  if (icon !== undefined) return ModuleIcons.get(icon) ?? SomeModuleIcon;
+  return Object.hasOwn(ToolIcons, id)
+    ? ToolIcons[id as keyof typeof ToolIcons]
+    : SomeModuleIcon;
+}
+
+export const ownToolIds = Object.keys(ToolIcons);
+
+/** An overlay, by the part of the photo that it changes. */
+export const LayerIcons: Readonly<Record<Mask["kind"], LucideIcon>> = {
+  all: Square,
+  linear: Blend,
+  radial: Circle,
+  brush: Brush,
+};
+
+export const PanelIcons: Readonly<Record<Panel, LucideIcon>> = {
+  versions: History,
+  steps: Workflow,
+  scopes: ChartColumn,
+  photos: GalleryHorizontal,
+  tools: Wrench,
+};

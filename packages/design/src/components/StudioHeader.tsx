@@ -1,11 +1,16 @@
 import type { ReactNode } from "react";
 import { Fragment } from "react";
 import { StudioApps } from "./StudioApps";
-import { StudioBrand } from "./StudioBrand";
+import { StudioMark } from "./StudioMark";
 
 export interface StudioHeaderLink {
   href: string;
   label: string;
+  /**
+   * Before the label, and hidden from screen readers. Where the bar is too
+   * narrow for the words, it is all that shows.
+   */
+  icon?: ReactNode;
   active?: boolean;
 }
 
@@ -13,6 +18,7 @@ export interface StudioHeaderLink {
 export interface RenderLinkProps {
   href: string;
   className?: string;
+  title?: string;
   children: ReactNode;
   "aria-label"?: string;
   "aria-current"?: "page";
@@ -48,9 +54,9 @@ export interface StudioHeaderProps {
 }
 
 /**
- * The bar on top of every app, in one order: the logo, the menu (the other
- * apps, then this one's pages), what the app itself needs, the language, and
- * the user in the corner.
+ * The bar on top of every app, in one order: the logo, which leads to the
+ * app's first page, the app's name, which opens the list of apps, the app's
+ * pages, what the app itself needs, the language, and the user in the corner.
  */
 export function StudioHeader({
   brand,
@@ -65,13 +71,15 @@ export function StudioHeader({
   return (
     <header className="studio-header">
       <div className="studio-shell studio-header__bar">
-        {renderLink({
-          href: brand.href,
-          className: "studio-brand",
-          children: <StudioBrand live name={brand.name} />,
-        })}
-
-        <StudioApps current={brand.name} />
+        <div className="studio-brand">
+          {renderLink({
+            href: brand.href,
+            className: "studio-brand__home",
+            children: <StudioMark size={24} />,
+            "aria-label": brand.name,
+          })}
+          <StudioApps current={brand.name} />
+        </div>
 
         {links.length > 0 ? (
           <nav aria-label={brand.name} className="studio-header__links">
@@ -80,7 +88,15 @@ export function StudioHeader({
                 {renderLink({
                   href: link.href,
                   className: "studio-nav-link",
-                  children: link.label,
+                  children: (
+                    <>
+                      {link.icon}
+                      <span className="studio-nav-link__label">
+                        {link.label}
+                      </span>
+                    </>
+                  ),
+                  ...(link.icon ? { title: link.label } : {}),
                   ...(link.active ? { "aria-current": "page" as const } : {}),
                 })}
               </Fragment>

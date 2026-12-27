@@ -5,7 +5,6 @@ import {
   useAtomSuspense,
   useAtomValue,
 } from "@effect/atom-react";
-import { StudioFooter } from "@shikanime-studio/design";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, useEffect } from "react";
 import { Filmstrip } from "../components/Filmstrip";
@@ -18,7 +17,7 @@ import { ToolSheet } from "../components/ToolSheet";
 import { WorkspaceTabs } from "../components/WorkspaceTabs";
 import { useCopyKeys } from "../hooks/useCopyKeys";
 import { useGallery } from "../hooks/useGallery";
-import { useHasRoom, useIsPhone } from "../hooks/useIsPhone";
+import { useIsPhone } from "../hooks/useIsPhone";
 import { useKeymap } from "../hooks/useKeymap";
 import { useWorkspace } from "../hooks/useWorkspace";
 import { editorSearch } from "../lib/address";
@@ -35,7 +34,6 @@ function GalleryContainer() {
   const gallery = useGallery();
   useCopyKeys();
   const isPhone = useIsPhone();
-  const hasRoom = useHasRoom(gallery.files.length > 0);
   const { workspace } = useWorkspace();
   const enter = useAtomSet(workspaceAtom);
   useEffect(() => enter(workspace), [enter, workspace]);
@@ -63,7 +61,6 @@ function GalleryContainer() {
     <div className="bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <ToolBar />
       {isPhone ? <PhoneLayout /> : <WideLayout />}
-      {hasRoom && <StudioFooter current="Fade" />}
       <WorkspaceTabs />
       <SearchPalette />
     </div>

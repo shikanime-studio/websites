@@ -6,7 +6,6 @@ import {
 } from "@astryxdesign/core";
 import {
   PageShell,
-  StudioFooter,
   StudioFrame,
   StudioHeader,
   StudioPageHeader,
@@ -15,10 +14,10 @@ import { RouterLink } from "@shikanime-studio/design/router";
 import { ArrowLeft, Monitor, Moon, Sun } from "lucide-react";
 import { useIsWide } from "../hooks/useIsPhone";
 import { useTheme } from "../hooks/useTheme";
-import { WorkspaceLabels, Workspaces } from "../lib/workspaces";
 import { AccountMenu } from "./AccountMenu";
 import { AssistantSettings } from "./AssistantSettings";
 import { DriveSettings } from "./DriveSettings";
+import { workspaceLinks } from "./workspace-links";
 
 /** What holds for all photos. The open ones stay open behind this page. */
 export function SettingsPage({ back }: { back: string }) {
@@ -38,15 +37,11 @@ export function SettingsPage({ back }: { back: string }) {
             />
           }
           brand={{ name: "Fade", href: back }}
-          links={Workspaces.map((id) => ({
-            href: `/?workspace=${id}`,
-            label: WorkspaceLabels[id],
-          }))}
+          links={workspaceLinks()}
           renderLink={(props) => <RouterLink {...props} />}
           user={<AccountMenu />}
         />
       }
-      footer={<StudioFooter current="Fade" />}
     >
       <PageShell>
         <StudioPageHeader title="Settings" />
