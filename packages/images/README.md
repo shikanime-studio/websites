@@ -83,9 +83,12 @@ const overlay = {
 | --- | --- |
 | `crop` | sides, straightening, quarter turns, mirroring |
 | `light` | exposure, contrast, highlights, shadows, whites, blacks |
+| `wheels` | lift, gamma, gain and offset, each with a hue and a brightness |
+| `channels` | red, green and blue as mixes of all three |
 | `curve` | tone curve through five points, for all channels or one |
 | `color` | temperature, tint, vibrance, saturation, hue |
 | `mixer` | hue, saturation and brightness of eight ranges of color |
+| `saturation` | curves by brightness and by saturation |
 | `colorTone` | tints for shadows, midtones and highlights |
 | `vignette` | darker or lighter corners, following the crop |
 | `noise` | noise reduction, for brightness and color apart |
@@ -130,6 +133,12 @@ Give the list to `serveImageWorker(plugins)`. The parameters describe the
 sliders, so a panel can be built from the same list; those with the same `group`
 are shown together. Defaults must leave the
 image alone, and a module this build does not know is skipped, not an error.
+
+`workspace` says whether it is among the tools for color or, by default, the
+effects. `controls` gives it something to drag, as data that names its
+parameters: a `wheel` for a hue and an amount, or a `curve` through points. A
+control only sets those parameters, so sliders, search and assistants know
+nothing of it. `controlCurveAt` is what a curve does at a place, to plot it.
 
 A pass that also says how far it looks (`reach`) can draw a part of a photo
 without the rest. One that does not is given all of it.

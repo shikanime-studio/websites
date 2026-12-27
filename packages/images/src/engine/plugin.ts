@@ -41,6 +41,53 @@ export const PointSchema = d.struct({
 });
 export type Point = d.Infer<typeof PointSchema>;
 
+/** Which tools a module is among: those for color, or those for effects. */
+export type PluginWorkspace = "color" | "effects";
+
+/**
+ * Something to drag that sets several parameters at once, as data, so that any
+ * plugin can have one. The parameters keep sliders of their own. With a `group`
+ * it is for the parameters of that group.
+ */
+export type Control =
+  | {
+      /** A hue by its direction, and how much of it by the distance. */
+      readonly kind: "wheel";
+      readonly label: string;
+      readonly group?: string;
+      readonly hue: string;
+      readonly amount: string;
+      /** Shown under the wheel. */
+      readonly level?: string;
+    }
+  | CurveControl;
+
+export interface CurveControl {
+  readonly kind: "curve";
+  readonly label: string;
+  readonly group?: string;
+  /** What goes from left to right. Hues begin again where they end. */
+  readonly axis: "tone" | "saturation" | "hue";
+  /** Whether the points are moved from a diagonal, or from a level line. */
+  readonly from: "diagonal" | "level";
+  /**
+   * `smooth` is `curveAt`, through five points at even distances. `linear` is
+   * a straight line from each point to the next.
+   */
+  readonly through: "smooth" | "linear";
+  /** From left to right, with the place of each from 0 to 1. */
+  readonly points: ReadonlyArray<{
+    readonly param: string;
+    readonly at: number;
+  }>;
+}
+
+/** The parameters that a control sets. */
+export const paramsOf = (control: Control): readonly string[] =>
+  control.kind === "curve"
+    ? control.points.map(({ param }) => param)
+    : [control.hue, control.amount, ...(control.level ? [control.level] : [])];
+
 interface PluginBase<P extends Params> {
   /** Names the module in saved edits and in the shader: letters and digits. */
   readonly id: string;
@@ -52,6 +99,9 @@ interface PluginBase<P extends Params> {
   readonly icon?: string;
   /** What to know about it that its sliders do not say. */
   readonly hint?: string;
+  /** Among the effects unless it says. */
+  readonly workspace?: PluginWorkspace;
+  readonly controls?: readonly Control[];
   readonly params: P;
 }
 
@@ -187,16 +237,34 @@ export function isActive(
 
 const Identifier = /^[a-z][a-z0-9]*$/i;
 
+function checkCurve(id: string, { points, through }: CurveControl): void {
+  const isRising = points.every(
+    ({ at }, i) => at >= 0 && at <= 1 && (i === 0 || at > points[i - 1]!.at),
+  );
+  const isEven =
+    points.length === 5 && points.every(({ at }, i) => at === i / 4);
+  if (points.length < 2 || !isRising || (through === "smooth" && !isEven)) {
+    throw new Error(`${id} has a curve whose points are not in place`);
+  }
+}
+
 /** Reject what would only fail later, inside a generated shader. */
 export function checkPlugins(plugins: readonly RenderPlugin[]): void {
   const ids = new Set<string>();
-  for (const { id, params } of plugins) {
+  for (const { id, params, controls = [] } of plugins) {
     if (ids.has(id)) throw new Error(`Two plugins are named ${id}`);
     ids.add(id);
     const names = Object.keys(params);
     if (names.length === 0) throw new Error(`${id} has no parameters`);
     for (const name of [id, ...names]) {
       if (!Identifier.test(name)) throw new Error(`${name} is not a valid name`);
+    }
+    for (const control of controls) {
+      const unknown = paramsOf(control).find((name) => !names.includes(name));
+      if (unknown !== undefined) {
+        throw new Error(`${id} has a control for ${unknown}, which it has not`);
+      }
+      if (control.kind === "curve") checkCurve(id, control);
     }
   }
 }

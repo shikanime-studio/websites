@@ -130,8 +130,9 @@ There is no screen to change keys yet: `fade-keymaps` is only read.
 
 - **A new effect:** write a plugin in `packages/images/src/engine/plugins`, and
   add it to `builtinPlugins`. The worker draws it and the Effects workspace
-  shows its sliders. For another workspace, name it in `workspaces.ts`. Its
-  `icon` is the name of a Lucide icon, which `icons.ts` has to know.
+  shows its sliders. With `workspace: "color"` it is in Color, and with `controls`
+  it has wheels or curves to drag. Its `icon` is the name of a Lucide icon, which
+  `icons.ts` has to know.
 - **A new tool:** write a component, and add it to a list in
   `workspace-tools.tsx`. It then shows on phones and in wide windows. Its icon
   goes in `icons.ts`, under its id.

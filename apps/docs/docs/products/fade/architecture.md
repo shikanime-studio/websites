@@ -112,8 +112,9 @@ sequenceDiagram
 A format only decides how its pixels reach the first texture. JPEG is decoded by
 the browser. A RAF has its sensor data read and demosaiced, for X-Trans and
 Bayer. Then every photo goes through the same plugins, in this order: crop,
-lens, light, curve, color, color mixer, color tone, vignette, noise reduction,
-presence, sharpening, pixel sort, grain.
+lens, light, color wheels, RGB mixer, curve, color, color mixer, saturation
+curves, color tone, vignette, noise reduction, presence, sharpening, pixel sort,
+grain.
 
 When the graphics card is lost, the next drawing starts a new engine and loads
 the photo again.

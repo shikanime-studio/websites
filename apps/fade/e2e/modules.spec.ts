@@ -104,18 +104,21 @@ test("a tone curve is bent by dragging its points", async ({ page }) => {
     });
     await page.mouse.up();
   };
-  await drag("Midtones", 0.2);
+  await drag("allMidtones", 0.2);
   await shows(page, (now) => brightness(now) > brightness(original) + 20);
   await expect(slider(page, "Curve midtones")).toHaveAttribute(
     "aria-valuenow",
     "0.2",
   );
-  await plot.locator('[data-knot="Midtones"]').dblclick();
+  await plot.locator('[data-knot="allMidtones"]').dblclick();
   await shows(page, (now) => same(now, original));
 
   // Only red, and only where there is some.
-  await page.getByRole("radio", { name: "Red", exact: true }).click();
-  await drag("Shadows", -0.2);
+  await page
+    .getByRole("radiogroup", { name: "Curve group", exact: true })
+    .getByRole("radio", { name: "Red", exact: true })
+    .click();
+  await drag("redShadows", -0.2);
   await shows(
     page,
     (now) =>

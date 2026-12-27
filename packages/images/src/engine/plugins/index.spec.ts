@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { checkPlugins } from "../plugin";
+import { checkPlugins, paramsOf } from "../plugin";
 import { anyColor, applyPlugin } from "../plugin-fixture";
 import { builtinPlugins } from "./index";
 
@@ -18,6 +18,14 @@ describe("builtinPlugins", () => {
       expect(step).toBeGreaterThan(0);
       expect(initial).toBeGreaterThanOrEqual(min);
       expect(initial).toBeLessThanOrEqual(max);
+    }
+  });
+
+  it.each(builtinPlugins)("$id has controls for its own sliders", (plugin) => {
+    for (const control of plugin.controls ?? []) {
+      for (const param of paramsOf(control)) {
+        expect(plugin.params[param]?.group).toBe(control.group);
+      }
     }
   });
 

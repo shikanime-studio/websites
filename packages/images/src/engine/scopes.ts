@@ -3,7 +3,7 @@ import type { Rgb } from "./color-math";
 import type { WorkingTexture } from "./plugin";
 import { Schema } from "effect";
 import tgpu, { d, std } from "typegpu";
-import { luma } from "./color-math";
+import { hueOf, luma } from "./color-math";
 
 /**
  * Where the colors of a frame are: by their place from left to right and their
@@ -49,6 +49,17 @@ export const chromaOf = (color: d.v3f): d.v2f => {
 export function chromaAt(color: Rgb): { x: number; y: number } {
   const { x, y } = chromaOf(d.vec3f(...color));
   return { x, y };
+}
+
+/**
+ * The hue in this direction from the middle of the scope, in turns. A wheel laid
+ * out by it pulls colors the way they then go on the scope.
+ */
+export function hueTowards(x: number, y: number): number {
+  const [red, blue] = [y * 1.5748, x * 1.8556];
+  const green = -(0.2126 * red + 0.0722 * blue) / 0.7152;
+  const reach = Math.max(Math.abs(red), Math.abs(green), Math.abs(blue), 1e-9);
+  return hueOf(d.vec3f(red, green, blue).div(reach));
 }
 
 const last = ScopeSize - 1;

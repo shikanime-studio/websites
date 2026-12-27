@@ -205,9 +205,12 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
     Color: {
       Step: "Opacity",
       Light: "Exposure",
+      "Color wheels": "Lift hue",
+      "RGB mixer": "Red from red",
       Curve: "Curve midtones",
       Color: "Vibrance",
       "Color mixer": "Red hue",
+      "Saturation curves": "Blacks saturation",
       "Color tone": "Midtones hue",
       Presets: "Punchy",
       Scopes: "H",

@@ -9,6 +9,7 @@ export const color = defineColorPlugin({
   id: "color",
   label: "Color",
   icon: "droplet",
+  workspace: "color",
   params: {
     temperature: { label: "Temperature", ...unit },
     tint: { label: "Tint", ...unit },

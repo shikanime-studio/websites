@@ -1,8 +1,10 @@
+import type { CurveControl } from "../plugin";
 import * as fc from "fast-check";
 import { d, std } from "typegpu";
 import { describe, expect, it } from "vitest";
 import { hueColor, hueOf, luma } from "../color-math";
 import { anyColor, anyLevel, applyPlugin } from "../plugin-fixture";
+import { controlCurveAt } from "./curve";
 import { mixer } from "./mixer";
 
 const Centers = {
@@ -66,6 +68,29 @@ describe("mixer", () => {
           color.map((v) => tone + (v - tone) * (1 + saturation)) as Rgb,
         );
       }),
+    );
+  });
+
+  it("does to a hue what its curve shows", async () => {
+    const control = mixer.controls!.find(
+      ({ group }) => group === "Saturation",
+    ) as CurveControl;
+    await fc.assert(
+      fc.property(
+        fc.double({ min: 0, max: 1, noNaN: true }),
+        fc.array(unit, { minLength: 8, maxLength: 8 }),
+        (hue, values) => {
+          const params = Object.fromEntries(
+            control.points.map(({ param }, i) => [param, values[i]!]),
+          );
+          const color = colorOf(hue);
+          const tone = lumaOf(color);
+          const share = 1 + controlCurveAt(control, values, hue);
+          applyPlugin(mixer, params, color).forEach((value, i) => {
+            expect(value).toBeCloseTo(tone + (color[i]! - tone) * share, 3);
+          });
+        },
+      ),
     );
   });
 

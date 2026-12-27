@@ -7,7 +7,7 @@ import { Suspense, useRef } from "react";
 import { useGallery } from "../hooks/useGallery";
 import { useSought } from "../hooks/useSought";
 import { isDriveConnectedAtom } from "../lib/drive-atoms";
-import { activeEditsAtom, selectedLayerAtom } from "../lib/edits-atoms";
+import { hasLayerAtom, isLoadingEditsAtom } from "../lib/edits-atoms";
 import { WorkspaceLabels } from "../lib/workspaces";
 import { toolsOf } from "./workspace-tools";
 
@@ -30,8 +30,8 @@ export function ToolPanel({ workspace }: { workspace: Workspace }) {
 
 function Tools({ workspace }: { workspace: Workspace }) {
   const { selectedFile } = useGallery();
-  const isLoading = useAtomValue(activeEditsAtom) === null;
-  const hasLayer = useAtomValue(selectedLayerAtom) !== null;
+  const isLoading = useAtomValue(isLoadingEditsAtom);
+  const hasLayer = useAtomValue(hasLayerAtom);
   const hasDrive = useAtomValue(isDriveConnectedAtom);
   if (!selectedFile) return <EmptyState title="No image selected" isCompact />;
 

@@ -50,6 +50,13 @@ export function measureColor(rgb: Rgb) {
   };
 }
 
+/** A hue without brightness: what it adds to a color, and takes from it. */
+export const tintOf = (turns: number): d.v3f => {
+  "use gpu";
+  const pure = hueColor(turns);
+  return pure.sub(luma(pure));
+};
+
 /** Turn a color around the gray axis, by a fraction of the wheel. */
 export const rotateHue = (color: d.v3f, turns: number): d.v3f => {
   "use gpu";

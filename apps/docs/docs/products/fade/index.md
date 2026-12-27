@@ -61,7 +61,7 @@ the chosen step stay as they are when you go to another.
 | ----------- | ------------------------------------------------------------- |
 | **Library** | what a photo is, copying its edits to others, sync            |
 | **Frame**   | cropping, correcting the lens, healing spots                  |
-| **Color**   | light, curve, color, color mixer, color tone, presets         |
+| **Color**   | light, wheels, curves, color, mixers, color tone, presets      |
 | **Effects** | vignette, noise, presence, sharpening, pixel sort, grain      |
 | **Export**  | the photo with its edits, as a file                           |
 
@@ -132,13 +132,22 @@ that you paint by hand.
 | Copy to other photos | takes the edits of one photo to the photos you chose            |
 | Lens                | distortion, dark corners and color fringes, from the RAW file's own data |
 | Light               | exposure, contrast, highlights, shadows, whites, blacks         |
+| Color wheels        | lift, gamma, gain and offset: a hue and a brightness for the blacks, what is between, the whites, and everything |
+| RGB mixer           | what red, green and blue are made of, also to swap them         |
 | Curve               | tone curve, for all channels or one                             |
 | Color               | temperature, tint, vibrance, saturation, hue                    |
-| Color mixer         | hue, saturation and brightness of eight ranges of color         |
-| Color tone          | tints for shadows, midtones and highlights                      |
+| Color mixer         | curves over the hues: another hue, saturation or brightness for eight of them |
+| Saturation curves   | saturation by brightness and by saturation, brightness by saturation |
+| Color tone          | tints for shadows, midtones and highlights, without a change in brightness |
 | Vignette, Grain     | effects of a lens and of film                                   |
 | Noise reduction, Presence, Sharpening | detail, clarity and dehaze                    |
 | Pixel sort          | sorts runs of pixels by brightness                              |
+
+Drag the dot of a **wheel** towards a hue: the photo goes the same way on the
+[vectorscope](#scopes). The bar under it makes that part brighter or darker. Drag
+the points of a **curve** up and down. While you point at the photo, a dashed line
+shows where its color is on the curve, and so which point changes it. A double
+click puts a wheel, a point or a slider back.
 
 To copy edits, press `Ctrl`+`Shift`+`C` (`Cmd` on a Mac), choose photos in the
 filmstrip by clicking them with `Ctrl` or `Shift` held, and press
