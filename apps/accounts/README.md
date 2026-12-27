@@ -8,6 +8,7 @@ app asks it who someone is and keeps no password of its own.
 - Sign-in with Google.
 - Sign-in with one tap, on a prompt that every app shows over its own page.
 - Settings: name, active sessions, and the apps that use the account.
+- Roles: developers register apps, admins look after them all and give roles.
 - Asks before an app may use an account for the first time.
 - In English, French and Japanese.
 
@@ -23,7 +24,8 @@ pnpm test:e2e            # Playwright
 ```
 
 It needs `BETTER_AUTH_SECRET` in `.dev.vars`, and `GOOGLE_CLIENT_SECRET` to sign
-in with Google. `scripts/register-client.mjs` adds an app.
+in with Google. `scripts/register-client.mjs` adds an app, and
+`scripts/give-role.mjs` makes the first admin.
 
 ## Documentation
 

@@ -1,9 +1,10 @@
 import { oauthProviderClient } from "@better-auth/oauth-provider/client";
 import { studioSession } from "@shikanime-studio/app/auth/client";
 import { createAuthClient } from "better-auth/client";
-import { oneTapClient } from "better-auth/client/plugins";
+import { adminClient, oneTapClient } from "better-auth/client/plugins";
 import { GOOGLE_CLIENT_ID, SITE } from "./config";
 import { forgetDrafts } from "./draft";
+import { access, roles } from "./roles";
 
 /** The part of the page that Google puts its prompt in. */
 export const GOOGLE_PROMPT_ID = "google-prompt";
@@ -12,6 +13,7 @@ export const authClient = createAuthClient({
   baseURL: SITE,
   plugins: [
     oauthProviderClient(),
+    adminClient({ ac: access, roles }),
     oneTapClient({
       clientId: GOOGLE_CLIENT_ID,
       // Asked once: who closes the prompt does not want it again.
