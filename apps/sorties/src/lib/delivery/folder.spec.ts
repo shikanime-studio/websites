@@ -15,6 +15,7 @@ import { AccountsAway, NotAllowed, NotConnected } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { Database } from "../database";
 import { openDatabase } from "../database-fixture";
+import { Teller } from "../news/news";
 import {
   dropFolder,
   followPeople,
@@ -123,20 +124,34 @@ async function sortieOf(kind: SortieKind = "outing", isConnected = true) {
     ...dates,
   });
   const accounts = new Accounts();
-  const run = <A, E>(effect: Effect.Effect<A, E, Database | Projects>) =>
+  /** What was told, and to whom. */
+  const told: string[][] = [];
+  const run = <A, E>(
+    effect: Effect.Effect<A, E, Database | Projects | Teller>,
+  ) =>
     Effect.runPromiseExit(
       Effect.provide(
         effect,
-        Layer.merge(Layer.succeed(Database, db), accounts.layer),
+        Layer.mergeAll(
+          Layer.succeed(Database, db),
+          accounts.layer,
+          Layer.succeed(Teller, (to, { key }) =>
+            Effect.sync(() => {
+              told.push(...to.map((who) => [key, who]));
+            }),
+          ),
+        ),
       ),
     );
-  const ok = async <A, E>(effect: Effect.Effect<A, E, Database | Projects>) => {
+  const ok = async <A, E>(
+    effect: Effect.Effect<A, E, Database | Projects | Teller>,
+  ) => {
     const exit = await run(effect);
     if (Exit.isFailure(exit)) throw Cause.squash(exit.cause);
     return exit.value;
   };
   const refused = async <A, E>(
-    effect: Effect.Effect<A, E, Database | Projects>,
+    effect: Effect.Effect<A, E, Database | Projects | Teller>,
   ) => {
     const exit = await run(effect);
     return Exit.isFailure(exit) ? Cause.squash(exit.cause) : null;
@@ -163,7 +178,7 @@ async function sortieOf(kind: SortieKind = "outing", isConnected = true) {
     const [project] = accounts.projects.values();
     return Object.fromEntries(project?.people ?? []);
   };
-  return { db, accounts, get, inside, join, leave, make, ok, refused };
+  return { db, accounts, get, inside, join, leave, make, ok, refused, told };
 }
 
 const few = { numRuns: 25 };
@@ -355,14 +370,13 @@ describe("when Accounts can't be used", () => {
 
 describe("files that were added", () => {
   it("are told to everyone else on the sortie", async () => {
-    const { db, join, make, ok } = await sortieOf();
+    const { join, make, ok, told } = await sortieOf();
     await join("ann");
     await make("photographer");
     await ok(tellOfFiles("ann", TOKEN));
-    const told = await db.select().from(schema.notifications);
-    expect(told.map(({ type, userId }) => [type, userId])).toEqual([
-      ["files_ready", "photographer"],
-      ["files_ready", "client"],
+    expect(told).toEqual([
+      ["files/1", "photographer"],
+      ["files/1", "client"],
     ]);
   });
 });

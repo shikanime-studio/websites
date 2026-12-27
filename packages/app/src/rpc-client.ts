@@ -11,7 +11,7 @@ import { RpcClient, RpcSerialization } from "effect/rpc";
 import { deviceFirst, deviceLast } from "./kept";
 
 /** On the server nothing goes over the network, so that address leads nowhere. */
-const rpcUrl =
+const ownUrl =
   typeof window === "undefined" ? "http://server.invalid/rpc" : "/rpc";
 
 /**
@@ -29,6 +29,8 @@ export function studioRpc<const Id extends string, Rpcs extends Rpc.Any>(
   send: () => typeof fetch,
   /** What the group's middlewares need in the page: `Layer.empty` if nothing. */
   needs: Layer.Layer<Rpc.MiddlewareClient<Rpcs> | Rpc.ServicesClient<Rpcs>>,
+  /** Where the calls go, for the server of another app. */
+  url: string = ownUrl,
 ) {
   type Protocol =
     | RpcClient.Protocol
@@ -36,8 +38,10 @@ export function studioRpc<const Id extends string, Rpcs extends Rpc.Any>(
     | Rpc.ServicesClient<Rpcs>;
   type Calls = RpcClient.RpcClient.Flat<Rpcs, RpcClientError>;
 
-  const protocol = RpcClient.layerProtocolHttp({ url: rpcUrl }).pipe(
-    Layer.provideMerge(FetchHttpClientLayer),
+  const protocol = RpcClient.layerProtocolHttp({ url }).pipe(
+    // Its own: atoms share a layer that is the same, and with it the `send` of
+    // whichever client was first on the page.
+    Layer.provideMerge(Layer.fresh(FetchHttpClientLayer)),
     // Picked at the first call, as it differs on the server.
     Layer.provideMerge(Layer.sync(Fetch, send)),
     Layer.provideMerge(RpcSerialization.layerJson),

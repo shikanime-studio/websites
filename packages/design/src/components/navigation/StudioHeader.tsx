@@ -50,8 +50,10 @@ export interface StudioHeaderProps {
   links?: StudioHeaderLink[];
   /** Sits between the links and the actions: search, status, a picker. */
   center?: ReactNode;
-  /** The app's own keys: an editor's tools, notifications. */
+  /** The app's own keys, such as an editor's tools. */
   actions?: ReactNode;
+  /** The bell, in an app that people sign in to. */
+  news?: ReactNode;
   /** The address of the app's `StudioSettings`, on a key before the user. */
   settings?: string;
   /** A `StudioUserMenu`, in an app that people sign in to. */
@@ -64,14 +66,15 @@ export interface StudioHeaderProps {
 /**
  * The bar on top of every app, in one order: the logo, which leads to the
  * app's first page, the app's name, which opens the list of apps, Home and the
- * app's other pages, what the app itself needs, the settings, and the user in
- * the corner.
+ * app's other pages, what the app itself needs, the bell, the settings, and the
+ * user in the corner.
  */
 export function StudioHeader({
   brand,
   links = [],
   center,
   actions,
+  news,
   settings,
   user,
   menu,
@@ -126,6 +129,7 @@ export function StudioHeader({
 
         <div className="studio-header__actions">
           {actions}
+          {news}
           {settings ? (
             <IconButton
               href={settings}

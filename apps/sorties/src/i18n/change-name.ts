@@ -19,7 +19,5 @@ export function changeName(
       return t("join.leave");
     case "saveMyProfile":
       return t("profile.title");
-    case "markNotificationRead":
-      return t("nav.notifications");
   }
 }

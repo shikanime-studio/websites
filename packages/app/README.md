@@ -243,6 +243,51 @@ export const handlersLayer = group.toLayer({
 `SignedIn` refuses with `NotSignedIn`, also when the session can't be read.
 `Visited` lets anyone through, with `null` for who is not signed in.
 
+## Telling people something
+
+One bell shows the news of every app. Accounts keeps it.
+
+```tsx
+<StudioHeader
+  brand={brand}
+  news={<NewsBell accountsSite={ACCOUNTS_SITE} app="reiya" />}
+/>;
+<AppSettings accountsSite={ACCOUNTS_SITE} />;
+```
+
+An app that has something to tell adds itself to `newsApps` in
+`src/news/news.ts`, which gives it a switch in the settings of every app. Its
+server then says whom to tell, by their ids in the app:
+
+```ts
+const tell = newsTeller({
+  accounts: { accountsSite, clientId: "sorties", clientSecret },
+  connect: createD1Database,
+  table: accounts,
+  waitUntil,
+});
+
+tell(userIds, {
+  words: newsWords((language) => ({
+    title: wordIn(language, "news.date"),
+    body: title,
+  })),
+  path: "/sorties/12",
+  key: "status/12",
+  replaces: true,
+});
+```
+
+- `newsWords` writes it in all three languages, as only the reader's page knows
+  which one is theirs. It cuts what is too long.
+- `key` is what it is about. With `replaces`, news with the same key takes the
+  place of the last. Without, it is told once.
+- It goes on behind the answer, tries three times and never fails. Don't use it
+  for what people can't do without.
+- Accounts leaves out who does not use the app, and who turned it off.
+- The list is kept on the device, so the bell opens without a connection. What is
+  read or turned off then is sent later, as other changes are.
+
 ## Calls from pages and loaders
 
 ```ts

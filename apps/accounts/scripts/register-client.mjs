@@ -27,6 +27,7 @@ import {
   isAccess,
   signInScopes,
 } from "@shikanime-studio/app/access/scopes";
+import { newsScope } from "@shikanime-studio/app/news/scope";
 import { siteOf } from "@shikanime-studio/app/site";
 
 const args = process.argv.slice(2);
@@ -69,6 +70,9 @@ const now = Math.floor(Date.now() / 1000);
 const postLogout = redirects.map((uri) => new URL(uri).origin);
 const json = (value) => `'${JSON.stringify(value)}'`;
 const scopes = [...signInScopes, ...uses.map((access) => accessScopes[access])];
+/** What an app does in its own name, with nobody signed in. */
+const ownScopes = [newsScope];
+const grants = ["authorization_code", "refresh_token", "client_credentials"];
 const text = (value) => `'${String(value).replaceAll("'", "''")}'`;
 
 /**
@@ -106,6 +110,8 @@ VALUES (
 const change = `
 UPDATE oauth_client SET
   scopes = ${json(scopes)},
+  client_credentials_scopes = ${json(ownScopes)},
+  grant_types = ${json(grants)},
   redirect_uris = ${json(redirects)},
   post_logout_redirect_uris = ${json(postLogout)},
   updated_at = ${now}
@@ -114,21 +120,24 @@ WHERE client_id = ${text(clientId)};`;
 const register = `
 INSERT INTO oauth_client (
   id, client_id, client_secret, disabled, skip_consent, subject_type,
-  scopes, redirect_uris, post_logout_redirect_uris, created_at, updated_at,
-  name, uri, application_type, token_endpoint_auth_method, grant_types,
+  scopes, client_credentials_scopes,
+  redirect_uris, post_logout_redirect_uris, created_at, updated_at, name,
+  uri, application_type, token_endpoint_auth_method, grant_types,
   response_types, require_pkce, enable_end_session
 ) VALUES (
   ${text(`client-${clientId}`)}, ${text(clientId)}, ${text(hashed)}, 0, 0,
-  ${text("public")}, ${json(scopes)},
+  ${text("public")}, ${json(scopes)}, ${json(ownScopes)},
   ${json(redirects)}, ${json(postLogout)}, ${now}, ${now}, ${text(name)},
   ${text(`https://${clientId}.shikanime.studio`)}, ${text("web")},
   ${text("client_secret_post")},
-  ${json(["authorization_code", "refresh_token"])}, ${json(["code"])}, 0, 1
+  ${json(grants)}, ${json(["code"])}, 0, 1
 )
 ON CONFLICT(client_id) DO UPDATE SET
   client_secret = excluded.client_secret,
   scopes = excluded.scopes,
   redirect_uris = excluded.redirect_uris,
+  client_credentials_scopes = excluded.client_credentials_scopes,
+  grant_types = excluded.grant_types,
   enable_end_session = 1,
   post_logout_redirect_uris = excluded.post_logout_redirect_uris,
   updated_at = excluded.updated_at;`;

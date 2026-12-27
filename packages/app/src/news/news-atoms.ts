@@ -1,0 +1,93 @@
+import type { StudioSession } from "../auth/studio-session";
+import type { NewsChange } from "./news-changes";
+import { useAtomRefresh, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { Effect, Layer } from "effect";
+import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
+import {
+  family,
+  refreshOnWindowFocus,
+  withReactivity,
+} from "effect/reactivity/Atom";
+import { useSession } from "../auth/use-session";
+import { copies, isAway } from "../kept";
+import { studioOutbox, usePerform, useWaiting } from "../outbox-atoms";
+import { studioRpc } from "../rpc-client";
+import { newsGroup, newsPath, NewsSchema } from "./news";
+import { NewsChangeSchema, newsWith } from "./news-changes";
+
+/**
+ * The cookies of Accounts say who is asking, as every app of the studio is on
+ * its domain. A call goes on when the page it was made from is left.
+ */
+const send: typeof fetch = (input, init) =>
+  fetch(input, { ...init, credentials: "include", keepalive: true });
+
+/** What reads the news. */
+const newsKey = "news";
+
+/** The news that Accounts keeps, by where Accounts is. */
+const newsAt = family((accountsSite: string) => {
+  const { Client, kept } = studioRpc(
+    "studio/News",
+    newsGroup,
+    () => send,
+    Layer.empty,
+    `${accountsSite}${newsPath}`,
+  );
+  const deliver = (change: NewsChange) =>
+    Effect.flatMap(Client, (client) =>
+      change._tag === "readNews"
+        ? client("readNews", { ids: change.ids })
+        : client("switchNews", { app: change.app, state: change.state }),
+    );
+  return {
+    /** Read again whenever someone comes back to the window. */
+    newsAtom: kept(copies.of(["getNews"], NewsSchema), (client) =>
+      client("getNews", undefined),
+    ).pipe(withReactivity([newsKey]), refreshOnWindowFocus),
+    readAtom: Client.mutation("readNews"),
+    /** Of one session, which every app has only one of. */
+    outboxOf: family((session: StudioSession) =>
+      studioOutbox({
+        runtime: Client.runtime,
+        schema: NewsChangeSchema,
+        deliver,
+        refusalOf: (error) => (isAway(error) ? null : String(error)),
+        touches: () => [newsKey],
+        session,
+      }),
+    ),
+  };
+});
+
+/** How long opening a page of another app may wait, in milliseconds. */
+const patience = 1500;
+
+/** Someone's news as they have it, and the ways to read and change it. */
+export function useNews(accountsSite: string) {
+  const { newsAtom, readAtom, outboxOf } = newsAt(accountsSite);
+  const outbox = outboxOf(useSession());
+  const read = useAtomSet(readAtom, { mode: "promiseExit" });
+  const result = useAtomValue(newsAtom);
+  const news = getOrElse(result, () => null);
+  const waiting = useWaiting(outbox).flatMap(({ change, refusal }) =>
+    refusal === null ? [change] : [],
+  );
+  return {
+    news: news && newsWith(news, waiting),
+    isFailed: isFailure(result),
+    outbox,
+    perform: usePerform(outbox),
+    /**
+     * For a link to another app, whose bell would still ring if it asked
+     * Accounts first. What the outbox sends stops when the page is left, and
+     * would only go on when this app opens again.
+     */
+    readBeforeLeaving: (id: string) =>
+      Promise.race([
+        read({ payload: { ids: [id] } }),
+        new Promise((resolve) => setTimeout(resolve, patience)),
+      ]),
+    refresh: useAtomRefresh(newsAtom),
+  };
+}

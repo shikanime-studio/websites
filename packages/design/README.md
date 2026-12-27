@@ -119,6 +119,7 @@ import { studioTheme } from "@shikanime-studio/design/theme";
   links={[
     { href: "/explore", label: "Explore", active: pathname === "/explore" },
   ]}
+  news={<NewsBell accountsSite={ACCOUNTS_SITE} app="reiya" />}
   settings="/settings"
   user={<StudioUserMenu user={user} signIn="/login" onSignOut={signOut} />}
   renderLink={({ href, children, ...rest }) => (
@@ -150,10 +151,10 @@ client-only editor or a server-rendered app.
 
 - **The header** has one order in every app: the logo, the app's name, **Home**,
   the app's other pages (`links`), what the app itself needs (`actions`), the
-  key to its `settings`, and the `user` in the corner. An app without accounts
-  leaves its place out. The logo and Home lead to the app's first page,
-  `brand.href`, and the name opens the list of apps. The header adds Home
-  itself: `links` never has the first page.
+  bell (`news`), the key to its `settings`, and the `user` in the corner. An app
+  without accounts leaves their places out. The logo and Home lead to the app's
+  first page, `brand.href`, and the name opens the list of apps. The header adds
+  Home itself: `links` never has the first page.
 - **The header runs from edge to edge**, so that the logo and the user stay
   where they are from one app to the next. Only the page below it has a column.
 - **A phone comes first.** There the header holds one line at 320px: the logo,
@@ -265,6 +266,8 @@ import {
   to the terms, the privacy page and the legal notice (`legalAddress`). They
   are on the studio's site, once for all apps, in `apps/www/src/content/legal`.
 - An app with nothing of its own gives `StudioSettings` only what is `above`.
+- An app that people sign in to takes `AppSettings` of `packages/app` instead. It
+  has a switch for the notifications of each app too.
 - Accounts has it at `/preferences`: its `/settings` is the account.
 - The theme and the language are each one cookie for all of `shikanime.studio`.
   The server writes them on `<html>`, so nothing flashes, and a page that comes

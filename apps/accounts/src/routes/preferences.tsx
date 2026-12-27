@@ -1,6 +1,7 @@
+import { AppSettings } from "@shikanime-studio/app/settings";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
-import { StudioSettings } from "@shikanime-studio/design/settings";
 import { createFileRoute } from "@tanstack/react-router";
+import { SITE } from "../lib/config";
 
 /** Not under `/settings`, which is the account, for who is signed in. */
 export const Route = createFileRoute("/preferences")({
@@ -10,6 +11,9 @@ export const Route = createFileRoute("/preferences")({
 function PreferencesPage() {
   const words = useStudioWords();
   return (
-    <StudioSettings above={[{ href: "/settings", label: words.home }]} />
+    <AppSettings
+      above={[{ href: "/settings", label: words.home }]}
+      accountsSite={SITE}
+    />
   );
 }

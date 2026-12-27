@@ -11,6 +11,7 @@ import { NotConnected, TransfertAway } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { Database } from "../database";
 import { openDatabase } from "../database-fixture";
+import { Teller } from "../news/news";
 import {
   fillDelivery,
   finishDelivery,
@@ -123,8 +124,9 @@ async function sortieOf({
     .values({ sortieId: 1, userId: "guest", createdAt: now });
 
   const held = new Held();
+  const told: string[][] = [];
   const run = <A, E>(
-    effect: Effect.Effect<A, E, Database | Transfert>,
+    effect: Effect.Effect<A, E, Database | Teller | Transfert>,
     when = NOW,
   ) =>
     Effect.runPromiseExit(
@@ -135,6 +137,11 @@ async function sortieOf({
         Effect.provide(
           Layer.mergeAll(
             Layer.succeed(Database, db),
+            Layer.succeed(Teller, (to, { key }) =>
+              Effect.sync(() => {
+                told.push(...to.map((who) => [key, who]));
+              }),
+            ),
             held.layer,
             TestClock.layer(),
           ),
@@ -142,7 +149,7 @@ async function sortieOf({
       ),
     );
   const ok = async <A, E>(
-    effect: Effect.Effect<A, E, Database | Transfert>,
+    effect: Effect.Effect<A, E, Database | Teller | Transfert>,
     when?: number,
   ) => {
     const exit = await run(effect, when);
@@ -150,7 +157,7 @@ async function sortieOf({
     return exit.value;
   };
   const refused = async <A, E>(
-    effect: Effect.Effect<A, E, Database | Transfert>,
+    effect: Effect.Effect<A, E, Database | Teller | Transfert>,
   ) => {
     const exit = await run(effect);
     return Exit.isFailure(exit) ? Cause.squash(exit.cause) : null;
@@ -164,7 +171,7 @@ async function sortieOf({
     await ok(finishDelivery(who, id));
     return id;
   };
-  return { db, held, list, ok, refused, send, start };
+  return { db, held, list, ok, refused, send, start, told };
 }
 
 const contentsOf = (position: number) => ({
@@ -306,15 +313,14 @@ describe("the others on a sortie", () => {
         fc.constantFrom<SortieKind>("shoot", "outing"),
         fc.array(files, { minLength: 1, maxLength: 3 }),
         async (status, kind, sent) => {
-          const { db, ok, send } = await sortieOf({ kind, status });
+          const { db, ok, send, told } = await sortieOf({ kind, status });
           for (const each of sent) {
             const id = await send(each);
             await ok(finishDelivery("photographer", id));
           }
-          const told = await db.select().from(schema.notifications);
-          expect(told.map(({ type, userId }) => [type, userId])).toEqual(
+          expect(told).toEqual(
             sent.flatMap(() =>
-              ["client", "cast", "guest"].map((who) => ["files_ready", who]),
+              ["client", "cast", "guest"].map((who) => ["files/1", who]),
             ),
           );
           const [sortie] = await db.select().from(schema.sorties);

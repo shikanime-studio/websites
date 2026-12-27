@@ -21,7 +21,6 @@ const deliver = (change: ChangeType) =>
       joinSharedSortie: ({ _tag, ...asked }) => client(_tag, asked),
       leaveSortie: ({ _tag, ...asked }) => client(_tag, asked),
       saveMyProfile: ({ _tag, ...asked }) => client(_tag, asked),
-      markNotificationRead: ({ _tag, ...asked }) => client(_tag, asked),
     }),
   );
 

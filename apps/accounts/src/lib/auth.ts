@@ -1,6 +1,7 @@
 import { oauthProvider } from "@better-auth/oauth-provider";
 import { studioScopes } from "@shikanime-studio/app/access/scopes";
 import { studioAuth, studioIdentity } from "@shikanime-studio/app/auth/server";
+import { newsScope } from "@shikanime-studio/app/news/scope";
 import { betterAuth } from "better-auth";
 import {
   APIError,
@@ -57,8 +58,13 @@ export function createAuth() {
         oauthProvider({
           loginPage: "/login",
           consentPage: "/consent",
-          scopes: [...studioScopes],
-          grantTypes: ["authorization_code", "refresh_token"],
+          scopes: [...studioScopes, newsScope],
+          // The last is for an app that speaks in its own name.
+          grantTypes: [
+            "authorization_code",
+            "refresh_token",
+            "client_credentials",
+          ],
           allowDynamicClientRegistration: false,
           clientPrivileges: ({ user, action }) =>
             may(roleOfUser(user), "app", action),

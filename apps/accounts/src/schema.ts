@@ -1,7 +1,9 @@
+import type { NewsApp, NewsWords } from "@shikanime-studio/app/news";
 import { relations, sql } from "drizzle-orm";
 import {
   index,
   integer,
+  primaryKey,
   sqliteTable,
   text,
   uniqueIndex,
@@ -306,6 +308,41 @@ export const oauthClientResources = sqliteTable("oauth_client_resource", {
   createdAt: integer("created_at", { mode: "timestamp" }),
 });
 
+/** What the studio's apps told people. */
+export const news = sqliteTable(
+  "news",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    app: text("app").notNull().$type<NewsApp>(),
+    /** What it is about, for an app that tells it again. */
+    key: text("key").notNull(),
+    /** In every language. */
+    words: text("words", { mode: "json" }).notNull().$type<NewsWords>(),
+    path: text("path").notNull(),
+    toldAt: integer("told_at", { mode: "timestamp" }).notNull(),
+    readAt: integer("read_at", { mode: "timestamp" }),
+  },
+  (table) => [
+    uniqueIndex("news_key").on(table.userId, table.app, table.key),
+    index("news_told").on(table.userId, table.toldAt),
+  ],
+);
+
+/** The apps that someone does not want to hear from. */
+export const mutedNews = sqliteTable(
+  "muted_news",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    app: text("app").notNull().$type<NewsApp>(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.app] })],
+);
+
 export const usersRelations = relations(users, ({ many }) => ({
   sessions: many(sessions),
   accounts: many(accounts),
@@ -342,6 +379,8 @@ export interface Schema extends Record<string, unknown> {
   oauthClientAssertions: typeof oauthClientAssertions;
   oauthResources: typeof oauthResources;
   oauthClientResources: typeof oauthClientResources;
+  news: typeof news;
+  mutedNews: typeof mutedNews;
   usersRelations: typeof usersRelations;
   sessionsRelations: typeof sessionsRelations;
   accountsRelations: typeof accountsRelations;

@@ -4,20 +4,13 @@ import { eq } from "drizzle-orm";
 import { identity } from "../../../../lib/auth";
 import { createD1Database } from "../../../../lib/db";
 import { readId } from "../../../../lib/inputs";
+import { sortieNews } from "../../../../lib/news/news";
+import { tell } from "../../../../lib/news/tell";
 import { photoFault, photoObjectKey } from "../../../../lib/sortie/sortie";
 import * as schema from "../../../../schema";
 
 const refuse = (status: number, error: string) =>
   Response.json({ error }, { status });
-
-/** What to tell the client. */
-const notices = {
-  photos_ready: {
-    title: "Photos ready",
-    text: "your photos are ready to download",
-  },
-  photos_added: { title: "New photos", text: "new photos were added" },
-};
 
 export const Route = createFileRoute("/api/sorties/$id/photos")({
   params: {
@@ -92,17 +85,8 @@ export const Route = createFileRoute("/api/sorties/$id/photos")({
             .where(eq(schema.sorties.id, sortie.id));
         }
         if (sortie.clientId !== user.id) {
-          const type = deliveryReady ? "photos_ready" : "photos_added";
-          const { title, text } = notices[type];
-          await db.insert(schema.notifications).values({
-            userId: sortie.clientId,
-            type,
-            title,
-            message: `${sortie.title}: ${text}`,
-            relatedId: sortie.id,
-            relatedType: "sortie",
-            createdAt: now,
-          });
+          const kind = deliveryReady ? "photos_ready" : "photos_added";
+          tell([sortie.clientId], sortieNews(kind, sortie));
         }
 
         return Response.json(

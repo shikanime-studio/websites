@@ -2,7 +2,6 @@ import type { WordKey } from "@shikanime-studio/design/i18n";
 import { defineCatalogs } from "@shikanime-studio/design/i18n";
 
 const en = {
-  "nav.notifications": "Notifications",
   "nav.profile": "Your page",
   "nav.phone": "Sorties on a phone",
   "nav.continue": "Continue with Shikanime Studio",
@@ -266,10 +265,6 @@ const en = {
   "folder.full": "The drive that keeps this folder is full.",
   "detail.invites": "Invitation links",
 
-  "notif.empty": "No notifications yet.",
-  "notif.title": "Notifications",
-  "notif.unread": "{count} unread",
-  "notif.markAllRead": "Mark all as read",
   "notif.sortie_requested": "New shoot request",
   "notif.sortie_accepted": "Shoot accepted",
   "notif.sortie_scheduled": "A date is set",
@@ -365,7 +360,6 @@ const en = {
 } as const;
 
 const fr: Record<keyof typeof en, string> = {
-  "nav.notifications": "Notifications",
   "nav.profile": "Votre page",
   "nav.phone": "Sorties sur téléphone",
   "nav.continue": "Continuer avec Shikanime Studio",
@@ -629,10 +623,6 @@ const fr: Record<keyof typeof en, string> = {
   "folder.full": "L'espace qui contient ce dossier est plein.",
   "detail.invites": "Liens d'invitation",
 
-  "notif.empty": "Aucune notification pour l'instant.",
-  "notif.title": "Notifications",
-  "notif.unread": "{count} non lues",
-  "notif.markAllRead": "Tout marquer comme lu",
   "notif.sortie_requested": "Nouvelle demande de shooting",
   "notif.sortie_accepted": "Shooting accepté",
   "notif.sortie_scheduled": "Une date est fixée",
@@ -728,7 +718,6 @@ const fr: Record<keyof typeof en, string> = {
 };
 
 const ja: Record<keyof typeof en, string> = {
-  "nav.notifications": "通知",
   "nav.profile": "自分のページ",
   "nav.phone": "スマートフォン版 Sorties",
   "nav.continue": "Shikanime Studio で続ける",
@@ -992,10 +981,6 @@ const ja: Record<keyof typeof en, string> = {
   "folder.full": "このフォルダを保存しているドライブがいっぱいです。",
   "detail.invites": "招待リンク",
 
-  "notif.empty": "通知はまだありません。",
-  "notif.title": "通知",
-  "notif.unread": "未読 {count} 件",
-  "notif.markAllRead": "すべて既読にする",
   "notif.sortie_requested": "新しい撮影依頼",
   "notif.sortie_accepted": "撮影が承諾されました",
   "notif.sortie_scheduled": "日程が決まりました",

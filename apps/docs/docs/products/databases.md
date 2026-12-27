@@ -55,13 +55,15 @@ One app owns each thing that several apps use. Only the owner changes it.
 | People            | Accounts  | `user`                             | `user.id`                    |
 | Projects          | Accounts  | `project`, `project_member`        | `project.id`                 |
 | Apps              | Accounts  | `oauth_client`                     | `oauth_client.client_id`     |
+| Notifications     | Accounts  | `news`, `muted_news`               | nothing, as apps only send them |
 | Conventions       | Reiya     | `events`                           | `events.slug`                |
 | Files behind a link | Transfert | `transfer`                       | the first part of `transfer.id` |
 | Files of a project | Transfert | `drive_entry`                     | the id of the project        |
 
-Everything else belongs to one app and stays in it. Two tables look shared and
-aren't: Reiya and Sorties each have their own `characters` and `notifications`,
-with no link between them.
+Everything else belongs to one app and stays in it. One table looks shared and
+isn't: Reiya and Sorties each have their own `characters`, with no link between
+them. Both also have a table `notifications`, from before Accounts kept them,
+which nothing uses any more.
 
 ## Relations between apps
 
@@ -76,6 +78,7 @@ which may be gone, so the code that reads it handles that.
 | `drive_entry.project`, `drive_upload.project` in Transfert | `project.id` of Accounts | the files are deleted when the owner next lists their projects, and kept 30 days |
 | `transfer.sent_with` in Transfert          | `oauth_client.client_id` of Accounts | the transfer stays |
 | `project.made_with` in Accounts            | `oauth_client.client_id`, in the same database but without a foreign key | the project stays |
+| `news.app`, `muted_news.app` in Accounts   | `oauth_client.client_id`, in the same database but without a foreign key | news goes after three months, the choice stays |
 | `sortie_deliveries.transfer_id` in Sorties | the first part of `transfer.id` of Transfert | the row stays, as Transfert doesn't tell |
 | `sorties.convention_slug` in Sorties       | `events.slug` of Reiya         | the sortie opens without the convention |
 
@@ -153,6 +156,8 @@ does.
 | `project`                | a project                    |                                       |
 | `project_member`         | who is in it, and as what    | goes with `project` and with `user`   |
 | `project_invitation`     | an address that is invited   | goes with `project` and with `user`   |
+| `news`                   | what an app told someone     | goes with `user`                      |
+| `muted_news`             | an app that someone turned off | goes with `user`                    |
 | `oauth_client`           | an app                       | `user`                                |
 | `oauth_consent`          | who allowed what to which app | `oauth_client`, `user`               |
 | `oauth_access_token`     | what an app was given        | `oauth_client`, `user`, `session`     |
@@ -181,7 +186,7 @@ When a session ends, its tokens stay, and their `session_id` becomes empty. See
 | `users_to_licenses`   | who follows a work             | `user`, `licenses`   |
 | `users_to_characters` | who follows a character        | `user`, `characters` |
 | `votes`               | a vote for merch, or against   | `user`, `items`      |
-| `notifications`       | what someone was told          | `user`               |
+| `notifications`       | not used                       | `user`               |
 
 `items.category` is a text, and does not point at `categories`. See [Reiya
 architecture](./reiya/architecture.md#the-data).
@@ -204,10 +209,9 @@ architecture](./reiya/architecture.md#the-data).
 | `sortie_deliveries`     | files sent with Transfert          | goes with `sorties`; `user`               |
 | `sortie_folders`        | the project that keeps its files   | goes with `sorties`; `user`               |
 | `photographer_profiles` | the public page of a photographer  | `user`                                    |
-| `notifications`         | what someone was told              | `user`                                    |
+| `notifications`         | not used since Accounts keeps them | `user`                                    |
 
-`notifications.related_id` holds the id of a sortie, without a foreign key. See
-[Sorties architecture](./sorties/architecture.md#the-data).
+See [Sorties architecture](./sorties/architecture.md#the-data).
 
 ### Transfert
 

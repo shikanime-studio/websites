@@ -12,7 +12,7 @@ flowchart LR
   B[Browser] -->|Effect RPC, photos| W[Worker: sorties]
   W --> D1[(D1: sorties)]
   W --> R2[(R2: sorties)]
-  W -->|sign-in| ACC[Accounts Center]
+  W -->|sign-in, notifications| ACC[Accounts Center]
   W -->|busy times, events| G[Google Calendar]
   W -->|files, in someone's name| T[Transfert]
   W -->|projects, in someone's name| ACC

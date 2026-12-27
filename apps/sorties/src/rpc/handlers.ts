@@ -32,7 +32,6 @@ import {
 import {
   CharacterQuery,
   HandleText,
-  Id,
   NewInvite,
   NewSortie,
   NewStatus,
@@ -45,6 +44,8 @@ import {
   Shoot,
   UsedInvite,
 } from "../lib/inputs";
+import { sortieNews } from "../lib/news/news";
+import { tell } from "../lib/news/tell";
 import { knownPeople } from "../lib/people/known-people";
 import {
   chooseDate,
@@ -404,15 +405,7 @@ async function implCreateSortie(
   const onSet = castOf([], lead.name ?? "", isOwn ? null : user.name);
   await insertCast(db, sortie.id, onSet, now);
   if (isOwn) return sortie;
-  await db.insert(schema.notifications).values({
-    userId: lead.id,
-    type: "sortie_requested",
-    title: "New sortie request",
-    message: `${user.name} requested: ${input.title}`,
-    relatedId: sortie.id,
-    relatedType: "sortie",
-    createdAt: now,
-  });
+  tell([lead.id], sortieNews("sortie_requested", sortie, user.name));
   return sortie;
 }
 
@@ -898,46 +891,13 @@ async function implChangeSortieStatus(user: StudioUser, rawInput: unknown) {
     .where(eq(schema.sorties.id, data.id))
     .returning();
   if (sortie.clientId !== user.id) {
-    await db.insert(schema.notifications).values({
-      userId: sortie.clientId,
-      type: `sortie_${next}`,
-      title: "Sortie update",
-      message: `${sortie.title} is now ${next}`,
-      relatedId: sortie.id,
-      relatedType: "sortie",
-      createdAt: now,
-    });
+    tell([sortie.clientId], sortieNews(`sortie_${next}`, sortie));
   }
   const row = updated[0];
   if (!row) {
     throw new Error("Sortie not found");
   }
   return row;
-}
-
-async function implListNotifications(user: StudioUser) {
-  const db = createD1Database();
-  return db
-    .select()
-    .from(schema.notifications)
-    .where(eq(schema.notifications.userId, user.id))
-    .orderBy(desc(schema.notifications.id))
-    .limit(20);
-}
-
-async function implMarkNotificationRead(user: StudioUser, id: number) {
-  read(Id, id);
-  const db = createD1Database();
-  await db
-    .update(schema.notifications)
-    .set({ isRead: true })
-    .where(
-      and(
-        eq(schema.notifications.id, id),
-        eq(schema.notifications.userId, user.id),
-      ),
-    );
-  return { ok: true as const };
 }
 
 /**
@@ -1035,8 +995,5 @@ export const handlersLayer = group.toLayer({
     ),
   changeSortieStatus: (payload) =>
     asUser((user) => implChangeSortieStatus(user, payload)),
-  listNotifications: () => asUser(implListNotifications),
-  markNotificationRead: ({ id }) =>
-    asUser((user) => implMarkNotificationRead(user, id)),
   getFlags: () => call(() => implGetFlags()),
 });

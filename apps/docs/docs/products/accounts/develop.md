@@ -60,6 +60,8 @@ in your local database.
 | `src/rpc/`                    | who is signed in, and the apps with access          |
 | `src/lib/roles.ts`            | the roles, and what each may do                     |
 | `src/lib/projects/`           | the rules of projects, invitations, and their API   |
+| `src/lib/news.ts`             | what the apps told people, and who muted what       |
+| `src/lib/origins.ts`          | which pages of other apps may ask for it            |
 | `src/lib/scopes.ts`           | what each permission means, in words                |
 | `src/lib/apps.ts`             | the apps listed on the pages                        |
 | `src/lib/draft.ts`            | a name typed and not saved, for one tab             |
@@ -68,6 +70,11 @@ in your local database.
 
 ## Known pitfalls
 
+- `/rpc/news` is the one call that pages of other apps make with the cookies of
+  Accounts. Only the studio's own origins are let in. In development Vite's own
+  CORS is off, as it would answer first and let no cookies through.
+- The provider keeps the scopes of a token as text inside JSON. Read them with
+  the schema in `src/lib/news.ts`.
 - On `localhost` every port shares its cookies, so in development the apps name
   theirs after their port.
 - `pnpm test:e2e` also starts Transfert on port 5173, and gives it a new secret

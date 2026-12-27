@@ -51,6 +51,9 @@ Running the script again with `--out` changes the app's secret, and the app
 can't sign anyone in until it has the new one. Without `--out`, the app keeps
 its secret, and only its addresses and permissions change.
 
+The script also lets the app notify people in its own name, with the permission
+`accounts.notify`. An app that was registered on the page doesn't have it.
+
 ## Registered studio apps
 
 | App       | Client      | Callback                      |

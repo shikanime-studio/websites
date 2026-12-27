@@ -12,6 +12,7 @@ choose a date that everyone has free.
   that Fade opens.
 - Finds a time that is free in everyone's Google Calendar. Only busy times are
   read, never what they are for.
+- Tells people what is new, in the bell of every studio app.
 - Anyone with the link can follow, without an account.
 
 ## Run it

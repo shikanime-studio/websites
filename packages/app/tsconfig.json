@@ -2,7 +2,7 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "lib": ["DOM", "DOM.Iterable", "ES2023"],
-    "types": ["vite/client"]
+    "types": ["node", "vite/client"]
   },
   "extends": "@shikanime-studio/config/tsconfig/library.json"
 }

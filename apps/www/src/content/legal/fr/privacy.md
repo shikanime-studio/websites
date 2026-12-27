@@ -41,6 +41,11 @@ que vous le supprimiez. Ses membres voient le nom et la photo de profil des
 autres. Transfert, et une app à qui vous permettez de créer des projets, voient
 la même chose une fois que vous l'avez autorisé.
 
+Accounts garde aussi vos notifications : quelle app vous a annoncé quoi, quand,
+et si vous l'avez lu, ainsi que les apps que vous avez désactivées. Des noms de
+personnes, de sorties et de fichiers peuvent y figurer. Vous les voyez
+pendant 90 jours. Elles sont ensuite effacées dès qu'une app notifie quelqu'un.
+
 ### Sorties
 
 - Ce que vous écrivez dans une sortie : son titre, son texte, sa date, son lieu,

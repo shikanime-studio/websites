@@ -3,7 +3,6 @@ import type {
   CharacterRefType,
   DeliveryType,
   InviteLinkType,
-  NotificationItemType,
   PlanPersonType,
   PlanType,
   PublicProfileType,
@@ -16,8 +15,6 @@ import type { SortieKind, SortieRole, SortieStatus } from "../schema";
 export type { SortieKind, SortieRole, SortieStatus };
 export type Sortie = SortieType;
 export type SortieList = ReadonlyArray<SortieType>;
-export type NotificationItem = NotificationItemType;
-export type NotificationList = ReadonlyArray<NotificationItemType>;
 export type PhotoListItem = SortieDetailType["photos"][number];
 export type CharacterRef = CharacterRefType;
 export type CastMember = CastMemberType;

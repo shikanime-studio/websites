@@ -138,6 +138,35 @@ sequenceDiagram
   tab.
 - Transfert does not show it to who opens a link to download files.
 
+## Notifications
+
+Accounts keeps the news of every app, so each of them can show all of it.
+
+```mermaid
+sequenceDiagram
+  participant S as Server of an app
+  participant A as Accounts
+  participant B as Bell, in any app
+  S->>A: client secret
+  A-->>S: a token for accounts.notify
+  S->>A: tellNews: who, words in three languages, page
+  A->>A: keep it for who uses the app and did not mute it
+  B->>A: getNews, with the cookies of Accounts
+  A-->>B: the last 50, and the muted apps
+  B->>A: readNews, switchNews
+```
+
+- The app speaks in its own name, as the news is for others than who caused it.
+  A token that a person gave it does not do.
+- It names people by their Accounts id. Who never let the app use their account
+  is left out without a word, so an app learns nothing from it. Letting Sorties
+  send files with Transfert counts as using Transfert too.
+- News has a key, such as `status/12`. Told again, it takes the place of the
+  last and is new again, or is left out, as the app says.
+- The answer to what someone did never waits for this, and never fails with it.
+- The bell reads the list when a page opens, when someone comes back to the
+  window, and when they open it. Nothing is pushed to a closed app.
+
 ## The data
 
 | Tables                                                    | Hold                              |
@@ -148,6 +177,7 @@ sequenceDiagram
 | `oauth_access_token`, `oauth_refresh_token`               | what apps were given              |
 | `project`, `project_member`, `project_invitation`         | projects, their people, and who is invited |
 | `jwks`                                                    | the keys that sign tokens         |
+| `news`, `muted_news`                                      | what the apps told, and who turned which off |
 | `rate_limits`                                             | how often `/api/auth` was asked   |
 
 ## Why it is like this

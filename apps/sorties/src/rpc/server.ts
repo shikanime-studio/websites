@@ -1,5 +1,5 @@
 import { answerRpc } from "@shikanime-studio/app/rpc-server";
-import { Layer } from "effect";
+import { Effect, Layer } from "effect";
 import { createAuth, identity } from "../lib/auth";
 import {
   ACCOUNTS_SITE,
@@ -12,6 +12,8 @@ import { Database } from "../lib/database";
 import { createD1Database } from "../lib/db";
 import { projectsAt } from "../lib/delivery/projects";
 import { transfertAt } from "../lib/delivery/transfert";
+import { Teller } from "../lib/news/news";
+import { tell } from "../lib/news/tell";
 import { googleCalendar } from "../lib/planner/calendar";
 import { group } from "./contract";
 import { handlersLayer } from "./handlers";
@@ -32,6 +34,9 @@ export const services = Layer.mergeAll(
   projectsAt({ site: ACCOUNTS_SITE, tokenOf }),
   Layer.sync(Database, () => createD1Database()),
   reiyaConventions(REIYA_SITE),
+  Layer.succeed(Teller, (userIds, news) =>
+    Effect.sync(() => tell(userIds, news)),
+  ),
   identity.layer,
 );
 

@@ -1,9 +1,4 @@
-import type {
-  MyProfileType,
-  NotificationItemType,
-  PlanType,
-  SortieType,
-} from "../rpc/contract";
+import type { MyProfileType, PlanType, SortieType } from "../rpc/contract";
 import type { ChangeType } from "./changes";
 import type { SortieStatus } from "./sortie/sortie";
 import { Schema } from "effect";
@@ -14,7 +9,6 @@ import {
   Change,
   isAboutSortie,
   newSorties,
-  notificationsWith,
   planWith,
   profileWith,
   sortiesWith,
@@ -41,10 +35,6 @@ const statusChange = fc.record({
   id,
   status,
 });
-const reading = fc.record({
-  _tag: fc.constant("markNotificationRead" as const),
-  id,
-});
 const saving = fc.record({
   _tag: fc.constant("saveMyProfile" as const),
   slug: fc.string(),
@@ -67,7 +57,7 @@ const creation = fc.record({
   invitees: fc.constant([]),
 });
 const changes: fc.Arbitrary<ChangeType[]> = fc.array(
-  fc.oneof(move, window, statusChange, reading, saving, creation),
+  fc.oneof(move, window, statusChange, saving, creation),
 );
 
 const when = new Date(0);
@@ -95,23 +85,11 @@ const sortieOf = (key: number, at: SortieStatus): SortieType => ({
   createdAt: when,
   updatedAt: when,
 });
-const noticeOf = (key: number, isRead: boolean): NotificationItemType => ({
-  id: key,
-  userId: "p",
-  type: "",
-  title: "",
-  message: "",
-  relatedId: null,
-  relatedType: null,
-  isRead,
-  createdAt: when,
-});
 
 interface World {
   readonly sorties: readonly SortieType[];
   readonly plans: Readonly<Record<"a" | "b", PlanType>>;
   readonly profile: MyProfileType;
-  readonly notifications: readonly NotificationItemType[];
 }
 const plan: fc.Arbitrary<PlanType> = fc.record({
   viewer: fc.constantFrom("visitor", "member", "owner"),
@@ -131,9 +109,6 @@ const world: fc.Arbitrary<World> = fc.record({
     .map(([one, other]) => [sortieOf(1, one), sortieOf(2, other)]),
   plans: fc.record({ a: plan, b: plan }),
   profile: saving.map(({ _tag, ...fields }) => ({ ...fields, name: "P" })),
-  notifications: fc
-    .tuple(fc.boolean(), fc.boolean())
-    .map(([one, other]) => [noticeOf(1, one), noticeOf(2, other)]),
 });
 
 /** What the server makes of one change. */
@@ -178,13 +153,6 @@ function take(before: World, change: ChangeType): World {
       const { _tag, ...fields } = change;
       return { ...before, profile: { ...before.profile, ...fields } };
     }
-    case "markNotificationRead":
-      return {
-        ...before,
-        notifications: before.notifications.map((item) =>
-          item.id === change.id ? { ...item, isRead: true } : item,
-        ),
-      };
   }
 }
 
@@ -199,7 +167,6 @@ const shown = (read: World, waiting: ChangeType[]): World => ({
     b: planWith("b", read.plans.b, waiting),
   },
   profile: profileWith(read.profile, waiting),
-  notifications: notificationsWith(read.notifications, waiting),
 });
 
 describe("a page with changes that wait", () => {
@@ -263,7 +230,7 @@ describe("what waits next to a sortie", () => {
   it("is what changes its status, its days, or who is in it", async () => {
     await fc.assert(
       fc.asyncProperty(
-        fc.oneof(move, window, statusChange, reading, saving, creation),
+        fc.oneof(move, window, statusChange, saving, creation),
         id,
         token,
         async (change, id, shareToken) => {

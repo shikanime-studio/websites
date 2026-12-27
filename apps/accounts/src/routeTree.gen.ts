@@ -18,6 +18,7 @@ import { Route as PreferencesRouteImport } from './routes/preferences'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
+import { Route as RpcNewsRouteImport } from './routes/rpc/news'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as SettingsAppsRouteImport } from './routes/settings/apps'
 import { Route as SettingsPeopleRouteImport } from './routes/settings/people'
@@ -71,6 +72,11 @@ const SignInFailedRoute = SignInFailedRouteImport.update({
 const RpcIndexRoute = RpcIndexRouteImport.update({
   id: '/rpc/',
   path: '/rpc/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RpcNewsRoute = RpcNewsRouteImport.update({
+  id: '/rpc/news',
+  path: '/rpc/news',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsIndexRoute = SettingsIndexRouteImport.update({
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/preferences': typeof PreferencesRoute
   '/settings': typeof SettingsRouteWithChildren
   '/sign-in-failed': typeof SignInFailedRoute
+  '/rpc/news': typeof RpcNewsRoute
   '/settings/apps': typeof SettingsAppsRoute
   '/settings/people': typeof SettingsPeopleRoute
   '/settings/profile': typeof SettingsProfileRoute
@@ -147,6 +154,7 @@ export interface FileRoutesByTo {
   '/one-tap': typeof OneTapRoute
   '/preferences': typeof PreferencesRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/rpc/news': typeof RpcNewsRoute
   '/settings/apps': typeof SettingsAppsRoute
   '/settings/people': typeof SettingsPeopleRoute
   '/settings/profile': typeof SettingsProfileRoute
@@ -168,6 +176,7 @@ export interface FileRoutesById {
   '/preferences': typeof PreferencesRoute
   '/settings': typeof SettingsRouteWithChildren
   '/sign-in-failed': typeof SignInFailedRoute
+  '/rpc/news': typeof RpcNewsRoute
   '/settings/apps': typeof SettingsAppsRoute
   '/settings/people': typeof SettingsPeopleRoute
   '/settings/profile': typeof SettingsProfileRoute
@@ -190,6 +199,7 @@ export interface FileRouteTypes {
     | '/preferences'
     | '/settings'
     | '/sign-in-failed'
+    | '/rpc/news'
     | '/settings/apps'
     | '/settings/people'
     | '/settings/profile'
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/one-tap'
     | '/preferences'
     | '/sign-in-failed'
+    | '/rpc/news'
     | '/settings/apps'
     | '/settings/people'
     | '/settings/profile'
@@ -229,6 +240,7 @@ export interface FileRouteTypes {
     | '/preferences'
     | '/settings'
     | '/sign-in-failed'
+    | '/rpc/news'
     | '/settings/apps'
     | '/settings/people'
     | '/settings/profile'
@@ -250,6 +262,7 @@ export interface RootRouteChildren {
   PreferencesRoute: typeof PreferencesRoute
   SettingsRoute: typeof SettingsRouteWithChildren
   SignInFailedRoute: typeof SignInFailedRoute
+  RpcNewsRoute: typeof RpcNewsRoute
   RpcIndexRoute: typeof RpcIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiProjectsSplatRoute: typeof ApiProjectsSplatRoute
@@ -318,6 +331,13 @@ declare module '@tanstack/react-router' {
       path: '/rpc'
       fullPath: '/rpc/'
       preLoaderRoute: typeof RpcIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rpc/news': {
+      id: '/rpc/news'
+      path: '/rpc/news'
+      fullPath: '/rpc/news'
+      preLoaderRoute: typeof RpcNewsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings/': {
@@ -419,6 +439,7 @@ const rootRouteChildren: RootRouteChildren = {
   PreferencesRoute: PreferencesRoute,
   SettingsRoute: SettingsRouteWithChildren,
   SignInFailedRoute: SignInFailedRoute,
+  RpcNewsRoute: RpcNewsRoute,
   RpcIndexRoute: RpcIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiProjectsSplatRoute: ApiProjectsSplatRoute,

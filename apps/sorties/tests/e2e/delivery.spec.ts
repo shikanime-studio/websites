@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import type { StudioPerson } from "./studio-people";
+import type { Person } from "./people";
 import { Buffer } from "node:buffer";
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -50,7 +50,7 @@ async function fits(page: Page) {
 
 /** Plans a sortie, and returns the link to send around. */
 async function plan(
-  { page }: StudioPerson,
+  { page }: Person,
   kind: "Shoot" | "Outing",
 ): Promise<string> {
   await page.goto("/new");
@@ -161,7 +161,7 @@ test("a photographer sends the files of a shoot to the people on it", async ({
   await own.getByRole("main").getByRole("button", { name: "Sign in" }).click();
   await allow(own);
   await expect(own.getByText("Sent with Sorties")).toBeVisible();
-  await expect(own.getByText(title)).toBeVisible();
+  await expect(own.getByRole("main").getByText(title)).toBeVisible();
   await fits(own);
 
   // Taking them back does it for everyone.

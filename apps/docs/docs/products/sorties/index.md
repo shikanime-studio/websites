@@ -42,6 +42,12 @@ A photoshoot is an outing with roles, a call sheet and photos on top.
 The photographer and the client both run a shoot. Google only tells Sorties
 *when* someone is busy, not why. Leaving a sortie deletes what was read for it.
 
+## Notifications
+
+The bell tells you about requests, dates, photos and files of your sorties, in
+every app of the studio. To turn it off, see
+[Choose your notifications](../accounts/guides/manage-account.md#choose-your-notifications).
+
 ## Without a connection
 
 Sorties opens on the way to a shoot, in the metro or abroad. You see your

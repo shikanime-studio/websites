@@ -13,7 +13,6 @@ import {
   Folder,
   KnownPerson,
   MyProfile,
-  NotificationItem,
   Plan,
   Sortie,
   SortieDetail,
@@ -37,11 +36,6 @@ export const sortiesAtom = kept(
   copies.of(["listSorties"], Schema.Array(Sortie)),
   (client) => client("listSorties", undefined),
 ).pipe(withReactivity(["sorties"]), revalidated);
-
-export const notificationsAtom = kept(
-  copies.of(["listNotifications"], Schema.Array(NotificationItem)),
-  (client) => client("listNotifications", undefined),
-).pipe(withReactivity(["notifications"]));
 
 export const sortieAtom = family((id: string) =>
   kept(copies.of(["getSortie", id], SortieDetail), (client) =>
