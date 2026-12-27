@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { leaveGoogleOut, test } from "./without-google";
 
 const TITLES = {
   en: "One account for all our apps.",
@@ -19,6 +20,7 @@ test("the first page is in the language the browser asks for", async ({
       locale,
       javaScriptEnabled: false,
     });
+    await leaveGoogleOut(context);
     const page = await context.newPage();
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", lang);

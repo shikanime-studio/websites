@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { NAME, signIn } from "./people";
+import { test } from "./without-google";
 
 test("a signed-in user lands in the account center", async ({ page }) => {
   const { email } = await signIn(page);

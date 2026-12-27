@@ -89,6 +89,8 @@ node scripts/register-client.mjs --id reiya --name Reiya \
   theirs after their port.
 - `pnpm test:e2e` also starts Transfert on port 5173, and gives it a new secret
   in the local database.
+- The browser tests never reach Google: they take `test` from
+  `tests/e2e/without-google.ts`. A new spec does the same.
 - What Better Auth says comes from its `i18n` plugin, in the language of the
   reader. Its page for failed sign-ins is only in English, so `/sign-in-failed`
   takes its place. Both are set up in `packages/app`.
