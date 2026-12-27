@@ -3,7 +3,7 @@ import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { expect } from "@playwright/test";
 
-/** What every test does first: open a folder, and look at a photo in it. */
+/** What every test does first: make a project of a folder, and look at it. */
 
 export interface FolderFile {
   readonly name: string;
@@ -19,9 +19,33 @@ export const fixture = (name: string): FolderFile => ({
 export const photo = (page: Page, name: string) =>
   page.locator(`canvas[aria-label="${name}"]`);
 
+/** From now on, the folder picker answers with a folder of these files. */
+export const answerFolder = (
+  page: Page,
+  name: string,
+  files: readonly FolderFile[],
+) =>
+  page.evaluate(prepareFolder, {
+    name,
+    entries: files.map(({ name, bytes }) => ({
+      name,
+      base64: Buffer.from(bytes).toString("base64"),
+    })),
+  });
+
+/** Give what was picked a name, and look at the project. */
+export async function createProject(page: Page, name?: string) {
+  const dialog = page.getByRole("dialog", { name: "New project" });
+  if (name !== undefined) {
+    await dialog.getByRole("textbox", { name: "Name" }).fill(name);
+  }
+  await dialog.getByRole("button", { name: "Create project" }).click();
+  await expect(dialog).toBeHidden({ timeout: 20000 });
+}
+
 /**
- * Answer the folder picker with a real directory that holds these files, and
- * wait for the first of them, a photo, to be drawn.
+ * Answer the folder picker with a real directory that holds these files, make a
+ * project of it, and wait for the first of them, a photo, to be drawn.
  *
  * A new dev server compiles the app on its first load, and may reload the page
  * in the middle of it, so this can start over.
@@ -31,21 +55,25 @@ export async function openFolder(
   files: readonly FolderFile[],
   address = "/",
 ) {
-  const entries = files.map(({ name, bytes }) => ({
-    name,
-    base64: Buffer.from(bytes).toString("base64"),
-  }));
   await expect(async () => {
-    await page.goto(address);
-    await page.evaluate(prepareFolder, entries);
-    await page.getByRole("button", { name: "Open Folder" }).click();
+    await page.goto("/projects?new=true");
+    await answerFolder(page, "shoot", files);
+    await page.getByRole("button", { name: "Choose a folder" }).click();
+    await createProject(page);
+    if (address !== "/") await page.goto(address);
     await expect(photo(page, files[0]!.name)).toBeVisible({ timeout: 20000 });
   }).toPass({ timeout: 60000 });
 }
 
-async function prepareFolder(entries: Array<{ name: string; base64: string }>) {
+async function prepareFolder({
+  name,
+  entries,
+}: {
+  name: string;
+  entries: Array<{ name: string; base64: string }>;
+}) {
   const root = await navigator.storage.getDirectory();
-  const folder = await root.getDirectoryHandle("shoot", { create: true });
+  const folder = await root.getDirectoryHandle(name, { create: true });
   for (const { name, base64 } of entries) {
     const handle = await folder.getFileHandle(name, { create: true });
     // Left alone on a reload: a photo is recognised by its date and size.
@@ -59,13 +87,37 @@ async function prepareFolder(entries: Array<{ name: string; base64: string }>) {
 
 export type Workspace = "Library" | "Frame" | "Color" | "Effects" | "Export";
 
-/** Go to other tools, in a window that is wide enough for links to them. */
+/** Go to other tools, in a window that is wide enough for panels. */
 export async function enter(page: Page, workspace: Workspace) {
-  const link = page
-    .getByRole("banner")
-    .getByRole("link", { name: workspace, exact: true });
+  const header = page.getByRole("banner");
+  if (workspace === "Export") {
+    await header.getByRole("button", { name: workspace }).click();
+    return;
+  }
+  const isLibrary = workspace === "Library";
+  const link = header.getByRole("link", {
+    name: isLibrary ? workspace : "Edit",
+    exact: true,
+  });
   await link.click();
   await expect(link).toHaveAttribute("aria-current", "page");
+  if (!isLibrary) await unfold(page, workspace);
+}
+
+/** The button that folds and unfolds a group of tools in Edit. */
+export const groupButton = (page: Page, name: string) =>
+  page
+    .getByRole("group", { name, exact: true })
+    .getByRole("button", { name, exact: true })
+    .first();
+
+async function unfold(page: Page, name: string) {
+  const button = groupButton(page, name);
+  await expect(button).toBeVisible();
+  if ((await button.getAttribute("aria-expanded")) === "false") {
+    await button.click();
+  }
+  await expect(button).toHaveAttribute("aria-expanded", "true");
 }
 
 export const select = (page: Page, name: string) =>
@@ -132,11 +184,11 @@ export async function press(
   key: "Home" | "End" | "ArrowLeft" | "ArrowRight",
   times = 1,
 ) {
-  // The edits of a photo that was just selected may still be loading.
-  await expect(page.getByRole("group", { name: ToolsOfAny })).toHaveAttribute(
-    "aria-busy",
-    "false",
-  );
+  // The edits of a photo that was just selected may still be loading. The
+  // export lies over the tools that say so.
+  await expect(
+    page.getByRole("group", { name: ToolsOfAny }).last(),
+  ).toHaveAttribute("aria-busy", "false");
   const thumb = slider(page, name);
   await thumb.focus();
   for (let i = 0; i < times; i++) await thumb.press(key);

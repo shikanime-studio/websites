@@ -33,7 +33,7 @@ async function connectAndSync(page: Page) {
   ).toBeVisible();
   await leaveSettings(page);
   await enter(page, "Library");
-  await page.getByRole("switch", { name: "Sync this folder" }).click();
+  await page.getByRole("switch", { name: "Sync this project" }).click();
   await expect(page.getByText("Everything is synced")).toBeVisible({
     timeout: 20_000,
   });
@@ -101,17 +101,15 @@ test("nothing is uploaded before a folder is turned on", async ({
   });
   await openFolder(page, [camera]);
   await enter(page, "Library");
-  const sync = page.getByRole("switch", { name: "Sync this folder" });
+  const sync = page.getByRole("switch", { name: "Sync this project" });
   await expect(sync).toHaveCount(0);
   expect(asked).toBe(0);
 
   await connect(page);
   await leaveSettings(page);
   await expect(sync).not.toBeChecked();
-  await page.keyboard.press("Control+k");
-  await page.keyboard.type("from drive");
-  await page.keyboard.press("Enter");
-  const drives = page.getByRole("dialog", { name: "Open from drive" });
+  await page.getByRole("button", { name: "Choose from drive" }).click();
+  const drives = page.getByRole("dialog", { name: "Choose from drive" });
   await expect(drives).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(drives).toBeHidden();
@@ -138,6 +136,6 @@ test("someone without a drive is told, and led to Transfert", async ({
   await leaveSettings(page);
   await enter(page, "Library");
   await expect(
-    page.getByRole("switch", { name: "Sync this folder" }),
+    page.getByRole("switch", { name: "Sync this project" }),
   ).toHaveCount(0);
 });

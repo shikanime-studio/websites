@@ -50,6 +50,7 @@ async function device(files: ReadonlyArray<readonly [string, Blob]>) {
   const registry = AtomRegistry.make();
   const settled = new Map();
   const store = Layer.succeed(EditsStore, {
+    remove: () => Effect.void,
     load: (key) => Effect.sync(() => Option.fromUndefinedOr(saved.get(key))),
     save: (key, edits) => Effect.sync(() => void saved.set(key, edits)),
   });

@@ -1,0 +1,282 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import {
+  answerFolder,
+  createProject,
+  enter,
+  fixture,
+  openFolder,
+  photo,
+  press,
+  select,
+  slider,
+  versions,
+} from "./folder";
+
+/** Photos and their edits, kept together under a name. */
+
+const [first, second, third] = [
+  "_DSC0385.JPG",
+  "_DSC0455.JPG",
+  "_DSC0466.JPG",
+].map(fixture) as [
+  ReturnType<typeof fixture>,
+  ReturnType<typeof fixture>,
+  ReturnType<typeof fixture>,
+];
+
+test.beforeEach(() => {
+  test.setTimeout(150_000);
+});
+
+const card = (page: Page, name: string) =>
+  page.getByRole("article", { name, exact: true });
+const listed = (page: Page) => page.getByRole("button", { name: /^Select / });
+const sources = (page: Page) =>
+  page.getByRole("list", { name: "Photos from" }).getByRole("listitem");
+const exposure = (page: Page) =>
+  slider(page, "Exposure").getAttribute("aria-valuenow");
+
+async function toProjects(page: Page) {
+  await page.getByRole("link", { name: /^Projects/ }).click();
+  await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
+}
+
+async function openCard(page: Page, name: string, on = first.name) {
+  await page.getByRole("button", { name: `Open ${name}`, exact: true }).click();
+  await expect(photo(page, on)).toBeVisible({ timeout: 20_000 });
+}
+
+/** One more project of a folder, from the page of projects. */
+async function make(page: Page, name: string) {
+  await page.getByRole("button", { name: "New project" }).click();
+  await page.getByRole("button", { name: "Choose a folder" }).click();
+  await createProject(page, name);
+  await expect(photo(page, first.name)).toBeVisible({ timeout: 20_000 });
+}
+
+/** Saved once it has come to rest. */
+async function brighten(page: Page, steps: number) {
+  const before = await versions(page).count();
+  await press(page, "Exposure", "ArrowRight", steps);
+  await expect(versions(page)).toHaveCount(before + 1);
+  return exposure(page);
+}
+
+test("one photo looks another way in each project", async ({ page }) => {
+  await openFolder(page, [first]);
+  const bright = await brighten(page, 6);
+  await toProjects(page);
+  await make(page, "Portfolio");
+  expect(await exposure(page)).toBe("0");
+  const dim = await brighten(page, 2);
+  expect(dim).not.toBe(bright);
+
+  await toProjects(page);
+  await expect(page.getByRole("article")).toHaveCount(2);
+  await openCard(page, "shoot");
+  await expect(slider(page, "Exposure")).toHaveAttribute(
+    "aria-valuenow",
+    bright!,
+  );
+  await toProjects(page);
+  await openCard(page, "Portfolio");
+  await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", dim!);
+});
+
+test("a project gathers folders, and tells photos of one name apart", async ({
+  page,
+}) => {
+  await openFolder(page, [first, second]);
+  await enter(page, "Library");
+  // Another camera, which had the same name for another photo.
+  await answerFolder(page, "second camera", [
+    { name: first.name, bytes: third.bytes },
+  ]);
+  await page.getByRole("button", { name: "Choose a folder" }).click();
+  await expect(listed(page)).toHaveCount(3);
+  await enter(page, "Color");
+  await expect(photo(page, "_DSC0385 (2).JPG")).toBeVisible({
+    timeout: 20_000,
+  });
+  await enter(page, "Library");
+  await expect(sources(page)).toHaveText([
+    /^shoot\s*2$/,
+    /^second camera\s*1$/,
+  ]);
+
+  // Again, which adds nothing.
+  await page.getByRole("button", { name: "Choose a folder" }).click();
+  await expect(sources(page)).toHaveCount(2);
+  await expect(listed(page)).toHaveCount(3);
+});
+
+test("a project opens where it was left, also after a new visit", async ({
+  context,
+  page,
+}) => {
+  await openFolder(page, [first, second]);
+  await select(page, second.name);
+  await expect(photo(page, second.name)).toBeVisible();
+  await toProjects(page);
+  await expect(card(page, "shoot").locator("img")).toHaveCount(2);
+  await expect(card(page, "shoot")).toContainText("2 photos");
+  await page.close();
+
+  const later = await context.newPage();
+  await later.goto("/");
+  await expect(card(later, "shoot").locator("img")).toHaveCount(2);
+  await openCard(later, "shoot", second.name);
+  await later.reload();
+  await expect(photo(later, second.name)).toBeVisible({ timeout: 20_000 });
+});
+
+test("photos leave a project with their edits, and stay in the folder", async ({
+  page,
+}) => {
+  await openFolder(page, [first, second]);
+  await enter(page, "Library");
+  await page.getByRole("button", { name: "Remove from project" }).click();
+  const question = page.getByRole("alertdialog");
+  await question.getByRole("button", { name: "Cancel" }).click();
+  await expect(listed(page)).toHaveCount(2);
+  await page.getByRole("button", { name: "Remove from project" }).click();
+  await question.getByRole("button", { name: "Remove" }).click();
+  await expect(listed(page)).toHaveCount(1);
+  await enter(page, "Color");
+  await expect(photo(page, second.name)).toBeVisible({ timeout: 20_000 });
+
+  // It is still where it was.
+  await enter(page, "Library");
+  await page.getByRole("button", { name: "Choose a folder" }).click();
+  await expect(listed(page)).toHaveCount(2);
+});
+
+test("some photos become a project of their own, with their edits", async ({
+  page,
+}) => {
+  await openFolder(page, [first, second, third]);
+  const value = await brighten(page, 5);
+  await page
+    .getByRole("button", { name: `Select ${second.name}` })
+    .click({ modifiers: ["ControlOrMeta"] });
+  await enter(page, "Library");
+  await page.getByRole("button", { name: "New project of 2 photos" }).click();
+  await createProject(page, "Best");
+  await expect(listed(page)).toHaveCount(2);
+  await expect(
+    page.getByRole("link", { name: "Projects, Best is open" }),
+  ).toBeVisible();
+  await enter(page, "Color");
+  await expect(slider(page, "Exposure")).toHaveAttribute(
+    "aria-valuenow",
+    value!,
+  );
+});
+
+test("a project is renamed, and deleted only after a question", async ({
+  page,
+}) => {
+  await openFolder(page, [first]);
+  await toProjects(page);
+  await page.getByRole("button", { name: "More for shoot" }).click();
+  await page.getByRole("menuitem", { name: "Rename" }).click();
+  const dialog = page.getByRole("dialog", { name: "Rename project" });
+  await dialog.getByRole("textbox", { name: "Name" }).fill("Autumn");
+  await dialog.getByRole("button", { name: "Rename" }).click();
+  await expect(card(page, "Autumn")).toBeVisible();
+
+  await page.getByRole("link", { name: "Back to photos" }).click();
+  await expect(photo(page, first.name)).toBeVisible({ timeout: 20_000 });
+  await toProjects(page);
+  await page.getByRole("button", { name: "More for Autumn" }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  const question = page.getByRole("alertdialog");
+  await question.getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText("No projects yet")).toBeVisible();
+  // What was open is gone as well.
+  await page.goto("/");
+  await expect(page.getByText("No projects yet")).toBeVisible();
+});
+
+test("a folder that moved is found again, and the edits with it", async ({
+  page,
+}) => {
+  await openFolder(page, [first, second]);
+  const value = await brighten(page, 4);
+  await page.evaluate(async () => {
+    const root = await navigator.storage.getDirectory();
+    await root.removeEntry("shoot", { recursive: true });
+  });
+  await page.reload();
+  await expect(page.getByText("can't be read now")).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(page.getByText("Not connected")).toBeVisible();
+
+  const find = page.getByRole("button", { name: "Find the folder of shoot" });
+  await answerFolder(page, "wrong", [third]);
+  await find.click();
+  // Said a second time for screen readers.
+  await expect(page.getByText("are not in that folder").first()).toBeVisible();
+  await answerFolder(page, "moved", [first, second]);
+  await find.click();
+  await expect(photo(page, first.name)).toBeVisible({ timeout: 20_000 });
+  await expect(slider(page, "Exposure")).toHaveAttribute(
+    "aria-valuenow",
+    value!,
+  );
+});
+
+/** As a Fade without projects left it: a folder that is open, and its edits. */
+test("a folder from before projects opens, and becomes one with its edits", async ({
+  page,
+}) => {
+  await page.goto("/projects");
+  await expect(page.getByText("No projects yet")).toBeVisible({
+    timeout: 45_000,
+  });
+  await answerFolder(page, "old", [first]);
+  await page.evaluate(async () => {
+    const folder = await (window as any).showDirectoryPicker();
+    const request = indexedDB.open("fade-folder", 1);
+    await new Promise<void>((resolve, reject) => {
+      request.onupgradeneeded = () =>
+        request.result.createObjectStore("handles");
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const transaction = request.result.transaction("handles", "readwrite");
+        transaction.objectStore("handles").put(folder, "last");
+        transaction.oncomplete = () => resolve();
+      };
+    });
+    request.result.close();
+  });
+  await page.goto("/");
+  await expect(photo(page, first.name)).toBeVisible({ timeout: 20_000 });
+  const value = await brighten(page, 7);
+
+  await enter(page, "Library");
+  await page.getByRole("button", { name: "Make a project" }).click();
+  await createProject(page);
+  await expect(
+    page.getByRole("link", { name: "Projects, old is open" }),
+  ).toBeVisible();
+  await enter(page, "Color");
+  await expect(slider(page, "Exposure")).toHaveAttribute(
+    "aria-valuenow",
+    value!,
+  );
+  await expect(versions(page)).toHaveCount(2);
+});
+
+test("a small phone leads back to the projects", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("link", { name: "Sign in" })).toBeInViewport({
+    ratio: 1,
+  });
+  await header.getByRole("link", { name: "Projects, shoot is open" }).click();
+  await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
+});

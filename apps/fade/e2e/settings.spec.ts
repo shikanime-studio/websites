@@ -42,11 +42,11 @@ test("the browser's back button leads to the same workspace", async ({
   page,
 }) => {
   await openFolder(page, [fixture(names[0])]);
-  await enter(page, "Effects");
+  await enter(page, "Library");
   await openSettings(page);
   await page.goBack();
-  await expect(photo(page, names[0])).toBeVisible({ timeout: 20_000 });
-  await expect(page).toHaveURL(/workspace=Effects/i);
+  await expect(page.getByRole("group", { name: "All photos" })).toBeVisible();
+  await expect(page).toHaveURL(/workspace=library/);
 
   // The search leads there too.
   await page.keyboard.press("Control+k");
@@ -54,7 +54,7 @@ test("the browser's back button leads to the same workspace", async ({
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
   await leaveSettings(page);
-  await expect(page).toHaveURL(/workspace=Effects/i);
+  await expect(page).toHaveURL(/workspace=library/);
 });
 
 test.describe("on a phone", () => {

@@ -3,10 +3,11 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { isCroppingAtom, isRetouchingAtom } from "./edits-atoms";
 import { frameToolAtom, workspaceAtom } from "./workspace-atoms";
-import { Workspaces } from "./workspaces";
+import { Places, Workspaces } from "./workspaces";
 
 const tool = fc.constantFrom("crop", "heal", null);
-const workspace = fc.constantFrom(undefined, ...Workspaces);
+const from = fc.constantFrom("frame", "edit");
+const workspace = fc.constantFrom(undefined, ...Workspaces, ...Places);
 
 describe("frameToolAtom", () => {
   it("holds one tool, and crops or heals only while that is the one", async () => {
@@ -26,14 +27,14 @@ describe("frameToolAtom", () => {
 describe("workspaceAtom", () => {
   it("puts the tools of Frame away everywhere else", async () => {
     await fc.assert(
-      fc.property(tool, workspace, (taken, next) => {
+      fc.property(from, tool, workspace, (from, taken, next) => {
         const registry = makeRegistry();
-        registry.set(workspaceAtom, "frame");
+        registry.set(workspaceAtom, from);
         registry.set(frameToolAtom, taken);
         registry.set(workspaceAtom, next);
         expect(registry.get(workspaceAtom)).toBe(next);
         expect(registry.get(frameToolAtom)).toBe(
-          next === "frame" ? taken : null,
+          next === "frame" || next === "edit" ? taken : null,
         );
       }),
     );

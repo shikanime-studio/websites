@@ -63,9 +63,10 @@ export const openPhotoAtom = family((item: FileItem) =>
   engineRuntime.atom(
     Effect.gen(function* () {
       const file = yield* item.read;
+      const key = item.isKeyFixed ? item.key : photoKey(file);
       const engine = yield* PhotoEngine;
       const photo = yield* engine.open({ file, mimeType: item.mimeType });
-      return { photo, key: photoKey(file) };
+      return { photo, key };
     }),
   ),
 );
@@ -154,7 +155,7 @@ export const thumbnailAtom = (item: FileItem, longEdge: number) =>
 /** What is in a place, or why it cannot be listed. */
 export const listingAtom = family((place: Place) =>
   make(
-    scanPlace(place.vfs).pipe(
+    scanPlace(place.vfs, place.keyOf).pipe(
       Effect.tapError((error) =>
         Effect.logError("Could not list the folder:", error),
       ),
