@@ -42,6 +42,13 @@ export const isInDrive = (kept: KeptPlace): kept is DriveFolder =>
 export const kindOf = ({ kind }: Pick<DriveFolder, "kind">): DriveKind =>
   kind ?? "studio";
 
+/** What tells one place from another, for as long as Fade is open. */
+const identityOf = (kept: KeptPlace) => {
+  if (isProject(kept)) return `project ${kept.project}`;
+  if (isInDrive(kept)) return `${kindOf(kept)} ${kept.drive}`;
+  return kept;
+};
+
 /**
  * Where the open photos are. The rest of Fade reads them through `vfs`, and
  * does not know whether that is a folder on the computer or somewhere else.
@@ -60,6 +67,16 @@ export interface Place {
    */
   readonly keyOf?: (id: string) => string;
 }
+
+/**
+ * Whether these are one place, as it was and as it is now: a project that was
+ * renamed, or that has more photos, is still that project.
+ */
+export const isSamePlace = (one: Place | null, other: Place | null): boolean =>
+  one === other ||
+  (one !== null &&
+    other !== null &&
+    identityOf(one.kept) === identityOf(other.kept));
 
 /** A folder that the user picked. */
 export const folderPlace = (handle: FileSystemDirectoryHandle): Place => ({

@@ -1,10 +1,18 @@
+import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import type { FnContext } from "effect/reactivity/Atom";
 import type { Place } from "../projects/place";
 import type { FileItem } from "./fs";
 import type { Drawing } from "./photo-atoms";
 import { Effect } from "effect";
-import { getOrElse, isFailure, isSuccess } from "effect/reactivity/AsyncResult";
+import {
+  getOrElse,
+  initial,
+  isFailure,
+  isSuccess,
+  map,
+} from "effect/reactivity/AsyncResult";
 import { fn, make, writable } from "effect/reactivity/Atom";
+import { isSamePlace } from "../projects/place";
 import {
   chosenAtom,
   openPlaceAtom,
@@ -43,25 +51,34 @@ export const galleryFilesAtom = make((get) => {
   return isSuccess(result) ? result.value : [];
 });
 
-/**
- * What the gallery shows, as an async atom so the viewer keeps suspending
- * until the last folder is found and the directory scan settles. The photo is
- * looked up here rather than in a hook, so a directory that shrinks can never
- * leave the viewer on a missing file.
- */
-export const galleryViewAtom = make((get) =>
+/** The files of a place, and which place that was. */
+const placeViewAtom = make((get) =>
   Effect.gen(function* () {
     yield* get.result(rememberedFolderAtom);
     const place = get(openPlaceAtom);
     const files = yield* get.result(galleryAtom(place));
     const selectedIndex = indexOfName(files, get(selectedNameAtom));
-    return {
-      files,
-      selectedIndex,
-      selectedFile: files[selectedIndex] ?? null,
-    } satisfies GalleryView;
+    const selectedFile = files[selectedIndex] ?? null;
+    const view: GalleryView = { files, selectedIndex, selectedFile };
+    return { place, view };
   }),
 );
+
+/**
+ * What the gallery shows, as an async atom so the viewer keeps suspending
+ * until the last folder is found and the directory scan settles. The photo is
+ * looked up here rather than in a hook, so a directory that shrinks can never
+ * leave the viewer on a missing file.
+ *
+ * A place that is read again stays on screen meanwhile. Another one does not:
+ * its photos would take the edits that are meant for the place that opens.
+ */
+export const galleryViewAtom = make((get): AsyncResult<GalleryView> => {
+  const result = get(placeViewAtom);
+  const isOfAnother =
+    isSuccess(result) && !isSamePlace(result.value.place, get(openPlaceAtom));
+  return isOfAnother ? initial(true) : map(result, ({ view }) => view);
+});
 
 /** The open place when it does not answer, such as a drive without a network. */
 export const silentPlaceAtom = make((get): Place | null => {
