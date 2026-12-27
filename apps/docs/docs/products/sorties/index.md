@@ -64,6 +64,8 @@ Under **Profile**, choose a handle. `/your-handle` then shows who you are, your
 coming shoots and the work you delivered. Outings never show there.
 
 The app is in English, French and Japanese. It starts in the language your
-browser asks for. Change it in the header: the other apps follow.
+browser asks for. Change it in
+**Settings**, the key with the two sliders in the header, where the theme is
+too: the other apps follow.
 
 Next: [how it is built](./architecture) and [how to work on it](./technical).

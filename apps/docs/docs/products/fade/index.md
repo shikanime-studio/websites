@@ -340,10 +340,12 @@ version in **Versions** that begins with the assistant's name. **Undo Claude's
 edits** takes back the last ones in one go, and they stay in the history. When it
 wants to save files, Fade asks you each time, and you choose the folder.
 
-## Language
+## Language and theme
 
 Fade is in English, French and Japanese. It starts in the language your browser
-asks for. Change it in the header: the other apps follow. The steps and versions
+asks for. Change it in
+**Settings**, the key with the two sliders in the header, where the theme is
+too: the other apps follow. The steps and versions
 of your photos change with it. The names that you or an assistant gave stay as
 they are.
 

@@ -29,10 +29,12 @@ signed in to the other apps.
 On a phone, the pages are tabs at the foot of the screen, and an item fills the
 screen.
 
-## Language
+## Language and theme
 
 Reiya is in English, French and Japanese. It starts in the language your browser
-asks for. Change it in the header: the other apps follow.
+asks for. Change it in
+**Settings**, the key with the two sliders in the header, where the theme is
+too: the other apps follow.
 
 The privacy notice is in English only.
 

@@ -2,9 +2,8 @@ import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioHeader } from "@shikanime-studio/design";
-import { StudioLanguagePicker } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
-import { History, Search, Settings } from "lucide-react";
+import { History, Search } from "lucide-react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useIsPhone, useIsWide } from "../../hooks/useIsPhone";
 import { useModal } from "../../hooks/useModal";
@@ -28,6 +27,7 @@ export function ToolBar() {
   const { setModal } = useModal();
   const { place } = useWorkspace();
   const links = usePlaceLinks(place);
+  const settings = useSettingsAddress();
 
   return (
     <>
@@ -47,9 +47,9 @@ export function ToolBar() {
           name: "Fade",
           href: "/",
         }}
-        language={<StudioLanguagePicker />}
         links={links}
         renderLink={(props) => <RouterLink {...props} />}
+        settings={settings}
         user={<AccountMenu />}
       />
       <VersionsSheet />
@@ -114,13 +114,6 @@ function ToolBarActions({
           variant="secondary"
         />
       )}
-      <IconButton
-        icon={<Settings className="h-4.5 w-4.5" />}
-        label={t("fade.settings")}
-        href={settings}
-        size="sm"
-        variant="ghost"
-      />
     </div>
   );
 }

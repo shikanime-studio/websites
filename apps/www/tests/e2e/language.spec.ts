@@ -44,7 +44,10 @@ test("a language that was chosen stays, and can be left again", async ({
   page,
 }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "Language" }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: "Settings" })
+    .click();
   await page.getByRole("link", { name: "Français" }).click();
   await expect(page).toHaveURL("/fr/");
 
@@ -52,7 +55,10 @@ test("a language that was chosen stays, and can be left again", async ({
   await expect(page).toHaveURL("/fr/");
 
   await page.waitForLoadState("networkidle");
-  await page.getByRole("button", { name: "Langue" }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: "Réglages" })
+    .click();
   await page.getByRole("link", { name: "English" }).click();
   await expect(page).toHaveURL("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");

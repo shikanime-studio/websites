@@ -8,6 +8,15 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 
+/* The theme that was chosen, over the device's. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 /* `.studio-inverse` states them again, so that they follow its own
    `color-scheme` even where a build tool has rewritten `light-dark()`. */
 :root,

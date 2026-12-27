@@ -40,6 +40,11 @@ test("chosen files can be looked at while and after they are sent", async ({
   await page.locator('input[type="file"]').setInputFiles([...samples]);
 
   await expect(page.getByText("Uploading 5 files")).toBeVisible();
+  // The upload goes on while the settings are open.
+  await page.getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("radio", { name: "Dark" }).click();
+  await page.goBack();
+  await expect(page.getByText("Uploading 5 files")).toBeVisible();
   const previews = page.getByRole("list", { name: "Files" });
   await expect(previews.getByRole("listitem")).toHaveCount(5);
   // The photo and the one in the RAF are drawn, both from this device.

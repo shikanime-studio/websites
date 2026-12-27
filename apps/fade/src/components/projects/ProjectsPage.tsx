@@ -17,17 +17,13 @@ import {
   StudioPageHeader,
   StudioWaiting,
 } from "@shikanime-studio/design";
-import {
-  formattingTag,
-  StudioLanguagePicker,
-  useLanguage,
-} from "@shikanime-studio/design/i18n";
+import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import * as stylex from "@stylexjs/stylex";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Cause, Exit } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { ArrowLeft, Plus, Settings } from "lucide-react";
+import { ArrowLeft, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useIsWide } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
@@ -75,30 +71,20 @@ export function ProjectsPage() {
       header={
         <StudioHeader
           actions={
-            <div className="flex items-center gap-2">
-              {isOpen && (
-                <Button
-                  href="/"
-                  icon={<ArrowLeft className="h-4 w-4" />}
-                  isIconOnly={!isWide}
-                  label={t("fade.back")}
-                  size="sm"
-                  variant="secondary"
-                />
-              )}
+            isOpen ? (
               <Button
-                href="/settings"
-                icon={<Settings className="h-4.5 w-4.5" />}
-                isIconOnly
-                label={t("fade.settings")}
+                href="/"
+                icon={<ArrowLeft className="h-4 w-4" />}
+                isIconOnly={!isWide}
+                label={t("fade.back")}
                 size="sm"
-                variant="ghost"
+                variant="secondary"
               />
-            </div>
+            ) : null
           }
           brand={{ name: "Fade", href: "/projects" }}
-          language={<StudioLanguagePicker />}
           renderLink={(props) => <RouterLink {...props} />}
+          settings="/settings"
           user={<AccountMenu />}
         />
       }

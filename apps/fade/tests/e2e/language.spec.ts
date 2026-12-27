@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { chooseInSettings } from "@shikanime-studio/config/settings-page";
 import { fixture, openFolder, photo, press, slider, versions } from "./folder";
 
 const name = "_DSC0385.JPG";
@@ -35,8 +36,7 @@ test("another language says the tools and the edits that were made", async ({
   await page.getByRole("button", { name: "Add radial" }).click();
   await expect(versions(page).first()).toContainText("Add Radial 1");
 
-  await page.getByRole("button", { name: "Language" }).click();
-  await page.getByRole("menuitem", { name: "Français" }).click();
+  await chooseInSettings(page, "Français");
   const history = page
     .getByRole("list", { name: "Versions" })
     .getByRole("listitem");
@@ -55,8 +55,7 @@ test("another language says the tools and the edits that were made", async ({
 
 test("the search finds a slider by its name, and sets it", async ({ page }) => {
   await openFolder(page, [fixture(name)]);
-  await page.getByRole("button", { name: "Language" }).click();
-  await page.getByRole("menuitem", { name: "日本語" }).click();
+  await chooseInSettings(page, "日本語");
   await page.getByRole("button", { name: "検索" }).click();
   // Wide letters, as a Japanese keyboard types them. autocorrect-disable
   await page.getByRole("combobox").fill("露光量　０．５");
@@ -73,8 +72,7 @@ test("the search finds a slider by its name, and sets it", async ({ page }) => {
 
 test("the header has room for longer words, at any width", async ({ page }) => {
   await openFolder(page, [fixture(name)]);
-  await page.getByRole("button", { name: "Language" }).click();
-  await page.getByRole("menuitem", { name: "Français" }).click();
+  await chooseInSettings(page, "Français");
   const keys = page.getByRole("banner").locator("a, button");
   for (const width of [320, 768, 900, 1024, 1240, 1280, 1400]) {
     await page.setViewportSize({ width, height: 800 });

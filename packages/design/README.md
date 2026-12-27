@@ -10,17 +10,18 @@ the apps.
 
 ## What is shared
 
-| Layer  | File                   | Owns                                                         |
-| ------ | ---------------------- | ------------------------------------------------------------ |
-| Colour | `src/theme/palette.ts` | Every colour, in light and dark. The one place to change it  |
-| Tokens | `src/tokens.css`       | Colours, fonts, corners and measures, as `--studio-*`        |
-| Parts  | `src/parts.css`        | Keys, labels, lights, grids, readouts, header                |
-| Theme  | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`              |
-| Styles | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app        |
-| React  | `src/components/`      | Header, hero, kicker, page shell, logo                       |
-| Words  | `src/i18n/`            | The languages, the switch, and the words of the shared parts |
-| Router | `src/router/`          | How an app moves between its pages without reloading         |
-| Build  | `src/vite.ts`          | How an app's StyleX is compiled, and where its rules land    |
+| Layer    | File                   | Owns                                                        |
+| -------- | ---------------------- | ----------------------------------------------------------- |
+| Colour   | `src/theme/palette.ts` | Every colour, in light and dark. The one place to change it |
+| Tokens   | `src/tokens.css`       | Colours, fonts, corners and measures, as `--studio-*`       |
+| Parts    | `src/parts.css`        | Keys, labels, lights, grids, readouts, header               |
+| Theme    | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`             |
+| Styles   | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app       |
+| React    | `src/components/`      | Header, hero, kicker, page shell, logo                      |
+| Words    | `src/i18n/`            | The languages, and the words of the shared parts            |
+| Settings | `src/settings/`        | The settings page of every app, and the theme               |
+| Router   | `src/router/`          | How an app moves between its pages without reloading        |
+| Build    | `src/vite.ts`          | How an app's StyleX is compiled, and where its rules land   |
 
 ## The look
 
@@ -98,7 +99,7 @@ import { studioTheme } from "@shikanime-studio/design/theme";
   links={[
     { href: "/explore", label: "Explore", active: pathname === "/explore" },
   ]}
-  language={<StudioLanguagePicker />}
+  settings="/settings"
   user={<StudioUserMenu user={user} signIn="/login" onSignOut={signOut} />}
   renderLink={({ href, children, ...rest }) => (
     <Link to={href} {...rest}>
@@ -128,10 +129,10 @@ client-only editor or a server-rendered app.
 ```
 
 - **The header** has one order in every app: the logo, the app's name, the app's
-  own pages (`links`), what the app itself needs (`actions`), the `language`,
-  and the `user` in the corner. An app without accounts leaves its place
-  out. The logo leads to the app's first page, and the name opens the
-  list of apps.
+  own pages (`links`), what the app itself needs (`actions`), the key to its
+  `settings`, and the `user` in the corner. An app without accounts leaves its
+  place out. The logo leads to the app's first page, and the name opens the list
+  of apps.
 - **The header runs from edge to edge**, so that the logo and the user stay
   where they are from one app to the next. Only the page below it has a column.
 - **A phone comes first.** There the header holds one line at 320px: the logo,
@@ -160,7 +161,7 @@ Astro pages write the same classes by hand, as the site does.
 
 The apps speak English, French and Japanese (`src/i18n/languages.ts`). Only the
 docs are in English alone. The first page is in
-the language that the browser asks for. A choice in the header is kept in one
+the language that the browser asks for. A choice in the settings is kept in one
 cookie for all of `shikanime.studio`, so the other apps follow.
 
 An app writes its words once in each language, in `src/i18n/messages.ts`:
@@ -207,6 +208,38 @@ export function Files({ count }: { count: number }) {
   `StudioLanguageHead.astro` leads a reader from `/` to theirs.
 - `StudioApps`, `StudioUserMenu` and Astryx's parts bring their
   own words.
+
+## One settings page
+
+Every app has the same page behind the key in its header, at `/settings`. It
+begins with what all apps share, the theme and the language, and goes on with
+the app's own groups:
+
+```tsx
+import {
+  StudioSetting,
+  StudioSettings,
+  StudioSettingsGroup,
+} from "@shikanime-studio/design/settings";
+
+<StudioSettings>
+  <StudioSettingsGroup title={t("drive")}>
+    <StudioSetting name={t("drive.sync")} hint={t("drive.syncWhy")}>
+      <DriveSwitch />
+    </StudioSetting>
+  </StudioSettingsGroup>
+</StudioSettings>;
+```
+
+- An app with nothing of its own gives `StudioSettings` to its route as it is.
+- Accounts has it at `/preferences`: its `/settings` is the account.
+- The theme and the language are each one cookie for all of `shikanime.studio`.
+  The server writes them on `<html>`, so nothing flashes, and a page that comes
+  back into view takes up what was chosen in another app.
+- The Astro sites have only those two, so `StudioSettings.astro` opens them over
+  the page. `StudioThemeHead.astro` goes in the head.
+- `testSharedSettings` of `packages/config/settings-page` checks all of it in an
+  app's browser tests.
 
 ## Moving between pages
 

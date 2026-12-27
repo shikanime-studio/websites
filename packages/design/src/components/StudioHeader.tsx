@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
+import { IconButton } from "@astryxdesign/core/IconButton";
 import { Fragment } from "react";
+import { useStudioWords } from "../i18n/words";
+import { SettingsIcon } from "./icons";
 import { StudioApps } from "./StudioApps";
 import { StudioMark } from "./StudioMark";
 
@@ -44,8 +47,8 @@ export interface StudioHeaderProps {
   center?: ReactNode;
   /** The app's own keys: an editor's tools, notifications. */
   actions?: ReactNode;
-  /** A `StudioLanguageMenu`, in an app that has more than one language. */
-  language?: ReactNode;
+  /** The address of the app's `StudioSettings`, on a key before the user. */
+  settings?: string;
   /** A `StudioUserMenu`, in an app that people sign in to. */
   user?: ReactNode;
   /** Stands in for `links` on a phone. */
@@ -56,18 +59,19 @@ export interface StudioHeaderProps {
 /**
  * The bar on top of every app, in one order: the logo, which leads to the
  * app's first page, the app's name, which opens the list of apps, the app's
- * pages, what the app itself needs, the language, and the user in the corner.
+ * pages, what the app itself needs, the settings, and the user in the corner.
  */
 export function StudioHeader({
   brand,
   links = [],
   center,
   actions,
-  language,
+  settings,
   user,
   menu,
   renderLink = anchor,
 }: StudioHeaderProps) {
+  const words = useStudioWords();
   return (
     <header className="studio-header">
       <div className="studio-shell studio-header__bar">
@@ -110,7 +114,15 @@ export function StudioHeader({
 
         <div className="studio-header__actions">
           {actions}
-          {language}
+          {settings ? (
+            <IconButton
+              href={settings}
+              icon={<SettingsIcon />}
+              label={words.settings}
+              size="sm"
+              variant="ghost"
+            />
+          ) : null}
           {user}
         </div>
       </div>

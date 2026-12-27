@@ -1,7 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { SessionMenu } from "@shikanime-studio/app/auth/client";
 import { StudioHeader } from "@shikanime-studio/design";
-import { StudioLanguagePicker } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useRouterState } from "@tanstack/react-router";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -22,7 +21,6 @@ export function Navbar() {
   return (
     <StudioHeader
       brand={{ name: "Transfert", href: "/" }}
-      language={<StudioLanguagePicker />}
       links={hasDrive ? links : []}
       // The links are hidden on a phone, where one place to go is enough.
       menu={
@@ -36,6 +34,7 @@ export function Navbar() {
           : null
       }
       renderLink={RouterLink}
+      settings="/settings"
       user={<SessionMenu />}
     />
   );

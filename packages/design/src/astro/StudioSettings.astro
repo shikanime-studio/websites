@@ -1,0 +1,87 @@
+---
+import type { Language } from '../i18n/languages'
+import { languages } from '../i18n/languages'
+import { pathIn } from '../i18n/paths'
+import { studioWords } from '../i18n/studio-words'
+import { studioThemes } from '../settings/theme'
+
+interface Props {
+  /** The language of the page. */
+  language: Language
+}
+
+const { language } = Astro.props
+const words = studioWords[language]
+---
+
+<!--
+  What settings/StudioSettings.tsx has in common for every app, for the sites
+  made with Astro. They have nothing else to set, so it opens over the page.
+-->
+<button type="button" class="studio-settings-key" popovertarget="studio-settings" aria-label={words.settings}>
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M2 4.5h6M12 4.5h2M2 11.5h2M8 11.5h6"></path>
+    <circle cx="10" cy="4.5" r="2"></circle>
+    <circle cx="6" cy="11.5" r="2"></circle>
+  </svg>
+</button>
+<section id="studio-settings" class="studio-settings-panel" popover aria-label={words.settings}>
+  <fieldset class="studio-choices" data-studio-themes>
+    <legend class="studio-label">{words.theme}</legend>
+    {
+      studioThemes.map((theme) => (
+        <label class="studio-choice">
+          <input type="radio" name="studio-theme" value={theme} checked={theme === 'system'} />
+          {words[`theme.${theme}`]}
+        </label>
+      ))
+    }
+  </fieldset>
+  <nav class="studio-choices" aria-label={words.language}>
+    <p class="studio-label" aria-hidden="true">{words.language}</p>
+    {
+      languages.map(({ code, label }) => (
+        <a
+          class="studio-choice"
+          href={pathIn(code, Astro.url.pathname)}
+          hreflang={code}
+          lang={code}
+          aria-current={code === language ? 'true' : undefined}
+          data-language={code}
+        >
+          {label}
+        </a>
+      ))
+    }
+  </nav>
+</section>
+
+<script>
+  import { languageCookie } from '../i18n/cookie'
+  import { languageOf } from '../i18n/languages'
+  import { showTheme, themeCookie, themeInCookie, themeOf } from '../settings/theme'
+
+  // The link leads there by itself. This keeps the choice, for every app.
+  document.querySelectorAll<HTMLAnchorElement>('[data-language]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const language = languageOf(link.dataset.language ?? '')
+      if (language) document.cookie = languageCookie(language, window.location)
+    })
+  })
+
+  const themes = document.querySelectorAll<HTMLInputElement>('[data-studio-themes] input')
+  // Also when the back button shows the page as it was, before another choice.
+  addEventListener('pageshow', () => {
+    const chosen = themeInCookie(document.cookie) ?? 'system'
+    showTheme(chosen)
+    for (const input of themes) input.checked = input.value === chosen
+  })
+  for (const input of themes) {
+    input.addEventListener('change', () => {
+      const theme = themeOf(input.value)
+      if (!theme) return
+      document.cookie = themeCookie(theme, window.location)
+      showTheme(theme)
+    })
+  }
+</script>

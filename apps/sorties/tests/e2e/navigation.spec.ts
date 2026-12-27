@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { chooseInSettings } from "@shikanime-studio/config/settings-page";
 import { person, whenAlive } from "./people";
 
 const PHONE = { width: 390, height: 844 };
@@ -106,7 +107,7 @@ test("a filter in the address is only one that exists", async ({ browser }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
-test("the header holds the logo, the name, the language and the user, in this order", async ({
+test("the header holds the logo, the name, the settings and the user, in this order", async ({
   browser,
 }) => {
   const { page } = await person(browser, "Yui");
@@ -118,7 +119,7 @@ test("the header holds the logo, the name, the language and the user, in this or
     const inOrder = [
       header.getByRole("link", { name: "Sorties", exact: true }).first(),
       header.getByRole("button", { name: "Sorties: change app" }),
-      header.getByRole("button", { name: "Language" }),
+      header.getByRole("link", { name: "Settings" }),
       header.getByRole("button", { name: "Yui" }),
     ];
     let end = 0;
@@ -131,11 +132,8 @@ test("the header holds the logo, the name, the language and the user, in this or
     expect(end).toBeLessThanOrEqual(width);
   }
 
-  await header.getByRole("button", { name: "Language" }).click();
-  await page.getByRole("menuitem", { name: "Français" }).click();
-  await expect(
-    header.getByRole("button", { name: "Langue" }),
-  ).toBeVisible();
+  await chooseInSettings(page, "Français");
+  await expect(page.getByRole("link", { name: "Réglages" })).toBeVisible();
 });
 
 test("signing out leaves nothing behind", async ({ browser }) => {

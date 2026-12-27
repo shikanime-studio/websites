@@ -1,7 +1,13 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
+import { useAtom } from "@effect/atom-react";
 import { useLanguage } from "@shikanime-studio/design/i18n";
-import { formatBytes, PreviewGallery, PreviewLightbox } from "@shikanime-studio/preview";
+import {
+  formatBytes,
+  PreviewGallery,
+  PreviewLightbox,
+} from "@shikanime-studio/preview";
+import * as Atom from "effect/reactivity/Atom";
 import { useMemo, useRef, useState } from "react";
 import { useWords } from "../i18n/messages";
 import { Phase, reduce } from "../lib/phase";
@@ -64,11 +70,15 @@ function PickedFiles({ picked }: { picked: readonly File[] }) {
   );
 }
 
+// Kept while another page shows, such as the settings: an upload goes on.
+const phaseAtom = Atom.make<Phase>(Phase.Idle()).pipe(Atom.keepAlive);
+const pickedAtom = Atom.make<readonly File[]>([]).pipe(Atom.keepAlive);
+
 export function TransfertForm({ maxBytes }: { maxBytes: number }) {
   const t = useWords();
   const language = useLanguage();
-  const [phase, setPhase] = useState<Phase>(Phase.Idle());
-  const [picked, setPicked] = useState<Array<File>>([]);
+  const [phase, setPhase] = useAtom(phaseAtom);
+  const [picked, setPicked] = useAtom(pickedAtom);
 
   async function upload(files: Array<File>) {
     setPicked(files);

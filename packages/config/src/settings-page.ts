@@ -1,0 +1,113 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+const settingsName = /^(?:Settings|Réglages|設定)$/;
+const mismatch = /hydrat/i;
+
+/** The key in the header of every app that leads to its settings. */
+export const settingsKey = (page: Page) =>
+  page
+    .getByRole("banner")
+    .getByRole("link", { name: settingsName });
+
+/**
+ * Chooses something that all apps share, such as a language by its own name, on
+ * the settings page. Then goes back to where it was.
+ */
+export async function chooseInSettings(page: Page, name: string) {
+  const before = page.url();
+  await settingsKey(page).click();
+  const choice = page.getByRole("radio", { name, exact: true });
+  // A press before the page's scripts run changes nothing.
+  await expect(async () => {
+    await choice.click();
+    await expect(choice).toBeChecked({ timeout: 1000 });
+  }).toPass();
+  await page.goBack();
+  await expect(page).toHaveURL(before);
+}
+
+const inLanguages = [
+  { language: "English", lang: "en", title: "Settings" },
+  { language: "Français", lang: "fr", title: "Réglages" },
+  { language: "日本語", lang: "ja", title: "設定" },
+] as const;
+
+/** What the settings of every app have to do, from one of its pages. */
+export function testSharedSettings(from: string) {
+  for (const { language, lang, title } of inLanguages) {
+    test(`the settings turn the app to ${language}, for good`, async ({
+      page,
+    }) => {
+      await page.goto(from);
+      await chooseInSettings(page, language);
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      await page.reload();
+      await settingsKey(page).click();
+      await expect(
+        page.getByRole("heading", { level: 1, name: title }),
+      ).toBeVisible();
+    });
+  }
+
+  for (const [name, theme] of [
+    ["Light", "light"],
+    ["Dark", "dark"],
+  ] as const) {
+    test(`the ${name} theme is there from the first paint`, async ({
+      page,
+      browser,
+      baseURL,
+    }) => {
+      const errors: string[] = [];
+      page.on("console", (message) => {
+        if (mismatch.test(message.text())) errors.push(message.text());
+      });
+      await page.emulateMedia({
+        colorScheme: theme === "light" ? "dark" : "light",
+      });
+      await page.goto(from);
+      const html = page.locator("html");
+      await expect(html).not.toHaveAttribute("data-theme");
+      await chooseInSettings(page, name);
+      await expect(html).toHaveAttribute("data-theme", theme);
+      await page.reload();
+      await expect(settingsKey(page)).toBeVisible();
+      await expect(html).toHaveAttribute("data-theme", theme);
+      expect(errors).toEqual([]);
+
+      // Without scripts, only what the server wrote is on the page.
+      const still = await browser.newContext({
+        baseURL: baseURL!,
+        javaScriptEnabled: false,
+        storageState: await page.context().storageState(),
+      });
+      const written = await still.newPage();
+      await written.goto(from);
+      await expect(written.locator("html")).toHaveAttribute(
+        "data-theme",
+        theme,
+      );
+      await still.close();
+
+      await chooseInSettings(page, "System");
+      await expect(html).not.toHaveAttribute("data-theme");
+    });
+  }
+
+  test("the settings fit the narrowest phone, in any language", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(from);
+    for (const { language } of inLanguages) {
+      await chooseInSettings(page, language);
+      await settingsKey(page).click();
+      await expect(page.getByRole("radio", { name: language })).toBeChecked();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(320);
+      await page.goBack();
+    }
+  });
+}

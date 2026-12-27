@@ -93,8 +93,8 @@ export const identity = studioIdentity(createAuth);
 - `identity.layer` goes with the handlers of the app's calls.
 - An app gives its Better Auth plugins to `studioAuth`, which puts the ones of
   every app before them. A `plugins` next to it would replace those.
-- Every app answers in the reader's language: the one chosen with the switch of
-  the header, else the one the browser asks for, else English. It is Better
+- Every app answers in the reader's language: the one chosen in the
+  settings, else the one the browser asks for, else English. It is Better
   Auth's own `i18n` plugin, which `studioAuth` adds.
 - An app has the route `/sign-in-failed`, with `SignInFailed` as its page.
   `studioAuth` sends failed sign-ins there: Better Auth's own page is in English.

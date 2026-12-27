@@ -1,6 +1,5 @@
 import { SessionMenu, useStudioUser } from "@shikanime-studio/app/auth/client";
 import { StudioHeader } from "@shikanime-studio/design";
-import { StudioLanguagePicker } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useWords } from "../i18n/messages";
@@ -29,7 +28,6 @@ export function Navbar() {
           <SearchField size="sm" />
         </div>
       }
-      language={<StudioLanguagePicker />}
       links={[
         {
           href: "/explore",
@@ -47,6 +45,7 @@ export function Navbar() {
           : []),
       ]}
       renderLink={RouterLink}
+      settings="/settings"
       user={<SessionMenu onAccount={() => void navigate({ to: "/user" })} />}
     />
   );

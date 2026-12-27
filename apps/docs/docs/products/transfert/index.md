@@ -52,10 +52,12 @@ one. Its files stay until you delete them, and only you can see them.
 Deleting can't be undone on the page. What you delete still counts as used for
 30 days.
 
-## Language
+## Language and theme
 
 Transfert is in English, French and Japanese. It starts in the language your browser
-asks for. Change it in the header: the other apps follow.
+asks for. Change it in
+**Settings**, the key with the two sliders in the header, where the theme is
+too: the other apps follow.
 
 ## Good to know
 
