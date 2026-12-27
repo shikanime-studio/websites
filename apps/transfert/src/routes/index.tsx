@@ -1,14 +1,18 @@
+import type { TransferRow } from "../rpc/contract";
 import { Badge } from "@astryxdesign/core/Badge";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
+import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { SignInButton, useStudioUser } from "@shikanime-studio/app/auth/client";
 import { StudioLoading } from "@shikanime-studio/design";
 import { createFileRoute } from "@tanstack/react-router";
+import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Panel } from "../components/Panel";
 import { TransfertForm } from "../components/TransfertForm";
 import { useWords } from "../i18n/messages";
+import { transfersAtom } from "../lib/transfers-atoms";
 import { MAX_UPLOAD_SIZE, TRANSFER_TTL_DAYS } from "../lib/transfert";
 import { client } from "../rpc/client";
 
@@ -43,28 +47,11 @@ function HomePage() {
   );
 }
 
-interface TransferRow {
-  id: string;
-  filename: string;
-  size: number;
-  downloads: number;
-  unseen: number;
-  expiresAt: string;
-}
-
 function SignedInArea({ email }: { email: string }) {
   const t = useWords();
-  const [transfers, setTransfers] = useState<Array<TransferRow> | null>(null);
-
-  const refresh = () =>
-    client
-      .listMyTransfers()
-      .then(setTransfers)
-      .catch(() => setTransfers([]));
-
-  useEffect(() => {
-    refresh();
-  }, []);
+  const read = useAtomValue(transfersAtom);
+  const transfers = isInitial(read) ? null : getOrElse(read, () => []);
+  const refresh = useAtomRefresh(transfersAtom);
 
   const unseen = transfers?.some((row) => row.unseen > 0) ?? false;
   useEffect(() => {
@@ -81,9 +68,12 @@ function SignedInArea({ email }: { email: string }) {
       : row.id;
     const existing = links.get(linkId);
     if (existing) {
-      existing.downloads += row.downloads;
-      existing.unseen += row.unseen;
-      existing.size += row.size;
+      links.set(linkId, {
+        ...existing,
+        downloads: existing.downloads + row.downloads,
+        unseen: existing.unseen + row.unseen,
+        size: existing.size + row.size,
+      });
     } else {
       links.set(linkId, { ...row, id: linkId });
     }
@@ -92,11 +82,7 @@ function SignedInArea({ email }: { email: string }) {
 
   async function revoke(linkId: string) {
     await client.revokeTransfer(linkId);
-    setTransfers((current) =>
-      (current ?? []).filter(
-        (row) => row.id !== linkId && !row.id.startsWith(`${linkId}/`),
-      ),
-    );
+    refresh();
   }
 
   return (

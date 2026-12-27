@@ -294,6 +294,8 @@ export const CreateSortieInput = Schema.Struct({
 });
 export type CreateSortieInputType = (typeof CreateSortieInput)["Type"];
 
+export const Flags = Schema.Record(Schema.String, Schema.Boolean);
+
 /** What only who is signed in may ask. */
 const mine = RpcGroup.make(
   Rpc.make("listSorties", {
@@ -425,7 +427,7 @@ export const group = mine.add(
     error: ApiError,
   }),
   Rpc.make("getFlags", {
-    success: Schema.Record(Schema.String, Schema.Boolean),
+    success: Flags,
     error: ApiError,
   }),
 );

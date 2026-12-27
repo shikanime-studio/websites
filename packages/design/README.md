@@ -152,6 +152,9 @@ client-only editor or a server-rendered app.
   long one moves sideways and shows its end. A link there goes up, whatever was
   open before; the browser's own button goes back. No page draws a back link of
   its own.
+- **Without a connection** a toast says so once, in every app: `StudioRoot` of
+  `packages/app` brings it, and the header stays as it is. What can't be done then
+  is greyed with the reason. `useIsOnline()` tells a component.
 - **There is no footer.** The other apps are in the header. A page that has to
   be found, such as a privacy notice, is linked from the app's first page.
 - **The page** is one column, `--studio-page` wide, on the faint grid. It opens

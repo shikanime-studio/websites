@@ -1,0 +1,57 @@
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { addressOf } from "./files";
+
+const word = fc.stringMatching(/^[a-z][a-z0-9]{0,7}$/);
+const folder = fc.array(word, { maxLength: 3 });
+const small = fc.nat(200_000);
+const any = fc.nat();
+
+describe("the files that an app needs without a connection", () => {
+  it("are its code, whatever it weighs", async () => {
+    const ending = fc.constantFrom("js", "css", "woff2", "wasm", "svg");
+    await fc.assert(
+      fc.property(folder, word, ending, any, (folders, name, end, size) => {
+        fc.pre(!(name === "sw" && end === "js"));
+        const path = [...folders, `${name}.${end}`].join("/");
+        expect(addressOf({ path, size })).toBe(`/${path}`);
+      }),
+    );
+  });
+
+  it("have a page under the address of its folder", async () => {
+    await fc.assert(
+      fc.property(folder, any, (folders, size) => {
+        const path = [...folders, "index.html"].join("/");
+        const address = folders.map((name) => `${name}/`).join("");
+        expect(addressOf({ path, size })).toBe(`/${address}`);
+      }),
+    );
+  });
+
+  it("leave out large pictures, and keep the others", async () => {
+    const ending = fc.constantFrom("png", "jpg", "jpeg", "webp", "avif");
+    await fc.assert(
+      fc.property(word, ending, fc.oneof(small, any), (name, end, size) => {
+        const path = `${name}.${end}`;
+        expect(addressOf({ path, size })).toBe(
+          size <= 200_000 ? `/${path}` : undefined,
+        );
+      }),
+    );
+  });
+
+  it("leave out what is not for a page", async () => {
+    const other = fc.oneof(
+      fc.constantFrom("404.html", "sw.js", "_headers", "robots.txt"),
+      word.map((name) => `.${name}`),
+      word.map((name) => `.well-known/${name}.html`),
+      word.map((name) => `${name}.map`),
+    );
+    await fc.assert(
+      fc.property(other, any, (path, size) => {
+        expect(addressOf({ path, size })).toBeUndefined();
+      }),
+    );
+  });
+});

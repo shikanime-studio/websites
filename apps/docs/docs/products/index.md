@@ -53,6 +53,7 @@ flowchart LR
 | `packages/design`   | colors, header, the list of apps,         links between pages | every app; Links and Docs in part |
 | `packages/app`      | sign-in, calls to the server, addresses, the root of the page | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/config`   | how a workspace is built, linted and tested                   | every app                         |
+| `packages/offline`  | opens an app without a connection, and lets it be installed   | every app but Docs                |
 | `packages/images`   | reads, edits and draws photos                                 | Fade                              |
 | `packages/people`   | finds the people in a photo, and what of them is where        | Fade                              |
 | `packages/preview`  | shows files of any kind                                       | Fade, Transfert                   |
@@ -68,6 +69,10 @@ The apps with a server are put together the same way, with TanStack Start:
 - **The look** comes from `packages/design`, on Astryx components.
 - **The list of apps** in the header is `packages/design/src/apps.ts`.
   An app joins it when it is online.
+- **Without a connection** every app still opens, and shows what it last read.
+  It can be installed: from the menu of the browser, "Install" or "Add to Home
+  screen". Signing out erases what was kept on the device. Making a change still
+  needs a connection, except in Fade, which works on the photos on your device.
 - **Moving between pages** never loads the app again: links go through the
   `RouterLink` of `packages/design/router`. An open item or tab is in the
   address, so it survives a refresh, and going back closes an open item.

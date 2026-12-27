@@ -26,3 +26,4 @@ export {
   StudioUserMenu,
   type StudioUserMenuProps,
 } from "./components/StudioUserMenu";
+export { useIsOnline } from "./useIsOnline";

@@ -15,9 +15,13 @@ import {
   useStudioTheme,
 } from "@shikanime-studio/design/settings";
 import { studioTheme } from "@shikanime-studio/design/theme";
-import { HeadContent, Scripts } from "@tanstack/react-router";
+import { registerWorker } from "@shikanime-studio/offline/register";
+import { ClientOnly, HeadContent, Scripts } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { SessionContext } from "./auth/use-session";
 import { OneTapPrompt } from "./components/auth/OneTapPrompt";
+import { ConnectionToast } from "./connection-toast";
+import { isShell } from "./shell";
 
 export interface StudioSurfaceProps {
   /** The app's words. */
@@ -29,6 +33,9 @@ export interface StudioSurfaceProps {
   children: ReactNode;
 }
 
+/** Below the header of a phone, `--studio-header-height`, which stays in reach. */
+const ON_A_PHONE = { position: "topEnd", inset: { top: 48 } } as const;
+
 /**
  * What `useToast` says, over the page. On a phone the tabs are at the foot, so
  * it comes from above. Only the parts inside it find this place.
@@ -36,7 +43,7 @@ export interface StudioSurfaceProps {
 function Messages({ children }: { children: ReactNode }) {
   const isPhone = useMediaQuery("(max-width: 767.98px)");
   return (
-    <ToastViewport maxVisible={4} position={isPhone ? "topEnd" : "bottomEnd"}>
+    <ToastViewport maxVisible={4} {...(isPhone && ON_A_PHONE)}>
       {children}
     </ToastViewport>
   );
@@ -49,14 +56,16 @@ export function StudioSurface({
   oneTap,
   children,
 }: StudioSurfaceProps) {
+  useEffect(registerWorker, []);
   return (
     <Theme mode={useStudioTheme()} theme={studioTheme}>
       <StudioI18n catalogs={catalogs}>
         <LinkProvider component={RouterLink}>
           <SessionContext value={session}>
             <Messages>
-              {children}
+              {isShell() ? <ClientOnly>{children}</ClientOnly> : children}
               {oneTap && <OneTapPrompt {...oneTap} />}
+              <ConnectionToast />
             </Messages>
           </SessionContext>
         </LinkProvider>
@@ -92,6 +101,7 @@ export function StudioDocument({
   return (
     <html
       data-astryx-theme="studio"
+      data-shell={isShell() ? "" : undefined}
       data-theme={themeAttribute(theme)}
       lang={useLanguage()}
     >

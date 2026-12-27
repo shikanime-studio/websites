@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "lib": ["WebWorker", "WebWorker.Iterable", "ES2023"],
+    "noUncheckedIndexedAccess": true,
+    "types": []
+  },
+  "extends": "@shikanime-studio/config/tsconfig/library.json",
+  "include": ["${configDir}/src/service-worker.ts"]
+}

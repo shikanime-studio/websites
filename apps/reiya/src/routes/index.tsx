@@ -1,11 +1,12 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
+import { useKeep } from "@shikanime-studio/app/use-keep";
 import { StudioHero, StudioKicker } from "@shikanime-studio/design";
 import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCategoryName } from "../hooks/useCategoryName";
 import { useWords } from "../i18n/messages";
-import { getCategories } from "../rpc/client";
+import { getCategories, categories as kept } from "../rpc/client";
 
 const styles = stylex.create({
   lead: { maxWidth: "36rem" },
@@ -33,6 +34,7 @@ function HomePage() {
   const t = useWords();
   const categoryName = useCategoryName();
   const rows = Route.useLoaderData();
+  useKeep(kept, rows);
   const categories = rows.length > 0 ? rows : FALLBACK_CATEGORIES;
 
   return (

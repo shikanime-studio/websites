@@ -1,5 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
+import { useAtomValue } from "@effect/atom-react";
+import { useIsOnline } from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { useWindowInAddress } from "@shikanime-studio/design/router";
 import {
@@ -8,11 +10,12 @@ import {
   PreviewLightbox,
 } from "@shikanime-studio/preview";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
+import { useMemo } from "react";
 import { Panel } from "../../components/Panel";
 import { useWords } from "../../i18n/messages";
+import { transferAtom } from "../../lib/transfers-atoms";
 import { TRANSFER_TTL_DAYS } from "../../lib/transfert";
-import { client } from "../../rpc/client";
 
 export const Route = createFileRoute("/t/$id")({
   validateSearch: (search: { open?: unknown }): { open?: string } =>
@@ -20,32 +23,18 @@ export const Route = createFileRoute("/t/$id")({
   component: DownloadPage,
 });
 
-interface MetaFile {
-  readonly id: string;
-  readonly filename: string;
-  readonly size: number;
-}
-
 function DownloadPage() {
   const { id } = Route.useParams();
   const t = useWords();
   const language = useLanguage();
-  const [meta, setMeta] = useState<{
-    files: ReadonlyArray<MetaFile>;
-    live: boolean;
-  } | null>(null);
+  const read = useAtomValue(transferAtom(id));
+  const meta = getOrElse(read, () => null);
+  const isOnline = useIsOnline();
   const [opened, open] = useWindowInAddress("open");
   const lightbox = opened === null ? null : Number(opened) - 1;
   const setLightbox = (index: number | null) => {
     open(index === null ? null : String(index + 1));
   };
-
-  useEffect(() => {
-    client
-      .getTransferMeta({ id })
-      .then(setMeta)
-      .catch(() => setMeta({ files: [], live: false }));
-  }, [id]);
 
   const files = useMemo(
     () =>
@@ -67,7 +56,9 @@ function DownloadPage() {
       label={t("receive.label")}
       title={
         meta === null
-          ? null
+          ? isFailure(read)
+            ? t("receive.unknown")
+            : null
           : meta.live
             ? t("receive.ready", { count: meta.files.length })
             : t("receive.expired")
@@ -89,6 +80,7 @@ function DownloadPage() {
           {meta.files.length > 1 ? (
             <Button
               href={`/api/t/${id}`}
+              isDisabled={!isOnline}
               label={t("receive.downloadAll", {
                 size: formatBytes(totalSize, language),
               })}
@@ -98,15 +90,18 @@ function DownloadPage() {
           ) : (
             <Button
               href={`/api/t/${meta.files[0]?.id ?? id}`}
+              isDisabled={!isOnline}
               label={t("receive.download")}
               variant="primary"
               width="100%"
             />
           )}
         </>
-      ) : (
+      ) : meta !== null ? (
         <Text color="secondary">{t("receive.gone")}</Text>
-      )}
+      ) : isFailure(read) ? (
+        <Text color="secondary">{t("receive.noAnswer")}</Text>
+      ) : null}
       <PreviewLightbox files={files} onOpen={setLightbox} open={lightbox} />
     </Panel>
   );

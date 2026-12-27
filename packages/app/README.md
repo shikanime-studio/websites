@@ -23,6 +23,10 @@ and this package puts the rest around it:
 | `./rpc-client`     | `studioRpc`: how the app's pages and loaders make that call                     |
 | `./head`           | `studioHead`: title, description and styles of every page                       |
 | `./root`           | `StudioDocument`, `StudioRoot`: the page, its look, words, links and session    |
+| `./kept`           | `copies`, `deviceFirst`, `isAway`: what was read stays on the device            |
+| `./use-keep`       | `useKeep`: keeps what a loader read on the server                               |
+| `./shell`          | `answerShell`: the page that opens at any address without a connection          |
+| `./page-failed`    | `PageFailed`: a page that could not be read, with a way to try again            |
 
 ## The root of an app
 
@@ -50,8 +54,48 @@ An app whose state is read outside of its pages too, such as Fade, takes
 `StudioSurface` instead of `StudioRoot`: the same without a state of its own.
 
 Both also hold the place where `useToast` shows its messages: at the foot of the
-window, and on a phone at the top, away from the tabs. An app adds no
+window, and on a phone below the header, away from the tabs. An app adds no
 `ToastViewport` of its own.
+
+## The device first
+
+What an app reads from its server stays on the device. The next time it shows
+that copy at once and asks the server behind it, so an app opens as fast without
+a connection as with one. What the server says always wins:
+
+| The server                 | The copy                       |
+| -------------------------- | ------------------------------ |
+| answers                    | is replaced                    |
+| refuses (signed out, gone) | is erased, and the page says so |
+| does not answer            | stays, and is what is shown    |
+
+```ts
+export const { Client, kept, runKept } = studioRpc("sorties/Rpc", group, send);
+
+// A copy is read with the schema of the call, never trusted.
+const sortieCopy = (token: string) =>
+  copies.of(["getSortie", token], Sortie);
+
+// An atom: the copy at once, then what the server says.
+const sortieAtom = Atom.family((token: string) =>
+  kept(sortieCopy(token), (client) => client("getSortie", { token })),
+);
+
+// A loader: the server first, and the copy when it does not answer in 4 seconds.
+export const getSortie = (token: string) =>
+  runKept(sortieCopy(token), (client) => client("getSortie", { token }));
+```
+
+- The first page comes from the server with its data in it. Its component calls
+  `useKeep(sortieCopy(token), data)`, or there would be no copy of it.
+- The router of an app calls `answerShell(router)` and has `PageFailed` as its
+  `defaultErrorComponent`.
+- Signing out erases every copy. So does a server that says nobody, or somebody
+  else, is signed in.
+- Don't keep what would be dangerous when it is old, such as the list of
+  sessions in Accounts, nor what is large, such as photos.
+- Only reading works like this so far. A change still needs the server.
+- `StudioRoot` says in a toast that the connection is gone.
 
 ## One tap
 

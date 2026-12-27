@@ -205,6 +205,12 @@
   background: var(--studio-muted);
 }
 
+/* Toasts lie across the window, or they would not reach its other end: a
+   browser makes a popover as narrow as what is in it. */
+[popover="manual"]:has(> [data-toast-id]) {
+  width: auto;
+}
+
 /* A step on a track: ink once done, orange now, a line until then. */
 .studio-step {
   height: 0.25rem;
