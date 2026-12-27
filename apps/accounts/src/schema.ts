@@ -130,7 +130,11 @@ export const oauthAccessTokens = sqliteTable("oauth_access_token", {
   clientId: text("client_id")
     .notNull()
     .references(() => oauthClients.clientId),
-  sessionId: text("session_id").references(() => sessions.id),
+  // Better Auth deletes a session while tokens still name it, and only says in
+  // the log when the database refuses: the session would then stay open.
+  sessionId: text("session_id").references(() => sessions.id, {
+    onDelete: "set null",
+  }),
   userId: text("user_id").references(() => users.id),
   referenceId: text("reference_id"),
   authorizationCodeId: text("authorization_code_id"),
@@ -152,7 +156,9 @@ export const oauthRefreshTokens = sqliteTable("oauth_refresh_token", {
   clientId: text("client_id")
     .notNull()
     .references(() => oauthClients.clientId),
-  sessionId: text("session_id").references(() => sessions.id),
+  sessionId: text("session_id").references(() => sessions.id, {
+    onDelete: "set null",
+  }),
   userId: text("user_id")
     .notNull()
     .references(() => users.id),
