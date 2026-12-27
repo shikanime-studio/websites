@@ -3,7 +3,7 @@ import { studioRpc } from "@shikanime-studio/app/rpc-client";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { flow, Layer, Schema } from "effect";
 import { setIdleTTL, swr } from "effect/reactivity/Atom";
-import { CardData, Category, group } from "./contract";
+import { CardData, Category, Convention, group } from "./contract";
 
 /** Written in the app, so that its server stays out of what browsers load. */
 const send = createIsomorphicFn()
@@ -50,3 +50,8 @@ export const categoriesAtom = kept(categories, (client) =>
 /** For loaders. */
 export const getCategories = () =>
   runKept(categories, (client) => client("getCategories", undefined));
+
+export const conventionCopy = (slug: string) =>
+  copies.of(["getConvention", slug], Schema.NullOr(Convention));
+export const getConvention = (slug: string) =>
+  runKept(conventionCopy(slug), (client) => client("getConvention", { slug }));

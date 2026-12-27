@@ -52,6 +52,10 @@ erDiagram
   user ||--o{ notifications : receives
 ```
 
+An event has a name for addresses (`slug`), the days it is open, a time zone and
+a point on the map. The merch of a convention is what the makers with a booth
+there make.
+
 The tables for follows, votes and notifications exist, but no request reads or
 writes them yet. `categories` stands alone. A drawing of the model is in
 `apps/reiya/docs/data-model.excalidraw`.

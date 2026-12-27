@@ -1,5 +1,6 @@
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
+import { ConventionSlug, Day } from "../lib/conventions";
 
 export const ImageRef = Schema.Struct({
   src: Schema.String,
@@ -38,6 +39,32 @@ export const Category = Schema.Struct({
   icon: Schema.NullOr(Schema.String),
 });
 
+/** A convention, with who has a booth there and what they make. */
+export const Convention = Schema.Struct({
+  slug: ConventionSlug,
+  name: Schema.String,
+  description: Schema.String,
+  /** Null until they are known. Both days are open. */
+  days: Schema.NullOr(Schema.Struct({ from: Day, to: Day })),
+  /** Null when it is online. */
+  place: Schema.NullOr(Schema.String),
+  timezone: Schema.NullOr(Schema.String),
+  point: Schema.NullOr(
+    Schema.Struct({ lat: Schema.Number, lng: Schema.Number }),
+  ),
+  website: Schema.NullOr(Schema.String),
+  booths: Schema.Array(
+    Schema.Struct({
+      id: Schema.Number,
+      name: Schema.String,
+      avatar: ImageRef,
+      itemCount: Schema.Number,
+    }),
+  ),
+  merch: Schema.Array(CardData),
+});
+export type ConventionType = (typeof Convention)["Type"];
+
 export type Card = (typeof CardData)["Type"];
 export type CardList = readonly Card[];
 export const group = RpcGroup.make(
@@ -45,6 +72,11 @@ export const group = RpcGroup.make(
   Rpc.make("getMerchs", { success: Schema.Array(CardData) }),
   Rpc.make("getArtists", { success: Schema.Array(CardData) }),
   Rpc.make("getEvents", { success: Schema.Array(CardData) }),
+  /** Null when there is none with this name. */
+  Rpc.make("getConvention", {
+    payload: Schema.Struct({ slug: ConventionSlug }),
+    success: Schema.NullOr(Convention),
+  }),
   Rpc.make("getCharacters", { success: Schema.Array(CardData) }),
   Rpc.make("getShowcases", { success: Schema.Array(CardData) }),
 );
