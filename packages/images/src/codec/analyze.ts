@@ -1,4 +1,5 @@
 import type { Analysis, DataReader, Field, FieldKind, Segment } from "./analysis";
+import { fieldWidth } from "./analysis";
 import {
   AsciiExifType,
   BigEndianness,
@@ -38,6 +39,11 @@ const ExifIfdTag = 0x8769;
 
 /** Up to and including the last offset that `analyzeRafHeader` reads. */
 const RafHeaderLength = CfaLength + 4;
+
+const IntegerKinds: ReadonlyMap<number, FieldKind> = new Map([
+  [ShortExifType, "u16"],
+  [LongExifType, "u32"],
+]);
 
 /**
  * Map the known tags of a TIFF structure. Offsets inside it are relative to
@@ -89,10 +95,9 @@ function tiffFields(
           reference: { base, pointerAt: slot, countAt: entry + 4 },
         });
       } else if (length === 1) {
-        const kind: FieldKind | null =
-          type === ShortExifType ? "u16" : type === LongExifType ? "u32" : null;
+        const kind = IntegerKinds.get(type);
         if (!kind) continue;
-        const reserved = kind === "u16" ? 2 : 4;
+        const reserved = fieldWidth(kind);
         fields.push({ id, kind, offset: slot, reserved, endian, segment });
       }
     }
@@ -103,6 +108,10 @@ function tiffFields(
 
 const toMap = (fields: readonly Field[]): Map<string, Field> =>
   new Map(fields.map((field) => [field.id, field]));
+
+/** "Exif" and two zeros, which other data in the same marker lacks. */
+const saysExif = (view: DataReader, at: number): boolean =>
+  view.getUint32(at) === 0x45786966 && view.getUint16(at + 4) === 0;
 
 /** The EXIF block of the JPEG in `[start, end)`, or nothing when it has none. */
 function jpegExif(
@@ -122,12 +131,7 @@ function jpegExif(
     const lengthAt = at + 2;
     const length = view.getUint16(lengthAt);
     if (length < 2 || lengthAt + length > end) return none;
-    if (
-      marker === 0xffe1 &&
-      length >= 16 &&
-      view.getUint32(lengthAt + 2) === 0x45786966 &&
-      view.getUint16(lengthAt + 6) === 0
-    ) {
+    if (marker === 0xffe1 && length >= 16 && saysExif(view, lengthAt + 2)) {
       const fields = tiffFields(
         view,
         lengthAt + 8,

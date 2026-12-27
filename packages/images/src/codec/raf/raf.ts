@@ -336,6 +336,55 @@ export type FujiTagEntry =
   | { tagId: typeof DimensionsTagId; value: [number, number] }
   | { tagId: number; value: unknown };
 
+type ReadTag = (
+  view: RafCfaHeaderDataView<ArrayBufferLike>,
+  offset: number,
+  size: number,
+) => unknown;
+
+const text: ReadTag = (view, offset, size) => view.getString(offset, size);
+const short: ReadTag = (view, offset) => view.getUint16(offset);
+const signedShort: ReadTag = (view, offset) => view.getInt16(offset);
+const long: ReadTag = (view, offset) => view.getUint32(offset);
+const signedLong: ReadTag = (view, offset) => view.getInt32(offset);
+const shorts: ReadTag = (view, offset) => [
+  view.getUint16(offset),
+  view.getUint16(offset + 2),
+];
+
+/** How the value of each known tag is stored, always big-endian. */
+const tagReaders: ReadonlyMap<number, ReadTag> = new Map<FujiTagId, ReadTag>([
+  [QualityTagId, text],
+  [SharpnessTagId, short],
+  [WhiteBalanceTagId, short],
+  [SaturationTagId, short],
+  [ContrastTagId, short],
+  [ColorTemperatureTagId, short],
+  [Contrast2TagId, short],
+  [WhiteBalanceFineTuneTagId, shorts],
+  [NoiseReductionTagId, short],
+  [NoiseReduction2TagId, short],
+  [ClarityTagId, long],
+  [FujiFlashModeTagId, short],
+  [FlashExposureCompTagId, signedShort],
+  [MacroTagId, short],
+  [FocusModeTagId, short],
+  [AFModeTagId, short],
+  [FocusPixelTagId, shorts],
+  [SlowSyncTagId, short],
+  [PictureModeTagId, short],
+  [ExposureCountTagId, short],
+  [EXRAutoTagId, short],
+  [EXRModeTagId, short],
+  [MultipleExposureTagId, short],
+  [ShadowToneTagId, signedLong],
+  [HighlightToneTagId, signedLong],
+  [DigitalZoomTagId, short],
+  [LensModulationOptimizerTagId, short],
+  [GrainEffectTagId, short],
+  [DimensionsTagId, shorts],
+]);
+
 export class RafCfaHeaderDataView<
   T extends ArrayBufferLike,
 > extends DataView<T> {
@@ -346,169 +395,12 @@ export class RafCfaHeaderDataView<
     return new TextDecoder().decode(bytes.subarray(0, len));
   }
 
+  /** The value is `null` for a tag that is not known. */
   getTagEntry(offset: number): FujiTagEntry {
     const tagId = this.getUint16(offset, false);
     const size = this.getUint16(offset + 2, false);
-    const dataOffset = offset + 4;
-
-    switch (tagId as FujiTagId) {
-      case QualityTagId:
-        return {
-          tagId,
-          value: this.getString(dataOffset, size),
-        };
-      case SharpnessTagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case WhiteBalanceTagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case SaturationTagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case ContrastTagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case ColorTemperatureTagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case Contrast2TagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case WhiteBalanceFineTuneTagId:
-        return {
-          tagId,
-          value: [
-            this.getUint16(dataOffset, false),
-            this.getUint16(dataOffset + 2, false),
-          ],
-        };
-      case NoiseReductionTagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case NoiseReduction2TagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case ClarityTagId:
-        return {
-          tagId,
-          value: this.getUint32(dataOffset, false),
-        };
-      case FujiFlashModeTagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case FlashExposureCompTagId:
-        return {
-          tagId,
-          value: this.getInt16(dataOffset, false),
-        };
-      case MacroTagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case FocusModeTagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case AFModeTagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case FocusPixelTagId:
-        return {
-          tagId,
-          value: [
-            this.getUint16(dataOffset, false),
-            this.getUint16(dataOffset + 2, false),
-          ],
-        };
-      case SlowSyncTagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case PictureModeTagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case ExposureCountTagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case EXRAutoTagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case EXRModeTagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case MultipleExposureTagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case ShadowToneTagId:
-        return {
-          tagId,
-          value: this.getInt32(dataOffset, false),
-        };
-      case HighlightToneTagId:
-        return {
-          tagId,
-          value: this.getInt32(dataOffset, false),
-        };
-      case DigitalZoomTagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case LensModulationOptimizerTagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case GrainEffectTagId:
-        return {
-          tagId,
-          value: this.getUint16(dataOffset, false),
-        };
-      case DimensionsTagId:
-        return {
-          tagId,
-          value: [
-            this.getUint16(dataOffset, false),
-            this.getUint16(dataOffset + 2, false),
-          ],
-        };
-      default:
-        return { tagId, value: null };
-    }
+    const read = tagReaders.get(tagId);
+    return { tagId, value: read ? read(this, offset + 4, size) : null };
   }
 
   getTagEntries(): Array<FujiTagEntry> {
