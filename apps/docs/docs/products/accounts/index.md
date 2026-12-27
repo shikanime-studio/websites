@@ -30,6 +30,7 @@ what the app will read. Close it, and no app shows it for a week.
 | Page                 | What you can do                                           |
 | -------------------- | --------------------------------------------------------- |
 | `/settings`          | see your profile, and open the studio's other apps        |
+| `/preferences`       | choose the language and the theme, signed in or not       |
 | `/settings/profile`  | change your name                                          |
 | `/settings/security` | see where you are signed in, and sign out everywhere else |
 | `/settings/security` | see which apps use your account, and remove one           |
@@ -37,10 +38,12 @@ what the app will read. Close it, and no app shows it for a week.
 Removing an app deletes its permission and its keys to your account. You may
 stay signed in to that app until its own session ends.
 
-## Language
+## Language and theme
 
 Accounts is in English, French and Japanese. It starts in the language your browser
-asks for. Change it in the header: the other apps follow.
+asks for. Change it in
+**Settings**, the key with the two sliders in the header, where the theme is
+too: the other apps follow.
 
 ## Good to know
 

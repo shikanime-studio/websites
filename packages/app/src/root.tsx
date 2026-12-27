@@ -1,5 +1,5 @@
 import type { Catalogs } from "@shikanime-studio/design/i18n";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { StudioSession } from "./auth/studio-session";
 import type { OneTap } from "./one-tap-prompt";
 import { LinkProvider } from "@astryxdesign/core/Link";
@@ -8,6 +8,10 @@ import { RegistryProvider } from "@effect/atom-react";
 import { StudioHead, StudioThemeColor } from "@shikanime-studio/design";
 import { StudioI18n, useLanguage } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
+import {
+  themeAttribute,
+  useStudioTheme,
+} from "@shikanime-studio/design/settings";
 import { studioTheme } from "@shikanime-studio/design/theme";
 import { HeadContent, Scripts } from "@tanstack/react-router";
 import { SessionContext } from "./auth/use-session";
@@ -20,7 +24,6 @@ export interface StudioSurfaceProps {
   session: StudioSession;
   /** Offers to sign in with one tap, over every page. */
   oneTap?: OneTap | undefined;
-  mode?: ComponentProps<typeof Theme>["mode"];
   children: ReactNode;
 }
 
@@ -29,11 +32,10 @@ export function StudioSurface({
   catalogs,
   session,
   oneTap,
-  mode = "system",
   children,
 }: StudioSurfaceProps) {
   return (
-    <Theme mode={mode} theme={studioTheme}>
+    <Theme mode={useStudioTheme()} theme={studioTheme}>
       <StudioI18n catalogs={catalogs}>
         <LinkProvider component={RouterLink}>
           <SessionContext value={session}>
@@ -69,8 +71,13 @@ export function StudioDocument({
   scripts?: ReactNode;
   children: ReactNode;
 }) {
+  const theme = useStudioTheme();
   return (
-    <html data-astryx-theme="studio" lang={useLanguage()}>
+    <html
+      data-astryx-theme="studio"
+      data-theme={themeAttribute(theme)}
+      lang={useLanguage()}
+    >
       <head>
         {installAs === undefined ? (
           <>
@@ -78,10 +85,10 @@ export function StudioDocument({
               content="width=device-width, initial-scale=1"
               name="viewport"
             />
-            <StudioThemeColor />
+            <StudioThemeColor theme={theme} />
           </>
         ) : (
-          <StudioHead name={installAs} />
+          <StudioHead name={installAs} theme={theme} />
         )}
         <HeadContent />
       </head>

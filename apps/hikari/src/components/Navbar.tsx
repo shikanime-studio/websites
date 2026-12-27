@@ -12,9 +12,7 @@ import { NotificationsBell } from "./NotificationsBell";
 /** Hikari's slice of the shared band: language, notifications, session. */
 export function Navbar() {
   const result = useAtomValue(sessionAtom);
-  const session = isInitial(result)
-    ? undefined
-    : getOrElse(result, () => null);
+  const session = isInitial(result) ? undefined : getOrElse(result, () => null);
   const t = useTranslator();
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
@@ -22,12 +20,16 @@ export function Navbar() {
 
   return (
     <StudioHeader
-      actions={session ? <NotificationsBell /> : null}
+      actions={
+        <>
+          {session ? <NotificationsBell /> : null}
+          <LanguagePicker />
+        </>
+      }
       brand={{
         name: "Hikari",
         href: "/",
       }}
-      language={<LanguagePicker />}
       links={
         session
           ? [

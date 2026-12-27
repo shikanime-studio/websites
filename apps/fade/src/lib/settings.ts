@@ -2,9 +2,6 @@ import { Option, Schema } from "effect";
 import { make, writable } from "effect/reactivity/Atom";
 
 /** What fade remembers between sessions. */
-export const ThemeSchema = Schema.Literals(["dark", "light"]);
-export type Theme = typeof ThemeSchema.Type;
-
 export const CommandSchema = Schema.Literals([
   "navigateNext",
   "navigatePrevious",
@@ -31,7 +28,6 @@ const Flag = Schema.optional(Schema.Boolean);
 const Stack = Schema.Array(Schema.String);
 
 export const SettingsSchema = Schema.Struct({
-  theme: Schema.optional(ThemeSchema),
   /** Which panels are shown, by id. One never switched fits the window. */
   panels: Schema.optional(Schema.Record(Schema.String, Schema.Boolean)),
   /** Ids of panels, by where they are. Others are where they start. */
@@ -140,6 +136,19 @@ export function readSettings(): Settings {
       );
       return Option.isSome(read) ? [[id, read.value]] : [];
     }),
+  );
+}
+
+/**
+ * The theme chosen before all apps shared one, once: it is not here after.
+ * What is chosen in any app is worth more, so the caller looks there first.
+ */
+export function takeOldTheme(): "light" | "dark" | undefined {
+  const { theme, ...rest } = storedSettings();
+  if (theme === undefined) return undefined;
+  persist(SETTINGS_KEY, rest);
+  return Option.getOrUndefined(
+    Schema.decodeUnknownOption(Schema.Literals(["light", "dark"]))(theme),
   );
 }
 

@@ -8,7 +8,7 @@ export interface StudioLanguage<Code extends string> {
   label: string;
 }
 
-/** The language of an app that has more than one, before the user's menu. */
+/** For Hikari, whose languages are its own. The others have `StudioSettings`. */
 export function StudioLanguageMenu<Code extends string>({
   label,
   languages,

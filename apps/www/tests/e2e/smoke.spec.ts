@@ -61,7 +61,9 @@ for (const [width, address] of [
     await page.setViewportSize({ width, height: 664 });
     await page.goto(address);
 
-    await expect(page.locator("[data-toggle-dark]")).toBeInViewport({
+    await expect(
+      page.locator("[popovertarget=studio-settings]"),
+    ).toBeInViewport({
       ratio: 1,
     });
     await page.locator("[popovertarget=studio-apps]").click();
@@ -118,25 +120,42 @@ test("a section taller than the window can be read to its end", async ({
   await expect(foot).toBeInViewport({ ratio: 1 });
 });
 
-test("the chosen panel colour is kept", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/");
-  const ground = () =>
-    page.evaluate(
-      () => getComputedStyle(document.documentElement).backgroundColor,
-    );
-  expect(await ground()).toBe("rgb(242, 241, 236)");
+for (const { theme, ground } of [
+  { theme: "Light", ground: "rgb(242, 241, 236)" },
+  { theme: "Dark", ground: "rgb(20, 20, 19)" },
+] as const) {
+  test(`the ${theme} theme is kept, whatever the device's is`, async ({
+    page,
+  }) => {
+    const shown = () =>
+      page.evaluate(
+        () => getComputedStyle(document.documentElement).backgroundColor,
+      );
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/");
+      await page
+        .getByRole("banner")
+        .getByRole("button", { name: "Settings" })
+        .click();
+      const choice = (name: string) => page.getByRole("radio", { name });
+      await choice(theme).check({ force: true });
+      expect(await shown()).toBe(ground);
 
-  await page.getByRole("button", { name: "Dark" }).click();
-  expect(await ground()).toBe("rgb(20, 20, 19)");
+      await page.reload();
+      expect(await shown()).toBe(ground);
+      await page
+        .getByRole("banner")
+        .getByRole("button", { name: "Settings" })
+        .click();
+      await expect(choice(theme)).toBeChecked();
 
-  await page.reload();
-  expect(await ground()).toBe("rgb(20, 20, 19)");
-  await expect(page.getByRole("button", { name: "Dark" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-});
+      // Back to the device's.
+      await choice("System").check({ force: true });
+      await expect(page.locator("html")).not.toHaveAttribute("data-theme");
+    }
+  });
+}
 
 test("the ecosystem tells about the app that is chosen", async ({ page }) => {
   await page.goto("/#ecosystem");

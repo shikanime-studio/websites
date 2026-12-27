@@ -772,51 +772,46 @@ a.studio-cell:hover {
   font-weight: 400;
 }
 
-/* The languages, for the sites that do not have Astryx's menu. */
-.studio-languages__key {
+/* The settings, for the sites that do not have the page of the apps. */
+.studio-settings-key {
   display: flex;
   align-items: center;
-  gap: 0.375rem;
+  justify-content: center;
+  min-width: 2.5rem;
   min-height: 2.5rem;
-  padding: 0 0.5rem;
+  padding: 0;
   border: 0;
   border-radius: var(--studio-radius);
   background: none;
-  color: inherit;
-  font-size: 0.8125rem;
-  white-space: nowrap;
+  color: var(--studio-ink);
   cursor: pointer;
 }
 
 @media (pointer: fine) {
-  .studio-languages__key {
+  .studio-settings-key {
+    min-width: 1.75rem;
     min-height: 1.75rem;
   }
 }
 
-.studio-languages__key:hover,
-.studio-languages__link:hover {
+.studio-settings-key:hover,
+.studio-choice:hover {
   background: var(--studio-surface);
 }
 
-.studio-languages__key svg {
-  flex-shrink: 0;
+.studio-settings-key svg {
   fill: none;
   stroke: currentcolor;
+  stroke-linecap: round;
   stroke-width: 1.5;
 }
 
-@media (max-width: 767.98px) {
-  .studio-languages__current {
-    display: none;
-  }
-}
-
-.studio-languages {
+.studio-settings-panel {
   position: fixed;
   inset: calc(env(safe-area-inset-top) + var(--studio-header-height) + 0.5rem)
     1rem auto auto;
-  min-width: 10rem;
+  width: 17rem;
+  max-width: calc(100vw - 2rem);
   margin: 0;
   padding: 0;
   border: 1px solid var(--studio-hairline);
@@ -827,7 +822,7 @@ a.studio-cell:hover {
 /* Under its key, where the browser can tell where that is. */
 @supports (position-area: bottom span-left) {
   @media (min-width: 480px) {
-    .studio-languages {
+    .studio-settings-panel {
       inset: auto;
       margin-top: 0.75rem;
       position-area: bottom span-left;
@@ -835,21 +830,86 @@ a.studio-cell:hover {
   }
 }
 
-.studio-languages__link {
-  display: block;
-  padding: 0.75rem 1rem;
+.studio-choices {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.studio-choices + .studio-choices {
+  border-top: 1px solid var(--studio-hairline);
+}
+
+.studio-choices > .studio-label {
+  margin: 0;
+  padding: 0.75rem 1rem 0.25rem;
+  font-size: 0.75rem;
+}
+
+.studio-choice {
+  display: flex;
+  align-items: center;
+  padding: 0.625rem 1rem;
   color: var(--studio-ink);
+  cursor: pointer;
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
 }
 
-.studio-languages__link + .studio-languages__link {
-  border-top: 1px solid var(--studio-hairline);
+/* What is chosen has its light on, as the app that is open has. */
+.studio-choice[aria-current],
+.studio-choice:has(:checked) {
+  box-shadow: inset 2px 0 0 var(--studio-signal);
 }
 
-.studio-languages__link[aria-current] {
-  box-shadow: inset 2px 0 0 var(--studio-signal);
+.studio-choice:has(:focus-visible) {
+  outline: 2px solid var(--studio-signal-ink);
+  outline-offset: -2px;
+}
+
+.studio-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * The settings page of the apps
+ * ------------------------------------------------------------------------- */
+
+.studio-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  max-width: 42rem;
+}
+
+.studio-settings__title {
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--studio-hairline);
+  font-weight: inherit;
+}
+
+.studio-setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.studio-setting__name {
+  font-weight: 500;
+}
+
+.studio-setting__hint {
+  margin: 0.125rem 0 0;
+  color: var(--studio-muted);
+  font-size: 0.8125rem;
 }
 
 /* ---------------------------------------------------------------------------
