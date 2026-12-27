@@ -6,7 +6,7 @@ import { RouterLink } from "@shikanime-studio/design/router";
 import { useRouterState } from "@tanstack/react-router";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWords } from "../i18n/messages";
-import { usageAtom } from "../lib/drive-atoms";
+import { usageAtom } from "../lib/drive/drive-atoms";
 
 /** The way to the drive is only shown to who has one. */
 export function Navbar() {

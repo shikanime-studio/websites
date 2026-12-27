@@ -1,11 +1,11 @@
-import type { Graph } from "./graph";
-import type { Overlay } from "./overlay";
+import type { Graph } from "./graph/graph";
+import type { Overlay } from "./graph/overlay";
 import type { Area } from "./part";
 import * as fc from "fast-check";
 import { d } from "typegpu";
 import { describe, expect, it } from "vitest";
-import { framingOf, placeIn, toShaderFraming } from "./framing";
 import { clampArea, growArea, partOf, reachOf, scaleSize } from "./part";
+import { framingOf, placeIn, toShaderFraming } from "./passes/framing";
 import { builtinPlugins } from "./plugins";
 
 const side = fc.integer({ min: 1, max: 5000 });

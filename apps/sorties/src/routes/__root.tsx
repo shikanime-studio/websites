@@ -9,7 +9,7 @@ import { createRootRoute, Outlet } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
 import { SiteFooter } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
-import { NotFoundView } from "../components/NotFoundView";
+import { NotFound } from "../components/NotFound";
 import { catalogs, useWords, wordIn } from "../i18n/messages";
 import { session } from "../lib/auth-client";
 
@@ -40,7 +40,7 @@ export const Route = createRootRoute({
   },
   component: RootComponent,
   errorComponent: RootError,
-  notFoundComponent: NotFoundView,
+  notFoundComponent: NotFound,
   shellComponent: RootDocument,
 });
 

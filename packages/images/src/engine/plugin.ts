@@ -1,7 +1,7 @@
 import type { StorageFlag, TgpuRoot, TgpuTexture } from "typegpu";
-import type { LensProfile } from "../codec/raf-lens";
-import type { Framing, Size } from "./framing";
-import type { LensModel } from "./lens";
+import type { LensProfile } from "../codec/raf/raf-lens";
+import type { Framing, Size } from "./passes/framing";
+import type { LensModel } from "./passes/lens";
 import { Schema } from "effect";
 import { d } from "typegpu";
 

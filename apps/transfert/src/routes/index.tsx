@@ -8,8 +8,8 @@ import { useEffect, useState } from "react";
 import { Panel } from "../components/Panel";
 import { TransfertForm } from "../components/TransfertForm";
 import { useWords } from "../i18n/messages";
-import { client } from "../lib/api-client";
 import { MAX_UPLOAD_SIZE, TRANSFER_TTL_DAYS } from "../lib/transfert";
+import { client } from "../rpc/client";
 
 const APP_NAME = "Transfert";
 

@@ -74,7 +74,7 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 | ----------------------------- | --------------------------------------------------- |
 | `src/lib/auth.ts`             | better-auth and its plugins                         |
 | `src/routes/consent.tsx`      | the question whether an app may use the account     |
-| `src/routes/settings.*.tsx`   | the settings                                        |
+| `src/routes/settings/`        | the settings                                        |
 | `src/rpc/`                    | who is signed in, and the apps with access          |
 | `src/lib/scopes.ts`           | what each permission means, in words                |
 | `src/lib/apps.ts`             | the apps listed on the pages                        |

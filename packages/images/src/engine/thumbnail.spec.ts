@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fitSize } from "./plan";
+import { fitSize } from "./graph/plan";
 import { createThumbnail } from "./thumbnail";
 
 afterEach(() => void vi.unstubAllGlobals());

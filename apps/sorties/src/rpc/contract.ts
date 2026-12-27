@@ -1,8 +1,8 @@
 import { SignedIn, Visited } from "@shikanime-studio/app/auth/session";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
-import { MAX_WINDOW_DAYS } from "../lib/planner";
-import { isDate } from "../lib/zone";
+import { MAX_WINDOW_DAYS } from "../lib/planner/planner";
+import { isDate } from "../lib/planner/zone";
 
 // eslint-disable-next-line unicorn/throw-new-error -- TaggedError factory returns the class to extend
 export class ApiError extends Schema.TaggedError<ApiError>()("ApiError", {

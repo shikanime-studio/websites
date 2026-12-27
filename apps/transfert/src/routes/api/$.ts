@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { apiHttp } from "../../lib/api-server";
+import { apiHttp } from "../../rpc/server";
 
 /**
  * Effect HttpApi bridge: /api/session, /api/transfers, /api/transfers/:id/meta,

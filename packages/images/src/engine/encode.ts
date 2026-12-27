@@ -1,6 +1,6 @@
-import type { ExifTagEntry } from "../codec/exif";
+import type { ExifTagEntry } from "../codec/exif/exif";
 import { Effect, Schema } from "effect";
-import { withExif } from "../codec/exif-write";
+import { withExif } from "../codec/exif/exif-write";
 import { DrawFailed, messageOf } from "../errors";
 
 export const ExportFormatSchema = Schema.Literals([

@@ -16,28 +16,28 @@ import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { Cause, Effect, Exit } from "effect";
 import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
 import { Suspense, useState } from "react";
-import { CallSheet } from "../../components/CallSheet";
-import { CopyLink } from "../../components/CopyLink";
+import { CallSheet } from "../../components/cast/CallSheet";
+import { InvitePanel } from "../../components/cast/InvitePanel";
 import { ArrowLeft } from "../../components/icons";
-import { InvitePanel } from "../../components/InvitePanel";
 import { Panel } from "../../components/Panel";
-import { Planner } from "../../components/Planner";
+import { Planner } from "../../components/planner/Planner";
 import { SignInButton } from "../../components/SignInButton";
-import { StatusBadge } from "../../components/StatusBadge";
-import { StatusControls } from "../../components/StatusControls";
-import { Track } from "../../components/Track";
+import { CopyLink } from "../../components/sortie/CopyLink";
+import { StatusBadge } from "../../components/sortie/StatusBadge";
+import { StatusControls } from "../../components/sortie/StatusControls";
+import { Track } from "../../components/sortie/Track";
 import { useWords } from "../../i18n/messages";
 import { planAtom, sortieAtom, sortiesAtom } from "../../lib/atoms";
 import { charactersText } from "../../lib/cast";
 import { SITE } from "../../lib/config";
 import { formatShootDate, formatTimestamp } from "../../lib/format";
-import { parseInvitees, shareCalendarUrl } from "../../lib/sharing";
+import { parseInvitees, shareCalendarUrl } from "../../lib/sortie/sharing";
 import {
   mapEmbedUrl,
   mapLinkUrl,
   SORTIE_STATUSES,
   statusKey,
-} from "../../lib/sortie";
+} from "../../lib/sortie/sortie";
 import { uploadSortiePhoto } from "../../rpc/client";
 import { ApiError } from "../../rpc/contract";
 

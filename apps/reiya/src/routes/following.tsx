@@ -1,7 +1,7 @@
 import type { FollowingTab } from "../lib/following";
 import { PageShell, StudioPageHeader } from "@shikanime-studio/design";
 import { createFileRoute } from "@tanstack/react-router";
-import { Following as FollowingComponent } from "../components/Following";
+import { Following as FollowingComponent } from "../components/items/Following";
 import { useWords } from "../i18n/messages";
 import { isFollowingTab } from "../lib/following";
 

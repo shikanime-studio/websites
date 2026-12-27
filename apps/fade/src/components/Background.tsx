@@ -1,9 +1,12 @@
 import { useAtomMount } from "@effect/atom-react";
-import { assistantLinkAtom } from "../lib/assistant-atoms";
-import { syncAtom } from "../lib/drive-atoms";
-import { editSessionAtom } from "../lib/edit-session";
-import { makeCoverAtom, rememberProjectAtom } from "../lib/project-atoms";
-import { AssistantExport } from "./AssistantExport";
+import { assistantLinkAtom } from "../lib/assistant/assistant-atoms";
+import { syncAtom } from "../lib/drive/drive-atoms";
+import { editSessionAtom } from "../lib/edits/edit-session";
+import {
+  makeCoverAtom,
+  rememberProjectAtom,
+} from "../lib/projects/project-atoms";
+import { AssistantExport } from "./assistant/AssistantExport";
 
 /**
  * What goes on whichever page is open: the edits of the photo, its project, the drive, and

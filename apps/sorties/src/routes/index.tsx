@@ -1,4 +1,4 @@
-import type { SortieStatus } from "../lib/sortie";
+import type { SortieStatus } from "../lib/sortie/sortie";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
@@ -12,12 +12,12 @@ import { isFailure } from "effect/reactivity/AsyncResult";
 import { Suspense } from "react";
 import { Plus } from "../components/icons";
 import { LandingPage } from "../components/LandingPage";
-import { SortieCard } from "../components/SortieCard";
+import { SortieCard } from "../components/sortie/SortieCard";
 import { useTypedText } from "../hooks/useTypedText";
 import { useWords } from "../i18n/messages";
 import { sortiesAtom } from "../lib/atoms";
 import { isSignedIn } from "../lib/signed-in";
-import { SORTIE_STATUSES } from "../lib/sortie";
+import { SORTIE_STATUSES } from "../lib/sortie/sortie";
 
 const STATUSES: ReadonlySet<unknown> = new Set(SORTIE_STATUSES);
 

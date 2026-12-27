@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { identity } from "../../../../lib/auth";
 import { createD1Database } from "../../../../lib/db";
-import { positionsOf, removePosition } from "../../../../lib/positions";
+import { positionsOf, removePosition } from "../../../../lib/sortie/positions";
 import { standingOf } from "../../../../rpc/database";
 import * as schema from "../../../../schema";
 

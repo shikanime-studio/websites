@@ -1,0 +1,155 @@
+import type { Point } from "../plugin";
+import { Schema } from "effect";
+import { d, std } from "typegpu";
+import {
+  ColorRangeSchema,
+  RangeSchema,
+  rangeWeightAt,
+  toShaderRange,
+} from "../passes/color-range";
+import { ModuleSettingsSchema } from "../plugin";
+
+const shape = { softness: Schema.Finite, inverted: Schema.Boolean };
+
+/** One movement of the brush. */
+export const StrokeSchema = Schema.Struct({
+  erase: Schema.Boolean,
+  /** Radius, as a fraction of the image height. */
+  size: Schema.Finite,
+  softness: Schema.Finite,
+  /** Where it went: x and y in turns, as fractions of the image. */
+  points: Schema.Array(Schema.Finite),
+});
+export type Stroke = typeof StrokeSchema.Type;
+
+/** Where an overlay applies. Positions are fractions of the image. */
+export const MaskSchema = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("all") }),
+  Schema.Struct({
+    kind: Schema.Literal("linear"),
+    /** Degrees; at 0 the overlay covers the top and fades downwards. */
+    angle: Schema.Finite,
+    position: Schema.Finite,
+    ...shape,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("radial"),
+    x: Schema.Finite,
+    y: Schema.Finite,
+    /** Radius, as a fraction of the image height. */
+    size: Schema.Finite,
+    ...shape,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("brush"),
+    strokes: Schema.Array(StrokeSchema),
+    inverted: Schema.Boolean,
+  }),
+]);
+export type Mask = typeof MaskSchema.Type;
+
+/** A blemish, and the clean place that covers it. */
+export const SpotSchema = Schema.Struct({
+  x: Schema.Finite,
+  y: Schema.Finite,
+  fromX: Schema.Finite,
+  fromY: Schema.Finite,
+  /**
+   * Where the stroke that painted it went from there: x and y in turns, as seen
+   * from the first place. A spot without one is round.
+   */
+  path: Schema.optionalKey(Schema.Array(Schema.Finite)),
+  /** Radius, as a fraction of the image height. */
+  size: Schema.Finite,
+  /** Copy the place as it is, instead of matching what is around the spot. */
+  clone: Schema.Boolean,
+});
+export type Spot = typeof SpotSchema.Type;
+
+/** One layer of edits: which modules, how much of the result, and where. */
+export const OverlaySchema = Schema.Struct({
+  modules: ModuleSettingsSchema,
+  mask: MaskSchema,
+  /** Of what the mask covers, only the colors it is given that are in this. */
+  range: Schema.optionalKey(ColorRangeSchema),
+  opacity: Schema.Finite,
+  /** Healed in the photo itself, whatever the mask and the opacity. */
+  spots: Schema.optionalKey(Schema.Array(SpotSchema)),
+});
+export type Overlay = typeof OverlaySchema.Type;
+
+const MaskKind = { all: 0, linear: 1, radial: 2, brush: 3 } as const;
+
+/** A mask and an opacity, as the shader reads them. */
+export const CoverageSchema = d.struct({
+  kind: d.u32,
+  inverted: d.u32,
+  opacity: d.f32,
+  softness: d.f32,
+  /** Linear: the direction it fades in. Radial: its center. */
+  anchor: d.vec2f,
+  /** Linear: the position along that direction. Radial: the radius. */
+  extent: d.f32,
+  /** Brush: the layer of the masks it is painted on. */
+  layer: d.u32,
+  range: RangeSchema,
+});
+export type Coverage = d.Infer<typeof CoverageSchema>;
+
+export function toCoverage(
+  { mask, opacity, range }: Overlay,
+  layer = 0,
+): Coverage {
+  const base = {
+    ...{ kind: MaskKind[mask.kind], opacity, layer },
+    range: toShaderRange(range),
+  };
+  if (mask.kind === "all" || mask.kind === "brush") {
+    const inverted = Number(mask.kind === "brush" && mask.inverted);
+    return { ...base, inverted, softness: 0, anchor: d.vec2f(), extent: 0 };
+  }
+  const shape = {
+    ...base,
+    inverted: Number(mask.inverted),
+    softness: mask.softness,
+  };
+  if (mask.kind === "radial") {
+    return { ...shape, anchor: d.vec2f(mask.x, mask.y), extent: mask.size };
+  }
+  const radians = (mask.angle * Math.PI) / 180;
+  const anchor = d.vec2f(-Math.sin(radians), Math.cos(radians));
+  return { ...shape, anchor, extent: mask.position };
+}
+
+/**
+ * How much of an overlay shows at a point of the photo. `painted` is how much
+ * the brush covers there, for a mask that is painted, and `color` is what the
+ * overlay is given to change.
+ */
+export const coverageAt = (
+  coverage: Coverage,
+  at: Pick<Point, "uv" | "size">,
+  painted: number,
+  color: d.v3f,
+): number => {
+  "use gpu";
+  const softness = std.max(coverage.softness, 0.0001);
+  let amount = d.f32(1);
+  if (coverage.kind === MaskKind.linear) {
+    const along = std.dot(at.uv.sub(0.5), coverage.anchor) + 0.5;
+    const edge = (along - coverage.extent) / softness;
+    amount = 1 - std.smoothstep(-0.5, 0.5, edge);
+  } else if (coverage.kind === MaskKind.radial) {
+    // Measured in image heights, so the mask is a circle in any frame
+    const aspect = d.vec2f(at.size.x / at.size.y, 1);
+    const away = std.length(at.uv.sub(coverage.anchor).mul(aspect));
+    const radius = std.max(coverage.extent, 0.0001);
+    amount = 1 - std.smoothstep(1 - softness, 1, away / radius);
+  } else if (coverage.kind === MaskKind.brush) {
+    amount = painted;
+  }
+  if (coverage.inverted === 1) {
+    amount = 1 - amount;
+  }
+  return amount * rangeWeightAt(coverage.range, color) * coverage.opacity;
+};

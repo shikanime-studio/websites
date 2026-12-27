@@ -77,11 +77,11 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 
 | Path                  | What it holds                                              |
 | --------------------- | ---------------------------------------------------------- |
-| `src/lib/sortie.ts`   | kinds, steps, and which step can follow which              |
-| `src/lib/planner.ts`  | finding a date. Pure: it reads no clock and no calendar    |
-| `src/lib/calendar.ts` | Google Calendar, as a service that tests replace           |
-| `src/lib/zone.ts`     | time on the clock of a place, and instants                 |
-| `src/lib/sharing.ts`  | tokens, guests, calendar links, `.ics`                     |
+| `src/lib/sortie/sortie.ts`   | kinds, steps, and which step can follow which              |
+| `src/lib/planner/planner.ts`  | finding a date. Pure: it reads no clock and no calendar    |
+| `src/lib/planner/calendar.ts` | Google Calendar, as a service that tests replace           |
+| `src/lib/planner/zone.ts`     | time on the clock of a place, and instants                 |
+| `src/lib/sortie/sharing.ts`  | tokens, guests, calendar links, `.ics`                     |
 | `src/rpc/plan.ts`     | the planner's requests                                     |
 | `src/rpc/handlers.ts` | the other requests                                         |
 | `src/rpc/database.ts` | who takes part in a sortie, and as what                    |

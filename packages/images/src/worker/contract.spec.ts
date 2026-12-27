@@ -2,8 +2,8 @@ import type { Rpc, RpcGroup } from "effect/rpc";
 import { Exit, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { anyGraph } from "../engine/graph-fixture";
-import { ScopeKinds } from "../engine/scopes";
+import { anyGraph } from "../engine/graph/graph-fixture";
+import { ScopeKinds } from "../engine/scopes/scopes";
 import * as errors from "../errors";
 import { ImageRpcs } from "./contract";
 
