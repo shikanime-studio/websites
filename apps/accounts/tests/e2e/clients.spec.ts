@@ -1,6 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import * as fc from "fast-check";
 import { signIn } from "./people";
+import { test } from "./without-google";
 
 const app = fc.record({
   client_name: fc.string({ minLength: 1, maxLength: 40 }),

@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { languageCookieName } from "@shikanime-studio/design/i18n/cookie";
+import { test } from "./without-google";
 
 const CALLED_OFF = {
   en: "Sign-in called off",
