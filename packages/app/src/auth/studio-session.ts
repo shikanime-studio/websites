@@ -5,6 +5,7 @@ import type { Copies } from "../kept";
 import type { StudioUser } from "./session";
 import { Data, Effect, Schema } from "effect";
 import { copies as deviceCopies } from "../kept";
+import { changesOf as deviceChangesOf } from "../outbox";
 import { knownUser } from "./known-user";
 import { studioUserOf } from "./session";
 
@@ -33,6 +34,10 @@ export interface StudioSession {
    */
   readonly quietSignIn: Effect.Effect<string, SessionFailure>;
   readonly signOut: Effect.Effect<void, SessionFailure>;
+  /** Who the server says is asking, or null. */
+  readonly whoAsks: Effect.Effect<string | null, SessionFailure>;
+  /** How many of their changes would be lost by signing out. */
+  readonly unsent: Effect.Effect<number>;
 }
 
 const Started = Schema.Struct({ url: Schema.String });
@@ -60,11 +65,14 @@ export function studioSession<
   {
     forget = () => {},
     copies = deviceCopies,
+    changesOf = deviceChangesOf,
   }: {
     /** Drops what the app keeps of them in the browser. */
     forget?: () => void;
     /** What is kept on the device, which belongs to who is signed in. */
     copies?: Copies;
+    /** What someone changed, and the server has not taken yet. */
+    changesOf?: typeof deviceChangesOf;
   } = {},
 ) {
   // Better Auth resolves with the error of an answer, and rejects without one.
@@ -118,7 +126,15 @@ export function studioSession<
         onSuccess: ({ url }) => url,
       }),
     ),
+    whoAsks: known.whoAsks,
+    unsent: Effect.flatMap(known.last, (user) =>
+      user ? changesOf(user.id).count : Effect.succeed(0),
+    ),
     signOut: ask(() => client.signOut()).pipe(
+      Effect.andThen(known.last),
+      Effect.flatMap((user) =>
+        user ? changesOf(user.id).forget : Effect.void,
+      ),
       Effect.andThen(known.forget),
       Effect.andThen(
         Effect.sync(() => {

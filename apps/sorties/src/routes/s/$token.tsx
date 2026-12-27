@@ -1,16 +1,15 @@
 import type { Plan, SharedSortie } from "../../lib/types";
 import { Button } from "@astryxdesign/core/Button";
 import { useLocale } from "@astryxdesign/core/i18n";
-import { useAtomValue } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { useKeep } from "@shikanime-studio/app/use-keep";
+import { WaitingNote } from "@shikanime-studio/app/waiting-changes";
 import {
   PageShell,
   StudioKicker,
   StudioLoading,
 } from "@shikanime-studio/design";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { CallSheet } from "../../components/cast/CallSheet";
 import { Panel } from "../../components/Panel";
@@ -23,11 +22,13 @@ import { StatusBadge } from "../../components/sortie/StatusBadge";
 import { StatusControls } from "../../components/sortie/StatusControls";
 import { Track } from "../../components/sortie/Track";
 import { SortiePath } from "../../components/SortiePath";
+import { usePlan } from "../../hooks/usePlan";
 import { useWords } from "../../i18n/messages";
-import { planAtom } from "../../lib/atoms";
 import { charactersText, isInviteToken } from "../../lib/cast";
+import { isAboutSortie, statusWith } from "../../lib/changes";
 import { SITE } from "../../lib/config";
 import { formatDuration, formatShootDate } from "../../lib/format";
+import { outbox, useChanges } from "../../lib/outbox";
 import {
   progressStages,
   shareCalendarUrl,
@@ -62,17 +63,16 @@ export const Route = createFileRoute("/s/$token")({
 });
 
 function SharedSortiePage() {
-  const sortie = Route.useLoaderData();
+  const read = Route.useLoaderData();
+  const sortie = { ...read, status: statusWith(read, useChanges()) };
   const { invite } = Route.useSearch();
   const t = useWords();
   const token = sortie.shareToken;
-  useKeep(sharedSortieCopy(token), sortie);
+  useKeep(sharedSortieCopy(token), read);
   const user = useStudioUser();
-  const planned = useAtomValue(planAtom(token));
-  const plan = getOrElse(planned, () => null);
+  const { plan, isKnown } = usePlan(token);
   // Who they are to this sortie. No one to it, once they are signed out.
-  const isStandingKnown =
-    user === null || (user !== undefined && !isInitial(planned));
+  const isStandingKnown = user === null || (user !== undefined && isKnown);
   const standing = plan?.viewer ?? "visitor";
   const isShoot = sortie.kind === "shoot";
   const link =
@@ -85,6 +85,10 @@ function SharedSortiePage() {
       <SortiePath current={sortie.title} />
       <PageShell>
         <Header plan={plan} sortie={sortie} />
+        <WaitingNote
+          isAbout={(change) => isAboutSortie(change, sortie)}
+          outbox={outbox}
+        />
         {isUnsent ? link : null}
         {isShoot ? <Progress sortie={sortie} /> : null}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
@@ -133,7 +137,6 @@ function SharedSortiePage() {
                 isDated={sortie.shootingDate !== null}
                 kind={sortie.kind}
                 status={sortie.status}
-                token={token}
               />
             ) : null}
             <LiveLocations

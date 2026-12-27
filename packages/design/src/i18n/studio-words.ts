@@ -15,6 +15,14 @@ const en = {
   pageFailedOffline:
     "There is no connection, and this device has no copy of the page yet.",
   tryAgain: "Try again",
+  changesWaiting: "Waiting to be sent",
+  changeKept: "Kept on this device. It is sent as soon as it can be.",
+  changeRefused: "The server refused this change.",
+  discard: "Discard",
+  needsConnection: "This needs a connection.",
+  signOutUnsent: "Sign out and lose your changes?",
+  signOutUnsentBody:
+    "Some changes were not sent yet. Signing out erases them from this device.",
   connectionLost: "No connection. You see what this device kept.",
   account: "Your account",
   language: "Language",
@@ -60,6 +68,14 @@ export const studioWords = {
     pageFailedOffline:
       "Il n'y a pas de connexion, et cet appareil n'a pas encore de copie de la page.",
     tryAgain: "Réessayer",
+    changesWaiting: "En attente d'envoi",
+    changeKept: "Gardé sur cet appareil. L'envoi se fera dès que possible.",
+    changeRefused: "Le serveur a refusé cette modification.",
+    discard: "Abandonner",
+    needsConnection: "Il faut une connexion.",
+    signOutUnsent: "Se déconnecter et perdre vos modifications ?",
+    signOutUnsentBody:
+      "Des modifications n'ont pas encore été envoyées. La déconnexion les efface de cet appareil.",
     connectionLost: "Pas de connexion. Vous voyez ce que cet appareil a gardé.",
     account: "Votre compte",
     language: "Langue",
@@ -99,6 +115,14 @@ export const studioWords = {
     pageFailedOffline:
       "接続がなく、この端末にはまだこのページの控えがありません。",
     tryAgain: "もう一度試す",
+    changesWaiting: "送信待ち",
+    changeKept: "この端末に保存しました。接続が戻りしだい送信します。",
+    changeRefused: "サーバーがこの変更を受け付けませんでした。",
+    discard: "破棄",
+    needsConnection: "接続が必要です。",
+    signOutUnsent: "変更を破棄してログアウトしますか？",
+    signOutUnsentBody:
+      "まだ送信していない変更があります。ログアウトすると、この端末から消えます。",
     connectionLost:
       "接続がありません。この端末に残っている内容を表示しています。",
     account: "アカウント",

@@ -1,10 +1,12 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
+import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { Exit } from "effect";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
+import { useChange } from "../../lib/outbox";
 import { Client } from "../../rpc/client";
 import { SignInButton } from "../SignInButton";
 
@@ -28,12 +30,8 @@ export function JoinControls({
   const joinByInvite = useAtomSet(Client.mutation("joinByInvite"), {
     mode: "promiseExit",
   });
-  const joinShared = useAtomSet(Client.mutation("joinSharedSortie"), {
-    mode: "promiseExit",
-  });
-  const leave = useAtomSet(Client.mutation("leaveSortie"), {
-    mode: "promiseExit",
-  });
+  const perform = useChange();
+  const onlineOnly = useOnlineOnly();
 
   if (!isSignedIn) {
     return (
@@ -42,9 +40,7 @@ export function JoinControls({
           {invite ? t("join.inviteHint") : t("join.hint")}
         </p>
         <SignInButton
-          callbackURL={
-            invite ? `/s/${token}?invite=${invite}` : `/s/${token}`
-          }
+          callbackURL={invite ? `/s/${token}?invite=${invite}` : `/s/${token}`}
           label={invite ? t("join.signInInvite") : t("join.signIn")}
           size="md"
         />
@@ -52,7 +48,6 @@ export function JoinControls({
     );
   }
 
-  const reactivityKeys = [{ plan: [token] }, "sorties"];
   const settle = async (
     call: Promise<Exit.Exit<unknown, unknown>>,
     failure: "join.failed" | "join.inviteFailed" | "join.leaveFailed",
@@ -64,6 +59,7 @@ export function JoinControls({
       toast({ body: t(failure), type: "error" });
       return;
     }
+    if (exit.value === "waiting") return;
     // An invitation is used up here; joining again would only repeat it.
     if (invite) {
       await navigate({ to: "/s/$token", params: { token }, search: {} });
@@ -78,11 +74,12 @@ export function JoinControls({
         <Button
           isLoading={isBusy}
           label={t("join.accept")}
+          {...onlineOnly}
           onClick={() => {
             void settle(
               joinByInvite({
                 payload: { shareToken: token, inviteToken: invite },
-                reactivityKeys,
+                reactivityKeys: [{ plan: [token] }, "sorties"],
               }),
               "join.inviteFailed",
             );
@@ -102,7 +99,7 @@ export function JoinControls({
           label={t("join.leave")}
           onClick={() => {
             void settle(
-              leave({ payload: { token }, reactivityKeys }),
+              perform({ _tag: "leaveSortie", token }),
               "join.leaveFailed",
             );
           }}
@@ -120,7 +117,7 @@ export function JoinControls({
         label={t("join.cta")}
         onClick={() => {
           void settle(
-            joinShared({ payload: { token }, reactivityKeys }),
+            perform({ _tag: "joinSharedSortie", token }),
             "join.failed",
           );
         }}

@@ -11,11 +11,14 @@ import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import { isFailure } from "effect/reactivity/AsyncResult";
 import { Suspense } from "react";
 import { LandingPage } from "../components/LandingPage";
+import { NewSortieRow } from "../components/sortie/NewSortieRow";
 import { QuickSortie } from "../components/sortie/QuickSortie";
 import { SortieRow } from "../components/sortie/SortieRow";
 import { useTypedText } from "../hooks/useTypedText";
 import { useWords } from "../i18n/messages";
 import { sortiesAtom } from "../lib/atoms";
+import { newSorties, sortiesWith } from "../lib/changes";
+import { useChanges } from "../lib/outbox";
 import { isSignedIn } from "../lib/signed-in";
 import { isSortieStatus, SORTIE_STATUSES } from "../lib/sortie/sortie";
 
@@ -79,24 +82,34 @@ function YourSorties() {
   });
   const result = useAtomSuspense(sortiesAtom, { includeFailure: true });
   const retry = useAtomRefresh(sortiesAtom);
+  const changes = useChanges();
+  // Not sent yet, so no search hides them.
+  const waiting = newSorties(changes).map((sortie) => (
+    <li className="border-border border-b" key={sortie.shareToken}>
+      <NewSortieRow sortie={sortie} />
+    </li>
+  ));
   if (isFailure(result)) {
     return (
-      <Banner
-        description={t("home.errorBody")}
-        endContent={
-          <Button
-            label={t("home.retry")}
-            onClick={retry}
-            size="sm"
-            variant="secondary"
-          />
-        }
-        status="error"
-        title={t("home.errorTitle")}
-      />
+      <>
+        <ul>{waiting}</ul>
+        <Banner
+          description={t("home.errorBody")}
+          endContent={
+            <Button
+              label={t("home.retry")}
+              onClick={retry}
+              size="sm"
+              variant="secondary"
+            />
+          }
+          status="error"
+          title={t("home.errorTitle")}
+        />
+      </>
     );
   }
-  const sorties = result.value;
+  const sorties = sortiesWith(result.value, changes);
   const words = query.trim().toLowerCase();
   const shown = sorties.filter(
     (sortie) =>
@@ -110,7 +123,7 @@ function YourSorties() {
 
   // A search in the address can always be seen and cleared.
   const isSearchable = sorties.length > FEW || q !== "" || filter !== "all";
-  if (sorties.length === 0) return null;
+  if (sorties.length === 0 && waiting.length === 0) return null;
 
   return (
     <section className="flex flex-col gap-4">
@@ -148,7 +161,7 @@ function YourSorties() {
           />
         </div>
       ) : null}
-      {shown.length === 0 ? (
+      {shown.length === 0 && sorties.length > 0 ? (
         <EmptyState
           actions={
             <Button
@@ -165,6 +178,7 @@ function YourSorties() {
         />
       ) : (
         <ul className="border-border flex flex-col border-t">
+          {waiting}
           {shown.map((sortie) => (
             <li className="border-border border-b" key={sortie.id}>
               <SortieRow sortie={sortie} />

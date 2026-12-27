@@ -71,8 +71,9 @@ The apps with a server are put together the same way, with TanStack Start:
   An app joins it when it is online.
 - **Without a connection** every app still opens, and shows what it last read.
   It can be installed: from the menu of the browser, "Install" or "Add to Home
-  screen". Signing out erases what was kept on the device. Making a change still
-  needs a connection, except in Fade, which works on the photos on your device.
+  screen". Signing out erases what was kept on the device. In Sorties you
+  can also make changes, which are sent later. Fade works on the photos on your
+  device. Elsewhere a change still needs a connection.
 - **Moving between pages** never loads the app again: links go through the
   `RouterLink` of `packages/design/router`. An open item or tab is in the
   address, so it survives a refresh, and going back closes an open item.

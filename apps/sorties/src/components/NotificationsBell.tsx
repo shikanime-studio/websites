@@ -2,15 +2,15 @@ import type { MessageKey } from "../i18n/messages";
 import type { NotificationList } from "../lib/types";
 import { Card } from "@astryxdesign/core/Card";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { StudioLoading } from "@shikanime-studio/design";
+import { useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
-import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
+import { getOrElse } from "effect/reactivity/AsyncResult";
 import { Bell, Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useWords } from "../i18n/messages";
 import { notificationsAtom } from "../lib/atoms";
-import { Client } from "../rpc/client";
+import { notificationsWith } from "../lib/changes";
+import { useChange, useChanges } from "../lib/outbox";
 
 export function NotificationsBell() {
   const t = useWords();
@@ -18,17 +18,13 @@ export function NotificationsBell() {
 
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const listed = useAtomValue(notificationsAtom);
-  const notifications = getOrElse(listed, () => []);
-  const markNotificationRead = useAtomSet(
-    Client.mutation("markNotificationRead"),
-    { mode: "promise" },
+  const notifications = notificationsWith(
+    getOrElse(useAtomValue(notificationsAtom), () => []),
+    useChanges(),
   );
+  const perform = useChange();
   const markRead = (id: number) => {
-    void markNotificationRead({
-      payload: { id },
-      reactivityKeys: ["notifications"],
-    }).catch(() => {});
+    void perform({ _tag: "markNotificationRead", id });
   };
   const unread = notifications.filter((item) => !item.isRead);
 
@@ -59,10 +55,8 @@ export function NotificationsBell() {
     };
   }, [open]);
 
-  async function markAllRead(items: NotificationList) {
-    await Promise.all(
-      items.filter((item) => !item.isRead).map((item) => markRead(item.id)),
-    );
+  function markAllRead(items: NotificationList) {
+    for (const { id, isRead } of items) if (!isRead) markRead(id);
   }
 
   return (
@@ -96,19 +90,17 @@ export function NotificationsBell() {
                 <p className="text-primary text-[13.5px] font-semibold">
                   {t("notif.title")}
                 </p>
-                {isInitial(listed) ? null : (
-                  <p className="text-secondary text-[11.5px]">
-                    {unread.length > 0
-                      ? t("notif.unread", { count: String(unread.length) })
-                      : t("notif.empty")}
-                  </p>
-                )}
+                <p className="text-secondary text-[11.5px]">
+                  {unread.length > 0
+                    ? t("notif.unread", { count: String(unread.length) })
+                    : t("notif.empty")}
+                </p>
               </div>
               {unread.length > 0 ? (
                 <button
                   className="text-accent text-[11.5px] font-semibold hover:underline"
                   onClick={() => {
-                    markAllRead(notifications).catch(() => {});
+                    markAllRead(notifications);
                   }}
                   type="button"
                 >
@@ -117,9 +109,7 @@ export function NotificationsBell() {
               ) : null}
             </div>
 
-            {isInitial(listed) ? (
-              <StudioLoading />
-            ) : notifications.length > 0 ? (
+            {notifications.length > 0 ? (
               <ul className="max-h-[320px] overflow-y-auto p-1.5">
                 {notifications.slice(0, 8).map((item) => {
                   const key = notificationKey(item.type);

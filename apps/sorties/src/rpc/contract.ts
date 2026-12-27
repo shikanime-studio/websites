@@ -272,6 +272,11 @@ export const Place = Schema.Struct({
 });
 
 export const CreateSortieInput = Schema.Struct({
+  /**
+   * The end of its link, which is made on the device: a sortie that is sent
+   * twice is still one.
+   */
+  shareToken: Schema.optional(Schema.String),
   kind: Kind,
   window: Schema.optional(Window),
   title: Schema.String,
@@ -294,6 +299,28 @@ export const CreateSortieInput = Schema.Struct({
 });
 export type CreateSortieInputType = (typeof CreateSortieInput)["Type"];
 
+export const SaveProfileInput = Schema.Struct({
+  slug: Schema.String,
+  headline: Schema.String,
+  bio: Schema.String,
+  location: Schema.String,
+  instagram: Schema.String,
+  links: Schema.Array(ProfileLink),
+  acceptRequests: Schema.Boolean,
+});
+
+export const StatusInput = Schema.Struct({ id: Schema.Number, status: Status });
+
+/** The end of a sortie's link. */
+export const TokenInput = Schema.Struct({ token: Schema.String });
+
+export const WindowInput = Schema.Struct({
+  token: Schema.String,
+  ...Window.fields,
+});
+
+export const NotificationInput = Schema.Struct({ id: Schema.Number });
+
 export const Flags = Schema.Record(Schema.String, Schema.Boolean);
 
 /** What only who is signed in may ask. */
@@ -313,15 +340,7 @@ const mine = RpcGroup.make(
     error: ApiError,
   }),
   Rpc.make("saveMyProfile", {
-    payload: Schema.Struct({
-      slug: Schema.String,
-      headline: Schema.String,
-      bio: Schema.String,
-      location: Schema.String,
-      instagram: Schema.String,
-      links: Schema.Array(ProfileLink),
-      acceptRequests: Schema.Boolean,
-    }),
+    payload: SaveProfileInput,
     success: Schema.Struct({ slug: Schema.String }),
     error: ApiError,
   }),
@@ -330,7 +349,7 @@ const mine = RpcGroup.make(
     error: ApiError,
   }),
   Rpc.make("joinSharedSortie", {
-    payload: Schema.Struct({ token: Schema.String }),
+    payload: TokenInput,
     success: Schema.Struct({ name: Schema.String }),
     error: ApiError,
   }),
@@ -339,7 +358,7 @@ const mine = RpcGroup.make(
     error: Schema.Union([SortieNotFound, NotAllowed]),
   }),
   Rpc.make("setWindow", {
-    payload: Schema.Struct({ token: Schema.String, ...Window.fields }),
+    payload: WindowInput,
     error: Schema.Union([SortieNotFound, NotAllowed]),
   }),
   Rpc.make("setPlace", {
@@ -360,7 +379,7 @@ const mine = RpcGroup.make(
     error: Schema.Union([SortieNotFound, NotAllowed, NotOffered]),
   }),
   Rpc.make("leaveSortie", {
-    payload: Schema.Struct({ token: Schema.String }),
+    payload: TokenInput,
     error: Schema.Union([SortieNotFound, NotAllowed]),
   }),
   Rpc.make("searchCharacters", {
@@ -395,7 +414,7 @@ const mine = RpcGroup.make(
     error: ApiError,
   }),
   Rpc.make("changeSortieStatus", {
-    payload: Schema.Struct({ id: Schema.Number, status: Status }),
+    payload: StatusInput,
     success: Sortie,
     error: ApiError,
   }),
@@ -404,7 +423,7 @@ const mine = RpcGroup.make(
     error: ApiError,
   }),
   Rpc.make("markNotificationRead", {
-    payload: Schema.Struct({ id: Schema.Number }),
+    payload: NotificationInput,
     success: Ok,
     error: ApiError,
   }),
