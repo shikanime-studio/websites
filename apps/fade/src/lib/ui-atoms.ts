@@ -11,12 +11,18 @@ import {
   runtime,
   writable,
 } from "effect/reactivity/Atom";
+import { Drives } from "./drive/drives";
+import { drivesAtom } from "./plugins/plugin-atoms";
 import { loadFolder, saveFolder } from "./projects/folder-store";
 
 /** Persisted light/dark preference. */
 
 /** The folder of the last visit, looked up once for each page. */
-export const rememberedFolderAtom = keepAlive(make(loadFolder));
+export const rememberedFolderAtom = keepAlive(
+  make((get) =>
+    Effect.provideService(loadFolder, Drives, get.once(drivesAtom)),
+  ),
+);
 
 /** What was opened on this page: nothing yet, or `null` once it was closed. */
 const chosenFolderAtom = keepAlive(make<Place | null | undefined>(undefined));

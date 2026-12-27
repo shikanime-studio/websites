@@ -5,7 +5,7 @@ import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
 import { PeoplePluginId } from "../../lib/people/people";
-import { leftOutAtom, switchPluginAtom } from "../../lib/plugins/plugin-atoms";
+import { leftOutAtom, switchPluginAtom } from "../../lib/plugins/switch-atoms";
 
 /** Says so when the photo is not shown with all that its edits ask for. */
 export function OffNotice({ className }: { className?: string }) {

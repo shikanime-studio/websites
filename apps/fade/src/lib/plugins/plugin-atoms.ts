@@ -1,13 +1,9 @@
-import type { ModuleSettings, RenderPlugin } from "@shikanime-studio/images";
+import type { RenderPlugin } from "@shikanime-studio/images";
 import type { OpenList, Plugin } from "@shikanime-studio/plugins";
+import type { Drive } from "../drive/drives";
 import type { Viewer } from "../photos/viewer-atoms";
 import type { Panel } from "../workspace/panel-atoms";
-import {
-  compareStages,
-  crop,
-  isActive,
-  overlaysOf,
-} from "@shikanime-studio/images";
+import { compareStages } from "@shikanime-studio/images";
 import { PeopleFinder } from "@shikanime-studio/people";
 import {
   definePlugin,
@@ -16,14 +12,14 @@ import {
 } from "@shikanime-studio/plugins";
 import { Context, Effect, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { keepAlive, make, withEquality } from "effect/reactivity/Atom";
 import {
-  keepAlive,
-  make,
-  withEquality,
-  writable,
-} from "effect/reactivity/Atom";
-import { isCroppingAtom, overlaysAtom } from "../edits/edits-atoms";
-import { PeoplePluginId, usesPeople } from "../people/people";
+  compareDrives,
+  DriveList,
+  drivePlugin,
+  ownDrives,
+} from "../drive/drives";
+import { PeoplePluginId } from "../people/people";
 import {
   compareViewers,
   ownViewersAtom,
@@ -31,20 +27,20 @@ import {
   ViewerList,
   viewerPlugin,
 } from "../photos/viewer-atoms";
-import { settingActionAtom, settingsAtom } from "../settings";
+import { settingsAtom } from "../settings";
 import {
   ownPanelsAtom,
   PanelList,
   panelPlugin,
 } from "../workspace/panel-atoms";
 import { comparePanels } from "../workspace/panels";
-import { findPlugin, plugins } from "./plugins";
+import { plugins } from "./plugins";
 
 /**
  * The plugins of Fade that are switched on. The runner starts and stops them,
  * and each adds to the lists of Fade what it brings. So far those are the
- * rendering modules, the panels around the photo and what shows the files, one
- * plugin each, and what finds people for masks.
+ * rendering modules, the panels around the photo, what shows the files and the
+ * drives, one plugin each, and what finds people for masks.
  */
 
 /** What photos are drawn with. */
@@ -105,13 +101,16 @@ function sameItems(a: unknown, b: unknown): boolean {
   return a.length === b.length && a.every((item, index) => item === b[index]);
 }
 
-const offAtom = make((get) => get(settingsAtom).pluginsOff ?? []).pipe(
-  withEquality(sameItems),
-);
+/** What the settings call those that are switched off. */
+export const pluginsOffAtom = make(
+  (get) => get(settingsAtom).pluginsOff ?? [],
+).pipe(withEquality(sameItems));
 
 const panelPluginsAtom = keepAlive(
   make((get) => get(ownPanelsAtom).map(panelPlugin)),
 );
+
+const drivePlugins = ownDrives.map(drivePlugin);
 
 const viewerPluginsAtom = keepAlive(
   make((get) =>
@@ -124,7 +123,7 @@ const viewerPluginsAtom = keepAlive(
 
 /** The viewers of Fade that are on, as they are before their plugins run. */
 const viewersOnAtom = make((get) => {
-  const off = get(offAtom);
+  const off = get(pluginsOffAtom);
   return get(viewerPluginsAtom).filter(
     ({ viewer }) => viewer.isAlwaysOn || !off.includes(switchOf(viewer)),
   );
@@ -132,13 +131,14 @@ const viewersOnAtom = make((get) => {
 
 /** The plugins that should run. The panels are not switched off, only hidden. */
 const wantedAtom = make((get): readonly Plugin[] => {
-  const off = get(offAtom);
+  const off = get(pluginsOffAtom);
   return [
     ...ownPlugins
       .filter(({ id }) => !off.includes(id))
       .map(({ plugin }) => plugin),
     ...get(panelPluginsAtom),
     ...get(viewersOnAtom).map(({ plugin }) => plugin),
+    ...drivePlugins,
   ];
 }).pipe(withEquality(sameItems));
 
@@ -150,11 +150,13 @@ export const addedAtom = keepAlive(
       const panels = yield* makeOpenList<Panel>(comparePanels);
       const finders = yield* makeOpenList<{ id: string; finder: Finder }>();
       const viewers = yield* makeOpenList<Viewer>(compareViewers);
+      const drives = yield* makeOpenList<Drive>(compareDrives);
       const runner = yield* makeRunner(
         Context.make(Effects, effects).pipe(
           Context.add(PanelList, panels),
           Context.add(ViewerList, viewers),
           Context.add(Finders, finders),
+          Context.add(DriveList, drives),
         ),
       );
       return get.stream(wantedAtom).pipe(
@@ -168,6 +170,7 @@ export const addedAtom = keepAlive(
               panels: yield* panels.entries,
               finders: yield* finders.entries,
               viewers: yield* viewers.entries,
+              drives: yield* drives.entries,
             };
           }),
         ),
@@ -178,7 +181,7 @@ export const addedAtom = keepAlive(
 
 /** Whether Fade is to find people, for masks of them. */
 export const hasPeopleAtom = make(
-  (get) => !get(offAtom).includes(PeoplePluginId),
+  (get) => !get(pluginsOffAtom).includes(PeoplePluginId),
 );
 
 /** What finds people, unless that is switched off. */
@@ -193,7 +196,7 @@ export const peopleFinderAtom = make((get): Finder | null => {
  * switched off is gone at once, and not only when its plugin has stopped.
  */
 export const pluginsAtom = make((get): readonly RenderPlugin[] => {
-  const off = get(offAtom);
+  const off = get(pluginsOffAtom);
   // Before they have started, those that are going to.
   const added = AsyncResult.getOrElse(get(addedAtom), () => null);
   return (added?.effects ?? plugins).filter(({ id }) => !off.includes(id));
@@ -219,58 +222,11 @@ export const viewersAtom = make(
       .sort(compareViewers),
 ).pipe(withEquality(sameItems));
 
+/** The drives there are to connect to, also there at once. */
+export const drivesAtom = make(
+  (get): readonly Drive[] => get(settledAtom)?.drives ?? ownDrives,
+).pipe(withEquality(sameItems));
+
 export const pluginIdsAtom = make((get) =>
   get(pluginsAtom).map(({ id }) => id),
 );
-
-/** Every setting of a switch goes through here. */
-export const switchPluginAtom = writable(
-  (get) => get(offAtom),
-  (ctx, { id, isOn }: { readonly id: string; readonly isOn: boolean }) => {
-    const others = ctx.get(offAtom).filter((one) => one !== id);
-    ctx.set(settingActionAtom, {
-      _tag: "set",
-      id: "pluginsOff",
-      value: isOn ? others : [...others, id],
-    });
-    if (id === crop.id && !isOn) ctx.set(isCroppingAtom, false);
-  },
-);
-
-/** What edits ask for that is not drawn, and why. */
-export interface LeftOut {
-  /** Those that can be switched on. */
-  readonly off: readonly RenderPlugin[];
-  /** Whether it masks people, and what finds them is off. */
-  readonly isWithoutPeople: boolean;
-  /** Ids of those that this Fade does not have. */
-  readonly unknown: readonly string[];
-}
-
-export function leftOutOf(
-  used: readonly ModuleSettings[],
-  on: readonly string[],
-  isWithoutPeople = false,
-): LeftOut {
-  const ids = new Set(used.flatMap((modules) => Object.keys(modules)));
-  return {
-    off: plugins.filter(
-      (plugin) =>
-        ids.has(plugin.id) &&
-        !on.includes(plugin.id) &&
-        used.some((modules) => isActive(plugin, modules)),
-    ),
-    isWithoutPeople,
-    unknown: [...ids].filter((id) => !findPlugin(id)),
-  };
-}
-
-/** Of the photo on screen. */
-export const leftOutAtom = make((get) => {
-  const overlays = get(overlaysAtom);
-  return leftOutOf(
-    overlaysOf(overlays).map(({ modules }) => modules),
-    get(pluginIdsAtom),
-    usesPeople(overlays) && !get(hasPeopleAtom),
-  );
-});

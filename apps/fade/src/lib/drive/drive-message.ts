@@ -1,15 +1,12 @@
 import type { MessageKey, Say } from "../../i18n/messages";
 import type { DriveProblem, SyncState, WaitingState } from "./drive-atoms";
-import type { DriveKind } from "./drives";
+import type { Drive } from "./drives";
 
 /** The words for a drive that did not do it. */
-export function driveProblem(
-  { _tag }: DriveProblem,
-  kind: DriveKind,
-): MessageKey {
+export function driveProblem({ _tag }: DriveProblem, drive: Drive): MessageKey {
   switch (_tag) {
     case "Denied":
-      return `drive.signedOut.${kind}`;
+      return drive.says.signedOut;
     case "Changed":
     case "NameTaken":
     case "WrongSize":
@@ -33,17 +30,17 @@ export function syncStatus(
 /** What the user should know, each once. */
 export function syncNotices(
   { photos, edits }: SyncState,
-  kind: DriveKind,
+  drive: Drive,
   t: Say,
 ): string[] {
   const { strangers } = photos;
   const stopped = photos.stopped ?? edits.stopped;
   const single = [...photos.problems, ...edits.problems].map(
     ({ name, error }) =>
-      t("sync.of", { name, problem: t(driveProblem(error, kind)) }),
+      t("sync.of", { name, problem: t(driveProblem(error, drive)) }),
   );
   return [
-    ...(stopped ? [t(driveProblem(stopped, kind))] : []),
+    ...(stopped ? [t(driveProblem(stopped, drive))] : []),
     ...(strangers.length > 0
       ? [
           t("sync.strangers", {
@@ -59,14 +56,14 @@ export function syncNotices(
 /** What waits for the drive, and why, where that is not a lack of network. */
 export function waitingNotice(
   { count, stopped }: WaitingState,
-  kind: DriveKind,
+  drive: Drive,
   t: Say,
 ): string | null {
   if (count === 0) return null;
   const isAway = !stopped || stopped._tag === "Unavailable";
   return [
     t("sync.waiting", { count }),
-    ...(isAway ? [] : [t(driveProblem(stopped, kind))]),
+    ...(isAway ? [] : [t(driveProblem(stopped, drive))]),
   ].join(" ");
 }
 

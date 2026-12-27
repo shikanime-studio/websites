@@ -6,8 +6,10 @@ import { describe, expect, it } from "vitest";
 import { useWords } from "../../i18n/messages";
 import { hookIn } from "../../i18n/testing";
 import { syncNotices, syncStatus, waitingNotice } from "./drive-message";
+import { ownDrives } from "./drives";
 
 const [en, fr, ja] = languages.map(({ code }) => hookIn(code, useWords));
+const [drive] = ownDrives;
 const settled = {
   photos: { sending: null, problems: [], strangers: [], stopped: null },
   edits: { isSynced: true, problems: [], stopped: null },
@@ -35,25 +37,21 @@ describe("syncNotices", () => {
       ...settled,
       photos: { ...settled.photos, problems: [problem, problem] },
     } as unknown as SyncState;
-    expect(syncNotices(state, "studio", fr!)).toEqual([
+    expect(syncNotices(state, drive!, fr!)).toEqual([
       "a.jpg\u00A0: Il n'y a plus de place dans le drive.",
     ]);
-    expect(syncNotices(settled, "studio", ja!)).toEqual([]);
+    expect(syncNotices(settled, drive!, ja!)).toEqual([]);
   });
 });
 
 describe("waitingNotice", () => {
   it("counts what waits, and says what a network would not solve", () => {
     const away = new Unavailable({ message: "" });
-    expect(
-      waitingNotice({ count: 0, stopped: away }, "studio", en!),
-    ).toBeNull();
+    expect(waitingNotice({ count: 0, stopped: away }, drive!, en!)).toBeNull();
     const waits = "2 exports wait in this browser for the drive.";
-    expect(waitingNotice({ count: 2, stopped: away }, "studio", en!)).toBe(
-      waits,
+    expect(waitingNotice({ count: 2, stopped: away }, drive!, en!)).toBe(waits);
+    expect(waitingNotice({ count: 2, stopped: new Full() }, drive!, en!)).toBe(
+      `${waits} There is no room left in the drive.`,
     );
-    expect(
-      waitingNotice({ count: 2, stopped: new Full() }, "studio", en!),
-    ).toBe(`${waits} There is no room left in the drive.`);
   });
 });

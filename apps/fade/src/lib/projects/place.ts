@@ -1,5 +1,4 @@
 import type { ReadError } from "@shikanime-studio/vfs";
-import type { DriveKind } from "../drive/drives";
 import {
   contentsOf,
   freeName,
@@ -10,14 +9,14 @@ import {
   within,
 } from "@shikanime-studio/vfs";
 import { Effect, Schema } from "effect";
-import { DriveKindSchema, nearDrive } from "../drive/drives";
+import { Drives, findDrive, nearDrive, StudioDrive } from "../drive/drives";
 
 /** A folder of a drive. */
 const DriveFolderSchema = Schema.Struct({
   /** Its id there. */
   drive: Schema.String,
-  /** Which drive. The studio's, where nothing is said. */
-  kind: Schema.optional(DriveKindSchema),
+  /** The id of the drive. The studio's, where nothing is said. */
+  kind: Schema.optional(Schema.String),
   name: Schema.String,
 });
 export type DriveFolder = typeof DriveFolderSchema.Type;
@@ -48,8 +47,8 @@ export const isProject = (kept: KeptPlace): kept is KeptProject =>
 export const isInDrive = (kept: KeptPlace): kept is DriveFolder =>
   typeof kept === "object" && "drive" in kept;
 
-export const kindOf = ({ kind }: Pick<DriveFolder, "kind">): DriveKind =>
-  kind ?? "studio";
+export const kindOf = ({ kind }: Pick<DriveFolder, "kind">): string =>
+  kind ?? StudioDrive;
 
 /** What tells one place from another, for as long as Fade is open. */
 const identityOf = (kept: KeptPlace) => {
@@ -112,13 +111,17 @@ export const openBrowserPlace: Effect.Effect<Place, ReadError> = Effect.map(
 
 /**
  * A folder of the drive. Photos are downloaded when they are first looked at,
- * and the browser keeps a copy where it can.
+ * and the browser keeps a copy where it can. None when Fade has no such drive.
  */
-export const openDrivePlace = (kept: DriveFolder): Effect.Effect<Place> =>
-  Effect.map(nearDrive(kindOf(kept)), ({ vfs }) => ({
+export const openDrivePlace = Effect.fnUntraced(function* (kept: DriveFolder) {
+  const drive = findDrive(yield* Drives, kindOf(kept));
+  if (!drive) return null;
+  const { vfs } = yield* nearDrive(drive);
+  return {
     ...{ name: kept.name, kept, isOwn: false },
     vfs: within(vfs, kept.drive),
-  }));
+  } satisfies Place;
+});
 
 /** What some places cannot have in a name. */
 const Unusual = /[^\p{L}\p{N}.-]+/gu;

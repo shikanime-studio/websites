@@ -17,6 +17,7 @@ import {
   runtime,
 } from "effect/reactivity/Atom";
 import { getResult, toStream } from "effect/reactivity/AtomRegistry";
+import { Drives } from "../drive/drives";
 import { commit, systemStamp } from "../edits/edits";
 import { activeEditsAtom } from "../edits/edits-atoms";
 import { EditsStore, photoKey } from "../edits/edits-store";
@@ -25,6 +26,7 @@ import { EditsEnding } from "../photos/fs";
 import { galleryViewAtom } from "../photos/gallery-atoms";
 import { listingAtom } from "../photos/photo-atoms";
 import { engineRuntime } from "../photos/photo-engine";
+import { drivesAtom } from "../plugins/plugin-atoms";
 import { editsSavedAtom, openPlaceAtom, selectedNameAtom } from "../ui-atoms";
 import {
   askForFolder,
@@ -39,7 +41,7 @@ import {
   kindOf,
   openBrowserPlace,
 } from "./place";
-import { isProjectPlace, openProjectPlace, openSource } from "./project-place";
+import { isProjectPlace, openProjectPlace } from "./project-place";
 import {
   addPhotos,
   createProject,
@@ -320,7 +322,11 @@ const show = Effect.fnUntraced(function* (
   project: Project,
   registry: AtomRegistry,
 ) {
-  const place = yield* openProjectPlace(project);
+  const place = yield* Effect.provideService(
+    openProjectPlace(project),
+    Drives,
+    registry.get(drivesAtom),
+  );
   yield* askForFolder(place);
   if (project.exportOptions) {
     registry.set(exportOptionsAtom, project.exportOptions);
@@ -495,11 +501,10 @@ const dropCopies = Effect.fnUntraced(function* (before: Project) {
   const used = new Set((yield* listProjects).flatMap(copiesIn));
   const unused = copiesIn(before).filter((file) => !used.has(file));
   if (unused.length === 0) return;
-  const place = yield* openSource("browser");
-  if (!place) return;
-  yield* Effect.forEach(unused, (file) =>
-    Effect.ignore(place.vfs.remove(file)),
-  );
+  const place = yield* Effect.option(openBrowserPlace);
+  if (Option.isNone(place)) return;
+  const { vfs } = place.value;
+  yield* Effect.forEach(unused, (file) => Effect.ignore(vfs.remove(file)));
 });
 
 const dropEdits = (project: Project, photos: Iterable<string>) =>

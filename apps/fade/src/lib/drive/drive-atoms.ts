@@ -5,9 +5,8 @@ import type { Exported } from "../export/export-each";
 import type { SyncedPlace } from "../projects/folder-store";
 import type { Place } from "../projects/place";
 import type { Problem, Progress, Settled } from "./drive-sync";
-import type { DriveKind } from "./drives";
+import type { Drive } from "./drives";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
-import { driveUsage } from "@shikanime-studio/vfs/drive";
 import { Effect, Schema, Stream } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import {
@@ -19,7 +18,6 @@ import {
   runtime,
 } from "effect/reactivity/Atom";
 import { toStream } from "effect/reactivity/AtomRegistry";
-import { TRANSFERT_SITE } from "../config";
 import { EditsStore } from "../edits/edits-store";
 import { settleEdits } from "../edits/together-atoms";
 import { drawPhoto } from "../export/draw-photo";
@@ -28,13 +26,13 @@ import { exportedItemsAtom, showingProgress } from "../export/export-atoms";
 import { exportEach } from "../export/export-each";
 import { EditsEnding } from "../photos/fs";
 import { galleryAtom } from "../photos/photo-atoms";
+import { drivesAtom } from "../plugins/plugin-atoms";
 import { isSamePlace, loadSynced, saveSynced } from "../projects/folder-store";
 import { isInDrive, keepStorage, kindOf } from "../projects/place";
 import { editsSavedAtom, openPlaceAtom } from "../ui-atoms";
 import { saveExport } from "./drive-export";
 import { driveFolderFor, sendPhotos, syncEdits } from "./drive-sync";
-import { DriveKindSchema, driveOf, isOffered, nearDrive } from "./drives";
-import { connectGoogle, forgetGoogle, loadGoogle } from "./google-access";
+import { findDrive, nearDrive } from "./drives";
 
 /** Folders of a drive: opening them, and syncing others with them. */
 
@@ -46,53 +44,53 @@ const keptDriveAtom = keepAlive(
   kvs({
     runtime: runtime(BrowserKeyValueStore.layerLocalStorage),
     key: "fade-drive-kind",
-    schema: Schema.NullOr(DriveKindSchema),
-    defaultValue: (): DriveKind | null => null,
+    schema: Schema.NullOr(Schema.String),
+    defaultValue: () => null,
   }),
 );
-/** One that is no longer offered is as good as none. */
-export const connectedDriveAtom = make((get) => {
-  const kind = get(keptDriveAtom);
-  return kind && isOffered(kind) ? kind : null;
-});
+/** One that is no longer there is as good as none. */
+export const connectedDriveAtom = make((get) =>
+  findDrive(get(drivesAtom), get(keptDriveAtom)),
+);
 export const isDriveConnectedAtom = make(
   (get) => get(connectedDriveAtom) !== null,
 );
 
-/** Another one each time that Google gave access, for what waits for it. */
-const googleAccessAtom = keepAlive(make(0));
+/** Another one each time that a drive gave access, for what waits for it. */
+const accessAtom = keepAlive(make(0));
 
-/** While something that connects to Google is on screen. */
-export const googleReadyAtom = make(Effect.ignore(loadGoogle));
+/** While something that connects to the drive is on screen. */
+export const prepareDriveAtom = family((drive: Drive) => make(drive.prepare));
 
 /**
- * Connects a drive, or connects it again. Fails with `Denied` for who is signed
- * out of Transfert, or has no drive there.
+ * Connects a drive, or connects it again. Fails for who said no, is
+ * signed out or has no drive there.
  */
-export const connectDriveAtom = fn((kind: DriveKind, get) =>
+export const connectDriveAtom = fn((drive: Drive, get) =>
   Effect.gen(function* () {
-    if (kind === "google") {
-      yield* connectGoogle;
-      get.set(googleAccessAtom, get(googleAccessAtom) + 1);
-    } else {
-      yield* driveUsage({ url: TRANSFERT_SITE });
-    }
-    get.set(keptDriveAtom, kind);
+    yield* drive.connect;
+    get.set(accessAtom, get(accessAtom) + 1);
+    get.set(keptDriveAtom, drive.id);
   }),
 );
 
 /** What is in the drive stays there. */
 export const disconnectDriveAtom = fn((_: void, get) =>
-  Effect.map(forgetGoogle, () => get.set(keptDriveAtom, null)),
+  Effect.gen(function* () {
+    yield* get(connectedDriveAtom)?.disconnect ?? Effect.void;
+    get.set(keptDriveAtom, null);
+  }),
 );
 
 /** A folder of the drive: the folders in it, and how many files it has. */
 export const driveFolderListAtom = family((folder: string) =>
   make((get) =>
     Effect.gen(function* () {
-      get(googleAccessAtom);
-      const drive = yield* nearDrive(get(connectedDriveAtom) ?? "studio");
-      const entries = yield* drive.vfs.list(folder);
+      get(accessAtom);
+      const drive = get(connectedDriveAtom);
+      if (!drive) return { folders: [], count: 0 };
+      const { vfs } = yield* nearDrive(drive);
+      const entries = yield* vfs.list(folder);
       const files = entries.filter(
         ({ kind, name }) => kind === "file" && !name.endsWith(EditsEnding),
       );
@@ -109,9 +107,9 @@ export const driveFolderListAtom = family((folder: string) =>
 const findSynced = Effect.fnUntraced(function* (
   synced: readonly SyncedPlace[],
   { kept }: Place,
-  kind: DriveKind,
+  drive: Drive,
 ) {
-  for (const one of synced.filter((one) => kindOf(one) === kind)) {
+  for (const one of synced.filter((one) => kindOf(one) === drive.id)) {
     if (yield* isSamePlace(one.kept, kept)) return one;
   }
   return undefined;
@@ -121,13 +119,14 @@ const findSynced = Effect.fnUntraced(function* (
 const driveFolderResultAtom = make((get) =>
   Effect.gen(function* () {
     const place = get(openPlaceAtom);
-    const kind = get(connectedDriveAtom);
-    if (!place || !kind) return null;
+    const connected = get(connectedDriveAtom);
+    if (!place || !connected) return null;
     if (isInDrive(place.kept)) {
-      return { folder: place.kept.drive, kind: kindOf(place.kept) };
+      const drive = findDrive(get(drivesAtom), kindOf(place.kept));
+      return drive && { folder: place.kept.drive, drive };
     }
-    const found = yield* findSynced(yield* loadSynced, place, kind);
-    return found ? { folder: found.folder, kind } : null;
+    const found = yield* findSynced(yield* loadSynced, place, connected);
+    return found ? { folder: found.folder, drive: connected } : null;
   }).pipe(Effect.orElseSucceed(() => null)),
 );
 export const driveFolderAtom = make((get) =>
@@ -154,14 +153,14 @@ const online = Stream.suspend(() => Stream.fromEventListener(window, "online"));
 
 /** Sends what waits for the drive, for as long as something mounts this. */
 export const sendWaitingAtom = make((get) => {
-  const kind = get(connectedDriveAtom);
+  const drive = get(connectedDriveAtom);
   const { registry } = get;
-  if (!kind) {
+  if (!drive) {
     return Effect.sync(() => registry.set(waitingAtom, NothingWaits));
   }
-  if (kind === "google") get(googleAccessAtom);
+  if (drive.isRenewed) get(accessAtom);
   return Effect.gen(function* () {
-    const { send, waiting } = yield* nearDrive(kind);
+    const { send, waiting } = yield* nearDrive(drive);
     for (;;) {
       const kept = registry.get(keptAtom);
       const stopped = yield* send.pipe(
@@ -207,12 +206,12 @@ export const exportToDriveAtom = driveRuntime.fn(
       const items = get(exportedItemsAtom);
       const connected = get(connectedDriveAtom);
       const beside = get(driveFolderAtom);
-      const kind = beside?.kind ?? connected;
-      if (items.length === 0 || !kind) return null;
+      const drive = beside?.drive ?? connected;
+      if (items.length === 0 || !drive) return null;
       yield* settleEdits(get.registry);
       // Firefox asks the user, and an export does not wait for the answer.
       yield* Effect.forkDetach(keepStorage);
-      const { vfs, send, waiting } = yield* nearDrive(kind);
+      const { vfs, send, waiting } = yield* nearDrive(drive);
       const folder = beside?.folder ?? null;
       const kept: FileEntry[] = [];
       const { failed } = yield* showingProgress(get.registry, (onProgress) =>
@@ -252,16 +251,17 @@ export const exportToDriveAtom = driveRuntime.fn(
 export const setSyncAtom = driveRuntime.fn(
   Effect.fnUntraced(function* (isOn: boolean, get: FnContext) {
     const place = get(openPlaceAtom);
-    const kind = get(connectedDriveAtom);
-    if (!place || !kind) return;
+    const drive = get(connectedDriveAtom);
+    if (!place || !drive) return;
     const synced = yield* loadSynced;
-    const before = yield* findSynced(synced, place, kind);
+    const before = yield* findSynced(synced, place, drive);
     const others = synced.filter((one) => one !== before);
     if (isOn) {
       const used = new Set(others.map(({ folder }) => folder));
-      const drive = yield* driveOf(kind);
-      const folder = yield* driveFolderFor(drive, place.name, used);
-      yield* saveSynced([...others, { kept: place.kept, folder, kind }]);
+      const files = yield* drive.files;
+      const folder = yield* driveFolderFor(files, place.name, used);
+      const one = { kept: place.kept, folder, kind: drive.id };
+      yield* saveSynced([...others, one]);
     } else {
       yield* saveSynced(others);
     }
@@ -310,8 +310,8 @@ const RetryDelay = "1 minute";
 export const syncAtom = driveRuntime.atom((get) => {
   const place = get(openPlaceAtom);
   const there = get(driveFolderAtom);
-  // Google gives access for an hour. With a new one, begin at once.
-  if (there?.kind === "google") get(googleAccessAtom);
+  // Some give access for an hour. With a new one, begin at once.
+  if (there?.drive.isRenewed) get(accessAtom);
   const { registry } = get;
   const change = <K extends keyof SyncState>(
     what: K,
@@ -329,7 +329,7 @@ export const syncAtom = driveRuntime.atom((get) => {
   return Effect.gen(function* () {
     yield* forget;
     const { folder } = there;
-    const drive = yield* driveOf(there.kind);
+    const drive = yield* there.drive.files;
     const photos = yield* get.result(galleryAtom(place));
     const pair = { drive, folder, photos };
     const settled: Settled = new Map();

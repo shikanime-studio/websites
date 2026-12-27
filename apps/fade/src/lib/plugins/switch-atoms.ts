@@ -1,0 +1,62 @@
+import type { ModuleSettings, RenderPlugin } from "@shikanime-studio/images";
+import { crop, isActive, overlaysOf } from "@shikanime-studio/images";
+import { make, writable } from "effect/reactivity/Atom";
+import { isCroppingAtom, overlaysAtom } from "../edits/edits-atoms";
+import { usesPeople } from "../people/people";
+import { settingActionAtom } from "../settings";
+import { hasPeopleAtom, pluginIdsAtom, pluginsOffAtom } from "./plugin-atoms";
+import { findPlugin, plugins } from "./plugins";
+
+/** Switching plugins on and off, and what that leaves out of the photo. */
+
+/** Every setting of a switch goes through here. */
+export const switchPluginAtom = writable(
+  (get) => get(pluginsOffAtom),
+  (ctx, { id, isOn }: { readonly id: string; readonly isOn: boolean }) => {
+    const others = ctx.get(pluginsOffAtom).filter((one) => one !== id);
+    ctx.set(settingActionAtom, {
+      _tag: "set",
+      id: "pluginsOff",
+      value: isOn ? others : [...others, id],
+    });
+    if (id === crop.id && !isOn) ctx.set(isCroppingAtom, false);
+  },
+);
+
+/** What edits ask for that is not drawn, and why. */
+export interface LeftOut {
+  /** Those that can be switched on. */
+  readonly off: readonly RenderPlugin[];
+  /** Whether it masks people, and what finds them is off. */
+  readonly isWithoutPeople: boolean;
+  /** Ids of those that this Fade does not have. */
+  readonly unknown: readonly string[];
+}
+
+export function leftOutOf(
+  used: readonly ModuleSettings[],
+  on: readonly string[],
+  isWithoutPeople = false,
+): LeftOut {
+  const ids = new Set(used.flatMap((modules) => Object.keys(modules)));
+  return {
+    off: plugins.filter(
+      (plugin) =>
+        ids.has(plugin.id) &&
+        !on.includes(plugin.id) &&
+        used.some((modules) => isActive(plugin, modules)),
+    ),
+    isWithoutPeople,
+    unknown: [...ids].filter((id) => !findPlugin(id)),
+  };
+}
+
+/** Of the photo on screen. */
+export const leftOutAtom = make((get) => {
+  const overlays = get(overlaysAtom);
+  return leftOutOf(
+    overlaysOf(overlays).map(({ modules }) => modules),
+    get(pluginIdsAtom),
+    usesPeople(overlays) && !get(hasPeopleAtom),
+  );
+});

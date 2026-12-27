@@ -1,9 +1,12 @@
 import type { DriveFolder, Place } from "../../lib/projects/place";
 import type { Picked } from "../../lib/projects/project-atoms";
 import { useToast } from "@astryxdesign/core/Toast";
+import { useAtomValue } from "@effect/atom-react";
 import { Effect } from "effect";
 import { useWords } from "../../i18n/messages";
+import { Drives } from "../../lib/drive/drives";
 import { pickDirectory, pickFiles } from "../../lib/photos/fs";
+import { drivesAtom } from "../../lib/plugins/plugin-atoms";
 import {
   folderPlace,
   keepStorage,
@@ -29,6 +32,7 @@ const pickedPlace = (place: Place) =>
 export function usePhotoPicker(onPick: (picked: Picked) => void) {
   const t = useWords();
   const toast = useToast();
+  const drives = useAtomValue(drivesAtom);
 
   const fail = (body: string) =>
     Effect.sync(() => {
@@ -67,9 +71,13 @@ export function usePhotoPicker(onPick: (picked: Picked) => void) {
 
   const pickDrive = (folder: DriveFolder) =>
     openDrivePlace(folder).pipe(
-      Effect.flatMap(pickedPlace),
-      Effect.flatMap(hand),
+      Effect.flatMap((place) =>
+        place
+          ? Effect.flatMap(pickedPlace(place), hand)
+          : fail(t("drive.noAnswer")),
+      ),
       Effect.catch(() => fail(t("drive.noAnswer"))),
+      Effect.provideService(Drives, drives),
       Effect.runPromise,
     );
 

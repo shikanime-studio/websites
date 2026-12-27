@@ -1,20 +1,26 @@
+import type { Drive } from "../../lib/drive/drives";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtom, useAtomMount } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
-import { connectDriveAtom, googleReadyAtom } from "../../lib/drive/drive-atoms";
+import {
+  connectDriveAtom,
+  prepareDriveAtom,
+} from "../../lib/drive/drive-atoms";
 
-/** Google asks in a window of its own, which only a click can open. */
-export function ConnectGoogle({
+/** For a drive whose access ended. */
+export function ConnectAgain({
+  drive,
   label,
   onConnected,
 }: {
+  readonly drive: Drive;
   readonly label?: string;
   readonly onConnected?: () => void;
 }) {
   const t = useWords();
-  useAtomMount(googleReadyAtom);
+  useAtomMount(prepareDriveAtom(drive));
   const [connecting, connect] = useAtom(connectDriveAtom, {
     mode: "promiseExit",
   });
@@ -24,17 +30,14 @@ export function ConnectGoogle({
         isLoading={connecting.waiting}
         label={label ?? t("drive.connectAgain")}
         onClick={async () => {
-          const exit = await connect("google");
+          const exit = await connect(drive);
           if (exit._tag === "Success") onConnected?.();
         }}
         size="sm"
         variant="secondary"
       />
       {!connecting.waiting && AsyncResult.isFailure(connecting) && (
-        <Banner
-          status="warning"
-          title={t("drive.googleRefused")}
-        />
+        <Banner status="warning" title={t(drive.says.notConnected)} />
       )}
     </>
   );

@@ -6,11 +6,8 @@ import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { File as FileIcon } from "lucide-react";
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  addedAtom,
-  switchPluginAtom,
-  viewersAtom,
-} from "../plugins/plugin-atoms";
+import { addedAtom, viewersAtom } from "../plugins/plugin-atoms";
+import { switchPluginAtom } from "../plugins/switch-atoms";
 import { ownViewersAtom, switchOf, viewerOf } from "./viewer-atoms";
 
 afterEach(() => localStorage.clear());

@@ -8,8 +8,8 @@ import { LayerIcons, toolIcon } from "../../lib/icons";
 import { PeoplePluginId } from "../../lib/people/people";
 import { ownViewers } from "../../lib/photos/own-viewers";
 import { switchOf } from "../../lib/photos/viewer-atoms";
-import { switchPluginAtom } from "../../lib/plugins/plugin-atoms";
 import { plugins } from "../../lib/plugins/plugins";
+import { switchPluginAtom } from "../../lib/plugins/switch-atoms";
 import { EditGroups, modulesOf } from "../../lib/workspace/workspaces";
 
 /**
