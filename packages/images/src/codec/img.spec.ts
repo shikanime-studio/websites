@@ -1,8 +1,8 @@
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { ModelTagId } from "./exif";
-import { buildTiff, wrapJpeg, wrapPng, wrapWebp } from "./exif-fixture";
+import { ModelTagId } from "./exif/exif";
+import { buildTiff, wrapJpeg, wrapPng, wrapWebp } from "./exif/exif-fixture";
 import {
   createImageDataView,
   JpegDataView,
@@ -10,7 +10,7 @@ import {
   TiffDataView,
   WebPDataView,
 } from "./img";
-import { RafDataView } from "./raf";
+import { RafDataView } from "./raf/raf";
 
 const read = (bytes: Uint8Array, mimeType: string | undefined) =>
   Effect.runPromise(

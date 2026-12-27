@@ -1,7 +1,7 @@
 import { answerRpc } from "@shikanime-studio/app/rpc-server";
 import { Layer } from "effect";
 import { createAuth } from "../lib/auth";
-import { googleCalendar } from "../lib/calendar";
+import { googleCalendar } from "../lib/planner/calendar";
 import { GOOGLE_API } from "../lib/config";
 import { createD1Database } from "../lib/db";
 import { group } from "./contract";

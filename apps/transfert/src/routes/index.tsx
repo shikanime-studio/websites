@@ -8,7 +8,7 @@ import { Panel } from "../components/Panel";
 import { SignInButton } from "../components/SignInButton";
 import { TransfertForm } from "../components/TransfertForm";
 import { useWords } from "../i18n/messages";
-import { client } from "../lib/api-client";
+import { client } from "../rpc/client";
 import { MAX_UPLOAD_SIZE, TRANSFER_TTL_DAYS } from "../lib/transfert";
 
 const APP_NAME = "Transfert";

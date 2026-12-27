@@ -17,9 +17,9 @@ import { useIsWide } from "../hooks/useIsPhone";
 import { useTheme } from "../hooks/useTheme";
 import { useWords } from "../i18n/messages";
 import { AccountMenu } from "./AccountMenu";
-import { AssistantSettings } from "./AssistantSettings";
-import { DriveSettings } from "./DriveSettings";
-import { usePlaceLinks } from "./place-links";
+import { AssistantSettings } from "./assistant/AssistantSettings";
+import { DriveSettings } from "./drive/DriveSettings";
+import { usePlaceLinks } from "./workspace/place-links";
 
 /** What holds for all photos. The open ones stay open behind this page. */
 export function SettingsPage({ back }: { back: string }) {

@@ -1,6 +1,6 @@
 import type { PreviewFile } from "@shikanime-studio/preview";
 import type { Entry, FileEntry } from "@shikanime-studio/vfs";
-import type { Folder } from "../lib/drive-atoms";
+import type { Folder } from "../lib/drive/drive-atoms";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { BreadcrumbItem, Breadcrumbs } from "@astryxdesign/core/Breadcrumbs";
 import { Button } from "@astryxdesign/core/Button";
@@ -36,8 +36,8 @@ import {
   makeFolderAtom,
   removeAtom,
   usageAtom,
-} from "../lib/drive-atoms";
-import { messageOf } from "../lib/drive-message";
+} from "../lib/drive/drive-atoms";
+import { messageOf } from "../lib/drive/drive-message";
 import { LinkReady } from "./LinkReady";
 import { SignInButton } from "./SignInButton";
 

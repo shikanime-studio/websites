@@ -1,4 +1,4 @@
-import type { DriveFiles } from "./drive-store";
+import type { DriveFiles } from "./drive/drive-store";
 import { and, eq, gt, lt, sql } from "drizzle-orm";
 import { transfers } from "../schema";
 import { expiryDate, newTransferId, USER_QUOTA_BYTES } from "./transfert";

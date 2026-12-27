@@ -12,7 +12,7 @@ const env = z
   .parse(process.env);
 
 export default defineConfig({
-  testDir: "./e2e",
+  testDir: "./tests/e2e",
   // It is switched off. See playwright.google.config.ts.
   testIgnore: "google-drive.spec.ts",
   use: {

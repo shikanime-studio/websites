@@ -4,7 +4,7 @@ import { useLanguage } from "@shikanime-studio/design/i18n";
 import { formatBytes, PreviewGallery, PreviewLightbox } from "@shikanime-studio/preview";
 import { useMemo, useRef, useState } from "react";
 import { useWords } from "../i18n/messages";
-import { client } from "../lib/api-client";
+import { client } from "../rpc/client";
 import { Phase, reduce } from "../lib/phase";
 import { LinkReady } from "./LinkReady";
 

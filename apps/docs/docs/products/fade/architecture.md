@@ -216,7 +216,7 @@ and picture in a cookie that the Worker signs.
 - **Access to Google Drive, which is switched off, would stay in the tab.** A
   server would have to keep a lasting key for each person, so that a leak of it
   opens their drives. The price is a click after an hour.
-  `src/lib/google-access.ts` is the only part that would change.
+  `src/lib/drive/google-access.ts` is the only part that would change.
 - **Only copies can be removed.** Fade deletes nothing in a folder that the user
   picked.
 - **The original is not changed.** A browser can't change part of a file that

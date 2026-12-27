@@ -5,9 +5,9 @@ import {
   LittleEndianness,
   LongExifType,
   ShortExifType,
-} from "./exif";
-import { CfaLength } from "./raf";
-import { analyzeRafHeader } from "./raf-header";
+} from "./exif/exif";
+import { CfaLength } from "./raf/raf";
+import { analyzeRafHeader } from "./raf/raf-header";
 
 /** The tags an edit can name. Tags the file does not carry are not mapped. */
 const TagNames: ReadonlyMap<number, string> = new Map([

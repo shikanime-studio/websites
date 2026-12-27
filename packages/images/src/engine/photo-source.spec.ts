@@ -1,8 +1,8 @@
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { buildTiff, wrapJpeg } from "../codec/exif-fixture";
-import { buildRaf, XTrans } from "../codec/raf-fixture";
+import { buildTiff, wrapJpeg } from "../codec/exif/exif-fixture";
+import { buildRaf, XTrans } from "../codec/raf/raf-fixture";
 import { readPhoto } from "./photo-source";
 
 const Raf = "image/x-fujifilm-raf";

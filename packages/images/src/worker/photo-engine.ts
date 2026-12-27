@@ -1,7 +1,7 @@
 import type { Result, Scope } from "effect";
 import type { RpcClientError } from "effect/rpc";
-import type { ExifTagEntry } from "../codec/exif";
-import type { LensProfile } from "../codec/raf-lens";
+import type { ExifTagEntry } from "../codec/exif/exif";
+import type { LensProfile } from "../codec/raf/raf-lens";
 import type { ImageSource } from "../codec/source";
 import type { ExportOptions, Frame, Graph, RenderOptions } from "../engine";
 import type {

@@ -1,10 +1,10 @@
-import type { Graph } from "./graph";
-import type { Overlay } from "./overlay";
+import type { Graph } from "./graph/graph";
+import type { Overlay } from "./graph/overlay";
 import type { Area } from "./part";
 import * as fc from "fast-check";
 import { d } from "typegpu";
 import { describe, expect, it } from "vitest";
-import { framingOf, placeIn, toShaderFraming } from "./framing";
+import { framingOf, placeIn, toShaderFraming } from "./passes/framing";
 import { clampArea, growArea, partOf, reachOf, scaleSize } from "./part";
 import { builtinPlugins } from "./plugins";
 

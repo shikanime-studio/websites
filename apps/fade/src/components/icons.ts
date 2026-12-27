@@ -1,7 +1,7 @@
 import type { Mask } from "@shikanime-studio/images";
 import type { LucideIcon } from "lucide-react";
-import type { Panel } from "../lib/panels";
-import type { Place, Workspace } from "../lib/workspaces";
+import type { Panel } from "../lib/workspace/panels";
+import type { Place, Workspace } from "../lib/workspace/workspaces";
 import {
   Aperture,
   ArrowDownWideNarrow,
@@ -46,7 +46,7 @@ import {
   Workflow,
   Wrench,
 } from "lucide-react";
-import { findPlugin } from "../lib/plugins";
+import { findPlugin } from "../lib/plugins/plugins";
 
 /** One icon for each thing, the same wherever that thing is shown. */
 

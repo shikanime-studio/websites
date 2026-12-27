@@ -2,9 +2,9 @@ import type { ExportFormat } from "./encode";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ModelTagId } from "../codec/exif";
-import { wrapJpeg } from "../codec/exif-fixture";
-import { readExif } from "../codec/exif-read";
+import { ModelTagId } from "../codec/exif/exif";
+import { wrapJpeg } from "../codec/exif/exif-fixture";
+import { readExif } from "../codec/exif/exif-read";
 import { encodePhoto } from "./encode";
 
 afterEach(() => void vi.unstubAllGlobals());

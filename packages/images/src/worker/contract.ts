@@ -1,9 +1,9 @@
-import type { ExifTagEntry } from "../codec/exif";
+import type { ExifTagEntry } from "../codec/exif/exif";
 import type { Histogram, Scopes } from "../engine";
 import { Schema, SchemaGetter } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { Transferable } from "effect/workers";
-import { LensProfileSchema } from "../codec/raf-lens";
+import { LensProfileSchema } from "../codec/raf/raf-lens";
 import {
   ExportOptionsSchema,
   GraphSchema,

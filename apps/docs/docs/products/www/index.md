@@ -35,7 +35,7 @@ its own address, `/`, `/fr/` and `/ja/`, so a link to one stays in it.
 
 - **The apps:** their names and addresses are in `packages/design/src/apps.ts`,
   which every app shares. What each is for is in
-  `packages/design/src/i18n/studioWords.ts`.
+  `packages/design/src/i18n/studio-words.ts`.
 - **The words:** all of them, in every language, are in `src/i18n/messages.ts`.
 - **The sections:** one component each in `src/components`.
 

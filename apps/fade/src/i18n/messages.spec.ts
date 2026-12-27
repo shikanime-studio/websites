@@ -1,8 +1,8 @@
 import { catalogFaults } from "@shikanime-studio/design/i18n";
 import { tools } from "@shikanime-studio/fade-mcp";
 import { describe, expect, it } from "vitest";
-import { plugins } from "../lib/plugins";
-import { builtinPresets } from "../lib/presets";
+import { plugins } from "../lib/plugins/plugins";
+import { builtinPresets } from "../lib/edits/presets";
 import { catalogs } from "./messages";
 import { moduleMessages } from "./module-messages";
 

@@ -1,29 +1,34 @@
 import type { Scope } from "effect";
 import type { TgpuRoot, TgpuTextureView } from "typegpu";
-import type { LensProfile } from "../codec/raf-lens";
-import type { Framing, Size } from "./framing";
-import type { Graph } from "./graph";
-import type { Histogram } from "./histogram";
+import type { LensProfile } from "../codec/raf/raf-lens";
+import type { Framing, Size } from "./passes/framing";
+import type { Graph } from "./graph/graph";
+import type { Histogram } from "./scopes/histogram";
 import type { Area, View } from "./part";
 import type { PhotoSource } from "./photo-source";
-import type { Step } from "./plan";
+import type { Step } from "./graph/plan";
 import type { PassPlugin, RenderPlugin, WorkingTexture } from "./plugin";
-import type { ScopeKind, Scopes } from "./scopes";
+import type { ScopeKind, Scopes } from "./scopes/scopes";
 import { Effect } from "effect";
 import tgpu, { common, d, std } from "typegpu";
 import { DrawFailed, messageOf, NoGpu, OutOfGpuMemory } from "../errors";
-import { blendAt, createBlendStage } from "./blend";
-import { createDemosaicStage } from "./demosaic";
-import { createDevelopStage } from "./develop";
-import { framingOf } from "./framing";
-import { inputOf, overlaysOf } from "./graph";
-import { createHistogramStage } from "./histogram";
-import { bendIn, createLensReader, LensSchema, toShaderLens } from "./lens";
+import { blendAt, createBlendStage } from "./passes/blend";
+import { createDemosaicStage } from "./passes/demosaic";
+import { createDevelopStage } from "./passes/develop";
+import { framingOf } from "./passes/framing";
+import { inputOf, overlaysOf } from "./graph/graph";
+import { createHistogramStage } from "./scopes/histogram";
+import {
+  bendIn,
+  createLensReader,
+  LensSchema,
+  toShaderLens,
+} from "./passes/lens";
 import { clampArea, growArea, partOf, reachOf, scaleSize } from "./part";
-import { fitSize, planSteps } from "./plan";
+import { fitSize, planSteps } from "./graph/plan";
 import { checkPlugins, paramValues, WorkingFormat } from "./plugin";
-import { createRetouchStage, storedPlaceOf } from "./retouch";
-import { createScopesStage } from "./scopes";
+import { createRetouchStage, storedPlaceOf } from "./passes/retouch";
+import { createScopesStage } from "./scopes/scopes";
 
 /**
  * The rendering pipeline. A format only decides how its pixels get into the

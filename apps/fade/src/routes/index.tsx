@@ -7,24 +7,27 @@ import {
 } from "@effect/atom-react";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, useEffect } from "react";
-import { ExportDialog } from "../components/ExportDialog";
-import { Filmstrip } from "../components/Filmstrip";
-import { MainViewer } from "../components/MainViewer";
-import { PanelArea } from "../components/PanelArea";
-import { PhotoGrid } from "../components/PhotoGrid";
-import { SearchPalette } from "../components/SearchPalette";
-import { ToolBar } from "../components/ToolBar";
-import { ToolSheet } from "../components/ToolSheet";
-import { WorkspaceTabs } from "../components/WorkspaceTabs";
-import { useCopyKeys } from "../hooks/useCopyKeys";
-import { useGallery } from "../hooks/useGallery";
+import { ExportDialog } from "../components/export/ExportDialog";
+import { Filmstrip } from "../components/photos/Filmstrip";
+import { MainViewer } from "../components/photos/MainViewer";
+import { PanelArea } from "../components/workspace/PanelArea";
+import { PhotoGrid } from "../components/photos/PhotoGrid";
+import { SearchPalette } from "../components/workspace/SearchPalette";
+import { ToolBar } from "../components/workspace/ToolBar";
+import { ToolSheet } from "../components/workspace/ToolSheet";
+import { WorkspaceTabs } from "../components/workspace/WorkspaceTabs";
+import { useCopyKeys } from "../hooks/edits/useCopyKeys";
+import { useGallery } from "../hooks/photos/useGallery";
 import { useIsPhone } from "../hooks/useIsPhone";
 import { useKeymap } from "../hooks/useKeymap";
-import { useWorkspace } from "../hooks/useWorkspace";
+import { useWorkspace } from "../hooks/workspace/useWorkspace";
 import { editorSearch } from "../lib/address";
-import { choosesFirstAtom, isArrivingAtom } from "../lib/project-atoms";
+import {
+  choosesFirstAtom,
+  isArrivingAtom,
+} from "../lib/projects/project-atoms";
 import { openPlaceAtom, waitingFolderAtom } from "../lib/ui-atoms";
-import { workspaceAtom } from "../lib/workspace-atoms";
+import { workspaceAtom } from "../lib/workspace/workspace-atoms";
 
 export const Route = createFileRoute("/")({
   component: App,

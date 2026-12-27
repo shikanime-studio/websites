@@ -7,7 +7,7 @@ import { useRouterState } from "@tanstack/react-router";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWords } from "../i18n/messages";
 import { authClient } from "../lib/auth-client";
-import { usageAtom } from "../lib/drive-atoms";
+import { usageAtom } from "../lib/drive/drive-atoms";
 import { sessionAtom } from "../lib/session";
 
 /** The way to the drive is only shown to who has one. */

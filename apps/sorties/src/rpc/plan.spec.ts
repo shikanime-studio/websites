@@ -1,6 +1,6 @@
 // @vitest-environment node
-import type { LinkedAccount } from "../lib/calendar";
-import type { Interval } from "../lib/planner";
+import type { LinkedAccount } from "../lib/planner/calendar";
+import type { Interval } from "../lib/planner/planner";
 import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
@@ -8,9 +8,9 @@ import { Effect, Exit, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { Calendar, CalendarUnavailable } from "../lib/calendar";
+import { Calendar, CalendarUnavailable } from "../lib/planner/calendar";
 import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../lib/scopes";
-import { instantAt } from "../lib/zone";
+import { instantAt } from "../lib/planner/zone";
 import * as schema from "../schema";
 import { Database } from "./database";
 import {
