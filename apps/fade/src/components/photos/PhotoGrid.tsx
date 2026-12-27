@@ -5,6 +5,7 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Suspense, useEffect, useRef } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
+import { useNearby } from "../../hooks/photos/useNearby";
 import { useElementSize } from "../../hooks/useElementSize";
 import { useWords } from "../../i18n/messages";
 import {
@@ -29,16 +30,22 @@ export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
   const chosen = useAtomValue(chosenFilesAtom);
   const pick = useAtomSet(pickAtom);
   const ref = useRef<HTMLDivElement>(null);
-  const { width } = useElementSize(ref);
+  const { width, height } = useElementSize(ref);
   const columns = Math.max(FewestColumns, Math.ceil(width / WidestPhoto));
   const row = Math.max(1, (width + Gap) / columns);
+  /** As many rows as fit, so that a swipe finds them loaded. */
+  const beside = width > 0 ? Math.ceil(height / row) : 0;
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
     count: Math.ceil(files.length / columns),
     getScrollElement: () => ref.current,
     estimateSize: () => row,
-    overscan: 2,
+    overscan: beside,
+  });
+  useNearby({
+    ...{ files, each: columns, beside },
+    range: width > 0 ? virtualizer.range : null,
   });
 
   useEffect(() => {

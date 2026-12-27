@@ -128,11 +128,13 @@ export const plainName = (name: string): string => {
 
 /**
  * Copies files into a place, beside those of the same name. Gives the names
- * they have there.
+ * they have there, and each to `onAdded` once it is, for who has to know of
+ * those that are there when a later one fails.
  */
 export const addFiles = Effect.fnUntraced(function* (
   { vfs }: Place,
   files: readonly File[],
+  onAdded?: (name: string) => void,
 ) {
   const taken = new Set((yield* vfs.list(vfs.root)).map(({ name }) => name));
   const names: string[] = [];
@@ -141,6 +143,7 @@ export const addFiles = Effect.fnUntraced(function* (
     yield* vfs.create({ folder: vfs.root, name, ...contentsOf(file) });
     taken.add(name);
     names.push(name);
+    onAdded?.(name);
   }
   return names;
 });

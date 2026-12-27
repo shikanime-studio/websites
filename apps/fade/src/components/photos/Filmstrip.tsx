@@ -4,8 +4,9 @@ import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { Activity, Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
+import { useNearby } from "../../hooks/photos/useNearby";
 import { useElementSize } from "../../hooks/useElementSize";
 import { useWords } from "../../i18n/messages";
 import {
@@ -13,7 +14,6 @@ import {
   howToPick,
   pickAtom,
 } from "../../lib/edits/copied-atoms";
-import { openPlaceAtom } from "../../lib/ui-atoms";
 import { Thumbnail } from "./Thumbnail";
 
 /** Around the photos, and for the bar that scrolls them. */
@@ -31,14 +31,18 @@ export function Filmstrip() {
   const { width, height } = useElementSize(ref);
   const itemSize = Math.max(SmallestPhoto, height - Margin) + Gap;
 
+  /** As many as fit, so that a swipe to either side finds them loaded. */
+  const beside = width > 0 ? Math.ceil(width / itemSize) : 5;
+
   // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
     horizontal: true,
     count: files.length,
     getScrollElement: () => ref.current,
     estimateSize: () => itemSize,
-    overscan: width > 0 ? Math.ceil(width / itemSize) : 5,
+    overscan: beside,
   });
+  useNearby({ files, range: virtualizer.range, beside });
 
   useEffect(() => {
     virtualizer.measure();
@@ -50,10 +54,6 @@ export function Filmstrip() {
       behavior: "smooth",
     });
   }, [selectedIndex, virtualizer]);
-
-  const modes = new Map(
-    virtualizer.getVirtualItems().map((v) => [v.index, "visible" as const]),
-  );
 
   return (
     <div
@@ -71,14 +71,25 @@ export function Filmstrip() {
             width: `${virtualizer.getTotalSize().toString()}px`,
           }}
         >
-          <FilmstripContent
-            files={files}
-            itemSize={itemSize}
-            modes={modes}
-            selectedIndex={selectedIndex}
-            chosen={chosen}
-            onPick={(index, event) => pick({ index, ...howToPick(event) })}
-          />
+          {virtualizer.getVirtualItems().map(({ index }) => {
+            const fileItem = files[index];
+            if (!fileItem) return null;
+            const start = index * itemSize;
+            return (
+              <FilmstripItem
+                key={fileItem.name}
+                fileItem={fileItem}
+                isSelected={index === selectedIndex}
+                isChosen={chosen.includes(fileItem)}
+                onClick={(event) => pick({ index, ...howToPick(event) })}
+                style={{
+                  transform: `translateX(${start.toString()}px)`,
+                  width: itemSize - Gap,
+                  height: itemSize - Gap,
+                }}
+              />
+            );
+          })}
         </div>
       )}
     </div>
@@ -91,55 +102,6 @@ function EmptyFilmstrip() {
     <div className="flex h-full items-center justify-center">
       <EmptyState title={t("photos.filmstripEmpty")} isCompact />
     </div>
-  );
-}
-
-interface FilmstripContentProps {
-  files: ReadonlyArray<FileItem>;
-  itemSize: number;
-  modes: Map<number, "visible" | "hidden">;
-  selectedIndex: number;
-  /** Those chosen together. */
-  chosen: readonly FileItem[];
-  onPick: (index: number, event: MouseEvent) => void;
-}
-
-function FilmstripContent({
-  files,
-  itemSize,
-  modes,
-  selectedIndex,
-  chosen,
-  onPick,
-}: FilmstripContentProps) {
-  const isFar = useAtomValue(openPlaceAtom)?.vfs.abilities.isOffline === false;
-  return (
-    <>
-      {files.map((fileItem, index) => {
-        const mode = modes.get(index) ?? "hidden";
-        const start = index * itemSize;
-        // What is hidden loads as well, which is a download for a drive.
-        if (mode === "hidden" && isFar) return null;
-
-        return (
-          <Activity mode={mode} key={fileItem.name}>
-            <FilmstripItem
-              fileItem={fileItem}
-              isSelected={index === selectedIndex}
-              isChosen={chosen.includes(fileItem)}
-              onClick={(event) => {
-                onPick(index, event);
-              }}
-              style={{
-                transform: `translateX(${start.toString()}px)`,
-                width: itemSize - Gap,
-                height: itemSize - Gap,
-              }}
-            />
-          </Activity>
-        );
-      })}
-    </>
   );
 }
 

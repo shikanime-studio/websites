@@ -92,6 +92,8 @@ describe("editsStore", () => {
             last.set(photo, edits);
           }
         }
+        const keys = await visit((store) => store.keys);
+        expect(keys).toEqual(new Set(last.keys()));
         for (const photo of ["a", "b"]) {
           const loaded = await visit(({ load }) => load(photo));
           expect(Option.getOrUndefined(loaded)).toEqual(last.get(photo));
