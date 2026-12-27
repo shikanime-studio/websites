@@ -45,21 +45,13 @@ export const isEditGroup = (workspace: Workspace): workspace is EditGroup =>
 export const placeOf = (workspace: Workspace | undefined): Place =>
   workspace === "library" ? "library" : "edit";
 
-const ColorModules: ReadonlySet<string> = new Set([
-  "light",
-  "curve",
-  "color",
-  "mixer",
-  "colorTone",
-]);
-
-/** Where the settings of a module are. A new one is an effect until it is said. */
+/** Where the settings of a module are. It is an effect unless it says. */
 export function workspaceOf({
-  id,
   kind,
-}: Pick<RenderPlugin, "id" | "kind">): Workspace {
+  workspace = "effects",
+}: Pick<RenderPlugin, "kind" | "workspace">): Workspace {
   if (kind === "frame" || kind === "lens") return "frame";
-  return ColorModules.has(id) ? "color" : "effects";
+  return workspace;
 }
 
 export const modulesOf = (workspace: Workspace): readonly RenderPlugin[] =>

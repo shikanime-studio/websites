@@ -4,6 +4,7 @@ import type { Coverage, Overlay } from "./overlay";
 import type { ColorPlugin, Point, RenderPlugin, WorkingTexture } from "./plugin";
 import tgpu, { common, d, std } from "typegpu";
 import { createBrushStage } from "./brush";
+import { luma } from "./color-math";
 import { FramingSchema, placeIn, toShaderFraming } from "./framing";
 import { coverageAt, CoverageSchema, toCoverage } from "./overlay";
 import { paramValues, WorkingFormat } from "./plugin";
@@ -47,6 +48,10 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
   const compositeLayout = tgpu.bindGroupLayout({
     drawn: { texture: d.texture2d(d.f32) },
   });
+  const revealLayout = tgpu.bindGroupLayout({
+    /** What the overlay is given to change. */
+    given: { texture: d.texture2d(d.f32) },
+  });
 
   // The plugin list is known when the shader is generated, so this loop is
   // unrolled into one call per plugin.
@@ -63,7 +68,7 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     return color;
   };
 
-  const coverage = (index: number, at: Point): number => {
+  const coverage = (index: number, at: Point, color: d.v3f): number => {
     "use gpu";
     const mask = layout.$.overlays[index]!.coverage;
     const painted = std.textureSampleLevel(
@@ -73,7 +78,7 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
       mask.layer,
       0,
     ).x;
-    return coverageAt(mask, at, painted);
+    return coverageAt(mask, at, painted, color);
   };
 
   const develop = tgpu.fragmentFn({
@@ -92,7 +97,7 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
       const developed = applyModules(color, i, at);
       let amount = d.f32(1);
       if (layout.$.range.masked === 1) {
-        amount = coverage(i, at);
+        amount = coverage(i, at, color);
       }
       color = std.mix(color, developed, amount);
     }
@@ -108,21 +113,28 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     const below = std.textureLoad(layout.$.source, pixel, 0);
     const drawn = std.textureLoad(compositeLayout.$.drawn, pixel, 0);
     const at = placeIn(layout.$.framing, uv);
-    return std.mix(below, drawn, coverage(layout.$.range.first, at));
+    return std.mix(below, drawn, coverage(layout.$.range.first, at, below.xyz));
   });
 
-  /** The image with a red veil over what a mask covers. */
+  /**
+   * The image with a red veil over what a mask covers. A veil would hide which
+   * colors a range takes, so with one the rest turns gray instead.
+   */
   const reveal = tgpu.fragmentFn({
     in: { uv: d.vec2f, position: d.builtin.position },
     out: d.vec4f,
   })(({ uv, position }) => {
     "use gpu";
-    const image = std.textureLoad(layout.$.source, d.vec2u(position.xy), 0);
-    const amount = coverage(
-      layout.$.range.first,
-      placeIn(layout.$.framing, uv),
-    );
-    const color = std.mix(image.xyz, d.vec3f(1, 0.1, 0.1), amount * 0.55);
+    const pixel = d.vec2u(position.xy);
+    const image = std.textureLoad(layout.$.source, pixel, 0);
+    const given = std.textureLoad(revealLayout.$.given, pixel, 0);
+    const index = layout.$.range.first;
+    const at = placeIn(layout.$.framing, uv);
+    const amount = coverage(index, at, given.xyz);
+    let color = std.mix(image.xyz, d.vec3f(1, 0.1, 0.1), amount * 0.55);
+    if (layout.$.overlays[index]!.coverage.range.isLimited === 1) {
+      color = std.mix(d.vec3f(luma(image.xyz) * 0.6), image.xyz, amount);
+    }
     return d.vec4f(color, image.w);
   });
 
@@ -131,6 +143,7 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     OverlaySchema,
     layout,
     compositeLayout,
+    revealLayout,
     develop,
     composite,
     reveal,
@@ -240,11 +253,23 @@ export function createDevelopStage(
         .withColorAttachment({ view: output })
         .draw(3);
     },
-    /** Show where the mask of an overlay is, as strong as its opacity. */
-    reveal(input: WorkingTexture, output: WorkingTexture, index: number) {
+    /**
+     * Show where the mask of an overlay is, as strong as its opacity. `given` is
+     * what that overlay had to change.
+     */
+    reveal(
+      input: WorkingTexture,
+      given: WorkingTexture,
+      output: WorkingTexture,
+      index: number,
+    ) {
       range.write({ first: index, end: index + 1, masked: 1 });
+      const group = root.createBindGroup(shaders.revealLayout, {
+        given: given.createView(d.texture2d(d.f32)),
+      });
       reveal
         .with(bind(input))
+        .with(group)
         .withColorAttachment({ view: output })
         .draw(3);
     },

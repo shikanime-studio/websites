@@ -11,7 +11,7 @@ import { useEditGroups } from "../hooks/useEditGroups";
 import { useGallery } from "../hooks/useGallery";
 import { useSought } from "../hooks/useSought";
 import { isDriveConnectedAtom } from "../lib/drive-atoms";
-import { activeEditsAtom, selectedLayerAtom } from "../lib/edits-atoms";
+import { hasLayerAtom, isLoadingEditsAtom } from "../lib/edits-atoms";
 import { soughtGroup } from "../lib/sought-atoms";
 import { EditGroups, PlaceLabels, WorkspaceLabels } from "../lib/workspaces";
 import { WorkspaceIcons } from "./icons";
@@ -34,12 +34,12 @@ export function ToolPanel({ place }: { place: Place }) {
 
 function PlaceTools({ place }: { place: Place }) {
   const { selectedFile } = useGallery();
-  const isLoading = useAtomValue(activeEditsAtom) === null;
-  const hasLayer = useAtomValue(selectedLayerAtom) !== null;
+  const isLoading = useAtomValue(isLoadingEditsAtom);
+  const hasLayer = useAtomValue(hasLayerAtom);
   const hasDrive = useAtomValue(isDriveConnectedAtom);
   if (!selectedFile) return <EmptyState title="No image selected" isCompact />;
 
-  const atHand = { hasLayer, hasDrive };
+  const atHand = { hasLayer, hasDrive, isPhone: false };
   return (
     <div
       role="group"

@@ -11,10 +11,10 @@ import { heldPanelAtom } from "../lib/panel-atoms";
 import { fillOf, isPanelOf, PanelLabels } from "../lib/panels";
 import { PlaceLabels } from "../lib/workspaces";
 import { Filmstrip } from "./Filmstrip";
-import { Histogram } from "./Histogram";
 import { PanelIcons, PlaceIcons } from "./icons";
 import { AreaAttribute, PanelFrame } from "./PanelFrame";
 import { PhotoGrid } from "./PhotoGrid";
+import { ScopesPanel } from "./ScopesPanel";
 import { StepGraph } from "./StepGraph";
 import { ToolPanel } from "./ToolPanel";
 import { VersionList } from "./VersionList";
@@ -23,9 +23,14 @@ import { VersionList } from "./VersionList";
 const Heights: Readonly<Record<Panel, number>> = {
   versions: 240,
   steps: 148,
-  scopes: 128,
+  scopes: 300,
   photos: 112,
   tools: 320,
+};
+const MostHeights: Partial<Readonly<Record<Panel, number>>> = {
+  // Thumbnails are not made to be larger.
+  photos: 260,
+  scopes: 900,
 };
 const Widths = { left: 240, right: 280 } as const;
 
@@ -176,8 +181,7 @@ function SizedPanel({
     autoSaveId: `fade-${panel}`,
     defaultSize: Heights[panel],
     minSizePx: 80,
-    // Thumbnails are not made to be larger.
-    maxSizePx: panel === "photos" ? 260 : 480,
+    maxSizePx: MostHeights[panel] ?? 480,
     collapsible: true,
     collapsedSize: HidesBelow,
     isCollapsed: isHidden,
@@ -224,7 +228,7 @@ function Contents({ dock, panel, place }: DockProps & { panel: Panel }) {
     case "steps":
       return <StepGraph dock={dock} />;
     case "scopes":
-      return <Histogram className="h-full" />;
+      return <ScopesPanel className="h-full" />;
     case "photos":
       return dock === "bottom" ? <Filmstrip /> : <PhotoGrid />;
     case "tools":

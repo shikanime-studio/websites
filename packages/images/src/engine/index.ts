@@ -1,4 +1,5 @@
 export * from "./color-math";
+export * from "./color-range";
 export * from "./encode";
 export * from "./engine";
 export * from "./framing";
@@ -13,3 +14,4 @@ export * from "./plan";
 export * from "./plugin";
 export * from "./plugins";
 export { outlineOf, pathOf, spotPieces } from "./retouch";
+export * from "./scopes";

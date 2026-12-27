@@ -9,7 +9,7 @@ GPU, off the main thread.
 | Layer | Folder | What it owns |
 | --- | --- | --- |
 | Codec | `src/codec` | field model, decoding and encoding, RAF sensor data |
-| Engine | `src/engine` | rendering: plugins, graph, demosaic, histogram |
+| Engine | `src/engine` | rendering: plugins, graph, demosaic, histogram, scopes |
 | Worker | `src/worker` | the off-thread boundary: contract, photo engine, darkroom, working copies |
 
 State, React and the app's settings live outside the package.
@@ -83,9 +83,12 @@ const overlay = {
 | --- | --- |
 | `crop` | sides, straightening, quarter turns, mirroring |
 | `light` | exposure, contrast, highlights, shadows, whites, blacks |
+| `wheels` | lift, gamma, gain and offset, each with a hue and a brightness |
+| `channels` | red, green and blue as mixes of all three |
 | `curve` | tone curve through five points, for all channels or one |
 | `color` | temperature, tint, vibrance, saturation, hue |
 | `mixer` | hue, saturation and brightness of eight ranges of color |
+| `saturation` | curves by brightness and by saturation |
 | `colorTone` | tints for shadows, midtones and highlights |
 | `vignette` | darker or lighter corners, following the crop |
 | `noise` | noise reduction, for brightness and color apart |
@@ -131,6 +134,12 @@ sliders, so a panel can be built from the same list; those with the same `group`
 are shown together. Defaults must leave the
 image alone, and a module this build does not know is skipped, not an error.
 
+`workspace` says whether it is among the tools for color or, by default, the
+effects. `controls` gives it something to drag, as data that names its
+parameters: a `wheel` for a hue and an amount, or a `curve` through points. A
+control only sets those parameters, so sliders, search and assistants know
+nothing of it. `controlCurveAt` is what a curve does at a place, to plot it.
+
 A pass that also says how far it looks (`reach`) can draw a part of a photo
 without the rest. One that does not is given all of it.
 
@@ -151,6 +160,12 @@ that paint or erase, kept as points and drawn on a texture as large as the
 photo, up to 4096 pixels. A stroke that grows is added to what is there. With
 `maskOf`, a frame shows the mask of one overlay as a red veil.
 
+An overlay can also have a `range` (`ColorRange`): hues, saturations and
+brightnesses. Of what the mask covers, it then changes those colors only, as they
+are before the overlay. `rangeOf(colors)` is the range around some colors, and
+`inputOf(graph, place)` draws what an overlay is given, to pick them from. With
+`maskOf`, what is in the range stays in color and the rest turns gray.
+
 ### Spots
 
 An overlay can also have `spots`: places of the photo that are covered with
@@ -163,6 +178,13 @@ the spot, or copied as they are (`clone`). The mask does not apply to them.
 rectangle of the photo as it is at `view.scale`, where 1 is full size. It is the
 same as that part of the whole, since what the effects need around it is drawn
 too. The frame says what it shows (`area`, in a drawing of `whole` pixels).
+
+### Scopes
+
+With `scopes: ["waveform", "vectorscope"]` a frame also says where its colors
+are: how often each level occurs in each column, and how often each hue and
+strength does. They are counted on the GPU, on what is drawn. `chromaAt` finds a
+color on the vectorscope.
 
 ### Exporting
 

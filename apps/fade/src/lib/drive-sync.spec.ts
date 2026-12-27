@@ -221,7 +221,7 @@ describe("syncEdits", () => {
     const { drive, folder } = await newDrive();
     const one = await device(both);
     for (const [name, text, tag] of [
-      ["a.jpg", '{"format":3,"edits":{}}', "EditsTooNew"],
+      ["a.jpg", '{"format":99,"edits":{}}', "EditsTooNew"],
       ["b.jpg", "notes", "EditsUnreadable"],
     ] as const) {
       const contents = contentsOf(new Blob([text]));

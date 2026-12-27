@@ -90,6 +90,7 @@ Fade among the JavaScript origins of the client.
 | `src/lib/drive-sync.ts`    | keeping a folder of the drive like the open one     |
 | `src/lib/drive-export.ts`  | saving an export in the drive                       |
 | `src/lib/drive-atoms.ts`   | when to sync, and what came of it                   |
+| `src/lib/color-picks.ts`   | the colors under the pointer, for a color range     |
 | `src/lib/drives.ts`        | the drives there are, each as a `Vfs`               |
 | `src/lib/google-access.ts` | asking for access to Google Drive, and keeping it   |
 | `src/lib/edits-merge.ts`   | putting together the edits of two devices. Pure     |
@@ -103,6 +104,7 @@ Fade among the JavaScript origins of the client.
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
 | `src/components/workspace-tools.tsx` | the tools of each workspace               |
 | `src/lib/panels.ts`        | where the panels around the photo are. Pure         |
+| `src/lib/scopes.ts`        | the pictures of the scopes, and where a color is on them. Pure |
 | `src/lib/search.ts`        | finding entries by name, and amounts. Pure          |
 | `src/hooks/useSearchEntries.ts` | everything the search can find and do          |
 | `src/components/`          | one file per tool or panel                          |
@@ -136,8 +138,9 @@ There is no screen to change keys yet: `fade-keymaps` is only read.
 
 - **A new effect:** write a plugin in `packages/images/src/engine/plugins`, and
   add it to `builtinPlugins`. The worker draws it and the Effects group
-  shows its sliders. For another one, name it in `workspaces.ts`. Its
-  `icon` is the name of a Lucide icon, which `icons.ts` has to know.
+  shows its sliders. With `workspace: "color"` it is in Color, and with `controls`
+  it has wheels or curves to drag. Its `icon` is the name of a Lucide icon, which
+  `icons.ts` has to know.
 - **A new tool:** write a component, and add it to a list in
   `workspace-tools.tsx`. It then shows on phones and in wide windows. Its icon
   goes in `icons.ts`, under its id.

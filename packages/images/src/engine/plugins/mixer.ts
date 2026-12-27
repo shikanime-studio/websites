@@ -13,6 +13,8 @@ const Ranges = [
   "purple",
   "magenta",
 ] as const;
+/** Where on the wheel each of them is. */
+const Centers = [0, 1 / 12, 1 / 6, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 5 / 6] as const;
 const Properties = ["Hue", "Saturation", "Brightness"] as const;
 
 const params = Object.fromEntries(
@@ -49,6 +51,15 @@ export const mixer = defineColorPlugin({
   id: "mixer",
   label: "Color mixer",
   icon: "swatch-book",
+  workspace: "color",
+  controls: Properties.map((property) => ({
+    ...{ kind: "curve", label: `Hue vs ${property}`, group: property },
+    ...{ axis: "hue", from: "level", through: "linear" },
+    points: Ranges.map((range, i) => ({
+      param: `${range}${property}`,
+      at: Centers[i]!,
+    })),
+  })),
   params,
   apply: (color, p) => {
     "use gpu";

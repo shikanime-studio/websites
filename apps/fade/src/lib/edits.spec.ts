@@ -1,5 +1,6 @@
 import type { Layer } from "./edit-graph";
 import type { PhotoEdits, Stamp } from "./edits";
+import { everyColor } from "@shikanime-studio/images";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -58,7 +59,7 @@ const move = fc
 const pick = fc.nat(20);
 const step = fc.oneof(
   { weight: 4, arbitrary: fc.record({ kind: fc.constant("move"), move, pick }) },
-  fc.record({ kind: fc.constant("add"), shape: fc.constantFrom("linear", "radial", "brush") }),
+  fc.record({ kind: fc.constant("add"), shape: fc.constantFrom("linear", "radial", "brush", "range") }),
   fc.record({
     kind: fc.constant("patch"),
     patch: fc.record(
@@ -66,6 +67,7 @@ const step = fc.oneof(
         visible: fc.boolean(),
         opacity: fc.constantFrom(0, 0.5, 1),
         mask: fc.constant({ kind: "all" }),
+        range: fc.constantFrom(null, everyColor),
       },
       { requiredKeys: [] },
     ),
@@ -403,14 +405,17 @@ describe("joinSplit", () => {
 });
 
 describe("formatOf", () => {
-  it("is that of older builds until something splits, and from then on", async () => {
+  it("is that of older builds until something splits or has a range, and stays so", async () => {
     await fc.assert(
       fc.property(reached, ({ edits, stamp }) => {
-        const hasSplit = [edits.draft, ...edits.versions.map((v) => v.stack)]
-          .some((graph) => stepsIn(graph).some((s) => "branches" in s));
-        expect(formatOf(edits)).toBe(hasSplit ? 2 : 1);
+        const all = [edits.draft, ...edits.versions.map((v) => v.stack)]
+          .flatMap(stepsIn);
+        const hasSplit = all.some((s) => "branches" in s);
+        const hasRange = all.some((s) => "range" in s);
+        const format = hasSplit ? 2 : 1;
+        expect(formatOf(edits)).toBe(hasRange ? 3 : format);
         const split = commit(addSplit(edits, stamp, { id: "s" }), stamp);
-        expect(formatOf(removeStep(split, "s"))).toBe(2);
+        expect(formatOf(removeStep(split, "s"))).toBe(hasRange ? 3 : 2);
       }),
     );
   });
@@ -484,6 +489,7 @@ describe("describeChange", () => {
         [{ ...globalLayer, modules: { crop: { left: 0.1, turns: 1 } } }],
         "Crop",
       ],
+      [[radial], [{ ...radial, range: everyColor }], "Radial 1: Color range"],
       [[globalLayer], [globalLayer, radial], "Add Radial 1"],
       [[globalLayer, radial], [globalLayer], "Remove Radial 1"],
       [

@@ -1,6 +1,12 @@
 import type { Point } from "./plugin";
 import { Schema } from "effect";
 import { d, std } from "typegpu";
+import {
+  ColorRangeSchema,
+  RangeSchema,
+  rangeWeightAt,
+  toShaderRange,
+} from "./color-range";
 import { ModuleSettingsSchema } from "./plugin";
 
 const shape = { softness: Schema.Finite, inverted: Schema.Boolean };
@@ -64,6 +70,8 @@ export type Spot = typeof SpotSchema.Type;
 export const OverlaySchema = Schema.Struct({
   modules: ModuleSettingsSchema,
   mask: MaskSchema,
+  /** Of what the mask covers, only the colors it is given that are in this. */
+  range: Schema.optionalKey(ColorRangeSchema),
   opacity: Schema.Finite,
   /** Healed in the photo itself, whatever the mask and the opacity. */
   spots: Schema.optionalKey(Schema.Array(SpotSchema)),
@@ -84,11 +92,18 @@ export const CoverageSchema = d.struct({
   extent: d.f32,
   /** Brush: the layer of the masks it is painted on. */
   layer: d.u32,
+  range: RangeSchema,
 });
 export type Coverage = d.Infer<typeof CoverageSchema>;
 
-export function toCoverage({ mask, opacity }: Overlay, layer = 0): Coverage {
-  const base = { kind: MaskKind[mask.kind], opacity, layer };
+export function toCoverage(
+  { mask, opacity, range }: Overlay,
+  layer = 0,
+): Coverage {
+  const base = {
+    ...{ kind: MaskKind[mask.kind], opacity, layer },
+    range: toShaderRange(range),
+  };
   if (mask.kind === "all" || mask.kind === "brush") {
     const inverted = Number(mask.kind === "brush" && mask.inverted);
     return { ...base, inverted, softness: 0, anchor: d.vec2f(), extent: 0 };
@@ -108,12 +123,14 @@ export function toCoverage({ mask, opacity }: Overlay, layer = 0): Coverage {
 
 /**
  * How much of an overlay shows at a point of the photo. `painted` is how much
- * the brush covers there, for a mask that is painted.
+ * the brush covers there, for a mask that is painted, and `color` is what the
+ * overlay is given to change.
  */
 export const coverageAt = (
   coverage: Coverage,
   at: Pick<Point, "uv" | "size">,
   painted: number,
+  color: d.v3f,
 ): number => {
   "use gpu";
   const softness = std.max(coverage.softness, 0.0001);
@@ -134,5 +151,5 @@ export const coverageAt = (
   if (coverage.inverted === 1) {
     amount = 1 - amount;
   }
-  return amount * coverage.opacity;
+  return amount * rangeWeightAt(coverage.range, color) * coverage.opacity;
 };

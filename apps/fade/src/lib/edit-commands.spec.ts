@@ -1,5 +1,7 @@
+import type { ColorRange } from "@shikanime-studio/images";
 import type { DraftCommand, EditCommand } from "./edit-commands";
 import type { PhotoEdits, Stamp } from "./edits";
+import { everyColor } from "@shikanime-studio/images";
 import { Result, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -11,7 +13,7 @@ import {
   run,
   runAll,
 } from "./edit-commands";
-import { layersIn, placesIn, stepsIn } from "./edit-graph";
+import { drawnGraph, layersIn, placesIn, stepsIn } from "./edit-graph";
 import {
   commit,
   createEdits,
@@ -33,6 +35,13 @@ const id = fc.constantFrom(
 const mask = fc.constantFrom(
   { kind: "all" } as const,
   { kind: "brush", strokes: [], inverted: true } as const,
+);
+
+const range = fc.constantFrom(
+  everyColor,
+  { ...everyColor, hue: 0.6, hueWidth: 0.2 },
+  { ...everyColor, hueWidth: 2 },
+  { ...everyColor, saturationLow: 0.8, saturationHigh: 0.2 },
 );
 
 /** Any parameter, at a value that is mostly within its range. */
@@ -71,10 +80,10 @@ const draftCommand: fc.Arbitrary<DraftCommand> = fc.oneof(
   fc.record(
     {
       _tag: fc.constant("addLayer" as const),
-      kind: fc.constantFrom("linear" as const, "brush" as const),
+      kind: fc.constantFrom("linear" as const, "brush" as const, "range" as const),
       id: fc.constantFrom("a", "b"),
       name: fc.constantFrom("Sky", "Linear 1"),
-      mask,
+      ...{ mask, range },
       after: id,
     },
     { requiredKeys: ["_tag", "kind"] },
@@ -83,7 +92,11 @@ const draftCommand: fc.Arbitrary<DraftCommand> = fc.oneof(
     _tag: fc.constant("patchLayer" as const),
     id,
     patch: fc.record(
-      { opacity: fc.constantFrom(0, 0.5, 1.5), mask },
+      {
+        opacity: fc.constantFrom(0, 0.5, 1.5),
+        mask,
+        range: fc.option(range),
+      },
       { requiredKeys: [] },
     ),
   }),
@@ -171,6 +184,30 @@ describe("run", () => {
         expect(Schema.decodeSync(json)(text)).toEqual(next);
       }),
     );
+  });
+
+  it("gives any overlay but the global one a color range, and takes it", () => {
+    const stamp = stamps();
+    const patch = (edits: PhotoEdits, id: string, range: ColorRange | null) =>
+      run(edits, { _tag: "patchLayer", id, patch: { range } }, stamp);
+    const added = Result.getOrThrow(
+      run(createEdits(stamp), { _tag: "addLayer", kind: "range", id: "a" }, stamp),
+    );
+    expect(added.draft[1]).toMatchObject({
+      ...{ name: "Range 1", mask: { kind: "all" }, range: everyColor },
+    });
+    const blues = { ...everyColor, hue: 0.6, hueWidth: 0.2 };
+    const limited = Result.getOrThrow(patch(added, "a", blues));
+    expect(drawnGraph(limited.draft)[1]).toMatchObject({ range: blues });
+    const freed = Result.getOrThrow(patch(limited, "a", null));
+    expect(drawnGraph(freed.draft)[1]).not.toHaveProperty("range");
+    for (const [id, wrong] of [
+      [GlobalLayerId, blues],
+      ["a", { ...blues, softness: 1.1 }],
+      ["a", { ...blues, brightnessLow: 0.6, brightnessHigh: 0.5 }],
+    ] as const) {
+      expect(Result.isFailure(patch(added, id, wrong))).toBe(true);
+    }
   });
 
   it("takes a value exactly when its slider does", async () => {

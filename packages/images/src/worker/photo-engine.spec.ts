@@ -28,6 +28,7 @@ const frameOf = (longEdge: number): Frame => ({
     ...{ width: longEdge, height: 1, close: () => {} },
   } as unknown as ImageBitmap,
   histogram: null,
+  scopes: null,
   whole: { width: longEdge, height: 1 },
   area: { left: 0, top: 0, width: longEdge, height: 1 },
 });
