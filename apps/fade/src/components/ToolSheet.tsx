@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { useGallery } from "../hooks/useGallery";
 import { AloneContext } from "../lib/alone-context";
 import { isDriveConnectedAtom } from "../lib/drive-atoms";
-import { activeEditsAtom, selectedLayerAtom } from "../lib/edits-atoms";
+import { hasLayerAtom, isLoadingEditsAtom } from "../lib/edits-atoms";
 import { frameToolAtom, shownToolAtom } from "../lib/workspace-atoms";
 import { hasSteps, WorkspaceLabels } from "../lib/workspaces";
 import { toolIcon } from "./icons";
@@ -16,8 +16,8 @@ import { firstToolOf, toolsOf } from "./workspace-tools";
 /** The tools of a workspace on a phone: one at a time, under the photo. */
 export function ToolSheet({ workspace }: { workspace: Workspace }) {
   const { selectedFile } = useGallery();
-  const isLoading = useAtomValue(activeEditsAtom) === null;
-  const hasLayer = useAtomValue(selectedLayerAtom) !== null;
+  const isLoading = useAtomValue(isLoadingEditsAtom);
+  const hasLayer = useAtomValue(hasLayerAtom);
   const hasDrive = useAtomValue(isDriveConnectedAtom);
   const [taken, take] = useAtom(shownToolAtom);
   const holdFrameTool = useAtomSet(frameToolAtom);

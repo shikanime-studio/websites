@@ -1,9 +1,9 @@
 import * as fc from "fast-check";
 import tgpu, { d } from "typegpu";
 import { describe, expect, it } from "vitest";
-import { hueColor } from "./color-math";
+import { hueColor, hueRgb } from "./color-math";
 import { anyColor, anyLevel } from "./plugin-fixture";
-import { brightnessOf, chromaOf, countColors, countLevels } from "./scopes";
+import { brightnessOf, chromaAt, chromaOf, countColors, countLevels, hueTowards } from "./scopes";
 
 type Rgb = readonly [number, number, number];
 const chroma = (rgb: Rgb) => [...chromaOf(d.vec3f(...rgb))] as [number, number];
@@ -38,6 +38,18 @@ describe("chromaOf", () => {
         const [fullX, fullY] = chroma([r, g, b]);
         expect(x).toBeCloseTo(fullX * strength, 4);
         expect(y).toBeCloseTo(fullY * strength, 4);
+      }),
+    );
+  });
+});
+
+describe("hueTowards", () => {
+  it("finds the hue of a color by its place on the scope", async () => {
+    await fc.assert(
+      fc.property(anyLevel, (hue) => {
+        const { x, y } = chromaAt(hueRgb(hue));
+        const away = Math.abs(hueTowards(x, y) - hue);
+        expect(Math.min(away, 1 - away)).toBeLessThan(1e-3);
       }),
     );
   });

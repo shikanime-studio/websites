@@ -1,6 +1,6 @@
 import type { d } from "typegpu";
 import { std } from "typegpu";
-import { hueColor, luma } from "../color-math";
+import { luma, tintOf } from "../color-math";
 import { defineColorPlugin } from "../plugin";
 
 const hue = { default: 0, min: 0, max: 1, step: 0.01 } as const;
@@ -9,8 +9,7 @@ const amount = { default: 0, min: 0, max: 1, step: 0.01 } as const;
 /** A hue pushed into a range, without changing how bright it is. */
 const cast = (turns: number, strength: number): d.v3f => {
   "use gpu";
-  const pure = hueColor(turns);
-  return pure.sub(luma(pure)).mul(strength * 0.3);
+  return tintOf(turns).mul(strength * 0.3);
 };
 
 /** Color grading by range, like the wheels of a video grading tool. */
@@ -18,6 +17,21 @@ export const colorTone = defineColorPlugin({
   id: "colorTone",
   label: "Color tone",
   icon: "eclipse",
+  workspace: "color",
+  controls: [
+    {
+      ...{ kind: "wheel", label: "Shadows" },
+      ...{ hue: "shadowsHue", amount: "shadowsAmount" },
+    },
+    {
+      ...{ kind: "wheel", label: "Midtones" },
+      ...{ hue: "midtonesHue", amount: "midtonesAmount" },
+    },
+    {
+      ...{ kind: "wheel", label: "Highlights" },
+      ...{ hue: "highlightsHue", amount: "highlightsAmount" },
+    },
+  ],
   params: {
     shadowsHue: { label: "Shadows hue", ...hue },
     shadowsAmount: { label: "Shadows amount", ...amount },

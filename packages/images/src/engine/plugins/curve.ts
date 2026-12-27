@@ -1,4 +1,4 @@
-import type { ParamSpec } from "../plugin";
+import type { CurveControl, ParamSpec } from "../plugin";
 import { d, std } from "typegpu";
 import { defineColorPlugin } from "../plugin";
 
@@ -57,6 +57,39 @@ export function curveThrough(heights: readonly number[], x: number): number {
   return curveAt(d.vec4f(a, b, c, e), last, x);
 }
 
+/**
+ * What a curve control does at a place from 0 to 1, as the shader has it.
+ * `values` are those of its points.
+ */
+export function controlCurveAt(
+  { points, axis, from, through }: CurveControl,
+  values: readonly number[],
+  x: number,
+): number {
+  if (through === "smooth") {
+    const heights = values.map((value, i) =>
+      from === "level" ? value : Math.min(1, Math.max(0, i / 4 + value)),
+    );
+    return curveThrough(heights, x);
+  }
+  const known = points.map(({ at }, i) => [at, values[i]!] as const);
+  const [first, last] = [known[0]!, known.at(-1)!];
+  const placed =
+    axis === "hue"
+      ? [
+          [last[0] - 1, last[1]] as const,
+          ...known,
+          [first[0] + 1, first[1]] as const,
+        ]
+      : known;
+  const next = placed.findIndex(([at]) => at >= x);
+  const base = from === "level" ? 0 : x;
+  if (next === 0) return base + placed[0]![1];
+  if (next < 0) return base + placed.at(-1)![1];
+  const [[before, low], [after, high]] = [placed[next - 1]!, placed[next]!];
+  return base + low + ((high - low) * (x - before)) / (after - before);
+}
+
 /** The same curve, given how far each point is from the straight line. */
 const bend = (
   x: number,
@@ -76,10 +109,13 @@ const bend = (
 
 type CurveParam = `${(typeof CurveChannels)[number]}${(typeof CurveKnots)[number]}`;
 
+const groupOf = (channel: (typeof CurveChannels)[number]) =>
+  channel[0]!.toUpperCase() + channel.slice(1);
+
 const params = Object.fromEntries(
   CurveChannels.flatMap((channel) =>
     CurveKnots.map((knot) => {
-      const group = channel[0]!.toUpperCase() + channel.slice(1);
+      const group = groupOf(channel);
       const name = channel === "all" ? "Curve" : `${group} curve`;
       return [
         `${channel}${knot}`,
@@ -97,6 +133,15 @@ export const curve = defineColorPlugin({
   id: "curve",
   label: "Curve",
   icon: "spline",
+  workspace: "color",
+  controls: CurveChannels.map((channel) => ({
+    ...{ kind: "curve", label: "Tone curve", group: groupOf(channel) },
+    ...{ axis: "tone", from: "diagonal", through: "smooth" },
+    points: CurveKnots.map((knot, i) => ({
+      param: `${channel}${knot}`,
+      at: i / 4,
+    })),
+  })),
   params,
   apply: (color, p) => {
     "use gpu";

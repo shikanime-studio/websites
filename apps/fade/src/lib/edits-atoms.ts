@@ -1,8 +1,14 @@
 import type { EditCommand } from "./edit-commands";
 import type { Branch, Graph, Layer, Step } from "./edit-graph";
 import type { PhotoEdits } from "./edits";
-import { Effect, Result } from "effect";
-import { keepAlive, make, writable } from "effect/reactivity/Atom";
+import { Effect, Equal, Result } from "effect";
+import {
+  family,
+  keepAlive,
+  make,
+  withEquality,
+  writable,
+} from "effect/reactivity/Atom";
 import { withoutCut } from "./crop";
 import { run } from "./edit-commands";
 import {
@@ -12,7 +18,13 @@ import {
   nodeOf,
   placesIn,
 } from "./edit-graph";
-import { globalLayer, GlobalLayerId, systemStamp } from "./edits";
+import {
+  globalLayer,
+  GlobalLayerId,
+  globalLayerOf,
+  systemStamp,
+} from "./edits";
+import { findPlugin } from "./plugins";
 
 export interface ActiveEdits {
   readonly key: string;
@@ -45,6 +57,27 @@ export const selectedLayerAtom = make((get): Layer | null => {
   const node = get(selectedNodeAtom);
   return "modules" in node ? node : null;
 });
+
+/** Whether edits have loaded, and whether an overlay is chosen in them. */
+export const isLoadingEditsAtom = make((get) => get(activeEditsAtom) === null);
+export const hasLayerAtom = make((get) => get(selectedLayerAtom) !== null);
+
+/**
+ * The settings of one module, and the overlay that it changes: the lens is that
+ * of the whole photo, and all else is for the chosen one. It stays the same
+ * while other modules change, so that one slider does not draw all others anew.
+ */
+export const moduleLayerAtom = family((module: string) =>
+  make((get) => {
+    const isWhole = findPlugin(module)?.kind === "lens";
+    const layer = isWhole
+      ? globalLayerOf(get(stackAtom))
+      : get(selectedLayerAtom);
+    if (!layer) return null;
+    const { [module]: settings = {} } = layer.modules;
+    return { id: layer.id, name: layer.name, settings };
+  }).pipe(withEquality(Equal.equals)),
+);
 
 export const overlaysAtom = make((get) => drawnGraph(get(stackAtom)));
 

@@ -1,4 +1,4 @@
-import type { ColorPlugin } from "./plugin";
+import type { ColorPlugin, Control } from "./plugin";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
@@ -79,6 +79,39 @@ describe("checkPlugins", () => {
         const check = () => checkPlugins(plugins);
         if (names.size === plugins.length) expect(check).not.toThrow();
         else expect(check).toThrow("Two plugins");
+      }),
+    );
+  });
+
+  it("refuses a control for a slider that is not there", async () => {
+    await fc.assert(
+      fc.property(plugin, name, name, (defined, hue, amount) => {
+        const wheel = { kind: "wheel", label: "Wheel", hue, amount } as const;
+        const check = () => checkPlugins([{ ...defined, controls: [wheel] }]);
+        const isThere = [hue, amount].every((one) => one in defined.params);
+        if (isThere) expect(check).not.toThrow();
+        else expect(check).toThrow("which it has not");
+      }),
+    );
+  });
+
+  it("refuses a curve whose points do not go from left to right", async () => {
+    const places = fc.array(fc.integer({ min: 0, max: 100 }), {
+      minLength: 2,
+      maxLength: 5,
+    });
+    await fc.assert(
+      fc.property(plugin, places, (defined, ats) => {
+        const param = Object.keys(defined.params)[0]!;
+        const points = ats.map((at) => ({ param, at: at / 100 }));
+        const curve: Control = {
+          ...{ kind: "curve", label: "Curve", axis: "tone", points },
+          ...{ from: "level", through: "linear" },
+        };
+        const check = () => checkPlugins([{ ...defined, controls: [curve] }]);
+        const isRising = ats.every((at, i) => i === 0 || at > ats[i - 1]!);
+        if (isRising) expect(check).not.toThrow();
+        else expect(check).toThrow("not in place");
       }),
     );
   });

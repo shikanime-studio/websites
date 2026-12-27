@@ -1,0 +1,124 @@
+import type { Locator, Page } from "@playwright/test";
+import type { Color } from "./folder";
+import { expect, test } from "@playwright/test";
+import { bitmapFile, grayRamp } from "./chart";
+import { colorsAt, openFolder, picture, slider, versions } from "./folder";
+
+/** Wheels and curves, by dragging them over photos that are known. */
+
+/** Red, green and blue beside each other, and a gray. */
+const Bands: readonly Color[] = [
+  [190, 60, 60],
+  [60, 190, 60],
+  [60, 60, 190],
+  [120, 120, 120],
+];
+const bands = bitmapFile("bands.bmp", 240, 160, (x) => Bands[Math.floor(x / 60)]!);
+
+/** Drag from the middle to a place, as fractions of the width and height. */
+async function drag(page: Page, target: Locator, x: number, y: number) {
+  await target.scrollIntoViewIfNeeded();
+  const box = (await target.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * x, box.y + box.height * y, {
+    steps: 4,
+  });
+  await page.mouse.up();
+}
+
+const wheel = (page: Page, name: string) =>
+  page.getByRole("img", { name: `${name} wheel`, exact: true });
+
+const spread = ([r, g, b]: Color) => Math.max(r, g, b) - Math.min(r, g, b);
+
+test.beforeEach(() => test.setTimeout(90_000));
+
+test("a wheel pulls its part of the tones towards a hue", async ({ page }) => {
+  const { name } = grayRamp;
+  await openFolder(page, [grayRamp]);
+  const plain = await picture(page, name);
+  const tones = async () => {
+    const [black, middle, white] = await colorsAt(page, name, [
+      ...([[0, 0.5], [0.5, 0.5], [1, 0.5]] as const),
+    ]);
+    return { black: black!, middle: middle!, white: white! };
+  };
+
+  // Up is red, as on the vectorscope.
+  await drag(page, wheel(page, "Lift"), 0.45, 0.1);
+  await expect.poll(async () => spread((await tones()).black)).toBeGreaterThan(20);
+  const lifted = await tones();
+  expect(lifted.black[0]).toBeGreaterThan(lifted.black[2] + 20);
+  expect(lifted.white).toEqual([255, 255, 255]);
+  // Its sliders came up with it, and say the same.
+  await expect(slider(page, "Lift amount")).toHaveAttribute("aria-valuenow", /0\.[78]/);
+  await expect(versions(page).first()).toContainText("Lift");
+  await wheel(page, "Lift").dblclick();
+  await expect.poll(() => picture(page, name)).toBe(plain);
+
+  // Down to the right is blue.
+  await drag(page, wheel(page, "Gain"), 0.9, 0.55);
+  await expect.poll(async () => spread((await tones()).middle)).toBeGreaterThan(20);
+  const gained = await tones();
+  expect(gained.middle[2]).toBeGreaterThan(gained.middle[0] + 20);
+  expect(gained.black).toEqual([0, 0, 0]);
+  await wheel(page, "Gain").dblclick();
+  await expect.poll(() => picture(page, name)).toBe(plain);
+});
+
+test("the bar under a wheel makes its tones brighter", async ({ page }) => {
+  const { name } = grayRamp;
+  await openFolder(page, [grayRamp]);
+  // The second wheel is gamma: it leaves both ends alone.
+  await drag(page, page.locator("[data-level]").nth(1), 0.75, 0.5);
+  await expect(slider(page, "Gamma brightness")).toHaveAttribute("aria-valuenow", /^0\.5/);
+  const at = [[0, 0.5], [0.5, 0.5], [1, 0.5]] as const;
+  await expect
+    .poll(async () => (await colorsAt(page, name, at))[1]![0])
+    .toBeGreaterThan(145);
+  const [black, , white] = await colorsAt(page, name, at);
+  expect(black).toEqual([0, 0, 0]);
+  expect(white).toEqual([255, 255, 255]);
+});
+
+test("a point of the curve over hues changes that hue only", async ({ page }) => {
+  await openFolder(page, [bands]);
+  const places = Bands.map((_, i) => [(i + 0.5) / 4, 0.5] as const);
+  await page
+    .getByRole("radiogroup", { name: "Color mixer group" })
+    .getByRole("radio", { name: "Saturation", exact: true })
+    .click();
+  const plot = page.getByRole("img", { name: "Hue vs Saturation" });
+  const point = plot.locator("[data-knot=greenSaturation]");
+  await point.scrollIntoViewIfNeeded();
+  const [from, box] = [(await point.boundingBox())!, (await plot.boundingBox())!];
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + from.width / 2, box.y + box.height, { steps: 4 });
+  await page.mouse.up();
+  await expect(slider(page, "Green saturation")).toHaveAttribute("aria-valuenow", "-1");
+  await expect
+    .poll(async () => spread((await colorsAt(page, bands.name, places))[1]!))
+    .toBeLessThan(2);
+  const [red, , blue, gray] = await colorsAt(page, bands.name, places);
+  expect([red, blue, gray]).toEqual([Bands[0], Bands[2], Bands[3]]);
+});
+
+test("the color under the pointer is marked on the curves", async ({ page }) => {
+  await openFolder(page, [bands]);
+  const plot = page.getByRole("img", { name: "Hue vs Hue" });
+  const mark = plot.locator("[data-mark]");
+  const box = (await page
+    .locator(`canvas[aria-label="${bands.name}"]`)
+    .boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.4, box.y + box.height / 2);
+  // Green is a third of the way.
+  await expect(mark).toHaveAttribute("d", /^M33\.3/);
+  // A gray has no hue, but it has a brightness.
+  await page.mouse.move(box.x + box.width * 0.9, box.y + box.height / 2);
+  await expect(mark).toHaveCount(0);
+  await expect(
+    page.getByRole("img", { name: "Tone curve" }).locator("[data-mark]"),
+  ).toHaveAttribute("d", /^M47\.0/);
+});

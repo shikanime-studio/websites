@@ -88,7 +88,9 @@ test("the color under the pointer is told, and marked on the scopes", async ({
   await openFolder(page, [bands]);
   const box = (await photo(page, bands.name).boundingBox())!;
   const readout = page.getByLabel("Color under the pointer");
-  const marks = page.locator("[data-mark]");
+  const marks = page
+    .getByRole("region", { name: "Scopes" })
+    .locator("[data-mark]");
   await expect(marks).toHaveCount(0);
 
   await page.mouse.move(box.x + box.width * 0.15, box.y + box.height / 2);
