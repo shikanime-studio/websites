@@ -8,6 +8,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
   CheckCheck,
   ClipboardPaste,
+  History,
   Image,
   Plus,
   Settings,
@@ -16,7 +17,6 @@ import {
 } from "lucide-react";
 import {
   LayerIcons,
-  PanelIcons,
   PlaceIcons,
   toolIcon,
   WorkspaceIcons,
@@ -44,13 +44,7 @@ import {
 } from "../../lib/edits/together-atoms";
 import { chooseAtom } from "../../lib/photos/chosen-atoms";
 import { pluginsAtom } from "../../lib/plugins/plugin-atoms";
-import {
-  canBeIn,
-  dockOf,
-  Docks,
-  isPanelOf,
-  Panels,
-} from "../../lib/workspace/panels";
+import { canBeIn, dockOf, Docks } from "../../lib/workspace/panels";
 import { soughtAtom, soughtGroup } from "../../lib/workspace/sought-atoms";
 import { shownToolAtom } from "../../lib/workspace/workspace-atoms";
 import {
@@ -211,7 +205,7 @@ function useEditEntries(): readonly SearchEntry[] {
       id: `version:${version.id}`,
       ...{ group: t("panel.versions"), isSearchedOnly: true },
       label: words.version(active.edits, version),
-      icon: PanelIcons.versions,
+      icon: History,
       detail:
         version.id === shown ? t("version.shownNow") : version.author?.name,
       run: () => dispatch({ _tag: "showVersion", version: version.id }),
@@ -222,28 +216,29 @@ function useEditEntries(): readonly SearchEntry[] {
 /** Showing, hiding and moving panels. A phone has none. */
 function usePanelEntries(): readonly SearchEntry[] {
   const t = useWords();
-  const { shown, show, arrangement, move } = usePanels();
+  const { panels, isShown, show, arrangement, move } = usePanels();
   const { place } = useWorkspace();
   if (useIsPhone()) return [];
-  return Panels.filter((panel) => isPanelOf(place, panel)).flatMap((panel) => {
-    const name = t(`panel.${panel}`);
-    const icon = PanelIcons[panel];
+  const here = panels.filter(({ places }) => places.includes(place));
+  return here.flatMap((panel) => {
+    const { id, icon } = panel;
+    const name = t(panel.title);
     return [
       {
-        id: `panel:${panel}`,
+        id: `panel:${id}`,
         ...{ group: t("panels"), icon },
-        label: t(shown[panel] ? "panel.hide" : "panel.show", { panel: name }),
-        run: () => show([panel], !shown[panel]),
+        label: t(isShown(panel) ? "panel.hide" : "panel.show", { panel: name }),
+        run: () => show([id], !isShown(panel)),
       },
       ...Docks.filter(
-        (dock) => canBeIn(panel, dock) && dock !== dockOf(arrangement, panel),
+        (dock) => canBeIn(panel, dock) && dock !== dockOf(arrangement, id),
       ).map((dock) => ({
-        id: `panel:${panel}.${dock}`,
+        id: `panel:${id}.${dock}`,
         ...{ group: t("panels"), icon, isSearchedOnly: true },
         label: t(`panel.move.${dock}`, { panel: name }),
         run: () => {
           move(panel, dock);
-          show([panel], true);
+          show([id], true);
         },
       })),
     ];

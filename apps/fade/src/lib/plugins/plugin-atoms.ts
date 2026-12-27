@@ -1,5 +1,6 @@
 import type { ModuleSettings, RenderPlugin } from "@shikanime-studio/images";
 import type { OpenList, Plugin } from "@shikanime-studio/plugins";
+import type { Panel } from "../workspace/panel-atoms";
 import {
   compareStages,
   crop,
@@ -21,12 +22,18 @@ import {
 } from "effect/reactivity/Atom";
 import { isCroppingAtom, overlaysAtom } from "../edits/edits-atoms";
 import { settingActionAtom, settingsAtom } from "../settings";
+import {
+  ownPanelsAtom,
+  PanelList,
+  panelPlugin,
+} from "../workspace/panel-atoms";
+import { comparePanels } from "../workspace/panels";
 import { findPlugin, plugins } from "./plugins";
 
 /**
  * The plugins of Fade that are switched on. The runner starts and stops them,
  * and each adds to the lists of Fade what it brings. So far those are the
- * rendering modules, one plugin each.
+ * rendering modules and the panels around the photo, one plugin each.
  */
 
 /** What photos are drawn with. */
@@ -64,22 +71,40 @@ const offAtom = make((get) => get(settingsAtom).pluginsOff ?? []).pipe(
   withEquality(sameItems),
 );
 
+const panelPluginsAtom = keepAlive(
+  make((get) => get(ownPanelsAtom).map(panelPlugin)),
+);
+
+/** The plugins that should run. The panels are not switched off, only hidden. */
+const wantedAtom = make((get): readonly Plugin[] => {
+  const off = get(offAtom);
+  return [
+    ...ownPlugins
+      .filter(({ id }) => !off.includes(id))
+      .map(({ plugin }) => plugin),
+    ...get(panelPluginsAtom),
+  ];
+}).pipe(withEquality(sameItems));
+
 /** What the plugins that run have added, again after every switch. */
-export const effectsAtom = keepAlive(
+export const addedAtom = keepAlive(
   make((get) =>
     Effect.gen(function* () {
       const effects = yield* makeOpenList(compareModules);
-      const runner = yield* makeRunner(Context.make(Effects, effects));
-      return get.stream(offAtom).pipe(
-        Stream.mapEffect((off) =>
+      const panels = yield* makeOpenList<Panel>(comparePanels);
+      const runner = yield* makeRunner(
+        Context.make(Effects, effects).pipe(Context.add(PanelList, panels)),
+      );
+      return get.stream(wantedAtom).pipe(
+        Stream.mapEffect((wanted) =>
           Effect.gen(function* () {
-            yield* runner.set(
-              ownPlugins
-                .filter(({ id }) => !off.includes(id))
-                .map(({ plugin }) => plugin),
-            );
+            yield* runner.set(wanted);
             yield* runner.settled;
-            return yield* effects.entries;
+            return {
+              wanted,
+              effects: yield* effects.entries,
+              panels: yield* panels.entries,
+            };
           }),
         ),
       );
@@ -94,8 +119,15 @@ export const effectsAtom = keepAlive(
 export const pluginsAtom = make((get): readonly RenderPlugin[] => {
   const off = get(offAtom);
   // Before they have started, those that are going to.
-  const running = AsyncResult.getOrElse(get(effectsAtom), () => plugins);
-  return running.filter(({ id }) => !off.includes(id));
+  const added = AsyncResult.getOrElse(get(addedAtom), () => null);
+  return (added?.effects ?? plugins).filter(({ id }) => !off.includes(id));
+}).pipe(withEquality(sameItems));
+
+/** The panels there are. New ones are there at once, and not a frame later. */
+export const panelsAtom = make((get): readonly Panel[] => {
+  const added = AsyncResult.getOrElse(get(addedAtom), () => null);
+  const isUpToDate = added?.wanted === get(wantedAtom);
+  return isUpToDate ? added.panels : get(ownPanelsAtom);
 }).pipe(withEquality(sameItems));
 
 export const pluginIdsAtom = make((get) =>

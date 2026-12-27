@@ -1,11 +1,15 @@
+import type { Panel } from "../workspace/panel-atoms";
 import { crop } from "@shikanime-studio/images";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
+import { Wrench } from "lucide-react";
 import { afterEach, describe, expect, it } from "vitest";
+import { ownPanelsAtom } from "../workspace/panel-atoms";
 import {
-  effectsAtom,
+  addedAtom,
   leftOutOf,
+  panelsAtom,
   pluginIdsAtom,
   pluginsAtom,
   switchPluginAtom,
@@ -43,12 +47,51 @@ describe("pluginsAtom", () => {
         await expect
           .poll(
             () =>
-              AsyncResult.getOrElse(registry.get(effectsAtom), () => []).map(
-                ({ id }) => id,
-              ),
+              AsyncResult.getOrElse(
+                registry.get(addedAtom),
+                () => null,
+              )?.effects.map(({ id }) => id),
             { interval: 1 },
           )
           .toEqual(after(turns));
+        stop();
+        registry.dispose();
+      }),
+      { numRuns: 40 },
+    );
+  });
+});
+
+describe("panelsAtom", () => {
+  const panel = (id: string): Panel => ({
+    ...{ id, title: "panel.tools", icon: Wrench, docks: ["left"] },
+    ...{ places: ["edit"], order: 0, stretch: 0, height: 80, startsIn: "any" },
+    Show: () => null,
+  });
+
+  it("has those that are there at once, and still once they run", async () => {
+    const lists = fc.array(fc.uniqueArray(fc.constantFrom("a", "b", "c")));
+    await fc.assert(
+      fc.asyncProperty(lists, async (all) => {
+        const registry = makeRegistry();
+        const stop = registry.mount(panelsAtom);
+        const shown = () => registry.get(panelsAtom).map(({ id }) => id);
+        for (const ids of all) {
+          registry.set(ownPanelsAtom, ids.sort().map(panel));
+          expect(shown()).toEqual(ids);
+        }
+        const last = all.at(-1) ?? [];
+        await expect
+          .poll(
+            () =>
+              AsyncResult.getOrElse(
+                registry.get(addedAtom),
+                () => null,
+              )?.panels.map(({ id }) => id),
+            { interval: 1 },
+          )
+          .toEqual(last);
+        expect(shown()).toEqual(last);
         stop();
         registry.dispose();
       }),
