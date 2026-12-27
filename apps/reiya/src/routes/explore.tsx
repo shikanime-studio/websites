@@ -26,33 +26,13 @@ import {
   merchsAtom,
   showcasesAtom,
 } from "../rpc/client";
+import { pageData } from "../rpc/page-data";
 
 interface CategoryRow {
   id: number;
   name: string;
   icon: string | null;
 }
-
-const rpcFetch = async <T,>(tag: string): Promise<T> => {
-  if (import.meta.env.SSR) {
-    const { getCategoriesRows, getSessionUserFor } =
-      await import("../rpc/handlers");
-    const headers = new Headers();
-    const value =
-      tag === "getCategories"
-        ? await getCategoriesRows()
-        : await getSessionUserFor(headers);
-    return value as T;
-  }
-  const res = await fetch("/rpc", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify([{ _tag: "Request", id: 1, tag, payload: undefined }]),
-  });
-  const batch: unknown = await res.json();
-  const exit = (batch as Array<{ exit?: { value?: unknown } }>)[0]?.exit;
-  return exit?.value as T;
-};
 
 export const Route = createFileRoute("/explore")({
   validateSearch: (search: {
@@ -71,7 +51,7 @@ export const Route = createFileRoute("/explore")({
   },
   // The categories are the same whatever is searched or opened.
   shouldReload: ({ cause }) => cause !== "stay",
-  loader: () => rpcFetch<Array<CategoryRow>>("getCategories"),
+  loader: () => pageData<Array<CategoryRow>>("getCategories"),
   component: ExplorePage,
 });
 
