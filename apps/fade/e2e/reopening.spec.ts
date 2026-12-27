@@ -22,7 +22,9 @@ test("a refresh leaves the folder and the photo open", async ({ page }) => {
 
   await page.reload();
   await expect(photo(page, photos[1]!)).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText("2 / 2")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: `Select ${photos[1]!}` }),
+  ).toHaveAttribute("aria-current", "true");
 });
 
 test("one button asks again, and leads back to the same photo", async ({
@@ -35,7 +37,7 @@ test("one button asks again, and leads back to the same photo", async ({
   await permission(page, "granted");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
-  const reopen = page.getByRole("button", { name: "Reopen folder" });
+  const reopen = page.getByRole("button", { name: "Reopen" });
   await expect(page.getByText("“shoot”")).toBeVisible();
   await expect(reopen).toBeInViewport();
   await reopen.click();
@@ -46,7 +48,7 @@ test("someone who says no can still be asked again", async ({ page }) => {
   await openFolder(page, photos.map(fixture));
   await permission(page, "denied");
   await page.reload();
-  const reopen = page.getByRole("button", { name: "Reopen folder" });
+  const reopen = page.getByRole("button", { name: "Reopen" });
   await reopen.click();
   await expect(reopen).toBeVisible();
   await expect(photo(page, photos[0]!)).toHaveCount(0);

@@ -18,7 +18,7 @@ whose README explains plugins, masks, formats and working copies.
 | Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind |
 | State     | Effect atoms (`@effect/atom-react`)                       |
 | Drawing   | WebGPU through TypeGPU, in a web worker                   |
-| Storage   | IndexedDB for edits, `localStorage` for settings          |
+| Storage   | IndexedDB for projects and edits, `localStorage` for settings          |
 | Server    | Cloudflare Workers, for the page and the optional sign-in |
 
 ## Commands
@@ -77,11 +77,16 @@ Fade among the JavaScript origins of the client.
 | `src/lib/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
 | `src/lib/step-atoms.ts`    | splitting, moving and removing the chosen step      |
 | `src/lib/graph-layout.ts`  | where the steps and wires of the graph are drawn    |
-| `src/lib/workspaces.ts`    | the workspaces, and which modules are in each       |
+| `src/lib/workspaces.ts`    | the workspaces, the two places of a wide window, and which modules are where |
 | `src/lib/plugins.ts`       | the rendering modules, in the order they run        |
+| `src/lib/projects.ts`      | what a project is: photos, sources, names. Pure     |
+| `src/lib/project-place.ts` | the photos of a project as one `Place`              |
+| `src/lib/projects-store.ts` | saving projects, and the pictures on their cards   |
+| `src/lib/project-atoms.ts` | making, opening, changing and deleting projects     |
+| `src/lib/database.ts`      | IndexedDB, for what is not text                     |
 | `src/lib/place.ts`         | where the open photos are, and adding copies        |
 | `src/lib/fs.ts`            | the pickers, and listing and grouping the files     |
-| `src/lib/folder-store.ts`  | the last folder, asking to read it again, and which are synced |
+| `src/lib/folder-store.ts`  | what was open last, asking to read it again, and what is synced |
 | `src/lib/drive-sync.ts`    | keeping a folder of the drive like the open one     |
 | `src/lib/drive-export.ts`  | saving an export in the drive                       |
 | `src/lib/drive-atoms.ts`   | when to sync, and what came of it                   |
@@ -108,14 +113,16 @@ Fade among the JavaScript origins of the client.
 
 | Key                      | Where          | Holds                              |
 | ------------------------ | -------------- | ---------------------------------- |
-| `fade-edits`             | IndexedDB      | versions and forks of each photo   |
+| `fade-projects`          | IndexedDB      | projects, and the pictures on their cards |
+| `fade-edits`             | IndexedDB      | versions and forks of each photo, for each project |
 | `fade-edits:<photo>`     | `localStorage` | an edit on its way to IndexedDB    |
-| `fade-folder`            | IndexedDB      | a handle on the last folder, `browser`, or a folder of the drive |
-| `photos`                 | private file storage | copies, where folders can't be opened |
+| `fade-folder`            | IndexedDB      | what was open last, and what is synced with the drive |
+| `photos`                 | private file storage | copies of photos that were chosen one by one |
 | `drive`                  | private file storage | downloaded photos of the drive |
 | `fade-drive-kind`        | `localStorage` | which drive is connected           |
 | `fade-google`            | `sessionStorage` | access to Google Drive, for an hour |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
+| `fade-visit`             | `sessionStorage` | that this tab has been here, so a refresh does not go to the projects |
 | `fade-settings`          | `localStorage` | theme, and which panels and sections are open |
 | `fade-keymaps`           | `localStorage` | keys that differ from the defaults |
 | `fade-presets`           | `localStorage` | your presets                       |
@@ -129,7 +136,7 @@ There is no screen to change keys yet: `fade-keymaps` is only read.
 ## Common changes
 
 - **A new effect:** write a plugin in `packages/images/src/engine/plugins`, and
-  add it to `builtinPlugins`. The worker draws it and the Effects workspace
+  add it to `builtinPlugins`. The worker draws it and the Effects group
   shows its sliders. With `workspace: "color"` it is in Color, and with `controls`
   it has wheels or curves to drag. Its `icon` is the name of a Lucide icon, which
   `icons.ts` has to know.

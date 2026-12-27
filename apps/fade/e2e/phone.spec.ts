@@ -199,6 +199,7 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
     Library: {
       Info: "584 × 876",
       Camera: "f/4",
+      Project: "shoot",
       "Copy edits": "Paste the crop",
     },
     Frame: { Crop: "Straighten", Lens: "Distortion", Heal: "Spot size" },

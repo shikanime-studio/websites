@@ -38,7 +38,7 @@ test("edits are versioned per photo, forked, and survive a reload", async ({
   await expect(exposure).toHaveAttribute("aria-valuenow", "0");
 
   // It is still what shows after a reload.
-  await openFolder(page, photos);
+  await page.reload();
   await expect(versions(page).last()).toHaveAttribute("aria-current", "true");
   await expect(exposure).toHaveAttribute("aria-valuenow", "0");
 
@@ -59,7 +59,7 @@ test("edits are versioned per photo, forked, and survive a reload", async ({
 
   // Reload before the autosave delay has passed.
   await press(page, "Exposure", "ArrowRight", 1);
-  await openFolder(page, photos);
+  await page.reload();
   await expect(exposure).toHaveAttribute("aria-valuenow", "0.25");
   await expect(versions(page)).toHaveCount(3);
 });

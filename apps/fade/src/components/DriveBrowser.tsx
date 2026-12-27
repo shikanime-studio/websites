@@ -7,34 +7,31 @@ import { Layout, LayoutContent, LayoutFooter } from "@astryxdesign/core/Layout";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
-import { useAtom, useAtomRefresh, useAtomValue } from "@effect/atom-react";
+import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { Root } from "@shikanime-studio/vfs/drive";
 import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ChevronRight, FolderClosed } from "lucide-react";
 import { useState } from "react";
-import { useModal } from "../hooks/useModal";
-import {
-  connectedDriveAtom,
-  driveFolderListAtom,
-  isDriveConnectedAtom,
-  openDriveFolderAtom,
-} from "../lib/drive-atoms";
+import { connectedDriveAtom, driveFolderListAtom } from "../lib/drive-atoms";
 import { Drives } from "../lib/drives";
 import { ConnectGoogle } from "./ConnectGoogle";
 
-/** Looks for a folder of the drive, and opens it in Fade. */
-export function DriveBrowser() {
-  const { modal, setModal } = useModal();
-  const isOpen = useAtomValue(isDriveConnectedAtom) && modal === "drive";
-  const close = () => setModal(undefined);
+interface DriveBrowserProps {
+  readonly isOpen: boolean;
+  readonly onClose: () => void;
+  readonly onPick: (folder: DriveFolder) => Promise<void>;
+}
+
+/** Looks for a folder of the drive. */
+export function DriveBrowser({ isOpen, onClose, onPick }: DriveBrowserProps) {
   return (
     <Dialog
-      aria-label="Open from drive"
+      aria-label="Choose from drive"
       isOpen={isOpen}
-      onOpenChange={(open) => (open ? null : close())}
+      onOpenChange={(open) => (open ? null : onClose())}
     >
-      {isOpen && <Folders onClose={close} />}
+      {isOpen && <Folders onClose={onClose} onPick={onPick} />}
     </Dialog>
   );
 }
@@ -46,7 +43,7 @@ const filesText = (count: number) =>
 const isDenied = (cause: Cause.Cause<{ readonly _tag: string }>) =>
   (Cause.squash(cause) as { readonly _tag?: string })._tag === "Denied";
 
-function Folders({ onClose }: { onClose: () => void }) {
+function Folders({ onClose, onPick }: Omit<DriveBrowserProps, "isOpen">) {
   const kind = useAtomValue(connectedDriveAtom) ?? "studio";
   const [path, setPath] = useState<readonly DriveFolder[]>([
     { drive: Root, kind, name: Drives[kind].name },
@@ -54,7 +51,7 @@ function Folders({ onClose }: { onClose: () => void }) {
   const folder = path.at(-1)!;
   const listing = useAtomValue(driveFolderListAtom(folder.drive));
   const again = useAtomRefresh(driveFolderListAtom(folder.drive));
-  const [opening, open] = useAtom(openDriveFolderAtom, { mode: "promise" });
+  const [isPicking, setIsPicking] = useState(false);
   const found = AsyncResult.getOrElse(listing, () => null);
   const isLocked =
     kind === "google" &&
@@ -65,7 +62,7 @@ function Folders({ onClose }: { onClose: () => void }) {
     <Layout
       header={
         <DialogHeader
-          title="Open from drive"
+          title="Choose from drive"
           onOpenChange={(open) => (open ? null : onClose())}
         />
       }
@@ -111,7 +108,9 @@ function Folders({ onClose }: { onClose: () => void }) {
                         label={name}
                         startContent={<FolderClosed className="h-4 w-4" />}
                         endContent={<ChevronRight className="h-4 w-4" />}
-                        onClick={() => setPath([...path, { drive: id, kind, name }])}
+                        onClick={() =>
+                          setPath([...path, { drive: id, kind, name }])
+                        }
                       />
                     ))}
                   </List>
@@ -128,11 +127,12 @@ function Folders({ onClose }: { onClose: () => void }) {
         <LayoutFooter>
           <Button
             variant="primary"
-            label="Open this folder"
+            label="Choose this folder"
             isDisabled={!found || found.count === 0}
-            isLoading={opening.waiting}
+            isLoading={isPicking}
             onClick={async () => {
-              await open(folder);
+              setIsPicking(true);
+              await onPick(folder);
               onClose();
             }}
           />
