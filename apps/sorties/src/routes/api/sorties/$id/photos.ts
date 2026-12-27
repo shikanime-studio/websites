@@ -4,12 +4,20 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { identity } from "../../../../lib/auth";
 import { createD1Database } from "../../../../lib/db";
-import {
-  isAllowedImageType,
-  MAX_PHOTO_BYTES,
-  photoObjectKey,
-} from "../../../../lib/sortie/sortie";
+import { photoFault, photoObjectKey } from "../../../../lib/sortie/sortie";
 import * as schema from "../../../../schema";
+
+const refuse = (status: number, error: string) =>
+  Response.json({ error }, { status });
+
+/** What to tell the client. */
+const notices = {
+  photos_ready: {
+    title: "Photos ready",
+    text: "your photos are ready to download",
+  },
+  photos_added: { title: "New photos", text: "new photos were added" },
+};
 
 export const Route = createFileRoute("/api/sorties/$id/photos")({
   params: {
@@ -28,7 +36,7 @@ export const Route = createFileRoute("/api/sorties/$id/photos")({
       }) => {
         const user = await identity.userOf(request.headers);
         if (!user) {
-          return Response.json({ error: "Unauthorized" }, { status: 401 });
+          return refuse(401, "Unauthorized");
         }
         const db = createD1Database();
         const rows = await db
@@ -38,28 +46,16 @@ export const Route = createFileRoute("/api/sorties/$id/photos")({
           .limit(1);
         const sortie = rows[0];
         if (!sortie || sortie.photographerId !== user.id) {
-          return Response.json({ error: "Not found" }, { status: 404 });
+          return refuse(404, "Not found");
         }
 
         const form = await request.formData();
         const file = form.get("file");
         if (!(file instanceof File)) {
-          return Response.json({ error: "Missing file" }, { status: 400 });
+          return refuse(400, "Missing file");
         }
-        const parseResult = z
-          .object({
-            type: z.string(),
-            size: z.number(),
-          })
-          .refine((v) => isAllowedImageType(v.type), "Unsupported image type")
-          .refine((v) => v.size <= MAX_PHOTO_BYTES, "Photo exceeds 25 MiB")
-          .safeParse({ type: file.type, size: file.size });
-        if (!parseResult.success) {
-          return Response.json(
-            { error: parseResult.error.issues[0]?.message ?? "Invalid file" },
-            { status: 400 },
-          );
-        }
+        const fault = photoFault(file);
+        if (fault !== null) return refuse(400, fault);
 
         const now = new Date();
         const inserted = await db
@@ -75,10 +71,7 @@ export const Route = createFileRoute("/api/sorties/$id/photos")({
           .returning();
         const photoRow = inserted[0];
         if (!photoRow) {
-          return Response.json(
-            { error: "Failed to record photo" },
-            { status: 500 },
-          );
+          return refuse(500, "Failed to record photo");
         }
 
         const objectKey = photoObjectKey(sortie.id, photoRow.id, file.type);
@@ -99,13 +92,13 @@ export const Route = createFileRoute("/api/sorties/$id/photos")({
             .where(eq(schema.sorties.id, sortie.id));
         }
         if (sortie.clientId !== user.id) {
+          const type = deliveryReady ? "photos_ready" : "photos_added";
+          const { title, text } = notices[type];
           await db.insert(schema.notifications).values({
             userId: sortie.clientId,
-            type: deliveryReady ? "photos_ready" : "photos_added",
-            title: deliveryReady ? "Photos ready" : "New photos",
-            message: deliveryReady
-              ? `${sortie.title}: your photos are ready to download`
-              : `${sortie.title}: new photos were added`,
+            type,
+            title,
+            message: `${sortie.title}: ${text}`,
             relatedId: sortie.id,
             relatedType: "sortie",
             createdAt: now,
