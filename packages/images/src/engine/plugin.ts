@@ -45,6 +45,11 @@ interface PluginBase<P extends Params> {
   /** Names the module in saved edits and in the shader: letters and digits. */
   readonly id: string;
   readonly label: string;
+  /**
+   * The name of a Lucide icon, such as "sun". What shows the module decides
+   * which names it knows, and has one icon for all others.
+   */
+  readonly icon?: string;
   /** What to know about it that its sliders do not say. */
   readonly hint?: string;
   readonly params: P;

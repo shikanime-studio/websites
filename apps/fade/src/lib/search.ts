@@ -1,3 +1,5 @@
+import type { LucideIcon } from "lucide-react";
+
 /** Finding what can be done by its name, and setting a slider by typing. */
 
 export interface SearchEntry {
@@ -7,6 +9,7 @@ export interface SearchEntry {
   readonly group: string;
   /** What tells it from others of its name. */
   readonly detail?: string | undefined;
+  readonly icon?: LucideIcon;
   /** Not offered before something is typed: there are too many of its kind. */
   readonly isSearchedOnly?: boolean;
   /** What a number typed after its name can be, for a slider. */

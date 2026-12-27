@@ -8,6 +8,7 @@ const unit = { default: 0, min: -1, max: 1, step: 0.01 } as const;
 export const color = defineColorPlugin({
   id: "color",
   label: "Color",
+  icon: "droplet",
   params: {
     temperature: { label: "Temperature", ...unit },
     tint: { label: "Tint", ...unit },

@@ -12,10 +12,10 @@ import { usePanels } from "../hooks/usePanels";
 import { useSettingsAddress, useWorkspace } from "../hooks/useWorkspace";
 import { activeEditsAtom } from "../lib/edits-atoms";
 import { isSearchingAtom } from "../lib/sought-atoms";
-import { WorkspaceLabels, Workspaces } from "../lib/workspaces";
 import { AccountMenu } from "./AccountMenu";
 import { AssistantButton } from "./AssistantButton";
 import { VersionsSheet } from "./VersionsSheet";
+import { workspaceLinks } from "./workspace-links";
 
 /** The header that every app shares, with the editor's own keys in it. */
 export function ToolBar() {
@@ -37,11 +37,7 @@ export function ToolBar() {
           href: "/",
         }}
         center={<ToolBarStatus />}
-        links={Workspaces.map((id) => ({
-          href: `/?workspace=${id}`,
-          label: WorkspaceLabels[id],
-          active: id === workspace,
-        }))}
+        links={workspaceLinks(workspace)}
         renderLink={(props) => <RouterLink {...props} />}
         user={<AccountMenu />}
       />

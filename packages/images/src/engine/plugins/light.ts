@@ -8,6 +8,7 @@ const unit = { default: 0, min: -1, max: 1, step: 0.01 } as const;
 export const light = defineColorPlugin({
   id: "light",
   label: "Light",
+  icon: "sun",
   params: {
     exposure: { label: "Exposure", default: 0, min: -5, max: 5, step: 0.05 },
     contrast: { label: "Contrast", ...unit },

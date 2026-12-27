@@ -9,6 +9,7 @@ import { isDriveConnectedAtom } from "../lib/drive-atoms";
 import { activeEditsAtom, selectedLayerAtom } from "../lib/edits-atoms";
 import { frameToolAtom, shownToolAtom } from "../lib/workspace-atoms";
 import { hasSteps, WorkspaceLabels } from "../lib/workspaces";
+import { toolIcon } from "./icons";
 import { StepGraph } from "./StepGraph";
 import { firstToolOf, toolsOf } from "./workspace-tools";
 
@@ -45,9 +46,18 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
               holdFrameTool(next === "crop" || next === "heal" ? next : null);
             }}
           >
-            {tools.map(({ id, label }) => (
-              <Tab key={id} value={id} label={label} panelId="fade-tool" />
-            ))}
+            {tools.map(({ id, label }) => {
+              const Icon = toolIcon(id);
+              return (
+                <Tab
+                  key={id}
+                  value={id}
+                  label={label}
+                  icon={<Icon aria-hidden className="h-4 w-4" />}
+                  panelId="fade-tool"
+                />
+              );
+            })}
           </TabList>
         </div>
       )}

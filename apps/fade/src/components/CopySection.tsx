@@ -4,7 +4,6 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { ClipboardCopy } from "lucide-react";
 import { useIsPhone } from "../hooks/useIsPhone";
 import {
   canPasteAtom,
@@ -15,6 +14,7 @@ import {
 } from "../lib/copied-atoms";
 import { activeEditsAtom } from "../lib/edits-atoms";
 import { CollapsibleSection } from "./CollapsibleSection";
+import { toolIcon } from "./icons";
 
 const Labels: Readonly<Record<keyof PasteOptions, string>> = {
   overlays: "Paste masked overlays",
@@ -40,7 +40,7 @@ export function CopySection() {
     <CollapsibleSection
       title="Copy to other photos"
       id="sidebarSectionCollapsedCopy"
-      icon={ClipboardCopy}
+      icon={toolIcon("copy")}
     >
       <div className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-2">

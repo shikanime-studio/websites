@@ -6,6 +6,11 @@ import { StudioBrand } from "./StudioBrand";
 export interface StudioHeaderLink {
   href: string;
   label: string;
+  /**
+   * Before the label, and hidden from screen readers. Where the bar is too
+   * narrow for the words, it is all that shows.
+   */
+  icon?: ReactNode;
   active?: boolean;
 }
 
@@ -13,6 +18,7 @@ export interface StudioHeaderLink {
 export interface RenderLinkProps {
   href: string;
   className?: string;
+  title?: string;
   children: ReactNode;
   "aria-label"?: string;
   "aria-current"?: "page";
@@ -80,7 +86,15 @@ export function StudioHeader({
                 {renderLink({
                   href: link.href,
                   className: "studio-nav-link",
-                  children: link.label,
+                  children: (
+                    <>
+                      {link.icon}
+                      <span className="studio-nav-link__label">
+                        {link.label}
+                      </span>
+                    </>
+                  ),
+                  ...(link.icon ? { title: link.label } : {}),
                   ...(link.active ? { "aria-current": "page" as const } : {}),
                 })}
               </Fragment>

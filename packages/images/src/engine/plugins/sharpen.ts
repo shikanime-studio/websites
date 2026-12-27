@@ -39,6 +39,7 @@ export const createSharpenKernel =
 export const sharpen = defineKernelPlugin({
   id: "sharpen",
   label: "Sharpening",
+  icon: "triangle",
   hint: "Judge this at 100%. A photo that is scaled down hides fine detail.",
   params: {
     amount: { label: "Sharpening", default: 0, min: 0, max: 1, step: 0.01 },
