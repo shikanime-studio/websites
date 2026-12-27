@@ -39,8 +39,10 @@ export async function createProject(page: Page, name?: string) {
   if (name !== undefined) {
     await dialog.getByRole("textbox", { name: "Name" }).fill(name);
   }
-  await dialog.getByRole("button", { name: "Create project" }).click();
-  await expect(dialog).toBeHidden({ timeout: 20000 });
+  await dialog
+    .getByRole("button", { name: "Create project" })
+    .click({ timeout: 20000 });
+  await expect(dialog).toBeHidden();
 }
 
 /**
@@ -48,7 +50,8 @@ export async function createProject(page: Page, name?: string) {
  * project of it, and wait for the first of them, a photo, to be drawn.
  *
  * A new dev server compiles the app on its first load, and may reload the page
- * in the middle of it, so this can start over.
+ * in the middle of it, so this can start over. The reload takes the answer of
+ * the picker with it, so nothing in here may wait without an end.
  */
 export async function openFolder(
   page: Page,
@@ -58,11 +61,13 @@ export async function openFolder(
   await expect(async () => {
     await page.goto("/projects?new=true");
     await answerFolder(page, "shoot", files);
-    await page.getByRole("button", { name: "Choose a folder" }).click();
+    await page
+      .getByRole("button", { name: "Choose a folder" })
+      .click({ timeout: 20000 });
     await createProject(page);
     if (address !== "/") await page.goto(address);
-    await expect(photo(page, files[0]!.name)).toBeVisible({ timeout: 20000 });
-  }).toPass({ timeout: 60000 });
+    await expect(photo(page, files[0]!.name)).toBeVisible({ timeout: 60000 });
+  }).toPass({ timeout: 120000 });
 }
 
 async function prepareFolder({

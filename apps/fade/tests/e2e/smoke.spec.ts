@@ -11,7 +11,6 @@ test("the photo editor boots", async ({ page }) => {
 test("the editor has the header of every app, and leaves the rest to the photo", async ({
   page,
 }) => {
-  test.setTimeout(90_000);
   await openFolder(page, [fixture("_DSC0385.JPG")]);
   const header = page.getByRole("banner");
   await expect(

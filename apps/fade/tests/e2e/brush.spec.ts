@@ -18,7 +18,9 @@ const { name, bytes } = fixture("_DSC0385.JPG");
 
 /** On the line that the tests paint along, and far from it. */
 const painted = [0.3, 0.5, 0.7].map((x) => [x, 0.5] as const);
-const others = [0.05, 0.9].flatMap((y) => [0.2, 0.8].map((x) => [x, y] as const));
+const others = [0.05, 0.9].flatMap((y) =>
+  [0.2, 0.8].map((x) => [x, y] as const),
+);
 
 const on = (page: Page) => colorsAt(page, name, painted);
 const off = (page: Page) => colorsAt(page, name, others);
@@ -42,7 +44,6 @@ const isBrighter = (now: Color[], before: Color[]) =>
 let before: { on: Color[]; off: Color[] };
 
 test.beforeEach(async ({ page }) => {
-  test.setTimeout(90000);
   await openFolder(page, [{ name, bytes }]);
   before = { on: await on(page), off: await off(page) };
   await page.getByRole("button", { name: "Add brush" }).click();
@@ -111,7 +112,9 @@ test("painting goes under the pointer in a turned, zoomed photo", async ({
     })
     .toBe(true);
   await page.getByRole("button", { name: "Full size" }).click();
-  await expect(page.getByRole("status", { name: "Zoom level" })).toHaveText("100%");
+  await expect(page.getByRole("status", { name: "Zoom level" })).toHaveText(
+    "100%",
+  );
   const stage = (await page
     .getByRole("group", { name: /^Photo/ })
     .boundingBox())!;
@@ -142,7 +145,11 @@ test("painting goes under the pointer in a turned, zoomed photo", async ({
   await expect
     .poll(async () => {
       const [start, end, above] = await rednessAt([
-        ...[[x, y], [x + 40, y], [x + 20, y - 90]] as const,
+        ...([
+          [x, y],
+          [x + 40, y],
+          [x + 20, y - 90],
+        ] as const),
       ]);
       return [start! > 40, end! > 40, above! > 40];
     })

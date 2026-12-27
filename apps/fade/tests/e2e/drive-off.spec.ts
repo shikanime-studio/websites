@@ -6,7 +6,6 @@ test("google Drive is not offered, also to who had it", async ({
   context,
   page,
 }) => {
-  test.setTimeout(120_000);
   const asked: string[] = [];
   context.on("request", (request) => {
     const { hostname } = new URL(request.url());
@@ -17,7 +16,9 @@ test("google Drive is not offered, also to who had it", async ({
   });
   await openFolder(page, [fixture("_DSC0385.JPG")]);
   await enter(page, "Export");
-  await expect(page.getByRole("button", { name: "Export photo" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Export photo" }),
+  ).toBeVisible();
   await expect(page.getByRole("button", { name: "Save to drive" })).toHaveCount(
     0,
   );

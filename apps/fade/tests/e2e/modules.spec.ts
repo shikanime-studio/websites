@@ -54,7 +54,6 @@ async function settled(page: Page) {
 let original: Color[];
 
 test.beforeEach(async ({ page }) => {
-  test.setTimeout(90000);
   await openFolder(page, [{ name, bytes }]);
   original = await colors(page);
   expect(strongest(original)).toBeGreaterThan(20);
@@ -123,7 +122,9 @@ test("a tone curve is bent by dragging its points", async ({ page }) => {
     page,
     (now) =>
       now.some(([r], i) => r < original[i]![0] - 10) &&
-      now.every(([, g, b], i) => g === original[i]![1] && b === original[i]![2]),
+      now.every(
+        ([, g, b], i) => g === original[i]![1] && b === original[i]![2],
+      ),
   );
 });
 
@@ -240,7 +241,9 @@ test("grain roughens the photo, as strong as its slider says", async ({
   await press(page, "Grain size", "End");
   await press(page, "Grain", "End");
   const apart = (now: readonly Color[]) =>
-    now.flat().reduce((sum, v, i) => sum + Math.abs(v - original.flat()[i]!), 0);
+    now
+      .flat()
+      .reduce((sum, v, i) => sum + Math.abs(v - original.flat()[i]!), 0);
   await shows(page, (now) => apart(now) > 200);
   const strong = apart(await settled(page));
   await press(page, "Grain", "ArrowLeft", 70);
@@ -270,10 +273,7 @@ test("a linear mask edits one half, and inverted the other", async ({
   await page.getByRole("button", { name: "Add linear" }).click();
   await press(page, "Softness", "Home");
   await press(page, "Exposure", "ArrowRight", 20);
-  const [top, bottom] = [
-    original.filter(isTop),
-    original.filter(isBottom),
-  ];
+  const [top, bottom] = [original.filter(isTop), original.filter(isBottom)];
   await shows(
     page,
     (now) =>

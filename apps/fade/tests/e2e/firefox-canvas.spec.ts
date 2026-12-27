@@ -38,7 +38,6 @@ const name = "_DSC0385.JPG";
 test("edits are drawn where a canvas forgets its configuration", async ({
   page,
 }) => {
-  test.setTimeout(120_000);
   let workers = 0;
   await page.route(/images\.worker/, async (route) => {
     const response = await route.fetch();
@@ -62,7 +61,6 @@ test("edits are drawn where a canvas forgets its configuration", async ({
 test("a drawing that fails says why, and the next edit is drawn", async ({
   page,
 }) => {
-  test.setTimeout(120_000);
   await page.route(/images\.worker/, async (route) => {
     const response = await route.fetch();
     await route.fulfill({ response, body: failing + (await response.text()) });
@@ -74,7 +72,7 @@ test("a drawing that fails says why, and the next edit is drawn", async ({
   await press(page, "Exposure", "End");
   await expect(
     page.getByText("the photo could not be drawn (The GPU is having a break)"),
-  ).toBeVisible({ timeout: 20_000 });
+  ).toBeVisible();
   await breakGpu(page, false);
   await press(page, "Exposure", "ArrowLeft");
   await expect(photo(page, name)).toBeVisible();

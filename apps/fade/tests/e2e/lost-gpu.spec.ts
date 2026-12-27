@@ -30,7 +30,6 @@ const lose = (page: Page) =>
   });
 
 test("the next edit is drawn after the GPU is lost", async ({ page }) => {
-  test.setTimeout(120_000);
   await page.route(/images\.worker/, async (route) => {
     const response = await route.fetch();
     await route.fulfill({ response, body: fragile + (await response.text()) });
@@ -44,7 +43,7 @@ test("the next edit is drawn after the GPU is lost", async ({ page }) => {
   await lose(page);
   await press(page, "Exposure", "Home");
   await expect
-    .poll(async () => Math.max(...(await color())), { timeout: 20_000 })
+    .poll(async () => Math.max(...(await color())))
     .toBeLessThan(Math.max(...before));
   await expect(page.getByText("Edits are not shown")).toHaveCount(0);
 });

@@ -83,9 +83,7 @@ test("a folder is synced with Google Drive, and opens from there", async ({
   await leaveSettings(page);
   await enter(page, "Library");
   await page.getByRole("switch", { name: "Sync this project" }).click();
-  await expect(page.getByText("Everything is synced")).toBeVisible({
-    timeout: 20_000,
-  });
+  await expect(page.getByText("Everything is synced")).toBeVisible();
   expect(server.names()).toEqual(["Fade", camera.name, "shoot"]);
   await enter(page, "Color");
   await press(page, "Exposure", "ArrowRight", 5);
@@ -114,11 +112,10 @@ test("a folder is synced with Google Drive, and opens from there", async ({
   await dialog.getByRole("button", { name: "shoot" }).click();
   await dialog.getByRole("button", { name: "Choose this folder" }).click();
   await createProject(other);
-  await expect(photo(other, camera.name)).toBeVisible({ timeout: 20_000 });
+  await expect(photo(other, camera.name)).toBeVisible();
   await expect(slider(other, "Exposure")).toHaveAttribute(
     "aria-valuenow",
     value!,
-    { timeout: 20_000 },
   );
   await Promise.all([mine.close(), theirs.close()]);
 });

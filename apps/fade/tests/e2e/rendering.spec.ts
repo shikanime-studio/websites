@@ -1,5 +1,12 @@
 import type { Page } from "@playwright/test";
-import type { Graph, LensPlugin, Overlay, Spot, Stroke, View } from "@shikanime-studio/images";
+import type {
+  Graph,
+  LensPlugin,
+  Overlay,
+  Spot,
+  Stroke,
+  View,
+} from "@shikanime-studio/images";
 import type { RafFixture } from "../../../../packages/images/src/codec/raf/raf-fixture";
 import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
@@ -17,16 +24,12 @@ import {
   correctionOf,
   unbend,
 } from "../../../../packages/images/src/engine/passes/lens";
-import {
-  frameCrop,
-} from "../../../../packages/images/src/engine/plugins/crop";
+import { frameCrop } from "../../../../packages/images/src/engine/plugins/crop";
 import { lens } from "../../../../packages/images/src/engine/plugins/lens";
 
 const base64 = (bytes: Uint8Array) => Buffer.from(bytes).toString("base64");
 
-const jpeg = readFileSync(
-  new URL("./fixtures/_DSC0455.JPG", import.meta.url),
-);
+const jpeg = readFileSync(new URL("./fixtures/_DSC0455.JPG", import.meta.url));
 
 /**
  * A sensor that saw one orange, as an unlisted camera would record it. `light`
@@ -130,7 +133,6 @@ function bitmapFile(
  * Skipped where the browser has none.
  */
 test("photos of every format go through the same modules", async ({ page }) => {
-  test.setTimeout(90000);
   await page.goto("/");
   await page.waitForLoadState("networkidle");
 
@@ -176,7 +178,11 @@ test("photos of every format go through the same modules", async ({ page }) => {
   const orange = pixel(flat, 50, 30);
   expect(orange[0]).toBeGreaterThan(orange[1]! + 20);
   expect(orange[1]).toBeGreaterThan(orange[2]! + 20);
-  for (const [x, y] of [[0, 0], [107, 71], [33, 58]] as const) {
+  for (const [x, y] of [
+    [0, 0],
+    [107, 71],
+    [33, 58],
+  ] as const) {
     pixel(flat, x, y).forEach((value, channel) => {
       expect(Math.abs(value - orange[channel]!)).toBeLessThan(3);
     });
@@ -187,7 +193,6 @@ test("photos of every format go through the same modules", async ({ page }) => {
 test("a crop shows the same pixels, with masks where they were", async ({
   page,
 }) => {
-  test.setTimeout(90000);
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   const size = { width: 80, height: 60 };
@@ -237,7 +242,6 @@ test("a crop shows the same pixels, with masks where they were", async ({
 test("detail and presence change what varies, and nothing that does not", async ({
   page,
 }) => {
-  test.setTimeout(90000);
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   const looks: Array<Overlay["modules"]> = [
@@ -275,9 +279,7 @@ test("detail and presence change what varies, and nothing that does not", async 
     let sum = 0;
     for (let y = 10; y < 50; y++) {
       for (let x = 5; x < 14; x++) {
-        sum += Math.abs(
-          pixel(frame, x, y)[1]! - pixel(frame, x + 1, y)[1]!,
-        );
+        sum += Math.abs(pixel(frame, x, y)[1]! - pixel(frame, x + 1, y)[1]!);
       }
     }
     return sum;
@@ -294,7 +296,6 @@ test("detail and presence change what varies, and nothing that does not", async 
 test("grain is finer than the photo is large, and spares black and white", async ({
   page,
 }) => {
-  test.setTimeout(90000);
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   const [width, height] = [900, 600];
@@ -303,8 +304,10 @@ test("grain is finer than the photo is large, and spares black and white", async
   ];
   const stacks = [[], grainy(0), grainy(1)];
   // Black, a mid gray, and white, side by side.
-  const file = bitmapFile(width, height, (x) =>
-    [0, 128, 255][Math.floor(x / width)]!,
+  const file = bitmapFile(
+    width,
+    height,
+    (x) => [0, 128, 255][Math.floor(x / width)]!,
   );
   const view = { scale: 1, left: 0, top: 0, width, height };
   const drawn = await draw(page, file, "image/bmp", stacks, view);
@@ -312,7 +315,7 @@ test("grain is finer than the photo is large, and spares black and white", async
   const [plain, ...rest] = drawn!.frames as [Frame, ...Frame[]];
   for (const frame of rest) {
     const grays = Array.from({ length: 20000 }, (_, i) =>
-      pixel(frame, 320 + (i % 250), 20 + (i * 7) % 500),
+      pixel(frame, 320 + (i % 250), 20 + ((i * 7) % 500)),
     );
     const values = grays.map(([value]) => value!);
     const average = values.reduce((sum, value) => sum + value) / values.length;
@@ -343,7 +346,6 @@ function worstOf(part: Frame, whole: Frame, left: number, top: number) {
 test("a part of a photo is the same as it is in the whole", async ({
   page,
 }) => {
-  test.setTimeout(90000);
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   const mask: Overlay["mask"] = {
@@ -378,12 +380,7 @@ test("a part of a photo is the same as it is in the whole", async ({
     const part = await draw(page, file, "image/bmp", stacks, view);
     part!.frames.forEach((frame: Frame, index: number) => {
       expect([frame.width, frame.height]).toEqual([view.width, view.height]);
-      const worst = worstOf(
-        frame,
-        whole!.frames[index]!,
-        view.left,
-        view.top,
-      );
+      const worst = worstOf(frame, whole!.frames[index]!, view.left, view.top);
       expect(worst, JSON.stringify(looks[index])).toBeLessThanOrEqual(1);
     });
   }
@@ -405,7 +402,6 @@ test("a part of a photo is the same as it is in the whole", async ({
 test("a lens is corrected: lines straight, colors together, corners lit", async ({
   page,
 }) => {
-  test.setTimeout(90000);
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   const [width, height] = [600, 400];
@@ -416,8 +412,7 @@ test("a lens is corrected: lines straight, colors together, corners lit", async 
   });
   const correction = correctionOf(model, { width, height })!;
   const linear = (value: number) => ((value / 255 + 0.055) / 1.055) ** 2.4;
-  const encoded = (value: number) =>
-    (1.055 * value ** (1 / 2.4) - 0.055) * 255;
+  const encoded = (value: number) => (1.055 * value ** (1 / 2.4) - 0.055) * 255;
   const scene = (across: number) => 130 + 60 * Math.sin(across * 25);
 
   // What this lens makes of gray upright bands.
@@ -466,7 +461,6 @@ test("a lens is corrected: lines straight, colors together, corners lit", async 
 test("a RAF is corrected by what the camera says of its lens", async ({
   page,
 }) => {
-  test.setTimeout(90000);
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   const drawn = await draw(page, shadedRaf(), "image/x-fujifilm-raf", [
@@ -487,7 +481,6 @@ test("a RAF is corrected by what the camera says of its lens", async ({
 test("a brush covers what its strokes say, also when they grow", async ({
   page,
 }) => {
-  test.setTimeout(90000);
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   const [width, height] = [80, 60];
@@ -513,13 +506,18 @@ test("a brush covers what its strokes say, also when they grow", async ({
     ...{ kind: "brush" as const, strokes },
     inverted: false,
   }));
-  const drawn = await draw(page, bitmapFile(width, height, () => 90), "image/bmp", [
-    [],
-    [overlay(light)],
-    ...masks.map((mask) => [overlay(light, mask)]),
-    // Two at once, on layers of their own.
-    [overlay({}, masks[1]), overlay(light, masks[5])],
-  ]);
+  const drawn = await draw(
+    page,
+    bitmapFile(width, height, () => 90),
+    "image/bmp",
+    [
+      [],
+      [overlay(light)],
+      ...masks.map((mask) => [overlay(light, mask)]),
+      // Two at once, on layers of their own.
+      [overlay({}, masks[1]), overlay(light, masks[5])],
+    ],
+  );
   test.skip(drawn === null, "This browser has no WebGPU device");
   const [plain, lit, ...frames] = drawn!.frames as [Frame, Frame, ...Frame[]];
   const [from, to] = [pixel(plain, 0, 0)[0]!, pixel(lit, 0, 0)[0]!];
@@ -551,7 +549,6 @@ test("a brush covers what its strokes say, also when they grow", async ({
 test("a spot is covered, with colors that meet those around it", async ({
   page,
 }) => {
-  test.setTimeout(90000);
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   const [width, height] = [120, 90];
@@ -579,8 +576,13 @@ test("a spot is covered, with colors that meet those around it", async ({
     heal([spot], turned),
   ]);
   test.skip(drawn === null, "This browser has no WebGPU device");
-  const [plain, healed, copied, plainTurned, healedTurned] =
-    drawn!.frames as [Frame, Frame, Frame, Frame, Frame];
+  const [plain, healed, copied, plainTurned, healedTurned] = drawn!.frames as [
+    Frame,
+    Frame,
+    Frame,
+    Frame,
+    Frame,
+  ];
   let worst = 0;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -604,7 +606,6 @@ test("a spot is covered, with colors that meet those around it", async ({
 test("a wire is covered along all of it, also through a lens", async ({
   page,
 }) => {
-  test.setTimeout(90000);
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   const [width, height] = [120, 90];
@@ -625,10 +626,13 @@ test("a wire is covered along all of it, also through a lens", async ({
   };
   const bent = { lens: { distortion: 1 }, crop: { turns: 1 } };
   const full = { scale: 1, left: 0, top: 0, width, height };
-  const drawn = await draw(page, file, "image/bmp", [
-    [],
-    [{ ...overlay({}), spots: [spot] }],
-  ], full);
+  const drawn = await draw(
+    page,
+    file,
+    "image/bmp",
+    [[], [{ ...overlay({}), spots: [spot] }]],
+    full,
+  );
   test.skip(drawn === null, "This browser has no WebGPU device");
   const [plain, healed] = drawn!.frames as [Frame, Frame];
   let worst = 0;
@@ -661,14 +665,19 @@ test("a wire is covered along all of it, also through a lens", async ({
   expect(darkest(clean)).toBeGreaterThan(75);
 });
 
-test("branches start from the same picture, and are blended", async ({ page }) => {
+test("branches start from the same picture, and are blended", async ({
+  page,
+}) => {
   await page.goto("/");
   const photo = bitmapFile(60, 40);
   const lit = overlay({ light: { exposure: 0.6 } });
-  const dim = overlay({ light: { exposure: -0.6 } }, {
-    ...{ kind: "linear", angle: 0, position: 0.5 },
-    ...{ softness: 0.5, inverted: false },
-  });
+  const dim = overlay(
+    { light: { exposure: -0.6 } },
+    {
+      ...{ kind: "linear", angle: 0, position: 0.5 },
+      ...{ softness: 0.5, inverted: false },
+    },
+  );
   const sharp = overlay({ sharpen: { amount: 1 } });
   const split = (
     blend: "add" | "mix" | "lighten" | "darken",
@@ -695,7 +704,10 @@ test("branches start from the same picture, and are blended", async ({ page }) =
 
   /** The most that any value is off by. */
   const differ = (a: Frame, expected: (i: number) => number) =>
-    a.data.reduce((most, value, i) => Math.max(most, Math.abs(value - expected(i))), 0);
+    a.data.reduce(
+      (most, value, i) => Math.max(most, Math.abs(value - expected(i))),
+      0,
+    );
   expect(differ(onlyLit!, (i) => plain!.data[i]!)).toBeGreaterThan(10);
   expect(differ(passes!, (i) => onlyDim!.data[i]!)).toBeGreaterThan(10);
 
@@ -721,9 +733,16 @@ test("branches start from the same picture, and are blended", async ({ page }) =
     draw(page, photo, "image/bmp", [graph], view),
   ]);
   const [all, cut] = [whole!.frames[0]!, part!.frames[0]!];
-  for (const [x, y] of [[0, 0], [19, 0], [7, 6], [19, 11]] as const) {
+  for (const [x, y] of [
+    [0, 0],
+    [19, 0],
+    [7, 6],
+    [19, 11],
+  ] as const) {
     pixel(cut, x, y).forEach((value, i) =>
-      expect(Math.abs(value - pixel(all, x + 10, y + 5)[i]!)).toBeLessThanOrEqual(1),
+      expect(
+        Math.abs(value - pixel(all, x + 10, y + 5)[i]!),
+      ).toBeLessThanOrEqual(1),
     );
   }
 });

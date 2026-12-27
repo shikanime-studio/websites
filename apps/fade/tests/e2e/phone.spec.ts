@@ -13,10 +13,6 @@ test.use({
   isMobile: true,
 });
 
-test.beforeEach(() => {
-  test.setTimeout(120000);
-});
-
 /** A finger that goes down, moves in steps, and lifts, as the browser sees it. */
 async function swipe(
   page: Page,

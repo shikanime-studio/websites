@@ -25,10 +25,6 @@ const [first, second, third] = [
   ReturnType<typeof fixture>,
 ];
 
-test.beforeEach(() => {
-  test.setTimeout(150_000);
-});
-
 const card = (page: Page, name: string) =>
   page.getByRole("article", { name, exact: true });
 const listed = (page: Page) => page.getByRole("button", { name: /^Select / });
@@ -44,7 +40,7 @@ async function toProjects(page: Page) {
 
 async function openCard(page: Page, name: string, on = first.name) {
   await page.getByRole("button", { name: `Open ${name}`, exact: true }).click();
-  await expect(photo(page, on)).toBeVisible({ timeout: 20_000 });
+  await expect(photo(page, on)).toBeVisible();
 }
 
 /** One more project of a folder, from the page of projects. */
@@ -52,7 +48,7 @@ async function make(page: Page, name: string) {
   await page.getByRole("button", { name: "New project" }).click();
   await page.getByRole("button", { name: "Choose a folder" }).click();
   await createProject(page, name);
-  await expect(photo(page, first.name)).toBeVisible({ timeout: 20_000 });
+  await expect(photo(page, first.name)).toBeVisible();
 }
 
 /** Saved once it has come to rest. */
@@ -96,9 +92,7 @@ test("a project gathers folders, and tells photos of one name apart", async ({
   await page.getByRole("button", { name: "Choose a folder" }).click();
   await expect(listed(page)).toHaveCount(3);
   await enter(page, "Color");
-  await expect(photo(page, "_DSC0385 (2).JPG")).toBeVisible({
-    timeout: 20_000,
-  });
+  await expect(photo(page, "_DSC0385 (2).JPG")).toBeVisible();
   await enter(page, "Library");
   await expect(sources(page)).toHaveText([
     /^shoot\s*2$/,
@@ -128,7 +122,37 @@ test("a project opens where it was left, also after a new visit", async ({
   await expect(card(later, "shoot").locator("img")).toHaveCount(2);
   await openCard(later, "shoot", second.name);
   await later.reload();
-  await expect(photo(later, second.name)).toBeVisible({ timeout: 20_000 });
+  await expect(photo(later, second.name)).toBeVisible();
+});
+
+test("a project that is left at once still knows its photo", async ({
+  page,
+}) => {
+  await openFolder(page, [first, second, third]);
+  await toProjects(page);
+  await make(page, "Portfolio");
+  // The photos of the last project stay on screen until these are there.
+  await select(page, second.name);
+  await expect(photo(page, second.name)).toBeVisible();
+
+  // In the page, to be sooner than the second after which changes are saved on
+  // their own. On a computer that takes longer, this tries nothing special.
+  await page.evaluate(async (name) => {
+    const find = async (selector: string) => {
+      while (true) {
+        const found = document.querySelector<HTMLElement>(selector);
+        if (found) return found;
+        await new Promise((resolve) => setTimeout(resolve, 5));
+      }
+    };
+    const projects = await find("[href='/projects'][aria-label*='is open']");
+    (await find(`[aria-label='Select ${name}']`)).click();
+    projects.click();
+    (await find("[aria-label='Open shoot']")).click();
+  }, third.name);
+  await expect(photo(page, first.name)).toBeVisible();
+  await toProjects(page);
+  await openCard(page, "Portfolio", third.name);
 });
 
 test("photos leave a project with their edits, and stay in the folder", async ({
@@ -144,7 +168,7 @@ test("photos leave a project with their edits, and stay in the folder", async ({
   await question.getByRole("button", { name: "Remove" }).click();
   await expect(listed(page)).toHaveCount(1);
   await enter(page, "Color");
-  await expect(photo(page, second.name)).toBeVisible({ timeout: 20_000 });
+  await expect(photo(page, second.name)).toBeVisible();
 
   // It is still where it was.
   await enter(page, "Library");
@@ -187,7 +211,7 @@ test("a project is renamed, and deleted only after a question", async ({
   await expect(card(page, "Autumn")).toBeVisible();
 
   await page.getByRole("link", { name: "Back to photos" }).click();
-  await expect(photo(page, first.name)).toBeVisible({ timeout: 20_000 });
+  await expect(photo(page, first.name)).toBeVisible();
   await toProjects(page);
   await page.getByRole("button", { name: "More for Autumn" }).click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
@@ -209,9 +233,7 @@ test("a folder that moved is found again, and the edits with it", async ({
     await root.removeEntry("shoot", { recursive: true });
   });
   await page.reload();
-  await expect(page.getByText("can't be read now")).toBeVisible({
-    timeout: 20_000,
-  });
+  await expect(page.getByText("can't be read now")).toBeVisible();
   await expect(page.getByText("Not connected")).toBeVisible();
 
   const find = page.getByRole("button", { name: "Find the folder of shoot" });
@@ -221,7 +243,7 @@ test("a folder that moved is found again, and the edits with it", async ({
   await expect(page.getByText("are not in that folder").first()).toBeVisible();
   await answerFolder(page, "moved", [first, second]);
   await find.click();
-  await expect(photo(page, first.name)).toBeVisible({ timeout: 20_000 });
+  await expect(photo(page, first.name)).toBeVisible();
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",
     value!,
@@ -253,7 +275,7 @@ test("a folder from before projects opens, and becomes one with its edits", asyn
     request.result.close();
   });
   await page.goto("/");
-  await expect(photo(page, first.name)).toBeVisible({ timeout: 20_000 });
+  await expect(photo(page, first.name)).toBeVisible();
   const value = await brighten(page, 7);
 
   await enter(page, "Library");

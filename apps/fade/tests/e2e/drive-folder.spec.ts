@@ -14,7 +14,6 @@ const editsOf = (name: string) => `${at(name)}.fade.json`;
 test.use({ viewport: { width: 390, height: 844 } });
 
 test.beforeEach(async ({ page }) => {
-  test.setTimeout(120_000);
   await page.addInitScript(() => {
     Reflect.deleteProperty(window, "showDirectoryPicker");
     localStorage.setItem("fade-drive-kind", `"studio"`);
@@ -35,8 +34,10 @@ async function openShoot(page: Page) {
   await expect(async () => {
     await page.goto("/projects?new=true");
     await page.getByRole("button", { name: "Choose from drive" }).click();
-    await dialog.getByRole("button", { name: "Fade" }).click({ timeout: 5000 });
-  }).toPass({ timeout: 60_000 });
+    await dialog
+      .getByRole("button", { name: "Fade" })
+      .click({ timeout: 20_000 });
+  }).toPass({ timeout: 120_000 });
   const open = dialog.getByRole("button", { name: "Choose this folder" });
   await expect(open).toBeDisabled();
   await dialog.getByRole("button", { name: "shoot" }).click();
@@ -44,7 +45,7 @@ async function openShoot(page: Page) {
   await open.click();
   await expect(dialog).toBeHidden();
   await createProject(page);
-  await expect(photo(page, first)).toBeVisible({ timeout: 20_000 });
+  await expect(photo(page, first)).toBeVisible();
 }
 
 test("a folder of the drive opens, is edited, and is downloaded once", async ({
@@ -58,14 +59,12 @@ test("a folder of the drive opens, is edited, and is downloaded once", async ({
   await page.getByRole("button", { name: "Color", exact: true }).click();
   await page.getByRole("tab", { name: "Light" }).click();
   await slider(page, "Exposure").press("ArrowRight");
-  await expect
-    .poll(() => drive.files.has(editsOf(first)), { timeout: 20_000 })
-    .toBe(true);
+  await expect.poll(() => drive.files.has(editsOf(first))).toBe(true);
   const value = await slider(page, "Exposure").getAttribute("aria-valuenow");
   expect(value).not.toBe("0");
 
   await page.reload();
-  await expect(photo(page, first)).toBeVisible({ timeout: 20_000 });
+  await expect(photo(page, first)).toBeVisible();
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",
     value!,
@@ -94,12 +93,10 @@ test("a drive that does not answer can be asked again", async ({
 
   drive.isOpen = false;
   await page.reload();
-  await expect(page.getByText("The drive does not answer")).toBeVisible({
-    timeout: 20_000,
-  });
+  await expect(page.getByText("The drive does not answer")).toBeVisible();
   drive.isOpen = true;
   await page.getByRole("button", { name: "Try shoot again" }).click();
-  await expect(photo(page, first)).toBeVisible({ timeout: 20_000 });
+  await expect(photo(page, first)).toBeVisible();
 });
 
 test("an export goes beside the photos, and replaces none", async ({
@@ -121,14 +118,11 @@ test("an export goes beside the photos, and replaces none", async ({
     await save.click();
     await expect(result).toHaveText(
       `Saved in the drive as ${name}, under Exports`,
-      { timeout: 20_000 },
     );
     expect(isJpeg(name)).toBe(true);
   }
 
   drive.isOpen = false;
   await save.click();
-  await expect(result).toContainText("signed out of Transfert", {
-    timeout: 20_000,
-  });
+  await expect(result).toContainText("signed out of Transfert");
 });

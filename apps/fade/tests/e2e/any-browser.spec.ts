@@ -1,5 +1,5 @@
 import type { BrowserContext, Page } from "@playwright/test";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test as base, expect } from "@playwright/test";
@@ -12,11 +12,14 @@ import { createProject, slider } from "./folder";
 
 const test = base.extend<{ context: BrowserContext }>({
   // WebKit keeps no files for a page that is in private, as pages are here.
-  context: async ({ playwright, browserName, baseURL, launchOptions }, run) => {
+  context: async (
+    { playwright, browserName, baseURL, launchOptions, contextOptions },
+    run,
+  ) => {
     const folder = await mkdtemp(path.join(tmpdir(), "fade-"));
     const context = await playwright[browserName].launchPersistentContext(
       folder,
-      { ...launchOptions, baseURL: baseURL! },
+      { ...launchOptions, ...contextOptions, baseURL: baseURL! },
     );
     await context.addInitScript(() => {
       Reflect.deleteProperty(window, "showDirectoryPicker");
@@ -41,7 +44,21 @@ const test = base.extend<{ context: BrowserContext }>({
     await context.close();
     await rm(folder, { recursive: true, force: true });
   },
-  page: async ({ context }, run) => run(await context.newPage()),
+  page: async ({ context }, run, info) => {
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(String(error)));
+    page.on("console", (message) => {
+      if (["error", "warning"].includes(message.type())) {
+        errors.push(message.text());
+      }
+    });
+    await run(page);
+    if (info.status === info.expectedStatus) return;
+    // Playwright says this by itself only of the pages that it opened.
+    const shown = await page.locator("body").ariaSnapshot();
+    await writeFile(info.outputPath("page.md"), [...errors, shown].join("\n"));
+  },
 });
 
 const [first, second] = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
@@ -50,7 +67,7 @@ const pathOf = (name: string) =>
 
 const choose = async (page: Page, button: string, names: readonly string[]) => {
   const [chooser] = await Promise.all([
-    page.waitForEvent("filechooser", { timeout: 10_000 }),
+    page.waitForEvent("filechooser", { timeout: 30_000 }),
     page.getByRole("button", { name: button }).click(),
   ]);
   await chooser.setFiles(names.map(pathOf));
@@ -65,19 +82,18 @@ const isDrawn = (page: Page, name: string) =>
         picture(page, name).evaluate(
           (element) => (element as HTMLImageElement).naturalWidth,
         ),
-      { timeout: 20_000 },
+      { timeout: 60_000 },
     )
     .toBeGreaterThan(100);
 
 test.beforeEach(async ({ page }) => {
-  test.setTimeout(120_000);
   // A new dev server may reload the page in the middle of the first load.
   await expect(async () => {
     await page.goto("/projects?new=true");
     await choose(page, "Choose photos", [first, second]);
     await createProject(page, "Figures");
-    await expect(picture(page, first)).toBeVisible({ timeout: 20_000 });
-  }).toPass({ timeout: 80_000 });
+    await expect(picture(page, first)).toBeVisible();
+  }).toPass({ timeout: 150_000 });
 });
 
 test("photos are chosen, looked at, and there after a refresh", async ({
@@ -122,5 +138,5 @@ test("the workspaces open, and the library knows the camera", async ({
   });
   await expect(version).toBeVisible();
   await page.reload();
-  await expect(version).toBeVisible({ timeout: 20_000 });
+  await expect(version).toBeVisible();
 });

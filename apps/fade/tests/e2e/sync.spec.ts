@@ -34,9 +34,7 @@ async function connectAndSync(page: Page) {
   await leaveSettings(page);
   await enter(page, "Library");
   await page.getByRole("switch", { name: "Sync this project" }).click();
-  await expect(page.getByText("Everything is synced")).toBeVisible({
-    timeout: 20_000,
-  });
+  await expect(page.getByText("Everything is synced")).toBeVisible();
   await enter(page, "Color");
 }
 
@@ -74,7 +72,6 @@ test("edits made on two computers reach both, and none is lost", async ({
   await expect(slider(theirs, "Exposure")).toHaveAttribute(
     "aria-valuenow",
     value!,
-    { timeout: 20_000 },
   );
   await press(theirs, "Contrast", "ArrowRight", 5);
   await expect(versions(theirs)).toHaveCount(3);

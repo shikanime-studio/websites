@@ -22,10 +22,6 @@ const text = (name: string, content: string) => ({
   bytes: new TextEncoder().encode(content),
 });
 
-test.beforeEach(() => {
-  test.setTimeout(90_000);
-});
-
 test("a photo says what it is and how it was taken", async ({ page }) => {
   await openFolder(page, [camera, colorChart]);
   await enter(page, "Library");
