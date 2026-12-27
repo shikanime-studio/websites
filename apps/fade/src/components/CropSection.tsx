@@ -7,13 +7,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { crop as plugin } from "@shikanime-studio/images";
 import * as stylex from "@stylexjs/stylex";
-import {
-  Crop,
-  FlipHorizontal2,
-  FlipVertical2,
-  RotateCcw,
-  RotateCw,
-} from "lucide-react";
+import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from "lucide-react";
 import { Aspects, isCropped, pullHandle, uncropped } from "../lib/crop";
 import {
   aspectAtom,
@@ -24,6 +18,7 @@ import {
 } from "../lib/crop-atoms";
 import { activeEditsAtom, editActionAtom, isCroppingAtom } from "../lib/edits-atoms";
 import { CollapsibleSection } from "./CollapsibleSection";
+import { toolIcon } from "./icons";
 import { Slider } from "./Slider";
 
 const styles = stylex.create({
@@ -64,7 +59,7 @@ export function CropSection() {
     <CollapsibleSection
       title="Crop"
       id="sidebarSectionCollapsedCrop"
-      icon={Crop}
+      icon={toolIcon("crop")}
     >
       <div className="flex flex-col gap-4">
         <div className="flex gap-1">

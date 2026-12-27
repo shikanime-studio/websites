@@ -48,6 +48,7 @@ export const createNoiseKernel =
 export const noise = defineKernelPlugin({
   id: "noise",
   label: "Noise reduction",
+  icon: "waves",
   hint: "Judge this at 100%. A photo that is scaled down hides fine detail.",
   params: {
     brightness: {

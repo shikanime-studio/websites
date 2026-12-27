@@ -3,12 +3,13 @@ import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
-import { Bookmark, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { lookOf } from "../lib/edits";
 import { editActionAtom, selectedLayerAtom } from "../lib/edits-atoms";
 import { builtinPresets, presetsAtom } from "../lib/presets";
 import { CollapsibleSection } from "./CollapsibleSection";
+import { toolIcon } from "./icons";
 import { rowStyles } from "./row-styles";
 
 /** Looks to put on the selected overlay, in place of its settings. */
@@ -37,7 +38,7 @@ export function PresetsSection() {
     <CollapsibleSection
       title="Presets"
       id="sidebarSectionCollapsedPresets"
-      icon={Bookmark}
+      icon={toolIcon("presets")}
     >
       <ul
         aria-label="Presets"

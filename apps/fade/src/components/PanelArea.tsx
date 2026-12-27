@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Dock, Panel } from "../lib/panels";
 import type { Workspace } from "../lib/workspaces";
@@ -11,6 +12,7 @@ import { fillOf, PanelLabels } from "../lib/panels";
 import { hasSteps, WorkspaceLabels } from "../lib/workspaces";
 import { Filmstrip } from "./Filmstrip";
 import { Histogram } from "./Histogram";
+import { PanelIcons, WorkspaceIcons } from "./icons";
 import { AreaAttribute, PanelFrame } from "./PanelFrame";
 import { PhotoGrid } from "./PhotoGrid";
 import { StepGraph } from "./StepGraph";
@@ -59,6 +61,9 @@ export function PanelArea({
 
 const titleOf = (panel: Panel, workspace: Workspace): string =>
   panel === "tools" ? WorkspaceLabels[workspace] : PanelLabels[panel];
+
+const iconOf = (panel: Panel, workspace: Workspace): LucideIcon =>
+  panel === "tools" ? WorkspaceIcons[workspace] : PanelIcons[panel];
 
 /** The panels of a dock that have something to show here. */
 function usePanelsIn(dock: Dock, workspace: Workspace) {
@@ -130,7 +135,8 @@ function Stack({ dock, workspace }: DockProps) {
       {panels.map((panel, index) => (
         <Fragment key={panel}>
           {panel === fill ? (
-            <PanelFrame panel={panel} title={titleOf(panel, workspace)}>
+            <PanelFrame panel={panel} title={titleOf(panel, workspace)}
+              icon={iconOf(panel, workspace)}>
               <Contents dock={dock} panel={panel} workspace={workspace} />
             </PanelFrame>
           ) : (
@@ -193,7 +199,12 @@ function SizedPanel({
     <>
       {!isBeforeFill && edge}
       {!isHidden && (
-        <PanelFrame height={size} panel={panel} title={title}>
+        <PanelFrame
+          height={size}
+          icon={iconOf(panel, workspace)}
+          panel={panel}
+          title={title}
+        >
           <Contents dock={dock} panel={panel} workspace={workspace} />
         </PanelFrame>
       )}

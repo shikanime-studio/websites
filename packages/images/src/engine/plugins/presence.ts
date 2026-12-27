@@ -207,6 +207,7 @@ const cellOf = (photo: Size) =>
 export const presence = definePassPlugin({
   id: "presence",
   label: "Presence",
+  icon: "gem",
   params: {
     clarity: { label: "Clarity", default: 0, min: -1, max: 1, step: 0.01 },
     dehaze: { label: "Dehaze", default: 0, min: -1, max: 1, step: 0.01 },

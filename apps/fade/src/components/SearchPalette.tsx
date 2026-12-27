@@ -59,8 +59,14 @@ function OpenPalette({ onClose }: { onClose: () => void }) {
         </>
       }
       renderItem={({ label, auxiliaryData }) => (
-        <span className="flex w-full items-baseline justify-between gap-4">
-          <span className="truncate">
+        <span className="flex w-full items-center gap-3">
+          {auxiliaryData?.icon && (
+            <auxiliaryData.icon
+              aria-hidden
+              className="text-secondary h-4 w-4 shrink-0"
+            />
+          )}
+          <span className="flex-1 truncate">
             {auxiliaryData?.amount === undefined
               ? label
               : `${label} to ${auxiliaryData.amount.toFixed(2)}`}

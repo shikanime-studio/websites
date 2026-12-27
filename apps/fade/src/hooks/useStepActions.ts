@@ -4,12 +4,10 @@ import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import {
   ArrowLeft,
   ArrowRight,
-  Blend,
-  Brush,
-  Circle,
   Split as SplitIcon,
   Trash2,
 } from "lucide-react";
+import { LayerIcons } from "../components/icons";
 import {
   activeEditsAtom,
   editActionAtom,
@@ -25,10 +23,10 @@ interface StepAction {
   readonly run: () => void;
 }
 
-const NewLayers: ReadonlyArray<readonly [NewLayerKind, string, LucideIcon]> = [
-  ["linear", "Add linear", Blend],
-  ["radial", "Add radial", Circle],
-  ["brush", "Add brush", Brush],
+const NewLayers: ReadonlyArray<readonly [NewLayerKind, string]> = [
+  ["linear", "Add linear"],
+  ["radial", "Add radial"],
+  ["brush", "Add brush"],
 ];
 
 /** What can be done where the graph is chosen. */
@@ -40,8 +38,8 @@ export function useStepActions(): readonly StepAction[] {
   const showTool = useAtomSet(shownToolAtom);
 
   return [
-    ...NewLayers.map(([kind, label, icon]) => ({
-      ...{ label, icon, isDisabled: isLoading },
+    ...NewLayers.map(([kind, label]) => ({
+      ...{ label, icon: LayerIcons[kind], isDisabled: isLoading },
       run: () => {
         dispatch({ _tag: "addLayer", kind, after: node.id });
         // Where it goes comes before what it does.

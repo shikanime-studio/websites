@@ -20,6 +20,7 @@ const sourceAt: ImageReader = (x, y) => {
 export interface KernelPlugin<P extends Params> {
   readonly id: string;
   readonly label: string;
+  readonly icon?: string;
   readonly hint?: string;
   readonly params: P;
   /**
