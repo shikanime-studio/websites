@@ -3,7 +3,8 @@ import type { FnContext } from "effect/reactivity/Atom";
 import type { Place } from "../projects/place";
 import type { FileItem } from "./fs";
 import type { Drawing } from "./photo-atoms";
-import { Effect } from "effect";
+import { NoGpu } from "@shikanime-studio/images";
+import { Cause, Effect } from "effect";
 import {
   getOrElse,
   initial,
@@ -99,6 +100,14 @@ export const selectedDrawingAtom = make((get): Drawing | null => {
   const item = get(selectedItemAtom);
   if (!item?.mimeType?.startsWith("image/")) return null;
   return getOrElse(get(drawingAtom(item)), () => null);
+});
+
+/** Whether it can't be drawn because this browser has no WebGPU. */
+export const hasNoGpuAtom = make((get): boolean => {
+  const item = get(selectedItemAtom);
+  if (!item?.mimeType?.startsWith("image/")) return false;
+  const drawing = get(drawingAtom(item));
+  return isFailure(drawing) && Cause.squash(drawing.cause) instanceof NoGpu;
 });
 
 /** What the scopes show of it. */
