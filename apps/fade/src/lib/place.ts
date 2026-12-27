@@ -24,7 +24,17 @@ export interface DriveFolder {
 }
 
 /** A folder, the storage that the browser has for Fade, or one of a drive. */
-export type KeptPlace = FileSystemDirectoryHandle | "browser" | DriveFolder;
+export type SourceKept = FileSystemDirectoryHandle | "browser" | DriveFolder;
+
+/** The photos of a project, which can be from several of those. */
+export interface KeptProject {
+  readonly project: string;
+}
+
+export type KeptPlace = SourceKept | KeptProject;
+
+export const isProject = (kept: KeptPlace): kept is KeptProject =>
+  typeof kept === "object" && "project" in kept;
 
 export const isInDrive = (kept: KeptPlace): kept is DriveFolder =>
   typeof kept === "object" && "drive" in kept;
@@ -44,6 +54,11 @@ export interface Place {
   readonly kept: KeptPlace;
   /** Fade put the files there itself, so it can also take them away. */
   readonly isOwn: boolean;
+  /**
+   * What the edits of a photo are kept under, by its id. Without it that is told
+   * by the file.
+   */
+  readonly keyOf?: (id: string) => string;
 }
 
 /** A folder that the user picked. */

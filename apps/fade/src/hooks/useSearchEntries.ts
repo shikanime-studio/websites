@@ -5,14 +5,7 @@ import type { Workspace } from "../lib/workspaces";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { crop } from "@shikanime-studio/images";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import {
-  ClipboardPaste,
-  FolderOpen,
-  Image,
-  ImagePlus,
-  Settings,
-  Split,
-} from "lucide-react";
+import { ClipboardPaste, Image, Plus, Settings, Split } from "lucide-react";
 import {
   LayerIcons,
   PanelIcons,
@@ -22,7 +15,6 @@ import {
 } from "../components/icons";
 import { allToolsOf } from "../components/workspace-tools";
 import { canPasteAtom, copiedEditsAtom, pasteAtom } from "../lib/copied-atoms";
-import { isDriveConnectedAtom } from "../lib/drive-atoms";
 import { stepsIn } from "../lib/edit-graph";
 import { GlobalLayerId, history, shownVersion } from "../lib/edits";
 import {
@@ -42,11 +34,9 @@ import {
   workspaceOf,
   Workspaces,
 } from "../lib/workspaces";
-import { useDirectory } from "./useDirectory";
 import { useEditGroups } from "./useEditGroups";
 import { useGallery } from "./useGallery";
 import { useIsPhone } from "./useIsPhone";
-import { useModal } from "./useModal";
 import { usePanels } from "./usePanels";
 import { useStepActions } from "./useStepActions";
 import { useWorkspace } from "./useWorkspace";
@@ -208,9 +198,6 @@ function usePanelEntries(): readonly SearchEntry[] {
 /** Everything that the search can find and do now. */
 export function useSearchEntries(): readonly SearchEntry[] {
   const { files, selectFile } = useGallery();
-  const { select, canOpenFolders } = useDirectory();
-  const isDriveConnected = useAtomValue(isDriveConnectedAtom);
-  const { setModal } = useModal();
   const { workspace } = useSearch({ from: "/" });
   const navigate = useNavigate();
   return [
@@ -224,20 +211,15 @@ export function useSearchEntries(): readonly SearchEntry[] {
       run: () => selectFile(index),
     })),
     {
-      ...{ id: "open", group: "Fade" },
-      label: canOpenFolders ? "Open folder" : "Add photos",
-      icon: canOpenFolders ? FolderOpen : ImagePlus,
-      run: () => void select(),
+      ...{ id: "projects", group: "Fade", label: "Projects" },
+      icon: toolIcon("project"),
+      run: () => void navigate({ to: "/projects" }),
     },
-    ...(isDriveConnected
-      ? [
-          {
-            ...{ id: "drive", group: "Fade", label: "Open from drive" },
-            icon: toolIcon("drive"),
-            run: () => setModal("drive"),
-          },
-        ]
-      : []),
+    {
+      ...{ id: "new-project", group: "Fade", label: "New project" },
+      icon: Plus,
+      run: () => void navigate({ to: "/projects", search: { new: true } }),
+    },
     {
       ...{ id: "settings", group: "Fade", label: "Settings" },
       icon: Settings,

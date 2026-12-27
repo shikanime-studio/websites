@@ -13,6 +13,7 @@ import {
 } from "./InfoSections";
 import { ModuleSection } from "./ModuleSection";
 import { PresetsSection } from "./PresetsSection";
+import { ProjectSection } from "./ProjectSection";
 import { RetouchSection } from "./RetouchSection";
 import { StepSection } from "./StepSection";
 
@@ -61,6 +62,7 @@ const ToolsOf: Readonly<Record<Workspace, readonly Tool[]>> = {
       label: "Camera",
       render: (fileItem) => <CameraSection fileItem={fileItem} />,
     },
+    { id: "project", label: "Project", render: () => <ProjectSection /> },
     { id: "copy", label: "Copy edits", render: () => <CopySection /> },
     {
       id: "drive",

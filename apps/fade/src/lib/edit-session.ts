@@ -4,9 +4,9 @@ import { runtime } from "effect/reactivity/Atom";
 import { toStream } from "effect/reactivity/AtomRegistry";
 import { commit, createEdits, systemStamp } from "./edits";
 import { activeEditsAtom } from "./edits-atoms";
-import { EditsStore, photoKey } from "./edits-store";
+import { EditsStore } from "./edits-store";
+import { editsKeyOf } from "./fs";
 import { galleryViewAtom } from "./gallery-atoms";
-import { fileAtom } from "./photo-atoms";
 import { editsSavedAtom } from "./ui-atoms";
 
 /** A drag of a slider is one version: it is recorded once it rests this long. */
@@ -17,11 +17,10 @@ const RestDelay = "500 millis";
  * photo, which closes the scope, or the page saves at once.
  */
 export const editPhoto = Effect.fnUntraced(function* (
-  file: File,
+  key: string,
   registry: AtomRegistry,
 ) {
   const store = yield* EditsStore;
-  const key = photoKey(file);
   const activeHere = () => {
     const active = registry.get(activeEditsAtom);
     return active?.key === key ? active : null;
@@ -89,7 +88,7 @@ export const editSessionAtom = editsRuntime.atom((get) =>
   Effect.gen(function* () {
     const { selectedFile } = yield* get.result(galleryViewAtom);
     if (!selectedFile) return;
-    const file = yield* get.result(fileAtom(selectedFile));
-    if (file) yield* editPhoto(file, get.registry);
+    const key = yield* Effect.option(editsKeyOf(selectedFile));
+    if (Option.isSome(key)) yield* editPhoto(key.value, get.registry);
   }),
 );

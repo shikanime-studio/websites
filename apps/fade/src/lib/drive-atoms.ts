@@ -3,7 +3,7 @@ import type { FnContext } from "effect/reactivity/Atom";
 import type { Problem, Progress, Settled } from "./drive-sync";
 import type { DriveKind } from "./drives";
 import type { SyncedPlace } from "./folder-store";
-import type { DriveFolder, Place } from "./place";
+import type { Place } from "./place";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
 import { driveUsage } from "@shikanime-studio/vfs/drive";
 import { Effect, Schema, Stream } from "effect";
@@ -29,8 +29,8 @@ import { EditsEnding } from "./fs";
 import { selectedDrawingAtom, selectedItemAtom } from "./gallery-atoms";
 import { connectGoogle, forgetGoogle, loadGoogle } from "./google-access";
 import { galleryAtom } from "./photo-atoms";
-import { isInDrive, kindOf, openDrivePlace } from "./place";
-import { editsSavedAtom, openPlaceAtom, selectedNameAtom } from "./ui-atoms";
+import { isInDrive, kindOf } from "./place";
+import { editsSavedAtom, openPlaceAtom } from "./ui-atoms";
 
 /** Folders of a drive: opening them, and syncing others with them. */
 
@@ -100,14 +100,6 @@ export const driveFolderListAtom = family((folder: string) =>
       };
     }),
   ),
-);
-
-/** Opens a folder of the drive in place of what is open. */
-export const openDriveFolderAtom = fn((folder: DriveFolder, get) =>
-  Effect.map(openDrivePlace(folder), (place) => {
-    get.set(selectedNameAtom, null);
-    get.set(openPlaceAtom, place);
-  }),
 );
 
 const findSynced = Effect.fnUntraced(function* (

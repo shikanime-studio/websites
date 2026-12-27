@@ -3,7 +3,7 @@ import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { expect } from "@playwright/test";
 
-/** What every test does first: open a folder, and look at a photo in it. */
+/** What every test does first: make a project of a folder, and look at it. */
 
 export interface FolderFile {
   readonly name: string;
@@ -19,9 +19,33 @@ export const fixture = (name: string): FolderFile => ({
 export const photo = (page: Page, name: string) =>
   page.locator(`canvas[aria-label="${name}"]`);
 
+/** From now on, the folder picker answers with a folder of these files. */
+export const answerFolder = (
+  page: Page,
+  name: string,
+  files: readonly FolderFile[],
+) =>
+  page.evaluate(prepareFolder, {
+    name,
+    entries: files.map(({ name, bytes }) => ({
+      name,
+      base64: Buffer.from(bytes).toString("base64"),
+    })),
+  });
+
+/** Give what was picked a name, and look at the project. */
+export async function createProject(page: Page, name?: string) {
+  const dialog = page.getByRole("dialog", { name: "New project" });
+  if (name !== undefined) {
+    await dialog.getByRole("textbox", { name: "Name" }).fill(name);
+  }
+  await dialog.getByRole("button", { name: "Create project" }).click();
+  await expect(dialog).toBeHidden({ timeout: 20000 });
+}
+
 /**
- * Answer the folder picker with a real directory that holds these files, and
- * wait for the first of them, a photo, to be drawn.
+ * Answer the folder picker with a real directory that holds these files, make a
+ * project of it, and wait for the first of them, a photo, to be drawn.
  *
  * A new dev server compiles the app on its first load, and may reload the page
  * in the middle of it, so this can start over.
@@ -31,21 +55,25 @@ export async function openFolder(
   files: readonly FolderFile[],
   address = "/",
 ) {
-  const entries = files.map(({ name, bytes }) => ({
-    name,
-    base64: Buffer.from(bytes).toString("base64"),
-  }));
   await expect(async () => {
-    await page.goto(address);
-    await page.evaluate(prepareFolder, entries);
-    await page.getByRole("button", { name: "Open Folder" }).click();
+    await page.goto("/projects?new=true");
+    await answerFolder(page, "shoot", files);
+    await page.getByRole("button", { name: "Choose a folder" }).click();
+    await createProject(page);
+    if (address !== "/") await page.goto(address);
     await expect(photo(page, files[0]!.name)).toBeVisible({ timeout: 20000 });
   }).toPass({ timeout: 60000 });
 }
 
-async function prepareFolder(entries: Array<{ name: string; base64: string }>) {
+async function prepareFolder({
+  name,
+  entries,
+}: {
+  name: string;
+  entries: Array<{ name: string; base64: string }>;
+}) {
   const root = await navigator.storage.getDirectory();
-  const folder = await root.getDirectoryHandle("shoot", { create: true });
+  const folder = await root.getDirectoryHandle(name, { create: true });
   for (const { name, base64 } of entries) {
     const handle = await folder.getFileHandle(name, { create: true });
     // Left alone on a reload: a photo is recognised by its date and size.

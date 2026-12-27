@@ -22,6 +22,7 @@ const folderWith = (names: readonly string[]) =>
 
 const saves: PhotoEdits[] = [];
 const store = Layer.succeed(EditsStore, {
+  remove: () => Effect.void,
   load: () => Effect.succeed(Option.none()),
   save: (_, edits) => Effect.sync(() => void saves.push(edits)),
 });
@@ -105,7 +106,7 @@ describe("answerAssistant", () => {
       const reply = await ask(registry, tool, input, true);
       expect(reply).toMatchObject({
         _tag: "failure",
-        message: expect.stringContaining("Open Folder"),
+        message: expect.stringContaining("open one in Fade"),
       });
     }
   });
