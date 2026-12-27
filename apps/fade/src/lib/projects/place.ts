@@ -5,14 +5,12 @@ import {
   freeName,
   isName,
   layerPrivate,
-  makeCached,
   makeDirectory,
-  trim,
   Vfs,
   within,
 } from "@shikanime-studio/vfs";
 import { Effect } from "effect";
-import { driveOf } from "../drive/drives";
+import { nearDrive } from "../drive/drives";
 
 /** A folder of a drive. */
 export interface DriveFolder {
@@ -101,31 +99,15 @@ export const openBrowserPlace: Effect.Effect<Place, ReadError> = Effect.map(
   }),
 );
 
-/** Bytes of downloaded photos that stay from one visit to the next. */
-const CopiesRoom = 4 * 1024 ** 3;
-
 /**
  * A folder of the drive. Photos are downloaded when they are first looked at,
  * and the browser keeps a copy where it can.
  */
 export const openDrivePlace = (kept: DriveFolder): Effect.Effect<Place> =>
-  Effect.gen(function* () {
-    const drive = yield* driveOf(kindOf(kept));
-    const vfs = yield* Effect.provide(Vfs, layerPrivate("drive")).pipe(
-      Effect.tap((near) => trim(near, CopiesRoom)),
-      Effect.flatMap((near) => makeCached(drive, near)),
-      Effect.catch((error) =>
-        Effect.as(
-          Effect.logWarning("Photos of the drive are not kept:", error),
-          drive,
-        ),
-      ),
-    );
-    return {
-      ...{ name: kept.name, kept, isOwn: false },
-      vfs: within(vfs, kept.drive),
-    };
-  });
+  Effect.map(nearDrive(kindOf(kept)), ({ vfs }) => ({
+    ...{ name: kept.name, kept, isOwn: false },
+    vfs: within(vfs, kept.drive),
+  }));
 
 /** What some places cannot have in a name. */
 const Unusual = /[^\p{L}\p{N}.-]+/gu;

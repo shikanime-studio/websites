@@ -242,9 +242,16 @@ called off, ends on `/sign-in-failed`, in the language of the reader.
   service of `packages/vfs`: a folder that the user picked, the browser's own
   storage, a folder of the drive, or a project made of those. Another place is
   another `Vfs`.
-- **Photos of the drive are copied to the browser's storage.** The thumbnail, the
-  camera data and the photo all read the same file, which is downloaded once. A
-  copy is named after its content, so it is never out of date.
+- **The drive comes last.** A photo is looked for in memory (128 MB), then in the
+  browser's storage (4 GB), and only then in the drive, so it is downloaded once.
+  A copy is named after its content, so it is never out of date. Folders are
+  remembered as they were last seen, for when there is no network. An export
+  takes the same way back: it is in the browser before it is sent. The parts are
+  in [`packages/vfs`](https://github.com/shikanime-studio/websites/tree/main/packages/vfs#tiers),
+  and `src/lib/drive/drives.ts` puts them together.
+- **Synced edits do not wait in the browser's outbox.** Their sync has to hear
+  from the drive that another device was first, so that it can merge. They are
+  in IndexedDB in any case.
 - **Access to Google Drive, which is switched off, would stay in the tab.** A
   server would have to keep a lasting key for each person, so that a leak of it
   opens their drives. The price is a click after an hour.

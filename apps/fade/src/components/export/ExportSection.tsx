@@ -165,7 +165,13 @@ function DriveStatus() {
   return AsyncResult.match(result, {
     onInitial: () => null,
     onSuccess: ({ value }) =>
-      value && <Text>{t("export.savedDrive", { name: value })}</Text>,
+      value && (
+        <Text>
+          {t(value.isWaiting ? "export.keptDrive" : "export.savedDrive", {
+            name: value.name,
+          })}
+        </Text>
+      ),
     onFailure: ({ cause }) =>
       tagOf(cause) === "Denied" ? (
         <>

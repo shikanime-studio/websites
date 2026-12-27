@@ -266,6 +266,10 @@ With a [drive](#sync-with-your-drive), **Save to drive** puts it in a folder
 **Exports**: beside the photos when their folder is in the drive, and in
 `Fade/Exports` when it is not. It never replaces an earlier export.
 
+When the drive does not answer, the export is kept in this browser, and Fade
+sends it once the drive is back and Fade is open. Until then, don't clear the
+site's data. A folder that Fade never saw needs the drive the first time.
+
 ## Switch tools off
 
 In **Settings**, under **Plugins**, are the effects and color tools that Fade is
@@ -307,8 +311,9 @@ On a phone, or a computer without the folder, start a project from the drive wit
 **Choose from drive**. Its edits are saved in the drive, beside the photos,
 unless another project here already does that.
 
-A photo is downloaded when Fade first shows it. The browser keeps up to 4 GB of
-them for the next visit, where it can.
+A photo is downloaded when Fade first shows it. The browser keeps about 4 GB of
+them for the next visit, where it can. Without a network, the folder opens as
+you last saw it, with the photos that were shown before.
 
 ## Let an assistant help
 

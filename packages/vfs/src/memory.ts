@@ -4,10 +4,16 @@ import { Effect, Layer, Stream } from "effect";
 import { Changed, NameTaken, NotFound } from "./errors";
 import { Vfs } from "./vfs";
 
-type Node = { readonly folder: string | null } & (
-  | { readonly entry: FolderEntry }
-  | { readonly entry: FileEntry; readonly blob: Blob }
-);
+interface FolderNode {
+  readonly folder: string | null;
+  readonly entry: FolderEntry;
+}
+interface FileNode {
+  readonly folder: string | null;
+  readonly entry: FileEntry;
+  readonly blob: Blob;
+}
+type Node = FolderNode | FileNode;
 
 const Root = "0";
 
@@ -60,6 +66,13 @@ export const makeMemory = Effect.sync(() => {
     root: Root,
     list: (folder) => Effect.map(checkFolder(folder), () => within(folder)),
     stat: (id) => Effect.map(find(id), ({ entry }) => entry),
+    // By reference, so that a file is not in memory twice.
+    file: (id) =>
+      Effect.map(
+        findFile(id),
+        ({ entry, blob }) =>
+          new File([blob], entry.name, { lastModified: entry.modifiedAt }),
+      ),
     read: (id, part) =>
       Stream.unwrap(
         Effect.map(findFile(id), ({ blob }) => {

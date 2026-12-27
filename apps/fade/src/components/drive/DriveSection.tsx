@@ -12,11 +12,13 @@ import {
   driveFolderAtom,
   setSyncAtom,
   syncStateAtom,
+  waitingAtom,
 } from "../../lib/drive/drive-atoms";
 import {
   isSignedOut,
   syncNotices,
   syncStatus,
+  waitingNotice,
 } from "../../lib/drive/drive-message";
 import { Drives } from "../../lib/drive/drives";
 import { isInDrive, isProject } from "../../lib/projects/place";
@@ -40,6 +42,7 @@ export function DriveSection() {
   const place = useAtomValue(openPlaceAtom);
   const folder = useAtomValue(driveFolderAtom);
   const state = useAtomValue(syncStateAtom);
+  const waiting = useAtomValue(waitingAtom);
   const [setting, setSync] = useAtom(setSyncAtom);
   if (!connected || !place) return null;
 
@@ -47,6 +50,7 @@ export function DriveSection() {
   const kind = folder?.kind ?? connected;
   const isThere = isInDrive(place.kept);
   const notices = isOn ? syncNotices(state, kind, t) : [];
+  const kept = waitingNotice(waiting, connected, t);
   return (
     <CollapsibleSection
       title={t("drive")}
@@ -75,6 +79,7 @@ export function DriveSection() {
             </Link>
           </>
         )}
+        {kept !== null && <Text type="supporting">{kept}</Text>}
         {AsyncResult.isFailure(setting) && !setting.waiting && (
           <Banner status="error" title={t("drive.noAnswer")} />
         )}
