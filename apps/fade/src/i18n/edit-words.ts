@@ -1,10 +1,11 @@
-import type { Change, PhotoEdits, Version } from "../lib/edits/edits";
+import type { PhotoEdits, Version } from "../lib/edits/edits";
 import type { Say } from "./messages";
 import {
   changesBetween,
   describeChange,
   isMoved,
   MostNamed,
+  nameWith,
 } from "../lib/edits/edits";
 import { findPlugin } from "../lib/plugins/plugins";
 import { useAmount } from "./amounts";
@@ -39,42 +40,43 @@ function forkName(t: Say, name: string): string {
   return number ? t("version.forkNumber", { number }) : name;
 }
 
-function changeName(
+type Amount = (value: number) => string;
+
+const ofStep = (
+  change: { kind: "add" | "hide" | "remove" | "show"; name: string },
   t: Say,
-  amount: (value: number) => string,
-  change: Change,
-): string {
-  const modules = moduleWords(t);
-  switch (change.kind) {
-    case "param": {
-      const setting = modules.param(findPlugin(change.module)!, change.param);
-      return t("change.param", { setting, value: amount(change.value) });
-    }
-    case "module":
-      return modules.label(findPlugin(change.module)!);
-    case "blend": {
-      const blend = t(`blend.${change.blend}`).toLowerCase();
-      return t("change.blend", { blend });
-    }
-    case "rename":
-      return t("change.rename", {
-        old: stepName(t, change.old),
-        name: stepName(t, change.name),
-      });
-    case "add":
-    case "remove":
-    case "show":
-    case "hide":
-      return t(`change.${change.kind}`, { name: stepName(t, change.name) });
-    case "opacity":
-    case "addBranch":
-    case "removeBranch":
-    case "mask":
-    case "range":
-    case "heal":
-      return t(`change.${change.kind}`);
-  }
-}
+) => t(`change.${change.kind}`, { name: stepName(t, change.name) });
+
+const alone = (
+  change: {
+    kind: "addBranch" | "heal" | "mask" | "opacity" | "range" | "removeBranch";
+  },
+  t: Say,
+) => t(`change.${change.kind}`);
+
+const changeName = nameWith<[t: Say, amount: Amount]>({
+  param: ({ module, param, value }, t, amount) => {
+    const setting = moduleWords(t).param(findPlugin(module)!, param);
+    return t("change.param", { setting, value: amount(value) });
+  },
+  module: ({ module }, t) => moduleWords(t).label(findPlugin(module)!),
+  blend: (change, t) => {
+    const blend = t(`blend.${change.blend}`).toLowerCase();
+    return t("change.blend", { blend });
+  },
+  rename: ({ old, name }, t) =>
+    t("change.rename", { old: stepName(t, old), name: stepName(t, name) }),
+  add: ofStep,
+  remove: ofStep,
+  show: ofStep,
+  hide: ofStep,
+  opacity: alone,
+  addBranch: alone,
+  removeBranch: alone,
+  mask: alone,
+  range: alone,
+  heal: alone,
+});
 
 /** What a version is called, which follows from what changed in it. */
 function versionName(
@@ -93,7 +95,7 @@ function versionName(
     return t("change.many", { count: changes.length });
   }
   const [first, second] = changes.map((change) => {
-    const name = changeName(t, amount, change);
+    const name = changeName(change, t, amount);
     return "in" in change && change.in !== undefined
       ? t("change.at", { step: stepName(t, change.in), change: name })
       : name;

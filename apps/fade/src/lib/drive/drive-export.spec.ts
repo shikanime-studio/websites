@@ -19,7 +19,10 @@ describe("saveExport", () => {
           const saved = yield* Effect.forEach(
             all,
             (name, index) =>
-              saveExport(drive, folder, name, new Blob([String(index)])),
+              Effect.map(
+                saveExport(drive, folder, name, new Blob([String(index)])),
+                (entry) => entry.name,
+              ),
             { concurrency: "unbounded" },
           );
           expect(new Set(saved).size).toBe(all.length);

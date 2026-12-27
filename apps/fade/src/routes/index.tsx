@@ -1,22 +1,26 @@
-import { Spinner } from "@astryxdesign/core/Spinner";
 import {
   useAtom,
+  useAtomInitialValues,
   useAtomSet,
   useAtomSuspense,
   useAtomValue,
 } from "@effect/atom-react";
+import { StudioLoading } from "@shikanime-studio/design";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, useEffect } from "react";
 import { ExportDialog } from "../components/export/ExportDialog";
+import { ChosenBar } from "../components/photos/ChosenBar";
 import { Filmstrip } from "../components/photos/Filmstrip";
 import { MainViewer } from "../components/photos/MainViewer";
 import { PhotoGrid } from "../components/photos/PhotoGrid";
+import { ownPanels } from "../components/workspace/own-panels";
 import { PanelArea } from "../components/workspace/PanelArea";
 import { SearchPalette } from "../components/workspace/SearchPalette";
 import { ToolBar } from "../components/workspace/ToolBar";
 import { ToolSheet } from "../components/workspace/ToolSheet";
 import { WorkspaceTabs } from "../components/workspace/WorkspaceTabs";
 import { useCopyKeys } from "../hooks/edits/useCopyKeys";
+import { useChoiceKeys } from "../hooks/photos/useChoiceKeys";
 import { useGallery } from "../hooks/photos/useGallery";
 import { useIsPhone } from "../hooks/useIsPhone";
 import { useKeymap } from "../hooks/useKeymap";
@@ -27,6 +31,7 @@ import {
   isArrivingAtom,
 } from "../lib/projects/project-atoms";
 import { openPlaceAtom, waitingFolderAtom } from "../lib/ui-atoms";
+import { ownPanelsAtom } from "../lib/workspace/panel-atoms";
 import { workspaceAtom } from "../lib/workspace/workspace-atoms";
 
 export const Route = createFileRoute("/")({
@@ -37,6 +42,7 @@ export const Route = createFileRoute("/")({
 function GalleryContainer() {
   const gallery = useGallery();
   useCopyKeys();
+  useChoiceKeys();
   const isPhone = useIsPhone();
   const { workspace, place } = useWorkspace();
   const enter = useAtomSet(workspaceAtom);
@@ -98,6 +104,7 @@ function PhoneLayout() {
   return (
     <>
       {isBrowsing ? <PhotoGrid /> : <MainViewer />}
+      <ChosenBar isBrowsing={isBrowsing} />
       {workspace ? (
         <ToolSheet workspace={workspace} />
       ) : (
@@ -121,16 +128,18 @@ function WideLayout() {
       ) : (
         <MainViewer />
       )}
+      <ChosenBar isBrowsing={isBrowsing} />
     </PanelArea>
   );
 }
 
 function App() {
+  useAtomInitialValues([[ownPanelsAtom, ownPanels]]);
   return (
     <Suspense
       fallback={
-        <div className="flex h-dvh items-center justify-center">
-          <Spinner size="lg" />
+        <div className="h-dvh">
+          <StudioLoading size="lg" />
         </div>
       }
     >

@@ -18,7 +18,7 @@ flowchart LR
 
 | Repository  | What is checked besides Nix                                                 |
 | ----------- | --------------------------------------------------------------------------- |
-| `websites`  | types, lint and build of all apps, and Fade in browsers; Cloudflare builds them too |
+| `websites`  | types, lint, unit tests and build of all apps, and Fade in browsers; Cloudflare builds them too |
 | `manifests` | that every cluster can be put together, and that Kubernetes accepts the files |
 | `tailnet`   | the tests of the network rules                                              |
 | `machines`  | that machines and images build                                              |
@@ -28,7 +28,9 @@ flowchart LR
 - **Fade is tried in browsers.** `browser.yaml` runs its Playwright tests in six
   parts, and each leaves a report on its run. A test that passes only the second
   time is listed as flaky, and is still to be fixed.
-- **Unit tests are not run there.** Run `pnpm test` before you push.
+- **Unit tests run for every app and package.** `unit.yaml` does what `pnpm test`
+  does. Property-based tests try other values each time, so one can fail on a
+  change that did not cause it: the log has the seed and the values that failed.
 - **Formatting is a check.** Run `nix fmt` before you push.
 - **A failed check** is read before it is run again. Run the same command on
   your own computer: the shell of the repository has the same tools.

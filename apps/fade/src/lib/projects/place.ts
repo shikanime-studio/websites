@@ -5,14 +5,12 @@ import {
   freeName,
   isName,
   layerPrivate,
-  makeCached,
   makeDirectory,
-  trim,
   Vfs,
   within,
 } from "@shikanime-studio/vfs";
 import { Effect } from "effect";
-import { driveOf } from "../drive/drives";
+import { nearDrive } from "../drive/drives";
 
 /** A folder of a drive. */
 export interface DriveFolder {
@@ -42,6 +40,13 @@ export const isInDrive = (kept: KeptPlace): kept is DriveFolder =>
 export const kindOf = ({ kind }: Pick<DriveFolder, "kind">): DriveKind =>
   kind ?? "studio";
 
+/** What tells one place from another, for as long as Fade is open. */
+const identityOf = (kept: KeptPlace) => {
+  if (isProject(kept)) return `project ${kept.project}`;
+  if (isInDrive(kept)) return `${kindOf(kept)} ${kept.drive}`;
+  return kept;
+};
+
 /**
  * Where the open photos are. The rest of Fade reads them through `vfs`, and
  * does not know whether that is a folder on the computer or somewhere else.
@@ -60,6 +65,16 @@ export interface Place {
    */
   readonly keyOf?: (id: string) => string;
 }
+
+/**
+ * Whether these are one place, as it was and as it is now: a project that was
+ * renamed, or that has more photos, is still that project.
+ */
+export const isSamePlace = (one: Place | null, other: Place | null): boolean =>
+  one === other ||
+  (one !== null &&
+    other !== null &&
+    identityOf(one.kept) === identityOf(other.kept));
 
 /** A folder that the user picked. */
 export const folderPlace = (handle: FileSystemDirectoryHandle): Place => ({
@@ -84,31 +99,15 @@ export const openBrowserPlace: Effect.Effect<Place, ReadError> = Effect.map(
   }),
 );
 
-/** Bytes of downloaded photos that stay from one visit to the next. */
-const CopiesRoom = 4 * 1024 ** 3;
-
 /**
  * A folder of the drive. Photos are downloaded when they are first looked at,
  * and the browser keeps a copy where it can.
  */
 export const openDrivePlace = (kept: DriveFolder): Effect.Effect<Place> =>
-  Effect.gen(function* () {
-    const drive = yield* driveOf(kindOf(kept));
-    const vfs = yield* Effect.provide(Vfs, layerPrivate("drive")).pipe(
-      Effect.tap((near) => trim(near, CopiesRoom)),
-      Effect.flatMap((near) => makeCached(drive, near)),
-      Effect.catch((error) =>
-        Effect.as(
-          Effect.logWarning("Photos of the drive are not kept:", error),
-          drive,
-        ),
-      ),
-    );
-    return {
-      ...{ name: kept.name, kept, isOwn: false },
-      vfs: within(vfs, kept.drive),
-    };
-  });
+  Effect.map(nearDrive(kindOf(kept)), ({ vfs }) => ({
+    ...{ name: kept.name, kept, isOwn: false },
+    vfs: within(vfs, kept.drive),
+  }));
 
 /** What some places cannot have in a name. */
 const Unusual = /[^\p{L}\p{N}.-]+/gu;
@@ -128,11 +127,13 @@ export const plainName = (name: string): string => {
 
 /**
  * Copies files into a place, beside those of the same name. Gives the names
- * they have there.
+ * they have there, and each to `onAdded` once it is, for who has to know of
+ * those that are there when a later one fails.
  */
 export const addFiles = Effect.fnUntraced(function* (
   { vfs }: Place,
   files: readonly File[],
+  onAdded?: (name: string) => void,
 ) {
   const taken = new Set((yield* vfs.list(vfs.root)).map(({ name }) => name));
   const names: string[] = [];
@@ -141,6 +142,7 @@ export const addFiles = Effect.fnUntraced(function* (
     yield* vfs.create({ folder: vfs.root, name, ...contentsOf(file) });
     taken.add(name);
     names.push(name);
+    onAdded?.(name);
   }
   return names;
 });

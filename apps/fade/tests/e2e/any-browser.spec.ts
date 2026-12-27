@@ -1,9 +1,11 @@
 import type { BrowserContext, Page } from "@playwright/test";
+import { Buffer } from "node:buffer";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test as base, expect } from "@playwright/test";
-import { createProject, slider } from "./folder";
+import { FakeDrive } from "./drive";
+import { createProject, fixture, slider } from "./folder";
 
 /**
  * What Fade does in every browser, also one that opens no folder and has no
@@ -100,12 +102,45 @@ test("photos are chosen, looked at, and there after a refresh", async ({
   page,
 }) => {
   await isDrawn(page, first);
-  await expect(page.getByText("this browser has no WebGPU")).toBeVisible();
+  await expect(
+    page.getByText("Edits are not shown and zoom is off"),
+  ).toBeVisible();
   await page.keyboard.press("ArrowRight");
   await isDrawn(page, second);
 
   await page.reload();
   await isDrawn(page, second);
+});
+
+test("what this browser can't do is there, but off, with the reason", async ({
+  page,
+}) => {
+  await isDrawn(page, first);
+  const zoom = page.getByRole("group", { name: "Zoom" });
+  await expect(zoom).toHaveAccessibleDescription(/no WebGPU/);
+  await expect(zoom.getByRole("button")).toHaveCount(3);
+  for (const button of await zoom.getByRole("button").all()) {
+    await expect(button).toBeDisabled();
+  }
+
+  const scopes = page.getByRole("group", { name: "Scopes" }).first();
+  await expect(scopes).toHaveAccessibleDescription(/no WebGPU/);
+  await expect(scopes.getByRole("button", { name: "Waveform" })).toBeDisabled();
+  await expect(page.getByLabel("Loading scope")).toHaveCount(0);
+
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: "Export" })
+    .click();
+  const save = page.getByRole("button", { name: "Export photo" });
+  await expect(save).toBeDisabled();
+  await expect(save).toHaveAccessibleDescription(/no WebGPU/);
+
+  await page.goto("/projects?new=true");
+  const folder = page.getByRole("button", { name: "Choose a folder" });
+  await expect(folder).toBeDisabled();
+  await expect(folder).toHaveAccessibleDescription(/can't open folders/);
+  await expect(page.getByText("This browser can't open folders")).toBeVisible();
 });
 
 test("the workspaces open, and the library knows the camera", async ({
@@ -139,4 +174,36 @@ test("the workspaces open, and the library knows the camera", async ({
   await expect(version).toBeVisible();
   await page.reload();
   await expect(version).toBeVisible();
+});
+
+test("photos of the drive that were seen open without a network", async ({
+  context,
+  page,
+}) => {
+  const drive = new FakeDrive();
+  for (const name of [first, second]) {
+    drive.put(`shoot/${name}`, Buffer.from(fixture(name).bytes));
+  }
+  await drive.serve(context);
+  await page.evaluate(() =>
+    localStorage.setItem("fade-drive-kind", `"studio"`),
+  );
+  await page.goto("/projects?new=true");
+  await page.getByRole("button", { name: "Choose from drive" }).click();
+  const dialog = page.getByRole("dialog", { name: "Choose from drive" });
+  await dialog.getByRole("button", { name: "shoot" }).click();
+  await dialog.getByRole("button", { name: "Choose this folder" }).click();
+  await expect(dialog).toBeHidden();
+  await createProject(page, "From the drive");
+  await isDrawn(page, first);
+  await page.keyboard.press("ArrowRight");
+  await isDrawn(page, second);
+
+  drive.isReachable = false;
+  await page.reload();
+  await isDrawn(page, second);
+  await page.keyboard.press("ArrowLeft");
+  await isDrawn(page, first);
+  expect(drive.downloads.get(`shoot/${first}`)).toBe(1);
+  expect(drive.downloads.get(`shoot/${second}`)).toBe(1);
 });

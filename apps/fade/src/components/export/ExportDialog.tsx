@@ -1,6 +1,6 @@
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
-import { Spinner } from "@astryxdesign/core/Spinner";
+import { StudioLoading } from "@shikanime-studio/design";
 import { useNavigate } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
@@ -49,8 +49,13 @@ export function ExportDialog() {
           }
           content={
             <LayoutContent>
-              <div role="group" aria-label={t("workspace.tools", { workspace: t("workspace.export") })}>
-                <Suspense fallback={<Spinner size="md" shade="subtle" />}>
+              <div
+                role="group"
+                aria-label={t("workspace.tools", {
+                  workspace: t("workspace.export"),
+                })}
+              >
+                <Suspense fallback={<StudioLoading />}>
                   <ExportSection />
                 </Suspense>
               </div>

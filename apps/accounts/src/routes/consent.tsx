@@ -7,10 +7,11 @@ import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomValue } from "@effect/atom-react";
+import { StudioPageLoading } from "@shikanime-studio/design";
 import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
 import { Cause, Effect, Exit } from "effect";
-import { getOrElse } from "effect/reactivity/AsyncResult";
+import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { AppWindow, Check } from "lucide-react";
 import { useState } from "react";
 import { useWords } from "../i18n/messages";
@@ -53,7 +54,8 @@ function ConsentPage() {
   const { client_id: clientId, scope } = useSearch({
     from: "/consent",
   });
-  const session = getOrElse(useAtomValue(studio.sessionAtom), () => null);
+  const asked = useAtomValue(studio.sessionAtom);
+  const session = getOrElse(asked, () => null);
   const toast = useToast();
 
   const [pending, setPending] = useState(false);
@@ -112,6 +114,8 @@ function ConsentPage() {
     return { value, label: words ? t(words) : value };
   });
 
+  // Over asking someone to sign in who already is.
+  if (isInitial(asked)) return <StudioPageLoading />;
   if (!session?.user) {
     return (
       <div className="studio-shell studio-shell--narrow flex flex-col py-20 sm:py-28">

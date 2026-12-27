@@ -52,7 +52,11 @@ export function CardInfo({
   return (
     <div className="flex flex-col gap-1">
       <h3 className="text-primary truncate text-[15px] leading-tight font-semibold">
-        <RouterLink href={href} onClick={handleTitleClick} className="hover:underline">
+        <RouterLink
+          href={href}
+          onClick={handleTitleClick}
+          className="hover:underline"
+        >
           {title}
         </RouterLink>
       </h3>
@@ -104,7 +108,7 @@ export interface CardRadiantBackgroundProps {
 export function CardRadiantBackground({ image }: CardRadiantBackgroundProps) {
   return (
     <div
-      className="absolute inset-0 z-0 scale-110 opacity-60 blur-xl transition-all duration-700"
+      className="absolute inset-0 z-0 scale-110 opacity-60 blur-xl"
       style={{
         backgroundImage: `url(${image})`,
         backgroundSize: "cover",
@@ -152,7 +156,7 @@ export function CardNavigation({
   const t = useWords();
   return (
     <>
-      <div className="absolute top-1/2 right-2 z-20 -translate-y-1/2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+      <div className="absolute top-1/2 right-2 z-20 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100">
         <IconButton
           variant="secondary"
           label={t("card.next")}
@@ -160,7 +164,7 @@ export function CardNavigation({
           onClick={onNextClick}
         />
       </div>
-      <div className="absolute top-1/2 left-2 z-20 -translate-y-1/2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+      <div className="absolute top-1/2 left-2 z-20 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100">
         <IconButton
           variant="secondary"
           label={t("card.previous")}
@@ -260,7 +264,7 @@ export function CardCarousel({
   };
 
   return (
-    <div className="group relative aspect-video w-full overflow-hidden bg-surface transition-all duration-500 ease-out ">
+    <div className="group relative aspect-video w-full overflow-hidden bg-surface">
       <RouterLink
         href={href}
         onClick={handleContainerClick}
@@ -366,7 +370,7 @@ export function CardShowcaseCarousel({
   };
 
   return (
-    <div className="group relative w-full overflow-hidden bg-surface transition-all duration-500 ease-out ">
+    <div className="group relative w-full overflow-hidden bg-surface">
       <RouterLink
         href={href}
         onClick={handleContainerClick}

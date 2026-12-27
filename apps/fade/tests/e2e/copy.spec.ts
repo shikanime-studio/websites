@@ -59,6 +59,12 @@ test("edits are copied to several photos at once, and can be undone", async ({
     );
     await expect(versions(page).first()).toContainText("Paste edits");
   }
+  // Looking at one of them does not leave the others.
+  await expect(inFilmstrip(page, names[0])).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.keyboard.press("Escape");
   await expect(inFilmstrip(page, names[0])).toHaveAttribute(
     "aria-pressed",
     "false",

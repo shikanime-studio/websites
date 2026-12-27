@@ -36,7 +36,6 @@ const en = {
   "start.more": "More details",
   "start.list": "Your sorties",
 
-  "home.loading": "Loading…",
   "home.dateTbd": "No date yet",
   "home.filterAll": "All",
   "home.search": "Search a title or place",
@@ -337,7 +336,6 @@ const fr: Record<keyof typeof en, string> = {
   "start.more": "Plus de détails",
   "start.list": "Vos sorties",
 
-  "home.loading": "Chargement…",
   "home.dateTbd": "Pas encore de date",
   "home.filterAll": "Toutes",
   "home.search": "Titre ou lieu",
@@ -638,7 +636,6 @@ const ja: Record<keyof typeof en, string> = {
   "start.more": "詳しく設定",
   "start.list": "あなたの予定",
 
-  "home.loading": "読み込み中…",
   "home.dateTbd": "日時未定",
   "home.filterAll": "すべて",
   "home.search": "題名・場所で検索",

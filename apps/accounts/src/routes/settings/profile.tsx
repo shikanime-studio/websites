@@ -5,13 +5,13 @@ import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { useAtom, useAtomRefresh, useAtomValue } from "@effect/atom-react";
+import { useAtom, useAtomRefresh, useAtomSuspense } from "@effect/atom-react";
 import { refusalOf } from "@shikanime-studio/app/auth-words";
+import { StudioContentLoading } from "@shikanime-studio/design";
 import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { getOrElse } from "effect/reactivity/AsyncResult";
 import { ArrowLeft, Mail } from "lucide-react";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { authClient, session as studio } from "../../lib/auth-client";
 import { nameDraftAtom } from "../../lib/draft";
@@ -28,7 +28,33 @@ export const Route = createFileRoute("/settings/profile")({
 
 function ProfileSettingsPage() {
   const t = useWords();
-  const session = getOrElse(useAtomValue(studio.sessionAtom), () => null);
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4">
+        <Link
+          to="/settings"
+          className="text-secondary hover:text-primary flex w-fit items-center gap-1.5 text-sm font-medium transition-colors"
+        >
+          <ArrowLeft size={16} aria-hidden />
+          {t("center")}
+        </Link>
+        <div className="flex flex-col gap-2">
+          <h1 className="studio-heading">{t("details")}</h1>
+          <Text size="sm" color="secondary">
+            {t("profile.lead")}
+          </Text>
+        </div>
+      </div>
+      <Suspense fallback={<StudioContentLoading />}>
+        <Profile />
+      </Suspense>
+    </div>
+  );
+}
+
+function Profile() {
+  const t = useWords();
+  const session = useAtomSuspense(studio.sessionAtom).value;
   const userName = session?.user?.name ?? "";
   const refreshSession = useAtomRefresh(studio.sessionAtom);
   const [draft, setDraft] = useAtom(nameDraftAtom);
@@ -60,23 +86,7 @@ function ProfileSettingsPage() {
   const unchanged = !name.trim() || name === userName;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4">
-        <Link
-          to="/settings"
-          className="text-secondary hover:text-primary flex w-fit items-center gap-1.5 text-sm font-medium transition-colors"
-        >
-          <ArrowLeft size={16} aria-hidden />
-          {t("center")}
-        </Link>
-        <div className="flex flex-col gap-2">
-          <h1 className="studio-heading">{t("details")}</h1>
-          <Text size="sm" color="secondary">
-            {t("profile.lead")}
-          </Text>
-        </div>
-      </div>
-
+    <>
       <Card padding={0} xstyle={styles.clip}>
         <div className="flex items-center gap-4 px-5 py-5">
           <Avatar
@@ -163,6 +173,6 @@ function ProfileSettingsPage() {
           </div>
         </div>
       </Card>
-    </div>
+    </>
   );
 }

@@ -1,7 +1,8 @@
 import type { CharacterEntry } from "../../lib/cast";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtomValue } from "@effect/atom-react";
-import { getOrElse } from "effect/reactivity/AsyncResult";
+import { StudioLoading } from "@shikanime-studio/design";
+import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { useEffect, useRef, useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { searchCharactersAtom } from "../../lib/atoms";
@@ -27,10 +28,8 @@ export function CharacterPicker({
   const t = useWords();
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
-  const results = getOrElse(
-    useAtomValue(searchCharactersAtom(debounced)),
-    () => [],
-  );
+  const found = useAtomValue(searchCharactersAtom(debounced));
+  const results = getOrElse(found, () => []);
   const open = debounced.length >= 2;
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -93,7 +92,8 @@ export function CharacterPicker({
                 ) : null}
               </button>
             ))}
-            {results.length === 0 && typed ? (
+            {isInitial(found) ? <StudioLoading size="sm" /> : null}
+            {!isInitial(found) && results.length === 0 && typed ? (
               <p
                 className="text-secondary px-3 py-2 text-[11.5px]"
                 role="status"

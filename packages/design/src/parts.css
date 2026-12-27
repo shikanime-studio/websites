@@ -315,7 +315,8 @@
   background: var(--studio-canvas);
   color: var(--studio-ink);
   text-decoration: none;
-  transition: background-color 0.15s ease;
+  transition: background-color var(--studio-motion-change)
+    var(--studio-motion-ease);
 }
 
 a.studio-cell:hover {
@@ -377,9 +378,9 @@ a.studio-cell:hover {
   text-decoration: none;
   text-transform: uppercase;
   transition:
-    transform 0.08s ease,
-    background-color 0.15s ease,
-    border-color 0.15s ease;
+    transform var(--studio-motion-change) var(--studio-motion-ease),
+    background-color var(--studio-motion-change) var(--studio-motion-ease),
+    border-color var(--studio-motion-change) var(--studio-motion-ease);
 }
 
 .studio-key:hover {
@@ -639,7 +640,7 @@ a.studio-cell:hover {
   letter-spacing: 0.1em;
   text-decoration: none;
   text-transform: uppercase;
-  transition: color 0.15s ease;
+  transition: color var(--studio-motion-change) var(--studio-motion-ease);
 }
 
 .studio-nav-link > svg {
@@ -988,6 +989,38 @@ a.studio-cell:hover {
 }
 
 /* ---------------------------------------------------------------------------
+ * Waiting
+ * ------------------------------------------------------------------------- */
+
+@keyframes studio-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A page in outline. It stands where the page will. */
+.studio-waiting {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  animation: studio-arrive var(--studio-motion-arrive) var(--studio-motion-ease)
+    backwards;
+}
+
+/* A part of a page. What is quick shows nothing at all, rather than a flash. */
+.studio-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100%;
+  padding-block: 1rem;
+  animation: studio-arrive var(--studio-motion-arrive) var(--studio-motion-ease)
+    0.2s backwards;
+}
+
+/* ---------------------------------------------------------------------------
  * From one page to the next
  * ------------------------------------------------------------------------- */
 
@@ -1009,7 +1042,8 @@ a.studio-cell:hover {
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.15s;
+  animation-duration: var(--studio-motion-arrive);
+  animation-timing-function: var(--studio-motion-ease);
 }
 
 @media (prefers-reduced-motion: reduce) {

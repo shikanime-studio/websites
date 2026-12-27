@@ -1,6 +1,6 @@
-import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import type { Dock, Panel } from "../../lib/workspace/panels";
+import type { Panel, PanelName } from "../../lib/workspace/panel-atoms";
+import type { Dock } from "../../lib/workspace/panels";
 import type { Place } from "../../lib/workspace/workspaces";
 import { ResizeHandle, useResizable } from "@astryxdesign/core/Resizable";
 import { useAtomValue } from "@effect/atom-react";
@@ -9,29 +9,9 @@ import { useGallery } from "../../hooks/photos/useGallery";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import { useWords } from "../../i18n/messages";
 import { heldPanelAtom } from "../../lib/workspace/panel-atoms";
-import { fillOf, isPanelOf } from "../../lib/workspace/panels";
-import { StepGraph } from "../edits/StepGraph";
-import { VersionList } from "../edits/VersionList";
-import { PanelIcons, PlaceIcons } from "../icons";
-import { Filmstrip } from "../photos/Filmstrip";
-import { PhotoGrid } from "../photos/PhotoGrid";
-import { ScopesPanel } from "../scopes/ScopesPanel";
+import { fillOf } from "../../lib/workspace/panels";
 import { AreaAttribute, PanelFrame } from "./PanelFrame";
-import { ToolPanel } from "./ToolPanel";
 
-/** With their titles, in pixels, until they are resized. */
-const Heights: Readonly<Record<Panel, number>> = {
-  versions: 240,
-  steps: 148,
-  scopes: 300,
-  photos: 112,
-  tools: 320,
-};
-const MostHeights: Partial<Readonly<Record<Panel, number>>> = {
-  // Thumbnails are not made to be larger.
-  photos: 260,
-  scopes: 900,
-};
 const Widths = { left: 240, right: 280 } as const;
 
 /** Dragged to less than this, a panel hides. */
@@ -64,25 +44,18 @@ export function PanelArea({
   );
 }
 
-const titleOf = (panel: Panel, place: Place) =>
-  panel === "tools"
-    ? (`place.${place}` as const)
-    : (`panel.${panel}` as const);
-
-const iconOf = (panel: Panel, place: Place): LucideIcon =>
-  panel === "tools" ? PlaceIcons[place] : PanelIcons[panel];
+const nameOf = (panel: Panel, place: Place): PanelName =>
+  panel.names?.[place] ?? panel;
 
 /** The panels of a dock that have something to show here. */
 function usePanelsIn(dock: Dock, place: Place) {
-  const { arrangement, shown, show } = usePanels();
+  const { panelsIn, isShown, show } = usePanels();
   const { selectedFile } = useGallery();
-  const isPhoto = selectedFile?.mimeType?.startsWith("image/") ?? false;
-  const panels = arrangement[dock].filter(
-    (panel) =>
-      isPanelOf(place, panel) &&
-      (panel !== "scopes" || isPhoto),
+  const panels = panelsIn(dock).filter(
+    ({ places, isFor }) =>
+      places.includes(place) && (isFor?.(selectedFile) ?? true),
   );
-  return { panels, visible: panels.filter((panel) => shown[panel]), show };
+  return { panels, visible: panels.filter(isShown), show };
 }
 
 interface DockProps<D extends Dock = Dock> {
@@ -102,7 +75,11 @@ function SideDock({ dock, place }: DockProps<"left" | "right">) {
     collapsible: true,
     collapsedSize: HidesBelow * 2,
     isCollapsed: isHidden,
-    onCollapseChange: (isCollapsed) => show(panels, !isCollapsed),
+    onCollapseChange: (isCollapsed) =>
+      show(
+        panels.map(({ id }) => id),
+        !isCollapsed,
+      ),
   });
   if (panels.length === 0) return null;
 
@@ -139,14 +116,21 @@ function Stack({ dock, place }: DockProps) {
   return (
     <div
       data-dock={dock}
-      className={dock === "bottom" ? "max-h-3/5 shrink-0 overflow-y-auto" : "flex min-h-0 flex-1 flex-col"}
+      className={
+        dock === "bottom"
+          ? "max-h-3/5 shrink-0 overflow-y-auto"
+          : "flex min-h-0 flex-1 flex-col"
+      }
     >
       {panels.map((panel, index) => (
-        <Fragment key={panel}>
+        <Fragment key={panel.id}>
           {panel === fill ? (
-            <PanelFrame panel={panel} title={t(titleOf(panel, place))}
-              icon={iconOf(panel, place)}>
-              <Contents dock={dock} panel={panel} place={place} />
+            <PanelFrame
+              icon={nameOf(panel, place).icon}
+              panel={panel}
+              title={t(nameOf(panel, place).title)}
+            >
+              <panel.Show dock={dock} place={place} />
             </PanelFrame>
           ) : (
             <SizedPanel
@@ -155,7 +139,7 @@ function Stack({ dock, place }: DockProps) {
               isHidden={!visible.includes(panel)}
               panel={panel}
               place={place}
-              onHide={(isHidden) => show([panel], !isHidden)}
+              onHide={(isHidden) => show([panel.id], !isHidden)}
             />
           )}
         </Fragment>
@@ -181,12 +165,13 @@ function SizedPanel({
   onHide,
 }: SizedPanelProps) {
   const t = useWords();
-  const title = t(titleOf(panel, place));
+  const { title: titleKey, icon } = nameOf(panel, place);
+  const title = t(titleKey);
   const { size, props } = useResizable({
-    autoSaveId: `fade-${panel}`,
-    defaultSize: Heights[panel],
+    autoSaveId: `fade-${panel.id}`,
+    defaultSize: panel.height,
     minSizePx: 80,
-    maxSizePx: MostHeights[panel] ?? 480,
+    maxSizePx: panel.mostHeight ?? 480,
     collapsible: true,
     collapsedSize: HidesBelow,
     isCollapsed: isHidden,
@@ -208,37 +193,13 @@ function SizedPanel({
     <>
       {!isBeforeFill && edge}
       {!isHidden && (
-        <PanelFrame
-          height={size}
-          icon={iconOf(panel, place)}
-          panel={panel}
-          title={title}
-        >
-          <Contents dock={dock} panel={panel} place={place} />
+        <PanelFrame height={size} icon={icon} panel={panel} title={title}>
+          <panel.Show dock={dock} place={place} />
         </PanelFrame>
       )}
       {isBeforeFill && edge}
     </>
   );
-}
-
-function Contents({ dock, panel, place }: DockProps & { panel: Panel }) {
-  switch (panel) {
-    case "versions":
-      return (
-        <div className="p-4">
-          <VersionList />
-        </div>
-      );
-    case "steps":
-      return <StepGraph dock={dock} />;
-    case "scopes":
-      return <ScopesPanel className="h-full" />;
-    case "photos":
-      return dock === "bottom" ? <Filmstrip /> : <PhotoGrid />;
-    case "tools":
-      return <ToolPanel place={place} />;
-  }
 }
 
 const markClass: Readonly<Record<Dock, string>> = {

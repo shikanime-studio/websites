@@ -6,7 +6,7 @@ import { useAtom, useAtomValue } from "@effect/atom-react";
 import { Cause, Exit } from "effect";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
-import { chosenFilesAtom } from "../../lib/edits/copied-atoms";
+import { chosenFilesAtom } from "../../lib/photos/chosen-atoms";
 import { removePhotoAtom } from "../../lib/photos/gallery-atoms";
 import {
   openedProjectAtom,

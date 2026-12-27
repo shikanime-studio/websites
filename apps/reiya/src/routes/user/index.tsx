@@ -6,7 +6,11 @@ import {
   useSignOut,
   useStudioUser,
 } from "@shikanime-studio/app/auth/client";
-import { PageShell, StudioPageHeader } from "@shikanime-studio/design";
+import {
+  PageShell,
+  StudioContentLoading,
+  StudioPageHeader,
+} from "@shikanime-studio/design";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SquareArrowOutUpRight } from "lucide-react";
 import { useWords } from "../../i18n/messages";
@@ -67,7 +71,9 @@ function UserPage() {
             <SignInButton size="md" />
           </div>
         </Card>
-      ) : null}
+      ) : (
+        <StudioContentLoading />
+      )}
 
       <Link
         className="text-secondary hover:text-secondary text-xs transition-colors"

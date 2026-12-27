@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { NAME, signIn } from "./people";
+import { test } from "./without-google";
 
 /** Transfert, which is another site than Accounts. */
 const app = "http://localhost:5173";
@@ -11,13 +12,6 @@ const enter = (page: Page) =>
 const userMenu = (page: Page) =>
   page.getByRole("banner").getByRole("button", { name: NAME });
 
-test.beforeEach(async ({ context }) => {
-  // The tests are not to depend on Google, nor to ask it anything.
-  await context.route("https://accounts.google.com/**", (route) =>
-    route.abort(),
-  );
-});
-
 test("one tap signs in to an app, on the page that was open", async ({
   page,
 }) => {
@@ -25,9 +19,7 @@ test("one tap signs in to an app, on the page that was open", async ({
   await page.goto(app);
   await expect(
     prompt(page).getByText("Transfert will get your name"),
-    // The first one waits for both apps to be made.
-  ).toBeVisible({ timeout: 20_000 });
-  // Only now, as the page may load again while the app is made.
+  ).toBeVisible();
   await page.evaluate(() => {
     Object.assign(window, { isSame: true });
   });

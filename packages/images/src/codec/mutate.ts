@@ -6,7 +6,7 @@ import type {
   ValueReference,
 } from "./analysis";
 import { Data } from "effect";
-import { fieldWidth, validate } from "./analysis";
+import { integerOf, validate } from "./analysis";
 
 /**
  * A value change the UI asks for; it never carries bytes.
@@ -69,33 +69,12 @@ function encodeNumber(
   endian: Endian,
   value: number,
 ): Uint8Array | null {
-  const width = fieldWidth(kind);
-  if (width === 0 || !Number.isInteger(value)) return null;
-
-  const bytes = new Uint8Array(width);
-  const view = new DataView(bytes.buffer);
-  const le = endian === "le";
-
-  switch (kind) {
-    case "u8":
-      if (value < 0 || value > 0xff) return null;
-      view.setUint8(0, value);
-      return bytes;
-    case "u16":
-      if (value < 0 || value > 0xffff) return null;
-      view.setUint16(0, value, le);
-      return bytes;
-    case "u32":
-      if (value < 0 || value > 0xffffffff) return null;
-      view.setUint32(0, value, le);
-      return bytes;
-    case "i32":
-      if (value < -0x80000000 || value > 0x7fffffff) return null;
-      view.setInt32(0, value, le);
-      return bytes;
-    default:
-      return null;
-  }
+  const integer = integerOf(kind);
+  if (!integer || !Number.isInteger(value)) return null;
+  if (value < integer.min || value > integer.max) return null;
+  const bytes = new Uint8Array(integer.width);
+  integer.set(new DataView(bytes.buffer), value, endian === "le");
+  return bytes;
 }
 
 function encodeAscii(value: string, reserved: number): Uint8Array | null {
@@ -166,27 +145,20 @@ export function apply(view: DataView, planned: Planned): DataView {
   return view;
 }
 
+function decodeAscii(bytes: Uint8Array): string {
+  const end = bytes.indexOf(0);
+  // Otherwise a leading U+FEFF would be taken for a byte order mark.
+  return new TextDecoder("utf-8", { ignoreBOM: true }).decode(
+    end === -1 ? bytes : bytes.subarray(0, end),
+  );
+}
+
 /** Decode the bytes a field reserves, with no per-format branching. */
 export function decodeField(bytes: Uint8Array, field: Field): number | string {
+  const integer = integerOf(field.kind);
+  if (!integer) return decodeAscii(bytes);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const le = field.endian === "le";
-  switch (field.kind) {
-    case "u8":
-      return view.getUint8(0);
-    case "u16":
-      return view.getUint16(0, le);
-    case "u32":
-      return view.getUint32(0, le);
-    case "i32":
-      return view.getInt32(0, le);
-    case "ascii": {
-      const end = bytes.indexOf(0);
-      // Otherwise a leading U+FEFF would be taken for a byte order mark.
-      return new TextDecoder("utf-8", { ignoreBOM: true }).decode(
-        end === -1 ? bytes : bytes.subarray(0, end),
-      );
-    }
-  }
+  return integer.get(view, field.endian === "le");
 }
 
 /** Read one field through its descriptor. */

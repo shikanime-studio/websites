@@ -6,7 +6,7 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtomRefresh, useAtomSuspense } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
-import { PageShell } from "@shikanime-studio/design";
+import { PageShell, StudioContentLoading } from "@shikanime-studio/design";
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import { isFailure } from "effect/reactivity/AsyncResult";
 import { Suspense } from "react";
@@ -45,16 +45,6 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-function Loading() {
-  const t = useWords();
-  return (
-    <div className="flex items-center gap-3">
-      <span className="studio-led studio-led--pulse" />
-      <span className="studio-label">{t("home.loading")}</span>
-    </div>
-  );
-}
-
 function HomePage() {
   const wasSignedIn = Route.useLoaderData();
   // Signing out changes the session without loading the page again.
@@ -65,8 +55,8 @@ function HomePage() {
       <QuickSortie />
       <div className="mx-auto w-full max-w-lg">
         {/* The list is read with the cookies of the browser, not here. */}
-        <ClientOnly fallback={<Loading />}>
-          <Suspense fallback={<Loading />}>
+        <ClientOnly fallback={<StudioContentLoading />}>
+          <Suspense fallback={<StudioContentLoading />}>
             <YourSorties />
           </Suspense>
         </ClientOnly>

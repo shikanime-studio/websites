@@ -25,6 +25,8 @@ interface Upload {
 export class FakeDrive {
   /** Whether the person is signed in to Transfert, and has a drive. */
   isOpen = true;
+  /** Whether there is a network at all. */
+  isReachable = true;
   readonly #nodes = new Map<string, Node>();
   readonly #uploads = new Map<string, { what: Upload; parts: Buffer[] }>();
   #count = 0;
@@ -84,6 +86,7 @@ export class FakeDrive {
     );
 
   async #answer(route: Route) {
+    if (!this.isReachable) return route.abort("internetdisconnected");
     const request = route.request();
     const headers = {
       "access-control-allow-origin":

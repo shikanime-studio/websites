@@ -1,31 +1,35 @@
 import type { FileItem } from "../../lib/photos/fs";
-import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomSuspense, useAtomValue } from "@effect/atom-react";
+import { StudioLoading } from "@shikanime-studio/design";
 import { NoPreview, PreviewDialog } from "@shikanime-studio/preview";
 import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { useId } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useModal } from "../../hooks/useModal";
 import { useWords } from "../../i18n/messages";
 import { cropAtom, cropRatioAtom } from "../../lib/crop/crop-atoms";
 import { editActionAtom, isCroppingAtom } from "../../lib/edits/edits-atoms";
 import { whyPlain } from "../../lib/photos/draw-reason";
-import { drawingAtom, thumbnailAtom } from "../../lib/photos/photo-atoms";
+import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
+import { drawingAtom, plainPhotoAtom } from "../../lib/photos/photo-atoms";
 import { CropFrame } from "../crop/CropFrame";
 import { PhotoCanvas } from "./PhotoCanvas";
 import { ZoomablePhoto } from "./ZoomablePhoto";
+import { ZoomControls } from "./ZoomControls";
 
 /** A photo of any format, drawn with its edits. */
 export function PhotoViewer({ fileItem }: { fileItem: FileItem }) {
   const t = useWords();
   const drawing = useAtomValue(drawingAtom(fileItem));
   return AsyncResult.match(drawing, {
-    onInitial: () => (
-      <Spinner size="lg" shade="onMedia" aria-label={t("photos.loading")} />
-    ),
+    onInitial: () => <StudioLoading label={t("photos.loading")} size="lg" />,
     onFailure: ({ cause }) => (
-      <PlainPhoto fileItem={fileItem} why={t(...whyPlain(Cause.squash(cause)))} />
+      <PlainPhoto
+        fileItem={fileItem}
+        why={t(...whyPlain(Cause.squash(cause)))}
+      />
     ),
     onSuccess: ({ value }) => (
       <EditedPhoto fileItem={fileItem} bitmap={value.bitmap} />
@@ -90,8 +94,6 @@ function EditedPhoto({ fileItem, bitmap }: EditedPhotoProps) {
   );
 }
 
-const PlainLongEdge = 2048;
-
 interface PlainPhotoProps {
   fileItem: FileItem;
   /** Why there are no edits to see. */
@@ -100,7 +102,9 @@ interface PlainPhotoProps {
 
 /** Without a GPU, or on one that fails, the photo can still be looked at. */
 function PlainPhoto({ fileItem, why }: PlainPhotoProps) {
-  const url = useAtomSuspense(thumbnailAtom(fileItem, PlainLongEdge)).value;
+  const url = useAtomSuspense(plainPhotoAtom(fileItem)).value;
+  const hasNoGpu = useAtomValue(hasNoGpuAtom);
+  const reason = useId();
   if (!url) return <NoPreview type={fileItem.mimeType} />;
 
   return (
@@ -110,7 +114,8 @@ function PlainPhoto({ fileItem, why }: PlainPhotoProps) {
         alt={fileItem.name}
         className="min-h-0 max-w-full object-contain"
       />
-      <figcaption>
+      {hasNoGpu && <ZoomControls offBecause={reason} />}
+      <figcaption id={reason}>
         <Text type="label">{why}</Text>
       </figcaption>
     </figure>

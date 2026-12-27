@@ -4,7 +4,7 @@ import type { CastEntry, CharacterEntry } from "../lib/cast";
 import type { SortieStatus } from "../schema";
 import type { CreateSortieInputType } from "./contract";
 import { CurrentUser, Visitor } from "@shikanime-studio/app/auth/session";
-import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import {
   castOf,
@@ -444,7 +444,8 @@ async function implGetPublicProfile(slugRaw: string) {
       and(
         eq(schema.sorties.photographerId, profile.userId),
         eq(schema.sorties.kind, "shoot"),
-        ne(schema.sorties.status, "refused" as SortieStatus),
+        // A request is between two people until the photographer accepts it.
+        inArray(schema.sorties.status, ["accepted", "scheduled"]),
       ),
     )
     .orderBy(desc(schema.sorties.shootingDate));
@@ -485,9 +486,7 @@ async function implGetPublicProfile(slugRaw: string) {
     instagram: profile.instagram,
     links: JSON.parse(profile.links || "[]"),
     acceptRequests: profile.acceptRequests,
-    plans: upcoming.filter(
-      (item) => !["completed", "delivered"].includes(item.status),
-    ),
+    plans: upcoming,
     past: pastRows.map((row) => ({ ...row, photoCount: row.photoCount ?? 0 })),
   };
 }

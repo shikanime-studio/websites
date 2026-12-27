@@ -33,6 +33,31 @@
 }
 
 /* ---------------------------------------------------------------------------
+ * Motion
+ *
+ * `transition-*` takes the studio's speed by itself, so no app says its own.
+ * What comes in has `animate-fade-in`, or `animate-sheet-in` from the foot of
+ * the screen.
+ * ------------------------------------------------------------------------- */
+
+@theme inline {
+  --default-transition-duration: var(--studio-motion-change);
+  --default-transition-timing-function: var(--studio-motion-ease);
+
+  --animate-fade-in: studio-arrive var(--studio-motion-arrive)
+    var(--studio-motion-ease);
+  --animate-sheet-in: studio-sheet-in var(--studio-motion-arrive)
+    var(--studio-motion-ease);
+}
+
+@keyframes studio-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}
+
+/* ---------------------------------------------------------------------------
  * Names from before `tokens.css`, for the apps that still use them.
  * ------------------------------------------------------------------------- */
 

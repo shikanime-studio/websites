@@ -3,9 +3,13 @@ import { Button } from "@astryxdesign/core/Button";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { useAtomValue } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
-import { PageShell, StudioKicker } from "@shikanime-studio/design";
+import {
+  PageShell,
+  StudioKicker,
+  StudioLoading,
+} from "@shikanime-studio/design";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { getOrElse } from "effect/reactivity/AsyncResult";
+import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { CallSheet } from "../../components/cast/CallSheet";
 import { Panel } from "../../components/Panel";
@@ -60,8 +64,12 @@ function SharedSortiePage() {
   const { invite } = Route.useSearch();
   const t = useWords();
   const token = sortie.shareToken;
-  const user = useStudioUser() ?? null;
-  const plan = getOrElse(useAtomValue(planAtom(token)), () => null);
+  const user = useStudioUser();
+  const planned = useAtomValue(planAtom(token));
+  const plan = getOrElse(planned, () => null);
+  // Who they are to this sortie. No one to it, once they are signed out.
+  const isStandingKnown =
+    user === null || (user !== undefined && !isInitial(planned));
   const standing = plan?.viewer ?? "visitor";
   const isShoot = sortie.kind === "shoot";
   const link =
@@ -102,12 +110,16 @@ function SharedSortiePage() {
                 ))}
               </dl>
             )}
-            <JoinControls
-              invite={invite}
-              isSignedIn={user !== null}
-              standing={standing}
-              token={token}
-            />
+            {isStandingKnown ? (
+              <JoinControls
+                invite={invite}
+                isSignedIn={user !== null}
+                standing={standing}
+                token={token}
+              />
+            ) : (
+              <StudioLoading />
+            )}
           </Panel>
           {isUnsent ? null : link}
           {standing === "owner" && !isShoot ? (

@@ -5,13 +5,14 @@ import type { FileItem } from "./fs";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { Effect, Result, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { family, make } from "effect/reactivity/Atom";
+import { family, make, setIdleTTL } from "effect/reactivity/Atom";
 import { shownEditsAtom } from "../edits/edits-atoms";
 import { photoKey } from "../edits/edits-store";
 import { pluginIdsAtom } from "../plugins/plugin-atoms";
 import { shownScopesAtom } from "../scopes/scope-atoms";
 import { kindsFor } from "../scopes/scopes";
 import { scanPlace } from "./fs";
+import { inTurn } from "./nearby-atoms";
 import { engineRuntime } from "./photo-engine";
 
 /**
@@ -147,26 +148,46 @@ export const drawingAtom = family((item: FileItem) =>
 );
 
 /** The photo as the camera made it, scaled down, as an object URL. */
-const thumbnailAtoms = family((item: FileItem) =>
-  family((longEdge: number) =>
-    engineRuntime.atom((get) =>
-      Effect.gen(function* () {
-        const file = yield* get.result(fileAtom(item));
-        const { mimeType } = item;
-        if (!file || !mimeType?.startsWith("image/")) return null;
-        const engine = yield* PhotoEngine;
-        const blob = yield* engine.thumbnail({ file, mimeType }, longEdge);
-        return yield* Effect.acquireRelease(
-          Effect.sync(() => URL.createObjectURL(blob)),
-          (url) => Effect.sync(() => URL.revokeObjectURL(url)),
-        );
-      }).pipe(Effect.orElseSucceed(() => null)),
-    ),
-  ),
+const smallPhoto = Effect.fnUntraced(function* (
+  { read, mimeType }: FileItem,
+  longEdge: number,
+) {
+  if (!mimeType?.startsWith("image/")) return null;
+  const file = yield* read;
+  const engine = yield* PhotoEngine;
+  const blob = yield* engine.thumbnail({ file, mimeType }, longEdge);
+  return yield* Effect.acquireRelease(
+    Effect.sync(() => URL.createObjectURL(blob)),
+    (url) => Effect.sync(() => URL.revokeObjectURL(url)),
+  );
+});
+
+/** Covers a square of 80 pixels, or a third of a phone, on dense screens too. */
+const ThumbnailLongEdge = 240;
+
+/** For who scrolls back. Thumbnails are small, and take long to make. */
+const ThumbnailRest = "5 minutes";
+
+/** What a photo looks like in a list. The nearest to the screen come first. */
+export const thumbnailAtom = family((item: FileItem) =>
+  engineRuntime
+    .atom((get) =>
+      smallPhoto(item, ThumbnailLongEdge).pipe(
+        inTurn(item, get.registry),
+        Effect.orElseSucceed(() => null),
+      ),
+    )
+    .pipe(setIdleTTL(ThumbnailRest)),
 );
 
-export const thumbnailAtom = (item: FileItem, longEdge: number) =>
-  thumbnailAtoms(item)(longEdge);
+const PlainLongEdge = 2048;
+
+/** The photo on screen where it can't be drawn. It waits for no other. */
+export const plainPhotoAtom = family((item: FileItem) =>
+  engineRuntime.atom(
+    smallPhoto(item, PlainLongEdge).pipe(Effect.orElseSucceed(() => null)),
+  ),
+);
 
 /** What is in a place, or why it cannot be listed. */
 export const listingAtom = family((place: Place) =>

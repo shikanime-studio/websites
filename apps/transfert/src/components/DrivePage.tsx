@@ -11,12 +11,15 @@ import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
 import { Link } from "@astryxdesign/core/Link";
 import { MoreMenu } from "@astryxdesign/core/MoreMenu";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
-import { Spinner } from "@astryxdesign/core/Spinner";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { SignInButton } from "@shikanime-studio/app/auth/client";
-import { PageShell, StudioPageHeader } from "@shikanime-studio/design";
+import {
+  PageShell,
+  StudioContentLoading,
+  StudioPageHeader,
+} from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { useWindowInAddress } from "@shikanime-studio/design/router";
 import {
@@ -48,7 +51,7 @@ export function DrivePage({ path }: { path: string }) {
   return (
     <PageShell className="grow">
       {AsyncResult.match(result, {
-        onInitial: () => <Spinner label={t("drive.opening")} />,
+        onInitial: () => <StudioContentLoading label={t("drive.opening")} />,
         onFailure: ({ cause }) => <NoFolder error={Cause.squash(cause)} />,
         onSuccess: ({ value }) => <FolderView folder={value} path={path} />,
       })}

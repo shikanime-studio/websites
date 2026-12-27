@@ -3,16 +3,17 @@ import { Avatar } from "@astryxdesign/core/Avatar";
 import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Text } from "@astryxdesign/core/Text";
-import { useAtomValue } from "@effect/atom-react";
+import { useAtomSuspense } from "@effect/atom-react";
+import { StudioContentLoading } from "@shikanime-studio/design";
 import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { getOrElse } from "effect/reactivity/AsyncResult";
 import {
   ChevronRight,
   MonitorSmartphone,
   ShieldCheck,
   SquareArrowOutUpRight,
 } from "lucide-react";
+import { Suspense } from "react";
 import { useWords } from "../../i18n/messages";
 import { session as studio } from "../../lib/auth-client";
 
@@ -77,10 +78,6 @@ function Section({
 
 function AccountsCenterPage() {
   const t = useWords();
-  const session = getOrElse(useAtomValue(studio.sessionAtom), () => null);
-  const name = session?.user?.name ?? t("yourAccount");
-  const email = session?.user?.email ?? "";
-
   return (
     <div className="flex flex-col gap-8 pb-16">
       <header className="flex flex-col gap-2">
@@ -89,7 +86,21 @@ function AccountsCenterPage() {
           {t("overview.lead")}
         </Text>
       </header>
+      <Suspense fallback={<StudioContentLoading />}>
+        <Overview />
+      </Suspense>
+    </div>
+  );
+}
 
+function Overview() {
+  const t = useWords();
+  const session = useAtomSuspense(studio.sessionAtom).value;
+  const name = session?.user?.name ?? t("yourAccount");
+  const email = session?.user?.email ?? "";
+
+  return (
+    <>
       <Section title={t("profiles")}>
         <Card padding={0} xstyle={styles.clip}>
           <Link
@@ -161,6 +172,6 @@ function AccountsCenterPage() {
           />
         </Card>
       </Section>
-    </div>
+    </>
   );
 }
