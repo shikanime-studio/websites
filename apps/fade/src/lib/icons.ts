@@ -39,6 +39,7 @@ import {
   Sun,
   SwatchBook,
   Triangle,
+  Users,
   Waves,
   Workflow,
 } from "lucide-react";
@@ -113,5 +114,6 @@ export const LayerIcons: Readonly<Record<Mask["kind"] | "range", LucideIcon>> =
     linear: Blend,
     radial: Circle,
     brush: Brush,
+    people: Users,
     range: Pipette,
   };

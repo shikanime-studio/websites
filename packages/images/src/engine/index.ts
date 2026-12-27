@@ -4,6 +4,7 @@ export * from "./encode";
 export * from "./engine";
 export * from "./graph/graph";
 export * from "./graph/overlay";
+export * from "./graph/people";
 export * from "./graph/plan";
 export * from "./kernel-plugin";
 export * from "./part";

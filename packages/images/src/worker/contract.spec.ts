@@ -3,6 +3,8 @@ import { Exit, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { anyGraph } from "../engine/graph/graph-fixture";
+import { PhotoParts } from "../engine/graph/people";
+import { anyPeople } from "../engine/graph/people-fixture";
 import { ScopeKinds } from "../engine/scopes/scopes";
 import * as errors from "../errors";
 import { ImageRpcs } from "./contract";
@@ -27,6 +29,11 @@ const mask = fc.oneof(
         points: fc.array(number),
       }),
     ),
+  }),
+  fc.record({
+    ...{ kind: fc.constant("people" as const), inverted: fc.boolean() },
+    person: fc.option(fc.nat({ max: 254 })),
+    parts: fc.subarray([...PhotoParts]),
   }),
   fc.record({
     ...{ kind: fc.constant("radial" as const), x: number, y: number },
@@ -99,6 +106,7 @@ const payloads: {
       longEdge: fc.option(number, { nil: undefined }),
     }),
   }),
+  people: fc.record({ photo: text, found: fc.option(anyPeople) }),
   unload: fc.record({ photo: text }),
   edit: fc.record({ session: text, id: text, value: fc.oneof(number, text) }),
   save: fc.record({ session: text, target }),

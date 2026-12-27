@@ -165,7 +165,8 @@ tools, sliders, photos, versions, steps and panels. Enter takes the first result
 A graph under the photo shows the edit as steps, from left
 to right. Choose a step, and the tools change that step only. **Global** is the
 whole photo. Buttons beside the graph add a linear or radial gradient, a mask
-that you paint by hand, or a [color range](#color-ranges).
+that you paint by hand, the [people](#people) in the photo, or a
+[color range](#color-ranges).
 
 - **Split** gives the chosen step a second branch beside it. Both start from the
   same picture. Where they meet, choose how they become one: **Add** all that
@@ -174,6 +175,24 @@ that you paint by hand, or a [color range](#color-ranges).
 - The arrows move a step earlier or later, also into a branch and out of it.
 - The eye hides a step, or a whole split, without losing it.
 - When one of two branches is empty, removing it joins the split again.
+
+### People
+
+A step can be for people only, or for part of them: brighter faces, calmer
+clothes, a darker backdrop.
+
+1. Press **Add people** beside the graph. Fade looks for them, which takes a few
+   seconds. The first time it also downloads about 28 MB.
+2. Choose **Who**: everyone, or one person, counted from the left.
+3. Choose **What of them**: face, body skin, hair, clothes, belongings, or the
+   backdrop. A red veil shows it until the step changes something.
+
+Any tool then changes that and nothing else. The photo does not leave your
+device for this. It finds up to eight people. It can be wrong, above all with
+wigs, face paint, masks and people who hold each other: check the edges up close.
+
+The same step on another photo looks for the people there, so you can
+[edit several photos at once](#several-photos-at-once) with it.
 
 ### Color ranges
 
@@ -289,6 +308,7 @@ site's data. A folder that Fade never saw needs the drive the first time.
 In **Settings**, under **Plugins**, are the effects and color tools that Fade is
 made of, the crop and the lens too. Switch off what you don't use, and it leaves
 the panels, the phone's tabs and the search. An assistant can't use it either.
+What finds [people](#people) is there too, and downloads nothing while it is off.
 
 A photo is shown and exported without what is off, also when it was edited with
 it. Fade then says so above the tools and in the export, with a button that

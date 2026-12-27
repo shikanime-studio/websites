@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"],
+    "types": ["@webgpu/types", "node"]
+  },
+  "extends": "@shikanime-studio/config/tsconfig/library.json"
+}

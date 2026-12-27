@@ -1,13 +1,24 @@
 import type { TgpuRoot } from "typegpu";
 import type { Coverage, Overlay } from "../graph/overlay";
-import type { ColorPlugin, Point, RenderPlugin, WorkingTexture } from "../plugin";
-import type { Size } from "./framing";
+import type {
+  ColorPlugin,
+  Point,
+  RenderPlugin,
+  WorkingTexture,
+} from "../plugin";
+import type { PeopledPhoto } from "./people";
 import tgpu, { common, d, std } from "typegpu";
 import { luma } from "../color-math";
-import { coverageAt, CoverageSchema, toCoverage } from "../graph/overlay";
+import {
+  coverageAt,
+  CoverageSchema,
+  MaskKind,
+  toCoverage,
+} from "../graph/overlay";
 import { paramValues, WorkingFormat } from "../plugin";
 import { createBrushStage } from "./brush";
 import { FramingSchema, placeIn, toShaderFraming } from "./framing";
+import { createPeopleStage } from "./people";
 
 const Range = d.struct({ first: d.u32, end: d.u32, masked: d.u32 });
 
@@ -43,6 +54,7 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     overlays: { storage: d.arrayOf(OverlaySchema) },
     source: { texture: d.texture2d(d.f32) },
     masks: { texture: d.texture2dArray(d.f32) },
+    people: { texture: d.texture2dArray(d.f32) },
     linear: { sampler: "filtering" },
   });
   const compositeLayout = tgpu.bindGroupLayout({
@@ -74,13 +86,24 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
   const coverage = (index: number, at: Point, color: d.v3f): number => {
     "use gpu";
     const mask = layout.$.overlays[index]!.coverage;
-    const painted = std.textureSampleLevel(
-      layout.$.masks,
-      layout.$.linear,
-      at.uv,
-      mask.layer,
-      0,
-    ).x;
+    let painted = d.f32(0);
+    if (mask.kind === MaskKind.brush) {
+      painted = std.textureSampleLevel(
+        layout.$.masks,
+        layout.$.linear,
+        at.uv,
+        mask.layer,
+        0,
+      ).x;
+    } else if (mask.kind === MaskKind.people) {
+      painted = std.textureSampleLevel(
+        layout.$.people,
+        layout.$.linear,
+        at.uv,
+        mask.layer,
+        0,
+      ).x;
+    }
     return coverageAt(mask, at, painted, color);
   };
 
@@ -177,6 +200,7 @@ export function createDevelopStage(
     targets,
   });
   const brush = createBrushStage(root);
+  const people = createPeopleStage(root);
   const linear = root.createSampler({
     magFilter: "linear",
     minFilter: "linear",
@@ -196,7 +220,7 @@ export function createDevelopStage(
       framing,
       overlays: overlayBuffer,
       source: source.createView(d.texture2d(d.f32)),
-      ...{ masks: brush.view(), linear },
+      ...{ masks: brush.view(), people: people.view(), linear },
     });
 
   return {
@@ -205,8 +229,9 @@ export function createDevelopStage(
       framing.write(toShaderFraming(...args));
     },
     /** Send a stack to the GPU; the draws that follow refer to it by index. */
-    setOverlays(overlays: readonly Overlay[], photo: Size) {
-      const layers = brush.update(photo, overlays);
+    setOverlays(overlays: readonly Overlay[], photo: PeopledPhoto) {
+      const painted = brush.update(photo, overlays);
+      const found = people.update(photo, overlays);
       if (overlays.length === 0) return;
       if (overlays.length !== capacity) {
         overlayBuffer.destroy();
@@ -214,7 +239,10 @@ export function createDevelopStage(
         overlayBuffer = newOverlays(capacity);
       }
       const values = overlays.map((overlay, index) => ({
-        coverage: toCoverage(overlay, layers[index]),
+        coverage: toCoverage(
+          overlay,
+          (overlay.mask.kind === "people" ? found : painted)[index],
+        ),
         ...Object.fromEntries(
           shaders.colorPlugins.map((plugin) => [
             plugin.id,

@@ -19,11 +19,12 @@ import { moduleWords } from "./module-words";
  */
 
 const NumberedFork = /^Fork (\d+)$/;
-const NumberedStep = /^(Linear|Radial|Brush|Range|Split) (\d+)$/;
+const NumberedStep = /^(Linear|Radial|Brush|People|Range|Split) (\d+)$/;
 const StepKeys: ReadonlyMap<string, `step.${string}` & MessageKey> = new Map([
   ["Linear", "step.linear"],
   ["Radial", "step.radial"],
   ["Brush", "step.brush"],
+  ["People", "step.people"],
   ["Range", "step.range"],
   ["Split", "step.split"],
 ] as const);

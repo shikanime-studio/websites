@@ -30,6 +30,7 @@ const NewLayers: readonly NewLayerKind[] = [
   "linear",
   "radial",
   "brush",
+  "people",
   "range",
 ];
 

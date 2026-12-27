@@ -3,7 +3,7 @@ import type { RpcClientError } from "effect/rpc";
 import type { ExifTagEntry } from "../codec/exif/exif";
 import type { LensProfile } from "../codec/raf/raf-lens";
 import type { ImageSource } from "../codec/source";
-import type { Frame, Graph, RenderOptions } from "../engine";
+import type { FoundPeople, Frame, Graph, RenderOptions } from "../engine";
 import type {
   AlreadyOpen,
   CopyDamaged,
@@ -38,6 +38,13 @@ export interface OpenPhoto {
   readonly render: (
     drawing: Drawing,
   ) => Effect.Effect<Frame, DrawError | WorkerGone>;
+  /**
+   * Who is in the photo, for masks of people. They cover nothing before, and
+   * nothing again after `null`. What is on screen has to be drawn anew.
+   */
+  readonly setPeople: (
+    found: FoundPeople | null,
+  ) => Effect.Effect<void, NotOpen | WorkerGone>;
   /** The photo drawn at full size, or as large as asked, as a new file. */
   readonly export: (
     overlays: Graph,
@@ -133,6 +140,7 @@ export class PhotoEngine extends Context.Service<
         return {
           ...{ width, height, lens },
           render,
+          setPeople: (found) => client.people({ photo, found }),
           export: (overlays, options) =>
             client.export({ photo, overlays, options }),
           frames: (drawings) =>

@@ -5,6 +5,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./cloned": "./src/worker/cloned.ts",
+    "./people": "./src/engine/graph/people.ts",
+    "./port-fixture": "./src/worker/port-fixture.ts",
     "./preview": "./src/codec/preview.ts",
     "./worker": "./src/worker/index.ts"
   },

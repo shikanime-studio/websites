@@ -21,6 +21,7 @@ import { toolIcon } from "../../lib/icons";
 import { brushAtom } from "../../lib/masks/brush-atoms";
 import { CollapsibleSection } from "../CollapsibleSection";
 import { RangeControls } from "../masks/RangeControls";
+import { PeopleControls } from "../people/PeopleControls";
 import { Slider } from "../Slider";
 
 /** How the step chosen in the graph goes into the photo, whatever it changes. */
@@ -191,6 +192,9 @@ function MaskControls({
   return (
     <>
       {mask.kind === "brush" && <BrushControls />}
+      {mask.kind === "people" && (
+        <PeopleControls mask={mask} onChange={onChange} />
+      )}
       {mask.kind === "linear" && (
         <>
           <Slider
@@ -231,13 +235,13 @@ function MaskControls({
           />
         </>
       )}
-      {mask.kind !== "brush" && (
-      <Slider
-        {...unit}
-        label={t("step.softness")}
-        value={mask.softness}
-        onChange={(softness) => onChange({ ...mask, softness })}
-      />
+      {(mask.kind === "linear" || mask.kind === "radial") && (
+        <Slider
+          {...unit}
+          label={t("step.softness")}
+          value={mask.softness}
+          onChange={(softness) => onChange({ ...mask, softness })}
+        />
       )}
       <Switch
         label={t("step.invert")}

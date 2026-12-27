@@ -168,6 +168,18 @@ that paint or erase, kept as points and drawn on a texture as large as the
 photo, up to 4096 pixels. A stroke that grows is added to what is there. With
 `maskOf`, a frame shows the mask of one overlay as a red veil.
 
+A mask of `people` covers what the photo shows there: `parts` of one `person`, or
+of everyone with `null`. The engine does not look for them. Tell it who was
+found, as maps that `packages/people` makes (`FoundPeople`):
+
+```ts
+yield* photo.setPeople(found);
+```
+
+Until then such an overlay does nothing, inverted or not. The maps are much
+smaller than a photo, so the mask follows the edges that the photo itself has
+(`passes/people.ts`): each place takes after those around it with its color.
+
 An overlay can also have a `range` (`ColorRange`): hues, saturations and
 brightnesses. Of what the mask covers, it then changes those colors only, as they
 are before the overlay. `rangeOf(colors)` is the range around some colors, and

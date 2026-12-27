@@ -171,6 +171,8 @@ export function ExportSection() {
 const Failures = [
   ["OutOfGpuMemory", "export.OutOfGpuMemory"],
   ["ExportFailed", "export.ExportFailed"],
+  ["ModelUnavailable", "people.noModel"],
+  ["FindFailed", "people.failed"],
   ["Full", "sync.Full"],
   ["Unavailable", "drive.noAnswer"],
 ] as const;

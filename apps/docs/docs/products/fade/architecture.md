@@ -6,7 +6,8 @@ sidebar_label: Architecture
 # Fade: architecture
 
 Everything that touches a photo happens in the browser. The page keeps React and
-the edits. One web worker reads files and owns the graphics card.
+the edits. One web worker reads files and owns the graphics card. Another finds
+the people in a photo, once a mask asks for them.
 
 ```mermaid
 flowchart LR
@@ -20,6 +21,9 @@ flowchart LR
     CODEC[Codec: JPEG, TIFF, RAF]
     ENGINE[Render engine: TypeGPU]
   end
+  subgraph finder["Web worker: packages/people"]
+    FIND[Finds people]
+  end
   PLACE[(Folder, copies in the browser, or drive)]
   IDB[(IndexedDB)]
   UI -->|action| ATOMS --> EDITS
@@ -28,6 +32,8 @@ flowchart LR
   ATOMS -->|overlays| RPC
   RPC --> CODEC --> ENGINE
   ENGINE -->|frame, moved| UI
+  ATOMS -->|small photo| FIND
+  FIND -->|maps| ATOMS
 ```
 
 ## Edits are data
@@ -212,6 +218,43 @@ ask of the others is left out of the drawing, and stays in the edits.
 When the graphics card is lost, the next drawing starts a new engine and loads
 the photo again.
 
+## Finding people
+
+A mask of people says who and what, such as the hair of the second person, and
+not where that is. The edits hold no pixels, and the same step works on another
+photo.
+
+```mermaid
+sequenceDiagram
+  participant A as Atoms
+  participant I as Image worker
+  participant P as People worker
+  participant F as Fade's server
+  A->>I: draw the photo as it was taken, small
+  I-->>A: bitmap
+  A->>P: find people
+  opt the first time
+    P->>F: the model
+    Note over P: checked against its hash, then kept
+  end
+  P-->>A: maps of who and what is where
+  A->>I: these are the people
+  A->>I: draw the edits again
+```
+
+- The photo stays on the device. The model is fetched from Fade's own server,
+  which hands it on from who made it, so nobody else learns that a photo is open.
+- Frames do not wait: the step does nothing until its people are found. An export
+  does wait, and fails with the reason if they can't be.
+- The people are looked for again after five minutes away from a photo. Nothing
+  of them is saved.
+- The worker goes when it has had nothing to do for a minute, and its memory with
+  it.
+- It is a plugin, `fade.people`, that can be switched off in Settings.
+
+How they are found is in the README of
+[`packages/people`](https://github.com/shikanime-studio/websites/tree/main/packages/people).
+
 ## Assistants
 
 An assistant reaches Fade through a program on the same computer,
@@ -252,6 +295,7 @@ called off, ends on `/sign-in-failed`, in the language of the reader.
 | `/`                    | the editor, with `?workspace=` and `?modal=`   |
 | `/projects`            | the projects; `?new=true` starts one           |
 | `/settings`            | settings; the photos and an assistant go on    |
+| `/api/models/<id>`     | hands on a model that finds people             |
 | `/api/studio/login`    | goes to the Accounts Center, with PKCE         |
 | `/api/studio/callback` | exchanges the code, sets the cookie for 30 days |
 | `/api/studio/session`  | who is signed in, or `null`                    |

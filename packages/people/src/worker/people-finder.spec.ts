@@ -1,0 +1,102 @@
+import type { FoundPeople } from "@shikanime-studio/images/people";
+import type { FindError } from "../errors";
+import type { Look } from "../find/part-map";
+import { createHash } from "node:crypto";
+import { BrowserWorkerRunner } from "@effect/platform-browser";
+import { connectPorts } from "@shikanime-studio/images/port-fixture";
+import { Effect, Fiber, Layer, Result } from "effect";
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { FindFailed, ModelUnavailable } from "../errors";
+import { findPeople } from "../find/find-people";
+import { lookAt, scene } from "../find/scene-fixture";
+import { PartsReader } from "../model/parts-reader";
+import { PeopleFinder } from "./people-finder";
+import { serverLayer } from "./server";
+
+/** A photo that can be closed once, and is then of no use. */
+const bitmapOf = (size: { width: number; height: number }) => {
+  const state = { isOpen: true };
+  const bitmap = {
+    ...size,
+    close: () => {
+      expect(state.isOpen).toBe(true);
+      state.isOpen = false;
+    },
+  } as ImageBitmap;
+  return { bitmap, state };
+};
+
+const digestOf = ({ people, parts, ...sizes }: FoundPeople) => ({
+  ...sizes,
+  maps: [people, parts].map((map) =>
+    createHash("sha256").update(map).digest("hex"),
+  ),
+});
+
+const reasons: fc.Arbitrary<FindError> = fc.oneof(
+  fc
+    .constantFrom("offline" as const, "missing" as const, "damaged" as const)
+    .map((reason) => new ModelUnavailable({ reason })),
+  fc.string().map((message) => new FindFailed({ message })),
+);
+
+describe("peopleFinder", () => {
+  it("answers with what is found in the photo it was given, or why not", async () => {
+    const asked = fc.array(
+      fc.record({ scene, failure: fc.option(reasons, { nil: undefined }) }),
+      { minLength: 1, maxLength: 2 },
+    );
+    await fc.assert(
+      fc.asyncProperty(asked, async (list) => {
+        const { page, worker, moved } = connectPorts();
+        const photos = list.map((one) => ({
+          ...one,
+          ...bitmapOf(one.scene.photo),
+        }));
+        const reader = Layer.succeed(PartsReader, {
+          look: (bitmap): Look<FindError, never> => {
+            const one = photos.find((photo) => photo.bitmap === bitmap)!;
+            const { photo, figures } = one.scene;
+            return one.failure
+              ? () => Effect.fail(one.failure!)
+              : lookAt(figures, photo);
+          },
+        });
+        const server = serverLayer(
+          reader,
+          BrowserWorkerRunner.layerMessagePort(worker),
+        );
+        // As with a real one, there is no worker before it is asked for.
+        const workers: Array<Fiber.Fiber<never, unknown>> = [];
+        const spawn = () => {
+          workers.push(Effect.runFork(Layer.launch(server)));
+          return page;
+        };
+        await Effect.gen(function* () {
+          const finder = yield* PeopleFinder;
+          for (const { bitmap, state, failure, scene } of photos) {
+            const answer = yield* Effect.result(finder.find(bitmap));
+            const { photo, figures } = scene;
+            if (failure) {
+              expect(answer).toMatchObject({ failure: { ...failure } });
+            } else {
+              const found = Effect.runSync(
+                findPeople(photo, lookAt(figures, photo)),
+              );
+              // Whole maps are slow to compare one number at a time.
+              expect(Result.map(answer, digestOf)).toEqual(
+                Result.succeed(digestOf(found)),
+              );
+            }
+            expect(state.isOpen).toBe(false);
+          }
+        }).pipe(Effect.provide(PeopleFinder.layer(spawn)), Effect.runPromise);
+        await Effect.runPromise(Fiber.interruptAll(workers));
+        expect(workers).toHaveLength(1);
+        expect(moved).toEqual(photos.map(({ bitmap }) => bitmap));
+      }),
+      { numRuns: 10 },
+    );
+  });
+});

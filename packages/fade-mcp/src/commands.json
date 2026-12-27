@@ -175,6 +175,7 @@
             "linear",
             "radial",
             "brush",
+            "people",
             "range"
           ]
         },
@@ -307,6 +308,53 @@
               "required": [
                 "kind",
                 "strokes",
+                "inverted"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "people"
+                  ]
+                },
+                "person": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 254
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "parts": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "face",
+                      "body",
+                      "hair",
+                      "clothes",
+                      "things",
+                      "backdrop"
+                    ]
+                  }
+                },
+                "inverted": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "kind",
+                "person",
+                "parts",
                 "inverted"
               ],
               "additionalProperties": true
@@ -521,6 +569,53 @@
                   "required": [
                     "kind",
                     "strokes",
+                    "inverted"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "people"
+                      ]
+                    },
+                    "person": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 254
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "parts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "face",
+                          "body",
+                          "hair",
+                          "clothes",
+                          "things",
+                          "backdrop"
+                        ]
+                      }
+                    },
+                    "inverted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "person",
+                    "parts",
                     "inverted"
                   ],
                   "additionalProperties": true

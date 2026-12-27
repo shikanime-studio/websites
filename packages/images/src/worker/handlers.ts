@@ -26,6 +26,7 @@ export const handlersLayer = ImageRpcs.toLayer(
         darkroom.render(photo, overlays, options),
       export: ({ photo, overlays, options }) =>
         darkroom.export(photo, overlays, options),
+      people: ({ photo, found }) => darkroom.setPeople(photo, found),
       unload: ({ photo }) => darkroom.unload(photo),
       open: ({ file, mimeType }) => workspace.open(file, mimeType),
       edit: ({ session, id, value }) => workspace.edit(session, id, value),

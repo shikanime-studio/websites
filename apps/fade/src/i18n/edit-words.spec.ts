@@ -40,6 +40,7 @@ const step = fc.constantFrom(
   (edits: PhotoEdits) => addLayer(edits, "linear", stamp),
   (edits: PhotoEdits) => addLayer(edits, "radial", stamp),
   (edits: PhotoEdits) => addLayer(edits, "brush", stamp),
+  (edits: PhotoEdits) => addLayer(edits, "people", stamp),
   (edits: PhotoEdits) => addLayer(edits, "range", stamp),
   (edits: PhotoEdits) => addSplit(edits, stamp),
   (edits: PhotoEdits) =>

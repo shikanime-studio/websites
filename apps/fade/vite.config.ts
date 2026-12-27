@@ -5,6 +5,13 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [devtools(), studioApp("fade"), typegpu()],
+  // Found up front: the dev server reloads the page for one that it finds later.
+  optimizeDeps: {
+    include: [
+      "@shikanime-studio/people > @litertjs/core",
+      "@shikanime-studio/people > @litertjs/core/wasm/litert_wasm_compat_internal.js",
+    ],
+  },
   // Bundled workers do not go through the plugins above.
   worker: { format: "es", plugins: () => [typegpu()] },
 });

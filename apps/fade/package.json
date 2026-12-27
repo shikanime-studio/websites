@@ -29,6 +29,7 @@
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/fade-mcp": "workspace:*",
     "@shikanime-studio/images": "workspace:*",
+    "@shikanime-studio/people": "workspace:*",
     "@shikanime-studio/plugins": "workspace:*",
     "@shikanime-studio/preview": "workspace:*",
     "@shikanime-studio/vfs": "workspace:*",
