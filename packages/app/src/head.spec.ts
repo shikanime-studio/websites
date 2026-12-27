@@ -15,8 +15,8 @@ const page = fc.record({
 });
 
 describe("the head of an app", () => {
-  it("asks StyleX's development server for rules in development only", () => {
-    fc.assert(
+  it("asks StyleX's development server for rules in development only", async () => {
+    await fc.assert(
       fc.property(page, fc.boolean(), (given, isDevelopment) => {
         const count = studioHead(given, isDevelopment).links.filter(
           ({ href }) => href === "/virtual:stylex.css",
@@ -26,8 +26,8 @@ describe("the head of an app", () => {
     );
   });
 
-  it("ends with what the app adds, in its order", () => {
-    fc.assert(
+  it("ends with what the app adds, in its order", async () => {
+    await fc.assert(
       fc.property(page, fc.boolean(), (given, isDevelopment) => {
         const { links, meta } = studioHead(given, isDevelopment);
         expect(links.slice(links.length - given.links.length)).toEqual(

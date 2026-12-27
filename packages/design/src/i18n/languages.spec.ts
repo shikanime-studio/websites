@@ -12,8 +12,8 @@ const region = fc.constantFrom("", "-FR", "-CA", "-JP", "-Latn-GB");
 const unspoken = fc.constantFrom("de", "ko", "pt-BR", "zh-Hans", "*", "eng");
 
 describe("the language of a tag", () => {
-  it("is the one it starts with, in any region and any case", () => {
-    fc.assert(
+  it("is the one it starts with, in any region and any case", async () => {
+    await fc.assert(
       fc.property(spoken, region, fc.boolean(), (code, where, isUpper) => {
         const tag = `${code}${where}`;
         expect(languageOf(isUpper ? tag.toUpperCase() : tag)).toBe(code);
@@ -21,16 +21,16 @@ describe("the language of a tag", () => {
     );
   });
 
-  it("is none for what the studio does not speak", () => {
-    fc.assert(
+  it("is none for what the studio does not speak", async () => {
+    await fc.assert(
       fc.property(unspoken, (tag) => {
         expect(languageOf(tag)).toBeUndefined();
       }),
     );
   });
 
-  it("is the first one spoken in a list", () => {
-    fc.assert(
+  it("is the first one spoken in a list", async () => {
+    await fc.assert(
       fc.property(
         fc.array(unspoken),
         spoken,
@@ -44,8 +44,8 @@ describe("the language of a tag", () => {
 });
 
 describe("the languages a browser accepts", () => {
-  it("come from the best to the last, in whatever order they were sent", () => {
-    fc.assert(
+  it("come from the best to the last, in whatever order they were sent", async () => {
+    await fc.assert(
       fc.property(
         fc.uniqueArray(
           fc.record({
@@ -72,8 +72,8 @@ describe("the languages a browser accepts", () => {
     expect(acceptedTags("de;q=0.9, fr, en;q=0")).toEqual(["fr", "de"]);
   });
 
-  it("are read from anything without failing", () => {
-    fc.assert(
+  it("are read from anything without failing", async () => {
+    await fc.assert(
       fc.property(fc.string(), (header) => {
         expect(() => firstLanguage(acceptedTags(header))).not.toThrow();
       }),

@@ -14,25 +14,25 @@ const words = fc.dictionary(
 );
 
 describe("the faults of an app's words", () => {
-  it("are none when every language says the same", () => {
-    fc.assert(
+  it("are none when every language says the same", async () => {
+    await fc.assert(
       fc.property(words, (en) => {
         expect(catalogFaults({ en, fr: en, ja: en })).toEqual([]);
       }),
     );
   });
 
-  it("name a message that is missing, empty, or in one language only", () => {
-    fc.assert(
+  it("name a message that is missing, empty, or in one language only", async () => {
+    await fc.assert(
       fc.property(words, (en) => {
         const [key = ""] = Object.keys(en);
         const { [key]: _, ...rest } = en;
         expect(catalogFaults({ en, fr: rest, ja: en })).toEqual([
           `fr ${key}: missing`,
         ]);
-        expect(catalogFaults({ en, fr: en, ja: { ...en, [key]: " " } })).toEqual(
-          [`ja ${key}: empty`],
-        );
+        expect(
+          catalogFaults({ en, fr: en, ja: { ...en, [key]: " " } }),
+        ).toEqual([`ja ${key}: empty`]);
         expect(catalogFaults({ en: rest, fr: rest, ja: en })).toEqual([
           `ja ${key}: not in English`,
         ]);
@@ -51,8 +51,8 @@ describe("the faults of an app's words", () => {
     ).toEqual(["ja files: has {}, not {count}"]);
   });
 
-  it("name a French mark that could start a line", () => {
-    fc.assert(
+  it("name a French mark that could start a line", async () => {
+    await fc.assert(
       fc.property(word, fc.constantFrom(...":;?!»"), (text, mark) => {
         const en = { said: text };
         const fr = (space: string) => ({ said: `${text}${space}${mark}` });

@@ -1,10 +1,16 @@
 import type { Server } from "node:http";
-import type { Person } from "./people";
 import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { startGoogle } from "./google";
-import { dayFromNow, linkCalendar, person, whenAlive } from "./people";
+import {
+  dayFromNow,
+  linkCalendar,
+  person,
+  plan,
+  SHARED,
+  whenAlive,
+} from "./people";
 
 let google: Server;
 test.beforeAll(async () => {
@@ -13,27 +19,6 @@ test.beforeAll(async () => {
 test.afterAll(() => {
   google.close();
 });
-const SHARED = /\/s\/[0-9a-f]{24}$/;
-
-/** Fills in the form as someone would, and returns the link to send around. */
-async function plan(
-  { page }: Person,
-  sortie: { kind: "Shoot" | "Outing"; title: string; guests?: string },
-): Promise<string> {
-  await page.goto("/new");
-  await whenAlive(page);
-  await page.getByRole("radio", { name: sortie.kind }).click();
-  await page.getByLabel("Title").fill(sortie.title);
-  if (sortie.guests) {
-    await page.getByLabel("Who to invite").fill(sortie.guests);
-  }
-  await page.getByRole("button", { name: "Create and get the link" }).click();
-  await page.waitForURL(SHARED);
-  await expect(
-    page.getByRole("heading", { level: 1, name: sortie.title }),
-  ).toBeVisible();
-  return page.url();
-}
 
 test("a visitor finds out what it is for", async ({ page }) => {
   const errors: string[] = [];
@@ -199,7 +184,9 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
     .getByRole("textbox", { name: "Or set a time yourself time" })
     .fill("14:30");
   await photographer.page.keyboard.press("Enter");
-  await photographer.page.getByRole("button", { name: "Set this time" }).click();
+  await photographer.page
+    .getByRole("button", { name: "Set this time" })
+    .click();
   await expect(photographer.page.getByText(/at 14:30/).first()).toBeVisible();
 
   // The cosplayer takes a place on the call sheet by an invitation link.
@@ -231,8 +218,9 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
       "base64",
     ),
   });
-  await expect(photographer.page.getByRole("img", { name: /^Shoot \d+/ }))
-    .toBeVisible();
+  await expect(
+    photographer.page.getByRole("img", { name: /^Shoot \d+/ }),
+  ).toBeVisible();
 
   // The cast sees the shoot and its photos, and cannot run it.
   await cosplayer.page.goto(photographer.page.url());
@@ -241,7 +229,9 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
   await expect
     .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBe(1);
-  await expect(cosplayer.page.getByLabel("Call sheet").getByText("Sora")).toBeVisible();
+  await expect(
+    cosplayer.page.getByLabel("Call sheet").getByText("Sora"),
+  ).toBeVisible();
   await expect(
     cosplayer.page.getByRole("button", { name: /^Move to/ }),
   ).toHaveCount(0);
@@ -264,17 +254,7 @@ test("a request shows on the photographer's page once it is accepted", async ({
   await photographer.page.getByRole("button", { name: "Save profile" }).click();
   await expect(photographer.page.getByText("Saved.")).toBeVisible();
 
-  await client.page.goto("/new");
-  await whenAlive(client.page);
-  await client.page.getByRole("radio", { name: "Shoot" }).click();
-  await client.page.getByLabel("Title").fill(title);
-  await client.page
-    .getByLabel("Photographer's email")
-    .fill(photographer.email);
-  await client.page
-    .getByRole("button", { name: "Create and get the link" })
-    .click();
-  await client.page.waitForURL(SHARED);
+  await plan(client, { kind: "Shoot", title, photographer });
   await visitor.goto(`/${handle}`);
   await expect(visitor.getByText("Portraits")).toBeVisible();
   await expect(visitor.getByText(title)).toHaveCount(0);
@@ -366,8 +346,9 @@ for (const scheme of ["light", "dark"] as const) {
     await host.page.emulateMedia({ colorScheme: scheme });
     await host.page.setViewportSize({ width: 390, height: 844 });
     await plan(host, { kind: "Outing", title: "Museum and ramen" });
-    await expect(host.page.getByRole("button", { name: "Choose" }).first())
-      .toBeVisible();
+    await expect(
+      host.page.getByRole("button", { name: "Choose" }).first(),
+    ).toBeVisible();
     for (const path of ["", "/", "/new", "/profile"]) {
       if (path) await host.page.goto(path);
       await whenAlive(host.page);
