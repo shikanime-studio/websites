@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { readExif } from "../codec/exif-read";
+import { readExif } from "../codec/exif/exif-read";
 import { createThumbnail } from "../engine/thumbnail";
 import { ImageRpcs } from "./contract";
 import { Darkroom } from "./darkroom";

@@ -32,18 +32,18 @@ pnpm build
 ```
 
 The Playwright tests run in Chromium. What Fade does without WebGPU and without
-folders, `e2e/any-browser.spec.ts`, also runs in Firefox and WebKit, the engine
-of Safari. Playwright's builds of those have no WebGPU on Linux. Install all
-three once with `pnpm exec playwright install`, or run
+folders, `tests/e2e/any-browser.spec.ts`, also runs in Firefox and WebKit, the
+engine of Safari. Playwright's builds of those have no WebGPU on Linux. Install
+all three once with `pnpm exec playwright install`, or run
 `pnpm test:e2e --project=chromium`.
 
 GitHub runs all of them on every pull request, two at a time in six parts. They
-start with `e2e/warm-up.setup.ts`, since a new dev server is slow and reloads
+start with `tests/e2e/warm-up.setup.ts`, since a new dev server is slow and reloads
 pages while it compiles.
 
-`e2e/sliders.spec.ts` moves every slider of every plugin, by the list that Fade
-draws with, so a new plugin is tested without a change there. A slider that does
-nothing until another is moved has to be named in `Needs`.
+`tests/e2e/sliders.spec.ts` moves every slider of every plugin, by the list that
+Fade draws with, so a new plugin is tested without a change there. A slider that
+does nothing until another is moved has to be named in `Needs`.
 
 ## Settings
 
@@ -72,50 +72,50 @@ Fade among the JavaScript origins of the client.
 
 | Path                       | What it holds                                       |
 | -------------------------- | --------------------------------------------------- |
-| `src/lib/edits.ts`         | the edit model: overlays, versions, forks. Pure     |
-| `src/lib/edit-graph.ts`    | overlays, splits and branches, and moving them      |
-| `src/lib/edit-commands.ts` | everything that can be done to edits, as data       |
-| `src/lib/edits-atoms.ts`   | the edits on screen, changed by `editActionAtom`    |
-| `src/lib/edits-store.ts`   | saving and loading edits                            |
-| `src/lib/edit-session.ts`  | recording a version, and saving it on the way out   |
-| `src/lib/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
-| `src/lib/step-atoms.ts`    | splitting, moving and removing the chosen step      |
-| `src/lib/graph-layout.ts`  | where the steps and wires of the graph are drawn    |
-| `src/lib/workspaces.ts`    | the workspaces, the two places of a wide window, and which modules are where |
-| `src/lib/plugins.ts`       | the rendering modules, in the order they run        |
-| `src/lib/projects.ts`      | what a project is: photos, sources, names. Pure     |
-| `src/lib/project-place.ts` | the photos of a project as one `Place`              |
-| `src/lib/projects-store.ts` | saving projects, and the pictures on their cards   |
-| `src/lib/project-atoms.ts` | making, opening, changing and deleting projects     |
+| `src/lib/edits/edits.ts`         | the edit model: overlays, versions, forks. Pure     |
+| `src/lib/edits/edit-graph.ts`    | overlays, splits and branches, and moving them      |
+| `src/lib/edits/edit-commands.ts` | everything that can be done to edits, as data       |
+| `src/lib/edits/edits-atoms.ts`   | the edits on screen, changed by `editActionAtom`    |
+| `src/lib/edits/edits-store.ts`   | saving and loading edits                            |
+| `src/lib/edits/edit-session.ts`  | recording a version, and saving it on the way out   |
+| `src/lib/photos/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
+| `src/lib/edits/step-atoms.ts`    | splitting, moving and removing the chosen step      |
+| `src/lib/edits/graph-layout.ts`  | where the steps and wires of the graph are drawn    |
+| `src/lib/workspace/workspaces.ts`    | the workspaces, the two places of a wide window, and which modules are where |
+| `src/lib/plugins/plugins.ts`       | the rendering modules, in the order they run        |
+| `src/lib/projects/projects.ts`      | what a project is: photos, sources, names. Pure     |
+| `src/lib/projects/project-place.ts` | the photos of a project as one `Place`              |
+| `src/lib/projects/projects-store.ts` | saving projects, and the pictures on their cards   |
+| `src/lib/projects/project-atoms.ts` | making, opening, changing and deleting projects     |
 | `src/lib/database.ts`      | IndexedDB, for what is not text                     |
-| `src/lib/place.ts`         | where the open photos are, and adding copies        |
-| `src/lib/fs.ts`            | the pickers, and listing and grouping the files     |
-| `src/lib/folder-store.ts`  | what was open last, asking to read it again, and what is synced |
-| `src/lib/drive-sync.ts`    | keeping a folder of the drive like the open one     |
-| `src/lib/drive-export.ts`  | saving an export in the drive                       |
-| `src/lib/drive-atoms.ts`   | when to sync, and what came of it                   |
-| `src/lib/color-picks.ts`   | the colors under the pointer, for a color range     |
-| `src/lib/drives.ts`        | the drives there are, each as a `Vfs`               |
-| `src/lib/google-access.ts` | asking for access to Google Drive, and keeping it   |
-| `src/lib/edits-merge.ts`   | putting together the edits of two devices. Pure     |
-| `src/lib/assistant.ts`     | what an assistant is answered                       |
-| `src/lib/assistant-edits.ts` | how an assistant's edits are made and refused     |
-| `src/lib/assistant-export-atoms.ts` | asking the user before it saves files     |
-| `src/lib/assistant-runs.ts` | which versions "Undo Claude's edits" takes back    |
-| `src/lib/change-edits.ts`  | changing a photo that may not be on screen          |
-| `src/lib/assistant-atoms.ts` | connecting to the assistant's program             |
+| `src/lib/projects/place.ts`         | where the open photos are, and adding copies        |
+| `src/lib/photos/fs.ts`            | the pickers, and listing and grouping the files     |
+| `src/lib/projects/folder-store.ts`  | what was open last, asking to read it again, and what is synced |
+| `src/lib/drive/drive-sync.ts`    | keeping a folder of the drive like the open one     |
+| `src/lib/drive/drive-export.ts`  | saving an export in the drive                       |
+| `src/lib/drive/drive-atoms.ts`   | when to sync, and what came of it                   |
+| `src/lib/masks/color-picks.ts`   | the colors under the pointer, for a color range     |
+| `src/lib/drive/drives.ts`        | the drives there are, each as a `Vfs`               |
+| `src/lib/drive/google-access.ts` | asking for access to Google Drive, and keeping it   |
+| `src/lib/edits/edits-merge.ts`   | putting together the edits of two devices. Pure     |
+| `src/lib/assistant/assistant.ts`     | what an assistant is answered                       |
+| `src/lib/assistant/assistant-edits.ts` | how an assistant's edits are made and refused     |
+| `src/lib/assistant/assistant-export-atoms.ts` | asking the user before it saves files     |
+| `src/lib/assistant/assistant-runs.ts` | which versions "Undo Claude's edits" takes back    |
+| `src/lib/edits/change-edits.ts`  | changing a photo that may not be on screen          |
+| `src/lib/assistant/assistant-atoms.ts` | connecting to the assistant's program             |
 | `src/lib/studio-session.ts` | the signed cookie                                  |
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
-| `src/components/workspace-tools.tsx` | the tools of each workspace               |
-| `src/lib/panels.ts`        | where the panels around the photo are. Pure         |
-| `src/lib/scopes.ts`        | the pictures of the scopes, and where a color is on them. Pure |
-| `src/lib/search.ts`        | finding entries by name, and amounts. Pure          |
-| `src/hooks/useSearchEntries.ts` | everything the search can find and do          |
+| `src/components/workspace/workspace-tools.tsx` | the tools of each workspace               |
+| `src/lib/workspace/panels.ts`        | where the panels around the photo are. Pure         |
+| `src/lib/scopes/scopes.ts`        | the pictures of the scopes, and where a color is on them. Pure |
+| `src/lib/workspace/search.ts`        | finding entries by name, and amounts. Pure          |
+| `src/hooks/workspace/useSearchEntries.ts` | everything the search can find and do          |
 | `src/i18n/messages.ts`     | every word of Fade, in each language                |
 | `src/i18n/module-messages.ts` | the names of the rendering modules and sliders   |
 | `src/i18n/edit-words.ts`   | saved steps and versions, in the reader's language  |
-| `src/components/`          | one file per tool or panel                          |
-| `e2e/`                     | Playwright tests and their photos                   |
+| `src/components/`          | a folder per subject, as in `lib` and `hooks`                          |
+| `tests/e2e/`                     | Playwright tests and their photos                   |
 
 ## What is kept in the browser
 

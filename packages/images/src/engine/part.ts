@@ -1,10 +1,10 @@
-import type { Framing, Size } from "./framing";
-import type { Graph } from "./graph";
-import type { Step } from "./plan";
+import type { Graph } from "./graph/graph";
+import type { Step } from "./graph/plan";
+import type { Framing, Size } from "./passes/framing";
 import type { RenderPlugin } from "./plugin";
 import { Schema } from "effect";
-import { overlaysOf } from "./graph";
-import { planSteps } from "./plan";
+import { overlaysOf } from "./graph/graph";
+import { planSteps } from "./graph/plan";
 import { paramValues } from "./plugin";
 
 /** Drawing only what is looked at of a photo that is larger than the screen. */

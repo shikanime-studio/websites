@@ -1,9 +1,9 @@
-import type { Framing } from "../framing";
+import type { Framing } from "../passes/framing";
 import type { CropParams } from "./crop";
 import * as fc from "fast-check";
 import { d } from "typegpu";
 import { describe, expect, it } from "vitest";
-import { placeIn, toShaderFraming, wholePhoto } from "../framing";
+import { placeIn, toShaderFraming, wholePhoto } from "../passes/framing";
 import { frameCrop } from "./crop";
 
 const side = fc.integer({ min: 200, max: 9000 });

@@ -11,9 +11,9 @@ import {
   ExploreSectionHead,
   ExploreSectionTitle,
   ExploreShowcase,
-} from "../components/Explore";
-import { Gallery, GalleryItems } from "../components/Gallery";
-import { Hero } from "../components/Hero";
+} from "../components/items/Explore";
+import { Gallery, GalleryItems } from "../components/items/Gallery";
+import { Hero } from "../components/items/Hero";
 import { SearchField } from "../components/SearchField";
 import { useArtistName } from "../hooks/useArtistName";
 import { useCardResult } from "../hooks/useCardResult";

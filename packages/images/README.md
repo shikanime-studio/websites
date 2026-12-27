@@ -366,7 +366,7 @@ handle, a drag-and-drop item or a fetched blob all adapt to it in one line.
 
 ## Adding an image format
 
-1. Parse the header once and return an `Analysis` (see `src/raf-header.ts`).
+1. Parse the header once and return an `Analysis` (see `src/codec/raf/raf-header.ts`).
 2. Declare every length-bearing container as a `Segment` with `lengthField`, and
    every checksum as `checksum`, even before those paths are implemented.
 3. Keep relative offsets (TIFF/EXIF) relative: store the base in the segment and

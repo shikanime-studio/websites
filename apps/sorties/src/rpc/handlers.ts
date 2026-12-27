@@ -14,8 +14,8 @@ import {
 } from "../lib/cast";
 import { createD1Database } from "../lib/db";
 import { getSessionUser } from "../lib/session";
-import { createShareToken, serializeInvitees } from "../lib/sharing";
-import { canTransition, isSortieStatus } from "../lib/sortie";
+import { createShareToken, serializeInvitees } from "../lib/sortie/sharing";
+import { canTransition, isSortieStatus } from "../lib/sortie/sortie";
 import * as schema from "../schema";
 import { ApiError, group, NotSignedIn } from "./contract";
 import { membersOf, standingOf } from "./database";

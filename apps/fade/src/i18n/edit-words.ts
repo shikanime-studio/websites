@@ -1,12 +1,12 @@
-import type { Change, PhotoEdits, Version } from "../lib/edits";
+import type { Change, PhotoEdits, Version } from "../lib/edits/edits";
 import type { Say } from "./messages";
 import {
   changesBetween,
   describeChange,
   isMoved,
   MostNamed,
-} from "../lib/edits";
-import { findPlugin } from "../lib/plugins";
+} from "../lib/edits/edits";
+import { findPlugin } from "../lib/plugins/plugins";
 import { useAmount } from "./amounts";
 import { useWords } from "./messages";
 import { moduleWords } from "./module-words";

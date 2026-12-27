@@ -2,7 +2,7 @@ import type { ByteRange } from "./file-view";
 import type { ImageSource } from "./source";
 import { Effect } from "effect";
 import { messageOf, UnreadablePhoto } from "../errors";
-import { CfaLength, RafDataView } from "./raf";
+import { CfaLength, RafDataView } from "./raf/raf";
 
 /** Reads a part of a file, wherever that file is. */
 export type ReadRange<E = UnreadablePhoto> = (

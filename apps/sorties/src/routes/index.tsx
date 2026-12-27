@@ -1,4 +1,4 @@
-import type { SortieStatus } from "../lib/sortie";
+import type { SortieStatus } from "../lib/sortie/sortie";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
@@ -17,12 +17,12 @@ import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
 import { Suspense } from "react";
 import { Plus } from "../components/icons";
 import { LandingPage } from "../components/LandingPage";
-import { SortieCard } from "../components/SortieCard";
+import { SortieCard } from "../components/sortie/SortieCard";
 import { useTypedText } from "../hooks/useTypedText";
 import { useWords } from "../i18n/messages";
 import { sessionAtom, sortiesAtom } from "../lib/atoms";
 import { getSessionUser } from "../lib/session";
-import { SORTIE_STATUSES } from "../lib/sortie";
+import { SORTIE_STATUSES } from "../lib/sortie/sortie";
 import { getSession } from "../rpc/client";
 
 /** On the server only the request itself says who is asking. */

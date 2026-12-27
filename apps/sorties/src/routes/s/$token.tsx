@@ -5,15 +5,15 @@ import { useAtomValue } from "@effect/atom-react";
 import { PageShell, StudioKicker } from "@shikanime-studio/design";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
-import { CallSheet } from "../../components/CallSheet";
-import { CopyLink } from "../../components/CopyLink";
-import { JoinControls } from "../../components/JoinControls";
-import { LiveLocations } from "../../components/LiveLocations";
+import { CallSheet } from "../../components/cast/CallSheet";
 import { Panel } from "../../components/Panel";
-import { Planner } from "../../components/Planner";
-import { StatusBadge } from "../../components/StatusBadge";
-import { StatusControls } from "../../components/StatusControls";
-import { Track } from "../../components/Track";
+import { Planner } from "../../components/planner/Planner";
+import { CopyLink } from "../../components/sortie/CopyLink";
+import { JoinControls } from "../../components/sortie/JoinControls";
+import { LiveLocations } from "../../components/sortie/LiveLocations";
+import { StatusBadge } from "../../components/sortie/StatusBadge";
+import { StatusControls } from "../../components/sortie/StatusControls";
+import { Track } from "../../components/sortie/Track";
 import { useWords } from "../../i18n/messages";
 import { planAtom, sessionAtom } from "../../lib/atoms";
 import { charactersText, isInviteToken } from "../../lib/cast";
@@ -23,8 +23,8 @@ import {
   progressStages,
   shareCalendarUrl,
   shootingInstant,
-} from "../../lib/sharing";
-import { mapLinkUrl } from "../../lib/sortie";
+} from "../../lib/sortie/sharing";
+import { mapLinkUrl } from "../../lib/sortie/sortie";
 import { getSharedSortie } from "../../rpc/client";
 
 export const Route = createFileRoute("/s/$token")({

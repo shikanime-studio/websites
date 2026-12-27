@@ -1,4 +1,4 @@
-import type { Framing, Size } from "../framing";
+import type { Framing, Size } from "../passes/framing";
 import type { ParamValues } from "../plugin";
 import { defineFramePlugin } from "../plugin";
 

@@ -80,10 +80,10 @@ asks once whether Fade may reach programs on this computer.
 | `src/main.ts`      | starts the program                                    |
 | `bundle/`          | what an assistant app installs the extension by       |
 
-What Fade answers is in `apps/fade/src/lib/assistant.ts`. A new tool goes in
-`tools.ts` first, and the types then ask for its answer there. After a change to
-Fade's edit commands, run `pnpm vitest run assistant-edits -u` in `apps/fade`,
-which writes `commands.json` anew; its test fails until then. Raise
+What Fade answers is in `apps/fade/src/lib/assistant/assistant.ts`. A new tool
+goes in `tools.ts` first, and the types then ask for its answer there. After a
+change to Fade's edit commands, run `pnpm vitest run assistant-edits -u` in
+`apps/fade`, which writes `commands.json` anew; its test fails until then. Raise
 `WireVersion` in `messages.ts` when an older program can't talk to a newer Fade.
 
 To work on it with a local Fade, set `FADE_ORIGIN=http://localhost:3000`.

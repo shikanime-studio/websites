@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { plugins } from "../lib/plugins";
+import { plugins } from "../lib/plugins/plugins";
 import {
   LayerIcons,
   ownToolIds,

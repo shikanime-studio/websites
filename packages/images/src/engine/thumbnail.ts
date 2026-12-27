@@ -2,7 +2,7 @@ import type { ImageSource } from "../codec/source";
 import { Effect } from "effect";
 import { readPreview } from "../codec/preview";
 import { messageOf, UnreadablePhoto } from "../errors";
-import { fitSize } from "./plan";
+import { fitSize } from "./graph/plan";
 
 const unreadable = (cause: unknown) =>
   new UnreadablePhoto({ message: messageOf(cause) });

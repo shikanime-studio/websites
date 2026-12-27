@@ -28,7 +28,7 @@ const chromium: PlaywrightTestConfig["use"] = {
 };
 
 export default defineConfig({
-  testDir: "./e2e",
+  testDir: "./tests/e2e",
   // It is switched off. See playwright.google.config.ts.
   testIgnore: "google-drive.spec.ts",
   // Without a GPU the processor draws, and two tests keep it busy.

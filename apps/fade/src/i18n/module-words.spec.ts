@@ -1,7 +1,7 @@
 import { languages } from "@shikanime-studio/design/i18n";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { plugins } from "../lib/plugins";
+import { plugins } from "../lib/plugins/plugins";
 import { useModuleWords } from "./module-words";
 import { hookIn } from "./testing";
 

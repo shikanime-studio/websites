@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import { RafDataView } from "./raf";
+import { RafDataView } from "./raf/raf";
 import { createRawImageDataView } from "./raw";
 
 describe("createRawImageDataView", () => {

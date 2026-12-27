@@ -1,9 +1,9 @@
-import type { RafDataView } from "../codec/raf";
-import type { SensorImage } from "../codec/raf-sensor";
+import type { RafDataView } from "../codec/raf/raf";
+import type { SensorImage } from "../codec/raf/raf-sensor";
 import type { ImageSource } from "../codec/source";
 import { Effect, Result } from "effect";
 import { readPreview } from "../codec/preview";
-import { readSensor } from "../codec/raf-sensor";
+import { readSensor } from "../codec/raf/raf-sensor";
 import { createRawImageDataView } from "../codec/raw";
 import { messageOf, UnreadablePhoto } from "../errors";
 
