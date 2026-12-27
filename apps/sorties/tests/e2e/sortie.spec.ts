@@ -1,6 +1,7 @@
 import type { Server } from "node:http";
 import type { Person } from "./people";
 import { Buffer } from "node:buffer";
+import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { startGoogle } from "./google";
 import { dayFromNow, linkCalendar, person, whenAlive } from "./people";
@@ -244,6 +245,51 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
   await expect(
     cosplayer.page.getByRole("button", { name: /^Move to/ }),
   ).toHaveCount(0);
+});
+
+test("a cosplayer asks a photographer for a shoot", async ({ browser }) => {
+  const cosplayer = await person(browser, "Sora");
+  const photographer = await person(browser, "Mika");
+  const { page } = cosplayer;
+  const send = page.getByRole("button", { name: "Create and get the link" });
+  // Nobody has named these before the first request, someone has by the second.
+  const id = randomUUID().slice(0, 8);
+  const [hero, extra] = [`Hero ${id}`, `Extra ${id}`];
+
+  for (const title of ["First request", "Second request"]) {
+    await page.goto("/new");
+    await whenAlive(page);
+    await page.getByRole("radio", { name: "Shoot" }).click();
+    await page.getByLabel("Title").fill(title);
+    const email = page.getByLabel("Photographer's email");
+    // The browser itself takes this for an address.
+    await email.fill("mika@example");
+    await send.click();
+    await expect(page.getByRole("alert").getByText("This is not an email address.")).toBeVisible();
+
+    await email.fill(photographer.email);
+    const characters = page.getByLabel("Characters");
+    for (const [typed, name] of [
+      [`${hero} — Series ${id}`, hero],
+      [extra, extra],
+    ] as const) {
+      await characters.fill(typed);
+      await page.getByRole("button", { name: `Add “${name}”` }).click();
+    }
+    await send.click();
+    await page.waitForURL(SHARED);
+  }
+
+  for (const title of ["First request", "Second request"]) {
+    await photographer.page.goto("/");
+    await photographer.page.getByRole("link", { name: title }).first().click();
+    await expect(
+      photographer.page.getByText(`${hero} (Series ${id}), ${extra}`),
+    ).toBeVisible();
+    const sheet = photographer.page.getByLabel("Call sheet");
+    await expect(sheet.getByText("Mika")).toBeVisible();
+    await expect(sheet.getByText("Sora")).toBeVisible();
+  }
 });
 
 test("a handle cannot be taken from someone else", async ({ browser }) => {

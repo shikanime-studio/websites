@@ -1,5 +1,6 @@
 import type { ISODateTimeString } from "@astryxdesign/core/DateTimeInput";
 import type { SortieDraft } from "../lib/draft";
+import type { DraftProblem } from "../lib/sortie/request";
 import type { SortieKind } from "../lib/sortie/sortie";
 import { Button } from "@astryxdesign/core/Button";
 import { DateTimeInput } from "@astryxdesign/core/DateTimeInput";
@@ -15,7 +16,7 @@ import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { PageShell } from "@shikanime-studio/design";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Cause, Exit } from "effect";
+import { Cause, Exit, Result } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useState, useSyncExternalStore } from "react";
 import { CastEditor } from "../components/cast/CastEditor";
@@ -26,10 +27,9 @@ import { SignInButton } from "../components/SignInButton";
 import { LocationField } from "../components/sortie/LocationField";
 import { useWords } from "../i18n/messages";
 import { flagsAtom } from "../lib/atoms";
-import { normalizeCast, normalizeCharacters } from "../lib/cast";
 import { EMPTY_SORTIE, sortieDraftAtom } from "../lib/draft";
 import { firstWindow } from "../lib/planner/planner";
-import { parseInviteeInput } from "../lib/sortie/sharing";
+import { faultyFields, readDraft } from "../lib/sortie/request";
 import { Client } from "../rpc/client";
 import { ApiError } from "../rpc/contract";
 
@@ -38,8 +38,6 @@ const SAMPLE_EMAIL = "photographer@example.com";
 export const Route = createFileRoute("/new")({
   component: NewSortiePage,
 });
-
-const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 const STUDIO_ZONE = "Europe/Paris";
 const never = () => () => {};
@@ -95,54 +93,39 @@ function NewSortieForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isShoot = kind === "shoot";
-  const email = isShoot ? photographerEmail.trim() : "";
-  const titleError = title.trim() === "" ? t("form.fieldRequired") : null;
-  const emailError =
-    email && !EMAIL.test(email) ? t("form.emailInvalid") : null;
+  const faults = faultyFields(draft);
+  /** What to say of a field, once someone has tried to send the form. */
+  const statusOf = (isFaulty: boolean, message: string) =>
+    isAttempted && isFaulty
+      ? { status: { type: "error" as const, message } }
+      : {};
   const refuse = (body: string) => {
     toast({ body, type: "error" });
+  };
+
+  const explain = (problem: DraftProblem) => {
+    switch (problem._tag) {
+      case "Fields":
+        return;
+      case "NoPlace":
+        refuse(t("form.pickPlace"));
+        return;
+      case "Guests":
+        refuse(t("form.guestsInvalid", { list: problem.invalid.join(", ") }));
+    }
   };
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setIsAttempted(true);
-    if (titleError || emailError) return;
-    if (location.text.trim() && !location.place) {
-      refuse(t("form.pickPlace"));
+    const asked = readDraft(draft, days, timezone);
+    if (Result.isFailure(asked)) {
+      explain(asked.failure);
       return;
     }
-    const { invitees, invalid } = parseInviteeInput(guests);
-    if (invalid.length > 0) {
-      refuse(t("form.guestsInvalid", { list: invalid.join(", ") }));
-      return;
-    }
-    const people = isShoot ? normalizeCharacters([...draft.characters]) : [];
     setIsSubmitting(true);
     const exit = await createSortie({
-      payload: {
-        kind,
-        title,
-        description,
-        ...(email ? { photographerEmail: email } : {}),
-        // One line to search and list it by. The characters are kept apart.
-        characterName: people
-          .map(({ name, series }) => (series ? `${name} — ${series}` : name))
-          .join(", ")
-          .slice(0, 120),
-        characters: people,
-        cast: isShoot ? normalizeCast([...draft.cast]) : [],
-        ...(knowsDate
-          ? date
-            ? { shootingDate: date.slice(0, 16) }
-            : {}
-          : { window: days }),
-        locationName: location.place?.label ?? "",
-        locationQuery: location.place?.label ?? "",
-        locationLat: location.place?.lat ?? undefined,
-        locationLng: location.place?.lon ?? undefined,
-        timezone,
-        invitees,
-      },
+      payload: asked.success,
       reactivityKeys: ["sorties"],
     });
     setIsSubmitting(false);
@@ -188,9 +171,7 @@ function NewSortieForm() {
               change({ title });
             }}
             placeholder={t("form.fieldTitlePlaceholder")}
-            {...(isAttempted && titleError
-              ? { status: { type: "error" as const, message: titleError } }
-              : {})}
+            {...statusOf(faults.title, t("form.fieldRequired"))}
             value={title}
           />
           <TextArea
@@ -273,9 +254,7 @@ function NewSortieForm() {
                   change({ photographerEmail });
                 }}
                 placeholder={SAMPLE_EMAIL}
-                {...(isAttempted && emailError
-                  ? { status: { type: "error" as const, message: emailError } }
-                  : {})}
+                {...statusOf(faults.photographerEmail, t("form.emailInvalid"))}
                 type="email"
                 value={photographerEmail}
               />

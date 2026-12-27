@@ -88,11 +88,14 @@ const IMAGE_TYPES: ReadonlySet<string> = new Set([
   "image/avif",
 ]);
 
-export function isAllowedImageType(contentType: string): boolean {
-  return IMAGE_TYPES.has(contentType);
-}
-
 export const MAX_PHOTO_BYTES = 25 * 1024 * 1024;
+
+/** Why a photo is not taken in; `null` for one that is. */
+export function photoFault(file: { type: string; size: number }): string | null {
+  if (!IMAGE_TYPES.has(file.type)) return "Unsupported image type";
+  if (file.size > MAX_PHOTO_BYTES) return "Photo exceeds 25 MiB";
+  return null;
+}
 
 export function photoObjectKey(
   sortieId: number,
