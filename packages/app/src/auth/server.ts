@@ -121,6 +121,11 @@ export function studioAuth<
     // is `SignInFailed`.
     onAPIError: { errorURL: `${site}/sign-in-failed` },
     advanced: {
+      // In development every app is on localhost, whose ports share their
+      // cookies: signing in to one would sign out of Accounts.
+      ...(import.meta.env.DEV
+        ? { cookiePrefix: `studio-${new URL(site).port}` }
+        : {}),
       ipAddress: {
         ipAddressHeaders: ["cf-connecting-ip"],
       },

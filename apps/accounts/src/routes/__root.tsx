@@ -3,7 +3,7 @@ import { studioHead } from "@shikanime-studio/app/head";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
 import { StudioFooter } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
-import { createRootRoute, Outlet } from "@tanstack/react-router";
+import { createRootRoute, Outlet, useMatchRoute } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
 import { Navbar } from "../components/Navbar";
 import { NotFound } from "../components/NotFound";
@@ -26,6 +26,15 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  // The prompt is a part of another app's page, so it stands alone.
+  const isPrompt = Boolean(useMatchRoute()({ to: "/one-tap" }));
+  if (isPrompt) {
+    return (
+      <StudioRoot catalogs={catalogs} session={session}>
+        <Outlet />
+      </StudioRoot>
+    );
+  }
   return (
     <StudioRoot catalogs={catalogs} session={session}>
       <ToastViewport position="bottomEnd" maxVisible={4} />

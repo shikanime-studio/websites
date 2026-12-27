@@ -56,6 +56,42 @@ app has its own cookie, so signing out of one leaves the others.
 An app may ask for `openid`, `profile`, `email` and `offline_access`. The
 discovery document is at `/api/auth/.well-known/openid-configuration`.
 
+## One tap
+
+Who is signed out of an app sees a prompt over its page. It is `/one-tap` of
+Accounts, in a frame.
+
+```mermaid
+sequenceDiagram
+  participant U as Page of the app
+  participant P as Prompt of Accounts, in a frame
+  participant H as Hidden frame
+  U->>P: open, for this app
+  alt signed in to Accounts
+    P->>P: Continue as ...
+  else
+    P->>P: Google One Tap
+  end
+  P->>P: remember that the app is allowed
+  P-->>U: someone is in
+  U->>H: the sign-in above, out of sight
+  H-->>U: the app's own session
+```
+
+- The app never learns who is there before the tap.
+- The tap counts as the answer to `/consent`. The app is then listed under "Apps
+  and websites", where it can be removed.
+- Only Accounts asks Google, so Google has to know no other address. This works
+  because all apps are under `shikanime.studio`.
+- Google is asked only where the browser draws the prompt, as Chrome does.
+  In Firefox and Safari, Google would open a window, which can stay blank on a
+  phone. Without a session on Accounts, people use the app's button there.
+- When the hidden sign-in fails, the app goes to Accounts as its button does.
+- Closing "Continue as ..." hides the prompt in every app for 7 days. Google
+  decides how long its own stays away. Who signs out is not asked again in that
+  tab.
+- Transfert does not show it to who opens a link to download files.
+
 ## The data
 
 | Tables                                                    | Hold                              |

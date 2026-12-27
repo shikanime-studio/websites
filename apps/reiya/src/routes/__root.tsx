@@ -13,6 +13,7 @@ import { NotFound } from "../components/NotFound";
 import { TabBar } from "../components/TabBar";
 import { catalogs, wordIn } from "../i18n/messages";
 import { session } from "../lib/auth-client";
+import { ACCOUNTS_SITE } from "../lib/config";
 
 const APP_NAME = "Reiya";
 
@@ -32,7 +33,11 @@ export const Route = createRootRoute({
 function RootComponent() {
   const isPhone = useMediaQuery("(max-width: 767.98px)");
   return (
-    <StudioRoot catalogs={catalogs} session={session}>
+    <StudioRoot
+      catalogs={catalogs}
+      oneTap={{ accountsSite: ACCOUNTS_SITE, app: "reiya" }}
+      session={session}
+    >
       {/* On a phone the tabs are at the foot, so messages come from above. */}
       <ToastViewport
         maxVisible={4}

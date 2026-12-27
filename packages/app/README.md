@@ -17,6 +17,8 @@ and this package puts the rest around it:
 | `./sign-in-failed` | `SignInFailed`: the page of a sign-in that failed or was called off             |
 | `./styles.css`     | lets Tailwind find the class names of this package                              |
 | `./auth/client`    | `studioSession`, `useStudioUser`, `useSignOut`, `SessionMenu`, `SignInButton`   |
+| `./one-tap`        | What the one-tap prompt of Accounts and an app tell each other                  |
+| `./one-tap-prompt` | `OneTapPrompt`: signs in with one tap. `StudioRoot` shows it                    |
 | `./rpc-server`     | `answerRpc`: answers a call with the app's handlers                             |
 | `./rpc-client`     | `studioRpc`: how the app's pages and loaders make that call                     |
 | `./head`           | `studioHead`: title, description and styles of every page                       |
@@ -46,6 +48,21 @@ An app that opens from the home screen of a phone gives `StudioDocument` its
 
 An app whose state is read outside of its pages too, such as Fade, takes
 `StudioSurface` instead of `StudioRoot`: the same without a state of its own.
+
+## One tap
+
+```tsx
+<StudioRoot
+  catalogs={catalogs}
+  oneTap={{ accountsSite: ACCOUNTS_SITE, app: "reiya" }}
+  session={session}
+/>
+```
+
+Shows the prompt of Accounts to who is signed out. After the tap, the app opens
+its own session behind the page, then runs its loaders again. What is read
+outside of loaders goes in `onSignedIn`. If Accounts has something to ask, the
+app goes there as its button does.
 
 ## Signing in
 

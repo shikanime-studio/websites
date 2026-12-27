@@ -17,6 +17,14 @@ Press the Google button on `/login`. When you come from another app, you are
 sent back to it. The first time, Accounts asks whether that app may use your
 account, and shows what it will read: your name, your picture, your email.
 
+### With one tap
+
+When you are signed out of an app, it shows a small prompt over its page. If you
+are signed in to Accounts, tap "Continue as ..." and you are in, on the same
+page. If not, Google offers the account of your browser, in Chrome and the like.
+In Firefox and Safari, use the "Sign in" button the first time. The prompt says
+what the app will read. Close it, and no app shows it for a week.
+
 ## Look after your account
 
 | Page                 | What you can do                                           |
