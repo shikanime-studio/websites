@@ -1,5 +1,6 @@
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomValue } from "@effect/atom-react";
+import { refusalOf } from "@shikanime-studio/app/auth-words";
 import { StudioHeader, StudioUserMenu } from "@shikanime-studio/design";
 import { StudioLanguagePicker } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
@@ -61,15 +62,13 @@ export function Navbar() {
           signIn={() =>
             authClient.signIn
               .social({ provider: "accounts", callbackURL: "/" })
-              .then(
-                () => {},
-                () => {
-                  toast({
-                    body: t("signIn.failed"),
-                    type: "error",
-                  });
-                },
-              )
+              .then(({ error }) => {
+                if (!error) return;
+                toast({
+                  body: refusalOf(error, t("signIn.failed")),
+                  type: "error",
+                });
+              })
           }
           onSignOut={() =>
             authClient.signOut().then(

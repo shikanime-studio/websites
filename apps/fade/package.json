@@ -22,6 +22,7 @@
     "@effect/atom-react": "catalog:",
     "@effect/platform-browser": "catalog:",
     "@fontsource-variable/inter": "catalog:runtime",
+    "@shikanime-studio/app": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/fade-mcp": "workspace:*",
     "@shikanime-studio/images": "workspace:*",

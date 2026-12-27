@@ -1,0 +1,2 @@
+/* Tailwind does not look for class names in packages by itself. */
+@source "./";
