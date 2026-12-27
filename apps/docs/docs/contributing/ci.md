@@ -18,13 +18,17 @@ flowchart LR
 
 | Repository  | What is checked besides Nix                                                 |
 | ----------- | --------------------------------------------------------------------------- |
-| `websites`  | types, lint, tests and build of all apps; Cloudflare builds them too        |
+| `websites`  | types, lint and build of all apps, and Fade in browsers; Cloudflare builds them too |
 | `manifests` | that every cluster can be put together, and that Kubernetes accepts the files |
 | `tailnet`   | the tests of the network rules                                              |
 | `machines`  | that machines and images build                                              |
 
 - **Drafts are not checked.** Mark the pull request as ready to start the
   checks.
+- **Fade is tried in browsers.** `browser.yaml` runs its Playwright tests in four
+  parts, and each leaves a report on its run. A test that passes only the second
+  time is listed as flaky, and is still to be fixed.
+- **Unit tests are not run there.** Run `pnpm test` before you push.
 - **Formatting is a check.** Run `nix fmt` before you push.
 - **A failed check** is read before it is run again. Run the same command on
   your own computer: the shell of the repository has the same tools.

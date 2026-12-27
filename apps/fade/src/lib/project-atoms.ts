@@ -278,6 +278,33 @@ const inheritSync = Effect.fnUntraced(function* (
   yield* saveSynced(after);
 });
 
+/** Where the user is in the open project, which is saved with it. */
+const whereNow = (registry: AtomRegistry) => ({
+  shown: registry.get(selectedNameAtom),
+  exportOptions: registry.get(exportOptionsAtom),
+});
+
+/**
+ * Saves where the user is in the open project before another one takes its
+ * place, as `rememberProjectAtom` waits for a moment of rest.
+ */
+const leaveOpened = Effect.fnUntraced(function* (registry: AtomRegistry) {
+  const opened = registry.get(openedProjectAtom);
+  if (!opened) return;
+  const { shown, exportOptions } = whereNow(registry);
+  yield* changeProject(opened.id, (project) => ({
+    ...{ ...project, exportOptions },
+    // Another tab may have chosen a photo of another project since.
+    shown: project.photos.some(({ name }) => name === shown)
+      ? shown
+      : project.shown,
+  })).pipe(
+    Effect.catch((error) =>
+      Effect.logWarning("Could not remember the project:", error),
+    ),
+  );
+});
+
 /** Shows a project as it is now, on the photo that was on screen. */
 const show = Effect.fnUntraced(function* (
   project: Project,
@@ -323,6 +350,7 @@ export const createProjectAtom = projectRuntime.fn(
       additions,
       registry,
     );
+    yield* leaveOpened(registry);
     yield* saveProject(project);
     yield* Effect.catch(inheritSync(project, additions), (error) =>
       Effect.logWarning("The project does not sync yet:", error),
@@ -372,6 +400,7 @@ export const addToProjectAtom = projectRuntime.fn(
 /** Opens a project. Run it in a click: the browser may want to ask. */
 export const openProjectAtom = fn(
   Effect.fnUntraced(function* (id: string, { registry }: FnContext) {
+    yield* leaveOpened(registry);
     const project = yield* loadProject(id);
     if (Option.isNone(project)) return yield* new ProjectGone();
     yield* show(project.value, registry);
@@ -548,10 +577,9 @@ export const rememberProjectAtom = make((get) =>
           const isEdited = count !== saved;
           saved = count;
           if (!opened) return;
-          const shown = registry.get(selectedNameAtom);
-          const exportOptions = registry.get(exportOptionsAtom);
+          const where = whereNow(registry);
           yield* changeProject(opened.id, (project) => ({
-            ...{ ...project, shown, exportOptions },
+            ...{ ...project, ...where },
             editedAt: isEdited ? Date.now() : project.editedAt,
           }));
           if (isEdited) registry.refresh(projectsAtom);

@@ -1,3 +1,4 @@
+import type { PlaywrightTestConfig } from "@playwright/test";
 import process from "node:process";
 import { defineConfig } from "@playwright/test";
 import z from "zod";
@@ -11,35 +12,46 @@ const env = z
   })
   .parse(process.env);
 
+const chromium: PlaywrightTestConfig["use"] = {
+  browserName: "chromium",
+  launchOptions: {
+    // Draw with WebGPU in software, so rendering is tested without a GPU.
+    args: [
+      "--enable-unsafe-webgpu",
+      "--enable-unsafe-swiftshader",
+      "--enable-features=Vulkan",
+      "--use-webgpu-adapter=swiftshader",
+      "--use-vulkan=swiftshader",
+      "--use-angle=swiftshader",
+    ],
+  },
+};
+
 export default defineConfig({
   testDir: "./e2e",
   // It is switched off. See playwright.google.config.ts.
   testIgnore: "google-drive.spec.ts",
+  // Every photo is drawn by the processor, which two tests keep busy.
+  ...(env.CI && { workers: 2 }),
+  // One that passes only the second time is listed as flaky, with a trace.
+  retries: env.CI ? 1 : 0,
+  reporter: env.CI
+    ? [["github"], ["list"], ["html", { open: "never" }]]
+    : "list",
   use: {
     baseURL: "http://localhost:3000",
+    trace: "on-first-retry",
   },
   projects: [
-    {
-      name: "chromium",
-      use: {
-        browserName: "chromium",
-        launchOptions: {
-          // Draw with WebGPU in software, so rendering is tested without a GPU.
-          args: [
-            "--enable-unsafe-webgpu",
-            "--enable-unsafe-swiftshader",
-            "--enable-features=Vulkan",
-            "--use-webgpu-adapter=swiftshader",
-            "--use-vulkan=swiftshader",
-            "--use-angle=swiftshader",
-          ],
-        },
-      },
-    },
+    // A new dev server compiles the app on its first load, and may reload pages
+    // while it does. This gets it over with before the tests start.
+    { name: "warm-up", testMatch: "warm-up.setup.ts", use: chromium },
+    { name: "chromium", dependencies: ["warm-up"], use: chromium },
     // Playwright's builds of these have no WebGPU on Linux, so they are only
     // asked for what Fade does without it.
     ...(["firefox", "webkit"] as const).map((browserName) => ({
       name: browserName,
+      dependencies: ["warm-up"],
       testMatch: "any-browser.spec.ts",
       use: { browserName },
     })),
@@ -47,7 +59,7 @@ export default defineConfig({
   webServer: {
     command: "pnpm dev",
     url: "http://localhost:3000",
-    reuseExistingServer: env.CI,
+    reuseExistingServer: !env.CI,
     env: {
       VITE_MIXPANEL_TOKEN: "test",
       VITE_MIXPANEL_API_HOST: "https://api-eu.mixpanel.com",

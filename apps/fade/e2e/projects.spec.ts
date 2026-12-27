@@ -131,6 +131,34 @@ test("a project opens where it was left, also after a new visit", async ({
   await expect(photo(later, second.name)).toBeVisible({ timeout: 20_000 });
 });
 
+test("a project that is left at once still knows its photo", async ({
+  page,
+}) => {
+  await openFolder(page, [first, second]);
+  await toProjects(page);
+  await make(page, "Portfolio");
+  // In the page, as this has to be sooner than changes are saved on their own.
+  const took = await page.evaluate(async (name) => {
+    const find = async (selector: string) => {
+      while (true) {
+        const found = document.querySelector<HTMLElement>(selector);
+        if (found) return found;
+        await new Promise((resolve) => setTimeout(resolve, 5));
+      }
+    };
+    const projects = await find("[href='/projects'][aria-label*='is open']");
+    (await find(`[aria-label='Select ${name}']`)).click();
+    const start = performance.now();
+    projects.click();
+    (await find("[aria-label='Open shoot']")).click();
+    return performance.now() - start;
+  }, second.name);
+  expect(took).toBeLessThan(1000);
+  await expect(photo(page, first.name)).toBeVisible({ timeout: 20_000 });
+  await toProjects(page);
+  await openCard(page, "Portfolio", second.name);
+});
+
 test("photos leave a project with their edits, and stay in the folder", async ({
   page,
 }) => {
