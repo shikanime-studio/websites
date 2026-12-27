@@ -13,6 +13,8 @@ const env = z
 
 export default defineConfig({
   testDir: "./e2e",
+  // It is switched off. See playwright.google.config.ts.
+  testIgnore: "google-drive.spec.ts",
   use: {
     baseURL: "http://localhost:3000",
     launchOptions: {

@@ -21,7 +21,7 @@ test.beforeEach(() => {
 
 async function connect(page: Page) {
   await page.getByRole("button", { name: "Settings" }).click();
-  await page.getByRole("button", { name: "Connect Transfert" }).click();
+  await page.getByRole("button", { name: "Connect drive" }).click();
 }
 
 async function connectAndSync(page: Page) {

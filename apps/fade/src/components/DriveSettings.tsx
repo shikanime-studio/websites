@@ -10,7 +10,7 @@ import {
   disconnectDriveAtom,
   googleReadyAtom,
 } from "../lib/drive-atoms";
-import { Drives } from "../lib/drives";
+import { Drives, isOffered, OfferedDrives } from "../lib/drives";
 
 /** Connecting uploads nothing: each folder is turned on by itself. */
 export function DriveSettings() {
@@ -33,30 +33,36 @@ export function DriveSettings() {
   );
 }
 
-function ChooseDrive() {
+/** So that its window opens at the click. */
+function PrepareGoogle() {
   useAtomMount(googleReadyAtom);
+  return null;
+}
+
+function ChooseDrive() {
   const [connecting, connect] = useAtom(connectDriveAtom);
+  const isChoice = OfferedDrives.length > 1;
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-secondary text-xs opacity-80">
-        Keep photos and edits in a drive, to go on with them on another device.
-        In Google Drive, Fade sees only the files it puts there.
-      </p>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          isDisabled={connecting.waiting}
-          label="Connect Google Drive"
-          onClick={() => connect("google")}
-          size="sm"
-          variant="secondary"
-        />
-        <Button
-          isDisabled={connecting.waiting}
-          label="Connect Transfert"
-          onClick={() => connect("studio")}
-          size="sm"
-          variant="secondary"
-        />
+      {isOffered("google") && <PrepareGoogle />}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="text-secondary flex-1 basis-48 text-xs opacity-80">
+          {isChoice
+            ? "Keep photos and edits in a drive, to go on with them on another device. In Google Drive, Fade sees only the files it puts there."
+            : "Keep photos and edits in your Transfert drive, to go on with them on another device."}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {OfferedDrives.map((kind) => (
+            <Button
+              key={kind}
+              isDisabled={connecting.waiting}
+              label={isChoice ? `Connect ${Drives[kind].name}` : "Connect drive"}
+              onClick={() => connect(kind)}
+              size="sm"
+              variant="secondary"
+            />
+          ))}
+        </div>
       </div>
       {!connecting.waiting && AsyncResult.isFailure(connecting) && (
         <ConnectFailed cause={connecting.cause} />

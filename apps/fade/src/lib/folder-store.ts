@@ -2,9 +2,11 @@
 import type { DriveKind } from "./drives";
 import type { KeptPlace, Place } from "./place";
 import { Effect, Schema } from "effect";
+import { isOffered } from "./drives";
 import {
   folderPlace,
   isInDrive,
+  kindOf,
   openBrowserPlace,
   openDrivePlace,
 } from "./place";
@@ -93,6 +95,7 @@ export const loadFolder: Effect.Effect<RememberedFolder | null> = Effect.gen(
       return { place: yield* openBrowserPlace, isAllowed: true };
     }
     if (isInDrive(kept)) {
+      if (!isOffered(kindOf(kept))) return null;
       return { place: yield* openDrivePlace(kept), isAllowed: true };
     }
     return {

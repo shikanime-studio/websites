@@ -20,6 +20,12 @@ export const TRANSFERT_SITE =
     ? "http://localhost:5173"
     : "https://transfert.shikanime.studio");
 
+/**
+ * Whether Fade offers Google Drive. It is off: without it nobody sees Google
+ * Drive, and nothing is loaded from Google.
+ */
+export const HAS_GOOGLE_DRIVE = import.meta.env.VITE_GOOGLE_DRIVE === "true";
+
 /** The studio's client of Google, which Accounts signs people in with. */
 export const GOOGLE_CLIENT_ID =
   import.meta.env.VITE_PUBLIC_GOOGLE_CLIENT_ID ??

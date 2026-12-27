@@ -2,12 +2,19 @@ import { Vfs } from "@shikanime-studio/vfs";
 import { layerDrive } from "@shikanime-studio/vfs/drive";
 import { layerGoogle } from "@shikanime-studio/vfs/google";
 import { Effect, Schema } from "effect";
-import { TRANSFERT_SITE } from "./config";
+import { HAS_GOOGLE_DRIVE, TRANSFERT_SITE } from "./config";
 import { googleToken } from "./google-access";
 
-/** The drives that Fade can work with. Only one is connected at a time. */
+/** The drives that Fade knows. Only one is connected at a time. */
 export const DriveKindSchema = Schema.Literals(["studio", "google"]);
 export type DriveKind = typeof DriveKindSchema.Type;
+
+/** Those that people can choose from. */
+export const OfferedDrives: readonly DriveKind[] = HAS_GOOGLE_DRIVE
+  ? ["google", "studio"]
+  : ["studio"];
+export const isOffered = (kind: DriveKind): boolean =>
+  OfferedDrives.includes(kind);
 
 interface DriveInfo {
   readonly name: string;

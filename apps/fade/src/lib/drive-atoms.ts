@@ -20,7 +20,7 @@ import { toStream } from "effect/reactivity/AtomRegistry";
 import { TRANSFERT_SITE } from "./config";
 import { saveExport } from "./drive-export";
 import { driveFolderFor, sendPhotos, syncEdits } from "./drive-sync";
-import { DriveKindSchema, driveOf } from "./drives";
+import { DriveKindSchema, driveOf, isOffered } from "./drives";
 import { overlaysAtom } from "./edits-atoms";
 import { EditsStore } from "./edits-store";
 import { exportName } from "./export";
@@ -38,7 +38,7 @@ import { editsSavedAtom, openPlaceAtom, selectedNameAtom } from "./ui-atoms";
 const driveRuntime = runtime(EditsStore.layer);
 
 /** Few people have a drive, so nothing is asked of it before they say so. */
-export const connectedDriveAtom = keepAlive(
+const keptDriveAtom = keepAlive(
   kvs({
     runtime: runtime(BrowserKeyValueStore.layerLocalStorage),
     key: "fade-drive-kind",
@@ -46,6 +46,11 @@ export const connectedDriveAtom = keepAlive(
     defaultValue: (): DriveKind | null => null,
   }),
 );
+/** One that is no longer offered is as good as none. */
+export const connectedDriveAtom = make((get) => {
+  const kind = get(keptDriveAtom);
+  return kind && isOffered(kind) ? kind : null;
+});
 export const isDriveConnectedAtom = make(
   (get) => get(connectedDriveAtom) !== null,
 );
@@ -68,13 +73,13 @@ export const connectDriveAtom = fn((kind: DriveKind, get) =>
     } else {
       yield* driveUsage({ url: TRANSFERT_SITE });
     }
-    get.set(connectedDriveAtom, kind);
+    get.set(keptDriveAtom, kind);
   }),
 );
 
 /** What is in the drive stays there. */
 export const disconnectDriveAtom = fn((_: void, get) =>
-  Effect.map(forgetGoogle, () => get.set(connectedDriveAtom, null)),
+  Effect.map(forgetGoogle, () => get.set(keptDriveAtom, null)),
 );
 
 /** A folder of the drive: the folders in it, and how many files it has. */
