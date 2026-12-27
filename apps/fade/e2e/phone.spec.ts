@@ -191,3 +191,48 @@ test("a finger that sweeps across a photo goes to the next", async ({
   await swipe(page, middle, { x: 120, y: 10 });
   await expect(photo(page, camera.name)).toBeVisible();
 });
+
+test("each workspace has all of its tools on a phone", async ({ page }) => {
+  await openFolder(page, [camera]);
+  /** The tools by their tabs, and something that is in each. */
+  const Tools = {
+    Library: {
+      Info: "584 × 876",
+      Camera: "f/4",
+      "Copy edits": "Paste the crop",
+    },
+    Frame: { Crop: "Straighten", Lens: "Distortion", Heal: "Spot size" },
+    Color: {
+      Step: "Opacity",
+      Light: "Exposure",
+      Curve: "Curve midtones",
+      Color: "Vibrance",
+      "Color mixer": "Red hue",
+      "Color tone": "Midtones hue",
+      Presets: "Punchy",
+    },
+    Effects: {
+      Step: "Opacity",
+      Vignette: "Vignette size",
+      "Noise reduction": "Color noise",
+      Presence: "Clarity",
+      Sharpening: "Radius",
+      "Pixel sort": "Length",
+      Grain: "Grain roughness",
+    },
+    Export: { "": "Longest side" },
+  };
+  for (const [workspace, tools] of Object.entries(Tools)) {
+    await tab(page, workspace).tap();
+    const sheet = page.getByRole("region", { name: workspace, exact: true });
+    const names = Object.keys(tools).filter(Boolean);
+    await expect(sheet.getByRole("tab")).toHaveCount(names.length);
+    for (const [name, inside] of Object.entries(tools)) {
+      if (name) await tool(page, name).tap();
+      const group = page.getByRole("group", { name: `${workspace} tools` });
+      await expect(
+        group.getByText(inside, { exact: true }).first(),
+      ).toBeVisible();
+    }
+  }
+});

@@ -17,18 +17,33 @@ export default defineConfig({
   testIgnore: "google-drive.spec.ts",
   use: {
     baseURL: "http://localhost:3000",
-    launchOptions: {
-      // Draw with WebGPU in software, so rendering is tested without a GPU.
-      args: [
-        "--enable-unsafe-webgpu",
-        "--enable-unsafe-swiftshader",
-        "--enable-features=Vulkan",
-        "--use-webgpu-adapter=swiftshader",
-        "--use-vulkan=swiftshader",
-        "--use-angle=swiftshader",
-      ],
-    },
   },
+  projects: [
+    {
+      name: "chromium",
+      use: {
+        browserName: "chromium",
+        launchOptions: {
+          // Draw with WebGPU in software, so rendering is tested without a GPU.
+          args: [
+            "--enable-unsafe-webgpu",
+            "--enable-unsafe-swiftshader",
+            "--enable-features=Vulkan",
+            "--use-webgpu-adapter=swiftshader",
+            "--use-vulkan=swiftshader",
+            "--use-angle=swiftshader",
+          ],
+        },
+      },
+    },
+    // Playwright's builds of these have no WebGPU on Linux, so they are only
+    // asked for what Fade does without it.
+    ...(["firefox", "webkit"] as const).map((browserName) => ({
+      name: browserName,
+      testMatch: "any-browser.spec.ts",
+      use: { browserName },
+    })),
+  ],
   webServer: {
     command: "pnpm dev",
     url: "http://localhost:3000",

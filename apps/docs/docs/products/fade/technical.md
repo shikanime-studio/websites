@@ -31,6 +31,16 @@ pnpm test:e2e   # Playwright, drawing with WebGPU in software
 pnpm build
 ```
 
+The Playwright tests run in Chromium. What Fade does without WebGPU and without
+folders, `e2e/any-browser.spec.ts`, also runs in Firefox and WebKit, the engine
+of Safari. Playwright's builds of those have no WebGPU on Linux. Install all
+three once with `pnpm exec playwright install`, or run
+`pnpm test:e2e --project=chromium`.
+
+`e2e/sliders.spec.ts` moves every slider of every plugin, by the list that Fade
+draws with, so a new plugin is tested without a change there. A slider that does
+nothing until another is moved has to be named in `Needs`.
+
 ## Settings
 
 | Name                     | Where                | Purpose                                  |

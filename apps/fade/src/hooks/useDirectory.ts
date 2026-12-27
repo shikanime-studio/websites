@@ -47,7 +47,8 @@ export function useDirectory() {
     const chooseFiles = Effect.gen(function* () {
       const files = yield* pickFiles;
       if (files.length === 0) return;
-      yield* keepStorage;
+      // Firefox asks the user, and the photos do not wait for the answer.
+      yield* Effect.forkDetach(keepStorage);
       const place = yield* openBrowserPlace;
       const [first = null] = yield* addFiles(place, files).pipe(
         // Those before the one that failed are there.

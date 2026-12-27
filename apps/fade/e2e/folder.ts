@@ -93,6 +93,33 @@ export const colorsAt = (
     });
   }, points);
 
+/** All that is on screen of the photo, as a short text. */
+export const picture = (page: Page, name: string) =>
+  photo(page, name).evaluate(async (element) => {
+    const canvas = element as HTMLCanvasElement;
+    const { data } = canvas
+      .getContext("2d")!
+      .getImageData(0, 0, canvas.width, canvas.height);
+    const hash = await crypto.subtle.digest("SHA-256", data);
+    return [canvas.width, canvas.height, ...new Uint8Array(hash)].join(",");
+  });
+
+/** What is shown once the frames of the last change have all arrived. */
+export async function settled(page: Page, name: string) {
+  let last = await picture(page, name);
+  await expect
+    .poll(
+      async () => {
+        const before = last;
+        last = await picture(page, name);
+        return last === before;
+      },
+      { intervals: [300] },
+    )
+    .toBe(true);
+  return last;
+}
+
 export const slider = (page: Page, name: string) =>
   page.getByRole("slider", { name, exact: true });
 
@@ -106,9 +133,10 @@ export async function press(
   times = 1,
 ) {
   // The edits of a photo that was just selected may still be loading.
-  await expect(
-    page.getByRole("group", { name: ToolsOfAny }),
-  ).toHaveAttribute("aria-busy", "false");
+  await expect(page.getByRole("group", { name: ToolsOfAny })).toHaveAttribute(
+    "aria-busy",
+    "false",
+  );
   const thumb = slider(page, name);
   await thumb.focus();
   for (let i = 0; i < times; i++) await thumb.press(key);

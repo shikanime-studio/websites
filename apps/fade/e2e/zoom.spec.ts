@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
-import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
+import { bitmapFile } from "./chart";
 import { openFolder, photo, press } from "./folder";
 
 /** Looking at a photo from closer by, down to its single pixels. */
@@ -9,29 +9,9 @@ const [width, height] = [2400, 1600];
 const name = "map.bmp";
 
 /** A photo in which the color of each pixel says where it is. */
-function mapFile() {
-  const row = width * 3;
-  const bytes = Buffer.alloc(54 + row * height);
-  bytes.write("BM");
-  bytes.writeUInt32LE(bytes.length, 2);
-  bytes.writeUInt32LE(54, 10);
-  bytes.writeUInt32LE(40, 14);
-  bytes.writeInt32LE(width, 18);
-  // Negative: the first row is at the top.
-  bytes.writeInt32LE(-height, 22);
-  bytes.writeUInt16LE(1, 26);
-  bytes.writeUInt16LE(24, 28);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const at = 54 + y * row + x * 3;
-      bytes[at] = (x >> 8) * 16 + (y >> 8);
-      bytes[at + 1] = y & 255;
-      bytes[at + 2] = x & 255;
-    }
-  }
-  return bytes;
-}
-const file = { name, bytes: mapFile() };
+const file = bitmapFile(name, width, height, (x, y) => [
+  ...([x & 255, y & 255, (x >> 8) * 16 + (y >> 8)] as const),
+]);
 
 type Place = readonly [number, number];
 
@@ -67,7 +47,12 @@ async function around(page: Page) {
   const y = Math.round(box.y + box.height / 2);
   return {
     ...{ stage, x, y },
-    places: [[x, y], [x + 1, y], [x, y + 1], [x - 150, y - 90]] as Place[],
+    places: [
+      [x, y],
+      [x + 1, y],
+      [x, y + 1],
+      [x - 150, y - 90],
+    ] as Place[],
   };
 }
 
@@ -80,7 +65,12 @@ const showsPixels = async (page: Page, at: Place) => {
   const [x, y] = at;
   await expect
     .poll(() => pixelsAt(page, places))
-    .toEqual([[x, y], [x + 1, y], [x, y + 1], [x - 150, y - 90]]);
+    .toEqual([
+      [x, y],
+      [x + 1, y],
+      [x, y + 1],
+      [x - 150, y - 90],
+    ]);
 };
 const middle = async (page: Page) => {
   const { places } = await around(page);
