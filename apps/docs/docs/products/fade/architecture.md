@@ -184,7 +184,8 @@ editing tools only with **Look and edit** chosen, and asks before each export.
 
 The server only sends the page and handles signing in. There is no database. The
 callback exchanges the code with the Accounts Center and keeps the name, email
-and picture in a cookie that the Worker signs.
+and picture in a cookie that the Worker signs. A sign-in that fails, or that is
+called off, ends on `/sign-in-failed`, in the language of the reader.
 
 | Route                  | What it does                                   |
 | ---------------------- | ---------------------------------------------- |

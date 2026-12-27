@@ -1,4 +1,5 @@
 @import "@shikanime-studio/design/styles.css";
+@import "@shikanime-studio/app/styles.css";
 
 /* prose styles for the privacy notice (replaces @tailwindcss/typography) */
 .prose {

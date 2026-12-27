@@ -84,6 +84,9 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 
 ## Traps
 
+- What Better Auth says comes from its `i18n` plugin, in the language of the
+  reader. Its page for failed sign-ins is only in English, so `/sign-in-failed`
+  takes its place. Both are set up in `packages/app`.
 - The issuer must end in `/api/auth`, or the discovery document is not found.
 - The consent page sends its own query string back unchanged: the provider
   signed it.

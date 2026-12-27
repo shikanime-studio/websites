@@ -57,6 +57,7 @@ first two answer with the same shape, `CardData`.
 | `src/rpc/contract.ts`         | the requests and `CardData`, as schemas        |
 | `src/rpc/handlers.ts`         | turns rows into cards                          |
 | `src/rpc/client.ts`           | one atom per request                           |
+| `src/rpc/page-data.ts`        | what a page needs before it opens              |
 | `src/lib/items.ts`            | reads from the database                        |
 | `src/hooks/useCardResult.ts`  | says once that a list could not be loaded      |
 | `src/components/items/Gallery.tsx`  | the grid of cards, and the window that opens, in `?open=` |
