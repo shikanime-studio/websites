@@ -16,6 +16,10 @@ import { photosText } from "./photos-text";
 
 const isFolder = ({ source }: SourceState): boolean => source.kind === "folder";
 
+/** Only for a folder can the browser ask: a drive says no by itself. */
+const isAsking = (state: SourceState): boolean =>
+  isFolder(state) && state.reach === "asks";
+
 /** Why some photos do not show, or nothing when all of them do. */
 function problemOf(state: SourceState): string | null {
   const { reach, missing, source } = state;
@@ -23,9 +27,9 @@ function problemOf(state: SourceState): string | null {
     return missing > 0 ? `${photosText(missing)} not found` : null;
   }
   if (source.kind === "drive") {
-    return "The drive does not answer. You may be signed out of it.";
+    return "The drive does not answer, or you are signed out of it";
   }
-  return reach === "asks" ? "Your browser wants to ask first" : "Not connected";
+  return isAsking(state) ? "Your browser wants to ask first" : "Not connected";
 }
 
 /** Where the photos of a project come from, and what to do when they are gone. */
@@ -58,9 +62,9 @@ export function SourceList({ project }: { project: Project }) {
             )}
             {reach !== "here" && !canFind && (
               <Button
-                label={reach === "asks" ? "Allow" : "Try again"}
+                label={isAsking(state) ? "Allow" : "Try again"}
                 aria-label={
-                  reach === "asks"
+                  isAsking(state)
                     ? `Allow reading ${source.name}`
                     : `Try ${source.name} again`
                 }

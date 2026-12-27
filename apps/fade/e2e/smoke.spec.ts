@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { fixture, openFolder } from "./folder";
 
 test("the photo editor boots", async ({ page }) => {
   const response = await page.goto("/");
@@ -10,7 +11,10 @@ test("the photo editor boots", async ({ page }) => {
 test("the editor has the header and the footer of every app", async ({
   page,
 }) => {
-  await page.goto("/");
+  test.setTimeout(90_000);
+  // A lower window leaves the room to the photo.
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
   const header = page.getByRole("banner");
   await expect(header.getByRole("button", { name: "Apps" })).toBeVisible();
   await expect(header.getByRole("link", { name: "Sign in" })).toHaveAttribute(

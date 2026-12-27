@@ -54,10 +54,10 @@ test("chosen photos open, and are there after a refresh", async ({ page }) => {
   await start(page, [first]);
   await add(page, [second]);
   await expect(photo(page, second)).toBeVisible({ timeout: 20_000 });
-  await expect(listed(page)).toHaveCount(2);
 
   await page.reload();
   await expect(photo(page, second)).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Library", exact: true }).click();
   await expect(listed(page)).toHaveCount(2);
 });
 
