@@ -6,17 +6,29 @@ import type { CreateSortieInputType } from "./contract";
 import { CurrentUser, Visitor } from "@shikanime-studio/app/auth/session";
 import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
-import { z } from "zod";
 import {
   castOf,
   createInviteToken,
-  isInviteToken,
   isInviteUsable,
   normalizeCast,
   normalizeCharacters,
 } from "../lib/cast";
 import { membersOf, standingOf } from "../lib/database";
 import { createD1Database } from "../lib/db";
+import {
+  CharacterQuery,
+  HandleText,
+  Id,
+  NewInvite,
+  NewSortie,
+  NewStatus,
+  Profile,
+  read,
+  readId,
+  RevokedInvite,
+  ShareToken,
+  UsedInvite,
+} from "../lib/inputs";
 import {
   chooseDate,
   getPlan,
@@ -25,81 +37,9 @@ import {
   setWindow,
 } from "../lib/planner/plan";
 import { createShareToken, serializeInvitees } from "../lib/sortie/sharing";
-import { canTransition, isSortieStatus } from "../lib/sortie/sortie";
+import { canTransition } from "../lib/sortie/sortie";
 import * as schema from "../schema";
 import { ApiError, group } from "./contract";
-
-/** Free text is fine only while Intl can actually format with it. */
-function isIanaTimezone(value: string): boolean {
-  try {
-    return Boolean(Intl.DateTimeFormat("en-US", { timeZone: value }));
-  } catch {
-    return false;
-  }
-}
-
-const createSchema = z.object({
-  kind: z.enum(["shoot", "outing"]),
-  window: z
-    .object({
-      windowStart: z.iso.date(),
-      windowDays: z.number(),
-      durationMinutes: z.number(),
-    })
-    .optional(),
-  title: z.string().trim().min(1).max(120),
-  description: z.string().trim().max(2000).default(""),
-  photographerEmail: z.string().trim().toLowerCase().email().optional(),
-  characterName: z.string().trim().max(120).default(""),
-  shootingDate: z
-    .string()
-    .trim()
-    .regex(
-      /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/,
-      "Expected YYYY-MM-DD or YYYY-MM-DDTHH:mm",
-    )
-    .optional(),
-  locationName: z.string().trim().max(200).default(""),
-  locationQuery: z.string().trim().max(300).default(""),
-  locationLat: z.number().finite().min(-90).max(90).optional(),
-  locationLng: z.number().finite().min(-180).max(180).optional(),
-  timezone: z
-    .string()
-    .trim()
-    .min(1)
-    .max(64)
-    .default("Europe/Paris")
-    .refine(isIanaTimezone, "Unknown timezone"),
-  cast: z
-    .array(
-      z.object({
-        role: z.enum(["photographer", "cosplayer", "assistant"]),
-        name: z.string().trim().max(80),
-      }),
-    )
-    .max(12)
-    .default([]),
-  characters: z
-    .array(
-      z.object({
-        name: z.string().trim().max(80),
-        series: z.string().trim().max(80).default(""),
-      }),
-    )
-    .max(8)
-    .default([]),
-  invitees: z
-    .array(
-      z.object({
-        name: z.string().trim().max(80).default(""),
-        email: z.string().trim().toLowerCase().email(),
-      }),
-    )
-    .max(20)
-    .default([]),
-});
-
-const SHARE_TOKEN_PATTERN = /^[a-f0-9]{24}$/;
 
 async function implListSorties(user: StudioUser) {
   const db = createD1Database();
@@ -128,7 +68,7 @@ async function implListSorties(user: StudioUser) {
 }
 
 async function implGetSortie(user: StudioUser, idRaw: string) {
-  const id = z.coerce.number().int().positive().parse(idRaw);
+  const id = readId(idRaw);
   const db = createD1Database();
   const rows = await db
     .select()
@@ -245,7 +185,7 @@ async function findOrAdd(find: Ids, add: Ids): Promise<number | null> {
 /** The characters a shoot is photographing, added when they are new. */
 async function resolveCharacters(
   db: Database,
-  entries: CharacterEntry[],
+  entries: readonly CharacterEntry[],
 ): Promise<number[]> {
   const ids: number[] = [];
   const now = new Date();
@@ -260,7 +200,7 @@ async function resolveCharacters(
 async function insertCast(
   db: ReturnType<typeof createD1Database>,
   sortieId: number,
-  entries: CastEntry[],
+  entries: readonly CastEntry[],
   now: Date,
 ): Promise<void> {
   const rows = normalizeCast(entries);
@@ -342,7 +282,7 @@ async function leadOf(
 async function insertCharacters(
   db: Database,
   sortieId: number,
-  entries: CharacterEntry[],
+  entries: readonly CharacterEntry[],
 ): Promise<void> {
   const ids = await resolveCharacters(db, entries);
   if (ids.length === 0) return;
@@ -358,7 +298,7 @@ async function implCreateSortie(
   rawInput: CreateSortieInputType,
 ) {
   const { photographerEmail, window, invitees, characters, cast, ...input } =
-    createSchema.parse(rawInput);
+    read(NewSortie, rawInput);
   const db = createD1Database();
   const isShoot = input.kind === "shoot";
   const lead = await leadOf(db, user, isShoot ? photographerEmail : undefined);
@@ -403,7 +343,7 @@ async function implCreateSortie(
  * The token is the capability; no session is involved.
  */
 async function implGetSharedSortie(tokenRaw: string) {
-  const token = z.string().regex(SHARE_TOKEN_PATTERN).parse(tokenRaw);
+  const token = read(ShareToken, tokenRaw);
   const db = createD1Database();
   const rows = await db
     .select()
@@ -463,7 +403,7 @@ async function implGetSharedSortie(tokenRaw: string) {
 
 /** Public linktree-style profile for a photographer slug. */
 async function implGetPublicProfile(slugRaw: string) {
-  const slug = z.string().trim().min(2).max(48).parse(slugRaw);
+  const slug = read(HandleText, slugRaw);
   const db = createD1Database();
   const rows = await db
     .select({
@@ -550,28 +490,6 @@ async function implGetPublicProfile(slugRaw: string) {
   };
 }
 
-const implSaveMyProfileSchema = z.object({
-  slug: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .regex(/^[a-z0-9-]{2,48}$/),
-  headline: z.string().trim().max(120).default(""),
-  bio: z.string().trim().max(400).default(""),
-  location: z.string().trim().max(120).default(""),
-  instagram: z.string().trim().max(64).default(""),
-  links: z
-    .array(
-      z.object({
-        label: z.string().trim().max(60),
-        url: z.string().trim().url().max(300),
-      }),
-    )
-    .max(8)
-    .default([]),
-  acceptRequests: z.boolean().default(true),
-});
-
 /** The pages of the app itself, which a handle would hide behind. */
 const RESERVED_SLUGS = new Set([
   "api",
@@ -584,7 +502,7 @@ const RESERVED_SLUGS = new Set([
 ]);
 
 async function implSaveMyProfile(user: StudioUser, rawInput: unknown) {
-  const data = implSaveMyProfileSchema.parse(rawInput);
+  const data = read(Profile, rawInput);
   if (RESERVED_SLUGS.has(data.slug)) {
     throw new Error("This handle is taken");
   }
@@ -660,7 +578,7 @@ async function implGetMyProfile(user: StudioUser) {
 
 /** A signed-in visitor claims their seat on a shoot via the share link. */
 async function implJoinSharedSortie(user: StudioUser, tokenRaw: string) {
-  const token = z.string().regex(SHARE_TOKEN_PATTERN).parse(tokenRaw);
+  const token = read(ShareToken, tokenRaw);
   const db = createD1Database();
   const rows = await db
     .select({ id: schema.sorties.id })
@@ -684,7 +602,7 @@ async function implJoinSharedSortie(user: StudioUser, tokenRaw: string) {
 
 /** Character search for the picker: name, series, or both. */
 async function implSearchCharacters(qRaw: string) {
-  const q = z.string().trim().max(80).parse(qRaw);
+  const q = read(CharacterQuery, qRaw);
   if (q.length < 2) {
     return [];
   }
@@ -730,15 +648,8 @@ async function requireSortieOwner(sortieId: number, user: StudioUser) {
  * URL that grants it on this shoot. The link is the capability — no account
  * lookup, no email.
  */
-const implCreateInviteSchema = z.object({
-  sortieId: z.number().int().positive(),
-  role: z.enum(["photographer", "cosplayer", "assistant"]),
-  label: z.string().trim().max(80).default(""),
-  days: z.number().int().min(0).max(365).default(0),
-});
-
 async function implCreateInvite(user: StudioUser, rawInput: unknown) {
-  const data = implCreateInviteSchema.parse(rawInput);
+  const data = read(NewInvite, rawInput);
   const { db, sortie } = await requireSortieOwner(data.sortieId, user);
   const now = new Date();
   const expiresAt =
@@ -764,13 +675,8 @@ async function implCreateInvite(user: StudioUser, rawInput: unknown) {
   return row;
 }
 
-const implRevokeInviteSchema = z.object({
-  sortieId: z.number().int().positive(),
-  inviteId: z.number().int().positive(),
-});
-
 async function implRevokeInvite(user: StudioUser, rawInput: unknown) {
-  const data = implRevokeInviteSchema.parse(rawInput);
+  const data = read(RevokedInvite, rawInput);
   const { db } = await requireSortieOwner(data.sortieId, user);
   const revoked = await db
     .update(schema.sortieInvites)
@@ -789,13 +695,8 @@ async function implRevokeInvite(user: StudioUser, rawInput: unknown) {
 }
 
 /** Accepting a link adds you to the cast with the role it carried. */
-const implJoinByInviteSchema = z.object({
-  shareToken: z.string().regex(SHARE_TOKEN_PATTERN),
-  inviteToken: z.string().refine(isInviteToken, "Bad token"),
-});
-
 async function implJoinByInvite(user: StudioUser, rawInput: unknown) {
-  const data = implJoinByInviteSchema.parse(rawInput);
+  const data = read(UsedInvite, rawInput);
   const db = createD1Database();
   const shared = await db
     .select({ id: schema.sorties.id })
@@ -839,13 +740,8 @@ async function implJoinByInvite(user: StudioUser, rawInput: unknown) {
   return { role: invite.role, name: user.name };
 }
 
-const implChangeSortieStatusSchema = z.object({
-  id: z.number().int().positive(),
-  status: z.string().refine(isSortieStatus, "Unknown sortie status"),
-});
-
 async function implChangeSortieStatus(user: StudioUser, rawInput: unknown) {
-  const data = implChangeSortieStatusSchema.parse(rawInput);
+  const data = read(NewStatus, rawInput);
   const db = createD1Database();
   const rows = await db
     .select()
@@ -903,7 +799,7 @@ async function implListNotifications(user: StudioUser) {
 }
 
 async function implMarkNotificationRead(user: StudioUser, id: number) {
-  z.number().int().positive().parse(id);
+  read(Id, id);
   const db = createD1Database();
   await db
     .update(schema.notifications)

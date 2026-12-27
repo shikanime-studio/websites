@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
-import { z } from "zod";
+import { Option, Schema } from "effect";
+import { CoordinatesText, PlaceQuery } from "../../lib/inputs";
 
 interface Place {
   label: string;
@@ -11,7 +12,6 @@ interface Place {
 
 const NOMINATIM = "https://nominatim.openstreetmap.org/search";
 const NOMINATIM_REVERSE = "https://nominatim.openstreetmap.org/reverse";
-const COORDINATES = /^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/;
 const GOOGLE_AUTOCOMPLETE =
   "https://places.googleapis.com/v1/places:autocomplete";
 const GOOGLE_DETAILS = "https://places.googleapis.com/v1/places";
@@ -147,6 +147,9 @@ async function reverseGoogle(
   return label ? { label, lat, lon } : null;
 }
 
+const readCoordinates = Schema.decodeUnknownOption(CoordinatesText);
+const readQuery = Schema.decodeUnknownOption(PlaceQuery);
+
 export const Route = createFileRoute("/api/places")({
   server: {
     handlers: {
@@ -156,11 +159,11 @@ export const Route = createFileRoute("/api/places")({
           .GOOGLE_MAPS_API_KEY;
         const reverse = url.searchParams.get("reverse");
         if (reverse) {
-          const parsed = z.string().regex(COORDINATES).safeParse(reverse);
-          if (!parsed.success) {
+          const parsed = readCoordinates(reverse);
+          if (Option.isNone(parsed)) {
             return Response.json({ place: null }, { status: 400 });
           }
-          const [lat, lon] = parsed.data.split(",").map(Number) as [
+          const [lat, lon] = parsed.value.split(",").map(Number) as [
             number,
             number,
           ];
@@ -176,18 +179,13 @@ export const Route = createFileRoute("/api/places")({
           }
           return Response.json({ place: await googleDetails(placeId, key) });
         }
-        const parsed = z
-          .string()
-          .trim()
-          .min(3)
-          .max(120)
-          .safeParse(url.searchParams.get("q") ?? "");
-        if (!parsed.success) {
+        const parsed = readQuery(url.searchParams.get("q"));
+        if (Option.isNone(parsed)) {
           return Response.json({ places: [] });
         }
         const places = key
-          ? await googleAutocomplete(parsed.data, key)
-          : await nominatim(parsed.data);
+          ? await googleAutocomplete(parsed.value, key)
+          : await nominatim(parsed.value);
         return Response.json(
           { places },
           { headers: { "cache-control": "public, max-age=60" } },

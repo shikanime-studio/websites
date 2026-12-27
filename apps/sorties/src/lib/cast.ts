@@ -16,7 +16,7 @@ export interface CastEntry {
 
 /** Trim, drop blanks and duplicates, cap the list — the same rules the server
  *  applies, so the form can show exactly what will be stored. */
-export function normalizeCast(entries: CastEntry[]): CastEntry[] {
+export function normalizeCast(entries: readonly CastEntry[]): CastEntry[] {
   const seen = new Set<string>();
   const out: CastEntry[] = [];
   for (const entry of entries) {
@@ -53,7 +53,7 @@ export interface CharacterEntry {
 
 /** "Hu Tao — Genshin Impact" typed by hand still becomes a usable pair. */
 export function normalizeCharacters(
-  entries: CharacterEntry[],
+  entries: readonly CharacterEntry[],
 ): CharacterEntry[] {
   const seen = new Set<string>();
   const out: CharacterEntry[] = [];

@@ -1039,9 +1039,6 @@ importers:
       tailwindcss:
         specifier: catalog:runtime
         version: 4.3.3
-      zod:
-        specifier: catalog:runtime
-        version: 4.6.7
     devDependencies:
       '@playwright/test':
         specifier: catalog:test
@@ -1145,9 +1142,6 @@ importers:
       tailwindcss:
         specifier: catalog:runtime
         version: 4.3.3
-      zod:
-        specifier: catalog:runtime
-        version: 4.6.7
     devDependencies:
       '@playwright/test':
         specifier: catalog:test
@@ -1382,6 +1376,9 @@ importers:
       drizzle-kit:
         specifier: catalog:script
         version: 0.31.10
+      effect:
+        specifier: 'catalog:'
+        version: 4.1.2
       eslint-plugin-astro:
         specifier: catalog:lint
         version: 1.7.0(eslint@9.39.5(jiti@2.7.0))
@@ -1403,9 +1400,6 @@ importers:
       prettier-plugin-astro:
         specifier: catalog:format
         version: 0.14.1
-      zod:
-        specifier: catalog:runtime
-        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: catalog:types

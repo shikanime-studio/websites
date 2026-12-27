@@ -2,15 +2,17 @@ import type { StudioUser } from "@shikanime-studio/app/auth/session";
 import type { TransferRow } from "./contract";
 import { env as cloudflareEnv } from "cloudflare:workers";
 import { and, eq, sql } from "drizzle-orm";
-import { Effect } from "effect";
+import { Effect, Option, Schema } from "effect";
 import { HttpServerRequest } from "effect/http";
 import { HttpApiBuilder, HttpApiError } from "effect/http-api";
 import { identity } from "../lib/auth";
 import { createD1Database, inTransfer } from "../lib/db";
 import { liveRows, reserveTransfer } from "../lib/transfer-store";
-import { uploadIntentSchema } from "../lib/transfert";
+import { UploadIntentSchema } from "../lib/transfert";
 import { transfers } from "../schema";
 import { TransfertApi } from "./contract";
+
+const readIntent = Schema.decodeUnknownOption(UploadIntentSchema);
 
 /** The headers of a request, as Effect keeps them. */
 type Asked = Readonly<Record<string, string>>;
@@ -40,15 +42,15 @@ export const TransfertHandlers = HttpApiBuilder.group(
         Effect.flatMap(requestHeaders, (headers) =>
           Effect.tryPromise(async () => {
             const user = await requireUser(headers);
-            const parsed = uploadIntentSchema.safeParse(payload);
-            if (!parsed.success) {
+            const parsed = readIntent(payload);
+            if (Option.isNone(parsed)) {
               throw new Error("Invalid transfer request.");
             }
             const db = createD1Database();
             const id = await reserveTransfer(
               { db, bucket: cloudflareEnv.BUCKET },
               user.id,
-              parsed.data.files,
+              parsed.value.files,
             );
             if (id === null) {
               throw new Error(

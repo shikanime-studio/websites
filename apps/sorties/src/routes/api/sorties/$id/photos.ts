@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
-import { z } from "zod";
 import { identity } from "../../../../lib/auth";
 import { createD1Database } from "../../../../lib/db";
+import { readId } from "../../../../lib/inputs";
 import { photoFault, photoObjectKey } from "../../../../lib/sortie/sortie";
 import * as schema from "../../../../schema";
 
@@ -22,7 +22,7 @@ const notices = {
 export const Route = createFileRoute("/api/sorties/$id/photos")({
   params: {
     parse: ({ id }: Record<string, string>) => ({
-      id: z.coerce.number().int().positive().parse(id),
+      id: readId(id),
     }),
   },
   server: {
