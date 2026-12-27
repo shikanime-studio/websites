@@ -1,6 +1,8 @@
 const en = {
   signIn: "Sign in",
   signOut: "Sign out",
+  signInFailed: "Could not reach the Accounts Center",
+  signOutFailed: "Failed to sign out",
   account: "Your account",
   language: "Language",
   footer: "Footer",
@@ -23,6 +25,8 @@ export const studioWords = {
   fr: {
     signIn: "Se connecter",
     signOut: "Se déconnecter",
+    signInFailed: "L'espace compte est injoignable",
+    signOutFailed: "La déconnexion a échoué",
     account: "Votre compte",
     language: "Langue",
     footer: "Pied de page",
@@ -39,6 +43,8 @@ export const studioWords = {
   ja: {
     signIn: "ログイン",
     signOut: "ログアウト",
+    signInFailed: "アカウントセンターに接続できませんでした",
+    signOutFailed: "ログアウトできませんでした",
     account: "アカウント",
     language: "言語",
     footer: "フッター",

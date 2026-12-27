@@ -8,8 +8,6 @@ import { Text } from "@astryxdesign/core/Text";
 import { StudioHero, StudioMark } from "@shikanime-studio/design";
 import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { createServerOnlyFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
 import {
   ChevronRight,
   Fingerprint,
@@ -17,7 +15,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useWords } from "../i18n/messages";
-import { callRpc } from "../rpc/client";
+import { isSignedIn } from "../lib/signed-in";
 
 const styles = stylex.create({
   clip: { overflow: "hidden" },
@@ -25,13 +23,9 @@ const styles = stylex.create({
   lead: { maxWidth: "32rem" },
 });
 
-const requestHeaders = createServerOnlyFn(() => getRequest().headers);
-
 export const Route = createFileRoute("/")({
   loader: async () => {
-    const headers = import.meta.env.SSR ? requestHeaders() : undefined;
-    const signedIn = await callRpc<boolean>("isSignedIn", undefined, headers);
-    if (signedIn) {
+    if (await isSignedIn()) {
       throw redirect({ to: "/settings" });
     }
     return null;
@@ -129,14 +123,17 @@ function HomePage() {
   return (
     <div className="pb-20">
       <StudioHero>
-        <h1 className="studio-display">
-          {t("home.title")}
-        </h1>
+        <h1 className="studio-display">{t("home.title")}</h1>
         <Text size="lg" textWrap="balance" xstyle={styles.lead}>
           {t("home.lead")}
         </Text>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-          <Button href="/login" label={t("home.continue")} variant="primary" size="lg" />
+          <Button
+            href="/login"
+            label={t("home.continue")}
+            variant="primary"
+            size="lg"
+          />
           <Button
             href="https://shikanime.studio"
             label={t("home.studio")}

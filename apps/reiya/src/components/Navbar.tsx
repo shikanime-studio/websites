@@ -1,13 +1,9 @@
-import { useToast } from "@astryxdesign/core/Toast";
-import { useAtomValue } from "@effect/atom-react";
-import { StudioHeader, StudioUserMenu } from "@shikanime-studio/design";
+import { SessionMenu, useStudioUser } from "@shikanime-studio/app/auth/client";
+import { StudioHeader } from "@shikanime-studio/design";
 import { StudioLanguagePicker } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { useWords } from "../i18n/messages";
-import { authClient } from "../lib/auth-client";
-import { sessionAtom } from "../rpc/client";
 import { SearchField } from "./SearchField";
 
 const APP_NAME = "Reiya";
@@ -16,12 +12,8 @@ const APP_NAME = "Reiya";
  *  the studio identity. Everything structural comes from the design package. */
 export function Navbar() {
   const t = useWords();
-  const result = useAtomValue(sessionAtom);
-  const session = isInitial(result)
-    ? undefined
-    : getOrElse(result, () => null);
+  const user = useStudioUser();
   const navigate = useNavigate();
-  const toast = useToast();
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
@@ -44,7 +36,7 @@ export function Navbar() {
           label: t("nav.explore"),
           active: pathname.startsWith("/explore"),
         },
-        ...(session
+        ...(user
           ? [
               {
                 href: "/following",
@@ -55,35 +47,7 @@ export function Navbar() {
           : []),
       ]}
       renderLink={RouterLink}
-      user={
-        <StudioUserMenu
-          onAccount={() => void navigate({ to: "/user" })}
-          signIn={() =>
-            authClient.signIn
-              .social({ provider: "accounts", callbackURL: "/" })
-              .then(
-                () => {},
-                () => {
-                  toast({
-                    body: t("signIn.failed"),
-                    type: "error",
-                  });
-                },
-              )
-          }
-          onSignOut={() =>
-            authClient.signOut().then(
-              () => {
-                window.location.assign("/");
-              },
-              () => {
-                toast({ body: t("signOut.failed"), type: "error" });
-              },
-            )
-          }
-          user={session}
-        />
-      }
+      user={<SessionMenu onAccount={() => void navigate({ to: "/user" })} />}
     />
   );
 }

@@ -6,13 +6,6 @@ import {
   HttpApiGroup,
 } from "effect/http-api";
 
-export interface SessionUser {
-  id: string;
-  name: string;
-  email: string;
-  image: string | null;
-}
-
 export interface TransferRow {
   id: string;
   filename: string;
@@ -21,17 +14,6 @@ export interface TransferRow {
   unseen: number;
   expiresAt: string;
 }
-
-export class GetSession extends HttpApiEndpoint.get("getSession", "/session", {
-  success: Schema.NullOr(
-    Schema.Struct({
-      id: Schema.String,
-      name: Schema.String,
-      email: Schema.String,
-      image: Schema.NullOr(Schema.String),
-    }),
-  ),
-}) {}
 
 export class CreateTransfer extends HttpApiEndpoint.post(
   "createTransfer",
@@ -105,7 +87,6 @@ export class RevokeTransfer extends HttpApiEndpoint.delete(
 export class TransfertGroup extends HttpApiGroup.make("transfert", {
   topLevel: true,
 }).add(
-  GetSession,
   CreateTransfer,
   GetTransferMeta,
   ListMyTransfers,

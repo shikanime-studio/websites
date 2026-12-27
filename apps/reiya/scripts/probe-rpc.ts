@@ -10,8 +10,6 @@ const program = Effect.gen(function* () {
   console.log("getCategories:", JSON.stringify(categories).slice(0, 300));
   const merchs = yield* client.getMerchs();
   console.log("getMerchs count:", merchs.length);
-  const session = yield* client.getSessionUser();
-  console.log("getSessionUser:", JSON.stringify(session));
 });
 
 program

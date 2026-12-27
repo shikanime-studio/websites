@@ -1,24 +1,32 @@
-import type { DrizzleD1Database } from "drizzle-orm/d1";
 import {
   accountsLinking,
-  accountsSignIn,
   studioAuth,
-  testSignIn,
-} from "@shikanime-studio/app/auth";
+  studioIdentity,
+} from "@shikanime-studio/app/auth/server";
 import { betterAuth } from "better-auth";
 import { env } from "cloudflare:workers";
 import * as schema from "../schema";
 import { ACCOUNTS_SITE, GOOGLE_CLIENT_ID, SITE } from "./config";
+import { createD1Database } from "./db";
 import { FREE_BUSY_SCOPE } from "./scopes";
 
 /**
  * The Accounts Center says who you are. Google is only ever linked to that,
  * to read a calendar: it never opens an account of its own.
  */
-export function createAuth(db: DrizzleD1Database<typeof schema>) {
+export function createAuth() {
   return betterAuth({
-    ...studioAuth({ db, schema, secret: env.BETTER_AUTH_SECRET, site: SITE }),
-    ...testSignIn,
+    ...studioAuth({
+      db: createD1Database(),
+      schema,
+      secret: env.BETTER_AUTH_SECRET,
+      site: SITE,
+      accounts: {
+        accountsSite: ACCOUNTS_SITE,
+        clientId: "sorties",
+        clientSecret: env.ACCOUNTS_CLIENT_SECRET,
+      },
+    }),
     account: {
       accountLinking: {
         ...accountsLinking,
@@ -26,13 +34,6 @@ export function createAuth(db: DrizzleD1Database<typeof schema>) {
         allowDifferentEmails: true,
       },
     },
-    plugins: [
-      accountsSignIn({
-        accountsSite: ACCOUNTS_SITE,
-        clientId: "sorties",
-        clientSecret: env.ACCOUNTS_CLIENT_SECRET,
-      }),
-    ],
     socialProviders: {
       google: {
         clientId: GOOGLE_CLIENT_ID,
@@ -46,3 +47,6 @@ export function createAuth(db: DrizzleD1Database<typeof schema>) {
     },
   });
 }
+
+/** Who is asking this app. */
+export const identity = studioIdentity(createAuth);

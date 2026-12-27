@@ -12,8 +12,9 @@ function answer({ request }: { request: Request }): Promise<Response> {
     bucket: env.BUCKET,
     owners: env.DRIVE_OWNERS,
     origins: [SITE, FADE_SITE],
+    // More than `identity` says: a drive needs an address that was checked.
     whoIs: async (headers) =>
-      (await createAuth(db).api.getSession({ headers }))?.user ?? null,
+      (await createAuth().api.getSession({ headers }))?.user ?? null,
   });
 }
 

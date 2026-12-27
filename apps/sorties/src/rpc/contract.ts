@@ -1,3 +1,4 @@
+import { SignedIn, Visited } from "@shikanime-studio/app/auth/session";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { MAX_WINDOW_DAYS } from "../lib/planner";
@@ -7,13 +8,6 @@ import { isDate } from "../lib/zone";
 export class ApiError extends Schema.TaggedError<ApiError>()("ApiError", {
   message: Schema.String,
 }) {}
-
-/** Nobody is signed in. */
-// eslint-disable-next-line unicorn/throw-new-error -- TaggedError factory returns the class to extend
-export class NotSignedIn extends Schema.TaggedError<NotSignedIn>()(
-  "NotSignedIn",
-  {},
-) {}
 
 /** No sortie has this link. */
 // eslint-disable-next-line unicorn/throw-new-error -- TaggedError factory returns the class to extend
@@ -45,14 +39,6 @@ export const Status = Schema.Literals([
   "completed",
   "delivered",
 ]);
-
-export const SessionUser = Schema.Struct({
-  id: Schema.String,
-  name: Schema.String,
-  email: Schema.String,
-  image: Schema.NullOr(Schema.String),
-});
-export type SessionUserType = (typeof SessionUser)["Type"];
 
 export const Sortie = Schema.Struct({
   id: Schema.Number,
@@ -297,11 +283,8 @@ export const CreateSortieInput = Schema.Struct({
 });
 export type CreateSortieInputType = (typeof CreateSortieInput)["Type"];
 
-export const group = RpcGroup.make(
-  Rpc.make("getSession", {
-    success: Schema.NullOr(SessionUser),
-    error: ApiError,
-  }),
+/** What only who is signed in may ask. */
+const mine = RpcGroup.make(
   Rpc.make("listSorties", {
     success: Schema.Array(Sortie),
     error: ApiError,
@@ -314,16 +297,6 @@ export const group = RpcGroup.make(
   Rpc.make("createSortie", {
     payload: CreateSortieInput,
     success: Sortie,
-    error: ApiError,
-  }),
-  Rpc.make("getSharedSortie", {
-    payload: Schema.Struct({ token: Schema.String }),
-    success: Schema.NullOr(SharedSortie),
-    error: ApiError,
-  }),
-  Rpc.make("getPublicProfile", {
-    payload: Schema.Struct({ slug: Schema.String }),
-    success: Schema.NullOr(PublicProfile),
     error: ApiError,
   }),
   Rpc.make("saveMyProfile", {
@@ -348,18 +321,13 @@ export const group = RpcGroup.make(
     success: Schema.Struct({ name: Schema.String }),
     error: ApiError,
   }),
-  Rpc.make("getPlan", {
-    payload: Schema.Struct({ token: Schema.String }),
-    success: Plan,
-    error: SortieNotFound,
-  }),
   Rpc.make("refreshPlan", {
     payload: Schema.Struct({ token: Schema.String, force: Schema.Boolean }),
-    error: Schema.Union([NotSignedIn, SortieNotFound, NotAllowed]),
+    error: Schema.Union([SortieNotFound, NotAllowed]),
   }),
   Rpc.make("setWindow", {
     payload: Schema.Struct({ token: Schema.String, ...Window.fields }),
-    error: Schema.Union([NotSignedIn, SortieNotFound, NotAllowed]),
+    error: Schema.Union([SortieNotFound, NotAllowed]),
   }),
   Rpc.make("chooseDate", {
     payload: Schema.Struct({
@@ -372,11 +340,11 @@ export const group = RpcGroup.make(
       /** An event from an earlier choice is still in the calendar. */
       leftEvent: Schema.Boolean,
     }),
-    error: Schema.Union([NotSignedIn, SortieNotFound, NotAllowed, NotOffered]),
+    error: Schema.Union([SortieNotFound, NotAllowed, NotOffered]),
   }),
   Rpc.make("leaveSortie", {
     payload: Schema.Struct({ token: Schema.String }),
-    error: Schema.Union([NotSignedIn, SortieNotFound, NotAllowed]),
+    error: Schema.Union([SortieNotFound, NotAllowed]),
   }),
   Rpc.make("searchCharacters", {
     payload: Schema.Struct({ query: Schema.String }),
@@ -421,6 +389,24 @@ export const group = RpcGroup.make(
   Rpc.make("markNotificationRead", {
     payload: Schema.Struct({ id: Schema.Number }),
     success: Ok,
+    error: ApiError,
+  }),
+).middleware(SignedIn);
+
+export const group = mine.add(
+  Rpc.make("getPlan", {
+    payload: Schema.Struct({ token: Schema.String }),
+    success: Plan,
+    error: SortieNotFound,
+  }).middleware(Visited),
+  Rpc.make("getSharedSortie", {
+    payload: Schema.Struct({ token: Schema.String }),
+    success: Schema.NullOr(SharedSortie),
+    error: ApiError,
+  }),
+  Rpc.make("getPublicProfile", {
+    payload: Schema.Struct({ slug: Schema.String }),
+    success: Schema.NullOr(PublicProfile),
     error: ApiError,
   }),
   Rpc.make("getFlags", {

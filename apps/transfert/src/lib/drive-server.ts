@@ -1,4 +1,4 @@
-import type { SessionUser } from "./contract";
+import type { StudioUser } from "@shikanime-studio/app/auth/session";
 import type { DriveFiles, DriveStore } from "./drive-store";
 import { Denied } from "@shikanime-studio/vfs";
 import {
@@ -23,7 +23,7 @@ import { downloadHeaders, previewHeaders } from "./file-headers";
 /** What one person can keep: 100 GB, as the page counts them. */
 export const DRIVE_QUOTA_BYTES = 100 * 1024 ** 3;
 
-export type DriveUser = Pick<SessionUser, "id" | "email"> & {
+export type DriveUser = Pick<StudioUser, "id" | "email"> & {
   readonly emailVerified: boolean;
 };
 

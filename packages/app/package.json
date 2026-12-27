@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./auth": "./src/auth.ts",
+    "./auth/client": "./src/auth/client.ts",
+    "./auth/server": "./src/auth/server.ts",
+    "./auth/session": "./src/auth/session.ts",
     "./head": "./src/head.ts",
     "./root": "./src/root.tsx",
     "./rpc-client": "./src/rpc-client.ts",

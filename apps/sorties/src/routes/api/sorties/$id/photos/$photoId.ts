@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
+import { identity } from "../../../../../lib/auth";
 import { createD1Database } from "../../../../../lib/db";
-import { getSessionUser } from "../../../../../lib/session";
 import { standingOf } from "../../../../../rpc/database";
 import * as schema from "../../../../../schema";
 
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/api/sorties/$id/photos/$photoId")({
         request: Request;
         params: { id: number; photoId: number };
       }) => {
-        const user = await getSessionUser(request);
+        const user = await identity.userOf(request.headers);
         if (!user) {
           return Response.json({ error: "Unauthorized" }, { status: 401 });
         }
@@ -34,10 +34,7 @@ export const Route = createFileRoute("/api/sorties/$id/photos/$photoId")({
           .where(eq(schema.sorties.id, params.id))
           .limit(1);
         const sortie = rows[0];
-        if (
-          !sortie ||
-          !(await standingOf(db, sortie, user.id))
-        ) {
+        if (!sortie || !(await standingOf(db, sortie, user.id))) {
           return Response.json({ error: "Not found" }, { status: 404 });
         }
         const photoRows = await db

@@ -1,7 +1,9 @@
+import type { StudioUser } from "@shikanime-studio/app/auth/session";
 import type { BooleanFlags } from "@shikanime-studio/flags";
 import type { CastEntry, CharacterEntry } from "../lib/cast";
 import type { SortieStatus } from "../schema";
 import type { CreateSortieInputType } from "./contract";
+import { CurrentUser, Visitor } from "@shikanime-studio/app/auth/session";
 import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { z } from "zod";
@@ -13,11 +15,10 @@ import {
   normalizeCharacters,
 } from "../lib/cast";
 import { createD1Database } from "../lib/db";
-import { getSessionUser } from "../lib/session";
 import { createShareToken, serializeInvitees } from "../lib/sharing";
 import { canTransition, isSortieStatus } from "../lib/sortie";
 import * as schema from "../schema";
-import { ApiError, group, NotSignedIn } from "./contract";
+import { ApiError, group } from "./contract";
 import { membersOf, standingOf } from "./database";
 import {
   chooseDate,
@@ -99,20 +100,7 @@ const createSchema = z.object({
 
 const SHARE_TOKEN_PATTERN = /^[a-f0-9]{24}$/;
 
-const requireUser = async (request: Request) => {
-  const user = await getSessionUser(request);
-  if (!user) {
-    throw new Error("Unauthorized");
-  }
-  return user;
-};
-
-async function implGetSession(request: Request) {
-  return getSessionUser(request);
-}
-
-async function implListSorties(request: Request) {
-  const user = await requireUser(request);
+async function implListSorties(user: StudioUser) {
   const db = createD1Database();
   const [seats, joined] = await Promise.all([
     db
@@ -138,9 +126,8 @@ async function implListSorties(request: Request) {
     .orderBy(desc(schema.sorties.updatedAt));
 }
 
-async function implGetSortie(request: Request, idRaw: string) {
+async function implGetSortie(user: StudioUser, idRaw: string) {
   const id = z.coerce.number().int().positive().parse(idRaw);
-  const user = await requireUser(request);
   const db = createD1Database();
   const rows = await db
     .select()
@@ -172,10 +159,7 @@ async function implGetSortie(request: Request, idRaw: string) {
       name: schema.users.name,
     })
     .from(schema.sortieAttendees)
-    .innerJoin(
-      schema.users,
-      eq(schema.users.id, schema.sortieAttendees.userId),
-    )
+    .innerJoin(schema.users, eq(schema.users.id, schema.sortieAttendees.userId))
     .where(eq(schema.sortieAttendees.sortieId, id))
     .orderBy(asc(schema.sortieAttendees.id));
   const characters = await listCharacters(db, id);
@@ -343,25 +327,25 @@ async function listCast(
 }
 
 async function implCreateSortie(
-  request: Request,
+  user: StudioUser,
   rawInput: CreateSortieInputType,
 ) {
   const input = createSchema.parse(rawInput);
-  const user = await requireUser(request);
   const db = createD1Database();
   // A request may name a photographer, but the plan can also start as a
   // self-managed shoot: the creator holds the lead role until someone
   // accepts an invite.
   const isShoot = input.kind === "shoot";
-  const photographerRow = isShoot && input.photographerEmail
-    ? (
-        await db
-          .select({ id: schema.users.id, name: schema.users.name })
-          .from(schema.users)
-          .where(eq(schema.users.email, input.photographerEmail))
-          .limit(1)
-      )[0]
-    : { id: user.id, name: user.name };
+  const photographerRow =
+    isShoot && input.photographerEmail
+      ? (
+          await db
+            .select({ id: schema.users.id, name: schema.users.name })
+            .from(schema.users)
+            .where(eq(schema.users.email, input.photographerEmail))
+            .limit(1)
+        )[0]
+      : { id: user.id, name: user.name };
   if (!photographerRow) {
     throw new Error("No account found for this photographer email");
   }
@@ -618,12 +602,8 @@ const RESERVED_SLUGS = new Set([
   "sorties",
 ]);
 
-async function implSaveMyProfile(request: Request, rawInput: unknown) {
+async function implSaveMyProfile(user: StudioUser, rawInput: unknown) {
   const data = implSaveMyProfileSchema.parse(rawInput);
-  const user = await getSessionUser(request);
-  if (!user) {
-    throw new Error("Unauthorized");
-  }
   if (RESERVED_SLUGS.has(data.slug)) {
     throw new Error("This handle is taken");
   }
@@ -665,11 +645,7 @@ async function implSaveMyProfile(request: Request, rawInput: unknown) {
   return { slug: data.slug };
 }
 
-async function implGetMyProfile(request: Request) {
-  const user = await getSessionUser(request);
-  if (!user) {
-    throw new Error("Unauthorized");
-  }
+async function implGetMyProfile(user: StudioUser) {
   const db = createD1Database();
   const rows = await db
     .select()
@@ -693,12 +669,8 @@ async function implGetMyProfile(request: Request) {
 }
 
 /** A signed-in visitor claims their seat on a shoot via the share link. */
-async function implJoinSharedSortie(request: Request, tokenRaw: string) {
+async function implJoinSharedSortie(user: StudioUser, tokenRaw: string) {
   const token = z.string().regex(SHARE_TOKEN_PATTERN).parse(tokenRaw);
-  const user = await getSessionUser(request);
-  if (!user) {
-    throw new Error("Unauthorized");
-  }
   const db = createD1Database();
   const rows = await db
     .select({ id: schema.sorties.id })
@@ -721,9 +693,8 @@ async function implJoinSharedSortie(request: Request, tokenRaw: string) {
 }
 
 /** Character search for the picker: name, series, or both. */
-async function implSearchCharacters(request: Request, qRaw: string) {
+async function implSearchCharacters(qRaw: string) {
   const q = z.string().trim().max(80).parse(qRaw);
-  await requireUser(request);
   if (q.length < 2) {
     return [];
   }
@@ -747,8 +718,7 @@ async function implSearchCharacters(request: Request, qRaw: string) {
     .limit(8);
 }
 
-async function requireSortieOwner(sortieId: number, request: Request) {
-  const user = await requireUser(request);
+async function requireSortieOwner(sortieId: number, user: StudioUser) {
   const db = createD1Database();
   const rows = await db
     .select()
@@ -762,7 +732,7 @@ async function requireSortieOwner(sortieId: number, request: Request) {
   ) {
     throw new Error("Not found");
   }
-  return { user, db, sortie };
+  return { db, sortie };
 }
 
 /**
@@ -777,12 +747,9 @@ const implCreateInviteSchema = z.object({
   days: z.number().int().min(0).max(365).default(0),
 });
 
-async function implCreateInvite(request: Request, rawInput: unknown) {
+async function implCreateInvite(user: StudioUser, rawInput: unknown) {
   const data = implCreateInviteSchema.parse(rawInput);
-  const { user, db, sortie } = await requireSortieOwner(
-    data.sortieId,
-    request,
-  );
+  const { db, sortie } = await requireSortieOwner(data.sortieId, user);
   const now = new Date();
   const expiresAt =
     data.days > 0
@@ -812,9 +779,9 @@ const implRevokeInviteSchema = z.object({
   inviteId: z.number().int().positive(),
 });
 
-async function implRevokeInvite(request: Request, rawInput: unknown) {
+async function implRevokeInvite(user: StudioUser, rawInput: unknown) {
   const data = implRevokeInviteSchema.parse(rawInput);
-  const { db } = await requireSortieOwner(data.sortieId, request);
+  const { db } = await requireSortieOwner(data.sortieId, user);
   const revoked = await db
     .update(schema.sortieInvites)
     .set({ revokedAt: new Date() })
@@ -837,12 +804,8 @@ const implJoinByInviteSchema = z.object({
   inviteToken: z.string().refine(isInviteToken, "Bad token"),
 });
 
-async function implJoinByInvite(request: Request, rawInput: unknown) {
+async function implJoinByInvite(user: StudioUser, rawInput: unknown) {
   const data = implJoinByInviteSchema.parse(rawInput);
-  const user = await getSessionUser(request);
-  if (!user) {
-    throw new Error("Unauthorized");
-  }
   const db = createD1Database();
   const shared = await db
     .select({ id: schema.sorties.id })
@@ -891,9 +854,8 @@ const implChangeSortieStatusSchema = z.object({
   status: z.string().refine(isSortieStatus, "Unknown sortie status"),
 });
 
-async function implChangeSortieStatus(request: Request, rawInput: unknown) {
+async function implChangeSortieStatus(user: StudioUser, rawInput: unknown) {
   const data = implChangeSortieStatusSchema.parse(rawInput);
-  const user = await requireUser(request);
   const db = createD1Database();
   const rows = await db
     .select()
@@ -906,12 +868,14 @@ async function implChangeSortieStatus(request: Request, rawInput: unknown) {
     throw new Error("Not found");
   }
   const next = data.status;
-  if (!canTransition(
+  if (
+    !canTransition(
       sortie.kind,
       sortie.status,
       next,
       sortie.shootingDate !== null,
-    )) {
+    )
+  ) {
     throw new Error(`Invalid transition ${sortie.status} → ${next}`);
   }
   const now = new Date();
@@ -922,14 +886,14 @@ async function implChangeSortieStatus(request: Request, rawInput: unknown) {
     .returning();
   if (sortie.clientId !== user.id) {
     await db.insert(schema.notifications).values({
-    userId: sortie.clientId,
-    type: `sortie_${next}`,
-    title: "Sortie update",
-    message: `${sortie.title} is now ${next}`,
-    relatedId: sortie.id,
-    relatedType: "sortie",
-    createdAt: now,
-  });
+      userId: sortie.clientId,
+      type: `sortie_${next}`,
+      title: "Sortie update",
+      message: `${sortie.title} is now ${next}`,
+      relatedId: sortie.id,
+      relatedType: "sortie",
+      createdAt: now,
+    });
   }
   const row = updated[0];
   if (!row) {
@@ -938,8 +902,7 @@ async function implChangeSortieStatus(request: Request, rawInput: unknown) {
   return row;
 }
 
-async function implListNotifications(request: Request) {
-  const user = await requireUser(request);
+async function implListNotifications(user: StudioUser) {
   const db = createD1Database();
   return db
     .select()
@@ -949,9 +912,8 @@ async function implListNotifications(request: Request) {
     .limit(20);
 }
 
-async function implMarkNotificationRead(request: Request, id: number) {
+async function implMarkNotificationRead(user: StudioUser, id: number) {
   z.number().int().positive().parse(id);
-  const user = await requireUser(request);
   const db = createD1Database();
   await db
     .update(schema.notifications)
@@ -996,68 +958,39 @@ const call = <A>(fn: () => Promise<A>) =>
       }),
   });
 
-const reqOf = (headers: Record<string, string>) =>
-  new Request("http://localhost", { headers });
-
-const viewerOf = (headers: Record<string, string>) =>
-  Effect.promise(() => getSessionUser(reqOf(headers)));
-
-const signedIn = (headers: Record<string, string>) =>
-  Effect.flatMap(viewerOf(headers), (viewer) =>
-    viewer ? Effect.succeed(viewer) : Effect.fail(new NotSignedIn()),
-  );
+/** `call`, for what is asked behind `SignedIn`. */
+const asUser = <A>(fn: (user: StudioUser) => Promise<A>) =>
+  Effect.flatMap(CurrentUser, (user) => call(() => fn(user)));
 
 export const handlersLayer = group.toLayer({
-  getSession: (_payload, options) =>
-    call(() => implGetSession(reqOf(options.headers))),
-  listSorties: (_payload, options) =>
-    call(() => implListSorties(reqOf(options.headers))),
-  getSortie: ({ id }, options) =>
-    call(() => implGetSortie(reqOf(options.headers), id)),
-  createSortie: (payload, options) =>
-    call(() => implCreateSortie(reqOf(options.headers), payload)),
-  getSharedSortie: ({ token }) =>
-    call(() => implGetSharedSortie(token)),
+  listSorties: () => asUser(implListSorties),
+  getSortie: ({ id }) => asUser((user) => implGetSortie(user, id)),
+  createSortie: (payload) => asUser((user) => implCreateSortie(user, payload)),
+  getSharedSortie: ({ token }) => call(() => implGetSharedSortie(token)),
   getPublicProfile: ({ slug }) => call(() => implGetPublicProfile(slug)),
-  saveMyProfile: (payload, options) =>
-    call(() => implSaveMyProfile(reqOf(options.headers), payload)),
-  getMyProfile: (_payload, options) =>
-    call(() => implGetMyProfile(reqOf(options.headers))),
-  joinSharedSortie: ({ token }, options) =>
-    call(() => implJoinSharedSortie(reqOf(options.headers), token)),
-  getPlan: ({ token }, options) =>
-    Effect.flatMap(viewerOf(options.headers), (viewer) =>
-      getPlan(token, viewer?.id ?? null),
-    ),
-  refreshPlan: ({ token, force }, options) =>
-    Effect.flatMap(signedIn(options.headers), (viewer) =>
-      refreshPlan(token, viewer.id, force),
-    ),
-  setWindow: (payload, options) =>
-    Effect.flatMap(signedIn(options.headers), (viewer) =>
-      setWindow(viewer.id, payload),
-    ),
-  chooseDate: (payload, options) =>
-    Effect.flatMap(signedIn(options.headers), (viewer) =>
-      chooseDate(viewer.id, payload),
-    ),
-  leaveSortie: ({ token }, options) =>
-    Effect.flatMap(signedIn(options.headers), (viewer) =>
-      leaveSortie(viewer.id, token),
-    ),
-  searchCharacters: ({ query }, options) =>
-    call(() => implSearchCharacters(reqOf(options.headers), query)),
-  createInvite: (payload, options) =>
-    call(() => implCreateInvite(reqOf(options.headers), payload)),
-  revokeInvite: (payload, options) =>
-    call(() => implRevokeInvite(reqOf(options.headers), payload)),
-  joinByInvite: (payload, options) =>
-    call(() => implJoinByInvite(reqOf(options.headers), payload)),
-  changeSortieStatus: (payload, options) =>
-    call(() => implChangeSortieStatus(reqOf(options.headers), payload)),
-  listNotifications: (_payload, options) =>
-    call(() => implListNotifications(reqOf(options.headers))),
-  markNotificationRead: ({ id }, options) =>
-    call(() => implMarkNotificationRead(reqOf(options.headers), id)),
+  saveMyProfile: (payload) =>
+    asUser((user) => implSaveMyProfile(user, payload)),
+  getMyProfile: () => asUser(implGetMyProfile),
+  joinSharedSortie: ({ token }) =>
+    asUser((user) => implJoinSharedSortie(user, token)),
+  getPlan: ({ token }) =>
+    Effect.flatMap(Visitor, (visitor) => getPlan(token, visitor?.id ?? null)),
+  refreshPlan: ({ token, force }) =>
+    Effect.flatMap(CurrentUser, ({ id }) => refreshPlan(token, id, force)),
+  setWindow: (payload) =>
+    Effect.flatMap(CurrentUser, ({ id }) => setWindow(id, payload)),
+  chooseDate: (payload) =>
+    Effect.flatMap(CurrentUser, ({ id }) => chooseDate(id, payload)),
+  leaveSortie: ({ token }) =>
+    Effect.flatMap(CurrentUser, ({ id }) => leaveSortie(id, token)),
+  searchCharacters: ({ query }) => call(() => implSearchCharacters(query)),
+  createInvite: (payload) => asUser((user) => implCreateInvite(user, payload)),
+  revokeInvite: (payload) => asUser((user) => implRevokeInvite(user, payload)),
+  joinByInvite: (payload) => asUser((user) => implJoinByInvite(user, payload)),
+  changeSortieStatus: (payload) =>
+    asUser((user) => implChangeSortieStatus(user, payload)),
+  listNotifications: () => asUser(implListNotifications),
+  markNotificationRead: ({ id }) =>
+    asUser((user) => implMarkNotificationRead(user, id)),
   getFlags: () => call(() => implGetFlags()),
 });

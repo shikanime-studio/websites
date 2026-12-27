@@ -1,11 +1,11 @@
 import { Badge } from "@astryxdesign/core/Badge";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
+import { SignInButton, useStudioUser } from "@shikanime-studio/app/auth/client";
 import { createFileRoute } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Panel } from "../components/Panel";
-import { SignInButton } from "../components/SignInButton";
 import { TransfertForm } from "../components/TransfertForm";
 import { useWords } from "../i18n/messages";
 import { client } from "../lib/api-client";
@@ -19,20 +19,7 @@ export const Route = createFileRoute("/")({
 
 function HomePage() {
   const t = useWords();
-  const [user, setUser] = useState<{
-    name: string;
-    email: string;
-    image?: string | null;
-  } | null>(null);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    client
-      .getSession()
-      .then(setUser)
-      .catch(() => setUser(null))
-      .finally(() => setReady(true));
-  }, []);
+  const user = useStudioUser();
 
   return (
     <Panel label={t("home.label")} title={APP_NAME}>
@@ -41,7 +28,7 @@ function HomePage() {
       </Text>
       {user ? (
         <SignedInArea email={user.email} />
-      ) : ready ? (
+      ) : user === null ? (
         <div className="flex flex-col items-start gap-3">
           <SignInButton size="md" />
           <Text color="secondary" size="sm">

@@ -5,6 +5,7 @@ import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCategoryName } from "../hooks/useCategoryName";
 import { useWords } from "../i18n/messages";
+import { getCategories } from "../rpc/client";
 
 const styles = stylex.create({
   lead: { maxWidth: "36rem" },
@@ -16,29 +17,8 @@ interface CategoryRow {
   icon: string | null;
 }
 
-const rpcFetch = async <T,>(tag: string): Promise<T> => {
-  if (import.meta.env.SSR) {
-    const { getCategoriesRows, getSessionUserFor } =
-      await import("../rpc/handlers");
-    const headers = new Headers();
-    const value =
-      tag === "getCategories"
-        ? await getCategoriesRows()
-        : await getSessionUserFor(headers);
-    return value as T;
-  }
-  const res = await fetch("/rpc", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify([{ _tag: "Request", id: 1, tag, payload: undefined }]),
-  });
-  const batch: unknown = await res.json();
-  const exit = (batch as Array<{ exit?: { value?: unknown } }>)[0]?.exit;
-  return exit?.value as T;
-};
-
 export const Route = createFileRoute("/")({
-  loader: () => rpcFetch<Array<CategoryRow>>("getCategories"),
+  loader: getCategories,
   component: HomePage,
 });
 
@@ -58,9 +38,7 @@ function HomePage() {
   return (
     <div>
       <StudioHero>
-        <h1 className="studio-display">
-          {t("home.title")}
-        </h1>
+        <h1 className="studio-display">{t("home.title")}</h1>
         <Text size="lg" textWrap="balance" xstyle={styles.lead}>
           {t("home.lead")}
         </Text>
@@ -131,9 +109,7 @@ function HomePage() {
 
         <section id="for-artists" className="flex scroll-mt-16 flex-col gap-6">
           <StudioKicker>{t("home.circles")}</StudioKicker>
-          <h2 className="studio-title max-w-2xl">
-            {t("home.circlesTitle")}
-          </h2>
+          <h2 className="studio-title max-w-2xl">{t("home.circlesTitle")}</h2>
           <p className="text-secondary max-w-xl text-base">
             {t("home.circlesLead")}
           </p>

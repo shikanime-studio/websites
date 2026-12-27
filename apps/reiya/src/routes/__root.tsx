@@ -12,6 +12,7 @@ import { Navbar } from "../components/Navbar";
 import { NotFound } from "../components/NotFound";
 import { TabBar } from "../components/TabBar";
 import { catalogs, wordIn } from "../i18n/messages";
+import { session } from "../lib/auth-client";
 
 const APP_NAME = "Reiya";
 
@@ -31,7 +32,7 @@ export const Route = createRootRoute({
 function RootComponent() {
   const isPhone = useMediaQuery("(max-width: 767.98px)");
   return (
-    <StudioRoot catalogs={catalogs}>
+    <StudioRoot catalogs={catalogs} session={session}>
       {/* On a phone the tabs are at the foot, so messages come from above. */}
       <ToastViewport
         maxVisible={4}

@@ -46,9 +46,9 @@ Signing in needs the Accounts app on port 3101 and a client named `reiya`: see
 
 ## Requests
 
-`getCategories`, `getSessionUser`, `getMerchs`, `getArtists`, `getEvents`,
+`getCategories`, `getMerchs`, `getArtists`, `getEvents`,
 `getCharacters` and `getShowcases`. They take nothing and only read. All but the
-first two answer with the same shape, `CardData`.
+first answer with the same shape, `CardData`.
 
 ## Where things are
 

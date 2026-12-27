@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { identity } from "../../../../lib/auth";
 import { createD1Database } from "../../../../lib/db";
-import { getSessionUser } from "../../../../lib/session";
 import {
   isAllowedImageType,
   MAX_PHOTO_BYTES,
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/api/sorties/$id/photos")({
         request: Request;
         params: { id: number };
       }) => {
-        const user = await getSessionUser(request);
+        const user = await identity.userOf(request.headers);
         if (!user) {
           return Response.json({ error: "Unauthorized" }, { status: 401 });
         }
@@ -99,17 +99,17 @@ export const Route = createFileRoute("/api/sorties/$id/photos")({
             .where(eq(schema.sorties.id, sortie.id));
         }
         if (sortie.clientId !== user.id) {
-        await db.insert(schema.notifications).values({
-          userId: sortie.clientId,
-          type: deliveryReady ? "photos_ready" : "photos_added",
-          title: deliveryReady ? "Photos ready" : "New photos",
-          message: deliveryReady
-            ? `${sortie.title}: your photos are ready to download`
-            : `${sortie.title}: new photos were added`,
-          relatedId: sortie.id,
-          relatedType: "sortie",
-          createdAt: now,
-        });
+          await db.insert(schema.notifications).values({
+            userId: sortie.clientId,
+            type: deliveryReady ? "photos_ready" : "photos_added",
+            title: deliveryReady ? "Photos ready" : "New photos",
+            message: deliveryReady
+              ? `${sortie.title}: your photos are ready to download`
+              : `${sortie.title}: new photos were added`,
+            relatedId: sortie.id,
+            relatedType: "sortie",
+            createdAt: now,
+          });
         }
 
         return Response.json(

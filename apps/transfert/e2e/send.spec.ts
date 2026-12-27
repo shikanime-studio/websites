@@ -8,9 +8,12 @@ import { SampleId, samples } from "./sample";
 test("chosen files can be looked at while and after they are sent", async ({
   page,
 }) => {
-  await page.route("**/api/session", (route) =>
+  await page.route("**/api/auth/get-session", (route) =>
     route.fulfill({
-      json: { id: "a", name: "A", email: "a@example.com", image: null },
+      json: {
+        session: { id: "s" },
+        user: { id: "a", name: "A", email: "a@example.com", image: null },
+      },
     }),
   );
   await page.route("**/api/transfers", (route) =>
@@ -30,9 +33,9 @@ test("chosen files can be looked at while and after they are sent", async ({
 
   await expect(async () => {
     await page.goto("/");
-    await expect(page.getByRole("button", { name: "Choose files" })).toBeVisible(
-      { timeout: 10_000 },
-    );
+    await expect(
+      page.getByRole("button", { name: "Choose files" }),
+    ).toBeVisible({ timeout: 10_000 });
   }).toPass({ timeout: 60_000 });
   await page.locator('input[type="file"]').setInputFiles([...samples]);
 

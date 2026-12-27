@@ -9,7 +9,7 @@ import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { OneTap } from "../components/OneTap";
 import { useWords } from "../i18n/messages";
-import { sessionAtom } from "../lib/atoms";
+import { session as studio } from "../lib/auth-client";
 
 export const Route = createFileRoute("/login")({
   component: LoginPage,
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const t = useWords();
-  const session = getOrElse(useAtomValue(sessionAtom), () => null);
+  const session = getOrElse(useAtomValue(studio.sessionAtom), () => null);
   const [error, setError] = useState<string | null>(null);
 
   if (session?.user) {
@@ -33,9 +33,7 @@ function LoginPage() {
             <Heading level={1} type="display-3">
               {t("login.title")}
             </Heading>
-            <Text color="secondary">
-              {t("login.body")}
-            </Text>
+            <Text color="secondary">{t("login.body")}</Text>
           </div>
           {error ? (
             <Text color="accent" size="sm" weight="semibold" role="alert">
@@ -59,9 +57,7 @@ function SignedInNotice() {
           <Heading level={1} type="display-3">
             {t("login.doneTitle")}
           </Heading>
-          <Text color="secondary">
-            {t("login.doneBody")}
-          </Text>
+          <Text color="secondary">{t("login.doneBody")}</Text>
           <Button
             href="/settings"
             label={t("login.openCenter")}

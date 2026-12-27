@@ -38,19 +38,10 @@ export const Category = Schema.Struct({
   icon: Schema.NullOr(Schema.String),
 });
 
-export const SessionUser = Schema.Struct({
-  name: Schema.String,
-  email: Schema.String,
-  image: Schema.NullOr(Schema.optional(Schema.String)),
-});
-
 export type Card = (typeof CardData)["Type"];
 export type CardList = readonly Card[];
-export type Session = (typeof SessionUser)["Type"];
-
 export const group = RpcGroup.make(
   Rpc.make("getCategories", { success: Schema.Array(Category) }),
-  Rpc.make("getSessionUser", { success: Schema.NullOr(SessionUser) }),
   Rpc.make("getMerchs", { success: Schema.Array(CardData) }),
   Rpc.make("getArtists", { success: Schema.Array(CardData) }),
   Rpc.make("getEvents", { success: Schema.Array(CardData) }),

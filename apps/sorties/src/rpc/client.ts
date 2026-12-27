@@ -1,60 +1,24 @@
-import { rpcProtocol } from "@shikanime-studio/app/rpc-client";
+import { studioRpc } from "@shikanime-studio/app/rpc-client";
 import { createIsomorphicFn } from "@tanstack/react-start";
-import { Effect, Layer } from "effect";
-import { Service as AtomRpcService } from "effect/reactivity/AtomRpc";
-import { RpcClient } from "effect/rpc";
+import { Effect } from "effect";
 import { ApiError, group } from "./contract";
 
-/** On the server nothing goes over the network, so that address leads nowhere. */
-const rpcUrl =
-  typeof window === "undefined" ? "http://server.invalid/rpc" : "/rpc";
-
-/**
- * A deployed Worker can't reach itself through its own address, so on the
- * server a loader's call goes straight to the handlers.
- */
-const rpcFetch = createIsomorphicFn()
+/** Written in the app, so that its server stays out of what browsers load. */
+const send = createIsomorphicFn()
   .server((): typeof fetch => async (input, init) => {
     const { handleRpc } = await import("./server");
     return handleRpc(new Request(input, init));
   })
   .client((): typeof fetch => (input, init) => fetch(input, init));
 
-const protocol = rpcProtocol({ url: rpcUrl, fetch: rpcFetch });
+export const { Client, run } = studioRpc("sorties/Rpc", group, send);
 
-export const Client = AtomRpcService()("sorties/Rpc", {
-  group,
-  protocol,
-});
-
-const clientLayer = Layer.effect(
-  Client,
-  RpcClient.make(group, { flatten: true }),
-).pipe(Layer.provide(protocol));
-
-/** Imperative call for loaders, which run outside the React atom registry. */
-export const runRpc = <A, E>(
-  effect: Effect.Effect<A, E, unknown>,
-): Promise<A> =>
-  Effect.runPromise(
-    Effect.scoped(
-      (effect as Effect.Effect<A, E, never>).pipe(Effect.provide(clientLayer)),
-    ),
-  );
-
-/** Flat client is callable by tag: c("tag", payload). */
+/** For loaders. */
 export const getPublicProfile = (slug: string) =>
-  runRpc(
-    Effect.flatMap(Client, (client) => client("getPublicProfile", { slug })),
-  );
+  run((client) => client("getPublicProfile", { slug }));
 
 export const getSharedSortie = (token: string) =>
-  runRpc(
-    Effect.flatMap(Client, (client) => client("getSharedSortie", { token })),
-  );
-
-export const getSession = () =>
-  runRpc(Effect.flatMap(Client, (client) => client("getSession", undefined)));
+  run((client) => client("getSharedSortie", { token }));
 
 /** Photo upload is multipart; RPC payloads are schema-encoded JSON, so this stays a plain route. */
 export const uploadSortiePhoto = (id: number, file: File) => {

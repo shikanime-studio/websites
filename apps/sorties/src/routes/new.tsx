@@ -12,10 +12,11 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { PageShell } from "@shikanime-studio/design";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Cause, Exit } from "effect";
-import { getOrElse, isSuccess } from "effect/reactivity/AsyncResult";
+import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useState, useSyncExternalStore } from "react";
 import { CastEditor } from "../components/CastEditor";
 import { CharacterPicker } from "../components/CharacterPicker";
@@ -24,7 +25,7 @@ import { Panel } from "../components/Panel";
 import { SignInButton } from "../components/SignInButton";
 import { WindowFields } from "../components/WindowFields";
 import { useWords } from "../i18n/messages";
-import { flagsAtom, sessionAtom } from "../lib/atoms";
+import { flagsAtom } from "../lib/atoms";
 import { normalizeCast, normalizeCharacters } from "../lib/cast";
 import { EMPTY_SORTIE, sortieDraftAtom } from "../lib/draft";
 import { firstWindow } from "../lib/planner";
@@ -54,8 +55,8 @@ function useTimeZone(): string {
 
 function NewSortiePage() {
   const t = useWords();
-  const session = useAtomValue(sessionAtom);
-  if (isSuccess(session) && !session.value) {
+  const user = useStudioUser();
+  if (user === null) {
     return (
       <PageShell>
         <EmptyState
@@ -96,7 +97,8 @@ function NewSortieForm() {
   const isShoot = kind === "shoot";
   const email = isShoot ? photographerEmail.trim() : "";
   const titleError = title.trim() === "" ? t("form.fieldRequired") : null;
-  const emailError = email && !EMAIL.test(email) ? t("form.emailInvalid") : null;
+  const emailError =
+    email && !EMAIL.test(email) ? t("form.emailInvalid") : null;
   const refuse = (body: string) => {
     toast({ body, type: "error" });
   };
@@ -146,7 +148,9 @@ function NewSortieForm() {
     setIsSubmitting(false);
     if (Exit.isFailure(exit)) {
       const error = Cause.squash(exit.cause);
-      refuse(error instanceof ApiError ? error.message : t("form.createFailed"));
+      refuse(
+        error instanceof ApiError ? error.message : t("form.createFailed"),
+      );
       return;
     }
     setDraft(EMPTY_SORTIE);
@@ -214,10 +218,7 @@ function NewSortieForm() {
                 label={t("form.dateTogether")}
                 value="together"
               />
-              <SegmentedControlItem
-                label={t("form.dateKnown")}
-                value="known"
-              />
+              <SegmentedControlItem label={t("form.dateKnown")} value="known" />
             </SegmentedControl>
           </div>
           {knowsDate ? (
@@ -233,9 +234,12 @@ function NewSortieForm() {
               {...(date ? { value: date } : {})}
             />
           ) : (
-            <WindowFields onChange={(days) => {
+            <WindowFields
+              onChange={(days) => {
                 change({ days });
-              }} value={days} />
+              }}
+              value={days}
+            />
           )}
           <LocationField
             // eslint-disable-next-line dot-notation -- index signature access required by TS4111

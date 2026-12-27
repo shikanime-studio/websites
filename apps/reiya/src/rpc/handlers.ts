@@ -1,6 +1,5 @@
 import type { CardData } from "./contract";
 import { Effect } from "effect";
-import { createAuth } from "../lib/auth";
 import { createD1Database } from "../lib/db";
 import {
   getAllCharacters,
@@ -164,18 +163,6 @@ export const getCategoriesRows = async () => {
   return rows.slice(0, 8);
 };
 
-export const getSessionUserFor = async (headers: Headers) => {
-  const db = createD1Database();
-  const auth = createAuth(db);
-  const session = await auth.api.getSession({ headers });
-  if (!session?.user) return null;
-  return {
-    name: session.user.name,
-    email: session.user.email,
-    image: session.user.image,
-  };
-};
-
 export const getMerchCards = async () =>
   (await getItemsWithMakers(createD1Database())).map(merchCard);
 export const getArtistCards = async () =>
@@ -189,8 +176,6 @@ export const getShowcaseCards = async () =>
 
 export const handlersLayer = group.toLayer({
   getCategories: () => Effect.promise(getCategoriesRows),
-  getSessionUser: (_payload, options) =>
-    Effect.promise(() => getSessionUserFor(new Headers(options.headers))),
   getMerchs: () => Effect.promise(getMerchCards),
   getArtists: () => Effect.promise(getArtistCards),
   getEvents: () => Effect.promise(getEventCards),

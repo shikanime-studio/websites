@@ -1,20 +1,13 @@
-import { useAtomValue } from "@effect/atom-react";
-import { StudioHeader, StudioUserMenu } from "@shikanime-studio/design";
+import { SessionMenu, useStudioUser } from "@shikanime-studio/app/auth/client";
+import { StudioHeader } from "@shikanime-studio/design";
 import { StudioLanguagePicker } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useMatchRoute, useNavigate } from "@tanstack/react-router";
-import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
-import { sessionAtom } from "../lib/atoms";
-import { signOut } from "../lib/sign-out";
 
 export function Navbar() {
-  const session = useAtomValue(sessionAtom);
   const navigate = useNavigate();
   const matchRoute = useMatchRoute();
-  const user = isInitial(session)
-    ? undefined
-    : (getOrElse(session, () => null)?.user ?? null);
-  const isSigningIn = !user && Boolean(matchRoute({ to: "/login" }));
+  const isSigningIn = !useStudioUser() && Boolean(matchRoute({ to: "/login" }));
 
   return (
     <StudioHeader
@@ -23,11 +16,9 @@ export function Navbar() {
       renderLink={RouterLink}
       user={
         isSigningIn ? null : (
-          <StudioUserMenu
+          <SessionMenu
             onAccount={() => void navigate({ to: "/settings" })}
-            onSignOut={signOut}
-            signIn="/login"
-            user={user}
+            signInPage="/login"
           />
         )
       }
