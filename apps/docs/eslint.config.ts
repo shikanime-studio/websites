@@ -1,18 +1,7 @@
-import antfu from "@antfu/eslint-config";
+import { studioLint } from "@shikanime-studio/config/eslint";
 
-export default antfu(
-  {
-    formatters: false,
-    react: true,
-    stylistic: false,
-  },
-  {
-    files: ["**/*.css", "**/*.json", "**/*.jsonc"],
-    rules: {
-      "format/prettier": "off",
-      "jsonc/sort-keys": "off",
-    },
-  },
+export default studioLint(
+  { formatters: false, react: true },
   {
     ignores: [
       "build/**",

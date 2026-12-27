@@ -10,3 +10,13 @@ declare namespace Cloudflare {
     DRIVE_OWNERS?: string;
   }
 }
+
+interface ImportMetaEnv {
+  readonly VITE_SITE?: string;
+  readonly VITE_ACCOUNTS_SITE?: string;
+  readonly VITE_FADE_SITE?: string;
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}

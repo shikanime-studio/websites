@@ -1,14 +1,14 @@
 import type { DrizzleD1Database } from "drizzle-orm/d1";
+import {
+  accountsLinking,
+  accountsSignIn,
+  studioAuth,
+  testSignIn,
+} from "@shikanime-studio/app/auth";
 import { betterAuth } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { genericOAuth } from "better-auth/plugins";
 import { env } from "cloudflare:workers";
 import * as schema from "../schema";
-import {
-  ACCOUNTS_SITE,
-  GOOGLE_CLIENT_ID,
-  SITE,
-} from "./config";
+import { ACCOUNTS_SITE, GOOGLE_CLIENT_ID, SITE } from "./config";
 import { FREE_BUSY_SCOPE } from "./scopes";
 
 /**
@@ -17,41 +17,20 @@ import { FREE_BUSY_SCOPE } from "./scopes";
  */
 export function createAuth(db: DrizzleD1Database<typeof schema>) {
   return betterAuth({
-    database: drizzleAdapter(db, {
-      provider: "sqlite",
-      schema: {
-        ...schema,
-        rateLimit: schema.rateLimits,
-      },
-      usePlural: true,
-    }),
-    secret: env.BETTER_AUTH_SECRET,
-    baseURL: SITE,
-    // Signing in through the Accounts Center reuses the existing row when the
-    // email matches, so sorties keep pointing at the same person.
+    ...studioAuth({ db, schema, secret: env.BETTER_AUTH_SECRET, site: SITE }),
+    ...testSignIn,
     account: {
       accountLinking: {
-        enabled: true,
-        trustedProviders: ["accounts"],
+        ...accountsLinking,
         // The calendar may be in another Google account than the studio one.
         allowDifferentEmails: true,
       },
     },
     plugins: [
-      genericOAuth({
-        config: [
-          {
-            providerId: "accounts",
-            discoveryUrl: `${ACCOUNTS_SITE}/api/auth/.well-known/openid-configuration`,
-            clientId: "sorties",
-            clientSecret: env.ACCOUNTS_CLIENT_SECRET,
-            scopes: ["openid", "profile", "email"],
-            pkce: true,
-            // The Accounts Center session is the studio identity: signing out of
-            // one app must not end it everywhere.
-            disableProviderLogout: true,
-          },
-        ],
+      accountsSignIn({
+        accountsSite: ACCOUNTS_SITE,
+        clientId: "sorties",
+        clientSecret: env.ACCOUNTS_CLIENT_SECRET,
       }),
     ],
     socialProviders: {
@@ -64,19 +43,6 @@ export function createAuth(db: DrizzleD1Database<typeof schema>) {
         prompt: "consent",
         disableSignUp: true,
       },
-    },
-    // No browser test can get through the sign-in of another site. This is
-    // left out of every build.
-    ...(import.meta.env.DEV ? { emailAndPassword: { enabled: true } } : {}),
-    advanced: {
-      ipAddress: {
-        ipAddressHeaders: ["cf-connecting-ip"],
-      },
-    },
-    rateLimit: {
-      window: 60,
-      max: 100,
-      storage: "database",
     },
   });
 }

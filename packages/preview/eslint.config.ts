@@ -1,24 +1,3 @@
-import antfu from "@antfu/eslint-config";
+import { reactLint, studioLint } from "@shikanime-studio/config/eslint";
 
-export default antfu(
-  {
-    formatters: true,
-    stylistic: false,
-    jsx: {
-      a11y: true,
-    },
-    react: {
-      reactCompiler: true,
-    },
-  },
-  {
-    ignores: ["node_modules/**"],
-  },
-  {
-    files: ["**/*.css", "**/*.json"],
-    rules: {
-      "format/prettier": "off",
-      "jsonc/sort-keys": "off",
-    },
-  },
-);
+export default studioLint(reactLint);

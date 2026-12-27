@@ -6,10 +6,12 @@ import { wordIn } from "../i18n/messages";
 /** The address names every folder on the way, so going back goes up. */
 export const Route = createFileRoute("/drive/$")({
   // It shows private files only, which are asked for by the page itself.
-  ssr: false,
   validateSearch: (search: { open?: unknown }): { open?: string } =>
     search.open === undefined ? {} : { open: String(search.open) },
-  head: () => ({ meta: [{ title: `${wordIn(currentLanguage(), "nav.drive")} | Transfert` }] }),
+  ssr: false,
+  head: () => ({
+    meta: [{ title: `${wordIn(currentLanguage(), "nav.drive")} | Transfert` }],
+  }),
   component: DriveRoute,
 });
 

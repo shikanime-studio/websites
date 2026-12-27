@@ -1,58 +1,26 @@
 import type { DrizzleD1Database } from "drizzle-orm/d1";
+import {
+  accountsLinking,
+  accountsSignIn,
+  studioAuth,
+  testSignIn,
+} from "@shikanime-studio/app/auth";
 import { betterAuth } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { genericOAuth } from "better-auth/plugins";
 import { env } from "cloudflare:workers";
 import * as schema from "../schema";
 import { ACCOUNTS_SITE, SITE } from "./config";
 
 export function createAuth(db: DrizzleD1Database<typeof schema>) {
   return betterAuth({
-    database: drizzleAdapter(db, {
-      provider: "sqlite",
-      schema: {
-        ...schema,
-        rateLimit: schema.rateLimits,
-      },
-      usePlural: true,
-    }),
+    ...studioAuth({ db, schema, secret: env.BETTER_AUTH_SECRET, site: SITE }),
+    ...testSignIn,
+    account: { accountLinking: accountsLinking },
     plugins: [
-      genericOAuth({
-        config: [
-          {
-            providerId: "accounts",
-            discoveryUrl: `${ACCOUNTS_SITE}/api/auth/.well-known/openid-configuration`,
-            clientId: "transfert",
-            clientSecret: env.ACCOUNTS_CLIENT_SECRET,
-            scopes: ["openid", "profile", "email"],
-            pkce: true,
-            // The Accounts Center session is the studio identity: signing out of
-            // one app must not end it everywhere.
-            disableProviderLogout: true,
-          },
-        ],
+      accountsSignIn({
+        accountsSite: ACCOUNTS_SITE,
+        clientId: "transfert",
+        clientSecret: env.ACCOUNTS_CLIENT_SECRET,
       }),
     ],
-    // Browser tests need real people without the Accounts Center. In
-    // development only: it is left out of every build.
-    ...(import.meta.env.DEV ? { emailAndPassword: { enabled: true } } : {}),
-    secret: env.BETTER_AUTH_SECRET,
-    baseURL: SITE,
-    account: {
-      accountLinking: {
-        enabled: true,
-        trustedProviders: ["accounts"],
-      },
-    },
-    advanced: {
-      ipAddress: {
-        ipAddressHeaders: ["cf-connecting-ip"],
-      },
-    },
-    rateLimit: {
-      window: 60,
-      max: 100,
-      storage: "database",
-    },
   });
 }

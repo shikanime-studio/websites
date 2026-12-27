@@ -18,7 +18,7 @@
     "@openfeature/server-sdk": "catalog:runtime"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "catalog:lint",
+    "@shikanime-studio/config": "workspace:*",
     "eslint": "catalog:lint",
     "typescript": "catalog:types",
     "vitest": "catalog:test"

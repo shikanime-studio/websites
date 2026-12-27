@@ -1,0 +1,10 @@
+{
+  "compilerOptions": { "baseUrl": "${configDir}", "types": ["vite/client"] },
+  "extends": [
+    "@tsconfig/node-lts/tsconfig.json",
+    "@tsconfig/node-ts/tsconfig.json",
+    "@tsconfig/vite-react/tsconfig.json",
+    "@tsconfig/strictest/tsconfig.json"
+  ],
+  "include": ["${configDir}/**/*.ts", "${configDir}/**/*.tsx"]
+}

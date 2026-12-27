@@ -32,12 +32,11 @@
     "react-dom": "catalog:runtime"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "catalog:lint",
     "@docusaurus/module-type-aliases": "catalog:runtime",
     "@docusaurus/tsconfig": "catalog:runtime",
     "@docusaurus/types": "catalog:runtime",
     "@playwright/test": "catalog:test",
-    "@testing-library/jest-dom": "catalog:test",
+    "@shikanime-studio/config": "workspace:*",
     "eslint": "catalog:lint",
     "jsdom": "catalog:test",
     "typescript": "catalog:types",

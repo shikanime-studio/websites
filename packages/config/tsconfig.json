@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "lib": ["DOM", "ES2023"], "types": ["node"] },
+  "extends": "./tsconfig/library.json"
+}

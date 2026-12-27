@@ -3,15 +3,10 @@
     "allowImportingTsExtensions": true,
     "exactOptionalPropertyTypes": true,
     "lib": ["ES2024", "DOM"],
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "noEmit": true,
     "noUncheckedIndexedAccess": true,
     "resolveJsonModule": true,
-    "skipLibCheck": true,
-    "strict": true,
-    "target": "ES2022",
     "types": ["node"]
   },
+  "extends": "@shikanime-studio/config/tsconfig/library.json",
   "include": ["src/**/*.ts", "vite.config.ts"]
 }

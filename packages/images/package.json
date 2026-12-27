@@ -8,17 +8,6 @@
     "./preview": "./src/codec/preview.ts",
     "./worker": "./src/worker/index.ts"
   },
-  "devDependencies": {
-    "@antfu/eslint-config": "catalog:lint",
-    "@types/node": "catalog:types",
-    "@vitest/coverage-v8": "catalog:test",
-    "@webgpu/types": "catalog:types",
-    "eslint": "catalog:lint",
-    "fast-check": "catalog:test",
-    "typescript": "catalog:types",
-    "unplugin-typegpu": "catalog:build",
-    "vitest": "catalog:test"
-  },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
@@ -30,5 +19,16 @@
     "@effect/platform-browser": "catalog:",
     "effect": "catalog:",
     "typegpu": "catalog:runtime"
+  },
+  "devDependencies": {
+    "@shikanime-studio/config": "workspace:*",
+    "@types/node": "catalog:types",
+    "@vitest/coverage-v8": "catalog:test",
+    "@webgpu/types": "catalog:types",
+    "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
+    "typescript": "catalog:types",
+    "unplugin-typegpu": "catalog:build",
+    "vitest": "catalog:test"
   }
 }

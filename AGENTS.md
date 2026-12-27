@@ -21,6 +21,9 @@ workspace monorepo.
     `hikari`'s database and bucket (not live yet)
   - `transfert` — Sends files with a link that expires
     (`https://transfert.shikanime.studio`)
+- `packages/*` — What apps share. Set up a new app from `packages/config`
+  (build, lint, types, tests) and `packages/app` (sign-in, calls to the
+  server, addresses, page root), and change it there, not in one app
 - Each app has its own `wrangler.jsonc` and deploys to Cloudflare via Wrangler
 
 ## Commit Style

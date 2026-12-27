@@ -1,7 +1,5 @@
-import { Effect, Layer } from "effect";
-import { fromWeb, HttpServerRequest } from "effect/http/HttpServerRequest";
-import { toWeb } from "effect/http/HttpServerResponse";
-import { RpcSerialization, RpcServer } from "effect/rpc";
+import { answerRpc } from "@shikanime-studio/app/rpc-server";
+import { Layer } from "effect";
 import { createAuth } from "../lib/auth";
 import { googleCalendar } from "../lib/calendar";
 import { GOOGLE_API } from "../lib/config";
@@ -26,15 +24,4 @@ const services = Layer.mergeAll(
 
 /** Answers one RPC request, whether it came over the network or from a loader. */
 export const handleRpc = (request: Request): Promise<Response> =>
-  Effect.runPromise(
-    Effect.gen(function* () {
-      const handle = yield* RpcServer.toHttpEffect(group, {});
-      return yield* handle;
-    }).pipe(
-      Effect.provide(handlersLayer.pipe(Layer.provideMerge(services))),
-      Effect.provideService(HttpServerRequest, fromWeb(request)),
-      Effect.provide(RpcSerialization.layerJson),
-      Effect.scoped,
-      Effect.map(toWeb),
-    ),
-  );
+  answerRpc(group, handlersLayer.pipe(Layer.provideMerge(services)), request);
