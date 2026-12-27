@@ -21,7 +21,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(SHELL_CACHE);
-      await cache.addAll([OFFLINE_URL, "/icon.svg", "/manifest.json"]);
+      await cache.addAll([OFFLINE_URL, "/icon.svg", "/site.webmanifest"]);
       await self.skipWaiting();
     })(),
   );

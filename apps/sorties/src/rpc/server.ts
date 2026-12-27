@@ -2,10 +2,10 @@ import { answerRpc } from "@shikanime-studio/app/rpc-server";
 import { Layer } from "effect";
 import { createAuth, identity } from "../lib/auth";
 import { GOOGLE_API } from "../lib/config";
+import { Database } from "../lib/database";
 import { createD1Database } from "../lib/db";
 import { googleCalendar } from "../lib/planner/calendar";
 import { group } from "./contract";
-import { Database } from "./database";
 import { handlersLayer } from "./handlers";
 
 /** The access token of a linked account, which better-auth renews when it is old. */

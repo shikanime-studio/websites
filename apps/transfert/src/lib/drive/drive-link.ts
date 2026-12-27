@@ -25,7 +25,6 @@ import { MAX_UPLOAD_SIZE } from "../transfert";
 
 export const MAX_LINK_FILES = 50;
 
-/* eslint-disable unicorn/throw-new-error -- these declare classes, nothing is thrown */
 /** More than a link can hold. The receiver gets them as one zip. */
 export class LinkTooLarge extends Schema.TaggedError<LinkTooLarge>()(
   "LinkTooLarge",
@@ -39,8 +38,6 @@ export class LinksFull extends Schema.TaggedError<LinksFull>()(
   {},
   { httpApiStatus: 507 },
 ) {}
-/* eslint-enable unicorn/throw-new-error */
-
 class LinkGroup extends HttpApiGroup.make("links", { topLevel: true })
   .add(
     HttpApiEndpoint.post("makeLink", "/links", {

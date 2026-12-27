@@ -1,4 +1,3 @@
-/* eslint-disable unicorn/throw-new-error -- these declare classes, nothing is thrown */
 import type { ExportFormat, ExportOptions } from "@shikanime-studio/images";
 import { Effect, Schema } from "effect";
 import { PickCancelled } from "../photos/fs";

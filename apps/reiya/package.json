@@ -6,9 +6,9 @@
   "scripts": {
     "build": "vite build",
     "check": "tsc --noEmit",
-    "check:fix": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "wrangler d1 migrations apply reiya",
+    "db:migrate:local": "wrangler d1 migrations apply reiya --local",
+    "db:migrate:remote": "wrangler d1 migrations apply reiya --remote",
     "db:seed": "SEED_FILE=$(tsx scripts/seed.ts) && wrangler d1 execute reiya --file=$SEED_FILE --yes && rm $SEED_FILE",
     "db:studio": "drizzle-kit studio",
     "deploy": "wrangler deploy",
@@ -25,7 +25,6 @@
   },
   "dependencies": {
     "@astryxdesign/core": "catalog:",
-    "@better-auth/passkey": "catalog:runtime",
     "@effect/atom-react": "catalog:",
     "@shikanime-studio/app": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
@@ -41,9 +40,7 @@
     "lucide-react": "catalog:runtime",
     "react": "catalog:runtime",
     "react-dom": "catalog:runtime",
-    "tailwindcss": "catalog:runtime",
-    "usehooks-ts": "catalog:runtime",
-    "zod": "catalog:runtime"
+    "tailwindcss": "catalog:runtime"
   },
   "devDependencies": {
     "@faker-js/faker": "catalog:script",

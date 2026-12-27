@@ -16,7 +16,7 @@ app asks it who someone is and keeps no password of its own.
 ```sh
 pnpm install             # once, at the root of the repository
 pnpm db:migrate:local
-pnpm dev --port 3101     # the other apps look for it there
+pnpm dev                 # http://localhost:3101
 pnpm check && pnpm lint
 pnpm test                # Vitest
 pnpm test:e2e            # Playwright

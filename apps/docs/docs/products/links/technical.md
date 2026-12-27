@@ -13,7 +13,7 @@ like the [studio site](../www/technical).
 ## Commands
 
 ```sh
-pnpm dev                     # http://localhost:4321
+pnpm dev                     # http://localhost:3105
 pnpm check && pnpm lint && pnpm test
 pnpm test:e2e
 pnpm build

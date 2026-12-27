@@ -1,4 +1,3 @@
-/* eslint-disable unicorn/throw-new-error -- these declare classes, nothing is thrown */
 import type { Cause } from "effect";
 import type { AnyService, Plugin } from "./plugin";
 import {

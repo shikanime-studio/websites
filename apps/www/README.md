@@ -9,7 +9,7 @@ makes and leads to its apps.
 
 ```sh
 pnpm install             # once, at the root of the repository
-pnpm dev                 # http://localhost:4321
+pnpm dev                 # http://localhost:3106
 pnpm check && pnpm lint
 pnpm test                # Vitest
 pnpm test:e2e            # Playwright

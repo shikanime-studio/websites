@@ -69,10 +69,12 @@ Cloudflare.
 The tables are described with Drizzle, and each change is a file in
 `migrations/`. A deployment does **not** apply them:
 
-| Command                    | In every app but Sorties | In Sorties        |
-| -------------------------- | ------------------------ | ----------------- |
-| `pnpm db:migrate`          | the local database       | the live database |
-| `pnpm db:migrate --remote` | the live database        | not needed        |
+| Command                  | Changes            |
+| ------------------------ | ------------------ |
+| `pnpm db:migrate:local`  | the local database |
+| `pnpm db:migrate:remote` | the live database  |
+
+Hikari still has `pnpm db:migrate`, for its local database.
 
 Apply a migration before the code that needs it, and keep it such that the old
 code still works with it.

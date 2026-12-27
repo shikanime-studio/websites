@@ -1,19 +1,20 @@
 import process from "node:process";
 import { defineConfig } from "@playwright/test";
+import { developmentSite } from "@shikanime-studio/design/ports";
 import { DriveOwner } from "./tests/e2e/people";
 
-const port = 5173;
+const url = developmentSite("transfert");
 
 export default defineConfig({
   testDir: "./tests/e2e",
   use: {
-    baseURL: `http://localhost:${String(port)}`,
+    baseURL: url,
     // Without a language, Chromium drops names that are not in English.
     launchOptions: { env: { ...process.env, LC_ALL: "C.UTF-8" } },
   },
   webServer: {
-    command: `pnpm db:migrate:local && node tests/e2e/seed.ts && pnpm dev --port ${String(port)}`,
-    url: `http://localhost:${String(port)}`,
+    command: "pnpm db:migrate:local && node tests/e2e/seed.ts && pnpm dev",
+    url,
     reuseExistingServer: false,
     timeout: 120_000,
     // Wrangler asks before it migrates, unless nobody is there to answer.

@@ -1,4 +1,3 @@
-/* eslint-disable unicorn/throw-new-error -- these declare classes, nothing is thrown */
 import type { FileEntry, ReadError, WriteError } from "@shikanime-studio/vfs";
 import type { FnContext } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";

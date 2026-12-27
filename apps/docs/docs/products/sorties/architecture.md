@@ -94,7 +94,7 @@ sequenceDiagram
 | Take part      | joining by the link, or an invitation with a role    |
 | Run            | being the photographer or the client of the sortie   |
 
-`membersOf` and `standingOf` in `src/rpc/database.ts` answer who is what. The
+`membersOf` and `standingOf` in `src/lib/database.ts` answer who is what. The
 Accounts Center says who someone is. Google is only linked to that account, and
 never creates one. Reading a calendar and writing an event are two separate
 permissions.

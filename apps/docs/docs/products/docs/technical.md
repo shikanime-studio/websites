@@ -12,7 +12,7 @@ It is a Docusaurus 3 site with Mermaid diagrams.
 ## Commands
 
 ```sh
-pnpm dev                     # http://localhost:3000
+pnpm dev                     # http://localhost:3104
 pnpm lint && pnpm test
 pnpm test:e2e
 pnpm build                   # fails on a broken link

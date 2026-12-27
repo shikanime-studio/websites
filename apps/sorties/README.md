@@ -18,7 +18,7 @@ yet: see [Taking over from Hikari](#taking-over-from-hikari).
 ```sh
 pnpm install             # once, at the root of the repository
 pnpm db:migrate:local
-pnpm dev --port 3107
+pnpm dev                 # http://localhost:3107
 pnpm check && pnpm lint
 pnpm test                # Vitest
 pnpm test:e2e            # Playwright, without an account or a network
@@ -48,7 +48,7 @@ before step 5.
    connect a calendar. Everything else works without.
 2. Set `BETTER_AUTH_SECRET`, `ACCOUNTS_CLIENT_SECRET` and `GOOGLE_CLIENT_SECRET`
    on the Worker `sorties`.
-3. `pnpm db:migrate` adds the planner to the live database.
+3. `pnpm db:migrate:remote` adds the planner to the live database.
 4. `pnpm run deploy`, then sign in on sorties.shikanime.studio and open an
    existing shoot.
 5. Redirect `hikari.shikanime.studio/*` to the same path on

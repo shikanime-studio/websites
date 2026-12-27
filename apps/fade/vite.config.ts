@@ -4,7 +4,7 @@ import typegpu from "unplugin-typegpu/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [devtools(), studioApp(), typegpu()],
+  plugins: [devtools(), studioApp("fade"), typegpu()],
   // Bundled workers do not go through the plugins above.
   worker: { format: "es", plugins: () => [typegpu()] },
 });

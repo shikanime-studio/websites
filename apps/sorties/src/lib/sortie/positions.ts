@@ -1,4 +1,4 @@
-import type { Db } from "../../rpc/database";
+import type { Db } from "../database";
 import { and, eq, gt, lte } from "drizzle-orm";
 import * as schema from "../../schema";
 import { liveSince } from "./live";

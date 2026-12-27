@@ -1,4 +1,3 @@
-/* eslint-disable unicorn/throw-new-error -- these declare classes, nothing is thrown */
 import type { Socket } from "effect/socket/Socket";
 import type { Answer } from "./messages";
 import type { Request } from "./page";

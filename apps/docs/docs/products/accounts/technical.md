@@ -21,7 +21,7 @@ The code is in
 
 ```sh
 pnpm db:migrate:local
-pnpm dev --port 3101         # the other apps look for it there
+pnpm dev                     # http://localhost:3101
 pnpm check && pnpm lint && pnpm test
 pnpm test:e2e
 pnpm build
@@ -99,4 +99,4 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 ## Deploy
 
 Merging to `main` deploys it. Apply a new migration first:
-`pnpm db:migrate --remote`. Without `--remote` only the local database changes.
+`pnpm db:migrate:remote`.

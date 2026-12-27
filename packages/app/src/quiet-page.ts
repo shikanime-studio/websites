@@ -1,7 +1,6 @@
 import { Effect, Schema } from "effect";
 
 /** A page that did not open in time, or at all. */
-// eslint-disable-next-line unicorn/throw-new-error -- declares a class, throws nothing
 export class QuietPageFailed extends Schema.TaggedError<QuietPageFailed>()(
   "QuietPageFailed",
   {},

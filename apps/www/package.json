@@ -6,7 +6,6 @@
   "scripts": {
     "build": "astro build",
     "check": "astro check",
-    "check:fix": "astro check --fix",
     "deploy": "wrangler deploy",
     "dev": "astro dev",
     "lint": "eslint .",
@@ -33,7 +32,6 @@
     "@playwright/test": "catalog:test",
     "@shikanime-studio/config": "workspace:*",
     "eslint": "catalog:lint",
-    "fast-check": "catalog:test",
     "jsdom": "catalog:test",
     "prettier-plugin-astro": "catalog:format",
     "typescript": "catalog:types",

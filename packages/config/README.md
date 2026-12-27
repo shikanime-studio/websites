@@ -24,17 +24,24 @@ config files, as its tools look for them, but each holds only what is its own.
 export default appLint(studioWordsLint);
 
 // vite.config.ts: its own plugins go before or after
-export default defineConfig({ plugins: [devtools(), studioApp()] });
+export default defineConfig({ plugins: [devtools(), studioApp("reiya")] });
 
 // vitest.config.ts
 export default defineConfig({ test: componentTests });
 
-// playwright.config.ts: a port that no other app has
-export default studioBrowserTests({
-  port: 3108,
-  command: "pnpm dev --port 3108 --strictPort",
-});
+// playwright.config.ts
+export default studioBrowserTests({ app: "reiya" });
 ```
+
+Give the app a port of its own in `packages/design/src/ports.ts`. `pnpm dev`, the
+browser tests and the other apps all take it from there.
+
+## The same everywhere
+
+`src/workspaces.ts` lists the scripts that every workspace has and what they
+run, and its test reads all of them. It also refuses a version that is not from
+the catalog in `pnpm-workspace.yaml`. How files are called, by their folder, is
+a rule of ESLint in `src/eslint.ts`.
 
 ## Good to know
 

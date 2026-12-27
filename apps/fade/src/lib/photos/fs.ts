@@ -1,4 +1,3 @@
-/* eslint-disable unicorn/throw-new-error -- these declare classes, nothing is thrown */
 import type { FileEntry, ReadError, Vfs } from "@shikanime-studio/vfs";
 import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
 import { Effect, Schema } from "effect";

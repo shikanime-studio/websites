@@ -4,27 +4,23 @@ import { Rpc, RpcGroup } from "effect/rpc";
 import { MAX_WINDOW_DAYS } from "../lib/planner/planner";
 import { isDate } from "../lib/planner/zone";
 
-// eslint-disable-next-line unicorn/throw-new-error -- TaggedError factory returns the class to extend
 export class ApiError extends Schema.TaggedError<ApiError>()("ApiError", {
   message: Schema.String,
 }) {}
 
 /** No sortie has this link. */
-// eslint-disable-next-line unicorn/throw-new-error -- TaggedError factory returns the class to extend
 export class SortieNotFound extends Schema.TaggedError<SortieNotFound>()(
   "SortieNotFound",
   {},
 ) {}
 
 /** Only for those who take part, or for who runs the sortie. */
-// eslint-disable-next-line unicorn/throw-new-error -- TaggedError factory returns the class to extend
 export class NotAllowed extends Schema.TaggedError<NotAllowed>()(
   "NotAllowed",
   {},
 ) {}
 
 /** A date that has passed, or outside the days that were asked for. */
-// eslint-disable-next-line unicorn/throw-new-error -- TaggedError factory returns the class to extend
 export class NotOffered extends Schema.TaggedError<NotOffered>()(
   "NotOffered",
   {},
