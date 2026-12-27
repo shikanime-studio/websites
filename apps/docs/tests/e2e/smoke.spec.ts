@@ -1,64 +1,155 @@
 import { expect, test } from "@playwright/test";
 import { studioApps, studioSite } from "@shikanime-studio/design/apps";
+import { studioWords } from "@shikanime-studio/design/i18n/studio-words";
+import { sections } from "../../src/data/sections";
+import { addressOf } from "../../src/lib/addresses";
 
-const SECTIONS = [
-  { label: "Start", heading: "Shikanime Studio docs" },
-  { label: "Products", heading: "Products" },
-  { label: "Infrastructure", heading: "Infrastructure" },
-  { label: "Services", heading: "Services" },
-  { label: "Contributing", heading: "Making a change" },
-];
+const phone = { width: 320, height: 640 };
 
 test("the docs home renders", async ({ page }) => {
   const response = await page.goto("/");
 
   expect(response?.status()).toBe(200);
-  await expect(page).toHaveTitle(/Shikanime Studio Docs/);
+  await expect(page).toHaveTitle(/Shikanime Studio Docs$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
-for (const { label, heading } of SECTIONS) {
-  test(`the ${label} section opens from the navigation bar`, async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await page
-      .getByRole("navigation", { name: "Main" })
-      .getByRole("link", { name: label, exact: true })
-      .click();
+test("the navigation bar leads to each section and lights it", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const bar = page.getByRole("navigation", { name: "Main" });
 
+  for (const { path, label } of sections) {
+    await bar.getByRole("link", { name: label }).click();
+    await expect(page).toHaveURL(addressOf(path));
+    await expect(bar.locator("[aria-current]")).toHaveText(label);
+  }
+});
+
+test("the name of the site opens the way to every app", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Docs: change app" }).click();
+
+  const apps = page.getByRole("navigation", { name: "Studio apps" });
+  for (const { name, href } of [studioSite, ...studioApps]) {
     await expect(
-      page.getByRole("heading", { level: 1, name: heading, exact: true }),
-    ).toBeVisible();
+      apps.getByRole("link", { name: new RegExp(`^${name}`) }),
+    ).toHaveAttribute("href", href);
+  }
+});
+
+test("a reader goes down to a page of an app, and back up", async ({
+  page,
+}) => {
+  await page.goto("/products/");
+  const side = page.getByRole("navigation", { name: "Pages of this section" });
+  await expect(side.getByRole("link", { name: "Technical" })).toHaveCount(0);
+  await side.getByRole("link", { name: "Fade", exact: true }).click();
+  await side.getByRole("link", { name: "Technical" }).click();
+  await expect(page).toHaveURL("/products/fade/technical/");
+
+  const trail = page.getByRole("navigation", { name: studioWords.en.path });
+  await trail.getByRole("link", { name: "Fade" }).click();
+  await expect(page).toHaveURL("/products/fade/");
+});
+
+test("the next page leads back to the one before", async ({ page }) => {
+  await page.goto("/infrastructure/");
+  await page.locator("[rel=next]").click();
+  await expect(page).not.toHaveURL("/infrastructure/");
+  await page.locator("[rel=prev]").click();
+  await expect(page).toHaveURL("/infrastructure/");
+});
+
+test("on a phone, tabs and the list of pages lead everywhere", async ({
+  page,
+}) => {
+  await page.setViewportSize(phone);
+  await page.goto("/");
+  const tabs = page.getByRole("navigation", { name: "Sections" });
+  for (const { path, label } of sections) {
+    await tabs.getByRole("link", { name: label }).click();
+    await expect(page).toHaveURL(addressOf(path));
+  }
+
+  await page.goto("/services/");
+  const side = page.getByRole("navigation", { name: "Pages of this section" });
+  await expect(side).toBeHidden();
+  await page.getByRole("button", { name: "Pages", exact: true }).click();
+  await side.getByRole("link").last().click();
+  await expect(page).not.toHaveURL("/services/");
+  await expect(side).toBeHidden();
+});
+
+test("on a phone, the parts of a page open and close", async ({ page }) => {
+  await page.setViewportSize(phone);
+  await page.goto("/products/fade/");
+  const parts = page.getByRole("navigation", { name: "On this page" });
+  await page.getByRole("button", { name: "On this page" }).click();
+  const part = parts.getByRole("link").last();
+  const name = ((await part.textContent()) ?? "").trim();
+  await part.click();
+
+  await expect(parts).toBeHidden();
+  await expect(
+    page.getByRole("heading", { name, exact: true }),
+  ).toBeInViewport();
+});
+
+for (const address of ["/", "/products/", "/products/sorties/architecture/"]) {
+  test(`${address} fits a phone`, async ({ page }) => {
+    await page.setViewportSize(phone);
+    await page.goto(address);
+    await expect(page.locator("pre:has(> .language-mermaid)")).toHaveCount(0);
+    const wider = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(wider).toBeLessThanOrEqual(0);
   });
 }
 
-test("the system map draws its diagram", async ({ page }) => {
-  await page.goto("/platform/system-map");
+test("the system map draws its diagram, in the theme that is chosen", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/platform/system-map/");
+  const diagram = page.locator(".diagram svg").first();
+  const box = diagram.locator(".node rect").first();
+  await expect(diagram).toBeVisible();
+  const before = await box.evaluate((node) => getComputedStyle(node).fill);
 
-  await expect(
-    page.locator(".docusaurus-mermaid-container svg").first(),
-  ).toBeVisible();
+  const settings = page.getByRole("button", { name: "Settings" });
+  const dark = page.getByRole("radio", { name: "Dark" });
+  await settings.click();
+  // The label is what one sees and presses.
+  await dark.check({ force: true });
+  await expect
+    .poll(() => box.evaluate((node) => getComputedStyle(node).fill))
+    .not.toBe(before);
+
+  // The choice stays for the next page.
+  await page.goto("/products/");
+  await settings.click();
+  await expect(dark).toBeChecked();
 });
 
-const places = [studioSite, ...studioApps].map(({ href }) => href);
-
-test("the navigation bar leads to every app", async ({ page }) => {
-  await page.goto("/");
-  const menu = page.getByRole("navigation", { name: "Main" });
-  await menu.getByRole("button", { name: "Studio apps" }).click();
-  for (const href of places) {
-    await expect(menu.locator(`a[href^="${href}"]`).first()).toBeVisible();
-  }
+test("code can be copied", async ({ context, page }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/products/docs/technical/");
+  const code = page.locator(".code").first();
+  const text = (await code.locator("pre").textContent()) ?? "";
+  await code.hover();
+  await code.getByRole("button", { name: "Copy" }).click();
+  await expect(code.getByRole("button")).toHaveText("Copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    text.trimEnd(),
+  );
 });
 
-test("the menu of a phone leads to every app", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 760 });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Toggle navigation bar" }).click();
-  const menu = page.locator(".navbar-sidebar");
-  await menu.getByRole("button", { name: "Back to main menu" }).click();
-  await menu.getByRole("button", { name: "Studio apps" }).click();
-  for (const href of places) {
-    await expect(menu.locator(`a[href^="${href}"]`).first()).toBeVisible();
-  }
+test("an address without a page says so", async ({ page }) => {
+  const response = await page.goto("/no/such/page/");
+  expect(response?.status()).toBe(404);
+  await page.getByRole("main").getByRole("link").click();
+  await expect(page).toHaveURL("/");
 });

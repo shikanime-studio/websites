@@ -8,9 +8,11 @@ import { studioThemes } from '../settings/theme'
 interface Props {
   /** The language of the page. */
   language: Language
+  /** Whether the site is written in the other languages too. */
+  isTranslated?: boolean
 }
 
-const { language } = Astro.props
+const { language, isTranslated = true } = Astro.props
 const words = studioWords[language]
 ---
 
@@ -37,23 +39,27 @@ const words = studioWords[language]
       ))
     }
   </fieldset>
-  <nav class="studio-choices" aria-label={words.language}>
-    <p class="studio-label" aria-hidden="true">{words.language}</p>
-    {
-      languages.map(({ code, label }) => (
-        <a
-          class="studio-choice"
-          href={pathIn(code, Astro.url.pathname)}
-          hreflang={code}
-          lang={code}
-          aria-current={code === language ? 'true' : undefined}
-          data-language={code}
-        >
-          {label}
-        </a>
-      ))
-    }
-  </nav>
+  {
+    isTranslated && (
+      <nav class="studio-choices" aria-label={words.language}>
+        <p class="studio-label" aria-hidden="true">
+          {words.language}
+        </p>
+        {languages.map(({ code, label }) => (
+          <a
+            class="studio-choice"
+            href={pathIn(code, Astro.url.pathname)}
+            hreflang={code}
+            lang={code}
+            aria-current={code === language ? 'true' : undefined}
+            data-language={code}
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+    )
+  }
 </section>
 
 <script>

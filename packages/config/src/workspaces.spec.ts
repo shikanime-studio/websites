@@ -13,8 +13,7 @@ const leftAlone = ["apps/hikari"];
 
 const kindOf = (path: string): Kind => {
   if (path.startsWith("packages/")) return "package";
-  if (existsSync(join(root, path, "astro.config.mjs"))) return "site";
-  return existsSync(join(root, path, "vite.config.ts")) ? "app" : "docs";
+  return existsSync(join(root, path, "astro.config.mjs")) ? "site" : "app";
 };
 
 const workspaces = ["apps", "packages"]

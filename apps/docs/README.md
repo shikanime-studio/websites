@@ -10,14 +10,14 @@ app, and the machines, clusters and services behind the studio.
 ```sh
 pnpm install             # once, at the root of the repository
 pnpm dev                 # http://localhost:3104
-pnpm lint
+pnpm check && pnpm lint
 pnpm test                # Vitest
 pnpm test:e2e            # Playwright
 pnpm build               # fails on a broken link
 ```
 
 The pages are Markdown files in `docs/`, one folder for each section. Merging to
-`main` deploys them. A page that moves gets a line in `static/_redirects`.
+`main` deploys them. A page that moves gets a line in `public/_redirects`.
 
 ## Documentation
 

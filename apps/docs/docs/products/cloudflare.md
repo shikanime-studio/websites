@@ -28,7 +28,7 @@ flowchart LR
 | [Accounts](./accounts/)   | TanStack Start | `accounts`          | none            | deployed             |
 | [Studio site](./www/)     | Astro          | none                | none            | deployed             |
 | [Links](./links/)         | Astro          | none                | none            | deployed             |
-| [Docs](./docs/)           | Docusaurus     | none                | none            | deployed             |
+| [Docs](./docs/)           | Astro          | none                | none            | deployed             |
 
 ## From a merge to the page
 
