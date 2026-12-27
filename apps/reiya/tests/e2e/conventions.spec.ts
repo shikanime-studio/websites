@@ -95,6 +95,28 @@ test("a piece of merch opens over its convention, and closes back to it", async 
   expect(opened).toBeGreaterThan(0);
 });
 
+test("a sortie is planned from a convention, unless it is over", async ({
+  page,
+}) => {
+  for (const { address } of await listed(page)) {
+    await page.goto(address);
+    const slug = address.split("/").at(-1) ?? "";
+    const isOver = await page
+      .getByText("This convention is over.")
+      .isVisible();
+    const plan = page
+      .locator("main")
+      .getByRole(isOver ? "button" : "link", { name: "Plan a sortie" });
+    await expect(plan).toBeVisible();
+    if (isOver) await expect(plan).toBeDisabled();
+    else {
+      const leads = new URL((await plan.getAttribute("href")) ?? "");
+      expect(leads.searchParams.get("convention")).toBe(slug);
+      expect(leads.pathname).toBe("/");
+    }
+  }
+});
+
 test("a convention nobody knows is not found", async ({ page }) => {
   const known = new Set((await listed(page)).map(({ address }) => address));
   for (const address of [

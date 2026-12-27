@@ -12,12 +12,12 @@ Open Reiya at [reiya.shikanime.studio](https://reiya.shikanime.studio).
 
 ## Browse the gallery
 
-| Page         | What it shows                                   |
-| ------------ | ----------------------------------------------- |
-| `/`          | what Reiya is, and the categories               |
-| `/explore`   | merch, artists, characters and conventions      |
-| `/events/…`  | a convention: its days, place, booths and merch |
-| `/following` | the same content, in tabs                       |
+| Page         | What it shows                                                    |
+| ------------ | ---------------------------------------------------------------- |
+| `/`          | what Reiya is, and the categories                                |
+| `/explore`   | merch, artists, characters and conventions                       |
+| `/events/…`  | a convention: its days, place, booths and merch, "Plan a sortie" |
+| `/following` | the same content, in tabs                                        |
 
 On a phone, the pages are tabs at the foot of the screen, and an item fills the
 screen.

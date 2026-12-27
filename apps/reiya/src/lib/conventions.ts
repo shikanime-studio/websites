@@ -78,6 +78,9 @@ export function readPoint(
   return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
 }
 
+export const isOver = (days: Days | null, today: string): boolean =>
+  days !== null && days.to < today;
+
 /** Those still to come or under way, soonest first, then the latest to end. */
 export function soonestFirst<
   T extends { readonly startsAt: string; readonly endsAt: string },

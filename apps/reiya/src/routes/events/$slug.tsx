@@ -1,4 +1,5 @@
 import type { CardList, ConventionType } from "../../rpc/contract";
+import { Button } from "@astryxdesign/core/Button";
 import { useKeep } from "@shikanime-studio/app/use-keep";
 import {
   PageShell,
@@ -14,7 +15,8 @@ import { CardModal } from "../../components/items/CardModal";
 import { GalleryItems } from "../../components/items/Gallery";
 import { GalleryColumns } from "../../components/items/GalleryColumns";
 import { useWords } from "../../i18n/messages";
-import { daysText, readSlug } from "../../lib/conventions";
+import { SORTIES_SITE } from "../../lib/config";
+import { daysText, isOver, readSlug } from "../../lib/conventions";
 import { conventionCopy, getConvention } from "../../rpc/client";
 
 export const Route = createFileRoute("/events/$slug")({
@@ -49,6 +51,7 @@ function ConventionPage() {
           title={convention.name}
         />
         <Facts convention={convention} />
+        <Plan convention={convention} />
         <Booths booths={convention.booths} />
         <section aria-labelledby="merch" className="flex flex-col gap-4">
           <h2 className="studio-heading text-xl" id="merch">
@@ -90,6 +93,27 @@ function Merch({ items }: { items: CardList }) {
         />
       ) : null}
     </>
+  );
+}
+
+/** Sorties fills in the rest, for whoever goes to change and send around. */
+function Plan({ convention }: { convention: ConventionType }) {
+  const t = useWords();
+  const today = new Date().toISOString().slice(0, 10);
+  const isPast = isOver(convention.days, today);
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <Button
+        href={`${SORTIES_SITE}/?convention=${convention.slug}`}
+        isDisabled={isPast}
+        label={t("convention.plan")}
+        size="lg"
+        variant="primary"
+      />
+      <p className="text-secondary text-sm">
+        {t(isPast ? "convention.over" : "convention.planHint")}
+      </p>
+    </div>
   );
 }
 
