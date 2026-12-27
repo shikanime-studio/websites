@@ -8,6 +8,7 @@ import type { Area, View } from "./part";
 import type { PhotoSource } from "./photo-source";
 import type { Step } from "./plan";
 import type { PassPlugin, RenderPlugin, WorkingTexture } from "./plugin";
+import type { ScopeKind, Scopes } from "./scopes";
 import { Effect } from "effect";
 import tgpu, { common, d, std } from "typegpu";
 import { DrawFailed, messageOf, NoGpu, OutOfGpuMemory } from "../errors";
@@ -22,6 +23,7 @@ import { clampArea, growArea, partOf, reachOf, scaleSize } from "./part";
 import { fitSize, planSteps } from "./plan";
 import { checkPlugins, paramValues, WorkingFormat } from "./plugin";
 import { createRetouchStage, storedPlaceOf } from "./retouch";
+import { createScopesStage } from "./scopes";
 
 /**
  * The rendering pipeline. A format only decides how its pixels get into the
@@ -65,6 +67,7 @@ export interface RenderOptions {
   /** Draw only this, at its own scale, instead of the whole frame. */
   readonly view?: View | undefined;
   readonly histogram?: boolean | undefined;
+  readonly scopes?: readonly ScopeKind[] | undefined;
   /** Show the mask of an overlay as a red veil, by its place in `overlaysOf`. */
   readonly maskOf?: number | undefined;
   /** Nothing is drawn at this size again: do not keep textures for it. */
@@ -77,6 +80,8 @@ export interface Frame {
   readonly area: Area;
   readonly whole: Size;
   readonly histogram: Histogram | null;
+  /** Without any that were asked for, nothing. */
+  readonly scopes: Scopes | null;
 }
 
 /** Where a drawing is in the frame, and how large all of it would be. */
@@ -206,6 +211,7 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
   const develop = createDevelopStage(root, plugins);
   let blend: ReturnType<typeof createBlendStage> | undefined;
   const countHistogram = createHistogramStage(root);
+  let countScopes: ReturnType<typeof createScopesStage> | undefined;
   let demosaic: ReturnType<typeof createDemosaicStage> | undefined;
   const retouch = createRetouchStage(root);
   const pool = createTexturePool(root);
@@ -420,7 +426,7 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
   async function render(
     photo: LoadedPhoto,
     graph: Graph,
-    { longEdge, view, histogram, maskOf, once }: RenderOptions,
+    { longEdge, view, histogram, scopes = [], maskOf, once }: RenderOptions,
   ): Promise<Frame> {
     const frame = framingOf(graph, plugins, photo);
     const whole = view
@@ -448,6 +454,11 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
     const counting = histogram
       ? countHistogram(image, drawn.width, drawn.height)
       : null;
+    if (scopes.length > 0) countScopes ??= createScopesStage(root);
+    const looking =
+      scopes.length > 0
+        ? countScopes!(image, drawn.width, drawn.height, scopes)
+        : null;
     if (maskOf !== undefined && maskOf < overlaysOf(graph).length) {
       const revealed = pool.take();
       develop.reveal(image, revealed, maskOf);
@@ -472,7 +483,8 @@ function buildEngine(device: GPUDevice, plugins: readonly RenderPlugin[]) {
     const bitmap = canvas.transferToImageBitmap();
     pool.release(image);
     if (once) pool.clear();
-    return { bitmap, area, whole, histogram: await counting };
+    const [counted, seen] = await Promise.all([counting, looking]);
+    return { bitmap, area, whole, histogram: counted, scopes: seen };
   }
 
   return {

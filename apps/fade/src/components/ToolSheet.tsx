@@ -23,7 +23,7 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
   const holdFrameTool = useAtomSet(frameToolAtom);
   if (!selectedFile) return null;
 
-  const tools = toolsOf(workspace, selectedFile, { hasLayer, hasDrive });
+  const tools = toolsOf(workspace, selectedFile, { hasLayer, hasDrive, isPhone: true });
   const wanted = taken[workspace] ?? firstToolOf(workspace).id;
   const tool = tools.find(({ id }) => id === wanted) ?? tools[0]!;
 

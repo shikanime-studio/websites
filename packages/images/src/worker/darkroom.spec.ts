@@ -23,7 +23,7 @@ const options = { longEdge: 10 };
 const size = { width: 1, height: 1 };
 const frame = {
   bitmap: {} as ImageBitmap,
-  ...{ histogram: null, whole: size, area: { left: 0, top: 0, ...size } },
+  ...{ histogram: null, scopes: null, whole: size, area: { left: 0, top: 0, ...size } },
 };
 
 beforeEach(() => {

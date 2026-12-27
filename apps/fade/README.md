@@ -9,6 +9,8 @@ them.
 
 - Five workspaces: Library, Frame, Color, Effects and Export, on a phone as well
   as in a wide window.
+- Scopes: levels, waveform, RGB parade and vectorscope, with the color under the
+  pointer marked on them.
 - Edits as a graph of steps, for the whole photo or behind a mask, which can
   split in branches and blend again. With presets, and copying from photo to
   photo.

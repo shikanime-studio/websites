@@ -62,6 +62,7 @@ const ToolIcons = {
   heal: Bandage,
   step: Workflow,
   presets: Bookmark,
+  scopes: ChartColumn,
   export: FileDown,
 } as const satisfies Readonly<Record<string, LucideIcon>>;
 

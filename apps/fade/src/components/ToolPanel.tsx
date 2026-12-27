@@ -41,7 +41,7 @@ function Tools({ workspace }: { workspace: Workspace }) {
       aria-label={`${WorkspaceLabels[workspace]} tools`}
       aria-busy={isLoading}
     >
-      {toolsOf(workspace, selectedFile, { hasLayer, hasDrive }).map(
+      {toolsOf(workspace, selectedFile, { hasLayer, hasDrive, isPhone: false }).map(
         ({ id, render }) => (
           <Tool key={id} id={id}>
             {render(selectedFile)}

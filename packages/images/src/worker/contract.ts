@@ -1,10 +1,15 @@
 import type { ExifTagEntry } from "../codec/exif";
-import type { Histogram } from "../engine";
+import type { Histogram, Scopes } from "../engine";
 import { Schema, SchemaGetter } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { Transferable } from "effect/workers";
 import { LensProfileSchema } from "../codec/raf-lens";
-import { ExportOptionsSchema, GraphSchema, ViewSchema } from "../engine";
+import {
+  ExportOptionsSchema,
+  GraphSchema,
+  ScopeKindSchema,
+  ViewSchema,
+} from "../engine";
 import {
   AlreadyOpen,
   CopyDamaged,
@@ -48,6 +53,7 @@ const FileHandle = cloned(
 const Bitmap = cloned(isObjectWith<ImageBitmap>("width", "height", "close"));
 const Tags = cloned((value): value is ExifTagEntry[] => Array.isArray(value));
 const Levels = cloned(isObjectWith<Histogram>("r", "g", "b"));
+const Cells = cloned(isObjectWith<Scopes>("waveform", "vectorscope"));
 
 const photo = {
   file: FileSchema,
@@ -99,6 +105,7 @@ export class ImageRpcs extends RpcGroup.make(
         longEdge: Schema.Finite,
         view: Schema.optional(ViewSchema),
         histogram: Schema.optional(Schema.Boolean),
+        scopes: Schema.optional(Schema.Array(ScopeKindSchema)),
         maskOf: Schema.optional(Schema.Finite),
       }),
     },
@@ -108,6 +115,7 @@ export class ImageRpcs extends RpcGroup.make(
       area: Schema.Struct({ ...sides, left: Schema.Finite, top: Schema.Finite }),
       whole: Schema.Struct(sides),
       histogram: Schema.NullOr(Levels),
+      scopes: Schema.NullOr(Cells),
     }),
     error: DrawError,
   }),

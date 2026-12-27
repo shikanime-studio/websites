@@ -47,6 +47,8 @@ export const SettingsSchema = Schema.Struct({
   arrangement: Schema.optional(
     Schema.Struct({ left: Stack, right: Stack, bottom: Stack }),
   ),
+  /** Ids of the scopes that are shown. Another Fade may know others. */
+  scopes: Schema.optional(Schema.Array(Schema.String)),
   sidebarSectionCollapsedInfo: Flag,
   sidebarSectionCollapsedCrop: Flag,
   sidebarSectionCollapsedRetouch: Flag,

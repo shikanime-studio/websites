@@ -1,4 +1,4 @@
-import type { Histogram } from "@shikanime-studio/images";
+import type { Histogram, Scopes } from "@shikanime-studio/images";
 import type { OpenPhoto } from "@shikanime-studio/images/worker";
 import type { FileItem } from "./fs";
 import type { Place } from "./place";
@@ -10,6 +10,8 @@ import { shownEditsAtom } from "./edits-atoms";
 import { photoKey } from "./edits-store";
 import { scanPlace } from "./fs";
 import { engineRuntime } from "./photo-engine";
+import { shownScopesAtom } from "./scope-atoms";
+import { kindsFor } from "./scopes";
 
 /**
  * Derived resources, one atom per key.
@@ -47,6 +49,7 @@ export interface Drawing {
   readonly export: OpenPhoto["export"];
   readonly bitmap: ImageBitmap;
   readonly histogram: Histogram | null;
+  readonly scopes: Scopes | null;
 }
 
 /** Enough pixels to fill the window, and no more. */
@@ -76,14 +79,20 @@ const drawnAtom = family((item: FileItem) =>
     Effect.gen(function* () {
       const { photo, key } = yield* get.result(openPhotoAtom(item));
       const { width, height, lens, frames } = photo;
-      return get.stream(shownEditsAtom).pipe(
+      const wanted = make((read) => {
+        const shown = read(shownEditsAtom);
         // The edits of this photo, once they have loaded.
-        Stream.filter((shown) => shown?.key === key),
-        Stream.map((shown) => shown!),
+        if (shown?.key !== key) return null;
+        const { overlays, maskOf } = shown;
+        const scopes = kindsFor(read(shownScopesAtom));
+        return { overlays, maskOf, scopes };
+      });
+      return get.stream(wanted).pipe(
+        Stream.filter((drawing) => drawing !== null),
         Stream.changes,
-        Stream.map(({ overlays, maskOf }) => ({
+        Stream.map(({ overlays, ...options }) => ({
           overlays,
-          options: { longEdge: windowLongEdge(), histogram: true, maskOf },
+          options: { longEdge: windowLongEdge(), histogram: true, ...options },
         })),
         frames,
         Stream.tap(

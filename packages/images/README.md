@@ -9,7 +9,7 @@ GPU, off the main thread.
 | Layer | Folder | What it owns |
 | --- | --- | --- |
 | Codec | `src/codec` | field model, decoding and encoding, RAF sensor data |
-| Engine | `src/engine` | rendering: plugins, graph, demosaic, histogram |
+| Engine | `src/engine` | rendering: plugins, graph, demosaic, histogram, scopes |
 | Worker | `src/worker` | the off-thread boundary: contract, photo engine, darkroom, working copies |
 
 State, React and the app's settings live outside the package.
@@ -163,6 +163,13 @@ the spot, or copied as they are (`clone`). The mask does not apply to them.
 rectangle of the photo as it is at `view.scale`, where 1 is full size. It is the
 same as that part of the whole, since what the effects need around it is drawn
 too. The frame says what it shows (`area`, in a drawing of `whole` pixels).
+
+### Scopes
+
+With `scopes: ["waveform", "vectorscope"]` a frame also says where its colors
+are: how often each level occurs in each column, and how often each hue and
+strength does. They are counted on the GPU, on what is drawn. `chromaAt` finds a
+color on the vectorscope.
 
 ### Exporting
 
