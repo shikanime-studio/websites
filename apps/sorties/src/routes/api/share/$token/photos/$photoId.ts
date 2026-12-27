@@ -1,15 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 import { and, eq } from "drizzle-orm";
-import { z } from "zod";
+import { Schema } from "effect";
 import { createD1Database } from "../../../../../lib/db";
+import { read, readId } from "../../../../../lib/inputs";
 import * as schema from "../../../../../schema";
 
 export const Route = createFileRoute("/api/share/$token/photos/$photoId")({
   params: {
     parse: ({ token, photoId }: Record<string, string>) => ({
-      token: z.string().min(1).parse(token),
-      photoId: z.coerce.number().int().positive().parse(photoId),
+      token: read(Schema.NonEmptyString, token),
+      photoId: readId(photoId),
     }),
   },
   server: {

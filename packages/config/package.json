@@ -43,14 +43,14 @@
     "@vitejs/plugin-react": "catalog:build",
     "astro": "catalog:build",
     "drizzle-kit": "catalog:script",
+    "effect": "catalog:",
     "eslint-plugin-astro": "catalog:lint",
     "eslint-plugin-format": "catalog:lint",
     "eslint-plugin-import-lite": "catalog:lint",
     "eslint-plugin-jsx-a11y": "catalog:lint",
     "eslint-plugin-react-hooks": "catalog:lint",
     "eslint-plugin-react-refresh": "catalog:lint",
-    "prettier-plugin-astro": "catalog:format",
-    "zod": "catalog:runtime"
+    "prettier-plugin-astro": "catalog:format"
   },
   "devDependencies": {
     "@types/node": "catalog:types",
