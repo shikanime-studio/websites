@@ -17,10 +17,9 @@ function disk() {
   const state = { slow: false, full: false };
   const storeIn = (
     entries: Map<string, string>,
-    beforeSet: (key: string) => Effect.Effect<
-      void,
-      KeyValueStore.KeyValueStoreError
-    >,
+    beforeSet: (
+      key: string,
+    ) => Effect.Effect<void, KeyValueStore.KeyValueStoreError>,
   ) =>
     Layer.succeed(
       KeyValueStore.KeyValueStore,
@@ -60,7 +59,7 @@ function disk() {
 }
 
 const step = fc.record({
-  kind: fc.constantFrom("save", "close", "full"),
+  kind: fc.constantFrom("save", "close", "full", "remove"),
   photo: fc.constantFrom("a", "b"),
   value: fc.integer({ min: 1, max: 9 }),
 });
@@ -75,6 +74,9 @@ describe("editsStore", () => {
           const edits = lit(value / 10);
           if (kind === "full") {
             state.full = !state.full;
+          } else if (kind === "remove") {
+            await visit(({ remove }) => remove(photo));
+            last.delete(photo);
           } else if (kind === "save") {
             await visit(({ save }) => save(photo, edits));
             last.set(photo, edits);

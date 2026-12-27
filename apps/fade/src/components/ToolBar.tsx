@@ -3,8 +3,8 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioHeader } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
-import { FolderOpen, History, ImagePlus, Search, Settings } from "lucide-react";
-import { useDirectory } from "../hooks/useDirectory";
+import { History, Search, Settings } from "lucide-react";
+import { useGallery } from "../hooks/useGallery";
 import { useIsPhone, useIsWide } from "../hooks/useIsPhone";
 import { useModal } from "../hooks/useModal";
 import { usePanels } from "../hooks/usePanels";
@@ -13,29 +13,35 @@ import { activeEditsAtom } from "../lib/edits-atoms";
 import { isSearchingAtom } from "../lib/sought-atoms";
 import { AccountMenu } from "./AccountMenu";
 import { AssistantButton } from "./AssistantButton";
+import { WorkspaceIcons } from "./icons";
+import { OpenProject } from "./OpenProject";
+import { placeLinks } from "./place-links";
 import { VersionsSheet } from "./VersionsSheet";
-import { workspaceLinks } from "./workspace-links";
 
 /** The header that every app shares, with the editor's own keys in it. */
 export function ToolBar() {
   const { setModal } = useModal();
-  const { workspace } = useWorkspace();
+  const { place } = useWorkspace();
 
   return (
     <>
       <StudioHeader
         actions={
           <ToolBarActions
+            onExportClick={() => {
+              setModal("export");
+            }}
             onVersionsClick={() => {
               setModal("versions");
             }}
           />
         }
+        center={<OpenProject />}
         brand={{
           name: "Fade",
           href: "/",
         }}
-        links={workspaceLinks(workspace)}
+        links={placeLinks(place)}
         renderLink={(props) => <RouterLink {...props} />}
         user={<AccountMenu />}
       />
@@ -45,16 +51,21 @@ export function ToolBar() {
 }
 
 interface ToolBarActionsProps {
+  onExportClick: () => void;
   onVersionsClick: () => void;
 }
 
-function ToolBarActions({ onVersionsClick }: ToolBarActionsProps) {
+function ToolBarActions({
+  onExportClick,
+  onVersionsClick,
+}: ToolBarActionsProps) {
   const settings = useSettingsAddress();
   const hasEdits = useAtomValue(activeEditsAtom) !== null;
   const isPhone = useIsPhone();
-  const { shown } = usePanels();
-  const { select, canOpenFolders } = useDirectory();
+  const { place } = useWorkspace();
+  const { selectedFile } = useGallery();
   const isWide = useIsWide();
+  const { shown } = usePanels();
   const openSearch = useAtomSet(isSearchingAtom);
 
   return (
@@ -69,24 +80,9 @@ function ToolBarActions({ onVersionsClick }: ToolBarActionsProps) {
           variant="ghost"
         />
       )}
+      {!isWide && <OpenProject isIconOnly />}
       <AssistantButton href={settings} />
-      <Button
-        icon={
-          canOpenFolders ? (
-            <FolderOpen className="h-4 w-4" />
-          ) : (
-            <ImagePlus className="h-4 w-4" />
-          )
-        }
-        isIconOnly={!isWide}
-        label={canOpenFolders ? "Open Folder" : "Add photos"}
-        onClick={() => {
-          void select();
-        }}
-        size="sm"
-        variant="secondary"
-      />
-      {(isPhone || !shown.versions) && (
+      {(isPhone || place === "library" || !shown.versions) && (
         <IconButton
           icon={<History className="h-4.5 w-4.5" />}
           label="Versions"
@@ -94,6 +90,17 @@ function ToolBarActions({ onVersionsClick }: ToolBarActionsProps) {
           onClick={onVersionsClick}
           size="sm"
           variant="ghost"
+        />
+      )}
+      {!isPhone && (
+        <Button
+          icon={<WorkspaceIcons.export aria-hidden className="h-4 w-4" />}
+          isDisabled={!selectedFile}
+          isIconOnly={!isWide}
+          label="Export"
+          onClick={onExportClick}
+          size="sm"
+          variant="secondary"
         />
       )}
       <IconButton

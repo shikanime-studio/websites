@@ -213,7 +213,13 @@ test("a lens is corrected for the whole photo only", async ({ page }) => {
   // Another overlay has no lens of its own, and leaves this one be.
   await enter(page, "Color");
   await page.getByRole("button", { name: "Add linear" }).click();
-  await expect(slider(page, "Dark corners")).toHaveCount(0);
+  // Its name says it is not of the step, as that of the others does.
+  await expect(
+    page.getByRole("button", { name: "Lens", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Light: Linear 1", exact: true }),
+  ).toBeVisible();
   await expect(slider(page, "Exposure")).toBeVisible();
   const lit = await settled(page);
   await enter(page, "Frame");

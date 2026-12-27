@@ -10,6 +10,8 @@ export interface FileItem {
   readonly id: string;
   /** What its edits are kept under. */
   readonly key: string;
+  /** Whether that stays, also when the file is written again. */
+  readonly isKeyFixed: boolean;
   readonly name: string;
   /** In bytes. */
   readonly size: number;
@@ -27,7 +29,7 @@ const byName = (a: FileItem, b: FileItem) => a.name.localeCompare(b.name);
 const Extension = /\.[^.]*$/;
 const Media = /^(?:image|video)\//;
 
-const baseName = (name: string): string => name.replace(Extension, "");
+export const baseName = (name: string): string => name.replace(Extension, "");
 
 /** Something to look at comes before what goes with it. */
 const isMedia = ({ mimeType }: FileItem): boolean => Media.test(mimeType ?? "");
@@ -52,9 +54,11 @@ function group(items: readonly FileItem[]): FileItem[] {
 const identify = (
   vfs: typeof Vfs.Service,
   { id, name, size, modifiedAt }: FileEntry,
+  keyOf?: (id: string) => string,
 ): Effect.Effect<FileItem[]> => {
   const read = vfs.file(id);
-  const key = photoKey({ name, size, lastModified: modifiedAt });
+  const key = keyOf?.(id) ?? photoKey({ name, size, lastModified: modifiedAt });
+  const isKeyFixed = keyOf !== undefined;
   const type = vfs.abilities.isOffline
     ? Effect.flatMap(read, (file) =>
         Effect.tryPromise(async () => (await fileTypeFromBlob(file))?.mime),
@@ -62,7 +66,7 @@ const identify = (
     : Effect.succeed(mediaTypeOf(name));
   return type.pipe(
     Effect.map((mimeType) => [
-      { id, key, name, size, read, sidecars: [], mimeType },
+      { id, key, isKeyFixed, name, size, read, sidecars: [], mimeType },
     ]),
     Effect.orElseSucceed(() => []),
   );
@@ -71,15 +75,29 @@ const identify = (
 /** Ends the name of a file with the edits of the photo it is named after. */
 export const EditsEnding = ".fade.json";
 
-/** The files of a place, grouped by name. A file that is gone is left out. */
-export const scanPlace = Effect.fnUntraced(function* (vfs: typeof Vfs.Service) {
+/** What the edits of a photo are kept under, by its file as it is now. */
+export const editsKeyOf = ({
+  key,
+  isKeyFixed,
+  read,
+}: FileItem): Effect.Effect<string, ReadError> =>
+  isKeyFixed ? Effect.succeed(key) : Effect.map(read, photoKey);
+
+/**
+ * The files of a place, grouped by name. A file that is gone is left out.
+ * `keyOf` is for a place that says itself where the edits of a photo are.
+ */
+export const scanPlace = Effect.fnUntraced(function* (
+  vfs: typeof Vfs.Service,
+  keyOf?: (id: string) => string,
+) {
   const entries = yield* vfs.list(vfs.root);
   const items = yield* Effect.forEach(
     entries.filter(
       (entry): entry is FileEntry =>
         entry.kind === "file" && !entry.name.endsWith(EditsEnding),
     ),
-    (entry) => identify(vfs, entry),
+    (entry) => identify(vfs, entry, keyOf),
     { concurrency: Concurrency },
   );
   return group(items.flat());

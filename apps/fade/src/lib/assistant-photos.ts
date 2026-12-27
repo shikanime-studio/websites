@@ -6,7 +6,8 @@ import type { FileItem } from "./fs";
 import { Effect, Schema } from "effect";
 import { getResult } from "effect/reactivity/AtomRegistry";
 import { activeEditsAtom } from "./edits-atoms";
-import { EditsStore, photoKey } from "./edits-store";
+import { EditsStore } from "./edits-store";
+import { editsKeyOf } from "./fs";
 import { galleryViewAtom } from "./gallery-atoms";
 import { openPlaceAtom, waitingFolderAtom } from "./ui-atoms";
 
@@ -29,8 +30,8 @@ export const galleryOf = Effect.fnUntraced(function* (registry: AtomRegistry) {
   if (!folder) {
     return yield* cannot(
       registry.get(waitingFolderAtom)
-        ? "The browser wants to ask before it reads the folder again. Ask the user to press Reopen folder in Fade."
-        : "No folder is open. Ask the user to press Open Folder in Fade.",
+        ? "The browser wants to ask before it reads the photos again. Ask the user to press Reopen in Fade."
+        : "No project is open. Ask the user to open one in Fade.",
     );
   }
   return { ...view, folder: folder.name };
@@ -58,16 +59,21 @@ export const photoOf = Effect.fnUntraced(function* (
   return { item, index, isShown: index === gallery.selectedIndex };
 });
 
-export const fileOf = ({ name, read }: FileItem) =>
-  read.pipe(Effect.mapError(() => cannot(`${name} can no longer be read.`)));
+const gone = ({ name }: FileItem) => cannot(`${name} can no longer be read.`);
+
+export const fileOf = (item: FileItem) =>
+  Effect.mapError(item.read, () => gone(item));
+
+/** What the edits of a photo are kept under. */
+export const keyOf = (item: FileItem) =>
+  Effect.mapError(editsKeyOf(item), () => gone(item));
 
 /** The edits of a photo, whether it is on screen or not; `null` without any. */
 export const editsOf = Effect.fnUntraced(function* (
   registry: AtomRegistry,
   item: FileItem,
 ) {
-  const file = yield* fileOf(item);
-  const key = photoKey(file);
+  const key = yield* keyOf(item);
   const active = registry.get(activeEditsAtom);
   if (active?.key === key) return active.edits;
   const { load } = yield* EditsStore;
