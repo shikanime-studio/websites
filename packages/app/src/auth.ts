@@ -1,4 +1,8 @@
+import type { Language } from "@shikanime-studio/design/i18n/languages";
 import type { DB } from "better-auth/adapters/drizzle";
+import { i18n } from "@better-auth/i18n";
+import { en, fr, ja } from "@better-auth/i18n/locales";
+import { languageCookieName } from "@shikanime-studio/design/i18n/cookie";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { genericOAuth } from "better-auth/plugins";
 
@@ -25,6 +29,9 @@ export function studioAuth<Schema extends { rateLimits: unknown }>({
     }),
     secret,
     baseURL: site,
+    // Better Auth's own page is in English only. Every app has this one, which
+    // is `SignInFailed`.
+    onAPIError: { errorURL: `${site}/sign-in-failed` },
     advanced: {
       ipAddress: {
         ipAddressHeaders: ["cf-connecting-ip"],
@@ -37,6 +44,17 @@ export function studioAuth<Schema extends { rateLimits: unknown }>({
     },
   };
 }
+
+/**
+ * Says why something was refused in the language chosen in any app of the
+ * studio, else the one that the browser asks for, as the pages do.
+ */
+export const authWords = () =>
+  i18n({
+    translations: { en, fr, ja } satisfies Record<Language, unknown>,
+    detection: ["cookie", "header"],
+    localeCookie: languageCookieName,
+  });
 
 /** Lets people into an app with their account of the Accounts Center. */
 export function accountsSignIn({

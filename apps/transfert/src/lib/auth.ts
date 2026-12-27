@@ -2,6 +2,7 @@ import type { DrizzleD1Database } from "drizzle-orm/d1";
 import {
   accountsLinking,
   accountsSignIn,
+  authWords,
   studioAuth,
   testSignIn,
 } from "@shikanime-studio/app/auth";
@@ -16,6 +17,7 @@ export function createAuth(db: DrizzleD1Database<typeof schema>) {
     ...testSignIn,
     account: { accountLinking: accountsLinking },
     plugins: [
+      authWords(),
       accountsSignIn({
         accountsSite: ACCOUNTS_SITE,
         clientId: "transfert",

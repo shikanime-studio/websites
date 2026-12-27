@@ -1,6 +1,8 @@
+import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomValue } from "@effect/atom-react";
+import { refusalOf } from "@shikanime-studio/app/auth-words";
 import { StudioHeader, StudioUserMenu } from "@shikanime-studio/design";
-import { StudioLanguagePicker } from "@shikanime-studio/design/i18n";
+import { StudioLanguagePicker, useStudioWords } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useRouterState } from "@tanstack/react-router";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
@@ -16,6 +18,8 @@ export function Navbar() {
     ? undefined
     : getOrElse(result, () => null);
   const t = useWords();
+  const studio = useStudioWords();
+  const toast = useToast();
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
@@ -48,10 +52,12 @@ export function Navbar() {
       user={
         <StudioUserMenu
           signIn={async () => {
-            await authClient.signIn.social({
+            const { error } = await authClient.signIn.social({
               provider: "accounts",
               callbackURL: "/",
             });
+            if (!error) return;
+            toast({ body: refusalOf(error, studio.signInFailed), type: "error" });
           }}
           onSignOut={async () => {
             await authClient.signOut();

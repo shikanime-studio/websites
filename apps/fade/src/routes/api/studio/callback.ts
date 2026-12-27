@@ -31,10 +31,11 @@ function readCookie(header: string | null, name: string): string | undefined {
   return undefined;
 }
 
-function fail(reason: string, status = 400) {
-  return new Response(`Studio sign-in failed: ${reason}`, {
-    status,
-    headers: { "content-type": "text/plain; charset=utf-8" },
+/** `SignInFailed` says it, in the language of the reader. */
+function fail(code: string) {
+  return new Response(null, {
+    status: 302,
+    headers: { location: `/sign-in-failed?error=${encodeURIComponent(code)}` },
   });
 }
 
@@ -46,19 +47,19 @@ export const Route = createFileRoute("/api/studio/callback")({
         const code = url.searchParams.get("code");
         const state = url.searchParams.get("state");
         const flow = readCookie(request.headers.get("cookie"), FLOW_COOKIE);
-        if (!code || !state || !flow) return fail("missing code or state");
+        if (!code || !state || !flow) return fail(url.searchParams.get("error") ?? "missing_code_or_state");
 
         let verifier: string | undefined;
         try {
           const decoded = JSON.parse(
             atob(flow.replaceAll("-", "+").replaceAll("_", "/")),
           ) as { state?: string; verifier?: string };
-          if (decoded.state !== state) return fail("state mismatch");
+          if (decoded.state !== state) return fail("state_mismatch");
           verifier = decoded.verifier;
         } catch {
-          return fail("unreadable flow cookie");
+          return fail("unreadable_flow_cookie");
         }
-        if (!verifier) return fail("missing verifier");
+        if (!verifier) return fail("missing_verifier");
 
         const tokenResponse = await fetch(
           `${ACCOUNTS_SITE}/api/auth/oauth2/token`,
@@ -77,21 +78,21 @@ export const Route = createFileRoute("/api/studio/callback")({
         );
         if (!tokenResponse.ok) {
           return fail(
-            `token exchange rejected (${String(tokenResponse.status)})`,
+            `token_rejected_${String(tokenResponse.status)}`,
           );
         }
         const token = (await tokenResponse.json()) as TokenResponse;
-        if (!token.access_token) return fail("no access token");
+        if (!token.access_token) return fail("no_access_token");
 
         const userInfoResponse = await fetch(
           `${ACCOUNTS_SITE}/api/auth/oauth2/userinfo`,
           { headers: { authorization: `Bearer ${token.access_token}` } },
         );
         if (!userInfoResponse.ok) {
-          return fail(`userinfo rejected (${String(userInfoResponse.status)})`);
+          return fail(`userinfo_rejected_${String(userInfoResponse.status)}`);
         }
         const info = (await userInfoResponse.json()) as UserInfoResponse;
-        if (!info.sub || !info.email) return fail("incomplete identity");
+        if (!info.sub || !info.email) return fail("incomplete_identity");
 
         const user: StudioUser = {
           id: info.sub,
