@@ -48,6 +48,7 @@ export const SettingsSchema = Schema.Struct({
     Schema.Struct({ left: Stack, right: Stack, bottom: Stack }),
   ),
   sidebarSectionCollapsedInfo: Flag,
+  sidebarSectionCollapsedProject: Flag,
   sidebarSectionCollapsedCrop: Flag,
   sidebarSectionCollapsedRetouch: Flag,
   sidebarSectionCollapsedStep: Flag,
@@ -56,6 +57,8 @@ export const SettingsSchema = Schema.Struct({
   sidebarSectionCollapsedDrive: Flag,
   sidebarSectionCollapsedCamera: Flag,
   sidebarSectionCollapsedGroupedFiles: Flag,
+  /** Which groups of tools are open in Edit, for those that were switched. */
+  openGroups: Schema.optional(Schema.Record(Schema.String, Schema.Boolean)),
   /** Ids of the rendering modules whose section is closed. */
   collapsedModules: Schema.optional(Schema.Array(Schema.String)),
 });

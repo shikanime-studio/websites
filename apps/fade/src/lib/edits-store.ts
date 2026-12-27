@@ -34,6 +34,8 @@ export class EditsStore extends Context.Service<
       key: string,
       edits: PhotoEdits,
     ) => Effect.Effect<void, KeyValueStoreError>;
+    /** Deletes the edits of a photo, with all versions. */
+    readonly remove: (key: string) => Effect.Effect<void, KeyValueStoreError>;
   }
 >()("@shikanime-studio/fade/EditsStore") {
   /**
@@ -83,6 +85,11 @@ export class EditsStore extends Context.Service<
             );
             yield* settle(key);
           }),
+          remove: (key) =>
+            Semaphore.withPermit(
+              oneAtATime,
+              Effect.andThen(pending.remove(key), database.remove(key)),
+            ),
         });
       }),
     );

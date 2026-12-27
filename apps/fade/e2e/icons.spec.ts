@@ -1,6 +1,6 @@
 import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { enter, fixture, openFolder } from "./folder";
+import { enter, fixture, groupButton, openFolder } from "./folder";
 
 /** Telling the features apart at a glance, the same way everywhere. */
 
@@ -44,31 +44,29 @@ test("each effect has its own icon, and the same in the search and on a phone", 
   await page.keyboard.press("Escape");
 
   const workspace = await iconOf(
-    page.getByRole("banner").getByRole("link", { name: "Effects" }),
+    groupButton(page, "Effects"),
   );
   await page.setViewportSize({ width: 390, height: 700 });
+  const tab = page
+    .getByRole("navigation", { name: "Workspaces" })
+    .getByRole("button", { name: "Effects" });
+  await tab.click();
   const onPhone = await Promise.all(
     Effects.map((label) => iconOf(page.getByRole("tab", { name: label }))),
   );
   expect(onPhone).toEqual(inPanel);
-  expect(
-    await iconOf(
-      page
-        .getByRole("navigation", { name: "Workspaces" })
-        .getByRole("button", { name: "Effects" }),
-    ),
-  ).toBe(workspace);
+  expect(await iconOf(tab)).toBe(workspace);
 });
 
-test("the workspaces fit in a window that is too narrow for their names", async ({
+test("the header fits in a window that is too narrow for their names", async ({
   page,
 }) => {
   test.setTimeout(120_000);
   await openFolder(page, [{ name, bytes }]);
   for (const width of [768, 1024, 1240]) {
     await page.setViewportSize({ width, height: 700 });
+    await enter(page, "Library");
     await enter(page, "Color");
-    await enter(page, "Effects");
     const scrollWidth = await page
       .getByRole("banner")
       .evaluate((header) => header.scrollWidth);

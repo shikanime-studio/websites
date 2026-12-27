@@ -5,7 +5,13 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { defaultPasteOptions } from "./copied";
 import { pasteOn } from "./copied-atoms";
-import { createEdits, globalLayer, globalLayerOf, history, systemStamp } from "./edits";
+import {
+  createEdits,
+  globalLayer,
+  globalLayerOf,
+  history,
+  systemStamp,
+} from "./edits";
 import { activeEditsAtom } from "./edits-atoms";
 import { EditsStore, photoKey } from "./edits-store";
 
@@ -33,6 +39,7 @@ describe("pasteOn", () => {
             registry.set(activeEditsAtom, { key, edits, saved: edits });
           };
           const store = Layer.succeed(EditsStore, {
+            remove: () => Effect.void,
             load: () =>
               Effect.sync(() => {
                 const loaded = Option.fromUndefinedOr(stored);
@@ -46,7 +53,7 @@ describe("pasteOn", () => {
               }),
           });
           if (opens === "before") open();
-          await pasteOn(file, copied, defaultPasteOptions, registry).pipe(
+          await pasteOn(key, copied, defaultPasteOptions, registry).pipe(
             Effect.provide(store),
             Effect.runPromise,
           );

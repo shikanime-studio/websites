@@ -73,6 +73,34 @@ flowchart LR
   B --> E["Fork 1: Saturation -1.00"]
 ```
 
+## Projects point to photos
+
+A project is a list of photos and the sources they come from. It holds no files.
+A source is a kind of place, such as `folder` or `drive`, with data that finds it
+again. Fade reads a project through one `Vfs` that puts its sources together, so
+the filmstrip, the assistant and sync do not know about them.
+
+```mermaid
+flowchart LR
+  F[Folder] --> V[One Vfs]
+  D[Drive] --> V
+  B[Copies in the browser] --> V
+  V --> E[Editor]
+  S[(Edits, by project and photo)] --> E
+```
+
+- A photo has an id in its project, and its edits are kept under the two
+  together. So projects can't change each other's edits.
+- Names in a project are unique. A photo keeps the name it got, also when others
+  come or go, because sync names its files after it.
+- Adding a photo first copies its edits, then saves the project. A project never
+  refers to edits that are not there.
+- A source that can't be read hides its own photos only.
+- What an older Fade does not know in a project stays in it. A project with a
+  newer `format` is left alone.
+- Edits from before projects are still there under the file's name, size and
+  date. They are what **Make a project** copies.
+
 ## Workspaces are lists of tools
 
 A tool is a component that stands on its own: it reads and changes the edits
@@ -80,8 +108,13 @@ through atoms, and does not know where it is shown. A workspace is a list of
 them, in `workspace-tools.tsx`. A wide window shows the whole list beside the
 photo, and a phone shows one tool of it at a time under the photo.
 
-The workspace is in the address, so a refresh and the back button keep to it. It
-is not a page of its own, so the photo stays on screen when it changes.
+A phone shows the workspaces as tabs. A wide window has only two places, the
+Library and Edit. Edit shows Frame, Color and Effects as groups that fold, in one
+panel, and Export is a dialog. Which is which is in `workspaces.ts`.
+
+The workspace is in the address, so a refresh and the back button keep to it. A
+wide window reads the same addresses: `?workspace=effects` is Edit, with that
+group open unless it was folded by hand.
 
 ## From a slider to the screen
 
@@ -153,6 +186,7 @@ and picture in a cookie that the Worker signs.
 | Route                  | What it does                                   |
 | ---------------------- | ---------------------------------------------- |
 | `/`                    | the editor, with `?workspace=` and `?modal=`   |
+| `/projects`            | the projects; `?new=true` starts one           |
 | `/settings`            | settings; the photos and an assistant go on    |
 | `/api/studio/login`    | goes to the Accounts Center, with PKCE         |
 | `/api/studio/callback` | exchanges the code, sets the cookie for 30 days |
@@ -170,9 +204,9 @@ and picture in a cookie that the Worker signs.
   to upload, pay for or leak. The other exception is an assistant that the user
   connects: it gets previews, and its maker sees them.
 - **Fade does not know where a photo is.** It reads a `Place` through the `Vfs`
-  service of `packages/vfs`: a folder that the user picked, or the browser's own
-  storage where folders can't be opened, or a folder of the drive. Another place
-  is another `Vfs`.
+  service of `packages/vfs`: a folder that the user picked, the browser's own
+  storage, a folder of the drive, or a project made of those. Another place is
+  another `Vfs`.
 - **Photos of the drive are copied to the browser's storage.** The thumbnail, the
   camera data and the photo all read the same file, which is downloaded once. A
   copy is named after its content, so it is never out of date.
@@ -185,7 +219,7 @@ and picture in a cookie that the Worker signs.
 - **The original is not changed.** A browser can't change part of a file that
   the user picked: it rewrites the whole file. `packages/images` can edit a
   private copy and save it back, but no screen of Fade uses that yet.
-- **The last folder is a handle in IndexedDB**, the only place that can keep
+- **A folder is a handle in IndexedDB**, the only place that can keep
   one. The permission to read it may not last, and a page may only ask for it
   in a click, hence the button.
 - **Shaders are TypeScript**, so unit tests call them as functions.

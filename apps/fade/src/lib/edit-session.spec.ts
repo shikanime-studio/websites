@@ -20,6 +20,7 @@ type Name = keyof typeof files;
 function fakeStore() {
   const saves: Array<readonly [string, PhotoEdits]> = [];
   const layer = Layer.succeed(EditsStore, {
+    remove: () => Effect.void,
     load: (key) =>
       Effect.sync(() => {
         const own = saves.filter(([saved]) => saved === key);
@@ -51,7 +52,7 @@ describe("editPhoto", () => {
         await Effect.gen(function* () {
           const open = Effect.fnUntraced(function* (name: Name) {
             const scope = yield* Scope.make();
-            yield* editPhoto(files[name], registry).pipe(
+            yield* editPhoto(photoKey(files[name]), registry).pipe(
               Scope.provide(scope),
               Effect.forkIn(scope),
             );

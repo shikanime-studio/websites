@@ -1,4 +1,4 @@
-import type { Workspace } from "./workspaces";
+import type { Place, Workspace } from "./workspaces";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import { isCroppingAtom, isRetouchingAtom } from "./edits-atoms";
 import { retouchActionAtom } from "./retouch-atoms";
@@ -23,16 +23,16 @@ export const frameToolAtom = writable(
   },
 );
 
-const currentAtom = keepAlive(make<Workspace | undefined>(undefined));
+const currentAtom = keepAlive(make<Workspace | Place | undefined>(undefined));
 
 /**
- * The workspace on screen, as the address says; none while a phone shows only
- * the photo. The tools of one workspace are put away on the way to another.
+ * The workspace or the place on screen, as the address says; none while a phone
+ * shows only the photo. The tools of Frame are put away on the way out.
  */
 export const workspaceAtom = writable(
   (get) => get(currentAtom),
-  (ctx, workspace: Workspace | undefined) => {
-    if (workspace !== "frame") ctx.set(frameToolAtom, null);
+  (ctx, workspace: Workspace | Place | undefined) => {
+    if (workspace !== "frame" && workspace !== "edit") ctx.set(frameToolAtom, null);
     ctx.set(currentAtom, workspace);
   },
 );

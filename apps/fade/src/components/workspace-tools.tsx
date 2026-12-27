@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { FileItem } from "../lib/fs";
-import type { Workspace } from "../lib/workspaces";
+import type { EditGroup, Workspace } from "../lib/workspaces";
 import { hasSteps, modulesOf } from "../lib/workspaces";
 import { CopySection } from "./CopySection";
 import { CropSection } from "./CropSection";
@@ -13,6 +13,7 @@ import {
 } from "./InfoSections";
 import { ModuleSection } from "./ModuleSection";
 import { PresetsSection } from "./PresetsSection";
+import { ProjectSection } from "./ProjectSection";
 import { RetouchSection } from "./RetouchSection";
 import { StepSection } from "./StepSection";
 
@@ -61,6 +62,7 @@ const ToolsOf: Readonly<Record<Workspace, readonly Tool[]>> = {
       label: "Camera",
       render: (fileItem) => <CameraSection fileItem={fileItem} />,
     },
+    { id: "project", label: "Project", render: () => <ProjectSection /> },
     { id: "copy", label: "Copy edits", render: () => <CopySection /> },
     {
       id: "drive",
@@ -110,6 +112,17 @@ export const toolsOf = (
 /** Every tool there is, for the search. */
 export const allToolsOf = (workspace: Workspace): readonly Tool[] =>
   ToolsOf[workspace];
+
+/** What Edit shows over its groups. In them it would be there twice. */
+export const stepTool = step;
+
+/** What a group of Edit has to change now. */
+export const toolsInGroup = (
+  group: EditGroup,
+  fileItem: FileItem,
+  atHand: AtHand,
+): readonly Tool[] =>
+  toolsOf(group, fileItem, atHand).filter((tool) => tool !== step);
 
 /** What a phone shows first: a tool of the workspace, and not where it goes. */
 export const firstToolOf = (workspace: Workspace): Tool =>

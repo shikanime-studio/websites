@@ -1,11 +1,10 @@
+import type { Place } from "../lib/place";
 import { Banner } from "@astryxdesign/core/Banner";
-import { Button } from "@astryxdesign/core/Button";
 import { Link } from "@astryxdesign/core/Link";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useModal } from "../hooks/useModal";
 import {
   connectedDriveAtom,
   driveFolderAtom,
@@ -14,7 +13,7 @@ import {
 } from "../lib/drive-atoms";
 import { isSignedOut, syncNotices, syncStatus } from "../lib/drive-message";
 import { Drives } from "../lib/drives";
-import { isInDrive } from "../lib/place";
+import { isInDrive, isProject } from "../lib/place";
 import { openPlaceAtom } from "../lib/ui-atoms";
 import { CollapsibleSection } from "./CollapsibleSection";
 import { ConnectGoogle } from "./ConnectGoogle";
@@ -23,14 +22,18 @@ import { toolIcon } from "./icons";
 /** Many notices say the same thing: something is wrong with the drive. */
 const MaxNotices = 3;
 
-/** Syncs the open folder with the drive, for who connected one. */
+const labelOf = ({ kept, isOwn }: Place): string => {
+  if (isProject(kept)) return "Sync this project";
+  return isOwn ? "Sync these photos" : "Sync this folder";
+};
+
+/** Syncs the open photos with the drive, for who connected one. */
 export function DriveSection() {
   const connected = useAtomValue(connectedDriveAtom);
   const place = useAtomValue(openPlaceAtom);
   const folder = useAtomValue(driveFolderAtom);
   const state = useAtomValue(syncStateAtom);
   const [setting, setSync] = useAtom(setSyncAtom);
-  const { setModal } = useModal();
   if (!connected || !place) return null;
 
   const isOn = folder !== null;
@@ -48,7 +51,7 @@ export function DriveSection() {
           <Text>This folder is in your drive. Your edits are saved there.</Text>
         ) : (
           <Switch
-            label={place.isOwn ? "Sync these photos" : "Sync this folder"}
+            label={labelOf(place)}
             description={`Uploads its photos and edits to ${Drives[kind].name}.`}
             isLoading={setting.waiting}
             onChange={(value) => setSync(value)}
@@ -65,13 +68,6 @@ export function DriveSection() {
             </Link>
           </>
         )}
-        <Button
-          label={isThere ? "Open another folder" : "Open from drive"}
-          onClick={() => setModal("drive")}
-          size="sm"
-          variant="secondary"
-          width="100%"
-        />
         {AsyncResult.isFailure(setting) && !setting.waiting && (
           <Banner status="error" title="The drive did not answer. Try again." />
         )}

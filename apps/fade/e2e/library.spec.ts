@@ -181,18 +181,20 @@ const answer = (page: Page, error: string) =>
 
 test("a folder that is not opened leaves the one that is", async ({ page }) => {
   await openFolder(page, [camera]);
-  const open = page.getByRole("button", { name: "Open Folder" });
+  await enter(page, "Library");
+  const open = page.getByRole("button", { name: "Choose a folder" });
   const failed = page
     .getByLabel("Notifications")
     .getByText("Failed to open that directory");
+  const kept = page.getByRole("button", { name: `Select ${camera.name}` });
   await answer(page, "AbortError");
   await open.click();
-  await expect(photo(page, camera.name)).toBeVisible();
+  await expect(kept).toBeVisible();
   await expect(failed).toHaveCount(0);
   await answer(page, "SecurityError");
   await open.click();
   await expect(failed).toBeVisible();
-  await expect(photo(page, camera.name)).toBeVisible();
+  await expect(kept).toBeVisible();
 });
 
 test("an address of a workspace that is not there still opens", async ({
