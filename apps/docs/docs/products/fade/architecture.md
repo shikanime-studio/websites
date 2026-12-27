@@ -158,6 +158,14 @@ not start again, nor does the photo.
 Every change goes through `layoutAtom`. It also puts the crop and the healing
 brush away when the panel with their buttons goes out of sight.
 
+## Viewers are an open list too
+
+What shows a file in the middle of the window is a plugin: one for photos, with
+their edits, and one each for videos, sounds, PDF files and texts. Each says which
+files it takes, and the first that is on and takes a file shows it. Those for
+other files than photos come from `packages/preview`, which Transfert shows its
+files with, and Settings can switch them off.
+
 ## From a slider to the screen
 
 ```mermaid

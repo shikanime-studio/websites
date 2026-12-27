@@ -377,6 +377,10 @@ it. Fade then says so above the tools and in the export, with a button that
 switches it on. Nothing is lost: the edits keep the settings, and the photo is
 as it was once the tool is on again.
 
+Under **Previews** are what plays videos and sounds, and shows PDF files and
+texts. A file whose preview is off is still in the project, and says so when you
+open it.
+
 The choice is for this browser and all projects in it.
 
 ## Sync with your drive

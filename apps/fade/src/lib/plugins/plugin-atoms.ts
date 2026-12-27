@@ -1,5 +1,6 @@
 import type { ModuleSettings, RenderPlugin } from "@shikanime-studio/images";
 import type { OpenList, Plugin } from "@shikanime-studio/plugins";
+import type { Viewer } from "../photos/viewer-atoms";
 import type { Panel } from "../workspace/panel-atoms";
 import {
   compareStages,
@@ -23,6 +24,13 @@ import {
 } from "effect/reactivity/Atom";
 import { isCroppingAtom, overlaysAtom } from "../edits/edits-atoms";
 import { PeoplePluginId, usesPeople } from "../people/people";
+import {
+  compareViewers,
+  ownViewersAtom,
+  switchOf,
+  ViewerList,
+  viewerPlugin,
+} from "../photos/viewer-atoms";
 import { settingActionAtom, settingsAtom } from "../settings";
 import {
   ownPanelsAtom,
@@ -35,8 +43,8 @@ import { findPlugin, plugins } from "./plugins";
 /**
  * The plugins of Fade that are switched on. The runner starts and stops them,
  * and each adds to the lists of Fade what it brings. So far those are the
- * rendering modules and the panels around the photo, one plugin each, and what
- * finds people for masks.
+ * rendering modules, the panels around the photo and what shows the files, one
+ * plugin each, and what finds people for masks.
  */
 
 /** What photos are drawn with. */
@@ -105,6 +113,23 @@ const panelPluginsAtom = keepAlive(
   make((get) => get(ownPanelsAtom).map(panelPlugin)),
 );
 
+const viewerPluginsAtom = keepAlive(
+  make((get) =>
+    get(ownViewersAtom).map((viewer) => ({
+      viewer,
+      plugin: viewerPlugin(viewer),
+    })),
+  ),
+);
+
+/** The viewers of Fade that are on, as they are before their plugins run. */
+const viewersOnAtom = make((get) => {
+  const off = get(offAtom);
+  return get(viewerPluginsAtom).filter(
+    ({ viewer }) => viewer.isAlwaysOn || !off.includes(switchOf(viewer)),
+  );
+}).pipe(withEquality(sameItems));
+
 /** The plugins that should run. The panels are not switched off, only hidden. */
 const wantedAtom = make((get): readonly Plugin[] => {
   const off = get(offAtom);
@@ -113,6 +138,7 @@ const wantedAtom = make((get): readonly Plugin[] => {
       .filter(({ id }) => !off.includes(id))
       .map(({ plugin }) => plugin),
     ...get(panelPluginsAtom),
+    ...get(viewersOnAtom).map(({ plugin }) => plugin),
   ];
 }).pipe(withEquality(sameItems));
 
@@ -123,9 +149,11 @@ export const addedAtom = keepAlive(
       const effects = yield* makeOpenList(compareModules);
       const panels = yield* makeOpenList<Panel>(comparePanels);
       const finders = yield* makeOpenList<{ id: string; finder: Finder }>();
+      const viewers = yield* makeOpenList<Viewer>(compareViewers);
       const runner = yield* makeRunner(
         Context.make(Effects, effects).pipe(
           Context.add(PanelList, panels),
+          Context.add(ViewerList, viewers),
           Context.add(Finders, finders),
         ),
       );
@@ -139,6 +167,7 @@ export const addedAtom = keepAlive(
               effects: yield* effects.entries,
               panels: yield* panels.entries,
               finders: yield* finders.entries,
+              viewers: yield* viewers.entries,
             };
           }),
         ),
@@ -170,12 +199,25 @@ export const pluginsAtom = make((get): readonly RenderPlugin[] => {
   return (added?.effects ?? plugins).filter(({ id }) => !off.includes(id));
 }).pipe(withEquality(sameItems));
 
-/** The panels there are. New ones are there at once, and not a frame later. */
-export const panelsAtom = make((get): readonly Panel[] => {
+/** What was added, or null while plugins still start or stop. */
+const settledAtom = make((get) => {
   const added = AsyncResult.getOrElse(get(addedAtom), () => null);
-  const isUpToDate = added?.wanted === get(wantedAtom);
-  return isUpToDate ? added.panels : get(ownPanelsAtom);
-}).pipe(withEquality(sameItems));
+  return added?.wanted === get(wantedAtom) ? added : null;
+});
+
+/** The panels there are. New ones are there at once, and not a frame later. */
+export const panelsAtom = make(
+  (get): readonly Panel[] => get(settledAtom)?.panels ?? get(ownPanelsAtom),
+).pipe(withEquality(sameItems));
+
+/** What files are shown with, the first that takes one. Also there at once. */
+export const viewersAtom = make(
+  (get): readonly Viewer[] =>
+    get(settledAtom)?.viewers ??
+    get(viewersOnAtom)
+      .map(({ viewer }) => viewer)
+      .sort(compareViewers),
+).pipe(withEquality(sameItems));
 
 export const pluginIdsAtom = make((get) =>
   get(pluginsAtom).map(({ id }) => id),

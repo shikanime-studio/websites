@@ -11,6 +11,7 @@ import {
   press,
   select,
   slider,
+  wav,
 } from "./folder";
 import { lensRaf } from "./raf";
 
@@ -78,25 +79,6 @@ const made = (page: Page) =>
       webm: await encode(new Blob(parts)),
     };
   });
-
-/** A tenth of a second of silence. */
-function wav() {
-  const samples = 800;
-  const bytes = Buffer.alloc(44 + samples, 128);
-  bytes.write("RIFF");
-  bytes.writeUInt32LE(36 + samples, 4);
-  bytes.write("WAVEfmt ", 8);
-  bytes.writeUInt32LE(16, 16);
-  bytes.writeUInt16LE(1, 20);
-  bytes.writeUInt16LE(1, 22);
-  bytes.writeUInt32LE(8000, 24);
-  bytes.writeUInt32LE(8000, 28);
-  bytes.writeUInt16LE(1, 32);
-  bytes.writeUInt16LE(8, 34);
-  bytes.write("data", 36);
-  bytes.writeUInt32LE(samples, 40);
-  return bytes;
-}
 
 test("files of every kind can be looked at, and photos edited", async ({
   page,
