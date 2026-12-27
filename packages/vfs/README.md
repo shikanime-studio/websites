@@ -83,6 +83,8 @@ Writing:
 - Without room nearby, a new file goes straight to `far`.
 - `send` does not run by itself. The app says when, and `browserTurn` keeps two
   tabs from doing it at once.
+- The name under which a file is sent is written down first. When the answer is
+  lost, the next try looks there before it sends anything again.
 - When the answer to an upload is lost, and the file is changed or removed here
   before the next try, `far` can keep the earlier contents as a file of its own.
 

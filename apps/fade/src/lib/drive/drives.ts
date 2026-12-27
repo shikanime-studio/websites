@@ -87,6 +87,7 @@ const openNearDrive = (kind: DriveKind) =>
     return makeOutbox(vfs, outbox, {
       journalTurn: browserTurn(lock),
       sendTurn: browserTurn(`${lock}-send`),
+      listNow: drive.list,
     });
   });
 

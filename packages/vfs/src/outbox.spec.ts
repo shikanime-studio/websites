@@ -200,10 +200,14 @@ describe("makeOutbox", () => {
                 one.pick,
               );
               if (!folder) continue;
-              // What had arrived in it goes with it, and nothing else.
+              // What had arrived in it goes with it, and nothing else. A file
+              // whose answer was lost still waits, and is sent again.
+              const waiting = new Set(
+                (yield* outbox.waiting).map(({ id }) => id),
+              );
               for (const [, text] of yield* filesOf(there, folder.id)) {
                 for (const [id, held] of mine) {
-                  if (held === text) mine.delete(id);
+                  if (held === text && !waiting.has(id)) mine.delete(id);
                 }
               }
               yield* there.remove(folder.id);
@@ -235,9 +239,61 @@ describe("makeOutbox", () => {
           expect(names.filter((name) => name !== "journal.json")).toEqual([]);
         }).pipe(Effect.runPromise),
       ),
-      { numRuns: 300 },
+      {
+        numRuns: 300,
+        examples: [
+          // It arrived as "a (3).jpg", and "a (2).jpg" became free since.
+          [
+            [
+              { do: "create", name: "a.jpg", pick: 0 },
+              { do: "folder", name: "a (2).jpg", pick: 0 },
+              { do: "network" },
+              { do: "lose an answer" },
+              { do: "network" },
+              { do: "other", name: "a.jpg", pick: 0 },
+              { do: "send" },
+              { do: "other removes", pick: 0 },
+            ],
+          ],
+          // It arrived in a folder that was removed before the next try.
+          [
+            [
+              { do: "folder", name: "a.jpg", pick: 0 },
+              { do: "lose an answer" },
+              { do: "create", name: "a.jpg", pick: 1 },
+              { do: "send" },
+              { do: "other removes", pick: 0 },
+            ],
+          ],
+        ],
+      },
     );
   });
+
+  it("sends nothing again before it knows what became of the last try", () =>
+    fc.assert(
+      fc.asyncProperty(name, (name) =>
+        Effect.gen(function* () {
+          const [there, near] = [yield* makeMemory, yield* makeMemory];
+          const { far, network } = behindNetwork(there);
+          // As it was last seen, which was before the file came.
+          const stale = { ...far, list: () => Effect.succeed([]) };
+          let isHeard = false;
+          const { vfs, send, waiting } = makeOutbox(stale, near, {
+            listNow: (id) => (isHeard ? far.list(id) : Effect.fail(no)),
+          });
+          yield* add(vfs, vfs.root, name, "one");
+          network.losesAnswer = true;
+          yield* Effect.flip(send);
+          const arrived = yield* there.list(there.root);
+          expect(yield* Effect.flip(send)).toBe(no);
+          isHeard = true;
+          yield* send;
+          expect(yield* waiting).toEqual([]);
+          expect(yield* there.list(there.root)).toEqual(arrived);
+        }).pipe(Effect.runPromise),
+      ),
+    ));
 
   it("shows a file at once, and keeps its id when it has arrived", () =>
     Effect.gen(function* () {

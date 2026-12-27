@@ -8,6 +8,14 @@ import { contentsOf } from "./vfs";
 
 /** What an outbox keeps: which files wait, and what became of the others. */
 
+/**
+ * Under which name it was last sent, written down before it is. Without it, an
+ * upload whose answer was lost could not be told from someone else's file.
+ */
+const tried = Schema.optionalKey(
+  Schema.Struct({ folder: Schema.String, name: Schema.String }),
+);
+
 const FileSchema = Schema.Struct({
   kind: Schema.Literal("file"),
   id: Schema.String,
@@ -15,6 +23,7 @@ const FileSchema = Schema.Struct({
   name: Schema.String,
   size: Schema.Finite,
   modifiedAt: Schema.Finite,
+  tried,
   /** What `near` calls the bytes. They are written once and never changed. */
   content: Schema.String,
   /** Where earlier contents of it have got to, when it was written since. */
@@ -27,6 +36,7 @@ const FolderSchema = Schema.Struct({
   id: Schema.String,
   folder: Schema.String,
   name: Schema.String,
+  tried,
 });
 const ArrivedSchema = Schema.Struct({
   /** What it was called while it waited. */

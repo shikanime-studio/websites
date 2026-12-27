@@ -39,6 +39,8 @@ export interface OutboxOptions {
   readonly journalTurn?: Turn;
   /** Shared likewise, so that nothing is sent twice. It can take long. */
   readonly sendTurn?: Turn;
+  /** For a `far` that may list from memory: how to hear it from the place. */
+  readonly listNow?: Place["list"];
 }
 
 export interface Outbox {
@@ -64,7 +66,11 @@ export interface Outbox {
 export function makeOutbox(
   far: Place,
   near: Place,
-  { journalTurn = pageTurn(), sendTurn = pageTurn() }: OutboxOptions = {},
+  {
+    journalTurn = pageTurn(),
+    sendTurn = pageTurn(),
+    listNow = far.list,
+  }: OutboxOptions = {},
 ): Outbox {
   const journal = openJournal(near, journalTurn);
   /** Bytes that were given out, which can't be read once they are removed. */
@@ -349,7 +355,7 @@ export function makeOutbox(
       root: far.root,
       ...{ list, stat, file, read, create, makeFolder, replace, remove },
     }),
-    send: sendTurn(makeSend({ far, near, journal, discard })),
+    send: sendTurn(makeSend({ far, near, listNow, journal, discard })),
     waiting: Effect.map(journal.now, ({ waiting }) =>
       waiting.flatMap((one) => (one.kind === "file" ? [entryOf(one)] : [])),
     ),
