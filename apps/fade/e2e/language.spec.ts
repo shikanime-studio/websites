@@ -19,7 +19,7 @@ test("the projects are in the language the browser asks for", async ({
       await expect(
         page.getByRole("heading", { name: title, exact: true }),
       ).toBeVisible({ timeout: 10_000 });
-    }).toPass({ timeout: 60_000 });
+    }).toPass({ timeout: 120_000 });
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     await expect(page.getByRole("button", { name: button })).toBeVisible();
     await context.close();

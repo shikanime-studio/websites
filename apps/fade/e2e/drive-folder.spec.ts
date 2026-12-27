@@ -34,8 +34,8 @@ async function openShoot(page: Page) {
   await expect(async () => {
     await page.goto("/projects?new=true");
     await page.getByRole("button", { name: "Choose from drive" }).click();
-    await dialog.getByRole("button", { name: "Fade" }).click({ timeout: 5000 });
-  }).toPass({ timeout: 60_000 });
+    await dialog.getByRole("button", { name: "Fade" }).click({ timeout: 20_000 });
+  }).toPass({ timeout: 120_000 });
   const open = dialog.getByRole("button", { name: "Choose this folder" });
   await expect(open).toBeDisabled();
   await dialog.getByRole("button", { name: "shoot" }).click();

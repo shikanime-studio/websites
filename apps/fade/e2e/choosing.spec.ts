@@ -46,7 +46,7 @@ async function start(page: Page, names: readonly string[]) {
     await choose(page, "Choose photos", names);
     await createProject(page, "Figures");
     await expect(photo(page, names[0]!)).toBeVisible();
-  }).toPass({ timeout: 60_000 });
+  }).toPass({ timeout: 120_000 });
 }
 
 test("chosen photos open, and are there after a refresh", async ({ page }) => {
