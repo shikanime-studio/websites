@@ -21,7 +21,7 @@ jobs:
     - run: pnpm test:e2e --shard=${{ matrix.shard }}/4
       shell: bash
       working-directory: apps/fade
-    - if: ${{ !cancelled() }}
+    - if: ${{ always() }}
       uses: actions/upload-artifact@v7
       with:
         name: fade-browser-tests-${{ matrix.shard }}

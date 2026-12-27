@@ -31,7 +31,7 @@ export default defineConfig({
   testDir: "./e2e",
   // It is switched off. See playwright.google.config.ts.
   testIgnore: "google-drive.spec.ts",
-  // Every photo is drawn by the processor, which two tests keep busy.
+  // Without a GPU the processor draws, and two tests keep it busy.
   ...(env.CI && { workers: 2 }),
   // One that passes only the second time is listed as flaky, with a trace.
   retries: env.CI ? 1 : 0,
@@ -41,6 +41,8 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:3000",
     trace: "on-first-retry",
+    // Without a GPU, a dot that pulses keeps every processor busy.
+    contextOptions: { reducedMotion: "reduce" },
   },
   projects: [
     // A new dev server compiles the app on its first load, and may reload pages
