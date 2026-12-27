@@ -23,9 +23,9 @@ sheet and the photos on top. Those parts show only on a photoshoot.
 
 ## Plan one
 
-The start page asks one question. Choose **Outing**, or **Photoshoot** when it is
-one, give it a title, and press **Get the link**. The next page shows the link to send, and
-looks for a date in the two weeks from tomorrow.
+The start page asks one question. Choose **Outing**, or **Photoshoot** when it
+is one, give it a title, and press **Get the link**. The next page shows the
+link to send, and looks for a date in the two weeks from tomorrow.
 
 Everything else can wait, or goes in first under **More details**:
 
