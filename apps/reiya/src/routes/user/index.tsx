@@ -6,6 +6,7 @@ import { PageShell, StudioPageHeader } from "@shikanime-studio/design";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SquareArrowOutUpRight } from "lucide-react";
 import { SignInButton } from "../../components/SignInButton";
+import { useWords } from "../../i18n/messages";
 import { authClient } from "../../lib/auth-client";
 import { ACCOUNTS_SITE } from "../../lib/config";
 
@@ -38,6 +39,7 @@ export const Route = createFileRoute("/user/")({
 });
 
 function UserPage() {
+  const t = useWords();
   const user = Route.useLoaderData();
   const toast = useToast();
 
@@ -51,16 +53,16 @@ function UserPage() {
         },
       })
       .catch(() => {
-        toast({ body: "Failed to sign out", type: "error" });
+        toast({ body: t("signOut.failed"), type: "error" });
       });
   };
 
   return (
     <PageShell>
       <StudioPageHeader
-        kicker="Profile"
-        lede="Reiya reads your identity from the Shikanime Studio Accounts Center."
-        title="Your account"
+        kicker={t("user.kicker")}
+        lede={t("user.lead")}
+        title={t("user.title")}
       />
 
       {user ? (
@@ -82,17 +84,16 @@ function UserPage() {
               <Button
                 href={`${ACCOUNTS_SITE}/settings/profile`}
                 icon={<SquareArrowOutUpRight className="size-4" />}
-                label="Manage profile and security"
+                label={t("user.manage")}
                 variant="secondary"
               />
               <Button
-                label="Sign out of Reiya"
+                label={t("user.signOut")}
                 onClick={signOut}
                 variant="ghost"
               />
               <p className="text-secondary text-xs">
-                Signing out here ends the Reiya session only. Your Accounts Center
-                session stays alive for the other studio apps.
+                {t("user.signOutHint")}
               </p>
             </div>
           </div>
@@ -101,8 +102,7 @@ function UserPage() {
         <Card>
           <div className="flex flex-col items-start gap-4">
             <p className="text-secondary text-sm">
-              You are not signed in. Sign in with your studio account to follow
-              artists and keep your lists in sync.
+              {t("user.signedOut")}
             </p>
             <SignInButton size="md" />
           </div>
@@ -113,7 +113,7 @@ function UserPage() {
         className="text-secondary hover:text-secondary text-xs transition-colors"
         to="/privacy-notices"
       >
-        How Reiya handles your data
+        {t("user.privacy")}
       </Link>
     </PageShell>
   );

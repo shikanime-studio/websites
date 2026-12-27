@@ -24,7 +24,8 @@ export const studioWordsLint: {
       ...[
         `JSXText[value=${letters}]`,
         `JSXAttribute[name.name=${spoken}] > Literal[value=${letters}]`,
-        `JSXAttribute[name.name=${spoken}] > JSXExpressionContainer TemplateElement[value.raw=${letters}]`,
+        `JSXAttribute[name.name=${spoken}] > JSXExpressionContainer > TemplateLiteral > TemplateElement[value.raw=${letters}]`,
+        `JSXAttribute[name.name=${spoken}] > JSXExpressionContainer > ConditionalExpression > TemplateLiteral > TemplateElement[value.raw=${letters}]`,
         `JSXAttribute[name.name=${spoken}] > JSXExpressionContainer > ConditionalExpression > Literal[value=${letters}]`,
         `JSXElement > JSXExpressionContainer > ConditionalExpression > Literal[value=${letters}]`,
         `Property[key.name=${spoken}] > Literal[value=${phrase}]`,

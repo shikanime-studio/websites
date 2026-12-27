@@ -1,4 +1,5 @@
 import type { FollowingTab } from "../lib/following";
+import { useWords } from "../i18n/messages";
 import { FOLLOWING_TABS } from "../lib/following";
 import {
   artistsAtom,
@@ -9,24 +10,12 @@ import {
 import { GalleryContent } from "./Gallery";
 import { Tabs } from "./Tabs";
 
-const LABELS: Readonly<Record<FollowingTab, string>> = {
-  merchs: "Merchs",
-  events: "Events",
-  artists: "Artists",
-  characters: "Characters",
-};
-
 const ATOMS = {
   merchs: merchsAtom,
   events: eventsAtom,
   artists: artistsAtom,
   characters: charactersAtom,
 };
-
-const tabs = FOLLOWING_TABS.map((tab) => ({
-  label: LABELS[tab],
-  content: <GalleryContent atom={ATOMS[tab]} />,
-}));
 
 export function Following({
   tab = "merchs",
@@ -35,15 +24,17 @@ export function Following({
   tab?: FollowingTab | undefined;
   onTab: (tab: FollowingTab) => void;
 }) {
+  const t = useWords();
   return (
     <Tabs
-      defaultTab={LABELS.merchs}
-      onSelect={(label) => {
-        const next = FOLLOWING_TABS.find((name) => LABELS[name] === label);
-        if (next) onTab(next);
-      }}
-      selected={LABELS[tab]}
-      tabs={tabs}
+      defaultTab="merchs"
+      onSelect={onTab}
+      selected={tab}
+      tabs={FOLLOWING_TABS.map((value) => ({
+        value,
+        label: t(`kind.${value}`),
+        content: <GalleryContent atom={ATOMS[value]} />,
+      }))}
     />
   );
 }

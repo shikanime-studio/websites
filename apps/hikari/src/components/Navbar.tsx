@@ -42,11 +42,6 @@ export function Navbar() {
       renderLink={RouterLink}
       user={
         <StudioUserMenu
-          labels={{
-            signIn: t("nav.signIn"),
-            signOut: t("nav.signOut"),
-            account: t("nav.account"),
-          }}
           signIn={async () => {
             await authClient.signIn.social({
               provider: "google",

@@ -7,6 +7,7 @@ import { Image } from "@unpic/react";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { Activity } from "react";
 import { useCardResult } from "../hooks/useCardResult";
+import { useWords } from "../i18n/messages";
 import {
   Card,
   CardBookmark,
@@ -53,6 +54,7 @@ export function GalleryItems({
   variant?: "default" | "showcase";
   onSelect: (card: CardData) => void;
 }) {
+  const t = useWords();
   const CardComponent =
     variant === "showcase" ? CardShowcaseCarousel : CardCarousel;
 
@@ -60,8 +62,8 @@ export function GalleryItems({
     return (
       <div className="w-full [column-span:all]">
         <EmptyState
-          title="No results found"
-          description="Try a different word, or clear the search to browse everything."
+          title={t("search.none")}
+          description={t("search.noneHint")}
         />
       </div>
     );
@@ -80,7 +82,7 @@ export function GalleryItems({
             <Image
               key={img.src}
               src={img.src}
-              alt={`${item.title} - image ${String(i + 1)}`}
+              alt={t("gallery.image", { title: item.title, number: i + 1 })}
               width={img.width}
               height={img.height}
               layout="constrained"
@@ -106,7 +108,8 @@ export function GalleryContent({
   atom,
   variant = "default",
 }: GalleryContentProps) {
-  const result = useCardResult(atom, "Failed to load gallery");
+  const t = useWords();
+  const result = useCardResult(atom, t("gallery.failed"));
   const items = getOrElse(result, () => []);
   const [opened, open] = useWindowInAddress("open");
   const selectedCard = items.find((item) => item.href === opened);
@@ -144,7 +147,8 @@ export function GalleryContent({
 export function ShowcaseGalleryContent({
   atom,
 }: Omit<GalleryContentProps, "variant">) {
-  const result = useCardResult(atom, "Failed to load gallery");
+  const t = useWords();
+  const result = useCardResult(atom, t("gallery.failed"));
   const items = getOrElse(result, () => []);
   const [opened, open] = useWindowInAddress("open");
   const selectedCard = items.find((item) => item.href === opened);
@@ -173,7 +177,7 @@ export function ShowcaseGalleryContent({
                     <Image
                       key={img.src}
                       src={img.src}
-                      alt={`${item.title} - image ${String(i + 1)}`}
+                      alt={t("gallery.image", { title: item.title, number: i + 1 })}
                       width={img.width}
                       height={img.height}
                       layout="constrained"
@@ -193,8 +197,8 @@ export function ShowcaseGalleryContent({
         ) : (
           <div className="w-full [column-span:all]">
             <EmptyState
-              title="No showcases found"
-              description="Check back later for new findings."
+              title={t("gallery.noShowcases")}
+              description={t("gallery.noShowcasesHint")}
             />
           </div>
         )}

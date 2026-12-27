@@ -1,16 +1,21 @@
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioHeader, StudioUserMenu } from "@shikanime-studio/design";
+import { StudioLanguagePicker } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
+import { useWords } from "../i18n/messages";
 import { authClient } from "../lib/auth-client";
 import { sessionAtom } from "../rpc/client";
 import { SearchField } from "./SearchField";
 
+const APP_NAME = "Reiya";
+
 /** Reiya's slice of the shared header: a search field, its pages and
  *  the studio identity. Everything structural comes from the design package. */
 export function Navbar() {
+  const t = useWords();
   const result = useAtomValue(sessionAtom);
   const session = isInitial(result)
     ? undefined
@@ -24,7 +29,7 @@ export function Navbar() {
   return (
     <StudioHeader
       brand={{
-        name: "Reiya",
+        name: APP_NAME,
         href: "/",
       }}
       center={
@@ -32,17 +37,18 @@ export function Navbar() {
           <SearchField size="sm" />
         </div>
       }
+      language={<StudioLanguagePicker />}
       links={[
         {
           href: "/explore",
-          label: "Explore",
+          label: t("nav.explore"),
           active: pathname.startsWith("/explore"),
         },
         ...(session
           ? [
               {
                 href: "/following",
-                label: "Following",
+                label: t("nav.following"),
                 active: pathname.startsWith("/following"),
               },
             ]
@@ -59,7 +65,7 @@ export function Navbar() {
                 () => {},
                 () => {
                   toast({
-                    body: "Could not reach the Accounts Center",
+                    body: t("signIn.failed"),
                     type: "error",
                   });
                 },
@@ -71,7 +77,7 @@ export function Navbar() {
                 window.location.assign("/");
               },
               () => {
-                toast({ body: "Failed to sign out", type: "error" });
+                toast({ body: t("signOut.failed"), type: "error" });
               },
             )
           }

@@ -10,17 +10,17 @@ the apps.
 
 ## What is shared
 
-| Layer  | File                   | Owns                                                        |
-| ------ | ---------------------- | ----------------------------------------------------------- |
-| Colour | `src/theme/palette.ts` | Every colour, in light and dark. The one place to change it |
-| Tokens | `src/tokens.css`       | Colours, fonts, corners and measures, as `--studio-*`       |
-| Parts  | `src/parts.css`        | Keys, labels, lights, grids, readouts, header, footer       |
-| Theme  | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`             |
-| Styles | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app       |
-| React  | `src/components/`      | Header, footer, hero, kicker, page shell, logo              |
+| Layer  | File                   | Owns                                                         |
+| ------ | ---------------------- | ------------------------------------------------------------ |
+| Colour | `src/theme/palette.ts` | Every colour, in light and dark. The one place to change it  |
+| Tokens | `src/tokens.css`       | Colours, fonts, corners and measures, as `--studio-*`        |
+| Parts  | `src/parts.css`        | Keys, labels, lights, grids, readouts, header, footer        |
+| Theme  | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`              |
+| Styles | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app        |
+| React  | `src/components/`      | Header, footer, hero, kicker, page shell, logo               |
 | Words  | `src/i18n/`            | The languages, the switch, and the words of the shared parts |
-| Router | `src/router/`          | How an app moves between its pages without reloading        |
-| Build  | `src/vite.ts`          | How an app's StyleX is compiled, and where its rules land   |
+| Router | `src/router/`          | How an app moves between its pages without reloading         |
+| Build  | `src/vite.ts`          | How an app's StyleX is compiled, and where its rules land    |
 
 ## The look
 
@@ -171,11 +171,19 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
 ```
 
 ```tsx
-<html lang={useLanguage()}>…</html>
-<StudioI18n catalogs={catalogs}>…</StudioI18n>
+// Once, in the root of the app, whose page has `<html lang={useLanguage()}>`.
+export function Root() {
+  return (
+    <StudioI18n catalogs={catalogs}>
+      <Files count={3} />
+    </StudioI18n>
+  );
+}
 
-const t = useWords();
-<p>{t("files.count", { count })}</p>;
+export function Files({ count }: { count: number }) {
+  const t = useWords();
+  return <p>{t("files.count", { count })}</p>;
+}
 ```
 
 - The compiler refuses a language that misses a message. `catalogFaults`, in the

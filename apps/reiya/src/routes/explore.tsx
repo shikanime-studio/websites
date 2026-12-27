@@ -15,7 +15,10 @@ import {
 import { Gallery, GalleryItems } from "../components/Gallery";
 import { Hero } from "../components/Hero";
 import { SearchField } from "../components/SearchField";
+import { useArtistName } from "../hooks/useArtistName";
 import { useCardResult } from "../hooks/useCardResult";
+import { useCategoryName } from "../hooks/useCategoryName";
+import { useWords } from "../i18n/messages";
 import {
   artistsAtom,
   charactersAtom,
@@ -76,25 +79,27 @@ const MATCHES = (haystack: Array<string>, needle: string) =>
   haystack.some((value) => value.toLowerCase().includes(needle));
 
 function SearchResults({ query }: { query: string }) {
+  const t = useWords();
+  const artistName = useArtistName();
   const needle = query.toLowerCase();
   const merchs = getOrElse(
-    useCardResult(merchsAtom, "Failed to search"),
+    useCardResult(merchsAtom, t("search.failed")),
     () => [],
   );
   const artists = getOrElse(
-    useCardResult(artistsAtom, "Failed to search"),
+    useCardResult(artistsAtom, t("search.failed")),
     () => [],
   );
   const events = getOrElse(
-    useCardResult(eventsAtom, "Failed to search"),
+    useCardResult(eventsAtom, t("search.failed")),
     () => [],
   );
   const characters = getOrElse(
-    useCardResult(charactersAtom, "Failed to search"),
+    useCardResult(charactersAtom, t("search.failed")),
     () => [],
   );
   const showcases = getOrElse(
-    useCardResult(showcasesAtom, "Failed to search"),
+    useCardResult(showcasesAtom, t("search.failed")),
     () => [],
   );
 
@@ -106,7 +111,7 @@ function SearchResults({ query }: { query: string }) {
     ...characters,
     ...events,
   ]
-    .filter((card) => MATCHES([card.title, card.artist.name], needle))
+    .filter((card) => MATCHES([card.title, artistName(card.artist)], needle))
     .filter((card) => {
       const key = String(card.id);
       if (seen.has(key)) return false;
@@ -126,16 +131,12 @@ function SearchResults({ query }: { query: string }) {
             search={{}}
             to="/explore"
           >
-            Clear search
+            {t("search.clear")}
           </Link>
         }
-        kicker="Search"
-        lede={
-          results.length === 0
-            ? "Nothing matched."
-            : `${String(results.length)} ${results.length === 1 ? "match" : "matches"} across merch, artists, characters and conventions.`
-        }
-        title={`Results for “${query}”`}
+        kicker={t("search.kicker")}
+        lede={t("search.count", { count: results.length })}
+        title={t("search.title", { query })}
       />
 
       <Gallery>
@@ -146,6 +147,8 @@ function SearchResults({ query }: { query: string }) {
 }
 
 function ExplorePage() {
+  const t = useWords();
+  const categoryName = useCategoryName();
   const categories = Route.useLoaderData();
   const { q } = Route.useSearch();
 
@@ -169,42 +172,39 @@ function ExplorePage() {
                   <span className="text-base leading-none">{cat.icon}</span>
                 ) : undefined
               }
-              label={cat.name}
+              label={categoryName(cat.name)}
               variant="secondary"
             />
           </div>
         ))}
         <div>
-          <Button label="All categories →" variant="secondary" />
+          <Button label={t("explore.categories")} variant="secondary" />
         </div>
       </div>
 
       <ExploreFeatured>
         <ExploreSectionHead>
-          <ExploreSectionTitle>Discover Trending Merch</ExploreSectionTitle>
+          <ExploreSectionTitle>{t("explore.trending")}</ExploreSectionTitle>
           <ExploreSectionExpend href="/explore?type=merchs">
-            {" "}
-            View all{" "}
+            {t("viewAll")}
           </ExploreSectionExpend>
         </ExploreSectionHead>
       </ExploreFeatured>
 
       <ExploreArtists>
         <ExploreSectionHead>
-          <ExploreSectionTitle>Featured Artists & Circles</ExploreSectionTitle>
+          <ExploreSectionTitle>{t("explore.artists")}</ExploreSectionTitle>
           <ExploreSectionExpend href="/explore?type=artists">
-            {" "}
-            View all{" "}
+            {t("viewAll")}
           </ExploreSectionExpend>
         </ExploreSectionHead>
       </ExploreArtists>
 
       <ExploreCharacters>
         <ExploreSectionHead>
-          <ExploreSectionTitle>Popular Characters</ExploreSectionTitle>
+          <ExploreSectionTitle>{t("explore.characters")}</ExploreSectionTitle>
           <ExploreSectionExpend href="/explore?type=characters">
-            {" "}
-            View all{" "}
+            {t("viewAll")}
           </ExploreSectionExpend>
         </ExploreSectionHead>
       </ExploreCharacters>
