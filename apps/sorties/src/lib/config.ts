@@ -12,6 +12,8 @@ export const TRANSFERT_SITE = siteOf(
   import.meta.env.VITE_TRANSFERT_SITE,
 );
 
+export const REIYA_SITE = siteOf("reiya", import.meta.env.VITE_REIYA_SITE);
+
 export const GOOGLE_CLIENT_ID =
   import.meta.env.VITE_PUBLIC_GOOGLE_CLIENT_ID ??
   "822479462122-ljet576v96iqgknrm813cf2qpg65sbiv.apps.googleusercontent.com";

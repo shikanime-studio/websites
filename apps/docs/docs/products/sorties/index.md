@@ -37,6 +37,11 @@ Everything else can wait, or goes in first under **More details**:
 **Request a shoot** on a photographer's page opens this form with their name in
 it, so that you don't need their email. **Ask someone else** takes it out.
 
+A convention can start one too. The address `/?convention=` with its name in
+[Reiya](../reiya/) fills in an outing with its title, place and days, for you to
+change before you get the link. The sortie then shows the convention's days,
+booths and merch as Reiya has them, to everyone with the link.
+
 Your sorties are listed under the question. A search joins them from the seventh
 on.
 

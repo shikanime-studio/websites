@@ -12,6 +12,7 @@ import {
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { CallSheet } from "../../components/cast/CallSheet";
+import { ConventionPanel } from "../../components/convention/ConventionPanel";
 import { DeliveryPanel } from "../../components/delivery/DeliveryPanel";
 import { Panel } from "../../components/Panel";
 import { Planner } from "../../components/planner/Planner";
@@ -100,6 +101,9 @@ function SharedSortiePage() {
               </Panel>
             ) : null}
             {plan ? <Planner plan={plan} token={token} /> : null}
+            {sortie.convention ? (
+              <ConventionPanel slug={sortie.convention} />
+            ) : null}
             {isShoot ? <Gallery sortie={sortie} /> : null}
             {standing !== "visitor" ? (
               <DeliveryPanel sortieId={sortie.id} token={token} />

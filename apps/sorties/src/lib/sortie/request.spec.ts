@@ -30,6 +30,13 @@ const ready: fc.Arbitrary<SortieDraft> = fc.record({
       place: fc.record({ label: word, lat: degrees, lon: degrees }),
     }),
   ),
+  convention: fc.option(
+    fc.record({
+      slug: word,
+      name: word,
+      timezone: fc.option(fc.constantFrom("Asia/Tokyo", "Europe/London")),
+    }),
+  ),
   guests: fc.uniqueArray(email, { maxLength: 4 }).map((all) => all.join("\n")),
   photographer: fc.option(fc.record({ handle: word, name: fc.string() })),
   photographerEmail: fc.oneof(blank, email),
@@ -64,7 +71,8 @@ describe("readDraft", () => {
           title: draft.title,
           description: draft.description,
           locationName: place?.label ?? "",
-          timezone: "Europe/Paris",
+          timezone: draft.convention?.timezone ?? "Europe/Paris",
+          convention: draft.convention?.slug,
         });
         expect(asked.locationLat).toBe(place?.lat ?? undefined);
         expect(asked.invitees.map((guest) => guest.email)).toEqual(

@@ -108,6 +108,8 @@ export const sorties = sqliteTable(
     /** The Google Calendar event, once written. */
     eventId: text("event_id"),
     eventLink: text("event_link"),
+    /** The convention it goes to, by its name in the addresses of Reiya. */
+    convention: text("convention_slug"),
     deliveryReadyAt: integer("delivery_ready_at", { mode: "timestamp" }),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),

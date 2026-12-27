@@ -1,7 +1,8 @@
 import { answerRpc } from "@shikanime-studio/app/rpc-server";
 import { Layer } from "effect";
 import { createAuth, identity } from "../lib/auth";
-import { GOOGLE_API, TRANSFERT_SITE } from "../lib/config";
+import { GOOGLE_API, REIYA_SITE, TRANSFERT_SITE } from "../lib/config";
+import { reiyaConventions } from "../lib/convention/convention";
 import { Database } from "../lib/database";
 import { createD1Database } from "../lib/db";
 import { transfertAt } from "../lib/delivery/transfert";
@@ -23,6 +24,7 @@ export const services = Layer.mergeAll(
   googleCalendar({ api: GOOGLE_API, tokenOf }),
   transfertAt({ site: TRANSFERT_SITE, tokenOf }),
   Layer.sync(Database, () => createD1Database()),
+  reiyaConventions(REIYA_SITE),
   identity.layer,
 );
 

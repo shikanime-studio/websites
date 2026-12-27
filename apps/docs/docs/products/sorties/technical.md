@@ -48,6 +48,7 @@ Outside the tests, `pnpm dev` reads the real flags and needs a Cloudflare login.
 | `VITE_SITE`              | build, optional      | the address of the site                     |
 | `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center          |
 | `VITE_TRANSFERT_SITE`    | build, optional      | the address of Transfert                    |
+| `VITE_REIYA_SITE`        | build, optional      | the address of Reiya                        |
 | `VITE_GOOGLE_API`        | development only     | a stand-in for Google                       |
 
 One flag: `place-pin`, a pin on the map that can be moved.
@@ -88,6 +89,7 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 | `src/lib/planner/plan.ts` | the planner's requests                                     |
 | `src/lib/delivery/`   | the files of a sortie, and sending them with Transfert     |
 | `src/rpc/handlers.ts` | the other requests                                         |
+| `src/lib/convention/convention.ts` | what Reiya says of a convention, checked, and the sortie it starts |
 | `src/lib/database.ts` | who takes part in a sortie, and as what                    |
 | `src/lib/draft.ts`    | what was typed and not sent, for one tab                   |
 | `src/hooks/useNewSortie.ts` | making a sortie, for the start page and `/new`       |

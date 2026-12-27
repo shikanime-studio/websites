@@ -12,6 +12,7 @@ import {
   normalizeCast,
   normalizeCharacters,
 } from "../lib/cast";
+import { Conventions } from "../lib/convention/convention";
 import { membersOf, standingOf } from "../lib/database";
 import { createD1Database } from "../lib/db";
 import {
@@ -450,6 +451,7 @@ async function implGetSharedSortie(tokenRaw: string) {
     locationLat: sortie.locationLat,
     locationLng: sortie.locationLng,
     shareToken: sortie.shareToken,
+    convention: sortie.convention,
     windowStart: sortie.windowStart,
     durationMinutes: sortie.durationMinutes,
     attendees: members
@@ -912,6 +914,10 @@ export const handlersLayer = group.toLayer({
   getSortie: ({ id }) => asUser((user) => implGetSortie(user, id)),
   createSortie: (payload) => asUser((user) => implCreateSortie(user, payload)),
   getSharedSortie: ({ token }) => call(() => implGetSharedSortie(token)),
+  getConvention: ({ slug }) =>
+    Effect.flatMap(Conventions, ({ find }) => find(slug)).pipe(
+      Effect.mapError(() => new ApiError({ message: "Reiya did not answer" })),
+    ),
   getPublicProfile: ({ slug }) => call(() => implGetPublicProfile(slug)),
   saveMyProfile: (payload) =>
     asUser((user) => implSaveMyProfile(user, payload)),

@@ -2,6 +2,7 @@ import { NewTransfer } from "@shikanime-studio/app/access/transfer";
 import { SignedIn, Visited } from "@shikanime-studio/app/auth/session";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
+import { Convention, ConventionSlug } from "../lib/convention/convention";
 import { MAX_WINDOW_DAYS } from "../lib/planner/planner";
 import { isDate } from "../lib/planner/zone";
 
@@ -74,6 +75,7 @@ export const Sortie = Schema.Struct({
   locationQuery: Schema.String,
   locationLat: Schema.NullOr(Schema.Number),
   locationLng: Schema.NullOr(Schema.Number),
+  convention: Schema.NullOr(Schema.String),
   deliveryReadyAt: Schema.NullOr(Schema.Date),
   createdAt: Schema.Date,
   updatedAt: Schema.Date,
@@ -154,6 +156,7 @@ export const SharedSortie = Schema.Struct({
   locationLat: Schema.NullOr(Schema.Number),
   locationLng: Schema.NullOr(Schema.Number),
   shareToken: Schema.String,
+  convention: Schema.NullOr(Schema.String),
   windowStart: Schema.NullOr(Schema.String),
   durationMinutes: Schema.Number,
   attendees: Schema.Array(Schema.String),
@@ -337,6 +340,7 @@ export const CreateSortieInput = Schema.Struct({
   locationLng: Schema.optional(Schema.Number),
   timezone: Schema.String,
   invitees: Schema.Array(Invitee),
+  convention: Schema.optional(ConventionSlug),
 });
 export type CreateSortieInputType = (typeof CreateSortieInput)["Type"];
 
@@ -508,6 +512,12 @@ export const group = mine.add(
   Rpc.make("getSharedSortie", {
     payload: Schema.Struct({ token: Schema.String }),
     success: Schema.NullOr(SharedSortie),
+    error: ApiError,
+  }),
+  /** What Reiya knows of a convention. Null when it knows none by this name. */
+  Rpc.make("getConvention", {
+    payload: Schema.Struct({ slug: ConventionSlug }),
+    success: Schema.NullOr(Convention),
     error: ApiError,
   }),
   Rpc.make("getPublicProfile", {
