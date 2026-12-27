@@ -13,11 +13,11 @@ export function ReopenFolder({
   return (
     <EmptyState
       title={`Pick up where you left off in “${name}”`}
-      description="Your browser asks before Fade reads the folder again."
+      description="Your browser asks before Fade reads the photos again."
       icon={<FolderOpen className="h-16 w-16 opacity-30" />}
       actions={
         <Button
-          label="Reopen folder"
+          label="Reopen"
           onClick={() => {
             void reopen();
           }}

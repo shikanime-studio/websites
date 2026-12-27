@@ -9,6 +9,7 @@ import { defaultPasteOptions, pasteInto, rangeOf } from "./copied";
 import { editsRuntime } from "./edit-session";
 import { systemStamp } from "./edits";
 import { activeEditsAtom } from "./edits-atoms";
+import { editsKeyOf } from "./fs";
 import {
   galleryActionAtom,
   galleryFilesAtom,
@@ -93,13 +94,13 @@ export const pasteTargetsAtom = make((get): readonly FileItem[] => {
 
 /** Paste on a photo, which may be the one on screen or become it meanwhile. */
 export const pasteOn = (
-  file: File,
+  key: string,
   copied: Graph,
   options: PasteOptions,
   registry: AtomRegistry,
 ) =>
   changeEdits(
-    file,
+    key,
     (edits) => Result.succeed(pasteInto(edits, copied, options, systemStamp)),
     registry,
   );
@@ -113,9 +114,9 @@ export const pasteAtom = editsRuntime.fn((_: void, get) =>
     const copied = get(copiedEditsAtom);
     const options = get(pasteOptionsAtom);
     const targets = copied ? get(pasteTargetsAtom) : [];
-    const results = yield* Effect.forEach(targets, ({ read }) =>
-      read.pipe(
-        Effect.flatMap((file) => pasteOn(file, copied!, options, get.registry)),
+    const results = yield* Effect.forEach(targets, (item) =>
+      editsKeyOf(item).pipe(
+        Effect.flatMap((key) => pasteOn(key, copied!, options, get.registry)),
         Effect.as(true),
         Effect.catch((error) =>
           Effect.as(

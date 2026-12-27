@@ -1,11 +1,6 @@
 import type { Locator } from "@playwright/test";
-import { readdir, readFile, stat } from "node:fs/promises";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+import { answerFolder, createProject, fixture, photo, select } from "./folder";
 
 async function setRangeValue(locator: Locator, value: number) {
   // Astryx Slider renders a div[role="slider"] driven by keyboard events
@@ -26,141 +21,24 @@ async function setRangeValue(locator: Locator, value: number) {
   }
 }
 
+const [first, second] = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
+
 test("imports an image and adjusts lighting controls", async ({
   page,
 }, testInfo) => {
   testInfo.setTimeout(90000);
 
-  const fixtureDir = path.resolve(__dirname, "fixtures");
-  const fixtureNames = (await readdir(fixtureDir)).filter((name) =>
-    name.toLowerCase().endsWith(".jpg"),
-  );
-  const fixtures = await Promise.all(
-    fixtureNames.map(async (name) => {
-      const size = (await stat(path.join(fixtureDir, name))).size;
-      return { name, size };
-    }),
-  );
-  fixtures.sort((a, b) => a.size - b.size);
-
-  const [fixtureA, fixtureB] = fixtures.slice(0, 2);
-  if (!fixtureA || !fixtureB) {
-    throw new Error("e2e/fixtures must contain at least two .JPG files");
-  }
-
-  await page.route("**/__e2e/fixtures/*", async (route) => {
-    const url = new URL(route.request().url());
-    const fixtureName = decodeURIComponent(url.pathname.split("/").pop() ?? "");
-    const filePath = path.join(fixtureDir, fixtureName);
-
-    try {
-      const body = await readFile(filePath);
-      await route.fulfill({
-        status: 200,
-        body,
-        contentType: "image/jpeg",
-      });
-    } catch {
-      await route.fulfill({
-        status: 404,
-        body: "Not found",
-        contentType: "text/plain",
-      });
-    }
-  });
-
-  await page.addInitScript(
-    ({ files }) => {
-      function createMockDirectoryHandle(
-        nextFiles: Array<{ name: string; type: string }>,
-      ) {
-        const fileHandles = nextFiles.map((file) => {
-          return {
-            kind: "file",
-            name: file.name,
-            getFile: async () => {
-              const response = await fetch(
-                `/__e2e/fixtures/${encodeURIComponent(file.name)}`,
-              );
-              const blob = await response.blob();
-              return new File([blob], file.name, { type: file.type });
-            },
-          };
-        });
-
-        return {
-          kind: "directory",
-          name: "e2e-fixtures",
-          getFileHandle: async (name: string) => {
-            const found = fileHandles.find((file) => file.name === name);
-            if (found) return found;
-            throw new DOMException("Not there", "NotFoundError");
-          },
-          async *values() {
-            for (const fileHandle of fileHandles) {
-              yield fileHandle;
-            }
-          },
-        };
-      }
-
-      const anyWindow = window as unknown as {
-        showDirectoryPicker?: (options?: unknown) => Promise<unknown>;
-        __e2e?: { directoryPickerCalls: number };
-      };
-      anyWindow.__e2e = { directoryPickerCalls: 0 };
-      anyWindow.showDirectoryPicker = async () => {
-        if (anyWindow.__e2e) {
-          anyWindow.__e2e.directoryPickerCalls += 1;
-        }
-        return createMockDirectoryHandle(files);
-      };
-    },
-    {
-      files: [
-        {
-          name: fixtureA.name,
-          type: "image/jpeg",
-        },
-        {
-          name: fixtureB.name,
-          type: "image/jpeg",
-        },
-      ],
-    },
-  );
-
   await page.goto("/");
-
   // The first page load of a new dev server compiles the app.
-  await expect(page.getByText("No files loaded")).toBeVisible({
+  await expect(page.getByText("No projects yet")).toBeVisible({
     timeout: 45000,
   });
-
-  await page.getByRole("button", { name: "Open Folder" }).click();
-
-  await page.waitForFunction(() => {
-    const anyWindow = window as unknown as {
-      __e2e?: { directoryPickerCalls: number };
-    };
-    return (anyWindow.__e2e?.directoryPickerCalls ?? 0) > 0;
-  });
-
-  await expect(page.getByText("No files loaded")).toBeHidden({
-    timeout: 45000,
-  });
-
-  const anySelectButton = page.locator('button[aria-label^="Select "]').first();
-  await expect(anySelectButton).toBeVisible({ timeout: 45000 });
-
-  const preferredSelectButton = page.locator(
-    `button[aria-label="Select ${fixtureA.name}"]`,
-  );
-  if (await preferredSelectButton.isVisible()) {
-    await preferredSelectButton.click();
-  } else {
-    await anySelectButton.click();
-  }
+  await answerFolder(page, "figures", [first, second].map(fixture));
+  await page.getByRole("button", { name: "New project" }).click();
+  await page.getByRole("button", { name: "Choose a folder" }).click();
+  await createProject(page);
+  await select(page, second);
+  await expect(photo(page, second)).toBeVisible({ timeout: 20000 });
 
   await expect(page.getByRole("button", { name: /^LIGHT$/i })).toBeVisible();
 

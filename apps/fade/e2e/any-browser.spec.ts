@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test as base, expect } from "@playwright/test";
-import { slider } from "./folder";
+import { createProject, slider } from "./folder";
 
 /**
  * What Fade does in every browser, also one that opens no folder and has no
@@ -71,13 +71,11 @@ const isDrawn = (page: Page, name: string) =>
 
 test.beforeEach(async ({ page }) => {
   test.setTimeout(120_000);
-  // A new dev server may reload the page in the middle of the first load. What
-  // was chosen before that is still there.
+  // A new dev server may reload the page in the middle of the first load.
   await expect(async () => {
-    await page.goto("/");
-    if (!(await picture(page, first).isVisible())) {
-      await choose(page, "Choose photos", [first, second]);
-    }
+    await page.goto("/projects?new=true");
+    await choose(page, "Choose photos", [first, second]);
+    await createProject(page, "Figures");
     await expect(picture(page, first)).toBeVisible({ timeout: 20_000 });
   }).toPass({ timeout: 80_000 });
 });

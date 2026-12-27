@@ -19,20 +19,20 @@ export const themeAtom = make<Theme | undefined>(undefined);
 /** The folder of the last visit, looked up once for each page. */
 export const rememberedFolderAtom = keepAlive(make(loadFolder));
 
-/** The folder that was chosen on this page. */
-const chosenFolderAtom = keepAlive(make<Place | null>(null));
+/** What was opened on this page: nothing yet, or `null` once it was closed. */
+const chosenFolderAtom = keepAlive(make<Place | null | undefined>(undefined));
 
-/** Where the open photos are: the folder chosen here, or the last one if it can be read. */
+/** Where the open photos are: what was opened here, or the last one if it can be read. */
 export const openPlaceAtom = writable(
   (get): Place | null => {
     const chosen = get(chosenFolderAtom);
-    if (chosen) return chosen;
+    if (chosen !== undefined) return chosen;
     const remembered = get(rememberedFolderAtom);
     return isSuccess(remembered) && remembered.value?.isAllowed
       ? remembered.value.place
       : null;
   },
-  (ctx, place: Place) => {
+  (ctx, place: Place | null) => {
     ctx.set(chosenFolderAtom, place);
     Effect.runFork(saveFolder(place));
   },
@@ -41,7 +41,9 @@ export const openPlaceAtom = writable(
 /** The last folder, when the browser wants to ask before it is read again. */
 export const waitingFolderAtom = make((get) => {
   const remembered = get(rememberedFolderAtom);
-  return get(openPlaceAtom) === null && isSuccess(remembered)
+  return get(chosenFolderAtom) === undefined &&
+    get(openPlaceAtom) === null &&
+    isSuccess(remembered)
     ? (remembered.value?.place ?? null)
     : null;
 });
