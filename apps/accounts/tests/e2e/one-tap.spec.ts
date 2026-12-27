@@ -143,3 +143,29 @@ test("only the studio can put the prompt in a page", async ({ page }) => {
     /^frame-ancestors http:\/\/localhost/,
   );
 });
+
+test("signing out ends the session, also once an app has used it", async ({
+  page,
+  playwright,
+}) => {
+  await signIn(page);
+  const site = new URL(page.url()).origin;
+  await page.goto(app);
+  await enter(page).click();
+  await expect(userMenu(page)).toBeVisible({ timeout: 20_000 });
+
+  // A copy of what this browser is let in with, as on a shared computer.
+  const copy = await playwright.request.newContext({
+    baseURL: site,
+    storageState: await page.context().storageState(),
+  });
+  const session = async () =>
+    (await (await copy.get("/api/auth/get-session")).json()) as unknown;
+  expect(await session()).not.toBeNull();
+
+  await page.goto("/settings", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(page).toHaveURL("/");
+  expect(await session()).toBeNull();
+  await copy.dispose();
+});
