@@ -106,7 +106,7 @@ test("a filter in the address is only one that exists", async ({ browser }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
-test("the header holds the logo, the language, the user and the apps, in this order", async ({
+test("the header holds the logo, the name, the language and the user, in this order", async ({
   browser,
 }) => {
   const { page } = await person(browser, "Yui");
@@ -117,9 +117,9 @@ test("the header holds the logo, the language, the user and the apps, in this or
     await whenAlive(page);
     const inOrder = [
       header.getByRole("link", { name: "Sorties", exact: true }).first(),
+      header.getByRole("button", { name: "Sorties: change app" }),
       header.getByRole("button", { name: "Select language" }),
       header.getByRole("button", { name: "Yui" }),
-      header.getByRole("button", { name: "Apps" }),
     ];
     let end = 0;
     for (const part of inOrder) {

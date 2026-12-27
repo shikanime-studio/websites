@@ -56,9 +56,10 @@ for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 664 });
     await page.goto("/");
 
-    await expect(page.getByRole("button", { name: "Apps" })).toBeInViewport({
-      ratio: 1,
-    });
+    await page.getByRole("button", { name: "change app" }).click();
+    await expect(
+      page.getByRole("navigation", { name: "Studio apps" }),
+    ).toBeInViewport({ ratio: 1 });
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);
@@ -193,17 +194,25 @@ test("a page that does not exist leads home", async ({ page }) => {
   await expect(page).toHaveTitle("Shikanime Studio");
 });
 
-test("the studio leads to its apps from the header", async ({ page }) => {
+test("the studio's name in the header leads to its apps, from the keyboard too", async ({ page }) => {
   await page.goto("/");
   const apps = page.getByRole("navigation", { name: "Studio apps" });
   await expect(apps).toBeHidden();
 
-  await page.getByRole("button", { name: "Apps" }).click();
+  const name = page.getByRole("button", { name: "change app" });
+  await name.focus();
+  await page.keyboard.press("Enter");
   await expect(apps.getByRole("link", { name: /^Reiya/ })).toHaveAttribute(
     "href",
     "https://reiya.shikanime.studio",
   );
 
+  await page.keyboard.press("Tab");
+  await expect(
+    apps.getByRole("link", { name: /^Shikanime Studio/ }),
+  ).toBeFocused();
+
   await page.keyboard.press("Escape");
   await expect(apps).toBeHidden();
+  await expect(name).toBeFocused();
 });

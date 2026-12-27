@@ -24,13 +24,14 @@ const { title, description } = Astro.props
   <body>
     <header class="studio-header">
       <div class="studio-shell studio-header__bar">
-        <a class="studio-brand" href="https://shikanime.studio">
-          <StudioMark />
-          <span><span class="studio-brand__studio">Shikanime // </span>Links</span>
-          <span class="studio-led studio-led--pulse"></span>
-        </a>
-        <div class="studio-header__actions"></div>
-        <StudioApps />
+        <div class="studio-brand">
+          <a class="studio-brand__home" href="https://shikanime.studio" aria-label="Shikanime Studio">
+            <StudioMark />
+          </a>
+          <StudioApps current="Links">
+            <span class="studio-brand__studio">Shikanime // </span>Links
+          </StudioApps>
+        </div>
       </div>
     </header>
     <main class="studio-blueprint layout__main">
