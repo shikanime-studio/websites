@@ -24,12 +24,12 @@ import {
   findOpenings,
   firstWindow,
 } from "../../lib/planner/planner";
-import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../../lib/scopes";
 import { dateRange, instantAt } from "../../lib/planner/zone";
+import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../../lib/scopes";
 import { Client } from "../../rpc/client";
 import { NotOffered } from "../../rpc/contract";
-import { AvailabilityGrid } from "./AvailabilityGrid";
 import { Panel } from "../Panel";
+import { AvailabilityGrid } from "./AvailabilityGrid";
 import { WindowFields } from "./WindowFields";
 
 /** What is listed before asking for other days makes more sense. */

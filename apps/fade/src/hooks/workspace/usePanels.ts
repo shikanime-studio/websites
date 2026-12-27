@@ -1,7 +1,7 @@
 import type { Arrangement, Dock, Panel } from "../../lib/workspace/panels";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { arrange, movePanel } from "../../lib/workspace/panels";
 import { settingActionAtom, settingsAtom } from "../../lib/settings";
+import { arrange, movePanel } from "../../lib/workspace/panels";
 import { useIsSmall, useIsWide } from "../useIsPhone";
 
 /** Which panels are around the photo and where, and ways to change that. */

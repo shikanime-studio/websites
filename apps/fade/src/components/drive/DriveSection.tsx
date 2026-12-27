@@ -22,8 +22,8 @@ import { Drives } from "../../lib/drive/drives";
 import { isInDrive, isProject } from "../../lib/projects/place";
 import { openPlaceAtom } from "../../lib/ui-atoms";
 import { CollapsibleSection } from "../CollapsibleSection";
-import { ConnectGoogle } from "./ConnectGoogle";
 import { toolIcon } from "../icons";
+import { ConnectGoogle } from "./ConnectGoogle";
 
 /** Many notices say the same thing: something is wrong with the drive. */
 const MaxNotices = 3;

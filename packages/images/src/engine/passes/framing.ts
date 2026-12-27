@@ -1,11 +1,11 @@
 import type { LensProfile } from "../../codec/raf/raf-lens";
 import type { Graph } from "../graph/graph";
-import type { LensCorrection } from "./lens";
 import type { FramePlugin, Point, RenderPlugin } from "../plugin";
+import type { LensCorrection } from "./lens";
 import { d, std } from "typegpu";
 import { overlaysOf } from "../graph/graph";
-import { bend, bendIn, lensOf, LensSchema, toShaderLens, unbend } from "./lens";
 import { isActive, paramValues, PointSchema } from "../plugin";
+import { bend, bendIn, lensOf, LensSchema, toShaderLens, unbend } from "./lens";
 
 export interface Size {
   readonly width: number;

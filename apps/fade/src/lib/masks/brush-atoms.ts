@@ -1,13 +1,7 @@
-import type { Brush, BrushMask } from "./brush";
 import type { Point } from "../photos/zoom";
+import type { Brush, BrushMask } from "./brush";
 import { framingOf } from "@shikanime-studio/images";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
-import {
-  continueStroke,
-  defaultBrush,
-  photoPlaceOf,
-  startStroke,
-} from "./brush";
 import {
   editActionAtom,
   isCroppingAtom,
@@ -17,9 +11,15 @@ import {
 } from "../edits/edits-atoms";
 import { selectedDrawingAtom } from "../photos/gallery-atoms";
 import { plugins } from "../plugins/plugins";
-import { isPickingAtom } from "./range-atoms";
 import { workspaceAtom } from "../workspace/workspace-atoms";
 import { hasSteps } from "../workspace/workspaces";
+import {
+  continueStroke,
+  defaultBrush,
+  photoPlaceOf,
+  startStroke,
+} from "./brush";
+import { isPickingAtom } from "./range-atoms";
 
 /** The brush in hand, for every mask that is painted. */
 export const brushAtom = keepAlive(make<Brush>(defaultBrush));

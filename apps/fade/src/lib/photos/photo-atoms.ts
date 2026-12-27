@@ -1,17 +1,17 @@
 import type { Histogram, Scopes } from "@shikanime-studio/images";
 import type { OpenPhoto } from "@shikanime-studio/images/worker";
-import type { FileItem } from "./fs";
 import type { Place } from "../projects/place";
+import type { FileItem } from "./fs";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { Effect, Result, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { family, make } from "effect/reactivity/Atom";
 import { shownEditsAtom } from "../edits/edits-atoms";
 import { photoKey } from "../edits/edits-store";
-import { scanPlace } from "./fs";
-import { engineRuntime } from "./photo-engine";
 import { shownScopesAtom } from "../scopes/scope-atoms";
 import { kindsFor } from "../scopes/scopes";
+import { scanPlace } from "./fs";
+import { engineRuntime } from "./photo-engine";
 
 /**
  * Derived resources, one atom per key.

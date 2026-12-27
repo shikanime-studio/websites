@@ -1,33 +1,33 @@
 import type { Scope } from "effect";
 import type { TgpuRoot, TgpuTextureView } from "typegpu";
 import type { LensProfile } from "../codec/raf/raf-lens";
-import type { Framing, Size } from "./passes/framing";
 import type { Graph } from "./graph/graph";
-import type { Histogram } from "./scopes/histogram";
-import type { Area, View } from "./part";
-import type { PhotoSource } from "./photo-source";
 import type { Step } from "./graph/plan";
+import type { Area, View } from "./part";
+import type { Framing, Size } from "./passes/framing";
+import type { PhotoSource } from "./photo-source";
 import type { PassPlugin, RenderPlugin, WorkingTexture } from "./plugin";
+import type { Histogram } from "./scopes/histogram";
 import type { ScopeKind, Scopes } from "./scopes/scopes";
 import { Effect } from "effect";
 import tgpu, { common, d, std } from "typegpu";
 import { DrawFailed, messageOf, NoGpu, OutOfGpuMemory } from "../errors";
+import { inputOf, overlaysOf } from "./graph/graph";
+import { fitSize, planSteps } from "./graph/plan";
+import { clampArea, growArea, partOf, reachOf, scaleSize } from "./part";
 import { blendAt, createBlendStage } from "./passes/blend";
 import { createDemosaicStage } from "./passes/demosaic";
 import { createDevelopStage } from "./passes/develop";
 import { framingOf } from "./passes/framing";
-import { inputOf, overlaysOf } from "./graph/graph";
-import { createHistogramStage } from "./scopes/histogram";
 import {
   bendIn,
   createLensReader,
   LensSchema,
   toShaderLens,
 } from "./passes/lens";
-import { clampArea, growArea, partOf, reachOf, scaleSize } from "./part";
-import { fitSize, planSteps } from "./graph/plan";
-import { checkPlugins, paramValues, WorkingFormat } from "./plugin";
 import { createRetouchStage, storedPlaceOf } from "./passes/retouch";
+import { checkPlugins, paramValues, WorkingFormat } from "./plugin";
+import { createHistogramStage } from "./scopes/histogram";
 import { createScopesStage } from "./scopes/scopes";
 
 /**

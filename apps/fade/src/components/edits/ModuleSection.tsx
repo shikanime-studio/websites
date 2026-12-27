@@ -17,8 +17,8 @@ import { settingActionAtom, settingsAtom } from "../../lib/settings";
 import { soughtAtom } from "../../lib/workspace/sought-atoms";
 import { Section } from "../CollapsibleSection";
 import { toolIcon } from "../icons";
-import { ModuleControl } from "./ModuleControl";
 import { Slider } from "../Slider";
+import { ModuleControl } from "./ModuleControl";
 
 type ModuleParams = ModuleSettings[string];
 

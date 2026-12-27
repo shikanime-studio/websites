@@ -5,8 +5,8 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Activity, Suspense, useEffect, useRef } from "react";
-import { useElementSize } from "../../hooks/useElementSize";
 import { useGallery } from "../../hooks/photos/useGallery";
+import { useElementSize } from "../../hooks/useElementSize";
 import { useWords } from "../../i18n/messages";
 import {
   chosenFilesAtom,

@@ -11,8 +11,8 @@ import {
   Split,
 } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
-import { useIsSmall } from "../../hooks/useIsPhone";
 import { useStepActions } from "../../hooks/edits/useStepActions";
+import { useIsSmall } from "../../hooks/useIsPhone";
 import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
 import {

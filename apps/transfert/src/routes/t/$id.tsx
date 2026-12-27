@@ -11,8 +11,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Panel } from "../../components/Panel";
 import { useWords } from "../../i18n/messages";
-import { client } from "../../rpc/client";
 import { TRANSFER_TTL_DAYS } from "../../lib/transfert";
+import { client } from "../../rpc/client";
 
 export const Route = createFileRoute("/t/$id")({
   validateSearch: (search: { open?: unknown }): { open?: string } =>

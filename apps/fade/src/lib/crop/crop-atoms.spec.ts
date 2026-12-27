@@ -2,10 +2,10 @@ import type { Turn } from "./crop-atoms";
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { Aspects } from "./crop";
-import { aspectAtom, cropAtom, turnAtom } from "./crop-atoms";
 import { createEdits, systemStamp } from "../edits/edits";
 import { activeEditsAtom, editActionAtom } from "../edits/edits-atoms";
+import { Aspects } from "./crop";
+import { aspectAtom, cropAtom, turnAtom } from "./crop-atoms";
 
 const turn = fc.constantFrom<Turn[]>(
   ...["left", "right", "horizontally", "vertically"] as const,

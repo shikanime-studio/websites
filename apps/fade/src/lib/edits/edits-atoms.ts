@@ -10,6 +10,7 @@ import {
   writable,
 } from "effect/reactivity/Atom";
 import { withoutCut } from "../crop/crop";
+import { findPlugin } from "../plugins/plugins";
 import { run } from "./edit-commands";
 import {
   drawnGraph,
@@ -24,7 +25,6 @@ import {
   globalLayerOf,
   systemStamp,
 } from "./edits";
-import { findPlugin } from "../plugins/plugins";
 
 export interface ActiveEdits {
   readonly key: string;

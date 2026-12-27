@@ -6,8 +6,8 @@ import {
   HttpServerResponse,
 } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
-import { TransfertHandlers } from "./handlers";
 import { TransfertApi } from "./contract";
+import { TransfertHandlers } from "./handlers";
 
 const ApiLayer = HttpApiBuilder.layer(TransfertApi).pipe(
   Layer.provide(TransfertHandlers),

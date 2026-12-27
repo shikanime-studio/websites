@@ -18,10 +18,10 @@ import { activeEditsAtom } from "../../lib/edits/edits-atoms";
 import { isSearchingAtom } from "../../lib/workspace/sought-atoms";
 import { AccountMenu } from "../AccountMenu";
 import { AssistantButton } from "../assistant/AssistantButton";
+import { VersionsSheet } from "../edits/VersionsSheet";
 import { WorkspaceIcons } from "../icons";
 import { OpenProject } from "../projects/OpenProject";
 import { usePlaceLinks } from "./place-links";
-import { VersionsSheet } from "../edits/VersionsSheet";
 
 /** The header that every app shares, with the editor's own keys in it. */
 export function ToolBar() {

@@ -9,8 +9,8 @@ import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { Calendar, CalendarUnavailable } from "../lib/planner/calendar";
-import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../lib/scopes";
 import { instantAt } from "../lib/planner/zone";
+import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../lib/scopes";
 import * as schema from "../schema";
 import { Database } from "./database";
 import {

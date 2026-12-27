@@ -2,8 +2,8 @@
 import type { FileEntry, ReadError, WriteError } from "@shikanime-studio/vfs";
 import type { FnContext } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
-import type { SyncedPlace } from "./folder-store";
 import type { FileItem } from "../photos/fs";
+import type { SyncedPlace } from "./folder-store";
 import type { Place, SourceKept } from "./place";
 import type { SourceState } from "./project-place";
 import type { NewPhoto, Project, ProjectPhoto, Source } from "./projects";
@@ -15,16 +15,17 @@ import { commit, systemStamp } from "../edits/edits";
 import { activeEditsAtom } from "../edits/edits-atoms";
 import { EditsStore, photoKey } from "../edits/edits-store";
 import { exportOptionsAtom } from "../export/export-atoms";
+import { EditsEnding } from "../photos/fs";
+import { galleryViewAtom } from "../photos/gallery-atoms";
+import { listingAtom } from "../photos/photo-atoms";
+import { engineRuntime } from "../photos/photo-engine";
+import { editsSavedAtom, openPlaceAtom, selectedNameAtom } from "../ui-atoms";
 import {
   askForFolder,
   isSamePlace,
   loadSynced,
   saveSynced,
 } from "./folder-store";
-import { EditsEnding } from "../photos/fs";
-import { galleryViewAtom } from "../photos/gallery-atoms";
-import { listingAtom } from "../photos/photo-atoms";
-import { engineRuntime } from "../photos/photo-engine";
 import {
   addFiles,
   isInDrive,
@@ -53,7 +54,6 @@ import {
   saveCover,
   saveProject,
 } from "./projects-store";
-import { editsSavedAtom, openPlaceAtom, selectedNameAtom } from "../ui-atoms";
 
 /** Projects: making them, opening them, and what goes in and out. */
 

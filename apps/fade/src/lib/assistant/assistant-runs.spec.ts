@@ -2,7 +2,6 @@ import type { Author, PhotoEdits, Stamp } from "../edits/edits";
 import { Equal } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { latestRun } from "./assistant-runs";
 import {
   createEdits,
   globalLayer,
@@ -10,6 +9,7 @@ import {
   replaceDraft,
   showVersion,
 } from "../edits/edits";
+import { latestRun } from "./assistant-runs";
 
 const claude: Author = { kind: "assistant", name: "Claude" };
 

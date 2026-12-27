@@ -4,12 +4,12 @@ import type { FileItem } from "../photos/fs";
 import { Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 import { getResult } from "effect/reactivity/AtomRegistry";
-import { editsOf } from "./assistant-photos";
 import { drawnGraph } from "../edits/edit-graph";
 import { editsRuntime } from "../edits/edit-session";
 import { globalLayer } from "../edits/edits";
 import { chooseDestination, chooseFolder, exportPhoto } from "../export/export";
 import { openPhotoAtom } from "../photos/photo-atoms";
+import { editsOf } from "./assistant-photos";
 
 /** What an assistant asks to save, which only the user can do. */
 

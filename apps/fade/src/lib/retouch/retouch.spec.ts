@@ -1,5 +1,5 @@
-import type { ColorReader, SpotShape } from "./retouch";
 import type { Point } from "../photos/zoom";
+import type { ColorReader, SpotShape } from "./retouch";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {

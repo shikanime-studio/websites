@@ -2,9 +2,9 @@ import type { BlendMode } from "../graph/graph";
 import * as fc from "fast-check";
 import tgpu, { d } from "typegpu";
 import { describe, expect, it } from "vitest";
-import { blendAt, blendFragment, blendIn } from "./blend";
 import { BlendModes } from "../graph/graph";
 import { anyColor } from "../plugin-fixture";
+import { blendAt, blendFragment, blendIn } from "./blend";
 
 type Color = readonly [number, number, number];
 

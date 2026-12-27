@@ -1,9 +1,9 @@
 import type { ExportOptions } from "@shikanime-studio/images";
 import type { FnContext } from "effect/reactivity/Atom";
-import type { Problem, Progress, Settled } from "./drive-sync";
-import type { DriveKind } from "./drives";
 import type { SyncedPlace } from "../projects/folder-store";
 import type { Place } from "../projects/place";
+import type { Problem, Progress, Settled } from "./drive-sync";
+import type { DriveKind } from "./drives";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
 import { driveUsage } from "@shikanime-studio/vfs/drive";
 import { Effect, Schema, Stream } from "effect";
@@ -18,19 +18,19 @@ import {
 } from "effect/reactivity/Atom";
 import { toStream } from "effect/reactivity/AtomRegistry";
 import { TRANSFERT_SITE } from "../config";
-import { saveExport } from "./drive-export";
-import { driveFolderFor, sendPhotos, syncEdits } from "./drive-sync";
-import { DriveKindSchema, driveOf, isOffered } from "./drives";
 import { overlaysAtom } from "../edits/edits-atoms";
 import { EditsStore } from "../edits/edits-store";
 import { exportName } from "../export/export";
-import { isSamePlace, loadSynced, saveSynced } from "../projects/folder-store";
 import { EditsEnding } from "../photos/fs";
 import { selectedDrawingAtom, selectedItemAtom } from "../photos/gallery-atoms";
-import { connectGoogle, forgetGoogle, loadGoogle } from "./google-access";
 import { galleryAtom } from "../photos/photo-atoms";
+import { isSamePlace, loadSynced, saveSynced } from "../projects/folder-store";
 import { isInDrive, kindOf } from "../projects/place";
 import { editsSavedAtom, openPlaceAtom } from "../ui-atoms";
+import { saveExport } from "./drive-export";
+import { driveFolderFor, sendPhotos, syncEdits } from "./drive-sync";
+import { DriveKindSchema, driveOf, isOffered } from "./drives";
+import { connectGoogle, forgetGoogle, loadGoogle } from "./google-access";
 
 /** Folders of a drive: opening them, and syncing others with them. */
 

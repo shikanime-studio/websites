@@ -5,6 +5,7 @@ import { everyColor } from "@shikanime-studio/images";
 import { Result, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { plugins } from "../plugins/plugins";
 import {
   EditCommandSchema,
   NotAllowed,
@@ -21,7 +22,6 @@ import {
   history,
   PhotoEditsSchema,
 } from "./edits";
-import { plugins } from "../plugins/plugins";
 
 function stamps(): Stamp {
   let count = 0;

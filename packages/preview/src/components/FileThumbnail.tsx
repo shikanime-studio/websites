@@ -2,9 +2,9 @@ import type { PreviewFile } from "../file-source";
 import { useAtomValue } from "@effect/atom-react";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
-import { FileIcon } from "./FileIcon";
 import { kindOf, mediaTypeOf } from "../media-type";
 import { previewUrlAtom } from "../preview-atoms";
+import { FileIcon } from "./FileIcon";
 
 /** The file as a small picture, or an icon where there is none. */
 export function FileThumbnail({ file }: { file: PreviewFile }) {

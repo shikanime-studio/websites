@@ -3,10 +3,10 @@ import type { Overlay } from "./overlay";
 import type { Step } from "./plan";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { builtinPlugins } from "../plugins";
 import { overlaysOf } from "./graph";
 import { anyGraph } from "./graph-fixture";
 import { fitSize, planSteps } from "./plan";
-import { builtinPlugins } from "../plugins";
 
 const value = fc.constantFrom(0, 0.5);
 const overlay: fc.Arbitrary<Overlay> = fc.record({

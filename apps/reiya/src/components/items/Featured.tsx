@@ -6,8 +6,8 @@ import * as stylex from "@stylexjs/stylex";
 import { Image } from "@unpic/react";
 import { ArrowRight } from "lucide-react";
 import { useWords } from "../../i18n/messages";
-import { Card, CardBookmark, CardCarousel, CardInfo, CardStatus } from "./Card";
 import { EmptyState } from "../EmptyState";
+import { Card, CardBookmark, CardCarousel, CardInfo, CardStatus } from "./Card";
 
 const styles = stylex.create({
   // Runs to the edges of a phone's screen.

@@ -4,6 +4,7 @@ import { everyColor } from "@shikanime-studio/images";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { plugins } from "../plugins/plugins";
 import { layersIn, placesIn, stepsIn } from "./edit-graph";
 import {
   addBranch,
@@ -31,7 +32,6 @@ import {
   showVersion,
   switchFork,
 } from "./edits";
-import { plugins } from "../plugins/plugins";
 
 function stamps(): Stamp {
   let count = 0;

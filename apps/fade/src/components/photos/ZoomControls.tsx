@@ -5,12 +5,12 @@ import { Minus, Plus } from "lucide-react";
 import { useIsPhone } from "../../hooks/useIsPhone";
 import { useKeymap } from "../../hooks/useKeymap";
 import { useWords } from "../../i18n/messages";
-import { workspaceAtom } from "../../lib/workspace/workspace-atoms";
 import {
   closeUpAtom,
   shownScaleAtom,
   zoomActionAtom,
 } from "../../lib/photos/zoom-atoms";
+import { workspaceAtom } from "../../lib/workspace/workspace-atoms";
 
 /** How large the photo is shown, and buttons to change that. */
 export function ZoomControls() {

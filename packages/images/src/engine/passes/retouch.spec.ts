@@ -2,9 +2,9 @@ import type { Spot } from "../graph/overlay";
 import * as fc from "fast-check";
 import tgpu, { d } from "typegpu";
 import { describe, expect, it } from "vitest";
+import { frameCrop } from "../plugins/crop";
 import { coverOf } from "./brush";
 import { frameUvOf } from "./framing";
-import { frameCrop } from "../plugins/crop";
 import {
   boxOf,
   compareEdges,

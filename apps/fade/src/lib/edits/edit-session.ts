@@ -2,12 +2,12 @@ import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import { Effect, Fiber, Option, Stream } from "effect";
 import { runtime } from "effect/reactivity/Atom";
 import { toStream } from "effect/reactivity/AtomRegistry";
-import { commit, createEdits, systemStamp } from "./edits";
-import { activeEditsAtom } from "./edits-atoms";
-import { EditsStore } from "./edits-store";
 import { editsKeyOf } from "../photos/fs";
 import { galleryViewAtom } from "../photos/gallery-atoms";
 import { editsSavedAtom } from "../ui-atoms";
+import { commit, createEdits, systemStamp } from "./edits";
+import { activeEditsAtom } from "./edits-atoms";
+import { EditsStore } from "./edits-store";
 
 /** A drag of a slider is one version: it is recorded once it rests this long. */
 const RestDelay = "500 millis";

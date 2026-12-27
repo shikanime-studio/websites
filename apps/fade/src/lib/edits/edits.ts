@@ -7,6 +7,7 @@ import type {
 import type { Branch, Graph, Layer, Split, Step } from "./edit-graph";
 import { everyColor, paramValues } from "@shikanime-studio/images";
 import { Equal, Schema } from "effect";
+import { findPlugin } from "../plugins/plugins";
 import {
   FewestBranches,
   filterSteps,
@@ -17,7 +18,6 @@ import {
   mapSteps,
   stepsIn,
 } from "./edit-graph";
-import { findPlugin } from "../plugins/plugins";
 
 /**
  * How a photo is edited, as data. Nothing here touches pixels, storage or

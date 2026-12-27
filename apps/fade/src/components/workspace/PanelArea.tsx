@@ -10,14 +10,14 @@ import { usePanels } from "../../hooks/workspace/usePanels";
 import { useWords } from "../../i18n/messages";
 import { heldPanelAtom } from "../../lib/workspace/panel-atoms";
 import { fillOf, isPanelOf } from "../../lib/workspace/panels";
-import { Filmstrip } from "../photos/Filmstrip";
+import { StepGraph } from "../edits/StepGraph";
+import { VersionList } from "../edits/VersionList";
 import { PanelIcons, PlaceIcons } from "../icons";
-import { AreaAttribute, PanelFrame } from "./PanelFrame";
+import { Filmstrip } from "../photos/Filmstrip";
 import { PhotoGrid } from "../photos/PhotoGrid";
 import { ScopesPanel } from "../scopes/ScopesPanel";
-import { StepGraph } from "../edits/StepGraph";
+import { AreaAttribute, PanelFrame } from "./PanelFrame";
 import { ToolPanel } from "./ToolPanel";
-import { VersionList } from "../edits/VersionList";
 
 /** With their titles, in pixels, until they are resized. */
 const Heights: Readonly<Record<Panel, number>> = {

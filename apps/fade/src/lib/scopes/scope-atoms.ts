@@ -1,8 +1,8 @@
 import type { Rgb } from "@shikanime-studio/images";
 import type { ScopeId } from "./scopes";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
-import { initialScopes, knownScopes, toggleScope } from "./scopes";
 import { settingActionAtom, settingsAtom } from "../settings";
+import { initialScopes, knownScopes, toggleScope } from "./scopes";
 
 /** The scopes that are shown, changed by one at a time. */
 export const shownScopesAtom = writable(

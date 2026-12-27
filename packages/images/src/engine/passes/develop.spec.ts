@@ -1,9 +1,9 @@
 import * as fc from "fast-check";
 import tgpu from "typegpu";
 import { describe, expect, it } from "vitest";
-import { createDevelopShaders } from "./develop";
 import { defineColorPlugin } from "../plugin";
 import { builtinPlugins } from "../plugins";
+import { createDevelopShaders } from "./develop";
 
 const compile = (plugins: Parameters<typeof createDevelopShaders>[0]) => {
   const { develop, composite, reveal } = createDevelopShaders(plugins);

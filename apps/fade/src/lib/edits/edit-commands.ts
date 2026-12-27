@@ -9,6 +9,7 @@ import {
   SpotSchema,
 } from "@shikanime-studio/images";
 import { Result, Schema } from "effect";
+import { findPlugin } from "../plugins/plugins";
 import {
   FewestBranches,
   isSplit,
@@ -39,7 +40,6 @@ import {
   splitOf,
   switchFork,
 } from "./edits";
-import { findPlugin } from "../plugins/plugins";
 
 /**
  * Everything that can be done to the edits of a photo, as data. The interface

@@ -1,14 +1,14 @@
 import type { TgpuBuffer, TgpuRoot, TgpuTextureView, UniformFlag } from "typegpu";
-import type { Framing, Size } from "./framing";
-import type { LensCorrection } from "./lens";
 import type { Spot } from "../graph/overlay";
 import type { WorkingTexture } from "../plugin";
+import type { Framing, Size } from "./framing";
+import type { LensCorrection } from "./lens";
 import { Equal } from "effect";
 import tgpu, { d, std } from "typegpu";
+import { WorkingFormat } from "../plugin";
 import { coverOf, PieceSchema, piecesOf } from "./brush";
 import { frameUvOf, FramingSchema, placeIn, toShaderFraming } from "./framing";
 import { createLensReader, LensSchema } from "./lens";
-import { WorkingFormat } from "../plugin";
 
 /**
  * Covers spots of the photo with a clean place of it, before anything else is

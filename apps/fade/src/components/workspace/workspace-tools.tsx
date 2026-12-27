@@ -4,21 +4,21 @@ import type { MessageKey } from "../../i18n/messages";
 import type { FileItem } from "../../lib/photos/fs";
 import type { EditGroup, Workspace } from "../../lib/workspace/workspaces";
 import { hasSteps, modulesOf } from "../../lib/workspace/workspaces";
-import { CopySection } from "../edits/CopySection";
 import { CropSection } from "../crop/CropSection";
 import { DriveSection } from "../drive/DriveSection";
+import { CopySection } from "../edits/CopySection";
+import { ModuleSection } from "../edits/ModuleSection";
+import { PresetsSection } from "../edits/PresetsSection";
+import { StepSection } from "../edits/StepSection";
 import { ExportSection } from "../export/ExportSection";
 import {
   CameraSection,
   GeneralSection,
   GroupedFilesSection,
 } from "../photos/InfoSections";
-import { ModuleSection } from "../edits/ModuleSection";
-import { PresetsSection } from "../edits/PresetsSection";
 import { ProjectSection } from "../projects/ProjectSection";
 import { RetouchSection } from "../retouch/RetouchSection";
 import { ScopesPanel } from "../scopes/ScopesPanel";
-import { StepSection } from "../edits/StepSection";
 
 /** A tool that stands on its own, wherever it is put. */
 export interface Tool {

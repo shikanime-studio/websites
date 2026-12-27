@@ -3,6 +3,7 @@ import type { LensModel } from "./lens";
 import * as fc from "fast-check";
 import { d } from "typegpu";
 import { describe, expect, it } from "vitest";
+import { builtinPlugins } from "../plugins";
 import {
   bend,
   bendIn,
@@ -12,7 +13,6 @@ import {
   toShaderLens,
   unbend,
 } from "./lens";
-import { builtinPlugins } from "../plugins";
 
 const within = (min: number, max: number) =>
   fc.double({ min, max, noNaN: true });

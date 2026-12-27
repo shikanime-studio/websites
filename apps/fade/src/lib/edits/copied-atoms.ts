@@ -1,20 +1,20 @@
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
+import type { FileItem } from "../photos/fs";
 import type { PasteOptions } from "./copied";
 import type { Graph } from "./edit-graph";
-import type { FileItem } from "../photos/fs";
 import { Effect, Result } from "effect";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
-import { changeEdits } from "./change-edits";
-import { defaultPasteOptions, pasteInto, rangeOf } from "./copied";
-import { editsRuntime } from "./edit-session";
-import { systemStamp } from "./edits";
-import { activeEditsAtom } from "./edits-atoms";
 import { editsKeyOf } from "../photos/fs";
 import {
   galleryActionAtom,
   galleryFilesAtom,
   selectedItemAtom,
 } from "../photos/gallery-atoms";
+import { changeEdits } from "./change-edits";
+import { defaultPasteOptions, pasteInto, rangeOf } from "./copied";
+import { editsRuntime } from "./edit-session";
+import { systemStamp } from "./edits";
+import { activeEditsAtom } from "./edits-atoms";
 
 const copiedAtom = keepAlive(make<Graph | null>(null));
 

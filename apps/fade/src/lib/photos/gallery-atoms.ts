@@ -1,16 +1,16 @@
 import type { FnContext } from "effect/reactivity/Atom";
+import type { Place } from "../projects/place";
 import type { FileItem } from "./fs";
 import type { Drawing } from "./photo-atoms";
-import type { Place } from "../projects/place";
 import { Effect } from "effect";
 import { getOrElse, isFailure, isSuccess } from "effect/reactivity/AsyncResult";
 import { fn, make, writable } from "effect/reactivity/Atom";
-import { drawingAtom, galleryAtom, listingAtom } from "./photo-atoms";
 import {
   openPlaceAtom,
   rememberedFolderAtom,
   selectedNameAtom,
 } from "../ui-atoms";
+import { drawingAtom, galleryAtom, listingAtom } from "./photo-atoms";
 
 export interface GalleryView {
   files: ReadonlyArray<FileItem>;

@@ -1,10 +1,10 @@
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { buildRaf, XTrans } from "../raf/raf-fixture";
 import { ModelTagId } from "./exif";
 import { buildTiff, wrapJpeg } from "./exif-fixture";
 import { readExif } from "./exif-read";
-import { buildRaf, XTrans } from "../raf/raf-fixture";
 
 const read = (bytes: Uint8Array<ArrayBuffer>, mimeType: string) =>
   Effect.runPromise(readExif({ mimeType, file: new Blob([bytes]) }));

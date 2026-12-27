@@ -1,9 +1,8 @@
 import type { Spot } from "@shikanime-studio/images";
-import type { ColorReader, SpotTool } from "./retouch";
 import type { Point } from "../photos/zoom";
+import type { ColorReader, SpotTool } from "./retouch";
 import { frameUvOf, framingOf } from "@shikanime-studio/images";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
-import { photoPlaceOf } from "../masks/brush";
 import { globalLayerOf } from "../edits/edits";
 import {
   activeEditsAtom,
@@ -11,6 +10,7 @@ import {
   isRetouchingAtom,
   overlaysAtom,
 } from "../edits/edits-atoms";
+import { photoPlaceOf } from "../masks/brush";
 import { selectedDrawingAtom } from "../photos/gallery-atoms";
 import { plugins } from "../plugins/plugins";
 import { defaultSpot, extendStroke, newSpot, patchSpot } from "./retouch";

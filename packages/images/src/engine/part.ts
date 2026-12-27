@@ -1,6 +1,6 @@
-import type { Framing, Size } from "./passes/framing";
 import type { Graph } from "./graph/graph";
 import type { Step } from "./graph/plan";
+import type { Framing, Size } from "./passes/framing";
 import type { RenderPlugin } from "./plugin";
 import { Schema } from "effect";
 import { overlaysOf } from "./graph/graph";

@@ -2,7 +2,6 @@ import type { Point } from "../photos/zoom";
 import { inputOf, rangeOf } from "@shikanime-studio/images";
 import { Effect } from "effect";
 import { make } from "effect/reactivity/Atom";
-import { colorsNear } from "./color-picks";
 import { drawnGraph, filterSteps, layersIn } from "../edits/edit-graph";
 import {
   editActionAtom,
@@ -17,6 +16,7 @@ import { openPhotoAtom } from "../photos/photo-atoms";
 import { engineRuntime } from "../photos/photo-engine";
 import { workspaceAtom } from "../workspace/workspace-atoms";
 import { hasSteps } from "../workspace/workspaces";
+import { colorsNear } from "./color-picks";
 
 /** Whether pointing at the photo picks colors for the chosen step. */
 export const isPickingAtom = make((get) => {

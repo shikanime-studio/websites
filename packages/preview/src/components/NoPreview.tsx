@@ -1,5 +1,5 @@
-import { FileIcon } from "./FileIcon";
 import { usePreviewWords } from "../words";
+import { FileIcon } from "./FileIcon";
 
 export function NoPreview({ type }: { type: string | undefined }) {
   return (

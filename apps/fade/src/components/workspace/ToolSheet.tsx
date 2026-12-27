@@ -11,8 +11,8 @@ import { isDriveConnectedAtom } from "../../lib/drive/drive-atoms";
 import { hasLayerAtom, isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
 import { frameToolAtom, shownToolAtom } from "../../lib/workspace/workspace-atoms";
 import { hasSteps } from "../../lib/workspace/workspaces";
-import { toolIcon } from "../icons";
 import { StepGraph } from "../edits/StepGraph";
+import { toolIcon } from "../icons";
 import { firstToolOf, toolsOf } from "./workspace-tools";
 
 /** The tools of a workspace on a phone: one at a time, under the photo. */

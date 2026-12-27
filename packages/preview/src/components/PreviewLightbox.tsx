@@ -2,9 +2,9 @@ import type { PreviewFile } from "../file-source";
 import { Button } from "@astryxdesign/core/Button";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { Download } from "lucide-react";
+import { usePreviewWords } from "../words";
 import { FilePreview } from "./FilePreview";
 import { PreviewDialog } from "./PreviewDialog";
-import { usePreviewWords } from "../words";
 
 interface PreviewLightboxProps {
   files: readonly PreviewFile[];

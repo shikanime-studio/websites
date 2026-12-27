@@ -10,7 +10,6 @@ import { GitBranchPlus } from "lucide-react";
 import { useIsPhone } from "../../hooks/useIsPhone";
 import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
-import { brushAtom } from "../../lib/masks/brush-atoms";
 import { GlobalLayerId } from "../../lib/edits/edits";
 import {
   activeEditsAtom,
@@ -18,6 +17,7 @@ import {
   isMaskShownAtom,
   selectedNodeAtom,
 } from "../../lib/edits/edits-atoms";
+import { brushAtom } from "../../lib/masks/brush-atoms";
 import { CollapsibleSection } from "../CollapsibleSection";
 import { toolIcon } from "../icons";
 import { RangeControls } from "../masks/RangeControls";

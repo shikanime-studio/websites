@@ -21,10 +21,10 @@ import {
   showcasesAtom,
 } from "../../rpc/client";
 import { EmptyState } from "../EmptyState";
+import { Tabs } from "../Tabs";
 import { Featured } from "./Featured";
 import { FilterBar, FilterButton } from "./FilterBar";
 import { Gallery, ShowcaseGalleryContent } from "./Gallery";
-import { Tabs } from "../Tabs";
 
 const styles = stylex.create({
   regions: { width: "100%" },

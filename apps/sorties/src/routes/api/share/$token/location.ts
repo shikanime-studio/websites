@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { createD1Database } from "../../../../lib/db";
-import { positionsOf, removePosition } from "../../../../lib/sortie/positions";
 import { getSessionUser } from "../../../../lib/session";
+import { positionsOf, removePosition } from "../../../../lib/sortie/positions";
 import { standingOf } from "../../../../rpc/database";
 import * as schema from "../../../../schema";
 

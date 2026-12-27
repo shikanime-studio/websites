@@ -5,6 +5,7 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { frameUvOf, pathOf } from "@shikanime-studio/images";
 import { useRef } from "react";
 import { useWords } from "../../i18n/messages";
+import { shownHeightAtom, shownPlaceAtom } from "../../lib/photos/zoom-atoms";
 import {
   healStrokeAtom,
   retouchActionAtom,
@@ -13,7 +14,6 @@ import {
   spotsAtom,
   spotToolAtom,
 } from "../../lib/retouch/retouch-atoms";
-import { shownHeightAtom, shownPlaceAtom } from "../../lib/photos/zoom-atoms";
 
 /** Places in turns of x and y, as points. */
 const pairsOf = (values: readonly number[]): Point[] =>

@@ -1,6 +1,6 @@
 import type { UnreadablePhoto } from "../../errors";
-import type { ExifTagEntry } from "./exif";
 import type { ImageSource } from "../source";
+import type { ExifTagEntry } from "./exif";
 import { Effect } from "effect";
 import { createImageDataView } from "../img";
 import { RafDataView } from "../raf/raf";

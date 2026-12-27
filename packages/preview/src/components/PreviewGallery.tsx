@@ -1,8 +1,8 @@
 import type { PreviewFile } from "../file-source";
 import { useLocale } from "@astryxdesign/core/i18n";
-import { FileThumbnail } from "./FileThumbnail";
 import { formatBytes } from "../format-bytes";
 import { usePreviewWords } from "../words";
+import { FileThumbnail } from "./FileThumbnail";
 
 interface PreviewGalleryProps {
   files: readonly PreviewFile[];

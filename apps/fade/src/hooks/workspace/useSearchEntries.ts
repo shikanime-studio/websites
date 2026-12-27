@@ -35,11 +35,11 @@ import {
   workspaceOf,
   Workspaces,
 } from "../../lib/workspace/workspaces";
-import { useEditGroups } from "./useEditGroups";
+import { useStepActions } from "../edits/useStepActions";
 import { useGallery } from "../photos/useGallery";
 import { useIsPhone } from "../useIsPhone";
+import { useEditGroups } from "./useEditGroups";
 import { usePanels } from "./usePanels";
-import { useStepActions } from "../edits/useStepActions";
 import { useWorkspace } from "./useWorkspace";
 
 /** The workspaces, their tools, and every slider of those. */

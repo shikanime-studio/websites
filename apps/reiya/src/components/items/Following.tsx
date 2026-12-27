@@ -7,8 +7,8 @@ import {
   eventsAtom,
   merchsAtom,
 } from "../../rpc/client";
-import { GalleryContent } from "./Gallery";
 import { Tabs } from "../Tabs";
+import { GalleryContent } from "./Gallery";
 
 const ATOMS = {
   merchs: merchsAtom,

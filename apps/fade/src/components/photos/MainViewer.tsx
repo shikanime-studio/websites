@@ -8,20 +8,20 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { ChevronLeft, ChevronRight, CloudOff, ImageOff } from "lucide-react";
 import { Suspense } from "react";
-import { useAddPhotos } from "../../hooks/projects/useAddPhotos";
 import { useGallery } from "../../hooks/photos/useGallery";
+import { useAddPhotos } from "../../hooks/projects/useAddPhotos";
 import { useLastFolder } from "../../hooks/projects/useLastFolder";
 import { useWords } from "../../i18n/messages";
 import { silentPlaceAtom } from "../../lib/photos/gallery-atoms";
 import { listingAtom } from "../../lib/photos/photo-atoms";
 import { isInDrive, kindOf } from "../../lib/projects/place";
 import { openedProjectAtom } from "../../lib/projects/project-atoms";
-import { AddPhotos } from "../projects/AddPhotos";
 import { ConnectGoogle } from "../drive/ConnectGoogle";
-import { FileViewer } from "./FileViewer";
-import { PhotoViewer } from "./PhotoViewer";
+import { AddPhotos } from "../projects/AddPhotos";
 import { ReopenFolder } from "../projects/ReopenFolder";
 import { SourceList } from "../projects/SourceList";
+import { FileViewer } from "./FileViewer";
+import { PhotoViewer } from "./PhotoViewer";
 
 export function MainViewer() {
   const t = useWords();

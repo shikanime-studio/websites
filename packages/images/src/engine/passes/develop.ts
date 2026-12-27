@@ -1,13 +1,13 @@
 import type { TgpuRoot } from "typegpu";
-import type { Size } from "./framing";
 import type { Coverage, Overlay } from "../graph/overlay";
 import type { ColorPlugin, Point, RenderPlugin, WorkingTexture } from "../plugin";
+import type { Size } from "./framing";
 import tgpu, { common, d, std } from "typegpu";
-import { createBrushStage } from "./brush";
 import { luma } from "../color-math";
-import { FramingSchema, placeIn, toShaderFraming } from "./framing";
 import { coverageAt, CoverageSchema, toCoverage } from "../graph/overlay";
 import { paramValues, WorkingFormat } from "../plugin";
+import { createBrushStage } from "./brush";
+import { FramingSchema, placeIn, toShaderFraming } from "./framing";
 
 const Range = d.struct({ first: d.u32, end: d.u32, masked: d.u32 });
 

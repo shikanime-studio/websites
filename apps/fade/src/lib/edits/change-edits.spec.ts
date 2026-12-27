@@ -3,6 +3,7 @@ import { Effect, Layer, Option, Result } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { editsSavedAtom } from "../ui-atoms";
 import { changeEdits } from "./change-edits";
 import {
   createEdits,
@@ -14,7 +15,6 @@ import {
 } from "./edits";
 import { activeEditsAtom } from "./edits-atoms";
 import { EditsStore, photoKey } from "./edits-store";
-import { editsSavedAtom } from "../ui-atoms";
 
 const file = new File(["a"], "a.jpg", { lastModified: 1 });
 const key = photoKey(file);

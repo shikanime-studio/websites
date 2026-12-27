@@ -1,6 +1,6 @@
 import type { TgpuRoot } from "typegpu";
-import type { Size } from "./framing";
 import type { Overlay, Stroke } from "../graph/overlay";
+import type { Size } from "./framing";
 import { Equal } from "effect";
 import tgpu, { d, std } from "typegpu";
 import { fitSize } from "../graph/plan";

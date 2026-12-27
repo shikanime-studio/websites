@@ -1,7 +1,7 @@
-import type { BlendMode, Graph } from "./graph";
 import type { PassPlugin, RenderPlugin } from "../plugin";
-import { overlaysOf } from "./graph";
+import type { BlendMode, Graph } from "./graph";
 import { isActive } from "../plugin";
+import { overlaysOf } from "./graph";
 
 /**
  * How a graph of overlays becomes GPU passes. Neighbouring overlays that only

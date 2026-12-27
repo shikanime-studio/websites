@@ -6,10 +6,10 @@ import type {
 } from "@shikanime-studio/fade-mcp";
 import type { ExifTagEntry } from "@shikanime-studio/images";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
-import type { Answered, CannotDo } from "./assistant-photos";
 import type { Layer, Step } from "../edits/edit-graph";
 import type { PhotoEdits } from "../edits/edits";
 import type { EditsStore } from "../edits/edits-store";
+import type { Answered, CannotDo } from "./assistant-photos";
 import { MostPhotos, PreviewLongEdge, tools } from "@shikanime-studio/fade-mcp";
 import {
   DateTimeOriginalTagId,
@@ -25,6 +25,12 @@ import {
 import { Effect, Schema } from "effect";
 import { Base64 } from "effect/encoding";
 import { getResult } from "effect/reactivity/AtomRegistry";
+import { drawnGraph, isSplit } from "../edits/edit-graph";
+import { createEdits, globalLayer, history, shownVersion, systemStamp } from "../edits/edits";
+import { builtinPresets, presetsAtom } from "../edits/presets";
+import { galleryActionAtom } from "../photos/gallery-atoms";
+import { exifAtom, openPhotoAtom } from "../photos/photo-atoms";
+import { plugins } from "../plugins/plugins";
 import { editingAnswers, tryCommands } from "./assistant-edits";
 import {
   cannot,
@@ -35,12 +41,6 @@ import {
   isPhoto,
   photoOf,
 } from "./assistant-photos";
-import { drawnGraph, isSplit } from "../edits/edit-graph";
-import { createEdits, globalLayer, history, shownVersion, systemStamp } from "../edits/edits";
-import { galleryActionAtom } from "../photos/gallery-atoms";
-import { exifAtom, openPhotoAtom } from "../photos/photo-atoms";
-import { plugins } from "../plugins/plugins";
-import { builtinPresets, presetsAtom } from "../edits/presets";
 
 /**
  * What Fade answers an assistant. Only what is in `editingAnswers` changes the

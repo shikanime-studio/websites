@@ -16,9 +16,9 @@ import {
 } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { partOf } from "../byte-range";
+import { downloadHeaders, previewHeaders } from "../file-headers";
 import { makeLink, TransfertDriveApi } from "./drive-link";
 import { makeDriveStore } from "./drive-store";
-import { downloadHeaders, previewHeaders } from "../file-headers";
 
 /** What one person can keep: 100 GB, as the page counts them. */
 export const DRIVE_QUOTA_BYTES = 100 * 1024 ** 3;

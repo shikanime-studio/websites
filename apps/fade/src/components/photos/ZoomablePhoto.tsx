@@ -8,24 +8,24 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useEffect, useRef } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useWords } from "../../i18n/messages";
+import { isRetouchingAtom } from "../../lib/edits/edits-atoms";
 import {
   brushAtom,
   isPaintingAtom,
   paintActionAtom,
 } from "../../lib/masks/brush-atoms";
-import { isRetouchingAtom } from "../../lib/edits/edits-atoms";
 import { isPickingAtom, pickColorsAtom } from "../../lib/masks/range-atoms";
-import { retouchActionAtom, spotToolAtom } from "../../lib/retouch/retouch-atoms";
 import {
   closeUpAtom,
   closeUpFrameAtom,
   viewportAtom,
   zoomActionAtom,
 } from "../../lib/photos/zoom-atoms";
+import { retouchActionAtom, spotToolAtom } from "../../lib/retouch/retouch-atoms";
 import { BrushRing } from "../masks/BrushRing";
+import { SpotMarks } from "../retouch/SpotMarks";
 import { ColorPointer } from "../scopes/ColorPointer";
 import { PhotoCanvas } from "./PhotoCanvas";
-import { SpotMarks } from "../retouch/SpotMarks";
 import { ZoomControls } from "./ZoomControls";
 
 interface ZoomablePhotoProps {

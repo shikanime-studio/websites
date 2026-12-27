@@ -7,13 +7,6 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
-  driveFolderFor,
-  readEdits,
-  sendPhotos,
-  syncEdits,
-  writeEdits,
-} from "./drive-sync";
-import {
   addSplit,
   commit,
   createEdits,
@@ -27,6 +20,13 @@ import { isUntouched, sameHistory } from "../edits/edits-merge";
 import { EditsStore, photoKey } from "../edits/edits-store";
 import { scanPlace } from "../photos/fs";
 import { memoryPlace } from "../projects/place-fixture";
+import {
+  driveFolderFor,
+  readEdits,
+  sendPhotos,
+  syncEdits,
+  writeEdits,
+} from "./drive-sync";
 
 type Drive = typeof Vfs.Service;
 const { runPromise } = Effect;

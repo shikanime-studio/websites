@@ -3,6 +3,7 @@ import type { Destination } from "./export";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { PickCancelled } from "../photos/fs";
 import {
   chooseDestination,
   ExportFailed,
@@ -11,7 +12,6 @@ import {
   Extensions,
   freeFileName,
 } from "./export";
-import { PickCancelled } from "../photos/fs";
 
 afterEach(() => void vi.unstubAllGlobals());
 

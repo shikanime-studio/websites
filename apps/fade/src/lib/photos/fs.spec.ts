@@ -3,8 +3,8 @@ import type { Place } from "../projects/place";
 import { Effect, Stream } from "effect";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { pickDirectory, scanPlace } from "./fs";
 import { memoryPlace } from "../projects/place-fixture";
+import { pickDirectory, scanPlace } from "./fs";
 
 /** The first bytes of a PNG, which is how a type is told. */
 const png = Uint8Array.from([

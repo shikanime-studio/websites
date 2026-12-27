@@ -1,8 +1,8 @@
 import type { Vfs } from "@shikanime-studio/vfs";
 import { contentsOf, freeName } from "@shikanime-studio/vfs";
 import { Effect } from "effect";
-import { folderIn, Home } from "./drive-sync";
 import { plainName } from "../projects/place";
+import { folderIn, Home } from "./drive-sync";
 
 /** Apart from the photos, so that they do not show up between them. */
 const Exports = "Exports";

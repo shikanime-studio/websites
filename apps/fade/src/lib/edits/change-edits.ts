@@ -2,10 +2,10 @@ import type { Result } from "effect";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { PhotoEdits } from "./edits";
 import { Effect, Option, Semaphore } from "effect";
+import { editsSavedAtom } from "../ui-atoms";
 import { createEdits, shownVersion, systemStamp } from "./edits";
 import { activeEditsAtom } from "./edits-atoms";
 import { EditsStore } from "./edits-store";
-import { editsSavedAtom } from "../ui-atoms";
 
 /** Two changes of a stored photo at once would each lose the other. */
 const oneAtATime = Semaphore.makeUnsafe(1);

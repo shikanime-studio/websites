@@ -8,6 +8,7 @@ import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { Activity } from "react";
 import { useCardResult } from "../../hooks/useCardResult";
 import { useWords } from "../../i18n/messages";
+import { EmptyState } from "../EmptyState";
 import {
   Card,
   CardBookmark,
@@ -17,7 +18,6 @@ import {
   CardStatus,
 } from "./Card";
 import { CardModal } from "./CardModal";
-import { EmptyState } from "../EmptyState";
 import { SkeletonCard } from "./SkeletonCard";
 
 interface GalleryProps {

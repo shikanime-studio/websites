@@ -4,8 +4,8 @@ import { BridgePorts, servePage } from "@shikanime-studio/fade-mcp";
 import { Effect, Schema } from "effect";
 import { keepAlive, kvs, make, runtime } from "effect/reactivity/Atom";
 import { layerWebSocketConstructorGlobal } from "effect/socket/Socket";
-import { answerAssistant } from "./assistant";
 import { editsRuntime } from "../edits/edit-session";
+import { answerAssistant } from "./assistant";
 
 /** Letting an assistant on this computer at the photos of the open folder. */
 

@@ -4,11 +4,11 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useState } from "react";
-import { FileIcon } from "./FileIcon";
 import { kindOf, mediaTypeOf } from "../media-type";
-import { NoPreview } from "./NoPreview";
 import { previewTextAtom, previewUrlAtom } from "../preview-atoms";
 import { usePreviewWords } from "../words";
+import { FileIcon } from "./FileIcon";
+import { NoPreview } from "./NoPreview";
 
 /**
  * A file as large as there is room for: a photo, RAW or not, a video, a sound,
