@@ -1,0 +1,25 @@
+%YAML 1.1
+---
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v7
+    - run: corepack enable pnpm
+      shell: bash
+    - uses: actions/setup-node@v7
+      with:
+        cache: pnpm
+        node-version: 24
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+    - run: pnpm -r --if-present --no-bail test
+      shell: bash
+name: Unit
+'on':
+  workflow_call: {}
+  workflow_dispatch: {}
+permissions:
+  contents: read

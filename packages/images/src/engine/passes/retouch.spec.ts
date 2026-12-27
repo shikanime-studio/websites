@@ -73,7 +73,13 @@ describe("outlineOf", () => {
       fc.property(shapes, ({ spot, pieces }) => {
         const { places, spacing } = outlineOf(pieces, spot.size);
         expect(places.length).toBeGreaterThan(8);
-        expect(spacing).toBeLessThan(spot.size);
+        // Close together, unless the stroke is too long for so many places.
+        const around = pieces.reduce(
+          (sum, { start, end }) =>
+            sum + 2 * Math.hypot(end.x - start.x, end.y - start.y),
+          2 * Math.PI * spot.size,
+        );
+        expect(spacing).toBeLessThan(Math.max(spot.size, around / 1000));
         for (const { at } of places) {
           const away = Math.min(
             ...pieces.map(({ start, end }) => {
