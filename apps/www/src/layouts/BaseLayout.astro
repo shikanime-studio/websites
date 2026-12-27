@@ -1,18 +1,20 @@
 ---
+import type { Language } from '@shikanime-studio/design/i18n/languages'
+import StudioLanguageHead from '@shikanime-studio/design/astro/StudioLanguageHead.astro'
+import { messages } from '../i18n/messages'
 import '../assets/global.css'
 
 interface Props {
+  language: Language
   title?: string
   description?: string
 }
 
-const {
-  title = 'Shikanime Studio',
-  description = 'We are proud dreamers. We make apps for photographers, cosplayers and fans, to make life fun again.',
-} = Astro.props
+const { language } = Astro.props
+const { title = messages[language].title, description = messages[language].description } = Astro.props
 ---
 
-<html lang="en">
+<html lang={language}>
   <head>
     <meta charset="utf-8" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -26,6 +28,7 @@ const {
     <meta name="viewport" content="width=device-width" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {Astro.isPrerendered && <StudioLanguageHead />}
     <script is:inline>
       // Before the first paint, so that the chosen panel does not flash.
       try {

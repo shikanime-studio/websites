@@ -51,6 +51,19 @@ describe("the faults of an app's words", () => {
     ).toEqual(["ja files: has {}, not {count}"]);
   });
 
+  it("name a French mark that could start a line", () => {
+    fc.assert(
+      fc.property(word, fc.constantFrom(...":;?!»"), (text, mark) => {
+        const en = { said: text };
+        const fr = (space: string) => ({ said: `${text}${space}${mark}` });
+        expect(catalogFaults({ en, fr: fr(" "), ja: en })).toEqual([
+          "fr said: needs a no-break space at its marks",
+        ]);
+        expect(catalogFaults({ en, fr: fr("\u00A0"), ja: en })).toEqual([]);
+      }),
+    );
+  });
+
   it("name an apostrophe that would hide a blank", () => {
     const en = { of: "The photos of {name}" };
     expect(

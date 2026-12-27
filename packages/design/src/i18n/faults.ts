@@ -1,5 +1,8 @@
 import type { Catalogs } from "./catalogs";
 
+// French puts a space before these, which must not break the line there.
+const looseFrenchMark = / [:;?!»]|« /;
+
 const blank = /\{\s*(\w+)\s*[,}]/g;
 
 /** The names of the blanks in a message, however they are formatted. */
@@ -26,6 +29,9 @@ export function catalogFaults(catalogs: Catalogs): string[] {
       if (text.trim() === "") return [`${language} ${key}: empty`];
       // An apostrophe right before a blank makes it plain text.
       if (text.includes("'{")) return [`${language} ${key}: '{ hides a blank`];
+      if (language === "fr" && looseFrenchMark.test(text)) {
+        return [`${language} ${key}: needs a no-break space at its marks`];
+      }
       const expected = listed(blanksOf(model));
       const actual = listed(blanksOf(text));
       return expected === actual

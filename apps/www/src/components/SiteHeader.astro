@@ -1,31 +1,50 @@
 ---
+import type { Language } from '@shikanime-studio/design/i18n/languages'
 import { sections } from '../data/sections'
+import { pathIn } from '@shikanime-studio/design/i18n/paths'
+import { messages } from '../i18n/messages'
 import StudioApps from '@shikanime-studio/design/astro/StudioApps.astro'
 import StudioMark from '@shikanime-studio/design/astro/StudioMark.astro'
+import StudioLanguages from '@shikanime-studio/design/astro/StudioLanguages.astro'
+
+interface Props {
+  language: Language
+}
+
+const { language } = Astro.props
+const words = messages[language]
 ---
 
 <div class="studio-blueprint grid" aria-hidden="true"></div>
 
 <header class="studio-header">
   <div class="studio-shell studio-header__bar">
-    <a class="studio-brand" href="/">
+    <a class="studio-brand" href={pathIn(language, '/')}>
       <StudioMark />
       <span>Shikanime <span class="studio-brand__studio">// Studio</span></span>
       <span class="studio-led studio-led--pulse"></span>
     </a>
-    <StudioApps current="Shikanime Studio" />
-    <nav class="studio-header__links" aria-label="Sections">
+    <StudioApps current="Shikanime Studio" language={language} />
+    <nav class="studio-header__links" aria-label={words.sections}>
       {
-        sections.map(({ id, label }) => (
+        sections.map(({ id }) => (
           <a class="studio-nav-link" href={`#${id}`} data-section-link={id}>
-            {label}
+            {words[id]}
           </a>
         ))
       }
     </nav>
     <div class="studio-header__actions">
-      <button type="button" class="studio-key dark" aria-pressed="false" data-toggle-dark>
-        <span class="studio-led studio-led--off dark__led"></span>Dark
+      <StudioLanguages language={language} />
+      <button
+        type="button"
+        class="studio-key dark"
+        aria-pressed="false"
+        data-toggle-dark
+        data-dark={words.dark}
+        data-light={words.light}
+      >
+        <span class="studio-led studio-led--off dark__led"></span>{words.dark}
       </button>
     </div>
   </div>

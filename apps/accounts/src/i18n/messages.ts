@@ -170,7 +170,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "consent.signInTitle": "Connectez-vous pour continuer",
     "consent.signInBody": "Une application attend votre accord.",
     "consent.signIn": "Se connecter",
-    "consent.title": "Autoriser l'accès ?",
+    "consent.title": "Autoriser l'accès ?",
     "consent.body": "{app} souhaite utiliser votre compte Shikanime Studio.",
     "consent.anApp": "Une application",
     "consent.allow": "Autoriser",

@@ -49,14 +49,22 @@ test("the header leads to each section and lights the one on show", async ({
   }
 });
 
-for (const width of [320, 390]) {
-  test(`the page and its header fit a phone ${String(width)}px wide`, async ({
+for (const [width, address] of [
+  [320, "/"],
+  [390, "/"],
+  [320, "/fr/"],
+  [320, "/ja/"],
+] as const) {
+  test(`the page and its header fit a phone ${String(width)}px wide at ${address}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 664 });
-    await page.goto("/");
+    await page.goto(address);
 
-    await expect(page.getByRole("button", { name: "Apps" })).toBeInViewport({
+    await expect(page.locator("[popovertarget=studio-apps]")).toBeInViewport({
+      ratio: 1,
+    });
+    await expect(page.locator("[data-toggle-dark]")).toBeInViewport({
       ratio: 1,
     });
     expect(

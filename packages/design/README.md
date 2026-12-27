@@ -192,6 +192,8 @@ export function Files({ count }: { count: number }) {
   into a component.
 - A message is a whole sentence. The order of words is not the same everywhere,
   so never glue pieces together.
+- French puts a no-break space before `:`, `;`, `?` and `!`, and inside `« »`.
+  `catalogFaults` finds the ones that are plain.
 - Dates and numbers take `formattingTag[useLanguage()]`.
 - Outside of a component, `wordIn(currentLanguage(), key)` gives the words, for
   the title of a page.
