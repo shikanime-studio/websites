@@ -9,17 +9,19 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { Root } from "@shikanime-studio/vfs/drive";
+import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ChevronRight, FolderClosed } from "lucide-react";
 import { useState } from "react";
 import { useModal } from "../hooks/useModal";
 import {
+  connectedDriveAtom,
   driveFolderListAtom,
   isDriveConnectedAtom,
   openDriveFolderAtom,
 } from "../lib/drive-atoms";
-
-const Top: DriveFolder = { drive: Root, name: "Drive" };
+import { Drives } from "../lib/drives";
+import { ConnectGoogle } from "./ConnectGoogle";
 
 /** Looks for a folder of the drive, and opens it in Fade. */
 export function DriveBrowser() {
@@ -40,13 +42,24 @@ export function DriveBrowser() {
 const filesText = (count: number) =>
   count === 0 ? "No files" : `${count} ${count === 1 ? "file" : "files"}`;
 
+/** As it is on each visit to Google Drive, so it is no error. */
+const isDenied = (cause: Cause.Cause<{ readonly _tag: string }>) =>
+  (Cause.squash(cause) as { readonly _tag?: string })._tag === "Denied";
+
 function Folders({ onClose }: { onClose: () => void }) {
-  const [path, setPath] = useState<readonly DriveFolder[]>([Top]);
+  const kind = useAtomValue(connectedDriveAtom) ?? "studio";
+  const [path, setPath] = useState<readonly DriveFolder[]>([
+    { drive: Root, kind, name: Drives[kind].name },
+  ]);
   const folder = path.at(-1)!;
   const listing = useAtomValue(driveFolderListAtom(folder.drive));
   const again = useAtomRefresh(driveFolderListAtom(folder.drive));
   const [opening, open] = useAtom(openDriveFolderAtom, { mode: "promise" });
   const found = AsyncResult.getOrElse(listing, () => null);
+  const isLocked =
+    kind === "google" &&
+    AsyncResult.isFailure(listing) &&
+    isDenied(listing.cause);
 
   return (
     <Layout
@@ -70,10 +83,15 @@ function Folders({ onClose }: { onClose: () => void }) {
                 </BreadcrumbItem>
               ))}
             </Breadcrumbs>
-            {AsyncResult.isFailure(listing) && !listing.waiting ? (
+            {isLocked ? (
+              <>
+                <Text>{Drives[kind].signedOut}</Text>
+                <ConnectGoogle label="Connect to Google Drive" />
+              </>
+            ) : AsyncResult.isFailure(listing) && !listing.waiting ? (
               <Banner
                 status="error"
-                title="The drive did not answer. You may be signed out of Transfert."
+                title={`The drive did not answer. You may be signed out of ${Drives[kind].name}.`}
                 endContent={
                   <Button
                     label="Try again"
@@ -93,7 +111,7 @@ function Folders({ onClose }: { onClose: () => void }) {
                         label={name}
                         startContent={<FolderClosed className="h-4 w-4" />}
                         endContent={<ChevronRight className="h-4 w-4" />}
-                        onClick={() => setPath([...path, { drive: id, name }])}
+                        onClick={() => setPath([...path, { drive: id, kind, name }])}
                       />
                     ))}
                   </List>

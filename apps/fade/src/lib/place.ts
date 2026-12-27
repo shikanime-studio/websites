@@ -1,4 +1,5 @@
 import type { ReadError } from "@shikanime-studio/vfs";
+import type { DriveKind } from "./drives";
 import {
   contentsOf,
   freeName,
@@ -10,14 +11,15 @@ import {
   Vfs,
   within,
 } from "@shikanime-studio/vfs";
-import { layerDrive } from "@shikanime-studio/vfs/drive";
 import { Effect } from "effect";
-import { TRANSFERT_SITE } from "./config";
+import { driveOf } from "./drives";
 
-/** A folder of the studio's drive. */
+/** A folder of a drive. */
 export interface DriveFolder {
   /** Its id there. */
   readonly drive: string;
+  /** Which drive. The studio's, where nothing is said. */
+  readonly kind?: DriveKind;
   readonly name: string;
 }
 
@@ -26,6 +28,9 @@ export type KeptPlace = FileSystemDirectoryHandle | "browser" | DriveFolder;
 
 export const isInDrive = (kept: KeptPlace): kept is DriveFolder =>
   typeof kept === "object" && "drive" in kept;
+
+export const kindOf = ({ kind }: Pick<DriveFolder, "kind">): DriveKind =>
+  kind ?? "studio";
 
 /**
  * Where the open photos are. The rest of Fade reads them through `vfs`, and
@@ -73,10 +78,7 @@ const CopiesRoom = 4 * 1024 ** 3;
  */
 export const openDrivePlace = (kept: DriveFolder): Effect.Effect<Place> =>
   Effect.gen(function* () {
-    const drive = yield* Effect.provide(
-      Vfs,
-      layerDrive({ url: TRANSFERT_SITE }),
-    );
+    const drive = yield* driveOf(kindOf(kept));
     const vfs = yield* Effect.provide(Vfs, layerPrivate("drive")).pipe(
       Effect.tap((near) => trim(near, CopiesRoom)),
       Effect.flatMap((near) => makeCached(drive, near)),

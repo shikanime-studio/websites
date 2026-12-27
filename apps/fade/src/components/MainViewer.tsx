@@ -14,7 +14,8 @@ import { useModal } from "../hooks/useModal";
 import { isDriveConnectedAtom } from "../lib/drive-atoms";
 import { silentPlaceAtom } from "../lib/gallery-atoms";
 import { listingAtom } from "../lib/photo-atoms";
-import { isInDrive } from "../lib/place";
+import { isInDrive, kindOf } from "../lib/place";
+import { ConnectGoogle } from "./ConnectGoogle";
 import { FileViewer } from "./FileViewer";
 import { PhotoViewer } from "./PhotoViewer";
 import { ReopenFolder } from "./ReopenFolder";
@@ -82,12 +83,20 @@ function SilentDrive({ place }: { place: Place }) {
   const again = useAtomRefresh(listingAtom(place));
   const isConnected = useAtomValue(isDriveConnectedAtom);
   const { setModal } = useModal();
+  const kind = isInDrive(place.kept) ? kindOf(place.kept) : "studio";
   return (
     <EmptyState
       title={`Fade could not open “${place.name}”`}
-      description="Check your connection, and that you are signed in to Transfert."
+      description={
+        kind === "google"
+          ? "Google Drive needs you to connect again on each visit."
+          : "Check your connection, and that you are signed in to Transfert."
+      }
       actions={
         <>
+          {kind === "google" && (
+            <ConnectGoogle label="Connect to Google Drive" onConnected={again} />
+          )}
           <Button label="Try again" onClick={again} variant="primary" />
           {isConnected && (
             <Button

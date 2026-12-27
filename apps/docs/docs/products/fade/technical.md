@@ -42,8 +42,17 @@ pnpm build
 | `VITE_SITE`              | build, optional      | the address of the site                  |
 | `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center       |
 | `VITE_TRANSFERT_SITE`    | build, optional      | the address of Transfert and its drive   |
+| `VITE_GOOGLE_DRIVE`      | build, optional      | `true` offers Google Drive. Off for now  |
+| `VITE_PUBLIC_GOOGLE_CLIENT_ID` | build, optional | the client of Google, as in Accounts    |
 
 The editor works without the two secrets. Only signing in needs them.
+
+Google Drive is in the code and switched off: nobody sees it, and nothing is
+loaded from Google. `pnpm test:e2e:google` tests it switched on, against a
+stand-in. Before it is offered, it needs three things in the studio's Google
+project: the Google Drive
+API turned on, the scope `drive.file` on the consent screen, and the address of
+Fade among the JavaScript origins of the client.
 
 ## Where things are
 
@@ -66,6 +75,8 @@ The editor works without the two secrets. Only signing in needs them.
 | `src/lib/drive-sync.ts`    | keeping a folder of the drive like the open one     |
 | `src/lib/drive-export.ts`  | saving an export in the drive                       |
 | `src/lib/drive-atoms.ts`   | when to sync, and what came of it                   |
+| `src/lib/drives.ts`        | the drives there are, each as a `Vfs`               |
+| `src/lib/google-access.ts` | asking for access to Google Drive, and keeping it   |
 | `src/lib/edits-merge.ts`   | putting together the edits of two devices. Pure     |
 | `src/lib/assistant.ts`     | what an assistant is answered                       |
 | `src/lib/assistant-edits.ts` | how an assistant's edits are made and refused     |
@@ -91,7 +102,8 @@ The editor works without the two secrets. Only signing in needs them.
 | `fade-folder`            | IndexedDB      | a handle on the last folder, `browser`, or a folder of the drive |
 | `photos`                 | private file storage | copies, where folders can't be opened |
 | `drive`                  | private file storage | downloaded photos of the drive |
-| `fade-drive`             | `localStorage` | whether a drive is connected       |
+| `fade-drive-kind`        | `localStorage` | which drive is connected           |
+| `fade-google`            | `sessionStorage` | access to Google Drive, for an hour |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
 | `fade-settings`          | `localStorage` | theme, and which panels and sections are open |
 | `fade-keymaps`           | `localStorage` | keys that differ from the defaults |

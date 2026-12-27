@@ -1,9 +1,12 @@
 /* eslint-disable unicorn/throw-new-error -- this declares a class, nothing is thrown */
+import type { DriveKind } from "./drives";
 import type { KeptPlace, Place } from "./place";
 import { Effect, Schema } from "effect";
+import { isOffered } from "./drives";
 import {
   folderPlace,
   isInDrive,
+  kindOf,
   openBrowserPlace,
   openDrivePlace,
 } from "./place";
@@ -92,6 +95,7 @@ export const loadFolder: Effect.Effect<RememberedFolder | null> = Effect.gen(
       return { place: yield* openBrowserPlace, isAllowed: true };
     }
     if (isInDrive(kept)) {
+      if (!isOffered(kindOf(kept))) return null;
       return { place: yield* openDrivePlace(kept), isAllowed: true };
     }
     return {
@@ -128,6 +132,8 @@ export interface SyncedPlace {
   readonly kept: KeptPlace;
   /** The id of the folder in the drive. */
   readonly folder: string;
+  /** Which drive. The studio's, where nothing is said. */
+  readonly kind?: DriveKind;
 }
 
 const SyncedKey = "synced";

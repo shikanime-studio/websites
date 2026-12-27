@@ -1,8 +1,7 @@
 import { Effect, Stream } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { inParts } from "./client";
-import { partCount, partLength, PartSize } from "./contract";
+import { inParts } from "./parts";
 
 describe("inParts", () => {
   it("keeps the bytes, in parts that are full but for the last", async () => {
@@ -41,21 +40,6 @@ describe("inParts", () => {
         expect(lengths).toEqual(
           Array.from({length: Math.floor(length / size)}).fill(size),
         );
-      }),
-    );
-  });
-});
-
-describe("partLength", () => {
-  it("adds up to the file, with no part that is empty", async () => {
-    await fc.assert(
-      fc.property(fc.nat(20 * PartSize), (size) => {
-        const lengths = Array.from({ length: partCount(size) }, (_, part) =>
-          partLength(size, part),
-        );
-        expect(lengths.reduce((sum, length) => sum + length, 0)).toBe(size);
-        expect(lengths.every((length) => length > 0)).toBe(true);
-        expect(partLength(size, lengths.length)).toBe(0);
       }),
     );
   });

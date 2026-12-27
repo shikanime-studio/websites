@@ -11,8 +11,15 @@ import { fitSize } from "@shikanime-studio/images";
 import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { editedSizeAtom } from "../lib/crop-atoms";
-import { exportToDriveAtom, isDriveConnectedAtom } from "../lib/drive-atoms";
+import {
+  connectedDriveAtom,
+  driveFolderAtom,
+  exportToDriveAtom,
+  isDriveConnectedAtom,
+} from "../lib/drive-atoms";
+import { Drives } from "../lib/drives";
 import { exportAtom, exportOptionsAtom } from "../lib/export-atoms";
+import { ConnectGoogle } from "./ConnectGoogle";
 import { Slider } from "./Slider";
 
 const Formats: Readonly<Record<ExportFormat, string>> = {
@@ -109,14 +116,15 @@ const Failures: Readonly<Record<string, string>> = {
   OutOfGpuMemory:
     "This size does not fit in the memory of your GPU. Try a smaller one.",
   ExportFailed: "The file could not be written.",
-  Denied: "You are signed out of Transfert, or have no drive.",
   Full: "There is no room left in the drive.",
   Unavailable: "The drive did not answer. Try again.",
 };
 
+const tagOf = (cause: Cause.Cause<unknown>) =>
+  (Cause.squash(cause) as { readonly _tag?: string })._tag ?? "";
+
 const failureText = (cause: Cause.Cause<unknown>) => {
-  const { _tag = "" } = Cause.squash(cause) as { readonly _tag?: string };
-  return Failures[_tag] ?? "The photo could not be exported.";
+  return Failures[tagOf(cause)] ?? "The photo could not be exported.";
 };
 
 function ExportStatus() {
@@ -131,11 +139,21 @@ function ExportStatus() {
 
 function DriveStatus() {
   const result = useAtomValue(exportToDriveAtom);
+  const connected = useAtomValue(connectedDriveAtom);
+  const kind = useAtomValue(driveFolderAtom)?.kind ?? connected ?? "studio";
   if (result.waiting) return null;
   return AsyncResult.match(result, {
     onInitial: () => null,
     onSuccess: ({ value }) =>
       value && <Text>{`Saved in the drive as ${value}, under Exports`}</Text>,
-    onFailure: ({ cause }) => <Text>{failureText(cause)}</Text>,
+    onFailure: ({ cause }) =>
+      tagOf(cause) === "Denied" ? (
+        <>
+          <Text>{Drives[kind].signedOut}</Text>
+          {kind === "google" && <ConnectGoogle />}
+        </>
+      ) : (
+        <Text>{failureText(cause)}</Text>
+      ),
   });
 }
