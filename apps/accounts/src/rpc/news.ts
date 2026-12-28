@@ -6,10 +6,14 @@ import {
   NotAnApp,
 } from "@shikanime-studio/app/news";
 import { answerRpc } from "@shikanime-studio/app/rpc-server";
+import { waitUntil } from "cloudflare:workers";
 import { Clock, Effect, Layer } from "effect";
 import { identity } from "../lib/auth";
+import { SITE } from "../lib/config";
 import { createD1Database } from "../lib/db";
 import { appOf, newsOf, readNews, switchNews, tellNews } from "../lib/news";
+import { showOnDevices } from "../lib/push/devices";
+import { sender } from "../lib/push/sender";
 
 const now = Effect.map(Clock.currentTimeMillis, (at) => new Date(at));
 
@@ -47,7 +51,18 @@ const handlers = newsGroup.toLayer({
     Effect.gen(function* () {
       const app = yield* CallingApp;
       const at = yield* now;
-      yield* Effect.promise(() => tellNews(createD1Database(), app, told, at));
+      const db = createD1Database();
+      const arrived = yield* Effect.promise(() => tellNews(db, app, told, at));
+      // The app that tells has its answer first.
+      waitUntil(
+        Effect.runPromise(
+          showOnDevices(db, arrived, {
+            sender: sender(),
+            site: SITE,
+            now: at.getTime(),
+          }),
+        ),
+      );
     }),
 });
 

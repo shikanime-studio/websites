@@ -2,6 +2,7 @@ import type { SiteName } from "@shikanime-studio/app/site";
 import { oneTapApps } from "@shikanime-studio/app/one-tap";
 import { siteOf } from "@shikanime-studio/app/site";
 import { Struct } from "effect";
+import { SITE } from "./config";
 
 const sites = new Set(
   Struct.keys(oneTapApps).map((app: SiteName) => siteOf(app, undefined, false)),
@@ -13,7 +14,10 @@ const development = /^http:\/\/localhost(?::\d+)?$/;
 export const isStudioOrigin = (
   origin: string,
   isDevelopment: boolean = import.meta.env.DEV,
-): boolean => sites.has(origin) || (isDevelopment && development.test(origin));
+): boolean =>
+  origin === SITE ||
+  sites.has(origin) ||
+  (isDevelopment && development.test(origin));
 
 /**
  * Lets the pages of the studio's apps, and no others, call `answer` with the

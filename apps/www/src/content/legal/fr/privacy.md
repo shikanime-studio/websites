@@ -52,6 +52,10 @@ cherche, dans une app à qui elle l'a permis, voit alors votre nom et votre phot
 de profil. Si elle vous choisit, l'app reçoit votre adresse e-mail pour vous
 inviter.
 
+Si vous activez les notifications sur un appareil, Accounts garde l'adresse que
+votre navigateur donne pour lui, les clés qui chiffrent les messages et votre
+langue, jusqu'à ce que vous les désactiviez ou vous y déconnectiez.
+
 ### Sorties
 
 - Ce que vous écrivez dans une sortie : son titre, son texte, sa date, son lieu,
@@ -143,6 +147,9 @@ l'exige.
 - **Google** vous connecte, et fournit l'agenda et les cartes dans Sorties.
   Quand vous regardez une carte, Google reçoit votre adresse IP et le lieu
   affiché. Il est certifié au titre du même cadre.
+- **L'éditeur de votre navigateur** (Google, Mozilla, Apple ou Microsoft)
+  achemine les notifications vers votre appareil, si vous les y avez activées. Il
+  ne peut pas les lire, mais il sait qu'un message a été envoyé.
 - **Photon**, un service de l'entreprise allemande komoot, trouve des lieux dans
   Sorties par leur nom ou sur la carte. Il reçoit ce que vous cherchez, mais pas
   votre adresse IP.

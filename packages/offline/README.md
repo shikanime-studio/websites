@@ -30,6 +30,13 @@ A site has its pages in the build. An app makes its pages on the server, so the
 worker keeps its **shell**: the page without anything of a person or an address
 in it, which the browser then fills from the device.
 
+## Notices
+
+The worker shows what the app's server pushes: `{ title, body, tag, url }` as
+JSON, with a `url` of the app itself. It leaves anything else alone. A press
+opens the `url`. Only Accounts pushes today, for every app: see [its
+architecture](../../apps/docs/docs/products/accounts/architecture.md#on-the-phone-or-computer-itself).
+
 ## A new version
 
 The files of a build are kept together under its version, so a page never mixes

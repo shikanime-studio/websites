@@ -61,6 +61,13 @@ const en = {
   newsNotSaved: "Could not save. Try again.",
   newsEverywhere: "These count in every app.",
   newsSignIn: "Sign in to choose this.",
+  newsDevice: "On this device",
+  newsDeviceHint: "Also while no app is open",
+  newsDeviceElsewhere: "Choose in Accounts",
+  newsDeviceMissing:
+    "This browser can't show them. On an iPhone, add the app to the Home Screen first.",
+  newsDeviceBlocked:
+    "You refused notifications for this site. Allow them in the settings of your browser.",
   "news.sorties": "Requests, dates and photos",
   "news.transfert": "When your files are downloaded",
   "purpose.Shikanime Studio": "The studio",
@@ -143,6 +150,13 @@ export const studioWords = {
     newsNotSaved: "L'enregistrement a échoué. Réessayez.",
     newsEverywhere: "Ces choix valent dans toutes les apps.",
     newsSignIn: "Connectez-vous pour choisir.",
+    newsDevice: "Sur cet appareil",
+    newsDeviceHint: "Même sans app ouverte",
+    newsDeviceElsewhere: "Choisir dans Accounts",
+    newsDeviceMissing:
+      "Ce navigateur ne peut pas les afficher. Sur iPhone, ajoutez d'abord l'app à l'écran d'accueil.",
+    newsDeviceBlocked:
+      "Vous avez refusé les notifications de ce site. Autorisez-les dans les réglages du navigateur.",
     "news.sorties": "Demandes, dates et photos",
     "news.transfert": "Quand vos fichiers sont téléchargés",
     "purpose.Shikanime Studio": "Le studio",
@@ -217,6 +231,13 @@ export const studioWords = {
     newsNotSaved: "保存できませんでした。もう一度お試しください。",
     newsEverywhere: "この設定はすべてのアプリに反映されます。",
     newsSignIn: "設定するにはログインしてください。",
+    newsDevice: "この端末",
+    newsDeviceHint: "アプリを閉じていても表示します",
+    newsDeviceElsewhere: "Accounts で設定",
+    newsDeviceMissing:
+      "このブラウザーでは表示できません。iPhone では、先にアプリをホーム画面に追加してください。",
+    newsDeviceBlocked:
+      "このサイトの通知は拒否されています。ブラウザーの設定で許可してください。",
     "news.sorties": "依頼、日程、写真",
     "news.transfert": "ファイルがダウンロードされたとき",
     "purpose.Shikanime Studio": "スタジオ",

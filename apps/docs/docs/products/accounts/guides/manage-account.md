@@ -55,6 +55,29 @@ after three months.
 Without a connection, the bell shows the last list that it read. What you mark as
 read is sent when there's a connection.
 
+### Show them on your phone or computer
+
+Notifications can also come from the device itself, while no app is open.
+
+1. Open [Settings in Accounts](https://accounts.shikanime.studio/preferences) in
+   the browser that should show them, and sign in.
+2. Under **Notifications**, turn on **On this device**, and allow it when the
+   browser asks.
+
+Do this on each device. Press a notification to open what it's about. They come
+in the language that this device uses in Accounts, and only from the apps that
+you left on. Signing out of Accounts on the device stops them.
+
+If the switch is grey, point at it to see why:
+
+- You refused notifications before: allow them for `accounts.shikanime.studio`
+  in the settings of your browser.
+- On an iPhone or iPad, add Accounts to the Home Screen first, and open it from
+  there.
+
+A computer shows them while the browser runs. On Android, the browser can be
+closed.
+
 ## Change the language and the theme
 
 Accounts is in English, French and Japanese. It starts in the language your

@@ -1,0 +1,65 @@
+import { Buffer } from "node:buffer";
+import { createECDH, hkdfSync } from "node:crypto";
+
+/** Who sends, as the push services of browsers know it (RFC 8292). */
+export interface PushSender {
+  /** What a page asks its browser with, as base64url. */
+  readonly publicKey: string;
+  /** The header of one message to `endpoint`. */
+  readonly authorize: (endpoint: string, now: number) => Promise<string>;
+}
+
+/** How long a push service may take a header for good, in seconds. */
+const validFor = 12 * 60 * 60;
+
+const base64url = (value: ArrayBuffer | string) =>
+  Buffer.from(
+    typeof value === "string" ? value : new Uint8Array(value),
+  ).toString("base64url");
+
+/**
+ * Its key comes from the secret that Accounts has already, so there is not one
+ * more to look after. With another secret, each page asks its browser again.
+ */
+export function pushSender(secret: string, site: string): PushSender {
+  const pair = createECDH("prime256v1");
+  pair.setPrivateKey(
+    Buffer.from(hkdfSync("sha256", secret, "", "studio web push", 32)),
+  );
+  const publicKey = pair.getPublicKey();
+  const key = crypto.subtle.importKey(
+    "jwk",
+    {
+      kty: "EC",
+      crv: "P-256",
+      d: pair.getPrivateKey("base64url"),
+      x: publicKey.subarray(1, 33).toString("base64url"),
+      y: publicKey.subarray(33).toString("base64url"),
+    },
+    { name: "ECDSA", namedCurve: "P-256" },
+    false,
+    ["sign"],
+  );
+  const shown = publicKey.toString("base64url");
+  return {
+    publicKey: shown,
+    authorize: async (endpoint, now) => {
+      const said = [
+        { typ: "JWT", alg: "ES256" },
+        {
+          aud: new URL(endpoint).origin,
+          exp: Math.floor(now / 1000) + validFor,
+          sub: site,
+        },
+      ]
+        .map((part) => base64url(JSON.stringify(part)))
+        .join(".");
+      const signature = await crypto.subtle.sign(
+        { name: "ECDSA", hash: "SHA-256" },
+        await key,
+        new TextEncoder().encode(said),
+      );
+      return `vapid t=${said}.${base64url(signature)}, k=${shown}`;
+    },
+  };
+}

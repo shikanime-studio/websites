@@ -286,6 +286,8 @@ tell(userIds, {
 - It goes on behind the answer, tries three times and never fails. Don't use it
   for what people can't do without.
 - Accounts leaves out who does not use the app, and who turned it off.
+- Accounts also shows it on the devices where someone turned that on, with no app
+  open. An app has nothing to do for it.
 - The list is kept on the device, so the bell opens without a connection. What is
   read or turned off then is sent later, as other changes are.
 

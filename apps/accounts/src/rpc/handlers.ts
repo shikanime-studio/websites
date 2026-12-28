@@ -2,7 +2,7 @@ import type { SiteName } from "@shikanime-studio/app/site";
 import { CurrentUser } from "@shikanime-studio/app/auth/session";
 import { readEach } from "@shikanime-studio/app/read-each";
 import { and, eq, isNull } from "drizzle-orm";
-import { Effect, Schema } from "effect";
+import { Clock, Effect, Schema } from "effect";
 import { createAuth } from "../lib/auth";
 import { createD1Database } from "../lib/db";
 import { readFindableSince, setFindable } from "../lib/people/people";
@@ -22,6 +22,8 @@ import {
   removePerson,
   renameProject,
 } from "../lib/projects/projects";
+import { forgetDevice, isKept, keepDevice } from "../lib/push/devices";
+import { sender } from "../lib/push/sender";
 import { may, roleOf } from "../lib/roles";
 import {
   oauthAccessTokens,
@@ -31,6 +33,23 @@ import {
   users,
 } from "../schema";
 import { group, NotAllowed } from "./contract";
+
+/** The sign-in a call comes from. `SignedIn` has let it through already. */
+const signIn = (headers: Readonly<Record<string, string>>) =>
+  Effect.promise(() =>
+    createAuth().api.getSession({
+      headers: new Headers(Object.entries(headers)),
+    }),
+  ).pipe(
+    Effect.flatMap((found) =>
+      found
+        ? Effect.succeed({
+            userId: found.user.id,
+            sessionId: found.session.id,
+          })
+        : Effect.die("Nobody is signed in"),
+    ),
+  );
 
 /** D1 may hand JSON columns back as strings; never trust the shape. */
 export const textsOf = readEach(Schema.String);
@@ -281,5 +300,31 @@ export const handlersLayer = group.toLayer({
   answerInvitation: ({ invitation, isAccepted }, { headers }) =>
     Effect.flatMap(guest(headers), (guest) =>
       answerInvitation(store(), guest, invitation, isAccepted),
+    ),
+  getDevice: ({ endpoint }, { headers }) =>
+    Effect.map(
+      Effect.flatMap(signIn(headers), (owner) =>
+        Effect.promise(() =>
+          endpoint === null
+            ? Promise.resolve(false)
+            : isKept(createD1Database(), owner, endpoint),
+        ),
+      ),
+      (isOn) => ({
+        senderKey: sender().publicKey,
+        state: isOn ? ("on" as const) : ("off" as const),
+      }),
+    ),
+  keepDevice: (device, { headers }) =>
+    Effect.gen(function* () {
+      const owner = yield* signIn(headers);
+      const now = yield* Clock.currentTimeMillis;
+      yield* Effect.promise(() =>
+        keepDevice(createD1Database(), owner, device, new Date(now)),
+      );
+    }),
+  forgetDevice: ({ endpoint }, { headers }) =>
+    Effect.flatMap(signIn(headers), (owner) =>
+      Effect.promise(() => forgetDevice(createD1Database(), owner, endpoint)),
     ),
 });
