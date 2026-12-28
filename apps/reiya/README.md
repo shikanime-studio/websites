@@ -29,7 +29,7 @@ in `.dev.vars`: `BETTER_AUTH_SECRET` and `ACCOUNTS_CLIENT_SECRET`.
 ## Documentation
 
 - [Using Reiya](../docs/docs/products/reiya/index.md)
-- [Technical](../docs/docs/products/reiya/technical.md): settings, requests,
+- [Developing it](../docs/docs/products/reiya/develop.md): settings, requests,
   where things are, deploying
 - [Architecture](../docs/docs/products/reiya/architecture.md): cards, the data,
   sign-in

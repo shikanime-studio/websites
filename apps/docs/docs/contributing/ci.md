@@ -1,5 +1,5 @@
 ---
-sidebar_position: 2
+sidebar_position: 6
 ---
 
 # Checks
@@ -23,17 +23,19 @@ flowchart LR
 | `tailnet`   | the tests of the network rules                                              |
 | `machines`  | that machines and images build                                              |
 
-- **Drafts are not checked.** Mark the pull request as ready to start the
-  checks.
-- **Fade is tried in browsers.** `browser.yaml` runs its Playwright tests in six
-  parts, and each leaves a report on its run. A test that passes only the second
-  time is listed as flaky, and is still to be fixed.
-- **Unit tests run for every app and package.** `unit.yaml` does what `pnpm test`
-  does. Property-based tests try other values each time, so one can fail on a
-  change that did not cause it: the log has the seed and the values that failed.
-- **Formatting is a check.** Run `nix fmt` before you push.
-- **A failed check** is read before it is run again. Run the same command on
-  your own computer: the shell of the repository has the same tools.
+Drafts aren't checked. Mark a pull request as ready to start its checks.
+
+## Fix a failed check
+
+1. Read the log before you run the check again.
+2. Run the same command on your own computer. The shell of the repository has
+   the same tools.
+
+| When this fails  | Know that                                                                 |
+| ---------------- | ------------------------------------------------------------------------- |
+| Formatting       | `nix fmt` repairs it. Run it before you push                              |
+| A unit test      | `unit.yaml` does what `pnpm test` does. Property-based tests try other values each time, so one can fail on a change that didn't cause it. The log has the seed and the values that failed |
+| Fade in browsers | `browser.yaml` runs its tests in six parts, and each leaves a report on its run. A test that passes only the second time is listed as flaky, and is still to be fixed |
 
 ## Shared actions
 

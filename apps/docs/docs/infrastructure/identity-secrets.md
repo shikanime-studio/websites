@@ -4,16 +4,19 @@ sidebar_position: 6
 
 # Identity and secrets
 
+People, machines, services and agents each prove who they are in their own way,
+and each secret opens only where it's needed.
+
 ## Who is asking
 
-| Who                                 | Is known by                                              |
-| ----------------------------------- | -------------------------------------------------------- |
-| a person on a public app            | [Accounts](../products/identity-mesh)                    |
-| a person on a private service       | Authelia, after Tailscale let their device in            |
-| a machine or a service              | its Tailscale tag                                        |
-| an agent                            | its own token, and its Tailscale tag                     |
-| a GitHub Action                     | a short-lived proof from GitHub, where the other side takes it |
-| the author of a commit              | their signing key                                        |
+| Who                           | Is known by                                                    |
+| ----------------------------- | -------------------------------------------------------------- |
+| a person on a public app      | [Accounts](../products/identity-mesh.md)                       |
+| a person on a private service | Authelia, after Tailscale let their device in                  |
+| a machine or a service        | its Tailscale tag                                              |
+| an agent                      | its own token, and its Tailscale tag                           |
+| a GitHub Action               | a short-lived proof from GitHub, where the other side takes it |
+| the author of a commit        | their signing key                                              |
 
 ```mermaid
 flowchart LR
@@ -41,8 +44,7 @@ one can open it.
 | a web app         | not in Git                       | set at Cloudflare with `wrangler secret put` |
 | a person          | not in Git                       | Vaultwarden, the password manager |
 
-Changing a secret is a commit like any other. Editing one needs a key that may
-open it: `sops <file>` opens it, and encrypts it again when you save.
+To change one, see [Change a secret](./guides/change-a-secret.md).
 
 ## Signed commits
 

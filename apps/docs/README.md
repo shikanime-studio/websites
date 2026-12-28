@@ -1,7 +1,7 @@
 # Docs
 
-The documentation of Shikanime Studio: its products, with three pages for each
-app, and the machines, clusters and services behind the studio.
+The documentation of Shikanime Studio: its products, how to use and change
+them, and the machines, clusters and services behind the studio.
 
 **Live:** <https://docs.shikanime.studio>
 
@@ -22,7 +22,8 @@ The pages are Markdown files in `docs/`, one folder for each section. Merging to
 
 ## Documentation
 
-- [Using the docs](docs/products/docs/index.md): the sections, and changing a
+- [Using the docs](docs/products/docs/index.md): the sections, and the kinds of
   page
-- [Technical](docs/products/docs/technical.md): writing a page, deploying
+- [Writing documentation](docs/contributing/documentation.md)
+- [Developing it](docs/products/docs/develop.md): where things are, deploying
 - [Architecture](docs/products/docs/architecture.md)

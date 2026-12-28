@@ -1,0 +1,82 @@
+---
+sidebar_position: 3
+---
+
+# Retouch people
+
+Fade can find the people in a photo and change only them, or only a part of
+them: brighter faces, calmer clothes, a darker backdrop. The photo doesn't leave
+your device for this.
+
+## Before you begin
+
+- Fade looks for people in each photo, which takes a few seconds. The first
+  time, it also downloads about 32 MB.
+- It finds up to eight people. It can be wrong, above all with wigs, face paint,
+  masks and people who hold each other. Check the edges up close.
+
+## Change one person or a part of them
+
+1. Press **Add people** beside the graph.
+2. Under **Who**, choose everyone, or one person, counted from the left.
+3. Under **What of them**, choose the face, body skin, hair, clothes, belongings
+   or the backdrop. **Of the face, more finely** has eyes, eyebrows, eyelids,
+   the skin under the eyes, cheeks, lips, and teeth.
+4. Use any tool. It changes that part, and nothing else.
+
+A red veil shows the part until the step changes something. The same step on
+another photo looks for the people there, so you can
+[edit several photos](./edit-several-photos.md) with it.
+
+## Smooth skin
+
+1. Press **Retouch people** beside the graph, then **Add skin retouch**. It adds
+   a step for the face and body skin of everyone, which smooths a little and
+   evens out the tone.
+2. Optional: choose one person in the step, to treat each differently.
+3. Under **Skin** in **Effects**, adjust the sliders.
+
+| Slider             | What it does                                                          |
+| ------------------ | --------------------------------------------------------------------- |
+| **Smoothing**      | takes away blotches. Pores, freckles and lines stay                   |
+| **Softer lines**   | lightens wrinkles, and keeps the skin's texture over them             |
+| **Blotch size**    | how large blotches are. Raise it for a face that fills the photo, and lower it for one that's far away |
+| **Even tone**      | brings redness and patches closer to the color around them            |
+| **Less shine**     | takes the glare off a forehead or a nose                              |
+
+## Cover blemishes
+
+1. In **Frame**, press **Heal spots**, then **Find blemishes**.
+2. Set **How much to find**, from only what stands out to faint marks too.
+3. Check what was covered. Move or remove each spot as you like.
+
+Fade can't tell a freckle, a mole or drawn makeup from a blemish. You can undo
+all spots in one step.
+
+## Change eyes, teeth and makeup
+
+1. Press **Retouch people** beside the graph, and choose what to add:
+
+   | Press                 | What it does                                              |
+   | --------------------- | --------------------------------------------------------- |
+   | Brighten eyes         | whiter whites, and clearer eyes                           |
+   | Whiten teeth          | less yellow, and brighter. Lips and gums keep their color |
+   | Soften under the eyes | lighter lines, and the color of the skin around           |
+   | Add lip color         | a color on the lips, with their light and shade           |
+   | Add blush             | the same on the cheeks, softly                            |
+   | Add eye shadow        | the same on the eyelids                                   |
+
+2. Optional: choose one person in the step.
+
+3. Adjust the sliders of **Whiten**, **Skin** or **Makeup** in **Effects**. For
+   makeup, the wheel chooses the color, **Depth** makes it darker, and
+   **Makeup** is how much of it there is.
+
+These tools work on any mask, also one that you paint. Finding a part of a face
+needs one that shows both eyes, more or less, and leaves hair over it alone. In
+a face that's far away, eyes are only a few pixels, so look up close.
+
+## What's next
+
+- [Edit several photos](./edit-several-photos.md)
+- [How Fade finds people](../architecture.md#finding-people)

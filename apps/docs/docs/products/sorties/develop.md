@@ -1,25 +1,22 @@
 ---
-sidebar_position: 2
-sidebar_label: Technical
+sidebar_position: 4
+sidebar_label: Develop
 ---
 
-# Sorties: technical
+# Develop Sorties
 
-The code is in
+Run Sorties on your computer, change it, and deploy it. The code is in
 [`apps/sorties`](https://github.com/shikanime-studio/websites/tree/main/apps/sorties).
 
-## Stack
+## Before you begin
 
-| Layer     | Choice                                                        |
-| --------- | ------------------------------------------------------------- |
-| Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind |
-| API       | Effect RPC at `/rpc`, and plain routes for files              |
-| Data      | D1 through Drizzle, R2 for the photos                         |
-| Sign-in   | better-auth, with the Accounts Center                         |
-| Calendar  | Google Calendar, linked to an account                         |
-| Flags     | Cloudflare Flagship, through `@shikanime-studio/flags`        |
+- [Set up your computer](../../contributing/get-started.md).
+- Log in to Cloudflare with `pnpm exec wrangler login`: outside the tests, `pnpm
+  dev` reads the real flags.
+- To sign in, run [Accounts](../accounts/develop.md) on port 3101, and
+  [register a client](../accounts/guides/register-an-app.md) named `sorties`.
 
-## Commands
+## Run it
 
 ```sh
 pnpm db:migrate:local
@@ -34,8 +31,6 @@ starts Accounts and Transfert beside Sorties for them, and gives both apps new
 secrets in the local database. `SORTIES_OFFLINE=true` leaves
 out the flags, and `tests/e2e/google.ts` stands in for Google. In development
 only, `/api/auth/sign-up/email` makes an account with a password.
-
-Outside the tests, `pnpm dev` reads the real flags and needs a Cloudflare login.
 
 ## Settings
 
@@ -53,7 +48,20 @@ Outside the tests, `pnpm dev` reads the real flags and needs a Cloudflare login.
 
 One flag: `place-pin`, a pin on the map that can be moved.
 
-## Pages
+## Stack
+
+| Layer     | Choice                                                        |
+| --------- | ------------------------------------------------------------- |
+| Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind |
+| API       | Effect RPC at `/rpc`, and plain routes for files              |
+| Data      | D1 through Drizzle, R2 for the photos                         |
+| Sign-in   | better-auth, with the Accounts Center                         |
+| Calendar  | Google Calendar, linked to an account                         |
+| Flags     | Cloudflare Flagship, through `@shikanime-studio/flags`        |
+
+## Routes
+
+### Pages
 
 | Route             | What it is                                     |
 | ----------------- | ---------------------------------------------- |
@@ -64,7 +72,7 @@ One flag: `place-pin`, a pin on the map that can be moved.
 | `/profile`        | edit your public page                          |
 | `/$photographer`  | a public page                                  |
 
-## Plain routes
+### API
 
 | Route                                                  | What it does                          |
 | ------------------------------------------------------ | ------------------------------------- |
@@ -77,7 +85,7 @@ One flag: `place-pin`, a pin on the map that can be moved.
 
 Everything else is an RPC, listed in `src/rpc/contract.ts`.
 
-## Where things are
+## Source map
 
 | Path                  | What it holds                                              |
 | --------------------- | ---------------------------------------------------------- |
@@ -95,7 +103,7 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 | `src/hooks/useNewSortie.ts` | making a sortie, for the start page and `/new`       |
 | `src/i18n/messages.ts` | the texts in English, French and Japanese                |
 
-## Traps
+## Known pitfalls
 
 - A Worker can't reach itself through its own address. On the server, loaders
   call the handlers directly (`src/rpc/client.ts`).

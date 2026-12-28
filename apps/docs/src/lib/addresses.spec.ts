@@ -24,26 +24,18 @@ describe("addresses", () => {
 });
 
 describe("links between pages", () => {
-  // The first page is at `/`, so links in it start from there.
-  const elsewhere = id.filter((page) => !page.startsWith("platform/"));
-
   it("lead to a file from any other, with or without its ending", async () => {
     await fc.assert(
-      fc.property(
-        elsewhere,
-        id,
-        fc.constantFrom("", ".md"),
-        (from, to, end) => {
-          const link = `${posix.relative(posix.dirname(from), to)}${end}`;
-          expect(resolveLink(from, link)).toBe(addressOf(pathOf(to)));
-        },
-      ),
+      fc.property(id, id, fc.constantFrom("", ".md"), (from, to, end) => {
+        const link = `${posix.relative(posix.dirname(from), to)}${end}`;
+        expect(resolveLink(from, link)).toBe(addressOf(pathOf(to)));
+      }),
     );
   });
 
   it("keep the part of the page that they lead to", async () => {
     await fc.assert(
-      fc.property(elsewhere, name, name, (from, page, part) => {
+      fc.property(id, name, name, (from, page, part) => {
         expect(resolveLink(from, `./${page}#${part}`)).toBe(
           `${resolveLink(from, `./${page}`)}#${part}`,
         );

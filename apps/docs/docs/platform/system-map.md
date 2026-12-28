@@ -1,9 +1,9 @@
 ---
 sidebar_position: 2
-sidebar_label: The whole system
+sidebar_label: System overview
 ---
 
-# The whole system
+# System overview
 
 There are three places where things run, and one place where they are described.
 
@@ -17,7 +17,7 @@ flowchart TB
     TAIL[tailnet]
   end
   subgraph cf["Cloudflare: public"]
-    APPS[The nine apps]
+    APPS[The web apps]
     DATA[(D1 and R2)]
     APPS --> DATA
   end
@@ -28,7 +28,7 @@ flowchart TB
     HOSTS --> NIS & KIS
   end
   subgraph het["Hetzner"]
-    SHA[Cluster shana]
+    SHA["Cluster shana, stopped for now"]
     BAK[(Backups)]
   end
   WEB -->|merge| APPS
@@ -59,8 +59,8 @@ GitHub outage does not block them.
 
 The apps and the private services have separate identities, on purpose:
 
-- [Accounts](../products/identity-mesh) signs people in to the public apps.
-- [Authelia](../infrastructure/identity-secrets) signs in to the services of
+- [Accounts](../products/identity-mesh.md) signs people in to the public apps.
+- [Authelia](../infrastructure/identity-secrets.md) signs in to the services of
   the private network.
 
 An account on one gives nothing on the other.
@@ -72,4 +72,4 @@ An account on one gives nothing on the other.
 | [shikanime-studio](https://github.com/shikanime-studio)   | the products: `websites` and `hakurei` |
 | [shikanime-labs](https://github.com/shikanime-labs)       | the infrastructure and the tools       |
 
-All of it is listed in [Repositories](./repositories).
+All of it is listed in [Repositories](./repositories.md).

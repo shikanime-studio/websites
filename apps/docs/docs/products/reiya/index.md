@@ -8,26 +8,29 @@ sidebar_label: Reiya
 Reiya is a gallery of merch, the artists and circles who make it, their
 characters, and the conventions where they sell it.
 
-Open it at [reiya.shikanime.studio](https://reiya.shikanime.studio).
+Open Reiya at [reiya.shikanime.studio](https://reiya.shikanime.studio).
 
-## Look around
+## Browse the gallery
 
-| Page         | What it shows                                                    |
-| ------------ | ---------------------------------------------------------------- |
-| `/`          | what Reiya is, and the categories                                |
-| `/explore`   | merch, artists, characters and conventions                       |
-| `/following` | the same content, in tabs                                        |
-
-The search field in the header looks through titles and makers' names. A search
-can be shared: it is in the address, as `/explore?q=…`. So are the open tab and
-the open item, which are still there after a refresh.
-
-You sign in with your Shikanime Studio account. Signing out of Reiya leaves you
-signed in to the other apps. Your name in the header opens your account in
-[Accounts](../accounts), as it does in every app.
+| Page         | What it shows                               |
+| ------------ | ------------------------------------------- |
+| `/`          | what Reiya is, and the categories           |
+| `/explore`   | merch, artists, characters and conventions  |
+| `/following` | the same content, in tabs                   |
 
 On a phone, the pages are tabs at the foot of the screen, and an item fills the
 screen.
+
+## Search and share
+
+The search field in the header looks through titles and makers' names. A search
+is in the address, as `/explore?q=…`, so you can share it. The open tab and the
+open item are in the address too, and are still there after a refresh.
+
+## Sign in
+
+You sign in with your Shikanime Studio [account](../accounts/index.md). Signing
+out of Reiya leaves you signed in to the other apps.
 
 ## Language and theme
 
@@ -48,4 +51,7 @@ Some of what the pages show does not work yet:
 - Items, artists, characters and events have no page of their own.
 - Nobody can add content from the site. It comes from the database.
 
-Next: [how it is built](./architecture) and [how to work on it](./technical).
+## Learn more
+
+- [Reiya architecture](./architecture.md): how it's built, and why
+- [Develop Reiya](./develop.md): run it and change it

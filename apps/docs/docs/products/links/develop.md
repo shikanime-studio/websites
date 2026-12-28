@@ -1,16 +1,20 @@
 ---
 sidebar_position: 2
-sidebar_label: Technical
+sidebar_label: Develop
 ---
 
-# Links: technical
+# Develop Links
 
-The code is in
+Run Links on your computer, change a page, and deploy it. The code is in
 [`apps/links`](https://github.com/shikanime-studio/websites/tree/main/apps/links).
-It is an Astro site with Tailwind and the CSS of `@shikanime-studio/design`,
-like the [studio site](../www/technical).
+It's an Astro site with Tailwind and the CSS of `@shikanime-studio/design`, like
+the [studio site](../www/develop.md).
 
-## Commands
+## Before you begin
+
+[Set up your computer](../../contributing/get-started.md).
+
+## Run it
 
 ```sh
 pnpm dev                     # http://localhost:3105
@@ -19,6 +23,17 @@ pnpm test:e2e
 pnpm build
 ```
 
+## Change a page
+
+The links are in the page itself: `src/pages/[...language]/<name>/index.astro`.
+
+## Add a person
+
+1. Copy one of the folders in `src/pages/[...language]/`, and name it after the
+   person.
+2. Change the links and the words.
+3. Add the page to the list in `src/pages/404.astro`.
+
 ## Settings
 
 | Name                       | Where           | Purpose          |
@@ -26,7 +41,7 @@ pnpm build
 | `PUBLIC_MIXPANEL_TOKEN`    | build           | Mixpanel project |
 | `PUBLIC_MIXPANEL_API_HOST` | build, optional | Mixpanel address |
 
-## Where things are
+## Source map
 
 | Path                            | What it holds                   |
 | ------------------------------- | ------------------------------- |

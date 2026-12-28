@@ -24,7 +24,7 @@ flowchart LR
 1. The device asks for the service's name and gets an address of the tailnet.
 2. Tailscale checks that this person may reach that service.
 3. The app's own gateway receives the request, with a real certificate.
-4. If the app needs it, the gateway asks for a [sign-in](./identity-secrets).
+4. If the app needs it, the gateway asks for a [sign-in](./identity-secrets.md).
 
 Every app has its own gateway and its own address, so that access is given app
 by app.
@@ -52,7 +52,7 @@ The full map is in the repository, in
 
 ## Open to the internet
 
-- The [web apps](../products/cloudflare), at Cloudflare.
+- The [web apps](../products/cloudflare.md), at Cloudflare.
 - Through Tailscale Funnel, the few services that others must reach: the Matrix
   server, shared files, and the addresses that GitHub calls when something
   happens.

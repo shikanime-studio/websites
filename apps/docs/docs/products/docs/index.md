@@ -7,27 +7,33 @@ sidebar_label: Docs
 
 Docs is this site, at [docs.shikanime.studio](https://docs.shikanime.studio).
 
+## What it covers
+
 | Section        | What it covers                                             |
 | -------------- | ---------------------------------------------------------- |
-| Start          | the whole system, the repositories, the words              |
-| Products       | the apps, with three pages each, and the game              |
+| Home           | the whole system, the repositories, the words              |
+| Products       | the apps and the game: how to use, build and change them   |
 | Infrastructure | machines, clusters, network, storage, how changes arrive   |
 | Services       | what runs on the clusters: AI, agents, files, messages     |
-| Contributing   | how to change something                                    |
+| Contributing   | how to change something, and how to write docs             |
 
-## The three pages of an app
+## Kinds of page
 
-| Page         | For                         | Answers                                |
-| ------------ | --------------------------- | -------------------------------------- |
-| first page   | who uses the app            | what can I do, and what are the limits |
-| Technical    | who changes the app         | how do I run it, and where is what     |
-| Architecture | who wants to understand it  | what are the parts, and why            |
+Each page does one job, and its place in the sidebar says which:
 
-A change to an app should change its pages in the same pull request.
+| Page            | Answers                                          |
+| --------------- | ------------------------------------------------ |
+| Overview        | what is it, and is it for me?                    |
+| Get started     | how do I get a first result?                     |
+| Guides          | how do I do this one thing?                      |
+| Reference       | what exactly are the values and names?           |
+| Troubleshooting | why doesn't it work?                             |
+| Architecture    | how is it built, and why?                        |
+| Develop         | how do I run and change the code?                |
 
 ## Find your way
 
-- **The bar at the top** leads to the sections. On a phone they are at the foot
+- **The bar at the top** leads to the sections. On a phone they're at the foot
   of the screen.
 - **The line below it** says where you are, and leads back up.
 - **Pages** and **On this page** list the pages of the section and the parts of
@@ -39,9 +45,14 @@ A change to an app should change its pages in the same pull request.
 
 There is no search.
 
-## Change a page
+## Report or fix a mistake
 
-Each page is a Markdown file in `apps/docs/docs`. **Edit this page** at the
-bottom leads to it on GitHub.
+Press **Edit this page** at the bottom of a page. It opens the file on GitHub,
+where you can offer a change.
 
-Next: [how it is built](./architecture) and [how to work on it](./technical).
+## Learn more
+
+- [Write documentation](../../contributing/documentation.md): the kinds of page,
+  and the style
+- [Docs architecture](./architecture.md): how it's built, and why
+- [Develop Docs](./develop.md): run it and change it

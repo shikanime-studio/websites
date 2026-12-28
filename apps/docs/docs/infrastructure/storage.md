@@ -4,8 +4,9 @@ sidebar_position: 7
 
 # Storage and backups
 
-This page is about the clusters. The web apps keep their data at Cloudflare: see
-[Where the apps run](../products/cloudflare).
+The clusters keep data in volumes and databases, copied on several machines and
+backed up outside the home. The web apps keep theirs
+[at Cloudflare](../products/cloudflare.md).
 
 ```mermaid
 flowchart LR
@@ -44,18 +45,6 @@ Apps that need PostgreSQL get their own database, run by CloudNativePG: two
 copies on two machines. Every change is also sent to a bucket at Hetzner, so a
 database can go back to any moment of the last 30 days.
 
-Each app still had a simpler database before. Those are in the repository as
-`*-postgres-legacy` until they are removed.
+## What's next
 
-Going to a new major version of PostgreSQL has its own
-[steps](https://github.com/shikanime-labs/manifests/blob/main/docs/pg-major-upgrade.md).
-
-## Restoring
-
-| What was lost             | Restore from                                     |
-| ------------------------- | ------------------------------------------------ |
-| a file, a bad change      | a snapshot of the volume, in Longhorn            |
-| a volume                  | its last backup, in Longhorn                     |
-| a database                | its bucket, into a new CloudNativePG cluster     |
-| the cluster `nishir`      | a snapshot of its state, then Flux does the rest |
-| a machine                 | install it again; its configuration is in Git    |
+- [Restore data](./guides/restore-data.md)

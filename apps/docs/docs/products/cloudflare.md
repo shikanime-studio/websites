@@ -1,12 +1,12 @@
 ---
-sidebar_position: 2
-sidebar_label: Where the apps run
+sidebar_position: 4
+sidebar_label: Hosting on Cloudflare
 ---
 
-# Where the apps run
+# Hosting on Cloudflare
 
 Every web app is a Worker at Cloudflare, or plain files that Cloudflare serves.
-None of them uses the studio's own [machines](../infrastructure/).
+None of them uses the studio's own [machines](../infrastructure/index.md).
 
 ```mermaid
 flowchart LR
@@ -18,18 +18,18 @@ flowchart LR
   W -->|sign-in| A[Worker: accounts]
 ```
 
-| App                       | Built with     | Database            | Files           | On a merge to `main` |
-| ------------------------- | -------------- | ------------------- | --------------- | -------------------- |
-| [Fade](./fade/)           | TanStack Start | none                | none            | deployed             |
-| [Transfert](./transfert/) | TanStack Start | `transfert`         | `transfert`     | by hand              |
-| [Sorties](./sorties/)     | TanStack Start | `sorties`           | `sorties`       | by hand              |
-| [Reiya](./reiya/)         | TanStack Start | `reiya`             | none            | deployed             |
-| [Accounts](./accounts/)   | TanStack Start | `accounts`          | none            | deployed             |
-| [Studio site](./www/)     | Astro          | none                | none            | deployed             |
-| [Links](./links/)         | Astro          | none                | none            | deployed             |
-| [Docs](./docs/)           | Astro          | none                | none            | deployed             |
+| App                               | Built with     | Database    | Files       | On a merge to `main` |
+| --------------------------------- | -------------- | ----------- | ----------- | -------------------- |
+| [Fade](./fade/index.md)           | TanStack Start | none        | none        | deployed             |
+| [Transfert](./transfert/index.md) | TanStack Start | `transfert` | `transfert` | by hand              |
+| [Sorties](./sorties/index.md)     | TanStack Start | `sorties`   | `sorties`   | by hand              |
+| [Reiya](./reiya/index.md)         | TanStack Start | `reiya`     | none        | deployed             |
+| [Accounts](./accounts/index.md)   | TanStack Start | `accounts`  | none        | deployed             |
+| [Studio site](./www/index.md)     | Astro          | none        | none        | deployed             |
+| [Links](./links/index.md)         | Astro          | none        | none        | deployed             |
+| [Docs](./docs/index.md)           | Astro          | none        | none        | deployed             |
 
-## From a merge to the page
+## How a merge goes live
 
 ```mermaid
 sequenceDiagram
@@ -44,39 +44,18 @@ sequenceDiagram
   W->>C: build and deploy each app
 ```
 
-For the two apps that are deployed by hand, in their folder:
-
-```sh
-pnpm build && pnpm run deploy
-```
-
-`pnpm deploy`, without `run`, is another command of pnpm.
-
-**To go back**, revert the commit, or choose an earlier version of the Worker at
-Cloudflare.
+To deploy an app yourself, or to go back, see
+[Deploy a web app](../contributing/deploy-a-web-app.md).
 
 ## What describes an app
 
 - **`wrangler.jsonc`**, in its folder: its name, address, database and files.
   The address is created when the app is deployed.
 - **`alchemy.run.ts`**, at the root of the repository: the databases themselves,
-  in Western Europe. See [Cloud](../infrastructure/cloud).
+  in Western Europe. See [Cloud](../infrastructure/cloud.md).
 - **Secrets** are set with `wrangler secret put`, and are never in Git.
 
-## Changing a database
-
-The tables are described with Drizzle, and each change is a file in
-`migrations/`. A deployment does **not** apply them:
-
-| Command                  | Changes            |
-| ------------------------ | ------------------ |
-| `pnpm db:migrate:local`  | the local database |
-| `pnpm db:migrate:remote` | the live database  |
-
-Apply a migration before the code that needs it, and keep it such that the old
-code still works with it.
-
-## Looking at what happens
+## Logs and traces
 
 Logs and traces of every app are at Cloudflare, under its Worker. They don't go
-to the studio's own [observability](../infrastructure/observability).
+to the studio's own [observability](../infrastructure/observability.md).

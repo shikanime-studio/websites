@@ -4,14 +4,17 @@ sidebar_position: 4
 
 # Photos and media
 
+Two groups of services keep photos, and films, series and music.
+
 ## Photos
 
 Immich keeps photos from phones and cameras. It has four parts: the server, a
 service that recognizes faces and things, a PostgreSQL database and a Valkey
 queue. The photos are on a volume with backups every day.
 
-It is not where [Fade](../products/fade/) or [Transfert](../products/transfert/)
-keep their files. Those apps run on Cloudflare and know nothing of the cluster.
+It is not where [Fade](../products/fade/index.md) or
+[Transfert](../products/transfert/index.md) keep their files. Those apps run on
+Cloudflare and know nothing of the cluster.
 
 ## Films, series and music
 

@@ -1,76 +1,17 @@
 ---
-sidebar_position: 2
-sidebar_label: Technical
+sidebar_position: 7
+sidebar_label: Source map
 ---
 
-# Fade: technical
+# Fade source map
 
-The code is in
+Look up which file holds what, and what Fade keeps in the browser. To run Fade,
+see [Develop Fade](./develop.md).
+
+## Files
+
+All paths are in
 [`apps/fade`](https://github.com/shikanime-studio/websites/tree/main/apps/fade).
-Reading and drawing photos is in
-[`packages/images`](https://github.com/shikanime-studio/websites/tree/main/packages/images),
-whose README explains plugins, masks, formats and working copies. Finding people
-is in
-[`packages/people`](https://github.com/shikanime-studio/websites/tree/main/packages/people).
-
-## Stack
-
-| Layer     | Choice                                                    |
-| --------- | --------------------------------------------------------- |
-| Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind |
-| State     | Effect atoms (`@effect/atom-react`)                       |
-| Drawing   | WebGPU through TypeGPU, in a web worker                   |
-| Storage   | IndexedDB for projects and edits, `localStorage` for settings          |
-| Server    | Cloudflare Workers, for the page and the optional sign-in |
-
-## Commands
-
-```sh
-pnpm dev        # http://localhost:3000
-pnpm lint
-pnpm test       # unit and property tests, Vitest
-pnpm test:e2e   # Playwright, drawing with WebGPU in software
-pnpm build
-```
-
-The Playwright tests run in Chromium. What Fade does without WebGPU and without
-folders, `tests/e2e/any-browser.spec.ts`, also runs in Firefox and WebKit, the
-engine of Safari. Playwright's builds of those have no WebGPU on Linux. Install
-all three once with `pnpm exec playwright install`, or run
-`pnpm test:e2e --project=chromium`.
-
-GitHub runs all of them on every pull request, two at a time in six parts. They
-start with `tests/e2e/warm-up.setup.ts`, since a new dev server is slow and reloads
-pages while it compiles.
-
-`tests/e2e/sliders.spec.ts` moves every slider of every plugin, by the list that
-Fade draws with, so a new plugin is tested without a change there. A slider that
-does nothing until another is moved has to be named in `Needs`.
-
-## Settings
-
-| Name                     | Where                | Purpose                                  |
-| ------------------------ | -------------------- | ---------------------------------------- |
-| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `fade` client of the Accounts Center |
-| `STUDIO_SESSION_SECRET`  | secret / `.dev.vars` | signs the cookie of who is signed in     |
-| `VITE_MIXPANEL_TOKEN`    | build                | Mixpanel project                         |
-| `VITE_MIXPANEL_API_HOST` | build                | Mixpanel address                         |
-| `VITE_SITE`              | build, optional      | the address of the site                  |
-| `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center       |
-| `VITE_TRANSFERT_SITE`    | build, optional      | the address of Transfert and its drive   |
-| `VITE_GOOGLE_DRIVE`      | build, optional      | `true` offers Google Drive. Off for now  |
-| `VITE_PUBLIC_GOOGLE_CLIENT_ID` | build, optional | the client of Google, as in Accounts    |
-
-The editor works without the two secrets. Only signing in needs them.
-
-Google Drive is in the code and switched off: nobody sees it, and nothing is
-loaded from Google. `pnpm test:e2e:google` tests it switched on, against a
-stand-in. Before it is offered, it needs three things in the studio's Google
-project: the Google Drive
-API turned on, the scope `drive.file` on the consent screen, and the address of
-Fade among the JavaScript origins of the client.
-
-## Where things are
 
 | Path                       | What it holds                                       |
 | -------------------------- | --------------------------------------------------- |
@@ -141,7 +82,7 @@ Fade among the JavaScript origins of the client.
 | `src/components/`          | a folder per subject, as in `lib` and `hooks`                          |
 | `tests/e2e/`                     | Playwright tests and their photos                   |
 
-## What is kept in the browser
+## Browser storage
 
 | Key                      | Where          | Holds                              |
 | ------------------------ | -------------- | ---------------------------------- |
@@ -165,63 +106,3 @@ Fade among the JavaScript origins of the client.
 | `fade-assistant-edits`   | `sessionStorage` | whether it may edit, in this tab |
 
 There is no screen to change keys yet: `fade-keymaps` is only read.
-
-## Common changes
-
-- **A new effect:** write a plugin in `packages/images/src/engine/plugins`, and
-  add it to `builtinPlugins`. The worker draws it, the Effects group shows its
-  sliders, and Settings can switch it off. Its `stage` says when it runs. With
-  `workspace: "color"` it is in Color, and with `controls` it has wheels or
-  curves to drag. Its `icon` is the name of a Lucide icon, which
-  `icons.ts` has to know. Its names in each language go in
-  `src/i18n/module-messages.ts`; without them it shows its own, and a test fails.
-- **Something that draws or measures a photo:** take the modules from
-  `pluginsAtom`, which has those that are on. Code that reads or changes edits
-  takes them from `plugins.ts`, since edits keep the settings of what is off.
-- **A new kind of file to show:** add a viewer to `own-viewers.tsx`, with the
-  files it takes. If Transfert should show it too, write it in
-  `packages/preview`, in `viewers.ts`. A type that is told by the name of the file
-  goes in `media-type.ts` there.
-- **A new drive:** write a `Vfs` for it in `packages/vfs`, held to the same laws
-  as the others by `laws-fixture.ts`. Then add it to `ownDrives` in `drives.ts`,
-  with how it is connected. Its `id` is kept in projects, so never change it.
-- **A new text:** add it to `src/i18n/messages.ts` in each language. See the
-  README of `packages/design`.
-- **A new tool:** write a component, and add it to a list in
-  `workspace-tools.tsx`. It then shows on phones and in wide windows. Its icon
-  goes in `icons.ts`, under its id.
-- **A new edit:** add a pure function to `edits.ts` and a command to
-  `edit-commands.ts`, with what it is refused for. Dispatch it from a component.
-- **Something new that Fade needs of a browser:** add it to `features.ts` in
-  `src/lib/compatibility`, with a check that really tries it, and say in
-  `browsers.spec.ts` which calls it needs. Without another way to do it, it also
-  goes in `VitalFeatures`, so that people are warned.
-- **`browsers.spec.ts` fails after an update:** a browser has learned something.
-  Copy what the test expected to `browsers.ts`.
-- **A new camera:** add its color matrix to `camera-color.ts` in
-  `packages/images`.
-- **A new tool for assistants:** describe it in `packages/fade-mcp`, in
-  `src/tools.ts`, and answer it in `assistant.ts`, or in `assistant-edits.ts` when
-  it edits.
-- **After changing an edit command:** run `pnpm vitest run assistant-edits -u`,
-  which updates what assistants are told about it.
-- **Another model:** add it to `models.ts` in `packages/people`, with an address
-  that never changes and its hash. Check that its license allows commercial use.
-
-## Traps
-
-- Behind a proxy, `pnpm dev` needs `NODE_USE_ENV_PROXY=1` to fetch the models that
-  find people.
-- Steps, forks and versions are saved with English names, and `edit-words.ts`
-  translates them when they are shown. Never save a translated one: another
-  device may be in another language, and assistants read them too.
-- Wrap Effect's `kvs` atoms in `keepAlive`. One that is let go and read again at
-  once can write its default over what was stored.
-- A field of a TypeGPU struct can't have a name that WGSL reserves, such as
-  `from`.
-- Headless Chromium needs the flags in `playwright.config.ts`, or its graphics
-  process ends on the first WebGPU canvas.
-
-## Deploy
-
-Merging to `main` deploys it. By hand: `pnpm build && pnpm run deploy`.

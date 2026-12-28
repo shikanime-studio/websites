@@ -8,7 +8,8 @@ workspace monorepo.
 ## Structure
 
 - `apps/*` — One deployable app per folder. A change to an app also updates its
-  README and its pages in `apps/docs/docs/products/<app>`:
+  README and its pages in `apps/docs/docs/products/<app>`, in the shape
+  that `apps/docs/docs/contributing/documentation.md` gives:
   - `accounts` — Sign-in of every app (`https://accounts.shikanime.studio`)
   - `docs` — Documentation (`https://docs.shikanime.studio`)
   - `www` — Public-facing studio site (`https://shikanime.studio`)

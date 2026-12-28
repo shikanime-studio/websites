@@ -1,9 +1,9 @@
 ---
-sidebar_position: 3
+sidebar_position: 4
 sidebar_label: Architecture
 ---
 
-# Transfert: architecture
+# Transfert architecture
 
 One Worker serves the page and the API. D1 knows the files, and R2 holds them.
 

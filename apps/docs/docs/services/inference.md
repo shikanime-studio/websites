@@ -28,14 +28,15 @@ A client names a model by its family, such as `z-ai/glm-latest`, and the gateway
 maps that to the current version. Upgrading a model is one change in the
 gateway, and no client changes.
 
-Each name has a list of places, tried in order:
+Each name has a list of places, tried in order. Some examples:
 
-| Name                            | First            | Then                                   |
-| ------------------------------- | ---------------- | -------------------------------------- |
-| `mistralai/mistral-nano-latest` | Gufo, at home    | Mistral, then general providers        |
-| `openai/whisper-large-latest`   | whisper.cpp, at home | providers with the same model      |
-| `shikanime/auto`                | z-ai             | Mistral, Albert, Gufo, general providers |
-| any name not listed             | general providers | none                                  |
+| Name                            | First                 | Then                                         |
+| ------------------------------- | --------------------- | -------------------------------------------- |
+| `mistralai/mistral-nano-latest` | Gufo, at home         | Mistral, then general providers              |
+| `openai/whisper-large-latest`   | whisper.cpp, at home  | providers with a Whisper model               |
+| `shikanime/flash-auto`          | Z.ai's fast model     | Mistral, Gufo, DeepSeek, general providers   |
+| `shikanime/pro-auto`            | Z.ai's large model    | the same                                     |
+| `shikanime/free-auto`           | free models           | Gufo                                         |
 
 The general providers, Nous and OpenRouter, sell access to many models. The list
 of names is in
@@ -46,27 +47,25 @@ of names is in
 | Engine      | Model                 | Copies                            | Used for        |
 | ----------- | --------------------- | --------------------------------- | --------------- |
 | Gufo        | Mistral 5 Nano        | 2, one on each MS-S1 Max          | text and images |
-| llama.cpp   | Qwen3 Embedding 4B    | 2, on the UM880 Plus machines     | embeddings      |
-| whisper.cpp | Whisper large-v3-turbo | 1, on one of the UM880 Plus      | speech to text  |
+| llama.cpp   | Qwen3 Embedding 4B    | 1, on a UM880 Plus                | embeddings      |
+| whisper.cpp | Whisper large-v3-turbo | 1, on a UM880 Plus               | speech to text  |
 
 - **A conversation stays on one copy.** Each copy of Gufo remembers the
   conversations it has read, so the gateway sends the next message to the same
   one. The client only has to send a session header.
-- **Local first is not a promise.** When the machine is busy or off, the request
-  goes to a provider. So don't send what must not leave home unless the model
-  you name has no provider.
 - **Memory sets the size of a model.** On the MS-S1 Max the graphics chip uses
   the machine's own memory, and most of it is reserved for Gufo.
+
+> **Caution:** Local first isn't a promise. When the machine is busy or off, the
+> request goes to a provider. Don't send what must not leave home, unless the
+> model that you name has no provider.
 
 ## Tools
 
 The gateway also serves MCP: agents reach Kubernetes, Flux, Grafana and GitHub
 through it. The tools can only read.
 
-## Add a model
+## What's next
 
-1. For a provider, add a rule in `aigatewayroute.yaml`, with the places in
-   order.
-2. For a local engine, add an app with a `components/inference/` folder that
-   describes how the gateway reaches it.
-3. Watch it on the Inference dashboard.
+- [Add a model](./guides/add-a-model.md)
+- [Agents](./agents.md): who asks the most

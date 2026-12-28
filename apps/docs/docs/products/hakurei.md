@@ -12,25 +12,47 @@ Dofus.
 so you run both sides from the
 [code](https://github.com/shikanime-studio/hakurei).
 
-## Play
+## Play it
 
-```sh
-direnv allow                                              # the tools
-cargo run -p hakurei-server -- --addr 127.0.0.1:50051     # first terminal
-cargo run -p hakurei-app                                  # second terminal
-```
+Before you begin, get the [code](https://github.com/shikanime-studio/hakurei),
+with [Nix and direnv](../contributing/get-started.md) for its tools.
 
-- **Each turn** you have points to act (AP) and points to move (MP). A spellcard
-  costs AP, a step costs MP.
-- **Click** a cell to move there, or to cast the chosen spellcard. `1`, `2` and
-  `3` choose one, `Esc` puts it back, `Space` ends the turn.
-- **The camera** moves with `WASD` or the arrows, zooms with the wheel, and `F`
-  makes it follow the character whose turn it is.
+1. In the folder of the code, load the tools:
 
-The server starts a small fight. `HAKUREI_SCENARIO` chooses another one, such as
-`misty_lake` or `scarlet_devil_mansion`.
+   ```sh
+   direnv allow
+   ```
 
-## How it is built
+2. Start the server:
+
+   ```sh
+   cargo run -p hakurei-server -- --addr 127.0.0.1:50051
+   ```
+
+3. In a second terminal, start the game:
+
+   ```sh
+   cargo run -p hakurei-app
+   ```
+
+The server starts a small fight. To play another one, set `HAKUREI_SCENARIO`,
+such as to `misty_lake` or `scarlet_devil_mansion`.
+
+## Controls
+
+| To                                    | Use                              |
+| ------------------------------------- | -------------------------------- |
+| move, or cast the chosen spellcard    | click a cell                     |
+| choose a spellcard, or put it back    | `1`, `2`, `3`, or `Esc`          |
+| end the turn                          | `Space`                          |
+| move the camera                       | `WASD`, or the arrows            |
+| zoom                                  | the wheel                        |
+| follow the character whose turn it is | `F`                              |
+
+Each turn you have points to act (AP) and points to move (MP). A spellcard costs
+AP, and a step costs MP.
+
+## How it's built
 
 One rule decides everything: **the rules of the game are a pure function**. The
 same start and the same commands always give the same fight. A command that is
@@ -64,7 +86,7 @@ flowchart LR
 - **Sign-in** uses OpenID Connect if the server is given an issuer. Without one,
   the server only listens on your own computer, unless you insist.
 
-## Work on it
+## Develop it
 
 ```sh
 cargo test --workspace --exclude hakurei-server
@@ -73,6 +95,8 @@ nix flake check --impure
 
 The design is in `docs/design/`, starting with `NORTH-STAR.md`, and the
 decisions are in `docs/adr/`. Commits need a `Signed-off-by` line.
+
+## License
 
 The code is under the Business Source License 1.1: using it in production needs
 a license until it becomes open source in 2030. Touhou Project is © ZUN and Team

@@ -15,19 +15,13 @@ export const pathOf = (id: string): string => id.replace(opening, "");
 export const addressOf = (path: string): string =>
   path === home ? "/" : `/${path}/`;
 
-/** The address that relative links in a page start from. */
-function baseOf(id: string): string {
-  const address = addressOf(pathOf(id));
-  return opening.test(id) ? address : address.slice(0, -1);
-}
-
 /**
- * Where a link written in a page leads. Pages link to each other from where
- * they stand, with or without the `.md`: `../services/inference`.
+ * Where a link written in a page leads. Pages link to each other from file to
+ * file, with or without the `.md`: `../services/inference.md`.
  */
 export function resolveLink(id: string, link: string): string {
   if (complete.test(link)) return link;
-  const { pathname, hash } = new URL(link, `https://docs.test${baseOf(id)}`);
+  const { pathname, hash } = new URL(link, `https://docs.test/${id}`);
   const path = pathOf(pathname.replace(around, ""));
   return `${path === "" ? "/" : addressOf(path)}${hash}`;
 }

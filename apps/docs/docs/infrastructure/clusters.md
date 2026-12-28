@@ -4,14 +4,20 @@ sidebar_position: 3
 
 # Clusters
 
-All three clusters run RKE2, and Flux fills them from
+The clusters run Kubernetes, and Flux fills them from
 [`manifests`](https://github.com/shikanime-labs/manifests).
 
-| Cluster  | Where                      | What it is for                                    |
-| -------- | -------------------------- | ------------------------------------------------- |
-| `nishir` | the mini PCs at home       | everything: all the [services](../services/)      |
-| `kishar` | the Raspberry Pis at home  | only its foundation so far: scaling, certificates |
-| `shana`  | virtual machines at Hetzner | only the platform so far, no services            |
+| Cluster  | Where                        | What it's for                                        |
+| -------- | ---------------------------- | ---------------------------------------------------- |
+| `nishir` | the mini PCs at home         | everything: all the [services](../services/index.md) |
+| `kishar` | the Raspberry Pis at home    | only its foundation so far: scaling, certificates    |
+| `shana`  | virtual machines at Hetzner  | only the platform. It's stopped for now              |
+| `anshar` | any computer with Kubernetes | development, without the private network             |
+
+`nishir` and `kishar` run RKE2. [knix](https://github.com/shikanime-labs/knix)
+turns a NixOS machine into one of their nodes: RKE2, its network, name
+resolution and Flux. `shana` has no NixOS: Cluster API, on `nishir`, makes it
+from ordinary Ubuntu machines.
 
 ```mermaid
 flowchart LR
@@ -23,19 +29,10 @@ flowchart LR
   subgraph kishar
     PI["3 Raspberry Pis: control plane"]
   end
-  subgraph shana
-    HC["1 control plane, 2 workers"]
-  end
-  nishir -->|Cluster API creates| shana
-  shana -->|metrics and logs| nishir
 ```
 
 With three servers in the control plane, `nishir` goes on when one is lost. With
 two lost, what runs keeps running but nothing can change.
-
-[knix](https://github.com/shikanime-labs/knix) turns a NixOS machine into a
-node: RKE2, its network, name resolution and Flux. `shana` has no NixOS: Cluster
-API makes it from ordinary Ubuntu machines.
 
 ## What the platform provides
 
@@ -49,16 +46,16 @@ These run on `nishir` before any service does:
 | certificates               | cert-manager, trust-manager                                   |
 | public DNS records         | external-dns, in Cloudflare                                   |
 | storage                    | Longhorn, local-path-provisioner                              |
-| databases                  | CloudNativePG                                                 |
-| safe defaults for pods     | Gatekeeper                                                    |
+| databases                  | CloudNativePG, and an operator for Valkey                     |
+| safe defaults for pods     | Kubernetes admission policies, Gatekeeper                     |
 | sizing and spreading work  | Vertical Pod Autoscaler, descheduler                          |
-| finding graphics chips     | Node Feature Discovery                                        |
+| sharing graphics chips     | Node Feature Discovery, resource drivers of AMD and Intel     |
 | virtual machines           | KubeVirt and CDI                                              |
 | other clusters             | Cluster API                                                   |
 | metrics, logs, dashboards  | VictoriaMetrics, VictoriaLogs, Grafana operator               |
 
-Gatekeeper changes pods as they arrive: a read-only disk, no extra privileges,
-no access to the machine's network. An app that needs more must ask for it.
+A pod gets safe values for what it leaves unset, such as a read-only disk and no
+extra privileges. An app that needs more must ask for it.
 
 ## How the files are laid out
 
@@ -76,16 +73,10 @@ An app has three kinds of folder:
   monitoring
 - `overlays/<cluster>/`: secrets, names and sizes for one cluster
 
-## Add a service
+## What's next
 
-1. Create `apps/<app>/base/` with the workload, its Service, its route and a
-   `vpa.yaml`.
-2. Put sign-in, database and monitoring in `components/`.
-3. Add `overlays/nishir/` with its certificate, its gateway and its encrypted
-   secrets, and `overlays/nishir-tailnet/` for the private network.
-4. Add a Flux `Kustomization` for it in `clusters/nishir/overlays/tailnet/`,
-   with what it must wait for.
-5. Add its address to the [probes](./observability).
-
-The rules that reviewers check are in the repository's
-[AGENTS.md](https://github.com/shikanime-labs/manifests/blob/main/AGENTS.md).
+- [Add a service](./guides/add-a-service.md)
+- [Services](../services/index.md): what runs on `nishir`
+- [The development
+  cluster](https://github.com/shikanime-labs/manifests#development-cluster), in
+  the README of `manifests`

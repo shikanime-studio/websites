@@ -19,5 +19,5 @@ The links of a person are in `src/pages/[...language]/<name>/index.astro`.
 ## Documentation
 
 - [Using Links](../docs/docs/products/links/index.md)
-- [Technical](../docs/docs/products/links/technical.md)
+- [Developing it](../docs/docs/products/links/develop.md)
 - [Architecture](../docs/docs/products/links/architecture.md)

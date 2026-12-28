@@ -5,11 +5,11 @@ sidebar_label: Studio site
 
 # Studio site
 
-`www` is the studio's front page, at
-[shikanime.studio](https://shikanime.studio) and `www.shikanime.studio`. It is
+The studio site is the front page of Shikanime Studio, at
+[shikanime.studio](https://shikanime.studio) and `www.shikanime.studio`. It's
 one page that says what the studio dreams of and makes, and leads to its apps.
 
-## What is on it
+## What's on the page
 
 | Section   | What it says                                              |
 | --------- | --------------------------------------------------------- |
@@ -26,21 +26,16 @@ Without a choice of theme, the page follows the system.
 
 ## Language and theme
 
-The site is in English, French and Japanese. It starts in the language your browser
-asks for. Change it in
-**Settings**, the key with the two sliders in the header, where the theme is
-too: the other apps follow. Each language has
-its own address, `/`, `/fr/` and `/ja/`, so a link to one stays in it.
+The site is in English, French and Japanese. It starts in the language your
+browser asks for. Change it in **Settings**, the key with the two sliders in the
+header, where the theme is too: the other apps follow. Each language has its own
+address, `/`, `/fr/` and `/ja/`, so a link to one stays in it.
 
-## Change what it says
+## Privacy
 
-- **The apps:** their names and addresses are in `packages/design/src/apps.ts`,
-  which every app shares. What each is for is in
-  `packages/design/src/i18n/studio-words.ts`.
-- **The words:** all of them, in every language, are in `src/i18n/messages.ts`.
-- **The sections:** one component each in `src/components`.
+The site measures how it's used with Mixpanel, including recordings of sessions.
 
-The site measures how it is used with Mixpanel, including recordings of
-sessions.
+## Learn more
 
-Next: [how it is built](./architecture) and [how to work on it](./technical).
+- [Studio site architecture](./architecture.md): how it's built, and why
+- [Develop the studio site](./develop.md): run it, and change what it says

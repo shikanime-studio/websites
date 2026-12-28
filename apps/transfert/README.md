@@ -33,7 +33,8 @@ Merging to `main` does not deploy it: see the technical page.
 ## Documentation
 
 - [Using Transfert](../docs/docs/products/transfert/index.md)
-- [Technical](../docs/docs/products/transfert/technical.md): settings, API,
+- [Developing it](../docs/docs/products/transfert/develop.md): settings,
   where things are, deploying
+- [API](../docs/docs/products/transfert/api.md)
 - [Architecture](../docs/docs/products/transfert/architecture.md): sending,
   the data, links and expiry
