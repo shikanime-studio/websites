@@ -340,6 +340,27 @@ describe("an edit made from an older version", () => {
 });
 
 describe("addLayer, addSplit and removeStep", () => {
+  it("add an overlay of any kind that stores no default", async () => {
+    await fc.assert(
+      fc.property(
+        reached,
+        fc.constantFrom(...NewLayerKinds),
+        ({ edits, stamp }, kind) => {
+          const added = addLayer(edits, kind, stamp, { id: "new" });
+          const { modules } = layersIn(added.draft).find(
+            ({ id }) => id === "new",
+          )!;
+          for (const [module, params] of Object.entries(modules)) {
+            const spec = plugins.find((plugin) => plugin.id === module)!;
+            for (const [param, value] of Object.entries(params)) {
+              expect(value).not.toBe(spec.params[param]!.default);
+            }
+          }
+        },
+      ),
+    );
+  });
+
   it("undo each other, wherever it is, and change nothing else", async () => {
     await fc.assert(
       fc.property(reached, pick, ({ edits, stamp }, index) => {

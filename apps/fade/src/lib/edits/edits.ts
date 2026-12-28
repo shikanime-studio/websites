@@ -501,6 +501,19 @@ function withParam(
     : others;
 }
 
+/** These settings without the ones that are defaults anyway. */
+const withoutDefaults = (settings: ModuleSettings): Layer["modules"] =>
+  Object.entries(settings)
+    .flatMap(([module, params]) =>
+      Object.entries(params).map(
+        ([param, value]) => [module, param, value] as const,
+      ),
+    )
+    .reduce<Layer["modules"]>(
+      (modules, setting) => withParam(modules, ...setting),
+      {},
+    );
+
 export const setParam = (
   edits: PhotoEdits,
   layerId: string,
@@ -694,7 +707,7 @@ export function addLayer(
     id: own.id ?? stamp.id(),
     name: freeName(edits, kind, own.name),
     mask: own.mask ?? newMasks[kind],
-    modules: newModules[kind] ?? {},
+    modules: withoutDefaults(newModules[kind] ?? {}),
     ...(range && { range }),
   };
   return addStep(edits, layer, own.after);
