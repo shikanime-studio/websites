@@ -20,7 +20,6 @@ import { isSearchingAtom } from "../../lib/workspace/sought-atoms";
 import { AccountMenu } from "../AccountMenu";
 import { AssistantButton } from "../assistant/AssistantButton";
 import { VersionsSheet } from "../edits/VersionsSheet";
-import { FadePath } from "../FadePath";
 import { NewsMenu } from "../NewsMenu";
 import { LayoutsMenu } from "./LayoutsMenu";
 
@@ -51,7 +50,6 @@ export function ToolBar() {
         settings={settings}
         user={<AccountMenu />}
       />
-      <FadePath />
       <VersionsSheet />
     </>
   );

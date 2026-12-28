@@ -2,16 +2,19 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import {
   answerFolder,
+  backToPhotos,
   createProject,
   enter,
   fixture,
   openFolder,
+  openPlugins,
+  openSettings,
   photo,
   press,
   select,
   slider,
+  toProjects,
   versions,
-  whereItIs,
 } from "./folder";
 
 /** Photos and their edits, kept together under a name. */
@@ -33,11 +36,6 @@ const sources = (page: Page) =>
   page.getByRole("list", { name: "Photos from" }).getByRole("listitem");
 const exposure = (page: Page) =>
   slider(page, "Exposure").getAttribute("aria-valuenow");
-
-async function toProjects(page: Page) {
-  await page.getByRole("link", { name: /^Projects/ }).click();
-  await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
-}
 
 async function openCard(page: Page, name: string, on = first.name) {
   await page.getByRole("button", { name: `Open ${name}`, exact: true }).click();
@@ -146,7 +144,7 @@ test("a project that is left at once still knows its photo", async ({
         await new Promise((resolve) => setTimeout(resolve, 5));
       }
     };
-    const projects = await find(".studio-path [href='/projects']");
+    const projects = await find(".studio-brand__home");
     (await find(`[aria-label='Select ${name}']`)).click();
     projects.click();
     (await find("[aria-label='Open shoot']")).click();
@@ -189,7 +187,8 @@ test("some photos become a project of their own, with their edits", async ({
   await page.getByRole("button", { name: "New project of 2 photos" }).click();
   await createProject(page, "Best");
   await expect(listed(page)).toHaveCount(2);
-  await expect(whereItIs(page).getByText("Best")).toBeVisible();
+  await toProjects(page);
+  await openCard(page, "Best");
   await enter(page, "Color");
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",
@@ -280,7 +279,8 @@ test("a folder from before projects opens, and becomes one with its edits", asyn
   await enter(page, "Library");
   await page.getByRole("button", { name: "Make a project" }).click();
   await createProject(page);
-  await expect(whereItIs(page).getByText("old")).toBeVisible();
+  await toProjects(page);
+  await openCard(page, "old");
   await enter(page, "Color");
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",
@@ -302,13 +302,23 @@ test("Home leads to the projects, and the places back to the photos", async ({
   await expect(listed(page)).toHaveCount(1);
 });
 
-test("a small phone leads back to the projects", async ({ page }) => {
+test("every page of a small phone leads back, without a line for it", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await openFolder(page, [first]);
   const header = page.getByRole("banner");
-  await expect(header.getByRole("link", { name: "Sign in" })).toBeInViewport({
-    ratio: 1,
-  });
-  await whereItIs(page).getByRole("link", { name: "Projects" }).click();
-  await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
+  const pages = [openSettings, openPlugins, toProjects];
+  for (const open of pages) {
+    await open(page);
+    // The way there costs no row, and all of the header still fits.
+    await expect(
+      page.getByRole("navigation", { name: "Where this page is" }),
+    ).toHaveCount(0);
+    await expect(header.getByRole("link", { name: "Sign in" })).toBeInViewport({
+      ratio: 1,
+    });
+    await backToPhotos(page).click();
+    await expect(photo(page, first.name)).toBeVisible();
+  }
 });

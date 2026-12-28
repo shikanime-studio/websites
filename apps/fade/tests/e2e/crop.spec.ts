@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import type { Color } from "./folder";
 import { expect, test } from "@playwright/test";
+import * as fc from "fast-check";
 import { Aspects } from "../../src/lib/crop/crop";
 import {
   colorsAt,
@@ -188,6 +189,26 @@ test("every shape has the sides that it says", async ({ page }) => {
       }, shape)
       .toBe(true);
   }
+});
+
+test("the shapes are in the window, however low it is", async ({ page }) => {
+  await button(page, "Crop photo").click();
+  const field = page.getByRole("combobox", { name: "Shape" });
+  await fc.assert(
+    fc.asyncProperty(
+      fc.integer({ min: 520, max: 1000 }),
+      fc.constantFrom(...Aspects.filter((shape) => shape !== "Free")),
+      async (height, shape) => {
+        await page.setViewportSize({ width: 1280, height });
+        await field.click();
+        const list = page.getByRole("listbox");
+        await expect(list).toBeInViewport({ ratio: 1 });
+        await page.getByRole("option", { name: shape, exact: true }).click();
+        await expect(field).toHaveText(shape);
+      },
+    ),
+    { numRuns: 12 },
+  );
 });
 
 test("each side can be cut by its slider", async ({ page }) => {

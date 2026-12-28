@@ -211,6 +211,13 @@
   width: auto;
 }
 
+/* A list of choices lies over its field, and Astryx moves it up by what would
+   not fit below. A browser that finds too little room there would turn it over,
+   and that distance with it, past the end of the window. */
+[popover]:has(.astryx-selector-popup):not(:has(input)) {
+  position-try-fallbacks: flip-inline !important;
+}
+
 /* A step on a track: ink once done, orange now, a line until then. */
 .studio-step {
   height: 0.25rem;

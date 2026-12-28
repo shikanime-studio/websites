@@ -203,9 +203,18 @@ export async function press(
 export const versions = (page: Page) =>
   page.getByRole("list", { name: "Versions" }).getByRole("listitem");
 
-/** The line under the header, from the projects to this page. */
-export const whereItIs = (page: Page) =>
-  page.getByRole("navigation", { name: "Where this page is" });
+/** The logo, which leads there on every page and in every window. */
+export async function toProjects(page: Page) {
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "Fade", exact: true })
+    .click();
+  await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
+}
+
+/** The key in the header of the pages next to the photos. */
+export const backToPhotos = (page: Page) =>
+  page.getByRole("banner").getByRole("link", { name: "Back to photos" });
 
 export async function openSettings(page: Page) {
   await page.getByRole("link", { name: "Settings" }).click();
@@ -213,7 +222,7 @@ export async function openSettings(page: Page) {
 }
 
 export async function leaveSettings(page: Page) {
-  await whereItIs(page).getByRole("link").last().click();
+  await backToPhotos(page).click();
   await expect(page.getByRole("heading", { name: "Settings" })).toBeHidden();
 }
 
@@ -229,7 +238,7 @@ export async function openPlugins(page: Page) {
 }
 
 export async function leavePlugins(page: Page) {
-  await whereItIs(page).getByRole("link").last().click();
+  await backToPhotos(page).click();
   await expect(pluginsTitle(page)).toBeHidden();
 }
 
