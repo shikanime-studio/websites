@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { settingsKey } from "@shikanime-studio/config/settings-page";
 
 /** Reiya on a phone, where it should pass for an app of the phone's own. */
 
@@ -41,8 +42,8 @@ test("the tabs stay under the thumb, and lead to the pages", async ({
   await tabs.getByRole("link", { name: "Home" }).tap();
   // A new dev server may load the page again while it compiles the next one.
   await expect(async () => {
-    await page.getByRole("link", { name: "How Reiya handles your data" }).tap();
-    await expect(page).toHaveURL(/\/privacy-notices$/, { timeout: 2000 });
+    await settingsKey(page).tap();
+    await expect(page).toHaveURL(/\/settings$/, { timeout: 2000 });
   }).toPass();
   const way = page.getByRole("navigation", { name: "Where this page is" });
   await way.getByRole("link", { name: "Home" }).tap();

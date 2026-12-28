@@ -38,7 +38,7 @@ The links are in the page itself: `src/pages/[...language]/<name>/index.astro`.
 
 | Name                       | Where           | Purpose          |
 | -------------------------- | --------------- | ---------------- |
-| `PUBLIC_MIXPANEL_TOKEN`    | build           | Mixpanel project |
+| `PUBLIC_MIXPANEL_TOKEN`    | build           | Mixpanel project. Without it, nobody is asked or recorded |
 | `PUBLIC_MIXPANEL_API_HOST` | build, optional | Mixpanel address |
 
 ## Source map
@@ -49,7 +49,7 @@ The links are in the page itself: `src/pages/[...language]/<name>/index.astro`.
 | `src/i18n/messages.ts` | the texts in English, French and Japanese |
 | `src/components/Profile.astro`  | the face, the name and the motto |
 | `src/components/LinkList.astro` | the links                       |
-| `src/layouts/BaseLayout.astro`  | head, header, Mixpanel          |
+| `src/layouts/BaseLayout.astro`  | head, header, asking to record visits |
 | `src/pages/index.ts`            | sends `/` to shikanime.studio   |
 
 ## Deploy

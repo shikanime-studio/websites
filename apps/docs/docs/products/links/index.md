@@ -28,7 +28,8 @@ its own address, as `/fr/shikanime`. A motto stays as its author wrote it.
 
 ## Privacy
 
-The site measures how it's used with Mixpanel, including recordings of sessions.
+The site records visits with Mixpanel only when you say yes. It asks once, and
+you can change your answer in **Settings** of any app.
 
 ## Learn more
 

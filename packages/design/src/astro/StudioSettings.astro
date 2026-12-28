@@ -3,6 +3,8 @@ import type { Language } from '../i18n/languages'
 import { languages } from '../i18n/languages'
 import { pathIn } from '../i18n/paths'
 import { studioWords } from '../i18n/studio-words'
+import { legalAddress, legalPages } from '../legal/legal'
+import { measuringAnswers } from '../measuring/measuring'
 import { studioThemes } from '../settings/theme'
 
 interface Props {
@@ -18,7 +20,7 @@ const words = studioWords[language]
 
 <!--
   What settings/StudioSettings.tsx has in common for every app, for the sites
-  made with Astro. They have nothing else to set, so it opens over the page.
+  made with Astro. They have nothing of their own to set, so it opens over the page.
 -->
 <button type="button" class="studio-settings-key" popovertarget="studio-settings" aria-label={words.settings}>
   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
@@ -60,11 +62,34 @@ const words = studioWords[language]
       </nav>
     )
   }
+  <fieldset class="studio-choices" data-studio-measuring>
+    <legend class="studio-label">{words.measuring}</legend>
+    {
+      measuringAnswers.map((answer) => (
+        <label class="studio-choice">
+          <input type="radio" name="studio-measuring" value={answer} checked={answer === 'no'} />
+          {words[`measuring.${answer}`]}
+        </label>
+      ))
+    }
+  </fieldset>
+  <nav class="studio-choices" aria-label={words.legal}>
+    <p class="studio-label" aria-hidden="true">{words.legal}</p>
+    {
+      legalPages.map((page) => (
+        <a class="studio-choice" href={legalAddress(page, language)}>
+          {words[`legal.${page}`]}
+        </a>
+      ))
+    }
+  </nav>
 </section>
 
 <script>
   import { languageCookie } from '../i18n/cookie'
   import { languageOf } from '../i18n/languages'
+  import { chooseMeasuring, currentMeasuring, followMeasuring } from '../measuring/current-measuring'
+  import { measuringOf } from '../measuring/measuring'
   import { showTheme, themeCookie, themeInCookie, themeOf } from '../settings/theme'
 
   // The link leads there by itself. This keeps the choice, for every app.
@@ -88,6 +113,20 @@ const words = studioWords[language]
       if (!theme) return
       document.cookie = themeCookie(theme, window.location)
       showTheme(theme)
+    })
+  }
+
+  const answers = document.querySelectorAll<HTMLInputElement>('[data-studio-measuring] input')
+  const showAnswer = () => {
+    const answer = currentMeasuring() === 'yes' ? 'yes' : 'no'
+    for (const input of answers) input.checked = input.value === answer
+  }
+  followMeasuring(showAnswer)
+  showAnswer()
+  for (const input of answers) {
+    input.addEventListener('change', () => {
+      const answer = measuringOf(input.value)
+      if (answer) chooseMeasuring(answer)
     })
   }
 </script>

@@ -171,7 +171,7 @@ for (const language of ["English", "Français", "日本語"]) {
       "/explore",
       "/explore?q=a",
       ...FOLLOWING_TABS.map((tab) => `/following?tab=${tab}`),
-      "/privacy-notices",
+      "/settings",
       "/nothing-here",
     ]) {
       await page.goto(address, { waitUntil: "networkidle" });

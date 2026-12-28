@@ -22,10 +22,10 @@
   "dependencies": {
     "@astrojs/check": "catalog:types",
     "@astrojs/cloudflare": "catalog:build",
+    "@astrojs/markdown-satteri": "catalog:build",
     "@shikanime-studio/design": "workspace:*",
     "astro": "catalog:build",
     "lightningcss": "catalog:build",
-    "mixpanel-browser": "catalog:runtime",
     "sharp": "catalog:build",
     "tailwindcss": "catalog:runtime"
   },
@@ -33,6 +33,7 @@
     "@playwright/test": "catalog:test",
     "@shikanime-studio/config": "workspace:*",
     "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
     "jsdom": "catalog:test",
     "prettier-plugin-astro": "catalog:format",
     "typescript": "catalog:types",

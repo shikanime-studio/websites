@@ -724,6 +724,8 @@ a.studio-cell:hover {
     auto auto 1rem;
   width: 17rem;
   max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - var(--studio-header-height) - 1.5rem);
+  overflow-y: auto;
   margin: 0;
   padding: 0;
   border: 1px solid var(--studio-hairline);
@@ -845,6 +847,16 @@ a.studio-cell:hover {
 
 .studio-choices + .studio-choices {
   border-top: 1px solid var(--studio-hairline);
+}
+
+/* A legend would sit in the line over it, and break it. */
+.studio-choices > legend {
+  float: left;
+  width: 100%;
+}
+
+.studio-choices > legend + * {
+  clear: both;
 }
 
 .studio-choices > .studio-label {
@@ -989,6 +1001,90 @@ a.studio-cell:hover {
   margin: 0.125rem 0 0;
   color: var(--studio-muted);
   font-size: 0.8125rem;
+}
+
+.studio-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-legal a {
+  display: inline-block;
+  padding-block: 0.625rem;
+  color: var(--studio-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--studio-outline);
+  text-underline-offset: 0.25em;
+}
+
+/* ---------------------------------------------------------------------------
+ * Asking whether a visit may be recorded
+ * ------------------------------------------------------------------------- */
+
+/* Over the page without stopping it. */
+.studio-measuring {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(env(safe-area-inset-bottom) + 1rem);
+  left: 1rem;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 26rem;
+  padding: 1.25rem;
+  border: 1px solid var(--studio-outline);
+  background: var(--studio-canvas);
+  color: var(--studio-ink);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.studio-measuring[hidden] {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .studio-measuring {
+    right: 1.5rem;
+    bottom: 1.5rem;
+    left: auto;
+  }
+}
+
+/* Clear of the tabs at the foot of an app. */
+@media (max-width: 767px) {
+  .studio-measuring--app {
+    bottom: calc(env(safe-area-inset-bottom) + 5rem);
+  }
+}
+
+.studio-measuring p {
+  margin: 0;
+}
+
+.studio-measuring a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.studio-measuring__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Both answers are the same size and colour: neither is the one to press. */
+.studio-measuring__answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
 }
 
 /* ---------------------------------------------------------------------------

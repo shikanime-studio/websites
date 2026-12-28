@@ -13,7 +13,7 @@ flowchart LR
   DESIGN[packages/design: look, parts, list of apps] --> PAGES
   PAGES -->|build| HTML[HTML, CSS, two small scripts]
   HTML --> EDGE[Cloudflare Worker and assets]
-  EDGE --> B[Browser] --> MP[Mixpanel]
+  EDGE --> B[Browser] -->|after a yes| MP[Mixpanel]
 ```
 
 - **Made ahead of time.** The page and the 404 page are rendered when the site

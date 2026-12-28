@@ -20,6 +20,10 @@ workspace monorepo.
     (`https://sorties.shikanime.studio`)
   - `transfert` — Sends files with a link that expires
     (`https://transfert.shikanime.studio`)
+- The terms, the privacy page and the legal notice of all apps are in
+  `apps/www/src/content/legal`, in three languages. A change to what an app
+  keeps about people, for how long, or who else gets it also updates the privacy
+  page, and its date
 - `packages/*` — What apps share. Set up a new app from `packages/config`
   (build, lint, types, tests) and `packages/app` (sign-in, calls to the
   server, addresses, page root), and change it there, not in one app

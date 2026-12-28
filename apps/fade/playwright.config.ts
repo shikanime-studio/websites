@@ -2,6 +2,7 @@ import type { PlaywrightTestConfig } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import process from "node:process";
 import { defineConfig } from "@playwright/test";
+import { answeredNo } from "@shikanime-studio/config/answered";
 import { developmentSite } from "@shikanime-studio/design/ports";
 
 const { CI } = process.env;
@@ -37,6 +38,8 @@ export default defineConfig({
   reporter: isCI ? [["github"], ["list"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: url,
+    // Most tests are not about being asked, which would lie over the photo.
+    storageState: answeredNo("fade"),
     trace: "on-first-retry",
     // Without a GPU, a dot that pulses keeps every processor busy.
     contextOptions: { reducedMotion: "reduce" },

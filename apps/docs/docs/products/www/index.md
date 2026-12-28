@@ -16,7 +16,7 @@ one page that says what the studio dreams of and makes, and leads to its apps.
 | Opening   | "Let's make life fun again", beside the painted cubes     |
 | Mission   | the studio's dream, what it does for it, and with whom    |
 | Ecosystem | the apps: what each does, for whom, and a link to open it |
-| Contact   | the email address and careers                             |
+| Contact   | the email address, careers, and the legal pages           |
 
 Each section fills the screen, and scrolling comes to rest on it. The header
 leads to each section, **Home** being the opening, and marks the one on show.
@@ -31,9 +31,17 @@ browser asks for. Change it in **Settings**, the key with the two sliders in the
 header, where the theme is too: the other apps follow. Each language has its own
 address, `/`, `/fr/` and `/ja/`, so a link to one stays in it.
 
+## Legal pages
+
+The [terms of use](https://shikanime.studio/legal/terms/), the
+[privacy page](https://shikanime.studio/legal/privacy/) and the
+[legal notice](https://shikanime.studio/legal/notice/) are here for every app, in
+all three languages. **Settings** of every app leads to them.
+
 ## Privacy
 
-The site measures how it's used with Mixpanel, including recordings of sessions.
+The site records visits with Mixpanel only when you say yes. It asks once, and
+you can change your answer in **Settings** of any app.
 
 ## Learn more
 

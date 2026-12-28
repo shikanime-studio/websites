@@ -171,8 +171,8 @@ client-only editor or a server-rendered app.
 - **Without a connection** a toast says so once, in every app: `StudioRoot` of
   `packages/app` brings it, and the header stays as it is. What can't be done then
   is greyed with the reason. `useIsOnline()` tells a component.
-- **There is no footer.** The other apps are in the header. A page that has to
-  be found, such as a privacy notice, is linked from the app's first page.
+- **There is no footer.** The other apps are in the header. The
+  terms, the privacy page and the legal notice are in the settings of every app.
 - **The page** is one column, `--studio-page` wide, on the faint grid. It opens
   with a label, one title, and a line of text, over a hairline.
 - **No numbers** on labels, sections or cells, unless they count something real.
@@ -256,15 +256,35 @@ import {
 </StudioSettings>;
 ```
 
+- It ends with what people agree to: whether visits may be recorded, and links
+  to the terms, the privacy page and the legal notice (`legalAddress`). They
+  are on the studio's site, once for all apps, in `apps/www/src/content/legal`.
 - An app with nothing of its own gives `StudioSettings` only what is `above`.
 - Accounts has it at `/preferences`: its `/settings` is the account.
 - The theme and the language are each one cookie for all of `shikanime.studio`.
   The server writes them on `<html>`, so nothing flashes, and a page that comes
   back into view takes up what was chosen in another app.
-- The Astro sites have only those two, so `StudioSettings.astro` opens them over
-  the page. `StudioThemeHead.astro` goes in the head.
+- The Astro sites have nothing of their own to set, so `StudioSettings.astro`
+  opens them over the page. `StudioThemeHead.astro` goes in the head.
 - `testSharedSettings` of `packages/config/settings-page` checks all of it in an
   app's browser tests.
+
+## Recording visits
+
+Nothing measures or records people before they say yes. Mixpanel is only used
+through `StudioMeasuringPrompt` of `@shikanime-studio/design/measuring`, or
+`StudioMeasuring.astro`. It asks once, loads Mixpanel's script after a yes, and
+erases its cookies after a no:
+
+```tsx
+<StudioMeasuringPrompt token={import.meta.env.VITE_MIXPANEL_TOKEN} />
+```
+
+- The answer is one cookie, `studio-measuring`, for all of `shikanime.studio`.
+- Without a token nobody is asked. An app that starts to record is added to the
+  words of the question, of the settings and of the privacy page.
+- Browser tests of such an app start with `answeredNo` of `packages/config`, or
+  the question lies over the page.
 
 ## Moving between pages
 

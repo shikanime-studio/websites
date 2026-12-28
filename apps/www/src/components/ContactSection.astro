@@ -1,5 +1,6 @@
 ---
 import type { Language } from '@shikanime-studio/design/i18n/languages'
+import { legalPages, legalPath } from '@shikanime-studio/design/legal'
 import { messages } from '../i18n/messages'
 import Kicker from './Kicker.astro'
 import Section from './Section.astro'
@@ -24,6 +25,9 @@ const email = 'contact@shikanime.studio'
     {words['contact.careers']}{' '}
     <a href="https://linkedin.com/company/shikanimestudio/jobs">{words['contact.careersLink']}</a>
   </p>
+  <nav class="contact__legal" aria-label={words.legal}>
+    {legalPages.map((page) => <a href={legalPath(page, language)}>{words[`legal.${page}`]}</a>)}
+  </nav>
 </Section>
 
 <style>
@@ -58,6 +62,14 @@ const email = 'contact@shikanime.studio'
     font-size: 1rem;
   }
 
+  .contact__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    font-size: 1rem;
+  }
+
+  .contact__legal a,
   .contact__careers a {
     display: inline-block;
     padding-block: 0.625rem;

@@ -14,6 +14,9 @@ interface Props {
 
 const { language } = Astro.props
 const words = messages[language]
+const home = pathIn(language, '/')
+// The sections are on the front page only. The other pages lead there.
+const front = pathIn(language, Astro.url.pathname) === home ? '' : home
 ---
 
 <div class="studio-blueprint grid" aria-hidden="true"></div>
@@ -21,7 +24,7 @@ const words = messages[language]
 <header class="studio-header">
   <div class="studio-shell studio-header__bar">
     <div class="studio-brand">
-      <a class="studio-brand__home" href={pathIn(language, '/')} aria-label="Shikanime Studio">
+      <a class="studio-brand__home" href={home} aria-label="Shikanime Studio">
         <StudioMark />
       </a>
       <StudioApps current="Shikanime Studio" language={language}>
@@ -32,7 +35,7 @@ const words = messages[language]
       <a class="studio-nav-link" href="#home" data-section-link="home">{studioWords[language].home}</a>
       {
         sections.map(({ id }) => (
-          <a class="studio-nav-link" href={`#${id}`} data-section-link={id}>
+          <a class="studio-nav-link" href={`${front}#${id}`} data-section-link={id}>
             {words[id]}
           </a>
         ))

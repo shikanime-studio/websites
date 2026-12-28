@@ -1,9 +1,12 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
+import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioMark } from "@shikanime-studio/design";
+import { useLanguage } from "@shikanime-studio/design/i18n";
+import { legalAddress } from "@shikanime-studio/design/legal";
 import { createFileRoute } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
@@ -41,9 +44,26 @@ function LoginPage() {
             </Text>
           ) : null}
           <GoogleButton onError={setError} />
+          <Agreement />
         </div>
       </Card>
     </div>
+  );
+}
+
+/** What signing in agrees to, and what happens to their data. */
+function Agreement() {
+  const t = useWords();
+  const language = useLanguage();
+  return (
+    <Text color="secondary" size="sm">
+      {t("login.agree")}{" "}
+      <Link href={legalAddress("terms", language)}>{t("login.terms")}</Link>
+      {" · "}
+      <Link href={legalAddress("privacy", language)}>
+        {t("login.privacy")}
+      </Link>
+    </Text>
   );
 }
 

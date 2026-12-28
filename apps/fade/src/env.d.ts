@@ -9,8 +9,8 @@ declare namespace Cloudflare {
 }
 
 interface ImportMetaEnv {
-  readonly VITE_MIXPANEL_TOKEN: string;
-  readonly VITE_MIXPANEL_API_HOST: string;
+  readonly VITE_MIXPANEL_TOKEN?: string;
+  readonly VITE_MIXPANEL_API_HOST?: string;
   readonly VITE_SITE?: string;
   readonly VITE_ACCOUNTS_SITE?: string;
   readonly VITE_TRANSFERT_SITE?: string;

@@ -12,6 +12,9 @@ import { StudioPath } from "../components/StudioPath";
 import { chooseLanguage, useLanguage } from "../i18n/current";
 import { languageOf, languages } from "../i18n/languages";
 import { useStudioWords } from "../i18n/words";
+import { legalAddress, legalPages } from "../legal/legal";
+import { chooseMeasuring, useMeasuring } from "../measuring/current-measuring";
+import { measuringAnswers, measuringOf } from "../measuring/measuring";
 import { chooseTheme, useStudioTheme } from "./current-theme";
 import { studioThemes, themeOf } from "./theme";
 
@@ -36,7 +39,8 @@ const themeIcons = {
 
 /**
  * The settings page of every app: first what all of them share, then the app's
- * own groups, each a `StudioSettingsGroup`. What is
+ * own groups, each a `StudioSettingsGroup`, and at the end what they agree to.
+ * What is
  * `above` makes the way back; Fade leaves it out, and draws a longer one.
  */
 export function StudioSettings({
@@ -93,9 +97,46 @@ export function StudioSettings({
             </StudioSetting>
           </StudioSettingsGroup>
           {children}
+          <LegalSettings />
         </div>
       </PageShell>
     </>
+  );
+}
+
+/** Whether visits may be recorded, and the pages every app goes by. */
+function LegalSettings() {
+  const words = useStudioWords();
+  const language = useLanguage();
+  const answer = useMeasuring();
+  return (
+    <StudioSettingsGroup title={words.legal}>
+      <StudioSetting hint={words.measuringHint} name={words.measuring}>
+        <SegmentedControl
+          label={words.measuring}
+          onChange={(value) => {
+            const next = measuringOf(value);
+            if (next) chooseMeasuring(next);
+          }}
+          value={answer === "yes" ? "yes" : "no"}
+        >
+          {measuringAnswers.map((each) => (
+            <SegmentedControlItem
+              key={each}
+              label={words[`measuring.${each}`]}
+              value={each}
+            />
+          ))}
+        </SegmentedControl>
+      </StudioSetting>
+      <ul className="studio-legal">
+        {legalPages.map((page) => (
+          <li key={page}>
+            <a href={legalAddress(page, language)}>{words[`legal.${page}`]}</a>
+          </li>
+        ))}
+      </ul>
+    </StudioSettingsGroup>
   );
 }
 

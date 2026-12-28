@@ -9,8 +9,11 @@
     "./astro/*": "./src/astro/*",
     "./i18n": "./src/i18n/index.ts",
     "./i18n/*": "./src/i18n/*.ts",
+    "./legal": "./src/legal/legal.ts",
     "./mark": "./src/mark.ts",
     "./marks": "./src/marks.ts",
+    "./measuring": "./src/measuring/index.ts",
+    "./measuring/answer": "./src/measuring/measuring.ts",
     "./palette": "./src/theme/palette.ts",
     "./parts.css": "./src/parts.css",
     "./ports": "./src/ports.ts",
@@ -38,7 +41,8 @@
     "@fontsource-variable/inter": "catalog:runtime",
     "@fontsource-variable/jetbrains-mono": "catalog:runtime",
     "@stylexjs/unplugin": "catalog:",
-    "lightningcss": "catalog:build"
+    "lightningcss": "catalog:build",
+    "mixpanel-browser": "catalog:runtime"
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",

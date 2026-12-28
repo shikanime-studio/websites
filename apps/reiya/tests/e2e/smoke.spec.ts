@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { legalAddress } from "@shikanime-studio/design/legal";
 
 test("the gallery shell renders", async ({ page }) => {
   const response = await page.goto("/");
@@ -14,12 +15,19 @@ test("unknown routes show the not-found view", async ({ page }) => {
   await expect(page.getByText(/not found/i).first()).toBeVisible();
 });
 
-test("the first page leads to the privacy notice", async ({ page }) => {
+test("the first page and the old address lead to the studio's privacy page", async ({
+  page,
+  request,
+}) => {
+  const address = legalAddress("privacy", "en");
   await page.goto("/");
-  await page.getByRole("link", { name: "How Reiya handles your data" }).click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Privacy notice" }),
-  ).toBeVisible();
+    page.getByRole("link", { name: "How Reiya handles your data" }),
+  ).toHaveAttribute("href", address);
+  const old = await request.get("/privacy-notices", { maxRedirects: 0 });
+  expect(old.status()).toBe(302);
+  const { location } = old.headers();
+  expect(location).toBe(address);
 });
 
 test("the header offers one studio sign-in", async ({ page }) => {

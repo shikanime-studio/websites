@@ -1,4 +1,3 @@
-import type { Mixpanel } from "mixpanel-browser";
 import type { FileItem } from "./photos/fs";
 import type { Place } from "./projects/place";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
@@ -102,6 +101,3 @@ export const isEditingTogetherAtom = keepAlive(make(true));
 
 /** How often edits were saved on this page, for who waits for the next. */
 export const editsSavedAtom = keepAlive(make(0));
-
-/** Initialised Mixpanel instance. */
-export const mixpanelInstanceAtom = make<Mixpanel | undefined>(undefined);

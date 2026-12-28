@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { settingsKey } from "@shikanime-studio/config/settings-page";
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -70,8 +71,8 @@ test("the search stays in its field, and links never reload the app", async ({
   await page.getByRole("link", { name: "Clear search" }).click();
   await expect(field).toHaveValue("");
   await page.getByRole("banner").locator('a[href="/"]').first().click();
-  await page.getByRole("link", { name: "How Reiya handles your data" }).click();
-  await expect(page).toHaveURL("/privacy-notices");
+  await settingsKey(page).click();
+  await expect(page).toHaveURL("/settings");
   await page.goBack();
   await expect(page).toHaveURL("/");
   await page.goBack();
