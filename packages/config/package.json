@@ -12,6 +12,7 @@
     "./offline-tests": "./src/offline-tests.ts",
     "./playwright": "./src/playwright.ts",
     "./settings-page": "./src/settings-page.ts",
+    "./tables": "./src/tables.ts",
     "./tsconfig/*": "./tsconfig/*",
     "./vite": "./src/vite.ts",
     "./vitest": "./src/vitest.ts"
@@ -48,6 +49,7 @@
     "@vitejs/plugin-react": "catalog:build",
     "astro": "catalog:build",
     "drizzle-kit": "catalog:script",
+    "drizzle-orm": "catalog:runtime",
     "effect": "catalog:",
     "eslint-plugin-astro": "catalog:lint",
     "eslint-plugin-format": "catalog:lint",

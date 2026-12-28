@@ -13,6 +13,7 @@ and this package puts the rest around it:
 | `./site`           | `siteOf`: where an app lives, in development and deployed                       |
 | `./auth/server`    | `studioAuth`: what Better Auth is told. `studioIdentity`: who is asking         |
 | `./auth/session`   | `SignedIn`, `Visited`: what a call needs. `CurrentUser`, `Visitor`: who made it |
+| `./auth/tables`    | The tables of Better Auth, for `src/schema.ts` of an app                        |
 | `./auth-words`     | `refusalOf`: what to tell someone whose request was refused                     |
 | `./sign-in-failed` | `SignInFailed`: the page of a sign-in that failed or was called off             |
 | `./styles.css`     | lets Tailwind find the class names of this package                              |

@@ -61,6 +61,36 @@ not `lib/atoms/crop.ts`. A subject has the same name in `lib`, `components` and
 `hooks`. Files keep their full name, so that each can be found by it. What
 belongs to no subject stays at the top. The same goes for `packages/*/src`.
 
+### Databases
+
+Every app names and stores things the same way in its database. The tables of
+Better Auth are Better Auth's, and come from `packages/app/src/auth/tables.ts`.
+
+- **Tables** — Singular and in `snake_case`, after one row: `drive_entry`. In the
+  code the plural, `driveEntries`. Settings of a person are columns of one
+  `user_settings`, with `user_id` as its key
+- **Ids** — `id`, a text that nobody can guess. A table that only links two
+  others has both as its key
+- **Never `is_`** — What is stored or sent says when or which, not yes or no: a
+  time (`findable_since`, null until then) or a named state
+  (`visibility: hidden | findable`)
+- **Times** — `integer` with `mode: "timestamp"`, in seconds. `_at` for what
+  happened, `_since` for what holds from then on. A day is a text,
+  `YYYY-MM-DD`, that ends in `_on`. A time on the clock of a place has that
+  place's `timezone` beside it
+- **Choices** — `text` with an `enum`, never a number
+- **People** — `user_id` for whose it is, `<verb>_by` for who did it, as in
+  `sent_by`. Both point at `user`
+- **References** — Say what happens when the other row goes: `cascade` for what
+  has no use without it, `set null` or `no action` otherwise
+- **Missing** — `null`, never an empty text. The exception is a column of a
+  unique index, where SQLite takes each null for another value
+- **JSON** — `text` with `mode: "json"`, read through a Schema
+- **Indexes** — `<table>_<what it finds>`: `drive_entry_deleted`
+
+`src/schema.spec.ts` checks this with `packages/config/src/tables.ts`, and lists
+what was live before. Changing a live table takes a migration, and a go-ahead.
+
 ## Commit Style
 
 - Plain-text capitalized title, no conventional-commit prefix
