@@ -10,39 +10,28 @@ One Worker serves the pages and the API.
 ```mermaid
 flowchart LR
   B[Browser] -->|Effect RPC, photos| W[Worker: sorties]
-  H[Worker: hikari] -->|same page| W
-  W --> D1[(D1: hikari)]
-  W --> R2[(R2: hikari)]
+  W --> D1[(D1: sorties)]
+  W --> R2[(R2: sorties)]
   W -->|sign-in| ACC[Accounts Center]
   W -->|busy times, events| G[Google Calendar]
   W -->|places| M[Google Maps or OpenStreetMap]
   W -->|flags| F[Cloudflare Flagship]
 ```
 
-## What it took over from Hikari
-
-The database and the bucket are still named `hikari`. The Worker of that name
-only sends its visitors to the same page on Sorties.
-
-A shoot is a row of `commissions`. `src/schema.ts` gives the tables new names in
-the code and leaves them as they are in the database, so no data has to move and
-shared links keep working. Migration `0007_sorties_planner` adds columns with
-defaults and two tables.
-
 ## The data
 
 ```mermaid
 erDiagram
-  user ||--o{ commissions : "photographer, client"
-  commissions ||--o{ commission_cast : "call sheet"
-  commissions ||--o{ commission_attendees : "joined by link"
-  commissions ||--o{ commission_invites : "links by role"
-  commissions ||--o{ commission_photos : delivers
-  commissions ||--o{ commission_characters : shows
-  commission_characters }o--|| characters : is
+  user ||--o{ sorties : "photographer, client"
+  sorties ||--o{ sortie_cast : "call sheet"
+  sorties ||--o{ sortie_attendees : "joined by link"
+  sorties ||--o{ sortie_invites : "links by role"
+  sorties ||--o{ sortie_photos : delivers
+  sorties ||--o{ sortie_characters : shows
+  sortie_characters }o--|| characters : is
   characters }o--o| series : "comes from"
-  commissions ||--o{ commission_locations : "shared positions"
-  commissions ||--o{ sortie_calendars : "read for"
+  sorties ||--o{ sortie_locations : "shared positions"
+  sorties ||--o{ sortie_calendars : "read for"
   sortie_calendars ||--o{ sortie_busy : contains
   user ||--o| photographer_profiles : has
 ```

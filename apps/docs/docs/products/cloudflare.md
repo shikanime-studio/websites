@@ -22,15 +22,12 @@ flowchart LR
 | ------------------------- | -------------- | ------------------- | --------------- | -------------------- |
 | [Fade](./fade/)           | TanStack Start | none                | none            | deployed             |
 | [Transfert](./transfert/) | TanStack Start | `transfert`         | `transfert`     | by hand              |
-| [Sorties](./sorties/)     | TanStack Start | `hikari`            | `hikari`        | by hand              |
+| [Sorties](./sorties/)     | TanStack Start | `sorties`           | `sorties`       | by hand              |
 | [Reiya](./reiya/)         | TanStack Start | `reiya`             | none            | deployed             |
 | [Accounts](./accounts/)   | TanStack Start | `accounts`          | none            | deployed             |
 | [Studio site](./www/)     | Astro          | none                | none            | deployed             |
 | [Links](./links/)         | Astro          | none                | none            | deployed             |
 | [Docs](./docs/)           | Docusaurus     | none                | none            | deployed             |
-
-The database and the files of Sorties are named after Hikari, the app it took
-over from. A small Worker in `apps/hikari` sends the old address to Sorties.
 
 ## From a merge to the page
 

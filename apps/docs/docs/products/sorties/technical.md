@@ -59,7 +59,6 @@ One flag: `place-pin`, a pin on the map that can be moved.
 | `/s/$token`       | the shared link                                |
 | `/profile`        | edit your public page                          |
 | `/$photographer`  | a public page                                  |
-| `/commissions/…`  | Hikari's addresses, redirected                 |
 
 ## Plain routes
 
@@ -91,8 +90,6 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 
 ## Traps
 
-- The database and the bucket are named `hikari`, after the app that Sorties took
-  over from.
 - A Worker can't reach itself through its own address. On the server, loaders
   call the handlers directly (`src/rpc/client.ts`).
 - A new page at the top level needs its name in `RESERVED_SLUGS`, or a

@@ -56,5 +56,4 @@ a rule of ESLint in `src/eslint.ts`.
 - `packages/design` keeps its own config files, because this package is built
   on it.
 - The browser tests of `fade` and `transfert` keep their own too: they have
-  little in common with the others. `apps/hikari` is only a redirect, and has
-  few of the scripts.
+  little in common with the others.

@@ -15,15 +15,7 @@ export type SortieKind = "outing" | "shoot";
 export type SortieRole = "photographer" | "cosplayer" | "assistant";
 
 export type SortieStatus =
-  | "requested"
-  | "accepted"
-  | "scheduled"
-  | "completed"
-  | "delivered";
-
-/** BCP 47 language codes the app ships catalogs for. */
-/** The language chosen in Hikari. Sorties follows the one all apps share. */
-export type Locale = "en" | "fr" | "ja";
+  "requested" | "accepted" | "scheduled" | "completed" | "delivered";
 
 export const users = sqliteTable("user", {
   id: text("id").primaryKey(),
@@ -79,21 +71,14 @@ export const verifications = sqliteTable("verification", {
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });
 
-/**
- * One plan: a place, a date, and the people who go. The tables keep the names
- * they had in Hikari (`commissions`, `commission_*`), so its live data needs no
- * copy and its share links keep working.
- */
+/** One plan: a place, a date, and the people who go. */
 export const sorties = sqliteTable(
-  "commissions",
+  "sorties",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
     title: text("title").notNull(),
     description: text("description").notNull().default(""),
-    status: text("status")
-      .notNull()
-      .default("requested")
-      .$type<SortieStatus>(),
+    status: text("status").notNull().default("requested").$type<SortieStatus>(),
     photographerId: text("photographer_id")
       .notNull()
       .references(() => users.id),
@@ -124,17 +109,17 @@ export const sorties = sqliteTable(
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
   },
   (t) => [
-    index("commissions_photographer_idx").on(t.photographerId),
-    index("commissions_client_idx").on(t.clientId),
-    uniqueIndex("commissions_share_token_idx").on(t.shareToken),
+    index("sorties_photographer_idx").on(t.photographerId),
+    index("sorties_client_idx").on(t.clientId),
+    uniqueIndex("sorties_share_token_idx").on(t.shareToken),
   ],
 );
 
 export const sortieAttendees = sqliteTable(
-  "commission_attendees",
+  "sortie_attendees",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
-    sortieId: integer("commission_id")
+    sortieId: integer("sortie_id")
       .notNull()
       .references(() => sorties.id),
     userId: text("user_id")
@@ -144,16 +129,14 @@ export const sortieAttendees = sqliteTable(
       .notNull()
       .defaultNow(),
   },
-  (t) => [
-    uniqueIndex("commission_attendees_unique_idx").on(t.sortieId, t.userId),
-  ],
+  (t) => [uniqueIndex("sortie_attendees_unique_idx").on(t.sortieId, t.userId)],
 );
 
 export const sortieLocations = sqliteTable(
-  "commission_locations",
+  "sortie_locations",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
-    sortieId: integer("commission_id")
+    sortieId: integer("sortie_id")
       .notNull()
       .references(() => sorties.id),
     userId: text("user_id")
@@ -166,9 +149,7 @@ export const sortieLocations = sqliteTable(
       .notNull()
       .defaultNow(),
   },
-  (t) => [
-    uniqueIndex("commission_locations_user_idx").on(t.sortieId, t.userId),
-  ],
+  (t) => [uniqueIndex("sortie_locations_user_idx").on(t.sortieId, t.userId)],
 );
 
 /** A franchise or work: "Genshin Impact", "Frieren". */
@@ -204,10 +185,10 @@ export const characters = sqliteTable(
 
 /** What a shoot is photographing. A group shoot can list several. */
 export const sortieCharacters = sqliteTable(
-  "commission_characters",
+  "sortie_characters",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
-    sortieId: integer("commission_id")
+    sortieId: integer("sortie_id")
       .notNull()
       .references(() => sorties.id),
     characterId: integer("character_id")
@@ -216,10 +197,7 @@ export const sortieCharacters = sqliteTable(
     position: integer("position").notNull().default(0),
   },
   (t) => [
-    uniqueIndex("commission_characters_unique_idx").on(
-      t.sortieId,
-      t.characterId,
-    ),
+    uniqueIndex("sortie_characters_unique_idx").on(t.sortieId, t.characterId),
   ],
 );
 
@@ -228,10 +206,10 @@ export const sortieCharacters = sqliteTable(
  * without an account still has a row, because the shoot needs their name.
  */
 export const sortieCast = sqliteTable(
-  "commission_cast",
+  "sortie_cast",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
-    sortieId: integer("commission_id")
+    sortieId: integer("sortie_id")
       .notNull()
       .references(() => sorties.id),
     role: text("role").notNull().$type<SortieRole>(),
@@ -240,21 +218,17 @@ export const sortieCast = sqliteTable(
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   },
   (t) => [
-    uniqueIndex("commission_cast_user_idx").on(
-      t.sortieId,
-      t.role,
-      t.userId,
-    ),
-    index("commission_cast_commission_idx").on(t.sortieId),
+    uniqueIndex("sortie_cast_user_idx").on(t.sortieId, t.role, t.userId),
+    index("sortie_cast_sortie_idx").on(t.sortieId),
   ],
 );
 
 /** A shareable link that grants a role on one shoot, with an optional expiry. */
 export const sortieInvites = sqliteTable(
-  "commission_invites",
+  "sortie_invites",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
-    sortieId: integer("commission_id")
+    sortieId: integer("sortie_id")
       .notNull()
       .references(() => sorties.id),
     token: text("token").notNull(),
@@ -268,16 +242,16 @@ export const sortieInvites = sqliteTable(
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   },
   (t) => [
-    uniqueIndex("commission_invites_token_idx").on(t.token),
-    index("commission_invites_commission_idx").on(t.sortieId),
+    uniqueIndex("sortie_invites_token_idx").on(t.token),
+    index("sortie_invites_sortie_idx").on(t.sortieId),
   ],
 );
 
 export const sortiePhotos = sqliteTable(
-  "commission_photos",
+  "sortie_photos",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
-    sortieId: integer("commission_id")
+    sortieId: integer("sortie_id")
       .notNull()
       .references(() => sorties.id),
     objectKey: text("object_key").notNull(),
@@ -288,7 +262,7 @@ export const sortiePhotos = sqliteTable(
       .references(() => users.id),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   },
-  (t) => [index("commission_photos_commission_idx").on(t.sortieId)],
+  (t) => [index("sortie_photos_sortie_idx").on(t.sortieId)],
 );
 
 /** The last time a person's calendar was read for one sortie. */
@@ -296,7 +270,7 @@ export const sortieCalendars = sqliteTable(
   "sortie_calendars",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
-    sortieId: integer("commission_id")
+    sortieId: integer("sortie_id")
       .notNull()
       .references(() => sorties.id, { onDelete: "cascade" }),
     userId: text("user_id")
@@ -349,15 +323,6 @@ export const rateLimits = sqliteTable("rate_limits", {
   lastRequest: integer("last_request", { mode: "number" }),
 });
 
-export const userPreferences = sqliteTable("user_preferences", {
-  userId: text("user_id")
-    .notNull()
-    .primaryKey()
-    .references(() => users.id),
-  locale: text("locale").$type<Locale>(),
-  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
-});
-
 export const photographerProfiles = sqliteTable(
   "photographer_profiles",
   {
@@ -399,6 +364,5 @@ export interface Schema extends Record<string, unknown> {
   sortieBusy: typeof sortieBusy;
   notifications: typeof notifications;
   rateLimits: typeof rateLimits;
-  userPreferences: typeof userPreferences;
   photographerProfiles: typeof photographerProfiles;
 }

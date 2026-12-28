@@ -1,8 +1,7 @@
 # Sorties
 
 Going out together, planned on one link: say what it is, send the link, and
-choose a date that everyone has free. It took over from
-[Hikari](../hikari/README.md), whose addresses lead here.
+choose a date that everyone has free.
 
 **Live:** <https://sorties.shikanime.studio>
 
@@ -22,8 +21,6 @@ pnpm check && pnpm lint
 pnpm test                # Vitest
 pnpm test:e2e            # Playwright, without an account or a network
 ```
-
-Its database and bucket are named `hikari`, after the app it took over from.
 
 ## Documentation
 

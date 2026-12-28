@@ -8,8 +8,7 @@ sidebar_label: Sorties
 Sorties is for going out together, on one link: say what it is, send the
 link, and choose a date that everyone has free.
 
-Open it at [sorties.shikanime.studio](https://sorties.shikanime.studio). It took
-over from Hikari: links to `hikari.shikanime.studio` lead to the same page here.
+Open it at [sorties.shikanime.studio](https://sorties.shikanime.studio).
 
 ## Two kinds
 

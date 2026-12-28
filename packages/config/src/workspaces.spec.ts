@@ -8,9 +8,6 @@ import { faultsOf, scripts } from "./workspaces";
 
 const root = fileURLToPath(new URL("../../..", import.meta.url));
 
-/** Not an app any more: it only sends people to Sorties. */
-const leftAlone = ["apps/hikari"];
-
 const kindOf = (path: string): Kind => {
   if (path.startsWith("packages/")) return "package";
   if (existsSync(join(root, path, "astro.config.mjs"))) return "site";
@@ -21,10 +18,7 @@ const workspaces = ["apps", "packages"]
   .flatMap((group) =>
     readdirSync(join(root, group)).map((name) => `${group}/${name}`),
   )
-  .filter(
-    (path) =>
-      !leftAlone.includes(path) && existsSync(join(root, path, "package.json")),
-  );
+  .filter((path) => existsSync(join(root, path, "package.json")));
 
 describe("every workspace of the repository", () => {
   it.each(workspaces)("%s is set up like the others", (path) => {
