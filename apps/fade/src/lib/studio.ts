@@ -1,21 +1,23 @@
 import type { StudioSession } from "@shikanime-studio/app/auth/client";
-import { SessionFailure } from "@shikanime-studio/app/auth/client";
+import type { StudioUser } from "@shikanime-studio/app/auth/session";
+import { knownUser, SessionFailure } from "@shikanime-studio/app/auth/client";
 import { StudioUserSchema } from "@shikanime-studio/app/auth/session";
+import { copies } from "@shikanime-studio/app/kept";
 import { Effect, Schema } from "effect";
-import { make } from "effect/reactivity/Atom";
 
 const SessionResponseSchema = Schema.Struct({
   user: Schema.NullOr(StudioUserSchema),
 });
 
-const fetchStudioSession = Effect.tryPromise({
-  try: (signal) =>
-    fetch("/api/studio/session", { signal }).then(async (response) => {
-      if (!response.ok) return null;
-      const body: unknown = await response.json();
-      return Schema.decodeUnknownSync(SessionResponseSchema)(body).user;
-    }),
-  catch: () => null,
+const known = knownUser({
+  copies,
+  ask: Effect.tryPromise(async (signal) => {
+    const response = await fetch("/api/studio/session", { signal });
+    if (!response.ok) throw new Error("There was no answer.");
+    const body: unknown = await response.json();
+    return Schema.decodeUnknownSync(SessionResponseSchema)(body).user;
+  }),
+  userOf: (user: StudioUser) => user,
 });
 
 export const signInPage = "/api/studio/login";
@@ -25,14 +27,8 @@ export const signInPage = "/api/studio/login";
  * account too: then there is no one.
  */
 export const session: StudioSession = {
-  userAtom: make(fetchStudioSession),
-  isSignedIn: () =>
-    Effect.runPromise(
-      fetchStudioSession.pipe(
-        Effect.map((user) => user !== null),
-        Effect.orElseSucceed(() => false),
-      ),
-    ),
+  userAtom: known.userAtom,
+  isSignedIn: known.isSignedIn,
   signIn: () =>
     Effect.try({
       try: () => {
@@ -46,6 +42,7 @@ export const session: StudioSession = {
     try: () => fetch("/api/studio/logout", { method: "POST" }),
     catch: () => new SessionFailure({ answer: null }),
   }).pipe(
+    Effect.andThen(known.forget),
     Effect.andThen(
       Effect.sync(() => {
         window.location.reload();

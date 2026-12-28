@@ -1,8 +1,11 @@
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
+import type * as Atom from "effect/reactivity/Atom";
 import type { AuthError } from "../auth-words";
+import type { Copies } from "../kept";
 import type { StudioUser } from "./session";
 import { Data, Effect, Schema } from "effect";
-import * as Atom from "effect/reactivity/Atom";
+import { copies as deviceCopies } from "../kept";
+import { knownUser } from "./known-user";
 import { studioUserOf } from "./session";
 
 /**
@@ -19,7 +22,10 @@ export interface StudioSession {
   readonly userAtom: Atom.Atom<AsyncResult<StudioUser | null, unknown>>;
   /** Leaves for the page where they sign in, and comes back to `returnTo`. */
   readonly signIn: (returnTo: string) => Effect.Effect<void, SessionFailure>;
-  /** Asked anew, for what decides where to go. In the browser only. */
+  /**
+   * Asked anew, for what decides where to go. In the browser only. Out of reach
+   * of the server, it goes by who was signed in last.
+   */
   readonly isSignedIn: () => Promise<boolean>;
   /**
    * The address that signs in who Accounts knows, without leaving the page. It
@@ -53,9 +59,12 @@ export function studioSession<
   client: AuthClient<Data>,
   {
     forget = () => {},
+    copies = deviceCopies,
   }: {
     /** Drops what the app keeps of them in the browser. */
     forget?: () => void;
+    /** What is kept on the device, which belongs to who is signed in. */
+    copies?: Copies;
   } = {},
 ) {
   // Better Auth resolves with the error of an answer, and rejects without one.
@@ -70,23 +79,20 @@ export function studioSession<
       ),
     );
 
-  /** The session as this app's Better Auth has it, or null. */
-  const session = ask(() => client.getSession()).pipe(
-    Effect.map(({ data }) => data),
-    Effect.orElseSucceed(() => null),
-  );
-  // Only the browser has the cookies. The server leaves it unknown.
-  const sessionAtom = Atom.make(
-    typeof window === "undefined" ? Effect.never : session,
-  );
+  const known = knownUser({
+    copies,
+    ask: Effect.map(
+      ask(() => client.getSession()),
+      ({ data }) => data,
+    ),
+    userOf: (data: Data) => studioUserOf(data.user),
+  });
 
   return {
-    sessionAtom,
-    userAtom: Atom.mapResult(sessionAtom, (data) =>
-      data ? studioUserOf(data.user) : null,
-    ),
-    isSignedIn: () =>
-      Effect.runPromise(Effect.map(session, (data) => data !== null)),
+    /** The session as this app's Better Auth has it, or null. */
+    sessionAtom: known.sessionAtom,
+    userAtom: known.userAtom,
+    isSignedIn: known.isSignedIn,
     signIn: (returnTo: string) =>
       Effect.asVoid(
         ask(() =>
@@ -113,6 +119,7 @@ export function studioSession<
       }),
     ),
     signOut: ask(() => client.signOut()).pipe(
+      Effect.andThen(known.forget),
       Effect.andThen(
         Effect.sync(() => {
           forget();

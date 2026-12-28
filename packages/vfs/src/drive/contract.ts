@@ -34,6 +34,8 @@ const CountText = Schema.FiniteFromString.check(
   Schema.isGreaterThanOrEqualTo(0),
 );
 
+export const UsageSchema = Schema.Struct({ used: Count, quota: Count });
+
 export const UploadSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("create"),
@@ -66,7 +68,7 @@ const byId = { id: Schema.String };
 export class DriveGroup extends HttpApiGroup.make("drive", { topLevel: true })
   .add(
     HttpApiEndpoint.get("usage", "/usage", {
-      success: Schema.Struct({ used: Count, quota: Count }),
+      success: UsageSchema,
       error: ReadErrors,
     }),
     HttpApiEndpoint.get("list", "/folders/:id", {

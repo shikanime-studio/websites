@@ -3,6 +3,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { useAtomValue } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
+import { useKeep } from "@shikanime-studio/app/use-keep";
 import {
   PageShell,
   StudioKicker,
@@ -33,7 +34,7 @@ import {
   shootingInstant,
 } from "../../lib/sortie/sharing";
 import { mapLinkUrl } from "../../lib/sortie/sortie";
-import { getSharedSortie } from "../../rpc/client";
+import { getSharedSortie, sharedSortieCopy } from "../../rpc/client";
 
 export const Route = createFileRoute("/s/$token")({
   validateSearch: (search: { invite?: unknown }): { invite?: string } => {
@@ -65,6 +66,7 @@ function SharedSortiePage() {
   const { invite } = Route.useSearch();
   const t = useWords();
   const token = sortie.shareToken;
+  useKeep(sharedSortieCopy(token), sortie);
   const user = useStudioUser();
   const planned = useAtomValue(planAtom(token));
   const plan = getOrElse(planned, () => null);

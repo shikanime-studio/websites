@@ -29,15 +29,8 @@ export const Route = createRootRoute({
         { property: "og:description", content: description },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary" },
-        { name: "apple-mobile-web-app-capable", content: "yes" },
-        { name: "apple-mobile-web-app-title", content: "Sorties" },
-        { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       ],
-      links: [
-        { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
-        { rel: "manifest", href: "/site.webmanifest" },
-        { rel: "apple-touch-icon", href: "/icon-192.svg" },
-      ],
+      links: [{ rel: "icon", href: "/icon.svg", type: "image/svg+xml" }],
     });
   },
   component: RootComponent,
@@ -101,14 +94,6 @@ function RootComponent() {
   );
 }
 
-const SW_REGISTER = `if("serviceWorker" in navigator){addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").catch(()=>{})})}`;
-
 function RootDocument({ children }: { children: ReactNode }) {
-  return (
-    <StudioDocument
-      scripts={<script dangerouslySetInnerHTML={{ __html: SW_REGISTER }} />}
-    >
-      {children}
-    </StudioDocument>
-  );
+  return <StudioDocument installAs="Sorties">{children}</StudioDocument>;
 }

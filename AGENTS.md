@@ -22,6 +22,9 @@ workspace monorepo.
 - `packages/*` — What apps share. Set up a new app from `packages/config`
   (build, lint, types, tests) and `packages/app` (sign-in, calls to the
   server, addresses, page root), and change it there, not in one app
+- Every app is local first: it installs, opens without a connection, and shows
+  what is on the device before it asks the server (`packages/offline`, and "The
+  device first" in `packages/app/README.md`)
 - Every workspace has the same scripts for the same things (`dev`, `check`,
   `lint`, `test`, `test:e2e`, `build`), its versions from the catalog, and a
   `README.md` that says how to run it

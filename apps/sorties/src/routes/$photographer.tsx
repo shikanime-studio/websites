@@ -1,13 +1,14 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { useLocale } from "@astryxdesign/core/i18n";
+import { useKeep } from "@shikanime-studio/app/use-keep";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Camera, Images, MapPin } from "lucide-react";
 import { SortiePath } from "../components/SortiePath";
 import { useWords } from "../i18n/messages";
 import { formatShootDate } from "../lib/format";
 import { isSortieStatus, statusKey } from "../lib/sortie/sortie";
-import { getPublicProfile } from "../rpc/client";
+import { getPublicProfile, profileCopy } from "../rpc/client";
 
 export const Route = createFileRoute("/$photographer")({
   loader: async ({ params }: { params: { photographer: string } }) => {
@@ -26,6 +27,7 @@ function PhotographerProfilePage() {
   const t = useWords();
   const profile = Route.useLoaderData();
   const { photographer } = Route.useParams();
+  useKeep(profileCopy(photographer), profile);
   return (
     <>
       <SortiePath current={profile.name} />

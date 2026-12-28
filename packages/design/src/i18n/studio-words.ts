@@ -10,6 +10,12 @@ const en = {
     "You are not signed in. You can sign in whenever you like.",
   goBack: "Go back",
   errorCode: "Error code:",
+  pageFailed: "This page did not open",
+  pageFailedBody: "The server did not answer. It may do so in a moment.",
+  pageFailedOffline:
+    "There is no connection, and this device has no copy of the page yet.",
+  tryAgain: "Try again",
+  connectionLost: "No connection. You see what this device kept.",
   account: "Your account",
   language: "Language",
   settings: "Settings",
@@ -48,6 +54,13 @@ export const studioWords = {
     signInCalledOffBody: "Vous pourrez vous connecter quand vous voudrez.",
     goBack: "Retour",
     errorCode: "Code d'erreur :",
+    pageFailed: "Cette page ne s'est pas ouverte",
+    pageFailedBody:
+      "Le serveur n'a pas répondu. Il le fera peut-être dans un instant.",
+    pageFailedOffline:
+      "Il n'y a pas de connexion, et cet appareil n'a pas encore de copie de la page.",
+    tryAgain: "Réessayer",
+    connectionLost: "Pas de connexion. Vous voyez ce que cet appareil a gardé.",
     account: "Votre compte",
     language: "Langue",
     settings: "Réglages",
@@ -80,6 +93,14 @@ export const studioWords = {
     signInCalledOffBody: "ログインしていません。いつでもログインできます。",
     goBack: "戻る",
     errorCode: "エラーコード：",
+    pageFailed: "ページを開けませんでした",
+    pageFailedBody:
+      "サーバーから応答がありません。少し待ってからもう一度お試しください。",
+    pageFailedOffline:
+      "接続がなく、この端末にはまだこのページの控えがありません。",
+    tryAgain: "もう一度試す",
+    connectionLost:
+      "接続がありません。この端末に残っている内容を表示しています。",
     account: "アカウント",
     language: "言語",
     settings: "設定",

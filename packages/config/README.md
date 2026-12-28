@@ -12,6 +12,8 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./vitest`     | `componentTests`, `moduleTests`      | `vitest.config.ts`                      |
 | `./playwright` | `studioBrowserTests`                 | `playwright.config.ts`                  |
 | `./settings-page` | `testSharedSettings`, `chooseInSettings` | `tests/e2e`                     |
+| `./playwright` | `offlineBrowserTests`                | `playwright.offline.config.ts`          |
+| `./offline-tests` | `opensOffline`, `saysWhenOffline`, `visit`, `goOffline` | tests in `tests/offline`             |
 | `./drizzle`    | `studioDatabase`                     | `drizzle.config.ts` of a D1 database    |
 
 ## A new app
@@ -43,6 +45,17 @@ browser tests and the other apps all take it from there.
 run, and its test reads all of them. It also refuses a version that is not from
 the catalog in `pnpm-workspace.yaml`. How files are called, by their folder, is
 a rule of ESLint in `src/eslint.ts`.
+
+## Without a connection
+
+Every app installs like an app of the phone and opens without a connection.
+`studioApp` and `studioSite` bring the service worker of
+[`offline`](../offline). The app brings `public/site.webmanifest` and its icons,
+and `src/manifests.spec.ts` checks them.
+
+`pnpm test:offline` builds the app, opens it, cuts the connection and opens it
+again. It is not part of `pnpm test:e2e`, which runs on the development server:
+there is no service worker in development, or it would hide what one just wrote.
 
 ## Good to know
 
