@@ -2,7 +2,7 @@ import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { isCroppingAtom, isRetouchingAtom } from "../edits/edits-atoms";
-import { switchPluginAtom } from "../plugins/plugin-atoms";
+import { switchPluginAtom } from "../plugins/switch-atoms";
 import { frameToolAtom, workspaceAtom } from "./workspace-atoms";
 import { Places, Workspaces } from "./workspaces";
 

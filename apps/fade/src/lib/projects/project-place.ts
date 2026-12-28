@@ -3,6 +3,7 @@ import type {
   FileEntry,
   Vfs as VfsService,
 } from "@shikanime-studio/vfs";
+import type { Drives } from "../drive/drives";
 import type { KeptPlace, KeptProject, Place, SourceKept } from "./place";
 import type { Project, ProjectPhoto, Source } from "./projects";
 import { Denied, NotFound, Vfs } from "@shikanime-studio/vfs";
@@ -147,7 +148,9 @@ export function makeProjectPlace(
 }
 
 /** The place that a source is, if it can be opened at all. */
-export const openSource = (kept: SourceKept): Effect.Effect<Place | null> => {
+export const openSource = (
+  kept: SourceKept,
+): Effect.Effect<Place | null, never, Drives> => {
   if (kept === "browser") {
     return Effect.orElseSucceed(openBrowserPlace, () => null);
   }

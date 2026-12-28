@@ -17,7 +17,8 @@ import {
   systemStamp,
 } from "../edits/edits";
 import { EditsStore } from "../edits/edits-store";
-import { pluginIdsAtom, switchPluginAtom } from "../plugins/plugin-atoms";
+import { pluginIdsAtom } from "../plugins/plugin-atoms";
+import { switchPluginAtom } from "../plugins/switch-atoms";
 import { memoryPlace } from "../projects/place-fixture";
 import { openPlaceAtom } from "../ui-atoms";
 import { answerAssistant } from "./assistant";

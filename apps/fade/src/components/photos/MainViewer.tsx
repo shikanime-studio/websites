@@ -11,11 +11,13 @@ import { useGallery } from "../../hooks/photos/useGallery";
 import { useAddPhotos } from "../../hooks/projects/useAddPhotos";
 import { useLastFolder } from "../../hooks/projects/useLastFolder";
 import { useWords } from "../../i18n/messages";
+import { findDrive } from "../../lib/drive/drives";
 import { silentPlaceAtom } from "../../lib/photos/gallery-atoms";
 import { listingAtom } from "../../lib/photos/photo-atoms";
+import { drivesAtom } from "../../lib/plugins/plugin-atoms";
 import { isInDrive, kindOf } from "../../lib/projects/place";
 import { openedProjectAtom } from "../../lib/projects/project-atoms";
-import { ConnectGoogle } from "../drive/ConnectGoogle";
+import { ConnectAgain } from "../drive/ConnectAgain";
 import { AddPhotos } from "../projects/AddPhotos";
 import { ReopenFolder } from "../projects/ReopenFolder";
 import { SourceList } from "../projects/SourceList";
@@ -98,16 +100,20 @@ function EmptyMainViewer() {
 function SilentDrive({ place }: { place: Place }) {
   const t = useWords();
   const again = useAtomRefresh(listingAtom(place));
-  const kind = isInDrive(place.kept) ? kindOf(place.kept) : "studio";
+  const drives = useAtomValue(drivesAtom);
+  const drive = isInDrive(place.kept)
+    ? findDrive(drives, kindOf(place.kept))
+    : null;
   return (
     <EmptyState
       title={t("drive.couldNotOpen", { name: place.name })}
-      description={t(`drive.silent.${kind}`)}
+      description={t(drive?.says.silent ?? "drive.noAnswer")}
       actions={
         <>
-          {kind === "google" && (
-            <ConnectGoogle
-              label={t("drive.connectGoogle")}
+          {drive?.isRenewed && (
+            <ConnectAgain
+              drive={drive}
+              label={t("drive.connectNamed", { drive: drive.name })}
               onConnected={again}
             />
           )}

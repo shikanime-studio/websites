@@ -9,7 +9,8 @@ import {
   switchOf,
   viewerOf,
 } from "../../lib/photos/viewer-atoms";
-import { switchPluginAtom, viewersAtom } from "../../lib/plugins/plugin-atoms";
+import { viewersAtom } from "../../lib/plugins/plugin-atoms";
+import { switchPluginAtom } from "../../lib/plugins/switch-atoms";
 
 /** A file of any kind, by the first viewer that takes it. */
 export function FileViewer({ fileItem }: ViewerProps) {

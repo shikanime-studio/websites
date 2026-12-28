@@ -20,12 +20,11 @@ import {
   syncStatus,
   waitingNotice,
 } from "../../lib/drive/drive-message";
-import { Drives } from "../../lib/drive/drives";
 import { toolIcon } from "../../lib/icons";
 import { isInDrive, isProject } from "../../lib/projects/place";
 import { openPlaceAtom } from "../../lib/ui-atoms";
 import { CollapsibleSection } from "../CollapsibleSection";
-import { ConnectGoogle } from "./ConnectGoogle";
+import { ConnectAgain } from "./ConnectAgain";
 
 /** Many notices say the same thing: something is wrong with the drive. */
 const MaxNotices = 3;
@@ -47,9 +46,9 @@ export function DriveSection() {
   if (!connected || !place) return null;
 
   const isOn = folder !== null;
-  const kind = folder?.kind ?? connected;
+  const drive = folder?.drive ?? connected;
   const isThere = isInDrive(place.kept);
-  const notices = isOn ? syncNotices(state, kind, t) : [];
+  const notices = isOn ? syncNotices(state, drive, t) : [];
   const kept = waitingNotice(waiting, connected, t);
   return (
     <CollapsibleSection
@@ -63,7 +62,7 @@ export function DriveSection() {
         ) : (
           <Switch
             label={t(labelOf(place))}
-            description={t("drive.syncHint", { drive: Drives[kind].name })}
+            description={t("drive.syncHint", { drive: drive.name })}
             isLoading={setting.waiting}
             onChange={(value) => setSync(value)}
             value={isOn}
@@ -74,7 +73,7 @@ export function DriveSection() {
             <Text role="status" type="supporting">
               {syncStatus(state, t)}
             </Text>
-            <Link href={Drives[kind].page} isExternalLink>
+            <Link href={drive.page} isExternalLink>
               {t("drive.open")}
             </Link>
           </>
@@ -83,7 +82,9 @@ export function DriveSection() {
         {AsyncResult.isFailure(setting) && !setting.waiting && (
           <Banner status="error" title={t("drive.noAnswer")} />
         )}
-        {isOn && kind === "google" && isSignedOut(state) && <ConnectGoogle />}
+        {isOn && drive.isRenewed && isSignedOut(state) && (
+          <ConnectAgain drive={drive} />
+        )}
         {notices.slice(0, MaxNotices).map((notice) => (
           <Banner key={notice} status="warning" title={notice} />
         ))}

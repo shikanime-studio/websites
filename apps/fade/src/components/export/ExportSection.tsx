@@ -31,7 +31,7 @@ import {
   exportScopeAtom,
 } from "../../lib/export/export-atoms";
 import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
-import { ConnectGoogle } from "../drive/ConnectGoogle";
+import { ConnectAgain } from "../drive/ConnectAgain";
 import { Slider } from "../Slider";
 import { OffNotice } from "../workspace/OffNotice";
 
@@ -256,7 +256,7 @@ function DriveStatus() {
   const t = useWords();
   const result = useAtomValue(exportToDriveAtom);
   const connected = useAtomValue(connectedDriveAtom);
-  const kind = useAtomValue(driveFolderAtom)?.kind ?? connected ?? "studio";
+  const drive = useAtomValue(driveFolderAtom)?.drive ?? connected;
   if (result.waiting) return <ExportingStatus />;
   return AsyncResult.match(result, {
     onInitial: () => null,
@@ -271,10 +271,10 @@ function DriveStatus() {
         />
       ),
     onFailure: ({ cause }) =>
-      Predicate.isTagged(Cause.squash(cause), "Denied") ? (
+      drive && Predicate.isTagged(Cause.squash(cause), "Denied") ? (
         <>
-          <Text>{t(`drive.signedOut.${kind}`)}</Text>
-          {kind === "google" && <ConnectGoogle />}
+          <Text>{t(drive.says.signedOut)}</Text>
+          {drive.isRenewed && <ConnectAgain drive={drive} />}
         </>
       ) : (
         <Text>{t(failureOf(cause))}</Text>

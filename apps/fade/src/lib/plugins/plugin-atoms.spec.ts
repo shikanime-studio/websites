@@ -10,14 +10,13 @@ import { ownPanelsAtom } from "../workspace/panel-atoms";
 import {
   addedAtom,
   hasPeopleAtom,
-  leftOutOf,
   panelsAtom,
   peopleFinderAtom,
   pluginIdsAtom,
   pluginsAtom,
-  switchPluginAtom,
 } from "./plugin-atoms";
 import { plugins } from "./plugins";
+import { leftOutOf, switchPluginAtom } from "./switch-atoms";
 
 afterEach(() => localStorage.clear());
 

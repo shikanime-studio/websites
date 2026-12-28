@@ -90,7 +90,8 @@ Fade among the JavaScript origins of the client.
 | `src/lib/edits/graph-layout.ts`  | where the steps and wires of the graph are drawn    |
 | `src/lib/workspace/workspaces.ts`    | the workspaces, the two places of a wide window, and which modules are where |
 | `src/lib/plugins/plugins.ts`       | the rendering modules there are, in the order they run |
-| `src/lib/plugins/plugin-atoms.ts`  | which of them are on, as plugins that a runner starts and stops |
+| `src/lib/plugins/plugin-atoms.ts`  | what plugins add: the modules, panels, viewers and drives there are |
+| `src/lib/plugins/switch-atoms.ts`  | switching plugins, and what a photo is shown without |
 | `src/lib/projects/projects.ts`      | what a project is: photos, sources, names. Pure     |
 | `src/lib/projects/project-place.ts` | the photos of a project as one `Place`              |
 | `src/lib/projects/projects-store.ts` | saving projects, and the pictures on their cards   |
@@ -109,7 +110,7 @@ Fade among the JavaScript origins of the client.
 | `src/lib/people/people-atoms.ts` | who is in a photo, and telling the engine           |
 | `src/lib/retouch/blemish-atoms.ts` | finding blemishes, and covering them as spots     |
 | `src/routes/api/models/$id.ts`   | hands on the models that finding people needs       |
-| `src/lib/drive/drives.ts`        | the drives there are, each as a `Vfs`               |
+| `src/lib/drive/drives.ts`        | what a drive is, and those that Fade comes with     |
 | `src/lib/drive/google-access.ts` | asking for access to Google Drive, and keeping it   |
 | `src/lib/edits/edits-merge.ts`   | putting together the edits of two devices. Pure     |
 | `src/lib/assistant/assistant.ts`     | what an assistant is answered                       |
@@ -181,6 +182,9 @@ There is no screen to change keys yet: `fade-keymaps` is only read.
   files it takes. If Transfert should show it too, write it in
   `packages/preview`, in `viewers.ts`. A type that is told by the name of the file
   goes in `media-type.ts` there.
+- **A new drive:** write a `Vfs` for it in `packages/vfs`, held to the same laws
+  as the others by `laws-fixture.ts`. Then add it to `ownDrives` in `drives.ts`,
+  with how it is connected. Its `id` is kept in projects, so never change it.
 - **A new text:** add it to `src/i18n/messages.ts` in each language. See the
   README of `packages/design`.
 - **A new tool:** write a component, and add it to a list in

@@ -1,9 +1,9 @@
 import type { DatabaseFailed } from "../database";
+import type { Drives } from "../drive/drives";
 import type { KeptPlace, Place } from "./place";
 import { readEach } from "@shikanime-studio/app/read-each";
 import { Effect, Option, Schema } from "effect";
 import { makeDatabase } from "../database";
-import { DriveKindSchema, isOffered } from "../drive/drives";
 import {
   folderPlace,
   isInDrive,
@@ -82,24 +82,23 @@ const placeOf = Effect.fnUntraced(function* (kept: KeptPlace) {
     return project && (yield* openProjectPlace(project));
   }
   if (!isInDrive(kept)) return folderPlace(kept);
-  return isOffered(kindOf(kept)) ? yield* openDrivePlace(kept) : null;
+  return yield* openDrivePlace(kept);
 });
 
 /** None when nothing was open, or when this browser cannot keep it. */
-export const loadFolder: Effect.Effect<RememberedFolder | null> = Effect.gen(
-  function* () {
+export const loadFolder: Effect.Effect<RememberedFolder | null, never, Drives> =
+  Effect.gen(function* () {
     if (typeof indexedDB === "undefined") return null;
     const kept = yield* ask("handles", "readonly", (store) => store.get(Key));
     const place = isKeptPlace(kept) ? yield* placeOf(kept) : null;
     if (!place) return null;
     return { place, isAllowed: yield* isReadable(place, "queryPermission") };
-  },
-).pipe(
-  Effect.tapError((error) =>
-    Effect.logWarning("Could not find what was open last:", error),
-  ),
-  Effect.orElseSucceed(() => null),
-);
+  }).pipe(
+    Effect.tapError((error) =>
+      Effect.logWarning("Could not find what was open last:", error),
+    ),
+    Effect.orElseSucceed(() => null),
+  );
 
 /** Not being able to keep it is no reason to stop anyone. */
 export const saveFolder = (place: Place | null): Effect.Effect<void> =>
@@ -126,8 +125,8 @@ const SyncedPlaceSchema = Schema.Struct({
   kept: KeptPlaceSchema,
   /** The id of the folder in the drive. */
   folder: Schema.String,
-  /** Which drive. The studio's, where nothing is said. */
-  kind: Schema.optional(DriveKindSchema),
+  /** The id of the drive. The studio's, where nothing is said. */
+  kind: Schema.optional(Schema.String),
 });
 export type SyncedPlace = typeof SyncedPlaceSchema.Type;
 const readSynced = readEach(SyncedPlaceSchema);

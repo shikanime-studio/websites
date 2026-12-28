@@ -324,6 +324,11 @@ called off, ends on `/sign-in-failed`, in the language of the reader.
   service of `packages/vfs`: a folder that the user picked, the browser's own
   storage, a folder of the drive, or a project made of those. Another place is
   another `Vfs`.
+- **Each drive is a plugin.** It says how to reach its files, how to connect it
+  and what to tell when that fails, and the settings, the sync, the exports and
+  the projects go by that. A project keeps the id of the drive that its photos
+  are from. When Fade has no drive with that id, those photos are left out, and
+  are back with the drive.
 - **The drive comes last.** A photo is looked for in memory (128 MB), then in the
   browser's storage (4 GB), and only then in the drive, so it is downloaded once.
   A copy is named after its content, so it is never out of date. Folders are

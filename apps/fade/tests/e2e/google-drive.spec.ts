@@ -107,7 +107,7 @@ test("a folder is synced with Google Drive, and opens from there", async ({
   await other.goto("/projects?new=true");
   await other.getByRole("button", { name: "Choose from drive" }).click();
   const dialog = other.getByRole("dialog", { name: "Choose from drive" });
-  await dialog.getByRole("button", { name: "Connect to Google Drive" }).click();
+  await dialog.getByRole("button", { name: "Connect Google Drive" }).click();
   await dialog.getByRole("button", { name: "Fade" }).click();
   await dialog.getByRole("button", { name: "shoot" }).click();
   await dialog.getByRole("button", { name: "Choose this folder" }).click();

@@ -1,3 +1,4 @@
+import type { Drive } from "../../lib/drive/drives";
 import type { DriveFolder } from "../../lib/projects/place";
 import { Banner } from "@astryxdesign/core/Banner";
 import { BreadcrumbItem, Breadcrumbs } from "@astryxdesign/core/Breadcrumbs";
@@ -18,8 +19,7 @@ import {
   connectedDriveAtom,
   driveFolderListAtom,
 } from "../../lib/drive/drive-atoms";
-import { Drives } from "../../lib/drive/drives";
-import { ConnectGoogle } from "./ConnectGoogle";
+import { ConnectAgain } from "./ConnectAgain";
 
 interface DriveBrowserProps {
   readonly isOpen: boolean;
@@ -30,26 +30,33 @@ interface DriveBrowserProps {
 /** Looks for a folder of the drive. */
 export function DriveBrowser({ isOpen, onClose, onPick }: DriveBrowserProps) {
   const t = useWords();
+  const drive = useAtomValue(connectedDriveAtom);
   return (
     <Dialog
       aria-label={t("add.drive")}
       isOpen={isOpen}
       onOpenChange={(open) => (open ? null : onClose())}
     >
-      {isOpen && <Folders onClose={onClose} onPick={onPick} />}
+      {isOpen && drive && (
+        <Folders drive={drive} onClose={onClose} onPick={onPick} />
+      )}
     </Dialog>
   );
 }
 
-/** As it is on each visit to Google Drive, so it is no error. */
+/** As it is on each visit to some drives, so it is no error. */
 const isDenied = (cause: Cause.Cause<unknown>) =>
   Predicate.isTagged(Cause.squash(cause), "Denied");
 
-function Folders({ onClose, onPick }: Omit<DriveBrowserProps, "isOpen">) {
+interface FoldersProps extends Omit<DriveBrowserProps, "isOpen"> {
+  readonly drive: Drive;
+}
+
+function Folders({ drive, onClose, onPick }: FoldersProps) {
   const t = useWords();
-  const kind = useAtomValue(connectedDriveAtom) ?? "studio";
+  const { id: kind, name: driveName, says } = drive;
   const [path, setPath] = useState<readonly DriveFolder[]>([
-    { drive: Root, kind, name: Drives[kind].name },
+    { drive: Root, kind, name: driveName },
   ]);
   const folder = path.at(-1)!;
   const listing = useAtomValue(driveFolderListAtom(folder.drive));
@@ -57,7 +64,7 @@ function Folders({ onClose, onPick }: Omit<DriveBrowserProps, "isOpen">) {
   const [isPicking, setIsPicking] = useState(false);
   const found = AsyncResult.getOrElse(listing, () => null);
   const isLocked =
-    kind === "google" &&
+    drive.isRenewed &&
     AsyncResult.isFailure(listing) &&
     isDenied(listing.cause);
 
@@ -85,13 +92,16 @@ function Folders({ onClose, onPick }: Omit<DriveBrowserProps, "isOpen">) {
             </Breadcrumbs>
             {isLocked ? (
               <>
-                <Text>{t(`drive.signedOut.${kind}`)}</Text>
-                <ConnectGoogle label={t("drive.connectGoogle")} />
+                <Text>{t(says.signedOut)}</Text>
+                <ConnectAgain
+                  drive={drive}
+                  label={t("drive.connectNamed", { drive: driveName })}
+                />
               </>
             ) : AsyncResult.isFailure(listing) && !listing.waiting ? (
               <Banner
                 status="error"
-                title={t("drive.notListed", { drive: Drives[kind].name })}
+                title={t("drive.notListed", { drive: driveName })}
                 endContent={
                   <Button
                     label={t("fade.tryAgain")}
