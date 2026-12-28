@@ -23,7 +23,7 @@ import { CallSheet } from "../../components/cast/CallSheet";
 import { InvitePanel } from "../../components/cast/InvitePanel";
 import { ShootEditor } from "../../components/cast/ShootEditor";
 import { ConventionPanel } from "../../components/convention/ConventionPanel";
-import { DeliveryPanel } from "../../components/delivery/DeliveryPanel";
+import { FilesPanel } from "../../components/delivery/FilesPanel";
 import { Panel } from "../../components/Panel";
 import { PlaceLink } from "../../components/place/PlaceLink";
 import { Planner } from "../../components/planner/Planner";
@@ -148,7 +148,7 @@ function Shoot({ sortie }: { sortie: SortieDetail }) {
   const planner =
     plan && canPlan(plan) ? <Planner plan={plan} token={token} /> : null;
   const photos = <Photos sortie={sortie} />;
-  const files = <DeliveryPanel sortieId={sortie.id} token={token} />;
+  const files = <FilesPanel sortieId={sortie.id} token={token} />;
   // A request waits for an answer. The other steps come with the day.
   const isStepNext = hasCome || sortie.status === "requested";
   const nextStep = sortie.isPhotographer ? (

@@ -162,6 +162,7 @@ export const isSamePlace = (
       ? isProject(other) && one.project === other.project
       : isInDrive(other) &&
           one.drive === other.drive &&
+          one.shared === other.shared &&
           kindOf(one) === kindOf(other),
   );
 };

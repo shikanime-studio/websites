@@ -30,10 +30,17 @@ import {
 } from "@shikanime-studio/preview";
 import { Cause, Exit } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { FolderClosed, FolderPlus, Link2, Upload } from "lucide-react";
+import {
+  Aperture,
+  FolderClosed,
+  FolderPlus,
+  Link2,
+  Upload,
+} from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { useIsNotConnected } from "../hooks/useIsNotConnected";
 import { useWords } from "../i18n/messages";
+import { FADE_SITE } from "../lib/config";
 import { linkAtom } from "../lib/drive/drive-atoms";
 import { messageOf } from "../lib/drive/drive-message";
 import { DrivePlaceContext, useDrivePlace } from "../lib/drive/drive-place";
@@ -148,6 +155,7 @@ function FolderView({ folder, path }: { folder: Folder; path: string }) {
       <StudioPageHeader
         actions={
           <>
+            <OpenInFade />
             <NewFolder folder={id} />
             <AddFiles onPick={addFiles} />
           </>
@@ -464,6 +472,20 @@ function AddFiles({ onPick }: { onPick: (files: readonly File[]) => void }) {
         variant="primary"
       />
     </>
+  );
+}
+
+/** Fade opens the photos of a project, and sends finished ones back. */
+function OpenInFade() {
+  const t = useWords();
+  const { project } = useDrivePlace();
+  return project === null ? null : (
+    <Button
+      href={`${FADE_SITE}/projects?shared=${encodeURIComponent(project)}`}
+      icon={<Aperture className="size-4" />}
+      label={t("projects.openInFade")}
+      variant="secondary"
+    />
   );
 }
 

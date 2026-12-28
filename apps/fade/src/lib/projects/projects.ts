@@ -29,6 +29,18 @@ const SourceSchema = Schema.Struct({
   data: Schema.Unknown,
 });
 
+/** A finished photo in the folder of a shared project. */
+const SentSchema = Schema.Struct({
+  /** The project, as Transfert knows it. */
+  to: Schema.String,
+  at: Schema.Finite,
+  /** What Transfert calls the file, by the type it was exported as. */
+  files: Schema.Record(Schema.String, Schema.String),
+  /** The edits that it was drawn with, to tell whether there are others. */
+  drawn: Schema.Unknown,
+});
+export type Sent = typeof SentSchema.Type;
+
 const ProjectPhotoSchema = Schema.Struct({
   /** Its edits are kept under this, whatever becomes of the file. */
   id: Schema.String,
@@ -39,6 +51,7 @@ const ProjectPhotoSchema = Schema.Struct({
   size: Schema.Finite,
   /** In the project, where two cameras may both have had a `DSC1.JPG`. */
   name: Schema.String,
+  sent: Schema.optionalKey(SentSchema),
 });
 
 export const ProjectFormat = 1;
@@ -73,7 +86,9 @@ export type Project = typeof ProjectSchema.Type;
 /** What is stored of a place. A handle can be, although not as text. */
 export function sourceOf(id: string, name: string, kept: SourceKept): Source {
   if (kept === "browser") return { id, name, kind: "browser", data: null };
-  const kind = isInDrive(kept) ? "drive" : "folder";
+  if (!isInDrive(kept)) return { id, name, kind: "folder", data: kept };
+  // A kind of its own: a Fade without it would look in the drive of the person.
+  const kind = kept.shared === undefined ? "drive" : "shared";
   return { id, name, kind, data: kept };
 }
 
@@ -81,6 +96,9 @@ export function sourceOf(id: string, name: string, kept: SourceKept): Source {
 export function keptOf({ kind, data }: Source): SourceKept | null {
   if (kind === "browser") return "browser";
   if (kind === "folder" && isHandle(data)) return data;
+  if (kind === "shared") {
+    return isDriveFolder(data) && data.shared !== undefined ? data : null;
+  }
   return kind === "drive" && isDriveFolder(data) ? data : null;
 }
 
@@ -192,6 +210,55 @@ export const photosOf = (
   { photos }: Pick<Project, "photos">,
   source: string,
 ): readonly ProjectPhoto[] => photos.filter((photo) => photo.source === source);
+
+/** A shared project that finished photos can go to. */
+export interface Destination {
+  readonly shared: string;
+  /** The folder in it that the photos are from, as the user knows it. */
+  readonly name: string;
+}
+
+const destinationOf = (source: Source): readonly Destination[] => {
+  const kept = keptOf(source);
+  return kept && kept !== "browser" && isInDrive(kept) && kept.shared
+    ? [{ shared: kept.shared, name: source.name }]
+    : [];
+};
+
+/**
+ * Where each photo goes when it is done, by its id: back to where it is from.
+ * When there is one shared project only, the photos from elsewhere go there too.
+ */
+export function destinationsOf({
+  sources,
+  photos,
+}: Pick<Project, "sources" | "photos">): ReadonlyMap<string, Destination> {
+  const all = sources.flatMap(destinationOf);
+  const isOne = new Set(all.map(({ shared }) => shared)).size === 1;
+  const own = new Map(
+    sources.map((source) => [source.id, destinationOf(source)[0]]),
+  );
+  return new Map(
+    photos.flatMap(({ id, source }) => {
+      const to = own.get(source) ?? (isOne ? all[0] : undefined);
+      return to ? [[id, to] as const] : [];
+    }),
+  );
+}
+
+/** Notes that a photo was sent. A file of another type stays where it is. */
+export const markSent = (
+  project: Project,
+  id: string,
+  sent: Sent,
+): Project => ({
+  ...project,
+  photos: project.photos.map((photo) => {
+    if (photo.id !== id) return photo;
+    const before = photo.sent?.to === sent.to ? photo.sent.files : {};
+    return { ...photo, sent: { ...sent, files: { ...before, ...sent.files } } };
+  }),
+});
 
 /** Files that go together count as one, as they show. */
 export const countPhotos = (

@@ -18,6 +18,7 @@ Each guide covers one task. If you're new to Fade,
 | [Go back to a version](./versions.md)           | undo, compare and branch your edits                |
 | [Export photos](./export.md)                    | save photos as files, one or many                  |
 | [Sync with a drive](./sync-drive.md)            | continue on another device                         |
+| [Work on a shared project](./shared-projects.md) | edit photos that others share, and send them back  |
 | [Connect an assistant](./assistant.md)          | let an AI assistant look at photos or edit them    |
 | [Customize Fade](./customize.md)                | move panels, change the language and the theme     |
 | [Add your own effects](./add-effects.md)        | write an effect, or add one that someone gave you  |

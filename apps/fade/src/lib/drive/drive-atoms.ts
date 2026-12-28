@@ -3,7 +3,7 @@ import type { FileEntry } from "@shikanime-studio/vfs";
 import type { FnContext } from "effect/reactivity/Atom";
 import type { Exported } from "../export/export-each";
 import type { SyncedPlace } from "../projects/folder-store";
-import type { Place } from "../projects/place";
+import type { DriveFolder, Place } from "../projects/place";
 import type { Problem, Progress, Settled } from "./drive-sync";
 import type { Drive } from "./drives";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
@@ -28,9 +28,9 @@ import { EditsEnding } from "../photos/fs";
 import { galleryAtom } from "../photos/photo-atoms";
 import { drivesAtom } from "../plugins/plugin-atoms";
 import { isSamePlace, loadSynced, saveSynced } from "../projects/folder-store";
-import { isInDrive, keepStorage, kindOf } from "../projects/place";
+import { driveOf, isInDrive, keepStorage, kindOf } from "../projects/place";
 import { editsSavedAtom, openPlaceAtom } from "../ui-atoms";
-import { saveExport } from "./drive-export";
+import { saveExport, stopsAll } from "./drive-export";
 import { driveFolderFor, sendPhotos, syncEdits } from "./drive-sync";
 import { findDrive, nearDrive } from "./drives";
 
@@ -82,26 +82,27 @@ export const disconnectDriveAtom = fn((_: void, get) =>
   }),
 );
 
-/** A folder of the drive: the folders in it, and how many files it has. */
-export const driveFolderListAtom = family((folder: string) =>
-  make((get) =>
-    Effect.gen(function* () {
-      get(accessAtom);
-      const drive = get(connectedDriveAtom);
-      if (!drive) return { folders: [], count: 0 };
-      const { vfs } = yield* nearDrive(drive);
-      const entries = yield* vfs.list(folder);
-      const files = entries.filter(
-        ({ kind, name }) => kind === "file" && !name.endsWith(EditsEnding),
-      );
-      return {
-        folders: entries
-          .filter(({ kind }) => kind === "folder")
-          .sort((a, b) => a.name.localeCompare(b.name)),
-        count: files.length,
-      };
-    }),
-  ),
+/** A folder of a drive: the folders in it, and how many files it has. */
+export const driveFolderListAtom = family(
+  (of: Pick<DriveFolder, "kind" | "shared"> & { readonly folder: string }) =>
+    make((get) =>
+      Effect.gen(function* () {
+        get(accessAtom);
+        const drive = driveOf(get(drivesAtom), of);
+        if (!drive) return { folders: [], count: 0 };
+        const { vfs } = yield* nearDrive(drive);
+        const entries = yield* vfs.list(of.folder);
+        const files = entries.filter(
+          ({ kind, name }) => kind === "file" && !name.endsWith(EditsEnding),
+        );
+        return {
+          folders: entries
+            .filter(({ kind }) => kind === "folder")
+            .sort((a, b) => a.name.localeCompare(b.name)),
+          count: files.length,
+        };
+      }),
+    ),
 );
 
 const findSynced = Effect.fnUntraced(function* (
@@ -184,13 +185,6 @@ export const sendWaitingAtom = make((get) => {
   });
 });
 
-/** Reasons that the next photo would meet as well. */
-const StopsAll: ReadonlySet<string> = new Set([
-  "Denied",
-  "Full",
-  "Unavailable",
-]);
-
 /** What became of an export, and whether the drive has all of it yet. */
 export interface DriveExport extends Exported {
   readonly isWaiting: boolean;
@@ -226,7 +220,7 @@ export const exportToDriveAtom = driveRuntime.fn(
             get.set(keptAtom, get(keptAtom) + 1);
             return saved.name;
           }),
-          { onProgress, stops: ({ _tag }) => StopsAll.has(_tag) },
+          { onProgress, stops: stopsAll },
         ),
       );
       yield* Effect.ignore(send);

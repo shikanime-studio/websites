@@ -1,10 +1,10 @@
+import type { ReactNode } from "react";
 import type { Delivery } from "../../lib/types";
 import { Button } from "@astryxdesign/core/Button";
 import { FileInput } from "@astryxdesign/core/FileInput";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { accessProviderOf } from "@shikanime-studio/app/access/scopes";
 import { MaxFileBytes, MaxFiles } from "@shikanime-studio/app/access/transfer";
 import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
 import { formatBytes } from "@shikanime-studio/preview/format-bytes";
@@ -13,22 +13,27 @@ import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { deliveriesAtom } from "../../lib/atoms";
-import { authClient } from "../../lib/auth-client";
 import { faultOf, FileNotSent, sendFiles } from "../../lib/delivery/send";
 import { formatTimestamp } from "../../lib/format";
-import { MORE_HASH } from "../../lib/sortie/sharing";
 import { Client } from "../../rpc/client";
 import { NotConnected, TransfertFull } from "../../rpc/contract";
 import { Panel } from "../Panel";
+import { Connect } from "./Connect";
 
 /**
- * The files of a sortie, sent with Transfert. For the people who are on it: to
- * anyone else the server does not say that there are any.
+ * The files of a sortie, sent with Transfert for a week. For the people who are
+ * on it: to anyone else the server does not say that there are any.
  */
 export function DeliveryPanel({
+  children,
+  isOver = false,
   sortieId,
   token,
 }: {
+  /** Below what there is to send with. */
+  children?: ReactNode;
+  /** New files go to a folder: only what was sent before it is left to show. */
+  isOver?: boolean;
   sortieId: number;
   token: string;
 }) {
@@ -36,13 +41,13 @@ export function DeliveryPanel({
   const found = getOrElse(useAtomValue(deliveriesAtom(token)), () => null);
   // What was allowed may have been taken back in Accounts since.
   const [isRefused, setIsRefused] = useState(false);
-  if (!found) return null;
+  if (!found || (isOver && found.deliveries.length === 0)) return null;
   const { canSend, isConnected, deliveries } = found;
 
   return (
     <Panel
       aside={<span className="studio-label">{deliveries.length}</span>}
-      label={t("files.title")}
+      label={t(isOver ? "folder.before" : "files.title")}
     >
       {deliveries.length === 0 ? (
         <p className="text-secondary text-sm">{t("files.none")}</p>
@@ -61,7 +66,7 @@ export function DeliveryPanel({
         </ul>
       )}
       <p className="text-secondary text-xs">{t("files.who")}</p>
-      {!canSend ? null : isConnected && !isRefused ? (
+      {isOver || !canSend ? null : isConnected && !isRefused ? (
         <SendFiles
           onRefused={() => {
             setIsRefused(true);
@@ -70,8 +75,13 @@ export function DeliveryPanel({
           token={token}
         />
       ) : (
-        <Connect />
+        <Connect
+          access="transfert"
+          hint={t("files.connectHint")}
+          label={t("files.connect")}
+        />
       )}
+      {children}
     </Panel>
   );
 }
@@ -153,42 +163,6 @@ function DeliveryRow({
         ) : null}
       </div>
     </li>
-  );
-}
-
-/** Asks Accounts to let Sorties send with Transfert. */
-function Connect() {
-  const t = useWords();
-  const toast = useToast();
-  const onlineOnly = useOnlineOnly();
-  const [isBusy, setIsBusy] = useState(false);
-
-  async function connect() {
-    setIsBusy(true);
-    const { error } = await authClient.linkSocial({
-      provider: accessProviderOf("transfert"),
-      callbackURL: `${window.location.pathname}${MORE_HASH}`,
-      errorCallbackURL: window.location.pathname,
-    });
-    // Otherwise the page is on its way to Accounts.
-    if (!error) return;
-    setIsBusy(false);
-    toast({ body: t("files.connectFailed"), type: "error" });
-  }
-
-  return (
-    <div className="flex flex-col items-start gap-3">
-      <p className="text-secondary text-sm">{t("files.connectHint")}</p>
-      <Button
-        isLoading={isBusy}
-        label={t("files.connect")}
-        {...onlineOnly}
-        onClick={() => {
-          void connect();
-        }}
-        variant="secondary"
-      />
-    </div>
   );
 }
 

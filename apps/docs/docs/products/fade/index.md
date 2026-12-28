@@ -25,6 +25,7 @@ Open Fade at [fade.shikanime.studio](https://fade.shikanime.studio).
 | Return to an earlier edit, or try another one              | [Go back to a version](./guides/versions.md)           |
 | Save the result as a file                                  | [Export photos](./guides/export.md)                    |
 | Work on two devices                                        | [Sync with a drive](./guides/sync-drive.md)            |
+| Edit photos that others share with you                     | [Work on a shared project](./guides/shared-projects.md) |
 | Let Claude or another assistant look at your photos        | [Connect an assistant](./guides/assistant.md)          |
 | Draw photos with an effect that you or others wrote | [Add your own effects](./guides/add-effects.md) |
 | Add effects that others made, or switch tools off | [Add and manage plugins](./guides/plugins.md) |
@@ -55,7 +56,8 @@ yours, see
   this browser. Another browser doesn't see them unless you sync, and clearing
   the site's data deletes them.
 - **Nothing is uploaded by default.** Photos leave your computer only when you
-  [sync a project](./guides/sync-drive.md) or
+  [sync a project](./guides/sync-drive.md),
+  [send them to a shared one](./guides/shared-projects.md) or
   [connect an assistant](./guides/assistant.md).
 - **Signing in is optional.** It shows your name and picture, and nothing else.
 - **Visits are recorded only when you say yes**, with Mixpanel. Fade asks once,

@@ -1,5 +1,6 @@
 import { devices } from "@playwright/test";
 import { studioBrowserTests } from "@shikanime-studio/config/playwright";
+import { DriveOwner } from "./tests/e2e/drive-owner";
 import { googlePort } from "./tests/e2e/google";
 import { reiyaPort } from "./tests/e2e/reiya";
 
@@ -16,6 +17,8 @@ export default studioBrowserTests({
     SORTIES_OFFLINE: "true",
     // Any value: the tests stand in for the map too.
     VITE_PUBLIC_GOOGLE_MAPS_KEY: "only-for-the-browser-tests",
+    // Whose projects have a folder in Transfert.
+    DRIVE_OWNERS: DriveOwner,
     // Nothing here is a secret: it only signs the sessions of this run.
     BETTER_AUTH_SECRET: "only-for-the-browser-tests-0123456789",
   },

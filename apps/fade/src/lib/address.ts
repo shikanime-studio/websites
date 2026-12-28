@@ -28,11 +28,19 @@ export const editorSearch = Schema.toStandardSchemaV1(
   }),
 );
 
-/** `new` asks for a name and photos at once. */
+/**
+ * `new` asks for a name and photos at once. `shared` opens the photos of a
+ * shared project, for the apps that lead here.
+ */
 export const projectsSearch = Schema.toStandardSchemaV1(
   Schema.Struct({
     new: Schema.optional(
       Schema.UndefinedOr(Schema.Literal(true)).pipe(
+        Schema.catchDecoding(() => Effect.succeedSome(undefined)),
+      ),
+    ),
+    shared: Schema.optional(
+      Schema.UndefinedOr(Schema.String).pipe(
         Schema.catchDecoding(() => Effect.succeedSome(undefined)),
       ),
     ),

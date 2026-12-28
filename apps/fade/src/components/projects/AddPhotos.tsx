@@ -1,15 +1,19 @@
 import type { Picked } from "../../lib/projects/project-atoms";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomValue } from "@effect/atom-react";
-import { Cloud, FolderOpen, ImagePlus } from "lucide-react";
+import { Cloud, FolderOpen, ImagePlus, Users } from "lucide-react";
 import { useId, useState } from "react";
 import { usePhotoPicker } from "../../hooks/projects/usePhotoPicker";
 import { useWords } from "../../i18n/messages";
 import { isDriveConnectedAtom } from "../../lib/drive/drive-atoms";
 import { canOpenFolders } from "../../lib/photos/fs";
 import { DriveBrowser } from "../drive/DriveBrowser";
+import { SharedBrowser } from "../drive/SharedBrowser";
 
-/** The ways to get photos in a project: a folder, copies, or the drive. */
+/**
+ * The ways to get photos in a project: a folder, copies, the drive, or what
+ * others share.
+ */
 export function AddPhotos({
   onPick,
   isDisabled = false,
@@ -20,6 +24,7 @@ export function AddPhotos({
   const t = useWords();
   const isConnected = useAtomValue(isDriveConnectedAtom);
   const [isBrowsing, setIsBrowsing] = useState(false);
+  const [isInShared, setIsInShared] = useState(false);
   const { pickFolder, pickPhotos, pickDrive } = usePhotoPicker(onPick);
   const noFolders = useId();
   const hasFolders = canOpenFolders();
@@ -57,6 +62,19 @@ export function AddPhotos({
           {t("add.noFolders")}
         </p>
       )}
+      <Button
+        icon={<Users className="h-4 w-4" />}
+        isDisabled={isDisabled}
+        label={t("add.shared")}
+        onClick={() => setIsInShared(true)}
+        size="sm"
+        variant="secondary"
+      />
+      <SharedBrowser
+        isOpen={isInShared}
+        onClose={() => setIsInShared(false)}
+        onPick={pickDrive}
+      />
       <DriveBrowser
         isOpen={isConnected && isBrowsing}
         onClose={() => setIsBrowsing(false)}

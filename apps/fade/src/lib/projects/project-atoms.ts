@@ -7,6 +7,10 @@ import type { Place, SourceKept } from "./place";
 import type { SourceState } from "./project-place";
 import type { NewPhoto, Project, ProjectPhoto, Source } from "./projects";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
+import {
+  projectFolders,
+  Root as SharedRoot,
+} from "@shikanime-studio/vfs/drive";
 import { Effect, Equal, Option, Schema, Stream } from "effect";
 import {
   batch,
@@ -17,6 +21,7 @@ import {
   runtime,
 } from "effect/reactivity/Atom";
 import { getResult, toStream } from "effect/reactivity/AtomRegistry";
+import { TRANSFERT_SITE } from "../config";
 import { Drives } from "../drive/drives";
 import { commit, systemStamp } from "../edits/edits";
 import { activeEditsAtom } from "../edits/edits-atoms";
@@ -40,6 +45,7 @@ import {
   isProject,
   kindOf,
   openBrowserPlace,
+  openDrivePlace,
 } from "./place";
 import { isProjectPlace, openProjectPlace } from "./project-place";
 import {
@@ -271,6 +277,9 @@ const inheritSync = Effect.fnUntraced(function* (
   const [whole] = additions;
   if (!whole?.isWhole || additions.length > 1) return;
   const { kept } = whole;
+  // Others get the finished photos, and not what is tried on the way there.
+  if (kept !== "browser" && isInDrive(kept) && kept.shared !== undefined)
+    return;
   const synced = yield* loadSynced;
   const mine = { project: id };
   if (isInDrive(kept)) {
@@ -423,6 +432,53 @@ export const openProjectAtom = fn(
     const project = yield* loadProject(id);
     if (Option.isNone(project)) return yield* new ProjectGone();
     yield* show(project.value, registry);
+  }),
+);
+
+/** The person is not in this shared project, or not any more. */
+export class NotShared extends Schema.TaggedError<NotShared>()(
+  "NotShared",
+  {},
+) {}
+
+/**
+ * Opens the photos of a shared project: the project that was made of them
+ * before, or a new one with its name.
+ */
+export const openSharedAtom = projectRuntime.fn(
+  Effect.fnUntraced(function* (shared: string, { registry }: FnContext) {
+    const isOf = (project: Project) =>
+      project.sources.some((source) => {
+        const kept = keptOf(source);
+        return kept && kept !== "browser" && isInDrive(kept)
+          ? kept.shared === shared
+          : false;
+      });
+    const before = (yield* listProjects).find(isOf);
+    if (before) {
+      yield* leaveOpened(registry);
+      yield* show(before, registry);
+      return;
+    }
+    const folders = yield* projectFolders({ url: TRANSFERT_SITE });
+    const folder = folders.find(({ id }) => id === shared);
+    if (!folder) return yield* new NotShared();
+    const { name } = folder;
+    const place = yield* Effect.provideService(
+      openDrivePlace({ drive: SharedRoot, shared, name }),
+      Drives,
+      registry.get(drivesAtom),
+    );
+    const additions = place ? yield* wholePlace(place) : [];
+    if (additions.length === 0) return yield* new NothingPicked();
+    const project = yield* withAdditions(
+      createProject(name, systemStamp, registry.get(exportOptionsAtom)),
+      additions,
+      registry,
+    );
+    yield* leaveOpened(registry);
+    yield* saveProject(project);
+    yield* show(project, registry);
   }),
 );
 

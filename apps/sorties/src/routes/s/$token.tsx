@@ -13,7 +13,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { CallSheet } from "../../components/cast/CallSheet";
 import { ConventionPanel } from "../../components/convention/ConventionPanel";
-import { DeliveryPanel } from "../../components/delivery/DeliveryPanel";
+import { FilesPanel } from "../../components/delivery/FilesPanel";
 import { Panel } from "../../components/Panel";
 import { PlaceEditor } from "../../components/place/PlaceEditor";
 import { PlaceLink } from "../../components/place/PlaceLink";
@@ -97,7 +97,7 @@ function SharedSortiePage() {
     plan && canPlan(plan) ? <Planner plan={plan} token={token} /> : null;
   const files =
     standing === "visitor" ? null : (
-      <DeliveryPanel sortieId={sortie.id} token={token} />
+      <FilesPanel sortieId={sortie.id} token={token} />
     );
   const nextStep =
     standing === "owner" && !isShoot ? (

@@ -125,9 +125,10 @@ test("the header holds the logo, the name, the settings and the user, in this or
       header.getByRole("link", { name: "Settings" }),
       header.getByRole("button", { name: "Yui" }),
     ];
+    // Who is signed in shows last, and moves what is before it.
+    for (const part of inOrder) await expect(part).toBeVisible();
     let end = 0;
     for (const part of inOrder) {
-      await expect(part).toBeVisible();
       const box = (await part.boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(end);
       end = box.x + box.width;

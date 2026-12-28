@@ -30,3 +30,5 @@ the sortie doesn't.
 
 Files are deleted after seven days. The list says when. You can remove what you
 sent before that. Your live files can hold 512 MiB in all.
+
+To keep them for longer, use a [shared folder](./shared-folder.md).

@@ -22,6 +22,41 @@ interface Upload {
   readonly over?: string;
 }
 
+/** What comes before the question itself in an address. */
+const Before = /^.*\/api\/drive\//;
+
+/** Fade is on another site than Transfert, which lets it ask. */
+const allowing = async (route: Route) => ({
+  "access-control-allow-origin":
+    (await route.request().headerValue("origin")) ?? "*",
+  "access-control-allow-credentials": "true",
+  "access-control-allow-headers": "content-type",
+  "access-control-allow-methods": "GET, POST, PUT, DELETE",
+});
+
+export interface FakeProject {
+  readonly id: string;
+  readonly name: string;
+  readonly canAdd: boolean;
+}
+
+/** The projects that the person is in, or why Transfert does not say. */
+export async function serveProjects(
+  context: BrowserContext,
+  answer: () => readonly FakeProject[] | "NotConnected" | "Denied",
+) {
+  await context.route(`${Site}/api/projects`, async (route) => {
+    const headers = await allowing(route);
+    const found = answer();
+    if (typeof found === "string") {
+      const status = found === "Denied" ? 403 : 409;
+      return route.fulfill({ status, headers, json: { _tag: found } });
+    }
+    const json = found.map((one) => ({ ...one, owner: "Aiko", isMine: false }));
+    return route.fulfill({ headers, json });
+  });
+}
+
 export class FakeDrive {
   /** Whether the person is signed in to Transfert, and has a drive. */
   isOpen = true;
@@ -62,8 +97,12 @@ export class FakeDrive {
     });
   }
 
-  async serve(context: BrowserContext) {
-    await context.route(`${Site}/api/drive/**`, (route) => this.#answer(route));
+  /** The person's own drive, or the folder of a project that they are in. */
+  async serve(context: BrowserContext, project?: string) {
+    const place = project === undefined ? "" : `/projects/${project}`;
+    await context.route(`${Site}${place}/api/drive/**`, (route) =>
+      this.#answer(route),
+    );
   }
 
   #pathOf({ folder, name }: Node): string {
@@ -88,13 +127,7 @@ export class FakeDrive {
   async #answer(route: Route) {
     if (!this.isReachable) return route.abort("internetdisconnected");
     const request = route.request();
-    const headers = {
-      "access-control-allow-origin":
-        (await request.headerValue("origin")) ?? "*",
-      "access-control-allow-credentials": "true",
-      "access-control-allow-headers": "content-type",
-      "access-control-allow-methods": "GET, POST, PUT, DELETE",
-    };
+    const headers = await allowing(route);
     const send = (body: unknown, status = 200) =>
       body === undefined
         ? route.fulfill({ status: 204, headers })
@@ -106,7 +139,7 @@ export class FakeDrive {
     if (method === "OPTIONS") return send(undefined);
     if (!this.isOpen) return fail(403, "Denied");
 
-    const path = new URL(request.url()).pathname.replace("/api/drive/", "");
+    const path = new URL(request.url()).pathname.replace(Before, "");
     const [what, id = "", more] = path.split("/").map(decodeURIComponent);
     const body = () => request.postDataJSON();
     switch (`${method} ${what}`) {

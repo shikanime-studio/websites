@@ -11,11 +11,10 @@ import { useGallery } from "../../hooks/photos/useGallery";
 import { useAddPhotos } from "../../hooks/projects/useAddPhotos";
 import { useLastFolder } from "../../hooks/projects/useLastFolder";
 import { useWords } from "../../i18n/messages";
-import { findDrive } from "../../lib/drive/drives";
 import { silentPlaceAtom } from "../../lib/photos/gallery-atoms";
 import { listingAtom } from "../../lib/photos/photo-atoms";
 import { drivesAtom } from "../../lib/plugins/plugin-atoms";
-import { isInDrive, kindOf } from "../../lib/projects/place";
+import { driveOf, isInDrive } from "../../lib/projects/place";
 import { openedProjectAtom } from "../../lib/projects/project-atoms";
 import { ConnectAgain } from "../drive/ConnectAgain";
 import { AddPhotos } from "../projects/AddPhotos";
@@ -101,9 +100,7 @@ function SilentDrive({ place }: { place: Place }) {
   const t = useWords();
   const again = useAtomRefresh(listingAtom(place));
   const drives = useAtomValue(drivesAtom);
-  const drive = isInDrive(place.kept)
-    ? findDrive(drives, kindOf(place.kept))
-    : null;
+  const drive = isInDrive(place.kept) ? driveOf(drives, place.kept) : null;
   return (
     <EmptyState
       title={t("drive.couldNotOpen", { name: place.name })}

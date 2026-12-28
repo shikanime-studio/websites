@@ -27,6 +27,7 @@ function problemOf(state: SourceState): MessageKey | null {
   const { reach, missing, source } = state;
   if (reach === "here") return missing > 0 ? "source.missing" : null;
   if (source.kind === "drive") return "source.drive";
+  if (source.kind === "shared") return "source.shared";
   return isAsking(state) ? "source.asks" : "source.away";
 }
 

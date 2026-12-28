@@ -43,6 +43,7 @@ only, `/api/auth/sign-up/email` makes an account with a password.
 | `VITE_SITE`              | build, optional      | the address of the site                     |
 | `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center          |
 | `VITE_TRANSFERT_SITE`    | build, optional      | the address of Transfert                    |
+| `VITE_FADE_SITE`         | build, optional      | the address of Fade                         |
 | `VITE_REIYA_SITE`        | build, optional      | the address of Reiya                        |
 | `VITE_GOOGLE_API`        | development only     | a stand-in for Google                       |
 
@@ -96,7 +97,7 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 | `src/lib/planner/zone.ts`     | time on the clock of a place, and instants                 |
 | `src/lib/sortie/sharing.ts`  | tokens, guests, calendar links, `.ics`                     |
 | `src/lib/planner/plan.ts` | the planner's requests                                     |
-| `src/lib/delivery/`   | the files of a sortie, and sending them with Transfert     |
+| `src/lib/delivery/`   | the files of a sortie: sent with Transfert, or in a folder |
 | `src/rpc/handlers.ts` | the other requests                                         |
 | `src/lib/convention/convention.ts` | what Reiya says of a convention, checked, and the sortie it starts |
 | `src/lib/people/`     | whom someone can invite again, and finding them by name    |

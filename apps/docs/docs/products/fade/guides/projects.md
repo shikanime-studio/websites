@@ -21,6 +21,8 @@ starts with the edits it had.
    - **Choose photos**, in any browser
    - **Choose from drive**, once you
      [connected a drive](./sync-drive.md)
+   - **Choose from a shared project**, when others
+     [share one with you](./shared-projects.md)
 4. Press **Create project**.
 
 To switch projects, press **Projects** before the project's name, on the line

@@ -8,7 +8,9 @@ import {
   addPhotos,
   countPhotos,
   createProject,
+  destinationsOf,
   keptOf,
+  markSent,
   projectFrom,
   projectKey,
   removePhotos,
@@ -188,6 +190,86 @@ describe("a project", () => {
           );
         },
       ),
+    );
+  });
+});
+
+describe("where finished photos go", () => {
+  const shared = fc.option(fc.constantFrom("p", "q"), { nil: undefined });
+  const made = fc
+    .array(fc.tuple(shared, fc.integer({ min: 1, max: 3 })), { maxLength: 5 })
+    .map((parts) => {
+      const stamp = counter();
+      return parts.reduce(
+        (project, [shared, count], index) => {
+          const id = `s${index}`;
+          const kept =
+            shared === undefined
+              ? "browser"
+              : { drive: "root", kind: "studio" as const, shared, name: id };
+          const files = Array.from({ length: count }, (_, at) => ({
+            ...{ file: `${id}/${at}`, fileName: `${id} ${at}.jpg`, size: 1 },
+          }));
+          return addPhotos(project, sourceOf(id, id, kept), files, stamp);
+        },
+        createProject("p", stamp),
+      );
+    });
+  const sharedOf = (project: Project, source: string) => {
+    const kept = keptOf(project.sources.find(({ id }) => id === source)!);
+    return kept && kept !== "browser" && "shared" in kept
+      ? kept.shared
+      : undefined;
+  };
+
+  it("is where they are from, or the only shared project there is", async () => {
+    await fc.assert(
+      fc.property(made, (project) => {
+        const to = destinationsOf(project);
+        const all = new Set(
+          project.sources.flatMap(({ id }) => sharedOf(project, id) ?? []),
+        );
+        for (const { id, source } of project.photos) {
+          const [only] = all;
+          const wanted =
+            sharedOf(project, source) ?? (all.size === 1 ? only : undefined);
+          expect(to.get(id)?.shared).toBe(wanted);
+        }
+      }),
+    );
+  });
+
+  it("is remembered for each type, and forgotten for another project", async () => {
+    const send = fc.record({
+      to: fc.constantFrom("p", "q"),
+      type: fc.constantFrom("image/jpeg", "image/png"),
+      file: fc.string(),
+    });
+    await fc.assert(
+      fc.property(made, fc.array(send), fc.nat(), (project, sends, at) => {
+        const photo = project.photos[at % Math.max(1, project.photos.length)];
+        if (!photo) return;
+        const after = sends.reduce(
+          (before, { to, type, file }) =>
+            markSent(before, photo.id, {
+              ...{ to, at: 1, drawn: [], files: { [type]: file } },
+            }),
+          project,
+        );
+        expect(Option.getOrThrow(projectFrom(after))).toEqual(after);
+        const others = (one: Project) =>
+          one.photos.filter(({ id }) => id !== photo.id);
+        expect(others(after)).toEqual(others(project));
+        const last = sends.at(-1);
+        const since = sends.slice(
+          sends.map(({ to }) => to === last?.to).lastIndexOf(false) + 1,
+        );
+        const files = Object.fromEntries(
+          since.map(({ type, file }) => [type, file]),
+        );
+        const sent = after.photos.find(({ id }) => id === photo.id)?.sent;
+        expect(sent?.files).toEqual(last ? files : undefined);
+      }),
     );
   });
 });

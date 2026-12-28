@@ -15,6 +15,7 @@ interface ImportMetaEnv {
   readonly VITE_SITE: string;
   readonly VITE_ACCOUNTS_SITE: string;
   readonly VITE_TRANSFERT_SITE: string;
+  readonly VITE_FADE_SITE: string;
   readonly VITE_REIYA_SITE?: string;
   readonly VITE_GOOGLE_API?: string;
 }

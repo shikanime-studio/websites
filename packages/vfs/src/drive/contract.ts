@@ -151,6 +151,12 @@ export class NotConnected extends Schema.TaggedError<NotConnected>()(
   { httpApiStatus: 409 },
 ) {}
 
+/**
+ * The folder in it for photos that are done, apart from those they were made
+ * from. The apps agree on the name, so that each finds what another put there.
+ */
+export const FinishedFolder = "Finished";
+
 /** Where people see the folder of a project, below the address of the drive. */
 export const projectPath = (project: string): string =>
   `/projects/${encodeURIComponent(project)}`;

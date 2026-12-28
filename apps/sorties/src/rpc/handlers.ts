@@ -23,6 +23,13 @@ import {
   startDelivery,
 } from "../lib/delivery/delivery";
 import {
+  dropFolder,
+  followPeople,
+  getFolder,
+  makeFolder,
+  tellOfFiles,
+} from "../lib/delivery/folder";
+import {
   CharacterQuery,
   HandleText,
   Id,
@@ -982,7 +989,10 @@ export const handlersLayer = group.toLayer({
     asUser((user) => implSaveMyProfile(user, payload)),
   getMyProfile: () => asUser(implGetMyProfile),
   joinSharedSortie: ({ token }) =>
-    asUser((user) => implJoinSharedSortie(user, token)),
+    Effect.tap(
+      asUser((user) => implJoinSharedSortie(user, token)),
+      () => followPeople(token),
+    ),
   getPlan: ({ token }) =>
     Effect.flatMap(Visitor, (visitor) => getPlan(token, visitor?.id ?? null)),
   refreshPlan: ({ token, force }) =>
@@ -994,7 +1004,9 @@ export const handlersLayer = group.toLayer({
   chooseDate: (payload) =>
     Effect.flatMap(CurrentUser, ({ id }) => chooseDate(id, payload)),
   leaveSortie: ({ token }) =>
-    Effect.flatMap(CurrentUser, ({ id }) => leaveSortie(id, token)),
+    Effect.flatMap(CurrentUser, ({ id }) => leaveSortie(id, token)).pipe(
+      Effect.tap(() => followPeople(token)),
+    ),
   listDeliveries: ({ token }) =>
     Effect.flatMap(CurrentUser, ({ id }) => listDeliveries(id, token)),
   startDelivery: ({ token, files }) =>
@@ -1005,10 +1017,22 @@ export const handlersLayer = group.toLayer({
     Effect.flatMap(CurrentUser, (user) => removeDelivery(user.id, id)),
   listKnownPeople: () =>
     Effect.flatMap(CurrentUser, ({ id }) => knownPeople(id)),
+  getFolder: ({ token }) =>
+    Effect.flatMap(CurrentUser, ({ id }) => getFolder(id, token)),
+  makeFolder: ({ token }) =>
+    Effect.flatMap(CurrentUser, ({ id }) => makeFolder(id, token)),
+  dropFolder: ({ token }) =>
+    Effect.flatMap(CurrentUser, ({ id }) => dropFolder(id, token)),
+  tellOfFiles: ({ token }) =>
+    Effect.flatMap(CurrentUser, ({ id }) => tellOfFiles(id, token)),
   searchCharacters: ({ query }) => call(() => implSearchCharacters(query)),
   createInvite: (payload) => asUser((user) => implCreateInvite(user, payload)),
   revokeInvite: (payload) => asUser((user) => implRevokeInvite(user, payload)),
-  joinByInvite: (payload) => asUser((user) => implJoinByInvite(user, payload)),
+  joinByInvite: (payload) =>
+    Effect.tap(
+      asUser((user) => implJoinByInvite(user, payload)),
+      () => followPeople(payload.shareToken),
+    ),
   changeSortieStatus: (payload) =>
     asUser((user) => implChangeSortieStatus(user, payload)),
   listNotifications: () => asUser(implListNotifications),

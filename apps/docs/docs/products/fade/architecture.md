@@ -89,14 +89,16 @@ flowchart LR
 ## Projects point to photos
 
 A project is a list of photos and the sources they come from. It holds no files.
-A source is a kind of place, such as `folder` or `drive`, with data that finds
-it again. Fade reads a project through one `Vfs` that puts its sources together,
-so the filmstrip, the assistant and sync do not know about them.
+A source is a kind of place, such as `folder`, `drive` or `shared`, with data
+that finds it again. Fade reads a project through one `Vfs` that puts its
+sources together, so the filmstrip, the assistant and sync do not know about
+them.
 
 ```mermaid
 flowchart LR
   F[Folder] --> V[One Vfs]
   D[Drive] --> V
+  T[Folder of a shared project] --> V
   B[Copies in the browser] --> V
   V --> E[Editor]
   S[(Edits, by project and photo)] --> E
@@ -416,6 +418,15 @@ called off, ends on `/sign-in-failed`, in the language of the reader.
   in
   [`packages/vfs`](https://github.com/shikanime-studio/websites/tree/main/packages/vfs#tiers),
   and `src/lib/drive/drives.ts` puts them together.
+- **A shared project is another folder in Transfert.** Fade knows its id and
+  nothing of the app that made it, so any app can lead here with
+  `/projects?shared=<id>`. It is a kind of source of its own: a Fade that does
+  not know it must not look for the photos in the person's own drive.
+- **Edits are not synced with a shared project.** Two people would work in each
+  other's versions. What was sent, and the edits it was drawn with, is kept in
+  the project here, so another device sends a photo of its own.
+- **Finished photos do not wait in the outbox.** To take its old place, a photo
+  has to know which file that is, and who can still write is only known there.
 - **Synced edits do not wait in the browser's outbox.** Their sync has to hear
   from the drive that another device was first, so that it can merge. They are
   in IndexedDB in any case.

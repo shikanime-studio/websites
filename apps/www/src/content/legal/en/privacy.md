@@ -42,6 +42,9 @@ allow to make projects, see the same once you allow it.
   its date, place, names and photos.
 - When you invite people again, Sorties can suggest the guests of the plans you
   ran before. Only you see them.
+- If you keep the files of a plan in a shared folder: which project it is, and
+  who Sorties put in it. Those are the people of the plan who have an account.
+  The files are in Transfert.
 - The photographer's page, if you make one. It is public.
 - When you are busy, if you connect your Google Calendar. See
   [Google](#google-calendar-and-drive).
@@ -60,8 +63,9 @@ allow to make projects, see the same once you allow it.
 
 ### Fade
 
-Photos and edits stay in your browser. They leave it in two cases, and only if
-you start it: when you sync a project with your drive, and when you connect an
+Photos and edits stay in your browser. They leave it in three cases, and only if
+you start it: when you sync a project with your drive, when you send finished
+photos to a shared project, whose people then see them, and when you connect an
 assistant, whose maker then gets the previews that it asks for. Finding faces
 and people in a photo happens on your device, and recognises nobody.
 

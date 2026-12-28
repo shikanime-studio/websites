@@ -21,13 +21,13 @@ export async function studioPerson(
   browser: Browser,
   name: string,
   options: Parameters<Browser["newContext"]>[0] = {},
+  email = `${randomUUID()}@example.com`,
 ): Promise<StudioPerson> {
   const context = await browser.newContext(options);
   // The tests are not to depend on Google, nor to ask it anything.
   await context.route("https://accounts.google.com/**", (route) =>
     route.abort(),
   );
-  const email = `${randomUUID()}@example.com`;
   const answer = await context.request.post(
     `${accounts}/api/auth/sign-up/email`,
     {
