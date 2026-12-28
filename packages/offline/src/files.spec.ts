@@ -12,8 +12,18 @@ describe("the files that an app needs without a connection", () => {
     const ending = fc.constantFrom("js", "css", "woff2", "wasm", "svg");
     await fc.assert(
       fc.property(folder, word, ending, any, (folders, name, end, size) => {
-        fc.pre(!(name === "sw" && end === "js"));
         const path = [...folders, `${name}.${end}`].join("/");
+        fc.pre(path !== "sw.js");
+        expect(addressOf({ path, size })).toBe(`/${path}`);
+      }),
+    );
+  });
+
+  it("have what is only named like the worker, in a folder", async () => {
+    const inFolder = fc.array(word, { minLength: 1, maxLength: 3 });
+    await fc.assert(
+      fc.property(inFolder, any, (folders, size) => {
+        const path = [...folders, "sw.js"].join("/");
         expect(addressOf({ path, size })).toBe(`/${path}`);
       }),
     );

@@ -9,8 +9,11 @@ const picture = /\.(?:avif|jpe?g|png|webp)$/;
 /** A larger one is kept when it is first seen. */
 const largestPicture = 200_000;
 const folderPage = /(^|\/)index\.html$/;
-/** Pages for when there is none, and what only other machines read. */
-const unneeded = /(?:^|\/)(?:404\.html|sw\.js|\..*)$|^\.|\/\./;
+/**
+ * The worker itself, at the top, pages for when there is none, and what only
+ * other machines read.
+ */
+const unneeded = /^sw\.js$|(?:^|\/)(?:404\.html$|\.)/;
 
 /**
  * The address of a file that a browser needs without a connection, or nothing.
