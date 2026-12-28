@@ -1,0 +1,120 @@
+import type { FaceArea, Place } from "./faces";
+import { FaceParts } from "@shikanime-studio/images/people";
+import { Effect } from "effect";
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { areaOfFace, findOutlines, placeIn } from "./faces";
+import { findPeople } from "./find-people";
+import { outlinesOfFace } from "./outlines";
+import { emptyMap, mapSizeOf } from "./part-map";
+import { facePlaces, lookAt, lookAtFace, scene } from "./scene-fixture";
+
+const number = (min: number, max: number) =>
+  fc.double({ min, max, noNaN: true });
+const turn = number(-Math.PI, Math.PI);
+const figure = fc.record({
+  ...{ x: number(0, 2), y: number(0, 1), head: number(0.05, 0.8) },
+});
+const distance = (a: Place, b: Place) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+describe("placeIn", () => {
+  it("keeps the middle, and distances but for the size of the area", async () => {
+    const area: fc.Arbitrary<FaceArea> = fc.record({
+      ...{ x: number(0, 2), y: number(0, 1), side: number(0.01, 2), turn },
+    });
+    const place = fc.tuple(number(0, 1), number(0, 1));
+    await fc.assert(
+      fc.property(area, place, place, (area, a, b) => {
+        const middle: Place = [area.x, area.y];
+        expect(distance(placeIn(area, [0.5, 0.5]), middle)).toBeCloseTo(0, 9);
+        expect(distance(placeIn(area, a), placeIn(area, b))).toBeCloseTo(
+          distance(a, b) * area.side,
+          9,
+        );
+      }),
+    );
+  });
+});
+
+describe("areaOfFace", () => {
+  it("has all of the face in it, and is turned as the face is", async () => {
+    await fc.assert(
+      fc.property(figure, turn, (one, turn) => {
+        const places = facePlaces(one, turn);
+        const area = areaOfFace(places);
+        expect(Math.cos(area.turn - turn)).toBeCloseTo(1, 6);
+        for (const place of places) {
+          expect(distance(place, [area.x, area.y])).toBeLessThan(area.side);
+        }
+      }),
+    );
+  });
+});
+
+describe("outlinesOfFace", () => {
+  it("has every part, and goes where the face goes", async () => {
+    const aspect = number(0.3, 3);
+    await fc.assert(
+      fc.property(figure, turn, aspect, fc.nat({ max: 7 }), (...some) => {
+        const [one, turn, aspect, person] = some;
+        const places = facePlaces(one, turn);
+        const outlines = outlinesOfFace(places, person, aspect);
+        const parts = outlines.map(({ part }) => part);
+        expect(new Set(parts)).toEqual(new Set(FaceParts));
+        const moved = outlinesOfFace(
+          places.map(([x, y]): Place => [x + aspect / 4, y]),
+          ...([person, aspect] as const),
+        );
+        outlines.forEach((outline, i) => {
+          expect(outline.person).toBe(person);
+          expect(outline.soft).toBeGreaterThan(0);
+          outline.loops.flat().forEach(([x, y], at) => {
+            const [toX, toY] = moved[i]!.loops.flat()[at]!;
+            expect(toX - x).toBeCloseTo(0.25, 6);
+            expect(toY).toBeCloseTo(y, 9);
+          });
+        });
+      }),
+    );
+  });
+});
+
+describe("findOutlines", () => {
+  it("finds the same face however it is turned", async () => {
+    await fc.assert(
+      fc.property(scene, turn, ({ photo, figures }, turn) => {
+        const { outlines } = Effect.runSync(
+          findPeople(photo, lookAt(figures, photo), lookAtFace(figures, turn)),
+        );
+        const map = mapSizeOf(photo);
+        const aspect = map.width / map.height;
+        const wanted = figures.flatMap((one, person) =>
+          outlinesOfFace(facePlaces(one, turn), person, aspect),
+        );
+        expect(outlines).toHaveLength(wanted.length);
+        for (const { person, part, loops } of outlines) {
+          const near = wanted.some(
+            (one) =>
+              one.person === person &&
+              one.part === part &&
+              one.loops.flat().every((place, at) => {
+                return distance(place, loops.flat()[at]!) < 1e-6;
+              }),
+          );
+          expect(near).toBe(true);
+        }
+      }),
+      { numRuns: 15 },
+    );
+  });
+
+  it("does not look when no face shows", () => {
+    const size = { width: 40, height: 30 };
+    const outlines = Effect.runSync(
+      findOutlines(emptyMap(size), new Uint8Array(1200), () =>
+        Effect.die("It looked"),
+      ),
+    );
+    expect(outlines).toEqual([]);
+  });
+});

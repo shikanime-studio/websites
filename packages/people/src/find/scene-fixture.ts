@@ -1,4 +1,5 @@
 import type { PhotoPart } from "@shikanime-studio/images/people";
+import type { FaceLook, Place } from "./faces";
 import type { Look, Size } from "./part-map";
 import { PhotoParts } from "@shikanime-studio/images/people";
 import { Effect } from "effect";
@@ -55,6 +56,62 @@ export const lookAt =
         shares[PhotoParts.indexOf(part) * Side * Side + at] = 1;
       }
       return { width: Side, height: Side, shares };
+    });
+
+/** As many as MediaPipe tells of a face. */
+export const FacePointCount = 478;
+
+/** Those that say how a face is turned, and how large it is. */
+const Marks = new Map<number, Place>([
+  [33, [-0.25, -0.1]],
+  [133, [-0.1, -0.1]],
+  [362, [0.1, -0.1]],
+  [263, [0.25, -0.1]],
+  [10, [0, -0.45]],
+  [152, [0, 0.45]],
+]);
+
+/** Where a point of an upright face is from its middle, in sizes of a head. */
+const markOf = (index: number): Place => {
+  const turn = index * 2.4;
+  const away = 0.42 * Math.sqrt((index % 100) / 100);
+  return (
+    Marks.get(index) ?? [Math.cos(turn) * away, Math.sin(turn) * away * 0.9]
+  );
+};
+
+/** Where the points of a figure are, in heights of the photo. */
+export const facePlaces = (
+  { x, y, head }: Figure,
+  turn: number,
+): readonly Place[] =>
+  Array.from({ length: FacePointCount }, (_, index) => {
+    const [across, down] = markOf(index);
+    const [cos, sin] = [Math.cos(turn) * head, Math.sin(turn) * head];
+    return [x + across * cos - down * sin, y + across * sin + down * cos];
+  });
+
+/** Sees the points of the face in the middle, if that is upright enough. */
+export const lookAtFace =
+  (figures: readonly Figure[], turn = 0): FaceLook<never, never> =>
+  (area) =>
+    Effect.sync(() => {
+      const figure = figures.find(
+        ({ x, y, head }) => Math.hypot(x - area.x, y - area.y) < head / 2,
+      );
+      const isUpright = Math.cos(turn - area.turn) > 0.6;
+      const [cos, sin] = [Math.cos(-area.turn), Math.sin(-area.turn)];
+      const places = facePlaces(figure ?? { x: 0, y: 0, head: 0 }, turn);
+      return {
+        score: figure && isUpright ? 0.9 : 0.1,
+        points: places.map(([x, y]): Place => {
+          const [right, below] = [x - area.x, y - area.y];
+          return [
+            (right * cos - below * sin) / area.side + 0.5,
+            (right * sin + below * cos) / area.side + 0.5,
+          ];
+        }),
+      };
     });
 
 /** Up to four figures of different sizes, side by side. */

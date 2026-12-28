@@ -8,7 +8,7 @@ import {
   toShaderRange,
 } from "../passes/color-range";
 import { ModuleSettingsSchema } from "../plugin";
-import { PhotoPartSchema } from "./people";
+import { PeoplePartSchema } from "./people";
 
 const shape = { softness: Schema.Finite, inverted: Schema.Boolean };
 
@@ -53,7 +53,7 @@ export const MaskSchema = Schema.Union([
     person: Schema.NullOr(
       Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 254 })),
     ),
-    parts: Schema.Array(PhotoPartSchema),
+    parts: Schema.Array(PeoplePartSchema),
     inverted: Schema.Boolean,
   }),
 ]);

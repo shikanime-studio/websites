@@ -2,7 +2,15 @@ import type { PhotoPart } from "./people";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { coverOfPeople, FoundPeopleSchema, Full, PhotoParts } from "./people";
+import {
+  coverOfPeople,
+  FaceParts,
+  FoundPeopleSchema,
+  Full,
+  MostPoints,
+  outlinesOf,
+  PhotoParts,
+} from "./people";
 import { anyPeople } from "./people-fixture";
 
 const someParts = fc.subarray([...PhotoParts]);
@@ -62,6 +70,25 @@ describe("coverOfPeople", () => {
   });
 });
 
+describe("outlinesOf", () => {
+  it("has each outline for its own part and person, and for everyone", async () => {
+    await fc.assert(
+      fc.property(anyPeople, fc.subarray([...FaceParts]), (found, parts) => {
+        const all = outlinesOf(found, { person: null, parts });
+        const each = Array.from(
+          { length: Math.max(1, found.count) },
+          (_, one) => outlinesOf(found, { person: one, parts }),
+        ).flat();
+        expect(new Set(each)).toEqual(new Set(all));
+        expect(each).toHaveLength(all.length);
+        const rest = FaceParts.filter((part) => !parts.includes(part));
+        const others = outlinesOf(found, { person: null, parts: rest });
+        expect(all.length + others.length).toBe(found.outlines.length);
+      }),
+    );
+  });
+});
+
 describe("foundPeopleSchema", () => {
   it("takes maps only of the size they say they are", async () => {
     await fc.assert(
@@ -71,6 +98,21 @@ describe("foundPeopleSchema", () => {
         expect(isFound({ ...found, people: longer(found.people) })).toBe(false);
         expect(isFound({ ...found, parts: longer(found.parts) })).toBe(false);
         expect(isFound({ ...found, width: found.width + more })).toBe(false);
+      }),
+    );
+  });
+
+  it("takes no outline with more points than can be drawn", async () => {
+    await fc.assert(
+      fc.property(anyPeople, fc.integer({ min: 1, max: 9 }), (found, more) => {
+        const outline = (points: number) => ({
+          ...{ person: 0, part: "eyes", soft: 0 },
+          loops: [Array.from({ length: points }).fill([0, 0])],
+        });
+        const withOne = (points: number) =>
+          isFound({ ...found, outlines: [outline(points)] });
+        expect(withOne(MostPoints)).toBe(true);
+        expect(withOne(MostPoints + more)).toBe(false);
       }),
     );
   });

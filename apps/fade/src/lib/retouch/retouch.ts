@@ -1,4 +1,5 @@
 import type { Size, Spot } from "@shikanime-studio/images";
+import type { Blemish, Picture } from "@shikanime-studio/people";
 import type { Point } from "../photos/zoom";
 import { outlineOf, spotPieces } from "@shikanime-studio/images";
 import { isFarther, round } from "../masks/brush";
@@ -12,6 +13,15 @@ export const defaultSpot: SpotTool = { size: 0.02, clone: false };
 export type Rgb = readonly [number, number, number];
 /** The color of the photo at a place, or `null` where it does not show. */
 export type ColorReader = (at: Point) => Rgb | null;
+
+/** Reads a whole picture by place. */
+export const colorsOf =
+  ({ width, height, data }: Picture): ColorReader =>
+  ({ x, y }) => {
+    if (x < 0 || y < 0 || x >= 1 || y >= 1) return null;
+    const first = (Math.floor(y * height) * width + Math.floor(x * width)) * 4;
+    return [data[first]!, data[first + 1]!, data[first + 2]!];
+  };
 
 /** What there is to cover: round, or as long as the stroke that painted it. */
 export type SpotShape = Pick<Spot, "size" | "path">;
@@ -223,3 +233,35 @@ export const patchSpot = (
     const { x, y } = keepOn(from, next, photo);
     return { ...next, fromX: x, fromY: y };
   });
+
+/**
+ * Spots that cover blemishes, without those that a spot is on already. A
+ * blemish next to another is not covered with it.
+ */
+export function spotsFor(
+  blemishes: readonly Blemish[],
+  spots: readonly Spot[],
+  photo: Size,
+  colorAt: ColorReader,
+): Spot[] {
+  const aspect = photo.width / photo.height;
+  const isOn = (place: Point, size: number, { x, y, size: other }: SpotPlace) =>
+    Math.hypot((place.x - x) * aspect, place.y - y) < size + other;
+  const covered = spots.flatMap((spot) =>
+    offsetsOf(spot).map(({ x, y }) => ({
+      ...{ x: spot.x + x, y: spot.y + y },
+      size: spot.size,
+    })),
+  );
+  const clear: ColorReader = (at) =>
+    blemishes.some((one) => isOn(at, 0, one)) ? null : colorAt(at);
+  return blemishes
+    .filter((one) => !covered.some((spot) => isOn(one, 0, spot)))
+    .map((one) =>
+      newSpot([one], { size: one.size, clone: false }, photo, (at) =>
+        isOn(at, 0, one) ? colorAt(at) : clear(at),
+      ),
+    );
+}
+
+type SpotPlace = Point & Pick<Spot, "size">;

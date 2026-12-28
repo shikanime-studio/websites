@@ -40,6 +40,10 @@ const Needs: Readonly<Record<string, string>> = {
   "From brightness": "Length",
   "To brightness": "Length",
   Vertical: "Length",
+  "Blotch size": "Smoothing",
+  "Makeup hue": "Makeup",
+  Richness: "Makeup",
+  Depth: "Makeup",
   "Grain size": "Grain",
   "Grain roughness": "Grain",
 };

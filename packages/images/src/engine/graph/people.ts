@@ -17,8 +17,51 @@ export const PhotoParts = [
 export const PhotoPartSchema = Schema.Literals(PhotoParts);
 export type PhotoPart = typeof PhotoPartSchema.Type;
 
+/** What of a face can be told from its outlines. It lies over the parts above. */
+export const FaceParts = [
+  "eyes",
+  "brows",
+  "lids",
+  "underEyes",
+  "cheeks",
+  "lips",
+  "teeth",
+] as const;
+export type FacePart = (typeof FaceParts)[number];
+
+/** All that a mask of people can be for. */
+export const PeopleParts = [...PhotoParts, ...FaceParts] as const;
+export const PeoplePartSchema = Schema.Literals(PeopleParts);
+export type PeoplePart = typeof PeoplePartSchema.Type;
+
 /** What a place that is all of one part has for it. */
 export const Full = 255;
+
+/** The most points that one outline has. */
+export const MostPoints = 64;
+
+const PointSchema = Schema.Tuple([Schema.Finite, Schema.Finite]);
+
+/** A part of someone's face, drawn as finely as the photo is. */
+export const OutlineSchema = Schema.Struct({
+  /** Whose it is, by number. */
+  person: Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 254 })),
+  part: Schema.Literals(FaceParts),
+  /** How far it fades out to each side of the line, in heights of the photo. */
+  soft: Schema.Finite.check(Schema.isBetween({ minimum: 0, maximum: 1 })),
+  /**
+   * Closed lines, as fractions of the photo. What is in two of them is out
+   * again, so that lips can go around a mouth.
+   */
+  loops: Schema.Array(Schema.Array(PointSchema)),
+}).check(
+  Schema.makeFilter(
+    ({ loops }) =>
+      loops.reduce((sum, { length }) => sum + length, 0) <= MostPoints ||
+      "An outline has too many points",
+  ),
+);
+export type Outline = typeof OutlineSchema.Type;
 
 const Side = Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 8192 }));
 
@@ -32,6 +75,8 @@ export const FoundPeopleSchema = Schema.Struct({
   people: Schema.instanceOf(Uint8Array),
   /** A map for each part, one after the other: how much of it is there. */
   parts: Schema.instanceOf(Uint8Array),
+  /** What the faces have, for those that show well enough. */
+  outlines: Schema.Array(OutlineSchema),
 }).check(
   Schema.makeFilter(
     ({ width, height, people, parts }) =>
@@ -46,7 +91,7 @@ export type FoundPeople = typeof FoundPeopleSchema.Type;
 export interface Sought {
   /** One of them by number, or `null` for all. */
   readonly person: number | null;
-  readonly parts: readonly PhotoPart[];
+  readonly parts: readonly PeoplePart[];
 }
 
 /** How much of what is sought is at each place. The backdrop is nobody's. */
@@ -67,3 +112,14 @@ export function coverOfPeople(
   });
   return cover;
 }
+
+/** The outlines of what is sought. */
+export const outlinesOf = (
+  { outlines }: Pick<FoundPeople, "outlines">,
+  { person, parts }: Sought,
+): readonly Outline[] =>
+  outlines.filter(
+    (outline) =>
+      parts.includes(outline.part) &&
+      (person === null || outline.person === person),
+  );

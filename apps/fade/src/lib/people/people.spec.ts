@@ -5,6 +5,7 @@ import { drawnGraph } from "../edits/edit-graph";
 import {
   addLayer,
   createEdits,
+  maskKindOf,
   NewLayerKinds,
   systemStamp,
 } from "../edits/edits";
@@ -24,7 +25,9 @@ describe("usesPeople", () => {
           const branches = [[], graph];
           graph = [{ branches, blend: "mix", opacity: 1 }];
         }
-        expect(usesPeople(graph)).toBe(list.includes("people"));
+        expect(usesPeople(graph)).toBe(
+          list.some((kind) => maskKindOf(kind) === "people"),
+        );
       }),
     );
   });

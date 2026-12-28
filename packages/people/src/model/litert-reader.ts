@@ -1,6 +1,9 @@
 import type { FindError } from "../errors";
+import type { Model } from "./models";
 import { Effect, Layer, Semaphore } from "effect";
 import { failedWith } from "../errors";
+import { FaceSide, toFaceInput, toFacePoints } from "./face-points";
+import { withFixedShapes } from "./fixed-shapes";
 import {
   getGlobalLiteRtPromise,
   loadAndCompile,
@@ -10,11 +13,11 @@ import {
   wasmUrl,
 } from "./litert.js";
 import { browserCache, loadModel } from "./model-store";
-import { PartsModel } from "./models";
+import { PartsModel, PointsModel } from "./models";
 import { PartsReader } from "./parts-reader";
 import { LookSide, toInput, toShares } from "./shares";
 
-type Run = (input: Float32Array) => Promise<ArrayLike<number>>;
+type Run = (input: Float32Array) => Promise<ReadonlyArray<Float32Array>>;
 
 /**
  * The runtime is made for pages and classic workers: it loads a script by its
@@ -39,64 +42,110 @@ function startRuntime(): Promise<unknown> {
   return getGlobalLiteRtPromise() ?? loadLiteRt("runtime.js");
 }
 
+/** Starts a model that is given a square picture. */
 const startModel = Effect.fnUntraced(function* (
+  { model: from, side }: { readonly model: Model; readonly side: number },
   url: string,
 ): Effect.fn.Return<Run, FindError> {
-  const bytes = yield* loadModel(PartsModel, url, yield* browserCache);
+  const file = yield* loadModel(from, url, yield* browserCache);
+  const { start, length } = from.within ?? { start: 0, length: file.length };
   return yield* Effect.tryPromise({
     try: async (): Promise<Run> => {
       await startRuntime();
+      const bytes = withFixedShapes(file.subarray(start, start + length));
       const model = await loadAndCompile(bytes, { accelerator: "wasm" });
       return async (input) => {
-        const tensor = new Tensor(input, [1, LookSide, LookSide, 3]);
-        const [output] = await model.run(tensor);
+        const tensor = new Tensor(input, [1, side, side, 3]);
+        const outputs = await model.run(tensor);
         tensor.delete();
-        if (!output) throw new Error("The model has no answer");
-        const scores = Float32Array.from(await output.data(), Number);
-        output.delete();
-        return scores;
+        const answers: Float32Array[] = [];
+        for (const output of outputs) {
+          answers.push(Float32Array.from(await output.data(), Number));
+          output.delete();
+        }
+        return answers;
       };
     },
     catch: failedWith,
   });
 });
 
-/** Tells the parts of a photo with a model that runs in this worker. */
+/** The answer at an index, which a model that is whole always has. */
+function answerOf(answers: readonly Float32Array[], index: number) {
+  const answer = answers[index];
+  if (!answer) throw new Error("The model has no answer");
+  return answer;
+}
+
+/** Tells the parts of a photo with models that run in this worker. */
 export const litertReaderLayer = (modelUrl: (id: string) => string) =>
   Layer.sync(PartsReader, () => {
-    const canvas = new OffscreenCanvas(LookSide, LookSide);
-    const context = canvas.getContext("2d", { willReadFrequently: true });
     const starting = Semaphore.makeUnsafe(1);
-    let started: Run | undefined;
-    // Once, and again the next time if it could not.
-    const start = Effect.suspend(() =>
-      started
-        ? Effect.succeed(started)
-        : Effect.tap(startModel(modelUrl(PartsModel.id)), (run) =>
-            Effect.sync(() => {
-              started = run;
-            }),
-          ),
-    ).pipe(starting.withPermits(1));
+    /** A model and what it looks at. Both are made for the first picture. */
+    const viewerOf = (model: Model, side: number) => {
+      const canvas = new OffscreenCanvas(side, side);
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      let started: Run | undefined;
+      // Once, and again the next time if it could not.
+      const start = Effect.suspend(() =>
+        started
+          ? Effect.succeed(started)
+          : Effect.tap(startModel({ model, side }, modelUrl(model.id)), (run) =>
+              Effect.sync(() => {
+                started = run;
+              }),
+            ),
+      ).pipe(starting.withPermits(1));
+      return Effect.fnUntraced(function* <A>(
+        draw: (context: OffscreenCanvasRenderingContext2D) => void,
+        toInput: (pixels: Uint8ClampedArray) => Float32Array,
+        toAnswer: (answers: readonly Float32Array[]) => A,
+      ): Effect.fn.Return<A, FindError> {
+        const run = yield* start;
+        return yield* Effect.tryPromise({
+          try: () => {
+            if (!context) throw new Error("There is no canvas here");
+            context.reset();
+            context.imageSmoothingQuality = "high";
+            draw(context);
+            const { data } = context.getImageData(0, 0, side, side);
+            return run(toInput(data)).then(toAnswer);
+          },
+          catch: failedWith,
+        });
+      });
+    };
+    const viewParts = viewerOf(PartsModel, LookSide);
+    const viewFace = viewerOf(PointsModel, FaceSide);
     return PartsReader.of({
-      look: (photo) =>
-        Effect.fnUntraced(function* ({ left, top, width, height }) {
-          const run = yield* start;
-          return yield* Effect.tryPromise({
-            try: () => {
-              if (!context) throw new Error("There is no canvas here");
-              context.imageSmoothingQuality = "high";
+      look:
+        (photo) =>
+        ({ left, top, width, height }) =>
+          viewParts(
+            (context) =>
               context.drawImage(
                 photo,
-                ...[left * photo.width, top * photo.height],
-                ...[width * photo.width, height * photo.height],
-                ...[0, 0, LookSide, LookSide],
-              );
-              const { data } = context.getImageData(0, 0, LookSide, LookSide);
-              return run(toInput(data)).then(toShares);
+                ...([left * photo.width, top * photo.height] as const),
+                ...([width * photo.width, height * photo.height] as const),
+                ...([0, 0, LookSide, LookSide] as const),
+              ),
+            toInput,
+            (answers) => toShares(answerOf(answers, 0)),
+          ),
+      lookAtFace:
+        (photo) =>
+        ({ x, y, side, turn }) =>
+          viewFace(
+            (context) => {
+              const scale = FaceSide / side / photo.height;
+              context.translate(FaceSide / 2, FaceSide / 2);
+              context.rotate(-turn);
+              context.scale(scale, scale);
+              context.drawImage(photo, -x * photo.height, -y * photo.height);
             },
-            catch: failedWith,
-          });
-        }),
+            toFaceInput,
+            (answers) =>
+              toFacePoints(answerOf(answers, 0), answerOf(answers, 1)),
+          ),
     });
   });

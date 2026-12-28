@@ -1,7 +1,17 @@
 import * as fc from "fast-check";
 import tgpu, { d } from "typegpu";
 import { describe, expect, it } from "vitest";
-import { createEdgeReader, peopleFragment, weightOf } from "./people";
+import { MostPoints } from "../graph/people";
+import { anyOutlines } from "../graph/people-fixture";
+import {
+  createEdgeReader,
+  createLineReader,
+  lineFragment,
+  lineOf,
+  lineVertex,
+  peopleFragment,
+  weightOf,
+} from "./people";
 
 const fraction = fc.double({ min: 0, max: 1, noNaN: true });
 const color = fc.tuple(fraction, fraction, fraction);
@@ -79,8 +89,108 @@ describe("weightOf", () => {
   });
 });
 
-describe("peopleFragment", () => {
-  it("is a shader", () => {
-    expect(tgpu.resolve([peopleFragment])).toContain("fn peopleFragment");
+/** A closed line around a place, with corners at these distances from it. */
+const ring = fc.record({
+  middle: place,
+  away: fc.array(fc.double({ min: 0.05, max: 0.4, noNaN: true }), {
+    minLength: 3,
+    maxLength: 20,
+  }),
+});
+type Ring = typeof ring extends fc.Arbitrary<infer T> ? T : never;
+const loopOf = ({ middle: [x, y], away }: Ring, by = 1) =>
+  away.map((far, i): [number, number] => {
+    const turn = (i / away.length) * 2 * Math.PI;
+    return [x + Math.cos(turn) * far * by, y + Math.sin(turn) * far * by];
+  });
+const size = fc.record({
+  width: fc.integer({ min: 16, max: 4096 }),
+  height: fc.integer({ min: 16, max: 4096 }),
+});
+/** How far a place is from an outline, in heights of the photo. */
+const awayFrom = (
+  loops: Parameters<typeof lineOf>[0]["loops"],
+  photo: { width: number; height: number },
+  [x, y]: readonly [number, number],
+) => {
+  const { edges, count, aspect } = lineOf({ loops, soft: 0 }, photo);
+  return createLineReader((index) => edges[index]!)(
+    d.vec2f(x * aspect, y),
+    count,
+  );
+};
+
+describe("createLineReader", () => {
+  it("is inside around the middle, outside beyond, and zero on the line", async () => {
+    await fc.assert(
+      fc.property(ring, size, fc.nat(), (one, photo, nth) => {
+        const loop = loopOf(one);
+        expect(awayFrom([loop], photo, one.middle)).toBeLessThan(0);
+        const corner = nth % loop.length;
+        expect(Math.abs(awayFrom([loop], photo, loop[corner]!))).toBeLessThan(
+          1e-4,
+        );
+        const beyond = loopOf(one, 1.5)[corner]!;
+        expect(awayFrom([loop], photo, beyond)).toBeGreaterThan(0);
+      }),
+    );
+  });
+
+  it("leaves out what is in a second line inside of the first", async () => {
+    await fc.assert(
+      fc.property(ring, size, fc.nat(), (one, photo, nth) => {
+        const loops = [loopOf(one), loopOf(one, 0.5)];
+        expect(awayFrom(loops, photo, one.middle)).toBeGreaterThan(0);
+        const between = loopOf(one, 0.75)[nth % one.away.length]!;
+        expect(awayFrom(loops, photo, between)).toBeLessThan(0);
+      }),
+    );
+  });
+
+  it("changes by no more than the distance between two places", async () => {
+    await fc.assert(
+      fc.property(ring, place, place, (one, a, b) => {
+        const photo = { width: 100, height: 100 };
+        const [there, here] = [a, b].map((at) =>
+          awayFrom([loopOf(one)], photo, at),
+        );
+        expect(Math.abs(there! - here!)).toBeLessThan(
+          Math.hypot(a[0] - b[0], a[1] - b[1]) + 1e-3,
+        );
+      }),
+    );
+  });
+});
+
+describe("lineOf", () => {
+  it("has a box around all that shows, within the photo", async () => {
+    await fc.assert(
+      fc.property(anyOutlines(1), size, (outlines, photo) => {
+        for (const outline of outlines) {
+          const { box, edges, count, soft, aspect } = lineOf(outline, photo);
+          expect(edges).toHaveLength(MostPoints);
+          expect(soft * photo.height).toBeGreaterThanOrEqual(0.75 - 1e-6);
+          expect(Math.min(box.x, box.y)).toBeGreaterThanOrEqual(0);
+          expect(Math.max(box.z, box.w)).toBeLessThanOrEqual(1);
+          for (const { x, y } of edges.slice(0, count)) {
+            const at = [x / aspect, y] as const;
+            if (at.some((value) => value < 0 || value > 1)) continue;
+            expect(at[0]).toBeGreaterThanOrEqual(box.x - 1e-5);
+            expect(at[1]).toBeGreaterThanOrEqual(box.y - 1e-5);
+            expect(at[0]).toBeLessThanOrEqual(box.z + 1e-5);
+            expect(at[1]).toBeLessThanOrEqual(box.w + 1e-5);
+          }
+        }
+      }),
+    );
+  });
+});
+
+describe("the shaders", () => {
+  it("compile", () => {
+    const code = tgpu.resolve([peopleFragment, lineVertex, lineFragment]);
+    for (const name of ["peopleFragment", "lineVertex", "lineFragment"]) {
+      expect(code).toContain(`fn ${name}`);
+    }
   });
 });

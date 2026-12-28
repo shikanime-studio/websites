@@ -1,6 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import type { NewLayerKind } from "../../lib/edits/edits";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { makeup, skin, whiten } from "@shikanime-studio/images";
+import { Schema } from "effect";
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,6 +11,7 @@ import {
 } from "lucide-react";
 import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
+import { NewLayerKinds, RetouchKinds } from "../../lib/edits/edits";
 import {
   activeEditsAtom,
   editActionAtom,
@@ -23,16 +26,19 @@ interface StepAction {
   readonly label: string;
   readonly icon: LucideIcon;
   readonly isDisabled: boolean;
+  /** Whether it is one of the retouches, of which there are many. */
+  readonly isRetouch?: boolean;
   readonly run: () => void;
 }
 
-const NewLayers: readonly NewLayerKind[] = [
-  "linear",
-  "radial",
-  "brush",
-  "people",
-  "range",
-];
+/** Where the sliders are of what a new step does, unless it does nothing yet. */
+const ToolOf: Partial<Record<NewLayerKind, string>> = {
+  ...{ skin: skin.id, undereyes: skin.id },
+  ...{ eyes: whiten.id, teeth: whiten.id },
+  ...{ lips: makeup.id, blush: makeup.id, eyeshadow: makeup.id },
+};
+
+const isRetouch = Schema.is(Schema.Literals(RetouchKinds));
 
 /** What can be done where the graph is chosen. */
 export function useStepActions(): readonly StepAction[] {
@@ -46,15 +52,15 @@ export function useStepActions(): readonly StepAction[] {
   const showTool = useAtomSet(shownToolAtom);
 
   return [
-    ...NewLayers.map((kind) => ({
+    ...NewLayerKinds.map((kind) => ({
       ...{ icon: LayerIcons[kind], isDisabled: isLoading },
-      label: t(`graph.${kind}`),
+      ...{ label: t(`graph.${kind}`), isRetouch: isRetouch(kind) },
       run: () => {
         dispatch({ _tag: "addLayer", kind, after: node.id });
         if (kind === "range") pick("replace");
         // Where it goes comes before what it does.
         showTool({ workspace: "color", tool: "step" });
-        showTool({ workspace: "effects", tool: "step" });
+        showTool({ workspace: "effects", tool: ToolOf[kind] ?? "step" });
       },
     })),
     {
