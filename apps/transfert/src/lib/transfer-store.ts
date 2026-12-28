@@ -1,7 +1,8 @@
 import type { DriveFiles } from "./drive/drive-store";
 import { and, eq, gt, lt, sql } from "drizzle-orm";
 import { transfers } from "../schema";
-import { expiryDate, newTransferId, USER_QUOTA_BYTES } from "./transfert";
+import { ofTransfer } from "./transfer-id";
+import { expiryDate, randomTransferId, USER_QUOTA_BYTES } from "./transfert";
 
 /** The files that someone sent, and that did not expire. */
 export const liveRows = (userId: string) =>
@@ -11,6 +12,11 @@ export const liveRows = (userId: string) =>
 export const fileId = (transfer: string, position: number): string =>
   `${transfer}/${String(position)}`;
 
+interface Named {
+  readonly filename: string;
+  readonly size: number;
+}
+
 /**
  * Makes room for files behind a new link, and answers its id. Their contents
  * come after. `null` when the sender has no room left for them.
@@ -18,11 +24,13 @@ export const fileId = (transfer: string, position: number): string =>
 export async function reserveTransfer(
   { db, bucket }: DriveFiles,
   userId: string,
-  files: readonly { readonly filename: string; readonly size: number }[],
+  files: readonly Named[],
   {
+    id = randomTransferId(),
     title = "",
     sentWith = null,
   }: {
+    readonly id?: string;
     readonly title?: string;
     readonly sentWith?: string | null;
   } = {},
@@ -42,7 +50,6 @@ export async function reserveTransfer(
     .where(liveRows(userId));
   const requested = files.reduce((sum, { size }) => sum + size, 0);
   if ((used?.total ?? 0) + requested > USER_QUOTA_BYTES) return null;
-  const id = newTransferId(() => crypto.getRandomValues(new Uint8Array(10)));
   const now = new Date();
   const rows = files.map(({ filename, size }, position) => ({
     id: fileId(id, position),
@@ -63,4 +70,49 @@ export async function reserveTransfer(
   );
   if (first) await db.batch([first, ...rest]);
   return id;
+}
+
+/**
+ * The same as `reserveTransfer` for who may ask twice, because the answer got
+ * lost: the second time they are told which contents are there already.
+ */
+export async function takeTransfer(
+  store: DriveFiles,
+  userId: string,
+  {
+    id = randomTransferId(),
+    files,
+  }: { readonly id?: string | undefined; readonly files: readonly Named[] },
+): Promise<
+  "full" | "taken" | { readonly id: string; readonly arrived: number[] }
+> {
+  const { bucket, db } = store;
+  const before = await db
+    .select()
+    .from(transfers)
+    .where(
+      and(ofTransfer(transfers.id, id), gt(transfers.expiresAt, new Date())),
+    )
+    .orderBy(transfers.position);
+  if (before.length === 0) {
+    const made = await reserveTransfer(store, userId, files, { id });
+    return made === null ? "full" : { id, arrived: [] };
+  }
+  const isSame =
+    before.length === files.length &&
+    before.every(
+      (row, at) =>
+        row.userId === userId &&
+        row.filename === files[at]?.filename &&
+        row.size === files[at].size,
+    );
+  if (!isSame) return "taken";
+  const { objects } = await bucket.list({ prefix: `${id}/` });
+  const there = new Set(objects.map(({ key }) => key));
+  return {
+    id,
+    arrived: before.flatMap((row) =>
+      there.has(row.objectKey) ? [row.position] : [],
+    ),
+  };
 }

@@ -7,10 +7,10 @@ import { HttpServerRequest } from "effect/http";
 import { HttpApiBuilder, HttpApiError } from "effect/http-api";
 import { identity } from "../lib/auth";
 import { createD1Database, inTransfer } from "../lib/db";
-import { liveRows, reserveTransfer } from "../lib/transfer-store";
+import { liveRows, takeTransfer } from "../lib/transfer-store";
 import { UploadIntentSchema } from "../lib/transfert";
 import { transfers } from "../schema";
-import { TransfertApi } from "./contract";
+import { TransferRefused, TransfertApi } from "./contract";
 
 const readIntent = Schema.decodeUnknownOption(UploadIntentSchema);
 
@@ -44,22 +44,25 @@ export const TransfertHandlers = HttpApiBuilder.group(
             const user = await requireUser(headers);
             const parsed = readIntent(payload);
             if (Option.isNone(parsed)) {
-              throw new Error("Invalid transfer request.");
+              return new TransferRefused({ reason: "invalid" });
             }
-            const db = createD1Database();
-            const id = await reserveTransfer(
-              { db, bucket: cloudflareEnv.BUCKET },
+            const taken = await takeTransfer(
+              { db: createD1Database(), bucket: cloudflareEnv.BUCKET },
               user.id,
-              parsed.value.files,
+              parsed.value,
             );
-            if (id === null) {
-              throw new Error(
-                "Your quota is full. Wait for transfers to expire.",
-              );
-            }
-            return { url: `/t/${id}` };
+            return typeof taken === "string"
+              ? new TransferRefused({ reason: taken })
+              : { url: `/t/${taken.id}`, arrived: taken.arrived };
           }),
-        ).pipe(Effect.mapError(toInternalServerError)),
+        ).pipe(
+          Effect.mapError(toInternalServerError),
+          Effect.flatMap((answer) =>
+            answer instanceof TransferRefused
+              ? Effect.fail(answer)
+              : Effect.succeed(answer),
+          ),
+        ),
       )
       .handle("getTransferMeta", ({ params }) =>
         Effect.promise(async () => {

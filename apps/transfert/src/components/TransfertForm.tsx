@@ -9,9 +9,9 @@ import {
 } from "@shikanime-studio/preview";
 import * as Atom from "effect/reactivity/Atom";
 import { useMemo, useRef, useState } from "react";
+import { useSendFiles } from "../hooks/useSendFiles";
 import { useWords } from "../i18n/messages";
 import { Phase, reduce } from "../lib/phase";
-import { client } from "../rpc/client";
 import { LinkReady } from "./LinkReady";
 
 const FilePicker = ({
@@ -79,6 +79,7 @@ export function TransfertForm({ maxBytes }: { maxBytes: number }) {
   const language = useLanguage();
   const [phase, setPhase] = useAtom(phaseAtom);
   const [picked, setPicked] = useAtom(pickedAtom);
+  const send = useSendFiles();
 
   async function upload(files: Array<File>) {
     setPicked(files);
@@ -89,32 +90,10 @@ export function TransfertForm({ maxBytes }: { maxBytes: number }) {
     if (total > maxBytes) {
       return;
     }
-    try {
-      const { url } = await client.createTransfer({
-        files: files.map((file) => ({
-          filename: file.name,
-          size: file.size,
-        })),
-      });
-      const batchId = url.split("/").pop() ?? "";
-      // File bodies cannot ride the JSON API envelope; each goes as a plain
-      // POST to the bytes route, cookie-authenticated like everything else.
-      for (const [position, file] of files.entries()) {
-        const store = new FormData();
-        store.set("file", file);
-        const res = await fetch(`/api/t/${batchId}/${String(position)}`, {
-          method: "POST",
-          body: store,
-        });
-        if (!res.ok) {
-          throw new Error(await res.text());
-        }
-      }
-      setPhase((current) => reduce(current, { _tag: "linkReady", url }));
-    } catch (error) {
-      console.error(error);
-      setPhase((current) => reduce(current, { _tag: "fail" }));
-    }
+    const event = await send(files);
+    setPhase((current) => reduce(current, event));
+    // They are in the list of what waits.
+    if (event._tag === "wait") setPicked([]);
   }
 
   if (phase._tag === "Done") {

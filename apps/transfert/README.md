@@ -6,6 +6,7 @@ can look at the files and download them, without an account.
 **Live:** <https://transfert.shikanime.studio>
 
 - Up to 50 files and 100 MiB in a transfer.
+- Files chosen without a connection wait on the device, and are sent later.
 - Previews of images, RAW photos, video, sound, PDF and text.
 - Other apps of the studio can send with it, for who allows them.
 - A drive that keeps files, for the people it is turned on for.

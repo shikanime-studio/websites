@@ -22,6 +22,14 @@ export function newTransferId(random: () => Uint8Array): string {
   return out.slice(0, TRANSFER_ID_LENGTH);
 }
 
+/** The id of a transfer, from the server or from the device that sends it. */
+export const TransferIdSchema = Schema.String.check(
+  Schema.isPattern(/^[0-9a-z]{20}$/),
+);
+
+export const randomTransferId = (): string =>
+  newTransferId(() => crypto.getRandomValues(new Uint8Array(10)));
+
 export function expiryDate(now: Date): Date {
   return new Date(now.getTime() + TRANSFER_TTL_DAYS * 24 * 60 * 60 * 1000);
 }
@@ -35,6 +43,8 @@ export interface UploadIntent {
 
 /** The files of one transfer. */
 export const UploadIntentSchema = Schema.Struct({
+  /** Of the device that sends them, so that it can ask twice for one link. */
+  id: Schema.optional(TransferIdSchema),
   files: Schema.Array(
     Schema.Struct({
       filename: Schema.String.check(

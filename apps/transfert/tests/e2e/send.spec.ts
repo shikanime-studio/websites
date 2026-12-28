@@ -19,7 +19,9 @@ test("chosen files can be looked at while and after they are sent", async ({
   await page.route("**/api/transfers", (route) =>
     route.fulfill({
       json:
-        route.request().method() === "POST" ? { url: `/t/${SampleId}` } : [],
+        route.request().method() === "POST"
+          ? { url: `/t/${SampleId}`, arrived: [] }
+          : [],
     }),
   );
   let send = () => {};

@@ -4,13 +4,12 @@ import { Phase, reduce } from "./phase";
 
 const { Error: phaseError } = Phase;
 
+const problem = fc.constantFrom("tooLarge", "full", "failed");
 const phase = fc.oneof(
   fc.constant(Phase.Idle()),
   fc.constant(Phase.Uploading()),
   fc.webPath().map((url) => Phase.Done({ url })),
-  fc
-    .constantFrom("tooLarge" as const, "failed" as const)
-    .map((reason) => phaseError({ reason })),
+  problem.map((reason) => phaseError({ reason })),
 );
 
 describe("reduce", () => {
@@ -23,15 +22,16 @@ describe("reduce", () => {
     );
   });
 
-  it("carries the link or the reason, and forgets both on reset", async () => {
+  it("carries the link or the reason, and forgets both on reset or while they wait", async () => {
     await fc.assert(
-      fc.property(phase, fc.string(), (from, text) => {
+      fc.property(phase, fc.string(), problem, (from, text, reason) => {
         expect(reduce(from, { _tag: "linkReady", url: text })).toEqual(
           Phase.Done({ url: text }),
         );
-        expect(reduce(from, { _tag: "fail" })).toEqual(
-          phaseError({ reason: "failed" }),
+        expect(reduce(from, { _tag: "fail", reason })).toEqual(
+          phaseError({ reason }),
         );
+        expect(reduce(from, { _tag: "wait" })).toEqual(Phase.Idle());
         expect(reduce(from, { _tag: "reset" })).toEqual(Phase.Idle());
       }),
     );

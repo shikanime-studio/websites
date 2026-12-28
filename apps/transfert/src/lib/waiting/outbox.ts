@@ -1,0 +1,102 @@
+import type { SendFilesType, TransferServer } from "./send-files";
+import { ChangeRefused } from "@shikanime-studio/app/outbox";
+import { studioOutbox } from "@shikanime-studio/app/outbox-atoms";
+import { Effect, Layer } from "effect";
+import * as Atom from "effect/reactivity/Atom";
+import { invalidate } from "effect/reactivity/Reactivity";
+import { client } from "../../rpc/client";
+import { TransferRefused } from "../../rpc/contract";
+import { session } from "../auth-client";
+import { transfersKey } from "../transfers-atoms";
+import { eraseFiles, keptFiles } from "./kept-files";
+import { FilesRefused, NoAnswer, SendFiles, sendFiles } from "./send-files";
+
+/** The slowest connection that is waited for, in bytes per second. */
+const crawl = 16 * 1024;
+
+const answeredIn = <A, E>(ask: Effect.Effect<A, E>, seconds: number) =>
+  Effect.timeoutOrElse(ask, {
+    duration: `${seconds} seconds`,
+    orElse: () => Effect.fail(new NoAnswer()),
+  });
+
+const refusalIn = ({ ok, status }: Response): NoAnswer | FilesRefused | null =>
+  ok
+    ? null
+    : // Who has to sign in again keeps their files until then.
+      status === 401 || status >= 500
+      ? new NoAnswer()
+      : new FilesRefused({ reason: String(status) });
+
+/** The answer of the server, as far as it can be told from having none. */
+const server: TransferServer = {
+  reserve: ({ id, files }) =>
+    answeredIn(
+      Effect.map(
+        Effect.tryPromise({
+          try: () => client.createTransfer({ id, files }),
+          catch: (error) =>
+            error instanceof TransferRefused
+              ? new FilesRefused({ reason: error.reason })
+              : new NoAnswer(),
+        }),
+        ({ arrived }) => arrived,
+      ),
+      15,
+    ),
+  // File bodies cannot ride the JSON API envelope; each goes as a plain POST to
+  // the bytes route, cookie-authenticated like everything else.
+  store: (id, position, file) =>
+    answeredIn(
+      Effect.tryPromise({
+        try: (signal) => {
+          const body = new FormData();
+          body.set("file", file);
+          return fetch(`/api/t/${id}/${String(position)}`, {
+            method: "POST",
+            body,
+            signal,
+          });
+        },
+        catch: () => new NoAnswer(),
+      }).pipe(
+        Effect.map(refusalIn),
+        Effect.flatMap((refusal) =>
+          refusal ? Effect.fail(refusal) : Effect.void,
+        ),
+      ),
+      15 + Math.ceil(file.size / crawl),
+    ),
+};
+
+const runtime = Atom.runtime(Layer.empty);
+
+/** The files that wait for the server on this device. */
+export const outbox = studioOutbox({
+  runtime,
+  schema: SendFiles,
+  deliver: sendFiles(server, keptFiles),
+  refusalOf: (error) => (error._tag === "FilesRefused" ? error.reason : null),
+  touches: () => [transfersKey],
+  release: ({ id }) => eraseFiles(id),
+  // Each request has a time of its own, which goes by the size of the file.
+  patience: "1 day",
+  session,
+});
+
+/** For a browser that keeps nothing: sent now, or not at all. */
+export const sendNowAtom = runtime.fn<{
+  transfer: SendFilesType;
+  files: readonly Blob[];
+}>()(({ transfer, files }) =>
+  sendFiles(server, () => Effect.succeed(files))(transfer).pipe(
+    Effect.mapError(
+      (error) =>
+        new ChangeRefused({
+          reason: error._tag === "FilesRefused" ? error.reason : "",
+        }),
+    ),
+    Effect.andThen(invalidate([transfersKey])),
+    Effect.as("sent" as const),
+  ),
+);

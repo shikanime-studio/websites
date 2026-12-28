@@ -1,6 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
-import { useState } from "react";
+import { useCopy } from "../hooks/useCopy";
 import { useWords } from "../i18n/messages";
 
 /** A new link, to copy. */
@@ -16,8 +16,7 @@ export function LinkReady({
   onAgain: () => void;
 }) {
   const t = useWords();
-  const [copied, setCopied] = useState(false);
-  const full = `${window.location.origin}${url}`;
+  const { copied, copy, full } = useCopy(url);
   return (
     <div className="flex flex-col gap-3">
       <h2 className="studio-heading text-xl">{t("link.ready")}</h2>
@@ -25,12 +24,7 @@ export function LinkReady({
         {full}
       </code>
       <Button
-        clickAction={() => {
-          navigator.clipboard.writeText(full).then(() => {
-            setCopied(true);
-            setTimeout(setCopied, 2000, false);
-          });
-        }}
+        clickAction={copy}
         label={t(copied ? "link.copied" : "link.copy")}
         variant="primary"
         width="100%"
