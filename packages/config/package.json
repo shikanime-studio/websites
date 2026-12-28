@@ -9,6 +9,7 @@
     "./drizzle": "./src/drizzle.ts",
     "./eslint": "./src/eslint.ts",
     "./generated": "./src/generated.ts",
+    "./migrations": "./src/migrations.ts",
     "./offline-tests": "./src/offline-tests.ts",
     "./playwright": "./src/playwright.ts",
     "./settings-page": "./src/settings-page.ts",

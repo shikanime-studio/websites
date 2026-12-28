@@ -26,7 +26,7 @@ async function sendFile(
     return new Response(null, { status: 416, headers });
   }
   const object = await env.BUCKET.get(
-    row.objectKey || row.id,
+    row.objectKey,
     part ? { range: part } : {},
   );
   if (!object) return new Response("not found", { status: 404 });
@@ -69,7 +69,7 @@ export const Route = createFileRoute("/api/t/$")({
         if (file.size > MAX_UPLOAD_SIZE || file.size !== row.size) {
           return new Response("payload too large", { status: 413 });
         }
-        await env.BUCKET.put(row.objectKey || row.id, file, {
+        await env.BUCKET.put(row.objectKey, file, {
           httpMetadata: {
             contentType:
               mediaTypeOf(row.filename) ?? "application/octet-stream",
@@ -126,7 +126,7 @@ export const Route = createFileRoute("/api/t/$")({
           rows.map((row) => ({
             name: row.filename,
             open: async () =>
-              (await env.BUCKET.get(row.objectKey || row.id))?.body ?? null,
+              (await env.BUCKET.get(row.objectKey))?.body ?? null,
           })),
         );
         return new Response(zip, {

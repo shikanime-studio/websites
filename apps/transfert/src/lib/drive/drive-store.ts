@@ -75,18 +75,32 @@ interface Asked {
 }
 
 type Row = typeof driveEntries.$inferSelect;
+/** A file has contents, and a folder has none. */
+type FileRow = Row & { readonly revision: string };
 type UploadRow = typeof driveUploads.$inferSelect;
 
 const objectKey = (revision: string): string => `drive/${revision}`;
 
-const toFile = ({ id, name, size, modifiedAt, revision }: Row): FileEntry => ({
-  kind: "file",
+const isFile = (row: Row): row is FileRow =>
+  row.kind === "file" && row.revision !== null;
+
+const toFile = ({
   id,
   name,
   size,
   modifiedAt,
   revision,
+}: FileRow): FileEntry => ({
+  kind: "file",
+  id,
+  name,
+  size,
+  modifiedAt: modifiedAt.getTime(),
+  revision,
 });
+
+/** A time in a statement, as the columns keep it. */
+const asKept = (at: number) => sql.param(new Date(at), driveEntries.modifiedAt);
 
 const isLockedFor = (
   { addedBy }: Pick<Row, "addedBy">,
@@ -99,9 +113,9 @@ const toEntryFor =
   (project: ProjectGuest | undefined) =>
   (row: Row): Entry => {
     const lock = isLockedFor(row, project) ? { isLocked: true } : {};
-    return row.kind === "folder"
-      ? { kind: "folder", id: row.id, name: row.name, ...lock }
-      : { ...toFile(row), ...lock };
+    return isFile(row)
+      ? { ...toFile(row), ...lock }
+      : { kind: "folder", id: row.id, name: row.name, ...lock };
   };
 
 const rootEntry: FolderEntry = { kind: "folder", id: Root, name: "" };
@@ -147,13 +161,13 @@ const attemptNamed = <A>(name: string, run: () => Promise<A>) =>
 
 export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
   const { project } = owner;
-  const projectId = project?.id ?? "";
-  const by = project?.by ?? "";
+  const projectId = project?.id ?? null;
+  const by = project?.by ?? null;
   const toEntry = toEntryFor(project);
   /** Every file of this drive, or of this project, and no others. */
   const here = and(
     eq(driveEntries.userId, owner.id),
-    eq(driveEntries.project, projectId),
+    sql`${driveEntries.project} is ${projectId}`,
   )!;
   const mine = (id: string): SQL =>
     and(here, eq(driveEntries.id, id), isNull(driveEntries.deletedAt))!;
@@ -161,7 +175,7 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
   const isFolder = (id: string | SQL): SQL =>
     sql`(${id} = ${Root} or exists (
       select 1 from ${driveEntries} as parent where parent.id = ${id}
-      and parent.user_id = ${owner.id} and parent.project = ${projectId}
+      and parent.user_id = ${owner.id} and parent.project is ${projectId}
       and parent.kind = 'folder'
       and parent.deleted_at is null))`;
 
@@ -176,7 +190,7 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
     project === undefined || project.mayChange
       ? undefined
       : project.mayAdd
-        ? eq(driveEntries.addedBy, by)
+        ? sql`${driveEntries.addedBy} is ${by}`
         : sql`false`;
 
   const find = Effect.fnUntraced(function* (id: string) {
@@ -187,7 +201,7 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
   });
   const findFile = Effect.fnUntraced(function* (id: string) {
     const row = yield* find(id);
-    return row.kind === "file" ? row : yield* new NotFound({ id });
+    return isFile(row) ? row : yield* new NotFound({ id });
   });
   const checkFolder = Effect.fnUntraced(function* (id: string) {
     if (id === Root) return;
@@ -224,8 +238,8 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
   /** An upload is for who began it alone, in a project too. */
   const myUploads = and(
     eq(driveUploads.userId, owner.id),
-    eq(driveUploads.project, projectId),
-    eq(driveUploads.addedBy, by),
+    sql`${driveUploads.project} is ${projectId}`,
+    sql`${driveUploads.addedBy} is ${by}`,
   )!;
 
   const findUpload = Effect.fnUntraced(function* (id: string) {
@@ -279,8 +293,8 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
 
   /** What was deleted long ago, and uploads that were given up. */
   const purge = Effect.gen(function* () {
-    const now = Date.now();
-    yield* abandon(lt(driveUploads.createdAt, now - UPLOAD_DAYS * Day));
+    const daysAgo = (days: number) => new Date(Date.now() - days * Day);
+    yield* abandon(lt(driveUploads.createdAt, daysAgo(UPLOAD_DAYS)));
     const old = yield* attempt(() =>
       db
         .select({ id: driveEntries.id, revision: driveEntries.revision })
@@ -288,7 +302,7 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
         .where(
           and(
             eq(driveEntries.userId, owner.id),
-            lt(driveEntries.deletedAt, now - TRASH_DAYS * Day),
+            lt(driveEntries.deletedAt, daysAgo(TRASH_DAYS)),
           ),
         )
         .limit(PurgeLimit),
@@ -367,7 +381,7 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
         // Every column, in the order of the schema.
         db.insert(driveEntries).select(sql`select
             ${id}, ${owner.id}, ${folder}, ${name}, 'file', ${size},
-            ${id}, ${Date.now()}, null, ${projectId}, ${by}
+            ${id}, ${asKept(Date.now())}, null, ${projectId}, ${by}
           where ${isFolder(folder)} and exists (
             select 1 from ${driveUploads} where ${driveUploads.id} = ${id})`),
         settled(id),
@@ -394,7 +408,7 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
         db.batch([
           db
             .update(driveEntries)
-            .set({ revision: id, size, modifiedAt: Date.now() })
+            .set({ revision: id, size, modifiedAt: new Date() })
             .where(
               and(
                 mine(entry),
@@ -462,7 +476,7 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
         db.run(sql`insert into ${driveEntries}
           (id, user_id, folder, name, kind, modified_at, project, added_by)
           select ${id}, ${owner.id}, ${folder}, ${name}, 'folder',
-            ${Date.now()}, ${projectId}, ${by}
+            ${asKept(Date.now())}, ${projectId}, ${by}
           where ${isFolder(folder)}`),
       );
       if (made.meta.changes === 0) return yield* new NotFound({ id: folder });
@@ -482,9 +496,9 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
             select child.id from ${driveEntries} as child
               join gone on child.folder = gone.id
               where child.user_id = ${owner.id}
-                and child.project = ${projectId}
+                and child.project is ${projectId}
                 and child.deleted_at is null)
-          update ${driveEntries} set deleted_at = ${Date.now()}
+          update ${driveEntries} set deleted_at = ${asKept(Date.now())}
           where id in (select id from gone)
           ${
             unlocked &&
@@ -556,7 +570,7 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
           (id, user_id, entry, over, folder, name, size, created_at,
             project, added_by)
           select ${id}, ${owner.id}, ${target.entry}, ${target.over},
-            ${target.folder}, ${target.name}, ${size}, ${Date.now()},
+            ${target.folder}, ${target.name}, ${size}, ${asKept(Date.now())},
             ${projectId}, ${by}
           where ${usedSql} + ${size} <= ${owner.quota}`),
       );
@@ -630,7 +644,7 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
                 )
                 .limit(1),
             );
-            return row ?? (yield* error);
+            return row && isFile(row) ? row : yield* error;
           }),
         ),
         Effect.tapError(() => forget(id)),
@@ -659,9 +673,10 @@ export const retireProjects = (
 ) =>
   Effect.asVoid(
     attempt(() =>
-      db.run(sql`update ${driveEntries} set deleted_at = ${askedAt}
-        where user_id = ${owner} and project <> '' and deleted_at is null
-        and modified_at < ${askedAt - RetireAfter}
+      db.run(sql`update ${driveEntries} set deleted_at = ${asKept(askedAt)}
+        where user_id = ${owner} and project is not null
+        and deleted_at is null
+        and modified_at < ${asKept(askedAt - RetireAfter)}
         and project not in (
           select value from json_each(${JSON.stringify(projects)}))`),
     ),

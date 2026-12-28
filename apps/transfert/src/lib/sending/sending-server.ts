@@ -71,7 +71,7 @@ const SendingHandlers = HttpApiBuilder.group(
               store,
               userId,
               files.map(({ name, size }) => ({ filename: name, size })),
-              { title, sentWith: app },
+              { title: title || null, sentWith: app },
             ),
           );
           if (id === null) return yield* new NoRoom();
