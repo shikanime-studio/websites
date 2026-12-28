@@ -1,4 +1,9 @@
-import type { StorageFlag, TgpuRoot, TgpuTexture } from "typegpu";
+import type {
+  StorageFlag,
+  TgpuRoot,
+  TgpuTexture,
+  TgpuTextureView,
+} from "typegpu";
 import type { LensProfile } from "../codec/raf/raf-lens";
 import type { Framing, Size } from "./passes/framing";
 import type { LensModel } from "./passes/lens";
@@ -75,6 +80,17 @@ export type Control =
       /** Shown under the wheel. */
       readonly level?: string;
     }
+  | {
+      /** A picture to draw with, which the overlay then names. */
+      readonly kind: "picture";
+      readonly label: string;
+      /** Its parameters do nothing without a picture. */
+      readonly group: string;
+      /** Of how much it shows. */
+      readonly amount: string;
+      /** Put back for a new picture, which then looks as it is. */
+      readonly cleared?: readonly string[];
+    }
   | CurveControl;
 
 export interface CurveControl {
@@ -98,10 +114,23 @@ export interface CurveControl {
 }
 
 /** The parameters that a control sets. */
-export const paramsOf = (control: Control): readonly string[] =>
-  control.kind === "curve"
-    ? control.points.map(({ param }) => param)
-    : [control.hue, control.amount, ...(control.level ? [control.level] : [])];
+export function paramsOf(control: Control): readonly string[] {
+  switch (control.kind) {
+    case "curve":
+      return control.points.map(({ param }) => param);
+    case "picture":
+      return [control.amount, ...(control.cleared ?? [])];
+    case "wheel":
+      return [
+        ...[control.hue, control.amount],
+        ...(control.level ? [control.level] : []),
+      ];
+  }
+}
+
+/** What a module draws a picture with, if it can. */
+export const pictureControlOf = ({ controls = [] }: PluginBase<Params>) =>
+  controls.find((control) => control.kind === "picture");
 
 interface PluginBase<P extends Params> {
   /** Names the module in saved edits and in the shader: letters and digits. */
@@ -144,6 +173,11 @@ export type WorkingTexture = TgpuTexture<{
 
 export const WorkingFormat = "rgba16float";
 
+/** A picture on the GPU, with smaller copies of itself. */
+export interface Picture extends Size {
+  readonly view: TgpuTextureView<d.WgslTexture2d<d.F32>>;
+}
+
 export interface PassInput<P extends Params> {
   readonly input: WorkingTexture;
   readonly output: WorkingTexture;
@@ -165,6 +199,8 @@ export interface PassInput<P extends Params> {
    * when it is asked for.
    */
   readonly mask: () => WorkingTexture;
+  /** The one that the overlay names, if it does and it is there. */
+  readonly picture: Picture | null;
 }
 
 /** Sees the whole image, and records whatever GPU work it needs. */

@@ -3,13 +3,7 @@ import type { RpcClientError } from "effect/rpc";
 import type { ExifTagEntry } from "../codec/exif/exif";
 import type { LensProfile } from "../codec/raf/raf-lens";
 import type { ImageSource } from "../codec/source";
-import type {
-  AddedEffect,
-  FoundPeople,
-  Frame,
-  Graph,
-  RenderOptions,
-} from "../engine";
+import type { AddedEffect, FoundPeople, Frame, Graph } from "../engine";
 import type {
   AlreadyOpen,
   CopyDamaged,
@@ -20,7 +14,7 @@ import type {
   StorageFailed,
   UnreadablePhoto,
 } from "../errors";
-import type { DrawError, DrawnExport, GpuInfo } from "./darkroom";
+import type { DrawError, DrawnExport, DrawnOptions, GpuInfo } from "./darkroom";
 import type { FieldValues, OpenedCopy } from "./workspace";
 import { BrowserWorker } from "@effect/platform-browser";
 import { Context, Effect, Layer, Schedule, Stream } from "effect";
@@ -35,10 +29,12 @@ type WorkerGone = RpcClientError.RpcClientError;
 /** What to draw, and how large. */
 export interface Drawing {
   readonly overlays: Graph;
-  readonly options: RenderOptions;
+  readonly options: DrawnOptions;
 }
 
 export interface OpenPhoto {
+  /** For drawings of other photos with this one in them. */
+  readonly id: string;
   /** As displayed: a photo taken sideways is already turned. */
   readonly width: number;
   readonly height: number;
@@ -179,7 +175,7 @@ export class PhotoEngine extends Context.Service<
         const render = (drawing: Drawing) =>
           client.render({ photo, ...drawing });
         return {
-          ...{ width, height, lens },
+          ...{ id: photo, width, height, lens },
           render: (drawing) => inTime(drawing, render(drawing)),
           setPeople: (found) => client.people({ photo, found }),
           export: (overlays, options) =>

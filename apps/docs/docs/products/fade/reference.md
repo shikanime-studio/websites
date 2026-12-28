@@ -25,7 +25,7 @@ Look up a tool, a scope, a shortcut or a limit.
 | Skin                                  | Effects | [smooths skin](./guides/retouch-people.md#smooth-skin) and keeps its texture, evens out its tone, takes off shine, softens lines |
 | Whiten                                | Effects | [whiter eyes and teeth](./guides/retouch-people.md#change-eyes-teeth-and-makeup)                                                 |
 | Makeup                                | Effects | [a color on lips, cheeks or eyelids](./guides/retouch-people.md#change-eyes-teeth-and-makeup)                                    |
-| Backdrop                              | Effects | [a new or blurred backdrop](./guides/retouch-people.md#change-the-backdrop) behind people                                        |
+| Backdrop                              | Effects | [a color, a photo or a blur](./guides/retouch-people.md#change-the-backdrop) behind people                                       |
 | Vignette, Grain                       | Effects | effects of a lens and of film                                                                                                    |
 | Noise reduction, Presence, Sharpening | Effects | detail, clarity and dehaze                                                                                                       |
 | Pixel sort                            | Effects | sorts runs of pixels by brightness                                                                                               |

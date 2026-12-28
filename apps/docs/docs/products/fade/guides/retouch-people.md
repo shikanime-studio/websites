@@ -94,6 +94,22 @@ a face that's far away, eyes are only a few pixels, so look up close.
 
 3. Look at the edges up close, above all around hair.
 
+To put a photo of your own behind them:
+
+1. Under **Backdrop**, choose **Photo**, then press **Choose a photo**. It fills
+   the frame, whatever its shape.
+
+2. Set **Photo size** to come closer, and **Photo across** and **Photo down** to
+   choose which part shows.
+
+3. Under **Backdrop** beside **Photo**, set **Backdrop blur** to take it out of
+   focus. **Backdrop light** and **Darker below** work on it too.
+
+The photo is kept in this browser, at up to 4096 pixels along its longest side,
+and nowhere else. Edits that you sync only say which photo it is. On another
+device, Fade shows the plain backdrop in its place, doesn't export, and asks you
+to choose the photo again. The same file in the same browser is recognized.
+
 To keep the backdrop and only take it out of focus, press **Blur the backdrop**
 instead, and set **Backdrop blur**.
 

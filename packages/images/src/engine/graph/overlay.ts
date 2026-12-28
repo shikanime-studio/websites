@@ -78,6 +78,11 @@ export const SpotSchema = Schema.Struct({
 });
 export type Spot = typeof SpotSchema.Type;
 
+/** Names a picture by what is in it: the start of its SHA-256, in hexadecimal. */
+export const PictureIdSchema = Schema.String.check(
+  Schema.isPattern(/^[0-9a-f]{32}$/),
+);
+
 /** One layer of edits: which modules, how much of the result, and where. */
 export const OverlaySchema = Schema.Struct({
   modules: ModuleSettingsSchema,
@@ -87,6 +92,8 @@ export const OverlaySchema = Schema.Struct({
   opacity: Schema.Finite,
   /** Healed in the photo itself, whatever the mask and the opacity. */
   spots: Schema.optionalKey(Schema.Array(SpotSchema)),
+  /** Another picture, for modules that draw with one. Who draws has it. */
+  picture: Schema.optionalKey(PictureIdSchema),
 });
 export type Overlay = typeof OverlaySchema.Type;
 

@@ -52,6 +52,10 @@ const step = fc.constantFrom(
     patchLayer(edits, stepsIn(edits.draft).at(-1)!.id, { opacity: 0.5 }),
   (edits: PhotoEdits) =>
     patchLayer(edits, stepsIn(edits.draft).at(-1)!.id, { range: everyColor }),
+  (edits: PhotoEdits) =>
+    patchLayer(edits, stepsIn(edits.draft).at(-1)!.id, {
+      picture: "0".repeat(32),
+    }),
 );
 /** The edits after some that were saved together, over and over. */
 const edited = fc

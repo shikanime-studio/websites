@@ -5,7 +5,7 @@ import {
 } from "@astryxdesign/core/SegmentedControl";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { paramValues } from "@shikanime-studio/images";
+import { paramValues, pictureControlOf } from "@shikanime-studio/images";
 import { use, useState } from "react";
 import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
@@ -16,6 +16,7 @@ import { editActionAtom, moduleLayerAtom } from "../../lib/edits/edits-atoms";
 import { toolIcon } from "../../lib/icons";
 import { settingActionAtom, settingsAtom } from "../../lib/settings";
 import { soughtAtom } from "../../lib/workspace/sought-atoms";
+import { PictureControl } from "../backdrops/PictureControl";
 import { Section } from "../CollapsibleSection";
 import { Slider } from "../Slider";
 import { ModuleControl } from "./ModuleControl";
@@ -75,11 +76,14 @@ function ModuleControls({
   plugin,
   id,
   settings,
+  picture,
 }: {
   plugin: RenderPlugin;
   /** The overlay that it changes. */
   id: string;
   settings: ModuleParams;
+  /** What it draws with, if that was chosen. */
+  picture: string | undefined;
 }) {
   const t = useWords();
   const modules = useModuleWords();
@@ -94,6 +98,10 @@ function ModuleControls({
   const soughtGroup = soughtSpec && (soughtSpec.group ?? "");
   if (soughtGroup !== undefined && soughtGroup !== group) setGroup(soughtGroup);
   const shown = params.filter(([, spec]) => (spec.group ?? "") === group);
+  const pictured = pictureControlOf(plugin);
+  const hasPictures = pictured?.group === group;
+  const whyNot =
+    hasPictures && picture === undefined ? t("backdrop.none") : undefined;
   const set = (param: string, value: number) =>
     dispatch({
       ...{ _tag: "adjust", layer: id, module: plugin.id },
@@ -125,12 +133,16 @@ function ModuleControls({
           ))}
         </SegmentedControl>
       )}
+      {hasPictures && (
+        <PictureControl plugin={plugin} layer={id} picture={picture} />
+      )}
       {shown.map(([param, spec]) => (
         <Slider
           key={param}
           label={modules.param(plugin, param)}
           tool={plugin.id}
           param={param}
+          whyNot={whyNot}
           min={spec.min}
           max={spec.max}
           step={spec.step}

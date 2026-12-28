@@ -75,6 +75,7 @@ const step = fc.oneof(
         opacity: fc.constantFrom(0, 0.5, 1),
         mask: fc.constant({ kind: "all" }),
         range: fc.constantFrom(null, everyColor),
+        picture: fc.constantFrom(null, "0".repeat(32), "f".repeat(32)),
       },
       { requiredKeys: [] },
     ),
@@ -433,17 +434,18 @@ describe("joinSplit", () => {
 });
 
 describe("formatOf", () => {
-  it("is that of older builds until something splits or has a range, and stays so", async () => {
+  it("is that of older builds until something splits, or has a range or a picture, and stays so", async () => {
     await fc.assert(
       fc.property(reached, ({ edits, stamp }) => {
         const all = [edits.draft, ...edits.versions.map((v) => v.stack)]
           .flatMap(stepsIn);
         const hasSplit = all.some((s) => "branches" in s);
         const hasRange = all.some((s) => "range" in s);
-        const format = hasSplit ? 2 : 1;
-        expect(formatOf(edits)).toBe(hasRange ? 3 : format);
+        const hasPicture = all.some((s) => "picture" in s);
+        const least = hasPicture ? 4 : hasRange ? 3 : 1;
+        expect(formatOf(edits)).toBe(Math.max(least, hasSplit ? 2 : 1));
         const split = commit(addSplit(edits, stamp, { id: "s" }), stamp);
-        expect(formatOf(removeStep(split, "s"))).toBe(hasRange ? 3 : 2);
+        expect(formatOf(removeStep(split, "s"))).toBe(Math.max(least, 2));
       }),
     );
   });

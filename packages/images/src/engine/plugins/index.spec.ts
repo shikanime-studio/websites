@@ -30,9 +30,17 @@ describe("builtinPlugins", () => {
 
   it.each(builtinPlugins)("$id has controls for its own sliders", (plugin) => {
     for (const control of plugin.controls ?? []) {
-      for (const param of paramsOf(control)) {
-        expect(plugin.params[param]?.group).toBe(control.group);
+      const groups = paramsOf(control).map(
+        (param) => plugin.params[param]?.group,
+      );
+      // How a picture is placed is apart from how much of it shows.
+      if (control.kind === "picture") {
+        const all = Object.values(plugin.params).map(({ group }) => group);
+        expect(all).toContain(control.group);
+        expect(groups).not.toContain(control.group);
+        continue;
       }
+      expect(new Set(groups)).toEqual(new Set([control.group]));
     }
   });
 

@@ -7,6 +7,7 @@ import {
   ExportOptionsSchema,
   FoundPeopleSchema,
   GraphSchema,
+  PictureIdSchema,
   ScopeKindSchema,
   ViewSchema,
 } from "../engine";
@@ -57,6 +58,8 @@ const drawnWith = {
   plugins: Schema.optional(Schema.Array(Schema.String)),
   /** Effects that the worker does not have. */
   added: Schema.optional(Schema.Array(AddedEffectSchema)),
+  /** Loaded photos, by the picture that overlays name. */
+  pictures: Schema.optional(Schema.Record(PictureIdSchema, Schema.String)),
 };
 
 const sides = { width: Schema.Finite, height: Schema.Finite };

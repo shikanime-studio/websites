@@ -92,6 +92,8 @@ export type LayerPatch = Partial<
 > & {
   /** Without one, it is for every color. */
   readonly range?: ColorRange | null;
+  /** The id of another picture to draw with, or none. */
+  readonly picture?: string | null;
 };
 
 /** Where ids and times come from, so transitions stay predictable in tests. */
@@ -180,6 +182,7 @@ export type Change =
         | "removeBranch"
         | "mask"
         | "range"
+        | "picture"
         | "heal";
       readonly in?: string;
     }
@@ -228,6 +231,7 @@ interface Place {
 const changesOfLayer = (old: Layer, now: Layer, place: Place) => [
   ...when(!same(now.mask, old.mask), { kind: "mask", ...place }),
   ...when(!same(now.range, old.range), { kind: "range", ...place }),
+  ...when(now.picture !== old.picture, { kind: "picture", ...place }),
   ...when(!same(now.spots ?? [], old.spots ?? []), { kind: "heal" }),
 ];
 
@@ -332,6 +336,7 @@ const nameOf = nameWith({
   addBranch: () => "Add branch",
   removeBranch: () => "Remove branch",
   range: () => "Color range",
+  picture: () => "Photo",
   opacity: () => "Opacity",
   mask: () => "Mask",
   heal: () => "Heal",
@@ -564,9 +569,9 @@ export const patchLayer = (
   layerId: string,
   patch: LayerPatch,
 ): PhotoEdits =>
-  updateLayer(edits, layerId, ({ range: old, ...layer }) => {
-    const { mask = layer.mask, range = old, ...rest } = patch;
-    const patched = { ...layer, ...rest };
+  updateLayer(edits, layerId, ({ range: old, picture: had, ...layer }) => {
+    const { mask = layer.mask, range = old, picture = had, ...rest } = patch;
+    const patched = { ...layer, ...rest, ...(picture && { picture }) };
     // The global overlay is what makes the panel global: it covers everything.
     if (layerId === GlobalLayerId) return patched;
     return { ...patched, mask, ...(range && { range }) };
@@ -827,13 +832,13 @@ export const globalLayerOf = (graph: Graph): Layer =>
 
 /**
  * Which builds of Fade can read these edits: 1 for all that have versions, 2
- * for those that know of splits, 3 for those that know of color ranges. Others
- * must leave them alone.
+ * for those that know of splits, 3 for those that know of color ranges, 4 for
+ * those that know of pictures. Others must leave them alone.
  */
-export function formatOf({ versions, draft }: PhotoEdits): 1 | 2 | 3 {
+export function formatOf({ versions, draft }: PhotoEdits): 1 | 2 | 3 | 4 {
   const graphs = [draft, ...versions.map(({ stack }) => stack)];
-  if (graphs.some((graph) => layersIn(graph).some(({ range }) => range))) {
-    return 3;
-  }
+  const layers = graphs.flatMap(layersIn);
+  if (layers.some(({ picture }) => picture !== undefined)) return 4;
+  if (layers.some(({ range }) => range)) return 3;
   return graphs.some((graph) => graph.some(isSplit)) ? 2 : 1;
 }

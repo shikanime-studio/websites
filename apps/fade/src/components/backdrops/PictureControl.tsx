@@ -1,0 +1,99 @@
+import type { RenderPlugin } from "@shikanime-studio/images";
+import { Button } from "@astryxdesign/core/Button";
+import { Text } from "@astryxdesign/core/Text";
+import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { Effect } from "effect";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { ImagePlus, X } from "lucide-react";
+import { useWords } from "../../i18n/messages";
+import {
+  choosePictureAtom,
+  pictureUrlAtom,
+} from "../../lib/backdrops/picture-atoms";
+import { editActionAtom } from "../../lib/edits/edits-atoms";
+import { pickFile } from "../../lib/photos/fs";
+
+/** Chooses the picture that a module draws with, and shows which it is. */
+export function PictureControl({
+  plugin,
+  layer,
+  picture,
+}: {
+  readonly plugin: RenderPlugin;
+  /** The overlay that names it. */
+  readonly layer: string;
+  readonly picture: string | undefined;
+}) {
+  const t = useWords();
+  const dispatch = useAtomSet(editActionAtom);
+  const [chosen, choose] = useAtom(choosePictureAtom);
+  const pick = () =>
+    void Effect.runPromise(pickFile).then((file) => {
+      if (file) choose({ plugin, layer, file });
+    });
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-2">
+        {picture !== undefined && <PictureThumb key={picture} id={picture} />}
+        <Button
+          icon={<ImagePlus className="h-4 w-4" />}
+          isLoading={chosen.waiting}
+          label={t(
+            picture === undefined ? "backdrop.choose" : "backdrop.other",
+          )}
+          onClick={pick}
+          size="sm"
+          variant="secondary"
+        />
+        {picture !== undefined && (
+          <Button
+            icon={<X className="h-4 w-4" />}
+            isIconOnly
+            label={t("backdrop.remove")}
+            onClick={() =>
+              dispatch({
+                ...{ _tag: "patchLayer", id: layer, patch: { picture: null } },
+              })
+            }
+            size="sm"
+            variant="ghost"
+          />
+        )}
+      </div>
+      {picture !== undefined && <MissingText key={picture} id={picture} />}
+      {AsyncResult.isFailure(chosen) && !chosen.waiting && (
+        <div role="alert">
+          <Text type="supporting">{t("backdrop.failed")}</Text>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PictureThumb({ id }: { readonly id: string }) {
+  const t = useWords();
+  const url = AsyncResult.getOrElse(
+    useAtomValue(pictureUrlAtom(id)),
+    () => null,
+  );
+  if (!url) return null;
+  return (
+    <img
+      alt={t("backdrop.chosen")}
+      className="h-10 w-14 rounded object-cover"
+      src={url}
+    />
+  );
+}
+
+/** Edits come from other devices too, and pictures stay where they are. */
+function MissingText({ id }: { readonly id: string }) {
+  const t = useWords();
+  const result = useAtomValue(pictureUrlAtom(id));
+  if (!AsyncResult.isFailure(result) || result.waiting) return null;
+  return (
+    <div role="status">
+      <Text type="supporting">{t("backdrop.missing")}</Text>
+    </div>
+  );
+}

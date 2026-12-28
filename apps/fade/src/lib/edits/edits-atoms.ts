@@ -79,7 +79,8 @@ export const moduleLayerAtom = family((module: string) =>
       : get(selectedLayerAtom);
     if (!layer) return null;
     const { [module]: settings = {} } = layer.modules;
-    return { id: layer.id, name: layer.name, settings };
+    const { id, name, picture } = layer;
+    return { id, name, picture, settings };
   }).pipe(withEquality(Equal.equals)),
 );
 

@@ -2,10 +2,12 @@ import type { Locator, Page } from "@playwright/test";
 import type { RenderPlugin } from "@shikanime-studio/images";
 import type { Color, Workspace } from "./folder";
 import { expect, test } from "@playwright/test";
+import { pictureControlOf } from "@shikanime-studio/images";
 import { plugins } from "../../src/lib/plugins/plugins";
 import { modulesOf, Workspaces } from "../../src/lib/workspace/workspaces";
-import { colorChart, grayRamp } from "./chart";
+import { colorChart, grayRamp, turnedChart } from "./chart";
 import {
+  chooseFile,
   colorsAt,
   enter,
   openFolder,
@@ -50,6 +52,9 @@ const Needs: Readonly<Record<string, string>> = {
   "Backdrop light": "New backdrop",
   "Darker below": "New backdrop",
   "Keep what stands out": "New backdrop",
+  // At its smallest, a photo has no room to one of the sides.
+  "Photo across": "Photo size",
+  "Photo down": "Photo size",
   "Grain size": "Grain",
   "Grain roughness": "Grain",
 };
@@ -71,6 +76,14 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
         .getByRole("radiogroup", { name: `${plugin.label} group` })
         .getByRole("radio", { name: group!, exact: true })
         .click();
+    }
+    const pictured = pictureControlOf(plugin);
+    if (pictured && pictured.group === group) {
+      const before = await picture(page, file);
+      // Behind nobody, the photo itself would look as it did before.
+      await chooseFile(page, "Choose a photo", turnedChart);
+      await expect.poll(() => picture(page, file)).not.toBe(before);
+      await settled(page, file);
     }
     for (const { label, default: usual } of specs.filter(
       (spec) => spec.group === group,

@@ -13,9 +13,11 @@ import {
   likeness,
   paperAt,
   paperColor,
+  partBehind,
   replaceBehind,
   spread,
   standsOut,
+  tapAt,
 } from "./backdrop";
 
 const fraction = fc.double({ min: 0, max: 1, noNaN: true });
@@ -182,6 +184,52 @@ describe("paperAt", () => {
         },
       ),
     );
+  });
+});
+
+describe("partBehind", () => {
+  const side = fc.integer({ min: 1, max: 9000 });
+  const sides = fc.record({ width: side, height: side });
+  const larger = fc.double({ min: 1, max: 4, noNaN: true });
+
+  it("fills the frame with a part of the picture, not stretched", async () => {
+    await fc.assert(
+      fc.property(
+        ...[sides, sides, larger, fraction, fraction],
+        (frame, picture, size, across, down) => {
+          const { start, span } = partBehind(frame, picture, {
+            ...{ size, across, down },
+          });
+          for (const [from, long] of [
+            [start.x, span.x],
+            [start.y, span.y],
+          ] as const) {
+            expect(from).toBeGreaterThanOrEqual(0);
+            expect(long).toBeGreaterThan(0);
+            expect(from + long).toBeLessThan(1 + 1e-5);
+          }
+          const scale = [
+            frame.width / (span.x * picture.width),
+            frame.height / (span.y * picture.height),
+          ] as const;
+          expect(scale[0] / scale[1]).toBeCloseTo(1, 3);
+          // Along one side, all of it that this size has room for.
+          expect(Math.max(span.x, span.y)).toBeCloseTo(1 / size, 4);
+        },
+      ),
+    );
+  });
+});
+
+describe("tapAt", () => {
+  it("looks around a place evenly, about as far as it blurs by", () => {
+    const taps = Array.from({ length: 32 }, (_, i) => tapAt(i));
+    const mean = (values: readonly number[]) =>
+      values.reduce((sum, value) => sum + value, 0) / values.length;
+    for (const along of [taps.map(({ x }) => x), taps.map(({ y }) => y)]) {
+      expect(Math.abs(mean(along))).toBeLessThan(0.1);
+      expect(mean(along.map((far) => far ** 2))).toBeCloseTo(1, 0);
+    }
   });
 });
 

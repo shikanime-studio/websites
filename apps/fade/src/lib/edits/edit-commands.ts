@@ -7,6 +7,7 @@ import {
   crop,
   MaskSchema,
   ModuleSettingsSchema,
+  PictureIdSchema,
   SpotSchema,
 } from "@shikanime-studio/images";
 import { Result, Schema } from "effect";
@@ -112,6 +113,8 @@ export const DraftCommandSchema = Schema.TaggedUnion({
       mask: Schema.optionalKey(MaskSchema),
       /** Only these colors, or with null all of them again. */
       range: Schema.optionalKey(Schema.NullOr(ColorRangeSchema)),
+      /** A picture that other edits name already, or with null none. */
+      picture: Schema.optionalKey(Schema.NullOr(PictureIdSchema)),
     }),
   },
   /**

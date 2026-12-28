@@ -93,7 +93,7 @@ const overlay = {
 | `vignette` | darker or lighter corners, following the crop |
 | `whiten` | whiter eyes and teeth, for a mask of people |
 | `makeup` | a color laid over lips, cheeks or eyelids, for a mask of people |
-| `backdrop` | a new or blurred backdrop, for a mask of people |
+| `backdrop` | a color, a picture or a blur behind people      |
 | `skin` | skin without blotches, uneven tone, shine and lines, for a mask of people |
 | `noise` | noise reduction, for brightness and color apart |
 | `presence` | clarity and dehaze |
@@ -132,6 +132,11 @@ than in an export. `scale` and `photo` say by how much, so that both look alike.
 The engine lays what a pass draws over the picture through the mask. A pass that
 has to know where that is, such as `backdrop.ts`, which must not mix people into
 the backdrop, calls `mask()` for a picture of it.
+
+An overlay can name another `picture`, and a pass is then given that. Load it as
+any photo, and say in the options of a drawing which name stands for which loaded
+photo. Without it the pass is given `null`, and has to do without. A control of
+the kind `picture` tells an app to offer choosing one.
 
 A frame plugin (`defineFramePlugin`) decides which part of the photo is shown.
 The lowest overlay that has one wins, and its mask and opacity do nothing. Masks
