@@ -1,5 +1,4 @@
 import type { Side } from "./grid";
-import type { Place } from "./workspaces";
 
 /** What a panel says about where it goes, before anyone moves it. */
 export interface PanelSpot {
@@ -13,7 +12,8 @@ export interface PanelSpot {
   /** In pixels, with its title, until it is resized. */
   readonly width: number;
   readonly height: number;
-  readonly places: readonly Place[];
+  /** The ids of the places that it is in. */
+  readonly places: readonly string[];
   /** The panel that it is a part of until it is moved out. */
   readonly within?: string;
 }

@@ -14,9 +14,11 @@ export const Workspaces = [
 ] as const;
 export type Workspace = (typeof Workspaces)[number];
 
-/** Where one is in a window with room for panels. */
-export const Places = ["library", "edit"] as const;
-export type Place = (typeof Places)[number];
+export const isWorkspace = Schema.is(Schema.Literals(Workspaces));
+
+/** The places that Fade comes with. Plugins can add more, see `places.ts`. */
+export const OwnPlaces = ["library", "edit"] as const;
+export type OwnPlace = (typeof OwnPlaces)[number];
 
 /** What Edit holds, as groups of tools under each other. */
 export const EditGroups = [
@@ -28,8 +30,29 @@ export type EditGroup = (typeof EditGroups)[number];
 
 export const isEditGroup = Schema.is(Schema.Literals(EditGroups));
 
-export const placeOf = (workspace: Workspace | undefined): Place =>
+/** Where the tools of a workspace are. */
+export const placeOf = (workspace: Workspace | undefined): OwnPlace =>
   workspace === "library" ? "library" : "edit";
+
+/**
+ * Where an address leads, of the places there are. One that is not there now,
+ * or never was, is Edit.
+ */
+export const placeAt = (
+  address: string | undefined,
+  places: readonly { readonly id: string }[],
+): string =>
+  !isWorkspace(address) && places.some(({ id }) => id === address)
+    ? (address ?? "edit")
+    : placeOf(isWorkspace(address) ? address : undefined);
+
+/** What the address of a place says. Edit is there without. */
+export const addressOf = (place: string): string | undefined =>
+  place === "edit" ? undefined : place;
+
+/** The end of a link that keeps to what the address says. */
+export const searchOf = (address: string | undefined): string =>
+  address ? `?${new URLSearchParams({ workspace: address }).toString()}` : "";
 
 /** Where the settings of a module are. It is an effect unless it says. */
 export function workspaceOf({
@@ -47,5 +70,5 @@ export const modulesOf = (
   plugins.filter((plugin) => workspaceOf(plugin) === workspace);
 
 /** Whether the steps of the edit are shown, to choose which one is changed. */
-export const hasSteps = (workspace: Workspace | Place | undefined): boolean =>
+export const hasSteps = (workspace: string | undefined): boolean =>
   workspace === "edit" || workspace === "color" || workspace === "effects";

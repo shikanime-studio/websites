@@ -1,6 +1,18 @@
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { plugins } from "../plugins/plugins";
-import { hasSteps, modulesOf, workspaceOf, Workspaces } from "./workspaces";
+import {
+  addressOf,
+  hasSteps,
+  isWorkspace,
+  modulesOf,
+  OwnPlaces,
+  placeAt,
+  placeOf,
+  searchOf,
+  workspaceOf,
+  Workspaces,
+} from "./workspaces";
 
 describe("workspaces", () => {
   it("have every module once, in the order they run", () => {
@@ -20,5 +32,50 @@ describe("workspaces", () => {
       const isWhole = plugin.kind === "frame" || plugin.kind === "lens";
       expect(hasSteps(workspaceOf(plugin))).toBe(!isWhole);
     }
+  });
+});
+
+describe("placeAt", () => {
+  const ids = fc.uniqueArray(
+    fc.string().filter((id) => !isWorkspace(id)),
+    { maxLength: 4 },
+  );
+  const placesOf = (added: readonly string[]) =>
+    [...OwnPlaces, ...added].map((id) => ({ id }));
+
+  it("leads to each place by its own address", async () => {
+    await fc.assert(
+      fc.property(ids, (added) => {
+        const places = placesOf(added);
+        for (const { id } of places)
+          expect(placeAt(addressOf(id), places)).toBe(id);
+      }),
+    );
+  });
+
+  it("leads to the place of a workspace, or to Edit", async () => {
+    const any = fc.option(
+      fc.oneof(fc.string(), fc.constantFrom(...Workspaces)),
+      {
+        nil: undefined,
+      },
+    );
+    await fc.assert(
+      fc.property(ids, any, (added, address) => {
+        const place = placeAt(address, placesOf(added));
+        if (isWorkspace(address)) expect(place).toBe(placeOf(address));
+        else if (address === undefined || !added.includes(address))
+          expect(place).toBe("edit");
+      }),
+    );
+  });
+
+  it("is kept to by the links to other pages, whatever it is called", async () => {
+    await fc.assert(
+      fc.property(fc.string({ minLength: 1 }), (address) => {
+        const search = new URLSearchParams(searchOf(address));
+        expect([...search]).toEqual([["workspace", address]]);
+      }),
+    );
   });
 });

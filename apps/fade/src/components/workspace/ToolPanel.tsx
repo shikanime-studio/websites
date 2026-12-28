@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { FileItem } from "../../lib/photos/fs";
 import type { AtHand, Tool } from "../../lib/workspace/tools";
-import type { EditGroup, Place } from "../../lib/workspace/workspaces";
+import type { EditGroup } from "../../lib/workspace/workspaces";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { IconButton } from "@astryxdesign/core/IconButton";
@@ -19,6 +19,7 @@ import { useWords } from "../../i18n/messages";
 import { isDriveConnectedAtom } from "../../lib/drive/drive-atoms";
 import { hasLayerAtom, isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
 import { WorkspaceIcons } from "../../lib/icons";
+import { placesAtom } from "../../lib/plugins/plugin-atoms";
 import { spaceOf } from "../../lib/workspace/grid";
 import { soughtGroup } from "../../lib/workspace/sought-atoms";
 import { StepToolId, toolsInGroup, toolsOf } from "../../lib/workspace/tools";
@@ -26,7 +27,7 @@ import { EditGroups } from "../../lib/workspace/workspaces";
 import { OffNotice } from "./OffNotice";
 
 /** Every tool of the place, without the groups that were pulled out. */
-export function ToolPanel({ place }: { place: Place }) {
+export function ToolPanel({ place }: { place: string }) {
   return (
     <Suspense fallback={<StudioLoading />}>
       <PlaceTools place={place} />
@@ -78,20 +79,23 @@ function GroupTools({ group }: { group: EditGroup }) {
   );
 }
 
-function PlaceTools({ place }: { place: Place }) {
+function PlaceTools({ place }: { place: string }) {
   const t = useWords();
   const { selectedFile } = useGallery();
   const isLoading = useAtomValue(isLoadingEditsAtom);
   const atHand = useAtHand();
   const all = useTools();
   const { grid } = usePanels();
+  const title =
+    useAtomValue(placesAtom).find(({ id }) => id === place)?.title ??
+    "panel.tools";
   if (!selectedFile)
     return <EmptyState title={t("photos.noneSelected")} isCompact />;
 
   return (
     <div
       role="group"
-      aria-label={t("workspace.tools", { workspace: t(`place.${place}`) })}
+      aria-label={t("workspace.tools", { workspace: t(title) })}
       aria-busy={isLoading}
     >
       {place === "library" ? (

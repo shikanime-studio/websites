@@ -2,7 +2,7 @@ import type { Part, Spot } from "./grid";
 import type { PanelSpot } from "./panels";
 import * as fc from "fast-check";
 import { photoPart, Sides } from "./grid";
-import { Places } from "./workspaces";
+import { OwnPlaces } from "./workspaces";
 
 /** Grids and panels for tests, as wild as what a storage may hold. */
 
@@ -56,7 +56,7 @@ const spot: fc.Arbitrary<PanelSpot> = fc.record(
     stretch: fc.nat(3),
     width: fc.integer({ min: 100, max: 400 }),
     height: fc.integer({ min: 100, max: 400 }),
-    places: fc.subarray([...Places], { minLength: 1 }),
+    places: fc.subarray([...OwnPlaces], { minLength: 1 }),
     // Perhaps in itself, in one that is in another, or in none that there is.
     within: ids,
   },

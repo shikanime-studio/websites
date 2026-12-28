@@ -4,6 +4,7 @@ import { SettingsPage } from "../components/SettingsPage";
 import { workspaceSearch } from "../lib/address";
 import { ownSettingsSections } from "../lib/own-settings-sections";
 import { ownSettingsSectionsAtom } from "../lib/settings-sections";
+import { searchOf } from "../lib/workspace/workspaces";
 
 export const Route = createFileRoute("/settings")({
   component: Settings,
@@ -13,5 +14,5 @@ export const Route = createFileRoute("/settings")({
 function Settings() {
   useAtomInitialValues([[ownSettingsSectionsAtom, ownSettingsSections]]);
   const { workspace } = Route.useSearch();
-  return <SettingsPage search={workspace ? `?workspace=${workspace}` : ""} />;
+  return <SettingsPage search={searchOf(workspace)} />;
 }

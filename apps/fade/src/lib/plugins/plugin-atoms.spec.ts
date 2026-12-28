@@ -9,10 +9,17 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { PeoplePluginId } from "../people/people";
 import { ownPanelsAtom } from "../workspace/panel-atoms";
 import {
+  comparePlaces,
+  edit,
+  library,
+  ownPlacesAtom,
+} from "../workspace/places";
+import {
   addedAtom,
   hasPeopleAtom,
   panelsAtom,
   peopleFinderAtom,
+  placesAtom,
   pluginIdsAtom,
   pluginsAtom,
 } from "./plugin-atoms";
@@ -102,6 +109,37 @@ describe("panelsAtom", () => {
           )
           .toEqual(last);
         expect(shown()).toEqual(last);
+        stop();
+        registry.dispose();
+      }),
+      { numRuns: 40 },
+    );
+  });
+});
+
+describe("placesAtom", () => {
+  it("has the places that are added next to those of Fade", async () => {
+    const orders = fc.uniqueArray(fc.integer({ max: 100, min: -100 }));
+    await fc.assert(
+      fc.asyncProperty(orders, async (all) => {
+        const added = all.map((order) => ({
+          ...{ ...edit, id: `added${order}`, order },
+        }));
+        const registry = makeRegistry();
+        const stop = registry.mount(placesAtom);
+        expect(registry.get(placesAtom)).toEqual([library, edit]);
+        registry.set(ownPlacesAtom, [edit, ...added, library]);
+        const wanted = [library, edit, ...added].sort(comparePlaces);
+        expect(registry.get(placesAtom)).toEqual(wanted);
+        await expect
+          .poll(
+            () =>
+              AsyncResult.getOrElse(registry.get(addedAtom), () => null)
+                ?.places,
+            { interval: 1 },
+          )
+          .toEqual(wanted);
+        expect(registry.get(placesAtom)).toEqual(wanted);
         stop();
         registry.dispose();
       }),

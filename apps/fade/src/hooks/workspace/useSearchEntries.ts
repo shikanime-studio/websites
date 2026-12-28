@@ -40,14 +40,9 @@ import {
   lastSharedChangeAtom,
   undoAllAtom,
 } from "../../lib/edits/together-atoms";
-import {
-  LayerIcons,
-  PlaceIcons,
-  toolIcon,
-  WorkspaceIcons,
-} from "../../lib/icons";
+import { LayerIcons, toolIcon, WorkspaceIcons } from "../../lib/icons";
 import { chooseAtom } from "../../lib/photos/chosen-atoms";
-import { pluginsAtom } from "../../lib/plugins/plugin-atoms";
+import { placesAtom, pluginsAtom } from "../../lib/plugins/plugin-atoms";
 import { spaceOf } from "../../lib/workspace/grid";
 import {
   isChoosingLayoutAtom,
@@ -59,6 +54,7 @@ import { allToolsOf } from "../../lib/workspace/tools";
 import { shownToolAtom } from "../../lib/workspace/workspace-atoms";
 import {
   isEditGroup,
+  isWorkspace,
   modulesOf,
   placeOf,
   workspaceOf,
@@ -87,6 +83,7 @@ function useToolEntries(): readonly SearchEntry[] {
   const layer = useAtomValue(selectedLayerAtom);
   const dispatch = useAtomSet(editActionAtom);
   const plugins = useAtomValue(pluginsAtom);
+  const allPlaces = useAtomValue(placesAtom);
   const allTools = useTools();
 
   const workspaces = Workspaces.map((id) => ({
@@ -101,16 +98,14 @@ function useToolEntries(): readonly SearchEntry[] {
       seek({ tool: soughtGroup(id) });
     },
   }));
-  const places = isPhone
-    ? []
-    : [
-        {
-          id: "place:edit",
-          ...{ group: t("workspaces"), label: t("place.edit") },
-          icon: PlaceIcons.edit,
-          run: () => openPlace("edit"),
-        },
-      ];
+  // The Library is a workspace as well. A phone has only those.
+  const places = allPlaces
+    .filter(({ id }) => !isPhone && !isWorkspace(id))
+    .map(({ id, title, icon }) => ({
+      id: `place:${id}`,
+      ...{ group: t("workspaces"), label: t(title), icon },
+      run: () => openPlace(id),
+    }));
   if (files.length === 0) return [...places, ...workspaces];
 
   const goTo = (workspace: Workspace, sought: Sought) => {
@@ -239,7 +234,7 @@ function usePanelEntries(): readonly SearchEntry[] {
   const t = useWords();
   const { place, panels, isShown, grid, change } = usePanels();
   const actionsOf = useActionsOf();
-  const { saved } = useAtomValue(savedLayoutsAtom)[place];
+  const saved = useAtomValue(savedLayoutsAtom)[place]?.saved ?? [];
   const choose = useAtomSet(isChoosingLayoutAtom);
   if (useIsPhone()) return [];
   const group = t("panels");

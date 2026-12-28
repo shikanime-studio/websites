@@ -1,4 +1,3 @@
-import type { Workspace } from "../../lib/workspace/workspaces";
 import {
   SegmentedControl,
   SegmentedControlItem,
@@ -13,6 +12,7 @@ import { RouterLink } from "@shikanime-studio/design/router";
 import { useNavigate } from "@tanstack/react-router";
 import { usePlaceLinks } from "../../hooks/workspace/usePlaceLinks";
 import { useWords } from "../../i18n/messages";
+import { searchOf } from "../../lib/workspace/workspaces";
 import { AccountMenu } from "../AccountMenu";
 import { FadePath } from "../FadePath";
 import { InstalledPlugins } from "./InstalledPlugins";
@@ -21,7 +21,7 @@ import { Marketplace } from "./Marketplace";
 interface PluginsPageProps {
   show: "installed" | "marketplace";
   /** Where one was in the editor, to lead back there. */
-  workspace: Workspace | undefined;
+  workspace: string | undefined;
 }
 
 /** All that Fade is made of, and what there is to add to it. */
@@ -29,7 +29,7 @@ export function PluginsPage({ show, workspace }: PluginsPageProps) {
   const t = useWords();
   const links = usePlaceLinks();
   const navigate = useNavigate();
-  const search = workspace ? `?workspace=${workspace}` : "";
+  const search = searchOf(workspace);
   return (
     <StudioFrame
       header={

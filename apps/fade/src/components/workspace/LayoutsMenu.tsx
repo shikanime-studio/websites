@@ -39,9 +39,10 @@ export function LayoutsMenu() {
 function Layouts() {
   const t = useWords();
   const { place, change } = usePanels();
-  const { isOwn, saved } = useAtomValue(savedLayoutsAtom)[place];
+  const layouts = useAtomValue(savedLayoutsAtom)[place];
   const keep = useAtomSet(savedLayoutsAtom);
 
+  if (!layouts) return null;
   return (
     <div className="flex flex-col gap-3">
       <ul
@@ -51,11 +52,11 @@ function Layouts() {
         <li className="flex">
           <LayoutButton
             name={t("layout.own")}
-            isUsed={isOwn}
+            isUsed={layouts.isOwn}
             onClick={() => change({ _tag: "reset", place })}
           />
         </li>
-        {saved.map(({ name, isUsed }) => (
+        {layouts.saved.map(({ name, isUsed }) => (
           <li key={name} className="flex items-center gap-1">
             <LayoutButton
               name={name}

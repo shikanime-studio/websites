@@ -2,7 +2,7 @@ import type { Space } from "../../lib/workspace/grid";
 import type { Panel } from "../../lib/workspace/panel-atoms";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { panelsAtom } from "../../lib/plugins/plugin-atoms";
-import { frontOf, only, spaceOf } from "../../lib/workspace/grid";
+import { frontOf, only, photoPart, spaceOf } from "../../lib/workspace/grid";
 import { layoutAtom } from "../../lib/workspace/layout-atoms";
 import { useGallery } from "../photos/useGallery";
 import { useIsSmall, useIsWide } from "../useIsPhone";
@@ -30,7 +30,7 @@ export function usePanels() {
     space.isFolded ??
     !space.panels.some((id) => starts[panel(id)?.startsIn ?? "wide"]);
 
-  const grid = layouts[place];
+  const grid = layouts[place] ?? photoPart;
   const seen = panels.filter(({ isFor }) => isFor?.(selectedFile) ?? true);
   /** What there is to see of the grid for this photo. */
   const shown = only(grid, new Set(seen.map(({ id }) => id)));

@@ -1,10 +1,10 @@
 import type { SavedLayout, Settings } from "../settings";
 import type { Axis, Part, Spot } from "./grid";
 import type { Panel } from "./panel-atoms";
-import type { EditGroup, Place } from "./workspaces";
+import type { EditGroup } from "./workspaces";
 import { Equal } from "effect";
 import { make, writable } from "effect/reactivity/Atom";
-import { panelsAtom } from "../plugins/plugin-atoms";
+import { panelsAtom, placesAtom } from "../plugins/plugin-atoms";
 import { settingActionAtom, settingsAtom } from "../settings";
 import {
   complete,
@@ -21,7 +21,7 @@ import {
 } from "./grid";
 import { frameToolAtom } from "./workspace-atoms";
 
-const inPlace = (panels: readonly Panel[], place: Place): readonly Panel[] =>
+const inPlace = (panels: readonly Panel[], place: string): readonly Panel[] =>
   panels.filter(({ places }) => places.includes(place));
 
 /** What was stored, with the panels that are new since then. */
@@ -32,7 +32,7 @@ const whole = (stored: Part, here: readonly Panel[]): Part =>
 export function gridOf(
   { layouts, arrangement, panels: shown = {} }: Settings,
   panels: readonly Panel[],
-  place: Place,
+  place: string,
 ): Part {
   const here = inPlace(panels, place);
   const stored = layouts?.[place];
@@ -52,7 +52,7 @@ export const holderOf = (
   { id, within }: { readonly id: string; readonly within?: string },
 ): string => (within !== undefined && !spaceOf(grid, id) ? within : id);
 
-export type LayoutAction = { readonly place: Place } & (
+export type LayoutAction = { readonly place: string } & (
   | {
       readonly _tag: "fold";
       readonly ids: readonly string[];
@@ -75,13 +75,16 @@ export type LayoutAction = { readonly place: Place } & (
   | { readonly _tag: "use"; readonly name: string }
 );
 
+const byPlace = <A>(
+  places: readonly { readonly id: string }[],
+  of: (place: string) => A,
+): Readonly<Record<string, A>> =>
+  Object.fromEntries(places.map(({ id }) => [id, of(id)]));
+
 const layoutsAtom = make((get) => {
   const settings = get(settingsAtom);
   const panels = get(panelsAtom);
-  return {
-    library: gridOf(settings, panels, "library"),
-    edit: gridOf(settings, panels, "edit"),
-  };
+  return byPlace(get(placesAtom), (place) => gridOf(settings, panels, place));
 });
 
 function change(
@@ -135,7 +138,7 @@ export const layoutAtom = writable(
   (ctx, action: LayoutAction) => {
     const { place } = action;
     const panels = ctx.get(panelsAtom);
-    const before = ctx.get(layoutsAtom)[place];
+    const before = gridOf(ctx.get(settingsAtom), panels, place);
     const saved = ctx.get(settingsAtom).savedLayouts?.[place] ?? [];
     const after = change(before, action, panels, saved);
     ctx.set(settingActionAtom, {
@@ -146,7 +149,7 @@ export const layoutAtom = writable(
     if (
       place === "edit" &&
       hasFrameTools(before, panels) &&
-      !hasFrameTools(ctx.get(layoutsAtom).edit, panels)
+      !hasFrameTools(gridOf(ctx.get(settingsAtom), panels, place), panels)
     ) {
       ctx.set(frameToolAtom, null);
     }
@@ -166,7 +169,7 @@ export interface LayoutChoices {
 }
 
 export type SavedLayoutAction = {
-  readonly place: Place;
+  readonly place: string;
   readonly name: string;
 } &
   /** In place of one with that name, if there is. */
@@ -174,28 +177,27 @@ export type SavedLayoutAction = {
 
 /** For each place, the layouts that were saved. The panels stay as they are. */
 export const savedLayoutsAtom = writable(
-  (get): Readonly<Record<Place, LayoutChoices>> => {
-    const { savedLayouts } = get(settingsAtom);
+  (get): Readonly<Record<string, LayoutChoices>> => {
+    const settings = get(settingsAtom);
     const panels = get(panelsAtom);
-    const grids = get(layoutsAtom);
-    const choices = (place: Place): LayoutChoices => {
+    return byPlace(get(placesAtom), (place) => {
+      const now = gridOf(settings, panels, place);
       const here = inPlace(panels, place);
-      const isUsed = (grid: Part) =>
-        Equal.equals(whole(grid, here), grids[place]);
+      const isUsed = (grid: Part) => Equal.equals(whole(grid, here), now);
       return {
         isOwn: isUsed(photoPart),
-        saved: (savedLayouts?.[place] ?? []).map(({ name, grid }) => ({
+        saved: (settings.savedLayouts?.[place] ?? []).map(({ name, grid }) => ({
           name,
           isUsed: isUsed(grid),
         })),
       };
-    };
-    return { library: choices("library"), edit: choices("edit") };
+    });
   },
   (ctx, { _tag, place, name }: SavedLayoutAction) => {
-    const { savedLayouts } = ctx.get(settingsAtom);
+    const settings = ctx.get(settingsAtom);
+    const { savedLayouts } = settings;
     const saved = savedLayouts?.[place] ?? [];
-    const grid = ctx.get(layoutsAtom)[place];
+    const grid = gridOf(settings, ctx.get(panelsAtom), place);
     const isThere = saved.some((one) => one.name === name);
     const after =
       _tag === "delete"

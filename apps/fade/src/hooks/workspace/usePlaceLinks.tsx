@@ -1,24 +1,17 @@
 import type { StudioHeaderLink } from "@shikanime-studio/design";
-import type { Place } from "../../lib/workspace/workspaces";
+import { useAtomValue } from "@effect/atom-react";
 import { useWords } from "../../i18n/messages";
-import { PlaceIcons } from "../../lib/icons";
-import { Places } from "../../lib/workspace/workspaces";
-
-const Addresses: Readonly<Record<Place, string>> = {
-  library: "/?workspace=library",
-  edit: "/",
-};
+import { placesAtom } from "../../lib/plugins/plugin-atoms";
+import { addressOf, searchOf } from "../../lib/workspace/workspaces";
 
 /** The places in the header of a wide window, from any page. */
-export function usePlaceLinks(open?: Place): StudioHeaderLink[] {
+export function usePlaceLinks(open?: string): StudioHeaderLink[] {
   const t = useWords();
-  return Places.map((id) => {
-    const Icon = PlaceIcons[id];
-    return {
-      href: Addresses[id],
-      label: t(`place.${id}`),
-      icon: <Icon aria-hidden />,
-      active: id === open,
-    };
-  });
+  const places = useAtomValue(placesAtom);
+  return places.map(({ id, title, icon: Icon }) => ({
+    href: `/${searchOf(addressOf(id))}`,
+    label: t(title),
+    icon: <Icon aria-hidden />,
+    active: id === open,
+  }));
 }
