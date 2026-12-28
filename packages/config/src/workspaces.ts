@@ -19,6 +19,7 @@ const online = {
   ...everywhere,
   deploy: "wrangler deploy",
   "test:e2e": "playwright test",
+  "test:offline": "playwright test -c playwright.offline.config.ts",
   types: "wrangler types src/worker-configuration.d.ts",
   upload: "pnpm run build && wrangler versions upload",
 };
@@ -35,9 +36,7 @@ export const scripts: Record<Kind, Record<string, string>> = {
     dev: "vite dev",
     preview: "vite preview",
     start: "vite dev",
-    "test:offline": "playwright test -c playwright.offline.config.ts",
   },
-  // Docs is a site that does not open without a connection.
   site: {
     ...online,
     build: "astro build",

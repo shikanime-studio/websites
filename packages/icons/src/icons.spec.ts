@@ -5,14 +5,7 @@ import { marks, markSize } from "@shikanime-studio/design/marks";
 import * as fc from "fast-check";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import {
-  homeIcon,
-  icoOf,
-  inTab,
-  markShare,
-  onHomeScreen,
-  tabIcon,
-} from "./icons";
+import { homeIcon, icoOf, markShare, tabIcon, withIcons } from "./icons";
 
 const read = (product: string, name: string) =>
   readFileSync(
@@ -53,11 +46,11 @@ describe("the marks", () => {
   });
 });
 
-it.each(inTab)("%s has its mark in the tab", (product) => {
-  expect(read(product, "icon.svg").toString()).toBe(tabIcon(product));
-});
+describe.each(withIcons)("the icons of %s", (product) => {
+  it("has its mark in the tab", () => {
+    expect(read(product, "icon.svg").toString()).toBe(tabIcon(product));
+  });
 
-describe.each(onHomeScreen)("the icons of %s", (product) => {
   it.each([
     ["icon-192.png", 192],
     ["icon-512.png", 512],
@@ -100,7 +93,7 @@ it("puts any pictures in an .ico, each where its entry says", async () => {
   );
 });
 
-it.each(inTab)("%s has a favicon.ico of three sizes", async (product) => {
+it.each(withIcons)("%s has a favicon.ico of three sizes", async (product) => {
   const bytes = read(product, "favicon.ico");
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const sides = await Promise.all(

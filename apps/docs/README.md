@@ -13,6 +13,7 @@ pnpm dev                 # http://localhost:3104
 pnpm check && pnpm lint
 pnpm test                # Vitest
 pnpm test:e2e            # Playwright
+pnpm test:offline        # Playwright, on a build without a connection
 pnpm build               # fails on a broken link
 ```
 
