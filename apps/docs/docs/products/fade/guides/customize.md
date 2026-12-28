@@ -22,7 +22,11 @@ and in Edit each by itself.
 - **Pull out:** drag Frame, Color or Effects out of the tools by its name, or
   press the button beside it. It becomes a panel of its own. To undo this,
   choose **Put back** under **···** in its title.
-- **Start over:** search for `put the panels back`.
+- **Save:** press **Layouts** in the header, and give the panels as they are now
+  a name. The same name again saves over it. The Library and Edit have a list
+  each.
+- **Go back:** press a name under **Layouts**, or search for it. **Fade's own**
+  puts the panels back where they started.
 
 Without a mouse, use **···** in the title of a panel, which has all the moves,
 or the search. Go to an edge with Tab: the arrows resize, and Enter folds or

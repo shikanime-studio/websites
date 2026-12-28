@@ -21,6 +21,7 @@ import { AccountMenu } from "../AccountMenu";
 import { AssistantButton } from "../assistant/AssistantButton";
 import { VersionsSheet } from "../edits/VersionsSheet";
 import { FadePath } from "../FadePath";
+import { LayoutsMenu } from "./LayoutsMenu";
 
 /** The header that every app shares, with the editor's own keys in it. */
 export function ToolBar() {
@@ -88,6 +89,7 @@ function ToolBarActions({
           variant="ghost"
         />
       )}
+      {!isPhone && <LayoutsMenu />}
       <AssistantButton href={settings} />
       {(isPhone || place === "library" || !hasVersions) && (
         <IconButton

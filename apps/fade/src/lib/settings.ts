@@ -30,9 +30,20 @@ const Stack = Schema.Array(Schema.String);
 const Shown = Schema.Record(Schema.String, Schema.Boolean);
 const Arranged = Schema.Struct({ left: Stack, right: Stack, bottom: Stack });
 
+/** Where the panels are, under a name of the user's own. */
+const SavedLayoutSchema = Schema.Struct({
+  name: Schema.String,
+  grid: PartSchema,
+});
+export type SavedLayout = typeof SavedLayoutSchema.Type;
+
 export const SettingsSchema = Schema.Struct({
   /** For each place, where its panels are around the photo. */
   layouts: Schema.optional(Schema.Record(Schema.String, PartSchema)),
+  /** For each place, those to go back to, oldest first. */
+  savedLayouts: Schema.optional(
+    Schema.Record(Schema.String, Schema.Array(SavedLayoutSchema)),
+  ),
   /** The same for all places, from before there was a grid. Only read. */
   panels: Schema.optional(Shown),
   arrangement: Schema.optional(Arranged),
