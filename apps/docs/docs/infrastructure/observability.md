@@ -31,10 +31,8 @@ The web apps are not in it. Their logs and traces are at Cloudflare.
 
 Dashboards are JSON files in
 [`dashboards`](https://github.com/shikanime-labs/dashboards): Flux, comin,
-storage, power, security, name resolution, inference, memory and probes.
-
-To change one, edit it, merge, tag a version, then raise that version in
-`manifests`. A change made in Grafana itself is lost.
+storage, power, security, name resolution, inference, memory and probes. To
+change one, see [Change a dashboard](./guides/change-a-dashboard.md).
 
 ## Alerts
 

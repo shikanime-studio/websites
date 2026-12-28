@@ -1,0 +1,69 @@
+---
+sidebar_position: 3
+sidebar_label: API
+---
+
+# Transfert API
+
+Transfert has three groups of requests: transfers, sending for another studio
+app, and the drive. The contract of the first is
+[`src/rpc/contract.ts`](https://github.com/shikanime-studio/websites/blob/main/apps/transfert/src/rpc/contract.ts).
+
+## Transfers
+
+| Request                         | Who       | What it does                       |
+| ------------------------------- | --------- | ---------------------------------- |
+| `GET /api/session`              | anyone    | who is signed in, or `null`        |
+| `POST /api/transfers`           | signed in | reserves the files, answers the link |
+| `GET /api/transfers`            | signed in | your live files                    |
+| `GET /api/transfers/:id/meta`   | the link  | names and sizes                    |
+| `POST /api/transfers/mark-seen` | signed in | clears the "new" marks             |
+| `DELETE /api/transfers/:id`     | its owner | deletes the files                  |
+| `POST /api/t/:id/:n`            | its owner | the content of file `n`            |
+| `GET /api/t/:id/:n`             | the link  | one file. Takes `Range`            |
+| `GET /api/t/:id`                | the link  | all the files, as a zip            |
+
+`?preview` on a file shows it on the page instead of saving it, and is not
+counted as a download.
+
+`POST /api/transfers` answers 409 with a reason for what can't be sent.
+
+## Send for another studio app
+
+An app sends in someone's name with an access token of Accounts, meant for
+Transfert and with the scope `transfert.send`. The contract is
+`@shikanime-studio/app/access/sending`.
+
+| Request under `/api/sending/transfers` | What it does                         |
+| -------------------------------------- | ------------------------------------ |
+| `POST /`                               | takes a title and the files' names and sizes, answers the id and when it ends |
+| `PUT /:id/:n`                          | the content of file `n`              |
+| `DELETE /:id`                          | deletes the files                    |
+
+An app reaches only the transfers that it opened, for the person who allowed it.
+Any other one is answered like one that does not exist.
+
+To see how the permission works, read
+[Sending from another app](./architecture.md#sending-from-another-app).
+
+## Drive
+
+Only for people in `DRIVE_OWNERS`, and only for their own files. Everyone else
+gets 403, and someone else's file is answered like one that does not exist.
+The page and programs use it through `layerDrive` of
+`@shikanime-studio/vfs/drive`, which holds the contract too.
+
+| Request under `/api/drive`     | What it does                               |
+| ------------------------------ | ------------------------------------------ |
+| `GET /usage`                   | bytes used, and the limit                  |
+| `GET /folders/:id`             | what a folder holds. The top one is `root` |
+| `POST /folders/:id`            | makes a folder in it                       |
+| `GET /entries/:id`             | one file or folder                         |
+| `DELETE /entries/:id`          | deletes it, with all it holds              |
+| `GET /entries/:id/content`     | the content, or `offset` and `length` of it |
+| `GET /entries/:id/file`        | the same for a browser. `Range`, `?preview` |
+| `POST /uploads`                | begins a new file, or a new content of one |
+| `PUT /uploads/:id/:part`       | 8 MiB of it, or what is left               |
+| `POST /uploads/:id`            | puts it in place                           |
+| `DELETE /uploads/:id`          | gives it up                                |
+| `POST /links`                  | copies up to 50 files behind a link        |

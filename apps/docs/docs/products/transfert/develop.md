@@ -1,0 +1,103 @@
+---
+sidebar_position: 5
+sidebar_label: Develop
+---
+
+# Develop Transfert
+
+Run Transfert on your computer, change it, and deploy it. The code is in
+[`apps/transfert`](https://github.com/shikanime-studio/websites/tree/main/apps/transfert).
+
+## Before you begin
+
+- [Set up your computer](../../contributing/get-started.md).
+- To sign in, run [Accounts](../accounts/develop.md) on port 3101, and
+  [register a client](../accounts/guides/register-an-app.md) named `transfert`.
+
+## Run it
+
+```sh
+pnpm db:migrate:local
+pnpm dev                     # http://localhost:5173
+pnpm check && pnpm lint && pnpm test
+pnpm test:e2e                # fills the local D1 and R2, then runs Playwright
+pnpm build
+```
+
+The browser tests don't need Accounts. For the drive they make an account with a
+password, which only works in development. Elsewhere they put files in the local
+database, and answer for the API when they send some.
+
+## Settings
+
+| Name                     | Where                | Purpose                                       |
+| ------------------------ | -------------------- | --------------------------------------------- |
+| `BETTER_AUTH_SECRET`     | secret / `.dev.vars` | signs the sessions                            |
+| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `transfert` client of the Accounts Center |
+| `DRIVE_OWNERS`           | secret / `.dev.vars` | who has a drive: addresses, apart by commas   |
+| `VITE_SITE`              | build, optional      | the address of the site                       |
+| `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center            |
+| `VITE_FADE_SITE`         | build, optional      | the address of Fade, which may use the drive  |
+
+The limits of a transfer are constants in `packages/app/src/access/transfer.ts`,
+and that of the drive is in `src/lib/drive/drive-server.ts`. Without
+`DRIVE_OWNERS`, nobody has a drive.
+
+## Stack
+
+| Layer     | Choice                                                        |
+| --------- | ------------------------------------------------------------- |
+| Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind |
+| Previews  | `@shikanime-studio/preview`, shared with Fade                 |
+| API       | Effect `HttpApi`, and plain routes for file contents          |
+| Data      | D1 through Drizzle, R2 for the files                          |
+| Sign-in   | better-auth, with the Accounts Center                         |
+
+## Source map
+
+| Path                      | What it holds                                     |
+| ------------------------- | ------------------------------------------------- |
+| `src/rpc/contract.ts`     | the API as schemas, for the page and the server   |
+| `src/rpc/handlers.ts` | what each request does                            |
+| `src/routes/api/t/$.ts`   | sending and receiving file contents               |
+| `src/lib/file-headers.ts` | the headers a file is sent with                   |
+| `src/lib/byte-range.ts`   | reading a `Range` header                          |
+| `src/lib/transfer-id.ts`  | finding the files behind a link                   |
+| `src/lib/waiting/`        | files that wait on the device, and sending them   |
+| `src/lib/phase.ts`        | the steps of sending: idle, uploading, done, error |
+| `src/i18n/messages.ts`    | the texts in English, French and Japanese         |
+| `src/lib/drive/drive-server.ts` | who may use the drive, and its requests           |
+| `src/lib/drive/drive-store.ts`  | the files of the drive, in D1 and R2              |
+| `src/lib/drive/drive-link.ts`   | links to files of the drive                       |
+| `src/lib/transfer-store.ts` | room for the files of a new link                |
+| `src/lib/drive/drive-atoms.ts`  | what the drive page shows, through the `Vfs`      |
+| `src/lib/sending/`        | what the studio's other apps may ask              |
+| `src/lib/zip.ts`          | the zip of a transfer, made while it is sent      |
+| `src/schema.ts`           | the tables                                        |
+
+## Known pitfalls
+
+- `POST /api/transfers` answers 409 with a reason for what can't be sent. Any
+  other failure counts as no answer, and the page tries again later.
+- The outbox gives a change 15 seconds. Files take longer, so here each request
+  has a time that goes by its size: see `src/lib/waiting/outbox.ts`.
+- An id comes from the address. Compare it with `inTransfer`, never with `LIKE`.
+- The page and the previews come from the same address as other people's files.
+  Send files only with the headers of `file-headers.ts`.
+- The limit of 100 MiB for a whole transfer is checked by the page. The server
+  checks 100 MiB for each file, 50 files, and the quota.
+- Every statement of `drive-store.ts` names the owner. Keep it so: ids come from
+  the address.
+- The tests of the drive run it on a local D1 and R2, and take about 25 seconds.
+- D1 takes 100 values in a statement, so rows are added eight at a time.
+- The zip is streamed and does not compress: a Worker has 128 MB of memory, and
+  photos do not get smaller.
+
+## Deploy
+
+Merging to `main` does **not** deploy it. After a merge, in `apps/transfert`:
+
+```sh
+pnpm db:migrate:remote         # only when there is a new migration
+pnpm build && pnpm run deploy
+```

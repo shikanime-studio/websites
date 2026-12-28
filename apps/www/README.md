@@ -22,5 +22,5 @@ says, in English, French and Japanese, is in `src/i18n/messages.ts`.
 
 - [Using the site](../docs/docs/products/www/index.md): its sections, and
   changing what they say
-- [Technical](../docs/docs/products/www/technical.md)
+- [Developing it](../docs/docs/products/www/develop.md)
 - [Architecture](../docs/docs/products/www/architecture.md)

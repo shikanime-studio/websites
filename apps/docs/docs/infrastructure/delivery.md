@@ -23,15 +23,15 @@ flowchart LR
 | `machines`   | comin, on each machine            | every ten minutes       |
 | `tailnet`    | a GitHub Action                   | at each merge           |
 
-Two of the [web apps](../products/cloudflare) are still deployed by hand.
+Two of the [web apps](../products/cloudflare.md) are still deployed by hand.
 
-## When something goes wrong
+## When a change doesn't arrive
 
-- **A machine that was off** catches up when it comes back.
-- **A change made by hand on a cluster** is undone by Flux.
-- **A machine whose build fails** stays on its last good version. comin does not
-  try the same commit again: a new commit is needed. An alert says so.
-- **To go back**, revert the commit.
+- **A machine was off:** it catches up when it comes back.
+- **A machine's build fails:** it stays on its last good version, and an alert
+  says so. comin doesn't try the same commit again, so a new commit is needed.
+- **A change was made by hand on a cluster:** Flux undoes it. Make it in Git.
+- **The change is wrong:** [roll it back](./guides/roll-back.md).
 
 ## Container images
 
@@ -48,4 +48,5 @@ inputs. They go through the same checks as any other change.
 ## Cloud resources
 
 Buckets, web databases, repository rules and Google Cloud projects are described
-with Alchemy and applied by hand: see [Cloud](./cloud).
+with Alchemy, and applied by hand. See [Change cloud
+resources](./guides/change-cloud-resources.md).

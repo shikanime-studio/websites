@@ -3,7 +3,7 @@ sidebar_position: 3
 sidebar_label: Architecture
 ---
 
-# Sorties: architecture
+# Sorties architecture
 
 One Worker serves the pages and the API.
 
@@ -84,8 +84,8 @@ sequenceDiagram
 The files are in Transfert, and `sortie_deliveries` only keeps which transfers
 belong to a sortie: any number of them. The browser gives each file to Sorties,
 which passes it on with the token of the person, so the token never reaches the
-page. [Transfert](../transfert/architecture#sending-from-another-app) shows how
-the permission works.
+page. [Transfert](../transfert/architecture.md#sending-from-another-app) shows
+how the permission works.
 
 A transfer is shown to the others when its last file has arrived. The list is
 made for who asks: `membersOf` says who is on the sortie, and nobody else learns

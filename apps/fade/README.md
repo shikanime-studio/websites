@@ -55,8 +55,9 @@ Nothing has to be set up, except for signing in.
 ## Documentation
 
 - [Using Fade](../docs/docs/products/fade/index.md)
-- [Technical](../docs/docs/products/fade/technical.md): settings, where things
-  are, common changes, deploying
+- [Developing it](../docs/docs/products/fade/develop.md): settings, common
+  changes, deploying
+- [Source map](../docs/docs/products/fade/source-map.md): where things are
 - [Architecture](../docs/docs/products/fade/architecture.md): the worker, the
   edit model, drawing
 - [`packages/images`](../../packages/images/README.md): reading and drawing

@@ -1,9 +1,9 @@
 ---
-sidebar_position: 3
+sidebar_position: 5
 sidebar_label: Architecture
 ---
 
-# Fade: architecture
+# Fade architecture
 
 Everything that touches a photo happens in the browser. The page keeps React and
 the edits. One web worker reads files and owns the graphics card. Another finds
@@ -89,9 +89,9 @@ flowchart LR
 ## Projects point to photos
 
 A project is a list of photos and the sources they come from. It holds no files.
-A source is a kind of place, such as `folder` or `drive`, with data that finds it
-again. Fade reads a project through one `Vfs` that puts its sources together, so
-the filmstrip, the assistant and sync do not know about them.
+A source is a kind of place, such as `folder` or `drive`, with data that finds
+it again. Fade reads a project through one `Vfs` that puts its sources together,
+so the filmstrip, the assistant and sync do not know about them.
 
 ```mermaid
 flowchart LR
@@ -122,8 +122,8 @@ them, in `workspace-tools.tsx`. A wide window shows the whole list beside the
 photo, and a phone shows one tool of it at a time under the photo.
 
 A phone shows the workspaces as tabs. A wide window has only two places, the
-Library and Edit. Edit shows Frame, Color and Effects as groups that fold, in one
-panel, and Export is a dialog. Which is which is in `workspaces.ts`.
+Library and Edit. Edit shows Frame, Color and Effects as groups that fold, in
+one panel, and Export is a dialog. Which is which is in `workspaces.ts`.
 
 The workspace is in the address, so a refresh and the back button keep to it. A
 wide window reads the same addresses: `?workspace=effects` is Edit, with that
@@ -136,10 +136,10 @@ is called, at which side it starts, how large it is, and what it shows. Fade
 draws the title and the edges, and never asks for a panel by its name to lay it
 out. The ones that Fade has are in `own-panels.tsx`.
 
-Where they are is a tree, in `grid.ts`: a row holds columns, those hold rows, and
-at the ends are the photo and spaces with one or more panels as tabs. The Library
-and Edit have one each. All that is done to it are functions from one grid to
-another, and the tests hold them to this for any grid:
+Where they are is a tree, in `grid.ts`: a row holds columns, those hold rows,
+and at the ends are the photo and spaces with one or more panels as tabs. The
+Library and Edit have one each. All that is done to it are functions from one
+grid to another, and the tests hold them to this for any grid:
 
 - The photo is in it once, and so is every panel. A line has two parts or more.
 - Moving a panel keeps the others in their order.
@@ -150,10 +150,10 @@ another, and the tests hold them to this for any grid:
   moved into the grid. That is how Frame, Color and Effects are pulled out of
   the tools.
 
-`grid-boxes.ts` turns a grid and the size of the window into boxes, which fill it
-with no gap and nothing over anything else. All panels and the photo are next to
-each other in the page, and only their boxes change. So a panel that moves does
-not start again, nor does the photo.
+`grid-boxes.ts` turns a grid and the size of the window into boxes, which fill
+it with no gap and nothing over anything else. All panels and the photo are next
+to each other in the page, and only their boxes change. So a panel that moves
+does not start again, nor does the photo.
 
 Every change goes through `layoutAtom`. It also puts the crop and the healing
 brush away when the panel with their buttons goes out of sight.
@@ -161,10 +161,10 @@ brush away when the panel with their buttons goes out of sight.
 ## Viewers are an open list too
 
 What shows a file in the middle of the window is a plugin: one for photos, with
-their edits, and one each for videos, sounds, PDF files and texts. Each says which
-files it takes, and the first that is on and takes a file shows it. Those for
-other files than photos come from `packages/preview`, which Transfert shows its
-files with, and Settings can switch them off.
+their edits, and one each for videos, sounds, PDF files and texts. Each says
+which files it takes, and the first that is on and takes a file shows it. Those
+for other files than photos come from `packages/preview`, which Transfert shows
+its files with, and Settings can switch them off.
 
 ## From a slider to the screen
 
@@ -185,8 +185,8 @@ sequenceDiagram
   newest is drawn.
 - On screen, only as many pixels are drawn as the window has. Up close, only the
   part in view.
-- The scopes are counted on the graphics card, for each frame, and only those that
-  are shown.
+- The scopes are counted on the graphics card, for each frame, and only those
+  that are shown.
 - An edit is noted in `localStorage` before it goes to IndexedDB, because a page
   that closes does not wait for a database.
 
@@ -253,12 +253,12 @@ sequenceDiagram
 - The photo stays on the device. The models are fetched from Fade's own server,
   which hands them on from who made them, so nobody else learns that a photo is
   open.
-- Frames do not wait: the step does nothing until its people are found. An export
-  does wait, and fails with the reason if they can't be.
+- Frames do not wait: the step does nothing until its people are found. An
+  export does wait, and fails with the reason if they can't be.
 - The people are looked for again after five minutes away from a photo. Nothing
   of them is saved.
-- The worker goes when it has had nothing to do for a minute, and its memory with
-  it.
+- The worker goes when it has had nothing to do for a minute, and its memory
+  with it.
 - It is a plugin, `fade.people`, that can be switched off in Settings.
 
 How they are found is in the README of
@@ -329,12 +329,13 @@ called off, ends on `/sign-in-failed`, in the language of the reader.
   the projects go by that. A project keeps the id of the drive that its photos
   are from. When Fade has no drive with that id, those photos are left out, and
   are back with the drive.
-- **The drive comes last.** A photo is looked for in memory (128 MB), then in the
-  browser's storage (4 GB), and only then in the drive, so it is downloaded once.
-  A copy is named after its content, so it is never out of date. Folders are
-  remembered as they were last seen, for when there is no network. An export
+- **The drive comes last.** A photo is looked for in memory (128 MB), then in
+  the browser's storage (4 GB), and only then in the drive, so it is downloaded
+  once. A copy is named after its content, so it is never out of date. Folders
+  are remembered as they were last seen, for when there is no network. An export
   takes the same way back: it is in the browser before it is sent. The parts are
-  in [`packages/vfs`](https://github.com/shikanime-studio/websites/tree/main/packages/vfs#tiers),
+  in
+  [`packages/vfs`](https://github.com/shikanime-studio/websites/tree/main/packages/vfs#tiers),
   and `src/lib/drive/drives.ts` puts them together.
 - **Synced edits do not wait in the browser's outbox.** Their sync has to hear
   from the drive that another device was first, so that it can merge. They are

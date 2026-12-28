@@ -1,16 +1,21 @@
 ---
 sidebar_position: 2
-sidebar_label: Technical
+sidebar_label: Develop
 ---
 
-# Docs: technical
+# Develop Docs
 
-The code is in
+Run Docs on your computer, change it, and deploy it. The code is in
 [`apps/docs`](https://github.com/shikanime-studio/websites/tree/main/apps/docs).
-It is an Astro site with Mermaid diagrams, set up like the
-[studio site](../www/technical).
+It's an Astro site with Mermaid diagrams, set up like the
+[studio site](../www/develop.md). To write a page, see
+[Write documentation](../../contributing/documentation.md).
 
-## Commands
+## Before you begin
+
+[Set up your computer](../../contributing/get-started.md).
+
+## Run it
 
 ```sh
 pnpm dev                     # http://localhost:3104
@@ -20,26 +25,12 @@ pnpm test:offline            # tries a build with the connection cut
 pnpm build                   # fails on a broken link
 ```
 
-## Write a page
+## Add a section
 
-- Add a `.md` file to a folder of `docs/`. The sidebar finds it by itself, and
-  `sidebar_position` sets its place.
-- Link to other pages by path, such as `../services/inference`, so that the
-  build checks them.
-- When a page moves, add its old address to `public/_redirects`, with and
-  without its last slash.
-- **The site is public.** Leave out secrets, addresses inside the network and
-  security problems that are not fixed.
-- Avoid numbers that change by themselves, such as how many services there are.
-- Draw with a `mermaid` code block.
-- Begin with one `#` title. The page takes its name from it, and its description
-  from the first paragraph.
-- A new folder needs an `index.md`, which opens it.
+Add a folder to `docs/` with an `index.md`, and an entry to
+`src/data/sections.ts`, which feeds the navigation bar and the tabs of a phone.
 
-A new section needs a folder and an entry in `src/data/sections.ts`, which feeds
-the navigation bar and the tabs of a phone.
-
-## Where things are
+## Source map
 
 | Path                        | What it holds                                     |
 | --------------------------- | ------------------------------------------------- |

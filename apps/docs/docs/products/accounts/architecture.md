@@ -1,9 +1,9 @@
 ---
-sidebar_position: 3
+sidebar_position: 2
 sidebar_label: Architecture
 ---
 
-# Accounts: architecture
+# Accounts architecture
 
 Accounts is an OpenID Connect provider. The other apps are its clients.
 
@@ -129,8 +129,8 @@ sequenceDiagram
 - **A role is asked for each time:** it is read with every call, so taking it
   back works at once. One that can't be read gives no right.
 - **Nobody changes their own role:** the last admin can't be lost by mistake.
-- **Apps are switched off, not deleted:** it can be undone. Nobody can sign in to
-  one that is off, but who is already in stays in.
+- **Apps are switched off, not deleted:** it can be undone. Nobody can sign in
+  to one that is off, but who is already in stays in.
 - **A role counts in Accounts only:** an admin sees nothing of what people keep
   in the apps.
 - **Failing closed:** when a session can't be read, the answer is "not signed

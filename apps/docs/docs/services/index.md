@@ -5,19 +5,19 @@ sidebar_label: Overview
 
 # Services
 
-What runs on the cluster `nishir`. These services are private: they are on the
-studio's own [network](../infrastructure/network), not on the internet. The
-public apps are under [Products](../products/).
+Services are what runs on the cluster `nishir`. They're private: you reach them
+on the studio's own [network](../infrastructure/network.md), not on the
+internet. The public apps are under [Products](../products/index.md).
 
 ## AI and agents
 
-| Service                     | What it does                                                  |
-| --------------------------- | ------------------------------------------------------------- |
-| [Inference](./inference)    | one address for all AI models, local or not                   |
-| Gufo, llama.cpp, whisper.cpp | run the local models                                         |
-| [Agents](./agents)          | Hermes Agent, as `automata`                                   |
-| Honcho                      | what the agents [remember](./agents#memory)                   |
-| MCP servers                 | let agents read Kubernetes, Flux and Grafana                  |
+| Service                      | What it does                                   |
+| ---------------------------- | ---------------------------------------------- |
+| [Inference](./inference.md)  | one address for all AI models, local or not    |
+| Gufo, llama.cpp, whisper.cpp | run the local models                           |
+| [Agents](./agents.md)        | Hermes Agent, as `automata`                    |
+| Honcho                       | what the agents [remember](./agents.md#memory) |
+| MCP servers                  | let agents read Kubernetes, Flux and Grafana   |
 
 ## Code
 
@@ -31,28 +31,32 @@ is not there, and machines can update from it.
 
 ## People and files
 
-| Service               | What it does                                                    |
-| --------------------- | --------------------------------------------------------------- |
-| Synapse               | Matrix server, for messages                                     |
-| mautrix               | bridges to other messengers, such as Discord, Signal and Slack  |
-| [Immich](./media)     | photos                                                          |
-| [Jellyfin](./media)   | films, series and music                                         |
-| Copyparty             | shared files, over the web and FTP                              |
-| Syncthing             | keeps folders the same on several devices                       |
-| Vaultwarden           | passwords                                                       |
+| Service                | What it does                                                   |
+| ---------------------- | -------------------------------------------------------------- |
+| Synapse                | Matrix server, for messages                                    |
+| mautrix                | bridges to other messengers, such as Discord, Signal and Slack |
+| [Immich](./media.md)   | photos                                                         |
+| [Jellyfin](./media.md) | films, series and music                                        |
+| Copyparty              | shared files, over the web and FTP                             |
+| Syncthing              | keeps folders the same on several devices                      |
+| Vaultwarden            | passwords                                                      |
 
 ## Foundation
 
-| Service          | What it does                                                             |
-| ---------------- | ------------------------------------------------------------------------ |
-| Authelia, lldap  | [sign-in](../infrastructure/identity-secrets) for these services         |
-| Blocky           | [name resolution](../infrastructure/network#names-and-certificates)      |
-| Grafana          | [dashboards](../infrastructure/observability)                            |
-| blackbox         | checks that every service answers                                        |
+| Service         | What it does                                                           |
+| --------------- | ---------------------------------------------------------------------- |
+| Authelia, lldap | [sign-in](../infrastructure/identity-secrets.md) for these services    |
+| Blocky          | [name resolution](../infrastructure/network.md#names-and-certificates) |
+| Grafana         | [dashboards](../infrastructure/observability.md)                       |
+| blackbox        | checks that every service answers                                      |
 
-## Where to look
+## Where the files are
 
 Each service is a folder of
 [`apps/`](https://github.com/shikanime-labs/manifests/tree/main/apps) in
-`manifests`. Most have a README with their parts, storage and access. To add
-one, see [Clusters](../infrastructure/clusters#add-a-service).
+`manifests`. Most have a README with their parts, storage and access.
+
+## Common tasks
+
+- [Add a service](../infrastructure/guides/add-a-service.md)
+- [Add a model](./guides/add-a-model.md)

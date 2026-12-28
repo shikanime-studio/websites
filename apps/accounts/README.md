@@ -30,7 +30,8 @@ in with Google. `scripts/register-client.mjs` adds an app, and
 ## Documentation
 
 - [Using Accounts](../docs/docs/products/accounts/index.md)
-- [Technical](../docs/docs/products/accounts/technical.md): settings,
-  registering an app, where things are, deploying
+- [Developing it](../docs/docs/products/accounts/develop.md): settings,
+  where things are, deploying
+- [Registering an app](../docs/docs/products/accounts/guides/register-an-app.md)
 - [Architecture](../docs/docs/products/accounts/architecture.md): how an app
   signs someone in, the data

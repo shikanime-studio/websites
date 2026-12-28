@@ -1,9 +1,11 @@
 ---
-sidebar_position: 3
+sidebar_position: 1
 sidebar_label: Architecture
 ---
 
-# Docs: architecture
+# Docs architecture
+
+Docs is a static site, made from Markdown files.
 
 ```mermaid
 flowchart LR
@@ -15,8 +17,8 @@ flowchart LR
   C -->|no| X[The build stops]
 ```
 
-- **The same stack as the [studio site](../www/architecture).** Pages are Astro,
-  and the header, colors and tabs come from `packages/design`.
+- **The same stack as the [studio site](../www/architecture.md).** Pages are
+  Astro, and the header, colors and tabs come from `packages/design`.
 - **There is no Worker code.** No page depends on who asks for it, so Cloudflare
   only serves files. An address without a page gets the 404 page.
 - **The files are the navigation.** Folders, `index.md` and `sidebar_position`

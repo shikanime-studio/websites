@@ -51,10 +51,7 @@ adds what only that machine has, such as its disks.
 The list of all machines and what each can do is `modules/lib/fleet.nix`. Remote
 builds and the agents both read it.
 
-## Add a machine
+## What's next
 
-1. Add a folder in `modules/nixos/hosts/` with its configuration and the
-   hardware report from `nixos-facter`.
-2. Add it to `modules/lib/fleet.nix`.
-3. Create its encrypted secrets file.
-4. Install it once. After that it [updates itself](./delivery).
+- [Add a machine](./guides/add-a-machine.md)
+- [Delivery](./delivery.md): how a machine updates itself

@@ -35,8 +35,8 @@ It is described in two places:
 | settings, accounts, access           | `apps/hermes-agent` in `manifests`    |
 | the program and its tools, as an image | `machines`                          |
 
-Its skills come from [`skills`](../contributing/skills), and it updates them by
-itself. Its memory, sessions and jobs are on its volume.
+Its skills come from [`skills`](../contributing/skills.md), and it updates them
+by itself. Its memory, sessions and jobs are on its volume.
 
 **Never run a second `automata`** with the same accounts: both would answer.
 
@@ -44,7 +44,7 @@ itself. Its memory, sessions and jobs are on its volume.
 
 They are part of each machine's Nix configuration, in `modules/home/ai.nix`. A
 machine gets its agent, its models and its list of peers from the list of
-[machines](../infrastructure/machines).
+[machines](../infrastructure/machines.md).
 
 ## Who may ask whom
 
@@ -55,7 +55,7 @@ machine gets its agent, its models and its list of peers from the list of
 | a workstation    | the other workstations, `automata`   |
 
 So `automata` never asks a workstation. Two things enforce the table: the rules
-of the [network](../infrastructure/network), and a token that every agent
+of the [network](../infrastructure/network.md), and a token that every agent
 checks.
 
 The details are in
@@ -80,7 +80,7 @@ flowchart LR
   each person and agent.
 
 Honcho is for what happened. What should always be done is a
-[skill](../contributing/skills), and what is true of a repository is in its
+[skill](../contributing/skills.md), and what is true of a repository is in its
 `AGENTS.md`.
 
 ## What an agent can't do

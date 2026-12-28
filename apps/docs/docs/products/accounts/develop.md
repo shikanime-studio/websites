@@ -1,23 +1,18 @@
 ---
-sidebar_position: 2
-sidebar_label: Technical
+sidebar_position: 3
+sidebar_label: Develop
 ---
 
-# Accounts: technical
+# Develop Accounts
 
-The code is in
+Run Accounts on your computer, change it, and deploy it. The code is in
 [`apps/accounts`](https://github.com/shikanime-studio/websites/tree/main/apps/accounts).
 
-## Stack
+## Before you begin
 
-| Layer     | Choice                                                           |
-| --------- | ---------------------------------------------------------------- |
-| Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind    |
-| Sign-in   | better-auth: Google, One Tap, JWT, `@better-auth/oauth-provider` |
-| API       | better-auth at `/api/auth`, Effect RPC at `/rpc`                 |
-| Data      | D1 through Drizzle                                               |
+[Set up your computer](../../contributing/get-started.md).
 
-## Commands
+## Run it
 
 ```sh
 pnpm db:migrate:local
@@ -31,6 +26,10 @@ In development only, an account can be made with an email and a password. The
 browser tests use that. `pnpm test:e2e` writes a `.dev.vars` with a random
 secret when there is none.
 
+To sign in to another app on your computer,
+[register it](./guides/register-an-app.md#register-it-with-the-script)
+in your local database.
+
 ## Settings
 
 | Name                           | Where                | Purpose                 |
@@ -40,60 +39,16 @@ secret when there is none.
 | `VITE_PUBLIC_GOOGLE_CLIENT_ID` | build, optional      | another Google client   |
 | `VITE_SITE`                    | build, optional      | the address of the site |
 
-## Roles
+## Stack
 
-Better Auth's `admin` plugin keeps one role for each person. What each may do is
-in `src/lib/roles.ts`.
+| Layer     | Choice                                                           |
+| --------- | ---------------------------------------------------------------- |
+| Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind    |
+| Sign-in   | better-auth: Google, One Tap, JWT, `@better-auth/oauth-provider` |
+| API       | better-auth at `/api/auth`, Effect RPC at `/rpc`                 |
+| Data      | D1 through Drizzle                                               |
 
-| Role        | May                                                               |
-| ----------- | ----------------------------------------------------------------- |
-| `user`      | nothing more than their own account. Everyone starts here         |
-| `developer` | register apps, and give a new secret to or switch off their own   |
-| `admin`     | the same for the studio's apps, switch off any app, give roles    |
-
-Admins give roles under "People". That page is closed until there is an admin,
-so the first one is made with a script, after signing in once:
-
-```sh
-node scripts/give-role.mjs --email someone@example.com --role admin --local
-```
-
-Without `--local` it changes the live database.
-
-## Register an app
-
-An app can't register itself. A developer or an admin adds one under "Apps", and
-gets its secret there, once. An app that uses another one still needs the
-script, which adds an app or gives it a new secret:
-
-```sh
-node scripts/register-client.mjs --id reiya --name Reiya \
-  --redirect http://localhost:3103/api/auth/callback/accounts \
-  --out /tmp/reiya-client.json --local
-```
-
-- Without `--local` it changes the live database.
-- `--redirect` can be repeated, and replaces the whole list. Give every address
-  the app has.
-- The secret is written to `--out` once, and only its hash is stored. Put it in
-  the app's `ACCOUNTS_CLIENT_SECRET`. Keep the file out of the repository.
-- Running it again with `--out` changes the app's secret. The app can't sign
-  anyone in until it has the new one. Without `--out` it keeps its secret, and
-  only its addresses and permissions change.
-- `--uses transfert` lets people allow the app to use Transfert in their name.
-  It needs a second `--redirect`, to `/api/auth/callback/accounts-transfert`.
-  Without it, the permission is taken away.
-
-| App       | Client      | Callback                      |
-| --------- | ----------- | ----------------------------- |
-| Fade      | `fade`      | `/api/studio/callback`        |
-| Reiya     | `reiya`     | `/api/auth/callback/accounts` |
-| Sorties   | `sorties`   | `/api/auth/callback/accounts` |
-| Transfert | `transfert` | `/api/auth/callback/accounts` |
-
-Sorties also uses Transfert.
-
-## Where things are
+## Source map
 
 | Path                          | What it holds                                       |
 | ----------------------------- | --------------------------------------------------- |
@@ -110,7 +65,7 @@ Sorties also uses Transfert.
 | `src/i18n/messages.ts`        | the texts in English, French and Japanese           |
 | `src/schema.ts`               | the tables                                          |
 
-## Traps
+## Known pitfalls
 
 - On `localhost` every port shares its cookies, so in development the apps name
   theirs after their port.

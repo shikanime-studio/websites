@@ -4,7 +4,7 @@ sidebar_position: 9
 
 # Cloud
 
-What the studio rents, and what for:
+The studio rents what it can't, or shouldn't, run itself.
 
 | From         | What                                                                         |
 | ------------ | ---------------------------------------------------------------------------- |
@@ -14,30 +14,22 @@ What the studio rents, and what for:
 | GitHub       | code, checks, container images                                               |
 | Google Cloud | two projects, and sign-in with Google                                        |
 | Cachix       | what Nix has already built, so that machines and checks don't build it again |
-| AI providers | the models that don't run at home: [Inference](../services/inference)        |
+| AI providers | the models that don't run at home: [Inference](../services/inference.md)     |
 
-## Described as code
+## Who creates what
 
-[Alchemy](https://alchemy.run) describes cloud resources in TypeScript. Three
-repositories have an `alchemy.run.ts`:
+[Alchemy](https://alchemy.run) describes cloud resources in TypeScript, in the
+`alchemy.run.ts` of three repositories. The rest has another owner.
 
-| Repository  | Creates                                                             |
-| ----------- | ------------------------------------------------------------------- |
-| `websites`  | the D1 databases of the web apps                                    |
-| `manifests` | the buckets for backups                                             |
-| `machines`  | rules and secrets of GitHub repositories, the Google Cloud projects |
+| Resource                                          | Created by                                     |
+| ------------------------------------------------- | ---------------------------------------------- |
+| the D1 databases of the web apps                  | Alchemy, in `websites`                         |
+| the buckets for backups                           | Alchemy, in `manifests`                        |
+| rules and secrets of GitHub repositories, the Google Cloud projects | Alchemy, in `machines`       |
+| the name of a web app                             | the app, when it's deployed                    |
+| the names of the services                         | external-dns                                   |
+| the machines of `shana`                           | Cluster API                                    |
 
-They are applied by hand:
+## What's next
 
-```sh
-pnpm install
-pnpm alchemy plan --stage prod     # shows what would change
-pnpm alchemy deploy --stage prod
-```
-
-The commands need the keys of the providers, from the environment. The state is
-kept at Cloudflare.
-
-The rest has another owner: each web app creates its own name when it is
-deployed, external-dns creates those of the clusters, and Cluster API creates
-the machines of `shana`.
+- [Change cloud resources](./guides/change-cloud-resources.md)

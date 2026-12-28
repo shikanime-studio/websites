@@ -1,0 +1,117 @@
+---
+sidebar_position: 2
+---
+
+# Edit a photo
+
+You edit one photo at a time in **Edit**, in steps that you can change, reorder
+and hide. This guide covers the whole photo first, then a part of it.
+
+## Find a tool
+
+The window has two places, named at its top:
+
+- **Library** has all photos of the project. It says what the chosen photo is,
+  copies its edits to others, and syncs. Double-click a photo to edit it.
+- **Edit** has one photo, its steps, and every tool on the right.
+
+The tools are in three groups. Fold away those you don't use, and Fade remembers
+it.
+
+| Group       | What it's for                                                 |
+| ----------- | ------------------------------------------------------------- |
+| **Frame**   | cropping, correcting the lens, healing spots                  |
+| **Color**   | light, wheels, curves, color, mixers, color tone, presets      |
+| **Effects** | vignette, noise, presence, sharpening, pixel sort, grain      |
+
+What each tool does is in the [reference](../reference.md#tools).
+
+To find anything by its name, press **Ctrl K**, or **⌘ K** on a Mac. Enter takes
+the first result.
+
+| Type                                                       | To                                       |
+| ---------------------------------------------------------- | ---------------------------------------- |
+| `exposure`                                                 | go to the slider, ready for the arrow keys |
+| `exposure 0.5`                                             | set it. In French, `exposition 0,5` works too |
+| `add radial`, `hide versions`, `move photos to the left`   | do what they say                         |
+
+## Edit the whole photo
+
+1. In the graph under the photo, choose the **Global** step.
+2. Open a tool, and move its sliders.
+
+- **Wheels:** drag the dot towards a hue, and the photo goes the same way. The
+  bar under it makes that part brighter or darker.
+- **Curves:** drag the points up and down. While you point at the photo, a
+  dashed line shows where its color is on the curve, and so which point changes
+  it.
+- **To reset** a wheel, a point or a slider, double-click it.
+
+## Edit a part of the photo
+
+The graph shows the edit as steps, from left to right. The tools change only the
+step that you chose.
+
+1. With the buttons beside the graph, add a step: a linear or radial gradient, a
+   mask that you paint by hand, the
+   [people](./retouch-people.md) in the photo, or a
+   [color range](#edit-only-some-colors).
+2. Place or paint it on the photo.
+3. Use any tool. It changes that part, and nothing else.
+
+To arrange steps:
+
+- The arrows move a step earlier or later, also into a branch and out of it.
+- The eye hides a step, or a whole split, without losing it.
+- **Split** gives the chosen step a second branch beside it. Both start from the
+  same picture. Where they meet, choose how they become one: **Add** all that
+  they change, **Mix** them evenly, or keep the lightest or darkest of each
+  color with **Lighten** and **Darken**.
+- When one of two branches is empty, removing it joins the split again.
+
+## Edit only some colors
+
+A step can be for some colors only, such as the blue of a sky.
+
+1. Press **Add color range** beside the graph, or turn on **Only a color range**
+   in the settings of a step that has a mask.
+2. Click the color in the photo, or drag over several. Until the step changes
+   something, the photo shows what's in the range in color and the rest in gray.
+   To see that again later, press **Show mask**.
+3. To make the range larger, hold Shift or choose **Add**, and click again.
+4. Optional: adjust the hues, saturations and brightnesses with the sliders
+   under the strips. **Range softness** lets the range fade out instead of
+   ending at once.
+
+Press **Pick** again to drag the photo as before.
+
+## Judge colors with scopes
+
+Scopes measure the colors of the photo with its edits, so you don't need to
+trust your eyes or your screen. Open **Scopes**, and switch on as many as you
+like. To choose one, see the [list of scopes](../reference.md#scopes).
+
+Point at the photo with the mouse to read a color in numbers and to see where it
+is on every scope. H is its hue in degrees, S how far it is from gray, and L how
+bright it is.
+
+## Edit on a phone
+
+Library, Frame, Color, Effects and Export are tabs at the foot of the screen.
+One opens under the photo, and shows one tool at a time. A second tap on its tab
+leaves only the photo. Swipe across the photo to go to the next or the previous
+one, or choose one in **Library**.
+
+In Color and Effects, **+** beside the graph adds, splits, moves and removes
+steps. The versions are behind the clock at the top.
+
+Chrome on Android can open folders. On the iPhone you
+[choose photos](./projects.md#work-without-folders) instead.
+
+On a phone, **Scopes** is a tool of the Color workspace.
+
+## What's next
+
+- [Retouch people](./retouch-people.md)
+- [Go back to a version](./versions.md)
+- [Export photos](./export.md)

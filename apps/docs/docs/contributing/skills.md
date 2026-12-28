@@ -1,16 +1,18 @@
 ---
-sidebar_position: 3
+sidebar_position: 7
+sidebar_label: Agent skills
 ---
 
-# Skills
+# Agent skills
 
 A skill is a folder with instructions that an agent reads when a task calls for
 it: how to open an issue, review a change or find the cause of a failure. The
 studio's are in [`skills`](https://github.com/shikanime-labs/skills), and their
 names begin with `sks-`.
 
-They describe the same way of working as [Making a change](./), in the detail
-that an agent needs. They work with Hermes, Claude Code, Codex and others.
+They describe the same way of working as [Make a change](./index.md), in the
+detail that an agent needs. They work with Hermes, Claude Code, Codex and
+others.
 
 ## Some of them
 

@@ -1,9 +1,11 @@
 ---
-sidebar_position: 3
+sidebar_position: 1
 sidebar_label: Architecture
 ---
 
-# Links: architecture
+# Links architecture
+
+Links is a static site: every page is made when the site is built.
 
 ```mermaid
 flowchart LR

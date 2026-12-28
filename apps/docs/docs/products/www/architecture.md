@@ -1,9 +1,11 @@
 ---
-sidebar_position: 3
+sidebar_position: 1
 sidebar_label: Architecture
 ---
 
-# Studio site: architecture
+# Studio site architecture
+
+The studio site is made ahead of time, and works without scripts.
 
 ```mermaid
 flowchart LR

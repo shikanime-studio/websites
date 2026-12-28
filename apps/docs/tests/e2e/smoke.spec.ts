@@ -52,10 +52,10 @@ test("a reader goes down to a page of an app, and back up", async ({
 }) => {
   await page.goto("/products/");
   const side = page.getByRole("navigation", { name: "Pages of this section" });
-  await expect(side.getByRole("link", { name: "Technical" })).toHaveCount(0);
+  await expect(side.getByRole("link", { name: "Develop" })).toHaveCount(0);
   await side.getByRole("link", { name: "Fade", exact: true }).click();
-  await side.getByRole("link", { name: "Technical" }).click();
-  await expect(page).toHaveURL("/products/fade/technical/");
+  await side.getByRole("link", { name: "Develop" }).click();
+  await expect(page).toHaveURL("/products/fade/develop/");
 
   const trail = page.getByRole("navigation", { name: studioWords.en.path });
   await trail.getByRole("link", { name: "Fade" }).click();
@@ -124,7 +124,7 @@ test("the system map draws its diagram, in the theme that is chosen", async ({
 
 test("code can be copied", async ({ context, page }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/products/docs/technical/");
+  await page.goto("/products/docs/develop/");
   const code = page.locator(".code").first();
   const text = (await code.locator("pre").textContent()) ?? "";
   await code.hover();

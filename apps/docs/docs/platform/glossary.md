@@ -4,14 +4,16 @@ sidebar_position: 5
 
 # Glossary
 
+Look up the names and the words that these pages use.
+
 ## Names
 
-| Name                           | What it is                                                                     |
-| ------------------------------ | ------------------------------------------------------------------------------ |
-| **nishir**, **kishar**, **shana** | the three [clusters](../infrastructure/clusters)                            |
-| **automata**                   | the main [agent](../services/agents), and the name it signs with               |
-| **fleet**                      | all the [machines](../infrastructure/machines)                                 |
-| **studio**, **labs**           | the two GitHub organizations: products, and infrastructure                     |
+| Name                                          | What it is                                                          |
+| --------------------------------------------- | ------------------------------------------------------------------- |
+| **nishir**, **kishar**, **shana**, **anshar** | the [clusters](../infrastructure/clusters.md)                       |
+| **automata**                                  | the main [agent](../services/agents.md), and the name it signs with |
+| **fleet**                                     | all the [machines](../infrastructure/machines.md)                   |
+| **studio**, **labs**                          | the two GitHub organizations: products, and infrastructure          |
 
 ## Infrastructure
 

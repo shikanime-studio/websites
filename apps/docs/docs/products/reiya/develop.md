@@ -1,24 +1,20 @@
 ---
 sidebar_position: 2
-sidebar_label: Technical
+sidebar_label: Develop
 ---
 
-# Reiya: technical
+# Develop Reiya
 
-The code is in
+Run Reiya on your computer, change it, and deploy it. The code is in
 [`apps/reiya`](https://github.com/shikanime-studio/websites/tree/main/apps/reiya).
 
-## Stack
+## Before you begin
 
-| Layer     | Choice                                                        |
-| --------- | ------------------------------------------------------------- |
-| Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind |
-| Images    | `unpic`                                                       |
-| API       | Effect RPC at `/rpc`                                          |
-| Data      | D1 through Drizzle                                            |
-| Sign-in   | better-auth, with the Accounts Center                         |
+- [Set up your computer](../../contributing/get-started.md).
+- To sign in, run [Accounts](../accounts/develop.md) on port 3101, and
+  [register a client](../accounts/guides/register-an-app.md) named `reiya`.
 
-## Commands
+## Run it
 
 ```sh
 pnpm db:migrate:local
@@ -32,9 +28,6 @@ pnpm build
 The seed is the same each time, except for who is linked to what. Conventions
 come from `seeds/conventions.sql`.
 
-Signing in needs the Accounts app on port 3101 and a client named `reiya`: see
-[Accounts](../accounts/technical#register-an-app).
-
 ## Settings
 
 | Name                     | Where                | Purpose                                   |
@@ -44,13 +37,23 @@ Signing in needs the Accounts app on port 3101 and a client named `reiya`: see
 | `VITE_SITE`              | build, optional      | the address of the site                   |
 | `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center        |
 
-## Requests
+## Stack
+
+| Layer     | Choice                                                        |
+| --------- | ------------------------------------------------------------- |
+| Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind |
+| Images    | `unpic`                                                       |
+| API       | Effect RPC at `/rpc`                                          |
+| Data      | D1 through Drizzle                                            |
+| Sign-in   | better-auth, with the Accounts Center                         |
+
+## API
 
 `getCategories`, `getMerchs`, `getArtists`, `getEvents`,
 `getCharacters` and `getShowcases`. They take nothing and only read. All but the
 first answer with the same shape, `CardData`.
 
-## Where things are
+## Source map
 
 | Path                          | What it holds                                  |
 | ----------------------------- | ---------------------------------------------- |
@@ -65,7 +68,7 @@ first answer with the same shape, `CardData`.
 | `src/i18n/messages.ts`        | the texts in English, French and Japanese      |
 | `scripts/seed.ts`                 | makes the made-up content                      |
 
-## Traps
+## Known pitfalls
 
 - `image_urls` is JSON in a text column, and comes back as text when raw SQL
   wrote it. Read it with `normalizeImages`.
