@@ -50,8 +50,8 @@ import { pluginsAtom } from "../../lib/plugins/plugin-atoms";
 import { spaceOf } from "../../lib/workspace/grid";
 import { nameIn } from "../../lib/workspace/panel-atoms";
 import { soughtAtom, soughtGroup } from "../../lib/workspace/sought-atoms";
+import { allToolsOf } from "../../lib/workspace/tools";
 import { shownToolAtom } from "../../lib/workspace/workspace-atoms";
-import { allToolsOf } from "../../lib/workspace/workspace-tools";
 import {
   isEditGroup,
   modulesOf,
@@ -65,6 +65,7 @@ import { useIsPhone } from "../useIsPhone";
 import { useEditGroups } from "./useEditGroups";
 import { useActionsOf } from "./usePanelActions";
 import { usePanels } from "./usePanels";
+import { useTools } from "./useTools";
 import { useWorkspace } from "./useWorkspace";
 
 /** The workspaces, their tools, and every slider of those. */
@@ -81,6 +82,7 @@ function useToolEntries(): readonly SearchEntry[] {
   const layer = useAtomValue(selectedLayerAtom);
   const dispatch = useAtomSet(editActionAtom);
   const plugins = useAtomValue(pluginsAtom);
+  const allTools = useTools();
 
   const workspaces = Workspaces.map((id) => ({
     id: `workspace:${id}`,
@@ -125,7 +127,7 @@ function useToolEntries(): readonly SearchEntry[] {
     if (!isPhone || sought.param !== undefined) seek(sought);
   };
   const tools = Workspaces.flatMap((workspace) =>
-    allToolsOf(workspace, plugins)
+    allToolsOf(workspace, allTools)
       .filter(({ isForPhone }) => isPhone || !isForPhone)
       .map(({ id, label }) => ({
         id: `tool:${workspace}.${id}`,

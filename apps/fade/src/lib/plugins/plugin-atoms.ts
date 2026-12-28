@@ -4,6 +4,7 @@ import type { Drive } from "../drive/drives";
 import type { Exporter } from "../export/exporters";
 import type { Viewer } from "../photos/viewer-atoms";
 import type { Panel } from "../workspace/panel-atoms";
+import type { Tool } from "../workspace/tools";
 import { compareStages } from "@shikanime-studio/images";
 import { PeopleFinder } from "@shikanime-studio/people";
 import {
@@ -47,12 +48,18 @@ import {
   panelPlugin,
 } from "../workspace/panel-atoms";
 import { comparePanels } from "../workspace/panels";
+import {
+  compareTools,
+  ownToolsAtom,
+  ToolList,
+  toolPlugin,
+} from "../workspace/tools";
 import { plugins } from "./plugins";
 
 /**
  * The plugins of Fade that are switched on. The runner starts and stops them,
  * and each adds to the lists of Fade what it brings. So far those are the
- * rendering modules, the panels around the photo, what shows the files, what
+ * rendering modules, the panels around the photo, the tools, what shows the files, what
  * they are exported as and the drives, one plugin each, and what finds people
  * for masks.
  */
@@ -172,6 +179,18 @@ const viewerPluginsAtom = keepAlive(
   ),
 );
 
+/** Without those of a rendering module that is off. */
+const toolsOnAtom = make((get) => {
+  const off = get(pluginsOffAtom);
+  return get(ownToolsAtom).filter(
+    ({ module }) => module === undefined || !off.includes(module),
+  );
+}).pipe(withEquality(sameItems));
+
+const toolPluginsAtom = keepAlive(
+  make((get) => get(toolsOnAtom).map(toolPlugin)),
+);
+
 /** The viewers of Fade that are on, as they are before their plugins run. */
 const viewersOnAtom = make((get) => {
   const off = get(pluginsOffAtom);
@@ -185,6 +204,7 @@ const wantedAtom = make((get): readonly Plugin[] => [
   ...get(modulesOnAtom).map(({ plugin }) => plugin),
   ...(get(hasPeopleAtom) ? [peoplePlugin] : []),
   ...get(panelPluginsAtom),
+  ...get(toolPluginsAtom),
   ...get(viewersOnAtom).map(({ plugin }) => plugin),
   ...get(exportersOnAtom).map(({ plugin }) => plugin),
   ...drivePlugins,
@@ -196,6 +216,7 @@ export const addedAtom = keepAlive(
     Effect.gen(function* () {
       const effects = yield* makeOpenList(compareModules);
       const panels = yield* makeOpenList<Panel>(comparePanels);
+      const tools = yield* makeOpenList<Tool>(compareTools);
       const finders = yield* makeOpenList<{ id: string; finder: Finder }>();
       const viewers = yield* makeOpenList<Viewer>(compareViewers);
       const drives = yield* makeOpenList<Drive>(compareDrives);
@@ -203,6 +224,7 @@ export const addedAtom = keepAlive(
       const runner = yield* makeRunner(
         Context.make(Effects, effects).pipe(
           Context.add(PanelList, panels),
+          Context.add(ToolList, tools),
           Context.add(ViewerList, viewers),
           Context.add(Finders, finders),
           Context.add(DriveList, drives),
@@ -218,6 +240,7 @@ export const addedAtom = keepAlive(
               wanted,
               effects: yield* effects.entries,
               panels: yield* panels.entries,
+              tools: yield* tools.entries,
               finders: yield* finders.entries,
               viewers: yield* viewers.entries,
               drives: yield* drives.entries,
@@ -258,6 +281,12 @@ export const pluginsAtom = make(
 /** The panels there are. New ones are there at once, and not a frame later. */
 export const panelsAtom = make(
   (get): readonly Panel[] => get(settledAtom)?.panels ?? get(panelsOnAtom),
+).pipe(withEquality(sameItems));
+
+/** The tools there are, without those of the modules. Also there at once. */
+export const toolsAtom = make(
+  (get): readonly Tool[] =>
+    get(settledAtom)?.tools ?? [...get(toolsOnAtom)].sort(compareTools),
 ).pipe(withEquality(sameItems));
 
 /** What files are shown with, the first that takes one. Also there at once. */

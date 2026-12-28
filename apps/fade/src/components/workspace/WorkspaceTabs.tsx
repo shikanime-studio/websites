@@ -3,15 +3,15 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioTabBar } from "@shikanime-studio/design";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useIsPhone } from "../../hooks/useIsPhone";
+import { useTools } from "../../hooks/workspace/useTools";
 import { useWorkspace } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
 import { PlaceIcons, WorkspaceIcons } from "../../lib/icons";
-import { pluginsAtom } from "../../lib/plugins/plugin-atoms";
+import { phoneToolOf } from "../../lib/workspace/tools";
 import {
   frameToolAtom,
   shownToolAtom,
 } from "../../lib/workspace/workspace-atoms";
-import { phoneToolOf } from "../../lib/workspace/workspace-tools";
 import { Places, Workspaces } from "../../lib/workspace/workspaces";
 
 /**
@@ -26,14 +26,14 @@ export function WorkspaceTabs() {
   const isPhone = useIsPhone();
   const holdFrameTool = useAtomSet(frameToolAtom);
   const taken = useAtomValue(shownToolAtom);
-  const plugins = useAtomValue(pluginsAtom);
+  const tools = useTools();
 
   const select = (next: Workspace) => {
     const isOpen = next === workspace;
     open(isOpen ? undefined : next);
     // There is no room for a button that starts it as well.
     if (next !== "frame" || isOpen) return;
-    const { id: tool } = phoneToolOf(next, plugins, taken.frame);
+    const tool = phoneToolOf(next, tools, taken.frame)?.id;
     if (tool === "crop" || tool === "heal") holdFrameTool(tool);
   };
 

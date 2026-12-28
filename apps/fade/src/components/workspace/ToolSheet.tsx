@@ -4,18 +4,18 @@ import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
 import { Suspense } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
+import { useTools } from "../../hooks/workspace/useTools";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
 import { AloneContext } from "../../lib/alone-context";
 import { isDriveConnectedAtom } from "../../lib/drive/drive-atoms";
 import { hasLayerAtom, isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
 import { toolIcon } from "../../lib/icons";
-import { pluginsAtom } from "../../lib/plugins/plugin-atoms";
+import { phoneToolOf, toolsOf } from "../../lib/workspace/tools";
 import {
   frameToolAtom,
   shownToolAtom,
 } from "../../lib/workspace/workspace-atoms";
-import { phoneToolOf, toolsOf } from "../../lib/workspace/workspace-tools";
 import { hasSteps, isEditGroup } from "../../lib/workspace/workspaces";
 import { StepGraph } from "../edits/StepGraph";
 import { OffNotice } from "./OffNotice";
@@ -30,13 +30,14 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
   const hasDrive = useAtomValue(isDriveConnectedAtom);
   const [taken, take] = useAtom(shownToolAtom);
   const holdFrameTool = useAtomSet(frameToolAtom);
-  const plugins = useAtomValue(pluginsAtom);
+  const all = useTools();
   if (!selectedFile) return null;
 
-  const atHand = { hasLayer, hasDrive, isPhone: true, plugins };
-  const tools = toolsOf(workspace, selectedFile, atHand);
-  const wanted = phoneToolOf(workspace, plugins, taken[workspace]).id;
-  const tool = tools.find(({ id }) => id === wanted) ?? tools[0]!;
+  const atHand = { hasLayer, hasDrive, isPhone: true };
+  const tools = toolsOf(workspace, all, selectedFile, atHand);
+  const wanted = phoneToolOf(workspace, all, taken[workspace])?.id;
+  const tool = tools.find(({ id }) => id === wanted) ?? tools[0];
+  if (!tool) return null;
 
   return (
     <section

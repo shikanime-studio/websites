@@ -108,9 +108,9 @@ Fade among the JavaScript origins of the client.
   with how it is connected. Its `id` is kept in projects, so never change it.
 - **A new text:** add it to `src/i18n/messages.ts` in each language. See the
   README of `packages/design`.
-- **A new tool:** write a component, and add it to a list in
-  `workspace-tools.tsx`. It then shows on phones and in wide windows. Its icon
-  goes in `icons.ts`, under its id.
+- **A new tool:** write a component, and add it to `own-tools.tsx` with its
+  workspaces and its order. It then shows on phones, in wide windows and in the
+  search. Its icon goes in `icons.ts`, under its id.
 - **A new edit:** add a pure function to `edits.ts` and a command to
   `edit-commands.ts`, with what it is refused for. Dispatch it from a component.
 - **Something new that Fade needs of a browser:** add it to `features.ts` in

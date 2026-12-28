@@ -117,9 +117,10 @@ flowchart LR
 ## Workspaces are lists of tools
 
 A tool is a component that stands on its own: it reads and changes the edits
-through atoms, and does not know where it is shown. A workspace is a list of
-them, in `workspace-tools.tsx`. A wide window shows the whole list beside the
-photo, and a phone shows one tool of it at a time under the photo.
+through atoms, and does not know where it is shown. Each is a plugin that adds
+itself to a list, and says in which workspaces it is and in which order. A wide
+window shows all tools of a workspace beside the photo, and a phone shows one of
+them at a time under the photo.
 
 A phone shows the workspaces as tabs. A wide window has only two places, the
 Library and Edit. Edit shows Frame, Color and Effects as groups that fold, in
