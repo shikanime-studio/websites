@@ -128,6 +128,31 @@ test("without the crop, a photo is shown and exported whole", async ({
   expect(size).toEqual([584, 876]);
 });
 
+test("photos are not exported as what is off, until it is on again", async ({
+  page,
+}) => {
+  await openFolder(page, [camera]);
+  const format = (label: string) =>
+    page
+      .getByRole("group", { name: "Export tools" })
+      .getByRole("radio", { name: label, exact: true });
+  await enter(page, "Export");
+  await format("PNG").click();
+  await expect(format("PNG")).toBeChecked();
+  await page.keyboard.press("Escape");
+
+  await turn(page, "PNG", false);
+  await enter(page, "Export");
+  await expect(format("JPEG")).toBeChecked();
+  await expect(format("PNG")).toHaveCount(0);
+  await expect(format("WebP")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await turn(page, "PNG", true);
+  await enter(page, "Export");
+  await expect(format("PNG")).toBeChecked();
+});
+
 test.describe("on a phone", () => {
   test.use({
     viewport: { width: 390, height: 700 },

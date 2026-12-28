@@ -46,6 +46,7 @@ All paths are in
 | `src/lib/photos/fs.ts`            | the pickers, and listing and grouping the files     |
 | `src/lib/projects/folder-store.ts`  | what was open last, asking to read it again, and what is synced |
 | `src/lib/export/export-atoms.ts` | which photos are exported, and how far that is      |
+| `src/lib/export/exporters.ts` | what an export format is, and those that Fade writes. Pure |
 | `src/lib/export/export-each.ts`  | one photo after the other, and which failed. Pure   |
 | `src/lib/export/draw-photo.ts`   | a photo with its edits as a file, on screen or not  |
 | `src/lib/drive/drive-sync.ts`    | keeping a folder of the drive like the open one     |

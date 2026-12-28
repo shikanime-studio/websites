@@ -1,6 +1,7 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
 import type { OpenList, Plugin } from "@shikanime-studio/plugins";
 import type { Drive } from "../drive/drives";
+import type { Exporter } from "../export/exporters";
 import type { Viewer } from "../photos/viewer-atoms";
 import type { Panel } from "../workspace/panel-atoms";
 import { compareStages } from "@shikanime-studio/images";
@@ -23,6 +24,13 @@ import {
   addedEffectsAtom,
   addedPluginsAtom,
 } from "../effects/own-effect-atoms";
+import {
+  compareExporters,
+  ExporterList,
+  exporterPlugin,
+  exporterSwitch,
+  ownExporters,
+} from "../export/exporters";
 import { PeoplePluginId } from "../people/people";
 import {
   compareViewers,
@@ -44,8 +52,9 @@ import { plugins } from "./plugins";
 /**
  * The plugins of Fade that are switched on. The runner starts and stops them,
  * and each adds to the lists of Fade what it brings. So far those are the
- * rendering modules, the panels around the photo, what shows the files and the
- * drives, one plugin each, and what finds people for masks.
+ * rendering modules, the panels around the photo, what shows the files, what
+ * they are exported as and the drives, one plugin each, and what finds people
+ * for masks.
  */
 
 /** What photos are drawn with. */
@@ -138,6 +147,20 @@ const panelPluginsAtom = keepAlive(
   make((get) => get(panelsOnAtom).map(panelPlugin)),
 );
 
+const exporterPlugins = ownExporters.map((exporter) => ({
+  exporter,
+  plugin: exporterPlugin(exporter),
+}));
+
+/** What photos can be exported as, before the plugins of those run. */
+const exportersOnAtom = make((get) => {
+  const off = get(pluginsOffAtom);
+  return exporterPlugins.filter(
+    ({ exporter }) =>
+      exporter.isAlwaysOn || !off.includes(exporterSwitch(exporter)),
+  );
+}).pipe(withEquality(sameItems));
+
 const drivePlugins = ownDrives.map(drivePlugin);
 
 const viewerPluginsAtom = keepAlive(
@@ -163,6 +186,7 @@ const wantedAtom = make((get): readonly Plugin[] => [
   ...(get(hasPeopleAtom) ? [peoplePlugin] : []),
   ...get(panelPluginsAtom),
   ...get(viewersOnAtom).map(({ plugin }) => plugin),
+  ...get(exportersOnAtom).map(({ plugin }) => plugin),
   ...drivePlugins,
 ]).pipe(withEquality(sameItems));
 
@@ -175,12 +199,14 @@ export const addedAtom = keepAlive(
       const finders = yield* makeOpenList<{ id: string; finder: Finder }>();
       const viewers = yield* makeOpenList<Viewer>(compareViewers);
       const drives = yield* makeOpenList<Drive>(compareDrives);
+      const exporters = yield* makeOpenList<Exporter>(compareExporters);
       const runner = yield* makeRunner(
         Context.make(Effects, effects).pipe(
           Context.add(PanelList, panels),
           Context.add(ViewerList, viewers),
           Context.add(Finders, finders),
           Context.add(DriveList, drives),
+          Context.add(ExporterList, exporters),
         ),
       );
       return get.stream(wantedAtom).pipe(
@@ -195,6 +221,7 @@ export const addedAtom = keepAlive(
               finders: yield* finders.entries,
               viewers: yield* viewers.entries,
               drives: yield* drives.entries,
+              exporters: yield* exporters.entries,
             };
           }),
         ),
@@ -245,6 +272,15 @@ export const viewersAtom = make(
 /** The drives there are to connect to, also there at once. */
 export const drivesAtom = make(
   (get): readonly Drive[] => get(settledAtom)?.drives ?? ownDrives,
+).pipe(withEquality(sameItems));
+
+/** What photos can be exported as, also there at once. */
+export const exportersAtom = make(
+  (get): readonly Exporter[] =>
+    get(settledAtom)?.exporters ??
+    get(exportersOnAtom)
+      .map(({ exporter }) => exporter)
+      .sort(compareExporters),
 ).pipe(withEquality(sameItems));
 
 export const pluginIdsAtom = make((get) =>

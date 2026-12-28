@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
+import { FileDown } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
+import { exporterSwitch, ownExporters } from "../../lib/export/exporters";
 import { LayerIcons, toolIcon } from "../../lib/icons";
 import { PeoplePluginId } from "../../lib/people/people";
 import { ownViewers } from "../../lib/photos/own-viewers";
@@ -11,7 +13,8 @@ import { PluginSwitch } from "./PluginSwitch";
 
 /**
  * What Fade comes with and can go without: the rendering modules, by where
- * their settings are, and what shows the files that are not photos.
+ * their settings are, and what shows the files that are not photos and
+ * what photos are exported as.
  */
 export function BuiltInPlugins() {
   const t = useWords();
@@ -48,6 +51,18 @@ export function BuiltInPlugins() {
               id={switchOf(viewer)}
               label={t(viewer.title)}
               icon={viewer.icon}
+            />
+          ))}
+      </PluginGroup>
+      <PluginGroup title={t("plugins.exports")}>
+        {ownExporters
+          .filter(({ isAlwaysOn }) => !isAlwaysOn)
+          .map((exporter) => (
+            <PluginSwitch
+              key={exporter.id}
+              id={exporterSwitch(exporter)}
+              label={exporter.name}
+              icon={FileDown}
             />
           ))}
       </PluginGroup>

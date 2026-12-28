@@ -1,4 +1,3 @@
-import type { ExportFormat } from "@shikanime-studio/images";
 import type { Destination } from "./export";
 import { Effect } from "effect";
 import * as fc from "fast-check";
@@ -9,13 +8,13 @@ import {
   ExportFailed,
   exportName,
   exportPhoto,
-  Extensions,
   freeFileName,
 } from "./export";
+import { exporterOf, ownExporters } from "./exporters";
 
 afterEach(() => void vi.unstubAllGlobals());
 
-const type = fc.constantFrom(...(Object.keys(Extensions) as ExportFormat[]));
+const type = fc.constantFrom(...ownExporters.map(({ id }) => id));
 const base = fc.stringMatching(/^[\w -]{1,12}$/);
 
 describe("exportName", () => {
@@ -26,7 +25,9 @@ describe("exportName", () => {
         type,
         fc.constantFrom("", ".RAF", ".jpeg"),
         (name, to, was) => {
-          expect(exportName(name + was, to)).toBe(`${name}.${Extensions[to]}`);
+          expect(exportName(name + was, to)).toBe(
+            `${name}.${exporterOf(to).extension}`,
+          );
         },
       ),
     );

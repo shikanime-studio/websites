@@ -17,7 +17,8 @@ import {
   shownVersion,
   systemStamp,
 } from "../edits/edits";
-import { pluginIdsAtom } from "../plugins/plugin-atoms";
+import { exporterOf } from "../export/exporters";
+import { exportersAtom, pluginIdsAtom } from "../plugins/plugin-atoms";
 import { findPlugin } from "../plugins/plugins";
 import { askToExportAtom } from "./assistant-export-atoms";
 import { cannot, editsOf, isEdited, keyOf, photoOf } from "./assistant-photos";
@@ -247,6 +248,12 @@ export const editingAnswers: EditingAnswers = {
     const items = yield* Effect.forEach(new Set(photos), (photo) =>
       Effect.map(photoOf(registry, photo), ({ item }) => item),
     );
+    const type = `image/${format}` as const;
+    if (!registry.get(exportersAtom).some(({ id }) => id === type)) {
+      return yield* cannot(
+        `The user switched ${exporterOf(type).name} off. Ask for another format.`,
+      );
+    }
     if (registry.get(askToExportAtom)) {
       return yield* cannot(
         "The user has not answered an earlier export yet. Wait for them.",
@@ -256,7 +263,7 @@ export const editingAnswers: EditingAnswers = {
       by: authorOf(by).name,
       items,
       options: {
-        type: `image/${format}`,
+        type,
         quality: 0.92,
         ...(longEdge !== undefined && { longEdge }),
       },

@@ -368,6 +368,10 @@ called off, ends on `/sign-in-failed`, in the language of the reader.
   service of `packages/vfs`: a folder that the user picked, the browser's own
   storage, a folder of the drive, or a project made of those. Another place is
   another `Vfs`.
+- **Each export format is a plugin too.** It has the name, the extension and what
+  a browser must be able to do. JPEG can't be switched off, so that there is
+  always one to fall back to. A format that was chosen and then switched off is
+  still remembered.
 - **Each drive is a plugin.** It says how to reach its files, how to connect it
   and what to tell when that fails, and the settings, the sync, the exports and
   the projects go by that. A project keeps the id of the drive that its photos

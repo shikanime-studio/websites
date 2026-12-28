@@ -515,6 +515,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "plugins.look": "Look in the marketplace",
     "plugins.of": "{group} plugins",
     "plugins.masks": "Masks",
+    "plugins.exports": "Export formats",
     "module.people": "People",
     "hint.people":
       "Finds the people in a photo, for masks of them. It downloads about 32 MB the first time, and photos stay on your device.",
@@ -1108,6 +1109,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "plugins.look": "Voir le catalogue",
     "plugins.of": "Modules : {group}",
     "plugins.masks": "Masques",
+    "plugins.exports": "Formats d'exportation",
     "module.people": "Personnes",
     "hint.people":
       "Trouve les personnes d'une photo, pour les masquer. Environ 32 Mo sont téléchargés la première fois, et les photos restent sur votre appareil.",
@@ -1701,6 +1703,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "plugins.look": "マーケットプレイスを見る",
     "plugins.of": "{group}のプラグイン",
     "plugins.masks": "マスク",
+    "plugins.exports": "書き出し形式",
     "module.people": "人物",
     "hint.people":
       "写真の中の人物を見つけて、マスクにします。初回のみ約 32MB をダウンロードします。写真は端末の外に出ません。",
