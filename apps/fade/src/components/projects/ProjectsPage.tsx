@@ -43,7 +43,7 @@ import { openPlaceAtom, waitingFolderAtom } from "../../lib/ui-atoms";
 import { AccountMenu } from "../AccountMenu";
 import { BackToPhotos } from "../BackToPhotos";
 import { CompatibilityNotice } from "../compatibility/CompatibilityNotice";
-import { SharedProblem } from "../drive/SharedBrowser";
+import { SharedProblem } from "../drive/SharedProblem";
 import { NewsMenu } from "../NewsMenu";
 import { NewProject } from "./NewProject";
 
