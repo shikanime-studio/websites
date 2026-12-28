@@ -99,14 +99,18 @@ Fade among the JavaScript origins of the client.
   files it takes. If Transfert should show it too, write it in
   `packages/preview`, in `viewers.ts`. A type that is told by the name of the
   file goes in `media-type.ts` there.
+- **A new export format:** add it to `ExportFormatSchema` in `packages/images`,
+  where `encode.ts` writes the file. The types then ask for its line in
+  `exporters.ts`, which is all that the export, the settings and the assistant go
+  by.
 - **A new drive:** write a `Vfs` for it in `packages/vfs`, held to the same laws
   as the others by `laws-fixture.ts`. Then add it to `ownDrives` in `drives.ts`,
   with how it is connected. Its `id` is kept in projects, so never change it.
 - **A new text:** add it to `src/i18n/messages.ts` in each language. See the
   README of `packages/design`.
-- **A new tool:** write a component, and add it to a list in
-  `workspace-tools.tsx`. It then shows on phones and in wide windows. Its icon
-  goes in `icons.ts`, under its id.
+- **A new tool:** write a component, and add it to `own-tools.tsx` with its
+  workspaces and its order. It then shows on phones, in wide windows and in the
+  search. Its icon goes in `icons.ts`, under its id.
 - **A new edit:** add a pure function to `edits.ts` and a command to
   `edit-commands.ts`, with what it is refused for. Dispatch it from a component.
 - **Something new that Fade needs of a browser:** add it to `features.ts` in
@@ -117,9 +121,12 @@ Fade among the JavaScript origins of the client.
   Copy what the test expected to `browsers.ts`.
 - **A new camera:** add its color matrix to `camera-color.ts` in
   `packages/images`.
+- **A new section in Settings:** write a component, and add it to
+  `own-settings-sections.tsx` with its title and its order.
 - **A new tool for assistants:** describe it in `packages/fade-mcp`, in
   `src/tools.ts`, and answer it in `assistant.ts`, or in `assistant-edits.ts`
-  when it edits.
+  when it edits. It then has a switch of its own on the page of the plugins,
+  named by `assistant.tool.…` in `src/i18n/messages.ts`.
 - **After changing an edit command:** run `pnpm vitest run assistant-edits -u`,
   which updates what assistants are told about it.
 - **Another model:** add it to `models.ts` in `packages/people`, with an address

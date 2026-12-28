@@ -34,6 +34,19 @@ test("settings are a page, and the photos wait behind it", async ({ page }) => {
   );
 });
 
+test("each part of Fade has its section, and the way on keeps the place", async ({
+  page,
+}) => {
+  await openFolder(page, [fixture(names[0])]);
+  await enter(page, "Library");
+  await openSettings(page);
+  await expect(page.getByRole("heading", { level: 2 })).toContainText([
+    ...["Plugins", "Drive", "Assistant", "Compatibility"],
+  ]);
+  await page.getByRole("link", { name: "Manage plugins" }).click();
+  await expect(page).toHaveURL(/\/plugins.*workspace=library/);
+});
+
 test("a theme chosen before all apps shared one is kept", async ({ page }) => {
   await page.goto("/projects");
   await page.evaluate(() =>

@@ -1,4 +1,3 @@
-import type { ExportFormat } from "@shikanime-studio/images";
 import type { MessageKey } from "../../i18n/messages";
 import type { Exported } from "../../lib/export/export-each";
 import { Button } from "@astryxdesign/core/Button";
@@ -8,13 +7,12 @@ import {
 } from "@astryxdesign/core/SegmentedControl";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
-import { useAtom, useAtomValue } from "@effect/atom-react";
+import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { ExportFormatSchema, fitSize } from "@shikanime-studio/images";
 import { Cause, Predicate, Schema } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useId } from "react";
 import { useWords } from "../../i18n/messages";
-import { findingAtom } from "../../lib/compatibility/compatibility-atoms";
 import { editedSizeAtom } from "../../lib/crop/crop-atoms";
 import {
   connectedDriveAtom,
@@ -29,18 +27,17 @@ import {
   exportOptionsAtom,
   exportProgressAtom,
   exportScopeAtom,
+  unwritableAtom,
+  usedOptionsAtom,
 } from "../../lib/export/export-atoms";
+import { exporterOf } from "../../lib/export/exporters";
 import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
+import { exportersAtom } from "../../lib/plugins/plugin-atoms";
 import { ConnectAgain } from "../drive/ConnectAgain";
 import { Slider } from "../Slider";
 import { OffNotice } from "../workspace/OffNotice";
 
 const isFormat = Schema.is(ExportFormatSchema);
-const Formats: Readonly<Record<ExportFormat, string>> = {
-  "image/jpeg": "JPEG",
-  "image/webp": "WebP",
-  "image/png": "PNG",
-};
 
 const FullSize = "full";
 const Sizes = [FullSize, "4096", "2048", "1080"];
@@ -73,7 +70,8 @@ function ScopeChoice() {
 /** Photos with their edits, each as a file of its own. */
 export function ExportSection() {
   const t = useWords();
-  const [options, setOptions] = useAtom(exportOptionsAtom);
+  const options = useAtomValue(usedOptionsAtom);
+  const setOptions = useAtomSet(exportOptionsAtom);
   const [result, run] = useAtom(exportAtom);
   const isDriveConnected = useAtomValue(isDriveConnectedAtom);
   const [sent, send] = useAtom(exportToDriveAtom);
@@ -82,12 +80,9 @@ export function ExportSection() {
   const count = useAtomValue(exportedItemsAtom).length;
   const isBusy = useAtomValue(exportProgressAtom) !== null;
   const noGpu = useId();
-  const webp = AsyncResult.getOrElse(
-    useAtomValue(findingAtom("webp")),
-    () => null,
-  );
-  const hasNoWebp = webp !== null && !webp.isWorking;
-  const noWebp = useId();
+  const exporters = useAtomValue(exportersAtom);
+  const unwritable = useAtomValue(unwritableAtom);
+  const whyNot = useId();
   const describedBy = hasNoGpu ? noGpu : undefined;
   const { type, quality, longEdge } = options;
   const final = size && fitSize(size.width, size.height, longEdge ?? Infinity);
@@ -97,28 +92,32 @@ export function ExportSection() {
       <OffNotice />
       <ScopeChoice />
       <SegmentedControl
-        aria-describedby={hasNoWebp ? noWebp : undefined}
+        aria-describedby={unwritable.size > 0 ? whyNot : undefined}
         label={t("export.format")}
         value={type}
         onChange={(value) => {
           if (isFormat(value)) setOptions({ ...options, type: value });
         }}
       >
-        {Object.entries(Formats).map(([value, label]) => (
+        {exporters.map(({ id, name }) => (
           <SegmentedControlItem
-            key={value}
-            value={value}
-            label={label}
-            isDisabled={hasNoWebp && value === "image/webp"}
+            key={id}
+            value={id}
+            label={name}
+            isDisabled={unwritable.has(id)}
           />
         ))}
       </SegmentedControl>
-      {hasNoWebp && (
-        <p id={noWebp} className="text-secondary m-0 text-xs">
-          {t(webp.advice)}
-        </p>
+      {unwritable.size > 0 && (
+        <div id={whyNot} className="text-secondary text-xs">
+          {Array.from(unwritable, ([id, advice]) => (
+            <p key={id} className="m-0">
+              {t(advice)}
+            </p>
+          ))}
+        </div>
       )}
-      {type !== "image/png" && (
+      {exporterOf(type).hasQuality && (
         <Slider
           label={t("export.quality")}
           min={0.1}

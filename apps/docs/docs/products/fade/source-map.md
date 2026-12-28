@@ -31,7 +31,7 @@ All paths are in
 | `src/lib/edits/graph-layout.ts`  | where the steps and wires of the graph are drawn    |
 | `src/lib/workspace/workspaces.ts`    | the workspaces, the two places of a wide window, and which modules are where |
 | `src/lib/plugins/plugins.ts`       | the rendering modules there are, in the order they run |
-| `src/lib/plugins/plugin-atoms.ts`  | what plugins add: the modules, panels, viewers and drives there are |
+| `src/lib/plugins/plugin-atoms.ts`  | what plugins add: the modules, panels, tools, viewers and drives there are |
 | `src/lib/plugins/switch-atoms.ts`  | switching plugins, and what a photo is shown without |
 | `src/lib/effects/own-effects.ts` | an effect that someone added, and reading it back. Pure |
 | `src/lib/effects/own-effect-atoms.ts` | the added effects, and their modules |
@@ -46,6 +46,7 @@ All paths are in
 | `src/lib/photos/fs.ts`            | the pickers, and listing and grouping the files     |
 | `src/lib/projects/folder-store.ts`  | what was open last, asking to read it again, and what is synced |
 | `src/lib/export/export-atoms.ts` | which photos are exported, and how far that is      |
+| `src/lib/export/exporters.ts` | what an export format is, and those that Fade writes. Pure |
 | `src/lib/export/export-each.ts`  | one photo after the other, and which failed. Pure   |
 | `src/lib/export/draw-photo.ts`   | a photo with its edits as a file, on screen or not  |
 | `src/lib/drive/drive-sync.ts`    | keeping a folder of the drive like the open one     |
@@ -59,6 +60,7 @@ All paths are in
 | `src/lib/drive/google-access.ts` | asking for access to Google Drive, and keeping it   |
 | `src/lib/edits/edits-merge.ts`   | putting together the edits of two devices. Pure     |
 | `src/lib/assistant/assistant.ts`     | what an assistant is answered                       |
+| `src/lib/assistant/assistant-tools.ts` | what a tool for assistants is, and the list that plugins add them to |
 | `src/lib/assistant/assistant-edits.ts` | how an assistant's edits are made and refused     |
 | `src/lib/assistant/assistant-export-atoms.ts` | asking the user before it saves files     |
 | `src/lib/assistant/assistant-runs.ts` | which versions "Undo Claude's edits" takes back    |
@@ -69,7 +71,10 @@ All paths are in
 | `src/lib/studio-session.ts` | the signed cookie                                  |
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
 | `src/workers/people.worker.ts` | another, which serves `packages/people`         |
-| `src/lib/workspace/workspace-tools.tsx` | the tools of each workspace               |
+| `src/lib/workspace/tools.ts` | what a tool is, the list that plugins add them to, and which are shown now |
+| `src/lib/settings-sections.ts` | what a section of the settings is, and the list that plugins add them to |
+| `src/lib/own-settings-sections.tsx` | the sections that Fade comes with |
+| `src/lib/workspace/own-tools.tsx` | the tools that Fade comes with |
 | `src/lib/workspace/grid.ts`          | the grid that the panels are in, and all that is done to it. Pure |
 | `src/lib/workspace/grid-boxes.ts`    | where a grid is on screen, and where a dragged panel goes. Pure |
 | `src/lib/workspace/panel-atoms.ts`   | what a panel is, and the list that plugins add them to |

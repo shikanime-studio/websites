@@ -18,7 +18,7 @@ import {
   allowExportAtom,
   askToExportAtom,
 } from "../../lib/assistant/assistant-export-atoms";
-import { Extensions } from "../../lib/export/export";
+import { exporterOf } from "../../lib/export/exporters";
 
 /** As many names as fit in the dialog. */
 const MostNames = 8;
@@ -28,10 +28,7 @@ const titleOf = ({ by, items }: ExportRequest, t: Say) =>
 
 type Outcome = { readonly saved: number; readonly failed: number } | null;
 
-const outcomeOf = (
-  result: AsyncResult.AsyncResult<Outcome, unknown>,
-  t: Say,
-) =>
+const outcomeOf = (result: AsyncResult.AsyncResult<Outcome, unknown>, t: Say) =>
   AsyncResult.match(result, {
     onInitial: () => null,
     onFailure: () => t("allow.failed"),
@@ -76,7 +73,7 @@ function AskToExport({ request, onClose }: AskToExportProps) {
   const outcome = isStarted && !result.waiting ? outcomeOf(result, t) : null;
   const names = items.slice(0, MostNames).map(({ name }) => name);
   const more = items.length - names.length;
-  const format = Extensions[options.type].toUpperCase();
+  const format = exporterOf(options.type).name;
 
   return (
     <Layout
@@ -89,9 +86,7 @@ function AskToExport({ request, onClose }: AskToExportProps) {
       content={
         <LayoutContent>
           <div className="flex flex-col gap-4">
-            <Text>
-              {t(items.length === 1 ? "allow.one" : "allow.many")}
-            </Text>
+            <Text>{t(items.length === 1 ? "allow.one" : "allow.many")}</Text>
             <ul className="text-secondary m-0 list-none p-0 text-sm">
               {names.map((name) => (
                 <li key={name} className="truncate">
@@ -112,7 +107,11 @@ function AskToExport({ request, onClose }: AskToExportProps) {
       footer={
         <LayoutFooter>
           {outcome ? (
-            <Button label={t("fade.done")} onClick={onClose} variant="primary" />
+            <Button
+              label={t("fade.done")}
+              onClick={onClose}
+              variant="primary"
+            />
           ) : (
             <div className="flex gap-2">
               <Button

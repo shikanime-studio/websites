@@ -2,6 +2,7 @@ import type { EffectSource } from "../fade";
 import {
   effectLayoutOf,
   EffectTile,
+  paramInShader,
 } from "@shikanime-studio/images/effect-layout";
 import tgpu, { d, std } from "typegpu";
 
@@ -36,7 +37,7 @@ export function shaderOf(
     Object.fromEntries(
       sliders.map((name) => [
         name,
-        { enumerable: true, get: () => layout.$.params[name] },
+        { enumerable: true, get: () => layout.$.params[paramInShader(name)] },
       ]),
     ),
   );

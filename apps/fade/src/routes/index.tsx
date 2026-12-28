@@ -35,7 +35,9 @@ import {
 } from "../lib/projects/project-atoms";
 import { openPlaceAtom, waitingFolderAtom } from "../lib/ui-atoms";
 import { ownPanels } from "../lib/workspace/own-panels";
+import { ownTools } from "../lib/workspace/own-tools";
 import { ownPanelsAtom } from "../lib/workspace/panel-atoms";
+import { ownToolsAtom } from "../lib/workspace/tools";
 import { workspaceAtom } from "../lib/workspace/workspace-atoms";
 
 export const Route = createFileRoute("/")({
@@ -141,6 +143,7 @@ function App() {
   useAtomInitialValues([
     [ownPanelsAtom, ownPanels],
     [ownViewersAtom, ownViewers],
+    [ownToolsAtom, ownTools],
   ]);
   const registry = use(RegistryContext);
   useEffect(() => watchEffects(registry), [registry]);

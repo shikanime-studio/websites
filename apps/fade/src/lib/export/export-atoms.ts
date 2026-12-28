@@ -1,11 +1,13 @@
-import type { ExportOptions } from "@shikanime-studio/images";
+import type { ExportFormat, ExportOptions } from "@shikanime-studio/images";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
+import type { MessageKey } from "../../i18n/messages";
 import type { FileItem } from "../photos/fs";
 import type { Chosen } from "../ui-atoms";
 import type { ExportProgress } from "./export-each";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
 import { ExportOptionsSchema } from "@shikanime-studio/images";
 import { Effect } from "effect";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
   keepAlive,
   kvs,
@@ -13,14 +15,17 @@ import {
   runtime,
   writable,
 } from "effect/reactivity/Atom";
+import { findingAtom } from "../compatibility/compatibility-atoms";
 import { editsRuntime } from "../edits/edit-session";
 import { settleEdits } from "../edits/together-atoms";
 import { chosenFilesAtom, isPhoto } from "../photos/chosen-atoms";
 import { galleryFilesAtom, selectedItemAtom } from "../photos/gallery-atoms";
+import { exportersAtom } from "../plugins/plugin-atoms";
 import { chosenAtom } from "../ui-atoms";
 import { drawPhoto } from "./draw-photo";
 import { chooseDestination, chooseFolder, exportPhoto } from "./export";
 import { exportEach } from "./export-each";
+import { formatAmong } from "./exporters";
 
 /**
  * How photos are exported, remembered from one to the next. Kept for as long as
@@ -34,6 +39,23 @@ export const exportOptionsAtom = keepAlive(
     defaultValue: (): ExportOptions => ({ type: "image/jpeg", quality: 0.92 }),
   }),
 );
+
+/** The same, with a format that is not switched off. */
+export const usedOptionsAtom = make((get): ExportOptions => {
+  const options = get(exportOptionsAtom);
+  return { ...options, type: formatAmong(get(exportersAtom), options.type) };
+});
+
+/** Why this browser can't write some of the formats, by format. */
+export const unwritableAtom = make((get) => {
+  const why = new Map<ExportFormat, MessageKey>();
+  for (const { id, needs } of get(exportersAtom)) {
+    if (needs === undefined) continue;
+    const finding = AsyncResult.getOrElse(get(findingAtom(needs)), () => null);
+    if (finding && !finding.isWorking) why.set(id, finding.advice);
+  }
+  return why;
+});
 
 /** Which photos to export: the one on screen, those chosen, or all. */
 export type ExportScope = "one" | "chosen" | "all";

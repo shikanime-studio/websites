@@ -1,5 +1,7 @@
-import { useAtomMount } from "@effect/atom-react";
+import { useAtomInitialValues, useAtomMount } from "@effect/atom-react";
+import { ownAssistantTools } from "../lib/assistant/assistant";
 import { assistantLinkAtom } from "../lib/assistant/assistant-atoms";
+import { ownAssistantToolsAtom } from "../lib/assistant/assistant-tools";
 import { sendWaitingAtom, syncAtom } from "../lib/drive/drive-atoms";
 import { editSessionAtom } from "../lib/edits/edit-session";
 import { editTogetherAtom } from "../lib/edits/together-atoms";
@@ -10,10 +12,11 @@ import {
 import { AssistantExport } from "./assistant/AssistantExport";
 
 /**
- * What goes on whichever page is open: the edits of the photo, its project, the drive, and
- * an assistant with what it asks.
+ * What goes on whichever page is open: the edits of the photo, its project, the
+ * drive, and an assistant with what it asks.
  */
 export function Background() {
+  useAtomInitialValues([[ownAssistantToolsAtom, ownAssistantTools]]);
   useAtomMount(assistantLinkAtom);
   useAtomMount(editSessionAtom);
   useAtomMount(editTogetherAtom);

@@ -10,7 +10,13 @@ import type { Layer, Step } from "../edits/edit-graph";
 import type { PhotoEdits } from "../edits/edits";
 import type { EditsStore } from "../edits/edits-store";
 import type { Answered, CannotDo } from "./assistant-photos";
-import { MostPhotos, PreviewLongEdge, tools } from "@shikanime-studio/fade-mcp";
+import type { AssistantTool } from "./assistant-tools";
+import {
+  MostPhotos,
+  PreviewLongEdge,
+  toolNames,
+  tools,
+} from "@shikanime-studio/fade-mcp";
 import { cameraOf, framingOf } from "@shikanime-studio/images";
 import { Effect, Predicate, Record, Schema } from "effect";
 import { Base64 } from "effect/encoding";
@@ -26,7 +32,7 @@ import {
 import { builtinPresets, presetsAtom } from "../edits/presets";
 import { galleryActionAtom } from "../photos/gallery-atoms";
 import { exifAtom, openPhotoAtom } from "../photos/photo-atoms";
-import { pluginsAtom } from "../plugins/plugin-atoms";
+import { assistantToolsAtom, pluginsAtom } from "../plugins/plugin-atoms";
 import { editingAnswers, tryCommands } from "./assistant-edits";
 import {
   cannot,
@@ -37,6 +43,7 @@ import {
   isPhoto,
   photoOf,
 } from "./assistant-photos";
+import { ownAssistantToolsAtom } from "./assistant-tools";
 
 /**
  * What Fade answers an assistant. Only what is in `editingAnswers` changes the
@@ -287,19 +294,51 @@ const answers: Answers = {
   }),
 };
 
-const isTool = (name: string): name is ToolName => Object.hasOwn(tools, name);
+/** Without these an assistant has no id to ask anything else with. */
+const NeededTools: readonly ToolName[] = ["list_photos", "get_photo"];
 
-const run = <Name extends ToolName>(
+const assistantToolOf = <Name extends ToolName>(
   name: Name,
-  input: unknown,
+  order: number,
+): AssistantTool => ({
+  ...{ id: name, label: `assistant.tool.${name}`, order },
+  edits: tools[name].edits,
+  isAlwaysOn: NeededTools.includes(name),
+  answer: (input, registry, by) =>
+    // The other side checks as well, but may be another version of itself.
+    Schema.decodeUnknownEffect(tools[name].input)(input, {
+      onExcessProperty: "error",
+    }).pipe(
+      Effect.mapError(({ message }) => cannot(message)),
+      Effect.flatMap((read) => answers[name](read, registry, by)),
+    ),
+});
+
+/** The tools for assistants that Fade comes with, each a plugin. */
+export const ownAssistantTools: readonly AssistantTool[] =
+  toolNames.map(assistantToolOf);
+
+const toolNamed = Effect.fnUntraced(function* (
+  name: string,
   registry: AtomRegistry,
-  by: string,
-) =>
-  // The other side checks as well, but may be another version of itself.
-  Schema.decodeUnknownEffect(tools[name].input)(input, { onExcessProperty: "error" }).pipe(
-    Effect.mapError(({ message }) => cannot(message)),
-    Effect.flatMap((read) => answers[name](read, registry, by)),
-  );
+  canEdit: boolean,
+) {
+  const isIt = ({ id }: AssistantTool) => id === name;
+  const tool = registry.get(assistantToolsAtom).find(isIt);
+  if (!tool) {
+    return yield* cannot(
+      registry.get(ownAssistantToolsAtom).some(isIt)
+        ? `The user switched ${name} off. Go on without it, or ask them to switch it on in Fade, in Settings under Manage plugins.`
+        : `Fade has no tool named ${name}. Reload Fade.`,
+    );
+  }
+  if (tool.edits && !canEdit) {
+    return yield* cannot(
+      "The user lets you look only. Ask them to choose Look and edit in Fade, in Settings under Assistant.",
+    );
+  }
+  return tool;
+});
 
 /** Answer one request. Whatever goes wrong is an answer too. */
 export const answerAssistant = (
@@ -307,16 +346,8 @@ export const answerAssistant = (
   registry: AtomRegistry,
   canEdit: boolean,
 ): Effect.Effect<Reply, never, EditsStore> =>
-  (!isTool(tool)
-    ? Effect.fail(cannot(`Fade has no tool named ${tool}. Reload Fade.`))
-    : tools[tool].edits && !canEdit
-      ? Effect.fail(
-          cannot(
-            "The user lets you look only. Ask them to choose Look and edit in Fade, in Settings under Assistant.",
-          ),
-        )
-      : run(tool, input, registry, by)
-  ).pipe(
+  toolNamed(tool, registry, canEdit).pipe(
+    Effect.flatMap(({ answer }) => answer(input, registry, by)),
     Effect.map((answer): Reply => ({ _tag: "answer", ...answer })),
     Effect.catch(({ message }) =>
       Effect.succeed<Reply>({ _tag: "failure", message }),

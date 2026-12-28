@@ -117,9 +117,10 @@ flowchart LR
 ## Workspaces are lists of tools
 
 A tool is a component that stands on its own: it reads and changes the edits
-through atoms, and does not know where it is shown. A workspace is a list of
-them, in `workspace-tools.tsx`. A wide window shows the whole list beside the
-photo, and a phone shows one tool of it at a time under the photo.
+through atoms, and does not know where it is shown. Each is a plugin that adds
+itself to a list, and says in which workspaces it is and in which order. A wide
+window shows all tools of a workspace beside the photo, and a phone shows one of
+them at a time under the photo.
 
 A phone shows the workspaces as tabs. A wide window has only two places, the
 Library and Edit. Edit shows Frame, Color and Effects as groups that fold, in
@@ -335,6 +336,10 @@ refused. It names the version that it looked at, and is refused when the user
 made another since. The page, not the program, keeps the rules: it answers
 editing tools only with **Look and edit** chosen, and asks before each export.
 
+Each thing that an assistant can ask for is a plugin, which adds its answer to a
+list. One that is switched off is still offered, since the program doesn't know
+what is on in the page. The answer then says that the user switched it off.
+
 ## The server
 
 The server only sends the page and handles signing in. There is no database. The
@@ -368,6 +373,10 @@ called off, ends on `/sign-in-failed`, in the language of the reader.
   service of `packages/vfs`: a folder that the user picked, the browser's own
   storage, a folder of the drive, or a project made of those. Another place is
   another `Vfs`.
+- **Each export format is a plugin too.** It has the name, the extension and what
+  a browser must be able to do. JPEG can't be switched off, so that there is
+  always one to fall back to. A format that was chosen and then switched off is
+  still remembered.
 - **Each drive is a plugin.** It says how to reach its files, how to connect it
   and what to tell when that fails, and the settings, the sync, the exports and
   the projects go by that. A project keeps the id of the drive that its photos

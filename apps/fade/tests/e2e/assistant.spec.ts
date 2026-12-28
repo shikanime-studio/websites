@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import {
   fixture,
+  leavePlugins,
   leaveSettings,
   openFolder,
   openSettings,
@@ -263,6 +264,32 @@ test("an assistant edits, and the user undoes it or saves the result", async ({
   expect(Object.keys(files)).toHaveLength(4);
   await dialog.getByRole("button", { name: "Done" }).click();
   await expect(dialog).toBeHidden();
+});
+
+test("what is switched off is refused, until it is on again", async ({
+  page,
+}) => {
+  await openFolder(page, names.map(fixture));
+  await connect(page, "Look only");
+  await page.getByRole("link", { name: "Manage plugins" }).click();
+  const tools = page.getByRole("group", { name: "Assistant plugins" });
+  const show = tools.getByRole("switch", { name: "Show a photo" });
+  await expect(show).toBeChecked();
+  // The others are no use without it.
+  await expect(tools.getByRole("switch", { name: "List photos" })).toBeHidden();
+
+  await show.click();
+  await expect(show).not.toBeChecked();
+  const refused = await call("show_photo", { photo: names[1] });
+  expect(refused.isError).toBe(true);
+  expect(refused.content[0]!.text).toContain("switched show_photo off");
+  expect((await call("list_photos")).isError).toBe(false);
+
+  await show.click();
+  await expect(show).toBeChecked();
+  expect((await call("show_photo", { photo: names[1] })).isError).toBe(false);
+  await leavePlugins(page);
+  await expect(photo(page, names[1])).toBeVisible();
 });
 
 test("stopping an assistant is not undone by the same press", async ({

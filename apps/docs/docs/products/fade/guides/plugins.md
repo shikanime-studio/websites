@@ -48,6 +48,12 @@ Under **Previews** are what plays videos and sounds, and shows PDF files and
 texts. A file whose preview is off is still in the project, and says so when you
 open it.
 
+Under **Export formats** are the kinds of file besides JPEG. One that's off isn't
+offered, and an assistant can't ask for it.
+
+Under **Assistant** is what an [assistant](./assistant.md) can ask for, such as
+editing a photo.
+
 ## List an effect of your own
 
 The marketplace is a folder in the code of Fade. The README of

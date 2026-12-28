@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { FileItem } from "../../lib/photos/fs";
-import type { AtHand, Tool } from "../../lib/workspace/workspace-tools";
+import type { AtHand, Tool } from "../../lib/workspace/tools";
 import type { EditGroup, Place } from "../../lib/workspace/workspaces";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
@@ -14,14 +14,14 @@ import { useEditGroups } from "../../hooks/workspace/useEditGroups";
 import { byFold, usePanelDrag } from "../../hooks/workspace/usePanelDrag";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import { useSought } from "../../hooks/workspace/useSought";
+import { useTools } from "../../hooks/workspace/useTools";
 import { useWords } from "../../i18n/messages";
 import { isDriveConnectedAtom } from "../../lib/drive/drive-atoms";
 import { hasLayerAtom, isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
 import { WorkspaceIcons } from "../../lib/icons";
-import { pluginsAtom } from "../../lib/plugins/plugin-atoms";
 import { spaceOf } from "../../lib/workspace/grid";
 import { soughtGroup } from "../../lib/workspace/sought-atoms";
-import { stepTool, toolsInGroup, toolsOf } from "../../lib/workspace/workspace-tools";
+import { StepToolId, toolsInGroup, toolsOf } from "../../lib/workspace/tools";
 import { EditGroups } from "../../lib/workspace/workspaces";
 import { OffNotice } from "./OffNotice";
 
@@ -46,8 +46,7 @@ export function GroupPanel({ group }: { group: EditGroup }) {
 function useAtHand(): AtHand {
   const hasLayer = useAtomValue(hasLayerAtom);
   const hasDrive = useAtomValue(isDriveConnectedAtom);
-  const plugins = useAtomValue(pluginsAtom);
-  return { hasLayer, hasDrive, isPhone: false, plugins };
+  return { hasLayer, hasDrive, isPhone: false };
 }
 
 function GroupTools({ group }: { group: EditGroup }) {
@@ -55,12 +54,13 @@ function GroupTools({ group }: { group: EditGroup }) {
   const { selectedFile } = useGallery();
   const isLoading = useAtomValue(isLoadingEditsAtom);
   const atHand = useAtHand();
+  const all = useTools();
   const ref = useRef<HTMLDivElement>(null);
   useSought(ref, soughtGroup(group));
   if (!selectedFile)
     return <EmptyState title={t("photos.noneSelected")} isCompact />;
 
-  const tools = toolsInGroup(group, selectedFile, atHand);
+  const tools = toolsInGroup(group, all, selectedFile, atHand);
   return (
     <div
       ref={ref}
@@ -83,6 +83,7 @@ function PlaceTools({ place }: { place: Place }) {
   const { selectedFile } = useGallery();
   const isLoading = useAtomValue(isLoadingEditsAtom);
   const atHand = useAtHand();
+  const all = useTools();
   const { grid } = usePanels();
   if (!selectedFile)
     return <EmptyState title={t("photos.noneSelected")} isCompact />;
@@ -97,14 +98,17 @@ function PlaceTools({ place }: { place: Place }) {
         <div className="px-4">
           <Tools
             fileItem={selectedFile}
-            tools={toolsOf(place, selectedFile, atHand)}
+            tools={toolsOf(place, all, selectedFile, atHand)}
           />
         </div>
       ) : (
         <>
           <OffNotice className="px-4 pt-4" />
           <div className="px-4">
-            <Tools fileItem={selectedFile} tools={[stepTool]} />
+            <Tools
+              fileItem={selectedFile}
+              tools={all.filter(({ id }) => id === StepToolId)}
+            />
           </div>
           {EditGroups.filter((group) => !spaceOf(grid, group)).map((group) => (
             <ToolGroup
@@ -137,7 +141,7 @@ function ToolGroup({
   const { isHeld, handlers } = usePanelDrag(group, byFold);
   const ref = useRef<HTMLDivElement>(null);
   useSought(ref, soughtGroup(group));
-  const tools = toolsInGroup(group, fileItem, atHand);
+  const tools = toolsInGroup(group, useTools(), fileItem, atHand);
   if (tools.length === 0) return null;
   const Icon = WorkspaceIcons[group];
   const pullOut = t("panel.pullOut", { panel: t(`workspace.${group}`) });

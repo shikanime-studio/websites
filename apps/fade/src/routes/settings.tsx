@@ -1,6 +1,9 @@
+import { useAtomInitialValues } from "@effect/atom-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { SettingsPage } from "../components/SettingsPage";
 import { workspaceSearch } from "../lib/address";
+import { ownSettingsSections } from "../lib/own-settings-sections";
+import { ownSettingsSectionsAtom } from "../lib/settings-sections";
 
 export const Route = createFileRoute("/settings")({
   component: Settings,
@@ -8,13 +11,7 @@ export const Route = createFileRoute("/settings")({
 });
 
 function Settings() {
+  useAtomInitialValues([[ownSettingsSectionsAtom, ownSettingsSections]]);
   const { workspace } = Route.useSearch();
-  const search = workspace ? `?workspace=${workspace}` : "";
-  return (
-    <SettingsPage
-      address={`/settings${search}`}
-      back={`/${search}`}
-      plugins={`/plugins${search}`}
-    />
-  );
+  return <SettingsPage search={workspace ? `?workspace=${workspace}` : ""} />;
 }

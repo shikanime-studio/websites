@@ -1,18 +1,13 @@
 import type { ExportFormat, ExportOptions } from "@shikanime-studio/images";
 import { Effect, Schema } from "effect";
 import { PickCancelled } from "../photos/fs";
-
-export const Extensions: Readonly<Record<ExportFormat, string>> = {
-  "image/jpeg": "jpg",
-  "image/webp": "webp",
-  "image/png": "png",
-};
+import { exporterOf } from "./exporters";
 
 const Extension = /\.[^.]*$/;
 
 /** The name of the photo, with the extension of what it becomes. */
 export const exportName = (name: string, type: ExportFormat): string =>
-  `${name.replace(Extension, "") || "photo"}.${Extensions[type]}`;
+  `${name.replace(Extension, "") || "photo"}.${exporterOf(type).extension}`;
 
 /** The file could not be written: the disk is full, or access was refused. */
 export class ExportFailed extends Schema.TaggedError<ExportFailed>()(
@@ -91,7 +86,7 @@ export const chooseDestination = (
     return Effect.succeed(download(name));
   }
   const types: FilePickerAcceptType[] = [
-    { accept: { [type]: [`.${Extensions[type]}`] } },
+    { accept: { [type]: [`.${exporterOf(type).extension}`] } },
   ];
   return Effect.tryPromise({
     try: () => window.showSaveFilePicker({ suggestedName: name, types }),

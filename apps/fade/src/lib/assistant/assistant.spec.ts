@@ -1,9 +1,9 @@
 // @vitest-environment node
 import type { Reply } from "@shikanime-studio/fade-mcp";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import type { Step } from "../edits/edit-graph";
 import type { PhotoEdits } from "../edits/edits";
 import { Effect, Layer, Option } from "effect";
-import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { globalLayer } from "../edits/edits";
@@ -12,6 +12,7 @@ import { EditsStore } from "../edits/edits-store";
 import { memoryPlace } from "../projects/place-fixture";
 import { openPlaceAtom } from "../ui-atoms";
 import { answerAssistant, outlineOf, tonesOf } from "./assistant";
+import { registryWithTools } from "./assistant-fixture";
 
 /** Enough of a JPEG to be told by its first bytes. */
 const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0]);
@@ -40,7 +41,7 @@ const ask = (
 
 describe("answerAssistant", () => {
   it("answers anything it is asked, and changes no edits", async () => {
-    const registry = AtomRegistry.make();
+    const registry = registryWithTools();
     registry.set(openPlaceAtom, await folderWith(["a.jpg"]));
     const input = fc.oneof(
       fc.jsonValue(),
@@ -72,7 +73,7 @@ describe("answerAssistant", () => {
         fc.integer({ min: 1, max: 5 }),
         async (numbers, limit) => {
           const names = numbers.map((number) => `p${number}.jpg`);
-          const registry = AtomRegistry.make();
+          const registry = registryWithTools();
           registry.set(openPlaceAtom, await folderWith(names));
           const listed: string[] = [];
           for (let offset = 0; offset <= names.length; offset += limit) {
@@ -93,7 +94,7 @@ describe("answerAssistant", () => {
   });
 
   it("says what the user has to do when no folder is open", async () => {
-    const registry = AtomRegistry.make();
+    const registry = registryWithTools();
     const inputs = {
       list_photos: {},
       ...{ get_photo: { photo: "a.jpg" }, view_photo: { photo: "a.jpg" } },

@@ -21,9 +21,14 @@ export const DrawingSchema = d.struct({
   unit: d.f32,
 });
 
+/** What a shader calls a slider, whose own name may be a word of WGSL. */
+export const paramInShader = (name: string) => `slider_${name}`;
+
 /** One number for each slider, in their order. */
 export const paramsSchemaOf = (names: readonly string[]) =>
-  d.struct(Object.fromEntries(names.map((name) => [name, d.f32])));
+  d.struct(
+    Object.fromEntries(names.map((name) => [paramInShader(name), d.f32])),
+  );
 
 export const effectLayoutOf = (names: readonly string[]) =>
   tgpu

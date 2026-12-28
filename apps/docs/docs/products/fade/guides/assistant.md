@@ -34,6 +34,13 @@ Each edit is a version in **Versions** that begins with the assistant's name. To
 take back its last edits in one go, press **Undo Claude's edits**. They stay in
 the history.
 
+## Switch off what it can ask for
+
+To rule out a single thing, such as saving files, open **Settings**, press
+**Manage plugins**, and go to **Assistant**. The assistant is told that you
+switched it off. Seeing which photos there are and their edits has no switch,
+because nothing else works without them.
+
 ## Disconnect it
 
 Press **Stop**, or close the tab.
