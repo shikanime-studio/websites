@@ -1,0 +1,56 @@
+import type { MouseEvent } from "react";
+import type { FileItem } from "../../lib/photos/fs";
+import { StudioLoading } from "@shikanime-studio/design";
+import { Suspense, useId } from "react";
+import { useHold } from "../../hooks/photos/useHold";
+import { useWords } from "../../i18n/messages";
+import { FaultMarks } from "../shoot/FaultMarks";
+import { ChosenMark } from "./ChosenMark";
+import { Thumbnail } from "./Thumbnail";
+
+/** One photo of the grid. */
+export function GridPhoto({
+  fileItem,
+  isSelected,
+  isChosen,
+  onOpen,
+  onHold,
+  onSelect,
+}: {
+  fileItem: FileItem;
+  isSelected: boolean;
+  /** Whether it is one of those chosen together. */
+  isChosen: boolean;
+  onOpen: (() => void) | undefined;
+  onHold: () => void;
+  onSelect: (event: MouseEvent) => void;
+}) {
+  const t = useWords();
+  const hold = useHold(onHold);
+  const faults = useId();
+  return (
+    <button
+      {...hold}
+      type="button"
+      aria-label={t("photos.select", { name: fileItem.name })}
+      aria-current={isSelected}
+      aria-pressed={isChosen}
+      aria-describedby={faults}
+      className={`bg-card relative aspect-square touch-manipulation select-none overflow-hidden border-2 p-0 ${
+        isSelected
+          ? "border-accent-bg"
+          : isChosen
+            ? "border-border-strong"
+            : "border-transparent"
+      }`}
+      onClick={onSelect}
+      onDoubleClick={onOpen}
+    >
+      <Suspense fallback={<StudioLoading />}>
+        <Thumbnail fileItem={fileItem} />
+      </Suspense>
+      <FaultMarks fileItem={fileItem} id={faults} />
+      <ChosenMark isSelected={isSelected} isChosen={isChosen} />
+    </button>
+  );
+}

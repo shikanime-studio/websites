@@ -14,7 +14,8 @@ import { EffectCode } from "../../components/effects/EffectCode";
 import { Filmstrip } from "../../components/photos/Filmstrip";
 import { PhotoGrid } from "../../components/photos/PhotoGrid";
 import { ScopesPanel } from "../../components/scopes/ScopesPanel";
-import { GroupPanel, ToolPanel } from "../../components/workspace/ToolPanel";
+import { GroupPanel } from "../../components/workspace/GroupPanel";
+import { ToolPanel } from "../../components/workspace/ToolPanel";
 import { isWritingAtom } from "../effects/write-effects";
 import { PlaceIcons, WorkspaceIcons } from "../icons";
 

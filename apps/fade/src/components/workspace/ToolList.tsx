@@ -1,0 +1,35 @@
+import type { ReactNode } from "react";
+import type { FileItem } from "../../lib/photos/fs";
+import type { Tool } from "../../lib/workspace/tools";
+import { useRef } from "react";
+import { useSought } from "../../hooks/workspace/useSought";
+
+/** Tools under each other, each with what it changes in the photo. */
+export function ToolList({
+  tools,
+  fileItem,
+}: {
+  tools: readonly Tool[];
+  fileItem: FileItem;
+}) {
+  return (
+    <div className="py-2">
+      {tools.map(({ id, render }) => (
+        <ToolItem key={id} id={id}>
+          {render(fileItem)}
+        </ToolItem>
+      ))}
+    </div>
+  );
+}
+
+/** One tool, which the search can lead to. */
+function ToolItem({ id, children }: { id: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useSought(ref, id);
+  return (
+    <div ref={ref} className="group/tool">
+      {children}
+    </div>
+  );
+}

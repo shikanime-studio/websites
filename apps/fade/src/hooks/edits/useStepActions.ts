@@ -22,7 +22,7 @@ import { stepActionAtom } from "../../lib/edits/step-atoms";
 import { LayerIcons } from "../../lib/icons";
 import { shownToolAtom } from "../../lib/workspace/workspace-atoms";
 
-interface StepAction {
+export interface StepAction {
   readonly label: string;
   readonly icon: LucideIcon;
   readonly isDisabled: boolean;
@@ -69,7 +69,11 @@ export function useStepActions(): readonly StepAction[] {
       run: () => act({ _tag: "split" }),
     },
     {
-      ...{ label: t("graph.earlier"), icon: ArrowLeft, isDisabled: !can.earlier },
+      ...{
+        label: t("graph.earlier"),
+        icon: ArrowLeft,
+        isDisabled: !can.earlier,
+      },
       run: () => act({ _tag: "earlier" }),
     },
     {

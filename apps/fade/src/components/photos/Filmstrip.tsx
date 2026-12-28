@@ -1,23 +1,18 @@
-import type { PickAction } from "../../lib/photos/chosen-atoms";
-import type { FileItem } from "../../lib/photos/fs";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { StudioLoading } from "@shikanime-studio/design";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { Suspense, useEffect, useId, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
-import { useHold } from "../../hooks/photos/useHold";
 import { useNearby } from "../../hooks/photos/useNearby";
 import { useElementSize } from "../../hooks/useElementSize";
 import { useWords } from "../../i18n/messages";
-import { howToPick, pickAtom } from "../../lib/photos/chosen-atoms";
+import { pickAtom } from "../../lib/photos/chosen-atoms";
 import { chosenAtom } from "../../lib/ui-atoms";
-import { FaultMarks } from "../shoot/FaultMarks";
-import { ChosenMark } from "./ChosenMark";
-import { Thumbnail } from "./Thumbnail";
+import { FilmstripPhoto } from "./FilmstripPhoto";
 
 /** Around the photos and between them. The bar that scrolls has its own room. */
 const Gap = 2;
+
 const SmallestPhoto = 40;
 
 /** The photos in a row, as large as its height allows. */
@@ -76,7 +71,7 @@ export function Filmstrip() {
             if (!fileItem) return null;
             const start = Gap + index * itemSize;
             return (
-              <FilmstripItem
+              <FilmstripPhoto
                 key={fileItem.name}
                 fileItem={fileItem}
                 isSelected={index === selectedIndex}
@@ -102,94 +97,5 @@ function EmptyFilmstrip() {
     <div className="flex h-full items-center justify-center">
       <EmptyState title={t("photos.filmstripEmpty")} isCompact />
     </div>
-  );
-}
-
-interface FilmstripItemProps {
-  fileItem: FileItem;
-  isSelected: boolean;
-  isChosen: boolean;
-  onPick: (more: PickAction["more"]) => void;
-  style: React.CSSProperties;
-}
-
-const itemClass = (isSelected: boolean, isChosen: boolean) =>
-  `bg-card hover:border-secondary/50 absolute top-0.5 left-0 cursor-pointer touch-manipulation select-none overflow-hidden border-2 p-0 transition ${
-    isSelected
-      ? "border-accent-bg"
-      : isChosen
-        ? "border-border-strong"
-        : "border-transparent"
-  }`;
-
-function FilmstripItem(props: FilmstripItemProps) {
-  return (
-    <Suspense fallback={<FilmstripItemSkeleton {...props} />}>
-      <FilmstripItemContent {...props} />
-    </Suspense>
-  );
-}
-
-function FilmstripItemSkeleton({
-  fileItem,
-  isSelected,
-  isChosen,
-  onPick,
-  style,
-}: FilmstripItemProps) {
-  const t = useWords();
-  const { name } = fileItem;
-  const hold = useHold(() => onPick("hold"));
-  const faults = useId();
-  return (
-    <button
-      {...hold}
-      className={itemClass(isSelected, isChosen)}
-      style={style}
-      onClick={(event) => onPick(howToPick(event).more)}
-      aria-label={t("photos.select", { name })}
-      aria-current={isSelected ? "true" : "false"}
-      aria-pressed={isChosen}
-      aria-describedby={faults}
-    >
-      <StudioLoading />
-      <FaultMarks fileItem={fileItem} id={faults} />
-      <ChosenMark isSelected={isSelected} isChosen={isChosen} />
-    </button>
-  );
-}
-
-function FilmstripItemContent({
-  fileItem,
-  isSelected,
-  isChosen,
-  onPick,
-  style,
-}: FilmstripItemProps) {
-  const t = useWords();
-  const { name } = fileItem;
-  const hold = useHold(() => onPick("hold"));
-  const faults = useId();
-
-  return (
-    <button
-      {...hold}
-      className={itemClass(isSelected, isChosen)}
-      style={style}
-      onClick={(event) => onPick(howToPick(event).more)}
-      aria-label={t("photos.select", { name })}
-      aria-current={isSelected ? "true" : "false"}
-      aria-pressed={isChosen}
-      aria-describedby={faults}
-    >
-      <Thumbnail fileItem={fileItem} />
-      <div
-        className={`pointer-events-none absolute inset-0 ${
-          isSelected ? "" : "bg-linear-to-t from-black/30 to-transparent"
-        }`}
-      />
-      <FaultMarks fileItem={fileItem} id={faults} />
-      <ChosenMark isSelected={isSelected} isChosen={isChosen} />
-    </button>
   );
 }
