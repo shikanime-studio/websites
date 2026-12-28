@@ -10,7 +10,9 @@ import { connectPorts } from "./port-fixture";
 afterEach(() => void vi.unstubAllGlobals());
 
 /** Serve a worker of its own, and use it the way a page does. */
-function run<A, E>(use: (engine: PhotoEngine["Service"]) => Effect.Effect<A, E>) {
+function run<A, E>(
+  use: (engine: PhotoEngine["Service"]) => Effect.Effect<A, E>,
+) {
   const { page, worker } = connectPorts();
   /** As a browser does: the worker starts after the page made it. */
   const spawn = () => {
@@ -59,12 +61,14 @@ describe("serveImageWorker", () => {
   });
 
   it("says what this browser lacks, as typed errors", async () => {
-    const [draw, edit] = await run((engine) =>
+    const [gpu, draw, edit] = await run((engine) =>
       Effect.all([
+        Effect.flip(engine.gpu),
         Effect.flip(Effect.scoped(engine.open(photo))),
         Effect.flip(Effect.scoped(engine.edit(photo))),
       ]),
     );
+    expect(gpu).toBeInstanceOf(NoGpu);
     expect(draw).toBeInstanceOf(NoGpu);
     expect(edit).toBeInstanceOf(StorageFailed);
   });

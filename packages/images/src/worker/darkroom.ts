@@ -34,6 +34,11 @@ export interface LoadedInfo {
   readonly lens?: LensProfile | undefined;
 }
 
+export interface GpuInfo {
+  /** The most pixels along a side of a photo. A larger one is made smaller. */
+  readonly largestSide: number;
+}
+
 export type DrawError =
   | DrawFailed
   | NoGpu
@@ -79,6 +84,8 @@ const timeToLive = (exit: Exit.Exit<unknown, unknown>) =>
 export class Darkroom extends Context.Service<
   Darkroom,
   {
+    /** Starts the engine that photos are then drawn with. */
+    readonly gpu: Effect.Effect<GpuInfo, DrawError>;
     readonly load: (
       source: ImageSource,
     ) => Effect.Effect<LoadedInfo, DrawError>;
@@ -151,6 +158,10 @@ export class Darkroom extends Context.Service<
         });
       const bench = ScopedCache.get(benches, "gpu");
 
+      const gpuInfo = Effect.map(bench, ({ engine: { largestSide } }) => ({
+        largestSide,
+      }));
+
       const unload = Effect.fnUntraced(function* (id: string) {
         sources.delete(id);
         people.delete(id);
@@ -172,6 +183,7 @@ export class Darkroom extends Context.Service<
       });
 
       return Darkroom.of({
+        gpu: gpuInfo,
         unload,
         load: Effect.fnUntraced(function* (source) {
           const id = String(nextId++);

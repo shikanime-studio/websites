@@ -14,6 +14,7 @@ import { Cause, Predicate, Schema } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useId } from "react";
 import { useWords } from "../../i18n/messages";
+import { findingAtom } from "../../lib/compatibility/compatibility-atoms";
 import { editedSizeAtom } from "../../lib/crop/crop-atoms";
 import {
   connectedDriveAtom,
@@ -81,6 +82,12 @@ export function ExportSection() {
   const count = useAtomValue(exportedItemsAtom).length;
   const isBusy = useAtomValue(exportProgressAtom) !== null;
   const noGpu = useId();
+  const webp = AsyncResult.getOrElse(
+    useAtomValue(findingAtom("webp")),
+    () => null,
+  );
+  const hasNoWebp = webp !== null && !webp.isWorking;
+  const noWebp = useId();
   const describedBy = hasNoGpu ? noGpu : undefined;
   const { type, quality, longEdge } = options;
   const final = size && fitSize(size.width, size.height, longEdge ?? Infinity);
@@ -90,6 +97,7 @@ export function ExportSection() {
       <OffNotice />
       <ScopeChoice />
       <SegmentedControl
+        aria-describedby={hasNoWebp ? noWebp : undefined}
         label={t("export.format")}
         value={type}
         onChange={(value) => {
@@ -97,9 +105,19 @@ export function ExportSection() {
         }}
       >
         {Object.entries(Formats).map(([value, label]) => (
-          <SegmentedControlItem key={value} value={value} label={label} />
+          <SegmentedControlItem
+            key={value}
+            value={value}
+            label={label}
+            isDisabled={hasNoWebp && value === "image/webp"}
+          />
         ))}
       </SegmentedControl>
+      {hasNoWebp && (
+        <p id={noWebp} className="text-secondary m-0 text-xs">
+          {t(webp.advice)}
+        </p>
+      )}
       {type !== "image/png" && (
         <Slider
           label={t("export.quality")}

@@ -34,10 +34,12 @@ function record<A, E>(
   const calls: unknown[][] = [];
   const recorder = (name: string) =>
     new Proxy({} as never, {
-      get:
-        (_, method) =>
-        (...args: unknown[]) =>
-          Effect.sync(() => void calls.push([name, method, ...args])),
+      get: (_, method) => {
+        const call = (...args: unknown[]) =>
+          Effect.sync(() => void calls.push([name, method, ...args]));
+        // This one is an effect by itself, and not a function that gives one.
+        return method === "gpu" ? call() : call;
+      },
     });
   const services = Layer.mergeAll(
     Layer.succeed(Darkroom, recorder("darkroom")),
@@ -55,6 +57,7 @@ describe("handlers", () => {
   it("hand each request to the service for it", async () => {
     const calls = await record((client) =>
       Effect.gen(function* () {
+        yield* client.gpu();
         yield* client.load({ file, mimeType });
         yield* client.render({ photo: "1", overlays, options });
         yield* client.export({ photo: "1", overlays, options: jpeg });
@@ -66,6 +69,7 @@ describe("handlers", () => {
       }),
     );
     expect(calls).toEqual([
+      ["darkroom", "gpu"],
       ["darkroom", "load", { file, mimeType }],
       ["darkroom", "render", "1", overlays, options],
       ["darkroom", "export", "1", overlays, jpeg],
@@ -89,11 +93,13 @@ describe("handlers", () => {
             "photo.tiff",
           );
           const calls = await record((client) =>
-            client.exif({ file: tiff, mimeType: "image/tiff" }).pipe(
-              Effect.map((tags) =>
-                expect(tags).toEqual([{ tagId: ModelTagId, value }]),
+            client
+              .exif({ file: tiff, mimeType: "image/tiff" })
+              .pipe(
+                Effect.map((tags) =>
+                  expect(tags).toEqual([{ tagId: ModelTagId, value }]),
+                ),
               ),
-            ),
           );
           expect(calls).toEqual([]);
         },

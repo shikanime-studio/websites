@@ -118,6 +118,8 @@ Fade among the JavaScript origins of the client.
 | `src/lib/assistant/assistant-runs.ts` | which versions "Undo Claude's edits" takes back    |
 | `src/lib/edits/change-edits.ts`  | changing a photo that may not be on screen          |
 | `src/lib/assistant/assistant-atoms.ts` | connecting to the assistant's program             |
+| `src/lib/compatibility/checks.ts` | tries each feature in this browser, as Fade uses it |
+| `src/lib/compatibility/browsers.ts` | what other browsers can do, compared with MDN's data by a test |
 | `src/lib/studio-session.ts` | the signed cookie                                  |
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
 | `src/workers/people.worker.ts` | another, which serves `packages/people`         |
@@ -151,7 +153,7 @@ Fade among the JavaScript origins of the client.
 | `fade-google`            | `sessionStorage` | access to Google Drive, for an hour |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
 | `fade-visit`             | `sessionStorage` | that this tab has been here, so a refresh does not go to the projects |
-| `fade-settings`          | `localStorage` | which panels and sections are open, and which plugins are off |
+| `fade-settings`          | `localStorage` | which panels and sections are open, which plugins are off, and which warnings were closed |
 | `fade-keymaps`           | `localStorage` | keys that differ from the defaults |
 | `fade-presets`           | `localStorage` | your presets                       |
 | `fade-export`            | `localStorage` | the last export options            |
@@ -180,6 +182,12 @@ There is no screen to change keys yet: `fade-keymaps` is only read.
   goes in `icons.ts`, under its id.
 - **A new edit:** add a pure function to `edits.ts` and a command to
   `edit-commands.ts`, with what it is refused for. Dispatch it from a component.
+- **Something new that Fade needs of a browser:** add it to `features.ts` in
+  `src/lib/compatibility`, with a check that really tries it, and say in
+  `browsers.spec.ts` which calls it needs. Without another way to do it, it also
+  goes in `VitalFeatures`, so that people are warned.
+- **`browsers.spec.ts` fails after an update:** a browser has learned something.
+  Copy what the test expected to `browsers.ts`.
 - **A new camera:** add its color matrix to `camera-color.ts` in
   `packages/images`.
 - **A new tool for assistants:** describe it in `packages/fade-mcp`, in

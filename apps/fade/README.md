@@ -32,6 +32,8 @@ them.
   wants to ask first, one button does it.
 - A project can be synced with a drive in Transfert: photos go up, edits go both
   ways. It can also be made of a folder of the drive.
+- A page that tries what the browser can do, says what to do about the rest, and
+  compares it with other browsers.
 - In English, French and Japanese.
 - An assistant such as Claude can look at the open project, and edit it if you
   choose so. Its edits can be undone, and it asks before it saves a file.

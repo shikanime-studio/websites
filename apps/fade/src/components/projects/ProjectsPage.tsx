@@ -39,6 +39,7 @@ import {
 import { countPhotos } from "../../lib/projects/projects";
 import { openPlaceAtom, waitingFolderAtom } from "../../lib/ui-atoms";
 import { AccountMenu } from "../AccountMenu";
+import { CompatibilityNotice } from "../compatibility/CompatibilityNotice";
 import { NewProject } from "./NewProject";
 
 const ProjectIcon = toolIcon("project");
@@ -101,6 +102,7 @@ export function ProjectsPage() {
             />
           }
         />
+        <CompatibilityNotice />
         <ProjectList />
         <NewProject isOpen={isCreating} onClose={() => setIsCreating(false)} />
       </PageShell>

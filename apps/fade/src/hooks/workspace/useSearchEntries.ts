@@ -14,6 +14,7 @@ import {
   RotateCcw,
   Settings,
   Split,
+  Stethoscope,
   Undo2,
 } from "lucide-react";
 import { useEditWords } from "../../i18n/edit-words";
@@ -286,6 +287,11 @@ export function useSearchEntries(): readonly SearchEntry[] {
       ...{ id: "new-project", group: "Fade", label: t("project.new") },
       icon: Plus,
       run: () => void navigate({ to: "/projects", search: { new: true } }),
+    },
+    {
+      ...{ id: "compatibility", group: "Fade", label: t("compat") },
+      icon: Stethoscope,
+      run: () => void navigate({ to: "/compatibility" }),
     },
     {
       ...{ id: "settings", group: "Fade", label: t("fade.settings") },
