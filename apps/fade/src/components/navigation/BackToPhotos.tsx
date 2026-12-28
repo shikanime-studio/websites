@@ -1,9 +1,9 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomValue } from "@effect/atom-react";
 import { ArrowLeft } from "lucide-react";
-import { useIsWide } from "../hooks/useIsPhone";
-import { useWords } from "../i18n/messages";
-import { openPlaceAtom, waitingFolderAtom } from "../lib/ui-atoms";
+import { useIsWide } from "../../hooks/useIsPhone";
+import { useWords } from "../../i18n/messages";
+import { openPlaceAtom, waitingFolderAtom } from "../../lib/ui-atoms";
 
 /** In the header of every page but the editor, while photos are open. */
 export function BackToPhotos({

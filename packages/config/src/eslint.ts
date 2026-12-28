@@ -37,6 +37,45 @@ const named: TypedFlatConfigItem[] = [
   nameOf(["scripts/**/*", "tests/**/*.ts"], { kebabCase: true }),
 ];
 
+const only = "ExportNamedDeclaration[declaration.type='FunctionDeclaration']";
+
+/** More ways through a component than this, and it does several jobs. */
+const MostBranches = 12;
+/** In lines with something in them. */
+const LongestComponent = 150;
+
+/** One small component to a file, in the folder of its subject. */
+const components: TypedFlatConfigItem[] = [
+  {
+    files: ["src/components/**/*.tsx"],
+    ignores: ["**/*.spec.tsx"],
+    rules: {
+      complexity: ["error", { max: MostBranches }],
+      "max-lines": ["error", { max: LongestComponent, skipBlankLines: true }],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: `${only} ~ ${only}`,
+          message:
+            "Keep the helpers of a component to its file, and give another component a file of its own.",
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/components/*.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "Program",
+          message: "Put it in the folder of its subject, as AGENTS.md says.",
+        },
+      ],
+    },
+  },
+];
+
 const common: TypedFlatConfigItem[] = [
   { ignores: ignored },
   {
@@ -74,6 +113,7 @@ const common: TypedFlatConfigItem[] = [
     },
   },
   ...named,
+  ...components,
   {
     // It gives a promise: what fails later is not put down to its test.
     files: ["**/*.spec.ts", "**/*.spec.tsx", "**/*-fixture.ts"],

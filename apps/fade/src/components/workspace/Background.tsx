@@ -1,16 +1,16 @@
 import { useAtomInitialValues, useAtomMount } from "@effect/atom-react";
-import { ownAssistantTools } from "../lib/assistant/assistant";
-import { assistantLinkAtom } from "../lib/assistant/assistant-atoms";
-import { ownAssistantToolsAtom } from "../lib/assistant/assistant-tools";
-import { sendWaitingAtom, syncAtom } from "../lib/drive/drive-atoms";
-import { sendEffectsAtom } from "../lib/drive/drive-effects-atoms";
-import { editSessionAtom } from "../lib/edits/edit-session";
-import { editTogetherAtom } from "../lib/edits/together-atoms";
+import { ownAssistantTools } from "../../lib/assistant/assistant";
+import { assistantLinkAtom } from "../../lib/assistant/assistant-atoms";
+import { ownAssistantToolsAtom } from "../../lib/assistant/assistant-tools";
+import { sendWaitingAtom, syncAtom } from "../../lib/drive/drive-atoms";
+import { sendEffectsAtom } from "../../lib/drive/drive-effects-atoms";
+import { editSessionAtom } from "../../lib/edits/edit-session";
+import { editTogetherAtom } from "../../lib/edits/together-atoms";
 import {
   makeCoverAtom,
   rememberProjectAtom,
-} from "../lib/projects/project-atoms";
-import { AssistantExport } from "./assistant/AssistantExport";
+} from "../../lib/projects/project-atoms";
+import { AssistantExport } from "../assistant/AssistantExport";
 
 /**
  * What goes on whichever page is open: the edits of the photo, its project, the

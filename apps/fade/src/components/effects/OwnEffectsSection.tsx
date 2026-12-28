@@ -13,7 +13,7 @@ import {
 } from "../../lib/effects/write-effects";
 import { toolIcon } from "../../lib/icons";
 import { rowStyles } from "../../lib/row-styles";
-import { CollapsibleSection } from "../CollapsibleSection";
+import { CollapsibleSection } from "../controls/CollapsibleSection";
 import { AddEffect } from "./AddEffect";
 import { DeleteEffect } from "./DeleteEffect";
 import { EffectCode } from "./EffectCode";

@@ -6,9 +6,9 @@ import {
   useSettingsAddress,
   useWorkspace,
 } from "../../hooks/workspace/useWorkspace";
-import { AccountMenu } from "../AccountMenu";
 import { VersionsSheet } from "../edits/VersionsSheet";
-import { NewsMenu } from "../NewsMenu";
+import { AccountMenu } from "../navigation/AccountMenu";
+import { NewsMenu } from "../navigation/NewsMenu";
 import { ToolBarActions } from "./ToolBarActions";
 
 /** The header that every app shares, with the editor's own keys in it. */

@@ -13,8 +13,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { usePlaceLinks } from "../../hooks/workspace/usePlaceLinks";
 import { useWords } from "../../i18n/messages";
 import { searchOf } from "../../lib/workspace/workspaces";
-import { AccountMenu } from "../AccountMenu";
-import { BackToPhotos } from "../BackToPhotos";
+import { AccountMenu } from "../navigation/AccountMenu";
+import { BackToPhotos } from "../navigation/BackToPhotos";
 import { InstalledPlugins } from "./InstalledPlugins";
 import { Marketplace } from "./Marketplace";
 

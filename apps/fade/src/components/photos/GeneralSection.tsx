@@ -10,7 +10,7 @@ import { useWords } from "../../i18n/messages";
 import { editedSizeAtom } from "../../lib/crop/crop-atoms";
 import { toolIcon } from "../../lib/icons";
 import { fileAtom } from "../../lib/photos/photo-atoms";
-import { CollapsibleSection } from "../CollapsibleSection";
+import { CollapsibleSection } from "../controls/CollapsibleSection";
 import { RemovePhoto } from "../projects/RemovePhoto";
 
 /** What the file is, and how large. */

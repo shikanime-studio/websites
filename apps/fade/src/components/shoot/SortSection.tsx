@@ -12,7 +12,7 @@ import {
   shownFindingsAtom,
   sortedShootAtom,
 } from "../../lib/shoot/shoot-atoms";
-import { CollapsibleSection } from "../CollapsibleSection";
+import { CollapsibleSection } from "../controls/CollapsibleSection";
 import { ShootCheck } from "./ShootCheck";
 
 /** Finds what spoils photos, and chooses those that are worth keeping. */

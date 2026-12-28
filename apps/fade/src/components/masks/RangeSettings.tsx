@@ -6,7 +6,7 @@ import {
   hueStops,
   saturationStops,
 } from "../../lib/masks/range-stops";
-import { Slider } from "../Slider";
+import { Slider } from "../controls/Slider";
 import { PickButtons } from "./PickButtons";
 import { RangeBounds } from "./RangeBounds";
 import { RangeStrip } from "./RangeStrip";

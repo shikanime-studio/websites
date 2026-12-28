@@ -17,8 +17,8 @@ import {
   isCroppingAtom,
 } from "../../lib/edits/edits-atoms";
 import { toolIcon } from "../../lib/icons";
-import { CollapsibleSection } from "../CollapsibleSection";
-import { Slider } from "../Slider";
+import { CollapsibleSection } from "../controls/CollapsibleSection";
+import { Slider } from "../controls/Slider";
 import { CropButtons } from "./CropButtons";
 import { CropShape } from "./CropShape";
 import { CropSides } from "./CropSides";

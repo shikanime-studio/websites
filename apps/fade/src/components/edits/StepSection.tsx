@@ -4,7 +4,7 @@ import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
 import { activeEditsAtom, selectedNodeAtom } from "../../lib/edits/edits-atoms";
 import { toolIcon } from "../../lib/icons";
-import { CollapsibleSection } from "../CollapsibleSection";
+import { CollapsibleSection } from "../controls/CollapsibleSection";
 import { LayerControls } from "./LayerControls";
 import { SplitControls } from "./SplitControls";
 

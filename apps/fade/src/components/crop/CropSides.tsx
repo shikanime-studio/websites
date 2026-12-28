@@ -4,7 +4,7 @@ import { crop as plugin } from "@shikanime-studio/images";
 import { useModuleWords } from "../../i18n/module-words";
 import { pullHandle } from "../../lib/crop/crop";
 import { cropRatioAtom } from "../../lib/crop/crop-atoms";
-import { Slider } from "../Slider";
+import { Slider } from "../controls/Slider";
 
 const SideSliders = [
   ["left", { x: -1, y: 0 }],

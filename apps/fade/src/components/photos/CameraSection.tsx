@@ -13,7 +13,7 @@ import { AloneContext } from "../../lib/alone-context";
 import { toolIcon } from "../../lib/icons";
 import { exifAtom } from "../../lib/photos/photo-atoms";
 import { shutterOf } from "../../lib/photos/shutter";
-import { CollapsibleSection } from "../CollapsibleSection";
+import { CollapsibleSection } from "../controls/CollapsibleSection";
 
 /** The same in every language. */
 const Iso = "ISO";

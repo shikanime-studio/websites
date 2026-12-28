@@ -15,8 +15,8 @@ import {
   spotToolAtom,
 } from "../../lib/retouch/retouch-atoms";
 import { rowStyles } from "../../lib/row-styles";
-import { CollapsibleSection } from "../CollapsibleSection";
-import { Slider } from "../Slider";
+import { CollapsibleSection } from "../controls/CollapsibleSection";
+import { Slider } from "../controls/Slider";
 import { BlemishFinder } from "./BlemishFinder";
 
 /** Dust, blemishes and whatever else should not have been there. */
