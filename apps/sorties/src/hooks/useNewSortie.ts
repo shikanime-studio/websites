@@ -90,3 +90,6 @@ export function useNewSortie() {
 
   return { draft, change, days, faults, statusOf, isSubmitting, submit };
 }
+
+/** What the parts of the form are given: the draft, and how to change it. */
+export type SortieForm = ReturnType<typeof useNewSortie>;

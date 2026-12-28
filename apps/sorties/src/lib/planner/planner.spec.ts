@@ -3,6 +3,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   buildDays,
+  chosenInterval,
   clashes,
   findOpenings,
   FIRST_HOUR,
@@ -197,6 +198,43 @@ describe("firstWindow", () => {
         const now = Date.parse(day);
         const { windowStart } = firstWindow(timeZone, now);
         expect(windowStart > wallTime(now, timeZone).slice(0, 10)).toBe(true);
+      }),
+    );
+  });
+});
+
+describe("chosenInterval", () => {
+  it("lasts as long as the sortie, from the time on the clock there", async () => {
+    await fc.assert(
+      fc.property(
+        starts,
+        fc.integer({ min: FIRST_HOUR, max: LAST_HOUR }),
+        zones,
+        fc.integer({ min: 1, max: 600 }),
+        (day, hour, timezone, durationMinutes) => {
+          const shootingDate = `${day}T${String(hour).padStart(2, "0")}:00`;
+          const chosen = chosenInterval({
+            shootingDate,
+            timezone,
+            durationMinutes,
+          });
+          expect(chosen).not.toBeNull();
+          if (!chosen) return;
+          expect(wallTime(chosen.startsAt, timezone)).toBe(shootingDate);
+          expect(chosen.endsAt - chosen.startsAt).toBe(
+            durationMinutes * minute,
+          );
+        },
+      ),
+    );
+  });
+
+  it("is not there without a time", async () => {
+    await fc.assert(
+      fc.property(fc.option(starts), zones, (shootingDate, timezone) => {
+        expect(
+          chosenInterval({ shootingDate, timezone, durationMinutes: 60 }),
+        ).toBeNull();
       }),
     );
   });
