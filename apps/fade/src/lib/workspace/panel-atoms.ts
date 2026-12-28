@@ -6,7 +6,6 @@ import type { MessageKey } from "../../i18n/messages";
 import type { FileItem } from "../photos/fs";
 import type { Placed, Target } from "./grid-boxes";
 import type { PanelSpot } from "./panels";
-import type { Place } from "./workspaces";
 import { definePlugin } from "@shikanime-studio/plugins";
 import { Context, Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
@@ -15,7 +14,7 @@ import { keepAlive, make } from "effect/reactivity/Atom";
 export interface PanelProps {
   /** Whether it has more room across than down. */
   readonly isWide: boolean;
-  readonly place: Place;
+  readonly place: string;
 }
 
 export interface PanelName {
@@ -26,7 +25,7 @@ export interface PanelName {
 /** One of the parts around the photo. Fade draws its frame, title and edges. */
 export interface Panel extends PanelSpot, PanelName {
   /** Its name in a place, if it only holds what is of that place. */
-  readonly names?: Readonly<Record<Place, PanelName>>;
+  readonly names?: Readonly<Record<string, PanelName>>;
   /** The least window it starts unfolded in. Smaller ones leave the photo room. */
   readonly startsIn: "any" | "medium" | "wide";
   /** Whether it has something to show for the chosen photo. */
@@ -36,7 +35,7 @@ export interface Panel extends PanelSpot, PanelName {
   readonly Show: ComponentType<PanelProps>;
 }
 
-export const nameIn = (panel: Panel, place: Place): PanelName =>
+export const nameIn = (panel: Panel, place: string): PanelName =>
   panel.names?.[place] ?? panel;
 
 /** The panels there are to put around the photo. */

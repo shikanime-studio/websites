@@ -132,6 +132,20 @@ The workspace is in the address, so a refresh and the back button keep to it. A
 wide window reads the same addresses: `?workspace=effects` is Edit, with that
 group open unless it was folded by hand.
 
+## Places are an open list too
+
+The Library and Edit are plugins. A place has a name, an icon and what its
+panels are around, which is the chosen photo unless it says something else. It
+gets a link in the header, an entry in the search, panels where people put them
+and saved layouts of its own. A panel says in which places it is, by their ids.
+
+- The id of a place is also its address, as in `?workspace=library`. One that is
+  not there now opens Edit.
+- Links to the places are on every page, so what draws a place is only loaded
+  with the editor: `places.ts` has the names, and `own-places.tsx` the rest.
+- They can't be switched off, and phones don't show them. Those have the
+  workspaces.
+
 ## Panels are an open list, in a grid
 
 The parts around the photo are plugins as well. Each says in one place what it
@@ -141,7 +155,7 @@ out. The ones that Fade has are in `own-panels.tsx`.
 
 Where they are is a tree, in `grid.ts`: a row holds columns, those hold rows,
 and at the ends are the photo and spaces with one or more panels as tabs. The
-Library and Edit have one each. All that is done to it are functions from one
+places have one each. All that is done to it are functions from one
 grid to another, and the tests hold them to this for any grid:
 
 - The photo is in it once, and so is every panel. A line has two parts or more.

@@ -31,7 +31,7 @@ All paths are in
 | `src/lib/edits/graph-layout.ts`  | where the steps and wires of the graph are drawn    |
 | `src/lib/workspace/workspaces.ts`    | the workspaces, the two places of a wide window, and which modules are where |
 | `src/lib/plugins/plugins.ts`       | the rendering modules there are, in the order they run |
-| `src/lib/plugins/plugin-atoms.ts`  | what plugins add: the modules, panels, tools, viewers and drives there are |
+| `src/lib/plugins/plugin-atoms.ts`  | what plugins add: the modules, places, panels, tools, viewers and drives there are |
 | `src/lib/plugins/switch-atoms.ts`  | switching plugins, and what a photo is shown without |
 | `src/lib/effects/own-effects.ts` | an effect that someone added, and reading it back. Pure |
 | `src/lib/effects/own-effect-atoms.ts` | the added effects, and their modules |
@@ -83,6 +83,8 @@ All paths are in
 | `src/lib/settings-sections.ts` | what a section of the settings is, and the list that plugins add them to |
 | `src/lib/own-settings-sections.tsx` | the sections that Fade comes with |
 | `src/lib/workspace/own-tools.tsx` | the tools that Fade comes with |
+| `src/lib/workspace/places.ts` | what a place is, and the list that plugins add them to |
+| `src/lib/workspace/own-places.tsx` | the places that Fade comes with, and what is in their middle |
 | `src/lib/workspace/grid.ts`          | the grid that the panels are in, and all that is done to it. Pure |
 | `src/lib/workspace/grid-boxes.ts`    | where a grid is on screen, and where a dragged panel goes. Pure |
 | `src/lib/workspace/panel-atoms.ts`   | what a panel is, and the list that plugins add them to |

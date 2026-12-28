@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest";
 import { isCroppingAtom, isRetouchingAtom } from "../edits/edits-atoms";
 import { switchPluginAtom } from "../plugins/switch-atoms";
 import { frameToolAtom, workspaceAtom } from "./workspace-atoms";
-import { Places, Workspaces } from "./workspaces";
+import { OwnPlaces, Workspaces } from "./workspaces";
 
 const tool = fc.constantFrom("crop", "heal", null);
 const from = fc.constantFrom("frame", "edit");
-const workspace = fc.constantFrom(undefined, ...Workspaces, ...Places);
+const workspace = fc.constantFrom(undefined, ...Workspaces, ...OwnPlaces);
 
 describe("frameToolAtom", () => {
   it("holds one tool, and crops or heals only while that is the one", async () => {

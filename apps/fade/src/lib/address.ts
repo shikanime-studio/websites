@@ -1,5 +1,4 @@
 import { Effect, Schema } from "effect";
-import { Workspaces } from "./workspace/workspaces";
 
 /** An address of another version of Fade, or a mistyped one, still opens. */
 const oneOf = <const Values extends readonly string[]>(values: Values) =>
@@ -9,7 +8,15 @@ const oneOf = <const Values extends readonly string[]>(values: Values) =>
     ),
   );
 
-const workspace = oneOf(Workspaces);
+/**
+ * A workspace, or a place that a plugin added. Which those are is only known
+ * once plugins run, so `useWorkspace` checks it.
+ */
+const workspace = Schema.optional(
+  Schema.UndefinedOr(Schema.String).pipe(
+    Schema.catchDecoding(() => Effect.succeedSome(undefined)),
+  ),
+);
 
 /** What a page next to the editor knows, to lead back to where one was. */
 export const workspaceSearch = Schema.toStandardSchemaV1(

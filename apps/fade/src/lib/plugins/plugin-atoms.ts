@@ -6,6 +6,7 @@ import type { Exporter } from "../export/exporters";
 import type { Viewer } from "../photos/viewer-atoms";
 import type { SettingsSection } from "../settings-sections";
 import type { Panel } from "../workspace/panel-atoms";
+import type { Place } from "../workspace/places";
 import type { Tool } from "../workspace/tools";
 import { compareStages } from "@shikanime-studio/images";
 import { PeopleFinder } from "@shikanime-studio/people";
@@ -64,6 +65,12 @@ import {
 } from "../workspace/panel-atoms";
 import { comparePanels } from "../workspace/panels";
 import {
+  comparePlaces,
+  ownPlacesAtom,
+  PlaceList,
+  placePlugin,
+} from "../workspace/places";
+import {
   compareTools,
   ownToolsAtom,
   ToolList,
@@ -74,7 +81,7 @@ import { plugins } from "./plugins";
 /**
  * The plugins of Fade that are switched on. The runner starts and stops them,
  * and each adds to the lists of Fade what it brings. So far those are the
- * rendering modules, the panels around the photo, the tools, what shows the
+ * rendering modules, the places, the panels around the photo, the tools, what shows the
  * files, what they are exported as, the drives, what an assistant can ask for
  * and the sections of the settings, one plugin each, and what finds people for
  * masks.
@@ -170,6 +177,11 @@ const panelPluginsAtom = keepAlive(
   make((get) => get(panelsOnAtom).map(panelPlugin)),
 );
 
+/** None can be switched off: tools and photos are nowhere else. */
+const placePluginsAtom = keepAlive(
+  make((get) => get(ownPlacesAtom).map(placePlugin)),
+);
+
 const exporterPlugins = ownExporters.map((exporter) => ({
   exporter,
   plugin: exporterPlugin(exporter),
@@ -235,6 +247,7 @@ const viewersOnAtom = make((get) => {
 const wantedAtom = make((get): readonly Plugin[] => [
   ...get(modulesOnAtom).map(({ plugin }) => plugin),
   ...(get(hasPeopleAtom) ? [peoplePlugin] : []),
+  ...get(placePluginsAtom),
   ...get(panelPluginsAtom),
   ...get(toolPluginsAtom),
   ...get(viewersOnAtom).map(({ plugin }) => plugin),
@@ -250,6 +263,7 @@ export const addedAtom = keepAlive(
     Effect.gen(function* () {
       const effects = yield* makeOpenList(compareModules);
       const panels = yield* makeOpenList<Panel>(comparePanels);
+      const places = yield* makeOpenList<Place>(comparePlaces);
       const tools = yield* makeOpenList<Tool>(compareTools);
       const finders = yield* makeOpenList<{ id: string; finder: Finder }>();
       const viewers = yield* makeOpenList<Viewer>(compareViewers);
@@ -264,6 +278,7 @@ export const addedAtom = keepAlive(
       const runner = yield* makeRunner(
         Context.make(Effects, effects).pipe(
           Context.add(PanelList, panels),
+          Context.add(PlaceList, places),
           Context.add(ToolList, tools),
           Context.add(ViewerList, viewers),
           Context.add(Finders, finders),
@@ -282,6 +297,7 @@ export const addedAtom = keepAlive(
               wanted,
               effects: yield* effects.entries,
               panels: yield* panels.entries,
+              places: yield* places.entries,
               tools: yield* tools.entries,
               finders: yield* finders.entries,
               viewers: yield* viewers.entries,
@@ -325,6 +341,12 @@ export const pluginsAtom = make(
 /** The panels there are. New ones are there at once, and not a frame later. */
 export const panelsAtom = make(
   (get): readonly Panel[] => get(settledAtom)?.panels ?? get(panelsOnAtom),
+).pipe(withEquality(sameItems));
+
+/** The places there are to be in, also there at once. */
+export const placesAtom = make(
+  (get): readonly Place[] =>
+    get(settledAtom)?.places ?? [...get(ownPlacesAtom)].sort(comparePlaces),
 ).pipe(withEquality(sameItems));
 
 /** The tools there are, without those of the modules. Also there at once. */

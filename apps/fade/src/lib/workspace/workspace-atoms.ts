@@ -1,4 +1,4 @@
-import type { Place, Workspace } from "./workspaces";
+import type { Workspace } from "./workspaces";
 import { crop } from "@shikanime-studio/images";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import { isCroppingAtom, isRetouchingAtom } from "../edits/edits-atoms";
@@ -26,7 +26,7 @@ export const frameToolAtom = writable(
   },
 );
 
-const currentAtom = keepAlive(make<Workspace | Place | undefined>(undefined));
+const currentAtom = keepAlive(make<string | undefined>(undefined));
 
 /**
  * The workspace or the place on screen, as the address says; none while a phone
@@ -34,7 +34,7 @@ const currentAtom = keepAlive(make<Workspace | Place | undefined>(undefined));
  */
 export const workspaceAtom = writable(
   (get) => get(currentAtom),
-  (ctx, workspace: Workspace | Place | undefined) => {
+  (ctx, workspace: string | undefined) => {
     if (workspace !== "frame" && workspace !== "edit")
       ctx.set(frameToolAtom, null);
     ctx.set(currentAtom, workspace);

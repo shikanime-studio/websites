@@ -14,6 +14,7 @@ import { ChosenBar } from "../components/photos/ChosenBar";
 import { Filmstrip } from "../components/photos/Filmstrip";
 import { MainViewer } from "../components/photos/MainViewer";
 import { PhotoGrid } from "../components/photos/PhotoGrid";
+import { OnePhoto } from "../components/workspace/OnePhoto";
 import { PanelArea } from "../components/workspace/PanelArea";
 import { SearchPalette } from "../components/workspace/SearchPalette";
 import { ToolBar } from "../components/workspace/ToolBar";
@@ -29,14 +30,17 @@ import { editorSearch } from "../lib/address";
 import { watchEffects } from "../lib/effects/slow-effects";
 import { ownViewers } from "../lib/photos/own-viewers";
 import { ownViewersAtom } from "../lib/photos/viewer-atoms";
+import { placesAtom } from "../lib/plugins/plugin-atoms";
 import {
   choosesFirstAtom,
   isArrivingAtom,
 } from "../lib/projects/project-atoms";
 import { openPlaceAtom, waitingFolderAtom } from "../lib/ui-atoms";
 import { ownPanels } from "../lib/workspace/own-panels";
+import { ownPlaces } from "../lib/workspace/own-places";
 import { ownTools } from "../lib/workspace/own-tools";
 import { ownPanelsAtom } from "../lib/workspace/panel-atoms";
+import { ownPlacesAtom } from "../lib/workspace/places";
 import { ownToolsAtom } from "../lib/workspace/tools";
 import { workspaceAtom } from "../lib/workspace/workspace-atoms";
 
@@ -122,25 +126,21 @@ function PhoneLayout() {
   );
 }
 
-/** The photo among its panels, or all photos to choose one from. */
+/** What the place has in its middle, among its panels. */
 function WideLayout() {
-  const { place, openPlace } = useWorkspace();
-  const { files } = useGallery();
-  const isBrowsing = place === "library" && files.length > 0;
+  const { place } = useWorkspace();
+  const places = useAtomValue(placesAtom);
+  const { Middle = OnePhoto } = places.find(({ id }) => id === place) ?? {};
   return (
     <PanelArea>
-      {isBrowsing ? (
-        <PhotoGrid onOpen={() => openPlace("edit")} />
-      ) : (
-        <MainViewer />
-      )}
-      <ChosenBar isBrowsing={isBrowsing} />
+      <Middle />
     </PanelArea>
   );
 }
 
 function App() {
   useAtomInitialValues([
+    [ownPlacesAtom, ownPlaces],
     [ownPanelsAtom, ownPanels],
     [ownViewersAtom, ownViewers],
     [ownToolsAtom, ownTools],

@@ -1,7 +1,7 @@
 import type { Mask } from "@shikanime-studio/images";
 import type { LucideIcon } from "lucide-react";
 import type { NewLayerKind } from "./edits/edits";
-import type { Place, Workspace } from "./workspace/workspaces";
+import type { OwnPlace, Workspace } from "./workspace/workspaces";
 import {
   Aperture,
   ArrowDownWideNarrow,
@@ -77,7 +77,7 @@ export const WorkspaceIcons: Readonly<Record<Workspace, LucideIcon>> = {
   export: Share,
 };
 
-export const PlaceIcons: Readonly<Record<Place, LucideIcon>> = {
+export const PlaceIcons: Readonly<Record<OwnPlace, LucideIcon>> = {
   library: WorkspaceIcons.library,
   edit: SquarePen,
 };
