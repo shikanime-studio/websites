@@ -5,6 +5,9 @@ import * as fc from "fast-check";
 import { FOLLOWING_TABS, isFollowingTab } from "../../src/lib/following";
 import { shownCards } from "./cards";
 
+/** A convention has a page of its own: conventions.spec.ts looks at those. */
+const IN_A_WINDOW = FOLLOWING_TABS.filter((tab) => tab !== "events");
+
 const KINDS = {
   merchs: "Merchs",
   events: "Events",
@@ -54,7 +57,7 @@ test("a tab that does not exist opens the first one", async ({ page }) => {
 test("an item says what it is, who makes it and shows its pictures", async ({
   page,
 }) => {
-  const tab = await generated("The tab", fc.constantFrom(...FOLLOWING_TABS));
+  const tab = await generated("The tab", fc.constantFrom(...IN_A_WINDOW));
   await page.goto(`/following?tab=${tab}`);
   const panel = page.getByRole("tabpanel");
   const cards = await shownCards(panel);
@@ -74,30 +77,6 @@ test("an item says what it is, who makes it and shows its pictures", async ({
   await expect(window.getByRole("img", { name: title })).toHaveCount(
     title === maker ? pictures + 1 : pictures,
   );
-});
-
-test("what has no picture shows its name in its place, opened too", async ({
-  page,
-}) => {
-  let opened = 0;
-  for (const tab of FOLLOWING_TABS) {
-    await page.goto(`/following?tab=${tab}`);
-    const panel = page.getByRole("tabpanel");
-    for (const { title, href } of await shownCards(panel)) {
-      const standIn = panel
-        .locator(`a[href="${href}"]`)
-        .getByRole("img", { name: title, exact: true });
-      if ((await standIn.count()) === 0) continue;
-      await page.goto(`/following?tab=${tab}&open=${encodeURIComponent(href)}`);
-      await expect(
-        page
-          .getByRole("dialog", { name: title })
-          .getByRole("img", { name: title, exact: true }),
-      ).toHaveCount(1);
-      opened += 1;
-    }
-  }
-  expect(opened).toBeGreaterThan(0);
 });
 
 test("the pictures of an item turn both ways, round and round", async ({

@@ -3,6 +3,7 @@ import type { CardList } from "../../rpc/contract";
 import type { OpenableCardProps } from "./ItemCard";
 import { useWindowInAddress } from "@shikanime-studio/design/router";
 import { useWords } from "../../i18n/messages";
+import { isConventionAddress } from "../../lib/conventions";
 import { CardModal } from "../card-modal/CardModal";
 import { EmptyState } from "../pages/EmptyState";
 import { GalleryItem } from "./GalleryColumns";
@@ -16,7 +17,10 @@ interface OpenableCardsProps {
   none?: { title: string; description: string };
 }
 
-/** Cards that open in a window, which the address keeps. */
+/**
+ * Cards that open in a window, which the address keeps. A convention has a page
+ * of its own, so its card leads there instead.
+ */
 export function OpenableCards({
   cards,
   Show = ItemCard,
@@ -24,7 +28,9 @@ export function OpenableCards({
 }: OpenableCardsProps) {
   const t = useWords();
   const [opened, open] = useWindowInAddress("open");
-  const selected = cards.find((card) => card.href === opened);
+  const selected = cards.find(
+    ({ href }) => href === opened && !isConventionAddress(href),
+  );
 
   return (
     <>
@@ -40,10 +46,14 @@ export function OpenableCards({
           <GalleryItem key={card.href}>
             <Show
               card={card}
-              onOpen={(event) => {
-                event.preventDefault();
-                open(card.href);
-              }}
+              onOpen={
+                isConventionAddress(card.href)
+                  ? undefined
+                  : (event) => {
+                      event.preventDefault();
+                      open(card.href);
+                    }
+              }
             />
           </GalleryItem>
         ))

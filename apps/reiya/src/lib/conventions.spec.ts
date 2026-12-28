@@ -1,7 +1,9 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  conventionAddress,
   daysText,
+  isConventionAddress,
   isOver,
   readDay,
   readDays,
@@ -23,6 +25,21 @@ const moment = fc
 const words = fc.array(fc.stringMatching(/^[a-z0-9]{1,8}$/), {
   minLength: 1,
   maxLength: 8,
+});
+
+describe("the address of a convention", () => {
+  it("is told apart from that of anything else", async () => {
+    await fc.assert(
+      fc.property(words, fc.webPath(), (name, path) => {
+        const slug = name.join("-");
+        expect(isConventionAddress(conventionAddress(slug))).toBe(true);
+        for (const kind of ["items", "artists", "characters"]) {
+          expect(isConventionAddress(`/${kind}/${slug}`)).toBe(false);
+          expect(isConventionAddress(`/${kind}${path}`)).toBe(false);
+        }
+      }),
+    );
+  });
 });
 
 describe("readSlug", () => {
