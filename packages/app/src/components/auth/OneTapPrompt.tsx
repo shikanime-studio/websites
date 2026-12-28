@@ -1,14 +1,14 @@
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { CSSProperties } from "react";
-import type { SiteName } from "./site";
+import type { SiteName } from "../../site";
 import { RegistryContext } from "@effect/atom-react";
 import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
 import { useRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { use, useEffect, useEffectEvent, useRef, useState } from "react";
-import { useDoors, useSession, useStudioUser } from "./auth/use-session";
-import { oneTapPage, readOneTapMessage } from "./one-tap";
-import { openQuietly } from "./quiet-page";
+import { useDoors, useSession, useStudioUser } from "../../auth/use-session";
+import { oneTapPage, readOneTapMessage } from "../../one-tap";
+import { openQuietly } from "../../quiet-page";
 
 /** Set once someone was signed in, for as long as the tab is open. */
 const wasInKey = "studio-was-signed-in";

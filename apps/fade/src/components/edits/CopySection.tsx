@@ -14,8 +14,8 @@ import {
   pasteTargetsAtom,
 } from "../../lib/edits/copied-atoms";
 import { activeEditsAtom } from "../../lib/edits/edits-atoms";
+import { toolIcon } from "../../lib/icons";
 import { CollapsibleSection } from "../CollapsibleSection";
-import { toolIcon } from "../icons";
 
 const Options = [
   "overlays",

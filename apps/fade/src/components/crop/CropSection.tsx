@@ -24,8 +24,8 @@ import {
   turnAtom,
 } from "../../lib/crop/crop-atoms";
 import { activeEditsAtom, editActionAtom, isCroppingAtom } from "../../lib/edits/edits-atoms";
+import { toolIcon } from "../../lib/icons";
 import { CollapsibleSection } from "../CollapsibleSection";
-import { toolIcon } from "../icons";
 import { Slider } from "../Slider";
 
 const styles = stylex.create({

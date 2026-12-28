@@ -112,10 +112,10 @@ Fade among the JavaScript origins of the client.
 | `src/lib/assistant/assistant-atoms.ts` | connecting to the assistant's program             |
 | `src/lib/studio-session.ts` | the signed cookie                                  |
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
-| `src/components/workspace/workspace-tools.tsx` | the tools of each workspace               |
+| `src/lib/workspace/workspace-tools.tsx` | the tools of each workspace               |
 | `src/lib/workspace/panels.ts`        | where the panels around the photo are. Pure         |
 | `src/lib/workspace/panel-atoms.ts`   | what a panel is, and the list that plugins add them to |
-| `src/components/workspace/own-panels.tsx` | the panels that Fade comes with                |
+| `src/lib/workspace/own-panels.tsx`        | the panels that Fade comes with                |
 | `src/lib/scopes/scopes.ts`        | the pictures of the scopes, and where a color is on them. Pure |
 | `src/lib/workspace/search.ts`        | finding entries by name, and amounts. Pure          |
 | `src/hooks/workspace/useSearchEntries.ts` | everything the search can find and do          |

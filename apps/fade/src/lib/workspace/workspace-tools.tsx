@@ -1,25 +1,25 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
 import type { ReactNode } from "react";
 import type { MessageKey } from "../../i18n/messages";
-import type { FileItem } from "../../lib/photos/fs";
-import type { EditGroup, Workspace } from "../../lib/workspace/workspaces";
+import type { FileItem } from "../photos/fs";
+import type { EditGroup, Workspace } from "./workspaces";
 import { crop } from "@shikanime-studio/images";
-import { hasSteps, modulesOf } from "../../lib/workspace/workspaces";
-import { CropSection } from "../crop/CropSection";
-import { DriveSection } from "../drive/DriveSection";
-import { CopySection } from "../edits/CopySection";
-import { ModuleSection } from "../edits/ModuleSection";
-import { PresetsSection } from "../edits/PresetsSection";
-import { StepSection } from "../edits/StepSection";
-import { ExportSection } from "../export/ExportSection";
+import { CropSection } from "../../components/crop/CropSection";
+import { DriveSection } from "../../components/drive/DriveSection";
+import { CopySection } from "../../components/edits/CopySection";
+import { ModuleSection } from "../../components/edits/ModuleSection";
+import { PresetsSection } from "../../components/edits/PresetsSection";
+import { StepSection } from "../../components/edits/StepSection";
+import { ExportSection } from "../../components/export/ExportSection";
 import {
   CameraSection,
   GeneralSection,
   GroupedFilesSection,
-} from "../photos/InfoSections";
-import { ProjectSection } from "../projects/ProjectSection";
-import { RetouchSection } from "../retouch/RetouchSection";
-import { ScopesPanel } from "../scopes/ScopesPanel";
+} from "../../components/photos/InfoSections";
+import { ProjectSection } from "../../components/projects/ProjectSection";
+import { RetouchSection } from "../../components/retouch/RetouchSection";
+import { ScopesPanel } from "../../components/scopes/ScopesPanel";
+import { hasSteps, modulesOf } from "./workspaces";
 
 /** A tool that stands on its own, wherever it is put. */
 export interface Tool {

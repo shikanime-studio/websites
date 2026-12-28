@@ -31,7 +31,8 @@ workspace monorepo.
 
 - `src/routes` or `src/pages` — One file per address. Pages below another go in
   its folder (`settings/profile.tsx`, not `settings.profile.tsx`)
-- `src/components` — Components, `PascalCase.tsx`
+- `src/components` — Components, `PascalCase.tsx`. Tables, styles and lists of
+  tools are not components, and go in `src/lib`
 - `src/hooks` — Hooks, `useName.ts`
 - `src/lib` — Everything without a page, `kebab-case.ts`. That includes what
   `src/rpc` calls

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { plugins } from "../lib/plugins/plugins";
 import {
   LayerIcons,
   ownToolIds,
@@ -8,6 +7,7 @@ import {
   toolIcon,
   WorkspaceIcons,
 } from "./icons";
+import { plugins } from "./plugins/plugins";
 
 describe("icons", () => {
   const tools = [...ownToolIds, ...plugins.map(({ id }) => id)];

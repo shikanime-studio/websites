@@ -1,6 +1,6 @@
 import type { Mask } from "@shikanime-studio/images";
 import type { LucideIcon } from "lucide-react";
-import type { Place, Workspace } from "../lib/workspace/workspaces";
+import type { Place, Workspace } from "./workspace/workspaces";
 import {
   Aperture,
   ArrowDownWideNarrow,
@@ -42,7 +42,7 @@ import {
   Waves,
   Workflow,
 } from "lucide-react";
-import { findPlugin } from "../lib/plugins/plugins";
+import { findPlugin } from "./plugins/plugins";
 
 /** One icon for each thing, the same wherever that thing is shown. */
 
@@ -100,8 +100,7 @@ export const SomeModuleIcon = SlidersHorizontal;
 /** The icon of a tool, by its id. That of a module is the id of its plugin. */
 export function toolIcon(id: string): LucideIcon {
   const icon = findPlugin(id)?.icon;
-  const known =
-    icon === undefined ? ToolIcons.get(id) : ModuleIcons.get(icon);
+  const known = icon === undefined ? ToolIcons.get(id) : ModuleIcons.get(icon);
   return known ?? SomeModuleIcon;
 }
 

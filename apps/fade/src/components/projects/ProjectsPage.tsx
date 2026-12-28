@@ -27,6 +27,7 @@ import { ArrowLeft, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useIsWide } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
+import { toolIcon } from "../../lib/icons";
 import {
   coverAtom,
   deleteProjectAtom,
@@ -38,7 +39,6 @@ import {
 import { countPhotos } from "../../lib/projects/projects";
 import { openPlaceAtom, waitingFolderAtom } from "../../lib/ui-atoms";
 import { AccountMenu } from "../AccountMenu";
-import { toolIcon } from "../icons";
 import { NewProject } from "./NewProject";
 
 const ProjectIcon = toolIcon("project");

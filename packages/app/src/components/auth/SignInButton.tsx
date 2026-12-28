@@ -1,6 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
-import { useDoors } from "./use-session";
+import { useDoors } from "../../auth/use-session";
 
 /** The studio identity: one button, one Accounts Center, every app. */
 export function SignInButton({
