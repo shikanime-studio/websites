@@ -9,11 +9,9 @@ import { PresetsSection } from "../../components/edits/PresetsSection";
 import { StepSection } from "../../components/edits/StepSection";
 import { OwnEffectsSection } from "../../components/effects/OwnEffectsSection";
 import { ExportSection } from "../../components/export/ExportSection";
-import {
-  CameraSection,
-  GeneralSection,
-  GroupedFilesSection,
-} from "../../components/photos/InfoSections";
+import { CameraSection } from "../../components/photos/CameraSection";
+import { GeneralSection } from "../../components/photos/GeneralSection";
+import { GroupedFilesSection } from "../../components/photos/GroupedFilesSection";
 import { ProjectSection } from "../../components/projects/ProjectSection";
 import { RetouchSection } from "../../components/retouch/RetouchSection";
 import { ScopesPanel } from "../../components/scopes/ScopesPanel";

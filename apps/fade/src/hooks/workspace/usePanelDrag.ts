@@ -7,6 +7,10 @@ import { heldPanelAtom, placedAtom } from "../../lib/workspace/panel-atoms";
 import { useKeydown } from "../useKeydown";
 import { usePanels } from "./usePanels";
 
+/** The look of what can be dragged. */
+export const gripClass =
+  "flex min-w-0 cursor-grab touch-none items-center gap-2 select-none active:cursor-grabbing";
+
 /** Less than this is a click with an unsteady hand. */
 const DragDistance = 6;
 

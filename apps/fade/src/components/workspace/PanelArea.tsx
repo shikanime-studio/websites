@@ -14,7 +14,8 @@ import {
   nameIn,
   placedAtom,
 } from "../../lib/workspace/panel-atoms";
-import { FoldedPanels, PanelFrame } from "./PanelFrame";
+import { FoldedPanels } from "./FoldedPanels";
+import { PanelFrame } from "./PanelFrame";
 
 /** Dragged to less than this, a panel folds. */
 const FoldsBelow = 60;
