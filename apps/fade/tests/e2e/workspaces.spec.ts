@@ -224,12 +224,12 @@ test("a panel is dragged by its title to anywhere around the photo", async ({
   });
   expect((await boxOf(page, "Versions")).x).toBe(0);
 
-  // Along a side, over the photo, and under another panel.
+  // Along a side, above the photo, and under another panel.
   await dragPanel(page, "Versions", { x: width - 5, y: 300 });
   await expect
     .poll(async () => (await boxOf(page, "Versions")).x)
     .toBeGreaterThan((await boxOf(page, "Scopes")).x);
-  await dragPanel(page, "Photos", { x: x + size.width / 2, y: y - 10 });
+  await dragPanel(page, "Photos", { x: x + size.width / 2, y: y + 10 });
   await expect
     .poll(async () => (await boxOf(page, "Photos")).y)
     .toBeLessThan((await photoBox()).y);

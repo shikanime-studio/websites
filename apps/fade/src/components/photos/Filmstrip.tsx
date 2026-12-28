@@ -16,9 +16,8 @@ import { FaultMarks } from "../shoot/FaultMarks";
 import { ChosenMark } from "./ChosenMark";
 import { Thumbnail } from "./Thumbnail";
 
-/** Around the photos, and for the bar that scrolls them. */
-const Margin = 24;
-const Gap = 8;
+/** Around the photos and between them. The bar that scrolls has its own room. */
+const Gap = 2;
 const SmallestPhoto = 40;
 
 /** The photos in a row, as large as its height allows. */
@@ -29,7 +28,7 @@ export function Filmstrip() {
   const pick = useAtomSet(pickAtom);
   const ref = useRef<HTMLDivElement>(null);
   const { width, height } = useElementSize(ref);
-  const itemSize = Math.max(SmallestPhoto, height - Margin) + Gap;
+  const itemSize = Math.max(SmallestPhoto, height - 2 * Gap) + Gap;
 
   /** As many as fit, so that a swipe to either side finds them loaded. */
   const beside = width > 0 ? Math.ceil(width / itemSize) : 5;
@@ -40,6 +39,7 @@ export function Filmstrip() {
     count: files.length,
     getScrollElement: () => ref.current,
     estimateSize: () => itemSize,
+    paddingStart: Gap,
     overscan: beside,
   });
   useNearby({ files, range: virtualizer.range, beside });
@@ -74,7 +74,7 @@ export function Filmstrip() {
           {virtualizer.getVirtualItems().map(({ index }) => {
             const fileItem = files[index];
             if (!fileItem) return null;
-            const start = index * itemSize;
+            const start = Gap + index * itemSize;
             return (
               <FilmstripItem
                 key={fileItem.name}
@@ -114,9 +114,9 @@ interface FilmstripItemProps {
 }
 
 const itemClass = (isSelected: boolean, isChosen: boolean) =>
-  `bg-card hover:border-secondary/50 absolute top-3 left-0 cursor-pointer touch-manipulation select-none overflow-hidden border-2 p-0 transition hover:-translate-y-0.5 ${
+  `bg-card hover:border-secondary/50 absolute top-0.5 left-0 cursor-pointer touch-manipulation select-none overflow-hidden border-2 p-0 transition ${
     isSelected
-      ? "border-accent-bg -translate-y-1"
+      ? "border-accent-bg"
       : isChosen
         ? "border-border-strong"
         : "border-transparent"

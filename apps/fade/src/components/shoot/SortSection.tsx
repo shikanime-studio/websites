@@ -25,7 +25,7 @@ export function SortSection() {
       id="sidebarSectionCollapsedSort"
       icon={toolIcon("sort")}
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 max-md:portrait:gap-4">
         <ShootCheck />
         <KindList />
         <ShownVerdict />

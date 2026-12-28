@@ -36,7 +36,7 @@ export function MainViewer() {
 
   return (
     <div className="bg-body relative flex min-h-0 min-w-0 flex-1 items-center justify-center">
-      <div className="absolute left-4 z-10 max-md:portrait:hidden">
+      <div className="absolute left-2 z-10 max-md:portrait:hidden">
         <IconButton
           variant="ghost"
           label={t("photos.previous")}
@@ -46,13 +46,13 @@ export function MainViewer() {
         />
       </div>
 
-      <div className="flex h-full min-w-0 flex-1 items-center justify-center p-6 max-md:portrait:p-2">
+      <div className="flex h-full min-w-0 flex-1 items-center justify-center p-2">
         <Suspense fallback={<StudioLoading size="lg" />}>
           {selectedFile ? <FileViewer fileItem={selectedFile} /> : null}
         </Suspense>
       </div>
 
-      <div className="absolute right-4 z-10 max-md:portrait:hidden">
+      <div className="absolute right-2 z-10 max-md:portrait:hidden">
         <IconButton
           variant="ghost"
           label={t("photos.next")}

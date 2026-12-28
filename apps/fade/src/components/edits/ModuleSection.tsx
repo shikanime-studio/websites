@@ -38,7 +38,9 @@ export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
     return (
       <>
         {layer.id !== GlobalLayerId && (
-          <Text type="supporting">{t("step.onlyOn", { name: step(layer.name) })}</Text>
+          <Text type="supporting">
+            {t("step.onlyOn", { name: step(layer.name) })}
+          </Text>
         )}
         <ModuleControls plugin={plugin} {...layer} />
       </>
@@ -99,7 +101,7 @@ function ModuleControls({
     });
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-2 max-md:portrait:gap-4">
       <ModuleControl
         plugin={plugin}
         values={values}
@@ -115,7 +117,11 @@ function ModuleControls({
           onChange={setGroup}
         >
           {groups.map((name) => (
-            <SegmentedControlItem key={name} value={name} label={modules.group(name)} />
+            <SegmentedControlItem
+              key={name}
+              value={name}
+              label={modules.group(name)}
+            />
           ))}
         </SegmentedControl>
       )}
@@ -133,11 +139,7 @@ function ModuleControls({
           onDoubleClick={() => set(param, spec.default)}
         />
       ))}
-      {plugin.hint && (
-        <Text type="supporting">
-          {modules.hint(plugin)}
-        </Text>
-      )}
+      {plugin.hint && <Text type="supporting">{modules.hint(plugin)}</Text>}
     </div>
   );
 }

@@ -6,7 +6,12 @@ import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { crop as plugin } from "@shikanime-studio/images";
 import * as stylex from "@stylexjs/stylex";
-import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from "lucide-react";
+import {
+  FlipHorizontal2,
+  FlipVertical2,
+  RotateCcw,
+  RotateCw,
+} from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
 import {
@@ -23,7 +28,11 @@ import {
   editedSizeAtom,
   turnAtom,
 } from "../../lib/crop/crop-atoms";
-import { activeEditsAtom, editActionAtom, isCroppingAtom } from "../../lib/edits/edits-atoms";
+import {
+  activeEditsAtom,
+  editActionAtom,
+  isCroppingAtom,
+} from "../../lib/edits/edits-atoms";
 import { toolIcon } from "../../lib/icons";
 import { CollapsibleSection } from "../CollapsibleSection";
 import { Slider } from "../Slider";
@@ -70,7 +79,7 @@ export function CropSection() {
       id="sidebarSectionCollapsedCrop"
       icon={toolIcon("crop")}
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 max-md:portrait:gap-4">
         <div className="flex gap-1">
           <Button
             xstyle={styles.toggle}

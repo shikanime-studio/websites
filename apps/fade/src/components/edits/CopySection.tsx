@@ -42,7 +42,7 @@ export function CopySection() {
       id="sidebarSectionCollapsedCopy"
       icon={toolIcon("copy")}
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 max-md:portrait:gap-4">
         <div className="grid grid-cols-2 gap-2">
           <Button
             label={t("copy.short")}

@@ -66,7 +66,7 @@ export const ownPanels: readonly Panel[] = [
     height: 240,
     startsIn: "wide",
     Show: () => (
-      <div className="p-4">
+      <div className="p-2">
         <VersionList />
       </div>
     ),
@@ -80,7 +80,7 @@ export const ownPanels: readonly Panel[] = [
     order: 20,
     stretch: 20,
     width: 280,
-    height: 148,
+    height: 116,
     startsIn: "medium",
     Show: ({ isWide }) => <StepGraph shape={isWide ? "wide" : "tall"} />,
   },
@@ -107,7 +107,7 @@ export const ownPanels: readonly Panel[] = [
     order: 40,
     stretch: 30,
     width: 280,
-    height: 112,
+    height: 96,
     startsIn: "medium",
     Show: ({ isWide }) => (isWide ? <Filmstrip /> : <PhotoGrid />),
   },
