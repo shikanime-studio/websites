@@ -3,8 +3,8 @@ import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { PageShell, StudioPageLoading } from "@shikanime-studio/design";
 import { Suspense } from "react";
 import { useWords } from "../../i18n/messages";
-import { SignInButton } from "../SignInButton";
-import { SortiePath } from "../SortiePath";
+import { SortiePath } from "../navigation/SortiePath";
+import { SignInButton } from "../sign-in/SignInButton";
 import { LoadedShoot } from "./LoadedShoot";
 
 /** A shoot, for the people who are on it. */

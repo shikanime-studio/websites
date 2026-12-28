@@ -1,5 +1,5 @@
 import type { SendFilesType } from "../../lib/waiting/send-files";
-import { WaitingNote } from "@shikanime-studio/app/waiting-changes";
+import { WaitingNote } from "@shikanime-studio/app/waiting-note";
 import { useWords } from "../../i18n/messages";
 import { outbox } from "../../lib/waiting/outbox";
 

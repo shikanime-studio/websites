@@ -8,7 +8,7 @@ import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { placeOf } from "../../lib/sortie/request";
 import { Client } from "../../rpc/client";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 import { PlaceField } from "./PlaceField";
 
 /** Where it happens, for who runs it: most sorties begin without a place. */

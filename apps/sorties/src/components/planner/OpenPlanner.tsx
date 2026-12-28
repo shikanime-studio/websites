@@ -3,7 +3,7 @@ import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { useState } from "react";
 import { usePlanCalls } from "../../hooks/usePlanCalls";
 import { useWords } from "../../i18n/messages";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 import { CalendarsRead } from "./CalendarsRead";
 import { ClashBanner } from "./ClashBanner";
 import { ConnectCalendar } from "./ConnectCalendar";

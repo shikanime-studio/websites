@@ -8,7 +8,7 @@ import { useWords } from "../../i18n/messages";
 import { conventionAtom } from "../../lib/atoms";
 import { REIYA_SITE } from "../../lib/config";
 import { formatDays } from "../../lib/format";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 
 const FEW_BOOTHS = 5;
 const FEW_PIECES = 6;

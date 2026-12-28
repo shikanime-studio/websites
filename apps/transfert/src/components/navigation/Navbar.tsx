@@ -2,8 +2,8 @@ import { SessionMenu } from "@shikanime-studio/app/auth/client";
 import { NewsBell } from "@shikanime-studio/app/news/bell";
 import { StudioHeader } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
-import { usePages } from "../hooks/usePages";
-import { ACCOUNTS_SITE } from "../lib/config";
+import { usePages } from "../../hooks/usePages";
+import { ACCOUNTS_SITE } from "../../lib/config";
 
 export function Navbar() {
   const { home, pages } = usePages();

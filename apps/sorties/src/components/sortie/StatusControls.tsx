@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { useChange } from "../../lib/outbox";
 import { nextStatuses, statusKey } from "../../lib/sortie/sortie";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 
 /** Moves a sortie to its next stage, for the person who runs it. */
 export function StatusControls({

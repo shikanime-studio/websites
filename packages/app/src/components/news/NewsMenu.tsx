@@ -7,7 +7,7 @@ import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { Exit } from "effect";
 import { useRef, useState } from "react";
 import { useNews } from "../../news/news-atoms";
-import { SendChanges } from "../../waiting-changes";
+import { SendChanges } from "../changes/SendChanges";
 import { NewsList } from "./NewsList";
 import { NewsMissing } from "./NewsMissing";
 

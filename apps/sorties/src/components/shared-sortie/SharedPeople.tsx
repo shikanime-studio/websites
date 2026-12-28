@@ -2,7 +2,7 @@ import type { Plan, SharedSortie } from "../../lib/types";
 import { StudioLoading } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { CallSheet } from "../cast/CallSheet";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 import { JoinControls } from "../sortie/JoinControls";
 import { OutingPeople } from "./OutingPeople";
 

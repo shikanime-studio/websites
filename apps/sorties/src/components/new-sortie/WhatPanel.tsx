@@ -8,7 +8,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { useWords } from "../../i18n/messages";
 import { isSortieKind } from "../../lib/sortie/sortie";
 import { ConventionLine } from "../convention/ConventionLine";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 
 /** An outing or a shoot, its name, and what to know about it. */
 export function WhatPanel({

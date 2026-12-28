@@ -5,9 +5,6 @@ import { useStudioWords } from "@shikanime-studio/design/i18n";
 export function SortiePath({ current }: { current?: string }) {
   const words = useStudioWords();
   return (
-    <StudioPath
-      current={current}
-      levels={[{ href: "/", label: words.home }]}
-    />
+    <StudioPath current={current} levels={[{ href: "/", label: words.home }]} />
   );
 }

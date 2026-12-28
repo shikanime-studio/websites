@@ -1,7 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useWords } from "../../i18n/messages";
 import { allowUrl } from "../../lib/delivery/folder-atoms";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 
 /** Not signed in to Transfert, or it may not see their projects yet. */
 export function FolderNotAllowed() {

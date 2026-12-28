@@ -2,7 +2,7 @@ import type { SortieDetail } from "../../lib/types";
 import { useWords } from "../../i18n/messages";
 import { parseInvitees } from "../../lib/sortie/sharing";
 import { CallSheet } from "../cast/CallSheet";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 import { EditShoot } from "./EditShoot";
 import { GuestNames } from "./GuestNames";
 

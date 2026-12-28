@@ -4,9 +4,9 @@ import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { createRootRoute, Outlet, useMatchRoute } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
-import { Navbar } from "../components/Navbar";
+import { Navbar } from "../components/navigation/Navbar";
+import { TabBar } from "../components/navigation/TabBar";
 import { NotFound } from "../components/pages/NotFound";
-import { TabBar } from "../components/TabBar";
 import { catalogs, wordIn } from "../i18n/messages";
 import { session } from "../lib/auth-client";
 

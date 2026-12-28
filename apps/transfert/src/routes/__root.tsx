@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { studioHead } from "@shikanime-studio/app/head";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
-import { SendChanges } from "@shikanime-studio/app/waiting-changes";
+import { SendChanges } from "@shikanime-studio/app/send-changes";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import {
   createRootRoute,
@@ -9,9 +9,9 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
-import { Navbar } from "../components/Navbar";
+import { Navbar } from "../components/navigation/Navbar";
+import { TabBar } from "../components/navigation/TabBar";
 import { NotFound } from "../components/pages/NotFound";
-import { TabBar } from "../components/TabBar";
 import { catalogs, useWords, wordIn } from "../i18n/messages";
 import { session } from "../lib/auth-client";
 import { ACCOUNTS_SITE } from "../lib/config";

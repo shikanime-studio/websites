@@ -1,11 +1,11 @@
-import type { StudioOutbox } from "./outbox-atoms";
+import type { StudioOutbox } from "../../outbox-atoms";
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { useEffect, useEffectEvent } from "react";
-import { useStudioUser } from "./auth/use-session";
-import { useSending, useWaiting } from "./outbox-atoms";
+import { useStudioUser } from "../../auth/use-session";
+import { useSending, useWaiting } from "../../outbox-atoms";
 
 /**
  * Sends the changes that wait, on every page of an app. One that the server
@@ -78,37 +78,4 @@ function RefusedChange<C, E>({
   // It goes with the refusal.
   useEffect(() => say(), [id]);
   return null;
-}
-
-/** Says of something on the page that it is not sent yet, and takes it back. */
-export function WaitingNote<C, E>({
-  outbox,
-  isAbout,
-}: {
-  outbox: StudioOutbox<C, E>;
-  /** Which changes belong to what it stands next to. */
-  isAbout: (change: C) => boolean;
-}) {
-  const words = useStudioWords();
-  const drop = useAtomSet(outbox.dropAtom);
-  const waiting = useWaiting(outbox).filter(
-    ({ change, refusal }) => refusal === null && isAbout(change),
-  );
-  if (waiting.length === 0) return null;
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-      <span className="studio-label inline-flex items-center gap-2">
-        <span aria-hidden className="studio-led studio-led--off" />
-        {words.changesWaiting}
-      </span>
-      <Button
-        label={words.discard}
-        onClick={() => {
-          for (const { id } of waiting) drop(id);
-        }}
-        size="sm"
-        variant="secondary"
-      />
-    </div>
-  );
 }

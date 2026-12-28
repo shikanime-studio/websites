@@ -3,9 +3,9 @@ import { NewsBell } from "@shikanime-studio/app/news/bell";
 import { StudioHeader } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useRouterState } from "@tanstack/react-router";
-import { useWords } from "../i18n/messages";
-import { ACCOUNTS_SITE } from "../lib/config";
-import { SearchField } from "./search/SearchField";
+import { useWords } from "../../i18n/messages";
+import { ACCOUNTS_SITE } from "../../lib/config";
+import { SearchField } from "../search/SearchField";
 
 const APP_NAME = "Reiya";
 

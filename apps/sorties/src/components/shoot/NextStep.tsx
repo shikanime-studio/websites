@@ -1,6 +1,6 @@
 import type { SortieDetail } from "../../lib/types";
 import { useWords } from "../../i18n/messages";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 import { StatusControls } from "../sortie/StatusControls";
 
 /** What the photographer does next. The others wait for it. */

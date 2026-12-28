@@ -4,7 +4,7 @@ import { StudioLoading } from "@shikanime-studio/design";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
 import { sharedFoldersAtom } from "../../lib/delivery/folder-atoms";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 import { FolderFiles } from "./FolderFiles";
 import { FolderMissing } from "./FolderMissing";
 import { FolderNotAllowed } from "./FolderNotAllowed";

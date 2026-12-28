@@ -4,7 +4,7 @@ import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { deliveriesAtom } from "../../lib/atoms";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 import { Connect } from "./Connect";
 import { DeliveryRow } from "./DeliveryRow";
 import { SendFiles } from "./SendFiles";

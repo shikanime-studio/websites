@@ -1,6 +1,6 @@
 import { useLiveLocations } from "../../hooks/useLiveLocations";
 import { useWords } from "../../i18n/messages";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 import { LocationList } from "./LocationList";
 import { ShareLocation } from "./ShareLocation";
 

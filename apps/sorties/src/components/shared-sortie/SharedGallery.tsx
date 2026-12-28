@@ -1,6 +1,6 @@
 import type { SharedSortie } from "../../lib/types";
 import { useWords } from "../../i18n/messages";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 
 /** The photos of a sortie, once there are some. */
 export function SharedGallery({ sortie }: { sortie: SharedSortie }) {

@@ -32,7 +32,8 @@ and this package puts the rest around it:
 | `./use-keep`       | `useKeep`: keeps what a loader read on the server                               |
 | `./outbox`         | `ChangeRefused`: why a change could not be made                                 |
 | `./outbox-atoms`   | `studioOutbox`, `usePerform`, `useWaiting`: changes made without a connection   |
-| `./waiting-changes` | `SendChanges` and `WaitingNote`: sends what waits, and says what does |
+| `./send-changes`   | `SendChanges`: sends what waits, and says what was refused                      |
+| `./waiting-note`   | `WaitingNote`: says what is not sent yet, and takes it back                     |
 | `./use-online-only` | `useOnlineOnly`: greys the button of what needs the server                     |
 | `./shell`          | `answerShell`: the page that opens at any address without a connection          |
 | `./page-failed`    | `PageFailed`: a page that could not be read, with a way to try again            |

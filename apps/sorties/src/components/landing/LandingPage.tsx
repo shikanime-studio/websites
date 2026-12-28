@@ -1,6 +1,6 @@
 import { StudioHero, StudioKicker } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
-import { SignInButton } from "../SignInButton";
+import { SignInButton } from "../sign-in/SignInButton";
 
 const STEPS = ["step1", "step2", "step3"] as const;
 const KINDS = ["outing", "shoot"] as const;

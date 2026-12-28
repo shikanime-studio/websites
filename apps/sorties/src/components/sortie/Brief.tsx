@@ -1,5 +1,5 @@
 import { useWords } from "../../i18n/messages";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 
 /** What the sortie is about, if someone wrote it down. */
 export function Brief({ text }: { text: string }) {

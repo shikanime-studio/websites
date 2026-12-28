@@ -1,7 +1,5 @@
+export { StudioSetting } from "../components/settings/StudioSetting";
+export { StudioSettings } from "../components/settings/StudioSettings";
+export { StudioSettingsGroup } from "../components/settings/StudioSettingsGroup";
 export { chooseTheme, useStudioTheme } from "./current-theme";
-export {
-  StudioSetting,
-  StudioSettings,
-  StudioSettingsGroup,
-} from "./StudioSettings";
 export { type StudioThemeChoice, themeAttribute, themeInCookie } from "./theme";

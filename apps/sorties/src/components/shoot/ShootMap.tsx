@@ -1,6 +1,6 @@
 import { useWords } from "../../i18n/messages";
 import { mapEmbedUrl } from "../../lib/sortie/sortie";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 
 /** Where it is, on a map, once a place is known. */
 export function ShootMap({ query }: { query: string }) {
