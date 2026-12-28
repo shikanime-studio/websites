@@ -42,7 +42,7 @@ test("signing out asks before changes that were not sent are lost", async ({
   await page.route(calls, (route) => route.abort());
   await page.getByLabel("Title").fill(title);
   await page.getByRole("button", { name: "Create and get the link" }).click();
-  const made = page.getByRole("heading", { name: title });
+  const made = page.getByRole("listitem").filter({ hasText: title });
   await expect(made).toBeVisible();
 
   const signOut = async () => {

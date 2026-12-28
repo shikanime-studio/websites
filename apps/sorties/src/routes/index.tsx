@@ -14,10 +14,12 @@ import { LandingPage } from "../components/LandingPage";
 import { NewSortieRow } from "../components/sortie/NewSortieRow";
 import { QuickSortie } from "../components/sortie/QuickSortie";
 import { SortieRow } from "../components/sortie/SortieRow";
+import { useConventionFromAddress } from "../hooks/useConventionFromAddress";
 import { useTypedText } from "../hooks/useTypedText";
 import { useWords } from "../i18n/messages";
 import { sortiesAtom } from "../lib/atoms";
 import { newSorties, sortiesWith } from "../lib/changes";
+import { readSlug } from "../lib/convention/convention";
 import { useChanges } from "../lib/outbox";
 import { isSignedIn } from "../lib/signed-in";
 import { isSortieStatus, SORTIE_STATUSES } from "../lib/sortie/sortie";
@@ -26,12 +28,21 @@ import { isSortieStatus, SORTIE_STATUSES } from "../lib/sortie/sortie";
 const FEW = 6;
 
 interface BoardSearch {
+  /** The convention to plan a sortie to, by its name in Reiya. */
+  convention?: string | undefined;
   q?: string | undefined;
   status?: SortieStatus | undefined;
 }
 
 export const Route = createFileRoute("/")({
-  validateSearch: (search: { q?: unknown; status?: unknown }): BoardSearch => ({
+  validateSearch: (search: {
+    convention?: unknown;
+    q?: unknown;
+    status?: unknown;
+  }): BoardSearch => ({
+    ...(readSlug(search.convention) === null
+      ? {}
+      : { convention: String(search.convention) }),
     // An address keeps what was typed, so a number comes back as one.
     ...(typeof search.q === "string" || typeof search.q === "number"
       ? { q: String(search.q) }
@@ -48,9 +59,11 @@ function HomePage() {
   const wasSignedIn = Route.useLoaderData();
   // Signing out changes the session without loading the page again.
   const user = useStudioUser();
+  const { convention } = Route.useSearch();
   const isSignedInNow = user === undefined ? wasSignedIn : user !== null;
   return isSignedInNow ? (
     <PageShell>
+      {convention ? <FromReiya slug={convention} /> : null}
       <QuickSortie />
       <div className="mx-auto w-full max-w-lg">
         {/* The list is read with the cookies of the browser, not here. */}
@@ -64,6 +77,12 @@ function HomePage() {
   ) : (
     <LandingPage />
   );
+}
+
+/** Asks Reiya for the convention in the address, while the form is there. */
+function FromReiya({ slug }: { slug: string }) {
+  useConventionFromAddress(slug);
+  return null;
 }
 
 function YourSorties() {

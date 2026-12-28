@@ -16,6 +16,7 @@ flowchart LR
   W -->|busy times, events| G[Google Calendar]
   W -->|files, in someone's name| T[Transfert]
   W -->|places| M[Google Maps or OpenStreetMap]
+  W -->|conventions| RE[Reiya]
   W -->|flags| F[Cloudflare Flagship]
 ```
 
@@ -102,6 +103,17 @@ answer got lost:
 
 `src/lib/outbox.ts` sends them. How they wait is in
 [`packages/app`](https://github.com/shikanime-studio/websites/tree/main/packages/app#changes-without-a-connection).
+
+## Conventions
+
+A sortie to a convention keeps only its name in Reiya, in `convention_slug`.
+Its days, booths and merch are asked of Reiya each time, by the server, so they
+follow what changes there. They are public: no permission is involved. What
+Reiya answers is checked before it is used, and a sortie still opens when Reiya
+does not answer.
+
+An address with `?convention=` only fills in the form. Nothing is made until
+someone presses the button.
 
 ## Rights
 

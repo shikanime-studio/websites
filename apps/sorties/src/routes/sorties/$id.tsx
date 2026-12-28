@@ -21,6 +21,7 @@ import { isFailure } from "effect/reactivity/AsyncResult";
 import { Suspense, useState } from "react";
 import { CallSheet } from "../../components/cast/CallSheet";
 import { InvitePanel } from "../../components/cast/InvitePanel";
+import { ConventionPanel } from "../../components/convention/ConventionPanel";
 import { DeliveryPanel } from "../../components/delivery/DeliveryPanel";
 import { Panel } from "../../components/Panel";
 import { Planner } from "../../components/planner/Planner";
@@ -228,6 +229,9 @@ function Shoot({ sortie }: { sortie: SortieDetail }) {
             ) : null}
             {plan ? <Planner plan={plan} token={token} /> : null}
             {isKnown ? null : <StudioLoading />}
+            {sortie.convention ? (
+              <ConventionPanel slug={sortie.convention} />
+            ) : null}
             <Photos sortie={sortie} />
             <DeliveryPanel sortieId={sortie.id} token={token} />
             {sortie.isOwner ? (

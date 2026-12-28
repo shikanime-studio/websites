@@ -16,6 +16,7 @@ import {
   Sortie,
   SortieDetail,
 } from "../rpc/contract";
+import { Convention } from "./convention/convention";
 
 /**
  * On the screen at once when its page is opened again, from memory for a while
@@ -65,4 +66,11 @@ export const deliveriesAtom = family((token: string) =>
   kept(copies.of(["listDeliveries", token], Deliveries), (client) =>
     client("listDeliveries", { token }),
   ).pipe(withReactivity([{ deliveries: [token] }]), revalidated),
+);
+
+export const conventionAtom = family((slug: string) =>
+  kept(
+    copies.of(["getConvention", slug], Schema.NullOr(Convention)),
+    (client) => client("getConvention", { slug }),
+  ).pipe(revalidated),
 );

@@ -29,6 +29,13 @@ const sorties: fc.Arbitrary<SortieDraft> = fc.record({
     text,
     place: fc.option(fc.record({ label: text, lat: degrees, lon: degrees })),
   }),
+  convention: fc.option(
+    fc.record({
+      slug: fc.string(),
+      name: fc.string(),
+      timezone: fc.option(fc.string()),
+    }),
+  ),
   guests: text,
   photographer: fc.option(fc.record({ handle: text, name: text })),
   photographerEmail: text,

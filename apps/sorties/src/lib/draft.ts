@@ -56,6 +56,14 @@ export const SortieDraftSchema = Schema.Struct({
       }),
     ),
   }),
+  /** The convention of Reiya that it goes to. Its days are on its own clock. */
+  convention: Schema.NullOr(
+    Schema.Struct({
+      slug: Schema.String,
+      name: Schema.String,
+      timezone: Schema.NullOr(Schema.String),
+    }),
+  ),
   guests: Schema.String,
   /** Asked from their page, instead of by their address. */
   photographer: Schema.NullOr(
@@ -83,6 +91,7 @@ export const EMPTY_SORTIE: SortieDraft = {
   date: null,
   days: null,
   location: { text: "", place: null },
+  convention: null,
   guests: "",
   photographer: null,
   photographerEmail: "",

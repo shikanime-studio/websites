@@ -19,6 +19,7 @@ import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useEffect } from "react";
 import { CastEditor } from "../components/cast/CastEditor";
 import { CharacterPicker } from "../components/cast/CharacterPicker";
+import { ConventionLine } from "../components/convention/ConventionLine";
 import { Panel } from "../components/Panel";
 import { WindowFields } from "../components/planner/WindowFields";
 import { SignInButton } from "../components/SignInButton";
@@ -152,6 +153,12 @@ function NewSortieForm() {
               placeholder={t("form.fieldTitlePlaceholder")}
               {...statusOf(faults.title, t("form.fieldRequired"))}
               value={title}
+            />
+            <ConventionLine
+              convention={draft.convention}
+              onRemove={() => {
+                change({ convention: null });
+              }}
             />
             <TextArea
               isOptional

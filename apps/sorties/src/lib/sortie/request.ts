@@ -106,7 +106,8 @@ export function readDraft(
     cast,
     ...whenOf(draft, days),
     ...placeOf(draft.location),
-    timezone,
+    timezone: draft.convention?.timezone ?? timezone,
     invitees,
+    convention: draft.convention?.slug,
   });
 }
