@@ -5,6 +5,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import { createAuth } from "../lib/auth";
 import { createD1Database } from "../lib/db";
+import { readFindableSince, setFindable } from "../lib/people/people";
 import {
   answerInvitation,
   cancelInvitation,
@@ -225,6 +226,17 @@ export const handlersLayer = group.toLayer({
         () => new NotAllowed(),
       ),
       Effect.asVoid,
+    ),
+  findable: () =>
+    Effect.flatMap(CurrentUser, ({ id }) =>
+      Effect.map(
+        readFindableSince(createD1Database(), id),
+        (since) => since !== null,
+      ),
+    ),
+  setFindable: ({ findable }) =>
+    Effect.flatMap(CurrentUser, ({ id }) =>
+      setFindable(createD1Database(), id, findable ? new Date() : null),
     ),
   listProjects: () =>
     Effect.flatMap(asker, (asker) => listProjects(store(), asker)),

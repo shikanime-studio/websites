@@ -40,6 +40,11 @@ whether you read it, with the apps that you turned off. The names of people,
 plans and files can be in them. You see them for 90 days. Then they are erased
 the next time that an app notifies someone.
 
+You can let people find you by your name, in your profile. It is off until you
+turn it on. Someone who looks for you, in an app that they allowed to, then sees
+your name and picture. If they pick you, the app gets your email address to
+invite you.
+
 ### Sorties
 
 - What you write in a plan: its title, text, date, place, characters, and the
@@ -110,8 +115,8 @@ the law requires it.
 ## Why we may
 
 - **To give you what you asked for**: your account, plans, files and messages.
-- **Because you said yes**: your calendar, your position and the recording of
-  visits. You can take each back whenever you like.
+- **Because you said yes**: your calendar, your position, being found by your
+  name and the recording of visits. You can take each back whenever you like.
 - **To keep the apps safe and working**: IP addresses, limits on repeated
   requests and technical logs. This is our legitimate interest.
 - **Because the law requires it**: for example, to answer a court.

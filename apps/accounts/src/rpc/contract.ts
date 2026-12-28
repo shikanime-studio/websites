@@ -114,6 +114,12 @@ export const group = RpcGroup.make(
     success: Schema.Void,
     error: NotAllowed,
   }),
+  /** Whether people find them by their name. */
+  Rpc.make("findable", { success: Schema.Boolean }),
+  Rpc.make("setFindable", {
+    payload: Schema.Struct({ findable: Schema.Boolean }),
+    success: Schema.Void,
+  }),
   Rpc.make("listProjects", { success: Schema.Array(ProjectSchema) }),
   Rpc.make("getProject", {
     payload: Schema.Struct(inProject),

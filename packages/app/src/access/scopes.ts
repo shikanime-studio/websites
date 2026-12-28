@@ -11,6 +11,8 @@ export const accessScopes = {
   projects: "accounts.projects.read",
   /** Make projects, and say who is in those that this app made. */
   "project-making": "accounts.projects.make",
+  /** Find people who agreed to it by their name, to invite them. */
+  people: "accounts.people.find",
 } as const;
 
 /** What an app can be allowed to do in another one. */
@@ -21,6 +23,7 @@ export const accessApps = {
   transfert: "transfert",
   projects: "accounts",
   "project-making": "accounts",
+  people: "accounts",
 } as const satisfies Record<Access, SiteName>;
 
 export const isAccess = (name: string): name is Access =>

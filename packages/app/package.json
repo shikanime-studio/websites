@@ -6,6 +6,7 @@
   "exports": {
     "./access/caller": "./src/access/caller.ts",
     "./access/not-authorized": "./src/access/not-authorized.ts",
+    "./access/people": "./src/access/people.ts",
     "./access/project-roles": "./src/access/project-roles.ts",
     "./access/projects": "./src/access/projects.ts",
     "./access/scopes": "./src/access/scopes.ts",

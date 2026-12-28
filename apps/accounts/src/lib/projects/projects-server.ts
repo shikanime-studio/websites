@@ -7,18 +7,11 @@ import {
   ProjectsCaller,
 } from "@shikanime-studio/app/access/projects";
 import { accessScopes } from "@shikanime-studio/app/access/scopes";
-import { and, eq } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
-import {
-  HttpRouter,
-  HttpServer,
-  HttpServerError,
-  HttpServerRequest,
-  HttpServerResponse,
-} from "effect/http";
+import { HttpRouter, HttpServer, HttpServerRequest } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
-import { oauthConsents } from "../../schema";
-import { normalizeScopes } from "../scopes";
+import { answerApi } from "../answer-api";
+import { isStillAllowed } from "../consents";
 import {
   deleteProject,
   getProject,
@@ -46,30 +39,13 @@ const scopeOf = {
   make: accessScopes["project-making"],
 } as const;
 
-/** A token still works after it was taken back. What was allowed does not. */
-async function isStillAllowed(
-  { db }: ProjectStore,
-  { app, subject }: Caller,
-  can: keyof typeof scopeOf,
-): Promise<boolean> {
-  const consents = await db
-    .select({ scopes: oauthConsents.scopes })
-    .from(oauthConsents)
-    .where(
-      and(eq(oauthConsents.userId, subject), eq(oauthConsents.clientId, app)),
-    );
-  return consents.some(({ scopes }) =>
-    normalizeScopes(scopes).includes(scopeOf[can]),
-  );
-}
-
 async function callerOf(
   headers: Headers,
   options: ProjectsServerOptions,
 ): Promise<(typeof ProjectsCaller)["Service"] | null> {
   for (const can of ["make", "read"] as const) {
     const caller = await options.callers[can](headers);
-    if (caller && (await isStillAllowed(options, caller, can))) {
+    if (caller && (await isStillAllowed(options.db, caller, scopeOf[can]))) {
       return { person: caller.subject, app: caller.app, can };
     }
   }
@@ -162,35 +138,14 @@ const Api = HttpApiBuilder.layer(ProjectsApi).pipe(
   Layer.provide(HttpServer.layerServices),
 );
 
-/**
- * One request of another app of the studio, in someone's name. The cookies of
- * a browser count for nothing here: only what Accounts signed does.
- */
-export async function projectsHttp(
+/** One request of another app of the studio, in someone's name. */
+export const projectsHttp = (
   request: Request,
   options: ProjectsServerOptions,
-): Promise<Response> {
-  const answer = await Effect.gen(function* () {
-    const handler = yield* HttpRouter.toHttpEffect(Api);
-    return yield* Effect.provideService(
-      handler,
-      HttpServerRequest.HttpServerRequest,
-      HttpServerRequest.fromWeb(request),
-    );
-  }).pipe(
-    // A request that makes no sense is answered so, instead of breaking.
-    Effect.catchCause((cause) =>
-      Effect.map(
-        HttpServerError.causeResponse(cause),
-        ([response]) => response,
-      ),
+): Promise<Response> =>
+  answerApi(
+    request,
+    Effect.flatten(HttpRouter.toHttpEffect(Api)).pipe(
+      Effect.provideService(ProjectsServer, options),
     ),
-    Effect.map((response) => HttpServerResponse.toWeb(response)),
-    Effect.scoped,
-    Effect.provideService(ProjectsServer, options),
-    Effect.provide(HttpServer.layerServices),
-    Effect.runPromise,
   );
-  answer.headers.set("cache-control", "private, no-store");
-  return answer;
-}

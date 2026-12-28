@@ -16,6 +16,7 @@ Open Accounts at [accounts.shikanime.studio](https://accounts.shikanime.studio).
 | ----------------------------------------------- | --------------------------------------------------------- |
 | Sign in to the studio's apps                    | [Sign in](./guides/sign-in.md)                            |
 | Change your name, or see where you're signed in | [Manage your account](./guides/manage-account.md)         |
+| Let others invite you without your address      | [Be found by your name](./guides/manage-account.md#be-found-by-your-name) |
 | Take an app's access away                       | [Remove an app](./guides/manage-account.md#remove-an-app) |
 | Choose which apps notify you                    | [Choose your notifications](./guides/manage-account.md#choose-your-notifications) |
 | Work on something with others                   | [Share a project](./guides/share-projects.md)             |

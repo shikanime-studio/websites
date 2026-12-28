@@ -23,6 +23,15 @@ export const users = sqliteTable("user", {
   banExpires: integer("ban_expires", { mode: "timestamp" }),
 });
 
+/** What someone chose for their account. Nothing is here until they do. */
+export const userSettings = sqliteTable("user_settings", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  /** When they agreed to be found by their name. Empty while they do not. */
+  findableSince: integer("findable_since", { mode: "timestamp" }),
+});
+
 export const sessions = sqliteTable("session", {
   id: text("id").primaryKey(),
   expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
@@ -368,6 +377,7 @@ export interface Schema extends Record<string, unknown> {
   projects: typeof projects;
   projectMembers: typeof projectMembers;
   projectInvitations: typeof projectInvitations;
+  userSettings: typeof userSettings;
   accounts: typeof accounts;
   verifications: typeof verifications;
   rateLimits: typeof rateLimits;

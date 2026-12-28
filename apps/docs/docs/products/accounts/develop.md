@@ -59,6 +59,7 @@ in your local database.
 | `src/routes/preferences.tsx`  | the settings that every app has                     |
 | `src/rpc/`                    | who is signed in, and the apps with access          |
 | `src/lib/roles.ts`            | the roles, and what each may do                     |
+| `src/lib/people/`             | who can be found by name, and the API for it        |
 | `src/lib/projects/`           | the rules of projects, invitations, and their API   |
 | `src/lib/news.ts`             | what the apps told people, and who muted what       |
 | `src/lib/origins.ts`          | which pages of other apps may ask for it            |
