@@ -71,6 +71,8 @@ export const readEdits = Effect.fnUntraced(function* (text: string) {
 
 /** All that Fade puts in the drive is in this folder. */
 export const Home = "Fade";
+/** In there, that of the effects. Folders with photos have other names. */
+export const PluginsFolder = "Plugins";
 
 /** The folder of this name, which is made when it is not there. */
 export const folderIn = Effect.fnUntraced(function* (
@@ -109,7 +111,10 @@ export const driveFolderFor = Effect.fnUntraced(function* (
   const others = entries.filter(
     ({ kind, id }) => kind === "file" || used.has(id),
   );
-  const name = freeName(wanted, new Set(others.map(({ name }) => name)));
+  const name = freeName(
+    wanted,
+    new Set([PluginsFolder, ...others.map(({ name }) => name)]),
+  );
   return yield* folderIn(drive, home, name);
 });
 
@@ -189,7 +194,7 @@ const fileNamed = (
   );
 
 /** Someone else was first. */
-const isOvertaken = ({ _tag }: { readonly _tag: string }): boolean =>
+export const isOvertaken = ({ _tag }: { readonly _tag: string }): boolean =>
   _tag === "Changed" || _tag === "NameTaken" || _tag === "NotFound";
 /** This often in a row at most. The next round tries again. */
 const Attempts = 5;

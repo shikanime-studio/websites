@@ -31,6 +31,21 @@ files like [one of your own](./add-effects.md#what-an-effect-can-do).
 - The switch leaves an effect out of all photos, and keeps it for later.
 - The bin deletes it. Photos that use it keep its settings.
 
+## Use your effects on another device
+
+Effects you added stay in this browser, unless you keep them in your drive.
+
+1. Connect a drive in **Settings**.
+2. Under **In your drive**, switch on **Keep what I added in my drive**.
+3. On the other device, connect the same drive and open **Installed**. Press
+   **Add** next to an effect.
+
+Fade never adds or changes an effect on a device by itself, since it's code. When
+you changed one on another device, it asks which version you want here.
+
+Deleting an effect takes it off this device only. It's then listed under **In
+your drive**, where the bin removes it from there too.
+
 ## Switch tools off
 
 1. In **Installed**, go to **Comes with Fade**.
