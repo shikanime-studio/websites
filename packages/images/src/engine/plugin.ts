@@ -158,6 +158,13 @@ export interface PassInput<P extends Params> {
   /** Pixels drawn for each pixel of the photo, along a side. */
   readonly scale: number;
   readonly params: ParamValues<P>;
+  /**
+   * How much of the drawing is let through where, from 0 to 1 in the first
+   * channel, whatever the opacity. That is done afterwards for every plugin, so
+   * only one that has to know what is around the mask needs it. It is drawn
+   * when it is asked for.
+   */
+  readonly mask: () => WorkingTexture;
 }
 
 /** Sees the whole image, and records whatever GPU work it needs. */

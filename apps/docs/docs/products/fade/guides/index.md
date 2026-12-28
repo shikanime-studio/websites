@@ -12,7 +12,7 @@ Each guide covers one task. If you're new to Fade,
 | ----------------------------------------------- | -------------------------------------------------- |
 | [Organize photos in projects](./projects.md)    | create, change and find projects                   |
 | [Edit a photo](./edit-photos.md)                | use steps, masks, color ranges and scopes          |
-| [Retouch people](./retouch-people.md)           | change skin, eyes, teeth and makeup                |
+| [Retouch people](./retouch-people.md)           | change skin, eyes, teeth, makeup and the backdrop  |
 | [Sort a shoot](./sort-a-shoot.md)               | find the best photos, and those that are spoiled   |
 | [Edit several photos](./edit-several-photos.md) | edit photos together, copy edits, match colors     |
 | [Go back to a version](./versions.md)           | undo, compare and branch your edits                |

@@ -12,6 +12,14 @@ import {
   PhotoParts,
 } from "../graph/people";
 import { fitSize } from "../graph/plan";
+import {
+  createSidesReader,
+  createSidesStage,
+  decided,
+  isCutOut,
+  shareOf,
+  sidesLayout,
+} from "./cut-out";
 import { storedPlaceOf } from "./retouch";
 
 /**
@@ -19,6 +27,8 @@ import { storedPlaceOf } from "./retouch";
  * the photo, so a mask drawn from them follows the edges of the photo itself: a
  * place takes after those around it that have its color. Each mask has a layer
  * of a texture that lies over the whole photo, as those of the brush do.
+ *
+ * A mask that ends where the backdrop starts is finer still: see `cut-out.ts`.
  *
  * Eyes and lips are too small for the maps. They come as outlines, which are
  * drawn over what the maps say, where no hair or hand is in front of them.
@@ -99,30 +109,32 @@ const storedAt = (uv: d.v2f): d.v2f => {
   return d.vec2f(std.dot(turn.x, from), std.dot(turn.y, from)).add(0.5);
 };
 
-const readMap = createEdgeReader(
-  (cell) => {
-    "use gpu";
-    return std.textureLoad(layout.$.cover, d.vec2u(cell), 0).x;
-  },
-  (uv) => {
-    "use gpu";
-    return std.textureSampleLevel(
-      layout.$.photo,
-      layout.$.linear,
-      storedAt(uv),
-      layout.$.turn.level,
-    );
-  },
-  (uv) => {
-    "use gpu";
-    return std.textureSampleLevel(
-      layout.$.photo,
-      layout.$.linear,
-      storedAt(uv),
-      0,
-    );
-  },
-);
+const readCell = (cell: d.v2f): number => {
+  "use gpu";
+  return std.textureLoad(layout.$.cover, d.vec2u(cell), 0).x;
+};
+
+const readAround = (uv: d.v2f): d.v4f => {
+  "use gpu";
+  return std.textureSampleLevel(
+    layout.$.photo,
+    layout.$.linear,
+    storedAt(uv),
+    layout.$.turn.level,
+  );
+};
+
+const readPhoto = (uv: d.v2f): d.v4f => {
+  "use gpu";
+  return std.textureSampleLevel(
+    layout.$.photo,
+    layout.$.linear,
+    storedAt(uv),
+    0,
+  );
+};
+
+const readMap = createEdgeReader(readCell, readAround, readPhoto);
 
 export const peopleFragment = tgpu.fragmentFn({
   in: { uv: d.vec2f },
@@ -130,6 +142,44 @@ export const peopleFragment = tgpu.fragmentFn({
 })(({ uv }) => {
   "use gpu";
   return d.vec4f(readMap(uv, layout.$.turn.cells));
+});
+
+const readDecided = (cell: d.v2f): number => {
+  "use gpu";
+  return decided(readCell(cell));
+};
+
+const readCutOut = createEdgeReader(readDecided, readAround, readPhoto);
+
+const readSide = createSidesReader(readDecided, readAround, () => {
+  "use gpu";
+  return d.vec2f(layout.$.turn.cells);
+});
+
+/** The colors in a mask, or outside of it, around each cell of the map. */
+export const sidesFragment = tgpu.fragmentFn({
+  in: { position: d.builtin.position },
+  out: d.vec4f,
+})(({ position }) => {
+  "use gpu";
+  return readSide(position.xy);
+});
+
+/** A mask that ends at the backdrop, with the hairs that no map has. */
+export const cutOutFragment = tgpu.fragmentFn({
+  in: { uv: d.vec2f },
+  out: d.vec4f,
+})(({ uv }) => {
+  "use gpu";
+  const linear = layout.$.linear;
+  return d.vec4f(
+    shareOf(
+      readPhoto(uv).xyz,
+      std.textureSampleLevel(sidesLayout.$.inside, linear, uv, 0),
+      std.textureSampleLevel(sidesLayout.$.outside, linear, uv, 0),
+      readCutOut(uv, layout.$.turn.cells),
+    ),
+  );
 });
 
 /**
@@ -271,6 +321,12 @@ export function createPeopleStage(root: TgpuRoot) {
     fragment: peopleFragment,
     targets: { format: MaskFormat },
   });
+  const cutOutPipeline = root.createRenderPipeline({
+    vertex: common.fullScreenTriangle,
+    fragment: cutOutFragment,
+    targets: { format: MaskFormat },
+  });
+  const drawSides = createSidesStage(root, sidesFragment);
   const most = {
     operation: "max",
     srcFactor: "one",
@@ -339,7 +395,17 @@ export function createPeopleStage(root: TgpuRoot) {
     const hasMap = PhotoParts.some((part) => sought.parts.includes(part));
     if (hasMap || outlines.length === 0) {
       withCover(sought, (group) => {
-        pipeline.with(group).withColorAttachment(target).draw(3);
+        if (!isCutOut(sought.parts)) {
+          pipeline.with(group).withColorAttachment(target).draw(3);
+          return;
+        }
+        drawSides([people.width, people.height], group, (sides) => {
+          cutOutPipeline
+            .with(group)
+            .with(sides)
+            .withColorAttachment(target)
+            .draw(3);
+        });
       });
     }
     if (outlines.length === 0) return;

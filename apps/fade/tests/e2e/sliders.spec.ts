@@ -44,6 +44,12 @@ const Needs: Readonly<Record<string, string>> = {
   "Makeup hue": "Makeup",
   Richness: "Makeup",
   Depth: "Makeup",
+  "Backdrop hue": "New backdrop",
+  "Backdrop richness": "New backdrop",
+  "Backdrop brightness": "New backdrop",
+  "Backdrop light": "New backdrop",
+  "Darker below": "New backdrop",
+  "Keep what stands out": "New backdrop",
   "Grain size": "Grain",
   "Grain roughness": "Grain",
 };

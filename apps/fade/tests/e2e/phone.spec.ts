@@ -220,6 +220,7 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       Skin: "Softer lines",
       Whiten: "Brighten",
       Makeup: "Makeup hue",
+      Backdrop: "Darker below",
       "Noise reduction": "Color noise",
       Presence: "Clarity",
       Sharpening: "Radius",

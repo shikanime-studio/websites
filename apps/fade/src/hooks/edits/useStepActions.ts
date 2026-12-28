@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { NewLayerKind } from "../../lib/edits/edits";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
-import { makeup, skin, whiten } from "@shikanime-studio/images";
+import { backdrop, makeup, skin, whiten } from "@shikanime-studio/images";
 import { Schema } from "effect";
 import {
   ArrowLeft,
@@ -36,6 +36,7 @@ const ToolOf: Partial<Record<NewLayerKind, string>> = {
   ...{ skin: skin.id, undereyes: skin.id },
   ...{ eyes: whiten.id, teeth: whiten.id },
   ...{ lips: makeup.id, blush: makeup.id, eyeshadow: makeup.id },
+  ...{ backdrop: backdrop.id, blur: backdrop.id },
 };
 
 const isRetouch = Schema.is(Schema.Literals(RetouchKinds));
