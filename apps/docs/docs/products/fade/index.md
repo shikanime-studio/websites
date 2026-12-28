@@ -26,6 +26,7 @@ Open Fade at [fade.shikanime.studio](https://fade.shikanime.studio).
 | Work on two devices                                        | [Sync with a drive](./guides/sync-drive.md)            |
 | Let Claude or another assistant look at your photos        | [Connect an assistant](./guides/assistant.md)          |
 | Draw photos with an effect that you or others wrote | [Add your own effects](./guides/add-effects.md) |
+| Add effects that others made, or switch tools off | [Add and manage plugins](./guides/plugins.md) |
 
 ## Supported browsers
 

@@ -12,14 +12,16 @@ import { AccountMenu } from "./AccountMenu";
 import { AssistantSettings } from "./assistant/AssistantSettings";
 import { DriveSettings } from "./drive/DriveSettings";
 import { FadePath } from "./FadePath";
-import { PluginSettings } from "./plugins/PluginSettings";
 
 /** What holds for all photos. The open ones stay open behind this page. */
 export function SettingsPage({
   back,
+  plugins,
   address,
 }: {
   back: string;
+  /** Where plugins are managed. */
+  plugins: string;
   /** Of this page, for its own key in the header. */
   address: string;
 }) {
@@ -40,7 +42,17 @@ export function SettingsPage({
       <FadePath back={back} current={t("fade.settings")} />
       <StudioSettings>
         <StudioSettingsGroup title={t("plugins")}>
-          <PluginSettings />
+          <StudioSetting
+            hint={t("plugins.manageWhy")}
+            name={t("plugins.installed")}
+          >
+            <Button
+              href={plugins}
+              label={t("plugins.manage")}
+              size="sm"
+              variant="secondary"
+            />
+          </StudioSetting>
         </StudioSettingsGroup>
         <StudioSettingsGroup title={t("drive")}>
           <DriveSettings />

@@ -10,6 +10,7 @@ opensOffline({
   "/": "Projects",
   "/projects": "Projects",
   "/settings": "Settings",
+  "/plugins": "Plugins",
 });
 saysWhenOffline();
 

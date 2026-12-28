@@ -6,9 +6,9 @@ import {
   colorsAt,
   enter,
   fixture,
-  leaveSettings,
+  leavePlugins,
   openFolder,
-  openSettings,
+  openPlugins,
   photo,
   picture,
   press,
@@ -196,9 +196,9 @@ test("it can be switched off, and says so where it is missed", async ({
   await expect.poll(() => picture(page, name)).not.toBe(original);
   const dark = await settled(page, name);
 
-  await openSettings(page);
+  await openPlugins(page);
   await page.getByRole("switch", { name: "People", exact: true }).click();
-  await leaveSettings(page);
+  await leavePlugins(page);
   await expect.poll(() => picture(page, name)).toBe(original);
   await expect(said(page)).toContainText("switched off");
   await expect(people(page).getByRole("combobox")).toBeDisabled();

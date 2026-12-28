@@ -51,6 +51,25 @@ sliders and its shader, as data. What goes wrong is data too (`EffectProblem`):
 a `kind`, a message, and the line where it is known. So a person can read it,
 and so can a program that writes effects.
 
+## The marketplace
+
+What Fade offers to add are the folders in [`listed`](listed), each named after
+the id of its effect:
+
+- `effect.ts`: the effect, as above.
+- `about.json`: its `name`, its `author`, and what it does in one line. English
+  is needed, French and Japanese are welcome.
+
+To send one in, open a pull request with such a folder. The tests draw it, and
+check that it changes nothing at the defaults of its sliders. A person then reads
+it before it is listed. By sending it you agree to the license of this
+repository.
+
+To update one, change its `effect.ts`. People who added it are offered the new
+text. Keep its id and the names of its sliders: they are in saved edits.
+
+`@shikanime-studio/effects/listed` has all of them, for the page that shows them.
+
 ## How it is sealed
 
 1. The code of an effect never becomes code of JavaScript. Babel reads it, and

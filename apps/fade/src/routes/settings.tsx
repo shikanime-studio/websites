@@ -10,5 +10,11 @@ export const Route = createFileRoute("/settings")({
 function Settings() {
   const { workspace } = Route.useSearch();
   const search = workspace ? `?workspace=${workspace}` : "";
-  return <SettingsPage address={`/settings${search}`} back={`/${search}`} />;
+  return (
+    <SettingsPage
+      address={`/settings${search}`}
+      back={`/${search}`}
+      plugins={`/plugins${search}`}
+    />
+  );
 }

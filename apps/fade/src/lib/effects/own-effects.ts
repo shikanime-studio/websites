@@ -5,12 +5,20 @@ import { Option, Schema } from "effect";
 
 /** Effects that people wrote or were given, beside those that Fade has. */
 
+/** Which effect of the marketplace it is, and what that was when it came. */
+const OriginSchema = Schema.Struct({
+  id: Schema.String,
+  source: Schema.String,
+});
+
 const OwnEffectSchema = Schema.Struct({
   /** Stays the same when the effect gets another name. */
   key: Schema.String,
   addedAt: Schema.Finite,
   /** Its TypeScript as it was typed, also when that is not finished. */
   source: Schema.String,
+  /** Not there for one that someone wrote or opened from a file. */
+  origin: Schema.optionalKey(OriginSchema),
   /** Made of the last source that was an effect. */
   effect: Schema.optionalKey(AddedEffectSchema),
 });
@@ -80,6 +88,23 @@ export function withFreeId(
 /** What to call an effect that never was one yet. */
 export const idIn = (source: string): string | undefined =>
   IdInSource.exec(source)?.[2];
+
+const withId = (source: string, id: string | undefined): string =>
+  id === undefined
+    ? source
+    : source.replace(
+        IdInSource,
+        (_, before: string, _own: string, after: string) =>
+          `${before}${id}${after}`,
+      );
+
+/** The next text of an effect, under the id that edits know it by. */
+export const sourceForUpdate = (own: OwnEffect, listed: string): string =>
+  withId(listed, idIn(own.source));
+
+/** Whether someone changed the code of an effect from the marketplace. */
+export const isRewritten = ({ source, origin }: OwnEffect): boolean =>
+  origin !== undefined && source !== withId(origin.source, idIn(source));
 
 /** Where a line starts and ends in a text, to select it. */
 export function placeOfLine(

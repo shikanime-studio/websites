@@ -86,6 +86,8 @@ Fade among the JavaScript origins of the client.
   curves to drag. Its `icon` is the name of a Lucide icon, which `icons.ts` has
   to know. Its names in each language go in `src/i18n/module-messages.ts`;
   without them it shows its own, and a test fails.
+- **A new effect in the marketplace:** a folder in `packages/effects/listed`, as
+  the README there says. Its folder is its id for good.
 - **More for effects that people write:** add it to `Tools` in
   `packages/effects/src/fade.ts` and to `sealed/shader.ts`. What is there stays,
   since effects that others wrote use it. A change of what their shaders are

@@ -50,5 +50,5 @@ first.
 
 ## What's next
 
-- [Switch tools off](./customize.md#switch-tools-off)
+- [Switch tools off](./plugins.md#switch-tools-off)
 - [How effects are kept apart](../architecture.md#effects-that-people-write)

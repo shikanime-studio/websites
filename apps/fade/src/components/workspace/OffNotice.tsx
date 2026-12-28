@@ -54,6 +54,14 @@ export function OffNotice({ className }: { className?: string }) {
           <Banner
             status="info"
             title={t("plugins.unknown", { names: list.format(unknown) })}
+            endContent={
+              <Button
+                href="/plugins?show=marketplace"
+                label={t("plugins.look")}
+                size="sm"
+                variant="secondary"
+              />
+            }
           />
         )}
       </div>

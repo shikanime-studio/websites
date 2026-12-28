@@ -260,6 +260,12 @@ sequenceDiagram
 - Those that are on are plugins like all others, `fade.<id>`. An edit names them
   by the id in their code, and stays valid without them.
 
+The marketplace is a folder in the same package. What is listed is part of the
+code of Fade, so it was reviewed like the rest, needs no server, and is there
+without a connection. It is no less sealed. An effect remembers the text that it
+came with. By that Fade knows an update from a change that someone made, and
+nobody has to count versions.
+
 The sealed worker is in
 [`packages/effects`](https://github.com/shikanime-studio/websites/tree/main/packages/effects).
 
@@ -341,6 +347,7 @@ called off, ends on `/sign-in-failed`, in the language of the reader.
 | `/`                    | the editor, with `?workspace=` and `?modal=`   |
 | `/projects`            | the projects; `?new=true` starts one           |
 | `/settings`            | settings; the photos and an assistant go on    |
+| `/plugins`             | the plugins; `?show=marketplace` has those to add |
 | `/api/models/<id>`     | hands on a model that finds people             |
 | `/api/studio/login`    | goes to the Accounts Center, with PKCE         |
 | `/api/studio/callback` | exchanges the code, sets the cookie for 30 days |
