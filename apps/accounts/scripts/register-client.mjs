@@ -47,15 +47,14 @@ INSERT INTO oauth_client (
   id, client_id, client_secret, disabled, skip_consent, subject_type,
   scopes, redirect_uris, post_logout_redirect_uris, created_at, updated_at,
   name, uri, application_type, token_endpoint_auth_method, grant_types,
-  response_types, require_pkce, enable_end_session, post_logout_redirect_uris
+  response_types, require_pkce, enable_end_session
 ) VALUES (
   ${text(`client-${clientId}`)}, ${text(clientId)}, ${text(hashed)}, 0, 0,
   ${text("public")}, ${json(["openid", "profile", "email", "offline_access"])},
-  ${json(redirects)}, ${json([])}, ${now}, ${now}, ${text(name)},
+  ${json(redirects)}, ${json(postLogout)}, ${now}, ${now}, ${text(name)},
   ${text(`https://${clientId}.shikanime.studio`)}, ${text("web")},
   ${text("client_secret_post")},
-  ${json(["authorization_code", "refresh_token"])}, ${json(["code"])}, 0, 1,
-  ${json(postLogout)}
+  ${json(["authorization_code", "refresh_token"])}, ${json(["code"])}, 0, 1
 )
 ON CONFLICT(client_id) DO UPDATE SET
   client_secret = excluded.client_secret,
