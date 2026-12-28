@@ -34,6 +34,7 @@ import {
   getPlan,
   leaveSortie,
   refreshPlan,
+  setPlace,
   setWindow,
 } from "../lib/planner/plan";
 import { createShareToken, serializeInvitees } from "../lib/sortie/sharing";
@@ -865,6 +866,8 @@ export const handlersLayer = group.toLayer({
     Effect.flatMap(CurrentUser, ({ id }) => refreshPlan(token, id, force)),
   setWindow: (payload) =>
     Effect.flatMap(CurrentUser, ({ id }) => setWindow(id, payload)),
+  setPlace: (payload) =>
+    Effect.flatMap(CurrentUser, ({ id }) => setPlace(id, payload)),
   chooseDate: (payload) =>
     Effect.flatMap(CurrentUser, ({ id }) => chooseDate(id, payload)),
   leaveSortie: ({ token }) =>

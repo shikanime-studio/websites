@@ -10,12 +10,14 @@ import {
 } from "@shikanime-studio/design";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
+import { useState } from "react";
 import { CallSheet } from "../../components/cast/CallSheet";
 import { Panel } from "../../components/Panel";
 import { Planner } from "../../components/planner/Planner";
 import { CopyLink } from "../../components/sortie/CopyLink";
 import { JoinControls } from "../../components/sortie/JoinControls";
 import { LiveLocations } from "../../components/sortie/LiveLocations";
+import { PlaceEditor } from "../../components/sortie/PlaceEditor";
 import { StatusBadge } from "../../components/sortie/StatusBadge";
 import { StatusControls } from "../../components/sortie/StatusControls";
 import { Track } from "../../components/sortie/Track";
@@ -71,12 +73,17 @@ function SharedSortiePage() {
     user === null || (user !== undefined && !isInitial(planned));
   const standing = plan?.viewer ?? "visitor";
   const isShoot = sortie.kind === "shoot";
+  const link =
+    standing === "owner" ? <CopyLink url={`${SITE}/s/${token}`} /> : null;
+  // Until someone joins, sending the link is what there is to do.
+  const isUnsent = sortie.attendees.length === 0;
 
   return (
     <>
       <SortiePath current={sortie.title} />
       <PageShell>
         <Header plan={plan} sortie={sortie} />
+        {isUnsent ? link : null}
         {isShoot ? <Progress sortie={sortie} /> : null}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
           <div className="flex flex-col gap-6">
@@ -117,9 +124,7 @@ function SharedSortiePage() {
                 <StudioLoading />
               )}
             </Panel>
-            {standing === "owner" ? (
-              <CopyLink url={`${SITE}/s/${token}`} />
-            ) : null}
+            {isUnsent ? null : link}
             {standing === "owner" && !isShoot ? (
               <StatusControls
                 id={sortie.id}
@@ -145,6 +150,7 @@ function SharedSortiePage() {
 function Header({ sortie, plan }: { sortie: SharedSortie; plan: Plan | null }) {
   const t = useWords();
   const lang = useLocale();
+  const [isPlacing, setIsPlacing] = useState(false);
   const place =
     sortie.locationLat !== null && sortie.locationLng !== null
       ? `${String(sortie.locationLat)},${String(sortie.locationLng)}`
@@ -211,6 +217,16 @@ function Header({ sortie, plan }: { sortie: SharedSortie; plan: Plan | null }) {
         ) : null}
       </dl>
       <div className="flex flex-wrap gap-2">
+        {plan?.viewer === "owner" && !isPlacing ? (
+          <Button
+            label={t(sortie.locationName ? "place.change" : "place.add")}
+            onClick={() => {
+              setIsPlacing(true);
+            }}
+            size="sm"
+            variant="secondary"
+          />
+        ) : null}
         {place ? (
           <Button
             href={mapLinkUrl(place)}
@@ -248,6 +264,24 @@ function Header({ sortie, plan }: { sortie: SharedSortie; plan: Plan | null }) {
           />
         ) : null}
       </div>
+      {isPlacing ? (
+        <PlaceEditor
+          initial={{
+            text: sortie.locationName,
+            place: sortie.locationName
+              ? {
+                  label: sortie.locationName,
+                  lat: sortie.locationLat,
+                  lon: sortie.locationLng,
+                }
+              : null,
+          }}
+          onDone={() => {
+            setIsPlacing(false);
+          }}
+          token={sortie.shareToken}
+        />
+      ) : null}
     </header>
   );
 }

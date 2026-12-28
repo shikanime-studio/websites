@@ -106,3 +106,13 @@ export async function plan(
   ).toBeVisible();
   return page.url();
 }
+
+/** Makes an outing on the start page, and ends on its link. */
+export async function makeQuickly(page: Page, title: string) {
+  await page.goto("/");
+  await whenAlive(page);
+  await page.getByRole("radio", { name: "Outing" }).click();
+  await page.getByLabel("Title").fill(title);
+  await page.getByRole("button", { name: "Get the link" }).click();
+  await page.waitForURL(SHARED);
+}

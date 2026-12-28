@@ -105,7 +105,7 @@ test("the calendar file says when and what, as the page does", async ({
   await whenAlive(page);
   await page.getByRole("radio", { name: "Outing" }).click();
   await page.getByLabel("Title").fill(title);
-  await page.getByRole("radio", { name: "I know the date" }).click();
+  await page.getByRole("radio", { name: "Already set" }).click();
   await page
     .getByRole("combobox", { name: "Date and time Optional" })
     .fill(day);

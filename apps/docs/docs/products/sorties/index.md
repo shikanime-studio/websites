@@ -5,7 +5,7 @@ sidebar_label: Sorties
 
 # Sorties
 
-Sorties plans photoshoots and days out on one link: say what it is, send the
+Sorties is for going out together, on one link: say what it is, send the
 link, and choose a date that everyone has free. It will replace
 [Hikari](../hikari/), and does all that Hikari does.
 
@@ -13,19 +13,30 @@ It is **not online yet**. Its address will be `sorties.shikanime.studio`.
 
 ## Two kinds
 
-| Kind   | For                                               | Steps                                               |
-| ------ | ------------------------------------------------- | --------------------------------------------------- |
-| Shoot  | a photographer, the client who asks, and the cast | requested, accepted, date set, completed, delivered |
-| Outing | friends: dinner, a museum, a walk                 | planned, date set, done                             |
+An outing is any reason to go out. A photoshoot is one too, with roles, a call
+sheet and the photos on top. Those parts show only on a photoshoot.
+
+| Kind       | For                                               | Steps                                               |
+| ---------- | ------------------------------------------------- | --------------------------------------------------- |
+| Outing     | friends: dinner, a museum, a walk                 | planned, date set, done                             |
+| Photoshoot | a photographer, the client who asks, and the cast | requested, accepted, date set, completed, delivered |
 
 ## Plan one
 
-1. Press **New sortie**, and choose **Shoot** or **Outing**.
-2. Give it a title and a place, and either a date or the days to look in, up to
-   28.
-3. For a shoot, add the characters, the call sheet and the photographer's email.
-   The photographer needs an account. Leave it empty to run the shoot yourself.
-4. Send the link.
+The start page asks one question. Choose **Outing**, or **Photoshoot** when it
+is one, give it a title, and press **Get the link**. The next page shows the
+link to send, and looks for a date in the two weeks from tomorrow.
+
+Everything else can wait, or goes in first under **More details**:
+
+- a date you know already, or other days to look in, up to 28
+- a place. It can also be added or changed later, on the page of the link
+- the guests to invite when the date is set
+- for a shoot, the characters, the call sheet and the photographer's email. The
+  photographer needs an account. Leave it empty to run the shoot yourself.
+
+Your sorties are listed under the question. A search joins them from the seventh
+on.
 
 What you type is kept while the tab is open, also after a refresh. Signing out
 clears it.

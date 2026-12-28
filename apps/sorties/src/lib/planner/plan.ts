@@ -1,3 +1,4 @@
+import type { Place } from "../../rpc/contract";
 import type { SortieRow } from "../database";
 import type { Interval } from "./planner";
 import { and, eq, inArray } from "drizzle-orm";
@@ -337,6 +338,29 @@ export const setWindow = Effect.fnUntraced(function* (
       .update(schema.sortieCalendars)
       .set({ readAt: null })
       .where(eq(schema.sortieCalendars.sortieId, sortie.id));
+  });
+});
+
+/** Puts the sortie somewhere, somewhere else, or nowhere yet. */
+export const setPlace = Effect.fnUntraced(function* (
+  viewerId: string,
+  { token, ...place }: { token: string } & typeof Place.Type,
+) {
+  const db = yield* Database;
+  const { sortie } = yield* asOwner(token, viewerId);
+  const now = yield* Clock.currentTimeMillis;
+  yield* Effect.promise(async () => {
+    await db
+      .update(schema.sorties)
+      .set({
+        locationName: place.locationName,
+        locationQuery: place.locationQuery,
+        // One that was left out has to go, not stay from the place before.
+        locationLat: place.locationLat ?? null,
+        locationLng: place.locationLng ?? null,
+        updatedAt: new Date(now),
+      })
+      .where(eq(schema.sorties.id, sortie.id));
   });
 });
 

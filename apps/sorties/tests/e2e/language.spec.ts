@@ -49,7 +49,7 @@ test("a language that was chosen stays, on every page and after a refresh", asyn
     await chooseInSettings(page, "Français");
     await expect(title(page, TITLES.Français)).toBeVisible();
   }).toPass();
-  await expect(page).toHaveTitle("Sorties — shootings et sorties entre amis");
+  await expect(page).toHaveTitle("Sorties — sortir, ensemble");
 
   await page.reload();
   await whenAlive(page);

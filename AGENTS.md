@@ -17,7 +17,7 @@ workspace monorepo.
   - `reiya` — Merch/community site (`https://reiya.shikanime.studio`)
   - `hikari` — Cosplay photoshoot commission planner
     (`https://hikari.shikanime.studio`), being replaced by `sorties`
-  - `sorties` — Photoshoots and days out, planned on one link; shares
+  - `sorties` — Going out together, planned on one link; shares
     `hikari`'s database and bucket (not live yet)
   - `transfert` — Sends files with a link that expires
     (`https://transfert.shikanime.studio`)

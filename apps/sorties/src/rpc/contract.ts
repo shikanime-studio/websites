@@ -258,6 +258,19 @@ export const Window = Schema.Struct({
   ),
 });
 
+const degrees = (most: number) =>
+  Schema.optional(
+    Schema.Finite.check(Schema.isBetween({ minimum: -most, maximum: most })),
+  );
+
+/** Where a sortie is. Without a name, it has no place yet. */
+export const Place = Schema.Struct({
+  locationName: Schema.String.check(Schema.isMaxLength(500)),
+  locationQuery: Schema.String.check(Schema.isMaxLength(500)),
+  locationLat: degrees(90),
+  locationLng: degrees(180),
+});
+
 export const CreateSortieInput = Schema.Struct({
   kind: Kind,
   window: Schema.optional(Window),
@@ -323,6 +336,10 @@ const mine = RpcGroup.make(
   }),
   Rpc.make("setWindow", {
     payload: Schema.Struct({ token: Schema.String, ...Window.fields }),
+    error: Schema.Union([SortieNotFound, NotAllowed]),
+  }),
+  Rpc.make("setPlace", {
+    payload: Schema.Struct({ token: Schema.String, ...Place.fields }),
     error: Schema.Union([SortieNotFound, NotAllowed]),
   }),
   Rpc.make("chooseDate", {

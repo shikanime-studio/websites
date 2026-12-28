@@ -53,8 +53,8 @@ One flag: `place-pin`, a pin on the map that can be moved.
 
 | Route             | What it is                                     |
 | ----------------- | ---------------------------------------------- |
-| `/`               | the landing page, or your sorties. The search is in `?q=`, the step in `?status=` |
-| `/new`            | create one                                     |
+| `/`               | the landing page, or the question that makes a sortie and your list. The search is in `?q=`, the step in `?status=` |
+| `/new`            | create one with every detail                   |
 | `/sorties/$id`    | run one                                        |
 | `/s/$token`       | the shared link                                |
 | `/profile`        | edit your public page                          |
@@ -86,6 +86,7 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 | `src/rpc/handlers.ts` | the other requests                                         |
 | `src/lib/database.ts` | who takes part in a sortie, and as what                    |
 | `src/lib/draft.ts`    | what was typed and not sent, for one tab                   |
+| `src/hooks/useNewSortie.ts` | making a sortie, for the start page and `/new`       |
 | `src/i18n/messages.ts` | the texts in English, French and Japanese                |
 
 ## Traps

@@ -1,7 +1,7 @@
 {
   "name": "Sorties",
   "lang": "en",
-  "description": "Plan a photoshoot or a day out: one link, a date everyone has free, and the photos afterwards.",
+  "description": "Plan to go out with one link: what, where, and a date everyone has free. Photoshoots too.",
   "display": "standalone",
   "id": "/",
   "background_color": "#f2f1ec",
@@ -10,7 +10,7 @@
   "short_name": "Sorties",
   "start_url": "/?source=pwa",
   "theme_color": "#ff4d00",
-  "categories": ["photo", "productivity"],
+  "categories": ["social", "lifestyle", "productivity"],
   "icons": [
     {
       "type": "image/svg+xml",
@@ -35,7 +35,7 @@
     {
       "name": "New sortie",
       "url": "/new",
-      "description": "Plan a shoot or an outing"
+      "description": "Plan to go out"
     },
     {
       "name": "My sorties",

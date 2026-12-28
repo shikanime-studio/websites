@@ -1,6 +1,4 @@
 import type { ISODateTimeString } from "@astryxdesign/core/DateTimeInput";
-import type { SortieDraft } from "../lib/draft";
-import type { DraftProblem } from "../lib/sortie/request";
 import type { SortieKind } from "../lib/sortie/sortie";
 import { Button } from "@astryxdesign/core/Button";
 import { DateTimeInput } from "@astryxdesign/core/DateTimeInput";
@@ -11,14 +9,12 @@ import {
 } from "@astryxdesign/core/SegmentedControl";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { useToast } from "@astryxdesign/core/Toast";
-import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { PageShell } from "@shikanime-studio/design";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Cause, Exit, Result } from "effect";
+import { createFileRoute } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import { CastEditor } from "../components/cast/CastEditor";
 import { CharacterPicker } from "../components/cast/CharacterPicker";
 import { Panel } from "../components/Panel";
@@ -26,40 +22,35 @@ import { WindowFields } from "../components/planner/WindowFields";
 import { SignInButton } from "../components/SignInButton";
 import { LocationField } from "../components/sortie/LocationField";
 import { SortiePath } from "../components/SortiePath";
+import { useNewSortie } from "../hooks/useNewSortie";
 import { useWords } from "../i18n/messages";
 import { flagsAtom } from "../lib/atoms";
-import { EMPTY_SORTIE, sortieDraftAtom } from "../lib/draft";
-import { firstWindow } from "../lib/planner/planner";
-import { faultyFields, readDraft } from "../lib/sortie/request";
-import { Client } from "../rpc/client";
-import { ApiError } from "../rpc/contract";
+import { sortieDraftAtom } from "../lib/draft";
+import { isKind } from "../lib/sortie/sortie";
 
 const SAMPLE_EMAIL = "photographer@example.com";
 
 export const Route = createFileRoute("/new")({
+  // A link can say what it is for, as "Request a shoot" does.
+  validateSearch: (search: { kind?: unknown }): { kind?: SortieKind } =>
+    isKind(search.kind) ? { kind: search.kind } : {},
   component: NewSortiePage,
 });
-
-const STUDIO_ZONE = "Europe/Paris";
-const never = () => () => {};
-
-/** The timezone of the device: a sortie is mostly near who plans it. */
-function useTimeZone(): string {
-  return useSyncExternalStore(
-    never,
-    () => Intl.DateTimeFormat().resolvedOptions().timeZone || STUDIO_ZONE,
-    () => STUDIO_ZONE,
-  );
-}
 
 function NewSortiePage() {
   const t = useWords();
   const user = useStudioUser();
+  const { kind } = Route.useSearch();
   if (user === null) {
     return (
       <PageShell>
         <EmptyState
-          actions={<SignInButton callbackURL="/new" size="md" />}
+          actions={
+            <SignInButton
+              callbackURL={kind ? `/new?kind=${kind}` : "/new"}
+              size="md"
+            />
+          }
           headingLevel={1}
           title={t("form.signIn")}
         />
@@ -71,79 +62,23 @@ function NewSortiePage() {
 
 function NewSortieForm() {
   const t = useWords();
-  const navigate = useNavigate();
-  const toast = useToast();
-  const createSortie = useAtomSet(Client.mutation("createSortie"), {
-    mode: "promiseExit",
-  });
-  const timezone = useTimeZone();
   const flags = getOrElse(useAtomValue(flagsAtom), () => null);
-
-  const [draft, setDraft] = useAtom(sortieDraftAtom);
-  // Answers that come late, like an address, change the draft as it is then.
-  const change = (patch: Partial<SortieDraft>) => {
-    setDraft((current) => ({ ...current, ...patch }));
-  };
+  const setDraft = useAtomSet(sortieDraftAtom);
+  const { draft, change, days, faults, statusOf, isSubmitting, submit } =
+    useNewSortie();
   const { kind, title, description, knowsDate, guests, photographerEmail } =
     draft;
   const date = draft.date as ISODateTimeString | null;
-  const [firstDays] = useState(() => firstWindow(STUDIO_ZONE, Date.now()));
-  const days = draft.days ?? firstDays;
   const { location } = draft;
-  const [isAttempted, setIsAttempted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
   const isShoot = kind === "shoot";
-  const faults = faultyFields(draft);
-  /** What to say of a field, once someone has tried to send the form. */
-  const statusOf = (isFaulty: boolean, message: string) =>
-    isAttempted && isFaulty
-      ? { status: { type: "error" as const, message } }
-      : {};
-  const refuse = (body: string) => {
-    toast({ body, type: "error" });
-  };
-
-  const explain = (problem: DraftProblem) => {
-    switch (problem._tag) {
-      case "Fields":
-        return;
-      case "NoPlace":
-        refuse(t("form.pickPlace"));
-        return;
-      case "Guests":
-        refuse(t("form.guestsInvalid", { list: problem.invalid.join(", ") }));
-    }
-  };
-
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    setIsAttempted(true);
-    const asked = readDraft(draft, days, timezone);
-    if (Result.isFailure(asked)) {
-      explain(asked.failure);
-      return;
-    }
-    setIsSubmitting(true);
-    const exit = await createSortie({
-      payload: asked.success,
-      reactivityKeys: ["sorties"],
-    });
-    setIsSubmitting(false);
-    if (Exit.isFailure(exit)) {
-      const error = Cause.squash(exit.cause);
-      refuse(
-        error instanceof ApiError ? error.message : t("form.createFailed"),
-      );
-      return;
-    }
-    setDraft(EMPTY_SORTIE);
-    await navigate({
-      to: "/s/$token",
-      params: { token: exit.value.shareToken },
-      search: {},
-    });
-  }
+  const { kind: asked } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  useEffect(() => {
+    if (!asked) return;
+    setDraft((current) => ({ ...current, kind: asked }));
+    // Said once: what is chosen after that stays, also after a refresh.
+    void navigate({ search: {}, replace: true });
+  }, [asked, navigate, setDraft]);
 
   return (
     <>
@@ -163,8 +98,8 @@ function NewSortieForm() {
                 }}
                 value={kind}
               >
-                <SegmentedControlItem label={t("kind.shoot")} value="shoot" />
                 <SegmentedControlItem label={t("kind.outing")} value="outing" />
+                <SegmentedControlItem label={t("kind.shoot")} value="shoot" />
               </SegmentedControl>
             </div>
             <TextInput
@@ -193,6 +128,7 @@ function NewSortieForm() {
             <div>
               <SegmentedControl
                 label={t("form.dateMode")}
+                layout="fill"
                 onChange={(value) => {
                   change({ knowsDate: value === "known" });
                 }}
