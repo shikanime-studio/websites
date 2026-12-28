@@ -220,14 +220,13 @@ See [Sorties architecture](./sorties/architecture.md#the-data).
 | Table          | Holds                             | Points at                 |
 | -------------- | --------------------------------- | ------------------------- |
 | `transfer`     | one file behind a link            | `user`                    |
-| `drive_entry`  | a file or a folder of a drive     | `user`                    |
-| `drive_upload` | a file on its way into a drive    | `user`                    |
+| `drive_entry`  | a file or a folder of a drive     | `user`, as owner and as who added it |
+| `drive_upload` | a file on its way into a drive    | `user`, as owner and as who added it |
 | `drive_part`   | a part of it that has arrived     | goes with `drive_upload`  |
 
-Three columns hold an id without a foreign key: `folder` is the `drive_entry`
-that a file is in, or `root`; `entry` of `drive_upload` is the one that it
-replaces; `added_by` is the `user` who added a file to a project. See [Transfert
-architecture](./transfert/architecture.md#the-data).
+Two columns hold an id without a foreign key: `folder` is the `drive_entry` that
+a file is in, or `root`, and `entry` of `drive_upload` is the one that it
+replaces. See [Transfert architecture](./transfert/architecture.md#the-data).
 
 ## Link a table to another app
 

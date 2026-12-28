@@ -23,13 +23,13 @@ export const transfers = sqliteTable("transfer", {
   size: integer("size").notNull(),
   /** Zero-based position within the transfer's file batch. */
   position: integer("position").notNull().default(0),
-  /** R2 object key; equals the transfer id for single files, `id/pos` for batches. */
-  objectKey: text("object_key").notNull().default(""),
+  /** What its contents are called in R2. */
+  objectKey: text("object_key").notNull(),
   userId: text("user_id")
     .notNull()
-    .references(() => users.id),
-  /** What the files are of. Empty when only their names say it. */
-  title: text("title").notNull().default(""),
+    .references(() => users.id, { onDelete: "no action" }),
+  /** What the files are of. Null when only their names say it. */
+  title: text("title"),
   /** The app that sent them for this person, or null for this site itself. */
   sentWith: text("sent_with"),
   downloads: integer("downloads").notNull().default(0),
@@ -46,27 +46,31 @@ export const driveEntries = sqliteTable(
     id: text("id").primaryKey(),
     userId: text("user_id")
       .notNull()
-      .references(() => users.id),
+      .references(() => users.id, { onDelete: "no action" }),
     /** The folder it is in, or `root`. */
     folder: text("folder").notNull(),
     name: text("name").notNull(),
     kind: text("kind", { enum: ["file", "folder"] }).notNull(),
     size: integer("size").notNull().default(0),
     /** The upload it was filled by, which names its contents in R2. */
-    revision: text("revision").notNull().default(""),
-    /** In milliseconds, like `File`. */
-    modifiedAt: integer("modified_at").notNull(),
-    /** Since when it is deleted, in milliseconds. */
-    deletedAt: integer("deleted_at"),
-    /** The project whose folder it is in, or empty for the user's own drive. */
-    project: text("project").notNull().default(""),
+    revision: text("revision"),
+    modifiedAt: integer("modified_at", { mode: "timestamp" }).notNull(),
+    deletedAt: integer("deleted_at", { mode: "timestamp" }),
+    /** The project whose folder it is in, or null for the user's own drive. */
+    project: text("project"),
     /** Who put it in the folder of a project, which the user pays for. */
-    addedBy: text("added_by").notNull().default(""),
+    addedBy: text("added_by").references(() => users.id, {
+      onDelete: "no action",
+    }),
   },
   (table) => [
+    // Each null is another value in an index, so that one could not hold both.
     uniqueIndex("drive_entry_name")
+      .on(table.userId, table.folder, table.name)
+      .where(sql`${table.deletedAt} is null and ${table.project} is null`),
+    uniqueIndex("drive_entry_project_name")
       .on(table.userId, table.project, table.folder, table.name)
-      .where(sql`${table.deletedAt} is null`),
+      .where(sql`${table.deletedAt} is null and ${table.project} is not null`),
     index("drive_entry_deleted").on(table.userId, table.deletedAt),
   ],
 );
@@ -78,7 +82,7 @@ export const driveUploads = sqliteTable(
     id: text("id").primaryKey(),
     userId: text("user_id")
       .notNull()
-      .references(() => users.id),
+      .references(() => users.id, { onDelete: "no action" }),
     /** The file it takes the place of, or null for a new one. */
     entry: text("entry"),
     /** The only revision it may take the place of, if it matters. */
@@ -88,9 +92,11 @@ export const driveUploads = sqliteTable(
     size: integer("size").notNull(),
     /** R2's own id, for a file of several parts. */
     multipart: text("multipart"),
-    createdAt: integer("created_at").notNull(),
-    project: text("project").notNull().default(""),
-    addedBy: text("added_by").notNull().default(""),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    project: text("project"),
+    addedBy: text("added_by").references(() => users.id, {
+      onDelete: "no action",
+    }),
   },
   (table) => [index("drive_upload_user").on(table.userId)],
 );

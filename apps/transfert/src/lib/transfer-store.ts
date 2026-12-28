@@ -27,11 +27,11 @@ export async function reserveTransfer(
   files: readonly Named[],
   {
     id = randomTransferId(),
-    title = "",
+    title = null,
     sentWith = null,
   }: {
     readonly id?: string;
-    readonly title?: string;
+    readonly title?: string | null;
     readonly sentWith?: string | null;
   } = {},
 ): Promise<string | null> {
@@ -42,7 +42,7 @@ export async function reserveTransfer(
     .where(lt(transfers.expiresAt, new Date()))
     .returning({ id: transfers.id, objectKey: transfers.objectKey });
   for (const row of expired) {
-    await bucket.delete(row.objectKey || row.id);
+    await bucket.delete(row.objectKey);
   }
   const [used] = await db
     .select({ total: sql<number>`coalesce(sum(${transfers.size}), 0)` })

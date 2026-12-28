@@ -16,6 +16,7 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./offline-tests` | `opensOffline`, `saysWhenOffline`, `visit`, `goOffline` | tests in `tests/offline`             |
 | `./drizzle`    | `studioDatabase`                     | `drizzle.config.ts` of a D1 database    |
 | `./tables`     | `faultsOfSchema`                     | `src/schema.spec.ts` of a database      |
+| `./migrations` | `migrated`, `faultsOfMigrations`     | `src/schema.spec.ts` of a database      |
 
 ## A new app
 

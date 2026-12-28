@@ -83,13 +83,16 @@ Better Auth are Better Auth's, and come from `packages/app/src/auth/tables.ts`.
   `sent_by`. Both point at `user`
 - **References** — Say what happens when the other row goes: `cascade` for what
   has no use without it, `set null` or `no action` otherwise
-- **Missing** — `null`, never an empty text. The exception is a column of a
-  unique index, where SQLite takes each null for another value
+- **Missing** — `null`, never an empty text. SQLite takes each null of a unique
+  index for another value, so a second index covers those rows, as
+  `drive_entry_name` does
 - **JSON** — `text` with `mode: "json"`, read through a Schema
 - **Indexes** — `<table>_<what it finds>`: `drive_entry_deleted`
 
 `src/schema.spec.ts` checks this with `packages/config/src/tables.ts`, and lists
-what was live before. Changing a live table takes a migration, and a go-ahead.
+what was live before. `packages/config/src/migrations.ts` runs the migrations,
+to check that they make the tables of the code and keep what is in them. Changing
+a live table takes a migration, and a go-ahead.
 
 ## Commit Style
 

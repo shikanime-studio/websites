@@ -202,8 +202,8 @@ test("files that there is no room for can be sent once there is", async ({
   // They sent others from another device.
   const now = Math.floor(Date.now() / 1000);
   run(
-    `insert into transfer (id, filename, size, user_id, created_at, expires_at)
-       values ('${id}', 'other', ${String(USER_QUOTA_BYTES)}, '${id}', ${String(now)}, ${String(now + 86_400)});`,
+    `insert into transfer (id, object_key, filename, size, user_id, created_at, expires_at)
+       values ('${id}', '${id}', 'other', ${String(USER_QUOTA_BYTES)}, '${id}', ${String(now)}, ${String(now + 86_400)});`,
   );
   await context.setOffline(false);
   const refused = page.locator("[data-toast-id]", {

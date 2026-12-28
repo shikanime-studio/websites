@@ -156,7 +156,7 @@ describe("files that an app sends for someone", () => {
             files.map(({ name, bytes }) => ({
               filename: name,
               size: bytes.length,
-              title,
+              title: title || null,
               sent_with: who.app,
               email: `${who.person}@example.com`,
             })),

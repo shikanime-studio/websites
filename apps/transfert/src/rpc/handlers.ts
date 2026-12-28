@@ -116,7 +116,7 @@ export const TransfertHandlers = HttpApiBuilder.group(
             const mapped: Array<TransferRow> = rows.map((row) => ({
               id: row.id,
               filename: row.filename,
-              title: row.title,
+              title: row.title ?? "",
               sentWith: row.sentWith,
               size: row.size,
               downloads: row.downloads,
@@ -150,7 +150,7 @@ export const TransfertHandlers = HttpApiBuilder.group(
               .returning({ objectKey: transfers.objectKey });
             const env = cloudflareEnv;
             for (const row of rows) {
-              await env.BUCKET.delete(row.objectKey || params.id);
+              await env.BUCKET.delete(row.objectKey);
             }
           }),
         ).pipe(Effect.mapError(toInternalServerError)),
