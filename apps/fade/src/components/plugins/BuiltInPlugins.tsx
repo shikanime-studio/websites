@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
-import { FileDown } from "lucide-react";
+import { Bot, FileDown } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
+import { ownAssistantTools } from "../../lib/assistant/assistant";
+import { assistantSwitch } from "../../lib/assistant/assistant-tools";
 import { exporterSwitch, ownExporters } from "../../lib/export/exporters";
 import { LayerIcons, toolIcon } from "../../lib/icons";
 import { PeoplePluginId } from "../../lib/people/people";
@@ -13,8 +15,8 @@ import { PluginSwitch } from "./PluginSwitch";
 
 /**
  * What Fade comes with and can go without: the rendering modules, by where
- * their settings are, and what shows the files that are not photos and
- * what photos are exported as.
+ * their settings are, what shows the files that are not photos, what photos
+ * are exported as, and what an assistant can ask for.
  */
 export function BuiltInPlugins() {
   const t = useWords();
@@ -63,6 +65,18 @@ export function BuiltInPlugins() {
               id={exporterSwitch(exporter)}
               label={exporter.name}
               icon={FileDown}
+            />
+          ))}
+      </PluginGroup>
+      <PluginGroup title={t("assistant")}>
+        {ownAssistantTools
+          .filter(({ isAlwaysOn }) => !isAlwaysOn)
+          .map((tool) => (
+            <PluginSwitch
+              key={tool.id}
+              id={assistantSwitch(tool)}
+              label={t(tool.label)}
+              icon={Bot}
             />
           ))}
       </PluginGroup>

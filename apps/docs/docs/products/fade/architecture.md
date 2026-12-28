@@ -336,6 +336,10 @@ refused. It names the version that it looked at, and is refused when the user
 made another since. The page, not the program, keeps the rules: it answers
 editing tools only with **Look and edit** chosen, and asks before each export.
 
+Each thing that an assistant can ask for is a plugin, which adds its answer to a
+list. One that is switched off is still offered, since the program doesn't know
+what is on in the page. The answer then says that the user switched it off.
+
 ## The server
 
 The server only sends the page and handles signing in. There is no database. The

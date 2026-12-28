@@ -1,5 +1,6 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
 import type { OpenList, Plugin } from "@shikanime-studio/plugins";
+import type { AssistantTool } from "../assistant/assistant-tools";
 import type { Drive } from "../drive/drives";
 import type { Exporter } from "../export/exporters";
 import type { Viewer } from "../photos/viewer-atoms";
@@ -15,6 +16,13 @@ import {
 import { Context, Effect, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { keepAlive, make, withEquality } from "effect/reactivity/Atom";
+import {
+  assistantSwitch,
+  AssistantToolList,
+  assistantToolPlugin,
+  compareAssistantTools,
+  ownAssistantToolsAtom,
+} from "../assistant/assistant-tools";
 import {
   compareDrives,
   DriveList,
@@ -59,9 +67,9 @@ import { plugins } from "./plugins";
 /**
  * The plugins of Fade that are switched on. The runner starts and stops them,
  * and each adds to the lists of Fade what it brings. So far those are the
- * rendering modules, the panels around the photo, the tools, what shows the files, what
- * they are exported as and the drives, one plugin each, and what finds people
- * for masks.
+ * rendering modules, the panels around the photo, the tools, what shows the
+ * files, what they are exported as, the drives and what an assistant can ask
+ * for, one plugin each, and what finds people for masks.
  */
 
 /** What photos are drawn with. */
@@ -191,6 +199,17 @@ const toolPluginsAtom = keepAlive(
   make((get) => get(toolsOnAtom).map(toolPlugin)),
 );
 
+const assistantToolsOnAtom = make((get) => {
+  const off = get(pluginsOffAtom);
+  return get(ownAssistantToolsAtom).filter(
+    (tool) => tool.isAlwaysOn || !off.includes(assistantSwitch(tool)),
+  );
+}).pipe(withEquality(sameItems));
+
+const assistantToolPluginsAtom = keepAlive(
+  make((get) => get(assistantToolsOnAtom).map(assistantToolPlugin)),
+);
+
 /** The viewers of Fade that are on, as they are before their plugins run. */
 const viewersOnAtom = make((get) => {
   const off = get(pluginsOffAtom);
@@ -208,6 +227,7 @@ const wantedAtom = make((get): readonly Plugin[] => [
   ...get(viewersOnAtom).map(({ plugin }) => plugin),
   ...get(exportersOnAtom).map(({ plugin }) => plugin),
   ...drivePlugins,
+  ...get(assistantToolPluginsAtom),
 ]).pipe(withEquality(sameItems));
 
 /** What the plugins that run have added, again after every switch. */
@@ -221,6 +241,9 @@ export const addedAtom = keepAlive(
       const viewers = yield* makeOpenList<Viewer>(compareViewers);
       const drives = yield* makeOpenList<Drive>(compareDrives);
       const exporters = yield* makeOpenList<Exporter>(compareExporters);
+      const assistantTools = yield* makeOpenList<AssistantTool>(
+        compareAssistantTools,
+      );
       const runner = yield* makeRunner(
         Context.make(Effects, effects).pipe(
           Context.add(PanelList, panels),
@@ -229,6 +252,7 @@ export const addedAtom = keepAlive(
           Context.add(Finders, finders),
           Context.add(DriveList, drives),
           Context.add(ExporterList, exporters),
+          Context.add(AssistantToolList, assistantTools),
         ),
       );
       return get.stream(wantedAtom).pipe(
@@ -245,6 +269,7 @@ export const addedAtom = keepAlive(
               viewers: yield* viewers.entries,
               drives: yield* drives.entries,
               exporters: yield* exporters.entries,
+              assistantTools: yield* assistantTools.entries,
             };
           }),
         ),
@@ -310,6 +335,13 @@ export const exportersAtom = make(
     get(exportersOnAtom)
       .map(({ exporter }) => exporter)
       .sort(compareExporters),
+).pipe(withEquality(sameItems));
+
+/** What an assistant can ask for. One that was switched off is gone at once. */
+export const assistantToolsAtom = make(
+  (get): readonly AssistantTool[] =>
+    get(settledAtom)?.assistantTools ??
+    [...get(assistantToolsOnAtom)].sort(compareAssistantTools),
 ).pipe(withEquality(sameItems));
 
 export const pluginIdsAtom = make((get) =>
