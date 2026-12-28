@@ -11,6 +11,7 @@ packages:
 catalogs:
   build:
     "@astrojs/cloudflare": ^14.4.2
+    "@astrojs/markdown-satteri": ^0.4.10
     "@cloudflare/vite-plugin": ^1.54.3
     "@tailwindcss/vite": ^4.3.3
     "@tanstack/devtools-vite": ^0.5.5
@@ -55,17 +56,8 @@ catalogs:
     drizzle-seed: ^0.3.1
     file-type: ^21.3.4
     lucide-react: ^0.577.0
+    mermaid: ^12.2.0
     mixpanel-browser: ^2.82.1
-    "@docusaurus/core": 3.10.2
-    "@docusaurus/module-type-aliases": 3.10.2
-    "@docusaurus/preset-classic": 3.10.2
-    "@docusaurus/theme-mermaid": 3.10.2
-    "@docusaurus/tsconfig": 3.10.2
-    "@docusaurus/types": 3.10.2
-    "@mdx-js/react": ^3.1.1
-    "@mermaid-js/layout-elk": ^1.0.1
-    clsx: ^2.1.1
-    prism-react-renderer: ^2.4.1
     react: ^19.2.8
     react-dom: ^19.2.8
     tailwindcss: ^4.3.3

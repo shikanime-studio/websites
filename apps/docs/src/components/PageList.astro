@@ -1,0 +1,70 @@
+---
+import type { Page } from '../lib/navigation'
+import { addressOf } from '../lib/addresses'
+import { leadsTo, pagesBelow } from '../lib/navigation'
+
+interface Props {
+  pages: readonly Page[]
+  /** The pages to list. Those below one show while it is the way to `current`. */
+  list: readonly Page[]
+  /** The path of the page on show. */
+  current: string
+}
+
+const { pages, list, current } = Astro.props
+---
+
+<ul class="list">
+  {
+    list.map((page) => {
+      const below = page.path.includes('/') && leadsTo(page, current) ? pagesBelow(pages, page.path) : []
+      return (
+        <li>
+          <a class="link" href={addressOf(page.path)} aria-current={page.path === current ? 'page' : undefined}>
+            {page.label}
+          </a>
+          {below.length > 0 && <Astro.self pages={pages} list={below} current={current} />}
+        </li>
+      )
+    })
+  }
+</ul>
+
+<style>
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .list .list {
+    margin-left: 0.75rem;
+    border-left: 1px solid var(--studio-hairline);
+  }
+
+  .link {
+    display: block;
+    padding: 0.375rem 0.75rem;
+    color: var(--studio-muted);
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+
+  .link:hover {
+    background: var(--studio-surface);
+    color: var(--studio-ink);
+  }
+
+  /* The page that is open has its light on. */
+  .link[aria-current] {
+    box-shadow: inset 2px 0 0 var(--studio-signal);
+    color: var(--studio-ink);
+    font-weight: 500;
+  }
+
+  @media (pointer: coarse) {
+    .link {
+      padding-block: 0.625rem;
+    }
+  }
+</style>

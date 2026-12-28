@@ -2,9 +2,12 @@ import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import type { Atom } from "effect/reactivity/Atom";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomValue } from "@effect/atom-react";
-import { isFailure } from "effect/reactivity/AsyncResult";
-import { useEffect } from "react";
+import { initial, isFailure } from "effect/reactivity/AsyncResult";
+import { useEffect, useSyncExternalStore } from "react";
 import { useWords } from "../i18n/messages";
+
+const never = () => () => {};
+const waiting = initial<never, never>(true);
 
 /** Reads a result atom, toasting once per failure. */
 export function useCardResult<A, E>(
@@ -20,5 +23,12 @@ export function useCardResult<A, E>(
       toast({ body, type: "error" });
     }
   }, [result, toast, body]);
-  return result;
+  // The cards may be here before all of the page is alive, and it still has to
+  // match what the server made of it.
+  const isAlive = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
+  return isAlive ? result : waiting;
 }
