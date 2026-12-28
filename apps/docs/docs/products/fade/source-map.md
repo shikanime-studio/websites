@@ -55,6 +55,12 @@ All paths are in
 | `src/lib/masks/color-picks.ts`   | the colors under the pointer, for a color range     |
 | `src/lib/people/people-atoms.ts` | who is in a photo, and telling the engine           |
 | `src/lib/retouch/blemish-atoms.ts` | finding blemishes, and covering them as spots     |
+| `src/lib/shoot/sharpness.ts`     | how sharp a photo is, by its edges. Pure            |
+| `src/lib/shoot/eyes.ts`          | how far eyes are open, by their outlines. Pure      |
+| `src/lib/shoot/likeness.ts`      | which photos show nearly the same. Pure             |
+| `src/lib/shoot/shoot.ts`         | the kinds that a shoot is sorted into. Pure         |
+| `src/lib/shoot/shoot-atoms.ts`   | looking at each photo once, and choosing a kind     |
+| `src/lib/shoot/match.ts`         | which sliders make a photo look like another. Pure  |
 | `src/routes/api/models/$id.ts`   | hands on the models that finding people needs       |
 | `src/lib/drive/drives.ts`        | what a drive is, and those that Fade comes with     |
 | `src/lib/drive/google-access.ts` | asking for access to Google Drive, and keeping it   |

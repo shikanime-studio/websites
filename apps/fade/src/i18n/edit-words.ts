@@ -8,6 +8,7 @@ import {
   nameWith,
 } from "../lib/edits/edits";
 import { findPlugin } from "../lib/plugins/plugins";
+import { MatchLabel } from "../lib/shoot/match";
 import { useAmount } from "./amounts";
 import { useWords } from "./messages";
 import { moduleWords } from "./module-words";
@@ -92,6 +93,12 @@ const changeName = nameWith<[t: Say, amount: Amount]>({
   heal: alone,
 });
 
+/** What is saved for versions that were not made by hand, and their words. */
+const NamedOnPurpose: ReadonlyMap<string, MessageKey> = new Map([
+  ["Paste edits", "copy.pasteEdits"],
+  [MatchLabel, "match"],
+]);
+
 /** What a version is called, which follows from what changed in it. */
 function versionName(
   t: Say,
@@ -102,7 +109,8 @@ function versionName(
   if (parent === null && label === "Original") return t("version.original");
   const before = versions.find(({ id }) => id === parent)?.stack;
   if (!before || label !== describeChange(before, stack)) {
-    return label === "Paste edits" ? t("copy.pasteEdits") : label;
+    const name = NamedOnPurpose.get(label);
+    return name ? t(name) : label;
   }
   const changes = changesBetween(before, stack);
   if (changes.length > MostNamed) {

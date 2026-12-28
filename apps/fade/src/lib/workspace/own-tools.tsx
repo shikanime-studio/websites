@@ -17,6 +17,8 @@ import {
 import { ProjectSection } from "../../components/projects/ProjectSection";
 import { RetouchSection } from "../../components/retouch/RetouchSection";
 import { ScopesPanel } from "../../components/scopes/ScopesPanel";
+import { MatchSection } from "../../components/shoot/MatchSection";
+import { SortSection } from "../../components/shoot/SortSection";
 import { ModuleOrder, StepToolId } from "./tools";
 import { workspaceOf } from "./workspaces";
 
@@ -48,6 +50,14 @@ export const ownTools: readonly Tool[] = [
   {
     ...{ id: "project", label: "project", workspaces: ["library"], order: 30 },
     render: () => <ProjectSection />,
+  },
+  {
+    ...{ id: "sort", label: "sort", workspaces: ["library"], order: 34 },
+    render: () => <SortSection />,
+  },
+  {
+    ...{ id: "match", label: "match", workspaces: ["library"], order: 36 },
+    render: () => <MatchSection />,
   },
   {
     ...{ id: "copy", label: "copy", workspaces: ["library"], order: 40 },

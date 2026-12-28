@@ -181,12 +181,16 @@ export const settleEdits = (registry: AtomRegistry) =>
 /** Change photos together, as one thing to undo. */
 export const changeAll = (
   items: readonly FileItem[],
-  change: (edits: PhotoEdits) => PhotoEdits,
+  change: (edits: PhotoEdits, key: string) => PhotoEdits,
   registry: AtomRegistry,
 ) =>
   Effect.gen(function* () {
     yield* settle(registry);
-    const { photos, failed } = yield* changeEach(items, () => change, registry);
+    const { photos, failed } = yield* changeEach(
+      items,
+      (key) => (edits) => change(edits, key),
+      registry,
+    );
     if (items.length > 1) note(registry, photos, items.length);
     return { failed };
   }).pipe(takeTurns(registry));

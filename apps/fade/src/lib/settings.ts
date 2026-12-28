@@ -45,6 +45,8 @@ export const SettingsSchema = Schema.Struct({
   sidebarSectionCollapsedStep: Flag,
   sidebarSectionCollapsedPresets: Flag,
   sidebarSectionCollapsedCopy: Flag,
+  sidebarSectionCollapsedSort: Flag,
+  sidebarSectionCollapsedMatch: Flag,
   sidebarSectionCollapsedOwnEffects: Flag,
   sidebarSectionCollapsedDrive: Flag,
   sidebarSectionCollapsedCamera: Flag,
@@ -169,13 +171,19 @@ function persist(key: string, value: unknown): void {
 
 export const settingsAtom = make<Settings>(readSettings());
 
-export type SettingAction = {
-  readonly [K in SettingId]: {
-    readonly _tag: "set";
-    readonly id: K;
-    readonly value: Settings[K];
-  };
-}[SettingId];
+export type SettingAction =
+  | {
+      readonly [K in Exclude<SettingId, BooleanSettingId>]: {
+        readonly _tag: "set";
+        readonly id: K;
+        readonly value: Settings[K];
+      };
+    }[Exclude<SettingId, BooleanSettingId>]
+  | {
+      readonly _tag: "set";
+      readonly id: BooleanSettingId;
+      readonly value: boolean | undefined;
+    };
 
 /** Every setting write goes through here, so persistence cannot be skipped. */
 export const settingActionAtom = writable(

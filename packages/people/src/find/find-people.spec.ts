@@ -24,20 +24,18 @@ function* certainCells(
   photo: Size,
   figures: readonly Figure[],
 ) {
-  const near = 0.012;
+  // To the corners too: a cell can be just past the corner of something.
+  const steps = [-0.012, 0, 0.012];
   for (let y = 2; y < height; y += 7) {
     for (let x = 2; x < width; x += 7) {
       const at = [(x + 0.5) / width, (y + 0.5) / height] as const;
       const here = partAt(figures, photo, ...at);
-      const isSure = [
-        [near, 0],
-        [-near, 0],
-        [0, near],
-        [0, -near],
-      ].every(([across, down]) => {
-        const there = partAt(figures, photo, at[0] + across!, at[1] + down!);
-        return there.part === here.part && there.figure === here.figure;
-      });
+      const isSure = steps.every((across) =>
+        steps.every((down) => {
+          const there = partAt(figures, photo, at[0] + across, at[1] + down);
+          return there.part === here.part && there.figure === here.figure;
+        }),
+      );
       if (isSure) yield { cell: y * width + x, ...here };
     }
   }
