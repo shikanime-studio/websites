@@ -1,32 +1,34 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  accessApps,
   accessProviderOf,
   accessScopes,
-  isUsableApp,
+  isAccess,
   signInScopes,
   studioScopes,
 } from "./scopes";
 
 const names: readonly string[] = Object.keys(accessScopes);
-const apps = names.filter(isUsableApp);
+const accesses = names.filter(isAccess);
 
 describe("what an app can do in another one", () => {
-  it("has a name of its own for each app, which says the app", () => {
-    for (const app of apps) {
-      expect(accessScopes[app].startsWith(`${app}.`)).toBe(true);
-      expect(accessProviderOf(app)).not.toBe("accounts");
+  it("has a name of its own each time, which says the app", () => {
+    for (const access of accesses) {
+      const app = accessApps[access];
+      expect(accessScopes[access].startsWith(`${app}.`)).toBe(true);
+      expect(accessProviderOf(access)).not.toBe("accounts");
     }
     expect(new Set(studioScopes).size).toBe(studioScopes.length);
-    expect(studioScopes).toHaveLength(signInScopes.length + apps.length);
+    expect(studioScopes).toHaveLength(signInScopes.length + accesses.length);
   });
 
-  it("is known for these apps only", async () => {
+  it("is known by these names only", async () => {
     await fc.assert(
       fc.property(
         fc.oneof(fc.string(), fc.constantFrom("toString", "__proto__")),
         (name) => {
-          expect(isUsableApp(name)).toBe(names.includes(name));
+          expect(isAccess(name)).toBe(names.includes(name));
         },
       ),
     );

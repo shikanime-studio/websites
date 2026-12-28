@@ -38,6 +38,7 @@ database, and answer for the API when they send some.
 | `VITE_SITE`              | build, optional      | the address of the site                       |
 | `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center            |
 | `VITE_FADE_SITE`         | build, optional      | the address of Fade, which may use the drive  |
+| `VITE_SORTIES_SITE`      | build, optional      | the address of Sorties, which may use the folders of projects |
 
 The limits of a transfer are constants in `packages/app/src/access/transfer.ts`,
 and that of the drive is in `src/lib/drive/drive-server.ts`. Without
@@ -69,6 +70,7 @@ and that of the drive is in `src/lib/drive/drive-server.ts`. Without
 | `src/lib/drive/drive-server.ts` | who may use the drive, and its requests           |
 | `src/lib/drive/drive-store.ts`  | the files of the drive, in D1 and R2              |
 | `src/lib/drive/drive-link.ts`   | links to files of the drive                       |
+| `src/lib/projects/`       | who may open the folder of a project              |
 | `src/lib/transfer-store.ts` | room for the files of a new link                |
 | `src/lib/drive/drive-atoms.ts`  | what the drive page shows, through the `Vfs`      |
 | `src/lib/sending/`        | what the studio's other apps may ask              |

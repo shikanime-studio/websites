@@ -2,9 +2,9 @@
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { callersOf } from "./caller";
-import { accessScopes, isUsableApp } from "./scopes";
+import { accessScopes, isAccess } from "./scopes";
 
-const app = fc.constantFrom(...Object.keys(accessScopes).filter(isUsableApp));
+const access = fc.constantFrom(...Object.keys(accessScopes).filter(isAccess));
 const site = fc.webUrl({ validSchemes: ["https"] });
 const words = fc.stringMatching(/^[a-z][a-z.:_]{0,20}$/);
 
@@ -53,7 +53,7 @@ afterAll(() => vi.unstubAllGlobals());
 
 const request = fc.record({
   accountsSite: site,
-  app,
+  access,
   site,
   person: fc.uuid(),
   client: words,
@@ -63,7 +63,7 @@ const request = fc.record({
 /** What Accounts says when it allows `client` to use the app. */
 const claimsOf = ({
   accountsSite,
-  app,
+  access,
   site,
   person,
   client,
@@ -74,7 +74,7 @@ const claimsOf = ({
   sub: person,
   azp: client,
   client_id: client,
-  scope: [...others, accessScopes[app]].join(" "),
+  scope: [...others, accessScopes[access]].join(" "),
   exp: inSeconds(600),
 });
 
@@ -101,15 +101,34 @@ describe("who asks an app for something", () => {
       ({ site }) => ({ aud: `${site}.elsewhere.test` }),
       () => ({ aud: undefined }),
       ({ others }) => ({ scope: others.join(" ") || undefined }),
+      () => ({ cnf: { jkt: "a-key" } }),
       () => ({ sub: undefined }),
       () => ({ sub: "" }),
       () => ({ azp: undefined, client_id: undefined }),
     );
     await fc.assert(
       fc.asyncProperty(request, spoiled, async (asked, spoil) => {
-        fc.pre(!asked.others.includes(accessScopes[asked.app]));
+        fc.pre(!asked.others.includes(accessScopes[asked.access]));
         const token = await signed({ ...claimsOf(asked), ...spoil(asked) });
         expect(await callersOf(asked)(bearing(token))).toBeNull();
+      }),
+    );
+  });
+
+  it("is found with keys that are at hand, asking nobody", async () => {
+    const key = await crypto.subtle.exportKey("jwk", ours.publicKey);
+    const keys = () =>
+      Promise.resolve({
+        keys: [{ ...key, kty: "EC", kid: "ours", alg: "ES256" }],
+      });
+    await fc.assert(
+      fc.asyncProperty(request, async (asked) => {
+        const here = { ...asked, accountsSite: "https://unreachable.test" };
+        const callerOf = callersOf({ ...here, keys });
+        const found = await callerOf(bearing(await signed(claimsOf(here))));
+        expect(found?.subject).toBe(asked.person);
+        const forged = await signed(claimsOf(here), theirs);
+        expect(await callerOf(bearing(forged))).toBeNull();
       }),
     );
   });

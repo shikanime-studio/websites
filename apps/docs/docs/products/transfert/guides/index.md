@@ -12,3 +12,5 @@ Each guide covers one task. To send your first files,
   downloads, and delete files before they expire
 - [Keep files in the drive](./drive.md): files that stay
   until you delete them
+- [Open the folder of a project](./project-folders.md): files that you share with
+  the people of a project

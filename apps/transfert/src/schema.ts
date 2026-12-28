@@ -59,10 +59,14 @@ export const driveEntries = sqliteTable(
     modifiedAt: integer("modified_at").notNull(),
     /** Since when it is deleted, in milliseconds. */
     deletedAt: integer("deleted_at"),
+    /** The project whose folder it is in, or empty for the user's own drive. */
+    project: text("project").notNull().default(""),
+    /** Who put it in the folder of a project, which the user pays for. */
+    addedBy: text("added_by").notNull().default(""),
   },
   (table) => [
     uniqueIndex("drive_entry_name")
-      .on(table.userId, table.folder, table.name)
+      .on(table.userId, table.project, table.folder, table.name)
       .where(sql`${table.deletedAt} is null`),
     index("drive_entry_deleted").on(table.userId, table.deletedAt),
   ],
@@ -86,6 +90,8 @@ export const driveUploads = sqliteTable(
     /** R2's own id, for a file of several parts. */
     multipart: text("multipart"),
     createdAt: integer("created_at").notNull(),
+    project: text("project").notNull().default(""),
+    addedBy: text("added_by").notNull().default(""),
   },
   (table) => [index("drive_upload_user").on(table.userId)],
 );

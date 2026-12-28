@@ -1,13 +1,29 @@
+import type { SiteName } from "../site";
+
 /**
  * What an app can do in another one, for someone who allowed it in Accounts.
  * One name for each app and action, so that allowing one allows nothing else.
  */
-export const accessScopes = { transfert: "transfert.send" } as const;
+export const accessScopes = {
+  /** Send files, and take them back. */
+  transfert: "transfert.send",
+  /** See which projects someone is in, and with whom. */
+  projects: "accounts.projects.read",
+  /** Make projects, and say who is in those that this app made. */
+  "project-making": "accounts.projects.make",
+} as const;
 
-/** The apps that others can use in someone's name. */
-export type UsableApp = keyof typeof accessScopes;
+/** What an app can be allowed to do in another one. */
+export type Access = keyof typeof accessScopes;
 
-export const isUsableApp = (name: string): name is UsableApp =>
+/** The app where each of them counts. */
+export const accessApps = {
+  transfert: "transfert",
+  projects: "accounts",
+  "project-making": "accounts",
+} as const satisfies Record<Access, SiteName>;
+
+export const isAccess = (name: string): name is Access =>
   Object.hasOwn(accessScopes, name);
 
 /** What an app asks Accounts for, to know someone and stay connected. */
@@ -25,8 +41,8 @@ export const studioScopes: readonly string[] = [
 ];
 
 /**
- * How Better Auth names the permission to use `app`. It is kept apart from the
- * sign-in, whose tokens would otherwise take its place.
+ * How Better Auth names this permission. It is kept apart from the sign-in,
+ * whose tokens would otherwise take its place.
  */
-export const accessProviderOf = <App extends UsableApp>(app: App) =>
-  `accounts-${app}` as const;
+export const accessProviderOf = <Name extends Access>(access: Name) =>
+  `accounts-${access}` as const;

@@ -3,15 +3,20 @@ import { useRouterState } from "@tanstack/react-router";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { FolderClosed } from "lucide-react";
 import { useWords } from "../i18n/messages";
-import { usageAtom } from "../lib/drive/drive-atoms";
+import { projectsAtom, usageAtom } from "../lib/drive/drive-atoms";
+
+const DrivePages = /^\/(?:drive|projects)(?:\/|$)/;
 
 /**
  * The first page and the others, in the header and under the thumb. The way to
- * the drive is only shown to who has one, and without it there is one page.
+ * the drive is only shown to who has one or shares a project, and without it
+ * there is one page.
  */
 export function usePages() {
   const t = useWords();
-  const hasDrive = AsyncResult.isSuccess(useAtomValue(usageAtom));
+  const projects = AsyncResult.getOrElse(useAtomValue(projectsAtom), () => []);
+  const hasDrive =
+    AsyncResult.isSuccess(useAtomValue(usageAtom)) || projects.length > 0;
   const pathname = useRouterState({
     select: ({ location }) => location.pathname,
   });
@@ -21,7 +26,7 @@ export function usePages() {
           href: "/drive",
           label: t("nav.drive"),
           icon: <FolderClosed aria-hidden />,
-          active: pathname.startsWith("/drive"),
+          active: DrivePages.test(pathname),
         },
       ]
     : [];

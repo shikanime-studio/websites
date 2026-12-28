@@ -1,5 +1,9 @@
 import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
+import { changeDatabase } from "./local-database";
+
+/** Who has a drive in Transfert, as `scripts/start-client.mjs` says. */
+export const DRIVE_OWNER = "project-owner@example.test";
 
 const PASSWORD = "playwright-password-123";
 export const NAME = "Playwright User";
@@ -20,8 +24,9 @@ function identity() {
  */
 export async function signIn(
   page: Page,
-  who = identity(),
+  given: Partial<ReturnType<typeof identity>> = {},
 ): Promise<ReturnType<typeof identity>> {
+  const who = { ...identity(), ...given };
   await page.goto("/login");
   const result = await page.evaluate(async ({ email, password, name }) => {
     const post = (path: string, body: unknown) =>
@@ -44,3 +49,11 @@ export async function signIn(
   expect(result.status, result.body).toBe(200);
   return who;
 }
+
+/** As Google does, which says that an address is really theirs. */
+export const checkAddress = (email: string) =>
+  changeDatabase("pnpm", [
+    ...["exec", "wrangler", "d1", "execute", "accounts", "--local"],
+    "--command",
+    `update user set email_verified = 1 where email = '${email}'`,
+  ]);

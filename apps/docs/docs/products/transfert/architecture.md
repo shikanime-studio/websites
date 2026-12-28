@@ -129,7 +129,7 @@ the file changed, and can put both together.
 
 | Table          | Holds                                                    |
 | -------------- | -------------------------------------------------------- |
-| `drive_entry`  | files and folders: owner, folder, name, size, revision   |
+| `drive_entry`  | files and folders: owner, project, who added it, folder, name, size, revision |
 | `drive_upload` | contents on their way, which count as used               |
 | `drive_part`   | the parts that have arrived                              |
 
@@ -138,6 +138,34 @@ given up for two days, when the same person adds something.
 
 A link to files of the drive has copies of them. So a link stays as it was sent,
 and one that expires takes nothing out of the drive.
+
+## The folders of projects
+
+The folder of a project is a drive too, with the same API at another address:
+`/projects/<id>/api/drive` in place of `/api/drive`. So whatever opens a drive,
+such as Fade, can open one.
+
+```mermaid
+sequenceDiagram
+  participant P as Page, or Fade
+  participant T as Transfert
+  participant A as Accounts
+  P->>T: list the folder of this project
+  opt not asked in the last 30 seconds
+    T->>A: which projects is this person in, as what?
+  end
+  T->>T: in it? does the owner have a drive?
+  T-->>P: its files, or 403
+```
+
+- The files are rows of the owner, whose room they take, with the project and who
+  added them. Every statement names both the owner and the project, so neither
+  the owner's drive nor another project can be reached from one.
+- An answer of Accounts counts for 30 seconds, as every photo on a page is a
+  request. When Accounts does not answer, nobody gets in.
+- Accounts does not tell when a project was deleted. Transfert finds out when the
+  owner lists their projects, and then deletes the files, which are kept for 30
+  days like any other.
 
 ## Expiry
 

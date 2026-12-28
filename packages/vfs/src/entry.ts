@@ -4,6 +4,8 @@ const shared = {
   /** Says nothing by itself: only the place it came from can read it. */
   id: Schema.String,
   name: Schema.String,
+  /** Someone else's, which who asks can read but neither change nor remove. */
+  isLocked: Schema.optional(Schema.Boolean),
 };
 
 export const FolderSchema = Schema.Struct({

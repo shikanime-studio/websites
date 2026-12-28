@@ -5,8 +5,8 @@ sidebar_label: API
 
 # Transfert API
 
-Transfert has three groups of requests: transfers, sending for another studio
-app, and the drive. The contract of the first is
+Transfert has four groups of requests: transfers, sending for another studio
+app, the drive, and the folders of projects. The contract of the first is
 [`src/rpc/contract.ts`](https://github.com/shikanime-studio/websites/blob/main/apps/transfert/src/rpc/contract.ts).
 
 ## Transfers
@@ -67,3 +67,18 @@ The page and programs use it through `layerDrive` of
 | `POST /uploads/:id`            | puts it in place                           |
 | `DELETE /uploads/:id`          | gives it up                                |
 | `POST /links`                  | copies up to 50 files behind a link        |
+
+## The folders of projects
+
+`GET /api/projects` lists those that someone can open. It answers 409 until they
+let Transfert see their projects. The folder of one has all requests of the drive
+but `POST /links`, under `/projects/:project/api/drive`. An entry says `isLocked`
+when who asks can't change it.
+
+Pages of Sorties may use these, and not someone's own drive. An app sends people
+who have yet to let Transfert see their projects to `/projects?from=<its page>`,
+which leads back to Fade or Sorties, and to no other site.
+
+In a program that is `projectFolders()`, and `layerDrive({ project })`. To see
+who may open a folder, read
+[The folders of projects](./architecture.md#the-folders-of-projects).

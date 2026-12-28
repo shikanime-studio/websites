@@ -1,7 +1,7 @@
 import type { Language } from "@shikanime-studio/design/i18n/languages";
 import type { BetterAuthPlugin } from "better-auth";
 import type { DB } from "better-auth/adapters/drizzle";
-import type { UsableApp } from "../access/scopes";
+import type { Access } from "../access/scopes";
 import type { StudioUser } from "./session";
 import { i18n } from "@better-auth/i18n";
 import { en, fr, ja } from "@better-auth/i18n/locales";
@@ -12,7 +12,7 @@ import { Effect, Layer } from "effect";
 import {
   accessProviderOf,
   accessScopes,
-  isUsableApp,
+  isAccess,
   signInScopes,
 } from "../access/scopes";
 import {
@@ -29,8 +29,8 @@ export interface AccountsClient {
   accountsSite: string;
   clientId: string;
   clientSecret: string;
-  /** The apps that this one uses in people's names, and where they live. */
-  uses?: { readonly [App in UsableApp]?: string };
+  /** What this app does in others in people's names, and where those live. */
+  uses?: { readonly [Name in Access]?: string };
 }
 
 /**
@@ -46,7 +46,7 @@ export const authWords = () =>
 
 const usedBy = ({ uses = {} }: AccountsClient) =>
   Object.entries(uses).filter(
-    (used): used is [UsableApp, string] => used[1] !== undefined,
+    (used): used is [Access, string] => used[1] !== undefined,
   );
 
 /**
@@ -55,16 +55,16 @@ const usedBy = ({ uses = {} }: AccountsClient) =>
  */
 const accessTo = (
   { accountsSite, clientId, clientSecret }: AccountsClient,
-  [app, site]: [UsableApp, string],
+  [access, site]: [Access, string],
 ) => ({
-  providerId: accessProviderOf(app),
+  providerId: accessProviderOf(access),
   // Written out, as finding them would add a request to each page.
   authorizationUrl: `${accountsSite}/api/auth/oauth2/authorize`,
   tokenUrl: `${accountsSite}/api/auth/oauth2/token`,
   userInfoUrl: `${accountsSite}/api/auth/oauth2/userinfo`,
   clientId,
   clientSecret,
-  scopes: [...signInScopes, accessScopes[app]],
+  scopes: [...signInScopes, accessScopes[access]],
   pkce: true,
   authorizationUrlParams: { resource: site },
   tokenUrlParams: { resource: site },
@@ -106,7 +106,7 @@ export const accountsLinking = {
   enabled: true,
   trustedProviders: [
     "accounts",
-    ...Object.keys(accessScopes).filter(isUsableApp).map(accessProviderOf),
+    ...Object.keys(accessScopes).filter(isAccess).map(accessProviderOf),
   ],
 };
 

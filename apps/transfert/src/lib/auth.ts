@@ -16,6 +16,8 @@ export function createAuth() {
         accountsSite: ACCOUNTS_SITE,
         clientId: "transfert",
         clientSecret: env.ACCOUNTS_CLIENT_SECRET,
+        // Accounts says who may open the folder of a project.
+        uses: { projects: ACCOUNTS_SITE },
       },
     }),
   });

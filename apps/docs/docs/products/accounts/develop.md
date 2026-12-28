@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+sidebar_position: 4
 sidebar_label: Develop
 ---
 
@@ -59,6 +59,7 @@ in your local database.
 | `src/routes/preferences.tsx`  | the settings that every app has                     |
 | `src/rpc/`                    | who is signed in, and the apps with access          |
 | `src/lib/roles.ts`            | the roles, and what each may do                     |
+| `src/lib/projects/`           | the rules of projects, invitations, and their API   |
 | `src/lib/scopes.ts`           | what each permission means, in words                |
 | `src/lib/apps.ts`             | the apps listed on the pages                        |
 | `src/lib/draft.ts`            | a name typed and not saved, for one tab             |

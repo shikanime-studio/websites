@@ -1,5 +1,11 @@
-import { relations } from "drizzle-orm";
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { relations, sql } from "drizzle-orm";
+import {
+  index,
+  integer,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable("user", {
   id: text("id").primaryKey(),
@@ -27,7 +33,66 @@ export const sessions = sqliteTable("session", {
     .notNull()
     .references(() => users.id),
   impersonatedBy: text("impersonated_by"),
+  /** Better Auth's organization plugin writes it. Nothing here reads it. */
+  activeOrganizationId: text("active_organization_id"),
 });
+
+/** What the apps share: Better Auth's organizations, under another name. */
+export const projects = sqliteTable("project", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  /** Nobody sees it. Better Auth wants one, so it is another id. */
+  slug: text("slug").notNull().unique(),
+  logo: text("logo"),
+  metadata: text("metadata"),
+  /** The app that made it, or null for Accounts itself. */
+  madeWith: text("made_with"),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+});
+
+export const projectMembers = sqliteTable(
+  "project_member",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: text("role", { enum: ["owner", "editor", "viewer"] }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("project_member_once").on(table.projectId, table.userId),
+    uniqueIndex("project_member_owner")
+      .on(table.projectId)
+      .where(sql`${table.role} = 'owner'`),
+    index("project_member_user").on(table.userId),
+  ],
+);
+
+export const projectInvitations = sqliteTable(
+  "project_invitation",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    role: text("role", { enum: ["editor", "viewer"] }).notNull(),
+    status: text("status").notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    inviterId: text("inviter_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    index("project_invitation_project").on(table.projectId),
+    index("project_invitation_email").on(table.email),
+  ],
+);
 
 export const accounts = sqliteTable("account", {
   id: text("id").primaryKey(),
@@ -263,6 +328,9 @@ export const accountsRelations = relations(accounts, ({ one }) => ({
 export interface Schema extends Record<string, unknown> {
   users: typeof users;
   sessions: typeof sessions;
+  projects: typeof projects;
+  projectMembers: typeof projectMembers;
+  projectInvitations: typeof projectInvitations;
   accounts: typeof accounts;
   verifications: typeof verifications;
   rateLimits: typeof rateLimits;

@@ -1,5 +1,5 @@
 ---
-sidebar_position: 2
+sidebar_position: 3
 sidebar_label: Architecture
 ---
 
@@ -64,6 +64,8 @@ own. A permission is named after the app and what it lets others do.
 | Permission       | Lets an app                      | Used by |
 | ---------------- | -------------------------------- | ------- |
 | `transfert.send` | send files, and revoke those     | Sorties |
+| `accounts.projects.read` | see the projects of a person, and who is in them | Transfert |
+| `accounts.projects.make` | make projects, and see and change those | none yet |
 
 - It is asked apart from signing in, when someone first needs it.
 - The token names the one app it is for, and is refused by the others. It lasts
@@ -73,6 +75,32 @@ own. A permission is named after the app and what it lets others do.
   and websites", a token that was given can work for up to 10 minutes.
 
 The names are in `packages/app/src/access/scopes.ts`, with what both sides need.
+
+Accounts itself does ask whether the permission still stands, so with projects
+removing the access counts at once.
+
+## Projects
+
+A project is an organization of Better Auth's plugin, with roles of our own in
+`packages/app/src/access/project-roles.ts`. Every app checks a role there.
+
+```mermaid
+flowchart LR
+  PEOPLE[People] -->|make, invite, join| ACC[Accounts: name, people, roles]
+  APP[An app that makes projects] -->|accounts.projects.make| ACC
+  T[Transfert: a folder for each] -->|accounts.projects.read| ACC
+  FADE[Fade] -->|opens the folder| T
+```
+
+- The plugin's own addresses are closed. They give away email addresses and take
+  roles that a project does not have. The pages and `/api/projects` go through
+  `src/lib/projects/projects.ts`, which says in each statement who may do it.
+- An invitation is for an address, not a link. It is found only by who signs in
+  with that address, once it was checked.
+- An app puts in only people who use it already. It sees and changes only
+  projects that it made, or all of them if it may only look.
+- Who makes a project may choose its id, a UUID. The same request twice then
+  makes one project.
 
 ## One tap
 
@@ -118,6 +146,7 @@ sequenceDiagram
 | `oauth_client`                                            | the apps, with a hash of their secret |
 | `oauth_consent`                                           | who allowed what to which app     |
 | `oauth_access_token`, `oauth_refresh_token`               | what apps were given              |
+| `project`, `project_member`, `project_invitation`         | projects, their people, and who is invited |
 | `jwks`                                                    | the keys that sign tokens         |
 | `rate_limits`                                             | how often `/api/auth` was asked   |
 

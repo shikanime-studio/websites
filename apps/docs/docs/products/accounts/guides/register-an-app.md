@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+sidebar_position: 4
 ---
 
 # Register an app
@@ -43,6 +43,8 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 | `--redirect`       | a callback address. Repeat it for each one: it replaces the whole list |
 | `--out`            | writes the secret to a file, once. Only its hash is stored. Keep the file out of the repository |
 | `--uses transfert` | lets people allow the app to use Transfert in their name. It needs a second `--redirect`, to `/api/auth/callback/accounts-transfert`. Without it, the permission is taken away |
+| `--uses projects`  | the same for seeing people's projects. Its `--redirect` ends in `accounts-projects`. `--uses` can be repeated |
+| `--uses project-making` | the same for making projects. Its `--redirect` ends in `accounts-project-making` |
 | `--local`          | changes the local database                                           |
 
 Running the script again with `--out` changes the app's secret, and the app
@@ -58,7 +60,7 @@ its secret, and only its addresses and permissions change.
 | Sorties   | `sorties`   | `/api/auth/callback/accounts` |
 | Transfert | `transfert` | `/api/auth/callback/accounts` |
 
-Sorties also uses Transfert.
+Sorties also uses Transfert, and Transfert uses `projects`.
 
 ## What's next
 

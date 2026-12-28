@@ -7,8 +7,9 @@
 //     --redirect http://localhost:3107/api/auth/callback/accounts \
 //     --out /secure/path/sorties-client.json --local
 //
-// With `--uses transfert`, people can let the app use Transfert in their name.
-// It then needs the redirect of that permission too, which ends in
+// With `--uses transfert`, people can let the app send with Transfert in their
+// name. `accessScopes` has all there is to allow. The app then needs the
+// redirect of that permission too, which ends in
 // `/api/auth/callback/accounts-transfert`.
 //
 // The provider stores only a SHA-256 hash of the secret; the plaintext is
@@ -20,9 +21,10 @@ import { createHash, randomBytes } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import process from "node:process";
 import {
+  accessApps,
   accessProviderOf,
   accessScopes,
-  isUsableApp,
+  isAccess,
   signInScopes,
 } from "@shikanime-studio/app/access/scopes";
 import { siteOf } from "@shikanime-studio/app/site";
@@ -44,19 +46,19 @@ const scope = args.includes("--local") ? "--local" : "--remote";
 
 if (!clientId || redirects.length === 0) {
   console.error(
-    "usage: register-client.mjs --id <id> --name <name> --redirect <uri>... [--uses <app>...] [--out <file>] [--local|--remote]",
+    "usage: register-client.mjs --id <id> --name <name> --redirect <uri>... [--uses <access>...] [--out <file>] [--local|--remote]",
   );
   process.exit(1);
 }
 
-for (const app of uses) {
-  if (!isUsableApp(app)) {
-    console.error(`${app} is not an app that others can use`);
+for (const access of uses) {
+  if (!isAccess(access)) {
+    console.error(`${access} is nothing that an app can do in another`);
     process.exit(1);
   }
-  const callback = `/api/auth/callback/${accessProviderOf(app)}`;
+  const callback = `/api/auth/callback/${accessProviderOf(access)}`;
   if (!redirects.some((uri) => new URL(uri).pathname === callback)) {
-    console.error(`--uses ${app} needs a --redirect to ${callback}`);
+    console.error(`--uses ${access} needs a --redirect to ${callback}`);
     process.exit(1);
   }
 }
@@ -66,16 +68,24 @@ const hashed = createHash("sha256").update(secret).digest("base64url");
 const now = Math.floor(Date.now() / 1000);
 const postLogout = redirects.map((uri) => new URL(uri).origin);
 const json = (value) => `'${JSON.stringify(value)}'`;
-const scopes = [...signInScopes, ...uses.map((app) => accessScopes[app])];
+const scopes = [...signInScopes, ...uses.map((access) => accessScopes[access])];
 const text = (value) => `'${String(value).replaceAll("'", "''")}'`;
 
 /**
  * An app that others use is a resource of the provider, named by its address.
  * Its tokens are short, as an app can't tell when one is taken back.
  */
-const resources = uses.flatMap((app) => {
+const resources = [
+  ...new Set(uses.map((access) => accessApps[access])),
+].flatMap((app) => {
   const site = siteOf(app, undefined, scope === "--local");
-  const allowed = json([...signInScopes, accessScopes[app]]);
+  // All that this app offers: what each client may ask is said by the client.
+  const allowed = json([
+    ...signInScopes,
+    ...Object.entries(accessScopes)
+      .filter(([access]) => accessApps[access] === app)
+      .map(([, name]) => name),
+  ]);
   return [
     `INSERT INTO oauth_resource (
   id, identifier, name, access_token_ttl, allowed_scopes, created_at, updated_at

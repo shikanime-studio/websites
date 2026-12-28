@@ -7,7 +7,14 @@ import { HttpApiClient } from "effect/http-api";
 import { ReadErrors, Unavailable, WriteErrors } from "../errors";
 import { inParts, ownBytes } from "../parts";
 import { Vfs } from "../vfs";
-import { DriveApi, PartSize, Root } from "./contract";
+import {
+  DriveApi,
+  NotConnected,
+  PartSize,
+  ProjectFoldersApi,
+  projectPath,
+  Root,
+} from "./contract";
 
 const isWriteError = Schema.is(Schema.Union(WriteErrors));
 const isReadError = Schema.is(Schema.Union(ReadErrors));
@@ -39,15 +46,21 @@ const Concurrency = 3;
 export interface DriveOptions {
   /** Where the drive is. This site, unless said otherwise. */
   readonly url?: string;
+  /** The project whose folder it is about, instead of someone's own drive. */
+  readonly project?: string;
 }
 
-const connect = ({ url }: DriveOptions) =>
+// The headers of a trace would need the drive to allow them.
+const untraced = (client: HttpClient.HttpClient) =>
+  HttpClient.transform(client, (answer) =>
+    Effect.provideService(answer, HttpClient.TracerPropagationEnabled, false),
+  );
+
+const connect = ({ url, project }: DriveOptions) =>
   HttpApiClient.make(DriveApi, {
-    baseUrl: url,
-    // The headers of a trace would need the drive to allow them.
-    transformClient: HttpClient.transform((answer) =>
-      Effect.provideService(answer, HttpClient.TracerPropagationEnabled, false),
-    ),
+    baseUrl:
+      project === undefined ? url : `${url ?? ""}${projectPath(project)}`,
+    transformClient: untraced,
   });
 
 /** With the cookies of who is signed in. */
@@ -116,5 +129,21 @@ export const layerDrive = (options: DriveOptions = {}): Layer.Layer<Vfs> =>
 export const driveUsage = (options: DriveOptions = {}) =>
   Effect.flatMap(connect(options), (api) => api.usage()).pipe(
     Effect.mapError(asReadError),
+    Effect.provide(layerDriveNetwork),
+  );
+
+const isKnown = Schema.is(Schema.Union([NotConnected, ...ReadErrors]));
+
+/**
+ * The folders of the projects that someone is in, to open with `layerDrive`.
+ * `NotConnected` is for who has to allow it first, on the drive's own page.
+ */
+export const projectFolders = ({ url }: Pick<DriveOptions, "url"> = {}) =>
+  HttpApiClient.make(ProjectFoldersApi, {
+    baseUrl: url,
+    transformClient: untraced,
+  }).pipe(
+    Effect.flatMap((api) => api.folders()),
+    Effect.mapError((error) => (isKnown(error) ? error : unavailable(error))),
     Effect.provide(layerDriveNetwork),
   );

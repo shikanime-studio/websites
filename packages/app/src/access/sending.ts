@@ -5,6 +5,7 @@ import {
   HttpApiGroup,
   HttpApiMiddleware,
 } from "effect/http-api";
+import { NotAuthorized } from "./not-authorized";
 import { NewTransfer, OpenedTransfer, TransferId } from "./transfer";
 
 /**
@@ -14,12 +15,7 @@ import { NewTransfer, OpenedTransfer, TransferId } from "./transfer";
  * its place at `fileUrl`. It only ever sees the transfers that it opened.
  */
 
-/** The token is missing or old, or does not allow this. */
-export class NotAuthorized extends Schema.TaggedError<NotAuthorized>()(
-  "NotAuthorized",
-  {},
-  { httpApiStatus: 401 },
-) {}
+export { NotAuthorized };
 
 /** The live transfers of this person hold as much as they can. */
 export class NoRoom extends Schema.TaggedError<NoRoom>()(

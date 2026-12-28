@@ -3,7 +3,24 @@ import { CurrentUser } from "@shikanime-studio/app/auth/session";
 import { readEach } from "@shikanime-studio/app/read-each";
 import { and, eq, isNull } from "drizzle-orm";
 import { Effect, Schema } from "effect";
+import { createAuth } from "../lib/auth";
 import { createD1Database } from "../lib/db";
+import {
+  answerInvitation,
+  cancelInvitation,
+  invite,
+  listInvitations,
+  listInvited,
+} from "../lib/projects/invitations";
+import {
+  changeRole,
+  deleteProject,
+  getProject,
+  listProjects,
+  makeProject,
+  removePerson,
+  renameProject,
+} from "../lib/projects/projects";
 import { may, roleOf } from "../lib/roles";
 import {
   oauthAccessTokens,
@@ -173,6 +190,18 @@ const switchAppFor = async (
   return switched.length > 0;
 };
 
+const store = () => ({ db: createD1Database(), auth: createAuth() });
+
+/** Accounts itself reaches all projects of who asks. */
+const asker = Effect.map(CurrentUser, ({ id }) => ({ person: id, app: null }));
+
+/** Who asks, with the request that shows it: Better Auth looks for itself. */
+const guest = (headers: Readonly<Record<string, string>>) =>
+  Effect.map(CurrentUser, ({ id }) => ({
+    person: id,
+    headers: new Headers(Object.entries(headers)),
+  }));
+
 export const handlersLayer = group.toLayer({
   listAuthorizedClients: () =>
     Effect.flatMap(CurrentUser, ({ id }) =>
@@ -196,5 +225,49 @@ export const handlersLayer = group.toLayer({
         () => new NotAllowed(),
       ),
       Effect.asVoid,
+    ),
+  listProjects: () =>
+    Effect.flatMap(asker, (asker) => listProjects(store(), asker)),
+  getProject: ({ project }) =>
+    Effect.gen(function* () {
+      const who = yield* asker;
+      return {
+        ...(yield* getProject(store(), who, project)),
+        invited: yield* listInvited(store(), who, project),
+      };
+    }),
+  makeProject: (made) =>
+    Effect.flatMap(asker, (asker) => makeProject(store(), asker, made)),
+  renameProject: ({ project, name }) =>
+    Effect.flatMap(asker, (asker) =>
+      renameProject(store(), asker, project, name),
+    ),
+  deleteProject: ({ project }) =>
+    Effect.flatMap(asker, (asker) => deleteProject(store(), asker, project)),
+  changeRole: ({ project, person, role }) =>
+    Effect.flatMap(asker, (asker) =>
+      changeRole(store(), asker, project, person, role),
+    ),
+  removePerson: ({ project, person }) =>
+    Effect.flatMap(asker, (asker) =>
+      removePerson(store(), asker, project, person),
+    ),
+  leaveProject: ({ project }) =>
+    Effect.flatMap(asker, (asker) =>
+      removePerson(store(), asker, project, asker.person),
+    ),
+  invite: ({ project, ...who }, { headers }) =>
+    Effect.flatMap(guest(headers), (guest) =>
+      invite(store(), guest, project, who),
+    ),
+  cancelInvitation: ({ invitation }, { headers }) =>
+    Effect.flatMap(guest(headers), (guest) =>
+      cancelInvitation(store(), guest, invitation),
+    ),
+  listInvitations: () =>
+    Effect.flatMap(asker, (asker) => listInvitations(store(), asker)),
+  answerInvitation: ({ invitation, isAccepted }, { headers }) =>
+    Effect.flatMap(guest(headers), (guest) =>
+      answerInvitation(store(), guest, invitation, isAccepted),
     ),
 });
