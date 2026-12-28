@@ -60,7 +60,7 @@ function DownloadPage() {
             ? t("receive.unknown")
             : null
           : meta.live
-            ? t("receive.ready", { count: meta.files.length })
+            ? meta.title || t("receive.ready", { count: meta.files.length })
             : t("receive.expired")
       }
     >

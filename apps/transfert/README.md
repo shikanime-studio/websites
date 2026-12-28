@@ -7,6 +7,7 @@ can look at the files and download them, without an account.
 
 - Up to 50 files and 100 MiB in a transfer.
 - Previews of images, RAW photos, video, sound, PDF and text.
+- Other apps of the studio can send with it, for who allows them.
 - A drive that keeps files, for the people it is turned on for.
 - Counts downloads, and lets the sender revoke a link.
 - In English, French and Japanese.

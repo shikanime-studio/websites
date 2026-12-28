@@ -21,6 +21,7 @@ import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as STokenRouteImport } from './routes/s/$token'
 import { Route as SortiesIdRouteImport } from './routes/sorties/$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiDeliveriesDeliveryPositionRouteImport } from './routes/api/deliveries/$delivery/$position'
 import { Route as ApiShareTokenCalendarRouteImport } from './routes/api/share/$token/calendar'
 import { Route as ApiShareTokenLocationRouteImport } from './routes/api/share/$token/location'
 import { Route as ApiSortiesIdPhotosRouteImport } from './routes/api/sorties/$id/photos'
@@ -87,6 +88,12 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDeliveriesDeliveryPositionRoute =
+  ApiDeliveriesDeliveryPositionRouteImport.update({
+    id: '/api/deliveries/$delivery/$position',
+    path: '/api/deliveries/$delivery/$position',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiShareTokenCalendarRoute = ApiShareTokenCalendarRouteImport.update({
   id: '/api/share/$token/calendar',
   path: '/api/share/$token/calendar',
@@ -128,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/sorties/$id': typeof SortiesIdRoute
   '/rpc/': typeof RpcIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/deliveries/$delivery/$position': typeof ApiDeliveriesDeliveryPositionRoute
   '/api/share/$token/calendar': typeof ApiShareTokenCalendarRoute
   '/api/share/$token/location': typeof ApiShareTokenLocationRoute
   '/api/sorties/$id/photos': typeof ApiSortiesIdPhotosRouteWithChildren
@@ -147,6 +155,7 @@ export interface FileRoutesByTo {
   '/sorties/$id': typeof SortiesIdRoute
   '/rpc': typeof RpcIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/deliveries/$delivery/$position': typeof ApiDeliveriesDeliveryPositionRoute
   '/api/share/$token/calendar': typeof ApiShareTokenCalendarRoute
   '/api/share/$token/location': typeof ApiShareTokenLocationRoute
   '/api/sorties/$id/photos': typeof ApiSortiesIdPhotosRouteWithChildren
@@ -167,6 +176,7 @@ export interface FileRoutesById {
   '/sorties/$id': typeof SortiesIdRoute
   '/rpc/': typeof RpcIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/deliveries/$delivery/$position': typeof ApiDeliveriesDeliveryPositionRoute
   '/api/share/$token/calendar': typeof ApiShareTokenCalendarRoute
   '/api/share/$token/location': typeof ApiShareTokenLocationRoute
   '/api/sorties/$id/photos': typeof ApiSortiesIdPhotosRouteWithChildren
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/sorties/$id'
     | '/rpc/'
     | '/api/auth/$'
+    | '/api/deliveries/$delivery/$position'
     | '/api/share/$token/calendar'
     | '/api/share/$token/location'
     | '/api/sorties/$id/photos'
@@ -207,6 +218,7 @@ export interface FileRouteTypes {
     | '/sorties/$id'
     | '/rpc'
     | '/api/auth/$'
+    | '/api/deliveries/$delivery/$position'
     | '/api/share/$token/calendar'
     | '/api/share/$token/location'
     | '/api/sorties/$id/photos'
@@ -226,6 +238,7 @@ export interface FileRouteTypes {
     | '/sorties/$id'
     | '/rpc/'
     | '/api/auth/$'
+    | '/api/deliveries/$delivery/$position'
     | '/api/share/$token/calendar'
     | '/api/share/$token/location'
     | '/api/sorties/$id/photos'
@@ -246,6 +259,7 @@ export interface RootRouteChildren {
   SortiesIdRoute: typeof SortiesIdRoute
   RpcIndexRoute: typeof RpcIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiDeliveriesDeliveryPositionRoute: typeof ApiDeliveriesDeliveryPositionRoute
   ApiShareTokenCalendarRoute: typeof ApiShareTokenCalendarRoute
   ApiShareTokenLocationRoute: typeof ApiShareTokenLocationRoute
   ApiSortiesIdPhotosRoute: typeof ApiSortiesIdPhotosRouteWithChildren
@@ -338,6 +352,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/deliveries/$delivery/$position': {
+      id: '/api/deliveries/$delivery/$position'
+      path: '/api/deliveries/$delivery/$position'
+      fullPath: '/api/deliveries/$delivery/$position'
+      preLoaderRoute: typeof ApiDeliveriesDeliveryPositionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/share/$token/calendar': {
       id: '/api/share/$token/calendar'
       path: '/api/share/$token/calendar'
@@ -400,6 +421,7 @@ const rootRouteChildren: RootRouteChildren = {
   SortiesIdRoute: SortiesIdRoute,
   RpcIndexRoute: RpcIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiDeliveriesDeliveryPositionRoute: ApiDeliveriesDeliveryPositionRoute,
   ApiShareTokenCalendarRoute: ApiShareTokenCalendarRoute,
   ApiShareTokenLocationRoute: ApiShareTokenLocationRoute,
   ApiSortiesIdPhotosRoute: ApiSortiesIdPhotosRouteWithChildren,

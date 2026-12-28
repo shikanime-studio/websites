@@ -813,6 +813,9 @@ importers:
       '@shikanime-studio/flags':
         specifier: workspace:*
         version: link:../../packages/flags
+      '@shikanime-studio/preview':
+        specifier: workspace:*
+        version: link:../../packages/preview
       '@stylexjs/stylex':
         specifier: 'catalog:'
         version: 0.19.2

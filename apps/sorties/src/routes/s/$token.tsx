@@ -12,6 +12,7 @@ import {
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { CallSheet } from "../../components/cast/CallSheet";
+import { DeliveryPanel } from "../../components/delivery/DeliveryPanel";
 import { Panel } from "../../components/Panel";
 import { Planner } from "../../components/planner/Planner";
 import { CopyLink } from "../../components/sortie/CopyLink";
@@ -100,6 +101,9 @@ function SharedSortiePage() {
             ) : null}
             {plan ? <Planner plan={plan} token={token} /> : null}
             {isShoot ? <Gallery sortie={sortie} /> : null}
+            {standing !== "visitor" ? (
+              <DeliveryPanel sortieId={sortie.id} token={token} />
+            ) : null}
           </div>
           <div className="flex flex-col gap-6">
             <Panel label={isShoot ? t("people.cast") : t("people.title")}>

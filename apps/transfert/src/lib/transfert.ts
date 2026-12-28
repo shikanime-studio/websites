@@ -1,10 +1,11 @@
+import { MaxFileBytes, MaxFiles } from "@shikanime-studio/app/access/transfer";
 import { Schema } from "effect";
 
 /** Transfer lifetime in days. */
 export const TRANSFER_TTL_DAYS = 7;
 
-/** Hard cap per upload (bytes). Workers request bodies cap at 100 MiB. */
-export const MAX_UPLOAD_SIZE = 100 * 1024 * 1024;
+/** Hard cap per upload (bytes), for this site as for the other apps. */
+export const MAX_UPLOAD_SIZE = MaxFileBytes;
 
 /** Per-user quota: sum of sizes of live transfers. */
 export const USER_QUOTA_BYTES = 512 * 1024 * 1024;
@@ -44,5 +45,5 @@ export const UploadIntentSchema = Schema.Struct({
         Schema.isBetween({ minimum: 1, maximum: MAX_UPLOAD_SIZE }),
       ),
     }),
-  ).check(Schema.isMinLength(1), Schema.isMaxLength(50)),
+  ).check(Schema.isMinLength(1), Schema.isMaxLength(MaxFiles)),
 });

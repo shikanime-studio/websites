@@ -19,6 +19,13 @@ export async function reserveTransfer(
   { db, bucket }: DriveFiles,
   userId: string,
   files: readonly { readonly filename: string; readonly size: number }[],
+  {
+    title = "",
+    sentWith = null,
+  }: {
+    readonly title?: string;
+    readonly sentWith?: string | null;
+  } = {},
 ): Promise<string | null> {
   // Expired rows would still count against the quota sum below.
   // Delete their blobs too, or the bucket grows forever.
@@ -37,7 +44,6 @@ export async function reserveTransfer(
   if ((used?.total ?? 0) + requested > USER_QUOTA_BYTES) return null;
   const id = newTransferId(() => crypto.getRandomValues(new Uint8Array(10)));
   const now = new Date();
-  // D1 takes 100 values in a statement, and a row has eight.
   const rows = files.map(({ filename, size }, position) => ({
     id: fileId(id, position),
     filename,
@@ -45,12 +51,15 @@ export async function reserveTransfer(
     position,
     objectKey: fileId(id, position),
     userId,
+    title,
+    sentWith,
     createdAt: now,
     expiresAt: expiryDate(now),
   }));
+  // D1 takes 100 values in a statement, and a row has twelve.
   const [first, ...rest] = Array.from(
-    { length: Math.ceil(rows.length / 10) },
-    (_, at) => db.insert(transfers).values(rows.slice(at * 10, at * 10 + 10)),
+    { length: Math.ceil(rows.length / 8) },
+    (_, at) => db.insert(transfers).values(rows.slice(at * 8, at * 8 + 8)),
   );
   if (first) await db.batch([first, ...rest]);
   return id;

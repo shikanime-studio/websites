@@ -177,3 +177,12 @@ export const read = <S extends Schema.ConstraintDecoder<unknown>>(
 
 /** An id in an address. The router may hand back one that was read already. */
 export const readId = (value: unknown): number => read(IdText, String(value));
+
+const PositionText = Schema.FiniteFromString.check(
+  Schema.isInt(),
+  Schema.isGreaterThanOrEqualTo(0),
+);
+
+/** Which file of several, from 0. As with ids, it may be read already. */
+export const readPosition = (value: unknown): number =>
+  read(PositionText, String(value));

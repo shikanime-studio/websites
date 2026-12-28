@@ -1,15 +1,13 @@
 // @vitest-environment node
 import type { LinkedAccount } from "./calendar";
 import type { Interval } from "./planner";
-import { readdirSync, readFileSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
-import { drizzle } from "drizzle-orm/sqlite-proxy";
 import { Effect, Exit, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
 import { Database } from "../database";
+import { openDatabase } from "../database-fixture";
 import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../scopes";
 import { Calendar, CalendarUnavailable } from "./calendar";
 import {
@@ -22,25 +20,6 @@ import {
   setWindow,
 } from "./plan";
 import { instantAt, wallTime } from "./zone";
-
-const migrations = readdirSync("migrations")
-  .filter((name) => name.endsWith(".sql"))
-  .sort()
-  .map((name) => readFileSync(`migrations/${name}`, "utf8"));
-
-/** The database of the app, made by its own migrations. */
-function openDatabase() {
-  const sqlite = new DatabaseSync(":memory:");
-  for (const migration of migrations) sqlite.exec(migration);
-  return drizzle<schema.Schema>((sql, params, method) => {
-    const statement = sqlite.prepare(sql);
-    statement.setReturnArrays(true);
-    const rows = statement.all(...(params as string[])) as unknown as unknown[];
-    return Promise.resolve({
-      rows: (method === "get" ? rows[0] : rows) as unknown[],
-    });
-  });
-}
 
 const TOKEN = "0123456789abcdef01234567";
 const ZONE = "Europe/Paris";

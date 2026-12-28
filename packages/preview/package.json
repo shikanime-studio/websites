@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./format-bytes": "./src/format-bytes.ts",
     "./media-type": "./src/media-type.ts",
     "./styles.css": "./src/styles.css"
   },

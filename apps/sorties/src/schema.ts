@@ -15,7 +15,11 @@ export type SortieKind = "outing" | "shoot";
 export type SortieRole = "photographer" | "cosplayer" | "assistant";
 
 export type SortieStatus =
-  "requested" | "accepted" | "scheduled" | "completed" | "delivered";
+  | "requested"
+  | "accepted"
+  | "scheduled"
+  | "completed"
+  | "delivered";
 
 export const users = sqliteTable("user", {
   id: text("id").primaryKey(),
@@ -298,6 +302,32 @@ export const sortieBusy = sqliteTable(
   (t) => [index("sortie_busy_calendar_idx").on(t.calendarId)],
 );
 
+/** The files of a sortie that were sent with Transfert, which keeps them. */
+export const sortieDeliveries = sqliteTable(
+  "sortie_deliveries",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    sortieId: integer("sortie_id")
+      .notNull()
+      .references(() => sorties.id, { onDelete: "cascade" }),
+    /** Its id in Transfert, which is the end of its link. */
+    transferId: text("transfer_id").notNull(),
+    sentBy: text("sent_by")
+      .notNull()
+      .references(() => users.id),
+    fileCount: integer("file_count").notNull(),
+    size: integer("size").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+    /** Since when all the files are there. Until then only the sender knows. */
+    readyAt: integer("ready_at", { mode: "timestamp" }),
+  },
+  (t) => [
+    uniqueIndex("sortie_deliveries_transfer_idx").on(t.transferId),
+    index("sortie_deliveries_sortie_idx").on(t.sortieId),
+  ],
+);
+
 export const notifications = sqliteTable(
   "notifications",
   {
@@ -362,6 +392,7 @@ export interface Schema extends Record<string, unknown> {
   sortieInvites: typeof sortieInvites;
   sortieCalendars: typeof sortieCalendars;
   sortieBusy: typeof sortieBusy;
+  sortieDeliveries: typeof sortieDeliveries;
   notifications: typeof notifications;
   rateLimits: typeof rateLimits;
   photographerProfiles: typeof photographerProfiles;

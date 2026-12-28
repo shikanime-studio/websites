@@ -13,6 +13,7 @@ interface ImportMetaEnv {
   readonly VITE_PUBLIC_GOOGLE_CLIENT_ID: string;
   readonly VITE_SITE: string;
   readonly VITE_ACCOUNTS_SITE: string;
+  readonly VITE_TRANSFERT_SITE: string;
   readonly VITE_GOOGLE_API?: string;
 }
 

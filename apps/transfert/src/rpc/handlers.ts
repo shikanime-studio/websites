@@ -69,6 +69,7 @@ export const TransfertHandlers = HttpApiBuilder.group(
               id: transfers.id,
               filename: transfers.filename,
               size: transfers.size,
+              title: transfers.title,
               expiresAt: transfers.expiresAt,
             })
             .from(transfers)
@@ -78,10 +79,11 @@ export const TransfertHandlers = HttpApiBuilder.group(
             (row) => row.expiresAt.getTime() >= Date.now(),
           );
           if (live.length === 0) {
-            return { files: [], live: false };
+            return { files: [], title: "", live: false };
           }
           return {
             live: true,
+            title: live[0]?.title ?? "",
             files: live.map((row) => ({
               id: row.id,
               filename: row.filename,
@@ -100,6 +102,8 @@ export const TransfertHandlers = HttpApiBuilder.group(
                 id: transfers.id,
                 filename: transfers.filename,
                 size: transfers.size,
+                title: transfers.title,
+                sentWith: transfers.sentWith,
                 downloads: transfers.downloads,
                 downloadSeen: transfers.downloadSeen,
                 expiresAt: transfers.expiresAt,
@@ -109,6 +113,8 @@ export const TransfertHandlers = HttpApiBuilder.group(
             const mapped: Array<TransferRow> = rows.map((row) => ({
               id: row.id,
               filename: row.filename,
+              title: row.title,
+              sentWith: row.sentWith,
               size: row.size,
               downloads: row.downloads,
               unseen: row.downloads - row.downloadSeen,

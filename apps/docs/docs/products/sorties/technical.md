@@ -29,7 +29,9 @@ pnpm test:e2e
 pnpm build
 ```
 
-The browser tests need no account and no network. `SORTIES_OFFLINE=true` leaves
+The browser tests need no account and no network. `scripts/start-studio.mjs`
+starts Accounts and Transfert beside Sorties for them, and gives both apps new
+secrets in the local database. `SORTIES_OFFLINE=true` leaves
 out the flags, and `tests/e2e/google.ts` stands in for Google. In development
 only, `/api/auth/sign-up/email` makes an account with a password.
 
@@ -45,6 +47,7 @@ Outside the tests, `pnpm dev` reads the real flags and needs a Cloudflare login.
 | `GOOGLE_MAPS_API_KEY`    | secret, optional     | finding places. OpenStreetMap without it    |
 | `VITE_SITE`              | build, optional      | the address of the site                     |
 | `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center          |
+| `VITE_TRANSFERT_SITE`    | build, optional      | the address of Transfert                    |
 | `VITE_GOOGLE_API`        | development only     | a stand-in for Google                       |
 
 One flag: `place-pin`, a pin on the map that can be moved.
@@ -67,6 +70,7 @@ One flag: `place-pin`, a pin on the map that can be moved.
 | `/api/places`                                          | finds a place, or names a position    |
 | `/api/sorties/$id/photos`, `/api/sorties/$id/photos/$photoId` | photos, for who takes part     |
 | `/api/share/$token/photos/$photoId`                    | a photo, for who has the link         |
+| `/api/deliveries/$delivery/$position`                  | a file on its way to Transfert        |
 | `/api/share/$token/calendar`                           | the date as an `.ics` file            |
 | `/api/share/$token/location`                           | positions that people share           |
 
@@ -82,6 +86,7 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 | `src/lib/planner/zone.ts`     | time on the clock of a place, and instants                 |
 | `src/lib/sortie/sharing.ts`  | tokens, guests, calendar links, `.ics`                     |
 | `src/lib/planner/plan.ts` | the planner's requests                                     |
+| `src/lib/delivery/`   | the files of a sortie, and sending them with Transfert     |
 | `src/rpc/handlers.ts` | the other requests                                         |
 | `src/lib/database.ts` | who takes part in a sortie, and as what                    |
 | `src/lib/draft.ts`    | what was typed and not sent, for one tab                   |

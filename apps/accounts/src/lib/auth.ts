@@ -1,4 +1,5 @@
 import { oauthProvider } from "@better-auth/oauth-provider";
+import { studioScopes } from "@shikanime-studio/app/access/scopes";
 import { studioAuth, studioIdentity } from "@shikanime-studio/app/auth/server";
 import { betterAuth } from "better-auth";
 import {
@@ -55,7 +56,7 @@ export function createAuth() {
         oauthProvider({
           loginPage: "/login",
           consentPage: "/consent",
-          scopes: ["openid", "profile", "email", "offline_access"],
+          scopes: [...studioScopes],
           grantTypes: ["authorization_code", "refresh_token"],
           allowDynamicClientRegistration: false,
           clientPrivileges: ({ user, action }) =>

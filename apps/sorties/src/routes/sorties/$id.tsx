@@ -21,6 +21,7 @@ import { isFailure } from "effect/reactivity/AsyncResult";
 import { Suspense, useState } from "react";
 import { CallSheet } from "../../components/cast/CallSheet";
 import { InvitePanel } from "../../components/cast/InvitePanel";
+import { DeliveryPanel } from "../../components/delivery/DeliveryPanel";
 import { Panel } from "../../components/Panel";
 import { Planner } from "../../components/planner/Planner";
 import { SignInButton } from "../../components/SignInButton";
@@ -199,10 +200,10 @@ function Shoot({ sortie }: { sortie: SortieDetail }) {
             ) : null}
           </div>
         </header>
-      <WaitingNote
-        isAbout={(change) => isAboutSortie(change, sortie)}
-        outbox={outbox}
-      />
+        <WaitingNote
+          isAbout={(change) => isAboutSortie(change, sortie)}
+          outbox={outbox}
+        />
 
         <Track
           label={t("detail.progress")}
@@ -226,8 +227,9 @@ function Shoot({ sortie }: { sortie: SortieDetail }) {
               </Panel>
             ) : null}
             {plan ? <Planner plan={plan} token={token} /> : null}
-          {isKnown ? null : <StudioLoading />}
+            {isKnown ? null : <StudioLoading />}
             <Photos sortie={sortie} />
+            <DeliveryPanel sortieId={sortie.id} token={token} />
             {sortie.isOwner ? (
               <Panel label={t("detail.invites")}>
                 <InvitePanel
