@@ -3,14 +3,19 @@ import { palette } from "@shikanime-studio/design/palette";
 
 export type Product = keyof typeof marks;
 
-/** Docs has no home screen yet: it is on its way to Astro. */
-export const withIcons = [
+/** Docs is read on its site and is not installed: it has a tab, and no more. */
+export const onHomeScreen = [
   "accounts",
   "fade",
   "links",
   "reiya",
   "sorties",
   "transfert",
+] as const satisfies readonly Product[];
+
+export const inTab = [
+  ...onHomeScreen,
+  "docs",
 ] as const satisfies readonly Product[];
 
 /**

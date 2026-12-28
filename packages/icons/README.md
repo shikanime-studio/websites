@@ -20,8 +20,8 @@ pnpm draw
 Commit what it writes. `pnpm test` fails when an icon is not the mark any more,
 or when Android would cut into a mark.
 
-`shikanime.studio` keeps the icons of the studio itself. Docs has no icons from
-here yet: it is on its way to Astro.
+`shikanime.studio` keeps the icons of the studio itself. Docs has only the first
+two, as it is not installed.
 
 It is a package of its own because of `sharp`: next to TanStack Start, it would
 make pnpm install a second copy of Start's plugin.

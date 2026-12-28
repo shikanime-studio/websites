@@ -14,6 +14,14 @@ test("the docs home renders", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
+test("its own logo is in the tab", async ({ page, request }) => {
+  await page.goto("/");
+  const tabIcon = page.locator('link[rel="icon"]');
+  await expect(tabIcon).toHaveCount(1);
+  const icon = await request.get((await tabIcon.getAttribute("href"))!);
+  expect(icon.headers()["content-type"]).toContain("image/svg+xml");
+});
+
 test("the navigation bar leads to each section and lights it", async ({
   page,
 }) => {
