@@ -1,0 +1,109 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+test.use({ viewport: { width: 390, height: 844 } });
+
+/** Where the list of conventions leads, whatever the seed put in it. */
+async function listed(page: Page) {
+  await page.goto("/explore");
+  const links = page.locator('main a[href^="/events/"]');
+  await links.first().waitFor();
+  return links.evaluateAll((found) =>
+    found.map((link) => ({
+      address: link.getAttribute("href") ?? "",
+      name: link.querySelector("h4")?.textContent ?? "",
+    })),
+  );
+}
+
+test("every listed convention has a page that says when and where", async ({
+  page,
+}) => {
+  const conventions = await listed(page);
+  expect(conventions.length).toBeGreaterThan(0);
+  for (const { address, name } of conventions) {
+    await page.goto(address);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    const facts = page.locator("dl").first();
+    await expect(facts.getByText("When")).toBeVisible();
+    await expect(facts.getByText("Where")).toBeVisible();
+    await expect(facts).toContainText(/\d{4}/);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
+  }
+});
+
+test("a convention opens from the list, and the way back leads there", async ({
+  page,
+}) => {
+  const conventions = await listed(page);
+  await page.waitForLoadState("networkidle");
+  const { address, name } = conventions.at(-1)!;
+  const link = page.locator(`main a[href="${address}"]`);
+  await link.scrollIntoViewIfNeeded();
+  await link.click();
+  await expect(page).toHaveURL(address);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+  await page.goBack();
+  await expect(page).toHaveURL("/explore");
+});
+
+test("the merch of a convention is made by its booths", async ({ page }) => {
+  for (const { address } of await listed(page)) {
+    await page.goto(address);
+    const booths = page.getByRole("region", { name: "Booths" });
+    const merch = page.getByRole("region", { name: "Merch there" });
+    const counts = await booths
+      .getByRole("listitem")
+      .evaluateAll((rows) =>
+        rows.map((row) =>
+          Number.parseInt(row.lastChild?.textContent ?? "", 10),
+        ),
+      );
+    const items = counts.reduce((sum, count) => sum + (count || 0), 0);
+    await expect(
+      merch.getByRole("heading", { level: 3 }).getByRole("link"),
+    ).toHaveCount(items);
+  }
+});
+
+test("a piece of merch opens over its convention, and closes back to it", async ({
+  page,
+}) => {
+  let opened = 0;
+  for (const { address, name } of await listed(page)) {
+    await page.goto(address);
+    await page.waitForLoadState("networkidle");
+    const pieces = page
+      .getByRole("region", { name: "Merch there" })
+      .getByRole("heading", { level: 3 })
+      .getByRole("link");
+    if ((await pieces.count()) === 0) continue;
+    const title = (await pieces.last().textContent()) ?? "";
+    await pieces.last().click();
+    const window = page.getByRole("dialog", { name: title });
+    await expect(window).toBeVisible();
+    await window.getByRole("button", { name: "Close" }).click();
+    await expect(window).toHaveCount(0);
+    await expect(page).toHaveURL(address);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    opened += 1;
+  }
+  expect(opened).toBeGreaterThan(0);
+});
+
+test("a convention nobody knows is not found", async ({ page }) => {
+  const known = new Set((await listed(page)).map(({ address }) => address));
+  for (const address of [
+    "/events/1",
+    "/events/Not%20A%20Name",
+    "/events/none",
+  ]) {
+    expect(known.has(address)).toBe(false);
+    await page.goto(address);
+    await expect(page.getByText(/not found/i).first()).toBeVisible();
+  }
+});

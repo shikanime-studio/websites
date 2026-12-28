@@ -1,10 +1,20 @@
-import type { CardData } from "./contract";
+import type { CardData, ConventionType } from "./contract";
 import { Effect } from "effect";
+import {
+  readDays,
+  readPoint,
+  readTimeZone,
+  readWebsite,
+  soonestFirst,
+} from "../lib/conventions";
 import { createD1Database } from "../lib/db";
 import {
   getAllCharacters,
   getAllEvents,
   getAllMakers,
+  getEvent,
+  getEventItems,
+  getEventMakers,
   getItemsWithMakers,
   getRecentItems,
   normalizeImages,
@@ -86,15 +96,15 @@ const artistCard = (maker: Maker): Card => ({
 const eventCard = (event: Event): Card => ({
   id: event.id,
   title: event.name,
-  images: [
-    event.imageUrl
-      ? {
+  images: event.imageUrl
+    ? [
+        {
           src: event.imageUrl,
           width: event.imageWidth || 0,
           height: event.imageHeight || 0,
-        }
-      : wideFallback(event.name, "ffe4e6/be123c"),
-  ],
+        },
+      ]
+    : [],
   artist: {
     ...named(event.location, "online"),
     avatar: {
@@ -108,7 +118,7 @@ const eventCard = (event: Event): Card => ({
   reviewCount: Math.floor(Math.random() * 100) + 10,
   status: "OPEN",
   startsAt: new Date(event.startsAt).toISOString(),
-  href: `/events/${String(event.id)}`,
+  href: `/events/${event.slug}`,
 });
 
 const characterCard = (char: Character): Card => ({
@@ -168,7 +178,38 @@ export const getMerchCards = async () =>
 export const getArtistCards = async () =>
   (await getAllMakers(createD1Database())).map(artistCard);
 export const getEventCards = async () =>
-  (await getAllEvents(createD1Database())).map(eventCard);
+  soonestFirst(
+    await getAllEvents(createD1Database()),
+    new Date().toISOString().slice(0, 10),
+  ).map(eventCard);
+export const getConvention = async (
+  slug: string,
+): Promise<ConventionType | null> => {
+  const db = createD1Database();
+  const event = await getEvent(db, slug);
+  if (!event) return null;
+  const [booths, made] = await Promise.all([
+    getEventMakers(db, event.id),
+    getEventItems(db, event.id),
+  ]);
+  return {
+    slug: event.slug,
+    name: event.name,
+    description: event.description,
+    days: readDays(event.startsAt, event.endsAt),
+    place: event.location || null,
+    timezone: readTimeZone(event.timezone),
+    point: readPoint(event.locationLat, event.locationLng),
+    website: readWebsite(event.websiteUrl),
+    booths: booths.map((maker) => ({
+      id: maker.id,
+      name: maker.name,
+      avatar: makerAvatar(maker),
+      itemCount: made.filter((item) => item.makerId === maker.id).length,
+    })),
+    merch: made.map(merchCard),
+  };
+};
 export const getCharacterCards = async () =>
   (await getAllCharacters(createD1Database())).map(characterCard);
 export const getShowcaseCards = async () =>
@@ -179,6 +220,8 @@ export const handlersLayer = group.toLayer({
   getMerchs: () => Effect.promise(getMerchCards),
   getArtists: () => Effect.promise(getArtistCards),
   getEvents: () => Effect.promise(getEventCards),
+  getConvention: ({ slug }) =>
+    Effect.promise(() => getConvention(slug)),
   getCharacters: () => Effect.promise(getCharacterCards),
   getShowcases: () => Effect.promise(getShowcaseCards),
 });

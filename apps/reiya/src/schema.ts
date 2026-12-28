@@ -2,6 +2,7 @@ import { relations, sql } from "drizzle-orm";
 import {
   integer,
   primaryKey,
+  real,
   sqliteTable,
   text,
 } from "drizzle-orm/sqlite-core";
@@ -191,14 +192,21 @@ export const usersToCharactersRelations = relations(
 
 export const events = sqliteTable("events", {
   id: integer("id").primaryKey(),
+  /** Its address, "japan-expo-paris-2027". Other apps point at it: keep it. */
+  slug: text("slug").notNull().unique(),
   name: text("name").notNull(),
   description: text("description").notNull(),
   imageUrl: text("image_url").notNull(),
   imageWidth: integer("image_width").notNull().default(0),
   imageHeight: integer("image_height").notNull().default(0),
+  /** The first and last days it is open, "YYYY-MM-DD", in its own zone. */
   startsAt: text("starts_at").notNull(),
   endsAt: text("ends_at").notNull(),
   location: text("location"),
+  /** An IANA name, "Europe/Paris". Null when it is not known. */
+  timezone: text("timezone"),
+  locationLat: real("location_lat"),
+  locationLng: real("location_lng"),
   eventType: text("event_type"),
   websiteUrl: text("website_url"),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),

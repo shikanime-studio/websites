@@ -12,11 +12,12 @@ Open Reiya at [reiya.shikanime.studio](https://reiya.shikanime.studio).
 
 ## Browse the gallery
 
-| Page         | What it shows                               |
-| ------------ | ------------------------------------------- |
-| `/`          | what Reiya is, and the categories           |
-| `/explore`   | merch, artists, characters and conventions  |
-| `/following` | the same content, in tabs                   |
+| Page         | What it shows                                   |
+| ------------ | ----------------------------------------------- |
+| `/`          | what Reiya is, and the categories               |
+| `/explore`   | merch, artists, characters and conventions      |
+| `/events/…`  | a convention: its days, place, booths and merch |
+| `/following` | the same content, in tabs                       |
 
 On a phone, the pages are tabs at the foot of the screen, and an item fills the
 screen.
@@ -48,7 +49,7 @@ Some of what the pages show does not work yet:
 - Nobody can follow anything. **Following** shows everything to everyone.
 - The filters, the categories and the **View all** links do not change the list.
 - Ratings, review counts, levels and "verified" are made up.
-- Items, artists, characters and events have no page of their own.
+- Items, artists and characters have no page of their own.
 - Nobody can add content from the site. It comes from the database.
 
 ## Learn more
