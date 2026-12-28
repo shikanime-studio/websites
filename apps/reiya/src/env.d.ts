@@ -10,6 +10,7 @@ declare namespace Cloudflare {
 interface ImportMetaEnv {
   readonly VITE_SITE: string;
   readonly VITE_ACCOUNTS_SITE: string;
+  readonly VITE_SORTIES_SITE: string;
 }
 
 interface ImportMeta {

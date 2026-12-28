@@ -2,6 +2,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   daysText,
+  isOver,
   readDay,
   readDays,
   readPoint,
@@ -190,6 +191,29 @@ describe("soonestFirst", () => {
           .filter(({ endsAt }) => endsAt >= today)
           .map(({ startsAt }) => startsAt);
         expect(starts).toEqual([...starts].sort());
+      }),
+    );
+  });
+});
+
+describe("isOver", () => {
+  it("is over from the day after its last one, and never before", async () => {
+    await fc.assert(
+      fc.property(moment, moment, moment, (first, second, third) => {
+        const [from, to] = [first, second]
+          .map((text) => text.slice(0, 10))
+          .sort();
+        const days = readDays(from ?? "", to ?? "");
+        const today = third.slice(0, 10);
+        expect(isOver(days, today)).toBe(today > (to ?? ""));
+      }),
+    );
+  });
+
+  it("is never over without days", async () => {
+    await fc.assert(
+      fc.property(moment, (today) => {
+        expect(isOver(null, today.slice(0, 10))).toBe(false);
       }),
     );
   });
