@@ -15,6 +15,7 @@
     "./auth/client": "./src/auth/client.ts",
     "./auth/server": "./src/auth/server.ts",
     "./auth/session": "./src/auth/session.ts",
+    "./auth/tables": "./src/auth/tables.ts",
     "./head": "./src/head.ts",
     "./kept": "./src/kept.ts",
     "./one-tap": "./src/one-tap.ts",

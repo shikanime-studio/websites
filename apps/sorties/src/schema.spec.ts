@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
+import { faultsOfSchema } from "@shikanime-studio/config/tables";
 import { getTableName, is } from "drizzle-orm";
 import { getTableConfig, SQLiteTable } from "drizzle-orm/sqlite-core";
 import * as fc from "fast-check";
@@ -119,4 +120,99 @@ describe("the migration that names the tables after the app", () => {
       { numRuns: 40 },
     );
   });
+});
+
+/**
+ * What was live before the apps agreed on one way, see AGENTS.md. Take a line out
+ * when it is put right. Nothing new goes in.
+ */
+const before = [
+  "sorties is plural: name the table after one row",
+  "sorties.id numbers its rows: use an id of text",
+  "sorties.description is empty when missing: make it null",
+  "sorties.character_name is empty when missing: make it null",
+  "sorties.location_name is empty when missing: make it null",
+  "sorties.location_query is empty when missing: make it null",
+  "sorties.invitees holds JSON as plain text: use the json mode",
+  "sorties.photographer_id does not say what happens when its row goes",
+  "sorties.client_id does not say what happens when its row goes",
+  "sorties_photographer_idx is not named after sorties and what it finds",
+  "sorties_client_idx is not named after sorties and what it finds",
+  "sorties_share_token_idx is not named after sorties and what it finds",
+  "sortie_attendees is plural: name the table after one row",
+  "sortie_attendees.id numbers its rows: use an id of text",
+  "sortie_attendees.sortie_id does not say what happens when its row goes",
+  "sortie_attendees.user_id does not say what happens when its row goes",
+  "sortie_attendees_unique_idx is not named after sortie_attendees and what it finds",
+  "sortie_locations is plural: name the table after one row",
+  "sortie_locations.id numbers its rows: use an id of text",
+  "sortie_locations.sortie_id does not say what happens when its row goes",
+  "sortie_locations.user_id does not say what happens when its row goes",
+  "sortie_locations_user_idx is not named after sortie_locations and what it finds",
+  "series.id numbers its rows: use an id of text",
+  "series_name_idx is not named after series and what it finds",
+  "characters is plural: name the table after one row",
+  "characters.id numbers its rows: use an id of text",
+  "characters.series_id does not say what happens when its row goes",
+  "characters_name_series_idx is not named after characters and what it finds",
+  "characters_name_noseries_idx is not named after characters and what it finds",
+  "characters_series_idx is not named after characters and what it finds",
+  "sortie_characters is plural: name the table after one row",
+  "sortie_characters.id numbers its rows: use an id of text",
+  "sortie_characters.sortie_id does not say what happens when its row goes",
+  "sortie_characters.character_id does not say what happens when its row goes",
+  "sortie_characters_unique_idx is not named after sortie_characters and what it finds",
+  "sortie_cast.id numbers its rows: use an id of text",
+  "sortie_cast.display_name is empty when missing: make it null",
+  "sortie_cast.sortie_id does not say what happens when its row goes",
+  "sortie_cast.user_id does not say what happens when its row goes",
+  "sortie_cast_user_idx is not named after sortie_cast and what it finds",
+  "sortie_cast_sortie_idx is not named after sortie_cast and what it finds",
+  "sortie_invites is plural: name the table after one row",
+  "sortie_invites.id numbers its rows: use an id of text",
+  "sortie_invites.label is empty when missing: make it null",
+  "sortie_invites.sortie_id does not say what happens when its row goes",
+  "sortie_invites.created_by does not say what happens when its row goes",
+  "sortie_invites_token_idx is not named after sortie_invites and what it finds",
+  "sortie_invites_sortie_idx is not named after sortie_invites and what it finds",
+  "sortie_photos is plural: name the table after one row",
+  "sortie_photos.id numbers its rows: use an id of text",
+  "sortie_photos.sortie_id does not say what happens when its row goes",
+  "sortie_photos.uploaded_by does not say what happens when its row goes",
+  "sortie_photos_sortie_idx is not named after sortie_photos and what it finds",
+  "sortie_calendars is plural: name the table after one row",
+  "sortie_calendars.id numbers its rows: use an id of text",
+  "sortie_calendars.failed says yes or no: say when, or name the states",
+  "sortie_calendars.user_id does not say what happens when its row goes",
+  "sortie_calendars_unique_idx is not named after sortie_calendars and what it finds",
+  "sortie_busy.id numbers its rows: use an id of text",
+  "sortie_busy.starts_at is a time: keep it as a timestamp, in seconds",
+  "sortie_busy.ends_at is a time: keep it as a timestamp, in seconds",
+  "sortie_busy_calendar_idx is not named after sortie_busy and what it finds",
+  "sortie_deliveries is plural: name the table after one row",
+  "sortie_deliveries.id numbers its rows: use an id of text",
+  "sortie_deliveries.sent_by does not say what happens when its row goes",
+  "sortie_deliveries_transfer_idx is not named after sortie_deliveries and what it finds",
+  "sortie_deliveries_sortie_idx is not named after sortie_deliveries and what it finds",
+  "sortie_folders is plural: name the table after one row",
+  "sortie_folders.seats holds JSON as plain text: use the json mode",
+  "sortie_folders.made_by does not say what happens when its row goes",
+  "notifications is plural: name the table after one row",
+  "notifications.id numbers its rows: use an id of text",
+  "notifications.is_read says yes or no: say when, or name the states",
+  "notifications.user_id does not say what happens when its row goes",
+  "notifications_user_idx is not named after notifications and what it finds",
+  "photographer_profiles is plural: name the table after one row",
+  "photographer_profiles.headline is empty when missing: make it null",
+  "photographer_profiles.bio is empty when missing: make it null",
+  "photographer_profiles.location is empty when missing: make it null",
+  "photographer_profiles.instagram is empty when missing: make it null",
+  "photographer_profiles.links holds JSON as plain text: use the json mode",
+  "photographer_profiles.accept_requests says yes or no: say when, or name the states",
+  "photographer_profiles.user_id does not say what happens when its row goes",
+  "photographer_profiles_slug_idx is not named after photographer_profiles and what it finds",
+];
+
+it("names and stores things as the other apps do", () => {
+  expect(faultsOfSchema(schema)).toEqual(before);
 });
