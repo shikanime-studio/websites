@@ -7,7 +7,7 @@ import {
   eventsAtom,
   merchsAtom,
 } from "../../rpc/client";
-import { GalleryContent } from "../gallery/Gallery";
+import { Gallery } from "../gallery/Gallery";
 import { Tabs } from "../navigation/Tabs";
 
 const ATOMS = {
@@ -33,7 +33,7 @@ export function Following({
       tabs={FOLLOWING_TABS.map((value) => ({
         value,
         label: t(`kind.${value}`),
-        content: <GalleryContent atom={ATOMS[value]} />,
+        content: <Gallery atom={ATOMS[value]} />,
       }))}
     />
   );
