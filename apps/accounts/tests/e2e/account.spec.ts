@@ -108,19 +108,14 @@ for (const [device, size] of [
     await page.goto("/settings", { waitUntil: "networkidle" });
     const link = (name: string) =>
       page.getByRole("link", { name, exact: true });
-    const way = page.getByRole("navigation", { name: "Where this page is" });
-    await expect(link("Profile")).toHaveAttribute("aria-current", "page");
-    await expect(way).toHaveCount(0);
+    await expect(link("Home")).toHaveAttribute("aria-current", "page");
 
     await link("Edit profile").click();
     await expect(page).toHaveURL("/settings/profile");
-    await expect(way.getByRole("listitem")).toHaveText([
-      "Profile",
-      "Personal details",
-    ]);
+    await expect(link("Profile")).toHaveAttribute("aria-current", "page");
     // It stays in reach at the end of the page.
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await way.getByRole("link", { name: "Profile" }).click();
+    await link("Home").click();
     await expect(page).toHaveURL("/settings");
 
     await link("Security").click();

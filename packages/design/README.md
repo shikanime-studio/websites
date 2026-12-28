@@ -143,11 +143,12 @@ client-only editor or a server-rendered app.
 </StudioFrame>
 ```
 
-- **The header** has one order in every app: the logo, the app's name, the app's
-  own pages (`links`), what the app itself needs (`actions`), the key to its
-  `settings`, and the `user` in the corner. An app without accounts leaves its
-  place out. The logo leads to the app's first page, and the name opens the list
-  of apps.
+- **The header** has one order in every app: the logo, the app's name, **Home**,
+  the app's other pages (`links`), what the app itself needs (`actions`), the
+  key to its `settings`, and the `user` in the corner. An app without accounts
+  leaves its place out. The logo and Home lead to the app's first page,
+  `brand.href`, and the name opens the list of apps. The header adds Home
+  itself: `links` never has the first page.
 - **The header runs from edge to edge**, so that the logo and the user stay
   where they are from one app to the next. Only the page below it has a column.
 - **A phone comes first.** There the header holds one line at 320px: the logo,
@@ -155,12 +156,12 @@ client-only editor or a server-rendered app.
   apps, and the user's. What stands in for the links goes in `menu`.
 - **On a phone it is an app.** An app with more than one page gives
   `StudioFrame` its `tabs`: a `StudioTabBar`, at the foot of the screen, with
-  the three to five places people go most. It replaces the header's links there.
-  `<StudioHead name="…" />` in the document's head lets the app fill the screen
-  and open from the home screen; it needs `public/site.webmanifest`,
-  `public/apple-touch-icon.png` and the manifest's icons. Astryx's keys grow for
-  a finger by themselves (`styles.css`). What sticks to an edge adds
-  `env(safe-area-inset-*)`.
+  `home` first and the places people go most, five at most. It replaces the
+  header's links there. `<StudioHead name="…" />` in the document's head lets
+  the app fill the screen and open from the home screen; it needs
+  `public/site.webmanifest`, `public/apple-touch-icon.png` and the manifest's
+  icons. Astryx's keys grow for a finger by themselves (`styles.css`). What
+  sticks to an edge adds `env(safe-area-inset-*)`.
 - **A line leads back** from every page below those that the header leads to. The
   page puts a `StudioPath` before its `PageShell`: the pages above it, each a
   link, then its own name. It stays under the header while the page moves, and a
@@ -246,7 +247,7 @@ import {
   StudioSettingsGroup,
 } from "@shikanime-studio/design/settings";
 
-<StudioSettings above={[{ href: "/", label: t("nav.home") }]}>
+<StudioSettings above={[{ href: "/", label: words.home }]}>
   <StudioSettingsGroup title={t("drive")}>
     <StudioSetting name={t("drive.sync")} hint={t("drive.syncWhy")}>
       <DriveSwitch />

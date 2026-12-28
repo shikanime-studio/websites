@@ -42,10 +42,7 @@ export function ToolBar() {
             }}
           />
         }
-        brand={{
-          name: "Fade",
-          href: "/",
-        }}
+        brand={{ name: "Fade", href: "/projects", active: false }}
         links={links}
         renderLink={(props) => <RouterLink {...props} />}
         settings={settings}

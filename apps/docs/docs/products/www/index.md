@@ -19,8 +19,8 @@ one page that says what the studio dreams of and makes, and leads to its apps.
 | Contact   | the email address and careers                             |
 
 Each section fills the screen, and scrolling comes to rest on it. The header
-leads to each section and marks the one on show. **Apps** leads
-straight to the other apps.
+leads to each section, **Home** being the opening, and marks the one on show.
+**Apps** leads straight to the other apps.
 
 Without a choice of theme, the page follows the system.
 

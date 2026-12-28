@@ -4,7 +4,6 @@ import { defineCatalogs } from "@shikanime-studio/design/i18n";
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
     "app.description": "Let's bankrupt together",
-    "nav.home": "Home",
     "nav.explore": "Explore",
     "nav.following": "Following",
     "nav.phone": "Reiya on a phone",
@@ -138,7 +137,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
   },
   fr: {
     "app.description": "Ruinons-nous ensemble",
-    "nav.home": "Accueil",
     "nav.explore": "Explorer",
     "nav.following": "Suivis",
     "nav.phone": "Reiya sur téléphone",
@@ -272,7 +270,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
   },
   ja: {
     "app.description": "一緒に散財しましょう",
-    "nav.home": "ホーム",
     "nav.explore": "探す",
     "nav.following": "フォロー中",
     "nav.phone": "スマートフォン版 Reiya",

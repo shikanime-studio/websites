@@ -6,13 +6,13 @@ import { usePages } from "../hooks/usePages";
 
 export function Navbar() {
   const navigate = useNavigate();
-  const pages = usePages();
+  const { home, pages } = usePages();
   const matchRoute = useMatchRoute();
   const isSigningIn = !useStudioUser() && Boolean(matchRoute({ to: "/login" }));
 
   return (
     <StudioHeader
-      brand={{ name: "Accounts", href: "/" }}
+      brand={{ name: "Accounts", ...home }}
       links={pages.map(({ href, label, active }) => ({ href, label, active }))}
       renderLink={RouterLink}
       settings="/preferences"

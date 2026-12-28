@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import type { RenderLink } from "./StudioHeader";
 import { Fragment } from "react";
+import { useStudioWords } from "../i18n/words";
+import { HomeIcon } from "./HomeIcon";
 
 interface StudioTabShared {
   label: string;
@@ -22,20 +24,28 @@ const anchor: RenderLink = ({ href, className, children, ...rest }) => (
 
 /**
  * What an app does most, under the thumb: a bar at the foot of a phone, above
- * its home bar. A wider window has the header's links instead.
+ * its home bar. It starts with Home, unless the tabs are the tools of an
+ * editor. A wider window has the header's links instead.
  */
 export function StudioTabBar({
   label,
+  home,
   tabs,
   renderLink = anchor,
 }: {
   label: string;
+  /** The app's first page, and whether it is open. */
+  home?: { href: string; active: boolean };
   tabs: readonly StudioTab[];
   renderLink?: RenderLink;
 }) {
+  const words = useStudioWords();
+  const all: readonly StudioTab[] = home
+    ? [{ ...home, label: words.home, icon: <HomeIcon /> }, ...tabs]
+    : tabs;
   return (
     <nav aria-label={label} className="studio-tabs">
-      {tabs.map((tab) => {
+      {all.map((tab) => {
         const content = (
           <>
             {tab.icon}

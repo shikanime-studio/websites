@@ -6,15 +6,12 @@ import { NotificationsBell } from "./NotificationsBell";
 
 export function Navbar() {
   const user = useStudioUser();
-  const pages = usePages();
+  const { home, pages } = usePages();
 
   return (
     <StudioHeader
       actions={user ? <NotificationsBell /> : null}
-      brand={{
-        name: "Sorties",
-        href: "/",
-      }}
+      brand={{ name: "Sorties", ...home }}
       links={pages.map(({ href, label, active }) => ({ href, label, active }))}
       renderLink={RouterLink}
       settings="/settings"

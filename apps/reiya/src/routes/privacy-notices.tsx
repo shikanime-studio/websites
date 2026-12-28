@@ -3,7 +3,11 @@ import {
   StudioPageHeader,
   StudioPath,
 } from "@shikanime-studio/design";
-import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
+import {
+  formattingTag,
+  useLanguage,
+  useStudioWords,
+} from "@shikanime-studio/design/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { useWords } from "../i18n/messages";
 
@@ -15,6 +19,7 @@ const UPDATED = new Date("2023-09-25");
 
 function PrivacyNoticesPage() {
   const t = useWords();
+  const words = useStudioWords();
   const language = useLanguage();
   const date = new Intl.DateTimeFormat(formattingTag[language], {
     dateStyle: "long",
@@ -24,7 +29,7 @@ function PrivacyNoticesPage() {
     <>
       <StudioPath
         current={t("privacy.title")}
-        levels={[{ href: "/", label: t("nav.home") }]}
+        levels={[{ href: "/", label: words.home }]}
       />
       <PageShell>
         <StudioPageHeader

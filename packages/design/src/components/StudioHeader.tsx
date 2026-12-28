@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Fragment } from "react";
 import { useStudioWords } from "../i18n/words";
+import { HomeIcon } from "./HomeIcon";
 import { Icon } from "./Icon";
 import { StudioApps } from "./StudioApps";
 import { StudioMark } from "./StudioMark";
@@ -40,8 +41,12 @@ const anchor: RenderLink = ({ href, className, children, ...rest }) => (
 export interface StudioHeaderProps {
   brand: {
     name: string;
+    /** The app's first page, behind the logo and the Home tab. */
     href: string;
+    /** Whether that page is open. */
+    active: boolean;
   };
+  /** The app's other pages, after Home. */
   links?: StudioHeaderLink[];
   /** Sits between the links and the actions: search, status, a picker. */
   center?: ReactNode;
@@ -58,8 +63,9 @@ export interface StudioHeaderProps {
 
 /**
  * The bar on top of every app, in one order: the logo, which leads to the
- * app's first page, the app's name, which opens the list of apps, the app's
- * pages, what the app itself needs, the settings, and the user in the corner.
+ * app's first page, the app's name, which opens the list of apps, Home and the
+ * app's other pages, what the app itself needs, the settings, and the user in
+ * the corner.
  */
 export function StudioHeader({
   brand,
@@ -72,6 +78,16 @@ export function StudioHeader({
   renderLink = anchor,
 }: StudioHeaderProps) {
   const words = useStudioWords();
+  const tabs: StudioHeaderLink[] = [
+    {
+      href: brand.href,
+      label: words.home,
+      active: brand.active,
+      // Icons for all of them or for none.
+      ...(links.some(({ icon }) => icon) ? { icon: <HomeIcon /> } : {}),
+    },
+    ...links,
+  ];
   return (
     <header className="studio-header">
       <div className="studio-shell studio-header__bar">
@@ -85,28 +101,26 @@ export function StudioHeader({
           <StudioApps current={brand.name} />
         </div>
 
-        {links.length > 0 ? (
-          <nav aria-label={brand.name} className="studio-header__links">
-            {links.map((link) => (
-              <Fragment key={link.href}>
-                {renderLink({
-                  href: link.href,
-                  className: "studio-nav-link",
-                  children: (
-                    <>
-                      {link.icon}
-                      <span className="studio-nav-link__label">
-                        {link.label}
-                      </span>
-                    </>
-                  ),
-                  ...(link.icon ? { title: link.label } : {}),
-                  ...(link.active ? { "aria-current": "page" as const } : {}),
-                })}
-              </Fragment>
-            ))}
-          </nav>
-        ) : null}
+        <nav aria-label={brand.name} className="studio-header__links">
+          {tabs.map((link) => (
+            <Fragment key={link.href}>
+              {renderLink({
+                href: link.href,
+                className: "studio-nav-link",
+                children: (
+                  <>
+                    {link.icon}
+                    <span className="studio-nav-link__label">
+                      {link.label}
+                    </span>
+                  </>
+                ),
+                ...(link.icon ? { title: link.label } : {}),
+                ...(link.active ? { "aria-current": "page" as const } : {}),
+              })}
+            </Fragment>
+          ))}
+        </nav>
 
         {menu ? <div className="studio-header__menu">{menu}</div> : null}
 
