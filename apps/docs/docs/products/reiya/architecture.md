@@ -45,15 +45,15 @@ after their page is left, so coming back shows them at once.
 
 ```mermaid
 erDiagram
-  makers ||--o{ items : makes
-  items }o--o{ licenses : "is from"
-  events }o--o{ makers : "has booths of"
-  user }o--o{ makers : follows
-  user }o--o{ licenses : follows
-  user }o--o{ characters : follows
-  user ||--o{ votes : casts
-  items ||--o{ votes : receives
-  user ||--o{ notifications : receives
+  maker ||--o{ item : makes
+  item }o--o{ license : "is from"
+  event }o--o{ maker : "has booths of"
+  user }o--o{ maker : follows
+  user }o--o{ license : follows
+  user }o--o{ character : follows
+  user ||--o{ vote : casts
+  item ||--o{ vote : receives
+  user ||--o{ notification : receives
 ```
 
 An event has a name for addresses (`slug`), the days it is open, a time zone and
@@ -61,7 +61,7 @@ a point on the map. The merch of a convention is what the makers with a booth
 there make.
 
 The tables for follows, votes and notifications exist, but no request reads or
-writes them yet. `categories` stands alone. A drawing of the model is in
+writes them yet. `category` stands alone. A drawing of the model is in
 `apps/reiya/docs/data-model.excalidraw`.
 
 ## Sign-in

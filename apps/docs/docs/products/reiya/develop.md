@@ -80,7 +80,7 @@ with its days, place, booths and merch, or with nothing.
   wrote it. Read it with `normalizeImages`.
 - The `slug` of an event is its address, and other apps keep it. Never change the
   one of a convention that is online.
-- `starts_at` and `ends_at` are days, "2027-07-08", in the zone of the event.
+- `starts_on` and `ends_on` are days, "2027-07-08", in the zone of the event.
 - The search happens in the browser, over lists that are loaded whole.
 
 ## Deploy

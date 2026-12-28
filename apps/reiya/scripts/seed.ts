@@ -243,7 +243,7 @@ async function main() {
     for (const user of seededUsers) {
       const maker =
         seededMakers[Math.floor(Math.random() * seededMakers.length)]!;
-      await insertSafe(schema.usersToMakers, {
+      await insertSafe(schema.userMakers, {
         userId: user.id,
         makerId: maker.id,
       });
@@ -254,7 +254,7 @@ async function main() {
     for (const event of seededEvents) {
       const maker =
         seededMakers[Math.floor(Math.random() * seededMakers.length)]!;
-      await insertSafe(schema.eventsToMakers, {
+      await insertSafe(schema.eventMakers, {
         eventId: event.id,
         makerId: maker.id,
       });
@@ -265,7 +265,7 @@ async function main() {
     for (const user of seededUsers) {
       const license =
         seededLicenses[Math.floor(Math.random() * seededLicenses.length)]!;
-      await insertSafe(schema.usersToLicenses, {
+      await insertSafe(schema.userLicenses, {
         userId: user.id,
         licenseId: license.id,
       });
@@ -276,7 +276,7 @@ async function main() {
     for (const user of seededUsers) {
       const character =
         seededCharacters[Math.floor(Math.random() * seededCharacters.length)]!;
-      await insertSafe(schema.usersToCharacters, {
+      await insertSafe(schema.userCharacters, {
         userId: user.id,
         characterId: character.id,
       });
@@ -285,18 +285,17 @@ async function main() {
 
   // Dump to SQL
   const tables = [
-    "categories",
-    "events",
+    "category",
+    "event",
     "user",
-    "makers",
-    "licenses",
-    "characters",
-    "items",
-    "users_to_makers",
-    "events_to_makers",
-    "users_to_licenses",
-    "users_to_characters",
-    "items_to_licenses",
+    "maker",
+    "license",
+    "character",
+    "item",
+    "user_maker",
+    "user_license",
+    "user_character",
+    "item_license",
   ];
 
   let outputSql = "-- Generated seed data\n";
@@ -333,6 +332,16 @@ async function main() {
     } catch (e) {
       console.error(`Skipping table ${table} (maybe not created?):`, e);
     }
+  }
+
+  // A convention that is already there keeps its own id, so its makers find it
+  // by its slug, which is the same everywhere.
+  outputSql += "\n-- Data for event_maker\n";
+  const slugs = new Map(seededEvents.map((event) => [event.id, event.slug]));
+  for (const { eventId, makerId } of await db
+    .select()
+    .from(schema.eventMakers)) {
+    outputSql += `INSERT OR IGNORE INTO event_maker (event_id, maker_id) SELECT id, '${makerId}' FROM event WHERE slug = '${slugs.get(eventId)}';\n`;
   }
 
   // Write to Temp File

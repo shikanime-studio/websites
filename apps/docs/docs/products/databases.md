@@ -30,7 +30,7 @@ flowchart LR
   end
   subgraph R["reiya"]
     RA[account]
-    RE[events]
+    RE[event]
   end
   SA -->|account_id| AU
   TA -->|account_id| AU
@@ -56,14 +56,14 @@ One app owns each thing that several apps use. Only the owner changes it.
 | Projects          | Accounts  | `project`, `project_member`        | `project.id`                 |
 | Apps              | Accounts  | `oauth_client`                     | `oauth_client.client_id`     |
 | Notifications     | Accounts  | `news`, `muted_news`, `push_device` | nothing, as apps only send them |
-| Conventions       | Reiya     | `events`                           | `events.slug`                |
+| Conventions       | Reiya     | `event`                            | `event.slug`                |
 | Files behind a link | Transfert | `transfer`                       | the first part of `transfer.id` |
 | Files of a project | Transfert | `drive_entry`                     | the id of the project        |
 
 Everything else belongs to one app and stays in it. One table looks shared and
-isn't: Reiya and Sorties each have their own `characters`, with no link between
-them. Both also have a table `notifications`, from before Accounts kept them,
-which nothing uses any more.
+isn't: Reiya has a `character` and Sorties has `characters`, with no link between
+them. Reiya's `notification` and Sorties' `notifications` are from before
+Accounts kept them, and nothing uses them any more.
 
 ## Relations between apps
 
@@ -80,7 +80,7 @@ which may be gone, so the code that reads it handles that.
 | `project.made_with` in Accounts            | `oauth_client.client_id`, in the same database but without a foreign key | the project stays |
 | `news.app`, `muted_news.app` in Accounts   | `oauth_client.client_id`, in the same database but without a foreign key | news goes after three months, the choice stays |
 | `sortie_deliveries.transfer_id` in Sorties | the first part of `transfer.id` of Transfert | the row stays, as Transfert doesn't tell |
-| `sorties.convention_slug` in Sorties       | `events.slug` of Reiya         | the sortie opens without the convention |
+| `sorties.convention_slug` in Sorties       | `event.slug` of Reiya         | the sortie opens without the convention |
 
 How each is asked for:
 
@@ -176,22 +176,22 @@ When a session ends, its tokens stay, and their `session_id` becomes empty. See
 
 | Table                 | Holds                          | Points at            |
 | --------------------- | ------------------------------ | -------------------- |
-| `makers`              | an artist or a circle          |                      |
-| `items`               | merch                          | `makers`             |
-| `licenses`            | a work that merch is from      |                      |
-| `characters`          | a character                    |                      |
-| `events`              | a convention                   |                      |
-| `categories`          | a kind of merch                |                      |
-| `events_to_makers`    | who has a booth where          | `events`, `makers`   |
-| `items_to_licenses`   | what merch is from             | `items`, `licenses`  |
-| `users_to_makers`     | who follows an artist          | `user`, `makers`     |
-| `users_to_licenses`   | who follows a work             | `user`, `licenses`   |
-| `users_to_characters` | who follows a character        | `user`, `characters` |
-| `votes`               | a vote for merch, or against   | `user`, `items`      |
-| `notifications`       | not used                       | `user`               |
+| `maker`              | an artist or a circle          |                      |
+| `item`               | merch                          | `maker`             |
+| `license`            | a work that merch is from      |                      |
+| `character`          | a character                    |                      |
+| `event`              | a convention                   |                      |
+| `category`          | a kind of merch                |                      |
+| `event_maker`    | who has a booth where          | `event`, `maker`   |
+| `item_license`   | what merch is from             | `item`, `license`  |
+| `user_maker`     | who follows an artist          | `user`, `maker`     |
+| `user_license`   | who follows a work             | `user`, `license`   |
+| `user_character` | who follows a character        | `user`, `character` |
+| `vote`               | a vote for merch, or against   | `user`, `item`      |
+| `notification`       | not used                       | `user`               |
 
-`items.category` is a text, and does not point at `categories`.
-`items.price_range` names its currency first: `JPY 1500`, or `JPY 1500-3000`.
+`item.category` is a text, and does not point at `category`.
+`item.price_range` names its currency first: `JPY 1500`, or `JPY 1500-3000`.
 See [Reiya architecture](./reiya/architecture.md#the-data).
 
 ### Sorties

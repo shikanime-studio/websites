@@ -5,7 +5,7 @@ import { searchCards } from "./search";
 
 const image = { src: "/picture.jpg", width: 1, height: 1 };
 const card: fc.Arbitrary<Card> = fc.record({
-  id: fc.nat(),
+  id: fc.uuid(),
   title: fc.string(),
   status: fc.constantFrom("OPEN", "CLOSED", "WAITLIST"),
   // Few of them, so that some cards are there twice.

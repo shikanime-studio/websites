@@ -69,7 +69,7 @@ const merchCard = (item: ItemWithMaker): Card => ({
   reviewCount: 12,
   status: "OPEN",
   price: readPrice(item.priceRange) ?? undefined,
-  href: `/items/${String(item.id)}`,
+  href: `/items/${item.id}`,
 });
 
 const artistCard = (maker: Maker): Card => ({
@@ -92,7 +92,7 @@ const artistCard = (maker: Maker): Card => ({
   rating: 5,
   reviewCount: Math.floor(Math.random() * 50) + 1,
   status: "OPEN",
-  href: `/artists/${String(maker.id)}`,
+  href: `/artists/${maker.id}`,
 });
 
 const eventCard = (event: Event): Card => ({
@@ -119,7 +119,7 @@ const eventCard = (event: Event): Card => ({
   rating: 5,
   reviewCount: Math.floor(Math.random() * 100) + 10,
   status: "OPEN",
-  startsAt: new Date(event.startsAt).toISOString(),
+  startsAt: new Date(event.startsOn).toISOString(),
   href: conventionAddress(event.slug),
 });
 
@@ -147,7 +147,7 @@ const characterCard = (char: Character): Card => ({
   rating: 5,
   reviewCount: Math.floor(Math.random() * 200) + 10,
   status: "OPEN",
-  href: `/characters/${String(char.id)}`,
+  href: `/characters/${char.id}`,
 });
 
 const showcaseCard = (item: RecentItem): Card => ({
@@ -165,7 +165,7 @@ const showcaseCard = (item: RecentItem): Card => ({
   status:
     item.availabilityStatus?.toUpperCase() === "AVAILABLE" ? "OPEN" : "CLOSED",
   price: readPrice(item.priceRange) ?? undefined,
-  href: `/items/${String(item.id)}`,
+  href: `/items/${item.id}`,
 });
 
 export const getCategoriesRows = async () => {
@@ -197,7 +197,7 @@ export const getConvention = async (
     slug: event.slug,
     name: event.name,
     description: event.description,
-    days: readDays(event.startsAt, event.endsAt),
+    days: readDays(event.startsOn, event.endsOn),
     place: event.location || null,
     timezone: readTimeZone(event.timezone),
     point: readPoint(event.locationLat, event.locationLng),
@@ -221,8 +221,7 @@ export const handlersLayer = group.toLayer({
   getMerchs: () => Effect.promise(getMerchCards),
   getArtists: () => Effect.promise(getArtistCards),
   getEvents: () => Effect.promise(getEventCards),
-  getConvention: ({ slug }) =>
-    Effect.promise(() => getConvention(slug)),
+  getConvention: ({ slug }) => Effect.promise(() => getConvention(slug)),
   getCharacters: () => Effect.promise(getCharacterCards),
   getShowcases: () => Effect.promise(getShowcaseCards),
 });

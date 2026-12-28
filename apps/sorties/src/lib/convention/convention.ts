@@ -52,7 +52,7 @@ export const Convention = Schema.Struct({
   ),
   booths: Schema.Array(
     Schema.Struct({
-      id: Schema.Number,
+      id: Schema.Union([Schema.String, Schema.Number]),
       name: Schema.String,
       itemCount: Schema.Number,
     }),
