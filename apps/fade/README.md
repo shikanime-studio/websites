@@ -25,6 +25,8 @@ them.
   press undoes it on all of them.
 - Color wheels, an RGB mixer, and curves over tones, hues and saturation.
 - Every effect and color tool is a plugin that can be switched off.
+- Effects of your own, written in TypeScript while the photo follows. They are
+  sealed off: all they can do is change how photos look.
 - Every edit is a version. Go back to any of them, or fork from it.
 - Export one, several or all photos to JPEG, WebP or PNG, at full size or
   smaller.
@@ -62,6 +64,8 @@ Nothing has to be set up, except for signing in.
   edit model, drawing
 - [`packages/images`](../../packages/images/README.md): reading and drawing
   photos
+- [`packages/effects`](../../packages/effects/README.md): writing an effect, and
+  how it is sealed off
 - [`packages/people`](../../packages/people/README.md): finding the people in a
   photo
 - [`packages/plugins`](../../packages/plugins/README.md): starting and stopping

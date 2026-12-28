@@ -34,6 +34,7 @@ flowchart LR
 | `packages/config`   | how a workspace is built, linted and tested                   | every app                         |
 | `packages/offline`  | opens an app without a connection, and lets it be installed   | every app                         |
 | `packages/images`   | reads, edits and draws photos                                 | Fade                              |
+| `packages/effects` | turns effects that people write into shaders, sealed off | Fade |
 | `packages/people`   | finds the people in a photo, and what of them is where        | Fade                              |
 | `packages/preview`  | shows files of any kind                                       | Fade, Transfert                   |
 | `packages/plugins`  | starts and stops the parts of an app while it runs            | Fade, soon                        |

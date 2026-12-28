@@ -2,10 +2,12 @@ import type { ModuleSettings, RenderPlugin } from "@shikanime-studio/images";
 import { crop, isActive, overlaysOf } from "@shikanime-studio/images";
 import { make, writable } from "effect/reactivity/Atom";
 import { isCroppingAtom, overlaysAtom } from "../edits/edits-atoms";
+import { addedPluginsAtom } from "../effects/own-effect-atoms";
+import { slowEffectsAtom } from "../effects/slow-effects";
 import { usesPeople } from "../people/people";
 import { settingActionAtom } from "../settings";
 import { hasPeopleAtom, pluginIdsAtom, pluginsOffAtom } from "./plugin-atoms";
-import { findPlugin, plugins } from "./plugins";
+import { plugins } from "./plugins";
 
 /** Switching plugins on and off, and what that leaves out of the photo. */
 
@@ -19,6 +21,9 @@ export const switchPluginAtom = writable(
       id: "pluginsOff",
       value: isOn ? others : [...others, id],
     });
+    if (isOn && ctx.get(slowEffectsAtom).includes(id)) {
+      ctx.set(slowEffectsAtom, { ids: [id], isSlow: false });
+    }
     if (id === crop.id && !isOn) ctx.set(isCroppingAtom, false);
   },
 );
@@ -37,17 +42,19 @@ export function leftOutOf(
   used: readonly ModuleSettings[],
   on: readonly string[],
   isWithoutPeople = false,
+  added: readonly RenderPlugin[] = [],
 ): LeftOut {
   const ids = new Set(used.flatMap((modules) => Object.keys(modules)));
+  const known = [...plugins, ...added];
   return {
-    off: plugins.filter(
+    off: known.filter(
       (plugin) =>
         ids.has(plugin.id) &&
         !on.includes(plugin.id) &&
         used.some((modules) => isActive(plugin, modules)),
     ),
     isWithoutPeople,
-    unknown: [...ids].filter((id) => !findPlugin(id)),
+    unknown: [...ids].filter((id) => !known.some((one) => one.id === id)),
   };
 }
 
@@ -58,5 +65,6 @@ export const leftOutAtom = make((get) => {
     overlaysOf(overlays).map(({ modules }) => modules),
     get(pluginIdsAtom),
     usesPeople(overlays) && !get(hasPeopleAtom),
+    get(addedPluginsAtom),
   );
 });

@@ -19,6 +19,10 @@ import {
   drivePlugin,
   ownDrives,
 } from "../drive/drives";
+import {
+  addedEffectsAtom,
+  addedPluginsAtom,
+} from "../effects/own-effect-atoms";
 import { PeoplePluginId } from "../people/people";
 import {
   compareViewers,
@@ -27,6 +31,7 @@ import {
   ViewerList,
   viewerPlugin,
 } from "../photos/viewer-atoms";
+import { sameItems } from "../same-items";
 import { settingsAtom } from "../settings";
 import {
   ownPanelsAtom,
@@ -83,31 +88,54 @@ const effectPlugin = (module: RenderPlugin): Plugin =>
     }),
   });
 
-const ownPlugins = [
-  ...plugins.map((module) => ({
-    id: module.id,
-    plugin: effectPlugin(module),
-  })),
-  { id: PeoplePluginId, plugin: peoplePlugin },
-];
+const withPlugin = (module: RenderPlugin) => ({
+  module,
+  plugin: effectPlugin(module),
+});
+const ownModules = plugins.map(withPlugin);
 
-/** By their stages, and within one in the order that Fade lists them. */
+const orderOf = (module: RenderPlugin): number => {
+  const place = plugins.indexOf(module);
+  return place < 0 ? plugins.length : place;
+};
+
+/**
+ * By their stages, and within one in the order that Fade lists them, before
+ * those that people added.
+ */
 const compareModules = (a: RenderPlugin, b: RenderPlugin): number =>
-  compareStages(a, b) || plugins.indexOf(a) - plugins.indexOf(b);
-
-/** Whether two lists hold the same things, and not only things that are alike. */
-function sameItems(a: unknown, b: unknown): boolean {
-  if (!Array.isArray(a) || !Array.isArray(b)) return a === b;
-  return a.length === b.length && a.every((item, index) => item === b[index]);
-}
+  compareStages(a, b) ||
+  orderOf(a) - orderOf(b) ||
+  (a.id < b.id ? -1 : Number(a.id > b.id));
 
 /** What the settings call those that are switched off. */
 export const pluginsOffAtom = make(
   (get) => get(settingsAtom).pluginsOff ?? [],
 ).pipe(withEquality(sameItems));
 
+/** Whether Fade is to find people, for masks of them. */
+export const hasPeopleAtom = make(
+  (get) => !get(pluginsOffAtom).includes(PeoplePluginId),
+);
+
+/** Each module with its plugin, of Fade and of who uses it. */
+const modulesAtom = keepAlive(
+  make((get) => [...ownModules, ...get(addedPluginsAtom).map(withPlugin)]),
+);
+
+/** Those that are on, as they are before their plugins run. */
+const modulesOnAtom = make((get) => {
+  const off = get(pluginsOffAtom);
+  return get(modulesAtom).filter(({ module }) => !off.includes(module.id));
+}).pipe(withEquality(sameItems));
+
+/** Without those that wait for something to show. */
+const panelsOnAtom = make((get) =>
+  get(ownPanelsAtom).filter(({ isNeeded }) => !isNeeded || get(isNeeded)),
+).pipe(withEquality(sameItems));
+
 const panelPluginsAtom = keepAlive(
-  make((get) => get(ownPanelsAtom).map(panelPlugin)),
+  make((get) => get(panelsOnAtom).map(panelPlugin)),
 );
 
 const drivePlugins = ownDrives.map(drivePlugin);
@@ -130,17 +158,13 @@ const viewersOnAtom = make((get) => {
 }).pipe(withEquality(sameItems));
 
 /** The plugins that should run. The panels are not switched off, only hidden. */
-const wantedAtom = make((get): readonly Plugin[] => {
-  const off = get(pluginsOffAtom);
-  return [
-    ...ownPlugins
-      .filter(({ id }) => !off.includes(id))
-      .map(({ plugin }) => plugin),
-    ...get(panelPluginsAtom),
-    ...get(viewersOnAtom).map(({ plugin }) => plugin),
-    ...drivePlugins,
-  ];
-}).pipe(withEquality(sameItems));
+const wantedAtom = make((get): readonly Plugin[] => [
+  ...get(modulesOnAtom).map(({ plugin }) => plugin),
+  ...(get(hasPeopleAtom) ? [peoplePlugin] : []),
+  ...get(panelPluginsAtom),
+  ...get(viewersOnAtom).map(({ plugin }) => plugin),
+  ...drivePlugins,
+]).pipe(withEquality(sameItems));
 
 /** What the plugins that run have added, again after every switch. */
 export const addedAtom = keepAlive(
@@ -179,11 +203,6 @@ export const addedAtom = keepAlive(
   ),
 );
 
-/** Whether Fade is to find people, for masks of them. */
-export const hasPeopleAtom = make(
-  (get) => !get(pluginsOffAtom).includes(PeoplePluginId),
-);
-
 /** What finds people, unless that is switched off. */
 export const peopleFinderAtom = make((get): Finder | null => {
   if (!get(hasPeopleAtom)) return null;
@@ -191,26 +210,27 @@ export const peopleFinderAtom = make((get): Finder | null => {
   return added?.finders[0]?.finder ?? null;
 });
 
-/**
- * The rendering modules that are on, in the order they run. One that is
- * switched off is gone at once, and not only when its plugin has stopped.
- */
-export const pluginsAtom = make((get): readonly RenderPlugin[] => {
-  const off = get(pluginsOffAtom);
-  // Before they have started, those that are going to.
-  const added = AsyncResult.getOrElse(get(addedAtom), () => null);
-  return (added?.effects ?? plugins).filter(({ id }) => !off.includes(id));
-}).pipe(withEquality(sameItems));
-
 /** What was added, or null while plugins still start or stop. */
 const settledAtom = make((get) => {
   const added = AsyncResult.getOrElse(get(addedAtom), () => null);
   return added?.wanted === get(wantedAtom) ? added : null;
 });
 
+/**
+ * The rendering modules that are on, in the order they run. A switch, and a
+ * change of one that someone writes, count at once.
+ */
+export const pluginsAtom = make(
+  (get): readonly RenderPlugin[] =>
+    get(settledAtom)?.effects ??
+    get(modulesOnAtom)
+      .map(({ module }) => module)
+      .sort(compareModules),
+).pipe(withEquality(sameItems));
+
 /** The panels there are. New ones are there at once, and not a frame later. */
 export const panelsAtom = make(
-  (get): readonly Panel[] => get(settledAtom)?.panels ?? get(ownPanelsAtom),
+  (get): readonly Panel[] => get(settledAtom)?.panels ?? get(panelsOnAtom),
 ).pipe(withEquality(sameItems));
 
 /** What files are shown with, the first that takes one. Also there at once. */
@@ -229,4 +249,18 @@ export const drivesAtom = make(
 
 export const pluginIdsAtom = make((get) =>
   get(pluginsAtom).map(({ id }) => id),
-);
+).pipe(withEquality(sameItems));
+
+/** Of the effects that people added, those that are on. */
+const addedOnAtom = make((get) => {
+  const off = get(pluginsOffAtom);
+  return get(addedEffectsAtom).filter(
+    ({ declaration }) => !off.includes(declaration.id),
+  );
+}).pipe(withEquality(sameItems));
+
+/** What the image engine draws every photo with. */
+export const drawnWithAtom = make((get) => ({
+  plugins: get(pluginIdsAtom),
+  added: get(addedOnAtom),
+}));

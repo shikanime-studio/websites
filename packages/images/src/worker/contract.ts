@@ -3,6 +3,7 @@ import { Rpc, RpcGroup } from "effect/rpc";
 import { Transferable } from "effect/workers";
 import { LensProfileSchema } from "../codec/raf/raf-lens";
 import {
+  AddedEffectSchema,
   ExportOptionsSchema,
   FoundPeopleSchema,
   GraphSchema,
@@ -14,6 +15,7 @@ import {
   CopyDamaged,
   DrawFailed,
   EditRefused,
+  EffectRefused,
   NoGpu,
   NotOpen,
   OutOfGpuMemory,
@@ -39,9 +41,7 @@ const Tags = cloned(
   ),
 );
 const Bars = Schema.Array(Schema.Finite);
-const Levels = cloned(
-  Schema.is(Schema.Struct({ r: Bars, g: Bars, b: Bars })),
-);
+const Levels = cloned(Schema.is(Schema.Struct({ r: Bars, g: Bars, b: Bars })));
 const CellsOf = Schema.NullOr(Schema.Uint8Array);
 const Cells = cloned(
   Schema.is(Schema.Struct({ waveform: CellsOf, vectorscope: CellsOf })),
@@ -52,8 +52,12 @@ const photo = {
   mimeType: Schema.optional(Schema.String),
 };
 
-/** Ids of those to draw with. Without them, all that the worker has. */
-const plugins = Schema.optional(Schema.Array(Schema.String));
+const drawnWith = {
+  /** Ids of those to draw with. Without them, all that the worker has. */
+  plugins: Schema.optional(Schema.Array(Schema.String)),
+  /** Effects that the worker does not have. */
+  added: Schema.optional(Schema.Array(AddedEffectSchema)),
+};
 
 const sides = { width: Schema.Finite, height: Schema.Finite };
 
@@ -107,7 +111,7 @@ export class ImageRpcs extends RpcGroup.make(
         histogram: Schema.optional(Schema.Boolean),
         scopes: Schema.optional(Schema.Array(ScopeKindSchema)),
         maskOf: Schema.optional(Schema.Finite),
-        plugins,
+        ...drawnWith,
       }),
     },
     success: Schema.Struct({
@@ -129,7 +133,7 @@ export class ImageRpcs extends RpcGroup.make(
     payload: {
       photo: Schema.String,
       overlays: GraphSchema,
-      options: Schema.Struct({ ...ExportOptionsSchema.fields, plugins }),
+      options: Schema.Struct({ ...ExportOptionsSchema.fields, ...drawnWith }),
     },
     success: BlobSchema,
     error: DrawError,
@@ -141,6 +145,11 @@ export class ImageRpcs extends RpcGroup.make(
       found: Schema.NullOr(cloned(Schema.is(FoundPeopleSchema))),
     },
     error: NotOpen,
+  }),
+  /** Whether an effect draws, before a photo is drawn with it. */
+  Rpc.make("tryEffect", {
+    payload: { effect: AddedEffectSchema },
+    error: Schema.Union([DrawError, EffectRefused]),
   }),
   Rpc.make("unload", { payload: { photo: Schema.String } }),
   /** Start editing: copy the photo aside, or pick up its unsaved edits. */

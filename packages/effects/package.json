@@ -1,0 +1,36 @@
+{
+  "name": "@shikanime-studio/effects",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./vite": "./src/vite.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@babel/standalone": "catalog:runtime",
+    "@shikanime-studio/images": "workspace:*",
+    "effect": "catalog:",
+    "tinyest-for-wgsl": "catalog:runtime",
+    "typegpu": "catalog:runtime",
+    "unplugin-typegpu": "catalog:build"
+  },
+  "devDependencies": {
+    "@babel/types": "catalog:types",
+    "@shikanime-studio/config": "workspace:*",
+    "@types/babel__standalone": "catalog:types",
+    "@webgpu/types": "catalog:types",
+    "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
+    "typescript": "catalog:types",
+    "vite": "catalog:build",
+    "vitest": "catalog:test"
+  }
+}

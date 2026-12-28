@@ -66,10 +66,14 @@ const alone = (
 
 const changeName = nameWith<[t: Say, amount: Amount]>({
   param: ({ module, param, value }, t, amount) => {
-    const setting = moduleWords(t).param(findPlugin(module)!, param);
+    const plugin = findPlugin(module);
+    const setting = plugin ? moduleWords(t).param(plugin, param) : param;
     return t("change.param", { setting, value: amount(value) });
   },
-  module: ({ module }, t) => moduleWords(t).label(findPlugin(module)!),
+  module: ({ module }, t) => {
+    const plugin = findPlugin(module);
+    return plugin ? moduleWords(t).label(plugin) : module;
+  },
   blend: (change, t) => {
     const blend = t(`blend.${change.blend}`).toLowerCase();
     return t("change.blend", { blend });

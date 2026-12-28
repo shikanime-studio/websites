@@ -7,9 +7,9 @@ import { editedSizeAtom } from "../crop/crop-atoms";
 import { shownEditsAtom } from "../edits/edits-atoms";
 import { usesPeople } from "../people/people";
 import { drawnPeopleAtom } from "../people/people-atoms";
-import { pluginIdsAtom } from "../plugins/plugin-atoms";
+import { drawnWithAtom } from "../plugins/plugin-atoms";
 import { selectedDrawingAtom } from "./gallery-atoms";
-import { openPhotoAtom, windowLongEdge } from "./photo-atoms";
+import { leaveOutSlow, openPhotoAtom, windowLongEdge } from "./photo-atoms";
 import { engineRuntime } from "./photo-engine";
 import { fitScale, placeOf, reduceZoom, viewOf } from "./zoom";
 
@@ -94,7 +94,7 @@ export const closeUpFrameAtom = family((item: FileItem) =>
           options: {
             ...{ longEdge: windowLongEdge(), view: closeUp.view },
             maskOf: shown.maskOf,
-            plugins: read(pluginIdsAtom),
+            ...read(drawnWithAtom),
           },
         };
       });
@@ -106,7 +106,11 @@ export const closeUpFrameAtom = family((item: FileItem) =>
         Stream.tap(
           Result.match({
             onSuccess: () => Effect.void,
-            onFailure: logFailure,
+            onFailure: (error) =>
+              Effect.andThen(
+                leaveOutSlow(get.registry, error),
+                logFailure(error),
+              ),
           }),
         ),
         // Without it, the photo as a whole shows instead.

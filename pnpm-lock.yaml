@@ -122,6 +122,9 @@ catalogs:
     '@astrojs/sitemap':
       specifier: ^3.7.4
       version: 3.7.4
+    '@babel/standalone':
+      specifier: ^7.29.9
+      version: 7.29.21
     '@better-auth/i18n':
       specifier: 1.7.16
       version: 1.7.16
@@ -185,6 +188,9 @@ catalogs:
     tailwindcss:
       specifier: ^4.3.3
       version: 4.3.3
+    tinyest-for-wgsl:
+      specifier: ^0.4.4
+      version: 0.4.4
     typegpu:
       specifier: ^0.12.12
       version: 0.12.12
@@ -239,6 +245,9 @@ catalogs:
     '@astrojs/check':
       specifier: ^0.9.10
       version: 0.9.10
+    '@babel/types':
+      specifier: ^7.29.8
+      version: 7.29.8
     '@tsconfig/node-lts':
       specifier: ^24.0.1
       version: 24.0.1
@@ -251,6 +260,9 @@ catalogs:
     '@tsconfig/vite-react':
       specifier: ^7.0.2
       version: 7.0.2
+    '@types/babel__standalone':
+      specifier: ^7.1.9
+      version: 7.1.9
     '@types/eslint-plugin-jsx-a11y':
       specifier: ^6.10.1
       version: 6.10.1
@@ -513,6 +525,9 @@ importers:
       '@shikanime-studio/design':
         specifier: workspace:*
         version: link:../../packages/design
+      '@shikanime-studio/effects':
+        specifier: workspace:*
+        version: link:../../packages/effects
       '@shikanime-studio/fade-mcp':
         specifier: workspace:*
         version: link:../../packages/fade-mcp
@@ -1329,6 +1344,55 @@ importers:
       vitest:
         specifier: catalog:test
         version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
+
+  packages/effects:
+    dependencies:
+      '@babel/standalone':
+        specifier: catalog:runtime
+        version: 7.29.21
+      '@shikanime-studio/images':
+        specifier: workspace:*
+        version: link:../images
+      effect:
+        specifier: 'catalog:'
+        version: 4.1.2
+      tinyest-for-wgsl:
+        specifier: catalog:runtime
+        version: 0.4.4(@babel/types@7.29.8)(acorn@8.18.0)
+      typegpu:
+        specifier: catalog:runtime
+        version: 0.12.12
+      unplugin-typegpu:
+        specifier: catalog:build
+        version: 0.12.9(acorn@8.18.0)(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.63.1)(typegpu@0.12.12)(vite@8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(webpack@5.112.0(esbuild@0.28.2))
+    devDependencies:
+      '@babel/types':
+        specifier: catalog:types
+        version: 7.29.8
+      '@shikanime-studio/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/babel__standalone':
+        specifier: catalog:types
+        version: 7.1.9
+      '@webgpu/types':
+        specifier: catalog:types
+        version: 0.1.72
+      eslint:
+        specifier: catalog:lint
+        version: 9.39.5(jiti@2.7.0)
+      fast-check:
+        specifier: catalog:test
+        version: 5.0.1
+      typescript:
+        specifier: catalog:types
+        version: 5.9.3
+      vite:
+        specifier: 8.3.7
+        version: 8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1)
+      vitest:
+        specifier: catalog:test
+        version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@26.4.1)(@vitest/coverage-v8@4.1.12)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
 
   packages/fade-mcp:
     dependencies:
@@ -2522,6 +2586,10 @@ packages:
 
   '@babel/runtime@7.29.10':
     resolution: {integrity: sha512-NpugTzbKgGrNe45Ui32cN8vCFFMxVtP/9rtfwv0nP5FRDAjvYBxJcLVpYA9mr1jxP6cnIT7x9LUzuDTbWYYNRA==}
+    engines: {node: '>=6.9.0'}
+
+  '@babel/standalone@7.29.21':
+    resolution: {integrity: sha512-pvLQIsZAl3P6u4hDy3v6kjgtmtqIsMvS+FdzlU+QCAumxMI50ql/BFHBo40nN4HZLhmS/QbBNOorKB4xwyTRIg==}
     engines: {node: '>=6.9.0'}
 
   '@babel/template@7.29.7':
@@ -5117,6 +5185,9 @@ packages:
 
   '@types/babel__generator@7.27.0':
     resolution: {integrity: sha512-ufFd2Xi92OAVPYsy+P4n7/U7e68fex0+Ee8gSG9KX7eo084CWiQ4sdxktvdl0bOPupXtVJPY19zk6EwWqUQ8lg==}
+
+  '@types/babel__standalone@7.1.9':
+    resolution: {integrity: sha512-IcCNPLqpevUD7UpV8QB0uwQPOyoOKACFf0YtYWRHcmxcakaje4Q7dbG2+jMqxw/I8Zk0NHvEps66WwS7z/UaaA==}
 
   '@types/babel__template@7.4.4':
     resolution: {integrity: sha512-h/NUaSyG5EyxBIp8YRxo4RMe2/qQgvyowRwVMzhYhBCONbW8PUsg4lkFMrhgZhUe5z3L3MiLDuvyJ/CaPa2A8A==}
@@ -10808,6 +10879,8 @@ snapshots:
 
   '@babel/runtime@7.29.10': {}
 
+  '@babel/standalone@7.29.21': {}
+
   '@babel/template@7.29.7':
     dependencies:
       '@babel/code-frame': 7.29.7
@@ -13067,6 +13140,15 @@ snapshots:
   '@types/babel__generator@7.27.0':
     dependencies:
       '@babel/types': 7.29.8
+
+  '@types/babel__standalone@7.1.9':
+    dependencies:
+      '@babel/parser': 7.29.8
+      '@babel/types': 7.29.8
+      '@types/babel__core': 7.20.5
+      '@types/babel__generator': 7.27.0
+      '@types/babel__template': 7.4.4
+      '@types/babel__traverse': 7.28.0
 
   '@types/babel__template@7.4.4':
     dependencies:
@@ -17958,6 +18040,35 @@ snapshots:
       - vite
       - webpack
 
+  unplugin-typegpu@0.12.9(acorn@8.18.0)(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.63.1)(typegpu@0.12.12)(vite@8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(webpack@5.112.0(esbuild@0.28.2)):
+    dependencies:
+      '@babel/parser': 7.29.8
+      '@babel/traverse': 7.29.8
+      '@babel/types': 7.29.8
+      '@jridgewell/remapping': 2.3.5
+      '@jridgewell/trace-mapping': 0.3.31
+      ast-kit: 2.2.0
+      defu: 6.1.7
+      magic-string: 0.30.21
+      pathe: 2.0.3
+      picomatch: 4.0.7
+      tinyest: 0.3.4
+      tinyest-for-wgsl: 0.4.4(@babel/types@7.29.8)(acorn@8.18.0)
+      typegpu: 0.12.12
+      unplugin: 3.3.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.63.1)(vite@8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(webpack@5.112.0(esbuild@0.28.2))
+    transitivePeerDependencies:
+      - '@farmfe/core'
+      - '@rspack/core'
+      - acorn
+      - bun-types-no-globals
+      - esbuild
+      - rolldown
+      - rollup
+      - supports-color
+      - unloader
+      - vite
+      - webpack
+
   unplugin@3.3.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.63.1)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(webpack@5.112.0(esbuild@0.28.2)(lightningcss@1.33.0)):
     dependencies:
       '@jridgewell/remapping': 2.3.5
@@ -17980,6 +18091,18 @@ snapshots:
       rolldown: 1.3.4
       rollup: 4.63.1
       vite: 8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1)
+      webpack: 5.112.0(esbuild@0.28.2)
+
+  unplugin@3.3.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.63.1)(vite@8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(webpack@5.112.0(esbuild@0.28.2)):
+    dependencies:
+      '@jridgewell/remapping': 2.3.5
+      picomatch: 4.0.7
+      webpack-virtual-modules: 0.6.2
+    optionalDependencies:
+      esbuild: 0.28.2
+      rolldown: 1.3.4
+      rollup: 4.63.1
+      vite: 8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1)
       webpack: 5.112.0(esbuild@0.28.2)
 
   unstorage@1.17.6:

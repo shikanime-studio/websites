@@ -2,6 +2,7 @@ import type { Panel } from "./panel-atoms";
 import type { EditGroup } from "./workspaces";
 import {
   ChartColumn,
+  CodeXml,
   GalleryHorizontal,
   History,
   Workflow,
@@ -9,10 +10,12 @@ import {
 } from "lucide-react";
 import { StepGraph } from "../../components/edits/StepGraph";
 import { VersionList } from "../../components/edits/VersionList";
+import { EffectCode } from "../../components/effects/EffectCode";
 import { Filmstrip } from "../../components/photos/Filmstrip";
 import { PhotoGrid } from "../../components/photos/PhotoGrid";
 import { ScopesPanel } from "../../components/scopes/ScopesPanel";
 import { GroupPanel, ToolPanel } from "../../components/workspace/ToolPanel";
+import { isWritingAtom } from "../effects/write-effects";
 import { PlaceIcons, WorkspaceIcons } from "../icons";
 
 /** A group of tools: a part of the tools, until it is pulled out of them. */
@@ -37,6 +40,20 @@ const groupPanel = (group: EditGroup, order: number): Panel => ({
  * and there is nothing to edit.
  */
 export const ownPanels: readonly Panel[] = [
+  {
+    id: "code",
+    title: "effects.code",
+    icon: CodeXml,
+    side: "left",
+    places: ["edit"],
+    order: 5,
+    stretch: 60,
+    width: 420,
+    height: 360,
+    startsIn: "any",
+    isNeeded: isWritingAtom,
+    Show: () => <EffectCode />,
+  },
   {
     id: "versions",
     title: "panel.versions",

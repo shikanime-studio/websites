@@ -1,4 +1,5 @@
 import {
+  RegistryContext,
   useAtom,
   useAtomInitialValues,
   useAtomSet,
@@ -7,7 +8,7 @@ import {
 } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
-import { Suspense, useEffect } from "react";
+import { Suspense, use, useEffect } from "react";
 import { ExportDialog } from "../components/export/ExportDialog";
 import { ChosenBar } from "../components/photos/ChosenBar";
 import { Filmstrip } from "../components/photos/Filmstrip";
@@ -25,6 +26,7 @@ import { useIsPhone } from "../hooks/useIsPhone";
 import { useKeymap } from "../hooks/useKeymap";
 import { useWorkspace } from "../hooks/workspace/useWorkspace";
 import { editorSearch } from "../lib/address";
+import { watchEffects } from "../lib/effects/slow-effects";
 import { ownViewers } from "../lib/photos/own-viewers";
 import { ownViewersAtom } from "../lib/photos/viewer-atoms";
 import {
@@ -140,6 +142,8 @@ function App() {
     [ownPanelsAtom, ownPanels],
     [ownViewersAtom, ownViewers],
   ]);
+  const registry = use(RegistryContext);
+  useEffect(() => watchEffects(registry), [registry]);
   return (
     <Suspense
       fallback={

@@ -25,6 +25,7 @@ Open Fade at [fade.shikanime.studio](https://fade.shikanime.studio).
 | Save the result as a file                                  | [Export photos](./guides/export.md)                    |
 | Work on two devices                                        | [Sync with a drive](./guides/sync-drive.md)            |
 | Let Claude or another assistant look at your photos        | [Connect an assistant](./guides/assistant.md)          |
+| Draw photos with an effect that you or others wrote | [Add your own effects](./guides/add-effects.md) |
 
 ## Supported browsers
 

@@ -1,3 +1,5 @@
+export * from "./added/added-effect";
+export { EffectFormat } from "./added/effect-layout";
 export * from "./chosen-plugins";
 export * from "./color-math";
 export * from "./encode";

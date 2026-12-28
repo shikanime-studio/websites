@@ -33,6 +33,10 @@ All paths are in
 | `src/lib/plugins/plugins.ts`       | the rendering modules there are, in the order they run |
 | `src/lib/plugins/plugin-atoms.ts`  | what plugins add: the modules, panels, viewers and drives there are |
 | `src/lib/plugins/switch-atoms.ts`  | switching plugins, and what a photo is shown without |
+| `src/lib/effects/own-effects.ts` | an effect that someone added, and reading it back. Pure |
+| `src/lib/effects/own-effect-atoms.ts` | the added effects, and their modules |
+| `src/lib/effects/write-effects.ts` | adding, writing, trying and deleting effects |
+| `src/lib/effects/slow-effects.ts` | switching off what takes too long to draw |
 | `src/lib/projects/projects.ts`      | what a project is: photos, sources, names. Pure     |
 | `src/lib/projects/project-place.ts` | the photos of a project as one `Place`              |
 | `src/lib/projects/projects-store.ts` | saving projects, and the pictures on their cards   |
@@ -87,6 +91,7 @@ All paths are in
 | Key                      | Where          | Holds                              |
 | ------------------------ | -------------- | ---------------------------------- |
 | `fade-projects`          | IndexedDB      | projects, and the pictures on their cards |
+| `fade-effects` | IndexedDB | the code of added effects, and their shaders |
 | `fade-edits`             | IndexedDB      | versions and forks of each photo, for each project |
 | `fade-edits:<photo>`     | `localStorage` | an edit on its way to IndexedDB    |
 | `fade-folder`            | IndexedDB      | what was open last, and what is synced with the drive |
@@ -96,8 +101,9 @@ All paths are in
 | `fade-drive-kind`        | `localStorage` | which drive is connected           |
 | `fade-google`            | `sessionStorage` | access to Google Drive, for an hour |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
+| `fade-drawing-effects` | `sessionStorage` | the added effects that are being drawn, to know which one ended a tab |
 | `fade-visit`             | `sessionStorage` | that this tab has been here, so a refresh does not go to the projects |
-| `fade-settings`          | `localStorage` | which panels and sections are open, which plugins are off, and which warnings were closed |
+| `fade-settings`          | `localStorage` | which panels and sections are open, which plugins are off, which of them were too slow, and which warnings were closed |
 | `fade-keymaps`           | `localStorage` | keys that differ from the defaults |
 | `fade-presets`           | `localStorage` | your presets                       |
 | `fade-export`            | `localStorage` | the last export options            |

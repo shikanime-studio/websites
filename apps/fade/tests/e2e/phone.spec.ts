@@ -223,6 +223,7 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       Sharpening: "Radius",
       "Pixel sort": "Length",
       Grain: "Grain roughness",
+      "Your effects": "Add effect",
     },
     Export: { "": "Longest side" },
   };

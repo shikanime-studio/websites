@@ -226,6 +226,43 @@ ask of the others is left out of the drawing, and stays in the edits.
 When the graphics card is lost, the next drawing starts a new engine and loads
 the photo again.
 
+## Effects that people write
+
+An effect of Fade is part of its code. One that somebody else wrote is not to be
+trusted, so it never runs in the page or beside the photos.
+
+```mermaid
+sequenceDiagram
+  participant P as Page
+  participant S as Sealed worker
+  participant I as Image worker
+  P->>S: the TypeScript
+  Note over S: no network, page or storage
+  S-->>P: sliders and a shader, as text
+  Note over P: checked against a schema
+  P->>I: try it on a small picture
+  I-->>P: it draws, or why not
+  P->>I: draw the photo with it
+```
+
+- The code of an effect is never run as JavaScript. The worker reads it and
+  follows it step by step, and knows no page, network or storage. Its frame
+  allows none either, nor text that becomes code.
+- Only data leaves the sealed worker. The code of an effect is not needed again
+  when a photo is drawn.
+- The shader gets the photo, its sliders and a drawing to write to, and nothing
+  else.
+- All loops of a pixel have 10,000 rounds together, and then they end. A graphics
+  card can't be stopped, and an endless shader would hold up the whole screen.
+- A drawing with added effects may take 20 seconds. Then its effects are switched
+  off. If the tab did not survive a drawing, the next one switches them off as
+  well, by a note that is kept while drawing.
+- Those that are on are plugins like all others, `fade.<id>`. An edit names them
+  by the id in their code, and stays valid without them.
+
+The sealed worker is in
+[`packages/effects`](https://github.com/shikanime-studio/websites/tree/main/packages/effects).
+
 ## Finding people
 
 A mask of people says who and what, such as the hair of the second person, and

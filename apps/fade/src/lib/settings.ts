@@ -45,6 +45,7 @@ export const SettingsSchema = Schema.Struct({
   sidebarSectionCollapsedStep: Flag,
   sidebarSectionCollapsedPresets: Flag,
   sidebarSectionCollapsedCopy: Flag,
+  sidebarSectionCollapsedOwnEffects: Flag,
   sidebarSectionCollapsedDrive: Flag,
   sidebarSectionCollapsedCamera: Flag,
   sidebarSectionCollapsedGroupedFiles: Flag,
@@ -56,6 +57,8 @@ export const SettingsSchema = Schema.Struct({
   warningsSeen: Schema.optional(Schema.Array(Schema.String)),
   /** Ids of the rendering modules that are switched off. */
   pluginsOff: Schema.optional(Schema.Array(Schema.String)),
+  /** Of those, the effects of people that took too long to draw. */
+  pluginsSlow: Schema.optional(Schema.Array(Schema.String)),
 });
 
 export type Settings = typeof SettingsSchema.Type;

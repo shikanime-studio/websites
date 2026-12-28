@@ -7,11 +7,13 @@ sidebar_label: Develop
 
 Run Fade on your computer, change it, and deploy it. The code is in
 [`apps/fade`](https://github.com/shikanime-studio/websites/tree/main/apps/fade).
-Two packages do the heavy work:
+Three packages do the heavy work:
 [`packages/images`](https://github.com/shikanime-studio/websites/tree/main/packages/images)
-reads and draws photos, and
+reads and draws photos,
 [`packages/people`](https://github.com/shikanime-studio/websites/tree/main/packages/people)
-finds people.
+finds people, and
+[`packages/effects`](https://github.com/shikanime-studio/websites/tree/main/packages/effects)
+makes shaders of effects that people write.
 
 ## Before you begin
 
@@ -84,6 +86,10 @@ Fade among the JavaScript origins of the client.
   curves to drag. Its `icon` is the name of a Lucide icon, which `icons.ts` has
   to know. Its names in each language go in `src/i18n/module-messages.ts`;
   without them it shows its own, and a test fails.
+- **More for effects that people write:** add it to `Tools` in
+  `packages/effects/src/fade.ts` and to `sealed/shader.ts`. What is there stays,
+  since effects that others wrote use it. A change of what their shaders are
+  given needs another `EffectFormat`, and then all have to be made again.
 - **Something that draws or measures a photo:** take the modules from
   `pluginsAtom`, which has those that are on. Code that reads or changes edits
   takes them from `plugins.ts`, since edits keep the settings of what is off.

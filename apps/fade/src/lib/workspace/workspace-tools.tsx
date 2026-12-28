@@ -10,6 +10,7 @@ import { CopySection } from "../../components/edits/CopySection";
 import { ModuleSection } from "../../components/edits/ModuleSection";
 import { PresetsSection } from "../../components/edits/PresetsSection";
 import { StepSection } from "../../components/edits/StepSection";
+import { OwnEffectsSection } from "../../components/effects/OwnEffectsSection";
 import { ExportSection } from "../../components/export/ExportSection";
 import {
   CameraSection,
@@ -120,7 +121,15 @@ const ToolsOf: Readonly<Record<Workspace, ReadonlyArray<Tool | "modules">>> = {
       render: () => <ScopesPanel className="h-72" />,
     },
   ],
-  effects: [step, "modules"],
+  effects: [
+    step,
+    "modules",
+    {
+      id: "ownEffects",
+      label: "effects.own",
+      render: () => <OwnEffectsSection />,
+    },
+  ],
   export: [{ id: "export", label: "export", render: () => <ExportSection /> }],
 };
 
