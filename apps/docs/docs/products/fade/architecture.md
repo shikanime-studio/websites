@@ -123,20 +123,34 @@ The workspace is in the address, so a refresh and the back button keep to it. A
 wide window reads the same addresses: `?workspace=effects` is Edit, with that
 group open unless it was folded by hand.
 
-## Panels are an open list
+## Panels are an open list, in a grid
 
 The parts around the photo are plugins as well. Each says in one place what it
-is called, which docks it can be in and where it starts, how tall it is, and
-what it shows. Fade draws the frame, the title and the edges, and never asks for
-a panel by its name to lay it out. The ones that Fade has are in
-`own-panels.tsx`.
+is called, at which side it starts, how large it is, and what it shows. Fade
+draws the title and the edges, and never asks for a panel by its name to lay it
+out. The ones that Fade has are in `own-panels.tsx`.
 
-`arrange` in `panels.ts` turns those and what is stored into where each panel
-is:
+Where they are is a tree, in `grid.ts`: a row holds columns, those hold rows, and
+at the ends are the photo and spaces with one or more panels as tabs. The Library
+and Edit have one each. All that is done to it are functions from one grid to
+another, and the tests hold them to this for any grid:
 
-- Every panel is in one dock, once, and only where it can be.
+- The photo is in it once, and so is every panel. A line has two parts or more.
+- Moving a panel keeps the others in their order.
+- What is stored is mended, whatever it is, and loses no panel. One that is not
+  there now keeps its spot, to be back in it later.
 - One that is new goes where it says that it starts, and moves no other.
-- One that is stored but not there keeps its spot, to be back in it later.
+- One that says that it is `within` another is shown in that one until it is
+  moved into the grid. That is how Frame, Color and Effects are pulled out of
+  the tools.
+
+`grid-boxes.ts` turns a grid and the size of the window into boxes, which fill it
+with no gap and nothing over anything else. All panels and the photo are next to
+each other in the page, and only their boxes change. So a panel that moves does
+not start again, nor does the photo.
+
+Every change goes through `layoutAtom`. It also puts the crop and the healing
+brush away when the panel with their buttons goes out of sight.
 
 ## From a slider to the screen
 

@@ -155,7 +155,7 @@ test("the workspaces open, and the library knows the camera", async ({
   await go("Edit");
   await page
     .getByRole("group", { name: "Effects" })
-    .getByRole("button", { name: "Effects" })
+    .getByRole("button", { name: "Effects", exact: true })
     .click();
   await expect(slider(page, "Dehaze")).toBeVisible();
   await expect(slider(page, "Exposure")).toBeVisible();

@@ -216,3 +216,19 @@ export async function leaveSettings(page: Page) {
   await whereItIs(page).getByRole("link").last().click();
   await expect(page.getByRole("heading", { name: "Settings" })).toBeHidden();
 }
+
+const anything = /./;
+/** Find something by its name, and do or open the first result. */
+export const search = async (page: Page, query: string) => {
+  await page.keyboard.press("Control+k");
+  const field = page
+    .getByRole("dialog", { name: "Search" })
+    .getByRole("combobox");
+  await field.pressSequentially(query);
+  await expect(page.getByRole("option").first()).toHaveAttribute(
+    "aria-selected",
+    anything,
+  );
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Search" })).toHaveCount(0);
+};

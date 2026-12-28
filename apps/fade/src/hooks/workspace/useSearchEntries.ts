@@ -11,6 +11,7 @@ import {
   History,
   Image,
   Plus,
+  RotateCcw,
   Settings,
   Split,
   Undo2,
@@ -38,13 +39,15 @@ import {
 import { LayerIcons, PlaceIcons, toolIcon, WorkspaceIcons } from "../../lib/icons";
 import { chooseAtom } from "../../lib/photos/chosen-atoms";
 import { pluginsAtom } from "../../lib/plugins/plugin-atoms";
-import { canBeIn, dockOf, Docks } from "../../lib/workspace/panels";
+import { spaceOf } from "../../lib/workspace/grid";
+import { nameIn } from "../../lib/workspace/panel-atoms";
 import { soughtAtom, soughtGroup } from "../../lib/workspace/sought-atoms";
 import { shownToolAtom } from "../../lib/workspace/workspace-atoms";
 import { allToolsOf } from "../../lib/workspace/workspace-tools";
 import {
   isEditGroup,
   modulesOf,
+  placeOf,
   workspaceOf,
   Workspaces,
 } from "../../lib/workspace/workspaces";
@@ -52,6 +55,7 @@ import { useStepActions } from "../edits/useStepActions";
 import { useGallery } from "../photos/useGallery";
 import { useIsPhone } from "../useIsPhone";
 import { useEditGroups } from "./useEditGroups";
+import { useActionsOf } from "./usePanelActions";
 import { usePanels } from "./usePanels";
 import { useWorkspace } from "./useWorkspace";
 
@@ -61,7 +65,7 @@ function useToolEntries(): readonly SearchEntry[] {
   const modules = useModuleWords();
   const { open, openPlace } = useWorkspace();
   const { setOpen } = useEditGroups();
-  const { show } = usePanels();
+  const { change } = usePanels();
   const { files } = useGallery();
   const isPhone = useIsPhone();
   const showTool = useAtomSet(shownToolAtom);
@@ -78,6 +82,7 @@ function useToolEntries(): readonly SearchEntry[] {
       open(id);
       if (isPhone || !isEditGroup(id)) return;
       setOpen(id, true);
+      change({ _tag: "reveal", place: placeOf(id), id });
       seek({ tool: soughtGroup(id) });
     },
   }));
@@ -100,7 +105,13 @@ function useToolEntries(): readonly SearchEntry[] {
     // It is all there is to see there.
     if (workspace === "export") return;
     if (isEditGroup(workspace)) setOpen(workspace, true);
-    show(["tools"], true);
+    // The step is with the tools, also when all groups are pulled out.
+    const isInGroup = isEditGroup(workspace) && sought.tool !== "step";
+    change({
+      _tag: "reveal",
+      place: placeOf(workspace),
+      id: isInGroup ? workspace : "tools",
+    });
     showTool({ workspace, tool: sought.tool });
     // A phone shows one tool at a time, so it is on screen already.
     if (!isPhone || sought.param !== undefined) seek(sought);
@@ -211,33 +222,43 @@ function useEditEntries(): readonly SearchEntry[] {
 /** Showing, hiding and moving panels. A phone has none. */
 function usePanelEntries(): readonly SearchEntry[] {
   const t = useWords();
-  const { panels, isShown, show, arrangement, move } = usePanels();
-  const { place } = useWorkspace();
+  const { place, panels, isShown, grid, change } = usePanels();
+  const actionsOf = useActionsOf();
   if (useIsPhone()) return [];
-  const here = panels.filter(({ places }) => places.includes(place));
-  return here.flatMap((panel) => {
-    const { id, icon } = panel;
-    const name = t(panel.title);
-    return [
-      {
-        id: `panel:${id}`,
-        ...{ group: t("panels"), icon },
-        label: t(isShown(panel) ? "panel.hide" : "panel.show", { panel: name }),
-        run: () => show([id], !isShown(panel)),
-      },
-      ...Docks.filter(
-        (dock) => canBeIn(panel, dock) && dock !== dockOf(arrangement, id),
-      ).map((dock) => ({
-        id: `panel:${id}.${dock}`,
-        ...{ group: t("panels"), icon, isSearchedOnly: true },
-        label: t(`panel.move.${dock}`, { panel: name }),
-        run: () => {
-          move(panel, dock);
-          show([id], true);
+  const group = t("panels");
+  return [
+    ...panels.flatMap((panel): readonly SearchEntry[] => {
+      const { id } = panel;
+      const { title, icon } = nameIn(panel, place);
+      const isOpen = isShown(panel);
+      const name = { panel: t(title) };
+      const switches: readonly SearchEntry[] = [
+        {
+          ...{ id: `panel:${id}`, group, icon },
+          label: t(isOpen ? "panel.hide" : "panel.show", name),
+          run: () =>
+            change(
+              isOpen
+                ? { _tag: "fold", place, ids: [id], isFolded: true }
+                : { _tag: "reveal", place, id },
+            ),
         },
-      })),
-    ];
-  });
+      ];
+      return [
+        // Within another panel, it is not there to be hidden by itself.
+        ...(spaceOf(grid, id) ? switches : []),
+        ...actionsOf(panel).map((action) => ({
+          ...{ ...action, id: `panel:${action.id}` },
+          ...{ group, icon, isSearchedOnly: true },
+        })),
+      ];
+    }),
+    {
+      ...{ id: "panels:reset", group, icon: RotateCcw },
+      ...{ label: t("panel.reset"), isSearchedOnly: true },
+      run: () => change({ _tag: "reset", place }),
+    },
+  ];
 }
 
 /** Everything that the search can find and do now. */
