@@ -1,5 +1,5 @@
-import { studioApps, studioSite } from "../apps";
-import { useStudioWords } from "../i18n/words";
+import { studioApps, studioSite } from "../../apps";
+import { useStudioWords } from "../../i18n/words";
 import { StudioName } from "./StudioName";
 
 /**
@@ -43,7 +43,9 @@ export function StudioApps({ current }: { current: string }) {
             key={name}
           >
             {name}
-            <span className="studio-apps__purpose">{words[`purpose.${name}`]}</span>
+            <span className="studio-apps__purpose">
+              {words[`purpose.${name}`]}
+            </span>
           </a>
         ))}
       </nav>

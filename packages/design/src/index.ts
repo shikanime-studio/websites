@@ -1,29 +1,35 @@
 export { type StudioApp, studioApps, studioSite } from "./apps";
-export { PageShell } from "./components/PageShell";
-export { StudioApps } from "./components/StudioApps";
-export { StudioFrame } from "./components/StudioFrame";
-export { StudioHead } from "./components/StudioHead";
+export { StudioMark } from "./components/icons/StudioMark";
+export { StudioApps } from "./components/navigation/StudioApps";
 export {
   type RenderLink,
   StudioHeader,
   type StudioHeaderLink,
   type StudioHeaderProps,
-} from "./components/StudioHeader";
-export { StudioHero } from "./components/StudioHero";
-export { StudioKicker } from "./components/StudioKicker";
+} from "./components/navigation/StudioHeader";
+export {
+  StudioPath,
+  type StudioPathLevel,
+} from "./components/navigation/StudioPath";
+export {
+  type StudioTab,
+  StudioTabBar,
+} from "./components/navigation/StudioTabBar";
+export {
+  StudioUserMenu,
+  type StudioUserMenuProps,
+} from "./components/navigation/StudioUserMenu";
+export { PageShell } from "./components/page/PageShell";
+export { StudioFrame } from "./components/page/StudioFrame";
+export { StudioHead } from "./components/page/StudioHead";
+export { StudioHero } from "./components/page/StudioHero";
+export { StudioKicker } from "./components/page/StudioKicker";
 export {
   StudioContentLoading,
   StudioLoading,
   StudioPageLoading,
   StudioWaiting,
-} from "./components/StudioLoading";
-export { StudioMark } from "./components/StudioMark";
-export { StudioPageHeader } from "./components/StudioPageHeader";
-export { StudioPath, type StudioPathLevel } from "./components/StudioPath";
-export { type StudioTab, StudioTabBar } from "./components/StudioTabBar";
-export { StudioThemeColor } from "./components/StudioThemeColor";
-export {
-  StudioUserMenu,
-  type StudioUserMenuProps,
-} from "./components/StudioUserMenu";
+} from "./components/page/StudioLoading";
+export { StudioPageHeader } from "./components/page/StudioPageHeader";
+export { StudioThemeColor } from "./components/page/StudioThemeColor";
 export { useIsOnline } from "./useIsOnline";

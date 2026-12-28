@@ -1,6 +1,6 @@
 import { useLinkComponent } from "@astryxdesign/core/Link";
 import { useEffect, useRef } from "react";
-import { useStudioWords } from "../i18n/words";
+import { useStudioWords } from "../../i18n/words";
 
 export interface StudioPathLevel {
   href: string;

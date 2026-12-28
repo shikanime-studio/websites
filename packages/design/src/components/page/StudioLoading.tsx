@@ -2,7 +2,7 @@ import type { SpinnerProps } from "@astryxdesign/core/Spinner";
 import type { ReactNode } from "react";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Spinner } from "@astryxdesign/core/Spinner";
-import { useStudioWords } from "../i18n/words";
+import { useStudioWords } from "../../i18n/words";
 import { PageShell } from "./PageShell";
 
 /**

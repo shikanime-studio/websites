@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import type { RenderLink } from "./StudioHeader";
 import { Fragment } from "react";
-import { useStudioWords } from "../i18n/words";
-import { HomeIcon } from "./HomeIcon";
+import { useStudioWords } from "../../i18n/words";
+import { HomeIcon } from "../icons/HomeIcon";
 
 interface StudioTabShared {
   label: string;

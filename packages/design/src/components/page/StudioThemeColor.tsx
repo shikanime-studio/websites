@@ -1,5 +1,5 @@
-import type { StudioThemeChoice } from "../settings/theme";
-import { palette } from "../theme/palette";
+import type { StudioThemeChoice } from "../../settings/theme";
+import { palette } from "../../theme/palette";
 
 /**
  * Gives the browser's own bars the ground of the page, in light and in dark, or
