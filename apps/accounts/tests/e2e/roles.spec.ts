@@ -211,3 +211,33 @@ test("a developer looks after their own app, and an admin after all", async ({
   await visitor.page.goto(signInTo(id, back));
   await expect(visitor.page).toHaveURL(/\/consent/);
 });
+
+test("an app added by the script is the studio's, with all its addresses", async ({
+  browser,
+}, testInfo) => {
+  const admin = await someone(browser, "admin");
+  const id = `script-${word}`;
+  const out = testInfo.outputPath("client.json");
+  const addresses = fc.uniqueArray(fc.webAuthority(), {
+    minLength: 1,
+    maxLength: 3,
+  });
+  // The first adds it, and the second changes what it has.
+  for (const hosts of await fc.sample(addresses, { numRuns: 2 })) {
+    const sites = hosts.map((host) => new URL(`https://${host}`).origin);
+    const redirects = sites.map((site) => `${site}/api/auth/callback/accounts`);
+    await run("node", [
+      "scripts/register-client.mjs",
+      ...["--id", id, "--local", "--out", out],
+      ...redirects.flatMap((address) => ["--redirect", address]),
+    ]);
+    const answer = await admin.page.request.get(
+      `/api/auth/oauth2/get-client?client_id=${id}`,
+    );
+    expect(await answer.json()).toMatchObject({
+      redirect_uris: redirects,
+      post_logout_redirect_uris: sites,
+      reference_id: "studio",
+    });
+  }
+});
