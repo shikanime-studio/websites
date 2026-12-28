@@ -4,6 +4,7 @@ import type { AssistantTool } from "../assistant/assistant-tools";
 import type { Drive } from "../drive/drives";
 import type { Exporter } from "../export/exporters";
 import type { Viewer } from "../photos/viewer-atoms";
+import type { SettingsSection } from "../settings-sections";
 import type { Panel } from "../workspace/panel-atoms";
 import type { Tool } from "../workspace/tools";
 import { compareStages } from "@shikanime-studio/images";
@@ -51,6 +52,12 @@ import {
 import { sameItems } from "../same-items";
 import { settingsAtom } from "../settings";
 import {
+  compareSettingsSections,
+  ownSettingsSectionsAtom,
+  SettingsSectionList,
+  settingsSectionPlugin,
+} from "../settings-sections";
+import {
   ownPanelsAtom,
   PanelList,
   panelPlugin,
@@ -68,8 +75,9 @@ import { plugins } from "./plugins";
  * The plugins of Fade that are switched on. The runner starts and stops them,
  * and each adds to the lists of Fade what it brings. So far those are the
  * rendering modules, the panels around the photo, the tools, what shows the
- * files, what they are exported as, the drives and what an assistant can ask
- * for, one plugin each, and what finds people for masks.
+ * files, what they are exported as, the drives, what an assistant can ask for
+ * and the sections of the settings, one plugin each, and what finds people for
+ * masks.
  */
 
 /** What photos are drawn with. */
@@ -210,6 +218,11 @@ const assistantToolPluginsAtom = keepAlive(
   make((get) => get(assistantToolsOnAtom).map(assistantToolPlugin)),
 );
 
+/** None can be switched off, or nothing would lead back to the switches. */
+const settingsSectionPluginsAtom = keepAlive(
+  make((get) => get(ownSettingsSectionsAtom).map(settingsSectionPlugin)),
+);
+
 /** The viewers of Fade that are on, as they are before their plugins run. */
 const viewersOnAtom = make((get) => {
   const off = get(pluginsOffAtom);
@@ -228,6 +241,7 @@ const wantedAtom = make((get): readonly Plugin[] => [
   ...get(exportersOnAtom).map(({ plugin }) => plugin),
   ...drivePlugins,
   ...get(assistantToolPluginsAtom),
+  ...get(settingsSectionPluginsAtom),
 ]).pipe(withEquality(sameItems));
 
 /** What the plugins that run have added, again after every switch. */
@@ -244,6 +258,9 @@ export const addedAtom = keepAlive(
       const assistantTools = yield* makeOpenList<AssistantTool>(
         compareAssistantTools,
       );
+      const settingsSections = yield* makeOpenList<SettingsSection>(
+        compareSettingsSections,
+      );
       const runner = yield* makeRunner(
         Context.make(Effects, effects).pipe(
           Context.add(PanelList, panels),
@@ -253,6 +270,7 @@ export const addedAtom = keepAlive(
           Context.add(DriveList, drives),
           Context.add(ExporterList, exporters),
           Context.add(AssistantToolList, assistantTools),
+          Context.add(SettingsSectionList, settingsSections),
         ),
       );
       return get.stream(wantedAtom).pipe(
@@ -270,6 +288,7 @@ export const addedAtom = keepAlive(
               drives: yield* drives.entries,
               exporters: yield* exporters.entries,
               assistantTools: yield* assistantTools.entries,
+              settingsSections: yield* settingsSections.entries,
             };
           }),
         ),
@@ -342,6 +361,13 @@ export const assistantToolsAtom = make(
   (get): readonly AssistantTool[] =>
     get(settledAtom)?.assistantTools ??
     [...get(assistantToolsOnAtom)].sort(compareAssistantTools),
+).pipe(withEquality(sameItems));
+
+/** The sections of the settings page, also there at once. */
+export const settingsSectionsAtom = make(
+  (get): readonly SettingsSection[] =>
+    get(settledAtom)?.settingsSections ??
+    [...get(ownSettingsSectionsAtom)].sort(compareSettingsSections),
 ).pipe(withEquality(sameItems));
 
 export const pluginIdsAtom = make((get) =>

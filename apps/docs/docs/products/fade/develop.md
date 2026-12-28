@@ -121,6 +121,8 @@ Fade among the JavaScript origins of the client.
   Copy what the test expected to `browsers.ts`.
 - **A new camera:** add its color matrix to `camera-color.ts` in
   `packages/images`.
+- **A new section in Settings:** write a component, and add it to
+  `own-settings-sections.tsx` with its title and its order.
 - **A new tool for assistants:** describe it in `packages/fade-mcp`, in
   `src/tools.ts`, and answer it in `assistant.ts`, or in `assistant-edits.ts`
   when it edits. It then has a switch of its own on the page of the plugins,
