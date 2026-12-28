@@ -31,6 +31,10 @@ test("a draft survives leaving the page and refreshing it", async ({
 
   await page.getByRole("link", { name: "More details" }).click();
   await expect(page).toHaveURL("/new");
+  // The start page has a title to type too, and stays until this one is there.
+  await expect(
+    page.getByRole("button", { name: "Create and get the link" }),
+  ).toBeVisible();
   await page.getByRole("radio", { name: "Outing" }).click();
   await page.getByLabel("Title").fill("Ramen after work");
   await page.getByRole("combobox", { name: "Who to invite" }).fill("ren@example.com");

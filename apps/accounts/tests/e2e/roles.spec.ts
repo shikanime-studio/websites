@@ -1,5 +1,6 @@
 import type { Browser, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
+import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import * as fc from "fast-check";
 import { changeDatabase } from "./local-database";
 import { signIn } from "./people";
@@ -14,7 +15,7 @@ const giveRole = (email: string, role: string) =>
 
 /** Someone else, in a browser of their own. */
 async function someone(browser: Browser, role?: string) {
-  const context = await browser.newContext({
+  const context = await ownBrowser(browser, {
     viewport: { width: 390, height: 844 },
   });
   await leaveGoogleOut(context);
@@ -145,6 +146,8 @@ test("an admin makes someone a developer, and takes it back", async ({
 test("a developer looks after their own app, and an admin after all", async ({
   browser,
 }) => {
+  // Three people, one after the other.
+  test.setTimeout(60_000);
   const developer = await someone(browser, "developer");
   const name = nameOf(developer.page);
   const back = `https://${word}.example/back`;

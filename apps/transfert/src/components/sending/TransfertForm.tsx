@@ -1,11 +1,12 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useAtom } from "@effect/atom-react";
+import { MaxFiles } from "@shikanime-studio/app/access/transfer";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { formatBytes } from "@shikanime-studio/preview";
 import * as Atom from "effect/reactivity/Atom";
 import { useSendFiles } from "../../hooks/useSendFiles";
 import { useWords } from "../../i18n/messages";
-import { Phase, reduce } from "../../lib/phase";
+import { Phase, reduce, refusalOf } from "../../lib/phase";
 import { LinkReady } from "../links/LinkReady";
 import { FilePicker } from "./FilePicker";
 import { PickedFiles } from "./PickedFiles";
@@ -24,13 +25,8 @@ export function TransfertForm({ maxBytes }: { maxBytes: number }) {
 
   async function upload(files: Array<File>) {
     setPicked(files);
-    const total = files.reduce((sum, file) => sum + file.size, 0);
-    setPhase((current) =>
-      reduce(current, { _tag: "pick", size: total, maxBytes }),
-    );
-    if (total > maxBytes) {
-      return;
-    }
+    setPhase((current) => reduce(current, { _tag: "pick", files, maxBytes }));
+    if (refusalOf(files, maxBytes)) return;
     const event = await send(files);
     setPhase((current) => reduce(current, event));
     // They are in the list of what waits.
@@ -67,7 +63,11 @@ export function TransfertForm({ maxBytes }: { maxBytes: number }) {
   }
   const message =
     phase._tag === "Error"
-      ? t(`send.${phase.reason}`, { limit: formatBytes(maxBytes, language) })
+      ? t(`send.${phase.reason}`, {
+          count: MaxFiles,
+          limit: formatBytes(maxBytes, language),
+          name: phase.name ?? "",
+        })
       : undefined;
   return (
     <div className="flex w-full flex-col gap-3">

@@ -2,6 +2,7 @@ import type { Browser, Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../../src/lib/scopes";
 import { tokenBusy } from "./google";
 
@@ -14,7 +15,7 @@ export interface Person {
 /** Someone with an account, in a browser of their own. */
 export async function person(browser: Browser, name: string): Promise<Person> {
   const { baseURL = "" } = test.info().project.use;
-  const context = await browser.newContext();
+  const context = await ownBrowser(browser);
   const page = await context.newPage();
   const email = `${randomUUID()}@example.com`;
   // The Accounts Center is another site. In development only, an account can

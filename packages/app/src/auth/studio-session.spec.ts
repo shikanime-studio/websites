@@ -2,6 +2,7 @@ import { Effect } from "effect";
 import { KeyValueStore, layerMemory } from "effect/persistence/KeyValueStore";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { signInFailedPage } from "../failure-code";
 import { copiesIn } from "../kept";
 import { returnPath, studioSession } from "./studio-session";
 
@@ -144,23 +145,38 @@ describe("signing in behind the page", () => {
 });
 
 describe("the way back after signing in", () => {
+  const site = "https://reiya.shikanime.studio";
+
   it("never leads to another site", async () => {
-    const parts = fc.constantFrom("/", "\\", "a", ".", ":", "%2f", "@", "?");
+    const parts = fc
+      .array(fc.constantFrom("/", "\\", "a", ".", ":", "%2f", "@", "?"))
+      .map((some) => some.join(""));
     await fc.assert(
-      fc.property(fc.array(parts), (path) => {
-        const site = "https://reiya.shikanime.studio";
-        const back = returnPath(path.join(""));
+      fc.property(parts, parts, (pathname, search) => {
+        const back = returnPath({ pathname, search });
         expect(new URL(back, site).origin).toBe(site);
+        expect(back).not.toContain("\\");
       }),
     );
   });
 
-  it("is the page they were on", async () => {
-    const step = fc.stringMatching(/^[\w-]{1,8}$/);
+  it("is the page they were on, with what it was asked", async () => {
+    const steps = fc.array(fc.stringMatching(/^[\w-]{1,8}$/));
+    const asked = fc.dictionary(fc.string({ minLength: 1 }), fc.string());
     await fc.assert(
-      fc.property(fc.array(step), (steps) => {
-        const path = `/${steps.join("/")}`;
-        expect(returnPath(path)).toBe(path);
+      fc.property(steps, asked, (path, query) => {
+        const here = new URL(`/${path.join("/")}`, site);
+        here.search = new URLSearchParams(query).toString();
+        expect(new URL(returnPath(here), site).href).toBe(here.href);
+      }),
+    );
+  });
+
+  it("is never the page that says it failed", async () => {
+    await fc.assert(
+      fc.property(fc.string(), (error) => {
+        const search = `?${new URLSearchParams({ error }).toString()}`;
+        expect(returnPath({ pathname: signInFailedPage, search })).toBe("/");
       }),
     );
   });

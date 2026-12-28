@@ -38,7 +38,13 @@ export function SortieBoard({
         />
       ) : null}
       {shown.length === 0 && sorties.length > 0 ? (
-        <NothingFound onClear={clear} />
+        <NothingFound
+          onClear={() => {
+            // The address may not have what was typed last yet.
+            setQuery("");
+            clear();
+          }}
+        />
       ) : (
         <ul className="border-border flex flex-col border-t">
           <WaitingSorties sorties={waiting} />

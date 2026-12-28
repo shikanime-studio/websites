@@ -15,6 +15,7 @@ import {
   isAccess,
   signInScopes,
 } from "../access/scopes";
+import { signInFailedPage } from "../failure-code";
 import {
   CurrentUser,
   NotSignedIn,
@@ -159,7 +160,7 @@ export function studioAuth<
     baseURL: site,
     // Better Auth's own page is in English only. Every app has this one, which
     // is `SignInFailed`.
-    onAPIError: { errorURL: `${site}/sign-in-failed` },
+    onAPIError: { errorURL: `${site}${signInFailedPage}` },
     advanced: {
       // In development every app is on localhost, whose ports share their
       // cookies: signing in to one would sign out of Accounts.

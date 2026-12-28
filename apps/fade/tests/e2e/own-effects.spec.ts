@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import {
   colorsAt,
@@ -152,6 +153,29 @@ test("an effect that wants more than colors is refused, and told why", async ({
     expect(await middle(page)).toEqual([255, 0, 0]);
   }
   expect(asked).toEqual([]);
+});
+
+test("an effect is given to someone else as a file", async ({
+  browser,
+  page,
+}) => {
+  await openFolder(page, [camera]);
+  const written = painting("d.vec3f(0, 1, 0)");
+  await addFile(page, written);
+  await works(page);
+  const saving = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save as a file" }).click();
+  const file = await saving;
+  const text = readFileSync(await file.path(), "utf8");
+  expect(text.trim()).toBe(written.trim());
+
+  // They have a Fade of their own, where it is not yet.
+  const other = await (await browser.newContext()).newPage();
+  await openFolder(other, [camera]);
+  await addFile(other, text);
+  await works(other);
+  await press(other, "Paint amount", "End");
+  await expect.poll(() => middle(other)).toEqual([0, 255, 0]);
 });
 
 /**

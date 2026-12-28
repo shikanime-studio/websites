@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
+import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import * as fc from "fast-check";
 import { NAME, signIn } from "./people";
 
@@ -18,7 +19,7 @@ test("the other devices can be signed out, and this one stays", async ({
   const who = await signIn(page);
   const others = [];
   for (let index = 0; index < count; index += 1) {
-    const other = await (await browser.newContext()).newPage();
+    const other = await (await ownBrowser(browser)).newPage();
     await signIn(other, who);
     others.push(other);
   }

@@ -19,6 +19,7 @@ pnpm db:migrate:local
 pnpm dev                     # http://localhost:3101
 pnpm check && pnpm lint && pnpm test
 pnpm test:e2e
+pnpm test:studio             # every app at once, with this Accounts behind them
 pnpm build
 ```
 
@@ -81,6 +82,11 @@ in your local database.
   theirs after their port.
 - `pnpm test:e2e` also starts Transfert on port 5173, and gives it a new secret
   in the local database.
+- `pnpm test:studio` tests what happens between the apps: one account for all of
+  them, a convention that becomes a sortie, a project's photos edited in Fade.
+  `scripts/start-studio.mjs` makes each app known to the local Accounts, and
+  starts all eight, which takes up to 14 GB of memory. The stories are in
+  `tests/studio`. Pull requests don't run them.
 - The browser tests never reach Google: they take `test` from
   `tests/e2e/without-google.ts`. A new spec does the same.
 - What Better Auth says comes from its `i18n` plugin, in the language of the
