@@ -1,6 +1,7 @@
 import type { CardData, ConventionType } from "./contract";
 import { Effect } from "effect";
 import {
+  conventionAddress,
   readDays,
   readPoint,
   readTimeZone,
@@ -118,7 +119,7 @@ const eventCard = (event: Event): Card => ({
   reviewCount: Math.floor(Math.random() * 100) + 10,
   status: "OPEN",
   startsAt: new Date(event.startsAt).toISOString(),
-  href: `/events/${event.slug}`,
+  href: conventionAddress(event.slug),
 });
 
 const characterCard = (char: Character): Card => ({

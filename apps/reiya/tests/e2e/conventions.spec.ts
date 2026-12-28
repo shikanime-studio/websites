@@ -1,5 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { generated } from "@shikanime-studio/config/generated";
+import * as fc from "fast-check";
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -49,6 +51,47 @@ test("a convention opens from the list, and the way back leads there", async ({
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
   await page.goBack();
   await expect(page).toHaveURL("/explore");
+});
+
+test("a convention opens its own page from what one follows and from a search", async ({
+  page,
+}) => {
+  const conventions = await listed(page);
+  const { address, name } = await generated(
+    "The convention",
+    fc.constantFrom(...conventions),
+  );
+  for (const from of [
+    "/following?tab=events",
+    `/explore?q=${encodeURIComponent(name)}`,
+  ]) {
+    await page.goto(from);
+    await page.waitForLoadState("networkidle");
+    const links = page.locator(`main a[href="${address}"]`);
+    // Its picture leads there as well as its name.
+    await expect(links).toHaveCount(2);
+    for (const link of [links.first(), links.last()]) {
+      await link.click();
+      await expect(page).toHaveURL(address);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await page.goBack();
+      await expect(links).toHaveCount(2);
+    }
+  }
+});
+
+test("the window of a convention, sent before it had a page, stays closed", async ({
+  page,
+}) => {
+  for (const { address } of await listed(page)) {
+    await page.goto(
+      `/following?tab=events&open=${encodeURIComponent(address)}`,
+    );
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator(`main a[href="${address}"]`)).toHaveCount(2);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
 });
 
 test("the merch of a convention is made by its booths", async ({ page }) => {

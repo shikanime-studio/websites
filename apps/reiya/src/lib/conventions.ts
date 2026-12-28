@@ -16,6 +16,14 @@ const decodeSlug = Schema.decodeUnknownOption(ConventionSlug);
 export const readSlug = (text: string): string | null =>
   Option.getOrNull(decodeSlug(text));
 
+const PAGES = "/events/";
+
+/** Where the page of a convention is. */
+export const conventionAddress = (slug: string): string => `${PAGES}${slug}`;
+
+export const isConventionAddress = (address: string): boolean =>
+  address.startsWith(PAGES) && readSlug(address.slice(PAGES.length)) !== null;
+
 const FOUR_DIGIT_YEAR = /^\d{4}-/;
 
 /** The day of a stored moment, or null when it holds none. */
