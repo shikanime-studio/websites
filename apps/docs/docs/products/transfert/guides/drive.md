@@ -8,8 +8,8 @@ The drive holds files that stay until you delete them. Only you can see them.
 
 ## Before you begin
 
-The drive is for a few people. If you have one, **Drive** shows on top of the
-page.
+The drive is for a few people. If you have one, **Drive** shows beside **Home**,
+in the header or at the foot of the screen on a phone.
 
 ## Add and open files
 

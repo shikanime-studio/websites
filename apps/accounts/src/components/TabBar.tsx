@@ -6,9 +6,10 @@ import { useWords } from "../i18n/messages";
 /** The app's pages on a phone, in place of the header's links. */
 export function TabBar() {
   const t = useWords();
-  const pages = usePages();
+  const { home, pages } = usePages();
   return pages.length > 0 ? (
     <StudioTabBar
+      home={home}
       label={t("nav.phone")}
       renderLink={(props) => <RouterLink {...props} />}
       tabs={pages}

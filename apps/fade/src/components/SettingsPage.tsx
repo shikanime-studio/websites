@@ -29,7 +29,7 @@ export function SettingsPage({
     <StudioFrame
       header={
         <StudioHeader
-          brand={{ name: "Fade", href: back }}
+          brand={{ name: "Fade", href: "/projects", active: false }}
           links={links}
           renderLink={(props) => <RouterLink {...props} />}
           settings={address}

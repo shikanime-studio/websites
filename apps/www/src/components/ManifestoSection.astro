@@ -12,7 +12,7 @@ const { language } = Astro.props
 const words = messages[language]
 ---
 
-<section class="studio-shell manifesto" aria-labelledby="manifesto-title">
+<section id="home" class="studio-shell manifesto" aria-labelledby="manifesto-title" data-section>
   <Image class="manifesto__cubes" src={cubes} alt="" loading="eager" fetchpriority="high" quality="max" />
   <div class="manifesto__words">
     <h1 id="manifesto-title" class="studio-display manifesto__title">

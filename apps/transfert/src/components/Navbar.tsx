@@ -4,10 +4,10 @@ import { RouterLink } from "@shikanime-studio/design/router";
 import { usePages } from "../hooks/usePages";
 
 export function Navbar() {
-  const pages = usePages();
+  const { home, pages } = usePages();
   return (
     <StudioHeader
-      brand={{ name: "Transfert", href: "/" }}
+      brand={{ name: "Transfert", ...home }}
       links={pages.map(({ href, label, active }) => ({ href, label, active }))}
       renderLink={RouterLink}
       settings="/settings"

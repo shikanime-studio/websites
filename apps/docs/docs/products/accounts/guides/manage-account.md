@@ -4,9 +4,9 @@ sidebar_position: 2
 
 # Manage your account
 
-In every studio app, your name in the header opens your profile in Accounts.
-**Profile** and **Security** are in the header, and at the foot of the screen on
-a phone.
+In every studio app, your name in the header opens **Home** in Accounts, which
+sums up your account. **Home**, **Profile** and **Security** are in the header,
+and at the foot of the screen on a phone.
 
 | To                                                      | Open                                                                  |
 | ------------------------------------------------------- | --------------------------------------------------------------------- |

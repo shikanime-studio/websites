@@ -2,7 +2,6 @@ import type { WordKey } from "@shikanime-studio/design/i18n";
 import { defineCatalogs } from "@shikanime-studio/design/i18n";
 
 const en = {
-  "nav.sorties": "Sorties",
   "nav.notifications": "Notifications",
   "nav.profile": "Your page",
   "nav.phone": "Sorties on a phone",
@@ -337,7 +336,6 @@ const en = {
 } as const;
 
 const fr: Record<keyof typeof en, string> = {
-  "nav.sorties": "Sorties",
   "nav.notifications": "Notifications",
   "nav.profile": "Votre page",
   "nav.phone": "Sorties sur téléphone",
@@ -672,7 +670,6 @@ const fr: Record<keyof typeof en, string> = {
 };
 
 const ja: Record<keyof typeof en, string> = {
-  "nav.sorties": "予定",
   "nav.notifications": "通知",
   "nav.profile": "自分のページ",
   "nav.phone": "スマートフォン版 Sorties",

@@ -223,7 +223,7 @@ test("a position goes when its owner leaves the page", async ({ browser }) => {
 
   // To another page of the app.
   await share(host.page);
-  await host.page.getByRole("link", { name: "Sorties" }).first().click();
+  await host.page.getByRole("link", { name: "Home" }).first().click();
   await expect(host.page).toHaveURL(/\/$/);
   await expect.poll(shown).toBe(0);
 

@@ -177,7 +177,7 @@ test.describe("with a drive", () => {
       () => document.documentElement.scrollWidth,
     );
     expect(width).toBeLessThanOrEqual(390);
-    await page.getByRole("link", { name: "Send", exact: true }).click();
+    await page.getByRole("link", { name: "Home", exact: true }).click();
     await expect(
       page.getByRole("button", { name: "Choose files" }),
     ).toBeVisible();

@@ -234,14 +234,16 @@ test("a sortie leads back to the list, and the tabs to the profile", async ({
   await page.waitForURL(/\/s\//);
 
   const way = page.getByRole("navigation", { name: "Where this page is" });
-  await expect(way.getByRole("listitem")).toHaveText(["Sorties", title]);
+  await expect(way.getByRole("listitem")).toHaveText(["Home", title]);
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await expect(way).toBeInViewport({ ratio: 1 });
-  await way.getByRole("link", { name: "Sorties" }).click();
+  await way.getByRole("link", { name: "Home" }).click();
   await expect(page).toHaveURL("/");
   await expect(way).toHaveCount(0);
 
   const tabs = page.getByRole("navigation", { name: "Sorties on a phone" });
   await tabs.getByRole("link", { name: "Your page" }).click();
   await expect(page).toHaveURL("/profile");
+  await tabs.getByRole("link", { name: "Home" }).click();
+  await expect(page).toHaveURL("/");
 });

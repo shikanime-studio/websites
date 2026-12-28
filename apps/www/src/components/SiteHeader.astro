@@ -2,6 +2,7 @@
 import type { Language } from '@shikanime-studio/design/i18n/languages'
 import { sections } from '../data/sections'
 import { pathIn } from '@shikanime-studio/design/i18n/paths'
+import { studioWords } from '@shikanime-studio/design/i18n/studio-words'
 import { messages } from '../i18n/messages'
 import StudioApps from '@shikanime-studio/design/astro/StudioApps.astro'
 import StudioMark from '@shikanime-studio/design/astro/StudioMark.astro'
@@ -28,6 +29,7 @@ const words = messages[language]
       </StudioApps>
     </div>
     <nav class="studio-header__links" aria-label={words.sections}>
+      <a class="studio-nav-link" href="#home" data-section-link="home">{studioWords[language].home}</a>
       {
         sections.map(({ id }) => (
           <a class="studio-nav-link" href={`#${id}`} data-section-link={id}>

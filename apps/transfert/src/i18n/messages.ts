@@ -4,7 +4,6 @@ import { defineCatalogs } from "@shikanime-studio/design/i18n";
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
     "app.description": "Send files with a link. After a week they are gone.",
-    "nav.send": "Send",
     "nav.drive": "Drive",
     "nav.phone": "Transfert on a phone",
     "signIn": "Sign in",
@@ -89,7 +88,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
   },
   fr: {
     "app.description": "Envoyez des fichiers avec un lien. Après une semaine, ils disparaissent.",
-    "nav.send": "Envoyer",
     "nav.drive": "Drive",
     "nav.phone": "Transfert sur téléphone",
     "signIn": "Se connecter",
@@ -174,7 +172,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
   },
   ja: {
     "app.description": "リンクでファイルを送れます。1週間後に消えます。",
-    "nav.send": "送る",
     "nav.drive": "ドライブ",
     "nav.phone": "スマートフォン版 Transfert",
     "signIn": "ログイン",

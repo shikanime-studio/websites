@@ -21,6 +21,7 @@ export function Navbar() {
       brand={{
         name: APP_NAME,
         href: "/",
+        active: pathname === "/",
       }}
       center={
         <div className="w-full max-w-xs">

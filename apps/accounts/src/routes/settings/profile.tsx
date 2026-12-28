@@ -11,7 +11,6 @@ import {
   PageShell,
   StudioContentLoading,
   StudioPageHeader,
-  StudioPath,
 } from "@shikanime-studio/design";
 import * as stylex from "@stylexjs/stylex";
 import { createFileRoute } from "@tanstack/react-router";
@@ -34,20 +33,14 @@ export const Route = createFileRoute("/settings/profile")({
 function ProfileSettingsPage() {
   const t = useWords();
   return (
-    <>
-      <StudioPath
-        current={t("details")}
-        levels={[{ href: "/settings", label: t("nav.profile") }]}
-      />
-      <PageShell>
-        <StudioPageHeader lede={t("profile.lead")} title={t("details")} />
-        <div className="flex max-w-3xl flex-col gap-6">
-          <Suspense fallback={<StudioContentLoading />}>
-            <Profile />
-          </Suspense>
-        </div>
-      </PageShell>
-    </>
+    <PageShell>
+      <StudioPageHeader lede={t("profile.lead")} title={t("details")} />
+      <div className="flex max-w-3xl flex-col gap-6">
+        <Suspense fallback={<StudioContentLoading />}>
+          <Profile />
+        </Suspense>
+      </div>
+    </PageShell>
   );
 }
 

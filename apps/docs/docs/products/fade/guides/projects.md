@@ -24,7 +24,8 @@ starts with the edits it had.
 4. Press **Create project**.
 
 To switch projects, press **Projects** before the project's name, on the line
-under the header. A project opens on the photo you left it on.
+under the header, or **Home** in the header of a wide window. A project opens on
+the photo you left it on.
 
 ## Add photos
 

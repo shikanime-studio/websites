@@ -41,9 +41,9 @@ test("the header leads to each section and lights the one on show", async ({
 }) => {
   await page.goto("/");
   const sections = page.getByRole("navigation", { name: "Sections" });
-  await expect(sections.locator("[aria-current]")).toHaveCount(0);
+  await expect(sections.locator("[aria-current]")).toHaveText("Home");
 
-  for (const name of ["Mission", "Ecosystem", "Contact"]) {
+  for (const name of ["Mission", "Ecosystem", "Contact", "Home"]) {
     await sections.getByRole("link", { name }).click();
     await expect(sections.locator("[aria-current]")).toHaveText(name);
   }

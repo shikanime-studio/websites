@@ -26,6 +26,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ArrowLeft, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useIsWide } from "../../hooks/useIsPhone";
+import { usePlaceLinks } from "../../hooks/workspace/usePlaceLinks";
 import { useWords } from "../../i18n/messages";
 import { toolIcon } from "../../lib/icons";
 import {
@@ -52,6 +53,7 @@ const styles = stylex.create({
 export function ProjectsPage() {
   const t = useWords();
   const isWide = useIsWide();
+  const links = usePlaceLinks();
   const navigate = useNavigate();
   const { new: isCreating = false } = useSearch({ from: "/projects" });
   const setIsArriving = useAtomSet(isArrivingAtom);
@@ -83,7 +85,8 @@ export function ProjectsPage() {
               />
             ) : null
           }
-          brand={{ name: "Fade", href: "/projects" }}
+          brand={{ name: "Fade", href: "/projects", active: true }}
+          links={isOpen ? links : []}
           renderLink={(props) => <RouterLink {...props} />}
           settings="/settings"
           user={<AccountMenu />}

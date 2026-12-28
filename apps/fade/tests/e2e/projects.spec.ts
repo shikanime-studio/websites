@@ -289,6 +289,19 @@ test("a folder from before projects opens, and becomes one with its edits", asyn
   await expect(versions(page)).toHaveCount(2);
 });
 
+test("Home leads to the projects, and the places back to the photos", async ({
+  page,
+}) => {
+  await openFolder(page, [first]);
+  const header = page.getByRole("banner");
+  const home = header.getByRole("link", { name: "Home", exact: true });
+  await home.click();
+  await expect(page).toHaveURL("/projects");
+  await expect(home).toHaveAttribute("aria-current", "page");
+  await enter(page, "Library");
+  await expect(listed(page)).toHaveCount(1);
+});
+
 test("a small phone leads back to the projects", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await openFolder(page, [fixture("_DSC0385.JPG")]);

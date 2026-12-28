@@ -10,7 +10,7 @@ import { useWords } from "../i18n/messages";
 import { may } from "../lib/roles";
 import { useRole } from "./useRole";
 
-/** The pages of who is signed in, in the header and under the thumb. */
+/** Home and the pages of who is signed in: the header, and a phone's tabs. */
 export function usePages() {
   const t = useWords();
   const user = useStudioUser();
@@ -36,25 +36,24 @@ export function usePages() {
       isOpen: may(role, "user", "list"),
     },
   ].flatMap(({ isOpen, ...page }) => (isOpen ? [page] : []));
-  const isSecurity = isAt("/settings/security");
-  return user
+  const pages = user
     ? [
         {
-          href: "/settings",
+          href: "/settings/profile",
           label: t("nav.profile"),
           icon: <CircleUserRound aria-hidden />,
-          active:
-            isAt("/settings") &&
-            !isSecurity &&
-            !more.some(({ active }) => active),
+          active: isAt("/settings/profile"),
         },
         {
           href: "/settings/security",
           label: t("nav.security"),
           icon: <ShieldCheck aria-hidden />,
-          active: isSecurity,
+          active: isAt("/settings/security"),
         },
         ...more,
       ]
     : [];
+  // Signed out, it says what an account is for.
+  const home = user ? "/settings" : "/";
+  return { home: { href: home, active: pathname === home }, pages };
 }

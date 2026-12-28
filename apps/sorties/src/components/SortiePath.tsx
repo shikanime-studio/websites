@@ -1,13 +1,13 @@
 import { StudioPath } from "@shikanime-studio/design";
-import { useWords } from "../i18n/messages";
+import { useStudioWords } from "@shikanime-studio/design/i18n";
 
 /** Every page below the list of sorties leads back to it. */
 export function SortiePath({ current }: { current?: string }) {
-  const t = useWords();
+  const words = useStudioWords();
   return (
     <StudioPath
       current={current}
-      levels={[{ href: "/", label: t("nav.sorties") }]}
+      levels={[{ href: "/", label: words.home }]}
     />
   );
 }

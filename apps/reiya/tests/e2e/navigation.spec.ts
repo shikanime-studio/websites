@@ -79,15 +79,20 @@ test("the search stays in its field, and links never reload the app", async ({
   expect(await isSame(page)).toBe(true);
 });
 
-test("the logo leads back to the first page, without loading it again", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/explore");
-  await page.waitForLoadState("networkidle");
-  await mark(page);
-  await page.getByRole("banner").locator('a[href="/"]').first().click();
-  await expect(page).toHaveURL("/");
-  await expect(page.locator("h1")).toContainText("Find merch and artists");
-  expect(await isSame(page)).toBe(true);
-});
+for (const name of ["Reiya", "Home"]) {
+  test(`${name} leads to the first page, without loading it again`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/explore");
+    await page.waitForLoadState("networkidle");
+    await mark(page);
+    await page
+      .getByRole("banner")
+      .getByRole("link", { name, exact: true })
+      .click();
+    await expect(page).toHaveURL("/");
+    await expect(page.locator("h1")).toContainText("Find merch and artists");
+    expect(await isSame(page)).toBe(true);
+  });
+}
