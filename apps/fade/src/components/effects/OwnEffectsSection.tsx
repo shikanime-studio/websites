@@ -35,7 +35,7 @@ export function OwnEffectsSection() {
       {isCodeHere ? (
         <EffectCode />
       ) : (
-        <div className="flex flex-col items-start gap-4">
+        <div className="flex flex-col items-start gap-3 max-md:portrait:gap-4">
           <Text type="supporting">{t("effects.why")}</Text>
           {effects.length > 0 && (
             <ul

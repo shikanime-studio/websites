@@ -23,7 +23,7 @@ export function Section({
   onOpenChange: (isOpen: boolean) => void;
 }) {
   return (
-    <div className="border-border border-b py-4 group-first/tool:pt-0 group-last/tool:border-b-0">
+    <div className="border-border border-b py-2 group-first/tool:pt-0 group-last/tool:border-b-0">
       <Collapsible
         isOpen={isOpen}
         onOpenChange={onOpenChange}
@@ -34,7 +34,7 @@ export function Section({
           </div>
         }
       >
-        <div className="pt-4 pb-1">{children}</div>
+        <div className="pt-2 pb-1">{children}</div>
       </Collapsible>
     </div>
   );

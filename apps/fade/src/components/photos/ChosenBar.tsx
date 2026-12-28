@@ -33,7 +33,7 @@ export function ChosenBar({ isBrowsing }: { isBrowsing: boolean }) {
     <div
       role="group"
       aria-label={t("chosen")}
-      className="bg-surface border-border flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-t px-4 py-2"
+      className="bg-surface border-border flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-t px-3 py-1"
     >
       {hasSeveral || isChoosing ? (
         <Choice count={Math.max(1, chosen.size)} hasSeveral={hasSeveral} />

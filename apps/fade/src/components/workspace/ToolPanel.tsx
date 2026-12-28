@@ -67,7 +67,7 @@ function GroupTools({ group }: { group: EditGroup }) {
       role="group"
       aria-label={t(`workspace.${group}`)}
       aria-busy={isLoading}
-      className="px-4"
+      className="px-3"
     >
       {tools.length === 0 ? (
         <EmptyState title={t("panel.nothing")} isCompact />
@@ -95,7 +95,7 @@ function PlaceTools({ place }: { place: Place }) {
       aria-busy={isLoading}
     >
       {place === "library" ? (
-        <div className="px-4">
+        <div className="px-3">
           <Tools
             fileItem={selectedFile}
             tools={toolsOf(place, all, selectedFile, atHand)}
@@ -103,8 +103,8 @@ function PlaceTools({ place }: { place: Place }) {
         </div>
       ) : (
         <>
-          <OffNotice className="px-4 pt-4" />
-          <div className="px-4">
+          <OffNotice className="px-3 pt-3" />
+          <div className="px-3">
             <Tools
               fileItem={selectedFile}
               tools={all.filter(({ id }) => id === StepToolId)}
@@ -151,7 +151,7 @@ function ToolGroup({
       ref={ref}
       role="group"
       aria-label={t(`workspace.${group}`)}
-      className={`border-border-strong relative border-t px-4 ${
+      className={`border-border-strong relative border-t px-3 ${
         isHeld ? "opacity-50" : ""
       }`}
       {...handlers}
@@ -160,7 +160,7 @@ function ToolGroup({
         isOpen={isOpen(group)}
         onOpenChange={(value) => setOpen(group, value)}
         trigger={
-          <div className="flex items-center gap-2 py-1.5">
+          <div className="flex items-center gap-2 py-1">
             <Icon aria-hidden className="h-4.5 w-4.5" />
             <span className="studio-label font-bold">
               {t(`workspace.${group}`)}
@@ -171,7 +171,7 @@ function ToolGroup({
         {isOpen(group) && <Tools fileItem={fileItem} tools={tools} />}
       </Collapsible>
       {host !== undefined && (
-        <div className="absolute top-0.5 right-10">
+        <div className="absolute top-0 right-9">
           <IconButton
             icon={<PanelRight className="h-3.5 w-3.5" />}
             label={pullOut}
@@ -199,7 +199,7 @@ function Tools({
   fileItem: FileItem;
 }) {
   return (
-    <div className="py-4">
+    <div className="py-2">
       {tools.map(({ id, render }) => (
         <ToolItem key={id} id={id}>
           {render(fileItem)}

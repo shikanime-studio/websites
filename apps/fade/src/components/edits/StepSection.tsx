@@ -40,11 +40,9 @@ export function StepSection() {
       id="sidebarSectionCollapsedStep"
       icon={toolIcon("step")}
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 max-md:portrait:gap-4">
         {"steps" in node ? (
-          <Text type="supporting">
-            {t("step.emptyHint")}
-          </Text>
+          <Text type="supporting">{t("step.emptyHint")}</Text>
         ) : "branches" in node ? (
           <SplitControls split={node} />
         ) : (
@@ -84,8 +82,7 @@ function LayerControls({ layer }: { layer: Layer }) {
     opacity?: number;
     mask?: Mask;
     range?: ColorRange | null;
-  }) =>
-    dispatch({ _tag: "patchLayer", id, patch });
+  }) => dispatch({ _tag: "patchLayer", id, patch });
   return (
     <>
       <OpacitySlider
@@ -100,7 +97,11 @@ function LayerControls({ layer }: { layer: Layer }) {
         />
       )}
       {(mask.kind !== "all" || range) && (
-        <Switch label={t("step.showMask")} value={isShown} onChange={setIsShown} />
+        <Switch
+          label={t("step.showMask")}
+          value={isShown}
+          onChange={setIsShown}
+        />
       )}
     </>
   );
@@ -122,7 +123,8 @@ function SplitControls({ split }: { split: Split }) {
         value={blend}
         onChange={(value) => {
           const mode = BlendModes.find((one) => one === value);
-          if (mode) dispatch({ _tag: "patchSplit", id, patch: { blend: mode } });
+          if (mode)
+            dispatch({ _tag: "patchSplit", id, patch: { blend: mode } });
         }}
       />
       <Text type="supporting">{t(`blend.${blend}.hint`)}</Text>

@@ -51,7 +51,9 @@ export function GeneralSection({ fileItem }: { fileItem: FileItem }) {
         )}
 
         <MetadataListItem label={t("info.size")}>
-          <span className="text-sm font-medium">{formatBytes(file.size, formattingTag[language])}</span>
+          <span className="text-sm font-medium">
+            {formatBytes(file.size, formattingTag[language])}
+          </span>
         </MetadataListItem>
       </MetadataList>
       <RemovePhoto fileItem={fileItem} />
@@ -66,9 +68,7 @@ export function CameraSection({ fileItem }: { fileItem: FileItem }) {
   const isAlone = use(AloneContext);
   const numbers = new Intl.NumberFormat(formattingTag[useLanguage()]);
   if (exifData.length === 0) {
-    return isAlone ? (
-      <Text type="supporting">{t("info.noCamera")}</Text>
-    ) : null;
+    return isAlone ? <Text type="supporting">{t("info.noCamera")}</Text> : null;
   }
 
   const { make, model, lens, iso, aperture, exposureSeconds, focalLengthMm } =
@@ -95,38 +95,36 @@ export function CameraSection({ fileItem }: { fileItem: FileItem }) {
           </MetadataListItem>
         )}
 
-        <div className="grid grid-cols-2 gap-4">
-          {aperture && (
-            <MetadataListItem label={t("info.aperture")}>
-              <span className="text-sm font-medium">
-                f/{numbers.format(aperture)}
-              </span>
-            </MetadataListItem>
-          )}
+        {aperture && (
+          <MetadataListItem label={t("info.aperture")}>
+            <span className="text-sm font-medium">
+              f/{numbers.format(aperture)}
+            </span>
+          </MetadataListItem>
+        )}
 
-          {exposureSeconds && (
-            <MetadataListItem label={t("info.shutter")}>
-              <span className="text-sm font-medium">
-                {exposureSeconds >= 1
-                  ? numbers.format(exposureSeconds)
-                  : `1/${Math.round(1 / exposureSeconds).toString()}`}
-                s
-              </span>
-            </MetadataListItem>
-          )}
+        {exposureSeconds && (
+          <MetadataListItem label={t("info.shutter")}>
+            <span className="text-sm font-medium">
+              {exposureSeconds >= 1
+                ? numbers.format(exposureSeconds)
+                : `1/${Math.round(1 / exposureSeconds).toString()}`}
+              s
+            </span>
+          </MetadataListItem>
+        )}
 
-          {iso && (
-            <MetadataListItem label={Iso}>
-              <span className="text-sm font-medium">{iso}</span>
-            </MetadataListItem>
-          )}
+        {iso && (
+          <MetadataListItem label={Iso}>
+            <span className="text-sm font-medium">{iso}</span>
+          </MetadataListItem>
+        )}
 
-          {focalLengthMm && (
-            <MetadataListItem label={t("info.focal")}>
-              <span className="text-sm font-medium">{`${numbers.format(focalLengthMm)}mm`}</span>
-            </MetadataListItem>
-          )}
-        </div>
+        {focalLengthMm && (
+          <MetadataListItem label={t("info.focal")}>
+            <span className="text-sm font-medium">{`${numbers.format(focalLengthMm)}mm`}</span>
+          </MetadataListItem>
+        )}
       </MetadataList>
     </CollapsibleSection>
   );
@@ -148,7 +146,10 @@ export function GroupedFilesSection({ fileItem }: { fileItem: FileItem }) {
             key={sidecarItem.name}
             className="flex items-center gap-2 text-sm opacity-70"
           >
-            <FileIcon type={mediaTypeOf(sidecarItem.name, sidecarItem.mimeType)} className="h-4 w-4" />
+            <FileIcon
+              type={mediaTypeOf(sidecarItem.name, sidecarItem.mimeType)}
+              className="h-4 w-4"
+            />
             <span className="truncate">{sidecarItem.name}</span>
           </div>
         ))}

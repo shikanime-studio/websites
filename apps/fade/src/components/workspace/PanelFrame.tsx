@@ -81,7 +81,7 @@ function PanelTitle({ panel }: { panel: Panel }) {
   const { title, icon: Icon } = nameIn(panel, place);
   return (
     <div
-      className={`${gripClass} flex-1 pl-4`}
+      className={`${gripClass} flex-1 pl-3`}
       {...handlers}
       onDoubleClick={() =>
         change({ _tag: "fold", place, ids: [panel.id], isFolded: true })
@@ -186,7 +186,7 @@ function FoldedPanel({
     <button
       type="button"
       aria-label={label}
-      className={`${gripClass} studio-label flex-1 px-4`}
+      className={`${gripClass} studio-label flex-1 px-3`}
       {...handlers}
       onClick={open}
     >

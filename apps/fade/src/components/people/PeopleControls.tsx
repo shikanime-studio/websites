@@ -62,7 +62,7 @@ export function PeopleControls({
       role="group"
       aria-label={t("people")}
       aria-describedby={message === null ? undefined : status}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-3 max-md:portrait:gap-4"
     >
       {message !== null && (
         <Text type="supporting" id={status} role="status">

@@ -37,7 +37,7 @@ export function RetouchSection() {
       id="sidebarSectionCollapsedRetouch"
       icon={toolIcon("heal")}
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 max-md:portrait:gap-4">
         <Button
           label={t(isRetouching ? "retouch.stop" : "retouch.start")}
           size="sm"

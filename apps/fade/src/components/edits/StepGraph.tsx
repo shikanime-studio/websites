@@ -16,10 +16,11 @@ import {
 import { layoutGraph } from "../../lib/edits/graph-layout";
 import { MaskThumb } from "../masks/MaskThumb";
 
+/** Two branches fit in the panel as it starts. */
 const Wide: Metrics = {
-  node: { width: 156, height: 48 },
-  joint: { width: 112, height: 36 },
-  gap: { x: 40, y: 12 },
+  node: { width: 156, height: 36 },
+  joint: { width: 112, height: 32 },
+  gap: { x: 32, y: 6 },
 };
 /** Every button in it is as large as a finger. */
 const Small: Metrics = {
@@ -84,7 +85,7 @@ export function StepGraph({ shape }: { shape?: Shape }) {
         className="scrollbar-thin min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain"
       >
         <div
-          className="relative mx-auto box-content p-3"
+          className="relative mx-auto box-content p-1"
           style={{ width, height }}
         >
           <svg

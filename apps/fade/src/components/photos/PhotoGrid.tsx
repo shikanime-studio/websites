@@ -18,7 +18,6 @@ import { Thumbnail } from "./Thumbnail";
 const FewestColumns = 3;
 /** No photo is asked to be wider, as long as there is room for another. */
 const WidestPhoto = 220;
-const Gap = 4;
 
 /**
  * All photos of the folder, in rows. A tap chooses the one to work on, and two
@@ -32,7 +31,7 @@ export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const { width, height } = useElementSize(ref);
   const columns = Math.max(FewestColumns, Math.ceil(width / WidestPhoto));
-  const row = Math.max(1, (width + Gap) / columns);
+  const row = Math.max(1, width / columns);
   /** As many rows as fit, so that a swipe finds them loaded. */
   const beside = width > 0 ? Math.ceil(height / row) : 0;
 
@@ -80,7 +79,6 @@ export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
               key={index}
               className="absolute grid w-full"
               style={{
-                gap: Gap,
                 gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
                 top: start,
               }}
