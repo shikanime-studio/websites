@@ -35,6 +35,10 @@ what the app will read. Close it, and no app shows it for a week.
 | `/settings/security` | see where you are signed in, and sign out everywhere else |
 | `/settings/security` | see which apps use your account, and remove one           |
 
+**Profile** and **Security** are in the header, and at the foot of the screen on
+a phone. The line under the header leads back from a page below them. In every
+app, your name in the header opens your profile here.
+
 Removing an app deletes its permission and its keys to your account. You may
 stay signed in to that app until its own session ends.
 

@@ -1,7 +1,7 @@
 import { SessionMenu, useStudioUser } from "@shikanime-studio/app/auth/client";
 import { StudioHeader } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
-import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { useRouterState } from "@tanstack/react-router";
 import { useWords } from "../i18n/messages";
 import { SearchField } from "./SearchField";
 
@@ -12,7 +12,6 @@ const APP_NAME = "Reiya";
 export function Navbar() {
   const t = useWords();
   const user = useStudioUser();
-  const navigate = useNavigate();
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
@@ -46,7 +45,7 @@ export function Navbar() {
       ]}
       renderLink={RouterLink}
       settings="/settings"
-      user={<SessionMenu onAccount={() => void navigate({ to: "/user" })} />}
+      user={<SessionMenu />}
     />
   );
 }

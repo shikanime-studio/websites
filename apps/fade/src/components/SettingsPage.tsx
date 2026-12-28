@@ -1,16 +1,14 @@
-import { Button } from "@astryxdesign/core/Button";
 import { StudioFrame, StudioHeader } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
 import {
   StudioSettings,
   StudioSettingsGroup,
 } from "@shikanime-studio/design/settings";
-import { ArrowLeft } from "lucide-react";
-import { useIsWide } from "../hooks/useIsPhone";
 import { useWords } from "../i18n/messages";
 import { AccountMenu } from "./AccountMenu";
 import { AssistantSettings } from "./assistant/AssistantSettings";
 import { DriveSettings } from "./drive/DriveSettings";
+import { FadePath } from "./FadePath";
 import { PluginSettings } from "./plugins/PluginSettings";
 import { usePlaceLinks } from "./workspace/place-links";
 
@@ -24,22 +22,11 @@ export function SettingsPage({
   address: string;
 }) {
   const t = useWords();
-  const isWide = useIsWide();
   const links = usePlaceLinks();
   return (
     <StudioFrame
       header={
         <StudioHeader
-          actions={
-            <Button
-              href={back}
-              icon={<ArrowLeft className="h-4 w-4" />}
-              isIconOnly={!isWide}
-              label={t("fade.back")}
-              size="sm"
-              variant="secondary"
-            />
-          }
           brand={{ name: "Fade", href: back }}
           links={links}
           renderLink={(props) => <RouterLink {...props} />}
@@ -48,6 +35,7 @@ export function SettingsPage({
         />
       }
     >
+      <FadePath back={back} current={t("fade.settings")} />
       <StudioSettings>
         <StudioSettingsGroup title={t("plugins")}>
           <PluginSettings />

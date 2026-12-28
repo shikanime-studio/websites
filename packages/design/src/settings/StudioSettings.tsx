@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { StudioPathLevel } from "../components/StudioPath";
 import {
   SegmentedControl,
   SegmentedControlItem,
@@ -7,6 +8,7 @@ import { useId } from "react";
 import { MoonIcon, ScreenIcon, SunIcon } from "../components/icons";
 import { PageShell } from "../components/PageShell";
 import { StudioPageHeader } from "../components/StudioPageHeader";
+import { StudioPath } from "../components/StudioPath";
 import { chooseLanguage, useLanguage } from "../i18n/current";
 import { languageOf, languages } from "../i18n/languages";
 import { useStudioWords } from "../i18n/words";
@@ -21,53 +23,66 @@ const themeIcons = {
 
 /**
  * The settings page of every app: first what all of them share, then the app's
- * own groups, each a `StudioSettingsGroup`.
+ * own groups, each a `StudioSettingsGroup`. What is
+ * `above` makes the way back; Fade leaves it out, and draws a longer one.
  */
-export function StudioSettings({ children }: { children?: ReactNode }) {
+export function StudioSettings({
+  above,
+  children,
+}: {
+  above?: readonly StudioPathLevel[];
+  children?: ReactNode;
+}) {
   const words = useStudioWords();
   const language = useLanguage();
   return (
-    <PageShell>
-      <StudioPageHeader title={words.settings} />
-      <div className="studio-settings">
-        <StudioSettingsGroup hint={words.settingsShared} title={words.general}>
-          <StudioSetting hint={words.themeHint} name={words.theme}>
-            <SegmentedControl
-              label={words.theme}
-              onChange={(value) => {
-                const next = themeOf(value);
-                if (next) chooseTheme(next);
-              }}
-              value={useStudioTheme()}
-            >
-              {studioThemes.map((theme) => (
-                <SegmentedControlItem
-                  icon={themeIcons[theme]}
-                  key={theme}
-                  label={words[`theme.${theme}`]}
-                  value={theme}
-                />
-              ))}
-            </SegmentedControl>
-          </StudioSetting>
-          <StudioSetting name={words.language}>
-            <SegmentedControl
-              label={words.language}
-              onChange={(value) => {
-                const next = languageOf(value);
-                if (next) chooseLanguage(next);
-              }}
-              value={language}
-            >
-              {languages.map(({ code, label }) => (
-                <SegmentedControlItem key={code} label={label} value={code} />
-              ))}
-            </SegmentedControl>
-          </StudioSetting>
-        </StudioSettingsGroup>
-        {children}
-      </div>
-    </PageShell>
+    <>
+      {above ? <StudioPath current={words.settings} levels={above} /> : null}
+      <PageShell>
+        <StudioPageHeader title={words.settings} />
+        <div className="studio-settings">
+          <StudioSettingsGroup
+            hint={words.settingsShared}
+            title={words.general}
+          >
+            <StudioSetting hint={words.themeHint} name={words.theme}>
+              <SegmentedControl
+                label={words.theme}
+                onChange={(value) => {
+                  const next = themeOf(value);
+                  if (next) chooseTheme(next);
+                }}
+                value={useStudioTheme()}
+              >
+                {studioThemes.map((theme) => (
+                  <SegmentedControlItem
+                    icon={themeIcons[theme]}
+                    key={theme}
+                    label={words[`theme.${theme}`]}
+                    value={theme}
+                  />
+                ))}
+              </SegmentedControl>
+            </StudioSetting>
+            <StudioSetting name={words.language}>
+              <SegmentedControl
+                label={words.language}
+                onChange={(value) => {
+                  const next = languageOf(value);
+                  if (next) chooseLanguage(next);
+                }}
+                value={language}
+              >
+                {languages.map(({ code, label }) => (
+                  <SegmentedControlItem key={code} label={label} value={code} />
+                ))}
+              </SegmentedControl>
+            </StudioSetting>
+          </StudioSettingsGroup>
+          {children}
+        </div>
+      </PageShell>
+    </>
   );
 }
 

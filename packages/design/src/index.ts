@@ -23,6 +23,7 @@ export {
 } from "./components/StudioLoading";
 export { StudioMark } from "./components/StudioMark";
 export { StudioPageHeader } from "./components/StudioPageHeader";
+export { StudioPath, type StudioPathLevel } from "./components/StudioPath";
 export { type StudioTab, StudioTabBar } from "./components/StudioTabBar";
 export { StudioThemeColor } from "./components/StudioThemeColor";
 export {

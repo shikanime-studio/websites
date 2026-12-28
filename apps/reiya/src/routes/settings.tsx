@@ -14,7 +14,7 @@ export const Route = createFileRoute("/settings")({
 function SettingsPage() {
   const t = useWords();
   return (
-    <StudioSettings>
+    <StudioSettings above={[{ href: "/", label: t("nav.home") }]}>
       <StudioSettingsGroup title={t("settings.privacy")}>
         <StudioSetting name={t("user.privacy")}>
           <Link href="/privacy-notices">{t("privacy.title")}</Link>

@@ -3,6 +3,7 @@ import { Card } from "@astryxdesign/core/Card";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Camera, Images, MapPin } from "../components/icons";
+import { SortiePath } from "../components/SortiePath";
 import { useWords } from "../i18n/messages";
 import { formatShootDate } from "../lib/format";
 import { isSortieStatus, statusKey } from "../lib/sortie/sortie";
@@ -53,85 +54,86 @@ function PhotographerProfilePage() {
   const t = useWords();
   const profile = Route.useLoaderData() as PublicProfileView;
   return (
-    <div className="studio-shell max-w-2xl py-10 md:py-14">
-      <header className="flex flex-col items-center gap-4 text-center">
-        {profile.image ? (
-          <img
-            alt={profile.name}
-            className="border-border size-20 border object-cover"
-            src={profile.image}
-          />
-        ) : (
-          <span className="bg-muted border-border flex size-20 items-center justify-center border text-2xl font-semibold">
-            {profile.name.slice(0, 1).toUpperCase()}
-          </span>
-        )}
-        <div>
-          <h1 className="studio-title">{profile.name}</h1>
-          {profile.headline ? (
-            <p className="text-secondary mt-1 text-[13.5px]">
-              {profile.headline}
+    <>
+      <SortiePath current={profile.name} />
+      <div className="studio-shell max-w-2xl py-10 md:py-14">
+        <header className="flex flex-col items-center gap-4 text-center">
+          {profile.image ? (
+            <img
+              alt={profile.name}
+              className="border-border size-20 border object-cover"
+              src={profile.image}
+            />
+          ) : (
+            <span className="bg-muted border-border flex size-20 items-center justify-center border text-2xl font-semibold">
+              {profile.name.slice(0, 1).toUpperCase()}
+            </span>
+          )}
+          <div>
+            <h1 className="studio-title">{profile.name}</h1>
+            {profile.headline ? (
+              <p className="text-secondary mt-1 text-[13.5px]">
+                {profile.headline}
+              </p>
+            ) : null}
+            {profile.location ? (
+              <p className="text-secondary mt-1.5 flex items-center justify-center gap-1.5 text-xs">
+                <MapPin size={13} /> {profile.location}
+              </p>
+            ) : null}
+          </div>
+          {profile.bio ? (
+            <p className="text-secondary max-w-md text-sm leading-relaxed">
+              {profile.bio}
             </p>
           ) : null}
-          {profile.location ? (
-            <p className="text-secondary mt-1.5 flex items-center justify-center gap-1.5 text-xs">
-              <MapPin size={13} /> {profile.location}
-            </p>
-          ) : null}
-        </div>
-        {profile.bio ? (
-          <p className="text-secondary max-w-md text-sm leading-relaxed">
-            {profile.bio}
-          </p>
+          {profile.acceptRequests ? (
+            <Link className="mt-1" search={{}} to="/new">
+              <Button label={t("public.request")} size="md" variant="primary" />
+            </Link>
+          ) : (
+            <p className="text-secondary text-xs">{t("public.closed")}</p>
+          )}
+        </header>
+
+        {profile.links.length > 0 ? (
+          <section className="mt-8 flex flex-col gap-2.5">
+            {profile.links.map((link: { label: string; url: string }) => (
+              <a
+                className="border-border bg-body hover:bg-[var(--color-background-muted)] focus-visible:ring-primary flex items-center justify-between gap-3 border px-5 py-3.5 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                href={link.url}
+                key={link.url}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <span className="text-primary text-[13.5px] font-semibold">
+                  {link.label}
+                </span>
+                <span className="text-secondary text-xs">
+                  {new URL(link.url).hostname.replace(WWW_PREFIX, "")}
+                </span>
+              </a>
+            ))}
+          </section>
         ) : null}
-        {profile.acceptRequests ? (
-          <Link className="mt-1" search={{}} to="/new">
-            <Button label={t("public.request")} size="md" variant="primary" />
-          </Link>
-        ) : (
-          <p className="text-secondary text-xs">
-            {t("public.closed")}
-          </p>
-        )}
-      </header>
 
-      {profile.links.length > 0 ? (
-        <section className="mt-8 flex flex-col gap-2.5">
-          {profile.links.map((link: { label: string; url: string }) => (
-            <a
-              className="border-border bg-body hover:bg-[var(--color-background-muted)] focus-visible:ring-primary flex items-center justify-between gap-3 border px-5 py-3.5 transition-colors focus-visible:ring-2 focus-visible:outline-none"
-              href={link.url}
-              key={link.url}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              <span className="text-primary text-[13.5px] font-semibold">
-                {link.label}
-              </span>
-              <span className="text-secondary text-xs">
-                {new URL(link.url).hostname.replace(WWW_PREFIX, "")}
-              </span>
-            </a>
-          ))}
-        </section>
-      ) : null}
+        {profile.plans.length > 0 ? (
+          <ProfileSection eyebrow="Upcoming shoots">
+            {profile.plans.map((plan) => (
+              <PlanRow key={plan.id} plan={plan} />
+            ))}
+          </ProfileSection>
+        ) : null}
 
-      {profile.plans.length > 0 ? (
-        <ProfileSection eyebrow="Upcoming shoots">
-          {profile.plans.map((plan) => (
-            <PlanRow key={plan.id} plan={plan} />
-          ))}
-        </ProfileSection>
-      ) : null}
-
-      {profile.past.length > 0 ? (
-        <ProfileSection eyebrow="Recent work">
-          {profile.past.map((item) => (
-            <PastRow item={item} key={item.id} />
-          ))}
-        </ProfileSection>
-      ) : null}
-    </div>
+        {profile.past.length > 0 ? (
+          <ProfileSection eyebrow="Recent work">
+            {profile.past.map((item) => (
+              <PastRow item={item} key={item.id} />
+            ))}
+          </ProfileSection>
+        ) : null}
+      </div>
+    </>
   );
 }
 

@@ -58,6 +58,12 @@ The photographer and the client both run a shoot. Google only tells Sorties
 The photographer uploads JPEG, PNG, WebP or AVIF files of up to 25 MiB each. The
 client is told about them in the app.
 
+## Find your way
+
+**Sorties** and **Your page** are in the header, and at the foot of the screen
+on a phone. On any other page, a line under the header says where it is, and
+leads back to the list.
+
 ## Your public page
 
 Under **Profile**, choose a handle. `/your-handle` then shows who you are, your

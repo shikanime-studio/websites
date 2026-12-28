@@ -46,9 +46,11 @@
     "@tanstack/react-start": "catalog:runtime",
     "@types/node": "catalog:types",
     "@types/react": "catalog:types",
+    "@types/react-dom": "catalog:types",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
     "prettier-plugin-astro": "catalog:format",
+    "react-dom": "catalog:runtime",
     "typescript": "catalog:types",
     "vitest": "catalog:test"
   },

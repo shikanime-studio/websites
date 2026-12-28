@@ -17,14 +17,14 @@ Open it at [reiya.shikanime.studio](https://reiya.shikanime.studio).
 | `/`          | what Reiya is, and the categories                                |
 | `/explore`   | merch, artists, characters and conventions                       |
 | `/following` | the same content, in tabs                                        |
-| `/user`      | who you are signed in as, and signing out                        |
 
 The search field in the header looks through titles and makers' names. A search
 can be shared: it is in the address, as `/explore?q=…`. So are the open tab and
 the open item, which are still there after a refresh.
 
 You sign in with your Shikanime Studio account. Signing out of Reiya leaves you
-signed in to the other apps.
+signed in to the other apps. Your name in the header opens your account in
+[Accounts](../accounts), as it does in every app.
 
 On a phone, the pages are tabs at the foot of the screen, and an item fills the
 screen.
@@ -46,8 +46,6 @@ Some of what the pages show does not work yet:
 - The filters, the categories and the **View all** links do not change the list.
 - Ratings, review counts, levels and "verified" are made up.
 - Items, artists, characters and events have no page of their own.
-- `/user` says that you are not signed in when it is opened directly or
-  reloaded. It is right when you come from another page of Reiya.
 - Nobody can add content from the site. It comes from the database.
 
 Next: [how it is built](./architecture) and [how to work on it](./technical).

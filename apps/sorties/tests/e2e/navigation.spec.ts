@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { chooseInSettings } from "@shikanime-studio/config/settings-page";
 import { person, whenAlive } from "./people";
@@ -217,4 +218,30 @@ test("pages fade into each other, but not while typing or after a swipe", async 
   await page.goBack();
   await expect(form).toHaveCount(0);
   expect(await fades()).toBe(3);
+});
+
+test("a sortie leads back to the list, and the tabs to the profile", async ({
+  browser,
+}) => {
+  const { page } = await person(browser, "Nao");
+  await page.setViewportSize(PHONE);
+  await page.goto("/new");
+  await whenAlive(page);
+  const title = `Outing ${randomUUID()}`;
+  await page.getByRole("radio", { name: "Outing" }).click();
+  await page.getByLabel("Title").fill(title);
+  await page.getByRole("button", { name: "Create and get the link" }).click();
+  await page.waitForURL(/\/s\//);
+
+  const way = page.getByRole("navigation", { name: "Where this page is" });
+  await expect(way.getByRole("listitem")).toHaveText(["Sorties", title]);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(way).toBeInViewport({ ratio: 1 });
+  await way.getByRole("link", { name: "Sorties" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(way).toHaveCount(0);
+
+  const tabs = page.getByRole("navigation", { name: "Sorties on a phone" });
+  await tabs.getByRole("link", { name: "Your page" }).click();
+  await expect(page).toHaveURL("/profile");
 });

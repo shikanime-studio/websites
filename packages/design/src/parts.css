@@ -876,6 +876,79 @@ a.studio-cell:hover {
 }
 
 /* ---------------------------------------------------------------------------
+ * The way back, on a line under the header
+ * ------------------------------------------------------------------------- */
+
+.studio-path {
+  position: sticky;
+  /* Under the header and its line. */
+  top: calc(env(safe-area-inset-top) + var(--studio-header-height) + 1px);
+  z-index: 40;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--studio-hairline);
+  background: var(--studio-canvas);
+  color: var(--studio-muted);
+  font-family: var(--studio-font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* From edge to edge like the header. A long path moves under the finger. */
+.studio-path__levels {
+  display: flex;
+  align-items: center;
+  max-width: none;
+  height: var(--studio-path-height);
+  margin-block: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.studio-path__level {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.studio-path__level + .studio-path__level::before {
+  padding-inline: 0.5rem;
+  color: var(--studio-outline);
+  content: "/" / "";
+}
+
+/* The whole height of the line, for a finger. */
+.studio-path__link {
+  display: flex;
+  align-items: center;
+  height: var(--studio-path-height);
+  color: inherit;
+  text-decoration: none;
+}
+
+.studio-path__link:hover,
+.studio-path__name[aria-current] {
+  color: var(--studio-ink);
+}
+
+.studio-path__name[aria-current] {
+  font-weight: 600;
+}
+
+.studio-path__link:focus-visible {
+  outline: 2px solid var(--studio-signal-ink);
+  outline-offset: -2px;
+}
+
+.studio-path__name {
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
  * The settings page of the apps
  * ------------------------------------------------------------------------- */
 

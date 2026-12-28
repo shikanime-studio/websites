@@ -164,7 +164,8 @@ test("signing out ends the session, also once an app has used it", async ({
   expect(await session()).not.toBeNull();
 
   await page.goto("/settings", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await userMenu(page).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/");
   expect(await session()).toBeNull();
   await copy.dispose();
