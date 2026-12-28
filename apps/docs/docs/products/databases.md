@@ -1,0 +1,246 @@
+---
+sidebar_position: 5
+sidebar_label: Databases
+---
+
+# Databases
+
+No two apps share a database. Accounts, Reiya, Sorties and Transfert each have
+one, a D1 database that only their own Worker can open. What apps share is a few
+ids: one app owns the row, and the others keep its id and ask the owner for the
+rest.
+
+```mermaid
+flowchart LR
+  subgraph A["accounts"]
+    AU[user]
+    AP[project]
+    AC[oauth_client]
+  end
+  subgraph S["sorties"]
+    SA[account]
+    SF[sortie_folders]
+    SD[sortie_deliveries]
+    SS[sorties]
+  end
+  subgraph T["transfert"]
+    TA[account]
+    TE[drive_entry]
+    TT[transfer]
+  end
+  subgraph R["reiya"]
+    RA[account]
+    RE[events]
+  end
+  SA -->|account_id| AU
+  TA -->|account_id| AU
+  RA -->|account_id| AU
+  SF -->|project_id| AP
+  TE -->|project| AP
+  TT -->|sent_with| AC
+  SD -->|transfer_id| TT
+  SS -->|convention_slug| RE
+```
+
+Fade, the studio site, Links and Docs have no database. Fade knows people by
+their id in Accounts, which is in its session cookie, and keeps photos on the
+device or in the drive of Transfert.
+
+## Who owns what
+
+One app owns each thing that several apps use. Only the owner changes it.
+
+| Shared            | Owner     | Table                              | Known elsewhere by           |
+| ----------------- | --------- | ---------------------------------- | ---------------------------- |
+| People            | Accounts  | `user`                             | `user.id`                    |
+| Projects          | Accounts  | `project`, `project_member`        | `project.id`                 |
+| Apps              | Accounts  | `oauth_client`                     | `oauth_client.client_id`     |
+| Conventions       | Reiya     | `events`                           | `events.slug`                |
+| Files behind a link | Transfert | `transfer`                       | the first part of `transfer.id` |
+| Files of a project | Transfert | `drive_entry`                     | the id of the project        |
+
+Everything else belongs to one app and stays in it. Two tables look shared and
+aren't: Reiya and Sorties each have their own `characters` and `notifications`,
+with no link between them.
+
+## Relations between apps
+
+No database can check these. Each column holds the id of a row in another app,
+which may be gone, so the code that reads it handles that.
+
+| Column                                     | Points at                      | When the other row is gone |
+| ------------------------------------------ | ------------------------------ | -------------------------- |
+| `account.account_id` in Reiya, Sorties and Transfert, where `provider_id` is `accounts` | `user.id` of Accounts | the app keeps its own row of the person |
+| `sortie_folders.project_id` in Sorties     | `project.id` of Accounts       | the row is deleted when Sorties next changes who is in the project |
+| `sortie_folders.seats` in Sorties          | `user.id` of Accounts, in JSON | that person is skipped |
+| `drive_entry.project`, `drive_upload.project` in Transfert | `project.id` of Accounts | the files are deleted when the owner next lists their projects, and kept 30 days |
+| `transfer.sent_with` in Transfert          | `oauth_client.client_id` of Accounts | the transfer stays |
+| `project.made_with` in Accounts            | `oauth_client.client_id`, in the same database but without a foreign key | the project stays |
+| `sortie_deliveries.transfer_id` in Sorties | the first part of `transfer.id` of Transfert | the row stays, as Transfert doesn't tell |
+| `sorties.convention_slug` in Sorties       | `events.slug` of Reiya         | the sortie opens without the convention |
+
+How each is asked for:
+
+- **Public data**, such as a convention, is read with a plain request.
+- **What belongs to a person** takes a permission that they give once in
+  Accounts. See [Accounts
+  architecture](./accounts/architecture.md#using-another-app-for-someone).
+
+## One person in four databases
+
+Each app has its own `user` row for a person, with an id of its own. That id
+means nothing in another app. The way from one to the other is `account`:
+
+```mermaid
+erDiagram
+  accounts_user ||--o{ app_account : "id = account_id"
+  app_user ||--o{ app_account : "id = user_id"
+  accounts_user {
+    text id "the person, for every app"
+    text email
+  }
+  app_account {
+    text provider_id "accounts"
+    text account_id "id in Accounts"
+    text user_id "id in this app"
+  }
+  app_user {
+    text id "the person, in this app only"
+    text email
+    text name "a copy"
+    text image "a copy"
+  }
+```
+
+- **Between apps**, send the id in Accounts, never the app's own.
+- **Inside an app**, point at its own `user`, so that the database can check it.
+- **The first sign-in** makes the `user` row, or takes the one with the same
+  email. It copies the name and the picture. A later change in Accounts does not
+  reach the copy. In Transfert, the first files that another app sends for
+  someone do the same.
+- **A permission** to use another app is one more `account` row of the same
+  person. Its `provider_id` is `accounts-` and the name of the permission, such
+  as `accounts-projects`.
+- **Google** is an `account` row too: in Accounts to sign in, and in Sorties to
+  read a calendar.
+
+## The tables that every app has
+
+The four databases all have these, since the four apps sign people in with
+Better Auth, which chose their names and columns.
+
+| Table          | Holds                                     | Points at      |
+| -------------- | ----------------------------------------- | -------------- |
+| `user`         | a person                                  |                |
+| `session`      | where they are signed in                  | `user`         |
+| `account`      | how they are known elsewhere, with tokens | `user`         |
+| `verification` | short-lived values of a sign-in           |                |
+| `rate_limits`  | how often sign-in was asked               |                |
+
+In Accounts, `user` and `session` have more columns, for roles and for people
+who are banned.
+
+## The tables of each app
+
+**Points at** lists the foreign keys. A row that others point at can't be
+deleted, except where it says "goes with": then the row goes when the other one
+does.
+
+### Accounts
+
+| Table                    | Holds                        | Points at                             |
+| ------------------------ | ---------------------------- | ------------------------------------- |
+| `project`                | a project                    |                                       |
+| `project_member`         | who is in it, and as what    | goes with `project` and with `user`   |
+| `project_invitation`     | an address that is invited   | goes with `project` and with `user`   |
+| `oauth_client`           | an app                       | `user`                                |
+| `oauth_consent`          | who allowed what to which app | `oauth_client`, `user`               |
+| `oauth_access_token`     | what an app was given        | `oauth_client`, `user`, `session`     |
+| `oauth_refresh_token`    | how it gets a new one        | `oauth_client`, `user`, `session`     |
+| `oauth_resource`         | what a token can be for      |                                       |
+| `oauth_client_resource`  | which app may ask for which  | `oauth_client`, `oauth_resource`      |
+| `oauth_client_assertion` | proofs of an app, used once  |                                       |
+| `jwks`                   | the keys that sign tokens    |                                       |
+
+When a session ends, its tokens stay, and their `session_id` becomes empty. See
+[Accounts architecture](./accounts/architecture.md#the-data).
+
+### Reiya
+
+| Table                 | Holds                          | Points at            |
+| --------------------- | ------------------------------ | -------------------- |
+| `makers`              | an artist or a circle          |                      |
+| `items`               | merch                          | `makers`             |
+| `licenses`            | a work that merch is from      |                      |
+| `characters`          | a character                    |                      |
+| `events`              | a convention                   |                      |
+| `categories`          | a kind of merch                |                      |
+| `events_to_makers`    | who has a booth where          | `events`, `makers`   |
+| `items_to_licenses`   | what merch is from             | `items`, `licenses`  |
+| `users_to_makers`     | who follows an artist          | `user`, `makers`     |
+| `users_to_licenses`   | who follows a work             | `user`, `licenses`   |
+| `users_to_characters` | who follows a character        | `user`, `characters` |
+| `votes`               | a vote for merch, or against   | `user`, `items`      |
+| `notifications`       | what someone was told          | `user`               |
+
+`items.category` is a text, and does not point at `categories`. See [Reiya
+architecture](./reiya/architecture.md#the-data).
+
+### Sorties
+
+| Table                   | Holds                              | Points at                                 |
+| ----------------------- | ---------------------------------- | ----------------------------------------- |
+| `sorties`               | a shoot or an outing               | `user`, as photographer and as client     |
+| `sortie_attendees`      | who joined by the link             | `sorties`, `user`                         |
+| `sortie_cast`           | who is on the call sheet           | `sorties`, `user` when they have an account |
+| `sortie_invites`        | a link that gives a role           | `sorties`, `user`                         |
+| `sortie_locations`      | a position that someone shares     | `sorties`, `user`                         |
+| `sortie_photos`         | photos that Sorties keeps itself   | `sorties`, `user`                         |
+| `sortie_characters`     | who is photographed                | `sorties`, `characters`                   |
+| `characters`            | a character                        | `series`, when it has one                 |
+| `series`                | the work that it comes from        |                                           |
+| `sortie_calendars`      | when a calendar was read           | goes with `sorties`; `user`               |
+| `sortie_busy`           | a busy time                        | goes with `sortie_calendars`              |
+| `sortie_deliveries`     | files sent with Transfert          | goes with `sorties`; `user`               |
+| `sortie_folders`        | the project that keeps its files   | goes with `sorties`; `user`               |
+| `photographer_profiles` | the public page of a photographer  | `user`                                    |
+| `notifications`         | what someone was told              | `user`                                    |
+
+`notifications.related_id` holds the id of a sortie, without a foreign key. See
+[Sorties architecture](./sorties/architecture.md#the-data).
+
+### Transfert
+
+| Table          | Holds                             | Points at                 |
+| -------------- | --------------------------------- | ------------------------- |
+| `transfer`     | one file behind a link            | `user`                    |
+| `drive_entry`  | a file or a folder of a drive     | `user`                    |
+| `drive_upload` | a file on its way into a drive    | `user`                    |
+| `drive_part`   | a part of it that has arrived     | goes with `drive_upload`  |
+
+Three columns hold an id without a foreign key: `folder` is the `drive_entry`
+that a file is in, or `root`; `entry` of `drive_upload` is the one that it
+replaces; `added_by` is the `user` who added a file to a project. See [Transfert
+architecture](./transfert/architecture.md#the-data).
+
+## Link a table to another app
+
+1. Find the owner of the thing in [Who owns what](#who-owns-what). When it isn't
+   there, choose one app to own it, and add it.
+2. Keep the id only. Copy something else only when a page must still show it
+   while the other app doesn't answer.
+3. Say in a comment on the column which app the id belongs to.
+4. Check what the other app answers with a schema, and handle a row that is
+   gone.
+5. Add the column to [Relations between apps](#relations-between-apps), in the
+   same pull request.
+
+How to name tables and store dates, choices and people is in the repository's
+[AGENTS.md](https://github.com/shikanime-studio/websites/blob/main/AGENTS.md),
+under "Databases".
+
+## What's next
+
+- [Sign-in](./identity-mesh.md)
+- [How the apps are built](./shared-parts.md)
+- [Hosting on Cloudflare](./cloudflare.md)
