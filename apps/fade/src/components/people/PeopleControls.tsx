@@ -1,4 +1,4 @@
-import type { PeopleMask, PhotoPart } from "@shikanime-studio/images";
+import type { PeopleMask, PeoplePart } from "@shikanime-studio/images";
 import {
   CheckboxList,
   CheckboxListItem,
@@ -6,9 +6,9 @@ import {
 import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
-import { PhotoParts } from "@shikanime-studio/images";
+import { FaceParts, PeopleParts, PhotoParts } from "@shikanime-studio/images";
 import { ModelUnavailable } from "@shikanime-studio/people";
-import { Cause } from "effect";
+import { Cause, Schema } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useId } from "react";
 import { useWords } from "../../i18n/messages";
@@ -89,26 +89,34 @@ export function PeopleControls({
           })
         }
       />
-      <CheckboxList
-        label={t("people.what")}
-        density="compact"
-        isDisabled={isDisabled}
-        value={[...parts]}
-        onChange={(values) =>
-          onChange({
-            ...mask,
-            parts: PhotoParts.filter((part) => values.includes(part)),
-          })
-        }
-      >
-        {PhotoParts.map((part: PhotoPart) => (
-          <CheckboxListItem
-            key={part}
-            label={t(`people.${part}`)}
-            value={part}
-          />
-        ))}
-      </CheckboxList>
+      {(
+        [
+          ["people.what", PhotoParts],
+          ["people.ofFace", FaceParts],
+        ] as const
+      ).map(([label, offered]) => (
+        <CheckboxList
+          key={label}
+          label={t(label)}
+          density="compact"
+          isDisabled={isDisabled}
+          value={offered.filter((part) => parts.includes(part))}
+          onChange={(values) => {
+            const isOffered = Schema.is(Schema.Literals(offered));
+            const isChosen = (part: PeoplePart) =>
+              isOffered(part) ? values.includes(part) : parts.includes(part);
+            onChange({ ...mask, parts: PeopleParts.filter(isChosen) });
+          }}
+        >
+          {offered.map((part) => (
+            <CheckboxListItem
+              key={part}
+              label={t(`people.${part}`)}
+              value={part}
+            />
+          ))}
+        </CheckboxList>
+      ))}
     </div>
   );
 }

@@ -91,6 +91,9 @@ const overlay = {
 | `saturation` | curves by brightness and by saturation |
 | `colorTone` | tints for shadows, midtones and highlights |
 | `vignette` | darker or lighter corners, following the crop |
+| `whiten` | whiter eyes and teeth, for a mask of people |
+| `makeup` | a color laid over lips, cheeks or eyelids, for a mask of people |
+| `skin` | skin without blotches, uneven tone, shine and lines, for a mask of people |
 | `noise` | noise reduction, for brightness and color apart |
 | `presence` | clarity and dehaze |
 | `sharpen` | sharpening, everywhere or on edges only |
@@ -179,6 +182,9 @@ yield* photo.setPeople(found);
 Until then such an overlay does nothing, inverted or not. The maps are much
 smaller than a photo, so the mask follows the edges that the photo itself has
 (`passes/people.ts`): each place takes after those around it with its color.
+
+Eyes and lips are too small for that. They are `outlines`, closed lines that are
+drawn as finely as the mask is, except where hair or clothes are in front.
 
 An overlay can also have a `range` (`ColorRange`): hues, saturations and
 brightnesses. Of what the mask covers, it then changes those colors only, as they

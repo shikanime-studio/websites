@@ -7,16 +7,39 @@ import { curve } from "./curve";
 import { grain } from "./grain";
 import { lens } from "./lens";
 import { light } from "./light";
+import { makeup } from "./makeup";
 import { mixer } from "./mixer";
 import { noise } from "./noise";
 import { pixelSort } from "./pixel-sort";
 import { presence } from "./presence";
 import { saturation } from "./saturation";
 import { sharpen } from "./sharpen";
+import { skin } from "./skin";
 import { vignette } from "./vignette";
 import { wheels } from "./wheels";
+import { whiten } from "./whiten";
 
-export { channels, color, colorTone, crop, curve, grain, lens, light, mixer, noise, pixelSort, presence, saturation, sharpen, vignette, wheels };
+export {
+  channels,
+  color,
+  colorTone,
+  crop,
+  curve,
+  grain,
+  lens,
+  light,
+  makeup,
+  mixer,
+  noise,
+  pixelSort,
+  presence,
+  saturation,
+  sharpen,
+  skin,
+  vignette,
+  wheels,
+  whiten,
+};
 export { cropValues, frameCrop, SmallestCrop } from "./crop";
 export type { CropParams } from "./crop";
 export { controlCurveAt, curveAt, CurveChannels, CurveKnots, curveThrough } from "./curve";
@@ -34,6 +57,9 @@ export const builtinPlugins: readonly RenderPlugin[] = [
   saturation,
   colorTone,
   vignette,
+  whiten,
+  makeup,
+  skin,
   noise,
   presence,
   sharpen,

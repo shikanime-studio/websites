@@ -107,6 +107,7 @@ Fade among the JavaScript origins of the client.
 | `src/lib/drive/drive-atoms.ts`   | when to sync, and what came of it                   |
 | `src/lib/masks/color-picks.ts`   | the colors under the pointer, for a color range     |
 | `src/lib/people/people-atoms.ts` | who is in a photo, and telling the engine           |
+| `src/lib/retouch/blemish-atoms.ts` | finding blemishes, and covering them as spots     |
 | `src/routes/api/models/$id.ts`   | hands on the models that finding people needs       |
 | `src/lib/drive/drives.ts`        | the drives there are, each as a `Vfs`               |
 | `src/lib/drive/google-access.ts` | asking for access to Google Drive, and keeping it   |
@@ -145,7 +146,7 @@ Fade among the JavaScript origins of the client.
 | `fade-folder`            | IndexedDB      | what was open last, and what is synced with the drive |
 | `photos`                 | private file storage | copies of photos that were chosen one by one |
 | `drive`                  | private file storage | downloaded photos of the drive |
-| `models`                 | Cache storage  | the model that finds people        |
+| `models`                 | Cache storage  | the models that find people        |
 | `fade-drive-kind`        | `localStorage` | which drive is connected           |
 | `fade-google`            | `sessionStorage` | access to Google Drive, for an hour |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
@@ -191,8 +192,8 @@ There is no screen to change keys yet: `fade-keymaps` is only read.
 
 ## Traps
 
-- Behind a proxy, `pnpm dev` needs `NODE_USE_ENV_PROXY=1` to fetch the model that
-  finds people.
+- Behind a proxy, `pnpm dev` needs `NODE_USE_ENV_PROXY=1` to fetch the models that
+  find people.
 - Steps, forks and versions are saved with English names, and `edit-words.ts`
   translates them when they are shown. Never save a translated one: another
   device may be in another language, and assistants read them too.

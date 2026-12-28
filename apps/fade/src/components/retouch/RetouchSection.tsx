@@ -17,6 +17,7 @@ import {
 import { rowStyles } from "../../lib/row-styles";
 import { CollapsibleSection } from "../CollapsibleSection";
 import { Slider } from "../Slider";
+import { BlemishFinder } from "./BlemishFinder";
 
 /** Dust, blemishes and whatever else should not have been there. */
 export function RetouchSection() {
@@ -45,6 +46,7 @@ export function RetouchSection() {
         />
         {isRetouching && (
           <>
+            <BlemishFinder />
             <Text type="supporting">
               {t(isPhone ? "retouch.howPhone" : "retouch.how")}
             </Text>

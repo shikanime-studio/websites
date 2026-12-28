@@ -66,7 +66,7 @@ const Parts = [
 /** Asks for these parts, and no others. */
 async function choose(page: Page, parts: readonly string[]) {
   for (const part of Parts) {
-    const box = people(page).getByRole("checkbox", { name: part });
+    const box = people(page).getByRole("checkbox", { name: part, exact: true });
     if ((await box.isChecked()) !== parts.includes(part)) await box.click();
     await expect(box).toBeChecked({ checked: parts.includes(part) });
   }

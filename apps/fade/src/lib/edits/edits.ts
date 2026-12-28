@@ -2,10 +2,19 @@ import type {
   ColorRange,
   Mask,
   ModuleSettings,
+  PeoplePart,
   Spot,
 } from "@shikanime-studio/images";
 import type { Branch, Graph, Layer, Split, Step } from "./edit-graph";
-import { everyColor, paramValues, PhotoParts } from "@shikanime-studio/images";
+import {
+  everyColor,
+  makeup,
+  paramValues,
+  PhotoParts,
+  presence,
+  skin,
+  whiten,
+} from "@shikanime-studio/images";
 import { Equal, Schema } from "effect";
 import { findPlugin } from "../plugins/plugins";
 import {
@@ -533,14 +542,32 @@ export const setSpots = (
     spots.length > 0 ? { ...layer, spots } : layer,
   );
 
+/** Steps that retouch what a mask of people finds. */
+export const RetouchKinds = [
+  "skin",
+  "eyes",
+  "teeth",
+  "undereyes",
+  "lips",
+  "blush",
+  "eyeshadow",
+] as const;
+
 export const NewLayerKinds = [
   "linear",
   "radial",
   "brush",
   "people",
+  ...RetouchKinds,
   "range",
 ] as const;
 export type NewLayerKind = (typeof NewLayerKinds)[number];
+
+/** These parts of everyone. */
+const everyones = (...parts: PeoplePart[]): Mask => ({
+  ...{ kind: "people", person: null, inverted: false },
+  parts,
+});
 
 const newMasks = {
   linear: {
@@ -560,14 +587,38 @@ const newMasks = {
   },
   brush: { kind: "brush", strokes: [], inverted: false },
   // All of everyone.
-  people: {
-    kind: "people",
-    person: null,
-    parts: PhotoParts.filter((part) => part !== "backdrop"),
-    inverted: false,
-  },
+  people: everyones(...PhotoParts.filter((part) => part !== "backdrop")),
+  skin: everyones("face", "body"),
+  eyes: everyones("eyes"),
+  teeth: everyones("teeth"),
+  undereyes: everyones("underEyes"),
+  lips: everyones("lips"),
+  blush: everyones("cheeks"),
+  eyeshadow: everyones("lids"),
   range: { kind: "all" },
 } satisfies Record<NewLayerKind, Mask>;
+
+/** The kind of mask that a kind of step has. */
+export const maskKindOf = (kind: NewLayerKind): Mask["kind"] =>
+  newMasks[kind].kind;
+
+/** What a new step does from the start. Most do nothing yet. */
+const newModules: Partial<Record<NewLayerKind, ModuleSettings>> = {
+  skin: { [skin.id]: { smooth: 0.5, even: 0.3 } },
+  eyes: {
+    [whiten.id]: { whiten: 0.3, brighten: 0.4 },
+    [presence.id]: { clarity: 0.3 },
+  },
+  teeth: { [whiten.id]: { whiten: 0.6, brighten: 0.3 } },
+  undereyes: { [skin.id]: { smooth: 0.5, even: 0.6, lines: 0.6 } },
+  lips: { [makeup.id]: { amount: 0.5, hue: 0.98, richness: 0.6, depth: 0.3 } },
+  blush: {
+    [makeup.id]: { amount: 0.3, hue: 0.98, richness: 0.45, depth: 0.1 },
+  },
+  eyeshadow: {
+    [makeup.id]: { amount: 0.4, hue: 0.06, richness: 0.45, depth: 0.5 },
+  },
+};
 
 /** A name that no step has: this one, or with the first number that is free. */
 function freeName(
@@ -601,7 +652,7 @@ export interface NewLayer extends NewStep {
   readonly range?: ColorRange;
 }
 
-/** Add a neutral overlay. Its name is numbered if it is taken. */
+/** Add an overlay, neutral but for one that retouches. Its name is numbered if it is taken. */
 export function addLayer(
   edits: PhotoEdits,
   kind: NewLayerKind,
@@ -614,6 +665,7 @@ export function addLayer(
     id: own.id ?? stamp.id(),
     name: freeName(edits, kind, own.name),
     mask: own.mask ?? newMasks[kind],
+    modules: newModules[kind] ?? {},
     ...(range && { range }),
   };
   return addStep(edits, layer, own.after);

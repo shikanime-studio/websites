@@ -2,7 +2,7 @@ import type { Metrics, PlacedNode, Wire } from "../../lib/edits/graph-layout";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { MoreMenu } from "@astryxdesign/core/MoreMenu";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { Eye, EyeOff, Image, Plus, Split } from "lucide-react";
+import { Eye, EyeOff, Image, Plus, ScanFace, Split } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { useStepActions } from "../../hooks/edits/useStepActions";
 import { useIsSmall } from "../../hooks/useIsPhone";
@@ -52,6 +52,12 @@ export function StepGraph({ shape }: { shape?: Shape }) {
     [graph, metrics],
   );
   const actions = useStepActions();
+  const retouches = actions.filter(({ isRetouch }) => isRetouch);
+  const menuOf = (list: typeof actions) =>
+    list.map(({ label, icon: Icon, isDisabled, run }) => ({
+      ...{ id: label, label, isDisabled, onClick: run },
+      icon: <Icon className="h-4 w-4" />,
+    }));
 
   const ref = useRef<HTMLDivElement>(null);
   const at = nodes.find(({ id }) => id === selected);
@@ -123,10 +129,7 @@ export function StepGraph({ shape }: { shape?: Shape }) {
             icon={<Plus className="h-5 w-5" />}
             placement="above"
             alignment="end"
-            items={actions.map(({ label, icon: Icon, isDisabled, run }) => ({
-              ...{ id: label, label, isDisabled, onClick: run },
-              icon: <Icon className="h-4 w-4" />,
-            }))}
+            items={menuOf(actions)}
           />
         ) : (
           <div
@@ -136,18 +139,28 @@ export function StepGraph({ shape }: { shape?: Shape }) {
               shape === "wide" ? "grid-cols-5" : "grid-cols-9"
             }`}
           >
-            {actions.map(({ label, icon: Icon, isDisabled, run }) => (
-              <IconButton
-                key={label}
-                icon={<Icon className="h-4 w-4" />}
-                isDisabled={isDisabled}
-                label={label}
-                size="sm"
-                tooltip={label}
-                variant="ghost"
-                onClick={run}
-              />
-            ))}
+            <MoreMenu
+              label={t("graph.retouch")}
+              icon={<ScanFace className="h-4 w-4" />}
+              size="sm"
+              placement="above"
+              alignment="end"
+              items={menuOf(retouches)}
+            />
+            {actions
+              .filter(({ isRetouch }) => !isRetouch)
+              .map(({ label, icon: Icon, isDisabled, run }) => (
+                <IconButton
+                  key={label}
+                  icon={<Icon className="h-4 w-4" />}
+                  isDisabled={isDisabled}
+                  label={label}
+                  size="sm"
+                  tooltip={label}
+                  variant="ghost"
+                  onClick={run}
+                />
+              ))}
           </div>
         )}
       </div>

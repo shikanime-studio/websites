@@ -176,6 +176,13 @@
             "radial",
             "brush",
             "people",
+            "skin",
+            "eyes",
+            "teeth",
+            "undereyes",
+            "lips",
+            "blush",
+            "eyeshadow",
             "range"
           ]
         },
@@ -343,7 +350,14 @@
                       "hair",
                       "clothes",
                       "things",
-                      "backdrop"
+                      "backdrop",
+                      "eyes",
+                      "brows",
+                      "lids",
+                      "underEyes",
+                      "cheeks",
+                      "lips",
+                      "teeth"
                     ]
                   }
                 },
@@ -604,7 +618,14 @@
                           "hair",
                           "clothes",
                           "things",
-                          "backdrop"
+                          "backdrop",
+                          "eyes",
+                          "brows",
+                          "lids",
+                          "underEyes",
+                          "cheeks",
+                          "lips",
+                          "teeth"
                         ]
                       }
                     },

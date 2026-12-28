@@ -10,6 +10,7 @@ import {
   newSpot,
   patchSpot,
   simplify,
+  spotsFor,
 } from "./retouch";
 
 const within = (min: number, max: number) =>
@@ -205,6 +206,46 @@ describe("patchSpot", () => {
             i === index ? { ...spots[i], ...source } : spots[i],
           );
         });
+      }),
+    );
+  });
+});
+
+describe("spotsFor", () => {
+  const blemish = fc.record({
+    ...{ x: fraction, y: fraction },
+    size: within(0.002, 0.02),
+  });
+
+  it("covers each blemish that no spot is on, once", async () => {
+    await fc.assert(
+      fc.property(fc.array(blemish, { maxLength: 8 }), photo, (list, size) => {
+        const spots = spotsFor(list, [], size, gray);
+        expect(spots.map(({ x, y }) => ({ x, y }))).toEqual(
+          list.map(({ x, y }) => ({ x, y })),
+        );
+        expect(spotsFor(list, spots, size, gray)).toEqual([]);
+      }),
+    );
+  });
+
+  it("does not take one blemish to cover another", async () => {
+    // The finder keeps them apart.
+    const apart = fc.uniqueArray(blemish, {
+      maxLength: 6,
+      comparator: (a, b) =>
+        Math.hypot((a.x - b.x) * 1.5, a.y - b.y) < a.size + b.size,
+    });
+    await fc.assert(
+      fc.property(apart, (list) => {
+        const size = { width: 3000, height: 2000 };
+        for (const { fromX, fromY } of spotsFor(list, [], size, gray)) {
+          const isClear = list.every(
+            (one) =>
+              Math.hypot((fromX - one.x) * 1.5, fromY - one.y) >= one.size,
+          );
+          expect(isClear).toBe(true);
+        }
       }),
     );
   });

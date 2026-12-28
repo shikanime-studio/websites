@@ -1,6 +1,23 @@
-import type { FoundPeople } from "./people";
+import type { FoundPeople, Outline } from "./people";
 import * as fc from "fast-check";
-import { Full, PhotoParts } from "./people";
+import { FaceParts, Full, PhotoParts } from "./people";
+
+const place = fc.double({ min: -0.2, max: 1.2, noNaN: true });
+
+/** Any outlines of parts of the faces of so many people. */
+export const anyOutlines = (count: number): fc.Arbitrary<Outline[]> =>
+  fc.array(
+    fc.record({
+      person: fc.nat({ max: Math.max(0, count - 1) }),
+      part: fc.constantFrom(...FaceParts),
+      soft: fc.double({ min: 0, max: 0.1, noNaN: true }),
+      loops: fc.array(
+        fc.array(fc.tuple(place, place), { minLength: 3, maxLength: 12 }),
+        { minLength: 1, maxLength: 2 },
+      ),
+    }),
+    { maxLength: count === 0 ? 0 : 6 },
+  );
 
 /** Any people in a small photo, a few places of it shared between parts. */
 export const anyPeople: fc.Arbitrary<FoundPeople> = fc
@@ -32,5 +49,6 @@ export const anyPeople: fc.Arbitrary<FoundPeople> = fc
           });
           return parts;
         }),
+      outlines: anyOutlines(count),
     });
   });

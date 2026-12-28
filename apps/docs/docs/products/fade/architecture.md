@@ -234,16 +234,17 @@ sequenceDiagram
   I-->>A: bitmap
   A->>P: find people
   opt the first time
-    P->>F: the model
-    Note over P: checked against its hash, then kept
+    P->>F: two models
+    Note over P: checked against their hashes, then kept
   end
-  P-->>A: maps of who and what is where
+  P-->>A: maps of who and what is where, outlines of the faces
   A->>I: these are the people
   A->>I: draw the edits again
 ```
 
-- The photo stays on the device. The model is fetched from Fade's own server,
-  which hands it on from who made it, so nobody else learns that a photo is open.
+- The photo stays on the device. The models are fetched from Fade's own server,
+  which hands them on from who made them, so nobody else learns that a photo is
+  open.
 - Frames do not wait: the step does nothing until its people are found. An export
   does wait, and fails with the reason if they can't be.
 - The people are looked for again after five minutes away from a photo. Nothing

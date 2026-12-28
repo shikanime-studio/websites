@@ -1,5 +1,6 @@
 import type { Mask } from "@shikanime-studio/images";
 import type { LucideIcon } from "lucide-react";
+import type { NewLayerKind } from "./edits/edits";
 import type { Place, Workspace } from "./workspace/workspaces";
 import {
   Aperture,
@@ -11,12 +12,15 @@ import {
   Camera,
   ChartColumn,
   ChartSpline,
+  Cherry,
   Circle,
   ClipboardCopy,
   Cloud,
   Crop,
   Droplet,
   Eclipse,
+  EyeClosed,
+  Feather,
   FileDown,
   Files,
   Focus,
@@ -24,14 +28,21 @@ import {
   Frame,
   Gem,
   Grip,
+  Heart,
   Images,
   Info,
+  Laugh,
   LoaderPinwheel,
+  PaintbrushVertical,
   Palette,
   Pipette,
+  ScanEye,
+  ScanFace,
   Share,
   Shuffle,
   SlidersHorizontal,
+  Smile,
+  Sparkle,
   Sparkles,
   Spline,
   Square,
@@ -88,6 +99,9 @@ const ModuleIcons: ReadonlyMap<string, LucideIcon> = new Map([
   ["gem", Gem],
   ["loader-pinwheel", LoaderPinwheel],
   ["shuffle", Shuffle],
+  ["paintbrush-vertical", PaintbrushVertical],
+  ["smile", Smile],
+  ["sparkle", Sparkle],
   ["spline", Spline],
   ["sun", Sun],
   ["swatch-book", SwatchBook],
@@ -108,12 +122,20 @@ export function toolIcon(id: string): LucideIcon {
 export const ownToolIds = [...ToolIcons.keys()];
 
 /** An overlay, by the part or the colors of the photo that it changes. */
-export const LayerIcons: Readonly<Record<Mask["kind"] | "range", LucideIcon>> =
-  {
-    all: Square,
-    linear: Blend,
-    radial: Circle,
-    brush: Brush,
-    people: Users,
-    range: Pipette,
-  };
+export const LayerIcons: Readonly<
+  Record<Mask["kind"] | NewLayerKind, LucideIcon>
+> = {
+  all: Square,
+  linear: Blend,
+  radial: Circle,
+  brush: Brush,
+  people: Users,
+  skin: ScanFace,
+  eyes: ScanEye,
+  teeth: Laugh,
+  undereyes: EyeClosed,
+  lips: Heart,
+  blush: Cherry,
+  eyeshadow: Feather,
+  range: Pipette,
+};

@@ -9,7 +9,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { FindFailed, ModelUnavailable } from "../errors";
 import { findPeople } from "../find/find-people";
-import { lookAt, scene } from "../find/scene-fixture";
+import { lookAt, lookAtFace, scene } from "../find/scene-fixture";
 import { PartsReader } from "../model/parts-reader";
 import { PeopleFinder } from "./people-finder";
 import { serverLayer } from "./server";
@@ -62,6 +62,10 @@ describe("peopleFinder", () => {
               ? () => Effect.fail(one.failure!)
               : lookAt(figures, photo);
           },
+          lookAtFace: (bitmap) => {
+            const one = photos.find((photo) => photo.bitmap === bitmap)!;
+            return lookAtFace(one.scene.figures);
+          },
         });
         const server = serverLayer(
           reader,
@@ -82,7 +86,7 @@ describe("peopleFinder", () => {
               expect(answer).toMatchObject({ failure: { ...failure } });
             } else {
               const found = Effect.runSync(
-                findPeople(photo, lookAt(figures, photo)),
+                findPeople(photo, lookAt(figures, photo), lookAtFace(figures)),
               );
               // Whole maps are slow to compare one number at a time.
               expect(Result.map(answer, digestOf)).toEqual(

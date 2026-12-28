@@ -18,6 +18,9 @@ them.
   copying from photo to photo.
 - Masks of the people in a photo: one or all of them, by skin, hair, clothes or
   backdrop. They are found on your own device.
+- Skin retouching: smoothing that keeps texture, an even tone, less shine, softer
+  lines, and blemishes that are found and covered.
+- Whiter eyes and teeth, and makeup for lips, cheeks and eyelids.
 - Several photos chosen by touch, mouse or keys are edited together, and one
   press undoes it on all of them.
 - Color wheels, an RGB mixer, and curves over tones, hues and saturation.

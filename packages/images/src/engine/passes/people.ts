@@ -1,11 +1,16 @@
-import type { TgpuRoot, TgpuTextureView } from "typegpu";
+import type { TgpuBindGroup, TgpuRoot, TgpuTextureView } from "typegpu";
 import type { Overlay, PeopleMask } from "../graph/overlay";
-import type { FoundPeople } from "../graph/people";
+import type { FoundPeople, Outline, Sought } from "../graph/people";
 import type { Size } from "./framing";
 import type { PhotoReader } from "./lens";
 import { Equal } from "effect";
 import tgpu, { common, d, std } from "typegpu";
-import { coverOfPeople } from "../graph/people";
+import {
+  coverOfPeople,
+  MostPoints,
+  outlinesOf,
+  PhotoParts,
+} from "../graph/people";
 import { fitSize } from "../graph/plan";
 import { storedPlaceOf } from "./retouch";
 
@@ -14,6 +19,9 @@ import { storedPlaceOf } from "./retouch";
  * the photo, so a mask drawn from them follows the edges of the photo itself: a
  * place takes after those around it that have its color. Each mask has a layer
  * of a texture that lies over the whole photo, as those of the brush do.
+ *
+ * Eyes and lips are too small for the maps. They come as outlines, which are
+ * drawn over what the maps say, where no hair or hand is in front of them.
  */
 
 /** Pixels of a mask along its longest side, unless the photo is smaller. */
@@ -124,12 +132,125 @@ export const peopleFragment = tgpu.fragmentFn({
   return d.vec4f(readMap(uv, layout.$.turn.cells));
 });
 
+/**
+ * How far a place is from a closed line, or less than zero inside of it. The
+ * line is made of `count` edges, each from its first two numbers to the others.
+ */
+export const createLineReader =
+  (readEdge: (index: number) => d.v4f) =>
+  (at: d.v2f, count: number): number => {
+    "use gpu";
+    let nearest = d.f32(1e9);
+    let side = d.f32(1);
+    for (let i = d.u32(0); i < count; i++) {
+      const edge = readEdge(i);
+      const along = edge.zw.sub(edge.xy);
+      const from = at.sub(edge.xy);
+      const by = std.dot(from, along) / std.max(std.dot(along, along), 1e-12);
+      const away = from.sub(along.mul(std.saturate(by)));
+      nearest = std.min(nearest, std.dot(away, away));
+      // Each edge that a level line from here crosses changes the side.
+      const isFromBelow = edge.y > at.y;
+      const isToBelow = edge.w > at.y;
+      if (isFromBelow !== isToBelow) {
+        const crossing = edge.x + (along.x * (at.y - edge.y)) / along.y;
+        if (at.x < crossing) {
+          side = -side;
+        }
+      }
+    }
+    return side * std.sqrt(nearest);
+  };
+
+const LineSchema = d.struct({
+  /** In heights of the photo, so that far is as far in every direction. */
+  edges: d.arrayOf(d.vec4f, MostPoints),
+  count: d.u32,
+  soft: d.f32,
+  aspect: d.f32,
+  /** The part of the photo that it can show in: the first corner, the last. */
+  box: d.vec4f,
+});
+const lineLayout = tgpu.bindGroupLayout({ line: { uniform: LineSchema } });
+
+const distanceTo = createLineReader((index) => {
+  "use gpu";
+  return d.vec4f(lineLayout.$.line.edges[index]!);
+});
+
+export const lineVertex = tgpu.vertexFn({
+  in: { index: d.builtin.vertexIndex },
+  out: { position: d.builtin.position, uv: d.vec2f },
+})(({ index }) => {
+  "use gpu";
+  const corner = d.vec2f(
+    d.f32(index % 2),
+    std.select(d.f32(0), d.f32(1), index > 1),
+  );
+  const box = lineLayout.$.line.box;
+  const uv = std.mix(box.xy, box.zw, corner);
+  return {
+    position: d.vec4f(uv.x * 2 - 1, 1 - uv.y * 2, 0, 1),
+    uv,
+  };
+});
+
+export const lineFragment = tgpu.fragmentFn({
+  in: { uv: d.vec2f },
+  out: d.vec4f,
+})(({ uv }) => {
+  "use gpu";
+  const line = lineLayout.$.line;
+  const away = distanceTo(uv.mul(d.vec2f(line.aspect, 1)), line.count);
+  const inside = 1 - std.smoothstep(-line.soft, line.soft, away);
+  if (inside <= 0) {
+    return d.vec4f(0);
+  }
+  return d.vec4f(inside * readMap(uv, layout.$.turn.cells));
+});
+
+/** The edges of an outline, and the box that all of it is in. */
+export function lineOf(
+  { loops, soft: wanted }: Pick<Outline, "loops" | "soft">,
+  { width, height }: Size,
+): d.Infer<typeof LineSchema> {
+  const aspect = width / height;
+  // A hard edge is still as wide as a pixel.
+  const soft = Math.max(wanted, 0.75 / height);
+  const edges = loops.flatMap((loop) =>
+    loop.map(([x, y], index) => {
+      const [toX, toY] = loop[(index + 1) % loop.length]!;
+      return d.vec4f(x * aspect, y, toX * aspect, toY);
+    }),
+  );
+  const [across, down] = [
+    loops.flat().map(([x]) => x),
+    loops.flat().map(([, y]) => y),
+  ];
+  const within = (value: number) => Math.min(1, Math.max(0, value));
+  return {
+    ...{ aspect, soft, count: edges.length },
+    edges: Array.from({ length: MostPoints }, (_, i) => edges[i] ?? d.vec4f()),
+    box: d.vec4f(
+      within(Math.min(...across) - soft / aspect),
+      within(Math.min(...down) - soft),
+      within(Math.max(...across) + soft / aspect),
+      within(Math.max(...down) + soft),
+    ),
+  };
+}
+
+/** What can be of a face, or in front of it and let it show, as glasses do. */
+const NotInFront = ["face", "body", "things"] as const;
+
 /** A photo on the GPU, with who was found in it. */
 export interface PeopledPhoto extends Size {
   readonly view: TgpuTextureView<d.WgslTexture2d<d.F32>>;
   readonly quarterTurns: number;
   readonly people?: FoundPeople | undefined;
 }
+
+type MapGroup = TgpuBindGroup<(typeof layout)["entries"]>;
 
 /** What a layer shows. It is drawn again only when this changes. */
 interface Shown extends Pick<PeopleMask, "person" | "parts"> {
@@ -150,6 +271,19 @@ export function createPeopleStage(root: TgpuRoot) {
     fragment: peopleFragment,
     targets: { format: MaskFormat },
   });
+  const most = {
+    operation: "max",
+    srcFactor: "one",
+    dstFactor: "one",
+  } as const;
+  const linePipeline = root.createRenderPipeline({
+    vertex: lineVertex,
+    fragment: lineFragment,
+    primitive: { topology: "triangle-strip" },
+    targets: { format: MaskFormat, blend: { color: most, alpha: most } },
+  });
+  const line = root.createBuffer(LineSchema).$usage("uniform");
+  const lineGroup = root.createBindGroup(lineLayout, { line });
   const turn = root.createBuffer(TurnSchema).$usage("uniform");
   const linear = root.createSampler({
     magFilter: "linear",
@@ -179,28 +313,49 @@ export function createPeopleStage(root: TgpuRoot) {
       cells: d.vec2f(people.width, people.height),
       level: Math.max(0, Math.log2(photo.width / people.width)),
     });
-    const cover = root
-      .createTexture({
-        size: [people.width, people.height],
-        format: MaskFormat,
-      })
-      .$usage("sampled");
-    cover.write(coverOfPeople(people, sought));
-    pipeline
-      .with(
+    const target = {
+      view: masks.createView("render", {
+        baseArrayLayer: layer,
+        arrayLayerCount: 1,
+      }),
+    };
+    const withCover = (of: Sought, draw: (group: MapGroup) => void) => {
+      const cover = root
+        .createTexture({
+          size: [people.width, people.height],
+          format: MaskFormat,
+        })
+        .$usage("sampled");
+      cover.write(coverOfPeople(people, of));
+      draw(
         root.createBindGroup(layout, {
           ...{ turn, linear, photo: view },
           cover: cover.createView(d.texture2d(d.f32)),
         }),
-      )
-      .withColorAttachment({
-        view: masks.createView("render", {
-          baseArrayLayer: layer,
-          arrayLayerCount: 1,
-        }),
-      })
-      .draw(3);
-    cover.destroy();
+      );
+      cover.destroy();
+    };
+    const outlines = outlinesOf(people, sought);
+    const hasMap = PhotoParts.some((part) => sought.parts.includes(part));
+    if (hasMap || outlines.length === 0) {
+      withCover(sought, (group) => {
+        pipeline.with(group).withColorAttachment(target).draw(3);
+      });
+    }
+    if (outlines.length === 0) return;
+    withCover({ person: null, parts: NotInFront }, (group) => {
+      outlines.forEach((outline, index) => {
+        line.write(lineOf(outline, size));
+        linePipeline
+          .with(group)
+          .with(lineGroup)
+          .withColorAttachment({
+            ...target,
+            loadOp: hasMap || index > 0 ? "load" : "clear",
+          })
+          .draw(4);
+      });
+    });
   }
 
   return {
