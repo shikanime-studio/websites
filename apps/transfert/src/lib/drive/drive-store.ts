@@ -59,10 +59,19 @@ type UploadRow = typeof driveUploads.$inferSelect;
 
 const objectKey = (revision: string): string => `drive/${revision}`;
 
-const toEntry = ({ id, name, kind, size, modifiedAt, revision }: Row): Entry =>
-  kind === "folder"
-    ? { kind, id, name }
-    : { kind, id, name, size, modifiedAt, revision };
+const toFile = ({ id, name, size, modifiedAt, revision }: Row): FileEntry => ({
+  kind: "file",
+  id,
+  name,
+  size,
+  modifiedAt,
+  revision,
+});
+
+const toEntry = (row: Row): Entry =>
+  row.kind === "folder"
+    ? { kind: "folder", id: row.id, name: row.name }
+    : toFile(row);
 
 const rootEntry: FolderEntry = { kind: "folder", id: Root, name: "" };
 
@@ -421,7 +430,7 @@ export function makeDriveStore(
         );
         if (!object) return yield* new NotFound({ id });
         return Stream.fromReadableStream({
-          evaluate: () => object.body as ReadableStream<Uint8Array>,
+          evaluate: () => object.body,
           onError: () => new Unavailable({ message: "The file was cut off." }),
         });
       });
@@ -541,7 +550,7 @@ export function makeDriveStore(
           }),
         ),
         Effect.tapError(() => forget(id)),
-        Effect.map((row) => toEntry(row) as FileEntry),
+        Effect.map(toFile),
       ),
 
     cancel: (id: string) => abandon(eq(driveUploads.id, id)),

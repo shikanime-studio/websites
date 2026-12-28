@@ -30,7 +30,7 @@ const toInternalServerError = () => new HttpApiError.InternalServerError();
 
 const requestHeaders = Effect.map(
   HttpServerRequest.HttpServerRequest,
-  (request) => request.headers as Asked,
+  (request): Asked => request.headers,
 );
 
 export const TransfertHandlers = HttpApiBuilder.group(

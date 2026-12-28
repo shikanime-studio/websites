@@ -1,4 +1,6 @@
 import type { SortieStatus } from "../../schema";
+import { readEach } from "@shikanime-studio/app/read-each";
+import { Effect, Schema } from "effect";
 import { dateRange, instantAt, isDate } from "../planner/zone";
 
 /** A person invited to a shoot. The email is the identity; the name is paint. */
@@ -64,26 +66,16 @@ export function parseInviteeInput(raw: string): {
   return { invitees, invalid };
 }
 
-export function parseInvitees(json: string): Invitee[] {
-  try {
-    const parsed: unknown = JSON.parse(json);
-    if (!Array.isArray(parsed)) {
-      return [];
-    }
-    return parsed.flatMap((item) => {
-      if (typeof item !== "object" || item === null) {
-        return [];
-      }
-      const { email, name } = item as { email?: unknown; name?: unknown };
-      if (typeof email !== "string" || !EMAIL_PATTERN.test(email)) {
-        return [];
-      }
-      return [{ name: typeof name === "string" ? name : "", email }];
-    });
-  } catch {
-    return [];
-  }
-}
+/** The guests kept with a sortie. One without an address is left out. */
+export const parseInvitees: (json: string) => Invitee[] = readEach(
+  Schema.Struct({
+    name: Schema.String.pipe(
+      Schema.catchDecoding(() => Effect.succeedSome("")),
+      Schema.withDecodingDefaultTypeKey(Effect.succeed("")),
+    ),
+    email: Schema.String.check(Schema.isPattern(EMAIL_PATTERN)),
+  }),
+);
 
 export function serializeInvitees(invitees: readonly Invitee[]): string {
   return JSON.stringify(invitees);

@@ -1,6 +1,4 @@
-import type { SocketError, WebSocketConstructor } from "effect/socket/Socket";
 import type { Answer } from "./messages";
-import type { NotUnderstood } from "./talk";
 import { Effect, Schema } from "effect";
 import { makeWebSocket } from "effect/socket/Socket";
 import { ToBridgeSchema, ToPageSchema, WireVersion } from "./messages";
@@ -66,15 +64,9 @@ export const servePage = Effect.fnUntraced(function* <R>({
     const { id, tool, input, by } = message;
     // Side by side: a slow preview does not hold up a list.
     yield* answer({ tool, input, by }).pipe(
-      Effect.flatMap((reply) => send({ ...reply, id } as Answer)),
+      Effect.flatMap((reply) => send({ ...reply, id })),
       Effect.ignore,
       Effect.forkScoped,
     );
   }
-}, Effect.scoped) as <R>(
-  options: PageOptions<R>,
-) => Effect.Effect<
-  never,
-  TurnedAway | SocketError | NotUnderstood,
-  R | WebSocketConstructor
->;
+}, Effect.scoped);

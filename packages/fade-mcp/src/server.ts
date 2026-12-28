@@ -25,13 +25,17 @@ export const instructions = `Fade is a photo editor that runs in the user's brow
 const howToConnect = (code: string) =>
   `Fade is not connected. Ask the user to open ${FadeUrl} in Chrome on this computer, choose Settings, and enter this code under Assistant: ${showCode(code)}. Then try again.`;
 
+const readProperties = Schema.decodeUnknownSync(
+  Schema.Record(Schema.String, Schema.Record(Schema.String, Schema.Unknown)),
+);
+
 /** Without fields, a schema also takes a list, which is no input for a tool. */
 function inputSchemaOf(input: Schema.Struct<Schema.Struct.Fields>) {
   if (Object.keys(input.fields).length === 0) {
     return { type: "object", additionalProperties: false };
   }
   const schema = Tool.getJsonSchemaFromSchema(input);
-  const { commands, ...others } = schema.properties as Record<string, object>;
+  const { commands, ...others } = readProperties(schema.properties);
   return commands
     ? {
         ...schema,
@@ -53,7 +57,7 @@ const register = Effect.fnUntraced(function* (name: ToolName, code: string) {
   const server = yield* McpServer.McpServer;
   const bridge = yield* Bridge;
   const { title, description, input, edits } = tools[name];
-  const decode = Schema.decodeUnknownEffect(input as Schema.Codec<unknown>);
+  const decode = Schema.decodeUnknownEffect(input);
 
   yield* server.addTool({
     annotations: Context.empty(),
@@ -97,7 +101,7 @@ const register = Effect.fnUntraced(function* (name: ToolName, code: string) {
         );
         return new McpSchema.CallToolResult({
           isError: false,
-          structuredContent: value as never,
+          structuredContent: value,
           content: [
             ...Option.toArray(picture),
             { type: "text", text: JSON.stringify(value) },

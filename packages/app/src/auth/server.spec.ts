@@ -60,6 +60,7 @@ function appWith(people: StudioUser[], isBroken = false) {
         Layer.merge(handlers, identity.layer),
         new Request(input, init),
       ),
+    Layer.empty,
   );
   const as = (cookie: string) => ({ headers: { cookie } });
   return {

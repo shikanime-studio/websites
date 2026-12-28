@@ -3,7 +3,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useWords } from "../../i18n/messages";
-import { SORTIE_ROLES } from "../../lib/cast";
+import { isSortieRole, SORTIE_ROLES } from "../../lib/cast";
 import { Plus } from "../icons";
 
 export interface CastDraft {
@@ -33,7 +33,7 @@ export function CastEditor({
             <Selector
               label={t("cast.role")}
               onChange={(role) => {
-                update(index, { role: role as SortieRole });
+                if (isSortieRole(role)) update(index, { role });
               }}
               options={SORTIE_ROLES.map((role) => ({
                 label: t(`role.${role}`),

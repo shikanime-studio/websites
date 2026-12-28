@@ -1345,6 +1345,9 @@ importers:
       '@openfeature/server-sdk':
         specifier: catalog:runtime
         version: 1.23.0(@openfeature/core@1.12.0)
+      effect:
+        specifier: 'catalog:'
+        version: 4.1.2
     devDependencies:
       '@shikanime-studio/config':
         specifier: workspace:*

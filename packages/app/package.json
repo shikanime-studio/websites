@@ -11,6 +11,7 @@
     "./head": "./src/head.ts",
     "./one-tap": "./src/one-tap.ts",
     "./one-tap-prompt": "./src/one-tap-prompt.tsx",
+    "./read-each": "./src/read-each.ts",
     "./root": "./src/root.tsx",
     "./rpc-client": "./src/rpc-client.ts",
     "./rpc-server": "./src/rpc-server.ts",

@@ -98,15 +98,12 @@ export function studioAuth<
   /** The app's own. Those of every app come before them. */
   plugins?: Plugins;
 }) {
-  const shared: BetterAuthPlugin[] = [
-    authWords(),
-    ...(accounts ? [accountsSignIn(accounts)] : []),
-  ];
+  const shared = [authWords(), ...(accounts ? [accountsSignIn(accounts)] : [])];
   return {
     ...testSignIn,
     ...(accounts ? { account: { accountLinking: accountsLinking } } : {}),
     // The shared ones add no call that an app makes by name.
-    plugins: [...shared, ...(plugins ?? [])] as unknown as [...Plugins],
+    plugins: [...shared, ...(plugins ?? [])],
     database: drizzleAdapter(db, {
       provider: "sqlite",
       schema: {

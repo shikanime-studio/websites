@@ -11,6 +11,7 @@ import { useWords } from "../../i18n/messages";
 import {
   inviteUrl,
   isInviteUsable,
+  isSortieRole,
   SORTIE_ROLES,
 } from "../../lib/cast";
 import { Client } from "../../rpc/client";
@@ -95,7 +96,7 @@ export function InvitePanel({
         <Selector
           label={t("cast.role")}
           onChange={(value) => {
-            setRole(value as SortieRole);
+            if (isSortieRole(value)) setRole(value);
           }}
           options={SORTIE_ROLES.map((item) => ({
             label: t(`role.${item}`),

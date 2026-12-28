@@ -24,6 +24,8 @@ export function studioRpc<const Id extends string, Rpcs extends Rpc.Any>(
   id: Id,
   group: RpcGroup.RpcGroup<Rpcs>,
   send: () => typeof fetch,
+  /** What the group's middlewares need in the page: `Layer.empty` if nothing. */
+  needs: Layer.Layer<Rpc.MiddlewareClient<Rpcs> | Rpc.ServicesClient<Rpcs>>,
 ) {
   type Protocol =
     | RpcClient.Protocol
@@ -36,21 +38,21 @@ export function studioRpc<const Id extends string, Rpcs extends Rpc.Any>(
     // Picked at the first call, as it differs on the server.
     Layer.provideMerge(Layer.sync(Fetch, send)),
     Layer.provideMerge(RpcSerialization.layerJson),
-    // The middlewares of the studio ask nothing of the page.
-  ) as unknown as Layer.Layer<Protocol>;
+    Layer.merge(needs),
+  );
 
   const Client = AtomRpcService()<Id, Rpcs, never, Protocol>(id, {
     group,
-    protocol: protocol as never,
+    protocol,
   });
 
   const run = <A, E>(use: (client: Calls) => Effect.Effect<A, E>): Promise<A> =>
     Effect.runPromise(
       RpcClient.make(group, { flatten: true }).pipe(
-        Effect.flatMap((client) => use(client as unknown as Calls)),
+        Effect.flatMap((client) => use(client)),
         Effect.provide(protocol),
         Effect.scoped,
-      ) as Effect.Effect<A, E>,
+      ),
     );
 
   return { Client, run };

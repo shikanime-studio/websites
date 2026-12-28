@@ -30,7 +30,8 @@ import { useWords } from "../i18n/messages";
 import { flagsAtom } from "../lib/atoms";
 import { sortieDraftAtom } from "../lib/draft";
 import { Handle } from "../lib/inputs";
-import { isKind } from "../lib/sortie/sortie";
+import { isDate } from "../lib/planner/zone";
+import { isSortieKind } from "../lib/sortie/sortie";
 import { getPublicProfile } from "../rpc/client";
 
 const SAMPLE_EMAIL = "photographer@example.com";
@@ -48,7 +49,7 @@ export const Route = createFileRoute("/new")({
     kind?: unknown;
     for?: unknown;
   }): { kind?: SortieKind; for?: string } => ({
-    ...(isKind(search.kind) ? { kind: search.kind } : {}),
+    ...(isSortieKind(search.kind) ? { kind: search.kind } : {}),
     ...handleIn(search.for),
   }),
   loaderDeps: ({ search }) => ({ handle: search.for }),
@@ -56,6 +57,11 @@ export const Route = createFileRoute("/new")({
     handle === undefined ? null : getPublicProfile(handle),
   component: NewSortiePage,
 });
+
+const WALL_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+
+const isWallTime = (text: string): text is ISODateTimeString =>
+  WALL_TIME.test(text) && isDate(text.slice(0, 10));
 
 function NewSortiePage() {
   const t = useWords();
@@ -83,7 +89,8 @@ function NewSortieForm() {
     useNewSortie();
   const { kind, title, description, knowsDate, guests, photographerEmail } =
     draft;
-  const date = draft.date as ISODateTimeString | null;
+  const date =
+    draft.date !== null && isWallTime(draft.date) ? draft.date : null;
   const { location } = draft;
   const isShoot = kind === "shoot";
   const { kind: asked, for: handle } = Route.useSearch();
@@ -128,7 +135,7 @@ function NewSortieForm() {
               <SegmentedControl
                 label={t("form.kind")}
                 onChange={(value) => {
-                  change({ kind: value as SortieKind });
+                  if (isSortieKind(value)) change({ kind: value });
                 }}
                 value={kind}
               >

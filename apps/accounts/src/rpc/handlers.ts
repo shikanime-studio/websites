@@ -1,7 +1,8 @@
 import type { SiteName } from "@shikanime-studio/app/site";
 import { CurrentUser } from "@shikanime-studio/app/auth/session";
+import { readEach } from "@shikanime-studio/app/read-each";
 import { and, eq, isNull } from "drizzle-orm";
-import { Effect } from "effect";
+import { Effect, Schema } from "effect";
 import { createD1Database } from "../lib/db";
 import { may, roleOf } from "../lib/roles";
 import {
@@ -14,21 +15,7 @@ import {
 import { group, NotAllowed } from "./contract";
 
 /** D1 may hand JSON columns back as strings; never trust the shape. */
-export function textsOf(value: unknown): string[] {
-  const parsed =
-    typeof value === "string"
-      ? (() => {
-          try {
-            return JSON.parse(value) as unknown;
-          } catch {
-            return [];
-          }
-        })()
-      : value;
-  return Array.isArray(parsed)
-    ? parsed.filter((scope): scope is string => typeof scope === "string")
-    : [];
-}
+export const textsOf = readEach(Schema.String);
 
 export const listAuthorizedClientsFor = async (userId: string) => {
   const db = createD1Database();

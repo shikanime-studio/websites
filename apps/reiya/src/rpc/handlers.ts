@@ -74,7 +74,7 @@ const artistCard = (maker: Maker): Card => ({
   ],
   artist: {
     name: maker.name,
-    avatar: makerAvatar(maker as ItemWithMaker["maker"]),
+    avatar: makerAvatar(maker),
     verified: true,
   },
   rating: 5,

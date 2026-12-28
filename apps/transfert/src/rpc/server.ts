@@ -1,7 +1,7 @@
 import { Effect, Layer } from "effect";
 import {
-  Etag,
   HttpRouter,
+  HttpServer,
   HttpServerRequest,
   HttpServerResponse,
 } from "effect/http";
@@ -11,7 +11,7 @@ import { TransfertHandlers } from "./handlers";
 
 const ApiLayer = HttpApiBuilder.layer(TransfertApi).pipe(
   Layer.provide(TransfertHandlers),
-  Layer.provide(Etag.layer),
+  Layer.provide(HttpServer.layerServices),
 );
 
 /**
@@ -36,7 +36,6 @@ export const apiHttp = (request: Request): Promise<Response> =>
   }).pipe(
     Effect.map(HttpServerResponse.toWeb),
     Effect.scoped,
-    Effect.runPromise as (
-      eff: Effect.Effect<Response, unknown, unknown>,
-    ) => Promise<Response>,
+    Effect.provide(HttpServer.layerServices),
+    Effect.runPromise,
   );

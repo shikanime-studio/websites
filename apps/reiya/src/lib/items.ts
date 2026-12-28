@@ -1,47 +1,23 @@
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-import type { Schema } from "../schema";
+import type { Schema as Tables } from "../schema";
+import { readEach } from "@shikanime-studio/app/read-each";
 import { desc, eq } from "drizzle-orm";
+import { Effect, Schema } from "effect";
 import { characters, events, items, makers } from "../schema";
 
-export interface ImageRef {
-  src: string;
-  width: number;
-  height: number;
-}
+/** Zero when it is not known. */
+const Length = Schema.Finite.pipe(
+  Schema.catchDecoding(() => Effect.succeedSome(0)),
+  Schema.withDecodingDefaultTypeKey(Effect.succeed(0)),
+);
 
 /** D1 returns `image_urls` as text when the row came from a raw SQL seed; rows
  *  written through drizzle come back parsed. Accept both, never trust either. */
-export function normalizeImages(value: unknown): ImageRef[] {
-  const parsed =
-    typeof value === "string"
-      ? (() => {
-          try {
-            return JSON.parse(value) as unknown;
-          } catch {
-            return [];
-          }
-        })()
-      : value;
-  if (!Array.isArray(parsed)) return [];
-  return parsed.flatMap((entry): ImageRef[] => {
-    if (typeof entry !== "object" || entry === null) return [];
-    const record = entry as {
-      src?: unknown;
-      width?: unknown;
-      height?: unknown;
-    };
-    if (typeof record.src !== "string") return [];
-    return [
-      {
-        src: record.src,
-        width: typeof record.width === "number" ? record.width : 0,
-        height: typeof record.height === "number" ? record.height : 0,
-      },
-    ];
-  });
-}
+export const normalizeImages = readEach(
+  Schema.Struct({ src: Schema.String, width: Length, height: Length }),
+);
 
-export function getItemsWithMakers(db: DrizzleD1Database<Schema>) {
+export function getItemsWithMakers(db: DrizzleD1Database<Tables>) {
   return db
     .select({
       id: items.id,
@@ -61,7 +37,7 @@ export function getItemsWithMakers(db: DrizzleD1Database<Schema>) {
     .orderBy(desc(items.createdAt));
 }
 
-export function getRecentItems(db: DrizzleD1Database<Schema>, limit = 10) {
+export function getRecentItems(db: DrizzleD1Database<Tables>, limit = 10) {
   return db
     .select({
       id: items.id,
@@ -83,14 +59,14 @@ export function getRecentItems(db: DrizzleD1Database<Schema>, limit = 10) {
     .limit(limit);
 }
 
-export function getAllMakers(db: DrizzleD1Database<Schema>) {
+export function getAllMakers(db: DrizzleD1Database<Tables>) {
   return db.select().from(makers).orderBy(makers.name);
 }
 
-export function getAllEvents(db: DrizzleD1Database<Schema>) {
+export function getAllEvents(db: DrizzleD1Database<Tables>) {
   return db.select().from(events).orderBy(desc(events.startsAt));
 }
 
-export function getAllCharacters(db: DrizzleD1Database<Schema>) {
+export function getAllCharacters(db: DrizzleD1Database<Tables>) {
   return db.select().from(characters).orderBy(characters.name);
 }

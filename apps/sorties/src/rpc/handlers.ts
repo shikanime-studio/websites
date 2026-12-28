@@ -1,7 +1,6 @@
 import type { StudioUser } from "@shikanime-studio/app/auth/session";
 import type { BooleanFlags } from "@shikanime-studio/flags";
 import type { CastEntry, CharacterEntry } from "../lib/cast";
-import type { SortieStatus } from "../schema";
 import type { CreateSortieInputType } from "./contract";
 import { CurrentUser, Visitor } from "@shikanime-studio/app/auth/session";
 import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
@@ -22,6 +21,7 @@ import {
   NewInvite,
   NewSortie,
   NewStatus,
+  parseLinks,
   Profile,
   read,
   readId,
@@ -503,10 +503,7 @@ async function implGetPublicProfile(slugRaw: string) {
       and(
         eq(schema.sorties.photographerId, profile.userId),
         eq(schema.sorties.kind, "shoot"),
-        inArray(schema.sorties.status, [
-          "completed",
-          "delivered",
-        ] as SortieStatus[]),
+        inArray(schema.sorties.status, ["completed", "delivered"]),
       ),
     )
     .orderBy(desc(schema.sorties.shootingDate))
@@ -519,7 +516,7 @@ async function implGetPublicProfile(slugRaw: string) {
     bio: profile.bio,
     location: profile.location,
     instagram: profile.instagram,
-    links: JSON.parse(profile.links || "[]"),
+    links: parseLinks(profile.links),
     acceptRequests: profile.acceptRequests,
     plans: upcoming,
     past: pastRows.map((row) => ({ ...row, photoCount: row.photoCount ?? 0 })),
@@ -606,7 +603,7 @@ async function implGetMyProfile(user: StudioUser) {
     location,
     instagram,
     acceptRequests,
-    links: JSON.parse(links || "[]") as Array<{ label: string; url: string }>,
+    links: parseLinks(links),
     name: user.name,
   };
 }

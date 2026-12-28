@@ -1,5 +1,6 @@
 import { studioRpc } from "@shikanime-studio/app/rpc-client";
 import { createIsomorphicFn } from "@tanstack/react-start";
+import { Layer } from "effect";
 import { swr } from "effect/reactivity/Atom";
 import { group } from "./contract";
 
@@ -11,7 +12,7 @@ const send = createIsomorphicFn()
   })
   .client((): typeof fetch => (input, init) => fetch(input, init));
 
-export const { Client, run } = studioRpc("reiya/Rpc", group, send);
+export const { Client, run } = studioRpc("reiya/Rpc", group, send, Layer.empty);
 
 /**
  * Kept for a while after its page is left, so that coming back shows it at

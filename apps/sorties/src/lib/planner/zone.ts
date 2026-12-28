@@ -68,8 +68,11 @@ export function dateRange(start: string, count: number): string[] {
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+type Digits<Two extends string = `${number}${number}`> = Two;
+export type Day = `${Digits}${Digits}-${Digits}-${Digits}`;
+
 /** Whether `text` is a day that is on the calendar. */
-export function isDate(text: string): boolean {
+export function isDate(text: string): text is Day {
   const instant = Date.parse(`${text}T00:00:00Z`);
   return (
     DATE.test(text) &&
