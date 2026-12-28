@@ -5,7 +5,14 @@ import { useWords } from "../../i18n/messages";
 import { Panel } from "../Panel";
 
 /** The one link of a sortie, to send around. */
-export function CopyLink({ url }: { url: string }) {
+export function CopyLink({
+  url,
+  isNext = false,
+}: {
+  url: string;
+  /** Whether sending it is what there is to do now. */
+  isNext?: boolean;
+}) {
   const t = useWords();
   const [isCopied, setIsCopied] = useState(false);
   return (
@@ -28,7 +35,7 @@ export function CopyLink({ url }: { url: string }) {
               setIsCopied(true);
             });
           }}
-          variant="secondary"
+          variant={isNext ? "primary" : "secondary"}
         />
       </div>
     </Panel>

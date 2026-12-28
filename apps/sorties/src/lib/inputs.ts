@@ -63,7 +63,6 @@ export const NewSortie = Schema.Struct({
   description: line(2000),
   photographerEmail: Schema.optional(Email),
   photographerHandle: Schema.optional(Handle),
-  characterName: line(120),
   shootingDate: Schema.optional(
     Schema.Trim.check(
       isPattern(DATE_AND_TIME, {
@@ -78,14 +77,18 @@ export const NewSortie = Schema.Struct({
   timezone: line(64).check(
     makeFilter((zone) => isTimeZone(zone) || "Unknown timezone"),
   ),
-  cast: Schema.Array(Schema.Struct({ role: Role, name: line(80) })).check(
-    isMaxLength(12),
+  invitees: Schema.Array(Schema.Struct({ name: line(80), email: Email })).check(
+    isMaxLength(20),
   ),
+});
+
+export const Shoot = Schema.Struct({
+  sortieId: Id,
   characters: Schema.Array(
     Schema.Struct({ name: line(80), series: line(80) }),
   ).check(isMaxLength(8)),
-  invitees: Schema.Array(Schema.Struct({ name: line(80), email: Email })).check(
-    isMaxLength(20),
+  cast: Schema.Array(Schema.Struct({ role: Role, name: line(80) })).check(
+    isMaxLength(12),
   ),
 });
 

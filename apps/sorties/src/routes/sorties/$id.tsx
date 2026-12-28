@@ -21,16 +21,21 @@ import { isFailure } from "effect/reactivity/AsyncResult";
 import { Suspense, useState } from "react";
 import { CallSheet } from "../../components/cast/CallSheet";
 import { InvitePanel } from "../../components/cast/InvitePanel";
+import { ShootEditor } from "../../components/cast/ShootEditor";
 import { ConventionPanel } from "../../components/convention/ConventionPanel";
 import { DeliveryPanel } from "../../components/delivery/DeliveryPanel";
 import { Panel } from "../../components/Panel";
+import { PlaceLink } from "../../components/place/PlaceLink";
 import { Planner } from "../../components/planner/Planner";
 import { SignInButton } from "../../components/SignInButton";
+import { AddToCalendar } from "../../components/sortie/AddToCalendar";
 import { CopyLink } from "../../components/sortie/CopyLink";
+import { MoreParts } from "../../components/sortie/MoreParts";
 import { StatusBadge } from "../../components/sortie/StatusBadge";
 import { StatusControls } from "../../components/sortie/StatusControls";
 import { Track } from "../../components/sortie/Track";
 import { SortiePath } from "../../components/SortiePath";
+import { useHasFiles } from "../../hooks/useHasFiles";
 import { usePlan } from "../../hooks/usePlan";
 import { useWords } from "../../i18n/messages";
 import { sortieAtom, sortiesAtom } from "../../lib/atoms";
@@ -39,10 +44,10 @@ import { isAboutSortie, statusWith } from "../../lib/changes";
 import { SITE } from "../../lib/config";
 import { formatShootDate, formatTimestamp } from "../../lib/format";
 import { outbox, useChanges } from "../../lib/outbox";
-import { parseInvitees, shareCalendarUrl } from "../../lib/sortie/sharing";
+import { canPlan } from "../../lib/planner/planner";
+import { hasItsDayCome, parseInvitees } from "../../lib/sortie/sharing";
 import {
   mapEmbedUrl,
-  mapLinkUrl,
   SORTIE_STATUSES,
   statusKey,
 } from "../../lib/sortie/sortie";
@@ -132,18 +137,34 @@ function Shoot({ sortie }: { sortie: SortieDetail }) {
   const shootingDate = plan?.shootingDate ?? sortie.shootingDate;
   const invitees = parseInvitees(sortie.invitees);
   const shareUrl = `${SITE}/s/${token}`;
-  const calendarUrl = shootingDate
-    ? shareCalendarUrl({
-        title: sortie.title,
-        details: sortie.description || sortie.characterName,
-        location: sortie.locationName || sortie.locationQuery,
-        shootingDate,
-        timeZone: sortie.timezone,
-        durationMinutes: sortie.durationMinutes,
-        invitees,
-        url: shareUrl,
-      })
-    : null;
+  const [isEditing, setIsEditing] = useState(false);
+
+  // What is for the day itself waits until then, out of the way.
+  const [now] = useState(() => Date.now());
+  const hasCome = hasItsDayCome({ ...sortie, shootingDate }, now);
+  const hasPhotos = hasCome || sortie.photos.length > 0;
+  const hasFiles = useHasFiles(token, true) || hasCome;
+  const isPlanning = plan?.windowStart != null || shootingDate === null;
+  const planner =
+    plan && canPlan(plan) ? <Planner plan={plan} token={token} /> : null;
+  const photos = <Photos sortie={sortie} />;
+  const files = <DeliveryPanel sortieId={sortie.id} token={token} />;
+  // A request waits for an answer. The other steps come with the day.
+  const isStepNext = hasCome || sortie.status === "requested";
+  const nextStep = sortie.isPhotographer ? (
+    <StatusControls
+      id={sortie.id}
+      isDated={sortie.shootingDate !== null}
+      kind="shoot"
+      status={sortie.status}
+    />
+  ) : (
+    <Panel label={t("detail.nextStep")}>
+      <p className="text-secondary text-sm">
+        {t("status.waitForPhotographer")}
+      </p>
+    </Panel>
+  );
   const stage = SORTIE_STATUSES.indexOf(sortie.status);
 
   return (
@@ -167,7 +188,9 @@ function Shoot({ sortie }: { sortie: SortieDetail }) {
             </div>
             <div>
               <dt>{t("sortie.where")}</dt>
-              <dd>{sortie.locationName || t("detail.locationTbd")}</dd>
+              <dd>
+                <PlaceLink sortie={sortie} />
+              </dd>
             </div>
             <div>
               <dt>{t("sortie.character")}</dt>
@@ -178,27 +201,11 @@ function Shoot({ sortie }: { sortie: SortieDetail }) {
               </dd>
             </div>
           </dl>
-          <div className="flex flex-wrap gap-2">
-            {sortie.locationQuery ? (
-              <Button
-                href={mapLinkUrl(sortie.locationQuery)}
-                label={t("detail.openMaps")}
-                rel="noopener noreferrer"
-                size="sm"
-                target="_blank"
-                variant="secondary"
-              />
-            ) : null}
-            {calendarUrl ? (
-              <Button
-                href={calendarUrl}
-                label={t("detail.addToCalendar")}
-                rel="noopener noreferrer"
-                size="sm"
-                target="_blank"
-                variant="secondary"
-              />
-            ) : null}
+          <div className="empty:hidden">
+            <AddToCalendar
+              invitees={invitees}
+              sortie={{ ...sortie, shootingDate }}
+            />
           </div>
         </header>
         <WaitingNote
@@ -227,43 +234,40 @@ function Shoot({ sortie }: { sortie: SortieDetail }) {
                 <p className="whitespace-pre-wrap">{sortie.description}</p>
               </Panel>
             ) : null}
-            {plan ? <Planner plan={plan} token={token} /> : null}
+            {isPlanning ? planner : null}
             {isKnown ? null : <StudioLoading />}
             {sortie.convention ? (
               <ConventionPanel slug={sortie.convention} />
             ) : null}
-            <Photos sortie={sortie} />
-            <DeliveryPanel sortieId={sortie.id} token={token} />
-            {sortie.isOwner ? (
-              <Panel label={t("detail.invites")}>
-                <InvitePanel
-                  invites={sortie.invites}
-                  shareToken={token}
-                  sortieId={sortie.id}
-                />
-              </Panel>
-            ) : null}
+            {hasPhotos ? photos : null}
+            {hasFiles ? files : null}
           </div>
           <div className="flex flex-col gap-6">
-            {sortie.isPhotographer ? (
-              <StatusControls
-                id={sortie.id}
-                isDated={sortie.shootingDate !== null}
-                kind="shoot"
-                status={sortie.status}
-              />
-            ) : (
-              <Panel label={t("detail.nextStep")}>
-                <p className="text-secondary text-sm">
-                  {t("status.waitForPhotographer")}
-                </p>
-              </Panel>
-            )}
+            {isStepNext ? nextStep : null}
             <Panel label={t("people.cast")}>
               <CallSheet
                 cast={sortie.cast}
                 joined={sortie.attendees.map((attendee) => attendee.name)}
               />
+              {!sortie.isOwner ? null : isEditing ? (
+                <ShootEditor
+                  onDone={() => {
+                    setIsEditing(false);
+                  }}
+                  sortie={sortie}
+                />
+              ) : (
+                <div>
+                  <Button
+                    label={t("cast.edit")}
+                    onClick={() => {
+                      setIsEditing(true);
+                    }}
+                    size="sm"
+                    variant="secondary"
+                  />
+                </div>
+              )}
               {invitees.length > 0 ? (
                 <>
                   <h3 className="studio-label">{t("people.guests")}</h3>
@@ -290,6 +294,36 @@ function Shoot({ sortie }: { sortie: SortieDetail }) {
             ) : null}
           </div>
         </div>
+        <MoreParts
+          parts={[
+            ...(planner && !isPlanning
+              ? [{ label: t("plan.title"), content: planner }]
+              : []),
+            ...(sortie.isOwner
+              ? [
+                  {
+                    label: t("detail.invites"),
+                    content: (
+                      <Panel label={t("detail.invites")}>
+                        <InvitePanel
+                          invites={sortie.invites}
+                          shareToken={token}
+                          sortieId={sortie.id}
+                        />
+                      </Panel>
+                    ),
+                  },
+                ]
+              : []),
+            ...(hasPhotos
+              ? []
+              : [{ label: t("detail.photos"), content: photos }]),
+            ...(hasFiles ? [] : [{ label: t("files.title"), content: files }]),
+            ...(isStepNext
+              ? []
+              : [{ label: t("detail.nextStep"), content: nextStep }]),
+          ]}
+        />
       </PageShell>
     </>
   );

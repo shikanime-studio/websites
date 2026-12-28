@@ -7,6 +7,7 @@ import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import {
   castOf,
+  charactersLine,
   createInviteToken,
   isInviteUsable,
   normalizeCast,
@@ -34,6 +35,7 @@ import {
   readId,
   RevokedInvite,
   ShareToken,
+  Shoot,
   UsedInvite,
 } from "../lib/inputs";
 import { knownPeople } from "../lib/people/known-people";
@@ -249,7 +251,14 @@ async function listCharacters(
 async function listCast(
   db: ReturnType<typeof createD1Database>,
   sortieId: number,
-): Promise<Array<{ id: number; role: schema.SortieRole; name: string }>> {
+): Promise<
+  Array<{
+    id: number;
+    role: schema.SortieRole;
+    name: string;
+    hasAccount: boolean;
+  }>
+> {
   const rows = await db
     .select({
       id: schema.sortieCast.id,
@@ -265,6 +274,7 @@ async function listCast(
     id: row.id,
     role: row.role,
     name: row.userName ?? row.displayName,
+    hasAccount: row.userName !== null,
   }));
 }
 
@@ -353,8 +363,6 @@ async function implCreateSortie(
     photographerHandle,
     window,
     invitees,
-    characters,
-    cast,
     shareToken = createShareToken(),
     ...input
   } = read(NewSortie, rawInput);
@@ -386,8 +394,7 @@ async function implCreateSortie(
   if (!sortie) return createdBefore(db, user, shareToken);
   if (!isShoot) return sortie;
 
-  await insertCharacters(db, sortie.id, characters);
-  const onSet = castOf(cast, lead.name ?? "", isOwn ? null : user.name);
+  const onSet = castOf([], lead.name ?? "", isOwn ? null : user.name);
   await insertCast(db, sortie.id, onSet, now);
   if (isOwn) return sortie;
   await db.insert(schema.notifications).values({
@@ -400,6 +407,52 @@ async function implCreateSortie(
     createdAt: now,
   });
   return sortie;
+}
+
+/** What a shoot is of, and who is named for it, by one of the two who own it. */
+async function implSetShoot(user: StudioUser, rawInput: unknown) {
+  const { sortieId, characters, cast } = read(Shoot, rawInput);
+  const db = createD1Database();
+  const { sorties, sortieCast, sortieCharacters, users } = schema;
+  const [sortie] = await db
+    .select()
+    .from(sorties)
+    .where(eq(sorties.id, sortieId))
+    .limit(1);
+  if (
+    sortie?.kind !== "shoot" ||
+    (await standingOf(db, sortie, user.id)) !== "owner"
+  ) {
+    throw new Error("Not found");
+  }
+  const [lead] = await db
+    .select({ name: users.name })
+    .from(users)
+    .where(eq(users.id, sortie.photographerId))
+    .limit(1);
+  // Who joined with an account stays: only they leave.
+  const joined: CastEntry[] = (await listCast(db, sortieId)).filter(
+    ({ hasAccount }) => hasAccount,
+  );
+  const named = castOf([...joined, ...cast], lead?.name ?? "", null).filter(
+    (entry) => !joined.includes(entry),
+  );
+  const now = new Date();
+  await db
+    .delete(sortieCharacters)
+    .where(eq(sortieCharacters.sortieId, sortieId));
+  await insertCharacters(db, sortieId, characters);
+  await db
+    .delete(sortieCast)
+    .where(and(eq(sortieCast.sortieId, sortieId), isNull(sortieCast.userId)));
+  await insertCast(db, sortieId, named, now);
+  await db
+    .update(sorties)
+    .set({
+      characterName: charactersLine(normalizeCharacters(characters)),
+      updatedAt: now,
+    })
+    .where(eq(sorties.id, sortieId));
 }
 
 /**
@@ -459,7 +512,11 @@ async function implGetSharedSortie(tokenRaw: string) {
       .filter((member) => member.standing === "member")
       .map((member) => member.name),
     characters: await listCharacters(db, sortie.id),
-    cast: await listCast(db, sortie.id),
+    cast: (await listCast(db, sortie.id)).map(({ id, role, name }) => ({
+      id,
+      role,
+      name,
+    })),
     photographerName: photographer[0]?.name ?? "Shikanime Studio",
     clientName: client[0]?.name ?? "Client",
     photos,
@@ -914,6 +971,7 @@ export const handlersLayer = group.toLayer({
   listSorties: () => asUser(implListSorties),
   getSortie: ({ id }) => asUser((user) => implGetSortie(user, id)),
   createSortie: (payload) => asUser((user) => implCreateSortie(user, payload)),
+  setShoot: (payload) => asUser((user) => implSetShoot(user, payload)),
   getSharedSortie: ({ token }) => call(() => implGetSharedSortie(token)),
   getConvention: ({ slug }) =>
     Effect.flatMap(Conventions, ({ find }) => find(slug)).pipe(

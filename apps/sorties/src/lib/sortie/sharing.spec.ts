@@ -2,9 +2,10 @@ import type { SortieStatus } from "../../schema";
 import type { CalendarInput, Invitee } from "./sharing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { wallTime } from "../planner/zone";
+import { instantAt, wallTime } from "../planner/zone";
 import {
   buildIcs,
+  hasItsDayCome,
   parseInviteeInput,
   parseInvitees,
   progressStages,
@@ -376,6 +377,42 @@ const doneIn = (recap: (typeof recaps)[number]) =>
       .filter(({ state }) => state === "done")
       .map(({ key }) => key),
   );
+
+describe("the day of a sortie", () => {
+  const planned = fc.constantFrom<SortieStatus>(
+    "requested",
+    "accepted",
+    "scheduled",
+  );
+
+  it("comes at midnight there, whatever the hour of the sortie", async () => {
+    await fc.assert(
+      fc.property(moments, planned, ({ wall, timeZone }, status) => {
+        const sortie = { status, shootingDate: wall, timezone: timeZone };
+        const starts = instantAt(`${wall.slice(0, 10)}T00:00`, timeZone);
+        expect(hasItsDayCome(sortie, starts)).toBe(true);
+        expect(hasItsDayCome(sortie, starts - 1)).toBe(false);
+        expect(hasItsDayCome(sortie, instantAt(wall, timeZone))).toBe(true);
+      }),
+    );
+  });
+
+  it("has come once it is over, and never without a date", async () => {
+    await fc.assert(
+      fc.property(
+        fc.constantFrom(...SORTIE_STATUSES),
+        zones,
+        instants,
+        (status, timezone, now) => {
+          const isOver = status === "completed" || status === "delivered";
+          expect(
+            hasItsDayCome({ status, shootingDate: null, timezone }, now),
+          ).toBe(isOver);
+        },
+      ),
+    );
+  });
+});
 
 describe("progress, in every state there is", () => {
   it("shows the first stage that is not done as the current one", () => {

@@ -21,8 +21,12 @@ The planner shows, by half hours between 8:00 and 23:00, when everyone whose
 calendar was read is free. Someone whose calendar wasn't read is shown as such,
 never as free.
 
+The button with three dots, beside **Find a date**, has the rest:
+
 - To look at other days, press **Change the days**.
 - To update the times, press **Read the calendars again**.
+- To put the date in your Google Calendar, press **Let Sorties write the
+  event**.
 
 ## Choose the date
 
@@ -31,6 +35,8 @@ Only who runs the sortie can do this.
 1. Press **Choose** next to a time, or set one yourself.
 2. Optional: let Sorties write it in your Google Calendar. Google then invites
    the guests.
+
+Anyone with the link can then press **Add to calendar**.
 
 If someone gets something else at that time later, the planner shows the clash.
 

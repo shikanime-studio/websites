@@ -16,6 +16,7 @@ import { deliveriesAtom } from "../../lib/atoms";
 import { authClient } from "../../lib/auth-client";
 import { faultOf, FileNotSent, sendFiles } from "../../lib/delivery/send";
 import { formatTimestamp } from "../../lib/format";
+import { MORE_HASH } from "../../lib/sortie/sharing";
 import { Client } from "../../rpc/client";
 import { NotConnected, TransfertFull } from "../../rpc/contract";
 import { Panel } from "../Panel";
@@ -166,7 +167,7 @@ function Connect() {
     setIsBusy(true);
     const { error } = await authClient.linkSocial({
       provider: accessProviderOf("transfert"),
-      callbackURL: window.location.pathname,
+      callbackURL: `${window.location.pathname}${MORE_HASH}`,
       errorCallbackURL: window.location.pathname,
     });
     // Otherwise the page is on its way to Accounts.

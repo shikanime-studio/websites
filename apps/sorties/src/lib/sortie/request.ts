@@ -1,9 +1,7 @@
 import type { CreateSortieInputType } from "../../rpc/contract";
-import type { CharacterEntry } from "../cast";
 import type { SortieDraft } from "../draft";
 import type { PlaceType } from "../place/place";
 import { Data, Result } from "effect";
-import { normalizeCast, normalizeCharacters } from "../cast";
 
 const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
@@ -30,22 +28,6 @@ export function faultyFields(draft: SortieDraft) {
     photographerEmail: email !== undefined && !EMAIL.test(email),
   };
 }
-
-/** One line to search and list a shoot by. */
-const lineOf = (characters: readonly CharacterEntry[]): string =>
-  characters
-    .map(({ name, series }) => (series ? `${name} — ${series}` : name))
-    .join(", ")
-    .slice(0, 120);
-
-/** Only a shoot has characters and a cast. */
-const peopleOf = ({ kind, characters, cast }: SortieDraft) =>
-  kind === "shoot"
-    ? {
-        characters: normalizeCharacters([...characters]),
-        cast: normalizeCast([...cast]),
-      }
-    : { characters: [], cast: [] };
 
 const NOWHERE: PlaceType = { label: "", lat: null, lon: null };
 
@@ -79,15 +61,11 @@ export function readDraft(
   if (faults.title || faults.photographerEmail) {
     return Result.fail(new DraftFaulty());
   }
-  const { characters, cast } = peopleOf(draft);
   return Result.succeed({
     kind: draft.kind,
     title: draft.title,
     description: draft.description,
     ...photographerOf(draft),
-    characterName: lineOf(characters),
-    characters,
-    cast,
     ...whenOf(draft, days),
     ...placeOf(draft.place),
     timezone: draft.convention?.timezone ?? timezone,

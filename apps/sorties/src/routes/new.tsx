@@ -16,8 +16,6 @@ import { PageShell } from "@shikanime-studio/design";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Option, Schema } from "effect";
 import { useEffect, useState } from "react";
-import { CastEditor } from "../components/cast/CastEditor";
-import { CharacterPicker } from "../components/cast/CharacterPicker";
 import { ConventionLine } from "../components/convention/ConventionLine";
 import { Panel } from "../components/Panel";
 import { GuestField } from "../components/people/GuestField";
@@ -235,45 +233,30 @@ function NewSortieForm() {
               value={guests}
             />
             {isShoot ? (
-              <>
-                {draft.photographer ? (
-                  <AskedPhotographer
-                    name={draft.photographer.name}
-                    onRemove={() => {
-                      change({ photographer: null });
-                    }}
-                  />
-                ) : (
-                  <TextInput
-                    description={t("form.fieldPhotographerHint")}
-                    isOptional
-                    label={t("form.fieldPhotographer")}
-                    onChange={(photographerEmail) => {
-                      change({ photographerEmail });
-                    }}
-                    placeholder={SAMPLE_EMAIL}
-                    {...statusOf(
-                      faults.photographerEmail,
-                      t("form.emailInvalid"),
-                    )}
-                    type="email"
-                    value={photographerEmail}
-                  />
-                )}
-                <CharacterPicker
-                  onChange={(characters) => {
-                    change({ characters });
+              draft.photographer ? (
+                <AskedPhotographer
+                  name={draft.photographer.name}
+                  onRemove={() => {
+                    change({ photographer: null });
                   }}
-                  value={[...draft.characters]}
                 />
-                <h3 className="studio-label">{t("people.cast")}</h3>
-                <CastEditor
-                  onChange={(cast) => {
-                    change({ cast });
+              ) : (
+                <TextInput
+                  description={t("form.fieldPhotographerHint")}
+                  isOptional
+                  label={t("form.fieldPhotographer")}
+                  onChange={(photographerEmail) => {
+                    change({ photographerEmail });
                   }}
-                  value={[...draft.cast]}
+                  placeholder={SAMPLE_EMAIL}
+                  {...statusOf(
+                    faults.photographerEmail,
+                    t("form.emailInvalid"),
+                  )}
+                  type="email"
+                  value={photographerEmail}
                 />
-              </>
+              )
             ) : null}
           </Panel>
 

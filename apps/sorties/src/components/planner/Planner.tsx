@@ -6,6 +6,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { DateTimeInput } from "@astryxdesign/core/DateTimeInput";
 import { useLocale } from "@astryxdesign/core/i18n";
+import { MoreMenu } from "@astryxdesign/core/MoreMenu";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
 import { refusalOf } from "@shikanime-studio/app/auth-words";
@@ -24,6 +25,7 @@ import {
 import { useChange } from "../../lib/outbox";
 import {
   buildDays,
+  canPlan,
   findOpenings,
   firstWindow,
 } from "../../lib/planner/planner";
@@ -36,16 +38,12 @@ import { AvailabilityGrid } from "./AvailabilityGrid";
 import { WindowFields } from "./WindowFields";
 
 /** What is listed before asking for other days makes more sense. */
-const MOST_OPENINGS = 8;
+const MOST_OPENINGS = 4;
 
 /** Finding a date, for those who take part. */
 export function Planner({ plan, token }: { plan: Plan; token: string }) {
-  if (plan.viewer === "visitor") return null;
-  if (!plan.windowStart) {
-    return plan.viewer === "owner" ? (
-      <StartPlanning plan={plan} token={token} />
-    ) : null;
-  }
+  if (!canPlan(plan)) return null;
+  if (!plan.windowStart) return <StartPlanning plan={plan} token={token} />;
   return (
     <OpenPlanner plan={plan} token={token} windowStart={plan.windowStart} />
   );
@@ -258,28 +256,40 @@ function OpenPlanner({
   return (
     <Panel
       aside={
-        <span className="flex flex-wrap items-center gap-2">
-          <Button
-            isLoading={isReading}
-            label={isReading ? t("plan.reading") : t("plan.refresh")}
-            onClick={() => {
-              void readAgain();
-            }}
-            {...onlineOnly}
-            size="sm"
-            variant="ghost"
-          />
-          {isOwner ? (
-            <Button
-              label={t("plan.changeWindow")}
-              onClick={() => {
-                setIsChanging((current) => !current);
-              }}
-              size="sm"
-              variant="ghost"
-            />
-          ) : null}
-        </span>
+        <MoreMenu
+          alignment="end"
+          items={[
+            {
+              label: t(isReading ? "plan.reading" : "plan.refresh"),
+              isDisabled: isReading || onlineOnly.isDisabled === true,
+              onClick: () => {
+                void readAgain();
+              },
+            },
+            ...(isOwner
+              ? [
+                  {
+                    label: t("plan.changeWindow"),
+                    onClick: () => {
+                      setIsChanging((current) => !current);
+                    },
+                  },
+                ]
+              : []),
+            ...(isOwner && !plan.canWriteEvent
+              ? [
+                  {
+                    label: t("plan.allowEvent"),
+                    onClick: () => {
+                      void connect([FREE_BUSY_SCOPE, EVENTS_SCOPE]);
+                    },
+                  },
+                ]
+              : []),
+          ]}
+          label={t("plan.menu")}
+          size="sm"
+        />
       }
       label={t("plan.title")}
     >
@@ -432,21 +442,20 @@ function OpenPlanner({
               timeIncrement={15}
               {...(own ? { value: own } : {})}
             />
-            <Button
-              isDisabled={!own}
-              isLoading={isBusy}
-              label={t("plan.setOwn")}
-              onClick={() => {
-                if (own) {
+            {own ? (
+              <Button
+                isLoading={isBusy}
+                label={t("plan.setOwn")}
+                onClick={() => {
                   void choose(
                     instantAt(own.slice(0, 16), plan.timezone),
                     plan.canWriteEvent && writeEvent,
                   );
-                }
-              }}
-              variant="secondary"
-              {...onlineOnly}
-            />
+                }}
+                variant="secondary"
+                {...onlineOnly}
+              />
+            ) : null}
           </div>
           {plan.canWriteEvent ? (
             <CheckboxInput
@@ -454,16 +463,7 @@ function OpenPlanner({
               onChange={setWriteEvent}
               value={writeEvent}
             />
-          ) : (
-            <div>
-              <Button
-                clickAction={() => connect([FREE_BUSY_SCOPE, EVENTS_SCOPE])}
-                label={t("plan.allowEvent")}
-                size="sm"
-                variant="ghost"
-              />
-            </div>
-          )}
+          ) : null}
         </>
       ) : null}
       {plan.eventLink ? (

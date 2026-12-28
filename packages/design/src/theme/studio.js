@@ -306,12 +306,23 @@ export const studioTheme = {
         }
       },
       "variant:secondary": {
-        "borderColor": "var(--color-border)",
+        "borderColor": "var(--color-text-primary)",
         "borderStyle": "solid",
         "borderWidth": "1px",
         "backgroundColor": "var(--color-background-muted)",
         ":hover": {
-          "borderColor": "var(--color-text-primary)"
+          "backgroundColor": "var(--color-border)"
+        }
+      },
+      "variant:ghost": {
+        ":not([aria-label])": {
+          "textDecorationColor": "var(--color-border-emphasized)",
+          "textDecorationLine": "underline",
+          "textDecorationThickness": "1px",
+          "textUnderlineOffset": "0.2em"
+        },
+        ":hover": {
+          "textDecorationColor": "var(--color-text-primary)"
         }
       }
     },

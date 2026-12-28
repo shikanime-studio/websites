@@ -54,6 +54,16 @@ export function linkCalendar(
   );
 }
 
+/** The part that is closed at first, by how its name begins. */
+const MORE = /^More\b/;
+
+/** Opens what a sortie keeps aside until it is needed. */
+export async function openMore(page: Page) {
+  const more = page.getByRole("main").getByRole("button", { name: MORE });
+  await whenAlive(page);
+  if ((await more.getAttribute("aria-expanded")) !== "true") await more.click();
+}
+
 /** The date `days` from now, as a sortie in Paris has it. */
 export function dayFromNow(days: number): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(

@@ -5,7 +5,9 @@ import { describe, expect, it } from "vitest";
 import { palette } from "./palette";
 import { studioTheme } from "./studio";
 
-const css = readFileSync(new URL("../tokens.css", import.meta.url), "utf8");
+const sheet = (path: string) =>
+  readFileSync(new URL(path, import.meta.url), "utf8");
+const css = sheet("../tokens.css");
 
 /** What `tokens.css` calls a colour, in light and in dark mode. */
 function siteColor(name: string): string[] | undefined {
@@ -125,6 +127,37 @@ describe("studio theme", () => {
           expect(
             contrast(hex(tokens, text), hex(tokens, ground)),
           ).toBeGreaterThanOrEqual(4.5);
+        },
+      ),
+    );
+  });
+
+  it("draws a line around every key that shows on every ground (3:1)", async () => {
+    // What the apps load is the built theme, and other sites the parts.
+    const inApp =
+      /\.astryx-button\.secondary \{[^}]*border-color: var\((--[\w-]+)\)/.exec(
+        sheet("./studio.css"),
+      )?.[1];
+    const onSite =
+      /\.studio-key \{[^}]*border: 1px solid var\(--studio-(\w+)\)/.exec(
+        sheet("../parts.css"),
+      )?.[1];
+    expect(inApp).toBe("--color-text-primary");
+    expect(onSite).toBe("ink");
+    await fc.assert(
+      fc.property(
+        mode,
+        fc.constantFrom<Token>(
+          "--color-background-body",
+          "--color-background-card",
+          "--color-background-popover",
+          "--color-background-muted",
+        ),
+        (m, ground) => {
+          const tokens = resolveThemeTokens(studioTheme, { mode: m });
+          expect(
+            contrast(hex(tokens, "--color-text-primary"), hex(tokens, ground)),
+          ).toBeGreaterThanOrEqual(3);
         },
       ),
     );

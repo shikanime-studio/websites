@@ -224,6 +224,26 @@ export function buildIcs(input: CalendarInput, uid: string): string {
   return `${lines.map(foldIcs).join("\r\n")}\r\n`;
 }
 
+/** Where who leaves a sortie from what it keeps aside comes back to. */
+export const MORE_HASH = "#more";
+
+/**
+ * Whether it is the day of a sortie, or past it, on the clocks there. Photos,
+ * files and where everyone is are for then, and not for who still plans it.
+ */
+export function hasItsDayCome(
+  {
+    status,
+    shootingDate,
+    timezone,
+  }: { status: SortieStatus; shootingDate: string | null; timezone: string },
+  now: number,
+): boolean {
+  if (status === "completed" || status === "delivered") return true;
+  const day = shootingDate?.slice(0, 10) ?? "";
+  return isDate(day) && instantAt(`${day}T00:00`, timezone) <= now;
+}
+
 export type StageState = "done" | "current" | "upcoming";
 
 export type StageKey =

@@ -26,7 +26,9 @@ const NEXT: Readonly<Record<SortieStatus, readonly SortieStatus[]>> = {
 
 /** Nothing follows. An outing is over once it took place. */
 export function isFinal(kind: SortieKind, status: SortieStatus): boolean {
-  return NEXT[status].length === 0 || (kind === "outing" && status === "completed");
+  return (
+    NEXT[status].length === 0 || (kind === "outing" && status === "completed")
+  );
 }
 
 /** What a sortie can become. Without a date it is not one with a date set. */
@@ -68,6 +70,21 @@ export function mapEmbedUrl(locationQuery: string): string {
   return `https://www.google.com/maps?q=${encodeURIComponent(locationQuery)}&output=embed`;
 }
 
+export interface PlaceShown {
+  locationName: string;
+  locationQuery: string;
+  locationLat: number | null;
+  locationLng: number | null;
+}
+
+/** What to look for on a map: the pin, or else its words. Empty for nowhere. */
+export function whereabouts(place: PlaceShown): string {
+  const { locationLat: lat, locationLng: lng } = place;
+  return lat !== null && lng !== null
+    ? `${String(lat)},${String(lng)}`
+    : place.locationQuery || place.locationName;
+}
+
 export function mapLinkUrl(locationQuery: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locationQuery)}`;
 }
@@ -82,7 +99,10 @@ const IMAGE_TYPES: ReadonlySet<string> = new Set([
 export const MAX_PHOTO_BYTES = 25 * 1024 * 1024;
 
 /** Why a photo is not taken in; `null` for one that is. */
-export function photoFault(file: { type: string; size: number }): string | null {
+export function photoFault(file: {
+  type: string;
+  size: number;
+}): string | null {
   if (!IMAGE_TYPES.has(file.type)) return "Unsupported image type";
   if (file.size > MAX_PHOTO_BYTES) return "Photo exceeds 25 MiB";
   return null;

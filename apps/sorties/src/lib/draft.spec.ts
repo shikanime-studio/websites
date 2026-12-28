@@ -36,14 +36,6 @@ const sorties: fc.Arbitrary<SortieDraft> = fc.record({
   guests: fc.array(fc.record({ name: text, email: text })),
   photographer: fc.option(fc.record({ handle: text, name: text })),
   photographerEmail: text,
-  characters: fc.array(fc.record({ name: text, series: text })),
-  cast: fc.array(
-    fc.record({
-      id: text,
-      role: fc.constantFrom("photographer", "cosplayer", "assistant"),
-      name: text,
-    }),
-  ),
 });
 
 const profiles: fc.Arbitrary<ProfileDraft> = fc.record({

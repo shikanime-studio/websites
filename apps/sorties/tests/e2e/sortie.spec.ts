@@ -2,11 +2,14 @@ import type { Server } from "node:http";
 import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { generated } from "@shikanime-studio/config/generated";
+import * as fc from "fast-check";
 import { startGoogle } from "./google";
 import {
   dayFromNow,
   linkCalendar,
   makeQuickly,
+  openMore,
   person,
   plan,
   SHARED,
@@ -114,6 +117,9 @@ test("the form is for an outing, until it is a photoshoot", async ({
   await expect(page.getByText("Call sheet")).toHaveCount(0);
   await shoot.click();
   await expect(photographer).toBeVisible();
+  // What it is of is said on its own page, once it exists.
+  await expect(page.getByLabel("Characters")).toHaveCount(0);
+  await expect(page.getByText("Call sheet")).toHaveCount(0);
 
   // A link can open the form on a photoshoot, and says so once.
   await outing.click();
@@ -212,6 +218,7 @@ test("a position goes when its owner leaves the page", async ({ browser }) => {
   const share = async (page: typeof host.page) => {
     await page.goto(link);
     await whenAlive(page);
+    await openMore(page);
     await page.getByRole("button", { name: "Share where I am" }).click();
     await expect.poll(shown).toBe(1);
   };
@@ -242,6 +249,38 @@ test("a position goes when its owner leaves the page", async ({ browser }) => {
   ).toBe(`/api/share/${link.split("/").at(-1)}/location {"stop":true}`);
 });
 
+test("photos and files wait for the day of a shoot", async ({ browser }) => {
+  const { page } = await person(browser, "Mika");
+  const days = await generated(
+    "In how many days",
+    fc.integer({ min: 1, max: 300 }),
+  );
+  for (const day of [days, 0]) {
+    await page.goto("/new?kind=shoot");
+    await whenAlive(page);
+    await page.getByLabel("Title").fill(`Shoot in ${String(day)} days`);
+    await page.getByRole("radio", { name: "Already set" }).click();
+    await page
+      .getByRole("combobox", { name: "Date and time Optional" })
+      .fill(dayFromNow(day));
+    // Enter sends the form, when it comes to that field.
+    await page.keyboard.press("Tab");
+    await page.getByRole("button", { name: "Create and get the link" }).click();
+    await page.waitForURL(SHARED);
+    await page.getByRole("link", { name: "Open the shoot" }).click();
+    const more = page.getByRole("button", { name: /^More/ });
+    await expect(more).toBeVisible();
+    for (const name of ["Photos", "Files"]) {
+      const part = page.getByRole("region", { name });
+      if (day === 0) await expect(part).toBeVisible();
+      else {
+        await expect(part).toBeHidden();
+        await expect(more).toContainText(name);
+      }
+    }
+  }
+});
+
 test("a photographer runs a shoot up to its photos", async ({ browser }) => {
   const photographer = await person(browser, "Mika");
   const cosplayer = await person(browser, "Sora");
@@ -250,7 +289,7 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
   await photographer.page.waitForURL(/\/sorties\/\d+$/);
   // The page before it has a planner too, and stays until this one is ready.
   await expect(
-    photographer.page.getByRole("button", { name: "Create link" }),
+    photographer.page.getByRole("button", { name: "Edit characters" }),
   ).toBeVisible();
 
   // A time of one's own needs no calendar.
@@ -268,6 +307,7 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
   await expect(photographer.page.getByText(/at 14:30/).first()).toBeVisible();
 
   // The cosplayer takes a place on the call sheet by an invitation link.
+  await openMore(photographer.page);
   await photographer.page.getByRole("button", { name: "Create link" }).click();
   await expect(
     photographer.page.getByRole("button", { name: "Revoke" }),
@@ -372,6 +412,10 @@ test("a cosplayer asks a photographer for a shoot", async ({ browser }) => {
     ).toBeVisible();
 
     await email.fill(photographer.email);
+    await send.click();
+    await page.waitForURL(SHARED);
+    await page.getByRole("link", { name: "Open the shoot" }).click();
+    await page.getByRole("button", { name: "Edit characters" }).click();
     const characters = page.getByLabel("Characters");
     for (const [typed, name] of [
       [`${hero} — Series ${id}`, hero],
@@ -380,8 +424,10 @@ test("a cosplayer asks a photographer for a shoot", async ({ browser }) => {
       await characters.fill(typed);
       await page.getByRole("button", { name: `Add “${name}”` }).click();
     }
-    await send.click();
-    await page.waitForURL(SHARED);
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(
+      page.getByText(`${hero} (Series ${id}), ${extra}`),
+    ).toBeVisible();
   }
 
   for (const title of ["First request", "Second request"]) {

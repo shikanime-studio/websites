@@ -8,6 +8,9 @@ sidebar_position: 3
 [Transfert](../../transfert/index.md). On an outing, everyone who's on it can
 send. On a shoot, the photographer does.
 
+**Files** shows from the day of the sortie on, or once there are some. Before
+that, open **More** at the end of the page.
+
 ## Send files
 
 1. The first time, press **Allow sending with Transfert**, and accept.
