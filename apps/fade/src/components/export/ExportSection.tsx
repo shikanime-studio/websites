@@ -1,5 +1,6 @@
 import type { ExportFormat } from "@shikanime-studio/images";
 import type { MessageKey } from "../../i18n/messages";
+import type { Exported } from "../../lib/export/export-each";
 import { Button } from "@astryxdesign/core/Button";
 import {
   SegmentedControl,
@@ -20,7 +21,14 @@ import {
   exportToDriveAtom,
   isDriveConnectedAtom,
 } from "../../lib/drive/drive-atoms";
-import { exportAtom, exportOptionsAtom } from "../../lib/export/export-atoms";
+import {
+  exportAtom,
+  exportChoicesAtom,
+  exportedItemsAtom,
+  exportOptionsAtom,
+  exportProgressAtom,
+  exportScopeAtom,
+} from "../../lib/export/export-atoms";
 import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
 import { ConnectGoogle } from "../drive/ConnectGoogle";
 import { Slider } from "../Slider";
@@ -36,7 +44,32 @@ const Formats: Readonly<Record<ExportFormat, string>> = {
 const FullSize = "full";
 const Sizes = [FullSize, "4096", "2048", "1080"];
 
-/** The photo with its edits, as a file of its own. */
+const isScope = Schema.is(Schema.Literals(["one", "chosen", "all"]));
+
+/** Whether it is the photo on screen, or several. Nothing to choose for one. */
+function ScopeChoice() {
+  const t = useWords();
+  const choices = useAtomValue(exportChoicesAtom);
+  const [scope, setScope] = useAtom(exportScopeAtom);
+  if (choices.size < 2) return null;
+  return (
+    <SegmentedControl
+      label={t("export.which")}
+      value={scope}
+      onChange={(value) => isScope(value) && setScope(value)}
+    >
+      {Array.from(choices, ([value, items]) => (
+        <SegmentedControlItem
+          key={value}
+          value={value}
+          label={t(`export.which.${value}`, { count: items.length })}
+        />
+      ))}
+    </SegmentedControl>
+  );
+}
+
+/** Photos with their edits, each as a file of its own. */
 export function ExportSection() {
   const t = useWords();
   const [options, setOptions] = useAtom(exportOptionsAtom);
@@ -45,6 +78,8 @@ export function ExportSection() {
   const [sent, send] = useAtom(exportToDriveAtom);
   const size = useAtomValue(editedSizeAtom);
   const hasNoGpu = useAtomValue(hasNoGpuAtom);
+  const count = useAtomValue(exportedItemsAtom).length;
+  const isBusy = useAtomValue(exportProgressAtom) !== null;
   const noGpu = useId();
   const describedBy = hasNoGpu ? noGpu : undefined;
   const { type, quality, longEdge } = options;
@@ -53,6 +88,7 @@ export function ExportSection() {
   return (
     <div className="flex flex-col gap-5">
       <OffNotice />
+      <ScopeChoice />
       <SegmentedControl
         label={t("export.format")}
         value={type}
@@ -91,7 +127,7 @@ export function ExportSection() {
           })
         }
       />
-      {final && (
+      {final && count === 1 && (
         <Text type="label">
           {t("export.size", { width: final.width, height: final.height })}
         </Text>
@@ -99,9 +135,9 @@ export function ExportSection() {
       <Button
         aria-describedby={describedBy}
         variant="primary"
-        label={t("export.photo")}
+        label={count > 1 ? t("export.photos", { count }) : t("export.photo")}
         isLoading={result.waiting}
-        isDisabled={!final}
+        isDisabled={!final || (isBusy && !result.waiting)}
         onClick={() => run(options)}
       />
       {isDriveConnected && (
@@ -110,7 +146,7 @@ export function ExportSection() {
           variant="secondary"
           label={t("export.drive")}
           isLoading={sent.waiting}
-          isDisabled={!final}
+          isDisabled={!final || (isBusy && !sent.waiting)}
           onClick={() => send(options)}
         />
       )}
@@ -145,14 +181,53 @@ function failureOf(cause: Cause.Cause<unknown>): MessageKey {
   return known?.[1] ?? "export.failed";
 }
 
+/** How far an export of several photos is. One photo is quick. */
+function ExportingStatus() {
+  const t = useWords();
+  const progress = useAtomValue(exportProgressAtom);
+  if (!progress || progress.of < 2) return null;
+  return (
+    <Text>{t("export.exporting", { at: progress.at, of: progress.of })}</Text>
+  );
+}
+
+/** One photo by its name, and several by how many there are. */
+function ExportedText({
+  exported: { saved, failed },
+  one,
+  many,
+}: {
+  exported: Exported;
+  one: MessageKey;
+  many: MessageKey;
+}) {
+  const t = useWords();
+  const [name] = saved;
+  if (failed === 0 && saved.length === 1 && name !== undefined) {
+    return <Text>{t(one, { name })}</Text>;
+  }
+  return (
+    <Text>
+      {t(many, { count: saved.length })}
+      {failed > 0 && ` ${t("export.notSaved", { count: failed })}`}
+    </Text>
+  );
+}
+
 function ExportStatus() {
   const t = useWords();
   const result = useAtomValue(exportAtom);
-  if (result.waiting) return null;
+  if (result.waiting) return <ExportingStatus />;
   return AsyncResult.match(result, {
     onInitial: () => null,
     onSuccess: ({ value }) =>
-      value && <Text>{t("export.saved", { name: value })}</Text>,
+      value && (
+        <ExportedText
+          exported={value}
+          one="export.saved"
+          many="export.savedMany"
+        />
+      ),
     onFailure: ({ cause }) => <Text>{t(failureOf(cause))}</Text>,
   });
 }
@@ -162,16 +237,18 @@ function DriveStatus() {
   const result = useAtomValue(exportToDriveAtom);
   const connected = useAtomValue(connectedDriveAtom);
   const kind = useAtomValue(driveFolderAtom)?.kind ?? connected ?? "studio";
-  if (result.waiting) return null;
+  if (result.waiting) return <ExportingStatus />;
   return AsyncResult.match(result, {
     onInitial: () => null,
     onSuccess: ({ value }) =>
       value && (
-        <Text>
-          {t(value.isWaiting ? "export.keptDrive" : "export.savedDrive", {
-            name: value.name,
-          })}
-        </Text>
+        <ExportedText
+          exported={value}
+          one={value.isWaiting ? "export.keptDrive" : "export.savedDrive"}
+          many={
+            value.isWaiting ? "export.keptDriveMany" : "export.savedDriveMany"
+          }
+        />
       ),
     onFailure: ({ cause }) =>
       Predicate.isTagged(Cause.squash(cause), "Denied") ? (

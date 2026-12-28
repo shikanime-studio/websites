@@ -1,5 +1,7 @@
 import type { ExportOptions } from "@shikanime-studio/images";
+import type { FileEntry } from "@shikanime-studio/vfs";
 import type { FnContext } from "effect/reactivity/Atom";
+import type { Exported } from "../export/export-each";
 import type { SyncedPlace } from "../projects/folder-store";
 import type { Place } from "../projects/place";
 import type { Problem, Progress, Settled } from "./drive-sync";
@@ -18,11 +20,13 @@ import {
 } from "effect/reactivity/Atom";
 import { toStream } from "effect/reactivity/AtomRegistry";
 import { TRANSFERT_SITE } from "../config";
-import { overlaysAtom } from "../edits/edits-atoms";
 import { EditsStore } from "../edits/edits-store";
+import { settleEdits } from "../edits/together-atoms";
+import { drawPhoto } from "../export/draw-photo";
 import { exportName } from "../export/export";
+import { exportedItemsAtom, showingProgress } from "../export/export-atoms";
+import { exportEach } from "../export/export-each";
 import { EditsEnding } from "../photos/fs";
-import { selectedDrawingAtom, selectedItemAtom } from "../photos/gallery-atoms";
 import { galleryAtom } from "../photos/photo-atoms";
 import { isSamePlace, loadSynced, saveSynced } from "../projects/folder-store";
 import { isInDrive, keepStorage, kindOf } from "../projects/place";
@@ -181,43 +185,66 @@ export const sendWaitingAtom = make((get) => {
   });
 });
 
-/** What became of an export: its name, and whether the drive has it yet. */
-export interface DriveExport {
-  readonly name: string;
+/** Reasons that the next photo would meet as well. */
+const StopsAll: ReadonlySet<string> = new Set([
+  "Denied",
+  "Full",
+  "Unavailable",
+]);
+
+/** What became of an export, and whether the drive has all of it yet. */
+export interface DriveExport extends Exported {
   readonly isWaiting: boolean;
 }
 
 /**
- * Exports the photo on screen to the drive. It is kept in the browser before it
- * is sent, so a drive that does not answer is no failure.
+ * Exports the chosen photos to the drive. They are kept in the browser before
+ * they are sent, so a drive that does not answer is no failure.
  */
 export const exportToDriveAtom = driveRuntime.fn(
   (options: ExportOptions, get) =>
     Effect.gen(function* () {
-      const item = get(selectedItemAtom);
-      const photo = get(selectedDrawingAtom);
-      if (!item || !photo) return null;
+      const items = get(exportedItemsAtom);
       const connected = get(connectedDriveAtom);
       const beside = get(driveFolderAtom);
       const kind = beside?.kind ?? connected;
-      if (!kind) return null;
-      const file = yield* photo.export(get(overlaysAtom), options);
-      const name = exportName(item.name, options.type);
+      if (items.length === 0 || !kind) return null;
+      yield* settleEdits(get.registry);
       // Firefox asks the user, and an export does not wait for the answer.
       yield* Effect.forkDetach(keepStorage);
       const { vfs, send, waiting } = yield* nearDrive(kind);
       const folder = beside?.folder ?? null;
-      const saved = yield* saveExport(vfs, folder, name, file);
+      const kept: FileEntry[] = [];
+      const { failed } = yield* showingProgress(get.registry, (onProgress) =>
+        exportEach(
+          items,
+          Effect.fnUntraced(function* (item) {
+            const file = yield* drawPhoto(get.registry, item, options);
+            const name = exportName(item.name, options.type);
+            const saved = yield* saveExport(vfs, folder, name, file);
+            kept.push(saved);
+            // It can be on its way while the next one is drawn.
+            get.set(keptAtom, get(keptAtom) + 1);
+            return saved.name;
+          }),
+          { onProgress, stops: ({ _tag }) => StopsAll.has(_tag) },
+        ),
+      );
       yield* Effect.ignore(send);
       const left = yield* Effect.orElseSucceed(waiting, () => []);
-      get.set(keptAtom, get(keptAtom) + 1);
-      const isWaiting = left.some(({ id }) => id === saved.id);
-      // Another device may have taken the name in the meantime.
-      const { name: last } = yield* Effect.orElseSucceed(
-        vfs.stat(saved.id),
-        () => saved,
+      const isWaiting = left.some(({ id }) =>
+        kept.some((one) => one.id === id),
       );
-      return { name: last, isWaiting } satisfies DriveExport;
+      // Another device may have taken a name in the meantime.
+      const saved = yield* Effect.forEach(kept, ({ id, name }) =>
+        kept.length > 1
+          ? Effect.succeed(name)
+          : Effect.map(
+              Effect.orElseSucceed(vfs.stat(id), () => ({ name })),
+              (entry) => entry.name,
+            ),
+      );
+      return { saved, failed, isWaiting } satisfies DriveExport;
     }),
 );
 

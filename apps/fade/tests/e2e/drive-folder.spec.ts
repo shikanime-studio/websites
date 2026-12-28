@@ -159,3 +159,46 @@ test("without a network, seen photos open and exports wait for the drive", async
     "ffd8",
   );
 });
+
+test("all photos are exported to the drive at once", async ({
+  context,
+  page,
+}) => {
+  const drive = shoot();
+  await drive.serve(context);
+  await openShoot(page);
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await page.getByRole("radio", { name: "All 2" }).click();
+  const save = page.getByRole("button", { name: "Save to drive" });
+  const result = page.getByRole("status", { name: "Drive result" });
+  await save.click();
+  await expect(result).toHaveText(
+    "Saved 2 photos in the drive, under Exports.",
+  );
+  const exports = Array.from(drive.files.keys()).filter((path) =>
+    path.startsWith(at("Exports/")),
+  );
+  expect(exports).toHaveLength(2);
+
+  // Without a network, they wait in the browser.
+  drive.isReachable = false;
+  await save.click();
+  await expect(result).toContainText("Kept 2 photos in this browser.", {
+    timeout: 60_000,
+  });
+  drive.isReachable = true;
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect
+    .poll(
+      () =>
+        Array.from(drive.files.keys()).filter((path) =>
+          path.startsWith(at("Exports/")),
+        ).length,
+    )
+    .toBe(4);
+
+  // What stops one stops all, and says why.
+  drive.isOpen = false;
+  await save.click();
+  await expect(result).toContainText("signed out of Transfert");
+});

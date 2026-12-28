@@ -263,6 +263,11 @@ Every edit becomes a version once you rest for half a second. In
 or at 4096, 2048 or 1080 pixels on its longest side. A JPEG keeps the camera,
 the lens and the exposure. It leaves out where the photo was taken.
 
+With several photos open, choose which to export: this one, those you chose
+together, or all of them. You pick a folder once, and no file in it is replaced.
+A browser that can't open folders downloads them one by one. A photo that fails
+is counted, and the others go on.
+
 With a [drive](#sync-with-your-drive), **Save to drive** puts it in a folder
 **Exports**: beside the photos when their folder is in the drive, and in
 `Fade/Exports` when it is not. It never replaces an earlier export.

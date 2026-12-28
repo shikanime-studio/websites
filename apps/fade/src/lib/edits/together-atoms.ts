@@ -170,6 +170,14 @@ const settle = (registry: AtomRegistry) =>
     );
   });
 
+/** Hands out the edits that still wait, for who is about to read them. */
+export const settleEdits = (registry: AtomRegistry) =>
+  Effect.suspend(() =>
+    registry.get(waitingEditsAtom).length > 0 || registry.get(isChangingAllAtom)
+      ? takeTurns(registry)(settle(registry))
+      : Effect.void,
+  );
+
 /** Change photos together, as one thing to undo. */
 export const changeAll = (
   items: readonly FileItem[],
