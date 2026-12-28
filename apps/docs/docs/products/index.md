@@ -53,7 +53,7 @@ flowchart LR
 | `packages/design`   | colors, header, the list of apps,         links between pages | every app; Links and Docs in part |
 | `packages/app`      | sign-in, calls to the server, addresses, the root of the page | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/config`   | how a workspace is built, linted and tested                   | every app                         |
-| `packages/offline`  | opens an app without a connection, and lets it be installed   | every app but Docs                |
+| `packages/offline`  | opens an app without a connection, and lets it be installed   | every app                         |
 | `packages/images`   | reads, edits and draws photos                                 | Fade                              |
 | `packages/people`   | finds the people in a photo, and what of them is where        | Fade                              |
 | `packages/preview`  | shows files of any kind                                       | Fade, Transfert                   |

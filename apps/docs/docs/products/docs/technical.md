@@ -16,6 +16,7 @@ It is an Astro site with Mermaid diagrams, set up like the
 pnpm dev                     # http://localhost:3104
 pnpm check && pnpm lint && pnpm test
 pnpm test:e2e
+pnpm test:offline            # tries a build with the connection cut
 pnpm build                   # fails on a broken link
 ```
 

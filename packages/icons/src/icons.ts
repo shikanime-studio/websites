@@ -3,19 +3,15 @@ import { palette } from "@shikanime-studio/design/palette";
 
 export type Product = keyof typeof marks;
 
-/** Docs is read on its site and is not installed: it has a tab, and no more. */
-export const onHomeScreen = [
+/** All that people open. The studio's site has the logo of the studio. */
+export const withIcons = [
   "accounts",
+  "docs",
   "fade",
   "links",
   "reiya",
   "sorties",
   "transfert",
-] as const satisfies readonly Product[];
-
-export const inTab = [
-  ...onHomeScreen,
-  "docs",
 ] as const satisfies readonly Product[];
 
 /**

@@ -8,12 +8,8 @@ import { icons, pngSize, WebManifest } from "./manifests";
 
 const apps = fileURLToPath(new URL("../../../apps", import.meta.url));
 
-/** Docs is read on its site, and is not installed. */
-const leftAlone = ["docs"];
-
-const names = readdirSync(apps).filter(
-  (name) =>
-    !leftAlone.includes(name) && existsSync(join(apps, name, "package.json")),
+const names = readdirSync(apps).filter((name) =>
+  existsSync(join(apps, name, "package.json")),
 );
 
 describe("every app on a home screen", () => {

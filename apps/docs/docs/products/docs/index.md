@@ -34,6 +34,8 @@ A change to an app should change its pages in the same pull request.
   the page. A wide window shows both lists all the time.
 - **The settings**, in the corner, switch between light and dark, in every app.
   Until then the site follows your device.
+- **Without a connection** every page still opens, once you have opened one. You
+  can install the site from the menu of your browser.
 
 There is no search.
 
