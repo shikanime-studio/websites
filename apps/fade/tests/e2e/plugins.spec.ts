@@ -10,9 +10,11 @@ import {
   photo,
   picture,
   press,
+  select,
   settled,
   slider,
   versions,
+  wav,
 } from "./folder";
 
 /** Switching off what Fade is made of, and what that does to a photo. */
@@ -69,6 +71,26 @@ test("an effect that is off is not drawn, and is back with its settings", async 
   await expect.poll(() => picture(page, name)).toBe(bright);
   await expect(notice(page, "This photo uses Light")).toHaveCount(0);
   await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "1");
+});
+
+test("sounds are not played with their viewer off, and are with it on", async ({
+  page,
+}) => {
+  await openFolder(page, [camera, { name: "sound.wav", bytes: wav() }]);
+  await turn(page, "Sounds", false);
+  await select(page, "sound.wav");
+  await expect(
+    page.getByText("Sounds: switched off in Settings."),
+  ).toBeVisible();
+  await expect(page.locator("audio")).toHaveCount(0);
+
+  await page.reload();
+  await page.getByRole("button", { name: "Switch on" }).click();
+  await expect(page.locator("audio[aria-label='sound.wav']")).toBeVisible();
+  await openSettings(page);
+  await expect(plugin(page, "Sounds")).toBeChecked();
+  // Photos can't be switched off.
+  await expect(plugin(page, "Photos")).toHaveCount(0);
 });
 
 test("without the crop, a photo is shown and exported whole", async ({

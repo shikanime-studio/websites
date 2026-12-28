@@ -25,6 +25,8 @@ import { useIsPhone } from "../hooks/useIsPhone";
 import { useKeymap } from "../hooks/useKeymap";
 import { useWorkspace } from "../hooks/workspace/useWorkspace";
 import { editorSearch } from "../lib/address";
+import { ownViewers } from "../lib/photos/own-viewers";
+import { ownViewersAtom } from "../lib/photos/viewer-atoms";
 import {
   choosesFirstAtom,
   isArrivingAtom,
@@ -134,7 +136,10 @@ function WideLayout() {
 }
 
 function App() {
-  useAtomInitialValues([[ownPanelsAtom, ownPanels]]);
+  useAtomInitialValues([
+    [ownPanelsAtom, ownPanels],
+    [ownViewersAtom, ownViewers],
+  ]);
   return (
     <Suspense
       fallback={

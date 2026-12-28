@@ -129,6 +129,8 @@ Fade among the JavaScript origins of the client.
 | `src/lib/workspace/panel-atoms.ts`   | what a panel is, and the list that plugins add them to |
 | `src/lib/workspace/layout-atoms.ts`  | the grid of each place, and every way to change it |
 | `src/lib/workspace/own-panels.tsx`        | the panels that Fade comes with                |
+| `src/lib/photos/viewer-atoms.ts`     | what a viewer is, and the list that plugins add them to |
+| `src/lib/photos/own-viewers.tsx` | what Fade shows each kind of file with          |
 | `src/lib/scopes/scopes.ts`        | the pictures of the scopes, and where a color is on them. Pure |
 | `src/lib/workspace/search.ts`        | finding entries by name, and amounts. Pure          |
 | `src/hooks/workspace/useSearchEntries.ts` | everything the search can find and do          |
@@ -175,6 +177,10 @@ There is no screen to change keys yet: `fade-keymaps` is only read.
 - **Something that draws or measures a photo:** take the modules from
   `pluginsAtom`, which has those that are on. Code that reads or changes edits
   takes them from `plugins.ts`, since edits keep the settings of what is off.
+- **A new kind of file to show:** add a viewer to `own-viewers.tsx`, with the
+  files it takes. If Transfert should show it too, write it in
+  `packages/preview`, in `viewers.ts`. A type that is told by the name of the file
+  goes in `media-type.ts` there.
 - **A new text:** add it to `src/i18n/messages.ts` in each language. See the
   README of `packages/design`.
 - **A new tool:** write a component, and add it to a list in

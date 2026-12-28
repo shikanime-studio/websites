@@ -1,4 +1,3 @@
-import type { FileItem } from "../../lib/photos/fs";
 import type { Place } from "../../lib/projects/place";
 import type { Project } from "../../lib/projects/projects";
 import { Button } from "@astryxdesign/core/Button";
@@ -21,7 +20,6 @@ import { AddPhotos } from "../projects/AddPhotos";
 import { ReopenFolder } from "../projects/ReopenFolder";
 import { SourceList } from "../projects/SourceList";
 import { FileViewer } from "./FileViewer";
-import { PhotoViewer } from "./PhotoViewer";
 
 export function MainViewer() {
   const t = useWords();
@@ -49,7 +47,7 @@ export function MainViewer() {
 
       <div className="flex h-full min-w-0 flex-1 items-center justify-center p-6 max-md:portrait:p-2">
         <Suspense fallback={<StudioLoading size="lg" />}>
-          {selectedFile ? <MainViewerContent fileItem={selectedFile} /> : null}
+          {selectedFile ? <FileViewer fileItem={selectedFile} /> : null}
         </Suspense>
       </div>
 
@@ -151,17 +149,5 @@ function EmptyProject({ project }: { project: Project }) {
         </div>
       )}
     </div>
-  );
-}
-
-interface MainViewerContentProps {
-  fileItem: FileItem;
-}
-
-function MainViewerContent({ fileItem }: MainViewerContentProps) {
-  return fileItem.mimeType?.startsWith("image/") ? (
-    <PhotoViewer fileItem={fileItem} />
-  ) : (
-    <FileViewer fileItem={fileItem} />
   );
 }
