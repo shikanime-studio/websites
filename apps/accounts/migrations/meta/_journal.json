@@ -8,6 +8,13 @@
       "idx": 0,
       "tag": "0000_huge_jean_grey",
       "when": 1788810663175
+    },
+    {
+      "version": "6",
+      "breakpoints": true,
+      "idx": 4,
+      "tag": "0004_end_sessions",
+      "when": 1798387481670
     }
   ]
 }

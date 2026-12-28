@@ -21,15 +21,6 @@ function Svg({ size = 20, children, ...props }: IconProps) {
   );
 }
 
-export function ArrowLeft(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path d="M20 12H5" />
-      <path d="m11 18-6-6 6-6" />
-    </Svg>
-  );
-}
-
 export function ArrowUpRight(props: IconProps) {
   return (
     <Svg {...props}>

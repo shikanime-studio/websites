@@ -4,7 +4,11 @@ import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSuspense } from "@effect/atom-react";
-import { StudioContentLoading } from "@shikanime-studio/design";
+import {
+  PageShell,
+  StudioContentLoading,
+  StudioPageHeader,
+} from "@shikanime-studio/design";
 import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -79,17 +83,18 @@ function Section({
 function AccountsCenterPage() {
   const t = useWords();
   return (
-    <div className="flex flex-col gap-8 pb-16">
-      <header className="flex flex-col gap-2">
-        <h1 className="studio-heading">{t("profilesAndDetails")}</h1>
-        <Text size="sm" color="secondary" xstyle={styles.lead}>
-          {t("overview.lead")}
-        </Text>
-      </header>
-      <Suspense fallback={<StudioContentLoading />}>
-        <Overview />
-      </Suspense>
-    </div>
+    <PageShell>
+      <StudioPageHeader
+        kicker={t("center")}
+        lede={t("overview.lead")}
+        title={t("profilesAndDetails")}
+      />
+      <div className="flex max-w-3xl flex-col gap-6">
+        <Suspense fallback={<StudioContentLoading />}>
+          <Overview />
+        </Suspense>
+      </div>
+    </PageShell>
   );
 }
 

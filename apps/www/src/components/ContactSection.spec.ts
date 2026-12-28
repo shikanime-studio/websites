@@ -11,13 +11,12 @@ describe("contact section", () => {
     container = await AstroContainer.create();
   });
 
-  it.each(languages)("offers a contact route and the current year in $label", async ({ code }) => {
+  it.each(languages)("offers a contact route in $label", async ({ code }) => {
     const html = await container.renderToString(ContactSection, {
       props: { language: code },
     });
 
     expect(html).toContain("mailto:contact@shikanime.studio");
     expect(html).toContain(messages[code]["contact.title"]);
-    expect(html).toContain(String(new Date().getFullYear()));
   });
 });

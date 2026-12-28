@@ -7,7 +7,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { StudioContentLoading } from "@shikanime-studio/design";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Cause } from "effect";
 import { getOrElse, isInitial, isWaiting } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
@@ -257,9 +257,6 @@ function ProfileEditorPage() {
             {failure}
           </span>
         ) : null}
-        <Link className="text-secondary text-xs hover:underline" to="/">
-          {t("profile.back")}
-        </Link>
       </div>
     </div>
   );

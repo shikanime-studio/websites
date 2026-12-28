@@ -1,11 +1,6 @@
 export { type StudioApp, studioApps, studioSite } from "./apps";
 export { PageShell } from "./components/PageShell";
 export { StudioApps } from "./components/StudioApps";
-export {
-  StudioFooter,
-  type StudioFooterLink,
-  type StudioFooterProps,
-} from "./components/StudioFooter";
 export { StudioFrame } from "./components/StudioFrame";
 export { StudioHead } from "./components/StudioHead";
 export {
@@ -28,6 +23,7 @@ export {
 } from "./components/StudioLoading";
 export { StudioMark } from "./components/StudioMark";
 export { StudioPageHeader } from "./components/StudioPageHeader";
+export { StudioPath, type StudioPathLevel } from "./components/StudioPath";
 export { type StudioTab, StudioTabBar } from "./components/StudioTabBar";
 export { StudioThemeColor } from "./components/StudioThemeColor";
 export {

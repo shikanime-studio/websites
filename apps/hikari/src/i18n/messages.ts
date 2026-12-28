@@ -40,7 +40,6 @@ const en = {
   "landing.feature4Body":
     "JPEG, PNG, WebP or AVIF up to 25 MiB per photo, stored against the commission.",
 
-  "landing.footerRights": "© {year} Shikanime Studio",
 
   "home.hero": "Cosplay shoots, planned properly.",
   "home.heroBody":
@@ -220,7 +219,6 @@ const fr: Record<MessageKey, string> = {
   "landing.feature4Body":
     "JPEG, PNG, WebP ou AVIF jusqu'à 25 Mio par photo, stockées avec la commission.",
 
-  "landing.footerRights": "© {year} Shikanime Studio",
 
   "home.hero": "Les shootings cosplay, bien planifiés.",
   "home.heroBody":
@@ -399,7 +397,6 @@ const ja: Record<MessageKey, string> = {
   "landing.feature4Body":
     "JPEG・PNG・WebP・AVIF を 1 枚 25MiB まで、依頼に紐づけて保存。",
 
-  "landing.footerRights": "© {year} Shikanime Studio",
 
   "home.hero": "コスプレ撮影を、きちんと計画。",
   "home.heroBody":

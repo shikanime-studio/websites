@@ -1,10 +1,10 @@
 ---
 import type { Language } from '@shikanime-studio/design/i18n/languages'
 import StudioApps from '@shikanime-studio/design/astro/StudioApps.astro'
-import StudioFooter from '@shikanime-studio/design/astro/StudioFooter.astro'
 import StudioLanguageHead from '@shikanime-studio/design/astro/StudioLanguageHead.astro'
-import StudioLanguages from '@shikanime-studio/design/astro/StudioLanguages.astro'
 import StudioMark from '@shikanime-studio/design/astro/StudioMark.astro'
+import StudioSettings from '@shikanime-studio/design/astro/StudioSettings.astro'
+import StudioThemeHead from '@shikanime-studio/design/astro/StudioThemeHead.astro'
 import '../assets/global.css'
 
 interface Props {
@@ -24,6 +24,7 @@ const { language, title, description } = Astro.props
     <title>{title}</title>
     <meta name="description" content={description} />
     {Astro.isPrerendered && <StudioLanguageHead />}
+    <StudioThemeHead />
     <link rel="sitemap" href="/sitemap-index.xml" />
   </head>
   <body>
@@ -38,7 +39,7 @@ const { language, title, description } = Astro.props
           </StudioApps>
         </div>
         <div class="studio-header__actions">
-          <StudioLanguages language={language} />
+          <StudioSettings language={language} />
         </div>
       </div>
     </header>
@@ -47,7 +48,6 @@ const { language, title, description } = Astro.props
         <slot />
       </div>
     </main>
-    <StudioFooter language={language} />
     <script>
       import mixpanel from 'mixpanel-browser'
 

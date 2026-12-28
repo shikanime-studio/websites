@@ -5,13 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./theme": {
-      "types": "./src/theme/studio.d.ts",
-      "default": "./src/theme/studio.js"
-    },
     "./apps": "./src/apps.ts",
     "./astro/*": "./src/astro/*",
-    "./footer": "./src/components/StudioFooter.tsx",
     "./i18n": "./src/i18n/index.ts",
     "./i18n/*": "./src/i18n/*.ts",
     "./mark": "./src/mark.ts",
@@ -19,7 +14,12 @@
     "./parts.css": "./src/parts.css",
     "./ports": "./src/ports.ts",
     "./router": "./src/router/index.ts",
+    "./settings": "./src/settings/index.ts",
     "./styles.css": "./src/styles.css",
+    "./theme": {
+      "default": "./src/theme/studio.js",
+      "types": "./src/theme/studio.d.ts"
+    },
     "./tokens.css": "./src/tokens.css",
     "./vite": "./src/vite.ts"
   },
@@ -46,9 +46,11 @@
     "@tanstack/react-start": "catalog:runtime",
     "@types/node": "catalog:types",
     "@types/react": "catalog:types",
+    "@types/react-dom": "catalog:types",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
     "prettier-plugin-astro": "catalog:format",
+    "react-dom": "catalog:runtime",
     "typescript": "catalog:types",
     "vitest": "catalog:test"
   },

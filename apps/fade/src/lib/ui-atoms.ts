@@ -1,7 +1,6 @@
 import type { Mixpanel } from "mixpanel-browser";
 import type { FileItem } from "./photos/fs";
 import type { Place } from "./projects/place";
-import type { Theme } from "./settings";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
 import { Effect, Schema } from "effect";
 import { isSuccess } from "effect/reactivity/AsyncResult";
@@ -15,7 +14,6 @@ import {
 import { loadFolder, saveFolder } from "./projects/folder-store";
 
 /** Persisted light/dark preference. */
-export const themeAtom = make<Theme | undefined>(undefined);
 
 /** The folder of the last visit, looked up once for each page. */
 export const rememberedFolderAtom = keepAlive(make(loadFolder));

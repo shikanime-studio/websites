@@ -2,7 +2,6 @@ import type { PreviewFile } from "@shikanime-studio/preview";
 import type { Entry, FileEntry } from "@shikanime-studio/vfs";
 import type { Folder } from "../lib/drive/drive-atoms";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
-import { BreadcrumbItem, Breadcrumbs } from "@astryxdesign/core/Breadcrumbs";
 import { Button } from "@astryxdesign/core/Button";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
@@ -19,6 +18,7 @@ import {
   PageShell,
   StudioContentLoading,
   StudioPageHeader,
+  StudioPath,
 } from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { useWindowInAddress } from "@shikanime-studio/design/router";
@@ -48,14 +48,18 @@ import { LinkReady } from "./LinkReady";
 export function DrivePage({ path }: { path: string }) {
   const t = useWords();
   const result = useAtomValue(folderAtom(path));
+  const way = AsyncResult.isSuccess(result) ? result.value.path : [];
   return (
-    <PageShell className="grow">
-      {AsyncResult.match(result, {
-        onInitial: () => <StudioContentLoading label={t("drive.opening")} />,
-        onFailure: ({ cause }) => <NoFolder error={Cause.squash(cause)} />,
-        onSuccess: ({ value }) => <FolderView folder={value} path={path} />,
-      })}
-    </PageShell>
+    <>
+      {path ? <Trail path={way} /> : null}
+      <PageShell className="grow">
+        {AsyncResult.match(result, {
+          onInitial: () => <StudioContentLoading label={t("drive.opening")} />,
+          onFailure: ({ cause }) => <NoFolder error={Cause.squash(cause)} />,
+          onSuccess: ({ value }) => <FolderView folder={value} path={path} />,
+        })}
+      </PageShell>
+    </>
   );
 }
 
@@ -125,10 +129,8 @@ function FolderView({ folder, path }: { folder: Folder; path: string }) {
             <AddFiles onPick={addFiles} />
           </>
         }
-        kicker={t("nav.drive")}
         title={folder.path.at(-1)?.name ?? t("drive.yourFiles")}
       />
-      {folder.path.length > 0 ? <Trail path={folder.path} /> : null}
       <Progress />
       {folders.length > 0 ? (
         <ul
@@ -165,24 +167,23 @@ function FolderView({ folder, path }: { folder: Folder; path: string }) {
   );
 }
 
+/** The folders above this one. Their names come with what is in it. */
 function Trail({ path }: { path: readonly Entry[] }) {
   const t = useWords();
   return (
-    <Breadcrumbs label={t("drive.trail")}>
-      <BreadcrumbItem href="/drive">{t("drive.yourFiles")}</BreadcrumbItem>
-      {path.map(({ id, name }, index) => (
-        <BreadcrumbItem
-          href={`/drive/${path
+    <StudioPath
+      current={path.at(-1)?.name}
+      levels={[
+        { href: "/drive", label: t("drive.yourFiles") },
+        ...path.slice(0, -1).map(({ name }, index) => ({
+          href: `/drive/${path
             .slice(0, index + 1)
             .map(({ id }) => id)
-            .join("/")}`}
-          isCurrent={index === path.length - 1}
-          key={id}
-        >
-          {name}
-        </BreadcrumbItem>
-      ))}
-    </Breadcrumbs>
+            .join("/")}`,
+          label: name,
+        })),
+      ]}
+    />
   );
 }
 
@@ -291,7 +292,7 @@ function Chosen({
       {files.length > 0 ? (
         <section
           aria-label={t("drive.chosenFiles")}
-          className="border-border bg-body sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 border p-3"
+          className="border-border bg-body sticky bottom-4 z-10 max-md:bottom-[calc(var(--studio-tabs-height)+env(safe-area-inset-bottom)+1rem)] flex flex-wrap items-center justify-between gap-3 border p-3"
         >
           <span className="text-sm">
             {t("drive.chosen", {

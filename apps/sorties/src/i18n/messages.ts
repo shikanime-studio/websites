@@ -5,6 +5,7 @@ const en = {
   "nav.sorties": "Sorties",
   "nav.notifications": "Notifications",
   "nav.profile": "Your page",
+  "nav.phone": "Sorties on a phone",
   "nav.continue": "Continue with Shikanime Studio",
 
   "kind.shoot": "Photoshoot",
@@ -194,7 +195,6 @@ const en = {
   "detail.deliveryReady": "The photos are ready, and the client was told.",
   "detail.photoAlt": "Shoot {id}",
   "detail.uploadHint": "JPEG, PNG, WebP or AVIF, up to 25 MiB each. The first upload after the shoot marks it ready and tells the client.",
-  "detail.allSorties": "All sorties",
   "detail.signInToView": "Sign in to view this shoot.",
   "detail.notFoundBody": "It may have been removed, or the link may belong to another account.",
   "detail.statusChangeFailed": "Status change failed",
@@ -297,7 +297,6 @@ const en = {
   "profile.addLink": "Add link",
   "profile.save": "Save profile",
   "profile.saved": "Saved.",
-  "profile.back": "Back to the board",
   "profile.saveFailed": "Could not save. Try again.",
 } as const;
 
@@ -305,6 +304,7 @@ const fr: Record<keyof typeof en, string> = {
   "nav.sorties": "Sorties",
   "nav.notifications": "Notifications",
   "nav.profile": "Votre page",
+  "nav.phone": "Sorties sur téléphone",
   "nav.continue": "Continuer avec Shikanime Studio",
 
   "kind.shoot": "Shooting photo",
@@ -494,7 +494,6 @@ const fr: Record<keyof typeof en, string> = {
   "detail.deliveryReady": "Les photos sont prêtes et le client est prévenu.",
   "detail.photoAlt": "Shooting {id}",
   "detail.uploadHint": "JPEG, PNG, WebP ou AVIF, jusqu'à 25 Mio. Le premier envoi après le shooting le marque prêt et prévient le client.",
-  "detail.allSorties": "Toutes les sorties",
   "detail.signInToView": "Connectez-vous pour voir ce shooting.",
   "detail.notFoundBody": "Elle a peut-être été supprimée, ou le lien appartient à un autre compte.",
   "detail.statusChangeFailed": "Échec du changement de statut",
@@ -597,7 +596,6 @@ const fr: Record<keyof typeof en, string> = {
   "profile.addLink": "Ajouter un lien",
   "profile.save": "Enregistrer le profil",
   "profile.saved": "Enregistré.",
-  "profile.back": "Retour au tableau",
   "profile.saveFailed": "L'enregistrement a échoué. Réessayez.",
 };
 
@@ -605,6 +603,7 @@ const ja: Record<keyof typeof en, string> = {
   "nav.sorties": "予定",
   "nav.notifications": "通知",
   "nav.profile": "自分のページ",
+  "nav.phone": "スマートフォン版 Sorties",
   "nav.continue": "Shikanime Studio で続ける",
 
   "kind.shoot": "撮影",
@@ -794,7 +793,6 @@ const ja: Record<keyof typeof en, string> = {
   "detail.deliveryReady": "写真の準備ができ、依頼者に通知しました。",
   "detail.photoAlt": "撮影 {id}",
   "detail.uploadHint": "JPEG・PNG・WebP・AVIF、各 25MiB まで。撮影後の最初のアップロードで準備完了となり、依頼者に通知します。",
-  "detail.allSorties": "すべての予定",
   "detail.signInToView": "この撮影を見るにはログインしてください。",
   "detail.notFoundBody": "削除されたか、別のアカウントのリンクかもしれません。",
   "detail.statusChangeFailed": "ステータス変更に失敗しました",
@@ -897,7 +895,6 @@ const ja: Record<keyof typeof en, string> = {
   "profile.addLink": "リンクを追加",
   "profile.save": "プロフィールを保存",
   "profile.saved": "保存しました。",
-  "profile.back": "一覧に戻る",
   "profile.saveFailed": "保存できませんでした。もう一度お試しください。",
 };
 

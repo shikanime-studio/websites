@@ -19,7 +19,9 @@ test("the first page is in the language the browser asks for", async ({
     await page.goto("/shikanime/?from=mail#top");
     await expect(page).toHaveURL(address);
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
-    await expect(page.getByRole("checkbox", { name: TITLES[lang] })).toBeVisible();
+    await expect(
+      page.getByRole("checkbox", { name: TITLES[lang] }),
+    ).toBeVisible();
     await context.close();
   }
 });
@@ -42,7 +44,10 @@ test("a language that was chosen stays, and can be left again", async ({
   page,
 }) => {
   await page.goto("/shikanime/", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "Language" }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: "Settings" })
+    .click();
   await page.getByRole("link", { name: "Français" }).click();
   await expect(page).toHaveURL("/fr/shikanime/");
 
@@ -50,7 +55,10 @@ test("a language that was chosen stays, and can be left again", async ({
   await expect(page).toHaveURL("/fr/shikanime/");
 
   await page.waitForLoadState("networkidle");
-  await page.getByRole("button", { name: "Langue" }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: "Réglages" })
+    .click();
   await page.getByRole("link", { name: "English" }).click();
   await expect(page).toHaveURL("/shikanime/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");

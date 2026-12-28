@@ -14,6 +14,7 @@ import { Route as R404RouteImport } from './routes/404'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as FollowingRouteImport } from './routes/following'
 import { Route as PrivacyNoticesRouteImport } from './routes/privacy-notices'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as UserIndexRouteImport } from './routes/user/index'
@@ -44,6 +45,11 @@ const PrivacyNoticesRoute = PrivacyNoticesRouteImport.update({
   path: '/privacy-notices',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignInFailedRoute = SignInFailedRouteImport.update({
   id: '/sign-in-failed',
   path: '/sign-in-failed',
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/explore': typeof ExploreRoute
   '/following': typeof FollowingRoute
   '/privacy-notices': typeof PrivacyNoticesRoute
+  '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/rpc/': typeof RpcIndexRoute
   '/user/': typeof UserIndexRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/explore': typeof ExploreRoute
   '/following': typeof FollowingRoute
   '/privacy-notices': typeof PrivacyNoticesRoute
+  '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/rpc': typeof RpcIndexRoute
   '/user': typeof UserIndexRoute
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/explore': typeof ExploreRoute
   '/following': typeof FollowingRoute
   '/privacy-notices': typeof PrivacyNoticesRoute
+  '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/rpc/': typeof RpcIndexRoute
   '/user/': typeof UserIndexRoute
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/explore'
     | '/following'
     | '/privacy-notices'
+    | '/settings'
     | '/sign-in-failed'
     | '/rpc/'
     | '/user/'
@@ -118,6 +128,7 @@ export interface FileRouteTypes {
     | '/explore'
     | '/following'
     | '/privacy-notices'
+    | '/settings'
     | '/sign-in-failed'
     | '/rpc'
     | '/user'
@@ -129,6 +140,7 @@ export interface FileRouteTypes {
     | '/explore'
     | '/following'
     | '/privacy-notices'
+    | '/settings'
     | '/sign-in-failed'
     | '/rpc/'
     | '/user/'
@@ -141,6 +153,7 @@ export interface RootRouteChildren {
   ExploreRoute: typeof ExploreRoute
   FollowingRoute: typeof FollowingRoute
   PrivacyNoticesRoute: typeof PrivacyNoticesRoute
+  SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
   RpcIndexRoute: typeof RpcIndexRoute
   UserIndexRoute: typeof UserIndexRoute
@@ -184,6 +197,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyNoticesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sign-in-failed': {
       id: '/sign-in-failed'
       path: '/sign-in-failed'
@@ -221,6 +241,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExploreRoute: ExploreRoute,
   FollowingRoute: FollowingRoute,
   PrivacyNoticesRoute: PrivacyNoticesRoute,
+  SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
   RpcIndexRoute: RpcIndexRoute,
   UserIndexRoute: UserIndexRoute,

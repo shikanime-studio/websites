@@ -9,6 +9,7 @@
     "./eslint": "./src/eslint.ts",
     "./generated": "./src/generated.ts",
     "./playwright": "./src/playwright.ts",
+    "./settings-page": "./src/settings-page.ts",
     "./tsconfig/*": "./tsconfig/*",
     "./vite": "./src/vite.ts",
     "./vitest": "./src/vitest.ts"

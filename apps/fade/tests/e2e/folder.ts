@@ -203,12 +203,16 @@ export async function press(
 export const versions = (page: Page) =>
   page.getByRole("list", { name: "Versions" }).getByRole("listitem");
 
+/** The line under the header, from the projects to this page. */
+export const whereItIs = (page: Page) =>
+  page.getByRole("navigation", { name: "Where this page is" });
+
 export async function openSettings(page: Page) {
   await page.getByRole("link", { name: "Settings" }).click();
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
 }
 
 export async function leaveSettings(page: Page) {
-  await page.getByRole("link", { name: "Back to photos" }).click();
+  await whereItIs(page).getByRole("link").last().click();
   await expect(page.getByRole("heading", { name: "Settings" })).toBeHidden();
 }

@@ -35,8 +35,9 @@ Each project has **edits of its own**. The same photo can be in two of them and
 look another way in each. What you change in one does not change the other. A
 photo starts with the edits that it had where you took it from.
 
-The name of the open project is in the bar at the top. Press it to go to the
-others. A project opens on the photo you left it on.
+The name of the open project is on the line under the header. Press **Projects**
+before it to go to the others. The settings have the same line, which leads back
+to your photos. A project opens on the photo you left it on.
 
 | Key       | What it does            |
 | --------- | ----------------------- |
@@ -340,10 +341,12 @@ version in **Versions** that begins with the assistant's name. **Undo Claude's
 edits** takes back the last ones in one go, and they stay in the history. When it
 wants to save files, Fade asks you each time, and you choose the folder.
 
-## Language
+## Language and theme
 
 Fade is in English, French and Japanese. It starts in the language your browser
-asks for. Change it in the header: the other apps follow. The steps and versions
+asks for. Change it in
+**Settings**, the key with the two sliders in the header, where the theme is
+too: the other apps follow. The steps and versions
 of your photos change with it. The names that you or an assistant gave stay as
 they are.
 

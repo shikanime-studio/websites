@@ -16,19 +16,20 @@ one page that says what the studio dreams of and makes, and leads to its apps.
 | Opening   | "Let's make life fun again", beside the painted cubes     |
 | Mission   | the studio's dream, what it does for it, and with whom    |
 | Ecosystem | the apps: what each does, for whom, and a link to open it |
-| Contact   | the email address, careers, and the footer                |
+| Contact   | the email address and careers                             |
 
 Each section fills the screen, and scrolling comes to rest on it. The header
 leads to each section and marks the one on show. **Apps** leads
 straight to the other apps.
 
-**Dark** switches between light and dark, and the browser remembers it. Without
-a choice the page follows the system.
+Without a choice of theme, the page follows the system.
 
-## Language
+## Language and theme
 
 The site is in English, French and Japanese. It starts in the language your browser
-asks for. Change it in the header: the other apps follow. Each language has
+asks for. Change it in
+**Settings**, the key with the two sliders in the header, where the theme is
+too: the other apps follow. Each language has
 its own address, `/`, `/fr/` and `/ja/`, so a link to one stays in it.
 
 ## Change what it says

@@ -34,6 +34,21 @@ test("settings are a page, and the photos wait behind it", async ({ page }) => {
   );
 });
 
+test("a theme chosen before all apps shared one is kept", async ({ page }) => {
+  await page.goto("/projects");
+  await page.evaluate(() =>
+    localStorage.setItem("fade-settings", JSON.stringify({ theme: "dark" })),
+  );
+  await page.reload();
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  // What is chosen since is worth more.
+  await page.goto("/settings");
+  await page.getByRole("radio", { name: "Light" }).click();
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "light");
+});
+
 test("the browser's back button leads to the same workspace", async ({
   page,
 }) => {

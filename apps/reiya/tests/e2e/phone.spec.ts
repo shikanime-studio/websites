@@ -37,10 +37,17 @@ test("the tabs stay under the thumb, and lead to the pages", async ({
     page.getByRole("main").getByRole("search").getByRole("textbox"),
   ).toBeVisible();
 
-  await tabs.getByRole("link", { name: "You" }).tap();
-  await expect(
-    page.getByRole("main").getByRole("button", { name: /sign in/i }),
-  ).toBeVisible();
+  // A page that the tabs do not have leads back on the line under the header.
+  await tabs.getByRole("link", { name: "Home" }).tap();
+  // A new dev server may load the page again while it compiles the next one.
+  await expect(async () => {
+    await page.getByRole("link", { name: "How Reiya handles your data" }).tap();
+    await expect(page).toHaveURL(/\/privacy-notices$/, { timeout: 2000 });
+  }).toPass();
+  const way = page.getByRole("navigation", { name: "Where this page is" });
+  await way.getByRole("link", { name: "Home" }).tap();
+  await expect(page).toHaveURL("/");
+  await expect(way).toHaveCount(0);
 });
 
 test("an item fills the screen, with its action at the foot", async ({
@@ -62,6 +69,15 @@ test("an item fills the screen, with its action at the foot", async ({
 
   await window.getByRole("button", { name: "Close" }).tap();
   await expect(window).toHaveCount(0);
+});
+
+test("the account is in Accounts, also from an older link", async ({
+  request,
+}) => {
+  const answer = await request.get("/user", { maxRedirects: 0 });
+  expect(answer.status()).toBeGreaterThanOrEqual(300);
+  const { location } = answer.headers();
+  expect(location).toMatch(/\/settings$/);
 });
 
 test("it can be put on the home screen", async ({ page, request }) => {

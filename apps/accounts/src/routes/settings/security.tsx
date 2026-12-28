@@ -10,14 +10,17 @@ import {
   useAtomValue,
 } from "@effect/atom-react";
 import { refusalOf } from "@shikanime-studio/app/auth-words";
-import { StudioContentLoading } from "@shikanime-studio/design";
+import {
+  PageShell,
+  StudioContentLoading,
+  StudioPageHeader,
+} from "@shikanime-studio/design";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import * as stylex from "@stylexjs/stylex";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import {
-  ArrowLeft,
   KeyRound,
   MonitorSmartphone,
   SquareArrowOutUpRight,
@@ -63,26 +66,14 @@ export const Route = createFileRoute("/settings/security")({
 function SecuritySettingsPage() {
   const t = useWords();
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4">
-        <Link
-          to="/settings"
-          className="text-secondary hover:text-primary flex w-fit items-center gap-1.5 text-sm font-medium transition-colors"
-        >
-          <ArrowLeft size={16} aria-hidden />
-          {t("center")}
-        </Link>
-        <div className="flex flex-col gap-2">
-          <h1 className="studio-heading">{t("security")}</h1>
-          <Text size="sm" color="secondary">
-            {t("security.lead")}
-          </Text>
-        </div>
+    <PageShell>
+      <StudioPageHeader lede={t("security.lead")} title={t("security")} />
+      <div className="flex max-w-3xl flex-col gap-6">
+        <Suspense fallback={<StudioContentLoading />}>
+          <Security />
+        </Suspense>
       </div>
-      <Suspense fallback={<StudioContentLoading />}>
-        <Security />
-      </Suspense>
-    </div>
+    </PageShell>
   );
 }
 
