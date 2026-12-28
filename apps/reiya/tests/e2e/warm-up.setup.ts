@@ -1,0 +1,13 @@
+import { test as setup } from "@playwright/test";
+import { shownCards } from "./cards";
+
+/** The first visit to a new dev server, which is slow. No test is about this. */
+setup("the dev server compiles the app", async ({ page }) => {
+  setup.setTimeout(180_000);
+  for (const path of ["/", "/explore", "/privacy-notices", "/settings"]) {
+    await page.goto(path, { waitUntil: "networkidle" });
+  }
+  await page.goto("/following", { waitUntil: "networkidle" });
+  await page.reload({ waitUntil: "networkidle" });
+  await shownCards(page.getByRole("tabpanel"));
+});

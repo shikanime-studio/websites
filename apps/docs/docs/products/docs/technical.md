@@ -40,17 +40,18 @@ the navigation bar and the tabs of a phone.
 
 ## Where things are
 
-| Path                      | What it holds                                      |
-| ------------------------- | -------------------------------------------------- |
-| `docs/`                   | the pages                                          |
-| `src/data/sections.ts`    | the sections, in order                             |
-| `src/lib/navigation.ts`   | sidebar, breadcrumbs, previous and next            |
-| `src/lib/addresses.ts`    | the address of a page, and of a link               |
-| `src/lib/broken-links.ts` | what stops the build                               |
-| `src/pages/`              | the frame around a page, and the 404 page          |
-| `src/scripts/`            | diagrams, copying code, the part on show           |
-| `src/assets/prose.css`    | how Markdown looks                                 |
-| `public/_redirects`       | where the pages that moved are now                 |
+| Path                        | What it holds                                     |
+| --------------------------- | ------------------------------------------------- |
+| `docs/`                     | the pages                                         |
+| `src/data/sections.ts`      | the sections, in order                            |
+| `src/lib/navigation.ts`     | sidebar, breadcrumbs, previous and next           |
+| `src/lib/addresses.ts`      | the address of a page, and of a link              |
+| `src/lib/broken-links.ts`   | what stops the build                              |
+| `src/pages/`                | the frame around a page, and the 404 page         |
+| `src/scripts/`              | diagrams, copying code, the part on show          |
+| `src/assets/prose.css`      | how Markdown looks                                |
+| `public/_redirects`         | where the pages that moved are now                |
+| `tests/e2e/reading.spec.ts` | what a reader does, tried on every page or on any |
 
 ## Deploy
 

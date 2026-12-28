@@ -54,14 +54,6 @@ test("a reader goes down to a page of an app, and back up", async ({
   await expect(page).toHaveURL("/products/fade/");
 });
 
-test("the next page leads back to the one before", async ({ page }) => {
-  await page.goto("/infrastructure/");
-  await page.locator("[rel=next]").click();
-  await expect(page).not.toHaveURL("/infrastructure/");
-  await page.locator("[rel=prev]").click();
-  await expect(page).toHaveURL("/infrastructure/");
-});
-
 test("on a phone, tabs and the list of pages lead everywhere", async ({
   page,
 }) => {
@@ -96,18 +88,6 @@ test("on a phone, the parts of a page open and close", async ({ page }) => {
     page.getByRole("heading", { name, exact: true }),
   ).toBeInViewport();
 });
-
-for (const address of ["/", "/products/", "/products/sorties/architecture/"]) {
-  test(`${address} fits a phone`, async ({ page }) => {
-    await page.setViewportSize(phone);
-    await page.goto(address);
-    await expect(page.locator("pre:has(> .language-mermaid)")).toHaveCount(0);
-    const wider = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
-    expect(wider).toBeLessThanOrEqual(0);
-  });
-}
 
 test("the system map draws its diagram, in the theme that is chosen", async ({
   page,

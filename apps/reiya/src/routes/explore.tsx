@@ -13,7 +13,7 @@ import {
   ExploreSectionTitle,
   ExploreShowcase,
 } from "../components/items/Explore";
-import { GalleryItems } from "../components/items/Gallery";
+import { OpenableItems } from "../components/items/Gallery";
 import { GalleryColumns } from "../components/items/GalleryColumns";
 import { Hero } from "../components/items/Hero";
 import { SearchField } from "../components/SearchField";
@@ -31,18 +31,18 @@ import {
 } from "../rpc/client";
 
 export const Route = createFileRoute("/explore")({
+  // What is wrong is named too: the router keeps whatever is left out.
   validateSearch: (search: {
     open?: unknown;
     q?: unknown;
-  }): { open?: string; q?: string } => {
+  }): { open?: string | undefined; q?: string | undefined } => {
     // A search for a number comes back from the address as one.
-    const q =
-      typeof search.q === "string" || typeof search.q === "number"
-        ? String(search.q).trim()
-        : "";
+    const q = ["string", "number", "boolean"].includes(typeof search.q)
+      ? String(search.q).trim()
+      : "";
     return {
-      ...(typeof search.open === "string" ? { open: search.open } : {}),
-      ...(q.length > 0 ? { q } : {}),
+      open: typeof search.open === "string" ? search.open : undefined,
+      q: q === "" ? undefined : q,
     };
   },
   // The categories are the same whatever is searched or opened.
@@ -68,14 +68,14 @@ function SearchResults({ query }: { query: string }) {
   ];
   const isSearching = kinds.some(isInitial);
 
+  // An item can also be in the showcase. Ids are only told apart by kind.
   const seen = new Set<string>();
   const results = kinds
     .flatMap((kind) => [...getOrElse(kind, () => [])])
     .filter((card) => MATCHES([card.title, artistName(card.artist)], needle))
     .filter((card) => {
-      const key = String(card.id);
-      if (seen.has(key)) return false;
-      seen.add(key);
+      if (seen.has(card.href)) return false;
+      seen.add(card.href);
       return true;
     });
 
@@ -104,7 +104,7 @@ function SearchResults({ query }: { query: string }) {
         {isSearching && results.length === 0 ? (
           <GalleryLoading />
         ) : (
-          <GalleryItems items={results} onSelect={() => {}} />
+          <OpenableItems items={results} />
         )}
       </GalleryColumns>
     </PageShell>

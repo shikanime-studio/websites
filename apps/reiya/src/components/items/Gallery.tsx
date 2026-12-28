@@ -51,7 +51,7 @@ export function GalleryItems({
   }
 
   return items.map((item) => (
-    <GalleryItem key={item.id}>
+    <GalleryItem key={item.href}>
       <Card>
         <CardComponent
           title={item.title}
@@ -85,29 +85,26 @@ export function GalleryItems({
   ));
 }
 
-export function GalleryContent({
-  atom,
+/** Cards that open in a window, which the address keeps. */
+export function OpenableItems({
+  items,
   variant = "default",
-}: GalleryContentProps) {
-  const t = useWords();
-  const result = useCardResult(atom, t("gallery.failed"));
-  const items = getOrElse(result, () => []);
+}: {
+  items: CardList;
+  variant?: "default" | "showcase";
+}) {
   const [opened, open] = useWindowInAddress("open");
   const selectedCard = items.find((item) => item.href === opened);
 
   return (
     <>
-      {isInitial(result) ? (
-        <GalleryLoading />
-      ) : (
-        <GalleryItems
-          items={items}
-          variant={variant}
-          onSelect={(item) => {
-            open(item.href);
-          }}
-        />
-      )}
+      <GalleryItems
+        items={items}
+        variant={variant}
+        onSelect={(item) => {
+          open(item.href);
+        }}
+      />
       {selectedCard && (
         <CardModal
           card={selectedCard}
@@ -117,6 +114,20 @@ export function GalleryContent({
         />
       )}
     </>
+  );
+}
+
+export function GalleryContent({
+  atom,
+  variant = "default",
+}: GalleryContentProps) {
+  const t = useWords();
+  const result = useCardResult(atom, t("gallery.failed"));
+
+  return isInitial(result) ? (
+    <GalleryLoading />
+  ) : (
+    <OpenableItems items={getOrElse(result, () => [])} variant={variant} />
   );
 }
 
