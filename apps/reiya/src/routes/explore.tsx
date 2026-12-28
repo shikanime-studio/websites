@@ -3,7 +3,7 @@ import { useKeep } from "@shikanime-studio/app/use-keep";
 import { PageShell, StudioPageHeader } from "@shikanime-studio/design";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
-import { GalleryLoading } from "../components/items/CardsLoading";
+import { GalleryLoading } from "../components/cards/CardsLoading";
 import {
   ExploreArtists,
   ExploreCharacters,
@@ -13,11 +13,11 @@ import {
   ExploreSectionHead,
   ExploreSectionTitle,
   ExploreShowcase,
-} from "../components/items/Explore";
-import { OpenableItems } from "../components/items/Gallery";
-import { GalleryColumns } from "../components/items/GalleryColumns";
-import { Hero } from "../components/items/Hero";
-import { SearchField } from "../components/SearchField";
+} from "../components/explore/Explore";
+import { Hero } from "../components/explore/Hero";
+import { OpenableItems } from "../components/gallery/Gallery";
+import { GalleryColumns } from "../components/gallery/GalleryColumns";
+import { SearchField } from "../components/search/SearchField";
 import { useArtistName } from "../hooks/useArtistName";
 import { useCardResult } from "../hooks/useCardResult";
 import { useCategoryName } from "../hooks/useCategoryName";

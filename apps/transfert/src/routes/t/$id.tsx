@@ -12,7 +12,7 @@ import {
 import { createFileRoute } from "@tanstack/react-router";
 import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
 import { useMemo } from "react";
-import { Panel } from "../../components/Panel";
+import { Panel } from "../../components/pages/Panel";
 import { useWords } from "../../i18n/messages";
 import { transferAtom } from "../../lib/transfers-atoms";
 import { TRANSFER_TTL_DAYS } from "../../lib/transfert";

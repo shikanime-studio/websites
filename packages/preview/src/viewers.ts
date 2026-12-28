@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import type { ViewerProps } from "./components/FileViewers";
+import type { ViewerProps } from "./components/files/FileViewers";
 import type { PreviewKind } from "./media-type";
 import {
   AudioViewer,
@@ -7,7 +7,7 @@ import {
   PdfViewer,
   TextViewer,
   VideoViewer,
-} from "./components/FileViewers";
+} from "./components/files/FileViewers";
 import { kindOf } from "./media-type";
 
 /** Shows files of some types. */

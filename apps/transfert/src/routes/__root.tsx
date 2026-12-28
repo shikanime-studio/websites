@@ -10,7 +10,7 @@ import {
 } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
 import { Navbar } from "../components/Navbar";
-import { NotFound } from "../components/NotFound";
+import { NotFound } from "../components/pages/NotFound";
 import { TabBar } from "../components/TabBar";
 import { catalogs, useWords, wordIn } from "../i18n/messages";
 import { session } from "../lib/auth-client";

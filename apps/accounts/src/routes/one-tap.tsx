@@ -6,7 +6,7 @@ import { siteOf } from "@shikanime-studio/app/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { Struct } from "effect";
 import { useEffect, useRef, useState } from "react";
-import { ContinueCard } from "../components/ContinueCard";
+import { ContinueCard } from "../components/sign-in/ContinueCard";
 import { authClient, GOOGLE_PROMPT_ID } from "../lib/auth-client";
 import { isPromptResting, restPrompt } from "../lib/prompt-rest";
 import { run } from "../rpc/client";

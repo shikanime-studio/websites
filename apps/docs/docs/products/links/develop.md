@@ -47,8 +47,8 @@ The links are in the page itself: `src/pages/[...language]/<name>/index.astro`.
 | ------------------------------- | ------------------------------- |
 | `src/pages/[...language]/<name>/index.astro` | one person's page, in each language |
 | `src/i18n/messages.ts` | the texts in English, French and Japanese |
-| `src/components/Profile.astro`  | the face, the name and the motto |
-| `src/components/LinkList.astro` | the links                       |
+| `src/components/profile/Profile.astro`  | the face, the name and the motto |
+| `src/components/profile/LinkList.astro` | the links                       |
 | `src/layouts/BaseLayout.astro`  | head, header, asking to record visits |
 | `src/pages/index.ts`            | sends `/` to shikanime.studio   |
 

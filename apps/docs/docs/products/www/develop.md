@@ -76,7 +76,7 @@ true, so a change to that in any app comes with a change to the page.
 | `src/lib/legal-markdown.ts`   | the links between them, and lines in Japanese   |
 | `src/data/sections.ts`        | the sections that the header leads to           |
 | `src/i18n/messages.ts`        | the texts in English, French and Japanese       |
-| `src/components/SiteHeader.astro` | the header                                  |
+| `src/components/navigation/SiteHeader.astro` | the header                                  |
 | `src/scripts/page.ts`         | the section on show                             |
 | `src/scripts/index-table.ts`  | choosing an app in the table                    |
 | `src/layouts/BaseLayout.astro` | head, icons, asking to record visits           |

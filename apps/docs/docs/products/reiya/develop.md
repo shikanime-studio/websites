@@ -67,7 +67,7 @@ with its days, place, booths and merch, or with nothing.
 | `src/lib/items.ts`                 | reads from the database                                   |
 | `src/lib/conventions.ts`           | checks what a convention's row holds                      |
 | `src/hooks/useCardResult.ts`       | says once that a list could not be loaded                 |
-| `src/components/items/Gallery.tsx` | the grid of cards, and the window that opens, in `?open=` |
+| `src/components/gallery/Gallery.tsx` | the grid of cards, and the window that opens, in `?open=` |
 | `src/lib/following.ts`             | the tabs of **Following**, in `?tab=`                     |
 | `src/i18n/messages.ts`             | the texts in English, French and Japanese                 |
 | `scripts/seed.ts`                  | makes the made-up content                                 |
