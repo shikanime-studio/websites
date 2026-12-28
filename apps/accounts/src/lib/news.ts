@@ -10,6 +10,7 @@ import { Buffer } from "node:buffer";
 import { accessScopes } from "@shikanime-studio/app/access/scopes";
 import { NewsAppSchema, NewsWordsSchema } from "@shikanime-studio/app/news";
 import { newsScope } from "@shikanime-studio/app/news/scope";
+import { siteOf } from "@shikanime-studio/app/site";
 import {
   and,
   desc,
@@ -110,6 +111,13 @@ export async function appOf(
   return readScopes(row.scopes).includes(newsScope) ? row.app : null;
 }
 
+/** One thing that someone was told, which may be again. */
+export interface Arrived {
+  id: string;
+  userId: string;
+  words: NewsWords;
+}
+
 export interface Told {
   to: readonly string[];
   words: NewsWords;
@@ -120,15 +128,15 @@ export interface Told {
 
 /**
  * Keeps what `app` tells, for those who let it use their account, or let
- * another app use it for them, and did not mute it.
+ * another app use it for them, and did not mute it. Says who has something new.
  */
 export async function tellNews(
   db: Db,
   app: NewsApp,
   { to, words, path, key, replaces }: Told,
   now: Date,
-): Promise<void> {
-  if (to.length === 0) return;
+): Promise<Arrived[]> {
+  if (to.length === 0) return [];
   const [consents, muted] = await Promise.all([
     db
       .select({
@@ -164,22 +172,27 @@ export async function tellNews(
   }));
   // Everyone's, or it would stay for who is never told anything again.
   await db.delete(news).where(lt(news.toldAt, oldestAt(now)));
+  const arrived: Arrived[] = [];
   // D1 takes 100 values in a statement, and a row has seven.
   for (let at = 0; at < rows.length; at += 10) {
     const told = db.insert(news).values(rows.slice(at, at + 10));
     const target = [news.userId, news.app, news.key];
-    await (replaces
-      ? told.onConflictDoUpdate({
-          target,
-          set: {
-            words: sql`excluded.words`,
-            path: sql`excluded.path`,
-            toldAt: sql`excluded.told_at`,
-            readAt: null,
-          },
-        })
-      : told.onConflictDoNothing({ target }));
+    const kept = await (
+      replaces
+        ? told.onConflictDoUpdate({
+            target,
+            set: {
+              words: sql`excluded.words`,
+              path: sql`excluded.path`,
+              toldAt: sql`excluded.told_at`,
+              readAt: null,
+            },
+          })
+        : told.onConflictDoNothing({ target })
+    ).returning({ id: news.id, userId: news.userId });
+    arrived.push(...kept.map((row) => ({ ...row, words })));
   }
+  return arrived;
 }
 
 /** What every app told someone, the newest first. */
@@ -236,6 +249,22 @@ export async function readNews(
         isNull(news.readAt),
       ),
     );
+}
+
+/** Where a notice of the device leads. It is read then. Null for no news of theirs. */
+export async function openNews(
+  db: Db,
+  userId: string,
+  id: string,
+  now: Date,
+): Promise<string | null> {
+  const [found] = await db
+    .select({ app: news.app, path: news.path })
+    .from(news)
+    .where(and(eq(news.userId, userId), eq(news.id, id)));
+  if (!found || !isApp(found.app)) return null;
+  await readNews(db, userId, [id], now);
+  return `${siteOf(found.app)}${found.path}`;
 }
 
 /** Whether someone wants to hear from an app, from now on. */

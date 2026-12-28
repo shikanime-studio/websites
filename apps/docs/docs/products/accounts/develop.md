@@ -62,6 +62,7 @@ in your local database.
 | `src/lib/people/`             | who can be found by name, and the API for it        |
 | `src/lib/projects/`           | the rules of projects, invitations, and their API   |
 | `src/lib/news.ts`             | what the apps told people, and who muted what       |
+| `src/lib/push/`               | the devices that show news with no app open         |
 | `src/lib/origins.ts`          | which pages of other apps may ask for it            |
 | `src/lib/scopes.ts`           | what each permission means, in words                |
 | `src/lib/apps.ts`             | the apps listed on the pages                        |

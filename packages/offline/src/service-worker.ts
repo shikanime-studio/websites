@@ -1,4 +1,5 @@
 import type { Build } from "./worker";
+import { readNotice } from "./notice";
 import { studioWorker } from "./worker";
 
 declare const self: ServiceWorkerGlobalScope;
@@ -32,4 +33,26 @@ self.addEventListener("fetch", (event) => {
   if (!answer) return;
   event.respondWith(answer.response);
   event.waitUntil(answer.rest);
+});
+
+self.addEventListener("push", (event) => {
+  const notice = readNotice(event.data?.text() ?? "", self.location.origin);
+  if (!notice) return;
+  const { title, body, tag, url } = notice;
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      tag,
+      icon: "/icon-192.png",
+      data: url,
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url: unknown = event.notification.data;
+  if (typeof url === "string") {
+    event.waitUntil(self.clients.openWindow(url));
+  }
 });

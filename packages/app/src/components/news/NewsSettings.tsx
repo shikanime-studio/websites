@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import type { NewsApp } from "../../news/news";
+import { Button } from "@astryxdesign/core/Button";
 import { Switch } from "@astryxdesign/core/Switch";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
@@ -13,7 +15,14 @@ import { useNews } from "../../news/news-atoms";
 import { oneTapApps } from "../../one-tap";
 
 /** Which apps may tell something, for whoever is signed in to Accounts. */
-export function NewsSettings({ accountsSite }: { accountsSite: string }) {
+export function NewsSettings({
+  accountsSite,
+  device,
+}: {
+  accountsSite: string;
+  /** What turns them on for this device, in the app that shows them there. */
+  device?: ReactNode;
+}) {
   const words = useStudioWords();
   const user = useStudioUser();
   return (
@@ -22,6 +31,16 @@ export function NewsSettings({ accountsSite }: { accountsSite: string }) {
         <Choices accountsSite={accountsSite} />
       ) : (
         <Switches reason={user === null ? words.newsSignIn : undefined} />
+      )}
+      {device ?? (
+        <StudioSetting hint={words.newsDeviceHint} name={words.newsDevice}>
+          <Button
+            href={`${accountsSite}/preferences`}
+            label={words.newsDeviceElsewhere}
+            size="sm"
+            variant="secondary"
+          />
+        </StudioSetting>
       )}
     </StudioSettingsGroup>
   );

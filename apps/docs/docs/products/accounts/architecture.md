@@ -166,7 +166,43 @@ sequenceDiagram
   last and is new again, or is left out, as the app says.
 - The answer to what someone did never waits for this, and never fails with it.
 - The bell reads the list when a page opens, when someone comes back to the
-  window, and when they open it. Nothing is pushed to a closed app.
+  window, and when they open it. A device can show it with no app open too, as
+  below.
+
+### On the phone or computer itself
+
+Someone can turn this on for a device, in the settings of Accounts. Accounts
+alone does it for every app, so a device has one switch and shows news once.
+
+```mermaid
+sequenceDiagram
+  participant W as Browser, with no app open
+  participant A as Accounts
+  participant P as Push service of the browser
+  W->>P: subscribe, with the public key of Accounts
+  P-->>W: an address
+  W->>A: keepDevice: the address, the keys of the browser, the language
+  Note over A: an app tells news
+  A->>P: the words, sealed for this browser
+  P->>W: wakes the service worker, which shows them
+  W->>A: /news/{id}, when it is pressed
+  A-->>W: marks it read, and leads to its page
+```
+
+- The push service of Google, Mozilla, Apple or Microsoft carries the message.
+  It can't read the words: they are sealed with the keys of the browser
+  ([RFC 8291](https://www.rfc-editor.org/rfc/rfc8291)).
+- Accounts only sends to those four, whatever address a browser gives.
+- The key that Accounts signs with ([RFC
+  8292](https://www.rfc-editor.org/rfc/rfc8292)) comes from
+  `BETTER_AUTH_SECRET`. After that secret changes, people have to turn this on
+  again.
+- A device belongs to a sign-in, so signing out of Accounts ends it. If someone
+  never signed out, the first page of Accounts that is opened without them, such
+  as the one to sign in, ends it too.
+- An address that no longer works is deleted the first time it is used.
+- The app that tells has its answer before anything is sent, and never fails
+  with it. A device that is off gets the message for a day.
 
 ## The data
 
@@ -179,6 +215,7 @@ sequenceDiagram
 | `project`, `project_member`, `project_invitation`         | projects, their people, and who is invited |
 | `jwks`                                                    | the keys that sign tokens         |
 | `news`, `muted_news`                                      | what the apps told, and who turned which off |
+| `push_device`                                             | the browsers that show news with no app open |
 | `rate_limits`                                             | how often `/api/auth` was asked   |
 
 ## Why it is like this

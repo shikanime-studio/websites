@@ -55,7 +55,7 @@ One app owns each thing that several apps use. Only the owner changes it.
 | People            | Accounts  | `user`                             | `user.id`                    |
 | Projects          | Accounts  | `project`, `project_member`        | `project.id`                 |
 | Apps              | Accounts  | `oauth_client`                     | `oauth_client.client_id`     |
-| Notifications     | Accounts  | `news`, `muted_news`               | nothing, as apps only send them |
+| Notifications     | Accounts  | `news`, `muted_news`, `push_device` | nothing, as apps only send them |
 | Conventions       | Reiya     | `events`                           | `events.slug`                |
 | Files behind a link | Transfert | `transfer`                       | the first part of `transfer.id` |
 | Files of a project | Transfert | `drive_entry`                     | the id of the project        |
@@ -159,6 +159,7 @@ does.
 | `news`                   | what an app told someone     | goes with `user`                      |
 | `muted_news`             | an app that someone turned off | goes with `user`                    |
 | `user_settings`          | what someone chose for their account | goes with `user`              |
+| `push_device`            | a browser that shows news with no app open | goes with `user` and with `session` |
 | `oauth_client`           | an app                       | `user`                                |
 | `oauth_consent`          | who allowed what to which app | `oauth_client`, `user`               |
 | `oauth_access_token`     | what an app was given        | `oauth_client`, `user`, `session`     |

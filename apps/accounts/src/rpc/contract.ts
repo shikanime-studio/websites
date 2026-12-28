@@ -18,6 +18,11 @@ import { oneTapApps } from "@shikanime-studio/app/one-tap";
 import { Schema, Struct } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { AlreadyInProject, InvitationNotFound } from "../lib/projects/refusals";
+import {
+  DeviceSchema,
+  DeviceStateSchema,
+  PushAddress,
+} from "../lib/push/device-schema";
 
 export const AuthorizedClientData = Schema.Struct({
   clientId: Schema.String,
@@ -187,5 +192,15 @@ export const group = RpcGroup.make(
     }),
     success: Schema.Void,
     error: Schema.Union([InvitationNotFound, TooMany]),
+  }),
+  /** Whether a browser shows news when no app is open. */
+  Rpc.make("getDevice", {
+    payload: Schema.Struct({ endpoint: Schema.NullOr(PushAddress) }),
+    success: DeviceStateSchema,
+  }),
+  Rpc.make("keepDevice", { payload: DeviceSchema, success: Schema.Void }),
+  Rpc.make("forgetDevice", {
+    payload: Schema.Struct({ endpoint: PushAddress }),
+    success: Schema.Void,
   }),
 ).middleware(SignedIn);

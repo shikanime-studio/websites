@@ -352,6 +352,34 @@ export const mutedNews = sqliteTable(
   (table) => [primaryKey({ columns: [table.userId, table.app] })],
 );
 
+/**
+ * Browsers that show news while no app is open, where someone turned that on.
+ * They go with the session, so a device that is signed out is told nothing.
+ */
+export const pushDevices = sqliteTable(
+  "push_device",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    sessionId: text("session_id")
+      .notNull()
+      .references(() => sessions.id, { onDelete: "cascade" }),
+    /** Where the browser's own push service takes messages for it. */
+    endpoint: text("endpoint").notNull().unique("push_device_endpoint"),
+    /** With `auth`, what only this browser can read a message with. */
+    publicKey: text("public_key").notNull(),
+    auth: text("auth").notNull(),
+    language: text("language", { enum: ["en", "fr", "ja"] }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("push_device_user").on(table.userId),
+    index("push_device_session").on(table.sessionId),
+  ],
+);
+
 export const usersRelations = relations(users, ({ many }) => ({
   sessions: many(sessions),
   accounts: many(accounts),

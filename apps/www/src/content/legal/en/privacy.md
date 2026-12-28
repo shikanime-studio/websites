@@ -45,6 +45,10 @@ turn it on. Someone who looks for you, in an app that they allowed to, then sees
 your name and picture. If they pick you, the app gets your email address to
 invite you.
 
+If you turn on notifications for a device, Accounts keeps the address that your
+browser gives for it, the keys that seal the messages, and your language, until
+you turn it off or sign out there.
+
 ### Sorties
 
 - What you write in a plan: its title, text, date, place, characters, and the
@@ -129,6 +133,9 @@ the law requires it.
 - **Google** signs you in, and gives the calendar and the maps in Sorties. When
   you look at a map, Google gets your IP address and the place that it shows. It
   is certified under the same framework.
+- **The maker of your browser** (Google, Mozilla, Apple or Microsoft) delivers
+  notifications to your device, if you turned them on there. It can't read them,
+  but it knows that one was sent.
 - **Photon**, a service of the German company komoot, finds places in Sorties by
   their name or on the map. It gets what you look for, but not your IP address.
 - **placehold.co** gives Reiya some of its pictures, and gets your IP address.
