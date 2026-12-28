@@ -1,0 +1,84 @@
+import type { Picked } from "../../lib/projects/project-atoms";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { DialogHeader } from "@astryxdesign/core/Dialog";
+import { Layout, LayoutContent, LayoutFooter } from "@astryxdesign/core/Layout";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { useNewProject } from "../../hooks/projects/useNewProject";
+import { useWords } from "../../i18n/messages";
+import { AddPhotos } from "./AddPhotos";
+import { PickedList } from "./PickedList";
+
+interface NewProjectFormProps {
+  first: Picked | undefined;
+  onClose: () => void;
+}
+
+/** The name of a project and its photos. */
+export function NewProjectForm({ first, onClose }: NewProjectFormProps) {
+  const t = useWords();
+  const project = useNewProject(first, onClose);
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void project.submit();
+      }}
+    >
+      <Layout
+        header={
+          <DialogHeader
+            title={t("project.new")}
+            onOpenChange={(open) => (open ? null : onClose())}
+          />
+        }
+        content={
+          <LayoutContent>
+            <div className="flex flex-col gap-5">
+              <TextInput
+                label={t("project.name")}
+                onChange={project.setName}
+                placeholder={project.suggested || t("project.nameHint")}
+                value={project.name}
+                width="100%"
+              />
+              <div
+                role="group"
+                aria-label={t("photos")}
+                className="flex flex-col gap-3"
+              >
+                <Text type="label">{t("photos")}</Text>
+                <PickedList
+                  picked={project.picked}
+                  isDisabled={project.isCreating}
+                  onLeaveOut={project.leaveOut}
+                />
+                <AddPhotos
+                  isDisabled={project.isCreating}
+                  onPick={project.add}
+                />
+                <Text type="supporting">{t("add.copies")}</Text>
+              </div>
+              {project.error && (
+                <Banner status="error" title={t(project.error)} />
+              )}
+            </div>
+          </LayoutContent>
+        }
+        footer={
+          <LayoutFooter>
+            <Button
+              isDisabled={project.picked.length === 0}
+              isLoading={project.isCreating}
+              label={t("project.create")}
+              type="submit"
+              variant="primary"
+            />
+          </LayoutFooter>
+        }
+      />
+    </form>
+  );
+}

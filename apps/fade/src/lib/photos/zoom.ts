@@ -42,11 +42,7 @@ export const LargestScale = Steps.at(-1)!;
 
 /** The scale at which all of the photo shows. Small ones are not enlarged. */
 export const fitScale = ({ size, viewport, ratio }: Stage): number =>
-  Math.min(
-    viewport.width / size.width,
-    viewport.height / size.height,
-    ratio,
-  );
+  Math.min(viewport.width / size.width, viewport.height / size.height, ratio);
 
 const clamp = (value: number, low: number, high: number) =>
   Math.min(Math.max(value, low), high);
@@ -158,3 +154,11 @@ export function viewOf(place: Place, scale: number, viewport: Size): View {
     height: viewport.height * by,
   };
 }
+
+/** A place on the screen as the page has it, in its own pixels. */
+export const onPage = ({ left, top, width, height }: Place, ratio: number) => ({
+  left: left / ratio,
+  top: top / ratio,
+  width: width / ratio,
+  height: height / ratio,
+});
