@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
-import { whenAlive } from "./people";
+import { openMore, whenAlive } from "./people";
 import { allow, expireTokens, studioPerson } from "./studio-people";
 
 /**
@@ -64,6 +64,8 @@ async function plan(
 }
 
 async function connect(page: Page) {
+  // Before the day, and with nothing sent, they are kept aside.
+  if (!(await sent(page).isVisible())) await openMore(page);
   await panel(page)
     .getByRole("button", { name: "Allow sending with Transfert" })
     .click();
@@ -88,7 +90,7 @@ test("a photographer sends the files of a shoot to the people on it", async ({
 
   // Allowing it comes back to the shoot, and is asked once.
   await connect(photographer.page);
-  await expect(photographer.page).toHaveURL(link);
+  await expect(photographer.page).toHaveURL(`${link}#more`);
   await send(photographer.page);
   await fits(photographer.page);
 
@@ -175,7 +177,7 @@ test("friends share the photos they each took on a day out", async ({
   await whenAlive(friend.page);
   await friend.page.getByRole("button", { name: "Join" }).click();
   await connect(friend.page);
-  await expect(friend.page).toHaveURL(link);
+  await expect(friend.page).toHaveURL(`${link}#more`);
   await send(friend.page);
 
   // The host is told, and gets them, but can't take them back.

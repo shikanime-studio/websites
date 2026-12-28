@@ -1,7 +1,12 @@
 import type { Writable } from "effect/reactivity/Atom";
 import { Schema } from "effect";
 import { layerMemory, layerStorage } from "effect/persistence/KeyValueStore";
-import { keepAlive, kvs, runtime, withServerValue } from "effect/reactivity/Atom";
+import {
+  keepAlive,
+  kvs,
+  runtime,
+  withServerValue,
+} from "effect/reactivity/Atom";
 import { Place } from "./place/place";
 
 /**
@@ -29,7 +34,10 @@ function draftAtom<S extends Schema.ConstraintCodec<any, any>>(
     defaultValue: () => empty,
     // The server has no drafts, so the page starts from what it sent.
     // Released and read again soon after, it would store its default instead.
-  }).pipe(withServerValue(() => empty), keepAlive);
+  }).pipe(
+    withServerValue(() => empty),
+    keepAlive,
+  );
 }
 
 export const SortieDraftSchema = Schema.Struct({
@@ -63,16 +71,6 @@ export const SortieDraftSchema = Schema.Struct({
     Schema.Struct({ handle: Schema.String, name: Schema.String }),
   ),
   photographerEmail: Schema.String,
-  characters: Schema.Array(
-    Schema.Struct({ name: Schema.String, series: Schema.String }),
-  ),
-  cast: Schema.Array(
-    Schema.Struct({
-      id: Schema.String,
-      role: Schema.Literals(["photographer", "cosplayer", "assistant"]),
-      name: Schema.String,
-    }),
-  ),
 });
 export type SortieDraft = typeof SortieDraftSchema.Type;
 
@@ -88,11 +86,13 @@ export const EMPTY_SORTIE: SortieDraft = {
   guests: [],
   photographer: null,
   photographerEmail: "",
-  characters: [],
-  cast: [],
 };
 
-export const sortieDraftAtom = draftAtom("sortie", SortieDraftSchema, EMPTY_SORTIE);
+export const sortieDraftAtom = draftAtom(
+  "sortie",
+  SortieDraftSchema,
+  EMPTY_SORTIE,
+);
 
 export const ProfileDraftSchema = Schema.Struct({
   slug: Schema.String,

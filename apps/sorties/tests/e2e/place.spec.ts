@@ -46,9 +46,7 @@ test("a place is tapped on the map, and gets its name", async ({ browser }) => {
   await expect(
     page.getByRole("button", { name: "Change the place" }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "Open in Google Maps" }),
-  ).toHaveAttribute(
+  await expect(page.getByRole("link", { name: label })).toHaveAttribute(
     "href",
     new RegExp(`query=${encodeURIComponent(pin ?? "")}$`),
   );

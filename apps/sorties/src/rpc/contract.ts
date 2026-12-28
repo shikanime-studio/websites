@@ -131,7 +131,10 @@ export const SortieDetail = Schema.Struct({
   photos: Schema.Array(PhotoItem),
   attendees: Schema.Array(Attendee),
   characters: Schema.Array(CharacterRef),
-  cast: Schema.Array(CastMember),
+  /** Whoever joined with an account is there by their own choice. */
+  cast: Schema.Array(
+    Schema.Struct({ ...CastMember.fields, hasAccount: Schema.Boolean }),
+  ),
   invites: Schema.Array(InviteLink),
 });
 export type SortieDetailType = (typeof SortieDetail)["Type"];
@@ -334,11 +337,6 @@ export const CreateSortieInput = Schema.Struct({
   photographerEmail: Schema.optional(Schema.String),
   /** The end of the address of their page. It goes before an email. */
   photographerHandle: Schema.optional(Schema.String),
-  characterName: Schema.String,
-  characters: Schema.Array(
-    Schema.Struct({ name: Schema.String, series: Schema.String }),
-  ),
-  cast: Schema.Array(Schema.Struct({ role: Role, name: Schema.String })),
   shootingDate: Schema.optional(Schema.String),
   locationName: Schema.String,
   locationQuery: Schema.String,
@@ -349,6 +347,15 @@ export const CreateSortieInput = Schema.Struct({
   convention: Schema.optional(ConventionSlug),
 });
 export type CreateSortieInputType = (typeof CreateSortieInput)["Type"];
+
+/** What is photographed, and who is named for it: once the shoot exists. */
+export const ShootInput = Schema.Struct({
+  sortieId: Schema.Number,
+  characters: Schema.Array(
+    Schema.Struct({ name: Schema.String, series: Schema.String }),
+  ),
+  cast: Schema.Array(Schema.Struct({ role: Role, name: Schema.String })),
+});
 
 export const SaveProfileInput = Schema.Struct({
   slug: Schema.String,
@@ -418,6 +425,10 @@ const mine = RpcGroup.make(
   Rpc.make("setPlace", {
     payload: Schema.Struct({ token: Schema.String, ...Place.fields }),
     error: Schema.Union([SortieNotFound, NotAllowed]),
+  }),
+  Rpc.make("setShoot", {
+    payload: ShootInput,
+    error: ApiError,
   }),
   Rpc.make("chooseDate", {
     payload: Schema.Struct({

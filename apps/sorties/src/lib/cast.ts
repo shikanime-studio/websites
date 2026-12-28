@@ -74,6 +74,13 @@ export function normalizeCharacters(
   return out;
 }
 
+/** One line to search and list a shoot by. */
+export const charactersLine = (entries: readonly CharacterEntry[]): string =>
+  entries
+    .map(({ name, series }) => (series ? `${name} — ${series}` : name))
+    .join(", ")
+    .slice(0, 120);
+
 /** Where the parenthesis that ends `text` opens: "Saber (Fate (2004))". */
 function lastOpening(text: string): number {
   if (!text.endsWith(")")) return -1;

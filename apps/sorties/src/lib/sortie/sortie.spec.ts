@@ -11,6 +11,7 @@ import {
   photoFault,
   photoObjectKey,
   SORTIE_STATUSES,
+  whereabouts,
 } from "./sortie";
 
 const kinds = fc.constantFrom("shoot", "outing");
@@ -80,6 +81,27 @@ describe("maps", () => {
         expect(new URL(mapLinkUrl(place)).searchParams.get("query")).toBe(
           place,
         );
+      }),
+    );
+  });
+});
+
+describe("whereabouts", () => {
+  const words = fc.constantFrom("", "Parc de Bercy", "Lyon");
+  const degrees = fc.option(fc.integer({ min: -80, max: 80 }));
+
+  it("are known as soon as anything of the place is", async () => {
+    await fc.assert(
+      fc.property(words, words, degrees, degrees, (name, query, lat, lng) => {
+        const found = whereabouts({
+          locationName: name,
+          locationQuery: query,
+          locationLat: lat,
+          locationLng: lng,
+        });
+        const isPinned = lat !== null && lng !== null;
+        expect(found !== "").toBe(isPinned || name !== "" || query !== "");
+        if (isPinned) expect(found).toBe(`${String(lat)},${String(lng)}`);
       }),
     );
   });

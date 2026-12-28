@@ -135,7 +135,7 @@ export function InvitePanel({
             onClick={create}
             {...onlineOnly}
             size="sm"
-            variant="primary"
+            variant="secondary"
           />
         </div>
       </div>

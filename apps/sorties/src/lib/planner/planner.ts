@@ -5,6 +5,7 @@
  * Nothing here reads a clock or a calendar. Someone whose calendar was not
  * read must not be passed in: not knowing is not the same as being free.
  */
+import type { Plan } from "../types";
 import { dateRange, instantAt, wallTime } from "./zone";
 
 export const SLOT_MINUTES = 30;
@@ -185,3 +186,10 @@ export function firstWindow(timeZone: string, now: number) {
     durationMinutes: 120,
   };
 }
+
+/** Whether there is a date to find for them. Only who runs it can begin. */
+export const canPlan = ({
+  viewer,
+  windowStart,
+}: Pick<Plan, "viewer" | "windowStart">): boolean =>
+  viewer === "owner" || (viewer === "member" && windowStart !== null);

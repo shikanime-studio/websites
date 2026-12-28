@@ -34,16 +34,6 @@ const ready: fc.Arbitrary<SortieDraft> = fc.record({
   guests: fc.array(fc.record({ name: fc.string(), email }), { maxLength: 4 }),
   photographer: fc.option(fc.record({ handle: word, name: fc.string() })),
   photographerEmail: fc.oneof(blank, email),
-  characters: fc.array(
-    fc.record({ name: word, series: fc.oneof(blank, word) }),
-  ),
-  cast: fc.array(
-    fc.record({
-      id: word,
-      role: fc.constantFrom("photographer", "cosplayer", "assistant"),
-      name: word,
-    }),
-  ),
 });
 
 const read = (draft: SortieDraft) => readDraft(draft, days, "Europe/Paris");
@@ -54,7 +44,6 @@ describe("readDraft", () => {
       fc.property(ready, (draft) => {
         const asked = Result.getOrThrow(read(draft));
         const { place } = draft;
-        const isShoot = draft.kind === "shoot";
         expect(asked).toMatchObject({
           kind: draft.kind,
           title: draft.title,
@@ -65,8 +54,6 @@ describe("readDraft", () => {
         });
         expect(asked.locationLat).toBe(place?.lat ?? undefined);
         expect(asked.invitees).toEqual(draft.guests);
-        expect(asked.characterName.length).toBeLessThanOrEqual(120);
-        if (!isShoot) expect([asked.characters, asked.cast]).toEqual([[], []]);
       }),
     );
   });

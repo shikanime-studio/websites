@@ -3,6 +3,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   castOf,
+  charactersLine,
   charactersText,
   createInviteToken,
   inviteUrl,
@@ -111,6 +112,17 @@ describe("the characters", () => {
           parseCharacterInput(charactersText([{ ...character, id: 0 }])),
         ).toEqual(character);
         expect(parseCharacterInput(` ${name} — ${from} `)).toEqual(character);
+      }),
+    );
+  });
+
+  it("are listed on one line, of 120 characters at most", async () => {
+    await fc.assert(
+      fc.property(characters, (all) => {
+        const line = charactersLine(all);
+        expect(line.length).toBeLessThanOrEqual(120);
+        const first = all[0]?.name.slice(0, 120) ?? "";
+        expect(line.startsWith(first)).toBe(true);
       }),
     );
   });

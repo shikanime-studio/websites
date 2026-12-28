@@ -4,7 +4,14 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { dayFromNow, person, plan, SHARED, whenAlive } from "./people";
+import {
+  dayFromNow,
+  openMore,
+  person,
+  plan,
+  SHARED,
+  whenAlive,
+} from "./people";
 
 /** Asking someone for a shoot, and who gets to be part of it. */
 
@@ -35,6 +42,7 @@ test("a photographer hears of a request, and accepts it", async ({
   await runs.page.getByRole("link").filter({ hasText: title }).click();
   await runs.page.getByRole("button", { name: "Move to Accepted" }).click();
   // Without a date it can't be said to have one.
+  await openMore(runs.page);
   await expect(
     runs.page.getByRole("button", { name: "Move to Shoot completed" }),
   ).toBeVisible();
@@ -46,6 +54,7 @@ test("a photographer hears of a request, and accepts it", async ({
   await asks.page.goto(link);
   await expect(asks.page.getByText("Accepted").first()).toBeVisible();
   await asks.page.getByRole("link", { name: "Open the shoot" }).click();
+  await openMore(asks.page);
   await expect(
     asks.page.getByText("The photographer moves the shoot forward."),
   ).toBeVisible();
@@ -155,6 +164,7 @@ test("an invitation that was taken back lets nobody in", async ({
   const comes = await person(browser, late!);
   await plan(runs, { kind: "Shoot", title });
   await runs.page.getByRole("link", { name: "Open the shoot" }).click();
+  await openMore(runs.page);
   await runs.page.getByRole("button", { name: "Create link" }).click();
   const invite = await runs.page
     .getByText(/^\/s\/[0-9a-f]+\?invite=/)
@@ -214,7 +224,8 @@ test("the calendar file says when and what, as the page does", async ({
   await expect(page.getByText(`at ${time}`).first()).toBeVisible();
 
   const saving = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Download .ics" }).click();
+  await page.getByRole("button", { name: "Add to calendar" }).click();
+  await page.getByRole("menuitem", { name: "Download .ics" }).click();
   const file = readFileSync(await (await saving).path(), "utf8").replaceAll(
     "\r\n ",
     "",

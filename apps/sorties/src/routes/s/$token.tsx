@@ -16,14 +16,18 @@ import { ConventionPanel } from "../../components/convention/ConventionPanel";
 import { DeliveryPanel } from "../../components/delivery/DeliveryPanel";
 import { Panel } from "../../components/Panel";
 import { PlaceEditor } from "../../components/place/PlaceEditor";
+import { PlaceLink } from "../../components/place/PlaceLink";
 import { Planner } from "../../components/planner/Planner";
+import { AddToCalendar } from "../../components/sortie/AddToCalendar";
 import { CopyLink } from "../../components/sortie/CopyLink";
 import { JoinControls } from "../../components/sortie/JoinControls";
 import { LiveLocations } from "../../components/sortie/LiveLocations";
+import { MoreParts } from "../../components/sortie/MoreParts";
 import { StatusBadge } from "../../components/sortie/StatusBadge";
 import { StatusControls } from "../../components/sortie/StatusControls";
 import { Track } from "../../components/sortie/Track";
 import { SortiePath } from "../../components/SortiePath";
+import { useHasFiles } from "../../hooks/useHasFiles";
 import { usePlan } from "../../hooks/usePlan";
 import { useWords } from "../../i18n/messages";
 import { charactersText, isInviteToken } from "../../lib/cast";
@@ -31,12 +35,12 @@ import { isAboutSortie, statusWith } from "../../lib/changes";
 import { SITE } from "../../lib/config";
 import { formatDuration, formatShootDate } from "../../lib/format";
 import { outbox, useChanges } from "../../lib/outbox";
+import { canPlan } from "../../lib/planner/planner";
 import {
+  hasItsDayCome,
   progressStages,
-  shareCalendarUrl,
   shootingInstant,
 } from "../../lib/sortie/sharing";
-import { mapLinkUrl } from "../../lib/sortie/sortie";
 import { getSharedSortie, sharedSortieCopy } from "../../rpc/client";
 
 export const Route = createFileRoute("/s/$token")({
@@ -77,10 +81,40 @@ function SharedSortiePage() {
   const isStandingKnown = user === null || (user !== undefined && isKnown);
   const standing = plan?.viewer ?? "visitor";
   const isShoot = sortie.kind === "shoot";
-  const link =
-    standing === "owner" ? <CopyLink url={`${SITE}/s/${token}`} /> : null;
   // Until someone joins, sending the link is what there is to do.
   const isUnsent = sortie.attendees.length === 0;
+  const link =
+    standing === "owner" ? (
+      <CopyLink isNext={isUnsent} url={`${SITE}/s/${token}`} />
+    ) : null;
+
+  // What is for the day itself waits until then, out of the way.
+  const [now] = useState(() => Date.now());
+  const hasCome = hasItsDayCome(sortie, now);
+  const hasFiles = useHasFiles(token, standing !== "visitor") || hasCome;
+  const isPlanning = plan?.windowStart != null || sortie.shootingDate === null;
+  const planner =
+    plan && canPlan(plan) ? <Planner plan={plan} token={token} /> : null;
+  const files =
+    standing === "visitor" ? null : (
+      <DeliveryPanel sortieId={sortie.id} token={token} />
+    );
+  const nextStep =
+    standing === "owner" && !isShoot ? (
+      <StatusControls
+        id={sortie.id}
+        isDated={sortie.shootingDate !== null}
+        kind={sortie.kind}
+        status={sortie.status}
+      />
+    ) : null;
+  const positions = (
+    <LiveLocations
+      canShare={standing !== "visitor"}
+      myName={user?.name ?? null}
+      token={token}
+    />
+  );
 
   return (
     <>
@@ -100,14 +134,12 @@ function SharedSortiePage() {
                 <p className="whitespace-pre-wrap">{sortie.description}</p>
               </Panel>
             ) : null}
-            {plan ? <Planner plan={plan} token={token} /> : null}
+            {isPlanning ? planner : null}
             {sortie.convention ? (
               <ConventionPanel slug={sortie.convention} />
             ) : null}
-            {isShoot ? <Gallery sortie={sortie} /> : null}
-            {standing !== "visitor" ? (
-              <DeliveryPanel sortieId={sortie.id} token={token} />
-            ) : null}
+            {sortie.photos.length > 0 ? <Gallery sortie={sortie} /> : null}
+            {hasFiles ? files : null}
           </div>
           <div className="flex flex-col gap-6">
             <Panel label={isShoot ? t("people.cast") : t("people.title")}>
@@ -139,21 +171,26 @@ function SharedSortiePage() {
               )}
             </Panel>
             {isUnsent ? null : link}
-            {standing === "owner" && !isShoot ? (
-              <StatusControls
-                id={sortie.id}
-                isDated={sortie.shootingDate !== null}
-                kind={sortie.kind}
-                status={sortie.status}
-              />
-            ) : null}
-            <LiveLocations
-              canShare={standing !== "visitor"}
-              myName={user?.name ?? null}
-              token={token}
-            />
+            {hasCome ? nextStep : null}
+            {hasCome ? positions : null}
           </div>
         </div>
+        <MoreParts
+          parts={[
+            ...(planner && !isPlanning
+              ? [{ label: t("plan.title"), content: planner }]
+              : []),
+            ...(files && !hasFiles
+              ? [{ label: t("files.title"), content: files }]
+              : []),
+            ...(hasCome || standing === "visitor"
+              ? []
+              : [{ label: t("live.title"), content: positions }]),
+            ...(nextStep && !hasCome
+              ? [{ label: t("detail.nextStep"), content: nextStep }]
+              : []),
+          ]}
+        />
         <p className="studio-label">{t("sortie.privateNote")}</p>
       </PageShell>
     </>
@@ -164,22 +201,6 @@ function Header({ sortie, plan }: { sortie: SharedSortie; plan: Plan | null }) {
   const t = useWords();
   const lang = useLocale();
   const [isPlacing, setIsPlacing] = useState(false);
-  const place =
-    sortie.locationLat !== null && sortie.locationLng !== null
-      ? `${String(sortie.locationLat)},${String(sortie.locationLng)}`
-      : sortie.locationQuery;
-  const calendarUrl = sortie.shootingDate
-    ? shareCalendarUrl({
-        title: sortie.title,
-        details: sortie.description || sortie.characterName,
-        location: sortie.locationName || sortie.locationQuery,
-        shootingDate: sortie.shootingDate,
-        timeZone: sortie.timezone,
-        durationMinutes: sortie.durationMinutes,
-        invitees: plan?.viewer === "owner" ? plan.guests : [],
-        url: `${SITE}/s/${sortie.shareToken}`,
-      })
-    : null;
   const by =
     sortie.kind === "outing"
       ? t("sortie.byOuting", { name: sortie.photographerName })
@@ -220,7 +241,9 @@ function Header({ sortie, plan }: { sortie: SharedSortie; plan: Plan | null }) {
         ) : null}
         <div>
           <dt>{t("sortie.where")}</dt>
-          <dd>{sortie.locationName || t("detail.locationTbd")}</dd>
+          <dd>
+            <PlaceLink sortie={sortie} />
+          </dd>
         </div>
         {character ? (
           <div>
@@ -240,40 +263,16 @@ function Header({ sortie, plan }: { sortie: SharedSortie; plan: Plan | null }) {
             variant="secondary"
           />
         ) : null}
-        {place ? (
-          <Button
-            href={mapLinkUrl(place)}
-            label={t("detail.openMaps")}
-            rel="noopener noreferrer"
-            size="sm"
-            target="_blank"
-            variant="secondary"
-          />
-        ) : null}
-        {calendarUrl ? (
-          <>
-            <Button
-              href={calendarUrl}
-              label={t("detail.addToCalendar")}
-              rel="noopener noreferrer"
-              size="sm"
-              target="_blank"
-              variant="secondary"
-            />
-            <Button
-              href={`/api/share/${sortie.shareToken}/calendar`}
-              label={t("sortie.ics")}
-              size="sm"
-              variant="ghost"
-            />
-          </>
-        ) : null}
+        <AddToCalendar
+          invitees={plan?.viewer === "owner" ? plan.guests : []}
+          sortie={sortie}
+        />
         {sortie.kind === "shoot" && plan && plan.viewer !== "visitor" ? (
           <Button
             href={`/sorties/${String(sortie.id)}`}
             label={t("sortie.open")}
             size="sm"
-            variant="ghost"
+            variant="secondary"
           />
         ) : null}
       </div>

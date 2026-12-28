@@ -103,8 +103,21 @@ export const studioTheme = defineTheme({
       base: { ...LABEL, fontSize: "13px", ...PRESS },
       "variant:secondary": {
         ...HAIRLINE,
+        // Told apart from a field and from a panel by the line around it.
+        borderColor: "var(--color-text-primary)",
         backgroundColor: "var(--color-background-muted)",
-        ":hover": { borderColor: "var(--color-text-primary)" },
+        ":hover": { backgroundColor: "var(--color-border)" },
+      },
+      // Without a line around it, it would read as one more label. An icon has
+      // a shape of its own, and its button is named by `aria-label`.
+      "variant:ghost": {
+        ":not([aria-label])": {
+          textDecorationColor: "var(--color-border-emphasized)",
+          textDecorationLine: "underline",
+          textDecorationThickness: "1px",
+          textUnderlineOffset: "0.2em",
+        },
+        ":hover": { textDecorationColor: "var(--color-text-primary)" },
       },
     },
     "toggle-button": {

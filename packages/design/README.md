@@ -44,6 +44,11 @@ the apps.
   capitals, labels them: numbers, states, keys, table heads.
 - **Lines, not shadows.** Panels are square and share 1px hairlines. Keys and
   fields are eased by 2px. Nothing floats but menus and dialogs.
+- **A key looks like one.** The main action of a view is orange, the others have
+  an ink line around them, and a small one is underlined. A label is none of
+  these, so nobody has to try what can be pressed.
+- **Few keys.** A view shows what can be done now. What is for later, or rare,
+  waits in a menu or in a part that opens.
 - **Titles are tight.** Weight 600, spacing −0.03em or less, one display line a
   page.
 - **Progress is a track.** A step that is done is ink, the one under way is

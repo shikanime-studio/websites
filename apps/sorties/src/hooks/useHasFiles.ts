@@ -1,0 +1,18 @@
+import { useAtomValue } from "@effect/atom-react";
+import { getOrElse, initial } from "effect/reactivity/AsyncResult";
+import { make } from "effect/reactivity/Atom";
+import { deliveriesAtom } from "../lib/atoms";
+
+const nothingAtom = make(initial());
+
+/**
+ * Whether a sortie has files to open. The server tells only who is on it, so
+ * for anyone else there is nothing to ask.
+ */
+export function useHasFiles(token: string, isOnIt: boolean): boolean {
+  const found = getOrElse(
+    useAtomValue(isOnIt ? deliveriesAtom(token) : nothingAtom),
+    () => null,
+  );
+  return found?.deliveries.some(({ isReady }) => isReady) ?? false;
+}

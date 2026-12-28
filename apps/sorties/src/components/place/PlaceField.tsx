@@ -115,8 +115,9 @@ export function PlaceField({
             size="sm"
             variant="secondary"
           />
-        ) : null}
-        <LocateMe onFound={chooseAt} />
+        ) : (
+          <LocateMe onFound={chooseAt} />
+        )}
         <a
           className="text-secondary ml-auto text-xs underline"
           href="https://www.openstreetmap.org/copyright"
