@@ -198,10 +198,10 @@ The same step on another photo looks for the people there, so you can
 
 ### Skin
 
-Press **Retouch people** beside the graph, then **Add skin retouch**. It adds a step for the face and body
-skin of everyone in the photo, which smooths a little and evens out the tone from
-the start. Choose one [person](#people) in it to treat each differently. Under
-**Skin** in **Effects** are its sliders:
+Press **Retouch people** beside the graph, then **Add skin retouch**. It adds a
+step for the face and body skin of everyone in the photo, which smooths a little
+and evens out the tone from the start. Choose one [person](#people) in it to
+treat each differently. Under **Skin** in **Effects** are its sliders:
 
 - **Smoothing** takes away blotches. Pores, freckles and lines stay.
 - **Softer lines** lightens wrinkles, and keeps the skin's texture over them.

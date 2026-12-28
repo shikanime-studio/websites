@@ -243,7 +243,8 @@ sequenceDiagram
 ```
 
 - The photo stays on the device. The models are fetched from Fade's own server,
-  which hands them on from who made them, so nobody else learns that a photo is open.
+  which hands them on from who made them, so nobody else learns that a photo is
+  open.
 - Frames do not wait: the step does nothing until its people are found. An export
   does wait, and fails with the reason if they can't be.
 - The people are looked for again after five minutes away from a photo. Nothing

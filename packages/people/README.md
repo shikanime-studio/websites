@@ -37,7 +37,8 @@ worker starts with the first photo, and goes when it has been idle for a minute.
    for the first look is tried on its sides and upside down.
 
 `find-people.ts` does this with anything that can tell the parts of an area
-(`Look`) and the points of a face (`FaceLook`). Tests give it drawn figures, of which it is known who is where.
+(`Look`) and the points of a face (`FaceLook`). Tests give it drawn figures, of
+which it is known who is where.
 
 ## Blemishes
 
