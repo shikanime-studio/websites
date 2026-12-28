@@ -33,6 +33,7 @@
     {
       "binding": "DB",
       "database_name": "sorties",
+      "database_id": "b37e7d01-889b-4dc8-bd2e-da7bd32774a9",
     },
   ],
   "r2_buckets": [
