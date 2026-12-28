@@ -47,11 +47,18 @@ export const ShareToken = Schema.String.check(
   isPattern(SHARE_TOKEN, { message: "Expected the end of a sortie's link" }),
 );
 
+export const Handle = lowered.check(
+  isPattern(/^[a-z0-9-]{2,48}$/, {
+    message: "Expected 2 to 48 letters, digits or dashes",
+  }),
+);
+
 export const NewSortie = Schema.Struct({
   ...CreateSortieInput.fields,
   title: line(120).check(isMinLength(1)),
   description: line(2000),
   photographerEmail: Schema.optional(Email),
+  photographerHandle: Schema.optional(Handle),
   characterName: line(120),
   shootingDate: Schema.optional(
     Schema.Trim.check(
@@ -77,12 +84,6 @@ export const NewSortie = Schema.Struct({
     isMaxLength(20),
   ),
 });
-
-export const Handle = lowered.check(
-  isPattern(/^[a-z0-9-]{2,48}$/, {
-    message: "Expected 2 to 48 letters, digits or dashes",
-  }),
-);
 
 export const LinkUrl = line(300).check(
   makeFilter((url) => URL.canParse(url) || "Expected a link"),

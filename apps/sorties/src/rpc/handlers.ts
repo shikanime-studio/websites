@@ -268,8 +268,12 @@ async function listCast(
 async function leadOf(
   db: Database,
   user: StudioUser,
-  email: string | undefined,
+  {
+    handle,
+    email,
+  }: { handle?: string | undefined; email?: string | undefined },
 ): Promise<{ id: string; name: string | null }> {
+  if (handle) return leadAt(db, user, handle);
   if (!email) return user;
   const [named] = await db
     .select({ id: schema.users.id, name: schema.users.name })
@@ -277,6 +281,26 @@ async function leadOf(
     .where(eq(schema.users.email, email))
     .limit(1);
   if (!named) throw new Error("No account found for this photographer email");
+  return named;
+}
+
+/** Whose page it is, if they take requests. */
+async function leadAt(db: Database, user: StudioUser, handle: string) {
+  const { photographerProfiles: profiles, users } = schema;
+  const [named] = await db
+    .select({
+      id: users.id,
+      name: users.name,
+      acceptRequests: profiles.acceptRequests,
+    })
+    .from(profiles)
+    .innerJoin(users, eq(users.id, profiles.userId))
+    .where(eq(profiles.slug, handle))
+    .limit(1);
+  if (!named) throw new Error("No photographer has this page any more");
+  if (!named.acceptRequests && named.id !== user.id) {
+    throw new Error("This photographer is not taking requests right now");
+  }
   return named;
 }
 
@@ -298,11 +322,22 @@ async function implCreateSortie(
   user: StudioUser,
   rawInput: CreateSortieInputType,
 ) {
-  const { photographerEmail, window, invitees, characters, cast, ...input } =
-    read(NewSortie, rawInput);
+  const {
+    photographerEmail,
+    photographerHandle,
+    window,
+    invitees,
+    characters,
+    cast,
+    ...input
+  } = read(NewSortie, rawInput);
   const db = createD1Database();
   const isShoot = input.kind === "shoot";
-  const lead = await leadOf(db, user, isShoot ? photographerEmail : undefined);
+  const lead = await leadOf(
+    db,
+    user,
+    isShoot ? { handle: photographerHandle, email: photographerEmail } : {},
+  );
   // There is nobody to ask when you run it yourself.
   const isOwn = lead.id === user.id;
   const now = new Date();

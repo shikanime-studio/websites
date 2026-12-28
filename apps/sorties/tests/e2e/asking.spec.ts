@@ -1,8 +1,10 @@
+import type { Person } from "./people";
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { dayFromNow, person, plan, whenAlive } from "./people";
+import { dayFromNow, person, plan, SHARED, whenAlive } from "./people";
 
 /** Asking someone for a shoot, and who gets to be part of it. */
 
@@ -50,6 +52,97 @@ test("a photographer hears of a request, and accepts it", async ({
   await expect(asks.page.getByRole("button", { name: /^Move to/ })).toHaveCount(
     0,
   );
+});
+
+/** Saves a page of theirs, and returns the end of its address. */
+async function publish({ page }: Person): Promise<string> {
+  const handle = randomUUID().slice(0, 13);
+  await page.goto("/profile");
+  await whenAlive(page);
+  await page.getByRole("textbox", { name: /^Handle/ }).fill(handle);
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByText("Saved.")).toBeVisible();
+  return handle;
+}
+
+test("a request made on a photographer's page reaches them", async ({
+  browser,
+}) => {
+  const [client, photographer] = await generated("Who", people);
+  const title = await generated("The shoot", titles);
+  const asks = await person(browser, client!);
+  const shoots = await person(browser, photographer!);
+  const handle = await publish(shoots);
+
+  await asks.page.goto(`/${handle}`);
+  await whenAlive(asks.page);
+  await asks.page.getByRole("link", { name: "Request a shoot" }).click();
+  const named = asks.page.locator("form").getByText(photographer!);
+  await expect(named).toBeVisible();
+  await expect(asks.page.getByLabel("Photographer's email")).toHaveCount(0);
+  // The name stays while the form is filled in, also after a refresh.
+  await expect(asks.page).toHaveURL("/new");
+  await asks.page.reload();
+  await whenAlive(asks.page);
+  await expect(named).toBeVisible();
+  await expect(asks.page.locator("body")).not.toContainText(shoots.email);
+
+  await asks.page.getByLabel("Title").fill(title);
+  await asks.page
+    .getByRole("button", { name: "Create and get the link" })
+    .click();
+  await asks.page.waitForURL(SHARED);
+
+  await shoots.page.goto("/");
+  await shoots.page.getByRole("link", { name: title }).click();
+  await expect(
+    shoots.page.getByRole("button", { name: "Move to Accepted" }),
+  ).toBeVisible();
+});
+
+test("a request can go to someone else, or to nobody", async ({ browser }) => {
+  const [client, photographer] = await generated("Who", people);
+  const asks = await person(browser, client!);
+  const shoots = await person(browser, photographer!);
+  const handle = await publish(shoots);
+  const { page } = asks;
+  const named = page.getByRole("main").getByText(photographer!);
+
+  await page.goto(`/new?kind=shoot&for=${handle}`);
+  await expect(named).toBeVisible();
+  // The start page says it too, since it can send the same form.
+  await page.goto("/");
+  await expect(named).toBeVisible();
+  await page.goto("/new");
+  await whenAlive(page);
+  await page.getByRole("button", { name: "Ask someone else" }).click();
+  await expect(named).toHaveCount(0);
+  await expect(page.getByLabel("Photographer's email")).toBeVisible();
+
+  // Someone fills in the form while the photographer stops taking requests.
+  await page.goto(`/new?for=${handle}`);
+  await expect(named).toBeVisible();
+  await whenAlive(page);
+  await shoots.page.getByRole("switch", { name: /requests/i }).click();
+  await shoots.page.getByRole("button", { name: "Save profile" }).click();
+  await shoots.page.goto(`/${handle}`);
+  await expect(
+    shoots.page.getByText("Not taking requests right now."),
+  ).toBeVisible();
+  await page.getByLabel("Title").fill(await generated("The shoot", titles));
+  await page.getByRole("button", { name: "Create and get the link" }).click();
+  await expect(
+    page.getByText("This photographer is not taking requests").first(),
+  ).toBeVisible();
+
+  for (const [address, reason] of [
+    [handle, "Not taking requests right now."],
+    [randomUUID(), "No photographer has this page."],
+  ] as const) {
+    await page.goto(`/new?kind=shoot&for=${address}`);
+    await expect(page.getByText(reason).first()).toBeVisible();
+    await expect(named).toHaveCount(0);
+  }
 });
 
 test("an invitation that was taken back lets nobody in", async ({

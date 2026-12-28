@@ -31,6 +31,7 @@ const ready: fc.Arbitrary<SortieDraft> = fc.record({
     }),
   ),
   guests: fc.uniqueArray(email, { maxLength: 4 }).map((all) => all.join("\n")),
+  photographer: fc.option(fc.record({ handle: word, name: fc.string() })),
   photographerEmail: fc.oneof(blank, email),
   characters: fc.array(
     fc.record({ name: word, series: fc.oneof(blank, word) }),
@@ -66,14 +67,26 @@ describe("readDraft", () => {
           timezone: "Europe/Paris",
         });
         expect(asked.locationLat).toBe(place?.lat ?? undefined);
-        expect(asked.photographerEmail).toBe(
-          (isShoot && draft.photographerEmail.trim()) || undefined,
-        );
         expect(asked.invitees.map((guest) => guest.email)).toEqual(
           draft.guests.split("\n").filter(Boolean),
         );
         expect(asked.characterName.length).toBeLessThanOrEqual(120);
         if (!isShoot) expect([asked.characters, asked.cast]).toEqual([[], []]);
+      }),
+    );
+  });
+
+  it("asks one photographer, whose page goes before an address", async () => {
+    await fc.assert(
+      fc.property(ready, (draft) => {
+        const { photographerHandle: handle, photographerEmail: email } =
+          Result.getOrThrow(read(draft));
+        const named = draft.kind === "shoot" ? draft.photographer : null;
+        const typed = draft.photographerEmail.trim();
+        expect(handle).toBe(named?.handle);
+        expect(email).toBe(
+          draft.kind === "shoot" && !named && typed ? typed : undefined,
+        );
       }),
     );
   });
@@ -112,7 +125,7 @@ describe("faultyFields", () => {
       fc.property(ready, word, (draft, photographerEmail) => {
         expect(faultyFields({ ...draft, photographerEmail })).toEqual({
           title: false,
-          photographerEmail: draft.kind === "shoot",
+          photographerEmail: draft.kind === "shoot" && !draft.photographer,
         });
       }),
     );

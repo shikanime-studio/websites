@@ -65,6 +65,11 @@ export function QuickSortie() {
               })}
             </p>
           )}
+          {draft.kind === "shoot" && draft.photographer ? (
+            <p className="text-secondary text-sm">
+              {t("start.asks", { name: draft.photographer.name })}
+            </p>
+          ) : null}
           {draft.location.place ? (
             <p className="text-secondary text-sm">
               {draft.location.place.label}

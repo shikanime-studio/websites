@@ -9,6 +9,10 @@ export const users = sqliteTable("user", {
   image: text("image"),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  role: text("role"),
+  banned: integer("banned", { mode: "boolean" }),
+  banReason: text("ban_reason"),
+  banExpires: integer("ban_expires", { mode: "timestamp" }),
 });
 
 export const sessions = sqliteTable("session", {
@@ -22,6 +26,7 @@ export const sessions = sqliteTable("session", {
   userId: text("user_id")
     .notNull()
     .references(() => users.id),
+  impersonatedBy: text("impersonated_by"),
 });
 
 export const accounts = sqliteTable("account", {

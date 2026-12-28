@@ -63,6 +63,8 @@ ON CONFLICT(client_id) DO UPDATE SET
   enable_end_session = 1,
   post_logout_redirect_uris = excluded.post_logout_redirect_uris,
   updated_at = excluded.updated_at;
+UPDATE oauth_client SET reference_id = 'studio'
+WHERE client_id = ${text(clientId)} AND user_id IS NULL;
 `.trim();
 
 execFileSync(

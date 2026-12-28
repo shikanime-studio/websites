@@ -34,6 +34,9 @@ Everything else can wait, or goes in first under **More details**:
 - for a shoot, the characters, the call sheet and the photographer's email. The
   photographer needs an account. Leave it empty to run the shoot yourself.
 
+**Request a shoot** on a photographer's page opens this form with their name in
+it, so that you don't need their email. **Ask someone else** takes it out.
+
 Your sorties are listed under the question. A search joins them from the seventh
 on.
 

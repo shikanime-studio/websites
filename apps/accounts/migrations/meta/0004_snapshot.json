@@ -1,11 +1,17 @@
 {
   "version": "6",
-  "_meta": { "columns": {}, "schemas": {}, "tables": {} },
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  },
   "dialect": "sqlite",
   "enums": {},
   "id": "cc1fb8b0-7173-4c42-899d-3baae727d4ab",
-  "internal": { "indexes": {} },
-  "prevId": "8e77a23e-a6d7-44d3-9774-c54a23a63976",
+  "internal": {
+    "indexes": {}
+  },
+  "prevId": "abe99030-c299-4872-8e39-3c6d1ca9915c",
   "views": {},
   "tables": {
     "account": {
@@ -1180,6 +1186,13 @@
           "autoincrement": false,
           "notNull": true,
           "primaryKey": false
+        },
+        "impersonated_by": {
+          "name": "impersonated_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "foreignKeys": {
@@ -1256,6 +1269,34 @@
           "autoincrement": false,
           "notNull": true,
           "primaryKey": false
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "banned": {
+          "name": "banned",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ban_reason": {
+          "name": "ban_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ban_expires": {
+          "name": "ban_expires",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {

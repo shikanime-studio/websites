@@ -1,11 +1,32 @@
 import { oauthProvider } from "@better-auth/oauth-provider";
 import { studioAuth, studioIdentity } from "@shikanime-studio/app/auth/server";
 import { betterAuth } from "better-auth";
-import { jwt, oneTap } from "better-auth/plugins";
+import {
+  APIError,
+  createAuthMiddleware,
+  getSessionFromCtx,
+} from "better-auth/api";
+import { admin, jwt, oneTap } from "better-auth/plugins";
 import { env } from "cloudflare:workers";
 import * as schema from "../schema";
 import { GOOGLE_CLIENT_ID, SITE } from "./config";
 import { createD1Database } from "./db";
+import { access, may, roleOf, roles, STUDIO } from "./roles";
+
+const roleOfUser = (user: Record<string, unknown> | undefined) => {
+  const { role } = user ?? {};
+  return roleOf(role);
+};
+
+/** An admin who gave up the role by mistake could leave nobody to give it. */
+const keepOwnRole = createAuthMiddleware(async (ctx) => {
+  if (ctx.path !== "/admin/set-role") return;
+  const session = await getSessionFromCtx(ctx);
+  // Read as the call itself reads it, so that no other spelling gets by.
+  if (session && String(ctx.body?.userId) === session.user.id) {
+    throw new APIError("FORBIDDEN", { message: "Not your own role" });
+  }
+});
 
 export function createAuth() {
   return betterAuth({
@@ -21,6 +42,7 @@ export function createAuth() {
       site: SITE,
       plugins: [
         oneTap(),
+        admin({ ac: access, roles, defaultRole: "user" }),
         // Signs this server's own tokens; the provider derives its issuer from
         // this plugin's jwt.issuer option (falls back to baseURL).
         jwt({
@@ -36,15 +58,18 @@ export function createAuth() {
           scopes: ["openid", "profile", "email", "offline_access"],
           grantTypes: ["authorization_code", "refresh_token"],
           allowDynamicClientRegistration: false,
-          // Without this anyone who is signed in can add an app. The studio's
-          // are added by scripts/register-client.mjs, which asks nobody here.
-          clientPrivileges: () => false,
+          clientPrivileges: ({ user, action }) =>
+            may(roleOfUser(user), "app", action),
+          // Admins look after the studio's apps together, others after theirs.
+          clientReference: ({ user }) =>
+            may(roleOfUser(user), "app", "oversee") ? STUDIO : undefined,
           codeExpiresIn: 600,
           accessTokenExpiresIn: 3600,
           refreshTokenExpiresIn: 2_592_000,
         }),
       ],
     }),
+    hooks: { before: keepOwnRole },
     // Local Playwright runs sign up from the same origin as baseURL.
     ...(import.meta.env.DEV
       ? { trustedOrigins: ["http://localhost:3101"] }
