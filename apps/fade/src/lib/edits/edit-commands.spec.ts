@@ -96,6 +96,7 @@ const draftCommand: fc.Arbitrary<DraftCommand> = fc.oneof(
         opacity: fc.constantFrom(0, 0.5, 1.5),
         mask,
         range: fc.option(range),
+        picture: fc.option(fc.constant("0".repeat(32))),
       },
       { requiredKeys: [] },
     ),
@@ -208,6 +209,32 @@ describe("run", () => {
     ] as const) {
       expect(Result.isFailure(patch(added, id, wrong))).toBe(true);
     }
+  });
+
+  it("draws an overlay with a picture until it has none again", async () => {
+    const pictureId = fc.stringMatching(/^[0-9a-f]{32}$/);
+    await fc.assert(
+      fc.property(pictureId, pictureId, (first, second) => {
+        const stamp = stamps();
+        const patched = [first, second, null].reduce<PhotoEdits>(
+          (edits, picture) => {
+            const next = Result.getOrThrow(
+              run(
+                edits,
+                { _tag: "patchLayer", id: GlobalLayerId, patch: { picture } },
+                stamp,
+              ),
+            );
+            const [drawn] = drawnGraph(next.draft);
+            if (picture) expect(drawn).toMatchObject({ picture });
+            else expect(drawn).not.toHaveProperty("picture");
+            return next;
+          },
+          createEdits(stamp),
+        );
+        expect(patched.draft).toEqual(createEdits(stamps()).draft);
+      }),
+    );
   });
 
   it("takes a value exactly when its slider does", async () => {

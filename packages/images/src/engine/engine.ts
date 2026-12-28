@@ -9,7 +9,12 @@ import type { Step } from "./graph/plan";
 import type { Area, View } from "./part";
 import type { Framing, Size } from "./passes/framing";
 import type { PhotoSource } from "./photo-source";
-import type { PassPlugin, RenderPlugin, WorkingTexture } from "./plugin";
+import type {
+  PassPlugin,
+  Picture,
+  RenderPlugin,
+  WorkingTexture,
+} from "./plugin";
 import type { Histogram } from "./scopes/histogram";
 import type { ScopeKind, Scopes } from "./scopes/scopes";
 import { Effect } from "effect";
@@ -84,6 +89,8 @@ export interface LoadedPhoto {
   readonly lens?: LensProfile | undefined;
   /** Who is in it, once that is found. Masks of people wait for it. */
   readonly people?: FoundPeople | undefined;
+  /** The pictures that overlays name. One that is not here is left out. */
+  readonly pictures?: ReadonlyMap<string, Picture> | undefined;
 }
 
 /** A photo as the engine keeps it. Only the scope it was loaded in frees it. */
@@ -437,11 +444,13 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
         return covered;
       };
       for (const plugin of plugins) {
-        const params = paramValues(plugin, overlays[index]!.modules);
+        const { modules, picture: named = "" } = overlays[index]!;
+        const params = paramValues(plugin, modules);
+        const picture = photo.pictures?.get(named) ?? null;
         const input = drawn;
         drawn = into(input, (output) =>
           effectOf(plugin)({
-            ...{ input, output, width, height, params, mask },
+            ...{ input, output, width, height, params, mask, picture },
             ...{ photo: drawnPhoto, frame: whole, scale },
             origin: { x: area.left, y: area.top },
           }),
@@ -596,7 +605,7 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     for (const params of trialsOf(effect)) {
       run({
         ...{ input: input!, output: output!, params, scale: 1 },
-        mask: () => input!,
+        ...{ mask: () => input!, picture: null },
         ...{ ...size, photo: size, frame: size, origin: { x: 0, y: 0 } },
       });
     }

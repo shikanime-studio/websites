@@ -90,6 +90,20 @@ async function prepareFolder({
   (window as any).showDirectoryPicker = async () => folder;
 }
 
+/** Press a button that asks for a file, and answer with this one. */
+export async function chooseFile(
+  page: Page,
+  button: string,
+  { name, bytes }: FolderFile,
+) {
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser", { timeout: 30_000 }),
+    page.getByRole("button", { name: button }).click(),
+  ]);
+  const mimeType = "application/octet-stream";
+  await chooser.setFiles({ name, mimeType, buffer: Buffer.from(bytes) });
+}
+
 export type Workspace = "Library" | "Frame" | "Color" | "Effects" | "Export";
 
 /** Go to other tools, in a window that is wide enough for panels. */

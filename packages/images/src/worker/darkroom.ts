@@ -48,9 +48,18 @@ export type DrawError =
   | OutOfGpuMemory
   | UnreadablePhoto;
 
+/** Loaded photos that overlays draw with, by the picture that they name. */
+interface WithPictures {
+  readonly pictures?: Readonly<Record<string, string>> | undefined;
+}
+
+/** How to draw, and with what. */
+export type DrawnOptions = RenderOptions & WithPictures;
+
 /** The file to make, and what to draw it with. */
 export type DrawnExport = ExportOptions &
-  Pick<RenderOptions, "added" | "plugins">;
+  Pick<RenderOptions, "added" | "plugins"> &
+  WithPictures;
 
 /** A way to start an engine, with a signal for when its GPU is gone. */
 export class Gpu extends Context.Service<
@@ -95,7 +104,7 @@ export class Darkroom extends Context.Service<
     readonly render: (
       photo: string,
       overlays: Graph,
-      options: RenderOptions,
+      options: DrawnOptions,
     ) => Effect.Effect<Frame, DrawError>;
     readonly export: (
       photo: string,
@@ -179,12 +188,19 @@ export class Darkroom extends Context.Service<
       const render = Effect.fnUntraced(function* (
         id: string,
         overlays: Graph,
-        options: RenderOptions,
+        { pictures: named = {}, ...options }: DrawnOptions,
       ) {
         const { engine, photos } = yield* bench;
         const photo = yield* ScopedCache.get(photos, id);
-        const found = people.get(id);
-        const known = found ? { ...photo, people: found } : photo;
+        const pictures = new Map(
+          yield* Effect.forEach(Object.entries(named), ([name, loaded]) =>
+            Effect.map(
+              ScopedCache.get(photos, loaded),
+              (picture) => [name, picture] as const,
+            ),
+          ),
+        );
+        const known = { ...photo, people: people.get(id), pictures };
         return yield* engine.render(known, overlays, options);
       });
 
@@ -212,9 +228,9 @@ export class Darkroom extends Context.Service<
           const source = sources.get(id);
           if (!source) return yield* new NotOpen({ id });
           const tags = yield* readExif(source);
-          const { longEdge = Infinity, plugins, added } = options;
+          const { longEdge = Infinity, plugins, added, pictures } = options;
           const { bitmap } = yield* render(id, overlays, {
-            ...{ longEdge, plugins, added },
+            ...{ longEdge, plugins, added, pictures },
             once: true,
           });
           return yield* encodePhoto(bitmap, options, tags);

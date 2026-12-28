@@ -331,6 +331,14 @@ person as there is of their color in it. That finds single hairs on a plain
 backdrop without a larger model. A new backdrop then takes the old color out of
 those pixels, so that no rim of it is left.
 
+A photo as the backdrop isn't in the edits. A step has a `picture`, which is the
+start of the SHA-256 of the kept file, and the file is in IndexedDB under that
+name. So copied edits and versions share one file, and other devices can tell
+that they lack it. For the image worker it is one more loaded photo, which each
+drawing refers to. While it is loaded, or when it is missing, the plain backdrop
+is drawn, but an export waits for it, and fails without it. A module can draw
+with a picture when it has a control of the kind `picture`.
+
 How they are found is in the README of
 [`packages/people`](https://github.com/shikanime-studio/websites/tree/main/packages/people).
 

@@ -1,13 +1,13 @@
 import type { TgpuBindGroup, TgpuRoot, TgpuTextureView } from "typegpu";
 import type { Size } from "../passes/framing";
-import type { ParamValues, WorkingTexture } from "../plugin";
+import type { ParamValues, Picture, WorkingTexture } from "../plugin";
 import tgpu, { common, d, std } from "typegpu";
 import { hueColor, luma } from "../color-math";
 import { definePassPlugin, WorkingFormat } from "../plugin";
 
 /**
  * Puts another backdrop behind people: a color with light on it, as a roll of
- * paper has in a studio, or the one that is there, out of focus.
+ * paper has in a studio, a picture, or the one that is there, out of focus.
  *
  * At the edge of hair a pixel is a blend of a person and the old backdrop. To
  * lay the new one over it would leave a rim in the old color. So the color of
@@ -45,6 +45,13 @@ const FullBlur = 0.1;
 const LightAcross = 0.5;
 const LightDown = 0.45;
 const LightReach = 0.55;
+
+/** Places that a blurred picture is looked at in, for each pixel. */
+const Taps = 32;
+/** From one to the next, so that they lie evenly: the golden angle. */
+const TapTurn = 2.399963;
+/** The side of what each of them stands for, by the distance it blurs by. */
+const TapSide = 0.6;
 
 /** What the sliders say about a new backdrop. */
 export const Paper = d.struct({
@@ -85,6 +92,36 @@ export const paperAt = (
   return std.saturate(paper.color.mul(glow * slope));
 };
 
+/** What of a picture is behind the frame, in fractions of it. */
+export const Part = d.struct({ start: d.vec2f, span: d.vec2f });
+
+/**
+ * The largest part of a picture in the proportions of the frame, or one that
+ * many times smaller, so that it always fills it. `across` and `down` say which.
+ */
+export const partBehind = (
+  frame: Size,
+  picture: Size,
+  { size, across, down }: Pick<Values, "size" | "across" | "down">,
+): d.Infer<typeof Part> => {
+  const wider = picture.width / picture.height / (frame.width / frame.height);
+  const width = Math.min(1, 1 / wider) / size;
+  const height = Math.min(1, wider) / size;
+  return {
+    start: d.vec2f((1 - width) * across, (1 - height) * down),
+    span: d.vec2f(width, height),
+  };
+};
+
+/** Where to look for a blurred color, in distances that it blurs by. */
+export const tapAt = (index: number): d.v2f => {
+  "use gpu";
+  const share = (d.f32(index) + 0.5) / Taps;
+  const far = std.sqrt(-2 * std.log(1 - share));
+  const turn = d.f32(index) * TapTurn;
+  return d.vec2f(std.cos(turn), std.sin(turn)).mul(far);
+};
+
 /** How much of a color stands out from that of the backdrop around it. */
 export const standsOut = (color: d.v3f, around: d.v3f): number => {
   "use gpu";
@@ -118,6 +155,13 @@ export const replaceBehind = (
 
 const Settings = d.struct({
   paper: Paper,
+  /** Whether there is a picture in place of the color. */
+  hasPicture: d.u32,
+  part: Part,
+  /** The distance that it blurs by, in fractions of the picture. */
+  blur: d.vec2f,
+  /** How many times smaller a copy to look at. As powers of two. */
+  smaller: d.f32,
   /** How much of the new backdrop is the paper, and not the old one. */
   fill: d.f32,
   /** How much of what stands out from the backdrop stays. */
@@ -159,8 +203,33 @@ const finishLayout = tgpu.bindGroupLayout({
   wideMap: { uniform: MapSettings },
   far: { texture: d.texture2d(d.f32) },
   farMap: { uniform: MapSettings },
+  picture: { texture: d.texture2d(d.f32) },
   linear: { sampler: "filtering" },
 });
+
+/** The picture at a place in the frame, over the color where it is clear. */
+const pictureAt = (inFrame: d.v2f, behind: d.v3f): d.v3f => {
+  "use gpu";
+  const settings = finishLayout.$.settings;
+  const at = settings.part.start.add(inFrame.mul(settings.part.span));
+  let taps = d.i32(1);
+  if (settings.blur.x > 0) {
+    taps = Taps;
+  }
+  let sum = d.vec4f(0);
+  for (let i = 0; i < taps; i++) {
+    const color = std.textureSampleLevel(
+      finishLayout.$.picture,
+      finishLayout.$.linear,
+      at.add(tapAt(i).mul(settings.blur)),
+      settings.smaller,
+    );
+    sum = sum.add(d.vec4f(color.xyz.mul(color.w), color.w));
+  }
+  const color = sum.div(d.f32(taps));
+  return color.xyz.add(behind.mul(1 - color.w));
+};
+
 /** Where in a map a pixel is. */
 const placeIn = (map: d.Infer<typeof MapSettings>, pixel: d.v2f): d.v2f => {
   "use gpu";
@@ -265,8 +334,12 @@ export const finish = tgpu.fragmentFn({ in: pixelIn, out: d.vec4f })(({
   const around = colorIn(far, texel.xyz);
   const kept = settings.keep * standsOut(texel.xyz, around);
   const inFrame = position.xy.add(settings.origin).div(settings.frame);
+  let color = d.vec3f(settings.paper.color);
+  if (settings.hasPicture === 1) {
+    color = pictureAt(inFrame, color);
+  }
   const paper = paperAt(
-    settings.paper,
+    Paper({ color, glow: settings.paper.glow, slope: settings.paper.slope }),
     inFrame,
     settings.frame.x / settings.frame.y,
   );
@@ -278,28 +351,38 @@ export const finish = tgpu.fragmentFn({ in: pixelIn, out: d.vec4f })(({
     settings.keep * standsOut(beside, around),
   );
   const now = std.mix(colorIn(wide, old), paper, settings.fill);
-  const color = replaceBehind(texel.xyz, mask, mask * (1 - kept), old, now);
-  return d.vec4f(std.mix(texel.xyz, color, settings.amount), texel.w);
+  const drawn = replaceBehind(texel.xyz, mask, mask * (1 - kept), old, now);
+  return d.vec4f(std.mix(texel.xyz, drawn, settings.amount), texel.w);
 });
 
+const Unit = { min: 0, max: 1, step: 0.01 } as const;
 const params = {
-  fill: { label: "New backdrop", default: 0, min: 0, max: 1, step: 0.01 },
-  hue: { label: "Backdrop hue", default: 0.6, min: 0, max: 1, step: 0.01 },
+  fill: { label: "New backdrop", default: 0, group: "Backdrop", ...Unit },
+  hue: { label: "Backdrop hue", default: 0.6, group: "Backdrop", ...Unit },
   richness: {
-    label: "Backdrop richness",
-    ...{ default: 0.2, min: 0, max: 1, step: 0.01 },
+    ...{ label: "Backdrop richness", default: 0.2, group: "Backdrop" },
+    ...Unit,
   },
   brightness: {
-    label: "Backdrop brightness",
-    ...{ default: 0.6, min: 0, max: 1, step: 0.01 },
+    ...{ label: "Backdrop brightness", default: 0.6, group: "Backdrop" },
+    ...Unit,
   },
-  glow: { label: "Backdrop light", default: 0, min: 0, max: 1, step: 0.01 },
-  slope: { label: "Darker below", default: 0, min: -1, max: 1, step: 0.01 },
+  glow: { label: "Backdrop light", default: 0, group: "Backdrop", ...Unit },
+  slope: {
+    ...{ label: "Darker below", default: 0, group: "Backdrop" },
+    ...{ min: -1, max: 1, step: 0.01 },
+  },
   keep: {
-    label: "Keep what stands out",
-    ...{ default: 0, min: 0, max: 1, step: 0.01 },
+    ...{ label: "Keep what stands out", default: 0, group: "Backdrop" },
+    ...Unit,
   },
-  blur: { label: "Backdrop blur", default: 0, min: 0, max: 1, step: 0.01 },
+  blur: { label: "Backdrop blur", default: 0, group: "Backdrop", ...Unit },
+  size: {
+    ...{ label: "Photo size", default: 1, group: "Photo" },
+    ...{ min: 1, max: 4, step: 0.01 },
+  },
+  across: { label: "Photo across", default: 0.5, group: "Photo", ...Unit },
+  down: { label: "Photo down", default: 0.5, group: "Photo", ...Unit },
 } as const;
 type Values = ParamValues<typeof params>;
 
@@ -315,6 +398,25 @@ const cellsOf = (photo: Size, { blur }: Pick<Values, "blur">) => {
     near: cellOf(NearSpread),
     wide: cellOf(MostBlur * blur ** 2),
     far: cellOf(FarSpread),
+  };
+};
+
+/** What the shader has to know of a picture, or of there being none. */
+const settingsOf = (
+  picture: Picture | null,
+  { photo, frame }: { readonly photo: Size; readonly frame: Size },
+  params: Values,
+) => {
+  const part = partBehind(frame, picture ?? frame, params);
+  const side = Math.max(photo.width, photo.height);
+  // As much as the old backdrop is blurred by, in pixels of the drawing.
+  const far = side * MostBlur * params.blur ** 2;
+  // Pixels of the picture for each of the drawing.
+  const finer = ((picture ?? frame).width * part.span.x) / frame.width;
+  return {
+    ...{ part, hasPicture: Number(picture !== null) },
+    blur: part.span.mul(d.vec2f(far / frame.width, far / frame.height)),
+    smaller: Math.log2(Math.max(1, finer * Math.max(1, far * TapSide))),
   };
 };
 
@@ -412,8 +514,12 @@ export const backdrop = definePassPlugin({
   hint: "Meant for a mask of people, with the backdrop.",
   controls: [
     {
-      ...{ kind: "wheel", label: "Backdrop color" },
+      ...{ kind: "wheel", label: "Backdrop color", group: "Backdrop" },
       ...{ hue: "hue", amount: "richness", level: "brightness" },
+    },
+    {
+      ...{ kind: "picture", label: "Backdrop photo" },
+      ...{ group: "Photo", amount: "fill", cleared: ["glow", "slope"] },
     },
   ],
   params,
@@ -430,7 +536,12 @@ export const backdrop = definePassPlugin({
     const linear = root.createSampler({
       magFilter: "linear",
       minFilter: "linear",
+      mipmapFilter: "linear",
     });
+    const none = root
+      .createTexture({ size: [1, 1], format: WorkingFormat })
+      .$usage("sampled", "render")
+      .createView(d.texture2d(d.f32));
     const pipeline = root.createRenderPipeline({
       vertex: common.fullScreenTriangle,
       fragment: finish,
@@ -438,13 +549,14 @@ export const backdrop = definePassPlugin({
     });
     const viewOf = (texture: WorkingTexture) =>
       texture.createView(d.texture2d(d.f32));
-    return ({ input, output, mask, frame, photo, origin, params, ...size }) => {
+    return ({ input, output, mask, picture, origin, params, ...sizes }) => {
+      const { frame, photo, width, height } = sizes;
       const source = root.createBindGroup(sourceLayout, {
         source: viewOf(input),
         mask: viewOf(mask()),
       });
       const cells = cellsOf(photo, params);
-      const drawn = { ...size, origin };
+      const drawn = { width, height, origin };
       const nearView = near!.draw(source, cells.near, drawn);
       // It is only looked at when something is to be kept.
       const farView =
@@ -460,6 +572,7 @@ export const backdrop = definePassPlugin({
           color: paperColor(params.hue, params.richness, params.brightness),
           ...{ glow: params.glow, slope: params.slope },
         },
+        ...settingsOf(picture, sizes, params),
         ...{ fill: params.fill, keep: params.keep },
         amount: amountOf(params),
         origin: d.vec2f(origin.x, origin.y),
@@ -467,6 +580,7 @@ export const backdrop = definePassPlugin({
       });
       const group = root.createBindGroup(finishLayout, {
         ...{ settings, linear },
+        picture: picture?.view ?? none,
         near: nearView,
         nearMap: near!.settings,
         wide: wide!.draw(source, cells.wide, drawn),

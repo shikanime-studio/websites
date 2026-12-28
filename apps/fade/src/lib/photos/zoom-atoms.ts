@@ -3,6 +3,7 @@ import type { FileItem } from "./fs";
 import type { Stage, Zoom, ZoomAction } from "./zoom";
 import { Effect, Result, Stream } from "effect";
 import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
+import { readPictures } from "../backdrops/picture-atoms";
 import { editedSizeAtom } from "../crop/crop-atoms";
 import { shownEditsAtom } from "../edits/edits-atoms";
 import { usesPeople } from "../people/people";
@@ -94,6 +95,7 @@ export const closeUpFrameAtom = family((item: FileItem) =>
           options: {
             ...{ longEdge: windowLongEdge(), view: closeUp.view },
             maskOf: shown.maskOf,
+            pictures: readPictures(read, shown.overlays),
             ...read(drawnWithAtom),
           },
         };

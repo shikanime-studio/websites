@@ -47,10 +47,14 @@ const range = fc.record({
   ...{ brightnessLow: number, brightnessHigh: number },
   ...{ softness: number, inverted: fc.boolean() },
 });
+const pictureId = fc.stringMatching(/^[0-9a-f]{32}$/);
+const pictures = fc.option(fc.dictionary(pictureId, text, { maxKeys: 2 }), {
+  nil: undefined,
+});
 const plainOverlay = fc.record(
   {
     modules: fc.dictionary(text, fc.dictionary(text, number)),
-    ...{ opacity: number, mask, range },
+    ...{ opacity: number, mask, range, picture: pictureId },
   },
   { requiredKeys: ["modules", "opacity", "mask"] },
 );
@@ -100,6 +104,7 @@ const payloads: {
         }),
         { nil: undefined },
       ),
+      pictures,
       added: fc.option(fc.array(anyAddedEffect, { maxLength: 2 }), {
         nil: undefined,
       }),
@@ -113,6 +118,7 @@ const payloads: {
       type: fc.constantFrom("image/jpeg", "image/webp", "image/png"),
       quality: number,
       longEdge: fc.option(number, { nil: undefined }),
+      pictures,
     }),
   }),
   people: fc.record({ photo: text, found: fc.option(anyPeople) }),

@@ -7,6 +7,7 @@ export const Failures = [
   ["ExportFailed", "export.ExportFailed"],
   ["ModelUnavailable", "people.noModel"],
   ["FindFailed", "people.failed"],
+  ["PictureMissing", "backdrop.missing"],
   ["Full", "sync.Full"],
   ["Unavailable", "drive.noAnswer"],
 ] as const;

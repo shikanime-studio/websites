@@ -58,6 +58,7 @@ All paths are in
 | `src/lib/drive/drive-atoms.ts`   | when to sync, and what came of it                   |
 | `src/lib/masks/color-picks.ts`   | the colors under the pointer, for a color range     |
 | `src/lib/people/people-atoms.ts` | who is in a photo, and telling the engine           |
+| `src/lib/backdrops/picture-atoms.ts` | keeping a photo of a backdrop, and loading it to draw with |
 | `src/lib/retouch/blemish-atoms.ts` | finding blemishes, and covering them as spots     |
 | `src/lib/shoot/sharpness.ts`     | how sharp a photo is, by its edges. Pure            |
 | `src/lib/shoot/eyes.ts`          | how far eyes are open, by their outlines. Pure      |
@@ -109,6 +110,7 @@ All paths are in
 | ------------------------ | -------------- | ---------------------------------- |
 | `fade-projects`          | IndexedDB      | projects, and the pictures on their cards |
 | `fade-effects` | IndexedDB | the code of added effects, and their shaders |
+| `fade-pictures`          | IndexedDB      | photos that edits put behind people                |
 | `fade-edits`             | IndexedDB      | versions and forks of each photo, for each project |
 | `fade-edits:<photo>`     | `localStorage` | an edit on its way to IndexedDB    |
 | `fade-folder`            | IndexedDB      | what was open last, and what is synced with the drive |

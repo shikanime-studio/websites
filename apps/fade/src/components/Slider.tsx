@@ -20,6 +20,7 @@ export function Slider({
   onDoubleClick,
   tool,
   param,
+  whyNot,
 }: {
   label: string;
   value: number;
@@ -31,6 +32,8 @@ export function Slider({
   /** What the search calls it. */
   tool?: string;
   param?: string;
+  /** Why it can't be moved, if it can't. */
+  whyNot?: string | undefined;
 }) {
   const amount = useAmount();
   const ref = useRef<HTMLDivElement>(null);
@@ -63,6 +66,9 @@ export function Slider({
         value={value}
         onChange={onChange}
         valueDisplay="none"
+        {...(whyNot !== undefined && {
+          ...{ isDisabled: true, disabledMessage: whyNot },
+        })}
       />
     </div>
   );

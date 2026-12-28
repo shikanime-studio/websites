@@ -156,15 +156,22 @@ export const pickDirectory = Effect.gen(function* () {
   });
 });
 
-/**
- * Ask the user for files, where folders cannot be opened. None when they
- * change their mind. Run it in the click, or the browser refuses.
- */
-export const pickFiles: Effect.Effect<readonly File[]> =
+/** What a file is that someone picked, by its name or else its first bytes. */
+export const typeOfFile = (file: File): Effect.Effect<string | undefined> => {
+  const named = mediaTypeOf(file.name) ?? rawTypeOf(file.name);
+  if (named !== undefined) return Effect.succeed(named);
+  return Effect.tryPromise(
+    async () => (await fileTypeFromBlob(file))?.mime,
+  ).pipe(Effect.orElseSucceed(() => undefined));
+};
+
+const pick = (
+  asked: Readonly<Partial<Pick<HTMLInputElement, "accept" | "multiple">>>,
+): Effect.Effect<readonly File[]> =>
   Effect.acquireUseRelease(
     Effect.sync(() => {
       const input = document.createElement("input");
-      Object.assign(input, { type: "file", multiple: true, hidden: true });
+      Object.assign(input, { type: "file", hidden: true, ...asked });
       // Safari only answers for an input that is on the page.
       document.body.appendChild(input);
       return input;
@@ -178,3 +185,15 @@ export const pickFiles: Effect.Effect<readonly File[]> =
       }),
     (input) => Effect.sync(() => input.remove()),
   );
+
+/**
+ * Ask the user for files, where folders cannot be opened. None when they
+ * change their mind. Run it in the click, or the browser refuses.
+ */
+export const pickFiles = pick({ multiple: true });
+
+/** The same for one photo. A RAF is not among images for every browser. */
+export const pickFile: Effect.Effect<File | undefined> = Effect.map(
+  pick({ accept: "image/*,.raf" }),
+  ([file]) => file,
+);

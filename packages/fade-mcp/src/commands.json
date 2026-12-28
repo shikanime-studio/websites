@@ -691,6 +691,16 @@
                   "type": "null"
                 }
               ]
+            },
+            "picture": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "additionalProperties": true

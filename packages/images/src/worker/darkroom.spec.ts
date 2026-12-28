@@ -47,7 +47,7 @@ function fakeGpu() {
   const started: Array<{ isOn: boolean; held: Set<LoadedPhoto> }> = [];
   const asked: Array<PhotoSource["kind"]> = [];
   /** Who was in the photo that was drawn last. */
-  const drawn: { people?: FoundPeople | undefined } = {};
+  const drawn: Pick<LoadedPhoto, "people" | "pictures"> = {};
   let lose: Effect.Effect<unknown> = Effect.void;
   /** How many of the next loads do not fit. */
   const shortage = { loads: 0 };
@@ -88,7 +88,9 @@ function fakeGpu() {
         Effect.sync(() => {
           expect(gpu.isOn).toBe(true);
           expect(Array.from(held, ({ view }) => view)).toContain(photo.view);
-          drawn.people = photo.people;
+          Object.assign(drawn, {
+            ...{ people: photo.people, pictures: photo.pictures },
+          });
           return frame;
         }),
     };
@@ -189,6 +191,45 @@ describe("darkroom", () => {
         for (const { isOn, held } of gpu.started) {
           expect({ isOn, held: held.size }).toEqual({ isOn: false, held: 0 });
         }
+      }),
+    );
+  });
+
+  it("draws a photo with others that it is told of, while they are loaded", async () => {
+    const names = fc.uniqueArray(fc.stringMatching(/^[0-9a-f]{32}$/), {
+      maxLength: 3,
+    });
+    await fc.assert(
+      fc.property(names, fc.boolean(), async (list, isLost) => {
+        const gpu = fakeGpu();
+        await Effect.gen(function* () {
+          const darkroom = yield* Darkroom;
+          const { photo } = yield* darkroom.load(source);
+          const loaded = yield* Effect.forEach(list, () =>
+            darkroom.load(source),
+          );
+          const pictures = Object.fromEntries(
+            list.map((name, i) => [name, loaded[i]!.photo]),
+          );
+          if (isLost) {
+            yield* gpu.lose;
+            yield* settle;
+          }
+          yield* darkroom.render(photo, [], { ...options, pictures });
+          const drawn = gpu.drawn.pictures ?? new Map();
+          expect([...drawn.keys()].sort()).toEqual([...list].sort());
+          const { held } = gpu.started.at(-1)!;
+          for (const picture of drawn.values()) {
+            expect(held.has(picture)).toBe(true);
+          }
+          for (const { photo: gone } of loaded.slice(0, 1)) {
+            yield* darkroom.unload(gone);
+            const error = yield* Effect.flip(
+              darkroom.render(photo, [], { ...options, pictures }),
+            );
+            expect(error).toMatchObject({ _tag: "NotOpen", id: gone });
+          }
+        }).pipe(Effect.provide(gpu.layer), Effect.runPromise);
       }),
     );
   });

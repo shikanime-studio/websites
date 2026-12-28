@@ -10,6 +10,7 @@ import { Effect, Result, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { family, make, setIdleTTL } from "effect/reactivity/Atom";
 import { getResult } from "effect/reactivity/AtomRegistry";
+import { awaitPictures, readPictures } from "../backdrops/picture-atoms";
 import { shownEditsAtom } from "../edits/edits-atoms";
 import { noteDrawing, slowEffectsAtom } from "../effects/slow-effects";
 import { usesPeople } from "../people/people";
@@ -51,13 +52,17 @@ export const exifAtom = family((item: FileItem) =>
 );
 
 type Exported = ReturnType<OpenPhoto["export"]>;
+type PictureFailure = Effect.Error<ReturnType<typeof awaitPictures>>;
 type FindFailure = Failure<ReturnType<typeof knownPeopleAtom>>;
 
 /** A photo as Fade uses it. An export waits until its masks can be drawn. */
 export interface ShownPhoto extends Omit<OpenPhoto, "export" | "setPeople"> {
   readonly export: (
     ...args: Parameters<OpenPhoto["export"]>
-  ) => Effect.Effect<Blob, Effect.Error<Exported> | FindFailure>;
+  ) => Effect.Effect<
+    Blob,
+    Effect.Error<Exported> | FindFailure | PictureFailure
+  >;
 }
 
 /** What is on screen: the size of the whole photo, and its latest frame. */
@@ -96,14 +101,19 @@ export const openPhotoAtom = family((item: FileItem) =>
         render: Effect.fnUntraced(function* ({ overlays, options }) {
           // Without them it is drawn as it is on screen until they are found.
           yield* Effect.ignore(knowing(overlays));
-          const asked = { ...(yield* drawnWith), ...options };
+          const pictures = yield* awaitPictures(get.registry, overlays).pipe(
+            Effect.orElseSucceed(() => ({})),
+          );
+          const asked = { ...(yield* drawnWith), pictures, ...options };
           return yield* loaded.render({ overlays, options: asked });
-        }),
+        }, Effect.scoped),
         export: Effect.fnUntraced(function* (overlays, options) {
+          // First, as finding people takes long, and one that is missing ends it.
+          const pictures = yield* awaitPictures(get.registry, overlays);
           yield* knowing(overlays);
-          const asked = { ...(yield* drawnWith), ...options };
+          const asked = { ...(yield* drawnWith), pictures, ...options };
           return yield* loaded.export(overlays, asked);
-        }),
+        }, Effect.scoped),
       };
       return { photo, key };
     }),
@@ -136,7 +146,8 @@ const drawnAtom = family((item: FileItem) =>
         const people = usesPeople(overlays)
           ? read(drawnPeopleAtom(item))
           : null;
-        const options = { maskOf, scopes, ...read(drawnWithAtom) };
+        const pictures = readPictures(read, overlays);
+        const options = { maskOf, scopes, pictures, ...read(drawnWithAtom) };
         return { overlays, people, options };
       });
       return get.stream(wanted).pipe(

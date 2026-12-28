@@ -62,7 +62,14 @@ const ofStep = (
 
 const alone = (
   change: {
-    kind: "addBranch" | "heal" | "mask" | "opacity" | "range" | "removeBranch";
+    kind:
+      | "addBranch"
+      | "heal"
+      | "mask"
+      | "opacity"
+      | "picture"
+      | "range"
+      | "removeBranch";
   },
   t: Say,
 ) => t(`change.${change.kind}`);
@@ -92,6 +99,7 @@ const changeName = nameWith<[t: Say, amount: Amount]>({
   removeBranch: alone,
   mask: alone,
   range: alone,
+  picture: alone,
   heal: alone,
 });
 

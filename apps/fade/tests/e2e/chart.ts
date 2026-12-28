@@ -40,14 +40,21 @@ function channel(hue: number, saturation: number, light: number, n: number) {
   return light - reach * Math.max(-1, Math.min(k - 3, 9 - k, 1));
 }
 
-/** Every hue from left to right, from dark to light, and a little rough. */
-export const colorChart = bitmapFile("chart.bmp", 240, 160, (x, y) => {
+function chartAt(x: number, y: number): Pixel {
   const saturation = x % 40 < 20 ? 0.8 : 0.4;
   const light = 0.08 + 0.84 * (y / 159) + ((x * 7 + y * 13) % 5) * 0.012;
   const of = (n: number) =>
     Math.round(255 * channel(x / 240, saturation, Math.min(1, light), n));
   return [of(0), of(8), of(4)];
-});
+}
+
+/** Every hue from left to right, from dark to light, and a little rough. */
+export const colorChart = bitmapFile("chart.bmp", 240, 160, chartAt);
+
+/** The same upside down, which no place has in common with the chart. */
+export const turnedChart = bitmapFile("turned.bmp", 240, 160, (x, y) =>
+  chartAt(239 - x, 159 - y),
+);
 
 /** Every gray, from black on the left to white on the right. */
 export const grayRamp = bitmapFile("ramp.bmp", 256, 160, (x) => [x, x, x]);

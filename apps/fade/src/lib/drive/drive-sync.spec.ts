@@ -11,6 +11,7 @@ import {
   commit,
   createEdits,
   GlobalLayerId,
+  patchLayer,
   setParam,
   showVersion,
   systemStamp,
@@ -295,6 +296,7 @@ describe("the file of edits", () => {
     for (const [edits, format] of [
       [plain, 1],
       [split, 2],
+      [patchLayer(plain, GlobalLayerId, { picture: "0".repeat(32) }), 4],
     ] as const) {
       const text = writeEdits(edits);
       expect(JSON.parse(text)).toMatchObject({ format });
