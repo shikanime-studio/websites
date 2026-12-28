@@ -1,15 +1,18 @@
 import type { FoundPeople, PhotoPart } from "@shikanime-studio/images/people";
+import type { FaceLook } from "./faces";
 import type { Area, Look, PartGrids, Size } from "./part-map";
 import type { Region, Regions } from "./regions";
 import { PhotoParts } from "@shikanime-studio/images/people";
 import { Effect } from "effect";
+import { findOutlines } from "./faces";
 import { emptyMap, layOver, mapSizeOf, toBytes, Whole } from "./part-map";
 import { None, regionsOf, spread } from "./regions";
 
 /**
  * Finds the people in a photo, and what of them is where, with something that
  * tells the parts of a small picture. That sees a whole photo only roughly, so it
- * looks again at each person, and then at each head.
+ * looks again at each person, and then at each head. In the faces that this
+ * shows, something else tells the points of eyes and lips.
  */
 
 /** The most people that are told apart. More are taken for those next to them. */
@@ -184,6 +187,7 @@ export function tellApart(
 export const findPeople = Effect.fnUntraced(function* <E, R>(
   photo: Size,
   look: Look<E, R>,
+  lookAtFace: FaceLook<E, R>,
 ): Effect.fn.Return<FoundPeople, E, R> {
   const map = emptyMap(mapSizeOf(photo));
   const { width, height } = map;
@@ -204,5 +208,7 @@ export const findPeople = Effect.fnUntraced(function* <E, R>(
       yield* lookAt(areaAround(region, map, room));
     }
   }
-  return { width, height, ...tellApart(map), parts: toBytes(map) };
+  const known = tellApart(map);
+  const outlines = yield* findOutlines(map, known.people, lookAtFace);
+  return { width, height, ...known, parts: toBytes(map), outlines };
 });

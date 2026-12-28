@@ -13,7 +13,14 @@ import {
 import { photoPlaceOf } from "../masks/brush";
 import { selectedDrawingAtom } from "../photos/gallery-atoms";
 import { pluginsAtom } from "../plugins/plugin-atoms";
-import { defaultSpot, extendStroke, newSpot, patchSpot } from "./retouch";
+import { pictureOf } from "./picture";
+import {
+  colorsOf,
+  defaultSpot,
+  extendStroke,
+  newSpot,
+  patchSpot,
+} from "./retouch";
 
 const noSpots: readonly Spot[] = [];
 
@@ -53,15 +60,10 @@ function readerOf(
   bitmap: ImageBitmap,
   toFrame: (at: Point) => readonly [number, number],
 ): ColorReader {
-  const { width, height } = bitmap;
-  const context = new OffscreenCanvas(width, height).getContext("2d")!;
-  context.drawImage(bitmap, 0, 0);
-  const { data } = context.getImageData(0, 0, width, height);
+  const colorAt = colorsOf(pictureOf(bitmap));
   return (at) => {
-    const [u, v] = toFrame(at);
-    if (u < 0 || v < 0 || u >= 1 || v >= 1) return null;
-    const first = (Math.floor(v * height) * width + Math.floor(u * width)) * 4;
-    return [data[first]!, data[first + 1]!, data[first + 2]!];
+    const [x, y] = toFrame(at);
+    return colorAt({ x, y });
   };
 }
 

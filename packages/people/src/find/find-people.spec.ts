@@ -10,10 +10,13 @@ import { Effect, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { areaAround, findPeople, MostPeople } from "./find-people";
-import { lookAt, partAt, scene } from "./scene-fixture";
+import { lookAt, lookAtFace, partAt, scene } from "./scene-fixture";
 
-const find = (photo: Size, look: Look<never, never>): FoundPeople =>
-  Effect.runSync(findPeople(photo, look));
+const find = (
+  photo: Size,
+  look: Look<never, never>,
+  figures: readonly Figure[] = [],
+): FoundPeople => Effect.runSync(findPeople(photo, look, lookAtFace(figures)));
 
 /** What is at the middle of a cell, if that is well inside of something. */
 function* certainCells(
@@ -44,9 +47,19 @@ describe("findPeople", () => {
   it("tells apart who is there, from left to right, and their parts", async () => {
     await fc.assert(
       fc.property(scene, ({ photo, figures }) => {
-        const found = find(photo, lookAt(figures, photo));
+        const found = find(photo, lookAt(figures, photo), figures);
         expect(Schema.is(FoundPeopleSchema)(found)).toBe(true);
         expect(found.count).toBe(figures.length);
+        // Everyone shows a face, and every part of it.
+        const outlined = found.outlines.map(({ person }) => person);
+        expect(new Set(outlined)).toEqual(new Set(figures.keys()));
+        for (const { person, loops } of found.outlines) {
+          const { x, y, head } = figures[person]!;
+          for (const [across, down] of loops.flat()) {
+            const right = (across * photo.width) / photo.height - x;
+            expect(Math.hypot(right, down - y)).toBeLessThan(head / 2);
+          }
+        }
         const count = found.width * found.height;
         const shareOf = (part: PhotoPart, cell: number) =>
           found.parts[PhotoParts.indexOf(part) * count + cell]!;

@@ -4,7 +4,7 @@ import { d } from "typegpu";
 import { describe, expect, it } from "vitest";
 import { everyColor, rangeWeight } from "../passes/color-range";
 import { coverageAt, toCoverage } from "./overlay";
-import { PhotoParts } from "./people";
+import { PeopleParts } from "./people";
 
 const fraction = fc.double({ min: 0, max: 1, noNaN: true });
 const shape = { softness: fraction, inverted: fc.boolean() };
@@ -34,7 +34,7 @@ describe("coverageAt", () => {
     const people = fc.record({
       kind: fc.constant("people" as const),
       person: fc.option(fc.nat({ max: 7 })),
-      parts: fc.subarray([...PhotoParts]),
+      parts: fc.subarray([...PeopleParts]),
       inverted: fc.boolean(),
     });
     const layer = fc.option(fc.nat({ max: 9 }));

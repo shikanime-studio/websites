@@ -6,6 +6,8 @@ export interface Model {
   readonly source: string;
   /** What the file has to be, to the byte. */
   readonly sha256: string;
+  /** Where the model is in the file, if that has more in it. */
+  readonly within?: { readonly start: number; readonly length: number };
 }
 
 /**
@@ -20,4 +22,16 @@ export const PartsModel: Model = {
   sha256: "c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0",
 };
 
-export const Models: readonly Model[] = [PartsModel];
+/**
+ * MediaPipe's face landmarks (Apache 2.0): where 478 points of a face are, in a
+ * picture of it of 256 pixels a side. It comes in an archive, uncompressed.
+ */
+export const PointsModel: Model = {
+  id: "face-points-1",
+  source:
+    "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+  sha256: "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+  within: { start: 229_860, length: 2_553_590 },
+};
+
+export const Models: readonly Model[] = [PartsModel, PointsModel];

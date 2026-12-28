@@ -27,6 +27,7 @@ import {
   forkFrom,
   GlobalLayerId,
   joinSplit,
+  maskKindOf,
   moveStep,
   NewLayerKinds,
   patchLayer,
@@ -92,7 +93,9 @@ export const DraftCommandSchema = Schema.TaggedUnion({
   applyModules: { layer: Schema.String, modules: ModuleSettingsSchema },
   /**
    * A mask must be of the same kind. An overlay of the kind "range" is for
-   * colors of the whole photo, and any other can have a range too.
+   * colors of the whole photo, and any other can have a range too. "skin",
+   * "eyes", "teeth", "undereyes", "lips", "blush" and "eyeshadow" have a mask of
+   * people, and retouch from the start.
    */
   addLayer: {
     kind: Schema.Literals(NewLayerKinds),
@@ -343,7 +346,7 @@ const rules: Rules = {
   addLayer: {
     refuse: (edits, { kind, id, mask, range, after }) =>
       refuseIf(
-        mask !== undefined && mask.kind !== (kind === "range" ? "all" : kind),
+        mask !== undefined && mask.kind !== maskKindOf(kind),
         `The mask is ${mask?.kind}, but the overlay is ${kind}`,
       ) ??
       checkNew(edits, [id]) ??

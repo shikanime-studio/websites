@@ -10,7 +10,7 @@ const handlersLayer = PeopleRpcs.toLayer(
     const reader = yield* PartsReader;
     return PeopleRpcs.of({
       find: ({ photo }) =>
-        findPeople(photo, reader.look(photo)).pipe(
+        findPeople(photo, reader.look(photo), reader.lookAtFace(photo)).pipe(
           Effect.ensuring(Effect.sync(() => photo.close())),
         ),
     });

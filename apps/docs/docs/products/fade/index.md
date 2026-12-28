@@ -182,10 +182,12 @@ A step can be for people only, or for part of them: brighter faces, calmer
 clothes, a darker backdrop.
 
 1. Press **Add people** beside the graph. Fade looks for them, which takes a few
-   seconds. The first time it also downloads about 28 MB.
+   seconds. The first time it also downloads about 32 MB.
 2. Choose **Who**: everyone, or one person, counted from the left.
 3. Choose **What of them**: face, body skin, hair, clothes, belongings, or the
-   backdrop. A red veil shows it until the step changes something.
+   backdrop. **Of the face, more finely** has eyes, eyebrows, eyelids, the skin
+   under the eyes, cheeks, lips, and teeth. A red veil shows it until the step
+   changes something.
 
 Any tool then changes that and nothing else. The photo does not leave your
 device for this. It finds up to eight people. It can be wrong, above all with
@@ -193,6 +195,48 @@ wigs, face paint, masks and people who hold each other: check the edges up close
 
 The same step on another photo looks for the people there, so you can
 [edit several photos at once](#several-photos-at-once) with it.
+
+### Skin
+
+Press **Retouch people** beside the graph, then **Add skin retouch**. It adds a step for the face and body
+skin of everyone in the photo, which smooths a little and evens out the tone from
+the start. Choose one [person](#people) in it to treat each differently. Under
+**Skin** in **Effects** are its sliders:
+
+- **Smoothing** takes away blotches. Pores, freckles and lines stay.
+- **Softer lines** lightens wrinkles, and keeps the skin's texture over them.
+- **Blotch size** is how large those are. Raise it for a face that fills the
+  photo, and lower it for one that is far away.
+- **Even tone** brings redness and patches closer to the color around them.
+- **Less shine** takes the glare off a forehead or a nose.
+
+To cover blemishes, press **Heal spots** in **Frame**, then **Find blemishes**.
+Each one found becomes a spot that you can move or remove, and all of them can be
+undone in one step. **How much to find** goes from only what stands out to faint
+marks too. Fade can't tell a freckle, a mole or drawn makeup from a blemish, so
+check what it covered.
+
+### Eyes, teeth and makeup
+
+**Retouch people** beside the graph also has a step for each part of a face. Like
+that for skin, it is for everyone until you choose one [person](#people), and it
+does something from the start:
+
+| Press                | What it does                                                |
+| -------------------- | ----------------------------------------------------------- |
+| Brighten eyes        | whiter whites, and clearer eyes                             |
+| Whiten teeth         | less yellow, and brighter. Lips and gums keep their color   |
+| Soften under the eyes | lighter lines, and the color of the skin around             |
+| Add lip color        | a color on the lips, with their light and shade             |
+| Add blush            | the same on the cheeks, softly                              |
+| Add eye shadow       | the same on the eyelids                                     |
+
+**Whiten**, **Skin** and **Makeup** in **Effects** have the sliders. For makeup,
+the wheel chooses the color, **Depth** makes it darker, and **Makeup** is how much
+of it there is. All three work on any mask, also one that you paint.
+
+It needs a face that shows both eyes, more or less. Hair over a face is left
+alone. In a face that is far away, eyes are only a few pixels: look up close.
 
 ### Color ranges
 
@@ -214,12 +258,15 @@ of ending at once. Press **Pick** again to drag the photo as before.
 | Tool                | What it does                                                    |
 | ------------------- | --------------------------------------------------------------- |
 | Crop                | sides, shape, straightening, quarter turns, mirroring           |
-| Retouch             | heals spots, or copies another place over them                  |
+| Retouch             | heals spots, finds [blemishes](#skin), or copies another place over them |
 | Step                | where the chosen step shows, and how strongly                   |
 | Presets             | four built-in looks, and those you save                         |
 | Copy to other photos | takes the edits of one photo to the photos you chose            |
 | Lens                | distortion, dark corners and color fringes, from the RAW file's own data |
 | Light               | exposure, contrast, highlights, shadows, whites, blacks         |
+| Skin                | [smooths skin](#skin) and keeps its texture, evens out its tone, takes off shine, softens lines |
+| Whiten              | [whiter eyes and teeth](#eyes-teeth-and-makeup)                 |
+| Makeup              | [a color on lips, cheeks or eyelids](#eyes-teeth-and-makeup)    |
 | Color wheels        | lift, gamma, gain and offset: a hue and a brightness for the blacks, what is between, the whites, and everything |
 | RGB mixer           | what red, green and blue are made of, also to swap them         |
 | Curve               | tone curve, for all channels or one                             |
