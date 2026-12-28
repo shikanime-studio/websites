@@ -330,6 +330,22 @@ export const sortieDeliveries = sqliteTable(
   ],
 );
 
+/** The project whose folder holds the files of a sortie, instead of transfers. */
+export const sortieFolders = sqliteTable("sortie_folders", {
+  sortieId: integer("sortie_id")
+    .primaryKey()
+    .references(() => sorties.id, { onDelete: "cascade" }),
+  /** Its id in Accounts, and in Transfert. */
+  projectId: text("project_id").notNull(),
+  /** Who owns the project, in whose name its people are changed. */
+  madeBy: text("made_by")
+    .notNull()
+    .references(() => users.id),
+  /** Who Sorties put in the project, and as what. See `src/lib/delivery/seats.ts`. */
+  seats: text("seats").notNull().default("[]"),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+});
+
 export const notifications = sqliteTable(
   "notifications",
   {
@@ -395,6 +411,7 @@ export interface Schema extends Record<string, unknown> {
   sortieCalendars: typeof sortieCalendars;
   sortieBusy: typeof sortieBusy;
   sortieDeliveries: typeof sortieDeliveries;
+  sortieFolders: typeof sortieFolders;
   notifications: typeof notifications;
   rateLimits: typeof rateLimits;
   photographerProfiles: typeof photographerProfiles;

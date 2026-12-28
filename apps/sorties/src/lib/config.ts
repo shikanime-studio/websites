@@ -12,6 +12,8 @@ export const TRANSFERT_SITE = siteOf(
   import.meta.env.VITE_TRANSFERT_SITE,
 );
 
+/** Only linked to: Fade finds the photos in Transfert by itself. */
+export const FADE_SITE = siteOf("fade", import.meta.env.VITE_FADE_SITE);
 export const REIYA_SITE = siteOf("reiya", import.meta.env.VITE_REIYA_SITE);
 
 export const GOOGLE_CLIENT_ID =
@@ -23,7 +25,8 @@ export const GOOGLE_CLIENT_ID =
  * console, it only works on the address of Sorties. Without it there is no map,
  * and a place is found by its name.
  */
-export const GOOGLE_MAPS_KEY = import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_KEY ?? "";
+export const GOOGLE_MAPS_KEY =
+  import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_KEY ?? "";
 
 /** The end-to-end tests stand in for Google here. */
 export const GOOGLE_API =

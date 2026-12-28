@@ -10,6 +10,7 @@ import { Client, kept } from "../rpc/client";
 import {
   Deliveries,
   Flags,
+  Folder,
   KnownPerson,
   MyProfile,
   NotificationItem,
@@ -72,6 +73,12 @@ export const deliveriesAtom = family((token: string) =>
   kept(copies.of(["listDeliveries", token], Deliveries), (client) =>
     client("listDeliveries", { token }),
   ).pipe(withReactivity([{ deliveries: [token] }]), revalidated),
+);
+
+export const folderAtom = family((token: string) =>
+  kept(copies.of(["getFolder", token], Folder), (client) =>
+    client("getFolder", { token }),
+  ).pipe(withReactivity([{ folder: [token] }]), revalidated),
 );
 
 export const conventionAtom = family((slug: string) =>

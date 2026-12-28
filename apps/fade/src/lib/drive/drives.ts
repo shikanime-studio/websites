@@ -51,6 +51,8 @@ export interface Drive {
   readonly disconnect: Effect.Effect<void>;
   /** Whether its access ends by itself, and `connect` gives it again. */
   readonly isRenewed: boolean;
+  /** New files are there at once or not at all, and none waits in the browser. */
+  readonly isDirect?: boolean;
   readonly says: {
     readonly notConnected: MessageKey;
     /** The words of a link to its page, where that is what helps. */
@@ -83,6 +85,17 @@ const studio: Drive = {
     silent: "drive.silent.studio",
   },
 };
+
+/**
+ * The folder that the people of a shared project have in Transfert, as a drive
+ * of its own. Anyone in the project can open it, without a drive.
+ */
+export const sharedDrive = (project: string): Drive => ({
+  ...studio,
+  id: `shared-${encodeURIComponent(project)}`,
+  files: Effect.provide(Vfs, layerDrive({ url: TRANSFERT_SITE, project })),
+  isDirect: true,
+});
 
 const google: Drive = {
   id: "google",
@@ -150,11 +163,11 @@ const privatePlace = (name: string) =>
     ),
   );
 
-const openNearDrive = ({ id, files }: Drive) =>
+const openNearDrive = ({ id, files, isDirect = false }: Drive) =>
   Effect.gen(function* () {
     const drive = yield* files;
     const lists = yield* privatePlace(`drive-lists-${id}`);
-    const outbox = yield* privatePlace(`drive-outbox-${id}`);
+    const outbox = isDirect ? null : yield* privatePlace(`drive-outbox-${id}`);
     const tiers = yield* makeTiers([
       memoryTier(MemoryRoom),
       privateTier("drive", BrowserRoom),

@@ -14,6 +14,7 @@ import {
   PageShell,
   StudioFrame,
   StudioHeader,
+  StudioLoading,
   StudioPageHeader,
   StudioWaiting,
 } from "@shikanime-studio/design";
@@ -24,7 +25,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Cause, Exit } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ArrowLeft, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useIsWide } from "../../hooks/useIsPhone";
 import { usePlaceLinks } from "../../hooks/workspace/usePlaceLinks";
 import { useWords } from "../../i18n/messages";
@@ -34,6 +35,7 @@ import {
   deleteProjectAtom,
   isArrivingAtom,
   openProjectAtom,
+  openSharedAtom,
   projectsAtom,
   renameProjectAtom,
 } from "../../lib/projects/project-atoms";
@@ -41,6 +43,7 @@ import { countPhotos } from "../../lib/projects/projects";
 import { openPlaceAtom, waitingFolderAtom } from "../../lib/ui-atoms";
 import { AccountMenu } from "../AccountMenu";
 import { CompatibilityNotice } from "../compatibility/CompatibilityNotice";
+import { SharedProblem } from "../drive/SharedBrowser";
 import { NewProject } from "./NewProject";
 
 const ProjectIcon = toolIcon("project");
@@ -55,7 +58,7 @@ export function ProjectsPage() {
   const isWide = useIsWide();
   const links = usePlaceLinks();
   const navigate = useNavigate();
-  const { new: isCreating = false } = useSearch({ from: "/projects" });
+  const { new: isCreating = false, shared } = useSearch({ from: "/projects" });
   const setIsArriving = useAtomSet(isArrivingAtom);
   useEffect(() => setIsArriving(false), [setIsArriving]);
   const place = useAtomValue(openPlaceAtom);
@@ -106,10 +109,35 @@ export function ProjectsPage() {
           }
         />
         <CompatibilityNotice />
+        {shared !== undefined && <OpenShared key={shared} id={shared} />}
         <ProjectList />
         <NewProject isOpen={isCreating} onClose={() => setIsCreating(false)} />
       </PageShell>
     </StudioFrame>
+  );
+}
+
+/** Opens the photos of a shared project, for who came here for them. */
+function OpenShared({ id }: { id: string }) {
+  const t = useWords();
+  const [opening, open] = useAtom(openSharedAtom, { mode: "promiseExit" });
+  const navigate = useNavigate();
+  const start = useCallback(async () => {
+    const exit = await open(id);
+    if (Exit.isSuccess(exit)) void navigate({ to: "/", replace: true });
+  }, [id, navigate, open]);
+  useEffect(() => void start(), [start]);
+  if (AsyncResult.isFailure(opening) && !opening.waiting) {
+    return (
+      <div className="mb-8">
+        <SharedProblem cause={opening.cause} onAgain={() => void start()} />
+      </div>
+    );
+  }
+  return (
+    <div className="mb-8">
+      <StudioLoading label={t("shared.opening")} />
+    </div>
   );
 }
 

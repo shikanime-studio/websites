@@ -1,3 +1,4 @@
+import { ProjectId, TooMany } from "@shikanime-studio/app/access/projects";
 import { NewTransfer } from "@shikanime-studio/app/access/transfer";
 import { SignedIn, Visited } from "@shikanime-studio/app/auth/session";
 import { Schema } from "effect";
@@ -296,6 +297,23 @@ export const Deliveries = Schema.Struct({
   deliveries: Schema.Array(Delivery),
 });
 
+/** Accounts did not answer, or not in a way that makes sense. */
+export class AccountsAway extends Schema.TaggedError<AccountsAway>()(
+  "AccountsAway",
+  { cause: Schema.Defect() },
+) {}
+
+/** The project that keeps the files of a sortie, if it has one. */
+export const Folder = Schema.Struct({
+  project: Schema.NullOr(ProjectId),
+  /** Whether who asks made it. */
+  isMine: Schema.Boolean,
+  canMake: Schema.Boolean,
+  /** Whether they let Sorties make projects. */
+  isConnected: Schema.Boolean,
+});
+export type FolderType = (typeof Folder)["Type"];
+
 const DayText = Schema.String.check(
   Schema.makeFilter((text) => isDate(text) || "Expected a date"),
 );
@@ -478,6 +496,36 @@ const mine = RpcGroup.make(
     payload: Schema.Struct({ query: Schema.String }),
     success: Schema.Array(CharacterRef),
     error: ApiError,
+  }),
+  Rpc.make("getFolder", {
+    payload: Schema.Struct({ token: Schema.String }),
+    success: Folder,
+    error: Schema.Union([SortieNotFound, NotAllowed]),
+  }),
+  Rpc.make("makeFolder", {
+    payload: Schema.Struct({ token: Schema.String }),
+    error: Schema.Union([
+      SortieNotFound,
+      NotAllowed,
+      NotConnected,
+      TooMany,
+      AccountsAway,
+    ]),
+  }),
+  /** Deletes the project, for everyone. */
+  Rpc.make("dropFolder", {
+    payload: Schema.Struct({ token: Schema.String }),
+    error: Schema.Union([
+      SortieNotFound,
+      NotAllowed,
+      NotConnected,
+      AccountsAway,
+    ]),
+  }),
+  /** Files were added to the folder: the others are told. */
+  Rpc.make("tellOfFiles", {
+    payload: Schema.Struct({ token: Schema.String }),
+    error: Schema.Union([SortieNotFound, NotAllowed]),
   }),
   Rpc.make("createInvite", {
     payload: Schema.Struct({

@@ -33,6 +33,7 @@
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/flags": "workspace:*",
     "@shikanime-studio/preview": "workspace:*",
+    "@shikanime-studio/vfs": "workspace:*",
     "@stylexjs/stylex": "catalog:",
     "@tanstack/react-router": "catalog:runtime",
     "@tanstack/react-start": "catalog:runtime",

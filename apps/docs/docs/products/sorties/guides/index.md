@@ -14,6 +14,8 @@ Each guide covers one task. To plan your first outing,
   delivered photos
 - [Share files](./share-files.md): send files of any kind to
   everyone on the sortie
+- [Keep files in a shared folder](./shared-folder.md): for
+  longer than a week, and to edit them in Fade
 - [Plan a sortie to a convention](./convention.md): start from
   a convention in Reiya
 - [Make a public page](./public-page.md): show your shoots and

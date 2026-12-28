@@ -51,6 +51,8 @@ All paths are in
 | `src/lib/export/draw-photo.ts`   | a photo with its edits as a file, on screen or not  |
 | `src/lib/drive/drive-sync.ts`    | keeping a folder of the drive like the open one     |
 | `src/lib/drive/drive-export.ts`  | saving an export in the drive                       |
+| `src/lib/drive/shared-atoms.ts`  | shared projects, and what was sent to them          |
+| `src/lib/drive/send-back.ts`     | putting a finished photo in the place of the last   |
 | `src/lib/drive/drive-atoms.ts`   | when to sync, and what came of it                   |
 | `src/lib/masks/color-picks.ts`   | the colors under the pointer, for a color range     |
 | `src/lib/people/people-atoms.ts` | who is in a photo, and telling the engine           |

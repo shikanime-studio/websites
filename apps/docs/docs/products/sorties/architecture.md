@@ -15,6 +15,8 @@ flowchart LR
   W -->|sign-in| ACC[Accounts Center]
   W -->|busy times, events| G[Google Calendar]
   W -->|files, in someone's name| T[Transfert]
+  W -->|projects, in someone's name| ACC
+  B -->|files of a folder| T
   W -->|names of places| M[OpenStreetMap, by Photon]
   B -->|map, once it is opened| GM[Google Maps]
   W -->|conventions| RE[Reiya]
@@ -31,6 +33,7 @@ erDiagram
   sorties ||--o{ sortie_invites : "links by role"
   sorties ||--o{ sortie_photos : delivers
   sorties ||--o{ sortie_deliveries : "sent with Transfert"
+  sorties ||--o| sortie_folders : "keeps its files in"
   sorties ||--o{ sortie_characters : shows
   sortie_characters }o--|| characters : is
   characters }o--o| series : "comes from"
@@ -91,6 +94,34 @@ how the permission works.
 A transfer is shown to the others when its last file has arrived. The list is
 made for who asks: `membersOf` says who is on the sortie, and nobody else learns
 that there are files.
+
+### In a folder
+
+`sortie_folders` says which project of Accounts keeps the files of a sortie, and
+who made it. The page then lists and adds files in Transfert itself, as who is
+signed in there: the server of Sorties never has them, and can't read them.
+
+```mermaid
+sequenceDiagram
+  participant P as Page
+  participant W as Worker
+  participant A as Accounts
+  participant T as Transfert
+  P->>W: make the folder
+  W->>A: make a project, put the people in it
+  P->>T: which projects have a folder?
+  P->>T: list and add files
+  P->>W: files were added
+  W->>W: tell the others
+```
+
+- `seats` has who Sorties put in the project, and as what. Accounts is asked only
+  for what differs from who is on the sortie now, when someone joins or leaves,
+  and again when someone looks if that failed.
+- People whom the owner added or removed in Accounts are left alone.
+- A project has a folder only if its owner has a drive. Sorties can't know that
+  before, so it offers the way back to links.
+- Fade is only linked to. It finds the photos in Transfert.
 
 ## Changes without a connection
 

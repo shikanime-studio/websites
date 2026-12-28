@@ -38,7 +38,13 @@ export function DriveBrowser({ isOpen, onClose, onPick }: DriveBrowserProps) {
       onOpenChange={(open) => (open ? null : onClose())}
     >
       {isOpen && drive && (
-        <Folders drive={drive} onClose={onClose} onPick={onPick} />
+        <Folders
+          drive={drive}
+          onClose={onClose}
+          onPick={onPick}
+          title={t("add.drive")}
+          top={{ drive: Root, kind: drive.id, name: drive.name }}
+        />
       )}
     </Dialog>
   );
@@ -50,17 +56,24 @@ const isDenied = (cause: Cause.Cause<unknown>) =>
 
 interface FoldersProps extends Omit<DriveBrowserProps, "isOpen"> {
   readonly drive: Drive;
+  readonly title: string;
+  /** The folder to begin with. */
+  readonly top: DriveFolder;
+  /** What the folder is in, when that is more than one can choose from. */
+  readonly above?: { readonly name: string; readonly open: () => void };
 }
 
-function Folders({ drive, onClose, onPick }: FoldersProps) {
+/** The folders below another one, down to the one that is chosen. */
+export function Folders(props: FoldersProps) {
+  const { drive, title, top, above, onClose, onPick } = props;
   const t = useWords();
-  const { id: kind, name: driveName, says } = drive;
-  const [path, setPath] = useState<readonly DriveFolder[]>([
-    { drive: Root, kind, name: driveName },
-  ]);
+  const { name: driveName, says } = drive;
+  const [path, setPath] = useState<readonly DriveFolder[]>([top]);
   const folder = path.at(-1)!;
-  const listing = useAtomValue(driveFolderListAtom(folder.drive));
-  const again = useAtomRefresh(driveFolderListAtom(folder.drive));
+  const { kind, shared } = top;
+  const list = driveFolderListAtom({ kind, shared, folder: folder.drive });
+  const listing = useAtomValue(list);
+  const again = useAtomRefresh(list);
   const [isPicking, setIsPicking] = useState(false);
   const found = AsyncResult.getOrElse(listing, () => null);
   const isLocked =
@@ -72,7 +85,7 @@ function Folders({ drive, onClose, onPick }: FoldersProps) {
     <Layout
       header={
         <DialogHeader
-          title={t("add.drive")}
+          title={title}
           onOpenChange={(open) => (open ? null : onClose())}
         />
       }
@@ -80,6 +93,11 @@ function Folders({ drive, onClose, onPick }: FoldersProps) {
         <LayoutContent>
           <div className="flex flex-col gap-4">
             <Breadcrumbs>
+              {above && (
+                <BreadcrumbItem onClick={above.open}>
+                  {above.name}
+                </BreadcrumbItem>
+              )}
               {path.map(({ drive, name }, index) => (
                 <BreadcrumbItem
                   key={drive}
@@ -122,7 +140,7 @@ function Folders({ drive, onClose, onPick }: FoldersProps) {
                         startContent={<FolderClosed className="h-4 w-4" />}
                         endContent={<ChevronRight className="h-4 w-4" />}
                         onClick={() =>
-                          setPath([...path, { drive: id, kind, name }])
+                          setPath([...path, { ...top, drive: id, name }])
                         }
                       />
                     ))}

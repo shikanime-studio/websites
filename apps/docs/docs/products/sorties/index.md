@@ -18,6 +18,7 @@ Open Sorties at [sorties.shikanime.studio](https://sorties.shikanime.studio).
 | Find a time that suits everyone             | [Find a date](./guides/find-a-date.md)        |
 | Ask for a photoshoot, run it and deliver it | [Run a photoshoot](./guides/photoshoot.md)    |
 | Send files to everyone who came             | [Share files](./guides/share-files.md)        |
+| Keep the files, and edit the photos in Fade | [Keep files in a shared folder](./guides/shared-folder.md) |
 | Show your coming shoots and your work       | [Make a public page](./guides/public-page.md) |
 
 ## Outings and photoshoots

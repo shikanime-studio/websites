@@ -30,7 +30,7 @@ export function createAuth() {
         accountsSite: ACCOUNTS_SITE,
         clientId: "sorties",
         clientSecret: env.ACCOUNTS_CLIENT_SECRET,
-        uses: { transfert: TRANSFERT_SITE },
+        uses: { transfert: TRANSFERT_SITE, "project-making": ACCOUNTS_SITE },
       },
     }),
     account: {

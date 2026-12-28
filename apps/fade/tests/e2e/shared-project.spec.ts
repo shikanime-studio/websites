@@ -1,0 +1,136 @@
+import type { Page } from "@playwright/test";
+import type { FakeProject } from "./drive";
+import { Buffer } from "node:buffer";
+import { expect, test } from "@playwright/test";
+import { FakeDrive, serveProjects } from "./drive";
+import { createProject, fixture, photo, slider } from "./folder";
+
+/** Photos that people share in a project, on a phone. */
+
+const [first, second] = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
+const outing: FakeProject = {
+  ...{ id: "p1", name: "Figure exhibition", canAdd: true },
+};
+const finished = "Finished/_DSC0385.jpg";
+
+test.use({ viewport: { width: 390, height: 844 } });
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    Reflect.deleteProperty(window, "showDirectoryPicker");
+  });
+});
+
+function shared() {
+  const drive = new FakeDrive();
+  for (const name of [first, second]) {
+    drive.put(name, Buffer.from(fixture(name).bytes));
+  }
+  return drive;
+}
+
+/** A new dev server may reload the page in the middle of the first load. */
+const open = (page: Page) =>
+  expect(async () => {
+    await page.goto(`/projects?shared=${outing.id}`);
+    await expect(photo(page, first)).toBeVisible({ timeout: 30_000 });
+  }).toPass({ timeout: 120_000 });
+
+const send = (page: Page) =>
+  page.getByRole("button", { name: "Send to the project" });
+const result = (page: Page) =>
+  page.getByRole("status", { name: "Project result" });
+
+test("photos of a shared project open, and go back when they are done", async ({
+  context,
+  page,
+}) => {
+  const drive = shared();
+  await drive.serve(context, outing.id);
+  await serveProjects(context, () => [outing]);
+  // Someone else has finished the same photo.
+  drive.put(finished, Buffer.from("theirs"));
+  await open(page);
+
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await expect(page.getByText("Goes to Figure exhibition")).toBeVisible();
+  await send(page).click();
+  await expect(result(page)).toContainText("Sent");
+  const mine = "Finished/_DSC0385 (2).jpg";
+  const before = drive.files.get(mine)!;
+  expect(before.subarray(0, 2).toString("hex")).toBe("ffd8");
+
+  await page.getByRole("button", { name: "Color", exact: true }).click();
+  await page.getByRole("tab", { name: "Light" }).click();
+  await slider(page, "Exposure").press("ArrowRight");
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await expect(result(page)).toContainText(`${first} changed since`);
+  await send(page).click();
+  await expect.poll(() => drive.files.get(mine)!.equals(before)).toBe(false);
+  await expect(result(page)).toContainText("Sent");
+  await expect(result(page)).not.toContainText("changed since");
+  expect(drive.files.get(finished)!.toString()).toBe("theirs");
+  // Edits stay with who made them, and the photos are as they were.
+  expect([...drive.files.keys()].sort()).toEqual(
+    [first, second, finished, mine].sort(),
+  );
+
+  // The same project opens again, and knows what it sent.
+  await open(page);
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await expect(result(page)).toContainText("Sent");
+  await page.goto("/projects");
+  await expect(page.getByRole("article")).toHaveCount(1);
+});
+
+test("a shared project is chosen from a list, and some only to look at", async ({
+  context,
+  page,
+}) => {
+  const drive = shared();
+  await drive.serve(context, outing.id);
+  let answer: Parameters<typeof serveProjects>[1] = () => "NotConnected";
+  await serveProjects(context, () => answer());
+  const dialog = page.getByRole("dialog", {
+    name: "Choose from a shared project",
+  });
+  await expect(async () => {
+    await page.goto("/projects?new=true");
+    await page
+      .getByRole("button", { name: "Choose from a shared project" })
+      .click({ timeout: 20_000 });
+    await expect(dialog).toBeVisible();
+  }).toPass({ timeout: 120_000 });
+  await expect(dialog).toContainText("may not see your projects yet");
+  // Transfert leads back to this page.
+  await expect(
+    dialog.getByRole("link", { name: "Open Transfert" }),
+  ).toHaveAttribute(
+    "href",
+    new RegExp(`/projects\\?from=${encodeURIComponent(page.url())}$`),
+  );
+  answer = () => [{ ...outing, canAdd: false }];
+  await dialog.getByRole("button", { name: "Try again" }).click();
+  await dialog.getByRole("button", { name: outing.name }).click();
+  await expect(dialog.getByText("2 files")).toBeVisible();
+  await dialog.getByRole("button", { name: "Choose this folder" }).click();
+  await expect(dialog).toBeHidden();
+  await createProject(page);
+  await expect(photo(page, first)).toBeVisible();
+
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await expect(page.getByText("but not add files to it")).toBeVisible();
+  await expect(send(page)).toBeDisabled();
+});
+
+test("someone who left a shared project is told so", async ({
+  context,
+  page,
+}) => {
+  await serveProjects(context, () => []);
+  await page.goto(`/projects?shared=${outing.id}`);
+  await expect(page.getByText("You are not in this project")).toBeVisible({
+    timeout: 60_000,
+  });
+  await expect(page).toHaveURL(/shared=p1/);
+});

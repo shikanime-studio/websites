@@ -50,17 +50,26 @@ export interface DriveOptions {
   readonly project?: string;
 }
 
-// The headers of a trace would need the drive to allow them.
-const untraced = (client: HttpClient.HttpClient) =>
+/**
+ * With the cookies of who is signed in, on each request: an app that builds the
+ * layer of `fetch` for something else shares that one, which has none.
+ */
+const asPerson = (client: HttpClient.HttpClient) =>
   HttpClient.transform(client, (answer) =>
-    Effect.provideService(answer, HttpClient.TracerPropagationEnabled, false),
+    answer.pipe(
+      Effect.provideService(FetchHttpClient.RequestInit, {
+        credentials: "include",
+      }),
+      // The headers of a trace would need the drive to allow them.
+      Effect.provideService(HttpClient.TracerPropagationEnabled, false),
+    ),
   );
 
 const connect = ({ url, project }: DriveOptions) =>
   HttpApiClient.make(DriveApi, {
     baseUrl:
       project === undefined ? url : `${url ?? ""}${projectPath(project)}`,
-    transformClient: untraced,
+    transformClient: asPerson,
   });
 
 /** With the cookies of who is signed in. */
@@ -141,7 +150,7 @@ const isKnown = Schema.is(Schema.Union([NotConnected, ...ReadErrors]));
 export const projectFolders = ({ url }: Pick<DriveOptions, "url"> = {}) =>
   HttpApiClient.make(ProjectFoldersApi, {
     baseUrl: url,
-    transformClient: untraced,
+    transformClient: asPerson,
   }).pipe(
     Effect.flatMap((api) => api.folders()),
     Effect.mapError((error) => (isKnown(error) ? error : unavailable(error))),

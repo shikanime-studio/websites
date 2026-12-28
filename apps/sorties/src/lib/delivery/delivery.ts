@@ -1,15 +1,15 @@
 import type { SentFile } from "@shikanime-studio/app/access/transfer";
-import type { SortieRow } from "../database";
 import type { Delivery } from "../types";
 import type { DeliveredFile } from "./transfert";
-import { accessProviderOf } from "@shikanime-studio/app/access/scopes";
 import { transferUrl } from "@shikanime-studio/app/access/transfer";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { Clock, Effect } from "effect";
-import { NotAllowed, NotConnected, SortieNotFound } from "../../rpc/contract";
+import { NotAllowed, NotConnected } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { TRANSFERT_SITE } from "../config";
-import { Database, membersOf, standingOf } from "../database";
+import { Database, standingOf } from "../database";
+import { maySend, permissionOf, sortieBy } from "./rights";
+import { tellOthers } from "./tell";
 import { Transfert } from "./transfert";
 
 /**
@@ -18,41 +18,10 @@ import { Transfert } from "./transfert";
  * people on the sortie are told the link.
  */
 
-/** Everyone on an outing has photos to share. A shoot has a photographer. */
-const maySend = (sortie: SortieRow, userId: string) =>
-  sortie.kind === "outing" || sortie.photographerId === userId;
-
-const sortieBy = Effect.fnUntraced(function* (token: string) {
-  const db = yield* Database;
-  const [sortie] = yield* Effect.promise(() =>
-    db
-      .select()
-      .from(schema.sorties)
-      .where(eq(schema.sorties.shareToken, token))
-      .limit(1),
-  );
-  return sortie ?? (yield* new SortieNotFound());
-});
-
-const permissionOf = Effect.fnUntraced(function* (userId: string) {
-  const db = yield* Database;
-  const [permission] = yield* Effect.promise(() =>
-    db
-      .select({ id: schema.accounts.id, userId: schema.accounts.userId })
-      .from(schema.accounts)
-      .where(
-        and(
-          eq(schema.accounts.providerId, accessProviderOf("transfert")),
-          eq(schema.accounts.userId, userId),
-        ),
-      )
-      .limit(1),
-  );
-  return permission ?? null;
-});
-
 const permitted = Effect.fnUntraced(function* (userId: string) {
-  return (yield* permissionOf(userId)) ?? (yield* new NotConnected());
+  return (
+    (yield* permissionOf("transfert", userId)) ?? (yield* new NotConnected())
+  );
 });
 
 /** A delivery, for who sent it. Nobody else can change it. */
@@ -82,7 +51,7 @@ export const listDeliveries = Effect.fnUntraced(function* (
   const standing = yield* Effect.promise(() => standingOf(db, sortie, userId));
   if (!standing) return yield* new NotAllowed();
   const canSend = maySend(sortie, userId);
-  const permission = canSend ? yield* permissionOf(userId) : null;
+  const permission = canSend ? yield* permissionOf("transfert", userId) : null;
   const now = yield* Clock.currentTimeMillis;
   const rows = yield* Effect.promise(() =>
     db
@@ -161,10 +130,7 @@ export const fillDelivery = Effect.fnUntraced(function* (
   yield* transfert.fill(permission, { ...file, transfer: transferId });
 });
 
-/**
- * Shows the files to everyone on the sortie, and tells them. As with photos,
- * the first ones after a shoot mark it ready.
- */
+/** Shows the files to everyone on the sortie, and tells them. */
 export const finishDelivery = Effect.fnUntraced(function* (
   userId: string,
   id: number,
@@ -172,8 +138,8 @@ export const finishDelivery = Effect.fnUntraced(function* (
   const db = yield* Database;
   const { sortieId } = yield* mine(userId, id);
   const now = new Date(yield* Clock.currentTimeMillis);
-  yield* Effect.promise(async () => {
-    const finished = await db
+  const finished = yield* Effect.promise(() =>
+    db
       .update(schema.sortieDeliveries)
       .set({ readyAt: now })
       .where(
@@ -182,42 +148,10 @@ export const finishDelivery = Effect.fnUntraced(function* (
           isNull(schema.sortieDeliveries.readyAt),
         ),
       )
-      .returning({ id: schema.sortieDeliveries.id });
-    // Asked twice, it tells them once.
-    if (finished.length === 0) return;
-    await db
-      .update(schema.sorties)
-      .set({ deliveryReadyAt: now, updatedAt: now })
-      .where(
-        and(
-          eq(schema.sorties.id, sortieId),
-          eq(schema.sorties.kind, "shoot"),
-          eq(schema.sorties.status, "completed"),
-          isNull(schema.sorties.deliveryReadyAt),
-        ),
-      );
-    const [sortie] = await db
-      .select()
-      .from(schema.sorties)
-      .where(eq(schema.sorties.id, sortieId));
-    if (!sortie) return;
-    const members = await membersOf(db, sortie);
-    const told = members.filter((member) => member.id !== userId);
-    // D1 takes 100 values in a statement, and a row has eight.
-    for (let at = 0; at < told.length; at += 10) {
-      await db.insert(schema.notifications).values(
-        told.slice(at, at + 10).map((member) => ({
-          userId: member.id,
-          type: "files_ready",
-          title: "Files ready",
-          message: `${sortie.title}: files are ready to download`,
-          relatedId: sortieId,
-          relatedType: "sortie",
-          createdAt: now,
-        })),
-      );
-    }
-  });
+      .returning({ id: schema.sortieDeliveries.id }),
+  );
+  // Asked twice, it tells them once.
+  if (finished.length > 0) yield* tellOthers(sortieId, userId);
 });
 
 /** Takes the files back, for everyone. */

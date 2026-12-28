@@ -47,6 +47,9 @@ la même chose une fois que vous l'avez autorisé.
   d'une sortie voit sa date, son lieu, les noms et les photos.
 - Quand vous invitez à nouveau, Sorties peut vous proposer les invités des
   sorties que vous avez déjà organisées. Personne d'autre ne les voit.
+- Si vous gardez les fichiers d'une sortie dans un dossier partagé : de quel
+  projet il s'agit, et qui Sorties y a mis, c'est-à-dire les participants qui ont
+  un compte. Les fichiers sont dans Transfert.
 - La page du photographe, si vous en créez une. Elle est publique.
 - Quand vous êtes occupé, si vous connectez votre Google Agenda. Voir
   [Google](#google-agenda-et-drive).
@@ -67,10 +70,11 @@ la même chose une fois que vous l'avez autorisé.
 ### Fade
 
 Les photos et les retouches restent dans votre navigateur. Elles en sortent dans
-deux cas, et seulement si vous le lancez : quand vous synchronisez un projet
-avec votre drive, et quand vous connectez un assistant, dont l'éditeur reçoit
-alors les aperçus qu'il demande. Trouver les visages et les personnes dans une
-photo se fait sur votre appareil, et n'identifie personne.
+trois cas, et seulement si vous le lancez : quand vous synchronisez un projet
+avec votre drive, quand vous envoyez des photos terminées à un projet partagé,
+dont les membres les voient alors, et quand vous connectez un assistant, dont
+l'éditeur reçoit alors les aperçus qu'il demande. Trouver les visages et
+les personnes dans une photo se fait sur votre appareil, et n'identifie personne.
 
 ### Reiya, le site, Links et Docs
 

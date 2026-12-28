@@ -1,5 +1,6 @@
 // Starts Sorties with the apps it needs, for the browser tests: Accounts, where
-// people sign in, and Transfert, which sends the files of a shoot.
+// people sign in, and Transfert, which sends the files of a sortie and
+// keeps its folder.
 import { execFileSync, spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -57,14 +58,21 @@ const secrets = {
   sorties: register(
     "sorties",
     sorties,
-    ["accounts", accessProviderOf("transfert")],
-    ["--name", "Sorties", "--uses", "transfert"],
+    [
+      "accounts",
+      accessProviderOf("transfert"),
+      accessProviderOf("project-making"),
+    ],
+    [
+      ...["--name", "Sorties"],
+      ...["--uses", "transfert", "--uses", "project-making"],
+    ],
   ),
   transfert: register(
     "transfert",
     transfert,
-    ["accounts"],
-    ["--name", "Transfert"],
+    ["accounts", accessProviderOf("projects")],
+    ["--name", "Transfert", "--uses", "projects"],
   ),
 };
 rmSync(folder, { recursive: true });

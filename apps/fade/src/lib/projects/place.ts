@@ -1,4 +1,5 @@
 import type { ReadError } from "@shikanime-studio/vfs";
+import type { Drive } from "../drive/drives";
 import {
   contentsOf,
   freeName,
@@ -9,7 +10,13 @@ import {
   within,
 } from "@shikanime-studio/vfs";
 import { Effect, Schema } from "effect";
-import { Drives, findDrive, nearDrive, StudioDrive } from "../drive/drives";
+import {
+  Drives,
+  findDrive,
+  nearDrive,
+  sharedDrive,
+  StudioDrive,
+} from "../drive/drives";
 
 /** A folder of a drive. */
 const DriveFolderSchema = Schema.Struct({
@@ -17,6 +24,8 @@ const DriveFolderSchema = Schema.Struct({
   drive: Schema.String,
   /** The id of the drive. The studio's, where nothing is said. */
   kind: Schema.optional(Schema.String),
+  /** The shared project whose folder it is in, instead of a drive of one's own. */
+  shared: Schema.optional(Schema.String),
   name: Schema.String,
 });
 export type DriveFolder = typeof DriveFolderSchema.Type;
@@ -50,10 +59,21 @@ export const isInDrive = (kept: KeptPlace): kept is DriveFolder =>
 export const kindOf = ({ kind }: Pick<DriveFolder, "kind">): string =>
   kind ?? StudioDrive;
 
+/** The drive that a folder is in. None when Fade has no such drive. */
+export const driveOf = (
+  drives: readonly Drive[],
+  kept: Pick<DriveFolder, "kind" | "shared">,
+): Drive | null =>
+  kept.shared === undefined
+    ? findDrive(drives, kindOf(kept))
+    : sharedDrive(kept.shared);
+
 /** What tells one place from another, for as long as Fade is open. */
 const identityOf = (kept: KeptPlace) => {
   if (isProject(kept)) return `project ${kept.project}`;
-  if (isInDrive(kept)) return `${kindOf(kept)} ${kept.drive}`;
+  if (isInDrive(kept)) {
+    return `${kindOf(kept)} ${kept.shared ?? ""} ${kept.drive}`;
+  }
   return kept;
 };
 
@@ -114,7 +134,7 @@ export const openBrowserPlace: Effect.Effect<Place, ReadError> = Effect.map(
  * and the browser keeps a copy where it can. None when Fade has no such drive.
  */
 export const openDrivePlace = Effect.fnUntraced(function* (kept: DriveFolder) {
-  const drive = findDrive(yield* Drives, kindOf(kept));
+  const drive = driveOf(yield* Drives, kept);
   if (!drive) return null;
   const { vfs } = yield* nearDrive(drive);
   return {
