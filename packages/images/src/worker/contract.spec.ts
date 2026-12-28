@@ -53,11 +53,14 @@ const plainOverlay = fc.record(
   },
   { requiredKeys: ["modules", "opacity", "mask"] },
 );
-const spot = fc.record({
-  ...{ x: number, y: number, fromX: number, fromY: number },
-  path: fc.array(number),
-  ...{ size: number, clone: fc.boolean() },
-}, { requiredKeys: ["x", "y", "fromX", "fromY", "size", "clone"] });
+const spot = fc.record(
+  {
+    ...{ x: number, y: number, fromX: number, fromY: number },
+    path: fc.array(number),
+    ...{ size: number, clone: fc.boolean() },
+  },
+  { requiredKeys: ["x", "y", "fromX", "fromY", "size", "clone"] },
+);
 const overlay = fc.oneof(
   plainOverlay,
   fc
@@ -77,6 +80,7 @@ const target = fc.constant({
 const payloads: {
   [K in Tag]: fc.Arbitrary<Rpc.Payload<Extract<Requests, { _tag: K }>>>;
 } = {
+  gpu: fc.constant(undefined),
   exif: fc.record(photo),
   open: fc.record(photo),
   load: fc.record(photo),
@@ -136,16 +140,22 @@ describe("the contract of the image worker", () => {
   it.each(tags)("refuses a %s request with a part missing", async (tag) => {
     const wire = wireOf(ImageRpcs.requests.get(tag)!.payloadSchema);
     await fc.assert(
-      fc.property(payloads[tag] as fc.Arbitrary<object>, (payload) => {
-        for (const key of Object.keys(payload)) {
-          if (key === "mimeType") continue;
-          const rest = Object.entries(payload).filter(([name]) => name !== key);
-          const sent = Object.fromEntries(rest);
-          expect(
-            Exit.isFailure(Schema.decodeUnknownExit(wire)(sent)),
-          ).toBe(true);
-        }
-      }),
+      fc.property(
+        payloads[tag] as fc.Arbitrary<object | undefined>,
+        (payload = {}) => {
+          // Some ask without saying anything more.
+          for (const key of Object.keys(payload)) {
+            if (key === "mimeType") continue;
+            const rest = Object.entries(payload).filter(
+              ([name]) => name !== key,
+            );
+            const sent = Object.fromEntries(rest);
+            expect(Exit.isFailure(Schema.decodeUnknownExit(wire)(sent))).toBe(
+              true,
+            );
+          }
+        },
+      ),
     );
   });
 

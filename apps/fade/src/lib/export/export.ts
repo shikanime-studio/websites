@@ -71,6 +71,10 @@ const download = (name: string): Destination => ({
   abandon: Effect.void,
 });
 
+/** Whether this browser asks where a file goes, instead of downloading it. */
+export const canChooseDestination = (): boolean =>
+  typeof window !== "undefined" && "showSaveFilePicker" in window;
+
 /**
  * Ask where the file goes; without a picker, it is downloaded. Run it in the
  * click, or the browser refuses to ask.
@@ -79,7 +83,7 @@ export const chooseDestination = (
   name: string,
   type: ExportFormat,
 ): Effect.Effect<Destination, PickCancelled | ExportFailed> => {
-  if (!("showSaveFilePicker" in window)) {
+  if (!canChooseDestination()) {
     return Effect.succeed(download(name));
   }
   const types: FilePickerAcceptType[] = [

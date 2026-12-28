@@ -80,6 +80,11 @@ export class ImageRpcs extends RpcGroup.make(
     success: BlobSchema,
     error: UnreadablePhoto,
   }),
+  /** Whether there is a GPU to draw with. */
+  Rpc.make("gpu", {
+    success: Schema.Struct({ largestSide: Schema.Finite }),
+    error: DrawError,
+  }),
   /** Decode a photo onto the GPU. */
   Rpc.make("load", {
     payload: photo,

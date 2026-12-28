@@ -4,7 +4,9 @@ import { NoGpu, OutOfGpuMemory } from "@shikanime-studio/images";
 
 /** The words for why a photo shows without its edits. */
 export function whyPlain(error: unknown): readonly [MessageKey, Blanks?] {
-  if (error instanceof NoGpu) return ["noEdits.gpu"];
+  if (error instanceof NoGpu) {
+    return [error.isRefused ? "noEdits.refused" : "noEdits.gpu"];
+  }
   if (error instanceof OutOfGpuMemory) return ["noEdits.memory"];
   const said = error instanceof Error ? error.message.trim() : "";
   return said ? ["noEdits.said", { said }] : ["noEdits.draw"];

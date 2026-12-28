@@ -20,6 +20,21 @@ Open it at [fade.shikanime.studio](https://fade.shikanime.studio).
 - What your browser can't do stays in its place, greyed out, with the reason next
   to it.
 
+### Check your browser
+
+When edits, single photos or projects can't work in your browser, Fade says so on
+the page of your projects. **See what works** there, next to a photo without its
+edits and in **Settings** opens **Compatibility**:
+
+- **This browser** tries each thing that Fade needs, on your own device, and
+  says what to do about those that don't work.
+- **Other browsers** is a table of what the others can do, and from which
+  version.
+- **Copy report** copies the list with the version of your browser, for when you
+  ask for help. It has nothing about your photos.
+
+A warning that you close stays closed, until something else stops working.
+
 ## Projects
 
 Fade opens on your **projects**. A project keeps the photos of a shoot together,

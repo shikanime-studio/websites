@@ -587,14 +587,14 @@ export const makeRenderEngine = Effect.fnUntraced(function* (
 export const requestRenderDevice: Effect.Effect<GPUDevice, NoGpu, Scope.Scope> =
   Effect.acquireRelease(
     Effect.gen(function* () {
-      if (typeof navigator === "undefined" || !("gpu" in navigator)) {
+      if (typeof navigator === "undefined" || !navigator.gpu) {
         return yield* new NoGpu();
       }
       const adapter = yield* Effect.tryPromise({
         try: () => navigator.gpu.requestAdapter(),
-        catch: () => new NoGpu(),
+        catch: () => new NoGpu({ isRefused: true }),
       });
-      if (!adapter) return yield* new NoGpu();
+      if (!adapter) return yield* new NoGpu({ isRefused: true });
       // The defaults are lower than what medium format photos need.
       const {
         maxTextureDimension2D,
@@ -610,7 +610,7 @@ export const requestRenderDevice: Effect.Effect<GPUDevice, NoGpu, Scope.Scope> =
               maxStorageBufferBindingSize,
             },
           }),
-        catch: () => new NoGpu(),
+        catch: () => new NoGpu({ isRefused: true }),
       });
     }),
     (device) => Effect.sync(() => device.destroy()),

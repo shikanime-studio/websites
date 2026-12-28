@@ -56,6 +56,7 @@ function fakeWorker(ready: Effect.Effect<unknown, DrawFailed> = Effect.void) {
     });
   const handlers = ImageRpcs.toLayer({
     exif: () => Effect.succeed([]),
+    gpu: () => Effect.succeed({ largestSide: 8192 }),
     thumbnail: () => Effect.succeed(new Blob([])),
     load: () => Effect.succeed({ photo: "7", width: 30, height: 20 }),
     render: ({ options }) =>
@@ -79,7 +80,10 @@ function fakeWorker(ready: Effect.Effect<unknown, DrawFailed> = Effect.void) {
     Layer.provide(RpcServer.layerProtocolWorkerRunner),
     Layer.provide(BrowserWorkerRunner.layerMessagePort(worker)),
   );
-  const layer = Layer.merge(PhotoEngine.layer(() => page), server);
+  const layer = Layer.merge(
+    PhotoEngine.layer(() => page),
+    server,
+  );
   return { layer, asked, moved };
 }
 
@@ -191,7 +195,7 @@ describe("photoEngine", () => {
           Effect.runPromise,
         );
         expect(asked).toEqual([
-          ...Array.from({length: renders}).fill(["render", 9]),
+          ...Array.from({ length: renders }).fill(["render", 9]),
           ["unload", "7"],
         ]);
       }),

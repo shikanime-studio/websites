@@ -21,6 +21,7 @@ export const handlersLayer = ImageRpcs.toLayer(
     return ImageRpcs.of({
       exif: (photo) => readExif(sourceOf(photo)),
       thumbnail: (photo) => createThumbnail(sourceOf(photo), photo.longEdge),
+      gpu: () => darkroom.gpu,
       load: (photo) => darkroom.load(sourceOf(photo)),
       render: ({ photo, overlays, options }) =>
         darkroom.render(photo, overlays, options),

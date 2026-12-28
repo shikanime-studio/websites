@@ -1,7 +1,13 @@
 import { Effect } from "effect";
 import tgpu from "typegpu";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { NoGpu } from "../errors";
 import { intake, present, requestRenderDevice } from "./engine";
+
+afterEach(() => void vi.unstubAllGlobals());
+
+const failure = () =>
+  requestRenderDevice.pipe(Effect.flip, Effect.scoped, Effect.runPromise);
 
 /** What the engine draws is checked in a browser, by Fade's e2e tests. */
 describe("engine", () => {
@@ -12,11 +18,21 @@ describe("engine", () => {
   });
 
   it("has no device where there is no GPU", async () => {
-    const error = await requestRenderDevice.pipe(
-      Effect.flip,
-      Effect.scoped,
-      Effect.runPromise,
-    );
-    expect(error._tag).toBe("NoGpu");
+    expect(await failure()).toEqual(new NoGpu());
+  });
+
+  it("tells a browser that refuses the graphics card from one without WebGPU", async () => {
+    const refusals = [
+      async () => null,
+      () => Promise.reject(new Error("blocked")),
+      async () => ({
+        limits: {},
+        requestDevice: () => Promise.reject(new Error("lost")),
+      }),
+    ];
+    for (const requestAdapter of refusals) {
+      vi.stubGlobal("navigator", { gpu: { requestAdapter } });
+      expect(await failure()).toEqual(new NoGpu({ isRefused: true }));
+    }
   });
 });

@@ -1,6 +1,8 @@
+import { Button } from "@astryxdesign/core/Button";
 import { StudioFrame, StudioHeader } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
 import {
+  StudioSetting,
   StudioSettings,
   StudioSettingsGroup,
 } from "@shikanime-studio/design/settings";
@@ -45,6 +47,16 @@ export function SettingsPage({
         </StudioSettingsGroup>
         <StudioSettingsGroup title={t("assistant")}>
           <AssistantSettings />
+        </StudioSettingsGroup>
+        <StudioSettingsGroup title={t("compat")}>
+          <StudioSetting hint={t("compat.hint")} name={t("compat.here")}>
+            <Button
+              href="/compatibility"
+              label={t("compat.see")}
+              size="sm"
+              variant="secondary"
+            />
+          </StudioSetting>
         </StudioSettingsGroup>
       </StudioSettings>
     </StudioFrame>

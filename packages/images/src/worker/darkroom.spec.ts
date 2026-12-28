@@ -29,7 +29,12 @@ const options = { longEdge: 10 };
 const size = { width: 1, height: 1 };
 const frame = {
   bitmap: {} as ImageBitmap,
-  ...{ histogram: null, scopes: null, whole: size, area: { left: 0, top: 0, ...size } },
+  ...{
+    histogram: null,
+    scopes: null,
+    whole: size,
+    area: { left: 0, top: 0, ...size },
+  },
 };
 
 beforeEach(() => {
@@ -238,6 +243,20 @@ describe("darkroom", () => {
       const error = yield* Effect.flip(darkroom.export(photo, [], jpeg));
       expect(error._tag).toBe("NotOpen");
     }).pipe(Effect.provide(fakeGpu().layer), Effect.runPromise);
+  });
+
+  it("says how large a photo can be, on the GPU that then draws", async () => {
+    await fc.assert(
+      fc.property(fc.nat(3), async (photos) => {
+        const gpu = fakeGpu();
+        await Effect.gen(function* () {
+          const darkroom = yield* Darkroom;
+          expect(yield* darkroom.gpu).toEqual({ largestSide: 8192 });
+          for (let i = 0; i < photos; i++) yield* darkroom.load(source);
+          expect(gpu.started).toHaveLength(1);
+        }).pipe(Effect.provide(gpu.layer), Effect.runPromise);
+      }),
+    );
   });
 
   it("opens nothing without a GPU", async () => {

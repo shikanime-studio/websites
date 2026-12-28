@@ -143,6 +143,51 @@ test("what this browser can't do is there, but off, with the reason", async ({
   await expect(page.getByText("This browser can't open folders")).toBeVisible();
 });
 
+test("what won't work is said at the start, with what to do", async ({
+  page,
+}) => {
+  const notice = page.getByText("Fade does not fully work in this browser");
+  await page.goto("/projects");
+  await expect(notice).toBeVisible();
+  await expect(
+    page.getByText("Photos open, but their edits can't be shown or exported."),
+  ).toBeVisible();
+
+  await page.getByRole("link", { name: "See what works" }).click();
+  const here = page.getByRole("list", { name: "This browser" });
+  const edits = here.getByRole("listitem", { name: "See and export edits" });
+  await expect(edits.getByText("Doesn't work")).toBeVisible();
+  await expect(edits.getByText(/has no WebGPU/)).toBeVisible();
+  const folders = here.getByRole("listitem", { name: "Open a folder" });
+  await expect(folders.getByText("Doesn't work")).toBeVisible();
+  for (const name of ["Add single photos", "Keep projects and edits"]) {
+    const one = here.getByRole("listitem", { name });
+    await expect(one.getByText("Works", { exact: true })).toBeVisible();
+  }
+
+  // Once waved away, it stays away.
+  await page.goto("/projects");
+  await expect(notice).toBeVisible();
+  await page.getByRole("button", { name: /dismiss/i }).click();
+  await expect(notice).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Figures" })).toBeVisible();
+  await page.goto("/compatibility");
+  await expect(edits.getByText("Doesn't work")).toBeVisible();
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: "Projects" })
+    .click();
+  await expect(page.getByRole("heading", { name: "Figures" })).toBeVisible();
+  await expect(notice).toHaveCount(0);
+
+  // Next to the photo the way there is still open.
+  await page.goto("/");
+  await isDrawn(page, first);
+  await page.getByRole("link", { name: "See what works" }).click();
+  await expect(edits).toBeVisible();
+});
+
 test("the workspaces open, and the library knows the camera", async ({
   page,
 }) => {

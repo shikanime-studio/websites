@@ -13,7 +13,7 @@ import type {
   StorageFailed,
   UnreadablePhoto,
 } from "../errors";
-import type { DrawError, DrawnExport } from "./darkroom";
+import type { DrawError, DrawnExport, GpuInfo } from "./darkroom";
 import type { FieldValues, OpenedCopy } from "./workspace";
 import { BrowserWorker } from "@effect/platform-browser";
 import { Context, Effect, Layer, Schedule, Stream } from "effect";
@@ -109,6 +109,8 @@ export class PhotoEngine extends Context.Service<
       source: Picked,
       longEdge: number,
     ) => Effect.Effect<Blob, UnreadablePhoto | WorkerGone>;
+    /** Whether photos can be drawn here. Fails as `open` does. */
+    readonly gpu: Effect.Effect<GpuInfo, DrawError | WorkerGone>;
     /** Decode a photo to draw it. Fails with `NoGpu` without WebGPU. */
     readonly open: (
       source: Picked,
@@ -129,6 +131,7 @@ export class PhotoEngine extends Context.Service<
       exif: (source) => client.exif(source),
       thumbnail: (source, longEdge) =>
         client.thumbnail({ ...source, longEdge }),
+      gpu: client.gpu(),
 
       open: Effect.fnUntraced(function* (source) {
         const { photo, width, height, lens } = yield* Effect.acquireRelease(

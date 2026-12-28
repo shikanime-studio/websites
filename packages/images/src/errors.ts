@@ -12,7 +12,10 @@ export class UnreadablePhoto extends Schema.TaggedError<UnreadablePhoto>()(
 ) {}
 
 /** This browser has no WebGPU, or its GPU cannot be used. */
-export class NoGpu extends Schema.TaggedError<NoGpu>()("NoGpu", {}) {}
+export class NoGpu extends Schema.TaggedError<NoGpu>()("NoGpu", {
+  /** The browser has WebGPU, but not for this graphics card. */
+  isRefused: Schema.optionalKey(Schema.Boolean),
+}) {}
 
 export class OutOfGpuMemory extends Schema.TaggedError<OutOfGpuMemory>()(
   "OutOfGpuMemory",

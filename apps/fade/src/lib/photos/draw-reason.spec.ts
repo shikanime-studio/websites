@@ -33,8 +33,11 @@ describe("whyPlain", () => {
     );
   });
 
-  it("tells a browser without WebGPU from a photo that is too large", () => {
+  it("tells what is missing: WebGPU, a card for it, or memory", () => {
     expect(whyPlain(new NoGpu())).toEqual(["noEdits.gpu"]);
+    expect(whyPlain(new NoGpu({ isRefused: true }))).toEqual([
+      "noEdits.refused",
+    ]);
     expect(whyPlain(new OutOfGpuMemory())).toEqual(["noEdits.memory"]);
   });
 });

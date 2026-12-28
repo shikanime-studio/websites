@@ -1,4 +1,5 @@
 import type { FileItem } from "../../lib/photos/fs";
+import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomSuspense, useAtomValue } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
@@ -132,6 +133,7 @@ interface PlainPhotoProps {
 
 /** Without a GPU, or on one that fails, the photo can still be looked at. */
 function PlainPhoto({ fileItem, why }: PlainPhotoProps) {
+  const t = useWords();
   const url = useAtomSuspense(plainPhotoAtom(fileItem)).value;
   const hasNoGpu = useAtomValue(hasNoGpuAtom);
   const reason = useId();
@@ -145,8 +147,13 @@ function PlainPhoto({ fileItem, why }: PlainPhotoProps) {
         className="min-h-0 max-w-full object-contain"
       />
       {hasNoGpu && <ZoomControls offBecause={reason} />}
-      <figcaption id={reason}>
-        <Text type="label">{why}</Text>
+      <figcaption className="text-center">
+        <span id={reason}>
+          <Text type="label">{why}</Text>
+        </span>{" "}
+        <Link href="/compatibility" type="label">
+          {t("compat.see")}
+        </Link>
       </figcaption>
     </figure>
   );
