@@ -6,13 +6,13 @@ import { useWords } from "../i18n/messages";
 import { isFollowingTab } from "../lib/following";
 
 export const Route = createFileRoute("/following")({
-  validateSearch: (
-    search: { open?: unknown; tab?: unknown },
-  ): { open?: string; tab?: FollowingTab } => ({
-    ...(typeof search.open === "string" ? { open: search.open } : {}),
-    ...(isFollowingTab(search.tab)
-      ? { tab: search.tab }
-      : {}),
+  // What is wrong is named too: the router keeps whatever is left out.
+  validateSearch: (search: {
+    open?: unknown;
+    tab?: unknown;
+  }): { open?: string | undefined; tab?: FollowingTab | undefined } => ({
+    open: typeof search.open === "string" ? search.open : undefined,
+    tab: isFollowingTab(search.tab) ? search.tab : undefined,
   }),
   component: FollowingPage,
 });
