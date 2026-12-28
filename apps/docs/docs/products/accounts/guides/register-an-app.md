@@ -45,6 +45,7 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 | `--uses transfert` | lets people allow the app to use Transfert in their name. It needs a second `--redirect`, to `/api/auth/callback/accounts-transfert`. Without it, the permission is taken away |
 | `--uses projects`  | the same for seeing people's projects. Its `--redirect` ends in `accounts-projects`. `--uses` can be repeated |
 | `--uses project-making` | the same for making projects. Its `--redirect` ends in `accounts-project-making` |
+| `--uses people`    | the same for finding people who agreed to it. Its `--redirect` ends in `accounts-people` |
 | `--local`          | changes the local database                                           |
 
 Running the script again with `--out` changes the app's secret, and the app

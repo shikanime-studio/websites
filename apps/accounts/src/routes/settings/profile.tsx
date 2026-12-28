@@ -16,6 +16,7 @@ import * as stylex from "@stylexjs/stylex";
 import { createFileRoute } from "@tanstack/react-router";
 import { Mail } from "lucide-react";
 import { Suspense, useState } from "react";
+import { FindableCard } from "../../components/people/FindableCard";
 import { useWords } from "../../i18n/messages";
 import { authClient, session as studio } from "../../lib/auth-client";
 import { nameDraftAtom } from "../../lib/draft";
@@ -38,6 +39,7 @@ function ProfileSettingsPage() {
       <div className="flex max-w-3xl flex-col gap-6">
         <Suspense fallback={<StudioContentLoading />}>
           <Profile />
+          <FindableCard />
         </Suspense>
       </div>
     </PageShell>

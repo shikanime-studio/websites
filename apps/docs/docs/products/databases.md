@@ -158,6 +158,7 @@ does.
 | `project_invitation`     | an address that is invited   | goes with `project` and with `user`   |
 | `news`                   | what an app told someone     | goes with `user`                      |
 | `muted_news`             | an app that someone turned off | goes with `user`                    |
+| `user_settings`          | what someone chose for their account | goes with `user`              |
 | `oauth_client`           | an app                       | `user`                                |
 | `oauth_consent`          | who allowed what to which app | `oauth_client`, `user`               |
 | `oauth_access_token`     | what an app was given        | `oauth_client`, `user`, `session`     |

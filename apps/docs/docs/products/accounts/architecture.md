@@ -66,6 +66,7 @@ own. A permission is named after the app and what it lets others do.
 | `transfert.send` | send files, and revoke those     | Sorties |
 | `accounts.projects.read` | see the projects of a person, and who is in them | Transfert |
 | `accounts.projects.make` | make projects, and see and change those | Sorties |
+| `accounts.people.find` | find people who agreed to it by name, to invite them | none yet |
 
 - It is asked apart from signing in, when someone first needs it.
 - The token names the one app it is for, and is refused by the others. It lasts

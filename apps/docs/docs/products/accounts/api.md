@@ -5,13 +5,15 @@ sidebar_label: API
 
 # Accounts API
 
-Another app of the studio reads and makes projects with these requests, in the
-name of someone who allowed it. The contract is
-`@shikanime-studio/app/access/projects`.
+Another app of the studio reads and makes projects, and finds people, with these
+requests, in the name of someone who allowed it. Each request takes an access
+token of Accounts, meant for Accounts itself.
 
-Each request takes an access token of Accounts, meant for Accounts itself. The
-scope `accounts.projects.read` sees projects, and `accounts.projects.make` also
-makes and changes them.
+## Projects
+
+The contract is `@shikanime-studio/app/access/projects`. The scope
+`accounts.projects.read` sees projects, and `accounts.projects.make` also makes
+and changes them.
 
 | Request under `/api/projects`     | Scope | What it does                           |
 | --------------------------------- | ----- | -------------------------------------- |
@@ -26,6 +28,22 @@ makes and changes them.
 A person is known by their id at Accounts. A project that the person isn't in,
 or that another app made, is answered like one that doesn't exist.
 
-To see how the permission works, read
+## People
+
+The contract is `@shikanime-studio/app/access/people`, and the scope is
+`accounts.people.find`.
+
+| Request under `/api/people` | What it does                                     |
+| --------------------------- | ------------------------------------------------ |
+| `GET /?name=`               | finds up to 8 people: their id, name and picture |
+| `GET /:person`              | gives the name and email address of one          |
+
+Only people who agreed in their profile are in an answer. A banned person, or
+one whose address isn't verified, never is. Anyone else is answered like someone
+who doesn't exist. Accents count: "lea" doesn't find "Léa".
+
+## Permissions
+
+To see how a permission works, read
 [Using another app for someone](./architecture.md#using-another-app-for-someone).
-To give it to an app, [register the app](./guides/register-an-app.md).
+To give one to an app, [register the app](./guides/register-an-app.md).

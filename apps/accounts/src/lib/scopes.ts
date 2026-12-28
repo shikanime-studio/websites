@@ -10,6 +10,7 @@ const SCOPE_WORDS: Readonly<Record<string, MessageKey>> = {
   [accessScopes.transfert]: "scope.transfert.send",
   [accessScopes.projects]: "scope.accounts.projects.read",
   [accessScopes["project-making"]]: "scope.accounts.projects.make",
+  [accessScopes.people]: "scope.accounts.people.find",
 };
 
 /** The words for an OAuth scope, or none for one that only its app knows. */

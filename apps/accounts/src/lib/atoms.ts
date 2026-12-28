@@ -23,6 +23,15 @@ const ActiveSession = Schema.Struct({
 });
 export type ActiveSessionType = typeof ActiveSession.Type;
 
+export const Findable = ["findable"];
+
+export const findableAtom = revalidated(
+  Client.query("findable", undefined, {
+    timeToLive: KEPT,
+    reactivityKeys: Findable,
+  }),
+);
+
 /** What changes with everything that is done to a project. */
 export const Projects = ["projects"];
 

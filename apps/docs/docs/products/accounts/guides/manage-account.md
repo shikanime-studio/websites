@@ -12,11 +12,27 @@ the header, and at the foot of the screen on a phone.
 | ------------------------------------------------------- | --------------------------------------------------------------------- |
 | see your profile, and open the studio's other apps      | [`/settings`](https://accounts.shikanime.studio/settings)             |
 | change your name                                        | [`/settings/profile`](https://accounts.shikanime.studio/settings/profile) |
+| let people find you by your name, or not                | [`/settings/profile`](https://accounts.shikanime.studio/settings/profile) |
 | see where you're signed in, and sign out everywhere else | [`/settings/security`](https://accounts.shikanime.studio/settings/security) |
 | see which apps use your account, and remove one         | [`/settings/security`](https://accounts.shikanime.studio/settings/security) |
 | [share a project](./share-projects.md) with others      | [`/settings/projects`](https://accounts.shikanime.studio/settings/projects) |
 | choose which apps notify you                            | [`/preferences`](https://accounts.shikanime.studio/preferences)       |
 | choose the language and the theme, signed in or not     | [`/preferences`](https://accounts.shikanime.studio/preferences)       |
+
+## Be found by your name
+
+Someone who plans something in a studio app may want to invite you without
+knowing your email address. They find you only if you agree to it.
+
+In **Profile**, turn on **Let people find me by my name**. It is off until you
+do.
+
+- Whoever looks for you sees your name and your picture.
+- Whoever invites you gets your email address, as an invitation needs it.
+- Turn it off, and nobody finds you any more. Those who invited you before keep
+  your address.
+
+No app looks for people yet. Sorties will be the first.
 
 ## Remove an app
 

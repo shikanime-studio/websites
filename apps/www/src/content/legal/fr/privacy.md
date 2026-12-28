@@ -46,6 +46,12 @@ et si vous l'avez lu, ainsi que les apps que vous avez désactivées. Des noms d
 personnes, de sorties et de fichiers peuvent y figurer. Vous les voyez
 pendant 90 jours. Elles sont ensuite effacées dès qu'une app notifie quelqu'un.
 
+Vous pouvez permettre aux autres de vous trouver par votre nom, dans votre
+profil. C'est désactivé tant que vous ne l'activez pas. Une personne qui vous
+cherche, dans une app à qui elle l'a permis, voit alors votre nom et votre photo
+de profil. Si elle vous choisit, l'app reçoit votre adresse e-mail pour vous
+inviter.
+
 ### Sorties
 
 - Ce que vous écrivez dans une sortie : son titre, son texte, sa date, son lieu,
@@ -121,9 +127,9 @@ l'exige.
 
 - **Pour vous fournir ce que vous avez demandé** : votre compte, vos sorties,
   vos fichiers et vos messages.
-- **Parce que vous avez dit oui** : votre agenda, votre position et
-  l'enregistrement des visites. Vous pouvez retirer chaque accord quand vous
-  voulez.
+- **Parce que vous avez dit oui** : votre agenda, votre position, le fait d'être
+  trouvé par votre nom et l'enregistrement des visites. Vous pouvez retirer
+  chaque accord quand vous voulez.
 - **Pour que les apps restent sûres et fonctionnent** : adresses IP, limites sur
   les demandes répétées et journaux techniques. C'est notre intérêt légitime.
 - **Parce que la loi l'exige** : par exemple, pour répondre à un tribunal.
