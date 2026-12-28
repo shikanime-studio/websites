@@ -142,7 +142,10 @@ describe("the sign-in server of an app", () => {
     expect(studioAuth(app)).not.toHaveProperty("account");
     expect(studioAuth({ ...app, accounts })).toHaveProperty(
       "account.accountLinking.trustedProviders",
-      ["accounts", accessProviderOf("transfert")],
+      [
+        "accounts",
+        ...Object.keys(accessScopes).map((name) => `accounts-${name}`),
+      ],
     );
   });
 

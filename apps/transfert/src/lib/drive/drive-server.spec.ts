@@ -1,10 +1,15 @@
 import type { FileEntry } from "@shikanime-studio/vfs";
 import type { Schema } from "../../schema";
-import type { DriveServerOptions, DriveUser } from "./drive-server";
+import type { DriveUser } from "./drive-owner";
+import type { DriveServerOptions } from "./drive-server";
 import { Buffer } from "node:buffer";
 import { readdirSync, readFileSync } from "node:fs";
 import { contentsOf, Vfs } from "@shikanime-studio/vfs";
-import { layerDrive, PartSize } from "@shikanime-studio/vfs/drive";
+import {
+  layerDrive,
+  NotConnected,
+  PartSize,
+} from "@shikanime-studio/vfs/drive";
 import { describeLaws } from "@shikanime-studio/vfs/laws-fixture";
 import { drizzle } from "drizzle-orm/d1";
 import { Effect, Stream } from "effect";
@@ -21,7 +26,7 @@ import {
 } from "vitest";
 import { getPlatformProxy } from "wrangler";
 import { TransfertDriveApi } from "./drive-link";
-import { driveHttp, hasDrive } from "./drive-server";
+import { driveHttp } from "./drive-server";
 
 // Each request goes to a real database, and the laws make hundreds.
 vi.setConfig({ testTimeout: 30_000 });
@@ -83,6 +88,7 @@ function ask(
     whoIs: () => Promise.resolve(user),
     owners: user?.email,
     origins: [Site, Fade],
+    projectsOf: () => Effect.fail(new NotConnected()),
     ...options,
   });
 }
@@ -337,19 +343,6 @@ describe("whose drive it is", () => {
         expect(answer.status).not.toBe(403);
         expect(answer.status).toBeLessThan(500);
         expect(answer.headers.get("access-control-allow-origin")).toBe(Fade);
-      }),
-    );
-  });
-
-  it("knows an owner by a checked address, and nothing like it", async () => {
-    await fc.assert(
-      fc.property(fc.emailAddress(), fc.emailAddress(), (email, other) => {
-        const user = { email, emailVerified: true };
-        const isSame = email.toLowerCase() === other.toLowerCase();
-        expect(hasDrive(user, ` ${email.toUpperCase()} ,`)).toBe(true);
-        expect(hasDrive(user, `${other}, x${email}, ${email}x`)).toBe(isSame);
-        expect(hasDrive({ ...user, emailVerified: false }, email)).toBe(false);
-        expect(hasDrive({ ...user, email: "" }, ",")).toBe(false);
       }),
     );
   });

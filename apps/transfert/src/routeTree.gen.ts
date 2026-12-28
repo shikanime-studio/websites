@@ -14,12 +14,16 @@ import { Route as R404RouteImport } from './routes/404'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
+import { Route as ApiProjectsRouteImport } from './routes/api/projects'
 import { Route as DriveSplatRouteImport } from './routes/drive/$'
+import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
+import { Route as ProjectsSplatRouteImport } from './routes/projects/$'
 import { Route as TIdRouteImport } from './routes/t/$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiDriveSplatRouteImport } from './routes/api/drive/$'
 import { Route as ApiSendingSplatRouteImport } from './routes/api/sending/$'
 import { Route as ApiTSplatRouteImport } from './routes/api/t/$'
+import { Route as ProjectsProjectApiDriveSplatRouteImport } from './routes/projects/$project/api/drive/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,9 +50,24 @@ const ApiSplatRoute = ApiSplatRouteImport.update({
   path: '/api/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiProjectsRoute = ApiProjectsRouteImport.update({
+  id: '/api/projects',
+  path: '/api/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DriveSplatRoute = DriveSplatRouteImport.update({
   id: '/drive/$',
   path: '/drive/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
+  id: '/projects/',
+  path: '/projects/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsSplatRoute = ProjectsSplatRouteImport.update({
+  id: '/projects/$',
+  path: '/projects/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TIdRoute = TIdRouteImport.update({
@@ -76,6 +95,12 @@ const ApiTSplatRoute = ApiTSplatRouteImport.update({
   path: '/api/t/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectsProjectApiDriveSplatRoute =
+  ProjectsProjectApiDriveSplatRouteImport.update({
+    id: '/projects/$project/api/drive/$',
+    path: '/projects/$project/api/drive/$',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -83,12 +108,16 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/api/$': typeof ApiSplatRoute
+  '/api/projects': typeof ApiProjectsRoute
   '/drive/$': typeof DriveSplatRoute
+  '/projects/$': typeof ProjectsSplatRoute
   '/t/$id': typeof TIdRoute
+  '/projects/': typeof ProjectsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/drive/$': typeof ApiDriveSplatRoute
   '/api/sending/$': typeof ApiSendingSplatRoute
   '/api/t/$': typeof ApiTSplatRoute
+  '/projects/$project/api/drive/$': typeof ProjectsProjectApiDriveSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -96,12 +125,16 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/api/$': typeof ApiSplatRoute
+  '/api/projects': typeof ApiProjectsRoute
   '/drive/$': typeof DriveSplatRoute
+  '/projects/$': typeof ProjectsSplatRoute
   '/t/$id': typeof TIdRoute
+  '/projects': typeof ProjectsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/drive/$': typeof ApiDriveSplatRoute
   '/api/sending/$': typeof ApiSendingSplatRoute
   '/api/t/$': typeof ApiTSplatRoute
+  '/projects/$project/api/drive/$': typeof ProjectsProjectApiDriveSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -110,12 +143,16 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/api/$': typeof ApiSplatRoute
+  '/api/projects': typeof ApiProjectsRoute
   '/drive/$': typeof DriveSplatRoute
+  '/projects/$': typeof ProjectsSplatRoute
   '/t/$id': typeof TIdRoute
+  '/projects/': typeof ProjectsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/drive/$': typeof ApiDriveSplatRoute
   '/api/sending/$': typeof ApiSendingSplatRoute
   '/api/t/$': typeof ApiTSplatRoute
+  '/projects/$project/api/drive/$': typeof ProjectsProjectApiDriveSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -125,12 +162,16 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/api/$'
+    | '/api/projects'
     | '/drive/$'
+    | '/projects/$'
     | '/t/$id'
+    | '/projects/'
     | '/api/auth/$'
     | '/api/drive/$'
     | '/api/sending/$'
     | '/api/t/$'
+    | '/projects/$project/api/drive/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -138,12 +179,16 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/api/$'
+    | '/api/projects'
     | '/drive/$'
+    | '/projects/$'
     | '/t/$id'
+    | '/projects'
     | '/api/auth/$'
     | '/api/drive/$'
     | '/api/sending/$'
     | '/api/t/$'
+    | '/projects/$project/api/drive/$'
   id:
     | '__root__'
     | '/'
@@ -151,12 +196,16 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/api/$'
+    | '/api/projects'
     | '/drive/$'
+    | '/projects/$'
     | '/t/$id'
+    | '/projects/'
     | '/api/auth/$'
     | '/api/drive/$'
     | '/api/sending/$'
     | '/api/t/$'
+    | '/projects/$project/api/drive/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -165,12 +214,16 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
   ApiSplatRoute: typeof ApiSplatRoute
+  ApiProjectsRoute: typeof ApiProjectsRoute
   DriveSplatRoute: typeof DriveSplatRoute
+  ProjectsSplatRoute: typeof ProjectsSplatRoute
   TIdRoute: typeof TIdRoute
+  ProjectsIndexRoute: typeof ProjectsIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiDriveSplatRoute: typeof ApiDriveSplatRoute
   ApiSendingSplatRoute: typeof ApiSendingSplatRoute
   ApiTSplatRoute: typeof ApiTSplatRoute
+  ProjectsProjectApiDriveSplatRoute: typeof ProjectsProjectApiDriveSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -210,11 +263,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/projects': {
+      id: '/api/projects'
+      path: '/api/projects'
+      fullPath: '/api/projects'
+      preLoaderRoute: typeof ApiProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/drive/$': {
       id: '/drive/$'
       path: '/drive/$'
       fullPath: '/drive/$'
       preLoaderRoute: typeof DriveSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/': {
+      id: '/projects/'
+      path: '/projects'
+      fullPath: '/projects/'
+      preLoaderRoute: typeof ProjectsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/$': {
+      id: '/projects/$'
+      path: '/projects/$'
+      fullPath: '/projects/$'
+      preLoaderRoute: typeof ProjectsSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/t/$id': {
@@ -252,6 +326,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/projects/$project/api/drive/$': {
+      id: '/projects/$project/api/drive/$'
+      path: '/projects/$project/api/drive/$'
+      fullPath: '/projects/$project/api/drive/$'
+      preLoaderRoute: typeof ProjectsProjectApiDriveSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -261,12 +342,16 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
   ApiSplatRoute: ApiSplatRoute,
+  ApiProjectsRoute: ApiProjectsRoute,
   DriveSplatRoute: DriveSplatRoute,
+  ProjectsSplatRoute: ProjectsSplatRoute,
   TIdRoute: TIdRoute,
+  ProjectsIndexRoute: ProjectsIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiDriveSplatRoute: ApiDriveSplatRoute,
   ApiSendingSplatRoute: ApiSendingSplatRoute,
   ApiTSplatRoute: ApiTSplatRoute,
+  ProjectsProjectApiDriveSplatRoute: ProjectsProjectApiDriveSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -18,6 +18,7 @@ Open Transfert at
 | Send files with a link                 | [Get started](./get-started.md)                              |
 | See who downloaded, or stop a link     | [Follow and revoke links](./guides/manage-links.md)          |
 | Keep files that don't expire           | [Keep files in the drive](./guides/drive.md)                 |
+| Share files with the people of a project | [Open the folder of a project](./guides/project-folders.md) |
 | Send the files of an outing or a shoot | [Share files with Sorties](../sorties/guides/share-files.md) |
 
 ## Receive files

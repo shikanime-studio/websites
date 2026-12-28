@@ -7,7 +7,7 @@ import {
   HttpApiSchema,
 } from "effect/http-api";
 import { EntrySchema, FileSchema, FolderSchema } from "../entry";
-import { Denied, ReadErrors, WriteErrors } from "../errors";
+import { Denied, ReadErrors, Unavailable, WriteErrors } from "../errors";
 
 /**
  * What the studio's drive can be asked.
@@ -61,7 +61,9 @@ export class DriveOwner extends Context.Service<
 export class DriveAccess extends HttpApiMiddleware.Service<
   DriveAccess,
   { provides: DriveOwner }
->()("@shikanime-studio/vfs/DriveAccess", { error: Denied }) {}
+>()("@shikanime-studio/vfs/DriveAccess", {
+  error: Schema.Union([Denied, Unavailable]),
+}) {}
 
 const byId = { id: Schema.String };
 
@@ -125,3 +127,50 @@ export class DriveGroup extends HttpApiGroup.make("drive", { topLevel: true })
 export class DriveApi extends HttpApi.make("drive")
   .add(DriveGroup)
   .prefix("/api/drive") {}
+
+/**
+ * The folder of a project that several people share. It is a drive of its own,
+ * with the same API at another address, and a root of its own.
+ */
+export const ProjectFolderSchema = Schema.Struct({
+  /** The project, as Accounts knows it. */
+  id: Schema.String,
+  name: Schema.String,
+  /** The name of who made it, in whose drive the files count. */
+  owner: Schema.String,
+  isMine: Schema.Boolean,
+  /** Whether who asks can add files. They can always look. */
+  canAdd: Schema.Boolean,
+});
+export type ProjectFolder = typeof ProjectFolderSchema.Type;
+
+/** They did not let Transfert see their projects yet, or not any more. */
+export class NotConnected extends Schema.TaggedError<NotConnected>()(
+  "NotConnected",
+  {},
+  { httpApiStatus: 409 },
+) {}
+
+/** Where people see the folder of a project, below the address of the drive. */
+export const projectPath = (project: string): string =>
+  `/projects/${encodeURIComponent(project)}`;
+
+/** `Denied` is for who is not signed in. */
+export class FoldersAccess extends HttpApiMiddleware.Service<
+  FoldersAccess,
+  { provides: DriveOwner }
+>()("@shikanime-studio/vfs/FoldersAccess", { error: Denied }) {}
+
+/** Which projects of someone have a folder. */
+export class ProjectFoldersApi extends HttpApi.make("project-folders")
+  .add(
+    HttpApiGroup.make("folders", { topLevel: true })
+      .add(
+        HttpApiEndpoint.get("folders", "/projects", {
+          success: Schema.Array(ProjectFolderSchema),
+          error: [NotConnected, Unavailable],
+        }),
+      )
+      .middleware(FoldersAccess),
+  )
+  .prefix("/api") {}

@@ -2,6 +2,7 @@ import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { DrivePage } from "../../components/DrivePage";
 import { wordIn } from "../../i18n/messages";
+import { ownDrive } from "../../lib/drive/drive-place";
 
 /** The address names every folder on the way, so going back goes up. */
 export const Route = createFileRoute("/drive/$")({
@@ -16,5 +17,5 @@ export const Route = createFileRoute("/drive/$")({
 });
 
 function DriveRoute() {
-  return <DrivePage path={Route.useParams()._splat ?? ""} />;
+  return <DrivePage path={Route.useParams()._splat ?? ""} place={ownDrive} />;
 }

@@ -1,8 +1,4 @@
-import type {
-  Entry,
-  FileEntry,
-  FolderEntry,
-} from "@shikanime-studio/vfs";
+import type { Entry, FileEntry, FolderEntry } from "@shikanime-studio/vfs";
 import type { Upload } from "@shikanime-studio/vfs/drive";
 import type { SQL } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
@@ -10,6 +6,7 @@ import type { Schema } from "../../schema";
 import {
   BadName,
   Changed,
+  Denied,
   Full,
   isName,
   NameTaken,
@@ -33,6 +30,10 @@ import { driveEntries, driveParts, driveUploads } from "../../schema";
  * Each contents has a name of its own in R2 and is never written again. A file
  * points at one, and a write makes it point at another, in a single statement.
  * Every statement names the owner, so that no id reaches someone else's file.
+ *
+ * The folder of a project is a drive too. Its files are the owner's, whose room
+ * they take, and every statement names the project as well: neither the drive of
+ * its owner nor another project can be reached from it.
  */
 
 /** How long a deleted file can still be had back. */
@@ -46,6 +47,25 @@ const PurgeLimit = 500;
 export interface DriveFiles {
   readonly db: DrizzleD1Database<Schema>;
   readonly bucket: R2Bucket;
+}
+
+/** Someone in a project, and what they may do with its files. */
+export interface ProjectGuest {
+  /** The project. */
+  readonly id: string;
+  /** Who asks, as this app knows them. */
+  readonly by: string;
+  readonly mayAdd: boolean;
+  /** To change and remove what others added. */
+  readonly mayChange: boolean;
+}
+
+export interface DriveSpace {
+  /** Whose files they are. */
+  readonly id: string;
+  readonly quota: number;
+  /** Without it, this is about the owner's own drive. */
+  readonly project?: ProjectGuest;
 }
 
 /** Which bytes of a file, as a request says it. */
@@ -68,10 +88,21 @@ const toFile = ({ id, name, size, modifiedAt, revision }: Row): FileEntry => ({
   revision,
 });
 
-const toEntry = (row: Row): Entry =>
-  row.kind === "folder"
-    ? { kind: "folder", id: row.id, name: row.name }
-    : toFile(row);
+const isLockedFor = (
+  { addedBy }: Pick<Row, "addedBy">,
+  project: ProjectGuest | undefined,
+): boolean =>
+  project !== undefined &&
+  !(project.mayChange || (project.mayAdd && project.by === addedBy));
+
+const toEntryFor =
+  (project: ProjectGuest | undefined) =>
+  (row: Row): Entry => {
+    const lock = isLockedFor(row, project) ? { isLocked: true } : {};
+    return row.kind === "folder"
+      ? { kind: "folder", id: row.id, name: row.name, ...lock }
+      : { ...toFile(row), ...lock };
+  };
 
 const rootEntry: FolderEntry = { kind: "folder", id: Root, name: "" };
 
@@ -114,22 +145,39 @@ const attemptNamed = <A>(name: string, run: () => Promise<A>) =>
     );
   });
 
-export function makeDriveStore(
-  { db, bucket }: DriveFiles,
-  owner: { readonly id: string; readonly quota: number },
-) {
+export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
+  const { project } = owner;
+  const projectId = project?.id ?? "";
+  const by = project?.by ?? "";
+  const toEntry = toEntryFor(project);
+  /** Every file of this drive, or of this project, and no others. */
+  const here = and(
+    eq(driveEntries.userId, owner.id),
+    eq(driveEntries.project, projectId),
+  )!;
   const mine = (id: string): SQL =>
-    and(
-      eq(driveEntries.userId, owner.id),
-      eq(driveEntries.id, id),
-      isNull(driveEntries.deletedAt),
-    )!;
+    and(here, eq(driveEntries.id, id), isNull(driveEntries.deletedAt))!;
   /** Inside a statement, so that the folder can't go in the meantime. */
   const isFolder = (id: string | SQL): SQL =>
     sql`(${id} = ${Root} or exists (
       select 1 from ${driveEntries} as parent where parent.id = ${id}
-      and parent.user_id = ${owner.id} and parent.kind = 'folder'
+      and parent.user_id = ${owner.id} and parent.project = ${projectId}
+      and parent.kind = 'folder'
       and parent.deleted_at is null))`;
+
+  /** Someone who can only look changes nothing, whatever they ask. */
+  const checkAdding = Effect.suspend(() =>
+    project && !project.mayAdd ? Effect.fail(new Denied()) : Effect.void,
+  );
+  const checkUnlocked = (row: Row) =>
+    isLockedFor(row, project) ? Effect.fail(new Denied()) : Effect.void;
+  /** Inside a statement, like `isLockedFor`. */
+  const unlocked =
+    project === undefined || project.mayChange
+      ? undefined
+      : project.mayAdd
+        ? eq(driveEntries.addedBy, by)
+        : sql`false`;
 
   const find = Effect.fnUntraced(function* (id: string) {
     const [row] = yield* attempt(() =>
@@ -155,7 +203,7 @@ export function makeDriveStore(
         .from(driveEntries)
         .where(
           and(
-            eq(driveEntries.userId, owner.id),
+            here,
             eq(driveEntries.folder, folder),
             eq(driveEntries.name, name),
             isNull(driveEntries.deletedAt),
@@ -173,12 +221,19 @@ export function makeDriveStore(
     + (select coalesce(sum(size), 0) from ${driveUploads}
       where user_id = ${owner.id}))`;
 
+  /** An upload is for who began it alone, in a project too. */
+  const myUploads = and(
+    eq(driveUploads.userId, owner.id),
+    eq(driveUploads.project, projectId),
+    eq(driveUploads.addedBy, by),
+  )!;
+
   const findUpload = Effect.fnUntraced(function* (id: string) {
     const [row] = yield* attempt(() =>
       db
         .select()
         .from(driveUploads)
-        .where(and(eq(driveUploads.id, id), eq(driveUploads.userId, owner.id)))
+        .where(and(eq(driveUploads.id, id), myUploads))
         .limit(1),
     );
     return row ?? (yield* new NotFound({ id }));
@@ -312,7 +367,7 @@ export function makeDriveStore(
         // Every column, in the order of the schema.
         db.insert(driveEntries).select(sql`select
             ${id}, ${owner.id}, ${folder}, ${name}, 'file', ${size},
-            ${id}, ${Date.now()}, null
+            ${id}, ${Date.now()}, null, ${projectId}, ${by}
           where ${isFolder(folder)} and exists (
             select 1 from ${driveUploads} where ${driveUploads.id} = ${id})`),
         settled(id),
@@ -331,6 +386,7 @@ export function makeDriveStore(
     const { id, over, size } = upload;
     for (;;) {
       const old = yield* findFile(entry);
+      yield* checkUnlocked(old);
       if (over !== null && over !== old.revision) {
         return yield* new Changed({ id: entry });
       }
@@ -342,6 +398,7 @@ export function makeDriveStore(
             .where(
               and(
                 mine(entry),
+                unlocked,
                 eq(driveEntries.revision, old.revision),
                 sql`exists (select 1 from ${driveUploads}
                   where ${driveUploads.id} = ${id})`,
@@ -363,9 +420,17 @@ export function makeDriveStore(
   });
 
   return {
+    /** In a project, its own files and the room that its owner has left. */
     usage: Effect.map(
-      attempt(() => db.get<{ used: number }>(sql`select ${usedSql} as used`)),
-      ({ used }) => ({ used, quota: owner.quota }),
+      attempt(() =>
+        db.get<{ used: number; inside: number }>(sql`select ${usedSql} as used,
+          (select coalesce(sum(size), 0) from ${driveEntries}
+            where ${here} and ${isNull(driveEntries.deletedAt)}) as inside`),
+      ),
+      ({ used, inside }) =>
+        project
+          ? { used: inside, quota: inside + Math.max(0, owner.quota - used) }
+          : { used, quota: owner.quota },
     ),
 
     list: Effect.fnUntraced(function* (id: string) {
@@ -376,7 +441,7 @@ export function makeDriveStore(
           .from(driveEntries)
           .where(
             and(
-              eq(driveEntries.userId, owner.id),
+              here,
               eq(driveEntries.folder, id),
               isNull(driveEntries.deletedAt),
             ),
@@ -390,13 +455,14 @@ export function makeDriveStore(
       id === Root ? Effect.succeed(rootEntry) : Effect.map(find(id), toEntry),
 
     makeFolder: Effect.fnUntraced(function* (folder: string, name: string) {
+      yield* checkAdding;
       yield* checkFree(folder, name);
       const id = crypto.randomUUID();
       const made = yield* attemptNamed(name, () =>
         db.run(sql`insert into ${driveEntries}
-          (id, user_id, folder, name, kind, modified_at)
+          (id, user_id, folder, name, kind, modified_at, project, added_by)
           select ${id}, ${owner.id}, ${folder}, ${name}, 'folder',
-            ${Date.now()}
+            ${Date.now()}, ${projectId}, ${by}
           where ${isFolder(folder)}`),
       );
       if (made.meta.changes === 0) return yield* new NotFound({ id: folder });
@@ -404,7 +470,10 @@ export function makeDriveStore(
       return entry;
     }),
 
-    /** Deleted for whoever looks, and kept for a while. */
+    /**
+     * Deleted for whoever looks, and kept for a while. A folder goes with all
+     * it holds, so not when some of that is locked.
+     */
     remove: Effect.fnUntraced(function* (id: string) {
       const { meta } = yield* attempt(() =>
         db.run(sql`with recursive gone(id) as (
@@ -412,11 +481,21 @@ export function makeDriveStore(
             union
             select child.id from ${driveEntries} as child
               join gone on child.folder = gone.id
-              where child.user_id = ${owner.id} and child.deleted_at is null)
+              where child.user_id = ${owner.id}
+                and child.project = ${projectId}
+                and child.deleted_at is null)
           update ${driveEntries} set deleted_at = ${Date.now()}
-          where id in (select id from gone)`),
+          where id in (select id from gone)
+          ${
+            unlocked &&
+            sql`and not exists (select 1 from ${driveEntries}
+              where id in (select id from gone) and not (${unlocked}))`
+          }`),
       );
-      if (meta.changes === 0) return yield* new NotFound({ id });
+      if (meta.changes === 0) {
+        yield* find(id);
+        return yield* new Denied();
+      }
     }),
 
     read: Effect.fnUntraced(function* (id: string, part: Asked) {
@@ -448,13 +527,14 @@ export function makeDriveStore(
     }),
 
     begin: Effect.fnUntraced(function* (what: Upload) {
+      yield* checkAdding;
       // It is tried again with the next upload.
       yield* Effect.ignore(purge);
       const target =
         what.kind === "create"
           ? { entry: null, over: null, folder: what.folder, name: what.name }
           : yield* Effect.map(
-              findFile(what.id),
+              Effect.tap(findFile(what.id), checkUnlocked),
               ({ id, folder, name, revision }) => ({
                 entry: id,
                 folder,
@@ -473,9 +553,11 @@ export function makeDriveStore(
       const { size } = what;
       const { meta } = yield* attempt(() =>
         db.run(sql`insert into ${driveUploads}
-          (id, user_id, entry, over, folder, name, size, created_at)
+          (id, user_id, entry, over, folder, name, size, created_at,
+            project, added_by)
           select ${id}, ${owner.id}, ${target.entry}, ${target.over},
-            ${target.folder}, ${target.name}, ${size}, ${Date.now()}
+            ${target.folder}, ${target.name}, ${size}, ${Date.now()},
+            ${projectId}, ${by}
           where ${usedSql} + ${size} <= ${owner.quota}`),
       );
       if (meta.changes === 0) return yield* new Full();
@@ -498,6 +580,7 @@ export function makeDriveStore(
       part: number,
       bytes: Uint8Array,
     ) {
+      yield* checkAdding;
       const { size, multipart } = yield* findUpload(id);
       const expected = partLength(size, part);
       if (expected === 0 || bytes.length !== expected) {
@@ -524,6 +607,7 @@ export function makeDriveStore(
 
     finish: (id: string) =>
       Effect.gen(function* () {
+        yield* checkAdding;
         const upload = yield* findUpload(id);
         yield* assemble(upload);
         return yield* upload.entry === null
@@ -539,7 +623,7 @@ export function makeDriveStore(
                 .from(driveEntries)
                 .where(
                   and(
-                    eq(driveEntries.userId, owner.id),
+                    here,
                     eq(driveEntries.revision, id),
                     isNull(driveEntries.deletedAt),
                   ),
@@ -553,8 +637,32 @@ export function makeDriveStore(
         Effect.map(toFile),
       ),
 
-    cancel: (id: string) => abandon(eq(driveUploads.id, id)),
+    cancel: (id: string) => abandon(and(eq(driveUploads.id, id), myUploads)!),
   };
 }
 
 export type DriveStore = ReturnType<typeof makeDriveStore>;
+
+/** For what was added while the list of projects was on its way. */
+const RetireAfter = 60 * 1000;
+
+/**
+ * Deletes the files of projects that are no more, as if someone had: they are
+ * kept for a while, and then make room. `projects` are all that the owner has,
+ * as Accounts said since `askedAt`.
+ */
+export const retireProjects = (
+  { db }: Pick<DriveFiles, "db">,
+  owner: string,
+  projects: readonly string[],
+  askedAt: number,
+) =>
+  Effect.asVoid(
+    attempt(() =>
+      db.run(sql`update ${driveEntries} set deleted_at = ${askedAt}
+        where user_id = ${owner} and project <> '' and deleted_at is null
+        and modified_at < ${askedAt - RetireAfter}
+        and project not in (
+          select value from json_each(${JSON.stringify(projects)}))`),
+    ),
+  );

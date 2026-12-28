@@ -10,6 +10,7 @@ can look at the files and download them, without an account.
 - Previews of images, RAW photos, video, sound, PDF and text.
 - Other apps of the studio can send with it, for who allows them.
 - A drive that keeps files, for the people it is turned on for.
+- A folder for each project, open to its people only.
 - Counts downloads, and lets the sender revoke a link.
 - In English, French and Japanese.
 

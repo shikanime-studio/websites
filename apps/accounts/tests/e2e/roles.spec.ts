@@ -1,16 +1,13 @@
 import type { Browser, Page } from "@playwright/test";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 import { expect } from "@playwright/test";
 import * as fc from "fast-check";
+import { changeDatabase } from "./local-database";
 import { signIn } from "./people";
 import { leaveGoogleOut, test } from "./without-google";
 
-const run = promisify(execFile);
-
 /** As the first admin is made, with the script. */
 const giveRole = (email: string, role: string) =>
-  run("node", [
+  changeDatabase("node", [
     "scripts/give-role.mjs",
     ...["--email", email, "--role", role, "--local"],
   ]);
@@ -226,7 +223,7 @@ test("an app added by the script is the studio's, with all its addresses", async
   for (const hosts of await fc.sample(addresses, { numRuns: 2 })) {
     const sites = hosts.map((host) => new URL(`https://${host}`).origin);
     const redirects = sites.map((site) => `${site}/api/auth/callback/accounts`);
-    await run("node", [
+    await changeDatabase("node", [
       "scripts/register-client.mjs",
       ...["--id", id, "--local", "--out", out],
       ...redirects.flatMap((address) => ["--redirect", address]),

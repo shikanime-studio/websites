@@ -1,6 +1,7 @@
 import type { PreviewFile } from "@shikanime-studio/preview";
 import type { Entry, FileEntry } from "@shikanime-studio/vfs";
 import type { Folder } from "../lib/drive/drive-atoms";
+import type { DrivePlace } from "../lib/drive/drive-place";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { Button } from "@astryxdesign/core/Button";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
@@ -13,7 +14,7 @@ import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { SignInButton } from "@shikanime-studio/app/auth/client";
+import { SignInButton, useStudioUser } from "@shikanime-studio/app/auth/client";
 import {
   PageShell,
   StudioContentLoading,
@@ -31,53 +32,74 @@ import { Cause, Exit } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { FolderClosed, FolderPlus, Link2, Upload } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
+import { useIsNotConnected } from "../hooks/useIsNotConnected";
 import { useWords } from "../i18n/messages";
-import {
-  addFilesAtom,
-  addingAtom,
-  folderAtom,
-  linkAtom,
-  makeFolderAtom,
-  removeAtom,
-  usageAtom,
-} from "../lib/drive/drive-atoms";
+import { linkAtom } from "../lib/drive/drive-atoms";
 import { messageOf } from "../lib/drive/drive-message";
+import { DrivePlaceContext, useDrivePlace } from "../lib/drive/drive-place";
 import { LinkReady } from "./LinkReady";
+import { ConnectProjects, ProjectFolders } from "./ProjectFolders";
 
-/** One folder of the drive, found by the ids on the way to it. */
-export function DrivePage({ path }: { path: string }) {
+/** One folder of a drive or a project, found by the ids on the way to it. */
+export function DrivePage({
+  path,
+  place,
+}: {
+  path: string;
+  place: DrivePlace;
+}) {
   const t = useWords();
-  const result = useAtomValue(folderAtom(path));
+  const result = useAtomValue(place.atoms.folder(path));
   const way = AsyncResult.isSuccess(result) ? result.value.path : [];
   return (
-    <>
-      {path ? <Trail path={way} /> : null}
+    <DrivePlaceContext value={place}>
+      {path || place.project !== null ? <Trail path={way} /> : null}
       <PageShell className="grow">
         {AsyncResult.match(result, {
           onInitial: () => <StudioContentLoading label={t("drive.opening")} />,
           onFailure: ({ cause }) => <NoFolder error={Cause.squash(cause)} />,
           onSuccess: ({ value }) => <FolderView folder={value} path={path} />,
         })}
+        {place.project === null && path === "" ? <ProjectFolders /> : null}
       </PageShell>
-    </>
+    </DrivePlaceContext>
   );
 }
 
 function NoFolder({ error }: { error: unknown }) {
   const t = useWords();
   const language = useLanguage();
+  const { address, project } = useDrivePlace();
+  const user = useStudioUser();
   const isDenied =
     error instanceof Object && "_tag" in error && error._tag === "Denied";
+  const isProject = project !== null;
+  const isNotConnected = useIsNotConnected();
+  if (isDenied && isProject && user && isNotConnected) {
+    return (
+      <div className="flex flex-col gap-4">
+        <h1 className="studio-heading">{t("projects.one")}</h1>
+        <ConnectProjects address={address} />
+      </div>
+    );
+  }
   return isDenied ? (
     <EmptyState
-      actions={<SignInButton callbackURL="/drive" size="md" />}
-      description={t("drive.deniedBody")}
+      actions={
+        // Who is signed in was refused as who they are.
+        user && isProject ? (
+          <Button href="/projects" label={t("projects.all")} />
+        ) : (
+          <SignInButton callbackURL={address} size="md" />
+        )
+      }
+      description={t(isProject ? "projects.deniedBody" : "drive.deniedBody")}
       headingLevel={1}
-      title={t("drive.deniedTitle")}
+      title={t(isProject ? "projects.deniedTitle" : "drive.deniedTitle")}
     />
   ) : (
     <EmptyState
-      actions={<Button href="/drive" label={t("drive.open")} />}
+      actions={<Button href={address} label={t("drive.open")} />}
       description={t(...messageOf(error, language))}
       headingLevel={1}
       title={t("drive.noFolder")}
@@ -106,8 +128,9 @@ function FolderView({ folder, path }: { folder: Folder; path: string }) {
   const folders = entries.filter(({ kind }) => kind === "folder");
   const files = entries.filter((entry) => entry.kind === "file");
   const [removing, setRemoving] = useState<Entry | null>(null);
-  const add = useAtomSet(addFilesAtom, { mode: "promiseExit" });
-  const isAdding = useAtomValue(addingAtom) !== null;
+  const { address, atoms, canAdd, title } = useDrivePlace();
+  const add = useAtomSet(atoms.addFiles, { mode: "promiseExit" });
+  const isAdding = useAtomValue(atoms.adding) !== null;
   const reported = useReported();
   const addFiles = (files: readonly File[]) => {
     if (files.length > 0) void reported(add({ folder: id, files }));
@@ -119,7 +142,7 @@ function FolderView({ folder, path }: { folder: Folder; path: string }) {
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
         event.preventDefault();
-        if (!isAdding) addFiles([...event.dataTransfer.files]);
+        if (!isAdding && canAdd) addFiles([...event.dataTransfer.files]);
       }}
     >
       <StudioPageHeader
@@ -129,7 +152,7 @@ function FolderView({ folder, path }: { folder: Folder; path: string }) {
             <AddFiles onPick={addFiles} />
           </>
         }
-        title={folder.path.at(-1)?.name ?? t("drive.yourFiles")}
+        title={folder.path.at(-1)?.name ?? title ?? t("drive.yourFiles")}
       />
       <Progress />
       {folders.length > 0 ? (
@@ -145,7 +168,7 @@ function FolderView({ folder, path }: { folder: Folder; path: string }) {
               <FolderClosed aria-hidden className="size-4 shrink-0" />
               <Link
                 className="min-w-0 grow truncate py-1"
-                href={`/drive${path ? `/${path}` : ""}/${entry.id}`}
+                href={`${address}${path ? `/${path}` : ""}/${entry.id}`}
               >
                 {entry.name}
               </Link>
@@ -157,7 +180,7 @@ function FolderView({ folder, path }: { folder: Folder; path: string }) {
       {files.length > 0 ? <Files files={files} onRemove={setRemoving} /> : null}
       {entries.length === 0 ? (
         <EmptyState
-          description={t("drive.emptyBody")}
+          description={t(canAdd ? "drive.emptyBody" : "projects.onlyLook")}
           title={t("drive.emptyTitle")}
         />
       ) : null}
@@ -170,24 +193,30 @@ function FolderView({ folder, path }: { folder: Folder; path: string }) {
 /** The folders above this one. Their names come with what is in it. */
 function Trail({ path }: { path: readonly Entry[] }) {
   const t = useWords();
-  return (
-    <StudioPath
-      current={path.at(-1)?.name}
-      levels={[
-        { href: "/drive", label: t("drive.yourFiles") },
-        ...path.slice(0, -1).map(({ name }, index) => ({
-          href: `/drive/${path
-            .slice(0, index + 1)
-            .map(({ id }) => id)
-            .join("/")}`,
-          label: name,
-        })),
-      ]}
-    />
+  const { address, title } = useDrivePlace();
+  const own = { href: "/drive", label: t("drive.yourFiles") };
+  const levels = [
+    own,
+    ...(title === null ? [] : [{ href: address, label: title }]),
+    ...path.map(({ name }, index) => ({
+      href: `${address}/${path
+        .slice(0, index + 1)
+        .map(({ id }) => id)
+        .join("/")}`,
+      label: name,
+    })),
+  ];
+  // The first alone is no page of its own: the folder is not known yet.
+  return levels.length > 1 ? (
+    <StudioPath current={levels.at(-1)?.label} levels={levels.slice(0, -1)} />
+  ) : (
+    <StudioPath levels={levels} />
   );
 }
 
-const addressOf = ({ id }: Entry) => `/api/drive/entries/${id}/file`;
+/** Where the contents of a file are. */
+const addressIn = (files: string, { id }: Entry) =>
+  `${files}/entries/${id}/file`;
 
 function Files({
   files,
@@ -198,6 +227,7 @@ function Files({
 }) {
   const t = useWords();
   const language = useLanguage();
+  const { files: source } = useDrivePlace();
   const [opened, open] = useWindowInAddress("open");
   const index = files.findIndex(({ id }) => id === opened);
   const [chosen, setChosen] = useState<ReadonlySet<string>>(() => new Set());
@@ -210,14 +240,17 @@ function Files({
     });
   const previews = useMemo(
     () =>
-      files.map((file): PreviewFile => ({
-        name: file.name,
-        size: file.size,
-        // Another address for other contents, or the old picture stays.
-        source: `${addressOf(file)}?preview&revision=${file.revision}`,
-        downloadUrl: addressOf(file),
-      })),
-    [files],
+      files.map((file): PreviewFile => {
+        const address = addressIn(source, file);
+        return {
+          name: file.name,
+          size: file.size,
+          // Another address for other contents, or the old picture stays.
+          source: `${address}?preview&revision=${file.revision}`,
+          downloadUrl: address,
+        };
+      }),
+    [files, source],
   );
   return (
     <>
@@ -280,6 +313,7 @@ function Chosen({
   const t = useWords();
   const language = useLanguage();
   const [url, setUrl] = useState<string | null>(null);
+  const { project } = useDrivePlace();
   const makeLink = useAtomSet(linkAtom, { mode: "promiseExit" });
   const reported = useReported();
   const size = files.reduce((sum, file) => sum + file.size, 0);
@@ -314,6 +348,9 @@ function Chosen({
                 if (Exit.isSuccess(exit)) setUrl(exit.value.url);
               }}
               icon={<Link2 className="size-4" />}
+              // The files of a project are for its people alone.
+              isDisabled={project !== null}
+              {...(project !== null && { tooltip: t("projects.noLinks") })}
               label={t("drive.sendLink")}
               variant="primary"
             />
@@ -340,6 +377,7 @@ function EntryMenu({
   onRemove: (entry: Entry) => void;
 }) {
   const t = useWords();
+  const { files } = useDrivePlace();
   return (
     <MoreMenu
       items={[
@@ -347,11 +385,15 @@ function EntryMenu({
           ? [
               {
                 label: t("drive.download"),
-                onClick: () => window.location.assign(addressOf(entry)),
+                onClick: () => window.location.assign(addressIn(files, entry)),
               },
             ]
           : []),
-        { label: t("drive.delete"), onClick: () => onRemove(entry) },
+        {
+          label: t("drive.delete"),
+          onClick: () => onRemove(entry),
+          isDisabled: entry.isLocked === true,
+        },
       ]}
       label={t("drive.actions", { name: entry.name })}
       size="sm"
@@ -368,7 +410,8 @@ function Remove({
   onClose: () => void;
 }) {
   const t = useWords();
-  const remove = useAtomSet(removeAtom, { mode: "promiseExit" });
+  const { atoms } = useDrivePlace();
+  const remove = useAtomSet(atoms.remove, { mode: "promiseExit" });
   const reported = useReported();
   const [isRemoving, setIsRemoving] = useState(false);
   return (
@@ -395,11 +438,13 @@ function Remove({
 function AddFiles({ onPick }: { onPick: (files: readonly File[]) => void }) {
   const t = useWords();
   const inputRef = useRef<HTMLInputElement>(null);
-  const isAdding = useAtomValue(addingAtom) !== null;
+  const { atoms, canAdd } = useDrivePlace();
+  const isAdding = useAtomValue(atoms.adding) !== null;
   return (
     <>
       <input
         aria-label={t("drive.toAdd")}
+        disabled={!canAdd}
         className="hidden"
         multiple
         onChange={(event) => {
@@ -412,6 +457,7 @@ function AddFiles({ onPick }: { onPick: (files: readonly File[]) => void }) {
       />
       <Button
         icon={<Upload className="size-4" />}
+        isDisabled={!canAdd}
         isLoading={isAdding}
         label={t("drive.add")}
         onClick={() => inputRef.current?.click()}
@@ -424,7 +470,8 @@ function AddFiles({ onPick }: { onPick: (files: readonly File[]) => void }) {
 function NewFolder({ folder }: { folder: string | undefined }) {
   const t = useWords();
   const [name, setName] = useState<string | null>(null);
-  const make = useAtomSet(makeFolderAtom, { mode: "promiseExit" });
+  const { atoms, canAdd } = useDrivePlace();
+  const make = useAtomSet(atoms.makeFolder, { mode: "promiseExit" });
   const reported = useReported();
   const close = () => setName(null);
   const save = async () => {
@@ -434,6 +481,7 @@ function NewFolder({ folder }: { folder: string | undefined }) {
     <>
       <Button
         icon={<FolderPlus className="size-4" />}
+        isDisabled={!canAdd}
         label={t("drive.newFolder")}
         onClick={() => setName("")}
         variant="secondary"
@@ -477,7 +525,8 @@ function NewFolder({ folder }: { folder: string | undefined }) {
 
 function Progress() {
   const t = useWords();
-  const adding = useAtomValue(addingAtom);
+  const { atoms } = useDrivePlace();
+  const adding = useAtomValue(atoms.adding);
   if (!adding) return null;
   const { name, done, total } = adding;
   return (
@@ -494,7 +543,8 @@ function Progress() {
 function Usage() {
   const t = useWords();
   const language = useLanguage();
-  const usage = AsyncResult.getOrElse(useAtomValue(usageAtom), () => null);
+  const { atoms } = useDrivePlace();
+  const usage = AsyncResult.getOrElse(useAtomValue(atoms.usage), () => null);
   if (!usage) return null;
   return (
     <ProgressBar

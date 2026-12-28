@@ -29,6 +29,11 @@ that you sign in to gets a copy of your name, email address and picture.
 For each device that you are signed in on, we keep its IP address, its browser
 and the time. You see them in Accounts, where you can sign the others out.
 
+If you share a project, Accounts keeps its name, who is in it and what each of
+them may do, and the email addresses that you invited, until you delete it.
+People in it see each other's name and picture. Transfert, and an app that you
+allow to make projects, see the same once you allow it.
+
 ### Sorties
 
 - What you write in a plan: its title, text, date, place, characters, and the
@@ -50,6 +55,8 @@ and the time. You see them in Accounts, where you can sign the others out.
   next time that someone sends some.
 - The files in your drive, if you have one. What you delete stays 30 days in the
   bin.
+- The files in the folder of a project, and who added each. The people in the
+  project see them.
 
 ### Fade
 

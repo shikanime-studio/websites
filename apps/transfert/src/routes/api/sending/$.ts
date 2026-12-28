@@ -10,7 +10,7 @@ import { sendingHttp } from "../../../lib/sending/sending-server";
 
 const callerOf = callersOf({
   accountsSite: ACCOUNTS_SITE,
-  app: "transfert",
+  access: "transfert",
   site: SITE,
 });
 

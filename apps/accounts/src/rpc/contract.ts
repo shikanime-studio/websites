@@ -1,7 +1,23 @@
+import {
+  GivenRoleSchema,
+  ProjectRoleSchema,
+} from "@shikanime-studio/app/access/project-roles";
+import {
+  NewProjectSchema,
+  NotAllowedInProject,
+  PersonNotFound,
+  ProjectId,
+  ProjectName,
+  ProjectNotFound,
+  ProjectSchema,
+  ProjectWithPeopleSchema,
+  TooMany,
+} from "@shikanime-studio/app/access/projects";
 import { SignedIn } from "@shikanime-studio/app/auth/session";
 import { oneTapApps } from "@shikanime-studio/app/one-tap";
 import { Schema, Struct } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
+import { AlreadyInProject, InvitationNotFound } from "../lib/projects/refusals";
 
 export const AuthorizedClientData = Schema.Struct({
   clientId: Schema.String,
@@ -34,6 +50,45 @@ export class NotAllowed extends Schema.TaggedError<NotAllowed>()(
   {},
 ) {}
 
+/** What looks like an address. Whether it is one shows when they sign in. */
+export const EmailSchema = Schema.Trim.check(
+  Schema.isPattern(/^[^\s@]+@[^\s@][^\s.@]*\.[^\s@]+$/, {
+    message: "Expected an email address",
+  }),
+  Schema.isMaxLength(254),
+);
+
+/** Someone who was invited to a project and did not answer yet. */
+export const InvitedSchema = Schema.Struct({
+  id: Schema.String,
+  email: Schema.String,
+  role: GivenRoleSchema,
+});
+
+/** An invitation, for who got it. */
+export const InvitationSchema = Schema.Struct({
+  id: Schema.String,
+  project: Schema.String,
+  role: GivenRoleSchema,
+  inviter: Schema.String,
+});
+
+/** A project on its page. `invited` is for its owner, and empty otherwise. */
+export const ProjectPageSchema = Schema.Struct({
+  ...ProjectWithPeopleSchema.fields,
+  role: ProjectRoleSchema,
+  invited: Schema.Array(InvitedSchema),
+});
+export type ProjectPage = typeof ProjectPageSchema.Type;
+
+const inProject = { project: ProjectId };
+const ChangeError = Schema.Union([ProjectNotFound, NotAllowedInProject]);
+const PersonError = Schema.Union([
+  ProjectNotFound,
+  NotAllowedInProject,
+  PersonNotFound,
+]);
+
 /** What only the owner of the account may see and do. */
 export const group = RpcGroup.make(
   Rpc.make("listAuthorizedClients", {
@@ -58,5 +113,73 @@ export const group = RpcGroup.make(
     }),
     success: Schema.Void,
     error: NotAllowed,
+  }),
+  Rpc.make("listProjects", { success: Schema.Array(ProjectSchema) }),
+  Rpc.make("getProject", {
+    payload: Schema.Struct(inProject),
+    success: ProjectPageSchema,
+    error: ProjectNotFound,
+  }),
+  Rpc.make("makeProject", {
+    payload: NewProjectSchema,
+    success: ProjectSchema,
+    error: Schema.Union([NotAllowedInProject, TooMany]),
+  }),
+  Rpc.make("renameProject", {
+    payload: Schema.Struct({ ...inProject, name: ProjectName }),
+    success: Schema.Void,
+    error: ChangeError,
+  }),
+  Rpc.make("deleteProject", {
+    payload: Schema.Struct(inProject),
+    success: Schema.Void,
+    error: ChangeError,
+  }),
+  Rpc.make("changeRole", {
+    payload: Schema.Struct({
+      ...inProject,
+      person: Schema.NonEmptyString,
+      role: GivenRoleSchema,
+    }),
+    success: Schema.Void,
+    error: PersonError,
+  }),
+  Rpc.make("removePerson", {
+    payload: Schema.Struct({ ...inProject, person: Schema.NonEmptyString }),
+    success: Schema.Void,
+    error: PersonError,
+  }),
+  Rpc.make("leaveProject", {
+    payload: Schema.Struct(inProject),
+    success: Schema.Void,
+    error: PersonError,
+  }),
+  Rpc.make("invite", {
+    payload: Schema.Struct({
+      ...inProject,
+      email: EmailSchema,
+      role: GivenRoleSchema,
+    }),
+    success: Schema.Void,
+    error: Schema.Union([
+      ProjectNotFound,
+      NotAllowedInProject,
+      AlreadyInProject,
+      TooMany,
+    ]),
+  }),
+  Rpc.make("cancelInvitation", {
+    payload: Schema.Struct({ invitation: Schema.NonEmptyString }),
+    success: Schema.Void,
+    error: InvitationNotFound,
+  }),
+  Rpc.make("listInvitations", { success: Schema.Array(InvitationSchema) }),
+  Rpc.make("answerInvitation", {
+    payload: Schema.Struct({
+      invitation: Schema.NonEmptyString,
+      isAccepted: Schema.Boolean,
+    }),
+    success: Schema.Void,
+    error: Schema.Union([InvitationNotFound, TooMany]),
   }),
 ).middleware(SignedIn);

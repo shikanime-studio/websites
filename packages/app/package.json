@@ -5,6 +5,9 @@
   "type": "module",
   "exports": {
     "./access/caller": "./src/access/caller.ts",
+    "./access/not-authorized": "./src/access/not-authorized.ts",
+    "./access/project-roles": "./src/access/project-roles.ts",
+    "./access/projects": "./src/access/projects.ts",
     "./access/scopes": "./src/access/scopes.ts",
     "./access/sending": "./src/access/sending.ts",
     "./access/transfer": "./src/access/transfer.ts",

@@ -33,6 +33,12 @@ de votre nom, de votre adresse et de votre photo.
 Pour chaque appareil connecté, nous gardons son adresse IP, son navigateur et
 l'heure. Vous les voyez dans Accounts, où vous pouvez déconnecter les autres.
 
+Si vous partagez un projet, Accounts garde son nom, qui en fait partie et ce que
+chacun peut y faire, et les adresses e-mail que vous avez invitées, jusqu'à ce
+que vous le supprimiez. Ses membres voient le nom et la photo de profil des
+autres. Transfert, et une app à qui vous permettez de créer des projets, voient
+la même chose une fois que vous l'avez autorisé.
+
 ### Sorties
 
 - Ce que vous écrivez dans une sortie : son titre, son texte, sa date, son lieu,
@@ -55,6 +61,8 @@ l'heure. Vous les voyez dans Accounts, où vous pouvez déconnecter les autres.
   sont effacés au prochain envoi, par vous ou par quelqu'un d'autre.
 - Les fichiers de votre drive, si vous en avez un. Ce que vous supprimez reste
   30 jours dans la corbeille.
+- Les fichiers du dossier d'un projet, et qui a ajouté chacun. Les membres du
+  projet les voient.
 
 ### Fade
 
