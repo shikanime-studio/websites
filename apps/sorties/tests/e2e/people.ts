@@ -16,7 +16,7 @@ export async function person(browser: Browser, name: string): Promise<Person> {
   const { baseURL = "" } = test.info().project.use;
   const context = await browser.newContext();
   const page = await context.newPage();
-  const email = `${name.toLowerCase()}-${randomUUID()}@example.com`;
+  const email = `${randomUUID()}@example.com`;
   // The Accounts Center is another site. In development only, an account can
   // be made with a password instead.
   const answer = await context.request.post("/api/auth/sign-up/email", {
@@ -33,7 +33,9 @@ export function linkCalendar(
   hours: string,
   { canWrite = false } = {},
 ) {
-  const scope = [FREE_BUSY_SCOPE, ...(canWrite ? [EVENTS_SCOPE] : [])].join(",");
+  const scope = [FREE_BUSY_SCOPE, ...(canWrite ? [EVENTS_SCOPE] : [])].join(
+    ",",
+  );
   const id = randomUUID();
   execFileSync(
     "pnpm",
@@ -70,4 +72,47 @@ export async function whenAlive(page: Page) {
       ),
     )
     .toBe(true);
+}
+
+/** Where the page of a sortie is, for whoever has its link. */
+export const SHARED = /\/s\/[0-9a-f]{24}$/;
+
+/** Fills in the form as someone would, and returns the link to send around. */
+export async function plan(
+  { page }: Person,
+  sortie: {
+    kind: "Shoot" | "Outing";
+    title: string;
+    guests?: string;
+    photographer?: Person;
+  },
+): Promise<string> {
+  await page.goto("/new");
+  await whenAlive(page);
+  await page.getByRole("radio", { name: sortie.kind }).click();
+  await page.getByLabel("Title").fill(sortie.title);
+  if (sortie.guests) {
+    await page.getByLabel("Who to invite").fill(sortie.guests);
+  }
+  if (sortie.photographer) {
+    await page
+      .getByLabel("Photographer's email")
+      .fill(sortie.photographer.email);
+  }
+  await page.getByRole("button", { name: "Create and get the link" }).click();
+  await page.waitForURL(SHARED);
+  await expect(
+    page.getByRole("heading", { level: 1, name: sortie.title }),
+  ).toBeVisible();
+  return page.url();
+}
+
+/** Makes an outing on the start page, and ends on its link. */
+export async function makeQuickly(page: Page, title: string) {
+  await page.goto("/");
+  await whenAlive(page);
+  await page.getByRole("radio", { name: "Outing" }).click();
+  await page.getByLabel("Title").fill(title);
+  await page.getByRole("button", { name: "Get the link" }).click();
+  await page.waitForURL(SHARED);
 }

@@ -32,10 +32,12 @@ test("a profile leads to its links", async ({ page }) => {
 test("the face smiles when it is asked to", async ({ page }) => {
   await page.goto("/shikanime");
   const smile = page.getByRole("checkbox", { name: "Smile" });
-  const happy = page.locator("label img").last();
+  // Astro's toolbar has labels of its own on the development server.
+  const face = page.locator("label").filter({ has: smile });
+  const happy = face.locator("img").last();
   await expect(happy).toHaveCSS("opacity", "0");
 
-  await page.locator("label").click();
+  await face.click();
   await expect(smile).toBeChecked();
   await expect(happy).toHaveCSS("opacity", "1");
 });

@@ -5,9 +5,9 @@ import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Layout, LayoutContent, LayoutFooter } from "@astryxdesign/core/Layout";
 import { List, ListItem } from "@astryxdesign/core/List";
-import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
+import { StudioLoading } from "@shikanime-studio/design";
 import { Root } from "@shikanime-studio/vfs/drive";
 import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -123,7 +123,7 @@ function Folders({ onClose, onPick }: Omit<DriveBrowserProps, "isOpen">) {
                 </Text>
               </>
             ) : (
-              <Spinner size="md" shade="subtle" />
+              <StudioLoading />
             )}
           </div>
         </LayoutContent>

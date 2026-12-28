@@ -1,5 +1,6 @@
 import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { studioApps, studioSite } from "@shikanime-studio/design/apps";
 
 /** Whether all of it is in the window. */
 const seen = (locator: Locator) =>
@@ -21,10 +22,9 @@ test("the studio home renders", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: /life fun again/ }),
   ).toBeInViewport();
-  await expect(page.getByRole("link", { name: "contact@shikanime.studio" })).toHaveAttribute(
-    "href",
-    "mailto:contact@shikanime.studio",
-  );
+  await expect(
+    page.getByRole("link", { name: "contact@shikanime.studio" }),
+  ).toHaveAttribute("href", "mailto:contact@shikanime.studio");
 });
 
 test("the opening leads to the mission, before the apps", async ({ page }) => {
@@ -61,13 +61,13 @@ for (const [width, address] of [
     await page.setViewportSize({ width, height: 664 });
     await page.goto(address);
 
-    await expect(page.locator("[data-toggle-dark]")).toBeInViewport({
+    await expect(
+      page.locator("[popovertarget=studio-settings]"),
+    ).toBeInViewport({
       ratio: 1,
     });
     await page.locator("[popovertarget=studio-apps]").click();
-    await expect(
-      page.locator("#studio-apps"),
-    ).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("#studio-apps")).toBeInViewport({ ratio: 1 });
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);
@@ -85,14 +85,12 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     await page.goto("/");
     const header = (await page.getByRole("banner").boundingBox())!.height;
-    const tops = await page
-      .locator("main > section")
-      .evaluateAll((sections) =>
-        sections.map((section) => {
-          const { top, height: tall } = section.getBoundingClientRect();
-          return { top: top + scrollY, tall };
-        }),
-      );
+    const tops = await page.locator("main > section").evaluateAll((sections) =>
+      sections.map((section) => {
+        const { top, height: tall } = section.getBoundingClientRect();
+        return { top: top + scrollY, tall };
+      }),
+    );
     expect(tops).toHaveLength(4);
     for (const { tall } of tops) {
       expect(tall).toBeGreaterThanOrEqual(Math.floor(height - header));
@@ -122,25 +120,42 @@ test("a section taller than the window can be read to its end", async ({
   await expect(foot).toBeInViewport({ ratio: 1 });
 });
 
-test("the chosen panel colour is kept", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/");
-  const ground = () =>
-    page.evaluate(
-      () => getComputedStyle(document.documentElement).backgroundColor,
-    );
-  expect(await ground()).toBe("rgb(242, 241, 236)");
+for (const { theme, ground } of [
+  { theme: "Light", ground: "rgb(242, 241, 236)" },
+  { theme: "Dark", ground: "rgb(20, 20, 19)" },
+] as const) {
+  test(`the ${theme} theme is kept, whatever the device's is`, async ({
+    page,
+  }) => {
+    const shown = () =>
+      page.evaluate(
+        () => getComputedStyle(document.documentElement).backgroundColor,
+      );
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/");
+      await page
+        .getByRole("banner")
+        .getByRole("button", { name: "Settings" })
+        .click();
+      const choice = (name: string) => page.getByRole("radio", { name });
+      await choice(theme).check({ force: true });
+      expect(await shown()).toBe(ground);
 
-  await page.getByRole("button", { name: "Dark" }).click();
-  expect(await ground()).toBe("rgb(20, 20, 19)");
+      await page.reload();
+      expect(await shown()).toBe(ground);
+      await page
+        .getByRole("banner")
+        .getByRole("button", { name: "Settings" })
+        .click();
+      await expect(choice(theme)).toBeChecked();
 
-  await page.reload();
-  expect(await ground()).toBe("rgb(20, 20, 19)");
-  await expect(page.getByRole("button", { name: "Dark" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-});
+      // Back to the device's.
+      await choice("System").check({ force: true });
+      await expect(page.locator("html")).not.toHaveAttribute("data-theme");
+    }
+  });
+}
 
 test("the ecosystem tells about the app that is chosen", async ({ page }) => {
   await page.goto("/#ecosystem");
@@ -168,7 +183,10 @@ test("on a phone each app is one row that opens it", async ({ page }) => {
     const { x, y, height } = (await row.boundingBox())!;
     return page.evaluate(
       ([left, top]) =>
-        document.elementFromPoint(left!, top!)?.closest("a")?.getAttribute("href"),
+        document
+          .elementFromPoint(left!, top!)
+          ?.closest("a")
+          ?.getAttribute("href"),
       [x + 20, y + height / 2],
     );
   };
@@ -187,12 +205,25 @@ test("the contact section has one way to write, and one to careers", async ({
     "href",
     "https://linkedin.com/company/shikanimestudio/jobs",
   );
-  await expect(
-    contact
-      .getByRole("navigation", { name: "Footer" })
-      .getByRole("link", { name: "Fade" }),
-  ).toBeVisible();
 });
+
+for (const width of [1280, 320]) {
+  test(`the header alone leads to every app, ${String(width)}px wide`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 720 });
+    await page.goto("/");
+    await page.getByRole("button", { name: "change app" }).click();
+    const apps = page.getByRole("navigation", { name: "Studio apps" });
+    const places = await apps
+      .getByRole("link")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    expect(places).toEqual([studioSite, ...studioApps].map(({ href }) => href));
+    await expect(apps.getByRole("link").last()).toBeInViewport({ ratio: 1 });
+
+    await expect(page.getByRole("contentinfo")).toHaveCount(0);
+  });
+}
 
 test("a page that does not exist leads home", async ({ page }) => {
   const response = await page.goto("/nowhere");
@@ -202,7 +233,9 @@ test("a page that does not exist leads home", async ({ page }) => {
   await expect(page).toHaveTitle("Shikanime Studio");
 });
 
-test("the studio's name in the header leads to its apps, from the keyboard too", async ({ page }) => {
+test("the studio's name in the header leads to its apps, from the keyboard too", async ({
+  page,
+}) => {
   await page.goto("/");
   const apps = page.getByRole("navigation", { name: "Studio apps" });
   await expect(apps).toBeHidden();

@@ -1,6 +1,8 @@
 import type { Page } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { person, whenAlive } from "./people";
+import { chooseInSettings } from "@shikanime-studio/config/settings-page";
+import { makeQuickly, person, whenAlive } from "./people";
 
 const PHONE = { width: 390, height: 844 };
 
@@ -27,7 +29,7 @@ test("a draft survives leaving the page and refreshing it", async ({
   await whenAlive(page);
   const expectNoReload = await watchReloads(page);
 
-  await page.getByRole("link", { name: "New sortie" }).click();
+  await page.getByRole("link", { name: "More details" }).click();
   await expect(page).toHaveURL("/new");
   await page.getByRole("radio", { name: "Outing" }).click();
   await page.getByLabel("Title").fill("Ramen after work");
@@ -35,7 +37,7 @@ test("a draft survives leaving the page and refreshing it", async ({
 
   await page.goBack();
   await expect(page).toHaveURL("/");
-  await page.getByRole("link", { name: "New sortie" }).click();
+  await page.getByRole("link", { name: "More details" }).click();
   await expect(page.getByLabel("Title")).toHaveValue("Ramen after work");
   await expectNoReload();
 
@@ -62,17 +64,17 @@ test("the list keeps its search, and is there at once on the way back", async ({
 }) => {
   const { page } = await person(browser, "Aoi");
   await page.setViewportSize(PHONE);
-  for (const title of ["Picnic", "Museum"]) {
-    await page.goto("/new");
-    await whenAlive(page);
-    await page.getByRole("radio", { name: "Outing" }).click();
-    await page.getByLabel("Title").fill(title);
-    await page.getByRole("button", { name: "Create and get the link" }).click();
-    await page.waitForURL(/\/s\//);
+  const search = page.getByRole("textbox", { name: "Search" });
+  // A few are looked over at a glance: the search comes with the seventh.
+  for (const title of ["Picnic", "Museum", "Ramen", "Karaoke", "Zoo", "Park"]) {
+    await makeQuickly(page, title);
   }
   await page.goto("/");
+  await expect(page.getByRole("link", { name: /Picnic/ })).toBeVisible();
+  await expect(search).toHaveCount(0);
+  await makeQuickly(page, "Aquarium");
+  await page.goto("/");
   await whenAlive(page);
-  const search = page.getByRole("textbox", { name: "Search" });
   await search.pressSequentially("picnic", { delay: 40 });
   await expect(page).toHaveURL("/?q=picnic");
   await expect(page.getByText("Museum")).toHaveCount(0);
@@ -106,7 +108,7 @@ test("a filter in the address is only one that exists", async ({ browser }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
-test("the header holds the logo, the name, the language and the user, in this order", async ({
+test("the header holds the logo, the name, the settings and the user, in this order", async ({
   browser,
 }) => {
   const { page } = await person(browser, "Yui");
@@ -118,7 +120,7 @@ test("the header holds the logo, the name, the language and the user, in this or
     const inOrder = [
       header.getByRole("link", { name: "Sorties", exact: true }).first(),
       header.getByRole("button", { name: "Sorties: change app" }),
-      header.getByRole("button", { name: "Language" }),
+      header.getByRole("link", { name: "Settings" }),
       header.getByRole("button", { name: "Yui" }),
     ];
     let end = 0;
@@ -131,11 +133,8 @@ test("the header holds the logo, the name, the language and the user, in this or
     expect(end).toBeLessThanOrEqual(width);
   }
 
-  await header.getByRole("button", { name: "Language" }).click();
-  await page.getByRole("menuitem", { name: "Français" }).click();
-  await expect(
-    header.getByRole("button", { name: "Langue" }),
-  ).toBeVisible();
+  await chooseInSettings(page, "Français");
+  await expect(page.getByRole("link", { name: "Réglages" })).toBeVisible();
 });
 
 test("signing out leaves nothing behind", async ({ browser }) => {
@@ -200,12 +199,12 @@ test("pages fade into each other, but not while typing or after a swipe", async 
   });
   const fades = () =>
     page.evaluate(() => (window as unknown as { fades: number }).fades);
-  const form = page.getByLabel("Title");
+  const form = page.getByLabel("Who to invite");
 
   await page.goto("/");
   await whenAlive(page);
   expect(await fades()).toBe(0);
-  await page.getByRole("link", { name: "New sortie" }).click();
+  await page.getByRole("link", { name: "More details" }).click();
   await expect(form).toBeVisible();
   expect(await fades()).toBe(1);
 
@@ -219,4 +218,30 @@ test("pages fade into each other, but not while typing or after a swipe", async 
   await page.goBack();
   await expect(form).toHaveCount(0);
   expect(await fades()).toBe(3);
+});
+
+test("a sortie leads back to the list, and the tabs to the profile", async ({
+  browser,
+}) => {
+  const { page } = await person(browser, "Nao");
+  await page.setViewportSize(PHONE);
+  await page.goto("/new");
+  await whenAlive(page);
+  const title = `Outing ${randomUUID()}`;
+  await page.getByRole("radio", { name: "Outing" }).click();
+  await page.getByLabel("Title").fill(title);
+  await page.getByRole("button", { name: "Create and get the link" }).click();
+  await page.waitForURL(/\/s\//);
+
+  const way = page.getByRole("navigation", { name: "Where this page is" });
+  await expect(way.getByRole("listitem")).toHaveText(["Sorties", title]);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(way).toBeInViewport({ ratio: 1 });
+  await way.getByRole("link", { name: "Sorties" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(way).toHaveCount(0);
+
+  const tabs = page.getByRole("navigation", { name: "Sorties on a phone" });
+  await tabs.getByRole("link", { name: "Your page" }).click();
+  await expect(page).toHaveURL("/profile");
 });

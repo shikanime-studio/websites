@@ -72,7 +72,7 @@ export const SortieDraftSchema = Schema.Struct({
 export type SortieDraft = typeof SortieDraftSchema.Type;
 
 export const EMPTY_SORTIE: SortieDraft = {
-  kind: "shoot",
+  kind: "outing",
   title: "",
   description: "",
   knowsDate: false,

@@ -195,38 +195,50 @@ function changedParams(before: ModuleSettings, after: ModuleSettings) {
   });
 }
 
+/** Said with a change to an overlay, unless it is the one of the whole photo. */
+interface Place { readonly in?: string }
+
+const when = (isChanged: boolean, change: Change): readonly Change[] =>
+  isChanged ? [change] : [];
+
+/** What only an overlay has. */
+const changesOfLayer = (old: Layer, now: Layer, place: Place) => [
+  ...when(!same(now.mask, old.mask), { kind: "mask", ...place }),
+  ...when(!same(now.range, old.range), { kind: "range", ...place }),
+  ...when(!same(now.spots ?? [], old.spots ?? []), { kind: "heal" }),
+];
+
+/** What only a split has. */
+const changesOfSplit = (old: Split, now: Split, place: Place) => {
+  const more = now.branches.length - old.branches.length;
+  return [
+    ...when(now.blend !== old.blend, {
+      ...{ kind: "blend", blend: now.blend, ...place },
+    }),
+    ...when(more > 0, { kind: "addBranch", ...place }),
+    ...when(more < 0, { kind: "removeBranch", ...place }),
+  ];
+};
+
 /** What changed in an overlay, or in a split itself. */
-function changesOf(old: Step, now: Step): Change[] {
+function changesOf(old: Step, now: Step): readonly Change[] {
   const place = now.id === GlobalLayerId ? {} : { in: now.name };
-  const changes: Change[] = [];
-  if (!isSplit(old) && !isSplit(now)) {
-    changes.push(
-      ...changedParams(old.modules, now.modules).map((change) => ({
-        ...change,
-        ...place,
-      })),
-    );
-  }
-  if (now.visible !== old.visible) {
-    changes.push({ kind: now.visible ? "show" : "hide", name: now.name });
-  }
-  if (now.name !== old.name) {
-    changes.push({ kind: "rename", old: old.name, name: now.name });
-  }
-  if (now.opacity !== old.opacity) changes.push({ kind: "opacity", ...place });
-  if (isSplit(old) && isSplit(now)) {
-    if (now.blend !== old.blend) {
-      changes.push({ kind: "blend", blend: now.blend, ...place });
-    }
-    const [before, after] = [old, now].map(({ branches }) => branches.length);
-    if (after! > before!) changes.push({ kind: "addBranch", ...place });
-    if (after! < before!) changes.push({ kind: "removeBranch", ...place });
-  } else if (!isSplit(old) && !isSplit(now)) {
-    if (!same(now.mask, old.mask)) changes.push({ kind: "mask", ...place });
-    if (!same(now.range, old.range)) changes.push({ kind: "range", ...place });
-    if (!same(now.spots ?? [], old.spots ?? [])) changes.push({ kind: "heal" });
-  }
-  return changes;
+  const { name } = now;
+  const layers = isSplit(old) || isSplit(now) ? null : { old, now };
+  const splits = isSplit(old) && isSplit(now) ? { old, now } : null;
+  const settings = layers
+    ? changedParams(layers.old.modules, layers.now.modules)
+    : [];
+  return [
+    ...settings.map((change) => ({ ...change, ...place })),
+    ...when(now.visible !== old.visible, {
+      ...{ kind: now.visible ? "show" : "hide", name },
+    }),
+    ...when(name !== old.name, { kind: "rename", old: old.name, name }),
+    ...when(now.opacity !== old.opacity, { kind: "opacity", ...place }),
+    ...(splits ? changesOfSplit(splits.old, splits.now, place) : []),
+    ...(layers ? changesOfLayer(layers.old, layers.now, place) : []),
+  ];
 }
 
 /** Where each step is: the ids, and which are within which. */
@@ -261,37 +273,44 @@ export const isMoved = (before: Graph, after: Graph): boolean =>
 /** Up to this many changes are named, and more are counted. */
 export const MostNamed = 2;
 
+type Kind = Change["kind"];
+type ChangeNames<A extends unknown[]> = {
+  readonly [K in Kind]: (
+    change: Extract<Change, { readonly kind: K }>,
+    ...more: A
+  ) => string;
+};
+
+/** Says a change in words, given how to say each kind of change. */
+export const nameWith =
+  <A extends unknown[]>(names: ChangeNames<A>) =>
+  (change: Change, ...more: A): string => {
+    // Found by the kind of this very change, which types cannot follow.
+    const name = names[change.kind] as (change: Change, ...more: A) => string;
+    return name(change, ...more);
+  };
+
+const titleAndName = (change: { kind: Kind; name: string }) =>
+  `${title(change.kind)} ${change.name}`;
+
 /** "Exposure 0.20", which is how a change is saved in every language. */
-function nameOf(change: Change): string {
-  switch (change.kind) {
-    case "param": {
-      const { module, param, value } = change;
-      const { label } = findPlugin(module)!.params[param]!;
-      return `${label} ${value.toFixed(2)}`;
-    }
-    case "module":
-      return findPlugin(change.module)!.label;
-    case "blend":
-      return `Blend, ${change.blend}`;
-    case "rename":
-      return `Rename ${change.old} to ${change.name}`;
-    case "add":
-    case "remove":
-    case "show":
-    case "hide":
-      return `${title(change.kind)} ${change.name}`;
-    case "addBranch":
-      return "Add branch";
-    case "removeBranch":
-      return "Remove branch";
-    case "range":
-      return "Color range";
-    case "opacity":
-    case "mask":
-    case "heal":
-      return title(change.kind);
-  }
-}
+const nameOf = nameWith({
+  param: ({ module, param, value }) =>
+    `${findPlugin(module)!.params[param]!.label} ${value.toFixed(2)}`,
+  module: ({ module }) => findPlugin(module)!.label,
+  blend: ({ blend }) => `Blend, ${blend}`,
+  rename: ({ old, name }) => `Rename ${old} to ${name}`,
+  add: titleAndName,
+  remove: titleAndName,
+  show: titleAndName,
+  hide: titleAndName,
+  addBranch: () => "Add branch",
+  removeBranch: () => "Remove branch",
+  range: () => "Color range",
+  opacity: () => "Opacity",
+  mask: () => "Mask",
+  heal: () => "Heal",
+});
 
 /**
  * Name a version after what changed in it. The name is saved, so it is in

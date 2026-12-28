@@ -2,9 +2,8 @@ import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioHeader } from "@shikanime-studio/design";
-import { StudioLanguagePicker } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
-import { History, Search, Settings } from "lucide-react";
+import { History, Search } from "lucide-react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useIsPhone, useIsWide } from "../../hooks/useIsPhone";
 import { useModal } from "../../hooks/useModal";
@@ -19,8 +18,8 @@ import { isSearchingAtom } from "../../lib/workspace/sought-atoms";
 import { AccountMenu } from "../AccountMenu";
 import { AssistantButton } from "../assistant/AssistantButton";
 import { VersionsSheet } from "../edits/VersionsSheet";
+import { FadePath } from "../FadePath";
 import { WorkspaceIcons } from "../icons";
-import { OpenProject } from "../projects/OpenProject";
 import { usePlaceLinks } from "./place-links";
 
 /** The header that every app shares, with the editor's own keys in it. */
@@ -28,6 +27,7 @@ export function ToolBar() {
   const { setModal } = useModal();
   const { place } = useWorkspace();
   const links = usePlaceLinks(place);
+  const settings = useSettingsAddress();
 
   return (
     <>
@@ -42,16 +42,16 @@ export function ToolBar() {
             }}
           />
         }
-        center={<OpenProject />}
         brand={{
           name: "Fade",
           href: "/",
         }}
-        language={<StudioLanguagePicker />}
         links={links}
         renderLink={(props) => <RouterLink {...props} />}
+        settings={settings}
         user={<AccountMenu />}
       />
+      <FadePath />
       <VersionsSheet />
     </>
   );
@@ -73,7 +73,10 @@ function ToolBarActions({
   const { place } = useWorkspace();
   const { selectedFile } = useGallery();
   const isWide = useIsWide();
-  const { shown } = usePanels();
+  const { panels, isShown } = usePanels();
+  const hasVersions = panels.some(
+    (panel) => panel.id === "versions" && isShown(panel),
+  );
   const openSearch = useAtomSet(isSearchingAtom);
 
   return (
@@ -88,9 +91,8 @@ function ToolBarActions({
           variant="ghost"
         />
       )}
-      {!isWide && <OpenProject isIconOnly />}
       <AssistantButton href={settings} />
-      {(isPhone || place === "library" || !shown.versions) && (
+      {(isPhone || place === "library" || !hasVersions) && (
         <IconButton
           icon={<History className="h-4.5 w-4.5" />}
           label={t("panel.versions")}
@@ -111,13 +113,6 @@ function ToolBarActions({
           variant="secondary"
         />
       )}
-      <IconButton
-        icon={<Settings className="h-4.5 w-4.5" />}
-        label={t("fade.settings")}
-        href={settings}
-        size="sm"
-        variant="ghost"
-      />
     </div>
   );
 }

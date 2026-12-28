@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { chooseInSettings } from "@shikanime-studio/config/settings-page";
 import { SampleId } from "./sample";
 
 test("a link opens in the language the browser asks for", async ({
@@ -33,8 +34,7 @@ test("a language that was chosen stays, also around a preview", async ({
       timeout: 10_000,
     });
   }).toPass({ timeout: 60_000 });
-  await page.getByRole("button", { name: "Language" }).click();
-  await page.getByRole("menuitem", { name: "Français" }).click();
+  await chooseInSettings(page, "Français");
   await page.reload();
   await page.getByRole("button", { name: "Aperçu de photo.jpg" }).click();
   await expect(

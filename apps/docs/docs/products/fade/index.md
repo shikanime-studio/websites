@@ -17,6 +17,8 @@ Open it at [fade.shikanime.studio](https://fade.shikanime.studio).
 - A browser with WebGPU. Chrome and Edge can also open a folder. In the others
   you choose photos one by one, or several at once.
 - Without WebGPU a photo can still be looked at, but not edited.
+- What your browser can't do stays in its place, greyed out, with the reason next
+  to it.
 
 ## Projects
 
@@ -33,8 +35,9 @@ Each project has **edits of its own**. The same photo can be in two of them and
 look another way in each. What you change in one does not change the other. A
 photo starts with the edits that it had where you took it from.
 
-The name of the open project is in the bar at the top. Press it to go to the
-others. A project opens on the photo you left it on.
+The name of the open project is on the line under the header. Press **Projects**
+before it to go to the others. The settings have the same line, which leads back
+to your photos. A project opens on the photo you left it on.
 
 | Key       | What it does            |
 | --------- | ----------------------- |
@@ -207,8 +210,27 @@ the points of a **curve** up and down. While you point at the photo, a dashed li
 shows where its color is on the curve, and so which point changes it. A double
 click puts a wheel, a point or a slider back.
 
-To copy edits, press `Ctrl`+`Shift`+`C` (`Cmd` on a Mac), choose photos by
-clicking them with `Ctrl` or `Shift` held, and press
+### Several photos at once
+
+Choose photos in **Library** or in the row of photos:
+
+- by touch: press **Choose several**, or hold a finger on a photo, and tap the
+  others. Hold a finger on another one to take all between them.
+- with a mouse: click with `Ctrl` (`Cmd` on a Mac) held for one more or less,
+  or with `Shift` held for all between. `Ctrl`+`A` chooses all.
+
+A bar says how many are chosen. While **Edit together** is on, what you change
+on the photo on screen goes to all of them: sliders, presets and steps with
+their masks. A slider sets the same value on each. The crop, healed spots and
+versions stay with their own photo. The arrow keys go from one chosen photo to
+the next.
+
+The arrow in the bar undoes the last change on all of them at once. A photo that
+you edited since is left as it is. **Done** or `Escape` goes back to one photo.
+Each photo has the change as a version of its own, so you can also go back on
+one of them later.
+
+To copy all edits of a photo, press `Ctrl`+`Shift`+`C`, choose photos, and press
 `Ctrl`+`Shift`+`V`. The crop and the healed spots only go along when you ask
 for them.
 
@@ -244,6 +266,10 @@ the lens and the exposure. It leaves out where the photo was taken.
 With a [drive](#sync-with-your-drive), **Save to drive** puts it in a folder
 **Exports**: beside the photos when their folder is in the drive, and in
 `Fade/Exports` when it is not. It never replaces an earlier export.
+
+When the drive does not answer, the export is kept in this browser, and Fade
+sends it once the drive is back and Fade is open. Until then, don't clear the
+site's data. A folder that Fade never saw needs the drive the first time.
 
 ## Switch tools off
 
@@ -286,8 +312,9 @@ On a phone, or a computer without the folder, start a project from the drive wit
 **Choose from drive**. Its edits are saved in the drive, beside the photos,
 unless another project here already does that.
 
-A photo is downloaded when Fade first shows it. The browser keeps up to 4 GB of
-them for the next visit, where it can.
+A photo is downloaded when Fade first shows it. The browser keeps about 4 GB of
+them for the next visit, where it can. Without a network, the folder opens as
+you last saw it, with the photos that were shown before.
 
 ## Let an assistant help
 
@@ -314,10 +341,12 @@ version in **Versions** that begins with the assistant's name. **Undo Claude's
 edits** takes back the last ones in one go, and they stay in the history. When it
 wants to save files, Fade asks you each time, and you choose the folder.
 
-## Language
+## Language and theme
 
 Fade is in English, French and Japanese. It starts in the language your browser
-asks for. Change it in the header: the other apps follow. The steps and versions
+asks for. Change it in
+**Settings**, the key with the two sliders in the header, where the theme is
+too: the other apps follow. The steps and versions
 of your photos change with it. The names that you or an assistant gave stay as
 they are.
 

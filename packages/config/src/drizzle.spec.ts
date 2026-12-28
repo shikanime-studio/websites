@@ -23,8 +23,8 @@ const credentials = fc.record({
 });
 
 describe("the database Drizzle works on", () => {
-  it("is never the one people use, unless REMOTE=true", () => {
-    fc.assert(
+  it("is never the one people use, unless REMOTE=true", async () => {
+    await fc.assert(
       fc.property(
         credentials,
         fc.option(fc.string().filter((text) => text !== "true")),
@@ -37,8 +37,8 @@ describe("the database Drizzle works on", () => {
     );
   });
 
-  it("is the one the credentials name with REMOTE=true", () => {
-    fc.assert(
+  it("is the one the credentials name with REMOTE=true", async () => {
+    await fc.assert(
       fc.property(credentials, (secrets) => {
         expect(
           studioDatabase({ ...secrets, REMOTE: "true" }, root),
@@ -54,8 +54,8 @@ describe("the database Drizzle works on", () => {
     );
   });
 
-  it("is refused with REMOTE=true and a credential missing", () => {
-    fc.assert(
+  it("is refused with REMOTE=true and a credential missing", async () => {
+    await fc.assert(
       fc.property(
         credentials,
         fc.constantFrom(

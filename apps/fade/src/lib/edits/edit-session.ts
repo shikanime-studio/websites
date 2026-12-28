@@ -10,7 +10,7 @@ import { activeEditsAtom } from "./edits-atoms";
 import { EditsStore } from "./edits-store";
 
 /** A drag of a slider is one version: it is recorded once it rests this long. */
-const RestDelay = "500 millis";
+export const RestDelay = "500 millis";
 
 /**
  * Put the edits of a photo on screen, and save them as they change. Leaving the

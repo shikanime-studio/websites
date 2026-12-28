@@ -16,8 +16,8 @@ workspace monorepo.
   - `fade` — Photo editor using WebGPU (`https://fade.shikanime.studio`)
   - `reiya` — Merch/community site (`https://reiya.shikanime.studio`)
   - `hikari` — Sends `https://hikari.shikanime.studio` to `sorties`
-  - `sorties` — Photoshoots and days out, planned on one link; its database
-    and bucket are named `hikari` (`https://sorties.shikanime.studio`)
+  - `sorties` — Going out together, planned on one link; its database and
+    bucket are named `hikari` (`https://sorties.shikanime.studio`)
   - `transfert` — Sends files with a link that expires
     (`https://transfert.shikanime.studio`)
 - `packages/*` — What apps share. Set up a new app from `packages/config`
@@ -42,7 +42,10 @@ workspace monorepo.
 - `scripts` — What is run by hand
 
 A test stands beside its module: `<module>.ts` and `<module>.spec.ts`. What only
-tests use is a `<module>-fixture.ts`.
+tests use is a `<module>-fixture.ts`. It states laws and checks them over
+generated values with fast-check, or over every state where there are few. Await
+each `fc.assert`. A user story is a Playwright test, with values from
+`generated` of `packages/config`.
 
 Once a folder has more than about fifteen modules, its files go in a folder per
 subject, not per kind of file: `lib/crop/crop.ts` and `lib/crop/crop-atoms.ts`,

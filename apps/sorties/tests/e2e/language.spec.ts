@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { chooseInSettings } from "@shikanime-studio/config/settings-page";
 import { person, whenAlive } from "./people";
 
 const TITLES = {
@@ -45,16 +46,15 @@ test("a language that was chosen stays, on every page and after a refresh", asyn
     await page.context().clearCookies();
     await page.goto("/");
     await whenAlive(page);
-    await page.getByRole("button", { name: "Language" }).click();
-    await page.getByRole("menuitem", { name: "Français" }).click();
+    await chooseInSettings(page, "Français");
     await expect(title(page, TITLES.Français)).toBeVisible();
   }).toPass();
-  await expect(page).toHaveTitle("Sorties — shootings et sorties entre amis");
+  await expect(page).toHaveTitle("Sorties — sortir, ensemble");
 
   await page.reload();
   await whenAlive(page);
   await expect(title(page, TITLES.Français)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Langue" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Réglages" })).toBeVisible();
   await page.goto("/new");
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   expect(errors).toEqual([]);
@@ -66,8 +66,7 @@ test("the pages that were in English only are translated", async ({
   const { page } = await person(browser, "Nao");
   await page.goto("/profile");
   await whenAlive(page);
-  await page.getByRole("button", { name: "Language" }).click();
-  await page.getByRole("menuitem", { name: "日本語" }).click();
+  await chooseInSettings(page, "日本語");
   await expect(title(page, "あなたのページ")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "プロフィールを保存" }),

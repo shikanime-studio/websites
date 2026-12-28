@@ -4,12 +4,9 @@ import { FileIcon, mediaTypeOf } from "@shikanime-studio/preview";
 import { Image } from "@unpic/react";
 import { thumbnailAtom } from "../../lib/photos/photo-atoms";
 
-/** Covers a square of 80 pixels, or a third of a phone, on dense screens too. */
-const LongEdge = 240;
-
 /** What a file looks like, small, in a square. */
 export function Thumbnail({ fileItem }: { fileItem: FileItem }) {
-  const url = useAtomSuspense(thumbnailAtom(fileItem, LongEdge)).value;
+  const url = useAtomSuspense(thumbnailAtom(fileItem)).value;
   return url && fileItem.mimeType?.startsWith("image/") ? (
     <Image
       src={url}
@@ -22,7 +19,10 @@ export function Thumbnail({ fileItem }: { fileItem: FileItem }) {
     />
   ) : (
     <div className="flex h-full w-full items-center justify-center">
-      <FileIcon type={mediaTypeOf(fileItem.name, fileItem.mimeType)} className="h-8 w-8 opacity-50" />
+      <FileIcon
+        type={mediaTypeOf(fileItem.name, fileItem.mimeType)}
+        className="h-8 w-8 opacity-50"
+      />
     </div>
   );
 }

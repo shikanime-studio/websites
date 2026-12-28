@@ -7,7 +7,9 @@
     "./astro": "./src/astro.ts",
     "./drizzle": "./src/drizzle.ts",
     "./eslint": "./src/eslint.ts",
+    "./generated": "./src/generated.ts",
     "./playwright": "./src/playwright.ts",
+    "./settings-page": "./src/settings-page.ts",
     "./tsconfig/*": "./tsconfig/*",
     "./vite": "./src/vite.ts",
     "./vitest": "./src/vitest.ts"
@@ -50,6 +52,7 @@
     "eslint-plugin-jsx-a11y": "catalog:lint",
     "eslint-plugin-react-hooks": "catalog:lint",
     "eslint-plugin-react-refresh": "catalog:lint",
+    "fast-check": "catalog:test",
     "prettier-plugin-astro": "catalog:format"
   },
   "devDependencies": {
@@ -57,7 +60,6 @@
     "@types/react": "catalog:types",
     "@types/react-dom": "catalog:types",
     "eslint": "catalog:lint",
-    "fast-check": "catalog:test",
     "jsdom": "catalog:test",
     "react": "catalog:runtime",
     "react-dom": "catalog:runtime",

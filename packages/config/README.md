@@ -11,6 +11,7 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./astro`      | `studioSite`                         | `astro.config.mjs` of a site            |
 | `./vitest`     | `componentTests`, `moduleTests`      | `vitest.config.ts`                      |
 | `./playwright` | `studioBrowserTests`                 | `playwright.config.ts`                  |
+| `./settings-page` | `testSharedSettings`, `chooseInSettings` | `tests/e2e`                     |
 | `./drizzle`    | `studioDatabase`                     | `drizzle.config.ts` of a D1 database    |
 
 ## A new app

@@ -1,4 +1,5 @@
 const en = {
+  loading: "Loading",
   signIn: "Sign in",
   signOut: "Sign out",
   signOutFailed: "Failed to sign out",
@@ -11,7 +12,15 @@ const en = {
   errorCode: "Error code:",
   account: "Your account",
   language: "Language",
-  footer: "Footer",
+  settings: "Settings",
+  general: "General",
+  settingsShared: "These are the same in every Shikanime Studio app",
+  theme: "Theme",
+  themeHint: "Light, dark, or the same as your device",
+  "theme.system": "System",
+  "theme.light": "Light",
+  "theme.dark": "Dark",
+  path: "Where this page is",
   changeApp: "change app",
   studioApps: "Studio apps",
   "purpose.Shikanime Studio": "The studio",
@@ -25,10 +34,11 @@ const en = {
 
 export type StudioWord = keyof typeof en;
 
-/** The words of the parts that every app shares: the header and the footer. */
+/** The words of the parts that every app shares. */
 export const studioWords = {
   en,
   fr: {
+    loading: "Chargement",
     signIn: "Se connecter",
     signOut: "Se déconnecter",
     signOutFailed: "La déconnexion a échoué",
@@ -40,7 +50,15 @@ export const studioWords = {
     errorCode: "Code d'erreur :",
     account: "Votre compte",
     language: "Langue",
-    footer: "Pied de page",
+    settings: "Réglages",
+    general: "Général",
+    settingsShared: "Les mêmes dans toutes les apps de Shikanime Studio",
+    theme: "Thème",
+    themeHint: "Clair, sombre, ou comme votre appareil",
+    "theme.system": "Système",
+    "theme.light": "Clair",
+    "theme.dark": "Sombre",
+    path: "Où se trouve cette page",
     changeApp: "changer d'app",
     studioApps: "Les apps du studio",
     "purpose.Shikanime Studio": "Le studio",
@@ -52,6 +70,7 @@ export const studioWords = {
     "purpose.Docs": "Comment ça marche",
   },
   ja: {
+    loading: "読み込み中",
     signIn: "ログイン",
     signOut: "ログアウト",
     signOutFailed: "ログアウトできませんでした",
@@ -63,7 +82,15 @@ export const studioWords = {
     errorCode: "エラーコード：",
     account: "アカウント",
     language: "言語",
-    footer: "フッター",
+    settings: "設定",
+    general: "全般",
+    settingsShared: "Shikanime Studio のすべてのアプリに共通です",
+    theme: "テーマ",
+    themeHint: "ライト、ダーク、または端末と同じ",
+    "theme.system": "システム",
+    "theme.light": "ライト",
+    "theme.dark": "ダーク",
+    path: "このページの場所",
     changeApp: "アプリを切り替える",
     studioApps: "スタジオのアプリ",
     "purpose.Shikanime Studio": "スタジオ",

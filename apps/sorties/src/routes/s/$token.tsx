@@ -3,18 +3,25 @@ import { Button } from "@astryxdesign/core/Button";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { useAtomValue } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
-import { PageShell, StudioKicker } from "@shikanime-studio/design";
+import {
+  PageShell,
+  StudioKicker,
+  StudioLoading,
+} from "@shikanime-studio/design";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { getOrElse } from "effect/reactivity/AsyncResult";
+import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
+import { useState } from "react";
 import { CallSheet } from "../../components/cast/CallSheet";
 import { Panel } from "../../components/Panel";
 import { Planner } from "../../components/planner/Planner";
 import { CopyLink } from "../../components/sortie/CopyLink";
 import { JoinControls } from "../../components/sortie/JoinControls";
 import { LiveLocations } from "../../components/sortie/LiveLocations";
+import { PlaceEditor } from "../../components/sortie/PlaceEditor";
 import { StatusBadge } from "../../components/sortie/StatusBadge";
 import { StatusControls } from "../../components/sortie/StatusControls";
 import { Track } from "../../components/sortie/Track";
+import { SortiePath } from "../../components/SortiePath";
 import { useWords } from "../../i18n/messages";
 import { planAtom } from "../../lib/atoms";
 import { charactersText, isInviteToken } from "../../lib/cast";
@@ -58,77 +65,92 @@ function SharedSortiePage() {
   const { invite } = Route.useSearch();
   const t = useWords();
   const token = sortie.shareToken;
-  const user = useStudioUser() ?? null;
-  const plan = getOrElse(useAtomValue(planAtom(token)), () => null);
+  const user = useStudioUser();
+  const planned = useAtomValue(planAtom(token));
+  const plan = getOrElse(planned, () => null);
+  // Who they are to this sortie. No one to it, once they are signed out.
+  const isStandingKnown =
+    user === null || (user !== undefined && !isInitial(planned));
   const standing = plan?.viewer ?? "visitor";
   const isShoot = sortie.kind === "shoot";
+  const link =
+    standing === "owner" ? <CopyLink url={`${SITE}/s/${token}`} /> : null;
+  // Until someone joins, sending the link is what there is to do.
+  const isUnsent = sortie.attendees.length === 0;
 
   return (
-    <PageShell>
-      <Header plan={plan} sortie={sortie} />
-      {isShoot ? <Progress sortie={sortie} /> : null}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
-        <div className="flex flex-col gap-6">
-          {sortie.description ? (
-            <Panel label={t("detail.brief")}>
-              <p className="whitespace-pre-wrap">{sortie.description}</p>
-            </Panel>
-          ) : null}
-          {plan ? <Planner plan={plan} token={token} /> : null}
-          {isShoot ? <Gallery sortie={sortie} /> : null}
-        </div>
-        <div className="flex flex-col gap-6">
-          <Panel label={isShoot ? t("people.cast") : t("people.title")}>
-            {isShoot ? (
-              <CallSheet cast={sortie.cast} joined={sortie.attendees} />
-            ) : (
-              <dl className="studio-readout">
-                <div>
-                  <dt>{t("people.organiser")}</dt>
-                  <dd>{sortie.photographerName}</dd>
-                </div>
-                {sortie.attendees.map((name) => (
-                  <div key={name}>
-                    <dt>{t("people.joined")}</dt>
-                    <dd>{name}</dd>
+    <>
+      <SortiePath current={sortie.title} />
+      <PageShell>
+        <Header plan={plan} sortie={sortie} />
+        {isUnsent ? link : null}
+        {isShoot ? <Progress sortie={sortie} /> : null}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
+          <div className="flex flex-col gap-6">
+            {sortie.description ? (
+              <Panel label={t("detail.brief")}>
+                <p className="whitespace-pre-wrap">{sortie.description}</p>
+              </Panel>
+            ) : null}
+            {plan ? <Planner plan={plan} token={token} /> : null}
+            {isShoot ? <Gallery sortie={sortie} /> : null}
+          </div>
+          <div className="flex flex-col gap-6">
+            <Panel label={isShoot ? t("people.cast") : t("people.title")}>
+              {isShoot ? (
+                <CallSheet cast={sortie.cast} joined={sortie.attendees} />
+              ) : (
+                <dl className="studio-readout">
+                  <div>
+                    <dt>{t("people.organiser")}</dt>
+                    <dd>{sortie.photographerName}</dd>
                   </div>
-                ))}
-              </dl>
-            )}
-            <JoinControls
-              invite={invite}
-              isSignedIn={user !== null}
-              standing={standing}
+                  {sortie.attendees.map((name) => (
+                    <div key={name}>
+                      <dt>{t("people.joined")}</dt>
+                      <dd>{name}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {isStandingKnown ? (
+                <JoinControls
+                  invite={invite}
+                  isSignedIn={user !== null}
+                  standing={standing}
+                  token={token}
+                />
+              ) : (
+                <StudioLoading />
+              )}
+            </Panel>
+            {isUnsent ? null : link}
+            {standing === "owner" && !isShoot ? (
+              <StatusControls
+                id={sortie.id}
+                isDated={sortie.shootingDate !== null}
+                kind={sortie.kind}
+                status={sortie.status}
+                token={token}
+              />
+            ) : null}
+            <LiveLocations
+              canShare={standing !== "visitor"}
+              myName={user?.name ?? null}
               token={token}
             />
-          </Panel>
-          {standing === "owner" ? (
-            <CopyLink url={`${SITE}/s/${token}`} />
-          ) : null}
-          {standing === "owner" && !isShoot ? (
-            <StatusControls
-              id={sortie.id}
-              isDated={sortie.shootingDate !== null}
-              kind={sortie.kind}
-              status={sortie.status}
-              token={token}
-            />
-          ) : null}
-          <LiveLocations
-            canShare={standing !== "visitor"}
-            myName={user?.name ?? null}
-            token={token}
-          />
+          </div>
         </div>
-      </div>
-      <p className="studio-label">{t("sortie.privateNote")}</p>
-    </PageShell>
+        <p className="studio-label">{t("sortie.privateNote")}</p>
+      </PageShell>
+    </>
   );
 }
 
 function Header({ sortie, plan }: { sortie: SharedSortie; plan: Plan | null }) {
   const t = useWords();
   const lang = useLocale();
+  const [isPlacing, setIsPlacing] = useState(false);
   const place =
     sortie.locationLat !== null && sortie.locationLng !== null
       ? `${String(sortie.locationLat)},${String(sortie.locationLng)}`
@@ -195,6 +217,16 @@ function Header({ sortie, plan }: { sortie: SharedSortie; plan: Plan | null }) {
         ) : null}
       </dl>
       <div className="flex flex-wrap gap-2">
+        {plan?.viewer === "owner" && !isPlacing ? (
+          <Button
+            label={t(sortie.locationName ? "place.change" : "place.add")}
+            onClick={() => {
+              setIsPlacing(true);
+            }}
+            size="sm"
+            variant="secondary"
+          />
+        ) : null}
         {place ? (
           <Button
             href={mapLinkUrl(place)}
@@ -232,6 +264,24 @@ function Header({ sortie, plan }: { sortie: SharedSortie; plan: Plan | null }) {
           />
         ) : null}
       </div>
+      {isPlacing ? (
+        <PlaceEditor
+          initial={{
+            text: sortie.locationName,
+            place: sortie.locationName
+              ? {
+                  label: sortie.locationName,
+                  lat: sortie.locationLat,
+                  lon: sortie.locationLng,
+                }
+              : null,
+          }}
+          onDone={() => {
+            setIsPlacing(false);
+          }}
+          token={sortie.shareToken}
+        />
+      ) : null}
     </header>
   );
 }

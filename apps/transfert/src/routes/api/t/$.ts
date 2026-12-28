@@ -1,4 +1,5 @@
 import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
+import { freeName } from "@shikanime-studio/vfs";
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 import { eq, sql } from "drizzle-orm";
@@ -117,7 +118,9 @@ export const Route = createFileRoute("/api/t/$")({
         for (const row of rows) {
           const object = await env.BUCKET.get(row.objectKey || row.id);
           if (object) {
-            entries[row.filename] = new Uint8Array(await object.arrayBuffer());
+            // Two folders can have a file of the same name.
+            const name = freeName(row.filename, new Set(Object.keys(entries)));
+            entries[name] = new Uint8Array(await object.arrayBuffer());
           }
         }
         const zipped = zipSync(entries) as Uint8Array;

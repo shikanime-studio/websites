@@ -1,0 +1,246 @@
+import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
+import type { FileItem } from "../photos/fs";
+import type { Place } from "../projects/place";
+import type { PhotoEdits } from "./edits";
+import type { WaitingEdits } from "./edits-atoms";
+import { Effect, Result, Semaphore, Stream } from "effect";
+import { keepAlive, make } from "effect/reactivity/Atom";
+import { toStream } from "effect/reactivity/AtomRegistry";
+import { isPhoto } from "../photos/chosen-atoms";
+import { editsKeyOf } from "../photos/fs";
+import { openPlaceAtom } from "../ui-atoms";
+import { changeEdits } from "./change-edits";
+import { editsRuntime, RestDelay } from "./edit-session";
+import { commit, shownVersion, showVersion, systemStamp } from "./edits";
+import { waitingEditsAtom } from "./edits-atoms";
+import { replay } from "./together";
+
+/** What one photo went from, and to: two of its versions. */
+interface PhotoChange {
+  readonly key: string;
+  readonly before: string;
+  readonly after: string;
+}
+
+/** One change to several photos, which is undone as one. */
+interface SharedChange {
+  readonly vfs: Place["vfs"] | undefined;
+  readonly photos: readonly PhotoChange[];
+}
+
+const doneAtom = keepAlive(make<readonly SharedChange[]>([]));
+
+/** The last change to several of these photos that was not undone. */
+export const lastSharedChangeAtom = make((get) => {
+  const vfs = get(openPlaceAtom)?.vfs;
+  return (
+    get(doneAtom)
+      .filter((change) => change.vfs === vfs)
+      .at(-1) ?? null
+  );
+});
+
+/** What came of the last change to several photos, or of undoing it. */
+export interface SharedResult {
+  readonly kind: "changed" | "undone";
+  readonly count: number;
+  /** How many it was meant for. */
+  readonly of: number;
+}
+
+export const sharedResultAtom = keepAlive(make<SharedResult | null>(null));
+
+/** Whether photos are being changed that are not all on screen. */
+export const isChangingAllAtom = keepAlive(make(false));
+
+const changedFrom = (key: string, from: PhotoEdits, to: PhotoEdits) => {
+  const [before, after] = [shownVersion(from).id, shownVersion(to).id];
+  return before === after ? null : { key, before, after };
+};
+
+/** Change a photo by one version, and answer with it if there is one. */
+export const changeOne = Effect.fnUntraced(function* (
+  key: string,
+  change: (edits: PhotoEdits) => PhotoEdits,
+  registry: AtomRegistry,
+) {
+  let changed: PhotoChange | null = null;
+  yield* changeEdits(
+    key,
+    (edits) => {
+      const before = commit(edits, systemStamp);
+      const after = commit(change(before), systemStamp);
+      changed = changedFrom(key, before, after);
+      return Result.succeed(changed ? after : edits);
+    },
+    registry,
+  );
+  return changed as PhotoChange | null;
+});
+
+/** One at a time, so that undoing finds all that came before it. */
+const oneAtATime = Semaphore.makeUnsafe(1);
+
+const takeTurns =
+  (registry: AtomRegistry) =>
+  <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+    Effect.suspend(() => {
+      registry.set(isChangingAllAtom, true);
+      return effect;
+    }).pipe(
+      Effect.ensuring(
+        Effect.sync(() => registry.set(isChangingAllAtom, false)),
+      ),
+      Semaphore.withPermit(oneAtATime),
+    );
+
+const note = (
+  registry: AtomRegistry,
+  photos: readonly PhotoChange[],
+  of: number,
+) => {
+  const vfs = registry.get(openPlaceAtom)?.vfs;
+  if (photos.length > 0) {
+    registry.update(doneAtom, (done) => [...done, { vfs, photos }]);
+  }
+  registry.set(sharedResultAtom, { kind: "changed", count: photos.length, of });
+};
+
+/** Do this to each photo. Those that cannot be read or saved are counted. */
+const changeEach = Effect.fnUntraced(function* (
+  items: readonly FileItem[],
+  change: (key: string) => (edits: PhotoEdits) => PhotoEdits,
+  registry: AtomRegistry,
+) {
+  const results = yield* Effect.forEach(items, (item) =>
+    editsKeyOf(item).pipe(
+      Effect.flatMap((key) => changeOne(key, change(key), registry)),
+      Effect.map((changed) => ({ changed, isFailed: false })),
+      Effect.catch((error) =>
+        Effect.as(Effect.logError("Could not change a photo:", error), {
+          changed: null,
+          isFailed: true,
+        }),
+      ),
+    ),
+  );
+  return {
+    photos: results.flatMap(({ changed }) => (changed ? [changed] : [])),
+    failed: results.filter(({ isFailed }) => isFailed).length,
+  };
+});
+
+/** Give the chosen photos the edits of the one on screen that wait for them. */
+const settleOne = Effect.fnUntraced(function* (
+  { key, chosen, before, after, commands }: WaitingEdits,
+  registry: AtomRegistry,
+) {
+  const shown =
+    after ??
+    shownVersion(
+      yield* changeEdits(
+        key,
+        (edits) => Result.succeed(commit(edits, systemStamp)),
+        registry,
+      ),
+    ).id;
+  const items = [...chosen.values()].filter(isPhoto);
+  // The one on screen has them already.
+  const { photos } = yield* changeEach(
+    items,
+    (other) => (edits) =>
+      other === key ? edits : replay(edits, commands, systemStamp),
+    registry,
+  );
+  const own = before === shown ? [] : [{ key, before, after: shown }];
+  note(registry, [...own, ...photos], items.length);
+});
+
+const settle = (registry: AtomRegistry) =>
+  Effect.suspend(() => {
+    const waiting = registry.get(waitingEditsAtom);
+    if (waiting.length > 0) registry.set(waitingEditsAtom, []);
+    return Effect.forEach(
+      waiting,
+      (edits) =>
+        Effect.catch(settleOne(edits, registry), (error) =>
+          Effect.logError("Could not change the chosen photos:", error),
+        ),
+      { discard: true },
+    );
+  });
+
+/** Change photos together, as one thing to undo. */
+export const changeAll = (
+  items: readonly FileItem[],
+  change: (edits: PhotoEdits) => PhotoEdits,
+  registry: AtomRegistry,
+) =>
+  Effect.gen(function* () {
+    yield* settle(registry);
+    const { photos, failed } = yield* changeEach(items, () => change, registry);
+    if (items.length > 1) note(registry, photos, items.length);
+    return { failed };
+  }).pipe(takeTurns(registry));
+
+/** Undo the last change. A photo that was edited since is left as it is. */
+export const undoAll = (registry: AtomRegistry) =>
+  Effect.gen(function* () {
+    yield* settle(registry);
+    const last = registry.get(lastSharedChangeAtom);
+    if (!last) return;
+    registry.update(doneAtom, (done) => done.filter((item) => item !== last));
+    const undone = yield* Effect.forEach(
+      last.photos,
+      ({ key, before, after }) =>
+        changeOne(
+          key,
+          (edits) =>
+            shownVersion(edits).id === after
+              ? showVersion(edits, before, systemStamp)
+              : edits,
+          registry,
+        ).pipe(
+          Effect.catch((error) =>
+            Effect.as(Effect.logError("Could not undo a change:", error), null),
+          ),
+        ),
+    );
+    registry.set(sharedResultAtom, {
+      kind: "undone",
+      count: undone.filter((change) => change !== null).length,
+      of: last.photos.length,
+    });
+  }).pipe(takeTurns(registry));
+
+export const undoAllAtom = editsRuntime.fn((_: void, get) =>
+  undoAll(get.registry),
+);
+
+/** Hands edits to the chosen photos, for as long as something mounts this. */
+export const editTogetherAtom = editsRuntime.atom((get) =>
+  Effect.gen(function* () {
+    const { registry } = get;
+    yield* Effect.acquireRelease(
+      Effect.sync(() => {
+        const askToStay = (event: BeforeUnloadEvent) => {
+          const isBusy =
+            registry.get(isChangingAllAtom) ||
+            registry.get(waitingEditsAtom).length > 0;
+          if (isBusy) event.preventDefault();
+        };
+        window.addEventListener("beforeunload", askToStay);
+        return askToStay;
+      }),
+      (askToStay) =>
+        Effect.sync(() =>
+          window.removeEventListener("beforeunload", askToStay),
+        ),
+    );
+    yield* toStream(registry, waitingEditsAtom).pipe(
+      Stream.debounce(RestDelay),
+      Stream.filter((waiting) => waiting.length > 0),
+      Stream.runForEach(() => takeTurns(registry)(settle(registry))),
+    );
+  }),
+);

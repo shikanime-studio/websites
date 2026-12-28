@@ -3,7 +3,7 @@ import type { Graph, Layer, Split } from "./edit-graph";
 import type { Stamp } from "./edits";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { pasteInto, rangeOf } from "./copied";
+import { pasteInto } from "./copied";
 import { drawnGraph, placesIn } from "./edit-graph";
 import { createEdits, globalLayer, history } from "./edits";
 
@@ -30,13 +30,13 @@ const looks = {
   visible: fc.boolean(),
   opacity: fc.constantFrom(0.5, 1),
 };
-const global = fc.record({
-  ...{ id: fc.constant(globalLayer.id), name: fc.constant(globalLayer.name) },
-  ...looks,
-  mask: fc.constant({ kind: "all" } as const),
-}).chain((layer) =>
-  fc.constantFrom<Layer>(layer, { ...layer, spots: [spot] }),
-);
+const global = fc
+  .record({
+    ...{ id: fc.constant(globalLayer.id), name: fc.constant(globalLayer.name) },
+    ...looks,
+    mask: fc.constant({ kind: "all" } as const),
+  })
+  .chain((layer) => fc.constantFrom<Layer>(layer, { ...layer, spots: [spot] }));
 const overlay: fc.Arbitrary<Layer> = fc.record({
   ...{ id: fc.uuid(), name: fc.constantFrom("Linear 1", "Radial 1") },
   ...looks,
@@ -118,20 +118,6 @@ describe("pasteInto", () => {
         const { draft } = pasteInto(edited(own), copied, wanted, stamps());
         const places = placesIn(draft);
         expect(new Set(places).size).toBe(places.length);
-      }),
-    );
-  });
-});
-
-describe("rangeOf", () => {
-  it("has both ends and all between, from either side", async () => {
-    const list = Array.from({ length: 9 }, (_, i) => i);
-    await fc.assert(
-      fc.property(fc.nat(8), fc.nat(8), (from, to) => {
-        const range = rangeOf(list, from, to);
-        expect(range).toEqual(rangeOf(list, to, from));
-        expect(range).toHaveLength(Math.abs(from - to) + 1);
-        expect(range).toEqual(expect.arrayContaining([from, to]));
       }),
     );
   });

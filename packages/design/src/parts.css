@@ -28,7 +28,7 @@
   max-width: 28rem;
 }
 
-/* Every page: its header, itself and its footer, down to the window's foot. */
+/* Every page: its header and itself, down to the window's foot. */
 .studio-frame {
   display: flex;
   flex-direction: column;
@@ -315,7 +315,8 @@
   background: var(--studio-canvas);
   color: var(--studio-ink);
   text-decoration: none;
-  transition: background-color 0.15s ease;
+  transition: background-color var(--studio-motion-change)
+    var(--studio-motion-ease);
 }
 
 a.studio-cell:hover {
@@ -377,9 +378,9 @@ a.studio-cell:hover {
   text-decoration: none;
   text-transform: uppercase;
   transition:
-    transform 0.08s ease,
-    background-color 0.15s ease,
-    border-color 0.15s ease;
+    transform var(--studio-motion-change) var(--studio-motion-ease),
+    background-color var(--studio-motion-change) var(--studio-motion-ease),
+    border-color var(--studio-motion-change) var(--studio-motion-ease);
 }
 
 .studio-key:hover {
@@ -500,9 +501,8 @@ a.studio-cell:hover {
 }
 
 /* From edge to edge, so that the logo and the user keep their corners from one
-   app to the next, whatever the width of the page between the two bands. */
-.studio-header__bar,
-.studio-footer__inner {
+   app to the next, whatever the width of the page below. */
+.studio-header__bar {
   max-width: none;
 }
 
@@ -639,7 +639,7 @@ a.studio-cell:hover {
   letter-spacing: 0.1em;
   text-decoration: none;
   text-transform: uppercase;
-  transition: color 0.15s ease;
+  transition: color var(--studio-motion-change) var(--studio-motion-ease);
 }
 
 .studio-nav-link > svg {
@@ -772,51 +772,46 @@ a.studio-cell:hover {
   font-weight: 400;
 }
 
-/* The languages, for the sites that do not have Astryx's menu. */
-.studio-languages__key {
+/* The settings, for the sites that do not have the page of the apps. */
+.studio-settings-key {
   display: flex;
   align-items: center;
-  gap: 0.375rem;
+  justify-content: center;
+  min-width: 2.5rem;
   min-height: 2.5rem;
-  padding: 0 0.5rem;
+  padding: 0;
   border: 0;
   border-radius: var(--studio-radius);
   background: none;
-  color: inherit;
-  font-size: 0.8125rem;
-  white-space: nowrap;
+  color: var(--studio-ink);
   cursor: pointer;
 }
 
 @media (pointer: fine) {
-  .studio-languages__key {
+  .studio-settings-key {
+    min-width: 1.75rem;
     min-height: 1.75rem;
   }
 }
 
-.studio-languages__key:hover,
-.studio-languages__link:hover {
+.studio-settings-key:hover,
+.studio-choice:hover {
   background: var(--studio-surface);
 }
 
-.studio-languages__key svg {
-  flex-shrink: 0;
+.studio-settings-key svg {
   fill: none;
   stroke: currentcolor;
+  stroke-linecap: round;
   stroke-width: 1.5;
 }
 
-@media (max-width: 767.98px) {
-  .studio-languages__current {
-    display: none;
-  }
-}
-
-.studio-languages {
+.studio-settings-panel {
   position: fixed;
   inset: calc(env(safe-area-inset-top) + var(--studio-header-height) + 0.5rem)
     1rem auto auto;
-  min-width: 10rem;
+  width: 17rem;
+  max-width: calc(100vw - 2rem);
   margin: 0;
   padding: 0;
   border: 1px solid var(--studio-hairline);
@@ -827,7 +822,7 @@ a.studio-cell:hover {
 /* Under its key, where the browser can tell where that is. */
 @supports (position-area: bottom span-left) {
   @media (min-width: 480px) {
-    .studio-languages {
+    .studio-settings-panel {
       inset: auto;
       margin-top: 0.75rem;
       position-area: bottom span-left;
@@ -835,86 +830,159 @@ a.studio-cell:hover {
   }
 }
 
-.studio-languages__link {
-  display: block;
-  padding: 0.75rem 1rem;
+.studio-choices {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.studio-choices + .studio-choices {
+  border-top: 1px solid var(--studio-hairline);
+}
+
+.studio-choices > .studio-label {
+  margin: 0;
+  padding: 0.75rem 1rem 0.25rem;
+  font-size: 0.75rem;
+}
+
+.studio-choice {
+  display: flex;
+  align-items: center;
+  padding: 0.625rem 1rem;
   color: var(--studio-ink);
+  cursor: pointer;
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
 }
 
-.studio-languages__link + .studio-languages__link {
-  border-top: 1px solid var(--studio-hairline);
-}
-
-.studio-languages__link[aria-current] {
+/* What is chosen has its light on, as the app that is open has. */
+.studio-choice[aria-current],
+.studio-choice:has(:checked) {
   box-shadow: inset 2px 0 0 var(--studio-signal);
 }
 
+.studio-choice:has(:focus-visible) {
+  outline: 2px solid var(--studio-signal-ink);
+  outline-offset: -2px;
+}
+
+.studio-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* ---------------------------------------------------------------------------
- * Footer bar
+ * The way back, on a line under the header
  * ------------------------------------------------------------------------- */
 
-.studio-footer {
-  margin-top: auto;
+.studio-path {
+  position: sticky;
+  /* Under the header and its line. */
+  top: calc(env(safe-area-inset-top) + var(--studio-header-height) + 1px);
+  z-index: 40;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--studio-hairline);
   background: var(--studio-canvas);
-  border-top: 1px solid var(--studio-hairline);
-}
-
-.studio-footer__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem 1.5rem;
-  padding-block: 1.25rem;
-}
-
-/* With room for one line, a band as thin as the header. */
-@media (min-width: 1100px) {
-  .studio-footer__inner {
-    padding-block: 0;
-    min-height: var(--studio-header-height);
-  }
-}
-
-.studio-footer__links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1.25rem;
-}
-
-.studio-footer__link,
-.studio-footer__note {
-  margin: 0;
   color: var(--studio-muted);
   font-family: var(--studio-font-mono);
   font-size: 0.8125rem;
   letter-spacing: 0.1em;
-  text-decoration: none;
   text-transform: uppercase;
 }
 
-@media (pointer: coarse) {
-  .studio-footer__link {
-    padding-block: 0.75rem;
-  }
+/* From edge to edge like the header. A long path moves under the finger. */
+.studio-path__levels {
+  display: flex;
+  align-items: center;
+  max-width: none;
+  height: var(--studio-path-height);
+  margin-block: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
 }
 
-.studio-footer__link:hover,
-.studio-footer__link[aria-current] {
+.studio-path__level {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.studio-path__level + .studio-path__level::before {
+  padding-inline: 0.5rem;
+  color: var(--studio-outline);
+  content: "/" / "";
+}
+
+/* The whole height of the line, for a finger. */
+.studio-path__link {
+  display: flex;
+  align-items: center;
+  height: var(--studio-path-height);
+  color: inherit;
+  text-decoration: none;
+}
+
+.studio-path__link:hover,
+.studio-path__name[aria-current] {
   color: var(--studio-ink);
 }
 
-/* An app with tabs keeps them in reach, and its footer short: the way to the
-   other apps is in the header. */
-@media (max-width: 767.98px) {
-  .studio-frame:has(.studio-tabs) .studio-footer .studio-brand,
-  .studio-frame:has(.studio-tabs) .studio-footer__app {
-    display: none;
-  }
+.studio-path__name[aria-current] {
+  font-weight: 600;
+}
+
+.studio-path__link:focus-visible {
+  outline: 2px solid var(--studio-signal-ink);
+  outline-offset: -2px;
+}
+
+.studio-path__name {
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+ * The settings page of the apps
+ * ------------------------------------------------------------------------- */
+
+.studio-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  max-width: 42rem;
+}
+
+.studio-settings__title {
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--studio-hairline);
+  font-weight: inherit;
+}
+
+.studio-setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.studio-setting__name {
+  font-weight: 500;
+}
+
+.studio-setting__hint {
+  margin: 0.125rem 0 0;
+  color: var(--studio-muted);
+  font-size: 0.8125rem;
 }
 
 /* ---------------------------------------------------------------------------
@@ -988,6 +1056,38 @@ a.studio-cell:hover {
 }
 
 /* ---------------------------------------------------------------------------
+ * Waiting
+ * ------------------------------------------------------------------------- */
+
+@keyframes studio-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A page in outline. It stands where the page will. */
+.studio-waiting {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  animation: studio-arrive var(--studio-motion-arrive) var(--studio-motion-ease)
+    backwards;
+}
+
+/* A part of a page. What is quick shows nothing at all, rather than a flash. */
+.studio-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100%;
+  padding-block: 1rem;
+  animation: studio-arrive var(--studio-motion-arrive) var(--studio-motion-ease)
+    0.2s backwards;
+}
+
+/* ---------------------------------------------------------------------------
  * From one page to the next
  * ------------------------------------------------------------------------- */
 
@@ -1009,7 +1109,8 @@ a.studio-cell:hover {
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.15s;
+  animation-duration: var(--studio-motion-arrive);
+  animation-timing-function: var(--studio-motion-ease);
 }
 
 @media (prefers-reduced-motion: reduce) {

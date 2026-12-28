@@ -1,13 +1,13 @@
 # Sorties
 
-Plans photoshoots and days out on one link: say what it is, send the link, and
-choose a date that everyone has free. It took
-over from [Hikari](../hikari/README.md), whose addresses lead here.
+Going out together, planned on one link: say what it is, send the link, and
+choose a date that everyone has free. It took over from
+[Hikari](../hikari/README.md), whose addresses lead here.
 
 **Live:** <https://sorties.shikanime.studio>
 
-- Shoots, with a photographer, a cast and delivered photos, and outings with
-  friends.
+- Outings of any kind, and photoshoots, which add a photographer, a cast and
+  delivered photos.
 - Finds a time that is free in everyone's Google Calendar. Only busy times are
   read, never what they are for.
 - Anyone with the link can follow, without an account.

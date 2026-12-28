@@ -9,8 +9,8 @@ import { studioBrowserTests } from "./playwright";
 
 const apps = fc.constantFrom(...(Object.keys(developmentPorts) as AppName[]));
 
-it("opens the pages of the server it starts", () => {
-  fc.assert(
+it("opens the pages of the server it starts", async () => {
+  await fc.assert(
     fc.property(apps, fc.string(), (app, command) => {
       const { use, webServer } = studioBrowserTests({ app, command });
       const url = developmentSite(app);

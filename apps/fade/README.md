@@ -16,6 +16,8 @@ them.
 - Edits as a graph of steps, for the whole photo, behind a mask or for a range
   of colors, which can split in branches and blend again. With presets, and
   copying from photo to photo.
+- Several photos chosen by touch, mouse or keys are edited together, and one
+  press undoes it on all of them.
 - Color wheels, an RGB mixer, and curves over tones, hues and saturation.
 - Every effect and color tool is a plugin that can be switched off.
 - Every edit is a version. Go back to any of them, or fork from it.

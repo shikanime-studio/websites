@@ -1,0 +1,134 @@
+import type { Place } from "../projects/place";
+import type { PickAction } from "./chosen-atoms";
+import { Effect } from "effect";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { chosenAtom, openPlaceAtom } from "../ui-atoms";
+import {
+  chooseAtom,
+  chosenFilesAtom,
+  isChoosingAtom,
+  pickAtom,
+  rangeOf,
+} from "./chosen-atoms";
+import {
+  galleryActionAtom,
+  galleryFilesAtom,
+  galleryViewAtom,
+  selectedItemAtom,
+} from "./gallery-atoms";
+
+const Count = 6;
+
+/** A place of photos that nothing ever reads. */
+const place = (name: string): Place =>
+  ({
+    ...{ name, kept: "browser", isOwn: true },
+    vfs: {
+      root: "",
+      abilities: { isOffline: false },
+      file: () => Effect.never,
+      list: () =>
+        Effect.succeed(
+          Array.from({ length: Count }, (_, i) => ({
+            ...{ kind: "file", id: `${i}`, name: `${i}.jpg` },
+            ...{ size: 1, modifiedAt: 0 },
+          })),
+        ),
+    },
+  }) as unknown as Place;
+
+async function open() {
+  const registry = AtomRegistry.make();
+  registry.mount(galleryViewAtom);
+  registry.set(openPlaceAtom, place("shoot"));
+  await expect.poll(() => registry.get(galleryFilesAtom).length).toBe(Count);
+  registry.mount(chosenFilesAtom);
+  registry.mount(selectedItemAtom);
+  registry.set(galleryActionAtom, { _tag: "select", index: 0 });
+  const names = () => registry.get(chosenFilesAtom).map(({ name }) => name);
+  const shown = () => registry.get(selectedItemAtom)!.name;
+  const pick = (index: number, more?: PickAction["more"]) =>
+    registry.set(pickAtom, { index, more });
+  return { registry, names, shown, pick };
+}
+
+const step = fc.oneof(
+  fc.record({
+    index: fc.nat(Count - 1),
+    more: fc.constantFrom(undefined, "one", "all", "hold"),
+  }),
+  fc.constantFrom("next", "previous", "all", "none"),
+);
+
+describe("choosing photos", () => {
+  it("always has the photo on screen among them, or is only that one", async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.array(step, { maxLength: 12 }), async (steps) => {
+        const { registry, names, shown, pick } = await open();
+        for (const now of steps) {
+          if (typeof now === "object") pick(now.index, now.more);
+          else if (now === "all" || now === "none") {
+            registry.set(chooseAtom, now);
+            expect(names()).toHaveLength(now === "all" ? Count : 0);
+          } else {
+            const before = names();
+            registry.set(galleryActionAtom, { _tag: now });
+            // The arrows go from one of them to the next.
+            expect(names()).toEqual(before);
+          }
+          const chosen = names();
+          expect(chosen).not.toHaveLength(1);
+          if (chosen.length > 0) expect(chosen).toContain(shown());
+        }
+      }),
+      { numRuns: 50 },
+    );
+  });
+
+  it("starts where a finger stays, and then takes all up to the next", async () => {
+    const { registry, names, shown, pick } = await open();
+    pick(2, "hold");
+    expect(registry.get(isChoosingAtom)).toBe(true);
+    expect(shown()).toBe("2.jpg");
+    pick(4, "hold");
+    expect(names()).toEqual(["2.jpg", "3.jpg", "4.jpg"]);
+    // A tap is now for one more or less, also for the one on screen.
+    pick(0);
+    pick(2);
+    expect(names()).toEqual(["0.jpg", "3.jpg", "4.jpg"]);
+    expect(shown()).toBe("3.jpg");
+  });
+
+  it("shows one of them without leaving the others", async () => {
+    const { names, shown, pick } = await open();
+    pick(3, "all");
+    pick(2);
+    expect(shown()).toBe("2.jpg");
+    expect(names()).toHaveLength(4);
+    pick(5);
+    expect(names()).toEqual([]);
+  });
+
+  it("does not go along to photos of the same name elsewhere", async () => {
+    const { registry, pick } = await open();
+    pick(3, "all");
+    registry.set(openPlaceAtom, place("other"));
+    expect(registry.get(chosenAtom).size).toBe(0);
+  });
+});
+
+describe("rangeOf", () => {
+  it("has both ends and all between, from either side", async () => {
+    const list = Array.from({ length: 9 }, (_, i) => i);
+    await fc.assert(
+      fc.property(fc.nat(8), fc.nat(8), (from, to) => {
+        const range = rangeOf(list, from, to);
+        expect(range).toEqual(rangeOf(list, to, from));
+        expect(range).toHaveLength(Math.abs(from - to) + 1);
+        expect(range).toEqual(expect.arrayContaining([from, to]));
+      }),
+    );
+  });
+});

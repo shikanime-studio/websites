@@ -20,6 +20,7 @@ import {
   vi,
 } from "vitest";
 import { getPlatformProxy } from "wrangler";
+import { TransfertDriveApi } from "./drive-link";
 import { driveHttp, hasDrive } from "./drive-server";
 
 // Each request goes to a real database, and the laws make hundreds.
@@ -30,6 +31,8 @@ vi.setConfig({ testTimeout: 30_000 });
  * that are Cloudflare's own, run here. Only the network and the sign-in are
  * made up: who asks is said by a header.
  */
+
+type ValueOf<T> = T extends fc.Arbitrary<infer Value> ? Value : never;
 
 const Site = "https://transfert.test";
 const Fade = "https://fade.test";
@@ -186,7 +189,12 @@ describe("whose drive it is", () => {
 
   it("lets nobody touch an upload of someone else", async () => {
     const [mine, theirs] = [await newPerson(), await newPerson()];
-    const send = (person: string, method: string, path: string, body?: BodyInit) =>
+    const send = (
+      person: string,
+      method: string,
+      path: string,
+      body?: BodyInit,
+    ) =>
       ask(
         new Request(`${Site}/api/drive${path}`, {
           method,
@@ -220,63 +228,117 @@ describe("whose drive it is", () => {
     expect(await again.json()).toEqual(await finished.json());
   });
 
+  /**
+   * All that can be asked, read from the API itself: what is added to it is
+   * covered from then on. Only the files for the browser are not part of it.
+   */
+  const questions = [
+    ...Object.values(TransfertDriveApi.groups).flatMap(({ endpoints }) =>
+      Object.values(endpoints).map(({ method, path }) => ({ method, path })),
+    ),
+    { method: "GET", path: "/api/drive/entries/:id/file" },
+    { method: "GET", path: "/api/drive/entries/:id/file?preview" },
+  ];
+  const ids = fc.stringMatching(/^[a-z0-9-]{1,36}$/);
+  /** Any question with any words in it, sensible or not. */
+  const asked = fc.record({
+    question: fc.constantFrom(...questions),
+    id: fc.oneof(fc.constant("root"), ids),
+    part: fc.nat({ max: 9 }).map(String),
+    body: fc.oneof(
+      fc.json(),
+      fc.string(),
+      fc.constant('{"kind":"create","folder":"root","name":"a","size":1}'),
+      fc.constant('{"files":["x"]}'),
+      fc.constant('{"name":"a"}'),
+    ),
+    type: fc.constantFrom("application/json", "application/octet-stream"),
+  });
+  const toRequest = (
+    { question, id, part, body, type }: ValueOf<typeof asked>,
+    headers: Record<string, string>,
+  ) => {
+    const { method, path } = question;
+    const url = Site + path.replace(":id", id).replace(":part", part);
+    return new Request(url, {
+      method,
+      ...(["POST", "PUT"].includes(method) && { body }),
+      headers: { "content-type": type, ...headers },
+    });
+  };
+
   it("gives nothing to who has no drive, whatever they ask", async () => {
     const id = await newPerson();
-    const paths = [
-      ["GET", "/usage"],
-      ["GET", "/folders/root"],
-      ["POST", "/folders/root", { name: "a" }],
-      ["GET", "/entries/x"],
-      ["DELETE", "/entries/x"],
-      ["GET", "/entries/x/content"],
-      ["GET", "/entries/x/file"],
-      ["GET", "/entries/x/file?preview"],
-      ["POST", "/uploads", { kind: "create", folder: "root", name: "a", size: 1 }],
-      ["POST", "/uploads/x"],
-      ["DELETE", "/uploads/x"],
-      ["POST", "/links", { files: ["x"] }],
-    ] as const;
-    for (const [method, path, body] of paths) {
-      const request = (headers: Record<string, string>) =>
-        new Request(`${Site}/api/drive${path}`, {
-          method,
-          ...(body && { body: JSON.stringify(body) }),
-          headers: { "content-type": "application/json", ...headers },
-        });
-      const signedOut = await ask(request({}));
-      expect([path, signedOut.status]).toEqual([path, 403]);
-      for (const owners of [undefined, "", emailOf("someone")]) {
-        const notListed = await ask(request({ "x-person": id }), { owners });
-        expect([path, notListed.status]).toEqual([path, 403]);
-      }
-    }
+    const strangers = fc.oneof(
+      fc.constant({ headers: {}, owners: emailOf(id) }),
+      fc.record({
+        headers: fc.constant({ "x-person": id }),
+        owners: fc.oneof(
+          fc.constantFrom(undefined, "", ","),
+          fc.array(fc.emailAddress()).map((all) => all.join(",")),
+        ),
+      }),
+    );
+    await fc.assert(
+      fc.asyncProperty(asked, strangers, async (what, { headers, owners }) => {
+        const answer = await ask(toRequest(what, headers), { owners });
+        expect(answer.status).toBe(403);
+        expect(await answer.text()).not.toContain(id);
+      }),
+      { numRuns: 300 },
+    );
   });
 
-  it("turns away the pages of other sites", async () => {
+  it("turns away the pages of other sites, whatever they ask", async () => {
     const id = await newPerson();
-    const from = (origin: string, method = "GET") =>
-      ask(
-        new Request(`${Site}/api/drive/folders/root`, {
-          method,
-          headers: { origin, "x-person": id },
-        }),
-      );
-    for (const origin of [
-      "https://evil.test",
-      "https://fade.test.evil.test",
-      "http://fade.test",
-      "null",
-    ]) {
-      for (const method of ["GET", "OPTIONS"]) {
-        const answer = await from(origin, method);
-        expect(answer.status).toBe(403);
-        expect(answer.headers.get("access-control-allow-origin")).toBeNull();
-      }
-    }
-    const answer = await from(Fade);
-    expect(answer.status).toBe(200);
-    expect(answer.headers.get("access-control-allow-origin")).toBe(Fade);
-    expect((await from(Fade, "OPTIONS")).status).toBe(204);
+    /** Sites that look like Fade, and any other. */
+    const others = fc
+      .oneof(
+        fc.webUrl().map((url) => new URL(url).origin),
+        ids.map((word) => `${Fade}.${word}.test`),
+        ids.map((word) => `https://${word}.fade.test`),
+        fc
+          .integer({ min: 1, max: 65_535 })
+          .map((port) => `${Fade}:${String(port)}`),
+        fc.constantFrom("null", Fade.replace("https", "http"), `${Fade}/`),
+      )
+      .filter((origin) => origin !== Fade && origin !== Site);
+    await fc.assert(
+      fc.asyncProperty(asked, others, async (what, origin) => {
+        const request = toRequest(what, { "x-person": id, origin });
+        for (const each of [
+          request,
+          new Request(request.url, { method: "OPTIONS", headers: { origin } }),
+        ]) {
+          const answer = await ask(each);
+          expect(answer.status).toBe(403);
+          expect(answer.headers.has("access-control-allow-origin")).toBe(false);
+        }
+      }),
+    );
+  });
+
+  it("answers the pages of Fade, whatever they ask", async () => {
+    const id = await newPerson();
+    await fc.assert(
+      fc.asyncProperty(asked, async (what) => {
+        const request = toRequest(what, { "x-person": id, origin: Fade });
+        const allowed = await ask(
+          new Request(request.url, {
+            method: "OPTIONS",
+            headers: { origin: Fade },
+          }),
+        );
+        expect(allowed.status).toBe(204);
+        expect(
+          allowed.headers.get("access-control-allow-methods")?.split(", "),
+        ).toContain(request.method);
+        const answer = await ask(request);
+        expect(answer.status).not.toBe(403);
+        expect(answer.status).toBeLessThan(500);
+        expect(answer.headers.get("access-control-allow-origin")).toBe(Fade);
+      }),
+    );
   });
 
   it("knows an owner by a checked address, and nothing like it", async () => {
@@ -340,7 +402,10 @@ describe("links to files", () => {
     // As many as a link takes, which is more than one statement does.
     const texts = Array.from({ length: 50 }, (_, index) => `n${String(index)}`);
     const files = await add(person, texts);
-    const answer = await link(person, files.map(({ id }) => id));
+    const answer = await link(
+      person,
+      files.map(({ id }) => id),
+    );
     expect(answer.status).toBe(200);
     const { url } = (await answer.json()) as { url: string };
     const [first] = files;
@@ -472,8 +537,6 @@ describe("what it keeps", () => {
     const last = await Effect.runPromise(
       Effect.flatMap(driveOf(person), (vfs) => save(vfs, "c")),
     );
-    expect(await added()).toEqual(
-      [keys[0], `drive/${last.revision}`].sort(),
-    );
+    expect(await added()).toEqual([keys[0], `drive/${last.revision}`].sort());
   });
 });

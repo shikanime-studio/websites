@@ -1,0 +1,17 @@
+import { StudioTabBar } from "@shikanime-studio/design";
+import { RouterLink } from "@shikanime-studio/design/router";
+import { usePages } from "../hooks/usePages";
+import { useWords } from "../i18n/messages";
+
+/** The app's pages on a phone, in place of the header's links. */
+export function TabBar() {
+  const t = useWords();
+  const pages = usePages();
+  return pages.length > 0 ? (
+    <StudioTabBar
+      label={t("nav.phone")}
+      renderLink={(props) => <RouterLink {...props} />}
+      tabs={pages}
+    />
+  ) : null;
+}

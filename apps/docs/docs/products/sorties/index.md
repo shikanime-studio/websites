@@ -5,7 +5,7 @@ sidebar_label: Sorties
 
 # Sorties
 
-Sorties plans photoshoots and days out on one link: say what it is, send the
+Sorties is for going out together, on one link: say what it is, send the
 link, and choose a date that everyone has free.
 
 Open it at [sorties.shikanime.studio](https://sorties.shikanime.studio). It took
@@ -13,19 +13,30 @@ over from Hikari: links to `hikari.shikanime.studio` lead to the same page here.
 
 ## Two kinds
 
-| Kind   | For                                               | Steps                                               |
-| ------ | ------------------------------------------------- | --------------------------------------------------- |
-| Shoot  | a photographer, the client who asks, and the cast | requested, accepted, date set, completed, delivered |
-| Outing | friends: dinner, a museum, a walk                 | planned, date set, done                             |
+An outing is any reason to go out. A photoshoot is one too, with roles, a call
+sheet and the photos on top. Those parts show only on a photoshoot.
+
+| Kind       | For                                               | Steps                                               |
+| ---------- | ------------------------------------------------- | --------------------------------------------------- |
+| Outing     | friends: dinner, a museum, a walk                 | planned, date set, done                             |
+| Photoshoot | a photographer, the client who asks, and the cast | requested, accepted, date set, completed, delivered |
 
 ## Plan one
 
-1. Press **New sortie**, and choose **Shoot** or **Outing**.
-2. Give it a title and a place, and either a date or the days to look in, up to
-   28.
-3. For a shoot, add the characters, the call sheet and the photographer's email.
-   The photographer needs an account. Leave it empty to run the shoot yourself.
-4. Send the link.
+The start page asks one question. Choose **Outing**, or **Photoshoot** when it
+is one, give it a title, and press **Get the link**. The next page shows the
+link to send, and looks for a date in the two weeks from tomorrow.
+
+Everything else can wait, or goes in first under **More details**:
+
+- a date you know already, or other days to look in, up to 28
+- a place. It can also be added or changed later, on the page of the link
+- the guests to invite when the date is set
+- for a shoot, the characters, the call sheet and the photographer's email. The
+  photographer needs an account. Leave it empty to run the shoot yourself.
+
+Your sorties are listed under the question. A search joins them from the seventh
+on.
 
 What you type is kept while the tab is open, also after a refresh. Signing out
 clears it.
@@ -58,12 +69,20 @@ The photographer and the client both run a shoot. Google only tells Sorties
 The photographer uploads JPEG, PNG, WebP or AVIF files of up to 25 MiB each. The
 client is told about them in the app.
 
+## Find your way
+
+**Sorties** and **Your page** are in the header, and at the foot of the screen
+on a phone. On any other page, a line under the header says where it is, and
+leads back to the list.
+
 ## Your public page
 
 Under **Profile**, choose a handle. `/your-handle` then shows who you are, your
 coming shoots and the work you delivered. Outings never show there.
 
 The app is in English, French and Japanese. It starts in the language your
-browser asks for. Change it in the header: the other apps follow.
+browser asks for. Change it in
+**Settings**, the key with the two sliders in the header, where the theme is
+too: the other apps follow.
 
 Next: [how it is built](./architecture) and [how to work on it](./technical).

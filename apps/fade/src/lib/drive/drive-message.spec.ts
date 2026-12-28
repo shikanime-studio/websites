@@ -1,10 +1,11 @@
 import type { SyncState } from "./drive-atoms";
 import { languages } from "@shikanime-studio/design/i18n";
+import { Full, Unavailable } from "@shikanime-studio/vfs";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { useWords } from "../../i18n/messages";
 import { hookIn } from "../../i18n/testing";
-import { syncNotices, syncStatus } from "./drive-message";
+import { syncNotices, syncStatus, waitingNotice } from "./drive-message";
 
 const [en, fr, ja] = languages.map(({ code }) => hookIn(code, useWords));
 const settled = {
@@ -38,5 +39,21 @@ describe("syncNotices", () => {
       "a.jpg\u00A0: Il n'y a plus de place dans le drive.",
     ]);
     expect(syncNotices(settled, "studio", ja!)).toEqual([]);
+  });
+});
+
+describe("waitingNotice", () => {
+  it("counts what waits, and says what a network would not solve", () => {
+    const away = new Unavailable({ message: "" });
+    expect(
+      waitingNotice({ count: 0, stopped: away }, "studio", en!),
+    ).toBeNull();
+    const waits = "2 exports wait in this browser for the drive.";
+    expect(waitingNotice({ count: 2, stopped: away }, "studio", en!)).toBe(
+      waits,
+    );
+    expect(
+      waitingNotice({ count: 2, stopped: new Full() }, "studio", en!),
+    ).toBe(`${waits} There is no room left in the drive.`);
   });
 });

@@ -42,7 +42,9 @@ test("who has no drive is told so, and is not shown the way", async ({
   await signIn(page);
   await openDrive(page, "The drive is for a few people");
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Choose files" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Choose files" }),
+  ).toBeVisible();
   await expect(page.getByRole("link", { name: "Drive" })).toHaveCount(0);
 });
 
@@ -79,7 +81,9 @@ test.describe("with a drive", () => {
     // The same again is another file, not a replacement.
     await input.setInputFiles(photo);
     await expect(files).toHaveCount(samples.length + 1);
-    await expect(page.getByText("photo (2).jpg", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("photo (2).jpg", { exact: true }),
+    ).toBeVisible();
 
     await page.reload();
     await expect(files).toHaveCount(samples.length + 1);
@@ -105,12 +109,17 @@ test.describe("with a drive", () => {
     await expect(page.getByText("2 chosen")).toBeVisible();
     await page.getByRole("button", { name: "Send a link" }).click();
     await expect(page.getByText("Link ready")).toBeVisible();
-    const address = await page.getByRole("dialog").locator("code").textContent();
+    const address = await page
+      .getByRole("dialog")
+      .locator("code")
+      .textContent();
     const receiver = await browser.newPage();
     await receiver.goto(address ?? "");
     await expect(receiver.getByText("2 files ready")).toBeVisible();
     const received = receiver.waitForEvent("download");
-    await receiver.getByRole("button", { name: `Preview ${photo.name}` }).click();
+    await receiver
+      .getByRole("button", { name: `Preview ${photo.name}` })
+      .click();
     await receiver
       .getByRole("link", { name: `Download ${photo.name}` })
       .click();
@@ -134,8 +143,28 @@ test.describe("with a drive", () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const folder = await newFolder(page);
+    const inner = await newFolder(page);
+    // The line under the header has every folder on the way, and shows the end.
+    const way = page.getByRole("navigation", { name: "Where this page is" });
+    await expect(way.getByRole("listitem")).toHaveText([
+      "Your files",
+      folder,
+      inner,
+    ]);
+    await expect(way.getByText(inner)).toBeInViewport({ ratio: 1 });
+    await way.getByRole("link", { name: folder }).click();
+    await expect(page.getByRole("heading", { name: folder })).toBeVisible();
+    await way.getByRole("link", { name: "Your files" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Your files" }),
+    ).toBeVisible();
+    await expect(way).toHaveCount(0);
     await page.goBack();
-    await expect(page.getByRole("heading", { name: "Your files" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: folder })).toBeVisible();
+    await page.goForward();
+    await expect(
+      page.getByRole("heading", { name: "Your files" }),
+    ).toBeVisible();
     await page.getByRole("button", { name: "New folder" }).click();
     await page.getByLabel("Name").fill(folder);
     await page.getByRole("button", { name: "Create" }).click();
@@ -149,6 +178,8 @@ test.describe("with a drive", () => {
     );
     expect(width).toBeLessThanOrEqual(390);
     await page.getByRole("link", { name: "Send", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Choose files" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Choose files" }),
+    ).toBeVisible();
   });
 });

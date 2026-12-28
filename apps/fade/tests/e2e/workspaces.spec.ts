@@ -219,6 +219,44 @@ test("a panel is dragged by its title to another side", async ({ page }) => {
   await expect.poll(() => leftOf("Photos")).toBe(0);
 });
 
+test("panels stay where they were, and so does one that is not there", async ({
+  page,
+}) => {
+  const read = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem("fade-settings")!));
+  await page.evaluate(() => {
+    const settings = {
+      panels: { versions: false, future: true },
+      arrangement: {
+        left: ["future", "scopes", "versions"],
+        right: ["tools"],
+        bottom: ["photos", "steps"],
+      },
+    };
+    localStorage.setItem("fade-settings", JSON.stringify(settings));
+  });
+  await openFolder(page, [{ name, bytes }]);
+
+  const inDock = (dock: string) =>
+    page
+      .locator(`[data-dock="${dock}"] [data-panel]`)
+      .evaluateAll((all) => all.map((one) => one.getAttribute("data-panel")));
+  await expect.poll(() => inDock("left")).toEqual(["scopes"]);
+  expect(await inDock("bottom")).toEqual(["photos", "steps"]);
+  expect(await inDock("right")).toEqual(["tools"]);
+
+  const photos = panel(page, "Photos").getByRole("heading");
+  await drag(page, photos, { x: 40, y: 700 });
+  await page.mouse.up();
+  await expect.poll(() => inDock("left")).toEqual(["scopes", "photos"]);
+  expect((await read()).arrangement).toEqual({
+    left: ["future", "scopes", "versions", "photos"],
+    right: ["tools"],
+    bottom: ["steps"],
+  });
+  expect((await read()).panels).toMatchObject({ future: true });
+});
+
 test("edits split in branches, blend, move, and join again", async ({
   page,
 }) => {

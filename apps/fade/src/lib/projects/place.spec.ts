@@ -26,7 +26,12 @@ describe("addFiles", () => {
         const names: string[] = [];
         for (const some of [first, then]) {
           const files = some.map(([name, text]) => new File([text], name));
-          names.push(...(await Effect.runPromise(addFiles(place, files))));
+          const told: string[] = [];
+          const added = await Effect.runPromise(
+            addFiles(place, files, (name) => told.push(name)),
+          );
+          expect(told).toEqual(added);
+          names.push(...added);
         }
         const texts = await Promise.all(
           names.map(async (id) => {

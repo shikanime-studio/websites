@@ -2,6 +2,7 @@ import { Badge } from "@astryxdesign/core/Badge";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
 import { SignInButton, useStudioUser } from "@shikanime-studio/app/auth/client";
+import { StudioLoading } from "@shikanime-studio/design";
 import { createFileRoute } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -35,7 +36,9 @@ function HomePage() {
             {t("home.signIn")}
           </Text>
         </div>
-      ) : null}
+      ) : (
+        <StudioLoading />
+      )}
     </Panel>
   );
 }
@@ -51,7 +54,7 @@ interface TransferRow {
 
 function SignedInArea({ email }: { email: string }) {
   const t = useWords();
-  const [transfers, setTransfers] = useState<Array<TransferRow>>([]);
+  const [transfers, setTransfers] = useState<Array<TransferRow> | null>(null);
 
   const refresh = () =>
     client
@@ -63,7 +66,7 @@ function SignedInArea({ email }: { email: string }) {
     refresh();
   }, []);
 
-  const unseen = transfers.some((row) => row.unseen > 0);
+  const unseen = transfers?.some((row) => row.unseen > 0) ?? false;
   useEffect(() => {
     if (unseen) {
       client.markSeen().catch(() => {});
@@ -72,7 +75,7 @@ function SignedInArea({ email }: { email: string }) {
 
   // One card per share link: batch files (`id/pos`) collapse onto `id`.
   const links = new Map<string, TransferRow>();
-  for (const row of transfers) {
+  for (const row of transfers ?? []) {
     const linkId = row.id.includes("/")
       ? row.id.slice(0, row.id.indexOf("/"))
       : row.id;
@@ -90,7 +93,7 @@ function SignedInArea({ email }: { email: string }) {
   async function revoke(linkId: string) {
     await client.revokeTransfer(linkId);
     setTransfers((current) =>
-      current.filter(
+      (current ?? []).filter(
         (row) => row.id !== linkId && !row.id.startsWith(`${linkId}/`),
       ),
     );
@@ -99,6 +102,7 @@ function SignedInArea({ email }: { email: string }) {
   return (
     <div className="flex w-full flex-col gap-5">
       <TransfertForm maxBytes={MAX_UPLOAD_SIZE} />
+      {transfers === null ? <StudioLoading /> : null}
       {linkRows.length > 0 ? (
         <div className="flex w-full flex-col gap-2">
           <h2 className="studio-label">{t("home.transfers")}</h2>

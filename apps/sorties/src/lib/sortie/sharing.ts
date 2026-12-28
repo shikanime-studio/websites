@@ -1,5 +1,5 @@
 import type { SortieStatus } from "../../schema";
-import { instantAt } from "../planner/zone";
+import { dateRange, instantAt, isDate } from "../planner/zone";
 
 /** A person invited to a shoot. The email is the identity; the name is paint. */
 export interface Invitee {
@@ -14,7 +14,11 @@ const DASH_COLON = /[-:]/g;
 const MILLIS = /\.\d{3}Z$/;
 const DASHES = /-/g;
 const ICS_BACKSLASH = /\\/g;
-const ICS_NEWLINE = /\r?\n/g;
+const NEWLINE = /\r\n?|\n/g;
+/** A calendar file can't hold these. New lines are written another way. */
+const CONTROL = /(?!\t)\p{Cc}/gu;
+const CARET = /\^/g;
+const QUOTE = /"/g;
 const ICS_COMMA = /,/g;
 const ICS_SEMICOLON = /;/g;
 
@@ -71,7 +75,7 @@ export function parseInvitees(json: string): Invitee[] {
         return [];
       }
       const { email, name } = item as { email?: unknown; name?: unknown };
-      if (typeof email !== "string") {
+      if (typeof email !== "string" || !EMAIL_PATTERN.test(email)) {
         return [];
       }
       return [{ name: typeof name === "string" ? name : "", email }];
@@ -98,8 +102,11 @@ export function shootingInstant(
   if (!match) {
     return null;
   }
-  const [, date, time] = match;
-  const instant = instantAt(`${date ?? ""}T${time ?? "09:00"}`, timeZone);
+  const [, date = "", time = "09:00"] = match;
+  if (!isDate(date)) {
+    return null;
+  }
+  const instant = instantAt(`${date}T${time}`, timeZone);
   return Number.isNaN(instant) ? null : new Date(instant);
 }
 
@@ -107,9 +114,7 @@ function utcStamp(date: Date): string {
   return date.toISOString().replace(DASH_COLON, "").replace(MILLIS, "Z");
 }
 
-function dateStamp(date: Date): string {
-  return date.toISOString().slice(0, 10).replace(DASHES, "");
-}
+const dateStamp = (date: string): string => date.replace(DASHES, "");
 
 export interface CalendarInput {
   title: string;
@@ -132,8 +137,9 @@ function calendarRange(input: CalendarInput): {
     return { start: "", end: "", allDay: false };
   }
   if (!input.shootingDate.includes("T")) {
-    const next = new Date(instant.getTime() + 24 * 60 * 60 * 1000);
-    return { start: dateStamp(instant), end: dateStamp(next), allDay: true };
+    // The day on the clocks there, which is not that of the instant in UTC.
+    const [day = "", next = ""] = dateRange(input.shootingDate, 2);
+    return { start: dateStamp(day), end: dateStamp(next), allDay: true };
   }
   const end = new Date(instant.getTime() + input.durationMinutes * 60_000);
   return { start: utcStamp(instant), end: utcStamp(end), allDay: false };
@@ -164,9 +170,37 @@ export function shareCalendarUrl(input: CalendarInput): string {
 function escapeIcs(value: string): string {
   return value
     .replace(ICS_BACKSLASH, "\\\\")
-    .replace(ICS_NEWLINE, "\\n")
+    .replace(NEWLINE, "\\n")
     .replace(ICS_COMMA, "\\,")
     .replace(ICS_SEMICOLON, "\\;");
+}
+
+/** A parameter can't escape a quote, so RFC 6868 gives it another spelling. */
+function quoteIcs(value: string): string {
+  const spelled = value
+    .replace(CARET, "^^")
+    .replace(NEWLINE, "^n")
+    .replace(QUOTE, "^'");
+  return `"${spelled}"`;
+}
+
+const LINE_BYTES = 75;
+const encoder = new TextEncoder();
+
+/** No line is longer than 75 bytes: the rest goes on after a space. */
+function foldIcs(line: string): string {
+  let folded = "";
+  let bytes = 0;
+  for (const character of line.replace(CONTROL, "")) {
+    const size = encoder.encode(character).length;
+    if (bytes + size > LINE_BYTES) {
+      folded += "\r\n ";
+      bytes = 1;
+    }
+    folded += character;
+    bytes += size;
+  }
+  return folded;
 }
 
 /** RFC 5545 calendar for clients that do not want to open Google. */
@@ -190,12 +224,12 @@ export function buildIcs(input: CalendarInput, uid: string): string {
     `DESCRIPTION:${escapeIcs(notesWithLink(input))}`,
     ...input.invitees.map(
       (invitee) =>
-        `ATTENDEE;CN=${escapeIcs(invitee.name || invitee.email)};RSVP=TRUE:mailto:${invitee.email}`,
+        `ATTENDEE;CN=${quoteIcs(invitee.name || invitee.email)};RSVP=TRUE:mailto:${invitee.email}`,
     ),
     "END:VEVENT",
     "END:VCALENDAR",
   ];
-  return `${lines.join("\r\n")}\r\n`;
+  return `${lines.map(foldIcs).join("\r\n")}\r\n`;
 }
 
 export type StageState = "done" | "current" | "upcoming";

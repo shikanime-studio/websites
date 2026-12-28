@@ -1,6 +1,7 @@
 ---
 import type { Language } from '@shikanime-studio/design/i18n/languages'
 import StudioLanguageHead from '@shikanime-studio/design/astro/StudioLanguageHead.astro'
+import StudioThemeHead from '@shikanime-studio/design/astro/StudioThemeHead.astro'
 import { messages } from '../i18n/messages'
 import '../assets/global.css'
 
@@ -23,19 +24,11 @@ const { title = messages[language].title, description = messages[language].descr
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#ff4d00" />
     <meta name="msapplication-TileColor" content="#141413" />
-    <meta name="theme-color" content="#f2f1ec" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)" />
     <meta name="viewport" content="width=device-width" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {Astro.isPrerendered && <StudioLanguageHead />}
-    <script is:inline>
-      // Before the first paint, so that the chosen panel does not flash.
-      try {
-        const theme = localStorage.getItem('theme')
-        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
-      } catch {}
-    </script>
+    <StudioThemeHead />
   </head>
   <body>
     <slot />

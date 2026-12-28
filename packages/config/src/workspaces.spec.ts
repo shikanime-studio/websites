@@ -48,8 +48,8 @@ describe("every workspace of the repository", () => {
 describe("the faults of a workspace", () => {
   const kind = fc.constantFrom(...(Object.keys(scripts) as Kind[]));
 
-  it("names every shared script that is missing or runs something else", () => {
-    fc.assert(
+  it("names every shared script that is missing or runs something else", async () => {
+    await fc.assert(
       fc.property(kind, fc.string(), fc.nat(), (of, other, index) => {
         const names = Object.keys(scripts[of]);
         const name = names[index % names.length]!;
@@ -60,8 +60,8 @@ describe("the faults of a workspace", () => {
     );
   });
 
-  it("allows scripts of its own", () => {
-    fc.assert(
+  it("allows scripts of its own", async () => {
+    await fc.assert(
       fc.property(kind, fc.string(), (of, command) => {
         const own = { ...scripts[of], "test:own": command };
         expect(faultsOf(of, { scripts: own })).toEqual([]);
@@ -69,8 +69,8 @@ describe("the faults of a workspace", () => {
     );
   });
 
-  it("takes versions only from the catalog and the repository", () => {
-    fc.assert(
+  it("takes versions only from the catalog and the repository", async () => {
+    await fc.assert(
       fc.property(kind, fc.nat(), (of, major) => {
         const versions = {
           a: "catalog:",

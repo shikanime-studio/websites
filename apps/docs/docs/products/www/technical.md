@@ -34,7 +34,7 @@ pnpm build
 | `src/data/sections.ts`        | the sections that the header leads to           |
 | `src/i18n/messages.ts`        | the texts in English, French and Japanese       |
 | `src/components/SiteHeader.astro` | the header                                  |
-| `src/scripts/page.ts`         | the section on show, light and dark, copying    |
+| `src/scripts/page.ts`         | the section on show                             |
 | `src/scripts/index-table.ts`  | choosing an app in the table                    |
 | `src/layouts/BaseLayout.astro` | head, icons, Mixpanel                          |
 

@@ -72,7 +72,8 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 | `src/lib/auth.ts`             | better-auth and its plugins                         |
 | `src/routes/consent.tsx`      | the question whether an app may use the account     |
 | `src/routes/one-tap.tsx`      | the prompt that apps show over their page           |
-| `src/routes/settings/`        | the settings                                        |
+| `src/routes/settings/`        | the account, for who is signed in                   |
+| `src/routes/preferences.tsx`  | the settings that every app has                     |
 | `src/rpc/`                    | who is signed in, and the apps with access          |
 | `src/lib/scopes.ts`           | what each permission means, in words                |
 | `src/lib/apps.ts`             | the apps listed on the pages                        |
@@ -86,6 +87,8 @@ node scripts/register-client.mjs --id reiya --name Reiya \
   theirs after their port.
 - `pnpm test:e2e` also starts Transfert on port 5173, and gives it a new secret
   in the local database.
+- The browser tests never reach Google: they take `test` from
+  `tests/e2e/without-google.ts`. A new spec does the same.
 - What Better Auth says comes from its `i18n` plugin, in the language of the
   reader. Its page for failed sign-ins is only in English, so `/sign-in-failed`
   takes its place. Both are set up in `packages/app`.

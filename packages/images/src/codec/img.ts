@@ -48,38 +48,28 @@ export class JpegDataView<T extends ArrayBufferLike>
   implements ImageDataView
 {
   getExif(): ExifDataView<T> | null {
-    let offset = 0;
+    const isWhole = this.byteLength > 1 && this.getUint16(0) === JpegMarker.SOI;
+    let offset = isWhole ? 2 : 0;
 
-    // Skip SOI marker if present at offset
-    if (this.byteLength > 1 && this.getUint16(offset) === JpegMarker.SOI) {
-      offset += 2;
-    }
-
-    while (offset < this.byteLength) {
-      if (offset + 1 >= this.byteLength) break;
+    // Each segment is a marker, then a length that counts its own two bytes.
+    while (offset + 4 <= this.byteLength) {
       const marker = this.getUint16(offset);
-      offset += 2;
-
-      if (marker === JpegMarker.APP1) {
-        if (offset + 1 >= this.byteLength) break;
-        const segmentLength = this.getUint16(offset);
-        if (
-          offset + 8 <= this.byteLength &&
-          this.getUint32(offset + 2) === JpegMarker.ExifHeader &&
-          this.getUint16(offset + 6) === JpegMarker.Zero
-        ) {
-          return exifAt(this, offset + 8, segmentLength - 8);
-        }
-        offset += segmentLength;
-      } else {
-        if ((marker & JpegMarker.Prefix) !== JpegMarker.Prefix) break;
-        if (offset + 1 >= this.byteLength) break;
-        const segmentLength = this.getUint16(offset);
-        offset += segmentLength;
+      if ((marker & JpegMarker.Prefix) !== JpegMarker.Prefix) return null;
+      const length = this.getUint16(offset + 2);
+      if (marker === JpegMarker.APP1 && this.#saysExif(offset + 4)) {
+        return exifAt(this, offset + 10, length - 8);
       }
+      offset += 2 + length;
     }
-
     return null;
+  }
+
+  #saysExif(offset: number): boolean {
+    return (
+      offset + 6 <= this.byteLength &&
+      this.getUint32(offset) === JpegMarker.ExifHeader &&
+      this.getUint16(offset + 4) === JpegMarker.Zero
+    );
   }
 }
 

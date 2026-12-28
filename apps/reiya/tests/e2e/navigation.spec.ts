@@ -69,8 +69,11 @@ test("the search stays in its field, and links never reload the app", async ({
   await mark(page);
   await page.getByRole("link", { name: "Clear search" }).click();
   await expect(field).toHaveValue("");
-  await page.getByRole("link", { name: "Privacy", exact: true }).click();
+  await page.getByRole("banner").locator('a[href="/"]').first().click();
+  await page.getByRole("link", { name: "How Reiya handles your data" }).click();
   await expect(page).toHaveURL("/privacy-notices");
+  await page.goBack();
+  await expect(page).toHaveURL("/");
   await page.goBack();
   await expect(page).toHaveURL("/explore");
   expect(await isSame(page)).toBe(true);

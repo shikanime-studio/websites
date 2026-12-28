@@ -119,7 +119,7 @@ export function CardModal({ card, onClose }: CardModalProps) {
           </div>
 
           <div
-            className={`absolute right-6 bottom-6 z-30 transition-all duration-300 ${
+            className={`absolute right-6 bottom-6 z-30 transition duration-(--studio-motion-arrive) ${
               showScrollTop
                 ? "translate-y-0 opacity-100"
                 : "pointer-events-none translate-y-10 opacity-0"

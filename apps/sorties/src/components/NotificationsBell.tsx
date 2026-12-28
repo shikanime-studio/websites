@@ -3,8 +3,9 @@ import type { NotificationList } from "../lib/types";
 import { Card } from "@astryxdesign/core/Card";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioLoading } from "@shikanime-studio/design";
 import { useNavigate } from "@tanstack/react-router";
-import { getOrElse } from "effect/reactivity/AsyncResult";
+import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { useEffect, useRef, useState } from "react";
 import { useWords } from "../i18n/messages";
 import { notificationsAtom } from "../lib/atoms";
@@ -17,7 +18,8 @@ export function NotificationsBell() {
 
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const notifications = getOrElse(useAtomValue(notificationsAtom), () => []);
+  const listed = useAtomValue(notificationsAtom);
+  const notifications = getOrElse(listed, () => []);
   const markNotificationRead = useAtomSet(
     Client.mutation("markNotificationRead"),
     { mode: "promise" },
@@ -94,11 +96,13 @@ export function NotificationsBell() {
                 <p className="text-primary text-[13.5px] font-semibold">
                   {t("notif.title")}
                 </p>
-                <p className="text-secondary text-[11.5px]">
-                  {unread.length > 0
-                    ? t("notif.unread", { count: String(unread.length) })
-                    : t("notif.empty")}
-                </p>
+                {isInitial(listed) ? null : (
+                  <p className="text-secondary text-[11.5px]">
+                    {unread.length > 0
+                      ? t("notif.unread", { count: String(unread.length) })
+                      : t("notif.empty")}
+                  </p>
+                )}
               </div>
               {unread.length > 0 ? (
                 <button
@@ -113,7 +117,9 @@ export function NotificationsBell() {
               ) : null}
             </div>
 
-            {notifications.length > 0 ? (
+            {isInitial(listed) ? (
+              <StudioLoading />
+            ) : notifications.length > 0 ? (
               <ul className="max-h-[320px] overflow-y-auto p-1.5">
                 {notifications.slice(0, 8).map((item) => {
                   const key = notificationKey(item.type);

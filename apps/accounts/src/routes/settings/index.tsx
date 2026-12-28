@@ -3,16 +3,21 @@ import { Avatar } from "@astryxdesign/core/Avatar";
 import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Text } from "@astryxdesign/core/Text";
-import { useAtomValue } from "@effect/atom-react";
+import { useAtomSuspense } from "@effect/atom-react";
+import {
+  PageShell,
+  StudioContentLoading,
+  StudioPageHeader,
+} from "@shikanime-studio/design";
 import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { getOrElse } from "effect/reactivity/AsyncResult";
 import {
   ChevronRight,
   MonitorSmartphone,
   ShieldCheck,
   SquareArrowOutUpRight,
 } from "lucide-react";
+import { Suspense } from "react";
 import { useWords } from "../../i18n/messages";
 import { session as studio } from "../../lib/auth-client";
 
@@ -77,19 +82,30 @@ function Section({
 
 function AccountsCenterPage() {
   const t = useWords();
-  const session = getOrElse(useAtomValue(studio.sessionAtom), () => null);
+  return (
+    <PageShell>
+      <StudioPageHeader
+        kicker={t("center")}
+        lede={t("overview.lead")}
+        title={t("profilesAndDetails")}
+      />
+      <div className="flex max-w-3xl flex-col gap-6">
+        <Suspense fallback={<StudioContentLoading />}>
+          <Overview />
+        </Suspense>
+      </div>
+    </PageShell>
+  );
+}
+
+function Overview() {
+  const t = useWords();
+  const session = useAtomSuspense(studio.sessionAtom).value;
   const name = session?.user?.name ?? t("yourAccount");
   const email = session?.user?.email ?? "";
 
   return (
-    <div className="flex flex-col gap-8 pb-16">
-      <header className="flex flex-col gap-2">
-        <h1 className="studio-heading">{t("profilesAndDetails")}</h1>
-        <Text size="sm" color="secondary" xstyle={styles.lead}>
-          {t("overview.lead")}
-        </Text>
-      </header>
-
+    <>
       <Section title={t("profiles")}>
         <Card padding={0} xstyle={styles.clip}>
           <Link
@@ -161,6 +177,6 @@ function AccountsCenterPage() {
           />
         </Card>
       </Section>
-    </div>
+    </>
   );
 }

@@ -1,0 +1,27 @@
+%YAML 1.1
+---
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v7
+    - run: corepack enable pnpm
+      shell: bash
+    - uses: actions/setup-node@v7
+      with:
+        cache: pnpm
+        node-version: 24
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+    # Several projects share the machine, so a test can take five times as long
+    # here as alone. Vitest's own limit is 5 seconds.
+    - run: pnpm -r --if-present --no-bail test --testTimeout=30000
+      shell: bash
+name: Unit
+'on':
+  workflow_call: {}
+  workflow_dispatch: {}
+permissions:
+  contents: read

@@ -7,9 +7,9 @@ import { StudioKicker } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { createRootRoute, Outlet, useParams } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
-import { SiteFooter } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
 import { NotFound } from "../components/NotFound";
+import { TabBar } from "../components/TabBar";
 import { catalogs, useWords, wordIn } from "../i18n/messages";
 import { planAtom } from "../lib/atoms";
 import { session } from "../lib/auth-client";
@@ -90,12 +90,12 @@ function RootComponent() {
       }}
       session={session}
     >
-      <div className="flex min-h-dvh flex-col">
+      <div className="studio-frame">
         <Navbar />
         <main className="flex grow flex-col">
           <Outlet />
         </main>
-        <SiteFooter />
+        <TabBar />
       </div>
     </StudioRoot>
   );

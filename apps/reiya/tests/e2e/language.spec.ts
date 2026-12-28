@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { chooseInSettings } from "@shikanime-studio/config/settings-page";
 
 const TITLES = {
   en: "Find merch and artists⁠—without the algorithm.",
@@ -35,8 +36,7 @@ test("a language that was chosen stays on the next pages", async ({ page }) => {
     if (/hydrat|missing key/i.test(message.text())) errors.push(message.text());
   });
   await page.goto("/", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "Language" }).click();
-  await page.getByRole("menuitem", { name: "Français" }).click();
+  await chooseInSettings(page, "Français");
   await expect(
     page.getByRole("heading", { level: 1, name: TITLES.fr }),
   ).toBeVisible();
@@ -46,7 +46,7 @@ test("a language that was chosen stays on the next pages", async ({ page }) => {
     "aria-selected",
     "true",
   );
-  await expect(page.getByRole("button", { name: "Langue" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Réglages" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -62,8 +62,7 @@ test("a sign-in that can't start says so, in the chosen language", async ({
     }),
   );
   await page.goto("/", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "Language" }).click();
-  await page.getByRole("menuitem", { name: "Français" }).click();
+  await chooseInSettings(page, "Français");
   const signIn = page
     .getByRole("banner")
     .getByRole("button", { name: "Se connecter" });

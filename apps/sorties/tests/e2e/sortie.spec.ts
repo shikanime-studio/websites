@@ -1,10 +1,17 @@
 import type { Server } from "node:http";
-import type { Person } from "./people";
 import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { startGoogle } from "./google";
-import { dayFromNow, linkCalendar, person, whenAlive } from "./people";
+import {
+  dayFromNow,
+  linkCalendar,
+  makeQuickly,
+  person,
+  plan,
+  SHARED,
+  whenAlive,
+} from "./people";
 
 let google: Server;
 test.beforeAll(async () => {
@@ -13,27 +20,6 @@ test.beforeAll(async () => {
 test.afterAll(() => {
   google.close();
 });
-const SHARED = /\/s\/[0-9a-f]{24}$/;
-
-/** Fills in the form as someone would, and returns the link to send around. */
-async function plan(
-  { page }: Person,
-  sortie: { kind: "Shoot" | "Outing"; title: string; guests?: string },
-): Promise<string> {
-  await page.goto("/new");
-  await whenAlive(page);
-  await page.getByRole("radio", { name: sortie.kind }).click();
-  await page.getByLabel("Title").fill(sortie.title);
-  if (sortie.guests) {
-    await page.getByLabel("Who to invite").fill(sortie.guests);
-  }
-  await page.getByRole("button", { name: "Create and get the link" }).click();
-  await page.waitForURL(SHARED);
-  await expect(
-    page.getByRole("heading", { level: 1, name: sortie.title }),
-  ).toBeVisible();
-  return page.url();
-}
 
 test("a visitor finds out what it is for", async ({ page }) => {
   const errors: string[] = [];
@@ -58,6 +44,91 @@ test("the addresses of Hikari lead to the same pages here", async ({
   await expect(page).toHaveURL("/sorties/7");
   await page.goto("/commissions/new");
   await expect(page).toHaveURL("/new");
+});
+
+test("one question makes a sortie, and its link is the next thing to send", async ({
+  browser,
+}) => {
+  const host = await person(browser, "Hana");
+  const guest = await person(browser, "Jun");
+  const { page } = host;
+  const title = `Outing ${randomUUID()}`;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await whenAlive(page);
+  // Without a name there is nothing to send.
+  await page.getByRole("button", { name: "Get the link" }).click();
+  await expect(page.getByRole("main").getByText("This field is required.")).toBeVisible();
+  await makeQuickly(page, title);
+
+  const link = page.getByRole("button", { name: "Copy link" });
+  await expect(link).toBeInViewport();
+  const top = async (name: string) =>
+    (await page.getByRole("region", { name }).boundingBox())!.y;
+  expect(await top("The link")).toBeLessThan(await top("Find a date"));
+
+  // Once someone has joined, finding the date comes first.
+  await guest.page.goto(page.url());
+  await whenAlive(guest.page);
+  await guest.page.getByRole("button", { name: "Join", exact: true }).click();
+  await expect(guest.page.getByText("You are coming.")).toBeVisible();
+  await page.reload();
+  await expect(link).toBeVisible();
+  expect(await top("The link")).toBeGreaterThan(await top("Find a date"));
+});
+
+test("a place can be added after the link is made, by who runs it", async ({
+  browser,
+}) => {
+  const host = await person(browser, "Mei");
+  const guest = await person(browser, "Ryo");
+  const { page } = host;
+  const label = `Garden ${randomUUID()}`;
+  await page.route("**/api/places?**", (route) =>
+    route.fulfill({ json: { places: [{ label, lat: 48.85, lon: 2.35 }] } }),
+  );
+  await makeQuickly(page, "Tea in the garden");
+  await expect(page.getByText("Location TBD")).toBeVisible();
+  await page.getByRole("button", { name: "Add a place" }).click();
+  const field = page.getByRole("textbox", { name: "Location" });
+  await field.fill("Garden");
+  await page.getByRole("option", { name: label }).click();
+  await page.getByRole("button", { name: "Save the place" }).click();
+  await expect(page.getByRole("button", { name: "Change the place" }))
+    .toBeVisible();
+  await expect(page.getByText(label)).toBeVisible();
+
+  await guest.page.goto(page.url());
+  await expect(guest.page.getByText(label)).toBeVisible();
+  await expect(guest.page.getByRole("button", { name: /place/ })).toHaveCount(
+    0,
+  );
+});
+
+test("the form is for an outing, until it is a photoshoot", async ({
+  browser,
+}) => {
+  const { page } = await person(browser, "Nami");
+  const outing = page.getByRole("radio", { name: "Outing" });
+  const shoot = page.getByRole("radio", { name: "Photoshoot" });
+  const photographer = page.getByLabel("Photographer's email");
+  await page.goto("/new");
+  await whenAlive(page);
+  await expect(outing).toBeChecked();
+  await expect(photographer).toHaveCount(0);
+  await expect(page.getByLabel("Characters")).toHaveCount(0);
+  await expect(page.getByText("Call sheet")).toHaveCount(0);
+  await shoot.click();
+  await expect(photographer).toBeVisible();
+
+  // Hikari only knew photoshoots, so its form opens on one, and says so once.
+  await outing.click();
+  await page.goto("/commissions/new");
+  await expect(shoot).toBeChecked();
+  await expect(page).toHaveURL("/new");
+  await outing.click();
+  await page.reload();
+  await expect(outing).toBeChecked();
 });
 
 test("friends find a date that suits their calendars", async ({ browser }) => {
@@ -120,9 +191,7 @@ test("friends find a date that suits their calendars", async ({ browser }) => {
   for (const { page } of [host, guest]) {
     await page.goto("/");
     await expect(page.getByText("Picnic by the river")).toBeVisible();
-    await expect(
-      page.getByText("Date set", { exact: true }).first(),
-    ).toBeVisible();
+    await expect(page.getByText("Outing · Date set")).toBeVisible();
   }
 
   await guest.page.goto(link);
@@ -199,7 +268,9 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
     .getByRole("textbox", { name: "Or set a time yourself time" })
     .fill("14:30");
   await photographer.page.keyboard.press("Enter");
-  await photographer.page.getByRole("button", { name: "Set this time" }).click();
+  await photographer.page
+    .getByRole("button", { name: "Set this time" })
+    .click();
   await expect(photographer.page.getByText(/at 14:30/).first()).toBeVisible();
 
   // The cosplayer takes a place on the call sheet by an invitation link.
@@ -231,8 +302,9 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
       "base64",
     ),
   });
-  await expect(photographer.page.getByRole("img", { name: /^Shoot \d+/ }))
-    .toBeVisible();
+  await expect(
+    photographer.page.getByRole("img", { name: /^Shoot \d+/ }),
+  ).toBeVisible();
 
   // The cast sees the shoot and its photos, and cannot run it.
   await cosplayer.page.goto(photographer.page.url());
@@ -241,10 +313,46 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
   await expect
     .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBe(1);
-  await expect(cosplayer.page.getByLabel("Call sheet").getByText("Sora")).toBeVisible();
+  await expect(
+    cosplayer.page.getByLabel("Call sheet").getByText("Sora"),
+  ).toBeVisible();
   await expect(
     cosplayer.page.getByRole("button", { name: /^Move to/ }),
   ).toHaveCount(0);
+});
+
+test("a request shows on the photographer's page once it is accepted", async ({
+  browser,
+}) => {
+  const photographer = await person(browser, "Mika");
+  const client = await person(browser, "Sora");
+  const visitor = await (await browser.newContext()).newPage();
+  const handle = `mika-${randomUUID().slice(0, 8)}`;
+  const title = `Request ${randomUUID()}`;
+  await photographer.page.goto("/profile");
+  await whenAlive(photographer.page);
+  await photographer.page
+    .getByRole("textbox", { name: /^Handle/ })
+    .fill(handle);
+  await photographer.page.getByLabel("Headline").fill("Portraits");
+  await photographer.page.getByRole("button", { name: "Save profile" }).click();
+  await expect(photographer.page.getByText("Saved.")).toBeVisible();
+
+  await plan(client, { kind: "Shoot", title, photographer });
+  await visitor.goto(`/${handle}`);
+  await expect(visitor.getByText("Portraits")).toBeVisible();
+  await expect(visitor.getByText(title)).toHaveCount(0);
+
+  await photographer.page.goto("/");
+  await photographer.page.getByRole("link", { name: title }).click();
+  await photographer.page
+    .getByRole("button", { name: "Move to Accepted" })
+    .click();
+  await expect(
+    photographer.page.getByRole("button", { name: "Move to Accepted" }),
+  ).toHaveCount(0);
+  await visitor.reload();
+  await expect(visitor.getByText(title)).toBeVisible();
 });
 
 test("a cosplayer asks a photographer for a shoot", async ({ browser }) => {
@@ -322,8 +430,9 @@ for (const scheme of ["light", "dark"] as const) {
     await host.page.emulateMedia({ colorScheme: scheme });
     await host.page.setViewportSize({ width: 390, height: 844 });
     await plan(host, { kind: "Outing", title: "Museum and ramen" });
-    await expect(host.page.getByRole("button", { name: "Choose" }).first())
-      .toBeVisible();
+    await expect(
+      host.page.getByRole("button", { name: "Choose" }).first(),
+    ).toBeVisible();
     for (const path of ["", "/", "/new", "/profile"]) {
       if (path) await host.page.goto(path);
       await whenAlive(host.page);
@@ -333,6 +442,17 @@ for (const scheme of ["light", "dark"] as const) {
           document.documentElement.clientWidth,
       );
       expect(tooWide, path).toBeLessThanOrEqual(0);
+      // A panel hides what is wider than itself, and a choice shortens its own
+      // words, so the page is no wider in either case.
+      const cutOff = await host.page
+        .getByRole("radiogroup")
+        .evaluateAll((groups) =>
+          groups
+            .flatMap((group) => [group, ...group.querySelectorAll("*")])
+            .filter((part) => part.scrollWidth > part.clientWidth + 1)
+            .map((part) => part.textContent),
+        );
+      expect(cutOff, path).toEqual([]);
     }
   });
 }

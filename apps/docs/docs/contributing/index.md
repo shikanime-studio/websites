@@ -63,7 +63,11 @@ out.
   an approval. In some repositories, commits need a `Signed-off-by` line.
 - **Markdown** lines have at most 80 characters. `nix fmt` checks it.
 - **Tests** in `websites` are next to the file they test, as `<module>.spec.ts`.
-  What a person does in an app is tested in a browser, with Playwright.
+  They state what always holds, and check it over generated values, with
+  fast-check. What has few enough states is checked in all of them.
+- **User stories**, what a person does in an app, are tested in a browser, with
+  Playwright. Names, files and dates are drawn anew in each run, with
+  `generated` of `packages/config`, and are shown when a test fails.
 - **Docs** change in the same pull request as what they describe.
 - **Secrets** are never written in clear: see
   [Identity and secrets](../infrastructure/identity-secrets#secrets).

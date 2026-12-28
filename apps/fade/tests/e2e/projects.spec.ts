@@ -11,6 +11,7 @@ import {
   select,
   slider,
   versions,
+  whereItIs,
 } from "./folder";
 
 /** Photos and their edits, kept together under a name. */
@@ -145,7 +146,7 @@ test("a project that is left at once still knows its photo", async ({
         await new Promise((resolve) => setTimeout(resolve, 5));
       }
     };
-    const projects = await find("[href='/projects'][aria-label*='is open']");
+    const projects = await find(".studio-path [href='/projects']");
     (await find(`[aria-label='Select ${name}']`)).click();
     projects.click();
     (await find("[aria-label='Open shoot']")).click();
@@ -188,9 +189,7 @@ test("some photos become a project of their own, with their edits", async ({
   await page.getByRole("button", { name: "New project of 2 photos" }).click();
   await createProject(page, "Best");
   await expect(listed(page)).toHaveCount(2);
-  await expect(
-    page.getByRole("link", { name: "Projects, Best is open" }),
-  ).toBeVisible();
+  await expect(whereItIs(page).getByText("Best")).toBeVisible();
   await enter(page, "Color");
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",
@@ -281,9 +280,7 @@ test("a folder from before projects opens, and becomes one with its edits", asyn
   await enter(page, "Library");
   await page.getByRole("button", { name: "Make a project" }).click();
   await createProject(page);
-  await expect(
-    page.getByRole("link", { name: "Projects, old is open" }),
-  ).toBeVisible();
+  await expect(whereItIs(page).getByText("old")).toBeVisible();
   await enter(page, "Color");
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",
@@ -299,6 +296,6 @@ test("a small phone leads back to the projects", async ({ page }) => {
   await expect(header.getByRole("link", { name: "Sign in" })).toBeInViewport({
     ratio: 1,
   });
-  await header.getByRole("link", { name: "Projects, shoot is open" }).click();
+  await whereItIs(page).getByRole("link", { name: "Projects" }).click();
   await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
 });

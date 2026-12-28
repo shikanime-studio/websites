@@ -6,13 +6,13 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtomRefresh, useAtomSuspense } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
-import { PageShell } from "@shikanime-studio/design";
+import { PageShell, StudioContentLoading } from "@shikanime-studio/design";
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import { isFailure } from "effect/reactivity/AsyncResult";
 import { Suspense } from "react";
-import { Plus } from "../components/icons";
 import { LandingPage } from "../components/LandingPage";
-import { SortieCard } from "../components/sortie/SortieCard";
+import { QuickSortie } from "../components/sortie/QuickSortie";
+import { SortieRow } from "../components/sortie/SortieRow";
 import { useTypedText } from "../hooks/useTypedText";
 import { useWords } from "../i18n/messages";
 import { sortiesAtom } from "../lib/atoms";
@@ -20,6 +20,9 @@ import { isSignedIn } from "../lib/signed-in";
 import { SORTIE_STATUSES } from "../lib/sortie/sortie";
 
 const STATUSES: ReadonlySet<unknown> = new Set(SORTIE_STATUSES);
+
+/** As many as can be looked over without a search. */
+const FEW = 6;
 
 interface BoardSearch {
   q?: string;
@@ -42,34 +45,29 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-function Loading() {
-  const t = useWords();
-  return (
-    <div className="studio-shell flex items-center gap-3 py-20">
-      <span className="studio-led studio-led--pulse" />
-      <span className="studio-label">{t("home.loading")}</span>
-    </div>
-  );
-}
-
 function HomePage() {
   const wasSignedIn = Route.useLoaderData();
   // Signing out changes the session without loading the page again.
   const user = useStudioUser();
   const isSignedInNow = user === undefined ? wasSignedIn : user !== null;
   return isSignedInNow ? (
-    // The list is read with the cookies of the browser, not on the server.
-    <ClientOnly fallback={<Loading />}>
-      <Suspense fallback={<Loading />}>
-        <Board />
-      </Suspense>
-    </ClientOnly>
+    <PageShell>
+      <QuickSortie />
+      <div className="mx-auto w-full max-w-lg">
+        {/* The list is read with the cookies of the browser, not here. */}
+        <ClientOnly fallback={<StudioContentLoading />}>
+          <Suspense fallback={<StudioContentLoading />}>
+            <YourSorties />
+          </Suspense>
+        </ClientOnly>
+      </div>
+    </PageShell>
   ) : (
     <LandingPage />
   );
 }
 
-function Board() {
+function YourSorties() {
   const t = useWords();
   const navigate = Route.useNavigate();
   const { q = "", status: filter = "all" } = Route.useSearch();
@@ -89,21 +87,19 @@ function Board() {
   const retry = useAtomRefresh(sortiesAtom);
   if (isFailure(result)) {
     return (
-      <PageShell>
-        <Banner
-          description={t("home.errorBody")}
-          endContent={
-            <Button
-              label={t("home.retry")}
-              onClick={retry}
-              size="sm"
-              variant="secondary"
-            />
-          }
-          status="error"
-          title={t("home.errorTitle")}
-        />
-      </PageShell>
+      <Banner
+        description={t("home.errorBody")}
+        endContent={
+          <Button
+            label={t("home.retry")}
+            onClick={retry}
+            size="sm"
+            variant="secondary"
+          />
+        }
+        status="error"
+        title={t("home.errorTitle")}
+      />
     );
   }
   const sorties = result.value;
@@ -118,84 +114,70 @@ function Board() {
   const count = (status: SortieStatus) =>
     sorties.filter((sortie) => sortie.status === status).length;
 
-  return (
-    <PageShell>
-      <header className="flex flex-wrap items-end justify-between gap-5">
-        <div className="flex flex-col gap-2">
-          <h1 className="studio-title">{t("home.title")}</h1>
-          <p className="text-secondary">{t("home.subtitle")}</p>
-        </div>
-        <Button
-          href="/new"
-          icon={<Plus />}
-          label={t("nav.newSortie")}
-          variant="primary"
-        />
-      </header>
+  // A search in the address can always be seen and cleared.
+  const isSearchable = sorties.length > FEW || q !== "" || filter !== "all";
+  if (sorties.length === 0) return null;
 
-      {sorties.length === 0 ? (
-        <EmptyState
-          description={t("home.emptyBody")}
-          headingLevel={2}
-          title={t("home.emptyTitle")}
-        />
-      ) : (
-        <>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <div className="sm:w-80">
-              <TextInput
-                isLabelHidden
-                label={t("home.search")}
-                onChange={setQuery}
-                placeholder={t("home.search")}
-                value={query}
-              />
-            </div>
-            <Selector
+  return (
+    <section className="flex flex-col gap-4">
+      <h2 className="studio-label">{t("start.list")}</h2>
+      {isSearchable ? (
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="sm:w-80">
+            <TextInput
               isLabelHidden
-              label={t("detail.status")}
-              onChange={(value) => {
-                narrow({
-                  status: value === "all" ? undefined : (value as SortieStatus),
-                });
-              }}
-              options={[
-                {
-                  label: `${t("home.filterAll")} · ${String(sorties.length)}`,
-                  value: "all",
-                },
-                ...SORTIE_STATUSES.map((status) => ({
-                  label: `${t(`status.${status}`)} · ${String(count(status))}`,
-                  value: status,
-                })),
-              ]}
-              value={filter}
+              label={t("home.search")}
+              onChange={setQuery}
+              placeholder={t("home.search")}
+              value={query}
             />
           </div>
-          {shown.length === 0 ? (
-            <EmptyState
-              actions={
-                <Button
-                  label={t("home.clearSearch")}
-                  onClick={() => {
-                    void navigate({ search: {}, replace: true });
-                  }}
-                  variant="secondary"
-                />
-              }
-              description={t("home.searchEmpty")}
-              headingLevel={2}
-              title={t("home.noResultsTitle")}
+          <Selector
+            isLabelHidden
+            label={t("detail.status")}
+            onChange={(value) => {
+              narrow({
+                status: value === "all" ? undefined : (value as SortieStatus),
+              });
+            }}
+            options={[
+              {
+                label: `${t("home.filterAll")} · ${String(sorties.length)}`,
+                value: "all",
+              },
+              ...SORTIE_STATUSES.map((status) => ({
+                label: `${t(`status.${status}`)} · ${String(count(status))}`,
+                value: status,
+              })),
+            ]}
+            value={filter}
+          />
+        </div>
+      ) : null}
+      {shown.length === 0 ? (
+        <EmptyState
+          actions={
+            <Button
+              label={t("home.clearSearch")}
+              onClick={() => {
+                void navigate({ search: {}, replace: true });
+              }}
+              variant="secondary"
             />
-          ) : (
-            <div className="studio-grid">
-              {shown.map((sortie) => (
-                <SortieCard key={sortie.id} sortie={sortie} />
-              ))}
-            </div>
-          )}
-        </>
+          }
+          description={t("home.searchEmpty")}
+          headingLevel={2}
+          title={t("home.noResultsTitle")}
+        />
+      ) : (
+        <ul className="border-border flex flex-col border-t">
+          {shown.map((sortie) => (
+            <li className="border-border border-b" key={sortie.id}>
+              <SortieRow sortie={sortie} />
+            </li>
+          ))}
+        </ul>
       )}
-    </PageShell>
+    </section>
   );
 }

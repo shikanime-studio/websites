@@ -11,6 +11,7 @@ import { useAtom, useAtomValue } from "@effect/atom-react";
 import { fitSize } from "@shikanime-studio/images";
 import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { useId } from "react";
 import { useWords } from "../../i18n/messages";
 import { editedSizeAtom } from "../../lib/crop/crop-atoms";
 import {
@@ -20,6 +21,7 @@ import {
   isDriveConnectedAtom,
 } from "../../lib/drive/drive-atoms";
 import { exportAtom, exportOptionsAtom } from "../../lib/export/export-atoms";
+import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
 import { ConnectGoogle } from "../drive/ConnectGoogle";
 import { Slider } from "../Slider";
 import { OffNotice } from "../workspace/OffNotice";
@@ -41,6 +43,9 @@ export function ExportSection() {
   const isDriveConnected = useAtomValue(isDriveConnectedAtom);
   const [sent, send] = useAtom(exportToDriveAtom);
   const size = useAtomValue(editedSizeAtom);
+  const hasNoGpu = useAtomValue(hasNoGpuAtom);
+  const noGpu = useId();
+  const describedBy = hasNoGpu ? noGpu : undefined;
   const { type, quality, longEdge } = options;
   const final = size && fitSize(size.width, size.height, longEdge ?? Infinity);
 
@@ -91,6 +96,7 @@ export function ExportSection() {
         </Text>
       )}
       <Button
+        aria-describedby={describedBy}
         variant="primary"
         label={t("export.photo")}
         isLoading={result.waiting}
@@ -99,12 +105,18 @@ export function ExportSection() {
       />
       {isDriveConnected && (
         <Button
+          aria-describedby={describedBy}
           variant="secondary"
           label={t("export.drive")}
           isLoading={sent.waiting}
           isDisabled={!final}
           onClick={() => send(options)}
         />
+      )}
+      {hasNoGpu && (
+        <p id={noGpu} className="text-secondary m-0 text-xs">
+          {t("export.noGpu")}
+        </p>
       )}
       <div role="status" aria-label={t("export.result")}>
         <ExportStatus />
@@ -153,7 +165,13 @@ function DriveStatus() {
   return AsyncResult.match(result, {
     onInitial: () => null,
     onSuccess: ({ value }) =>
-      value && <Text>{t("export.savedDrive", { name: value })}</Text>,
+      value && (
+        <Text>
+          {t(value.isWaiting ? "export.keptDrive" : "export.savedDrive", {
+            name: value.name,
+          })}
+        </Text>
+      ),
     onFailure: ({ cause }) =>
       tagOf(cause) === "Denied" ? (
         <>

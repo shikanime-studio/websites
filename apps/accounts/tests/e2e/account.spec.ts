@@ -1,12 +1,13 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { NAME, signIn } from "./people";
+import { test } from "./without-google";
 
 test("a signed-in user lands in the account center", async ({ page }) => {
   const { email } = await signIn(page);
   await page.goto("/settings");
 
   await expect(
-    page.getByRole("heading", { name: "Accounts Center" }),
+    page.getByText("Accounts Center", { exact: true }),
   ).toBeVisible();
   await expect(page.getByRole("main").getByText(email).first()).toBeVisible();
   await expect(
@@ -40,7 +41,7 @@ test("a name being typed survives another page and a refresh", async ({
   await expect(field).toHaveValue(NAME);
   await field.fill("Half a na");
 
-  await page.getByRole("link", { name: "Password and security" }).click();
+  await page.getByRole("link", { name: "Security", exact: true }).click();
   await expect(page.getByText("This device")).toBeVisible();
   await page.goBack();
   await expect(field).toHaveValue("Half a na");
@@ -87,12 +88,45 @@ test("the security page lists the current device", async ({ page }) => {
 test("signing out protects the account center again", async ({ page }) => {
   await signIn(page);
   await page.goto("/settings", { waitUntil: "networkidle" });
-  await expect(
-    page.getByRole("heading", { name: "Accounts Center" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await page.getByRole("banner").getByRole("button", { name: NAME }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
 
   await expect(page).toHaveURL("/");
   await page.goto("/settings");
   await expect(page).toHaveURL(/\/login$/);
 });
+
+for (const [device, size] of [
+  ["a computer", { width: 1280, height: 800 }],
+  ["a phone", { width: 390, height: 844 }],
+] as const) {
+  test(`on ${device}, it is found the way it is in the other apps`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await signIn(page);
+    await page.goto("/settings", { waitUntil: "networkidle" });
+    const link = (name: string) =>
+      page.getByRole("link", { name, exact: true });
+    const way = page.getByRole("navigation", { name: "Where this page is" });
+    await expect(link("Profile")).toHaveAttribute("aria-current", "page");
+    await expect(way).toHaveCount(0);
+
+    await link("Edit profile").click();
+    await expect(page).toHaveURL("/settings/profile");
+    await expect(way.getByRole("listitem")).toHaveText([
+      "Profile",
+      "Personal details",
+    ]);
+    // It stays in reach at the end of the page.
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await way.getByRole("link", { name: "Profile" }).click();
+    await expect(page).toHaveURL("/settings");
+
+    await link("Security").click();
+    await expect(page.getByText("This device")).toBeVisible();
+    await page.getByRole("banner").getByRole("button", { name: NAME }).click();
+    await page.getByRole("menuitem", { name: NAME }).click();
+    await expect(page).toHaveURL("/settings");
+  });
+}

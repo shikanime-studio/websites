@@ -7,15 +7,23 @@ import {
   readKeymaps,
   readSettings,
   settingActionAtom,
+  takeOldTheme,
 } from "./settings";
 
 afterEach(() => localStorage.clear());
 
 const settings: fc.Arbitrary<Settings> = fc.record(
   {
-    theme: fc.constantFrom("dark", "light"),
+    openGroups: fc.dictionary(fc.string(), fc.boolean()),
     sidebarSectionCollapsedCrop: fc.boolean(),
     collapsedModules: fc.array(fc.string()),
+    // Of any panel, also of one that this Fade does not have.
+    panels: fc.dictionary(fc.constantFrom("tools", "future"), fc.boolean()),
+    arrangement: fc.record({
+      left: fc.array(fc.string()),
+      right: fc.array(fc.string()),
+      bottom: fc.array(fc.string()),
+    }),
   },
   { requiredKeys: [] },
 );
@@ -62,17 +70,18 @@ describe("what is remembered between visits", () => {
 
   it("keeps what another Fade put there, and loses nothing else to it", async () => {
     const unread = fc.constantFrom(
-      { theme: "sepia" },
+      { scopes: "all" },
       { panels: { versions: "maybe" } },
-      { arrangement: { left: ["future"], right: [], bottom: [] } },
+      { arrangement: { left: [1], right: [], bottom: [] } },
       { notYet: [1, 2] },
     );
     await fc.assert(
       fc.property(settings, unread, fc.boolean(), (chosen, other, isOpen) => {
         const stored = { ...chosen, ...other };
         localStorage.setItem("fade-settings", JSON.stringify(stored));
-        const known: Settings = { ...chosen };
-        if ("theme" in other) delete (known as { theme?: unknown }).theme;
+        const known = Object.fromEntries(
+          Object.entries(chosen).filter(([field]) => !(field in other)),
+        );
         expect(readSettings()).toEqual(known);
 
         const id = "sidebarSectionCollapsedInfo";
@@ -82,6 +91,24 @@ describe("what is remembered between visits", () => {
           ...stored,
           [id]: isOpen,
         });
+      }),
+    );
+  });
+
+  it("gives up an old theme once, and nothing else with it", async () => {
+    const theme = fc.option(fc.constantFrom("light", "dark", "sepia", 1), {
+      nil: undefined,
+    });
+    await fc.assert(
+      fc.property(settings, theme, (chosen, old) => {
+        localStorage.setItem(
+          "fade-settings",
+          JSON.stringify({ ...chosen, theme: old }),
+        );
+        const isTheme = old === "light" || old === "dark";
+        expect(takeOldTheme()).toBe(isTheme ? old : undefined);
+        expect(takeOldTheme()).toBeUndefined();
+        expect(readSettings()).toEqual(chosen);
       }),
     );
   });

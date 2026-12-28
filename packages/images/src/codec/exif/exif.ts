@@ -64,6 +64,9 @@ export function isContainer(type: ExifType) {
   return type === AsciiExifType || type === ByteExifType;
 }
 
+/** The first directory comes after the header, at the earliest. */
+const FirstDirectory = 8;
+
 export class ExifDataView<T extends ArrayBufferLike> extends DataView<T> {
   getAscii(offset: number, length: number): string {
     let str = "";
@@ -151,46 +154,38 @@ export class ExifDataView<T extends ArrayBufferLike> extends DataView<T> {
 
   /** Every tag that can be read; a damaged file has fewer. */
   getTagEntries(): Array<ExifTagEntry> {
-    const result: Array<ExifTagEntry> = [];
-
-    if (this.byteLength < 8) return result;
-
-    // Check byte order
+    if (this.byteLength < FirstDirectory) return [];
     const littleEndian = this.isLittleEndian();
-
-    // First IFD offset
-    const firstIfdOffset = this.getUint32(4, littleEndian);
-    if (firstIfdOffset < 8) return result;
-
-    const ifdOffsetsToRead: Array<number> = [firstIfdOffset];
+    const result: Array<ExifTagEntry> = [];
+    const waiting = [this.getUint32(4, littleEndian)];
+    // Damaged directories can point at each other in circles.
     const seen = new Set<number>();
-
-    while (ifdOffsetsToRead.length > 0) {
-      const currentIfdOffset = ifdOffsetsToRead.pop();
-      if (currentIfdOffset === undefined) break;
-      // Damaged directories can point at each other in circles.
-      if (seen.has(currentIfdOffset)) continue;
-      seen.add(currentIfdOffset);
-      if (currentIfdOffset + 2 > this.byteLength) continue;
-
-      const entryCount = this.getUint16(currentIfdOffset, littleEndian);
-      for (let i = 0; i < entryCount; i++) {
-        const tagOffset = currentIfdOffset + 2 + i * 12;
-        if (tagOffset + 12 > this.byteLength) break;
-        const tag = this.#readableTagEntry(tagOffset, littleEndian);
-        if (!tag) continue;
-        result.push(tag);
-
-        // Damage can turn the offset into a fraction, a negative or a text.
-        const { tagId, value } = tag;
-        const isOffset = Number.isInteger(value) && Number(value) >= 8;
-        if (tagId === (ExifOffsetTagId as number) && isOffset) {
-          ifdOffsetsToRead.push(value as number);
-        }
-      }
+    while (waiting.length > 0) {
+      const offset = waiting.pop()!;
+      if (offset < FirstDirectory || seen.has(offset)) continue;
+      seen.add(offset);
+      const entries = this.#directory(offset, littleEndian);
+      result.push(...entries);
+      waiting.push(
+        ...entries
+          .filter(({ tagId }) => tagId === ExifOffsetTagId)
+          .map(({ value }) => value)
+          // Damage can turn the offset into a fraction or a text.
+          .filter((value) => Number.isInteger(value))
+          .map(Number),
+      );
     }
-
     return result;
+  }
+
+  /** The readable tags of one directory, as far as the file goes. */
+  #directory(offset: number, littleEndian: boolean): Array<ExifTagEntry> {
+    if (offset + 2 > this.byteLength) return [];
+    const room = Math.floor((this.byteLength - offset - 2) / 12);
+    const count = Math.min(this.getUint16(offset, littleEndian), room);
+    return Array.from({ length: count }, (_, i) =>
+      this.#readableTagEntry(offset + 2 + i * 12, littleEndian),
+    ).filter((entry) => entry !== null);
   }
 
   #readableTagEntry(offset: number, littleEndian: boolean) {

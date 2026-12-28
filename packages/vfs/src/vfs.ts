@@ -68,7 +68,10 @@ export interface Backend {
 }
 
 /** Fails at the byte too many, or at the end when some are missing. */
-function measured<E>({ size, bytes }: Contents<E>): Contents<E | WrongSize>["bytes"] {
+export function measured<E>({
+  size,
+  bytes,
+}: Contents<E>): Contents<E | WrongSize>["bytes"] {
   return Stream.suspend(() => {
     let actual = 0;
     const wrong = () => new WrongSize({ expected: size, actual });
@@ -95,9 +98,7 @@ const complete = (backend: Backend) => ({
   create: <E>(file: NewFile<E>): Effect.Effect<FileEntry, E | WriteError> =>
     Effect.andThen(
       checked(file.name),
-      Effect.suspend(() =>
-        backend.create({ ...file, bytes: measured(file) }),
-      ),
+      Effect.suspend(() => backend.create({ ...file, bytes: measured(file) })),
     ),
   replace: <E>(
     id: string,

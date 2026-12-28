@@ -1,11 +1,9 @@
 import type * as AsyncResultType from "effect/reactivity/AsyncResult";
 import type { Atom } from "effect/reactivity/Atom";
-import type { ReactNode } from "react";
 import type { Card as CardData, CardList } from "../../rpc/contract";
 import { useWindowInAddress } from "@shikanime-studio/design/router";
 import { Image } from "@unpic/react";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
-import { Activity } from "react";
 import { useCardResult } from "../../hooks/useCardResult";
 import { useWords } from "../../i18n/messages";
 import { EmptyState } from "../EmptyState";
@@ -18,25 +16,8 @@ import {
   CardStatus,
 } from "./Card";
 import { CardModal } from "./CardModal";
-import { SkeletonCard } from "./SkeletonCard";
-
-interface GalleryProps {
-  children?: ReactNode;
-}
-
-export function Gallery({ children }: GalleryProps) {
-  return (
-    <div className="columns-1 gap-3 sm:columns-2 lg:columns-4">{children}</div>
-  );
-}
-
-interface GalleryItemProps {
-  children: ReactNode;
-}
-
-export function GalleryItem({ children }: GalleryItemProps) {
-  return <div className="mb-4 break-inside-avoid">{children}</div>;
-}
+import { GalleryLoading } from "./CardsLoading";
+import { GalleryItem } from "./GalleryColumns";
 
 type CardsAtom = Atom<AsyncResultType.AsyncResult<CardList, unknown>>;
 
@@ -116,14 +97,9 @@ export function GalleryContent({
 
   return (
     <>
-      <Activity mode={isInitial(result) ? "visible" : "hidden"}>
-        {Array.from({ length: 8 }).map(() => (
-          <GalleryItem key={crypto.randomUUID()}>
-            <SkeletonCard />
-          </GalleryItem>
-        ))}
-      </Activity>
-      <Activity mode={isInitial(result) ? "hidden" : "visible"}>
+      {isInitial(result) ? (
+        <GalleryLoading />
+      ) : (
         <GalleryItems
           items={items}
           variant={variant}
@@ -131,7 +107,7 @@ export function GalleryContent({
             open(item.href);
           }}
         />
-      </Activity>
+      )}
       {selectedCard && (
         <CardModal
           card={selectedCard}
@@ -155,54 +131,50 @@ export function ShowcaseGalleryContent({
 
   return (
     <>
-      <Activity mode={isInitial(result) ? "visible" : "hidden"}>
-        {Array.from({ length: 8 }).map(() => (
-          <GalleryItem key={crypto.randomUUID()}>
-            <SkeletonCard />
+      {isInitial(result) ? (
+        <GalleryLoading />
+      ) : items.length > 0 ? (
+        items.map((item) => (
+          <GalleryItem key={item.id}>
+            <Card>
+              <CardShowcaseCarousel
+                title={item.title}
+                href={item.href}
+                onClick={() => {
+                  open(item.href);
+                }}
+                images={item.images.map((img, i) => (
+                  <Image
+                    key={img.src}
+                    src={img.src}
+                    alt={t("gallery.image", {
+                      title: item.title,
+                      number: i + 1,
+                    })}
+                    width={img.width}
+                    height={img.height}
+                    layout="constrained"
+                    className="h-full w-full object-contain"
+                  />
+                ))}
+              />
+              <CardInfo
+                {...item}
+                onClick={() => {
+                  open(item.href);
+                }}
+              />
+            </Card>
           </GalleryItem>
-        ))}
-      </Activity>
-      <Activity mode={isInitial(result) ? "hidden" : "visible"}>
-        {items.length > 0 ? (
-          items.map((item) => (
-            <GalleryItem key={item.id}>
-              <Card>
-                <CardShowcaseCarousel
-                  title={item.title}
-                  href={item.href}
-                  onClick={() => {
-                    open(item.href);
-                  }}
-                  images={item.images.map((img, i) => (
-                    <Image
-                      key={img.src}
-                      src={img.src}
-                      alt={t("gallery.image", { title: item.title, number: i + 1 })}
-                      width={img.width}
-                      height={img.height}
-                      layout="constrained"
-                      className="h-full w-full object-contain"
-                    />
-                  ))}
-                />
-                <CardInfo
-                  {...item}
-                  onClick={() => {
-                    open(item.href);
-                  }}
-                />
-              </Card>
-            </GalleryItem>
-          ))
-        ) : (
-          <div className="w-full [column-span:all]">
-            <EmptyState
-              title={t("gallery.noShowcases")}
-              description={t("gallery.noShowcasesHint")}
-            />
-          </div>
-        )}
-      </Activity>
+        ))
+      ) : (
+        <div className="w-full [column-span:all]">
+          <EmptyState
+            title={t("gallery.noShowcases")}
+            description={t("gallery.noShowcasesHint")}
+          />
+        </div>
+      )}
       {selectedCard && (
         <CardModal
           card={selectedCard}

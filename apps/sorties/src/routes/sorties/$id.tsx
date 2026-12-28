@@ -11,14 +11,18 @@ import {
   useAtomValue,
 } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
-import { PageShell, StudioKicker } from "@shikanime-studio/design";
-import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import {
+  PageShell,
+  StudioKicker,
+  StudioLoading,
+  StudioPageLoading,
+} from "@shikanime-studio/design";
+import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Cause, Effect, Exit } from "effect";
-import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
+import { getOrElse, isFailure, isInitial } from "effect/reactivity/AsyncResult";
 import { Suspense, useState } from "react";
 import { CallSheet } from "../../components/cast/CallSheet";
 import { InvitePanel } from "../../components/cast/InvitePanel";
-import { ArrowLeft } from "../../components/icons";
 import { Panel } from "../../components/Panel";
 import { Planner } from "../../components/planner/Planner";
 import { SignInButton } from "../../components/SignInButton";
@@ -26,6 +30,7 @@ import { CopyLink } from "../../components/sortie/CopyLink";
 import { StatusBadge } from "../../components/sortie/StatusBadge";
 import { StatusControls } from "../../components/sortie/StatusControls";
 import { Track } from "../../components/sortie/Track";
+import { SortiePath } from "../../components/SortiePath";
 import { useWords } from "../../i18n/messages";
 import { planAtom, sortieAtom, sortiesAtom } from "../../lib/atoms";
 import { charactersText } from "../../lib/cast";
@@ -49,7 +54,8 @@ function ShootPage() {
   const { id } = Route.useParams();
   const user = useStudioUser();
   const t = useWords();
-  if (!user) {
+  if (user === undefined) return <StudioPageLoading />;
+  if (user === null) {
     return (
       <PageShell>
         <EmptyState
@@ -63,9 +69,10 @@ function ShootPage() {
   return (
     <Suspense
       fallback={
-        <PageShell>
-          <p className="studio-label">{t("home.loading")}</p>
-        </PageShell>
+        <>
+          <SortiePath />
+          <StudioPageLoading />
+        </>
       }
     >
       <LoadedShoot id={id} />
@@ -79,20 +86,23 @@ function LoadedShoot({ id }: { id: string }) {
   const result = useAtomSuspense(sortieAtom(id), { includeFailure: true });
   if (isFailure(result)) {
     return (
-      <PageShell>
-        <EmptyState
-          actions={
-            <Button
-              label={t("home.retry")}
-              onClick={refresh}
-              variant="secondary"
-            />
-          }
-          description={t("detail.notFoundBody")}
-          headingLevel={1}
-          title={t("detail.errorTitle")}
-        />
-      </PageShell>
+      <>
+        <SortiePath />
+        <PageShell>
+          <EmptyState
+            actions={
+              <Button
+                label={t("home.retry")}
+                onClick={refresh}
+                variant="secondary"
+              />
+            }
+            description={t("detail.notFoundBody")}
+            headingLevel={1}
+            title={t("detail.errorTitle")}
+          />
+        </PageShell>
+      </>
     );
   }
   const sortie = result.value;
@@ -113,7 +123,8 @@ function Shoot({ sortie }: { sortie: SortieDetail }) {
   const t = useWords();
   const lang = useLocale();
   const token = sortie.shareToken;
-  const plan = getOrElse(useAtomValue(planAtom(token)), () => null);
+  const planned = useAtomValue(planAtom(token));
+  const plan = getOrElse(planned, () => null);
   // Choosing the date in the planner changes the plan before this shoot.
   const shootingDate = plan?.shootingDate ?? sortie.shootingDate;
   const invitees = parseInvitees(sortie.invitees);
@@ -133,147 +144,144 @@ function Shoot({ sortie }: { sortie: SortieDetail }) {
   const stage = SORTIE_STATUSES.indexOf(sortie.status);
 
   return (
-    <PageShell>
-      <Link
-        className="studio-label inline-flex items-center gap-2 self-start hover:text-[var(--studio-ink)]"
-        to="/"
-      >
-        <ArrowLeft size={14} />
-        {t("detail.allSorties")}
-      </Link>
-      <header className="flex flex-col gap-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <StudioKicker>{t("kind.shoot")}</StudioKicker>
-          <StatusBadge kind="shoot" status={sortie.status} />
-        </div>
-        <h1 className="studio-title">{sortie.title}</h1>
-        <dl className="studio-readout max-w-2xl">
-          <div>
-            <dt>{t("sortie.when")}</dt>
-            <dd>
-              {shootingDate
-                ? formatShootDate(shootingDate, lang, "long")
-                : t("home.dateTbd")}
-            </dd>
+    <>
+      <SortiePath current={sortie.title} />
+      <PageShell>
+        <header className="flex flex-col gap-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <StudioKicker>{t("kind.shoot")}</StudioKicker>
+            <StatusBadge kind="shoot" status={sortie.status} />
           </div>
-          <div>
-            <dt>{t("sortie.where")}</dt>
-            <dd>{sortie.locationName || t("detail.locationTbd")}</dd>
-          </div>
-          <div>
-            <dt>{t("sortie.character")}</dt>
-            <dd>
-              {charactersText(sortie.characters) ||
-                sortie.characterName ||
-                t("detail.characterTbd")}
-            </dd>
-          </div>
-        </dl>
-        <div className="flex flex-wrap gap-2">
-          {sortie.locationQuery ? (
-            <Button
-              href={mapLinkUrl(sortie.locationQuery)}
-              label={t("detail.openMaps")}
-              rel="noopener noreferrer"
-              size="sm"
-              target="_blank"
-              variant="secondary"
-            />
-          ) : null}
-          {calendarUrl ? (
-            <Button
-              href={calendarUrl}
-              label={t("detail.addToCalendar")}
-              rel="noopener noreferrer"
-              size="sm"
-              target="_blank"
-              variant="secondary"
-            />
-          ) : null}
-        </div>
-      </header>
-
-      <Track
-        label={t("detail.progress")}
-        steps={SORTIE_STATUSES.map((status, index) => ({
-          key: status,
-          label: t(statusKey("shoot", status)),
-          state:
-            index < stage || sortie.status === "delivered"
-              ? "done"
-              : index === stage
-                ? "current"
-                : "upcoming",
-        }))}
-      />
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
-        <div className="flex flex-col gap-6">
-          {sortie.description ? (
-            <Panel label={t("detail.brief")}>
-              <p className="whitespace-pre-wrap">{sortie.description}</p>
-            </Panel>
-          ) : null}
-          {plan ? <Planner plan={plan} token={token} /> : null}
-          <Photos sortie={sortie} />
-          {sortie.isOwner ? (
-            <Panel label={t("detail.invites")}>
-              <InvitePanel
-                invites={sortie.invites}
-                shareToken={token}
-                sortieId={sortie.id}
+          <h1 className="studio-title">{sortie.title}</h1>
+          <dl className="studio-readout max-w-2xl">
+            <div>
+              <dt>{t("sortie.when")}</dt>
+              <dd>
+                {shootingDate
+                  ? formatShootDate(shootingDate, lang, "long")
+                  : t("home.dateTbd")}
+              </dd>
+            </div>
+            <div>
+              <dt>{t("sortie.where")}</dt>
+              <dd>{sortie.locationName || t("detail.locationTbd")}</dd>
+            </div>
+            <div>
+              <dt>{t("sortie.character")}</dt>
+              <dd>
+                {charactersText(sortie.characters) ||
+                  sortie.characterName ||
+                  t("detail.characterTbd")}
+              </dd>
+            </div>
+          </dl>
+          <div className="flex flex-wrap gap-2">
+            {sortie.locationQuery ? (
+              <Button
+                href={mapLinkUrl(sortie.locationQuery)}
+                label={t("detail.openMaps")}
+                rel="noopener noreferrer"
+                size="sm"
+                target="_blank"
+                variant="secondary"
               />
-            </Panel>
-          ) : null}
-        </div>
-        <div className="flex flex-col gap-6">
-          {sortie.isPhotographer ? (
-            <StatusControls
-              id={sortie.id}
-              isDated={sortie.shootingDate !== null}
-              kind="shoot"
-              status={sortie.status}
-              token={token}
-            />
-          ) : (
-            <Panel label={t("detail.nextStep")}>
-              <p className="text-secondary text-sm">
-                {t("status.waitForPhotographer")}
-              </p>
-            </Panel>
-          )}
-          <Panel label={t("people.cast")}>
-            <CallSheet
-              cast={sortie.cast}
-              joined={sortie.attendees.map((attendee) => attendee.name)}
-            />
-            {invitees.length > 0 ? (
-              <>
-                <h3 className="studio-label">{t("people.guests")}</h3>
-                <ul className="flex flex-col gap-1 text-sm">
-                  {invitees.map((invitee) => (
-                    <li className="truncate" key={invitee.email}>
-                      {invitee.name || invitee.email}
-                    </li>
-                  ))}
-                </ul>
-              </>
             ) : null}
-          </Panel>
-          <CopyLink url={shareUrl} />
-          {sortie.locationQuery ? (
-            <Panel label={t("detail.location")}>
-              <iframe
-                className="border-border h-52 w-full border"
-                loading="lazy"
-                src={mapEmbedUrl(sortie.locationQuery)}
-                title={t("detail.location")}
+            {calendarUrl ? (
+              <Button
+                href={calendarUrl}
+                label={t("detail.addToCalendar")}
+                rel="noopener noreferrer"
+                size="sm"
+                target="_blank"
+                variant="secondary"
               />
+            ) : null}
+          </div>
+        </header>
+
+        <Track
+          label={t("detail.progress")}
+          steps={SORTIE_STATUSES.map((status, index) => ({
+            key: status,
+            label: t(statusKey("shoot", status)),
+            state:
+              index < stage || sortie.status === "delivered"
+                ? "done"
+                : index === stage
+                  ? "current"
+                  : "upcoming",
+          }))}
+        />
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
+          <div className="flex flex-col gap-6">
+            {sortie.description ? (
+              <Panel label={t("detail.brief")}>
+                <p className="whitespace-pre-wrap">{sortie.description}</p>
+              </Panel>
+            ) : null}
+            {plan ? <Planner plan={plan} token={token} /> : null}
+            {isInitial(planned) ? <StudioLoading /> : null}
+            <Photos sortie={sortie} />
+            {sortie.isOwner ? (
+              <Panel label={t("detail.invites")}>
+                <InvitePanel
+                  invites={sortie.invites}
+                  shareToken={token}
+                  sortieId={sortie.id}
+                />
+              </Panel>
+            ) : null}
+          </div>
+          <div className="flex flex-col gap-6">
+            {sortie.isPhotographer ? (
+              <StatusControls
+                id={sortie.id}
+                isDated={sortie.shootingDate !== null}
+                kind="shoot"
+                status={sortie.status}
+                token={token}
+              />
+            ) : (
+              <Panel label={t("detail.nextStep")}>
+                <p className="text-secondary text-sm">
+                  {t("status.waitForPhotographer")}
+                </p>
+              </Panel>
+            )}
+            <Panel label={t("people.cast")}>
+              <CallSheet
+                cast={sortie.cast}
+                joined={sortie.attendees.map((attendee) => attendee.name)}
+              />
+              {invitees.length > 0 ? (
+                <>
+                  <h3 className="studio-label">{t("people.guests")}</h3>
+                  <ul className="flex flex-col gap-1 text-sm">
+                    {invitees.map((invitee) => (
+                      <li className="truncate" key={invitee.email}>
+                        {invitee.name || invitee.email}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
             </Panel>
-          ) : null}
+            <CopyLink url={shareUrl} />
+            {sortie.locationQuery ? (
+              <Panel label={t("detail.location")}>
+                <iframe
+                  className="border-border h-52 w-full border"
+                  loading="lazy"
+                  src={mapEmbedUrl(sortie.locationQuery)}
+                  title={t("detail.location")}
+                />
+              </Panel>
+            ) : null}
+          </div>
         </div>
-      </div>
-    </PageShell>
+      </PageShell>
+    </>
   );
 }
 

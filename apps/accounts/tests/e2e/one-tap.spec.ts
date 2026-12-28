@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { NAME, signIn } from "./people";
+import { test } from "./without-google";
 
 /** Transfert, which is another site than Accounts. */
 const app = "http://localhost:5173";
@@ -11,13 +12,6 @@ const enter = (page: Page) =>
 const userMenu = (page: Page) =>
   page.getByRole("banner").getByRole("button", { name: NAME });
 
-test.beforeEach(async ({ context }) => {
-  // The tests are not to depend on Google, nor to ask it anything.
-  await context.route("https://accounts.google.com/**", (route) =>
-    route.abort(),
-  );
-});
-
 test("one tap signs in to an app, on the page that was open", async ({
   page,
 }) => {
@@ -25,9 +19,7 @@ test("one tap signs in to an app, on the page that was open", async ({
   await page.goto(app);
   await expect(
     prompt(page).getByText("Transfert will get your name"),
-    // The first one waits for both apps to be made.
-  ).toBeVisible({ timeout: 20_000 });
-  // Only now, as the page may load again while the app is made.
+  ).toBeVisible();
   await page.evaluate(() => {
     Object.assign(window, { isSame: true });
   });
@@ -150,4 +142,31 @@ test("only the studio can put the prompt in a page", async ({ page }) => {
   expect(response?.headers()["content-security-policy"]).toMatch(
     /^frame-ancestors http:\/\/localhost/,
   );
+});
+
+test("signing out ends the session, also once an app has used it", async ({
+  page,
+  playwright,
+}) => {
+  await signIn(page);
+  const site = new URL(page.url()).origin;
+  await page.goto(app);
+  await enter(page).click();
+  await expect(userMenu(page)).toBeVisible({ timeout: 20_000 });
+
+  // A copy of what this browser is let in with, as on a shared computer.
+  const copy = await playwright.request.newContext({
+    baseURL: site,
+    storageState: await page.context().storageState(),
+  });
+  const session = async () =>
+    (await (await copy.get("/api/auth/get-session")).json()) as unknown;
+  expect(await session()).not.toBeNull();
+
+  await page.goto("/settings", { waitUntil: "networkidle" });
+  await userMenu(page).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(page).toHaveURL("/");
+  expect(await session()).toBeNull();
+  await copy.dispose();
 });

@@ -5,7 +5,7 @@ import { pathIn } from '@shikanime-studio/design/i18n/paths'
 import { messages } from '../i18n/messages'
 import StudioApps from '@shikanime-studio/design/astro/StudioApps.astro'
 import StudioMark from '@shikanime-studio/design/astro/StudioMark.astro'
-import StudioLanguages from '@shikanime-studio/design/astro/StudioLanguages.astro'
+import StudioSettings from '@shikanime-studio/design/astro/StudioSettings.astro'
 
 interface Props {
   language: Language
@@ -37,22 +37,10 @@ const words = messages[language]
       }
     </nav>
     <div class="studio-header__actions">
-      <StudioLanguages language={language} />
-      <button
-        type="button"
-        class="studio-key dark"
-        aria-pressed="false"
-        data-toggle-dark
-        data-dark={words.dark}
-        data-light={words.light}
-      >
-        <span class="studio-led studio-led--off dark__led"></span>{words.dark}
-      </button>
+      <StudioSettings language={language} />
     </div>
   </div>
 </header>
-
-<p class="studio-label toast" role="status" data-toast></p>
 
 <script>
   import '../scripts/page'
@@ -69,44 +57,5 @@ const words = messages[language]
   .studio-nav-link[aria-current] {
     color: var(--studio-ink);
     box-shadow: inset 0 -2px 0 var(--studio-signal);
-  }
-
-  .dark {
-    padding: 0.25rem 0.625rem;
-    font-size: 0.8125rem;
-  }
-
-  @media (pointer: fine) {
-    .dark {
-      min-height: 1.75rem;
-    }
-  }
-
-  .dark__led {
-    width: 0.375rem;
-    height: 0.375rem;
-  }
-
-  .dark[aria-pressed='true'] .dark__led {
-    background: var(--studio-signal);
-  }
-
-  .toast {
-    position: fixed;
-    bottom: 1.5rem;
-    left: 50%;
-    z-index: 50;
-    padding: 0.375rem 0.75rem;
-    border-radius: var(--studio-radius);
-    background: var(--studio-ink);
-    color: var(--studio-canvas);
-    opacity: 0;
-    pointer-events: none;
-    transform: translateX(-50%);
-    transition: opacity 0.2s ease;
-  }
-
-  .toast[data-on] {
-    opacity: 1;
   }
 </style>

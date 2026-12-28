@@ -38,6 +38,7 @@ const setUp = (
   meanwhile: (moment: Moment) => void = () => {},
 ) => {
   return Layer.succeed(EditsStore, {
+    keys: Effect.succeed(new Set<string>()),
     remove: () => Effect.void,
     load: () =>
       Effect.sync(() => {

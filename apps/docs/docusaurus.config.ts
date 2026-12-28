@@ -1,5 +1,6 @@
 import type * as Preset from "@docusaurus/preset-classic";
 import type { Config } from "@docusaurus/types";
+import { studioApps, studioSite } from "@shikanime-studio/design/apps";
 import { themes as prismThemes } from "prism-react-renderer";
 
 const config: Config = {
@@ -74,6 +75,16 @@ const config: Config = {
           sidebarId: "contributing",
           position: "left",
           label: "Contributing",
+        },
+        {
+          type: "dropdown",
+          position: "right",
+          label: "Studio apps",
+          items: [studioSite, ...studioApps].map(({ name, href }) => ({
+            href,
+            label: name,
+            target: "_self",
+          })),
         },
         {
           href: "https://github.com/shikanime-studio/websites",

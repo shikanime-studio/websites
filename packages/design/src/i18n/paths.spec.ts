@@ -9,8 +9,8 @@ const page = fc
   .map((parts) => (parts.length === 0 ? "/" : `/${parts.join("/")}/`));
 
 describe("paths", () => {
-  it("keeps the address of the default language as it is", () => {
-    fc.assert(
+  it("keeps the address of the default language as it is", async () => {
+    await fc.assert(
       fc.property(page, (path) => {
         expect(pathIn(defaultLanguage, path)).toBe(path);
         expect(languageOfPath(path)).toBeUndefined();
@@ -18,8 +18,8 @@ describe("paths", () => {
     );
   });
 
-  it("says the language in the address of the others", () => {
-    fc.assert(
+  it("says the language in the address of the others", async () => {
+    await fc.assert(
       fc.property(language, page, (code, path) => {
         expect(languageOfPath(pathIn(code, path)) ?? defaultLanguage).toBe(
           code,
@@ -28,8 +28,8 @@ describe("paths", () => {
     );
   });
 
-  it("leads to the same page whatever language one comes from", () => {
-    fc.assert(
+  it("leads to the same page whatever language one comes from", async () => {
+    await fc.assert(
       fc.property(language, language, page, (from, to, path) => {
         expect(pathIn(to, pathIn(from, path))).toBe(pathIn(to, path));
       }),

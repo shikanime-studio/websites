@@ -148,33 +148,32 @@ interface SensorBlock {
 
 const LittleEndianTiff = 0x49492a00;
 
-function readBlock(cfa: DataView, header: DataView): SensorBlock | null {
-  const isTiff =
-    cfa.byteLength > 8 && cfa.getUint32(0) === LittleEndianTiff;
-  if (isTiff) {
-    const root = directory(cfa, cfa.getUint32(4, true));
-    const [start] = root.get(SensorTag.directory) ?? [];
-    if (start === undefined) return null;
-    const entries = directory(cfa, start);
-    const one = (tag: number) => entries.get(tag)?.[0];
-    const [width, height] = [one(SensorTag.width), one(SensorTag.height)];
-    const [offset, length] = [one(SensorTag.offset), one(SensorTag.length)];
-    if (!width || !height || !offset || !length) return null;
-    const blacks = entries.get(SensorTag.black) ?? [0];
-    return {
-      width,
-      height,
-      bits: one(SensorTag.bits) ?? 14,
-      highBitFirst: one(SensorTag.bitOrder) === 1,
-      offset,
-      length,
-      black: blacks.reduce((sum, value) => sum + value, 0) / blacks.length,
-      whiteBalance: entries.get(SensorTag.whiteBalance),
-      lens: readLens(entries),
-    };
-  }
+/** What the small TIFF file in front of the pixels says of them. */
+function readTiffBlock(cfa: DataView): SensorBlock | null {
+  const root = directory(cfa, cfa.getUint32(4, true));
+  const [start] = root.get(SensorTag.directory) ?? [];
+  if (start === undefined) return null;
+  const entries = directory(cfa, start);
+  const one = (tag: number) => entries.get(tag)?.[0];
+  const [width, height] = [one(SensorTag.width), one(SensorTag.height)];
+  const [offset, length] = [one(SensorTag.offset), one(SensorTag.length)];
+  if (!width || !height || !offset || !length) return null;
+  const blacks = entries.get(SensorTag.black) ?? [0];
+  return {
+    width,
+    height,
+    bits: one(SensorTag.bits) ?? 14,
+    highBitFirst: one(SensorTag.bitOrder) === 1,
+    offset,
+    length,
+    black: blacks.reduce((sum, value) => sum + value, 0) / blacks.length,
+    whiteBalance: entries.get(SensorTag.whiteBalance),
+    lens: readLens(entries),
+  };
+}
 
-  // Older cameras: bare pixels, sized by the header.
+/** Older cameras: bare pixels, sized by the header. */
+function readBareBlock(cfa: DataView, header: DataView): SensorBlock | null {
   const size = headerTags(header).get(HeaderTag.fullSize);
   if (size === undefined) return null;
   return {
@@ -190,32 +189,44 @@ function readBlock(cfa: DataView, header: DataView): SensorBlock | null {
   };
 }
 
+const isTiff = (cfa: DataView): boolean =>
+  cfa.byteLength > 8 && cfa.getUint32(0) === LittleEndianTiff;
+
 const WordBits = 32;
+
+/**
+ * A pixel out of the word it starts in, of which `left` bits are its own and of
+ * later pixels, and out of the next word, which is 0 if it ends before that.
+ */
+type Join = (word: number, next: number, left: number, bits: number) => number;
+
+const lowBitFirst: Join = (word, next, left) =>
+  (word >>> (WordBits - left)) | (next << left);
+
+const highBitFirst: Join = (word, next, left, bits) =>
+  left < bits
+    ? (word << (bits - left)) | (next >>> (WordBits - bits + left))
+    : word >>> (left - bits);
 
 /** Spread out pixels that share bytes: `bits` each, in little-endian words. */
 export function unpackPixels(
   packed: DataView,
   count: number,
   bits: number,
-  highBitFirst: boolean,
+  isHighBitFirst: boolean,
 ): Uint16Array<ArrayBuffer> {
   const pixels = new Uint16Array(count);
+  const join = isHighBitFirst ? highBitFirst : lowBitFirst;
   const mask = 2 ** bits - 1;
   const last = packed.byteLength - 4;
   for (let i = 0; i < count; i++) {
     const position = i * bits;
     const at = Math.floor(position / WordBits) * 4;
-    const skipped = position % WordBits;
-    const left = WordBits - skipped;
+    const left = WordBits - (position % WordBits);
     const word = packed.getUint32(at, true);
     // A pixel may end in the next word.
     const next = left < bits && at < last ? packed.getUint32(at + 4, true) : 0;
-    const value = highBitFirst
-      ? left < bits
-        ? (word << (bits - left)) | (next >>> (WordBits - bits + left))
-        : word >>> (left - bits)
-      : (word >>> skipped) | (left < bits ? next << left : 0);
-    pixels[i] = value & mask;
+    pixels[i] = join(word, next, left, bits) & mask;
   }
   return pixels;
 }
@@ -223,48 +234,85 @@ export function unpackPixels(
 /** Set in a layout byte when pixels sit on rows and columns. */
 const StraightLayout = 8;
 
+/** The colors of a 2 by 2 sensor; `null` when its pixels are on a diagonal. */
+function readLayout(header: DataView, at: number | undefined) {
+  if (at === undefined) return DefaultLayout;
+  const layout = [0, 1, 2, 3].map((i) => header.getUint8(at + i));
+  return layout[1]! & StraightLayout ? layout : null;
+}
+
+function readPixels(
+  cfa: DataView,
+  block: SensorBlock,
+): Result.Result<Uint16Array<ArrayBuffer>, SensorProblem> {
+  const { width, height, bits, offset, length } = block;
+  const count = width * height;
+  const packedLength = Math.ceil((count * bits) / WordBits) * 4;
+  if (length < packedLength) return Result.fail("compressed");
+  const isPacked = length < count * 2;
+  const byteLength = isPacked ? packedLength : count * 2;
+  if (offset + byteLength > cfa.byteLength) return Result.fail("malformed");
+
+  const start = cfa.byteOffset + offset;
+  const buffer = cfa.buffer as ArrayBuffer;
+  if (isPacked) {
+    const packed = new DataView(buffer, start, byteLength);
+    return Result.succeed(
+      unpackPixels(packed, count, bits, block.highBitFirst),
+    );
+  }
+  // An array of shorts starts on an even byte, or is a copy that does.
+  return Result.succeed(
+    start % 2 === 0
+      ? new Uint16Array(buffer, start, count)
+      : new Uint16Array(buffer.slice(start, start + byteLength)),
+  );
+}
+
+/** What red, green and blue are multiplied by. */
+function readBalance(
+  block: SensorBlock,
+  header: DataView,
+  at: number | undefined,
+): SensorImage["whiteBalance"] {
+  // Green, red, blue in the sensor block; green, red, green, blue before.
+  const own = block.whiteBalance ?? [];
+  const [green, red, blue] =
+    own[0] || at === undefined
+      ? own
+      : [0, 2, 6].map((offset) => header.getUint16(at + offset));
+  return green && red && blue ? [red / green, 1, blue / green] : [1, 1, 1];
+}
+
 /** Read the sensor data of a RAF. Compressed files are recognised, not read. */
 export function readSensor(
   view: RafDataView<ArrayBuffer>,
 ): Result.Result<SensorImage, SensorProblem> {
-  const malformed = Result.fail("malformed" as const);
   const header = view.getCfaHeader();
   const cfa = view.getCfa();
-  if (!header || !cfa) return malformed;
+  if (!header || !cfa) return Result.fail("malformed");
   try {
-    const block = readBlock(cfa, header);
-    if (!block) return malformed;
-    const tags = headerTags(header);
-    const layoutAt = tags.get(HeaderTag.layout);
-    const layout =
-      layoutAt === undefined
-        ? DefaultLayout
-        : [0, 1, 2, 3].map((i) => header.getUint8(layoutAt + i));
-    if (layoutAt !== undefined && !(layout[1]! & StraightLayout)) {
-      return Result.fail("diagonal");
-    }
+    return sensorOf(view, header, cfa);
+  } catch (error) {
+    // An offset that leads outside the file.
+    if (error instanceof RangeError) return Result.fail("malformed");
+    throw error;
+  }
+}
 
-    const { width, height, bits, highBitFirst, offset, length } = block;
-    const count = width * height;
-    const packedLength = Math.ceil((count * bits) / WordBits) * 4;
-    const isPacked = length < count * 2;
-    if (length < packedLength) return Result.fail("compressed");
-    const byteLength = isPacked ? packedLength : count * 2;
-    if (offset + byteLength > cfa.byteLength) return malformed;
+function sensorOf(
+  view: DataView,
+  header: DataView,
+  cfa: DataView,
+): Result.Result<SensorImage, SensorProblem> {
+  const block = isTiff(cfa) ? readTiffBlock(cfa) : readBareBlock(cfa, header);
+  if (!block) return Result.fail("malformed");
+  const tags = headerTags(header);
+  const layout = readLayout(header, tags.get(HeaderTag.layout));
+  if (!layout) return Result.fail("diagonal");
 
-    const start = cfa.byteOffset + offset;
-    const buffer = cfa.buffer as ArrayBuffer;
-    const data = isPacked
-      ? unpackPixels(
-          new DataView(buffer, start, byteLength),
-          count,
-          bits,
-          highBitFirst,
-        )
-      : start % 2 === 0
-        ? new Uint16Array(buffer, start, count)
-        : new Uint16Array(buffer.slice(start, start + byteLength));
-
+  const { width, height, bits, black, lens } = block;
+  return Result.map(readPixels(cfa, block), (data) => {
     const pair = (tag: number): [number, number] | null => {
       const at = tags.get(tag);
       return at === undefined
@@ -272,46 +320,31 @@ export function readSensor(
         : [header.getUint16(at), header.getUint16(at + 2)];
     };
     const [y, x] = pair(HeaderTag.cropOrigin) ?? [0, 0];
-    const [cropHeight, cropWidth] =
-      pair(HeaderTag.croppedSize) ?? [height, width];
-
+    const cropped = pair(HeaderTag.croppedSize) ?? [height, width];
     const patternAt = tags.get(HeaderTag.pattern);
-    // Stored backwards.
-    const pattern =
-      patternAt === undefined
-        ? bayerPattern(layout)
-        : Array.from({ length: 36 }, (_, i) => header.getUint8(patternAt + 35 - i) & 3);
-
-    // Green, red, blue in the sensor block; green, red, green, blue before.
-    const balanceAt = tags.get(HeaderTag.whiteBalance);
-    let [green, red, blue] = block.whiteBalance ?? [];
-    if (!green && balanceAt !== undefined) {
-      green = header.getUint16(balanceAt);
-      red = header.getUint16(balanceAt + 2);
-      blue = header.getUint16(balanceAt + 6);
-    }
-
-    return Result.succeed({
-        width,
-        height,
-        data,
-        crop: {
-          x,
-          y,
-          width: Math.min(cropWidth, width - x),
-          height: Math.min(cropHeight, height - y),
-        },
-        pattern,
-        black: block.black,
-        white: 2 ** bits - 1,
-        whiteBalance:
-          green && red && blue ? [red / green, 1, blue / green] : [1, 1, 1],
-        colorMatrix: cameraToSrgb(readModel(view)),
-        lens: block.lens,
-    });
-  } catch (error) {
-    // An offset that leads outside the file.
-    if (error instanceof RangeError) return malformed;
-    throw error;
-  }
+    return {
+      width,
+      height,
+      data,
+      crop: {
+        x,
+        y,
+        width: Math.min(cropped[1], width - x),
+        height: Math.min(cropped[0], height - y),
+      },
+      pattern:
+        patternAt === undefined
+          ? bayerPattern(layout)
+          : // Stored backwards.
+            Array.from(
+              { length: 36 },
+              (_, i) => header.getUint8(patternAt + 35 - i) & 3,
+            ),
+      black,
+      white: 2 ** bits - 1,
+      whiteBalance: readBalance(block, header, tags.get(HeaderTag.whiteBalance)),
+      colorMatrix: cameraToSrgb(readModel(view)),
+      lens,
+    };
+  });
 }

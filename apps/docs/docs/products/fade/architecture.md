@@ -67,6 +67,13 @@ overlay it is for. `run` answers with the new edits, or says why it refused.
 `runAll` runs several as one version, or none of them. A version can say that an
 assistant made it. The interface has no other way to change edits.
 
+With several photos chosen, the commands for the photo on screen are noted, and
+run on the others once they rest for half a second. New steps get their id
+before that, so each photo knows them by the same one. A command that a photo
+refuses, such as one for a step that it lacks, is passed over. What each photo
+went from and to is kept until the page closes, and undoing shows the version
+from before.
+
 ```mermaid
 flowchart LR
   A[Original] --> B[Exposure 0.20] --> C[Contrast 0.10]
@@ -116,6 +123,21 @@ The workspace is in the address, so a refresh and the back button keep to it. A
 wide window reads the same addresses: `?workspace=effects` is Edit, with that
 group open unless it was folded by hand.
 
+## Panels are an open list
+
+The parts around the photo are plugins as well. Each says in one place what it
+is called, which docks it can be in and where it starts, how tall it is, and
+what it shows. Fade draws the frame, the title and the edges, and never asks for
+a panel by its name to lay it out. The ones that Fade has are in
+`own-panels.tsx`.
+
+`arrange` in `panels.ts` turns those and what is stored into where each panel
+is:
+
+- Every panel is in one dock, once, and only where it can be.
+- One that is new goes where it says that it starts, and moves no other.
+- One that is stored but not there keeps its spot, to be back in it later.
+
 ## From a slider to the screen
 
 ```mermaid
@@ -139,6 +161,22 @@ sequenceDiagram
   are shown.
 - An edit is noted in `localStorage` before it goes to IndexedDB, because a page
   that closes does not wait for a database.
+
+## Large folders
+
+The files of a folder are listed at once, by name and without opening them, so a
+photo can be chosen before it is loaded. A thumbnail is made only for photos on
+screen, and then for as many on both sides. The rest waits until someone scrolls
+there.
+
+- The filmstrip and the grid say which photos they have near the screen. The
+  nearest that waits is next, so photos that were scrolled past are skipped.
+- Three photos are decoded at once. While it is decoded, one of 45 megapixels
+  takes 180 MB, and all of a folder at once would crash the tab.
+- Thumbnails stay for five minutes after they leave the screen.
+- The photo in the middle waits for none of them.
+- A file is told by the ending of its name. Only one without a known ending is
+  opened to look at its first bytes.
 
 ## Drawing
 
@@ -219,9 +257,16 @@ called off, ends on `/sign-in-failed`, in the language of the reader.
   service of `packages/vfs`: a folder that the user picked, the browser's own
   storage, a folder of the drive, or a project made of those. Another place is
   another `Vfs`.
-- **Photos of the drive are copied to the browser's storage.** The thumbnail, the
-  camera data and the photo all read the same file, which is downloaded once. A
-  copy is named after its content, so it is never out of date.
+- **The drive comes last.** A photo is looked for in memory (128 MB), then in the
+  browser's storage (4 GB), and only then in the drive, so it is downloaded once.
+  A copy is named after its content, so it is never out of date. Folders are
+  remembered as they were last seen, for when there is no network. An export
+  takes the same way back: it is in the browser before it is sent. The parts are
+  in [`packages/vfs`](https://github.com/shikanime-studio/websites/tree/main/packages/vfs#tiers),
+  and `src/lib/drive/drives.ts` puts them together.
+- **Synced edits do not wait in the browser's outbox.** Their sync has to hear
+  from the drive that another device was first, so that it can merge. They are
+  in IndexedDB in any case.
 - **Access to Google Drive, which is switched off, would stay in the tab.** A
   server would have to keep a lasting key for each person, so that a leak of it
   opens their drives. The price is a click after an hour.

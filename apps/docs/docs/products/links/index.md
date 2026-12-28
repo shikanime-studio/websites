@@ -16,10 +16,12 @@ elsewhere.
 
 Press the face on a page, and it smiles.
 
-## Language
+## Language and theme
 
 Links is in English, French and Japanese. It starts in the language your browser
-asks for. Change it in the header: the other apps follow. Each language has
+asks for. Change it in
+**Settings**, the key with the two sliders in the header, where the theme is
+too: the other apps follow. Each language has
 its own address, as `/fr/shikanime`. A motto stays as its author wrote it.
 
 ## Change a page

@@ -78,7 +78,12 @@ Fade among the JavaScript origins of the client.
 | `src/lib/edits/edits-atoms.ts`   | the edits on screen, changed by `editActionAtom`    |
 | `src/lib/edits/edits-store.ts`   | saving and loading edits                            |
 | `src/lib/edits/edit-session.ts`  | recording a version, and saving it on the way out   |
+| `src/lib/edits/together.ts`      | which commands suit other photos, and running them there. Pure |
+| `src/lib/edits/together-atoms.ts` | changing the chosen photos, and undoing that as one |
+| `src/lib/photos/chosen-atoms.ts`  | choosing several photos                             |
 | `src/lib/photos/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
+| `src/lib/photos/nearby-atoms.ts`  | which photos are near the screen, and load first    |
+| `src/lib/photos/turns.ts`         | a few pieces of work at once, the nearest first     |
 | `src/lib/edits/step-atoms.ts`    | splitting, moving and removing the chosen step      |
 | `src/lib/edits/graph-layout.ts`  | where the steps and wires of the graph are drawn    |
 | `src/lib/workspace/workspaces.ts`    | the workspaces, the two places of a wide window, and which modules are where |
@@ -109,6 +114,8 @@ Fade among the JavaScript origins of the client.
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
 | `src/components/workspace/workspace-tools.tsx` | the tools of each workspace               |
 | `src/lib/workspace/panels.ts`        | where the panels around the photo are. Pure         |
+| `src/lib/workspace/panel-atoms.ts`   | what a panel is, and the list that plugins add them to |
+| `src/components/workspace/own-panels.tsx` | the panels that Fade comes with                |
 | `src/lib/scopes/scopes.ts`        | the pictures of the scopes, and where a color is on them. Pure |
 | `src/lib/workspace/search.ts`        | finding entries by name, and amounts. Pure          |
 | `src/hooks/workspace/useSearchEntries.ts` | everything the search can find and do          |
@@ -132,7 +139,7 @@ Fade among the JavaScript origins of the client.
 | `fade-google`            | `sessionStorage` | access to Google Drive, for an hour |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
 | `fade-visit`             | `sessionStorage` | that this tab has been here, so a refresh does not go to the projects |
-| `fade-settings`          | `localStorage` | theme, which panels and sections are open, and which plugins are off |
+| `fade-settings`          | `localStorage` | which panels and sections are open, and which plugins are off |
 | `fade-keymaps`           | `localStorage` | keys that differ from the defaults |
 | `fade-presets`           | `localStorage` | your presets                       |
 | `fade-export`            | `localStorage` | the last export options            |

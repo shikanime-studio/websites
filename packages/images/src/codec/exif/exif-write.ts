@@ -14,7 +14,6 @@ import {
   ModelTagId,
   RationalExifType,
   ShortExifType,
-  sizeOf,
   SRationalExifType,
 } from "./exif";
 
@@ -65,45 +64,81 @@ const big = (size: number, write: (view: DataView) => void) => {
   return bytes;
 };
 
-/** The bytes of a value and how many it is; `null` for one that does not fit. */
-function encode(type: ExifType, value: unknown) {
-  if (type === AsciiExifType) {
-    if (typeof value !== "string" || value === "") return null;
-    const text = Uint8Array.from(`${value}\0`, (c) => c.charCodeAt(0));
-    return { bytes: text, count: text.length };
-  }
-  if (typeof value !== "number" || !Number.isFinite(value)) return null;
-  if (type === ShortExifType) {
-    if (!Number.isInteger(value) || value < 0 || value > 0xffff) return null;
-    return { bytes: big(2, (view) => view.setUint16(0, value)), count: 1 };
-  }
-  if (type === LongExifType) {
-    return { bytes: big(4, (view) => view.setUint32(0, value)), count: 1 };
-  }
-  const isSigned = type === SRationalExifType;
-  const [top, bottom] = toFraction(value);
-  const [low, high] = isSigned ? [-(2 ** 31), 2 ** 31 - 1] : [0, 2 ** 32 - 1];
-  if (top < low || top > high || bottom > high) return null;
-  const bytes = big(sizeOf(type), (view) => {
-    if (isSigned) view.setInt32(0, top);
-    else view.setUint32(0, top);
-    view.setUint32(4, bottom);
-  });
-  return { bytes, count: 1 };
-}
-
-interface Entry {
-  readonly tagId: number;
-  readonly type: ExifType;
+interface Encoded {
   readonly bytes: Uint8Array;
   readonly count: number;
+}
+
+const one = (size: number, write: (view: DataView) => void): Encoded => ({
+  bytes: big(size, write),
+  count: 1,
+});
+
+const encodeText = (value: unknown): Encoded | null => {
+  if (typeof value !== "string" || value === "") return null;
+  const bytes = Uint8Array.from(`${value}\0`, (c) => c.charCodeAt(0));
+  return { bytes, count: bytes.length };
+};
+
+const number =
+  (encode: (value: number) => Encoded | null) =>
+  (value: unknown): Encoded | null =>
+    Number.isFinite(value) ? encode(value as number) : null;
+
+const isShort = (value: number): boolean =>
+  Number.isInteger(value) && value >= 0 && value <= 0xffff;
+
+/** Two longs, of which the first can be negative if the fraction is signed. */
+const fraction = (
+  min: number,
+  max: number,
+  setLong: (view: DataView, at: number, value: number) => void,
+) =>
+  number((value) => {
+    const [top, bottom] = toFraction(value);
+    if (top < min || top > max || bottom > max) return null;
+    return one(8, (view) => {
+      setLong(view, 0, top);
+      setLong(view, 4, bottom);
+    });
+  });
+
+const encodeLong = (value: number): Encoded =>
+  one(4, (view) => view.setUint32(0, value));
+
+/** The bytes of a value and how many it is; `null` for one that does not fit. */
+const encoders: ReadonlyMap<ExifType, (value: unknown) => Encoded | null> =
+  new Map([
+    [AsciiExifType, encodeText],
+    [
+      ShortExifType,
+      number((value) =>
+        isShort(value) ? one(2, (view) => view.setUint16(0, value)) : null,
+      ),
+    ],
+    [LongExifType, number(encodeLong)],
+    [
+      RationalExifType,
+      fraction(0, 2 ** 32 - 1, (view, at, value) => view.setUint32(at, value)),
+    ],
+    [
+      SRationalExifType,
+      fraction(-(2 ** 31), 2 ** 31 - 1, (view, at, value) =>
+        view.setInt32(at, value),
+      ),
+    ],
+  ]);
+
+interface Entry extends Encoded {
+  readonly tagId: number;
+  readonly type: ExifType;
 }
 
 function entriesOf(tags: readonly ExifTagEntry[], directory: Directory) {
   const entries = new Map<number, Entry>();
   for (const { tagId, value } of tags) {
     const type = directory.get(tagId);
-    const encoded = type && encode(type, value);
+    const encoded = type && encoders.get(type)?.(value);
     if (encoded) entries.set(tagId, { tagId, type, ...encoded });
   }
   return [...entries.values()];
@@ -151,7 +186,7 @@ export function writeExif(
 
   const pointTo = (offset: number): Entry => ({
     ...{ tagId: ExifOffsetTagId, type: LongExifType },
-    ...encode(LongExifType, offset)!,
+    ...encodeLong(offset),
   });
   // Where the second directory starts does not change how long the first is.
   const detailsAt = Header + layOut([...main, pointTo(0)], Header).length;
