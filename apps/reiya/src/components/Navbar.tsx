@@ -3,7 +3,7 @@ import { StudioHeader } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useRouterState } from "@tanstack/react-router";
 import { useWords } from "../i18n/messages";
-import { SearchField } from "./SearchField";
+import { SearchField } from "./search/SearchField";
 
 const APP_NAME = "Reiya";
 

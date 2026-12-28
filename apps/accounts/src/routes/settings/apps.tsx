@@ -1,4 +1,4 @@
-import type { Secret } from "../../components/AppSecret";
+import type { Secret } from "../../components/apps/AppSecret";
 import type { RegisteredApp } from "../../rpc/contract";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { Badge } from "@astryxdesign/core/Badge";
@@ -16,9 +16,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { isFailure, isSuccess } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
-import { AppSecret } from "../../components/AppSecret";
-import { ClosedPage } from "../../components/ClosedPage";
-import { RegisterApp } from "../../components/RegisterApp";
+import { AppSecret } from "../../components/apps/AppSecret";
+import { RegisterApp } from "../../components/apps/RegisterApp";
+import { ClosedPage } from "../../components/pages/ClosedPage";
 import { useRole } from "../../hooks/useRole";
 import { useWords } from "../../i18n/messages";
 import { renewSecret } from "../../lib/apps";

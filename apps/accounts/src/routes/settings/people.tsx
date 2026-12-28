@@ -17,7 +17,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Struct } from "effect";
 import { isFailure, isSuccess } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
-import { ClosedPage } from "../../components/ClosedPage";
+import { ClosedPage } from "../../components/pages/ClosedPage";
 import { useRole } from "../../hooks/useRole";
 import { useWords } from "../../i18n/messages";
 import { peopleAtom } from "../../lib/atoms";

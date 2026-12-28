@@ -1,0 +1,105 @@
+---
+import type { Language } from '@shikanime-studio/design/i18n/languages'
+import { Image } from 'astro:assets'
+import cubes from '../../assets/shikanime-studio-logo.webp'
+import { messages } from '../../i18n/messages'
+
+interface Props {
+  language: Language
+}
+
+const { language } = Astro.props
+const words = messages[language]
+---
+
+<section id="home" class="studio-shell manifesto" aria-labelledby="manifesto-title" data-section>
+  <Image class="manifesto__cubes" src={cubes} alt="" loading="eager" fetchpriority="high" quality="max" />
+  <div class="manifesto__words">
+    <h1 id="manifesto-title" class="studio-display manifesto__title">
+      {words['opening.first']}<br />{words['opening.second']}<span class="manifesto__stop">{words['opening.stop']}</span
+      >
+    </h1>
+    <p class="manifesto__lede">
+      {words['opening.lead']}
+    </p>
+    <a class="studio-key studio-key--signal manifesto__key" href="#mission">
+      {words['mission.kicker']}
+      <span aria-hidden="true">↓</span>
+    </a>
+  </div>
+</section>
+
+<style>
+  /* The phone's shape: the logo on top, on the same edge as the words. */
+  .manifesto {
+    display: grid;
+    align-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: calc(100svh - var(--studio-header-height));
+    padding-block: 2rem;
+    scroll-snap-align: start;
+  }
+
+  .manifesto__words {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+
+  .manifesto__title {
+    font-size: clamp(2rem, 11vw, 4.25rem);
+  }
+
+  .manifesto__stop {
+    color: var(--studio-signal);
+  }
+
+  .manifesto__lede {
+    max-width: 30rem;
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+
+  .manifesto__key {
+    width: 100%;
+    min-height: 3rem;
+  }
+
+  .manifesto__cubes {
+    justify-self: start;
+    width: auto;
+    max-width: 100%;
+    height: clamp(6rem, calc(100svh - 29.5rem), 60vw);
+  }
+
+  @media (min-width: 640px) {
+    .manifesto__key {
+      width: auto;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .manifesto {
+      grid-template-columns: 1.15fr 1fr;
+      align-content: center;
+    }
+
+    .manifesto__words {
+      gap: 2rem;
+    }
+
+    .manifesto__title {
+      font-size: clamp(3.5rem, 5.4vw, 5rem);
+    }
+
+    .manifesto__cubes {
+      order: 1;
+      justify-self: end;
+      width: 100%;
+      max-width: 29rem;
+      height: auto;
+    }
+  }
+</style>

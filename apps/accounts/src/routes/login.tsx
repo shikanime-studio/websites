@@ -10,7 +10,7 @@ import { legalAddress } from "@shikanime-studio/design/legal";
 import { createFileRoute } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
-import { GoogleButton } from "../components/GoogleButton";
+import { GoogleButton } from "../components/sign-in/GoogleButton";
 import { useWords } from "../i18n/messages";
 import { session as studio } from "../lib/auth-client";
 
