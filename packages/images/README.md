@@ -154,6 +154,21 @@ were there (`choosePlugins`). The graph can still hold settings of the others.
 A pass that also says how far it looks (`reach`) can draw a part of a photo
 without the rest. One that does not is given all of it.
 
+### Effects from outside
+
+An effect can also come as data (`AddedEffect`): its sliders, and a shader as
+text. [`packages/effects`](../effects/README.md) makes those. Pass them as `added`
+beside `plugins`, with a frame or an export. Nothing in them is trusted:
+
+- `AddedEffectSchema` checks them wherever they come in.
+- The shader is given what `effect-layout.ts` lists, in one bind group: the photo
+  to read, the drawing to write, the sliders and the size.
+- `limitLoops` counts the rounds of all loops of a pixel, and ends them at 10,000.
+- `tryEffect` draws a small picture with each slider at its start, its least and
+  its most. It fails with `EffectRefused` and the words of the compiler.
+- A drawing with added effects that takes more than 20 seconds fails with
+  `EffectTooSlow`. The GPU still works on it, and what comes next has to wait.
+
 ### Branches
 
 What is drawn is a graph (`Graph`): overlays that follow each other, and splits.

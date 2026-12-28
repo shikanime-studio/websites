@@ -289,7 +289,8 @@ export function isActive(
   );
 }
 
-const Identifier = /^[a-z][a-z0-9]*$/i;
+/** What a module or a parameter can be called, since shaders name them too. */
+export const ParamName = /^[a-z][a-z0-9]*$/i;
 
 function checkCurve(id: string, { points, through }: CurveControl): void {
   const isRising = points.every(
@@ -311,8 +312,7 @@ export function checkPlugins(plugins: readonly RenderPlugin[]): void {
     const names = Object.keys(params);
     if (names.length === 0) throw new Error(`${id} has no parameters`);
     for (const name of [id, ...names]) {
-      if (!Identifier.test(name))
-        throw new Error(`${name} is not a valid name`);
+      if (!ParamName.test(name)) throw new Error(`${name} is not a valid name`);
     }
     for (const control of controls) {
       const unknown = paramsOf(control).find((name) => !names.includes(name));

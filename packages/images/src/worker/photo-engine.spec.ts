@@ -65,6 +65,7 @@ function fakeWorker(ready: Effect.Effect<unknown, DrawFailed> = Effect.void) {
       ),
     export: ({ options }) => note("export", options.type, new Blob([])),
     people: (payload) => note("people", { ...payload }, undefined),
+    tryEffect: () => Effect.void,
     unload: ({ photo }) => note("unload", photo, undefined),
     open: () =>
       Effect.succeed({

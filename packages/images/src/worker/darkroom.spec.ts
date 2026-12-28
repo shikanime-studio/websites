@@ -69,6 +69,7 @@ function fakeGpu() {
     );
     const engine: RenderEngine = {
       largestSide: 8192,
+      tryEffect: () => Effect.void,
       load: ({ kind }) =>
         Effect.suspend(() => {
           asked.push(kind);

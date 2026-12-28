@@ -57,17 +57,21 @@ const picked = (handle: FileSystemFileHandle): Destination => ({
   ),
 });
 
+function saveBlob(name: string, file: Blob): void {
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  // The browser reads it after the click.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+export const saveText = (name: string, text: string): void =>
+  saveBlob(name, new Blob([text], { type: "text/plain" }));
+
 const download = (name: string): Destination => ({
-  write: (file) =>
-    Effect.sync(() => {
-      const url = URL.createObjectURL(file);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = name;
-      link.click();
-      // The browser reads it after the click.
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    }),
+  write: (file) => Effect.sync(() => saveBlob(name, file)),
   abandon: Effect.void,
 });
 

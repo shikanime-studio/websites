@@ -2,6 +2,7 @@ import type { Rpc, RpcGroup } from "effect/rpc";
 import { Exit, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyAddedEffect } from "../engine/added/added-effect-fixture";
 import { anyGraph } from "../engine/graph/graph-fixture";
 import { PhotoParts } from "../engine/graph/people";
 import { anyPeople } from "../engine/graph/people-fixture";
@@ -99,8 +100,12 @@ const payloads: {
         }),
         { nil: undefined },
       ),
+      added: fc.option(fc.array(anyAddedEffect, { maxLength: 2 }), {
+        nil: undefined,
+      }),
     }),
   }),
+  tryEffect: fc.record({ effect: anyAddedEffect }),
   export: fc.record({
     photo: text,
     overlays: anyGraph(overlay),
@@ -165,6 +170,7 @@ describe("the contract of the image worker", () => {
       [new errors.OutOfGpuMemory(), "load"],
       [new errors.OutOfGpuMemory(), "export"],
       [new errors.NoGpu(), "load"],
+      [new errors.EffectRefused({ message: "no" }), "tryEffect"],
       [new errors.EditRefused({ reason: "unknownField" }), "edit"],
       [new errors.PhotoChanged(), "save"],
       [new errors.AlreadyOpen({ file: "a" }), "open"],

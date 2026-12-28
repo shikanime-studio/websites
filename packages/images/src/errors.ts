@@ -27,6 +27,21 @@ export class DrawFailed extends Schema.TaggedError<DrawFailed>()("DrawFailed", {
   message: Schema.String,
 }) {}
 
+/** The shader of an effect that someone added is not one that can draw. */
+export class EffectRefused extends Schema.TaggedError<EffectRefused>()(
+  "EffectRefused",
+  { message: Schema.String },
+) {}
+
+/**
+ * A drawing with these effects, which someone added, did not end in time. Until
+ * they are left out, the GPU may draw nothing else either.
+ */
+export class EffectTooSlow extends Schema.TaggedError<EffectTooSlow>()(
+  "EffectTooSlow",
+  { effects: Schema.Array(Schema.String) },
+) {}
+
 /** The photo or working copy with this id is not open, or not any more. */
 export class NotOpen extends Schema.TaggedError<NotOpen>()("NotOpen", {
   id: Schema.String,

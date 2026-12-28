@@ -1,6 +1,7 @@
 import type { Scope } from "effect";
 import type { TgpuRoot, TgpuTextureView } from "typegpu";
 import type { LensProfile } from "../codec/raf/raf-lens";
+import type { AddedEffect } from "./added/added-effect";
 import type { Chosen } from "./chosen-plugins";
 import type { Graph } from "./graph/graph";
 import type { FoundPeople } from "./graph/people";
@@ -13,7 +14,14 @@ import type { Histogram } from "./scopes/histogram";
 import type { ScopeKind, Scopes } from "./scopes/scopes";
 import { Effect } from "effect";
 import tgpu, { common, d, std } from "typegpu";
-import { DrawFailed, messageOf, NoGpu, OutOfGpuMemory } from "../errors";
+import {
+  DrawFailed,
+  EffectRefused,
+  messageOf,
+  NoGpu,
+  OutOfGpuMemory,
+} from "../errors";
+import { addedIn, toRenderPlugin, trialsOf } from "./added/added-effect";
 import { choosePlugins } from "./chosen-plugins";
 import { inputOf, overlaysOf } from "./graph/graph";
 import { fitSize, planSteps } from "./graph/plan";
@@ -29,7 +37,12 @@ import {
   toShaderLens,
 } from "./passes/lens";
 import { createRetouchStage, storedPlaceOf } from "./passes/retouch";
-import { checkPlugins, paramValues, WorkingFormat } from "./plugin";
+import {
+  checkPlugins,
+  compareStages,
+  paramValues,
+  WorkingFormat,
+} from "./plugin";
 import { createHistogramStage } from "./scopes/histogram";
 import { createScopesStage } from "./scopes/scopes";
 
@@ -52,6 +65,13 @@ export interface RenderEngine {
     graph: Graph,
     options: RenderOptions,
   ) => Effect.Effect<Frame, DrawFailed | OutOfGpuMemory>;
+  /**
+   * Draw a small picture with an effect, at both ends of its sliders. It takes
+   * for ever when the effect does: the caller decides how long to wait.
+   */
+  tryEffect: (
+    effect: AddedEffect,
+  ) => Effect.Effect<void, DrawFailed | EffectRefused>;
 }
 
 export interface LoadedPhoto {
@@ -82,6 +102,8 @@ export interface RenderOptions {
   readonly maskOf?: number | undefined;
   /** Ids of the plugins to draw with. Without it, all that there are. */
   readonly plugins?: readonly string[] | undefined;
+  /** Effects to draw with besides those that the engine was made with. */
+  readonly added?: readonly AddedEffect[] | undefined;
   /** Nothing is drawn at this size again: do not keep textures for it. */
   readonly once?: boolean | undefined;
 }
@@ -150,6 +172,12 @@ export const present = tgpu.fragmentFn({
   const color = std.saturate(std.textureLoad(outputLayout.$.image, pixel, 0));
   return d.vec4f(color.xyz.mul(color.w), color.w);
 });
+
+/** One that is being written is another effect after every change. */
+const AddedKept = 32;
+
+/** The sides of the picture that an effect is tried on. */
+const TrialSize = 64;
 
 /** The whole photo and the part in view are drawn in turns. */
 const SizesKept = 2;
@@ -230,7 +258,19 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
   const canvas = new OffscreenCanvas(1, 1);
   const context = drawOn(canvas);
 
-  const effects = new Map<PassPlugin, ReturnType<PassPlugin["create"]>>();
+  let isLost = false;
+  void device.lost.then(() => {
+    isLost = true;
+  });
+  /** Waits for all that was asked of the GPU. An effect can be the end of it. */
+  const finished = async () => {
+    await device.queue.onSubmittedWorkDone();
+    // A GPU that is lost has nothing left to do either.
+    await new Promise((resolve) => setTimeout(resolve));
+    if (isLost) throw new Error("The GPU was lost");
+  };
+
+  const effects = new WeakMap<PassPlugin, ReturnType<PassPlugin["create"]>>();
   const effectOf = (plugin: PassPlugin) => {
     const known = effects.get(plugin);
     if (known) return known;
@@ -238,6 +278,23 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     effects.set(plugin, created);
     return created;
   };
+
+  /** An effect arrives anew with every drawing, and is only made once. */
+  const addedPlugins = new Map<string, PassPlugin>();
+  const pluginOf = (effect: AddedEffect): PassPlugin => {
+    const key = JSON.stringify(effect);
+    const plugin = addedPlugins.get(key) ?? toRenderPlugin(effect);
+    // The last one used goes last, and the first one goes.
+    addedPlugins.delete(key);
+    addedPlugins.set(key, plugin);
+    for (const old of addedPlugins.keys()) {
+      if (addedPlugins.size <= AddedKept) break;
+      addedPlugins.delete(old);
+    }
+    return plugin;
+  };
+  const isInstalled = ({ declaration }: AddedEffect) =>
+    installed.some(({ id }) => id === declaration.id);
 
   const mipLevels = (size: readonly [number, number]) =>
     Math.floor(Math.log2(Math.max(...size))) + 1;
@@ -441,7 +498,11 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     options: RenderOptions,
   ): Promise<Frame> {
     const { longEdge, view, histogram, scopes = [], maskOf, once } = options;
-    const chosen = choosePlugins(asked, installed, options.plugins);
+    const added = (options.added ?? [])
+      .filter((effect) => !isInstalled(effect))
+      .map(pluginOf);
+    const all = [...installed, ...added].sort(compareStages);
+    const chosen = choosePlugins(asked, all, options.plugins);
     const { graph, plugins } = chosen;
     const frame = framingOf(graph, plugins, photo);
     const whole = view
@@ -507,13 +568,37 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     pool.release(image);
     if (once) pool.clear();
     const [counted, seen] = await Promise.all([counting, looking]);
+    // Only then is it known that an effect of others does end.
+    if (addedIn(graph, options.added ?? []).length > 0) {
+      await finished();
+    }
     return { bitmap, area, whole, histogram: counted, scopes: seen };
+  }
+
+  function tryEffect(effect: AddedEffect): void {
+    const run = toRenderPlugin(effect).create(root);
+    const size = { width: TrialSize, height: TrialSize };
+    const textures = [0, 1].map(() =>
+      root
+        .createTexture({ size: [TrialSize, TrialSize], format: WorkingFormat })
+        .$usage("sampled", "storage", "render"),
+    );
+    const [input, output] = textures;
+    for (const params of trialsOf(effect)) {
+      run({
+        ...{ input: input!, output: output!, params, scale: 1 },
+        ...{ ...size, photo: size, frame: size, origin: { x: 0, y: 0 } },
+      });
+    }
+    textures.forEach((texture) => texture.destroy());
   }
 
   return {
     largestSide,
     upload,
     render,
+    tryEffect,
+    finished,
     destroy() {
       pool.clear();
       root.destroy();
@@ -530,13 +615,14 @@ export const makeRenderEngine = Effect.fnUntraced(function* (
   plugins: readonly RenderPlugin[],
 ): Effect.fn.Return<RenderEngine, DrawFailed, Scope.Scope> {
   checkPlugins(plugins);
-  const { largestSide, upload, render } = yield* Effect.acquireRelease(
-    Effect.try({
-      try: () => buildEngine(device, plugins),
-      catch: drawFailed,
-    }),
-    ({ destroy }) => Effect.sync(destroy),
-  );
+  const { largestSide, upload, render, tryEffect, finished } =
+    yield* Effect.acquireRelease(
+      Effect.try({
+        try: () => buildEngine(device, plugins),
+        catch: drawFailed,
+      }),
+      ({ destroy }) => Effect.sync(destroy),
+    );
 
   /**
    * Without this, a texture that did not fit in memory would draw black. `run`
@@ -579,6 +665,25 @@ export const makeRenderEngine = Effect.fnUntraced(function* (
       checked(
         () => render(photo, graph, options),
         ({ bitmap }) => bitmap.close(),
+      ),
+    tryEffect: (effect) =>
+      Effect.tryPromise({
+        try: async () => {
+          device.pushErrorScope("validation");
+          // As a promise, also when it throws, so that the scope always ends.
+          const trying = (async () => tryEffect(effect))();
+          const failing = device.popErrorScope();
+          const [error] = await Promise.all([failing, trying]);
+          if (!error) await finished();
+          return error;
+        },
+        catch: drawFailed,
+      }).pipe(
+        Effect.flatMap((error) =>
+          error
+            ? Effect.fail(new EffectRefused({ message: error.message }))
+            : Effect.void,
+        ),
       ),
   };
 });

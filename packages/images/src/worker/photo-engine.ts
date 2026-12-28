@@ -3,11 +3,18 @@ import type { RpcClientError } from "effect/rpc";
 import type { ExifTagEntry } from "../codec/exif/exif";
 import type { LensProfile } from "../codec/raf/raf-lens";
 import type { ImageSource } from "../codec/source";
-import type { FoundPeople, Frame, Graph, RenderOptions } from "../engine";
+import type {
+  AddedEffect,
+  FoundPeople,
+  Frame,
+  Graph,
+  RenderOptions,
+} from "../engine";
 import type {
   AlreadyOpen,
   CopyDamaged,
   EditRefused,
+  EffectRefused,
   NotOpen,
   PhotoChanged,
   StorageFailed,
@@ -18,6 +25,8 @@ import type { FieldValues, OpenedCopy } from "./workspace";
 import { BrowserWorker } from "@effect/platform-browser";
 import { Context, Effect, Layer, Schedule, Stream } from "effect";
 import { RpcClient } from "effect/rpc";
+import { addedIn } from "../engine";
+import { EffectTooSlow } from "../errors";
 import { ImageRpcs } from "./contract";
 
 /** The worker itself is gone, rather than the photo being at fault. */
@@ -37,7 +46,7 @@ export interface OpenPhoto {
   readonly lens?: LensProfile | undefined;
   readonly render: (
     drawing: Drawing,
-  ) => Effect.Effect<Frame, DrawError | WorkerGone>;
+  ) => Effect.Effect<Frame, DrawError | EffectTooSlow | WorkerGone>;
   /**
    * Who is in the photo, for masks of people. They cover nothing before, and
    * nothing again after `null`. What is on screen has to be drawn anew.
@@ -58,7 +67,11 @@ export interface OpenPhoto {
    */
   readonly frames: <E, R>(
     drawings: Stream.Stream<Drawing, E, R>,
-  ) => Stream.Stream<Result.Result<Frame, DrawError | WorkerGone>, E, R>;
+  ) => Stream.Stream<
+    Result.Result<Frame, DrawError | EffectTooSlow | WorkerGone>,
+    E,
+    R
+  >;
 }
 
 /**
@@ -95,6 +108,25 @@ const AfterGpuLoss = {
   times: 3,
 };
 
+/**
+ * How long a drawing may take with effects that someone added. A slow GPU has
+ * done with any that ends by then, also when it starts over in between.
+ */
+const Patience = "20 seconds";
+
+/** Drawings without such effects take as long as they need. */
+function inTime<A, E, R>(
+  { overlays, options }: Drawing,
+  draw: Effect.Effect<A, E, R>,
+): Effect.Effect<A, E | EffectTooSlow, R> {
+  const effects = addedIn(overlays, options.added ?? []);
+  if (effects.length === 0) return draw;
+  return Effect.timeoutOrElse(draw, {
+    duration: Patience,
+    orElse: () => Effect.fail(new EffectTooSlow({ effects })),
+  });
+}
+
 type Picked = ImageSource & { readonly file: File };
 
 /** The engine as an app uses it. Messages and ids stay behind it. */
@@ -115,6 +147,10 @@ export class PhotoEngine extends Context.Service<
     readonly open: (
       source: Picked,
     ) => Effect.Effect<OpenPhoto, DrawError | WorkerGone, Scope.Scope>;
+    /** Whether an effect draws, before a photo is drawn with it. */
+    readonly tryEffect: (
+      effect: AddedEffect,
+    ) => Effect.Effect<void, DrawError | EffectRefused | WorkerGone>;
     readonly edit: (
       source: Picked,
     ) => Effect.Effect<
@@ -133,6 +169,8 @@ export class PhotoEngine extends Context.Service<
         client.thumbnail({ ...source, longEdge }),
       gpu: client.gpu(),
 
+      tryEffect: (effect) => client.tryEffect({ effect }),
+
       open: Effect.fnUntraced(function* (source) {
         const { photo, width, height, lens } = yield* Effect.acquireRelease(
           client.load(source),
@@ -142,7 +180,7 @@ export class PhotoEngine extends Context.Service<
           client.render({ photo, ...drawing });
         return {
           ...{ width, height, lens },
-          render,
+          render: (drawing) => inTime(drawing, render(drawing)),
           setPeople: (found) => client.people({ photo, found }),
           export: (overlays, options) =>
             client.export({ photo, overlays, options }),
@@ -150,7 +188,10 @@ export class PhotoEngine extends Context.Service<
             drawings.pipe(
               Stream.buffer({ capacity: 1, strategy: "sliding" }),
               Stream.mapEffect((drawing) =>
-                render(drawing).pipe(Effect.retry(AfterGpuLoss), Effect.result),
+                inTime(
+                  drawing,
+                  render(drawing).pipe(Effect.retry(AfterGpuLoss)),
+                ).pipe(Effect.result),
               ),
             ),
         };

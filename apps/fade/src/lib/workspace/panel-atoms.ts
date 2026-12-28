@@ -1,4 +1,5 @@
 import type { OpenList, Plugin } from "@shikanime-studio/plugins";
+import type { Atom } from "effect/reactivity/Atom";
 import type { LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import type { MessageKey } from "../../i18n/messages";
@@ -30,6 +31,8 @@ export interface Panel extends PanelSpot, PanelName {
   readonly startsIn: "any" | "medium" | "wide";
   /** Whether it has something to show for the chosen photo. */
   readonly isFor?: (photo: FileItem | null) => boolean;
+  /** The panel is only there while this holds. Without it, always. */
+  readonly isNeeded?: Atom<boolean>;
   readonly Show: ComponentType<PanelProps>;
 }
 

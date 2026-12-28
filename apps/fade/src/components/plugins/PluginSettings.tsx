@@ -1,9 +1,10 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Switch } from "@astryxdesign/core/Switch";
-import { useAtom } from "@effect/atom-react";
+import { useAtom, useAtomValue } from "@effect/atom-react";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
+import { addedPluginsAtom } from "../../lib/effects/own-effect-atoms";
 import { LayerIcons, toolIcon } from "../../lib/icons";
 import { PeoplePluginId } from "../../lib/people/people";
 import { ownViewers } from "../../lib/photos/own-viewers";
@@ -19,12 +20,13 @@ import { EditGroups, modulesOf } from "../../lib/workspace/workspaces";
 export function PluginSettings() {
   const t = useWords();
   const words = useModuleWords();
+  const all = [...plugins, ...useAtomValue(addedPluginsAtom)];
   return (
     <div className="flex flex-col gap-5">
       <p className="text-secondary text-xs opacity-80">{t("plugins.why")}</p>
       {EditGroups.map((group) => (
         <PluginGroup key={group} title={t(`workspace.${group}`)}>
-          {modulesOf(group, plugins).map((plugin) => (
+          {modulesOf(group, all).map((plugin) => (
             <PluginSwitch
               key={plugin.id}
               id={plugin.id}

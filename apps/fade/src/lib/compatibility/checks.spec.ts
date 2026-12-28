@@ -20,6 +20,7 @@ const find = (
       exif: unasked,
       thumbnail: unasked,
       open: unasked,
+      tryEffect: unasked,
       edit: unasked,
     }),
     Effect.runPromise,

@@ -8,5 +8,13 @@ import { builtinPlugins } from "@shikanime-studio/images";
  */
 export const plugins: readonly RenderPlugin[] = builtinPlugins;
 
+/** Those that people added. Only `own-effect-atoms.ts` says which. */
+let addedPlugins: readonly RenderPlugin[] = [];
+
+export const knowPlugins = (added: readonly RenderPlugin[]): void => {
+  addedPlugins = added;
+};
+
 export const findPlugin = (id: string): RenderPlugin | undefined =>
-  plugins.find((plugin) => plugin.id === id);
+  plugins.find((plugin) => plugin.id === id) ??
+  addedPlugins.find((plugin) => plugin.id === id);

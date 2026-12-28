@@ -1,6 +1,7 @@
 import type { PhotoEdits, Stamp } from "../lib/edits/edits";
 import { languages } from "@shikanime-studio/design/i18n";
-import { everyColor } from "@shikanime-studio/images";
+import { everyColor, toRenderPlugin } from "@shikanime-studio/images";
+import { anyAddedEffect } from "@shikanime-studio/images/effect-fixture";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { stepsIn } from "../lib/edits/edit-graph";
@@ -16,7 +17,7 @@ import {
   setParam,
   shownVersion,
 } from "../lib/edits/edits";
-import { plugins } from "../lib/plugins/plugins";
+import { knowPlugins, plugins } from "../lib/plugins/plugins";
 import { useEditWords } from "./edit-words";
 import { hookIn } from "./testing";
 
@@ -31,10 +32,12 @@ const setting = fc
   )
   .chain(({ plugin, param }) => {
     const { min, max } = plugin.params[param]!;
-    return fc.double({ min, max, noNaN: true }).map(
-      (value) => (edits: PhotoEdits) =>
-        setParam(edits, GlobalLayerId, plugin.id, param, value),
-    );
+    return fc
+      .double({ min, max, noNaN: true })
+      .map(
+        (value) => (edits: PhotoEdits) =>
+          setParam(edits, GlobalLayerId, plugin.id, param, value),
+      );
   });
 const step = fc.constantFrom(
   (edits: PhotoEdits) => addLayer(edits, "linear", stamp),
@@ -72,6 +75,28 @@ describe("useEditWords", () => {
       fc.property(edited, (edits) => {
         for (const version of edits.versions) {
           expect(en!.version(edits, version)).toBe(version.label);
+        }
+      }),
+    );
+  });
+
+  it("says something for an effect that is gone, in every language", async () => {
+    await fc.assert(
+      fc.property(anyAddedEffect, (effect) => {
+        const { id } = effect.declaration;
+        fc.pre(!plugins.some((plugin) => plugin.id === id));
+        const params = toRenderPlugin(effect).params;
+        const names = Object.keys(params);
+        knowPlugins([toRenderPlugin(effect)]);
+        const changed = names.reduce((edits, name) => {
+          const { default: usual, max, min } = params[name]!;
+          const value = usual === max ? min : max;
+          return setParam(edits, GlobalLayerId, id, name, value);
+        }, createEdits(stamp));
+        knowPlugins([]);
+        const edits = commit(changed, stamp);
+        for (const words of [en, fr, ja]) {
+          expect(words!.version(edits, shownVersion(edits))).toContain(id);
         }
       }),
     );

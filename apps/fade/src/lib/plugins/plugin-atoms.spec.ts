@@ -1,5 +1,6 @@
 import type { Panel } from "../workspace/panel-atoms";
-import { crop } from "@shikanime-studio/images";
+import { crop, toRenderPlugin } from "@shikanime-studio/images";
+import { anyAddedEffect } from "@shikanime-studio/images/effect-fixture";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
@@ -171,6 +172,25 @@ describe("leftOutOf", () => {
         expect(unknown).toEqual(
           overlays.some((one) => "future" in one) ? ["future"] : [],
         );
+      }),
+    );
+  });
+
+  it("knows the effects that people added like those of Fade", async () => {
+    await fc.assert(
+      fc.property(anyAddedEffect, fc.boolean(), (effect, isOn) => {
+        const plugin = toRenderPlugin(effect);
+        fc.pre(!ids.includes(plugin.id));
+        const [name, { default: usual, min, max }] = Object.entries(
+          plugin.params,
+        )[0]!;
+        const used = [{ [plugin.id]: { [name]: usual === max ? min : max } }];
+        const on = isOn ? [...ids, plugin.id] : ids;
+        const { off, unknown } = leftOutOf(used, on, false, [plugin]);
+        expect(off).toEqual(isOn ? [] : [plugin]);
+        expect(unknown).toEqual([]);
+        // Without it, its settings are of an effect that is not there.
+        expect(leftOutOf(used, on).unknown).toEqual([plugin.id]);
       }),
     );
   });

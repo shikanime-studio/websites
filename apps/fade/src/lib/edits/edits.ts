@@ -173,7 +173,13 @@ export type Change =
     }
   | { readonly kind: "module"; readonly in?: string; readonly module: string }
   | {
-      readonly kind: "opacity" | "addBranch" | "removeBranch" | "mask" | "range" | "heal";
+      readonly kind:
+        | "opacity"
+        | "addBranch"
+        | "removeBranch"
+        | "mask"
+        | "range"
+        | "heal";
       readonly in?: string;
     }
   | {
@@ -184,12 +190,20 @@ export type Change =
   | { readonly kind: "add" | "remove" | "show" | "hide"; readonly name: string }
   | { readonly kind: "rename"; readonly old: string; readonly name: string };
 
+const when = (isChanged: boolean, change: Change): readonly Change[] =>
+  isChanged ? [change] : [];
+
 /** Each parameter that differs. */
 function changedParams(before: ModuleSettings, after: ModuleSettings) {
   const ids = new Set([...Object.keys(before), ...Object.keys(after)]);
-  return [...ids].flatMap((module): Change[] => {
+  return [...ids].flatMap((module): readonly Change[] => {
     const plugin = findPlugin(module);
-    if (!plugin) return [];
+    // One that is gone has no names for its settings.
+    if (!plugin) {
+      return when(!same(before[module], after[module]), {
+        ...{ kind: "module", module },
+      });
+    }
     const [old, now] = [before, after].map((m) => paramValues(plugin, m));
     const changed = Object.keys(plugin.params).filter(
       (param) => old![param] !== now![param],
@@ -205,10 +219,9 @@ function changedParams(before: ModuleSettings, after: ModuleSettings) {
 }
 
 /** Said with a change to an overlay, unless it is the one of the whole photo. */
-interface Place { readonly in?: string }
-
-const when = (isChanged: boolean, change: Change): readonly Change[] =>
-  isChanged ? [change] : [];
+interface Place {
+  readonly in?: string;
+}
 
 /** What only an overlay has. */
 const changesOfLayer = (old: Layer, now: Layer, place: Place) => [
@@ -264,7 +277,9 @@ export function changesBetween(before: Graph, after: Graph): readonly Change[] {
   const lacks = (steps: readonly Step[]) => (step: Step) =>
     !steps.some(({ id }) => id === step.id);
   return [
-    ...now.filter(lacks(old)).map(({ name }) => ({ kind: "add", name }) as const),
+    ...now
+      .filter(lacks(old))
+      .map(({ name }) => ({ kind: "add", name }) as const),
     ...old
       .filter(lacks(now))
       .map(({ name }) => ({ kind: "remove", name }) as const),
@@ -302,9 +317,11 @@ const titleAndName = (change: { kind: Kind; name: string }) =>
 
 /** "Exposure 0.20", which is how a change is saved in every language. */
 const nameOf = nameWith({
-  param: ({ module, param, value }) =>
-    `${findPlugin(module)!.params[param]!.label} ${value.toFixed(2)}`,
-  module: ({ module }) => findPlugin(module)!.label,
+  param: ({ module, param, value }) => {
+    const { label = param } = findPlugin(module)?.params[param] ?? {};
+    return `${label} ${value.toFixed(2)}`;
+  },
+  module: ({ module }) => findPlugin(module)?.label ?? module,
   blend: ({ blend }) => `Blend, ${blend}`,
   rename: ({ old, name }) => `Rename ${old} to ${name}`,
   add: titleAndName,
@@ -341,7 +358,11 @@ export function describeChange(before: Graph, after: Graph): string {
  * The same edits, with a version of this fork on screen: the newest unless it
  * says. A draft that is no version yet is gone, so save it first.
  */
-export function open(edits: PhotoEdits, fork: string, versionId?: string): PhotoEdits {
+export function open(
+  edits: PhotoEdits,
+  fork: string,
+  versionId?: string,
+): PhotoEdits {
   const { shown: _, ...others } = edits;
   const { head } = find(edits.forks, fork);
   const id = versionId ?? head;
@@ -450,7 +471,9 @@ const updateStep = (
   update: (step: Step) => Step,
 ): PhotoEdits => ({
   ...edits,
-  draft: mapSteps(edits.draft, (step) => (step.id === id ? update(step) : step)),
+  draft: mapSteps(edits.draft, (step) =>
+    step.id === id ? update(step) : step,
+  ),
 });
 
 const updateLayer = (
@@ -512,7 +535,9 @@ export const setModules = (
 ): PhotoEdits =>
   updateLayer(edits, layerId, (layer) => {
     const look = lookOf(layer.modules);
-    const others = Object.entries(layer.modules).filter(([id]) => !(id in look));
+    const others = Object.entries(layer.modules).filter(
+      ([id]) => !(id in look),
+    );
     const given = layerId === GlobalLayerId ? lookOf : localLookOf;
     return {
       ...layer,
@@ -642,7 +667,11 @@ interface NewStep {
   readonly after?: string;
 }
 
-const addStep = (edits: PhotoEdits, step: Step, after?: string): PhotoEdits => ({
+const addStep = (
+  edits: PhotoEdits,
+  step: Step,
+  after?: string,
+): PhotoEdits => ({
   ...edits,
   draft: insertAfter(edits.draft, [step], after ?? edits.draft.at(-1)!.id),
 });

@@ -1,0 +1,78 @@
+# @shikanime-studio/effects
+
+Turns an effect that someone wrote in TypeScript into a shader, without letting
+its code near anything. Fade draws photos with what comes out.
+
+```ts
+import { d, defineEffect, std } from "fade";
+
+export default defineEffect({
+  id: "sepia",
+  label: "Sepia",
+  params: {
+    amount: { label: "Amount", default: 0, min: 0, max: 1, step: 0.01 },
+  },
+  reach: 0,
+  pixel:
+    ({ params, read, brightness }) =>
+    (at) => {
+      "use gpu";
+      const color = read(at);
+      const toned = d.vec3f(1.1, 0.95, 0.75).mul(brightness(color));
+      return std.mix(color, toned, params.amount);
+    },
+});
+```
+
+All that an effect can import is `fade`, which is [`src/fade.ts`](src/fade.ts).
+It says what each part is for. There are whole effects in
+[`examples`](examples).
+
+- At the defaults of its sliders, an effect leaves the photo as it is.
+- `reach` says how far from its own place a pixel reads, as a number or as the
+  name of a slider. Distances are in `drawing.unit`, a thousandth of the longest
+  side of the photo, so that a screen and an export look alike.
+- `read` gives the color at a place. An effect sees the photo as it is after
+  the steps before it, and gives one color for each pixel. It can't sort pixels,
+  or use a picture of its own.
+
+## Using it
+
+```ts
+// vite.config.ts
+export default defineConfig({ plugins: [sealedEffects()] });
+
+// the page
+const effect = yield* compileEffect(source);
+```
+
+`effect` is an `AddedEffect` of [`packages/images`](../images/README.md): its
+sliders and its shader, as data. What goes wrong is data too (`EffectProblem`):
+a `kind`, a message, and the line where it is known. So a person can read it,
+and so can a program that writes effects.
+
+## How it is sealed
+
+1. The code of an effect never becomes code of JavaScript. Babel reads it, and
+   `sealed/interpret.ts` follows it step by step. So it can do what is written
+   there and no more: it knows what `fade` exports, `Math` and a few more
+   (`Globals` in `sealed/reach.ts`), and no page, network or storage. The names
+   that lead from any value to `Function` are closed. After five million steps
+   it is told to be too slow.
+2. All of that is in a worker, within a frame that has an origin of its own, may
+   reach no address and may turn no text into code (`seal.ts`). So a mistake in
+   the first part still opens nothing, and nothing holds up the page. It ends
+   after 20 seconds.
+3. In there TypeGPU turns the function into WGSL (`sealed/shader.ts`). With Babel
+   that is a file of its own, about 0.8 MB to download, which the page reads for
+   the first effect. Fade also keeps it for when there is no connection.
+4. The answer is text that anyone could have made up, so the page checks it
+   against a schema (`readAnswer`) and lets nothing else through.
+5. `packages/images` makes sure that the shader can only read the photo and
+   write the drawing, and that its loops end.
+
+What an effect can't use: classes, `this`, `async`, generators, regular
+expressions and labels. The message says so, with the line.
+
+A shader still runs on the graphics card, and nothing can stop a slow one
+halfway. See the README of `packages/images` for what is done about that.

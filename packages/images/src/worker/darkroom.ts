@@ -2,6 +2,7 @@ import type { Scope } from "effect";
 import type { LensProfile } from "../codec/raf/raf-lens";
 import type { ImageSource } from "../codec/source";
 import type {
+  AddedEffect,
   ExportOptions,
   FoundPeople,
   Frame,
@@ -13,6 +14,7 @@ import type {
 } from "../engine";
 import type {
   DrawFailed,
+  EffectRefused,
   NoGpu,
   OutOfGpuMemory,
   UnreadablePhoto,
@@ -46,8 +48,9 @@ export type DrawError =
   | OutOfGpuMemory
   | UnreadablePhoto;
 
-/** The file to make, and the plugins to draw it with, by id. */
-export type DrawnExport = ExportOptions & Pick<RenderOptions, "plugins">;
+/** The file to make, and what to draw it with. */
+export type DrawnExport = ExportOptions &
+  Pick<RenderOptions, "added" | "plugins">;
 
 /** A way to start an engine, with a signal for when its GPU is gone. */
 export class Gpu extends Context.Service<
@@ -104,6 +107,9 @@ export class Darkroom extends Context.Service<
       photo: string,
       found: FoundPeople | null,
     ) => Effect.Effect<void, NotOpen>;
+    readonly tryEffect: (
+      effect: AddedEffect,
+    ) => Effect.Effect<void, DrawError | EffectRefused>;
     readonly unload: (photo: string) => Effect.Effect<void>;
   }
 >()("@shikanime-studio/images/worker/Darkroom") {
@@ -200,13 +206,15 @@ export class Darkroom extends Context.Service<
           if (found) people.set(id, found);
           else people.delete(id);
         }),
+        tryEffect: (effect) =>
+          Effect.flatMap(bench, ({ engine }) => engine.tryEffect(effect)),
         export: Effect.fnUntraced(function* (id, overlays, options) {
           const source = sources.get(id);
           if (!source) return yield* new NotOpen({ id });
           const tags = yield* readExif(source);
-          const { longEdge = Infinity, plugins } = options;
+          const { longEdge = Infinity, plugins, added } = options;
           const { bitmap } = yield* render(id, overlays, {
-            ...{ longEdge, plugins },
+            ...{ longEdge, plugins, added },
             once: true,
           });
           return yield* encodePhoto(bitmap, options, tags);

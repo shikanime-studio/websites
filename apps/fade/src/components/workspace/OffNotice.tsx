@@ -4,6 +4,7 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
+import { slowEffectsAtom } from "../../lib/effects/slow-effects";
 import { PeoplePluginId } from "../../lib/people/people";
 import { leftOutAtom, switchPluginAtom } from "../../lib/plugins/switch-atoms";
 
@@ -18,6 +19,11 @@ export function OffNotice({ className }: { className?: string }) {
     ...off.map(words.label),
     ...(isWithoutPeople ? [t("module.people")] : []),
   ];
+  const slow = useAtomValue(slowEffectsAtom);
+  const isSlow =
+    !isWithoutPeople &&
+    off.length > 0 &&
+    off.every(({ id }) => slow.includes(id));
   if (names.length === 0 && unknown.length === 0) return null;
 
   return (
@@ -26,7 +32,9 @@ export function OffNotice({ className }: { className?: string }) {
         {names.length > 0 && (
           <Banner
             status="info"
-            title={t("plugins.off", { names: list.format(names) })}
+            title={t(isSlow ? "effects.slow" : "plugins.off", {
+              names: list.format(names),
+            })}
             endContent={
               <Button
                 label={t("plugins.switchOn")}

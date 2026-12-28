@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "noUncheckedIndexedAccess": true,
+    "paths": { "fade": ["./src/fade.ts"] },
+    "types": ["vite/client", "@webgpu/types"]
+  },
+  "extends": "@shikanime-studio/config/tsconfig/library.json",
+  "include": ["src/**/*.ts", "examples/**/*.ts"]
+}
