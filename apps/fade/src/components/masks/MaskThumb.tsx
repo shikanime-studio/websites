@@ -1,6 +1,6 @@
 import type { ColorRange, Mask } from "@shikanime-studio/images";
 import { hueRgb } from "@shikanime-studio/images";
-import { LayerIcons } from "../icons";
+import { LayerIcons } from "../../lib/icons";
 
 /** Where an overlay shows, as light on dark. */
 function lightOf(mask: Mask): string {
@@ -11,6 +11,7 @@ function lightOf(mask: Mask): string {
       return "radial-gradient(white 15%, black 65%)";
     case "all":
     case "brush":
+    case "people":
       return "black";
   }
 }

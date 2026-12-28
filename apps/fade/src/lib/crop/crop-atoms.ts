@@ -14,6 +14,7 @@ import {
   fitRatio,
   flipHorizontally,
   flipVertically,
+  isAspect,
   ratioOf,
   turnClockwise,
   turnCounterclockwise,
@@ -79,7 +80,7 @@ export const turnAtom = writable(
     // A tall crop is a wide one once it lies on its side.
     if (turn === "left" || turn === "right") {
       const aspect = ctx.get(chosenAspectAtom).split(":").reverse().join(":");
-      ctx.set(chosenAspectAtom, aspect as Aspect);
+      if (isAspect(aspect)) ctx.set(chosenAspectAtom, aspect);
     }
   },
 );

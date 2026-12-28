@@ -1,24 +1,17 @@
-import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { fixture, openFolder, photo, press, slider, versions } from "./folder";
+import {
+  fixture,
+  openFolder,
+  photo,
+  press,
+  search,
+  slider,
+  versions,
+} from "./folder";
 
 /** Finding and doing things by their name, without a mouse. */
 
 const names = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
-
-const search = async (page: Page, query: string) => {
-  await page.keyboard.press("Control+k");
-  const field = page
-    .getByRole("dialog", { name: "Search" })
-    .getByRole("combobox");
-  await field.pressSequentially(query);
-  await expect(page.getByRole("option").first()).toHaveAttribute(
-    "aria-selected",
-    /./,
-  );
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog", { name: "Search" })).toHaveCount(0);
-};
 
 test.beforeEach(async ({ page }) => {
   await openFolder(page, names.map(fixture));

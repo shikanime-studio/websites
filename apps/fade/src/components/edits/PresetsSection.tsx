@@ -9,9 +9,9 @@ import { useWords } from "../../i18n/messages";
 import { lookOf } from "../../lib/edits/edits";
 import { editActionAtom, selectedLayerAtom } from "../../lib/edits/edits-atoms";
 import { builtinPresets, presetsAtom } from "../../lib/edits/presets";
+import { toolIcon } from "../../lib/icons";
+import { rowStyles } from "../../lib/row-styles";
 import { CollapsibleSection } from "../CollapsibleSection";
-import { toolIcon } from "../icons";
-import { rowStyles } from "../row-styles";
 
 /** Looks to put on the selected overlay, in place of its settings. */
 export function PresetsSection() {

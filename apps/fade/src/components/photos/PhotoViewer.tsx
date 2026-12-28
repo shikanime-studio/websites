@@ -23,18 +23,65 @@ import { ZoomControls } from "./ZoomControls";
 export function PhotoViewer({ fileItem }: { fileItem: FileItem }) {
   const t = useWords();
   const drawing = useAtomValue(drawingAtom(fileItem));
-  return AsyncResult.match(drawing, {
-    onInitial: () => <StudioLoading label={t("photos.loading")} size="lg" />,
-    onFailure: ({ cause }) => (
-      <PlainPhoto
-        fileItem={fileItem}
-        why={t(...whyPlain(Cause.squash(cause)))}
-      />
-    ),
-    onSuccess: ({ value }) => (
-      <EditedPhoto fileItem={fileItem} bitmap={value.bitmap} />
-    ),
-  });
+  const bitmap = AsyncResult.isSuccess(drawing) ? drawing.value.bitmap : null;
+  return (
+    <>
+      {AsyncResult.match(drawing, {
+        onInitial: () => (
+          <StudioLoading label={t("photos.loading")} size="lg" />
+        ),
+        onFailure: ({ cause }) => (
+          <PlainPhoto
+            fileItem={fileItem}
+            why={t(...whyPlain(Cause.squash(cause)))}
+          />
+        ),
+        onSuccess: ({ value }) => (
+          <EditedPhoto fileItem={fileItem} bitmap={value.bitmap} />
+        ),
+      })}
+      {!AsyncResult.isFailure(drawing) && (
+        <WholeWindow fileItem={fileItem} bitmap={bitmap} />
+      )}
+    </>
+  );
+}
+
+interface WholeWindowProps {
+  fileItem: FileItem;
+  /** Null while it is drawn. */
+  bitmap: ImageBitmap | null;
+}
+
+/**
+ * The photo over the whole window. It stays open from one photo to the next: if
+ * it opened again for each, the button under the pointer would show its tooltip
+ * again, and that would take the first Escape.
+ */
+function WholeWindow({ fileItem, bitmap }: WholeWindowProps) {
+  const t = useWords();
+  const isCropping = useAtomValue(isCroppingAtom);
+  const { modal, setModal } = useModal();
+  const { files, selectedIndex, navigateNext, navigatePrevious } = useGallery();
+  return (
+    <PreviewDialog
+      label={fileItem.name}
+      onClose={() => setModal(undefined)}
+      onNext={selectedIndex < files.length - 1 ? navigateNext : undefined}
+      onPrevious={selectedIndex > 0 ? navigatePrevious : undefined}
+      open={modal === "fullscreen" && !isCropping}
+    >
+      {bitmap ? (
+        <PhotoCanvas
+          bitmap={bitmap}
+          label={fileItem.name}
+          className="max-h-full max-w-full object-contain"
+        />
+      ) : (
+        <StudioLoading label={t("photos.loading")} size="lg" />
+      )}
+    </PreviewDialog>
+  );
 }
 
 /** The photo with what is cut off, and a frame around the rest. */
@@ -66,31 +113,14 @@ interface EditedPhotoProps {
 
 function EditedPhoto({ fileItem, bitmap }: EditedPhotoProps) {
   const isCropping = useAtomValue(isCroppingAtom);
-  const { modal, setModal } = useModal();
-  const { files, selectedIndex, navigateNext, navigatePrevious } = useGallery();
-
+  const { setModal } = useModal();
   if (isCropping) return <CroppingPhoto fileItem={fileItem} bitmap={bitmap} />;
   return (
-    <>
-      <ZoomablePhoto
-        fileItem={fileItem}
-        bitmap={bitmap}
-        onDoubleClick={() => setModal("fullscreen")}
-      />
-      <PreviewDialog
-        label={fileItem.name}
-        onClose={() => setModal(undefined)}
-        onNext={selectedIndex < files.length - 1 ? navigateNext : undefined}
-        onPrevious={selectedIndex > 0 ? navigatePrevious : undefined}
-        open={modal === "fullscreen"}
-      >
-        <PhotoCanvas
-          bitmap={bitmap}
-          label={fileItem.name}
-          className="max-h-full max-w-full object-contain"
-        />
-      </PreviewDialog>
-    </>
+    <ZoomablePhoto
+      fileItem={fileItem}
+      bitmap={bitmap}
+      onDoubleClick={() => setModal("fullscreen")}
+    />
   );
 }
 

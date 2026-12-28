@@ -1,7 +1,12 @@
-import type { Entry } from "@shikanime-studio/vfs";
-import { contentsOf, freeName, Vfs } from "@shikanime-studio/vfs";
-import { driveUsage, layerDrive } from "@shikanime-studio/vfs/drive";
-import { Effect } from "effect";
+import type { ReadError } from "@shikanime-studio/vfs";
+import { copies, deviceFirst } from "@shikanime-studio/app/kept";
+import { contentsOf, EntrySchema, freeName, Vfs } from "@shikanime-studio/vfs";
+import {
+  driveUsage,
+  layerDrive,
+  UsageSchema,
+} from "@shikanime-studio/vfs/drive";
+import { Effect, Schema } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { askLink } from "./drive-link";
 
@@ -13,39 +18,53 @@ import { askLink } from "./drive-link";
 /** What changes with every write. */
 const Contents = ["drive"];
 
+/** Any other failure is an answer: a refusal, or a folder that is gone. */
+const isUnavailable = ({ _tag }: ReadError) => _tag === "Unavailable";
+
 const drive = Atom.runtime(layerDrive());
 
 /** Fails with `Denied` for who has no drive. */
-export const usageAtom = Atom.make(driveUsage()).pipe(
-  Atom.withReactivity(Contents),
-);
+export const usageAtom = Atom.make(
+  deviceFirst({
+    copy: copies.of(["usage"], UsageSchema),
+    ask: driveUsage(),
+    away: isUnavailable,
+  }),
+).pipe(Atom.withReactivity(Contents));
 
-export interface Folder {
-  readonly entries: readonly Entry[];
+const FolderSchema = Schema.Struct({
+  entries: Schema.Array(EntrySchema),
   /** From the top to this one. */
-  readonly path: readonly Entry[];
-}
+  path: Schema.Array(EntrySchema),
+});
+export type Folder = typeof FolderSchema.Type;
 
 const byName = new Intl.Collator(undefined, { numeric: true });
+
+const readFolder = Effect.fnUntraced(function* (path: string) {
+  const vfs = yield* Vfs;
+  const ids = path.split("/").filter((id) => id !== "");
+  const [entries, folders] = yield* Effect.all(
+    [
+      vfs.list(ids.at(-1) ?? vfs.root),
+      Effect.forEach(ids, vfs.stat, { concurrency: "unbounded" }),
+    ],
+    { concurrency: "unbounded" },
+  );
+  return {
+    entries: [...entries].sort((a, b) => byName.compare(a.name, b.name)),
+    path: folders,
+  } satisfies Folder;
+});
 
 /** By the ids on the way to the folder, with `/` between. */
 export const folderAtom = Atom.family((path: string) =>
   drive
     .atom(
-      Effect.gen(function* () {
-        const vfs = yield* Vfs;
-        const ids = path.split("/").filter((id) => id !== "");
-        const [entries, folders] = yield* Effect.all(
-          [
-            vfs.list(ids.at(-1) ?? vfs.root),
-            Effect.forEach(ids, vfs.stat, { concurrency: "unbounded" }),
-          ],
-          { concurrency: "unbounded" },
-        );
-        return {
-          entries: [...entries].sort((a, b) => byName.compare(a.name, b.name)),
-          path: folders,
-        } satisfies Folder;
+      deviceFirst({
+        copy: copies.of(["folder", path], FolderSchema),
+        ask: readFolder(path),
+        away: isUnavailable,
       }),
     )
     .pipe(Atom.withReactivity(Contents)),
@@ -65,7 +84,10 @@ export const addFilesAtom = drive
   .fn(
     Effect.fnUntraced(
       function* (
-        { folder, files }: { folder: string | undefined; files: readonly File[] },
+        {
+          folder,
+          files,
+        }: { folder: string | undefined; files: readonly File[] },
         get: Atom.FnContext,
       ) {
         const vfs = yield* Vfs;
@@ -90,7 +112,10 @@ export const addFilesAtom = drive
   .pipe(Atom.keepAlive);
 
 export const makeFolderAtom = drive.fn(
-  Effect.fnUntraced(function* (made: { folder: string | undefined; name: string }) {
+  Effect.fnUntraced(function* (made: {
+    folder: string | undefined;
+    name: string;
+  }) {
     const vfs = yield* Vfs;
     return yield* vfs.makeFolder(made.folder ?? vfs.root, made.name);
   }),

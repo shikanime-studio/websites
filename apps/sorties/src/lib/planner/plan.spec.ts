@@ -1,15 +1,13 @@
 // @vitest-environment node
 import type { LinkedAccount } from "./calendar";
 import type { Interval } from "./planner";
-import { readdirSync, readFileSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
-import { drizzle } from "drizzle-orm/sqlite-proxy";
 import { Effect, Exit, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
 import { Database } from "../database";
+import { openDatabase } from "../database-fixture";
 import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../scopes";
 import { Calendar, CalendarUnavailable } from "./calendar";
 import {
@@ -22,25 +20,6 @@ import {
   setWindow,
 } from "./plan";
 import { instantAt, wallTime } from "./zone";
-
-const migrations = readdirSync("migrations")
-  .filter((name) => name.endsWith(".sql"))
-  .sort()
-  .map((name) => readFileSync(`migrations/${name}`, "utf8"));
-
-/** The database of the app, made by its own migrations. */
-function openDatabase() {
-  const sqlite = new DatabaseSync(":memory:");
-  for (const migration of migrations) sqlite.exec(migration);
-  return drizzle<schema.Schema>((sql, params, method) => {
-    const statement = sqlite.prepare(sql);
-    statement.setReturnArrays(true);
-    const rows = statement.all(...(params as string[])) as unknown as unknown[];
-    return Promise.resolve({
-      rows: (method === "get" ? rows[0] : rows) as unknown[],
-    });
-  });
-}
 
 const TOKEN = "0123456789abcdef01234567";
 const ZONE = "Europe/Paris";
@@ -206,9 +185,10 @@ describe("who sees what", () => {
           writeEvent: true,
         }),
     },
-    // Without its owner, a sortie would have nobody to run it.
+    // Without its owner, a sortie would have nobody to run it. Who already left
+    // is a stranger, and may be asking again because the answer was lost.
     leaveSortie: {
-      may: ["guest"],
+      may: ["guest", "stranger"],
       ask: (who: string) => leaveSortie(who, TOKEN),
     },
   } as const;
@@ -236,8 +216,8 @@ describe("who sees what", () => {
     const before = await state();
     const exit = await run<unknown, unknown>(ask(who));
     expect(Exit.isSuccess(exit)).toBe(isAllowed);
-    // Who is turned away has changed nothing on the way.
-    if (!isAllowed) expect(await state()).toBe(before);
+    // Who is turned away has changed nothing on the way, nor has a stranger.
+    if (!isAllowed || who === "stranger") expect(await state()).toBe(before);
   });
 
   it("drops a guest from the invited once they joined", async () => {
@@ -485,6 +465,8 @@ describe("leaving", () => {
     ]);
     await run(refreshPlan(TOKEN, "owner", true));
     expect(Exit.isFailure(await run(leaveSortie("owner", TOKEN)))).toBe(true);
+    expect(Exit.isSuccess(await run(leaveSortie("guest", TOKEN)))).toBe(true);
+    // The first answer may get lost, and the call is then made again.
     expect(Exit.isSuccess(await run(leaveSortie("guest", TOKEN)))).toBe(true);
     expect(await db.select().from(schema.sortieBusy)).toEqual([]);
     expect(valueOf(await run(getPlan(TOKEN, "guest"))).viewer).toBe("visitor");

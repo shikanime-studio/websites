@@ -2,17 +2,30 @@
 // Registers a confidential OAuth client for one of the studio apps.
 //
 //   node scripts/register-client.mjs \
-//     --id hikari --name Hikari \
-//     --redirect https://hikari.shikanime.studio/api/auth/oauth2/callback/accounts \
-//     --redirect http://localhost:3102/api/auth/oauth2/callback/accounts \
-//     --out /secure/path/hikari-client.json --local
+//     --id sorties --name Sorties \
+//     --redirect https://sorties.shikanime.studio/api/auth/callback/accounts \
+//     --redirect http://localhost:3107/api/auth/callback/accounts \
+//     --out /secure/path/sorties-client.json --local
+//
+// With `--uses transfert`, people can let the app use Transfert in their name.
+// It then needs the redirect of that permission too, which ends in
+// `/api/auth/callback/accounts-transfert`.
 //
 // The provider stores only a SHA-256 hash of the secret; the plaintext is
-// written once to --out so it can be installed as a Worker secret.
+// written once to --out so it can be installed as a Worker secret. Without
+// --out, an app that is registered keeps the secret it has, and only what it
+// may do and its redirects change.
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import process from "node:process";
+import {
+  accessProviderOf,
+  accessScopes,
+  isUsableApp,
+  signInScopes,
+} from "@shikanime-studio/app/access/scopes";
+import { siteOf } from "@shikanime-studio/app/site";
 
 const args = process.argv.slice(2);
 const read = (flag) => {
@@ -25,14 +38,27 @@ const readAll = (flag) =>
 const clientId = read("--id");
 const name = read("--name") ?? clientId;
 const redirects = readAll("--redirect").filter(Boolean);
+const uses = readAll("--uses");
 const out = read("--out");
 const scope = args.includes("--local") ? "--local" : "--remote";
 
-if (!clientId || redirects.length === 0 || !out) {
+if (!clientId || redirects.length === 0) {
   console.error(
-    "usage: register-client.mjs --id <id> --name <name> --redirect <uri>... --out <file> [--local|--remote]",
+    "usage: register-client.mjs --id <id> --name <name> --redirect <uri>... [--uses <app>...] [--out <file>] [--local|--remote]",
   );
   process.exit(1);
+}
+
+for (const app of uses) {
+  if (!isUsableApp(app)) {
+    console.error(`${app} is not an app that others can use`);
+    process.exit(1);
+  }
+  const callback = `/api/auth/callback/${accessProviderOf(app)}`;
+  if (!redirects.some((uri) => new URL(uri).pathname === callback)) {
+    console.error(`--uses ${app} needs a --redirect to ${callback}`);
+    process.exit(1);
+  }
 }
 
 const secret = randomBytes(32).toString("base64url");
@@ -40,9 +66,42 @@ const hashed = createHash("sha256").update(secret).digest("base64url");
 const now = Math.floor(Date.now() / 1000);
 const postLogout = redirects.map((uri) => new URL(uri).origin);
 const json = (value) => `'${JSON.stringify(value)}'`;
+const scopes = [...signInScopes, ...uses.map((app) => accessScopes[app])];
 const text = (value) => `'${String(value).replaceAll("'", "''")}'`;
 
-const sql = `
+/**
+ * An app that others use is a resource of the provider, named by its address.
+ * Its tokens are short, as an app can't tell when one is taken back.
+ */
+const resources = uses.flatMap((app) => {
+  const site = siteOf(app, undefined, scope === "--local");
+  const allowed = json([...signInScopes, accessScopes[app]]);
+  return [
+    `INSERT INTO oauth_resource (
+  id, identifier, name, access_token_ttl, allowed_scopes, created_at, updated_at
+) VALUES (
+  ${text(site)}, ${text(site)}, ${text(app)}, 600, ${allowed}, ${now}, ${now}
+)
+ON CONFLICT(identifier) DO UPDATE SET
+  access_token_ttl = excluded.access_token_ttl,
+  allowed_scopes = excluded.allowed_scopes,
+  updated_at = excluded.updated_at;`,
+    `INSERT INTO oauth_client_resource (id, client_id, resource_id, created_at)
+VALUES (
+  ${text(`${clientId}-${app}`)}, ${text(clientId)}, ${text(site)}, ${now}
+);`,
+  ];
+});
+
+const change = `
+UPDATE oauth_client SET
+  scopes = ${json(scopes)},
+  redirect_uris = ${json(redirects)},
+  post_logout_redirect_uris = ${json(postLogout)},
+  updated_at = ${now}
+WHERE client_id = ${text(clientId)};`;
+
+const register = `
 INSERT INTO oauth_client (
   id, client_id, client_secret, disabled, skip_consent, subject_type,
   scopes, redirect_uris, post_logout_redirect_uris, created_at, updated_at,
@@ -50,7 +109,7 @@ INSERT INTO oauth_client (
   response_types, require_pkce, enable_end_session
 ) VALUES (
   ${text(`client-${clientId}`)}, ${text(clientId)}, ${text(hashed)}, 0, 0,
-  ${text("public")}, ${json(["openid", "profile", "email", "offline_access"])},
+  ${text("public")}, ${json(scopes)},
   ${json(redirects)}, ${json(postLogout)}, ${now}, ${now}, ${text(name)},
   ${text(`https://${clientId}.shikanime.studio`)}, ${text("web")},
   ${text("client_secret_post")},
@@ -58,12 +117,18 @@ INSERT INTO oauth_client (
 )
 ON CONFLICT(client_id) DO UPDATE SET
   client_secret = excluded.client_secret,
+  scopes = excluded.scopes,
   redirect_uris = excluded.redirect_uris,
   enable_end_session = 1,
   post_logout_redirect_uris = excluded.post_logout_redirect_uris,
-  updated_at = excluded.updated_at;
+  updated_at = excluded.updated_at;`;
+
+const sql = `
+${out ? register : change}
 UPDATE oauth_client SET reference_id = 'studio'
 WHERE client_id = ${text(clientId)} AND user_id IS NULL;
+DELETE FROM oauth_client_resource WHERE client_id = ${text(clientId)};
+${resources.join("\n")}
 `.trim();
 
 execFileSync(
@@ -72,6 +137,10 @@ execFileSync(
   { stdio: "inherit" },
 );
 
+if (!out) {
+  console.log(`changed ${clientId} (${scope}); its secret is the same`);
+  process.exit(0);
+}
 writeFileSync(out, JSON.stringify({ clientId, secret }, null, 2), {
   mode: 0o600,
 });

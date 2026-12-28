@@ -20,6 +20,7 @@ import {
   history,
   joinSplit,
   moveStep,
+  NewLayerKinds,
   patchLayer,
   patchSplit,
   PhotoEditsSchema,
@@ -58,8 +59,14 @@ const move = fc
 /** One thing a user can do. `pick` says to which overlay, version or fork. */
 const pick = fc.nat(20);
 const step = fc.oneof(
-  { weight: 4, arbitrary: fc.record({ kind: fc.constant("move"), move, pick }) },
-  fc.record({ kind: fc.constant("add"), shape: fc.constantFrom("linear", "radial", "brush", "range") }),
+  {
+    weight: 4,
+    arbitrary: fc.record({ kind: fc.constant("move"), move, pick }),
+  },
+  fc.record({
+    kind: fc.constant("add"),
+    shape: fc.constantFrom(...NewLayerKinds),
+  }),
   fc.record({
     kind: fc.constant("patch"),
     patch: fc.record(

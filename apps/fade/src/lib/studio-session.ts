@@ -1,3 +1,8 @@
+import type { StudioUser } from "@shikanime-studio/app/auth/session";
+import { StudioUserSchema } from "@shikanime-studio/app/auth/session";
+import { Option, Result, Schema } from "effect";
+import { Base64Url } from "effect/encoding";
+
 /**
  * Fade has no database: the editor works on local files, so the studio
  * identity is a signed cookie rather than a server session row.
@@ -5,89 +10,47 @@
  * The cookie is `<base64url(claims)>.<hmac>`; the HMAC key is a Worker secret,
  * so a forged cookie cannot be minted by the browser.
  */
-export interface StudioUser {
-  id: string;
-  name: string;
-  email: string;
-  image: string | null;
-}
+
+const Claims = Schema.StringFromBase64Url.pipe(
+  Schema.decodeTo(Schema.fromJsonString(StudioUserSchema)),
+);
 
 const encoder = new TextEncoder();
+const Algorithm = { name: "HMAC", hash: "SHA-256" };
 
-function base64url(bytes: Uint8Array): string {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary)
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replaceAll("=", "");
-}
-
-function fromBase64url(value: string): Uint8Array | null {
-  try {
-    const padded = value.replaceAll("-", "+").replaceAll("_", "/");
-    const binary = atob(padded.padEnd(Math.ceil(padded.length / 4) * 4, "="));
-    return Uint8Array.from(binary, (char) => char.charCodeAt(0));
-  } catch {
-    return null;
-  }
-}
-
-async function hmac(secret: string, payload: string): Promise<string> {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const signature = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    encoder.encode(payload),
-  );
-  return base64url(new Uint8Array(signature));
-}
+const keyOf = (secret: string, use: "sign" | "verify") =>
+  crypto.subtle.importKey("raw", encoder.encode(secret), Algorithm, false, [
+    use,
+  ]);
 
 export async function signSession(
   secret: string,
   user: StudioUser,
 ): Promise<string> {
-  const payload = base64url(encoder.encode(JSON.stringify(user)));
-  return `${payload}.${await hmac(secret, payload)}`;
+  const claims = Schema.encodeSync(Claims)(user);
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    await keyOf(secret, "sign"),
+    encoder.encode(claims),
+  );
+  return `${claims}.${Base64Url.encode(new Uint8Array(signature))}`;
 }
 
 export async function readSession(
   secret: string,
   cookie: string | undefined,
 ): Promise<StudioUser | null> {
-  if (!cookie) return null;
-  const [payload, signature] = cookie.split(".");
-  if (!payload || !signature) return null;
-  const expected = await hmac(secret, payload);
-  // Constant-time-ish: compare lengths first, then every byte.
-  if (expected.length !== signature.length) return null;
-  let mismatch = 0;
-  for (let index = 0; index < expected.length; index += 1) {
-    mismatch |= expected.charCodeAt(index) ^ signature.charCodeAt(index);
-  }
-  if (mismatch !== 0) return null;
-  const bytes = fromBase64url(payload);
-  if (!bytes) return null;
-  try {
-    const parsed: unknown = JSON.parse(new TextDecoder().decode(bytes));
-    if (typeof parsed !== "object" || parsed === null) return null;
-    const record = parsed as Partial<StudioUser>;
-    if (typeof record.id !== "string" || typeof record.email !== "string") {
-      return null;
-    }
-    return {
-      id: record.id,
-      email: record.email,
-      name: typeof record.name === "string" ? record.name : record.email,
-      image: typeof record.image === "string" ? record.image : null,
-    };
-  } catch {
-    return null;
-  }
+  const [claims, text, ...rest] = cookie?.split(".") ?? [];
+  if (!claims || !text || rest.length > 0) return null;
+  const signature = Base64Url.decode(text);
+  if (Result.isFailure(signature)) return null;
+  // In a time that does not tell how much of it is right.
+  const isOurs = await crypto.subtle.verify(
+    "HMAC",
+    await keyOf(secret, "verify"),
+    new Uint8Array(signature.success),
+    encoder.encode(claims),
+  );
+  if (!isOurs) return null;
+  return Option.getOrNull(Schema.decodeUnknownOption(Claims)(claims));
 }

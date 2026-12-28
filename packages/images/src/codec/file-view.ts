@@ -90,17 +90,14 @@ export class FileDataView {
     this.#check(offset, size);
     readExactly(
       this.#store,
-      new Uint8Array(this.#scratch.buffer as ArrayBuffer, 0, size),
+      new Uint8Array(this.#scratch.buffer, 0, size),
       offset,
     );
     return this.#scratch;
   }
 
   #save(offset: number, size: number): void {
-    this.setBytes(
-      offset,
-      new Uint8Array(this.#scratch.buffer as ArrayBuffer, 0, size),
-    );
+    this.setBytes(offset, new Uint8Array(this.#scratch.buffer, 0, size));
   }
 
   getInt8(offset: number): number {

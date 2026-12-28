@@ -17,12 +17,11 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as ApiPlacesRouteImport } from './routes/api/places'
-import { Route as CommissionsIdRouteImport } from './routes/commissions/$id'
-import { Route as CommissionsNewRouteImport } from './routes/commissions/new'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as STokenRouteImport } from './routes/s/$token'
 import { Route as SortiesIdRouteImport } from './routes/sorties/$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiDeliveriesDeliveryPositionRouteImport } from './routes/api/deliveries/$delivery/$position'
 import { Route as ApiShareTokenCalendarRouteImport } from './routes/api/share/$token/calendar'
 import { Route as ApiShareTokenLocationRouteImport } from './routes/api/share/$token/location'
 import { Route as ApiSortiesIdPhotosRouteImport } from './routes/api/sorties/$id/photos'
@@ -69,16 +68,6 @@ const ApiPlacesRoute = ApiPlacesRouteImport.update({
   path: '/api/places',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CommissionsIdRoute = CommissionsIdRouteImport.update({
-  id: '/commissions/$id',
-  path: '/commissions/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CommissionsNewRoute = CommissionsNewRouteImport.update({
-  id: '/commissions/new',
-  path: '/commissions/new',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const RpcIndexRoute = RpcIndexRouteImport.update({
   id: '/rpc/',
   path: '/rpc/',
@@ -99,6 +88,12 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDeliveriesDeliveryPositionRoute =
+  ApiDeliveriesDeliveryPositionRouteImport.update({
+    id: '/api/deliveries/$delivery/$position',
+    path: '/api/deliveries/$delivery/$position',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiShareTokenCalendarRoute = ApiShareTokenCalendarRouteImport.update({
   id: '/api/share/$token/calendar',
   path: '/api/share/$token/calendar',
@@ -136,12 +131,11 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/api/places': typeof ApiPlacesRoute
-  '/commissions/$id': typeof CommissionsIdRoute
-  '/commissions/new': typeof CommissionsNewRoute
   '/s/$token': typeof STokenRoute
   '/sorties/$id': typeof SortiesIdRoute
   '/rpc/': typeof RpcIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/deliveries/$delivery/$position': typeof ApiDeliveriesDeliveryPositionRoute
   '/api/share/$token/calendar': typeof ApiShareTokenCalendarRoute
   '/api/share/$token/location': typeof ApiShareTokenLocationRoute
   '/api/sorties/$id/photos': typeof ApiSortiesIdPhotosRouteWithChildren
@@ -157,12 +151,11 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/api/places': typeof ApiPlacesRoute
-  '/commissions/$id': typeof CommissionsIdRoute
-  '/commissions/new': typeof CommissionsNewRoute
   '/s/$token': typeof STokenRoute
   '/sorties/$id': typeof SortiesIdRoute
   '/rpc': typeof RpcIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/deliveries/$delivery/$position': typeof ApiDeliveriesDeliveryPositionRoute
   '/api/share/$token/calendar': typeof ApiShareTokenCalendarRoute
   '/api/share/$token/location': typeof ApiShareTokenLocationRoute
   '/api/sorties/$id/photos': typeof ApiSortiesIdPhotosRouteWithChildren
@@ -179,12 +172,11 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/api/places': typeof ApiPlacesRoute
-  '/commissions/$id': typeof CommissionsIdRoute
-  '/commissions/new': typeof CommissionsNewRoute
   '/s/$token': typeof STokenRoute
   '/sorties/$id': typeof SortiesIdRoute
   '/rpc/': typeof RpcIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/deliveries/$delivery/$position': typeof ApiDeliveriesDeliveryPositionRoute
   '/api/share/$token/calendar': typeof ApiShareTokenCalendarRoute
   '/api/share/$token/location': typeof ApiShareTokenLocationRoute
   '/api/sorties/$id/photos': typeof ApiSortiesIdPhotosRouteWithChildren
@@ -202,12 +194,11 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/api/places'
-    | '/commissions/$id'
-    | '/commissions/new'
     | '/s/$token'
     | '/sorties/$id'
     | '/rpc/'
     | '/api/auth/$'
+    | '/api/deliveries/$delivery/$position'
     | '/api/share/$token/calendar'
     | '/api/share/$token/location'
     | '/api/sorties/$id/photos'
@@ -223,12 +214,11 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/api/places'
-    | '/commissions/$id'
-    | '/commissions/new'
     | '/s/$token'
     | '/sorties/$id'
     | '/rpc'
     | '/api/auth/$'
+    | '/api/deliveries/$delivery/$position'
     | '/api/share/$token/calendar'
     | '/api/share/$token/location'
     | '/api/sorties/$id/photos'
@@ -244,12 +234,11 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/api/places'
-    | '/commissions/$id'
-    | '/commissions/new'
     | '/s/$token'
     | '/sorties/$id'
     | '/rpc/'
     | '/api/auth/$'
+    | '/api/deliveries/$delivery/$position'
     | '/api/share/$token/calendar'
     | '/api/share/$token/location'
     | '/api/sorties/$id/photos'
@@ -266,12 +255,11 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
   ApiPlacesRoute: typeof ApiPlacesRoute
-  CommissionsIdRoute: typeof CommissionsIdRoute
-  CommissionsNewRoute: typeof CommissionsNewRoute
   STokenRoute: typeof STokenRoute
   SortiesIdRoute: typeof SortiesIdRoute
   RpcIndexRoute: typeof RpcIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiDeliveriesDeliveryPositionRoute: typeof ApiDeliveriesDeliveryPositionRoute
   ApiShareTokenCalendarRoute: typeof ApiShareTokenCalendarRoute
   ApiShareTokenLocationRoute: typeof ApiShareTokenLocationRoute
   ApiSortiesIdPhotosRoute: typeof ApiSortiesIdPhotosRouteWithChildren
@@ -336,20 +324,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPlacesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/commissions/$id': {
-      id: '/commissions/$id'
-      path: '/commissions/$id'
-      fullPath: '/commissions/$id'
-      preLoaderRoute: typeof CommissionsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/commissions/new': {
-      id: '/commissions/new'
-      path: '/commissions/new'
-      fullPath: '/commissions/new'
-      preLoaderRoute: typeof CommissionsNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/rpc/': {
       id: '/rpc/'
       path: '/rpc'
@@ -376,6 +350,13 @@ declare module '@tanstack/react-router' {
       path: '/api/auth/$'
       fullPath: '/api/auth/$'
       preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/deliveries/$delivery/$position': {
+      id: '/api/deliveries/$delivery/$position'
+      path: '/api/deliveries/$delivery/$position'
+      fullPath: '/api/deliveries/$delivery/$position'
+      preLoaderRoute: typeof ApiDeliveriesDeliveryPositionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/share/$token/calendar': {
@@ -436,12 +417,11 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
   ApiPlacesRoute: ApiPlacesRoute,
-  CommissionsIdRoute: CommissionsIdRoute,
-  CommissionsNewRoute: CommissionsNewRoute,
   STokenRoute: STokenRoute,
   SortiesIdRoute: SortiesIdRoute,
   RpcIndexRoute: RpcIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiDeliveriesDeliveryPositionRoute: ApiDeliveriesDeliveryPositionRoute,
   ApiShareTokenCalendarRoute: ApiShareTokenCalendarRoute,
   ApiShareTokenLocationRoute: ApiShareTokenLocationRoute,
   ApiSortiesIdPhotosRoute: ApiSortiesIdPhotosRouteWithChildren,

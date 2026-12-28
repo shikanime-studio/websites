@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { studioHead } from "@shikanime-studio/app/head";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
@@ -17,11 +18,10 @@ export const Route = createRootRoute({
       css: appCss,
       title: APP_NAME,
       description: wordIn(currentLanguage(), "app.description"),
-      links: [{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
     }),
   component: RootComponent,
   notFoundComponent: NotFound,
-  shellComponent: StudioDocument,
+  shellComponent: RootDocument,
 });
 
 function RootComponent() {
@@ -45,4 +45,8 @@ function RootComponent() {
       </div>
     </StudioRoot>
   );
+}
+
+function RootDocument({ children }: { children: ReactNode }) {
+  return <StudioDocument installAs={APP_NAME}>{children}</StudioDocument>;
 }

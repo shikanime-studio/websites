@@ -37,11 +37,12 @@ export function makeDatabase<const Store extends string>(
     (database) => Effect.sync(() => database.close()),
   );
 
+  /** What is kept can be from another Fade: look before it is used. */
   const ask = <A>(
     name: Store,
     mode: IDBTransactionMode,
     request: (store: IDBObjectStore) => IDBRequest<A>,
-  ) =>
+  ): Effect.Effect<unknown, DatabaseFailed> =>
     Effect.flatMap(open, (database) =>
       attempt(() =>
         answerOf(request(database.transaction(name, mode).objectStore(name))),

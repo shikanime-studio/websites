@@ -1,7 +1,9 @@
+import { copies } from "@shikanime-studio/app/kept";
 import { studioRpc } from "@shikanime-studio/app/rpc-client";
 import { createIsomorphicFn } from "@tanstack/react-start";
-import { swr } from "effect/reactivity/Atom";
-import { group } from "./contract";
+import { flow, Layer, Schema } from "effect";
+import { setIdleTTL, swr } from "effect/reactivity/Atom";
+import { CardData, Category, group } from "./contract";
 
 /** Written in the app, so that its server stays out of what browsers load. */
 const send = createIsomorphicFn()
@@ -11,32 +13,40 @@ const send = createIsomorphicFn()
   })
   .client((): typeof fetch => (input, init) => fetch(input, init));
 
-export const { Client, run } = studioRpc("reiya/Rpc", group, send);
+const { kept, runKept } = studioRpc("reiya/Rpc", group, send, Layer.empty);
+
+const cards = (name: string) => copies.of([name], Schema.Array(CardData));
+/** What the loaders below read. */
+export const categories = copies.of(["getCategories"], Schema.Array(Category));
 
 /**
- * Kept for a while after its page is left, so that coming back shows it at
- * once. It is then read again behind what is on the screen.
+ * On the screen at once when its page is opened again, from memory for a while
+ * and else from the device. It is then read again behind what is shown.
  */
-const KEPT = { timeToLive: "5 minutes" } as const;
-const revalidated = swr({ staleTime: "1 minute" });
+const revalidated = flow(
+  setIdleTTL("5 minutes"),
+  swr({ staleTime: "1 minute" }),
+);
 
 export const merchsAtom = revalidated(
-  Client.query("getMerchs", undefined, KEPT),
+  kept(cards("getMerchs"), (client) => client("getMerchs", undefined)),
 );
 export const artistsAtom = revalidated(
-  Client.query("getArtists", undefined, KEPT),
+  kept(cards("getArtists"), (client) => client("getArtists", undefined)),
 );
 export const eventsAtom = revalidated(
-  Client.query("getEvents", undefined, KEPT),
+  kept(cards("getEvents"), (client) => client("getEvents", undefined)),
 );
 export const charactersAtom = revalidated(
-  Client.query("getCharacters", undefined, KEPT),
+  kept(cards("getCharacters"), (client) => client("getCharacters", undefined)),
 );
 export const showcasesAtom = revalidated(
-  Client.query("getShowcases", undefined, KEPT),
+  kept(cards("getShowcases"), (client) => client("getShowcases", undefined)),
 );
-export const categoriesAtom = Client.query("getCategories", undefined);
+export const categoriesAtom = kept(categories, (client) =>
+  client("getCategories", undefined),
+);
 
 /** For loaders. */
 export const getCategories = () =>
-  run((client) => client("getCategories", undefined));
+  runKept(categories, (client) => client("getCategories", undefined));

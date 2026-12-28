@@ -2,7 +2,6 @@
 import type { Reply } from "@shikanime-studio/fade-mcp";
 import type { Step } from "../edits/edit-graph";
 import type { PhotoEdits } from "../edits/edits";
-import { MakeTagId } from "@shikanime-studio/images";
 import { Effect, Layer, Option } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
@@ -12,7 +11,7 @@ import { activeEditsAtom } from "../edits/edits-atoms";
 import { EditsStore } from "../edits/edits-store";
 import { memoryPlace } from "../projects/place-fixture";
 import { openPlaceAtom } from "../ui-atoms";
-import { answerAssistant, cameraOf, outlineOf, tonesOf } from "./assistant";
+import { answerAssistant, outlineOf, tonesOf } from "./assistant";
 
 /** Enough of a JPEG to be told by its first bytes. */
 const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0]);
@@ -114,27 +113,6 @@ describe("answerAssistant", () => {
 });
 
 describe("what an assistant is told of a photo", () => {
-  it("leaves out every tag that is not of the camera", async () => {
-    const GpsOffsetTagId = 0x8825;
-    const tags = fc.array(
-      fc.record({
-        tagId: fc.integer({ min: 0, max: 0xffff }),
-        value: fc.string(),
-      }),
-    );
-    await fc.assert(
-      fc.property(tags, (given) => {
-        const camera = cameraOf([
-          ...given.filter(({ tagId }) => tagId !== MakeTagId),
-          { tagId: MakeTagId, value: "FUJIFILM" },
-          { tagId: GpsOffsetTagId, value: "48.85, 2.35" },
-        ]);
-        expect(camera).toMatchObject({ make: "FUJIFILM" });
-        expect(Object.values(camera)).not.toContain("48.85, 2.35");
-      }),
-    );
-  });
-
   it("counts strokes and spots instead of spelling them out", () => {
     const stroke = {
       erase: false,

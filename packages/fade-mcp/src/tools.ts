@@ -1,4 +1,4 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
 
 /**
  * What an assistant can ask of Fade. The bridge offers these, and the page
@@ -214,4 +214,4 @@ export type ToolName = keyof typeof tools;
 export type ToolInput<Name extends ToolName> =
   (typeof tools)[Name]["input"]["Type"];
 
-export const toolNames = Object.keys(tools) as ToolName[];
+export const toolNames = Struct.keys(tools);

@@ -6,14 +6,32 @@ import {
   HttpApiGroup,
 } from "effect/http-api";
 
-export interface TransferRow {
-  id: string;
-  filename: string;
-  size: number;
-  downloads: number;
-  unseen: number;
-  expiresAt: string;
-}
+export const TransferRowSchema = Schema.Struct({
+  id: Schema.String,
+  filename: Schema.String,
+  /** What the files are of, when the app that sent them said it. */
+  title: Schema.String,
+  /** The app that sent them, or null for this site. */
+  sentWith: Schema.NullOr(Schema.String),
+  size: Schema.Number,
+  downloads: Schema.Number,
+  unseen: Schema.Number,
+  expiresAt: Schema.String,
+});
+export type TransferRow = (typeof TransferRowSchema)["Type"];
+
+/** What is behind a link. Nothing is once it has expired. */
+export const TransferMetaSchema = Schema.Struct({
+  files: Schema.Array(
+    Schema.Struct({
+      id: Schema.String,
+      filename: Schema.String,
+      size: Schema.Number,
+    }),
+  ),
+  title: Schema.String,
+  live: Schema.Boolean,
+});
 
 export class CreateTransfer extends HttpApiEndpoint.post(
   "createTransfer",
@@ -37,16 +55,7 @@ export class GetTransferMeta extends HttpApiEndpoint.get(
   "/transfers/:id/meta",
   {
     params: Schema.Struct({ id: Schema.String }),
-    success: Schema.Struct({
-      files: Schema.Array(
-        Schema.Struct({
-          id: Schema.String,
-          filename: Schema.String,
-          size: Schema.Number,
-        }),
-      ),
-      live: Schema.Boolean,
-    }),
+    success: TransferMetaSchema,
   },
 ) {}
 
@@ -55,16 +64,7 @@ export class ListMyTransfers extends HttpApiEndpoint.get(
   "/transfers",
   {
     error: HttpApiError.InternalServerError,
-    success: Schema.Array(
-      Schema.Struct({
-        id: Schema.String,
-        filename: Schema.String,
-        size: Schema.Number,
-        downloads: Schema.Number,
-        unseen: Schema.Number,
-        expiresAt: Schema.String,
-      }),
-    ),
+    success: Schema.Array(TransferRowSchema),
   },
 ) {}
 

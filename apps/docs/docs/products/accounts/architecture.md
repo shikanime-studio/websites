@@ -11,7 +11,6 @@ Accounts is an OpenID Connect provider. The other apps are its clients.
 flowchart LR
   subgraph apps["Apps"]
     FADE[Fade]
-    HIKARI[Hikari]
     REIYA[Reiya]
     SORTIES[Sorties]
     TRANSFERT[Transfert]
@@ -53,8 +52,27 @@ app has its own cookie, so signing out of one leaves the others.
 | Access token        | 1 hour     |
 | Refresh token       | 30 days    |
 
-An app may ask for `openid`, `profile`, `email` and `offline_access`. The
+An app may ask for `openid`, `profile`, `email` and `offline_access`, and for
+the permissions below that it was registered with. The
 discovery document is at `/api/auth/.well-known/openid-configuration`.
+
+## Using another app for someone
+
+The apps reach each other in the name of a person who allowed it, never on their
+own. A permission is named after the app and what it lets others do.
+
+| Permission       | Lets an app                      | Used by |
+| ---------------- | -------------------------------- | ------- |
+| `transfert.send` | send files, and revoke those     | Sorties |
+
+- It is asked apart from signing in, when someone first needs it.
+- The token names the one app it is for, and is refused by the others. It lasts
+  10 minutes.
+- The app that is asked checks the token with the public keys of Accounts, and
+  does not ask whether it still stands. So after removing the access under "Apps
+  and websites", a token that was given can work for up to 10 minutes.
+
+The names are in `packages/app/src/access/scopes.ts`, with what both sides need.
 
 ## One tap
 

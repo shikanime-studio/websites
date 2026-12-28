@@ -1,9 +1,11 @@
 import { answerRpc } from "@shikanime-studio/app/rpc-server";
 import { Layer } from "effect";
 import { createAuth, identity } from "../lib/auth";
-import { GOOGLE_API } from "../lib/config";
+import { GOOGLE_API, REIYA_SITE, TRANSFERT_SITE } from "../lib/config";
+import { reiyaConventions } from "../lib/convention/convention";
 import { Database } from "../lib/database";
 import { createD1Database } from "../lib/db";
+import { transfertAt } from "../lib/delivery/transfert";
 import { googleCalendar } from "../lib/planner/calendar";
 import { group } from "./contract";
 import { handlersLayer } from "./handlers";
@@ -17,9 +19,12 @@ const tokenOf = async (account: { id: string; userId: string }) => {
   return accessToken;
 };
 
-const services = Layer.mergeAll(
+/** What the app is made of, on its server. */
+export const services = Layer.mergeAll(
   googleCalendar({ api: GOOGLE_API, tokenOf }),
+  transfertAt({ site: TRANSFERT_SITE, tokenOf }),
   Layer.sync(Database, () => createD1Database()),
+  reiyaConventions(REIYA_SITE),
   identity.layer,
 );
 

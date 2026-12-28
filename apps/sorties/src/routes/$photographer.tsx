@@ -1,13 +1,14 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { useLocale } from "@astryxdesign/core/i18n";
+import { useKeep } from "@shikanime-studio/app/use-keep";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { Camera, Images, MapPin } from "../components/icons";
+import { Camera, Images, MapPin } from "lucide-react";
 import { SortiePath } from "../components/SortiePath";
 import { useWords } from "../i18n/messages";
 import { formatShootDate } from "../lib/format";
 import { isSortieStatus, statusKey } from "../lib/sortie/sortie";
-import { getPublicProfile } from "../rpc/client";
+import { getPublicProfile, profileCopy } from "../rpc/client";
 
 export const Route = createFileRoute("/$photographer")({
   loader: async ({ params }: { params: { photographer: string } }) => {
@@ -20,40 +21,13 @@ export const Route = createFileRoute("/$photographer")({
   component: PhotographerProfilePage,
 });
 
-interface PublicProfileView {
-  name: string;
-  image: string | null;
-  headline: string;
-  bio: string;
-  location: string;
-  instagram: string;
-  links: Array<{ label: string; url: string }>;
-  acceptRequests: boolean;
-  plans: Array<{
-    id: number;
-    title: string;
-    characterName: string;
-    shootingDate: string | null;
-    timezone: string;
-    locationName: string;
-    status: string;
-  }>;
-  past: Array<{
-    id: number;
-    title: string;
-    characterName: string;
-    shootingDate: string | null;
-    locationName: string;
-    photoCount: number;
-  }>;
-}
-
 const WWW_PREFIX = /^www\./;
 
 function PhotographerProfilePage() {
   const t = useWords();
-  const profile = Route.useLoaderData() as PublicProfileView;
+  const profile = Route.useLoaderData();
   const { photographer } = Route.useParams();
+  useKeep(profileCopy(photographer), profile);
   return (
     <>
       <SortiePath current={profile.name} />

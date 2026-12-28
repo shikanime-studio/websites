@@ -2,9 +2,9 @@ import type { SortieRole } from "../../schema";
 import { Button } from "@astryxdesign/core/Button";
 import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { Plus } from "lucide-react";
 import { useWords } from "../../i18n/messages";
-import { SORTIE_ROLES } from "../../lib/cast";
-import { Plus } from "../icons";
+import { isSortieRole, SORTIE_ROLES } from "../../lib/cast";
 
 export interface CastDraft {
   id: string;
@@ -33,7 +33,7 @@ export function CastEditor({
             <Selector
               label={t("cast.role")}
               onChange={(role) => {
-                update(index, { role: role as SortieRole });
+                if (isSortieRole(role)) update(index, { role });
               }}
               options={SORTIE_ROLES.map((role) => ({
                 label: t(`role.${role}`),
@@ -68,7 +68,7 @@ export function CastEditor({
       {value.length < 12 ? (
         <div>
           <Button
-            icon={<Plus />}
+            icon={<Plus size={20} />}
             label={t("cast.add")}
             onClick={() => {
               onChange([

@@ -11,8 +11,8 @@ export function SearchField({ size = "md" }: { size?: "sm" | "md" }) {
   const navigate = useNavigate();
   const searched = useRouterState({
     select: ({ location }) => {
-      const { q } = location.search as { q?: string | number };
-      return q === undefined ? "" : String(q);
+      const { q } = location.search;
+      return q ?? "";
     },
   });
   const [query, setQuery] = useState(searched);

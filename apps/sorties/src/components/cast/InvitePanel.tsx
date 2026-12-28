@@ -5,16 +5,18 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
+import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
+import { Check, Plus } from "lucide-react";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import {
   inviteUrl,
   isInviteUsable,
+  isSortieRole,
   SORTIE_ROLES,
 } from "../../lib/cast";
 import { Client } from "../../rpc/client";
-import { Check, Plus } from "../icons";
 
 /** How long a link can last, in days. Zero is for ever. */
 const DAY_OPTIONS = [0, 7, 30];
@@ -34,6 +36,7 @@ export function InvitePanel({
 }) {
   const t = useWords();
   const language = useLanguage();
+  const onlineOnly = useOnlineOnly();
   const createInvite = useAtomSet(Client.mutation("createInvite"), {
     mode: "promiseExit",
   });
@@ -95,7 +98,7 @@ export function InvitePanel({
         <Selector
           label={t("cast.role")}
           onChange={(value) => {
-            setRole(value as SortieRole);
+            if (isSortieRole(value)) setRole(value);
           }}
           options={SORTIE_ROLES.map((item) => ({
             label: t(`role.${item}`),
@@ -126,10 +129,11 @@ export function InvitePanel({
         />
         <div className="flex items-end">
           <Button
-            icon={<Plus />}
+            icon={<Plus size={20} />}
             isLoading={busy}
             label={t("invite.create")}
             onClick={create}
+            {...onlineOnly}
             size="sm"
             variant="primary"
           />
@@ -137,9 +141,7 @@ export function InvitePanel({
       </div>
 
       {active.length === 0 ? (
-        <p className="text-secondary text-[11.5px]">
-          {t("invite.none")}
-        </p>
+        <p className="text-secondary text-[11.5px]">{t("invite.none")}</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {active.map((invite) => (
@@ -147,9 +149,7 @@ export function InvitePanel({
               className="border-border flex flex-wrap items-center gap-2 border px-3 py-2"
               key={String(invite.id)}
             >
-              <span className="studio-label">
-                {t(`role.${invite.role}`)}
-              </span>
+              <span className="studio-label">{t(`role.${invite.role}`)}</span>
               <span className="text-primary min-w-0 flex-1 truncate text-xs">
                 {invite.label || inviteUrl(shareToken, invite.token)}
               </span>
@@ -163,7 +163,7 @@ export function InvitePanel({
                   : t("invite.never")}
               </span>
               <Button
-                icon={copiedId === invite.id ? <Check /> : undefined}
+                icon={copiedId === invite.id ? <Check size={20} /> : undefined}
                 label={t(
                   copiedId === invite.id ? "sortie.copied" : "sortie.copyLink",
                 )}
@@ -178,6 +178,7 @@ export function InvitePanel({
                 onClick={() => {
                   revoke(invite);
                 }}
+                {...onlineOnly}
                 size="sm"
                 variant="ghost"
               />

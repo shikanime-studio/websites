@@ -29,7 +29,9 @@ pnpm test:e2e
 pnpm build
 ```
 
-The browser tests need no account and no network. `SORTIES_OFFLINE=true` leaves
+The browser tests need no account and no network. `scripts/start-studio.mjs`
+starts Accounts and Transfert beside Sorties for them, and gives both apps new
+secrets in the local database. `SORTIES_OFFLINE=true` leaves
 out the flags, and `tests/e2e/google.ts` stands in for Google. In development
 only, `/api/auth/sign-up/email` makes an account with a password.
 
@@ -45,6 +47,8 @@ Outside the tests, `pnpm dev` reads the real flags and needs a Cloudflare login.
 | `GOOGLE_MAPS_API_KEY`    | secret, optional     | finding places. OpenStreetMap without it    |
 | `VITE_SITE`              | build, optional      | the address of the site                     |
 | `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center          |
+| `VITE_TRANSFERT_SITE`    | build, optional      | the address of Transfert                    |
+| `VITE_REIYA_SITE`        | build, optional      | the address of Reiya                        |
 | `VITE_GOOGLE_API`        | development only     | a stand-in for Google                       |
 
 One flag: `place-pin`, a pin on the map that can be moved.
@@ -59,7 +63,6 @@ One flag: `place-pin`, a pin on the map that can be moved.
 | `/s/$token`       | the shared link                                |
 | `/profile`        | edit your public page                          |
 | `/$photographer`  | a public page                                  |
-| `/commissions/…`  | Hikari's addresses, redirected                 |
 
 ## Plain routes
 
@@ -68,6 +71,7 @@ One flag: `place-pin`, a pin on the map that can be moved.
 | `/api/places`                                          | finds a place, or names a position    |
 | `/api/sorties/$id/photos`, `/api/sorties/$id/photos/$photoId` | photos, for who takes part     |
 | `/api/share/$token/photos/$photoId`                    | a photo, for who has the link         |
+| `/api/deliveries/$delivery/$position`                  | a file on its way to Transfert        |
 | `/api/share/$token/calendar`                           | the date as an `.ics` file            |
 | `/api/share/$token/location`                           | positions that people share           |
 
@@ -83,7 +87,9 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 | `src/lib/planner/zone.ts`     | time on the clock of a place, and instants                 |
 | `src/lib/sortie/sharing.ts`  | tokens, guests, calendar links, `.ics`                     |
 | `src/lib/planner/plan.ts` | the planner's requests                                     |
+| `src/lib/delivery/`   | the files of a sortie, and sending them with Transfert     |
 | `src/rpc/handlers.ts` | the other requests                                         |
+| `src/lib/convention/convention.ts` | what Reiya says of a convention, checked, and the sortie it starts |
 | `src/lib/database.ts` | who takes part in a sortie, and as what                    |
 | `src/lib/draft.ts`    | what was typed and not sent, for one tab                   |
 | `src/hooks/useNewSortie.ts` | making a sortie, for the start page and `/new`       |
@@ -91,8 +97,6 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 
 ## Traps
 
-- The database is Hikari's, and Hikari is live. A migration must keep both apps
-  working, so it only adds.
 - A Worker can't reach itself through its own address. On the server, loaders
   call the handlers directly (`src/rpc/client.ts`).
 - A new page at the top level needs its name in `RESERVED_SLUGS`, or a
@@ -103,6 +107,9 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 
 ## Deploy
 
-Merging to `main` does not deploy it. The steps to put it online are in the
-app's
-[README](https://github.com/shikanime-studio/websites/blob/main/apps/sorties/README.md#taking-over-from-hikari).
+Merging to `main` does not deploy it. In `apps/sorties`:
+
+```sh
+pnpm db:migrate:remote   # when there is a new migration
+pnpm build && pnpm run deploy
+```

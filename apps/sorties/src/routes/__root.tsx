@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { studioHead } from "@shikanime-studio/app/head";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
+import { SendChanges } from "@shikanime-studio/app/waiting-changes";
 import { StudioKicker } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { createRootRoute, Outlet, useParams } from "@tanstack/react-router";
@@ -10,10 +11,12 @@ import appCss from "../assets/global.css?url";
 import { Navbar } from "../components/Navbar";
 import { NotFound } from "../components/NotFound";
 import { TabBar } from "../components/TabBar";
+import { changeName } from "../i18n/change-name";
 import { catalogs, useWords, wordIn } from "../i18n/messages";
 import { planAtom } from "../lib/atoms";
 import { session } from "../lib/auth-client";
 import { ACCOUNTS_SITE } from "../lib/config";
+import { outbox } from "../lib/outbox";
 
 export const Route = createRootRoute({
   head: () => {
@@ -29,14 +32,6 @@ export const Route = createRootRoute({
         { property: "og:description", content: description },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary" },
-        { name: "apple-mobile-web-app-capable", content: "yes" },
-        { name: "apple-mobile-web-app-title", content: "Sorties" },
-        { name: "apple-mobile-web-app-status-bar-style", content: "default" },
-      ],
-      links: [
-        { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
-        { rel: "manifest", href: "/site.webmanifest" },
-        { rel: "apple-touch-icon", href: "/icon-192.svg" },
       ],
     });
   },
@@ -90,6 +85,7 @@ function RootComponent() {
       }}
       session={session}
     >
+      <SendWaiting />
       <div className="studio-frame">
         <Navbar />
         <main className="flex grow flex-col">
@@ -101,14 +97,13 @@ function RootComponent() {
   );
 }
 
-const SW_REGISTER = `if("serviceWorker" in navigator){addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").catch(()=>{})})}`;
+function SendWaiting() {
+  const t = useWords();
+  return (
+    <SendChanges nameOf={(change) => changeName(change, t)} outbox={outbox} />
+  );
+}
 
 function RootDocument({ children }: { children: ReactNode }) {
-  return (
-    <StudioDocument
-      scripts={<script dangerouslySetInnerHTML={{ __html: SW_REGISTER }} />}
-    >
-      {children}
-    </StudioDocument>
-  );
+  return <StudioDocument installAs="Sorties">{children}</StudioDocument>;
 }

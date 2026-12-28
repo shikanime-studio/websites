@@ -7,6 +7,7 @@ import {
   languages,
 } from "@shikanime-studio/design/i18n/languages";
 import { developmentPorts } from "@shikanime-studio/design/ports";
+import { offlineSite } from "@shikanime-studio/offline/build";
 import tailwindcss from "@tailwindcss/vite";
 
 /** How a site made of Astro pages is built for Cloudflare. */
@@ -21,6 +22,7 @@ export function studioSite(name: AppName, site: string): AstroUserConfig {
           ),
         },
       }),
+      offlineSite(),
     ],
     output: "server",
     adapter: cloudflare({

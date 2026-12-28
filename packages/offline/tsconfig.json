@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "lib": ["DOM", "DOM.Iterable", "ES2023"],
+    "noUncheckedIndexedAccess": true,
+    "types": ["node", "vite/client"]
+  },
+  "exclude": ["${configDir}/src/service-worker.ts"],
+  "extends": "@shikanime-studio/config/tsconfig/library.json"
+}

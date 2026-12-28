@@ -19,7 +19,6 @@ export const Route = createRootRoute({
     studioHead({
       css: appCss,
       title: AppName,
-      links: [{ rel: "icon", href: "/icon.svg", type: "image/svg+xml" }],
     }),
   component: RootComponent,
   shellComponent: RootDocument,

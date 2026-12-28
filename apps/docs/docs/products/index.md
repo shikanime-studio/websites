@@ -5,7 +5,7 @@ sidebar_label: Overview
 
 # Products
 
-Nine web apps and a game. The apps are in one repository,
+Eight web apps and a game. The apps are in one repository,
 [`websites`](https://github.com/shikanime-studio/websites), and each has three
 pages here: how to use it, how to work on it, and how it is built.
 
@@ -13,8 +13,7 @@ pages here: how to use it, how to work on it, and how it is built.
 | -------------------------- | -------------------------- | ---------------------------------------------- |
 | [Fade](./fade/)            | fade.shikanime.studio      | edits photos, RAW and JPEG, on your own computer |
 | [Transfert](./transfert/)  | transfert.shikanime.studio | sends files with a link that expires           |
-| [Sorties](./sorties/)      | not live yet               | going out together, planned on one link        |
-| [Hikari](./hikari/)        | hikari.shikanime.studio    | cosplay photoshoots, until Sorties replaces it |
+| [Sorties](./sorties/)      | sorties.shikanime.studio   | going out together, planned on one link        |
 | [Reiya](./reiya/)          | reiya.shikanime.studio     | merch, artists and conventions                 |
 | [Accounts](./accounts/)    | accounts.shikanime.studio  | one sign-in for every app                      |
 | [Studio site](./www/)      | shikanime.studio           | the studio's site                              |
@@ -30,12 +29,9 @@ flowchart LR
     FADE[Fade]
     TRANSFERT[Transfert]
     SORTIES[Sorties]
-    HIKARI[Hikari]
     REIYA[Reiya]
   end
   signin --> ACC[Accounts]
-  SORTIES --- DB[(One database and bucket)]
-  HIKARI --- DB
   subgraph open["No sign-in"]
     WWW[Studio site]
     LINKS[Links]
@@ -45,8 +41,7 @@ flowchart LR
 
 - **[Sign-in](./identity-mesh)** is the same account everywhere, but each app
   has its own session.
-- **Each app has its own data.** Only Sorties and Hikari share theirs, because
-  one replaces the other.
+- **Each app has its own data.**
 - **They look and behave alike**: see below.
 - **Where they run**, and how a change gets there, is in
   [Where the apps run](./cloudflare).
@@ -57,11 +52,13 @@ flowchart LR
 | ------------------- | ------------------------------------------------------------- | --------------------------------- |
 | `packages/design`   | colors, header, the list of apps,         links between pages | every app; Links and Docs in part |
 | `packages/app`      | sign-in, calls to the server, addresses, the root of the page | Accounts, Fade, Reiya, Sorties, Transfert |
-| `packages/config`   | how a workspace is built, linted and tested                   | every app but Hikari              |
+| `packages/config`   | how a workspace is built, linted and tested                   | every app                         |
+| `packages/offline`  | opens an app without a connection, and lets it be installed   | every app but Docs                |
 | `packages/images`   | reads, edits and draws photos                                 | Fade                              |
+| `packages/people`   | finds the people in a photo, and what of them is where        | Fade                              |
 | `packages/preview`  | shows files of any kind                                       | Fade, Transfert                   |
 | `packages/plugins`  | starts and stops the parts of an app while it runs            | Fade, soon                        |
-| `packages/flags`    | turns a feature on or off without a new deployment            | Hikari, Sorties                   |
+| `packages/flags`    | turns a feature on or off without a new deployment            | Sorties                           |
 | `packages/vfs`      | one way to files: folders, browser storage, the drive         | Transfert                         |
 | `packages/fade-mcp` | lets an assistant look at the photos open in Fade             | Fade                              |
 
@@ -72,6 +69,11 @@ The apps with a server are put together the same way, with TanStack Start:
 - **The look** comes from `packages/design`, on Astryx components.
 - **The list of apps** in the header is `packages/design/src/apps.ts`.
   An app joins it when it is online.
+- **Without a connection** every app still opens, and shows what it last read.
+  It can be installed: from the menu of the browser, "Install" or "Add to Home
+  screen". Signing out erases what was kept on the device. In Sorties you
+  can also make changes, which are sent later. Fade works on the photos on your
+  device. Elsewhere a change still needs a connection.
 - **Moving between pages** never loads the app again: links go through the
   `RouterLink` of `packages/design/router`. An open item or tab is in the
   address, so it survives a refresh, and going back closes an open item.

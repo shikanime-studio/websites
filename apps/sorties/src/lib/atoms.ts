@@ -1,50 +1,76 @@
-import { family, swr } from "effect/reactivity/Atom";
-import { Client } from "../rpc/client";
+import { copies } from "@shikanime-studio/app/kept";
+import { flow, Schema } from "effect";
+import {
+  family,
+  setIdleTTL,
+  swr,
+  withReactivity,
+} from "effect/reactivity/Atom";
+import { Client, kept } from "../rpc/client";
+import {
+  Deliveries,
+  Flags,
+  MyProfile,
+  NotificationItem,
+  Plan,
+  Sortie,
+  SortieDetail,
+} from "../rpc/contract";
+import { Convention } from "./convention/convention";
 
 /**
- * Kept for a while after its page is left, so that coming back shows it at
- * once. It is then read again behind what is on the screen.
+ * On the screen at once when its page is opened again, from memory for a while
+ * and else from the device. It is then read again behind what is shown.
  */
-const KEPT = { timeToLive: "5 minutes" } as const;
-const revalidated = swr({ staleTime: "5 seconds" });
-
-export const flagsAtom = Client.query("getFlags", undefined);
-
-export const sortiesAtom = revalidated(
-  Client.query("listSorties", undefined, {
-    ...KEPT,
-    reactivityKeys: ["sorties"],
-  }),
+const revalidated = flow(
+  setIdleTTL("5 minutes"),
+  swr({ staleTime: "5 seconds" }),
 );
 
-export const notificationsAtom = Client.query("listNotifications", undefined, {
-  reactivityKeys: ["notifications"],
-});
+export const flagsAtom = kept(copies.of(["getFlags"], Flags), (client) =>
+  client("getFlags", undefined),
+);
+
+export const sortiesAtom = kept(
+  copies.of(["listSorties"], Schema.Array(Sortie)),
+  (client) => client("listSorties", undefined),
+).pipe(withReactivity(["sorties"]), revalidated);
+
+export const notificationsAtom = kept(
+  copies.of(["listNotifications"], Schema.Array(NotificationItem)),
+  (client) => client("listNotifications", undefined),
+).pipe(withReactivity(["notifications"]));
 
 export const sortieAtom = family((id: string) =>
-  revalidated(
-    Client.query(
-      "getSortie",
-      { id },
-      { ...KEPT, reactivityKeys: [{ sortie: [id] }] },
-    ),
-  ),
+  kept(copies.of(["getSortie", id], SortieDetail), (client) =>
+    client("getSortie", { id }),
+  ).pipe(withReactivity([{ sortie: [id] }]), revalidated),
 );
 
-export const myProfileAtom = Client.query("getMyProfile", undefined, {
-  reactivityKeys: ["myProfile"],
-});
+export const myProfileAtom = kept(
+  copies.of(["getMyProfile"], MyProfile),
+  (client) => client("getMyProfile", undefined),
+).pipe(withReactivity(["myProfile"]));
 
 export const searchCharactersAtom = family((query: string) =>
   Client.query("searchCharacters", { query }),
 );
 
 export const planAtom = family((token: string) =>
-  revalidated(
-    Client.query(
-      "getPlan",
-      { token },
-      { ...KEPT, reactivityKeys: [{ plan: [token] }] },
-    ),
-  ),
+  kept(copies.of(["getPlan", token], Plan), (client) =>
+    client("getPlan", { token }),
+  ).pipe(withReactivity([{ plan: [token] }]), revalidated),
+);
+
+export const deliveriesAtom = family((token: string) =>
+  kept(copies.of(["listDeliveries", token], Deliveries), (client) =>
+    client("listDeliveries", { token }),
+  ).pipe(withReactivity([{ deliveries: [token] }]), revalidated),
+);
+
+export const conventionAtom = family((slug: string) =>
+  kept(
+    copies.of(["getConvention", slug], Schema.NullOr(Convention)),
+    (client) => client("getConvention", { slug }),
+  ).pipe(revalidated),
 );

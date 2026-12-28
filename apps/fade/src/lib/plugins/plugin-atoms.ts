@@ -7,6 +7,7 @@ import {
   isActive,
   overlaysOf,
 } from "@shikanime-studio/images";
+import { PeopleFinder } from "@shikanime-studio/people";
 import {
   definePlugin,
   makeOpenList,
@@ -21,6 +22,7 @@ import {
   writable,
 } from "effect/reactivity/Atom";
 import { isCroppingAtom, overlaysAtom } from "../edits/edits-atoms";
+import { PeoplePluginId, usesPeople } from "../people/people";
 import { settingActionAtom, settingsAtom } from "../settings";
 import {
   ownPanelsAtom,
@@ -33,13 +35,38 @@ import { findPlugin, plugins } from "./plugins";
 /**
  * The plugins of Fade that are switched on. The runner starts and stops them,
  * and each adds to the lists of Fade what it brings. So far those are the
- * rendering modules and the panels around the photo, one plugin each.
+ * rendering modules and the panels around the photo, one plugin each, and what
+ * finds people for masks.
  */
 
 /** What photos are drawn with. */
 export class Effects extends Context.Service<Effects, OpenList<RenderPlugin>>()(
   "fade/Effects",
 ) {}
+
+type Finder = (typeof PeopleFinder)["Service"];
+
+/** What finds people in photos. The first of them is asked. */
+export class Finders extends Context.Service<
+  Finders,
+  OpenList<{ readonly id: string; readonly finder: Finder }>
+>()("fade/Finders") {}
+
+/** Its worker starts with the first photo, and stops with the plugin. */
+const peoplePlugin = definePlugin({
+  id: `fade.${PeoplePluginId}`,
+  needs: [Finders],
+  start: Effect.gen(function* () {
+    const finders = yield* Finders;
+    const finder = yield* PeopleFinder.make(
+      () =>
+        new Worker(new URL("../../workers/people.worker.ts", import.meta.url), {
+          type: "module",
+        }),
+    );
+    yield* finders.add({ id: PeoplePluginId, finder });
+  }),
+});
 
 /** Its settings, and the edits, know it by the id of the module. */
 const effectPlugin = (module: RenderPlugin): Plugin =>
@@ -52,10 +79,13 @@ const effectPlugin = (module: RenderPlugin): Plugin =>
     }),
   });
 
-const ownPlugins = plugins.map((module) => ({
-  id: module.id,
-  plugin: effectPlugin(module),
-}));
+const ownPlugins = [
+  ...plugins.map((module) => ({
+    id: module.id,
+    plugin: effectPlugin(module),
+  })),
+  { id: PeoplePluginId, plugin: peoplePlugin },
+];
 
 /** By their stages, and within one in the order that Fade lists them. */
 const compareModules = (a: RenderPlugin, b: RenderPlugin): number =>
@@ -92,8 +122,12 @@ export const addedAtom = keepAlive(
     Effect.gen(function* () {
       const effects = yield* makeOpenList(compareModules);
       const panels = yield* makeOpenList<Panel>(comparePanels);
+      const finders = yield* makeOpenList<{ id: string; finder: Finder }>();
       const runner = yield* makeRunner(
-        Context.make(Effects, effects).pipe(Context.add(PanelList, panels)),
+        Context.make(Effects, effects).pipe(
+          Context.add(PanelList, panels),
+          Context.add(Finders, finders),
+        ),
       );
       return get.stream(wantedAtom).pipe(
         Stream.mapEffect((wanted) =>
@@ -104,6 +138,7 @@ export const addedAtom = keepAlive(
               wanted,
               effects: yield* effects.entries,
               panels: yield* panels.entries,
+              finders: yield* finders.entries,
             };
           }),
         ),
@@ -111,6 +146,18 @@ export const addedAtom = keepAlive(
     }).pipe(Stream.unwrap),
   ),
 );
+
+/** Whether Fade is to find people, for masks of them. */
+export const hasPeopleAtom = make(
+  (get) => !get(offAtom).includes(PeoplePluginId),
+);
+
+/** What finds people, unless that is switched off. */
+export const peopleFinderAtom = make((get): Finder | null => {
+  if (!get(hasPeopleAtom)) return null;
+  const added = AsyncResult.getOrElse(get(addedAtom), () => null);
+  return added?.finders[0]?.finder ?? null;
+});
 
 /**
  * The rendering modules that are on, in the order they run. One that is
@@ -152,6 +199,8 @@ export const switchPluginAtom = writable(
 export interface LeftOut {
   /** Those that can be switched on. */
   readonly off: readonly RenderPlugin[];
+  /** Whether it masks people, and what finds them is off. */
+  readonly isWithoutPeople: boolean;
   /** Ids of those that this Fade does not have. */
   readonly unknown: readonly string[];
 }
@@ -159,6 +208,7 @@ export interface LeftOut {
 export function leftOutOf(
   used: readonly ModuleSettings[],
   on: readonly string[],
+  isWithoutPeople = false,
 ): LeftOut {
   const ids = new Set(used.flatMap((modules) => Object.keys(modules)));
   return {
@@ -168,14 +218,17 @@ export function leftOutOf(
         !on.includes(plugin.id) &&
         used.some((modules) => isActive(plugin, modules)),
     ),
+    isWithoutPeople,
     unknown: [...ids].filter((id) => !findPlugin(id)),
   };
 }
 
 /** Of the photo on screen. */
-export const leftOutAtom = make((get) =>
-  leftOutOf(
-    overlaysOf(get(overlaysAtom)).map(({ modules }) => modules),
+export const leftOutAtom = make((get) => {
+  const overlays = get(overlaysAtom);
+  return leftOutOf(
+    overlaysOf(overlays).map(({ modules }) => modules),
     get(pluginIdsAtom),
-  ),
-);
+    usesPeople(overlays) && !get(hasPeopleAtom),
+  );
+});

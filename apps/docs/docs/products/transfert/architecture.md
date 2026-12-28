@@ -39,6 +39,28 @@ sequenceDiagram
 The rows are written first, so the quota holds before anything is uploaded, and
 the size of each file must be the one that was announced.
 
+## Sending from another app
+
+```mermaid
+sequenceDiagram
+  participant S as Sorties
+  participant A as Accounts
+  participant T as Transfert
+  S->>A: may I send with Transfert for this person?
+  A->>A: the person allows it, once
+  A-->>S: token, only for Transfert, 10 minutes
+  S->>T: open: title, names and sizes
+  T->>A: which keys sign your tokens?
+  T->>T: is the token whole, for me, and does it allow this?
+  T-->>S: id, when it ends
+  loop each file
+    S->>T: content
+  end
+```
+
+The person is found by their account at Accounts. Who never opened Transfert
+gets an account there, the same as if they had signed in.
+
 ## The data
 
 | Column                       | Holds                                               |
@@ -47,6 +69,7 @@ the size of each file must be the one that was announced.
 | `filename`, `size`, `position` | what the sender chose                             |
 | `object_key`                 | where the content is in R2                          |
 | `user_id`                    | who sent it                                         |
+| `sent_with`, `title`         | the app that sent it for them, and what it is about |
 | `downloads`, `download_seen` | how many, and how many the sender has seen          |
 | `created_at`, `expires_at`   | seven days apart                                    |
 

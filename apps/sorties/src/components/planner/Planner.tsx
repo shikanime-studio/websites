@@ -9,6 +9,7 @@ import { useLocale } from "@astryxdesign/core/i18n";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
 import { refusalOf } from "@shikanime-studio/app/auth-words";
+import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
 import { useRouter } from "@tanstack/react-router";
 import { Cause, Exit } from "effect";
 import { useCallback, useEffect, useState } from "react";
@@ -20,6 +21,7 @@ import {
   formatInterval,
   formatTime,
 } from "../../lib/format";
+import { useChange } from "../../lib/outbox";
 import {
   buildDays,
   findOpenings,
@@ -56,9 +58,7 @@ function usePlanCalls(token: string) {
   const router = useRouter();
   const [isBusy, setIsBusy] = useState(false);
   const keys = [{ plan: [token] }, "sorties"];
-  const setWindow = useAtomSet(Client.mutation("setWindow"), {
-    mode: "promiseExit",
-  });
+  const perform = useChange();
   const chooseDate = useAtomSet(Client.mutation("chooseDate"), {
     mode: "promiseExit",
   });
@@ -86,9 +86,7 @@ function usePlanCalls(token: string) {
   return {
     isBusy,
     saveWindow: (window: WindowValue) =>
-      settle(
-        setWindow({ payload: { token, ...window }, reactivityKeys: keys }),
-      ),
+      settle(perform({ _tag: "setWindow", token, ...window })),
     choose: async (startsAt: number, writeEvent: boolean) => {
       const answer = await settle(
         chooseDate({
@@ -190,6 +188,7 @@ function OpenPlanner({
   const lang = useLocale();
   const toast = useToast();
   const isOwner = plan.viewer === "owner";
+  const onlineOnly = useOnlineOnly();
   const { isBusy, choose } = usePlanCalls(token);
   const refreshPlan = useAtomSet(Client.mutation("refreshPlan"), {
     mode: "promiseExit",
@@ -266,6 +265,7 @@ function OpenPlanner({
             onClick={() => {
               void readAgain();
             }}
+            {...onlineOnly}
             size="sm"
             variant="ghost"
           />
@@ -412,6 +412,7 @@ function OpenPlanner({
                       }}
                       size="sm"
                       variant="secondary"
+                      {...onlineOnly}
                     />
                   ) : null}
                 </li>
@@ -444,6 +445,7 @@ function OpenPlanner({
                 }
               }}
               variant="secondary"
+              {...onlineOnly}
             />
           </div>
           {plan.canWriteEvent ? (

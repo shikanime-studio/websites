@@ -1,24 +1,43 @@
 import type { Map as LeafletMap, Marker as LeafletMarker } from "leaflet";
+import type { PlaceType as Place } from "../../lib/sortie/place";
 import { Button } from "@astryxdesign/core/Button";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
-import { Effect } from "effect";
+import { Option, Schema } from "effect";
 import { useEffect, useRef, useState } from "react";
 import { useWords } from "../../i18n/messages";
+import { PlaceAnswer, PlacesAnswer } from "../../lib/sortie/place";
 import "leaflet/dist/leaflet.css";
-
-export interface SelectedPlace {
-  label: string;
-  lat: number | null;
-  lon: number | null;
-  placeId?: string;
-}
 
 export interface LocationValue {
   text: string;
-  place: SelectedPlace | null;
+  place: Place | null;
 }
+
+const readPlace = Schema.decodeUnknownOption(PlaceAnswer);
+const readPlaces = Schema.decodeUnknownOption(PlacesAnswer);
+
+/** One place from the server; `null` when it has none, or says it wrongly. */
+const askPlace = async (query: string): Promise<Place | null> => {
+  const response = await fetch(`/api/places?${query}`);
+  if (!response.ok) return null;
+  const answer = readPlace(await response.json());
+  return Option.isSome(answer) ? answer.value.place : null;
+};
+
+/** The places whose name is like `query`. */
+const askPlaces = async (
+  query: string,
+  signal: AbortSignal,
+): Promise<readonly Place[]> => {
+  const response = await fetch(`/api/places?q=${encodeURIComponent(query)}`, {
+    signal,
+  });
+  if (!response.ok) return [];
+  const answer = readPlaces(await response.json());
+  return Option.isSome(answer) ? answer.value.places : [];
+};
 
 const SAMPLE = "Parc de Bercy, Paris";
 
@@ -34,7 +53,7 @@ export function LocationField({
   interactivePin?: boolean;
 }) {
   const t = useWords();
-  const [results, setResults] = useState<SelectedPlace[]>([]);
+  const [results, setResults] = useState<readonly Place[]>([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   // A finished search that found nothing still owes the user a sentence.
@@ -55,14 +74,9 @@ export function LocationField({
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
-        fetch(`/api/places?reverse=${latitude},${longitude}`)
-          .then(async (response) =>
-            response.ok
-              ? ((await response.json()) as { place?: SelectedPlace })
-              : {},
-          )
-          .then((body) => {
-            const place = body.place ?? {
+        askPlace(`reverse=${latitude},${longitude}`)
+          .then((found) => {
+            const place = found ?? {
               label: `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`,
               lat: latitude,
               lon: longitude,
@@ -93,7 +107,10 @@ export function LocationField({
 
   useEffect(() => {
     function close(event: MouseEvent) {
-      if (!containerRef.current?.contains(event.target as Node)) {
+      if (!(
+          event.target instanceof Node &&
+          containerRef.current?.contains(event.target)
+        )) {
         setOpen(false);
       }
     }
@@ -117,15 +134,8 @@ export function LocationField({
     const timer = setTimeout(() => {
       setLoading(true);
       setMissed(false);
-      fetch(`/api/places?q=${encodeURIComponent(query)}`, {
-        signal: controller.signal,
-      })
-        .then(
-          async (response): Promise<{ places?: SelectedPlace[] }> =>
-            response.ok ? response.json() : { places: [] },
-        )
-        .then((body) => {
-          const places = body.places ?? [];
+      askPlaces(query, controller.signal)
+        .then((places) => {
           setResults(places);
           setMissed(places.length === 0);
           setOpen(true);
@@ -143,26 +153,17 @@ export function LocationField({
     };
   }, [value.text, value.place?.label]);
 
-  async function choose(place: SelectedPlace) {
+  async function choose(place: Place) {
     selectingRef.current = true;
     setOpen(false);
     setResults([]);
     let resolved = place;
     if (place.lat === null && place.placeId) {
-      const details = await Effect.runPromise(
-        Effect.tryPromise({
-          try: async () => {
-            const response = await fetch(
-              `/api/places?placeId=${encodeURIComponent(place.placeId ?? "")}`,
-            );
-            return (await response.json()) as { place?: SelectedPlace };
-          },
-          catch: () => ({}) as { place?: SelectedPlace },
-        }),
-      );
-      if (details.place) {
-        resolved = details.place;
-      }
+      // Its name alone is a usable answer.
+      resolved =
+        (await askPlace(`placeId=${encodeURIComponent(place.placeId)}`).catch(
+          () => null,
+        )) ?? place;
     }
     onChange({ text: resolved.label, place: resolved });
     selectingRef.current = false;
@@ -177,13 +178,9 @@ export function LocationField({
     selectingRef.current = true;
     const fallback = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
     onChange({ text: fallback, place: { label: fallback, lat, lon } });
-    fetch(`/api/places?reverse=${lat},${lon}`)
-      .then(
-        async (response): Promise<{ place?: SelectedPlace }> =>
-          response.ok ? response.json() : {},
-      )
-      .then((body) => {
-        const label = body.place?.label;
+    askPlace(`reverse=${lat},${lon}`)
+      .then((place) => {
+        const label = place?.label;
         if (label) {
           onChange({ text: label, place: { label, lat, lon } });
         }
@@ -217,8 +214,8 @@ export function LocationField({
     }
     let cancelled = false;
     void import("leaflet").then((loaded) => {
-      const L =
-        (loaded as unknown as { default?: typeof loaded }).default ?? loaded;
+      // Bundled, it is a CommonJS module: all of it is under `default`.
+      const L = "default" in loaded ? loaded.default : loaded;
       if (cancelled || !mapHostRef.current) return;
       if (mapRef.current) {
         mapRef.current.setView([pinLat, pinLon], mapRef.current.getZoom());
@@ -277,7 +274,7 @@ export function LocationField({
   );
 
   return (
-    <div className="relative" ref={containerRef}>
+    <div ref={containerRef}>
       <TextInput
         description={t("place.hint")}
         isOptional
@@ -330,8 +327,9 @@ export function LocationField({
         )
       ) : null}
       {open && (results.length > 0 || loading || missed) ? (
+        // Part of the page: over it, the card around the field would cut it off.
         <div
-          className="border-border-strong bg-body absolute z-40 mt-1 w-full overflow-hidden border"
+          className="border-border-strong bg-body mt-1 w-full border"
           role="listbox"
         >
           {loading ? (

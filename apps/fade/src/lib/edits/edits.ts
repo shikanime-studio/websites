@@ -5,7 +5,7 @@ import type {
   Spot,
 } from "@shikanime-studio/images";
 import type { Branch, Graph, Layer, Split, Step } from "./edit-graph";
-import { everyColor, paramValues } from "@shikanime-studio/images";
+import { everyColor, paramValues, PhotoParts } from "@shikanime-studio/images";
 import { Equal, Schema } from "effect";
 import { findPlugin } from "../plugins/plugins";
 import {
@@ -274,21 +274,19 @@ export const isMoved = (before: Graph, after: Graph): boolean =>
 export const MostNamed = 2;
 
 type Kind = Change["kind"];
+/** The change of a kind. Types follow it from its kind to its name. */
+type ChangeOf<K extends Kind> = {
+  readonly [P in K]: { readonly kind: P } & Change;
+}[K];
 type ChangeNames<A extends unknown[]> = {
-  readonly [K in Kind]: (
-    change: Extract<Change, { readonly kind: K }>,
-    ...more: A
-  ) => string;
+  readonly [K in Kind]: (change: ChangeOf<K>, ...more: A) => string;
 };
 
 /** Says a change in words, given how to say each kind of change. */
 export const nameWith =
   <A extends unknown[]>(names: ChangeNames<A>) =>
-  (change: Change, ...more: A): string => {
-    // Found by the kind of this very change, which types cannot follow.
-    const name = names[change.kind] as (change: Change, ...more: A) => string;
-    return name(change, ...more);
-  };
+  <K extends Kind>(change: ChangeOf<K>, ...more: A): string =>
+    names[change.kind](change, ...more);
 
 const titleAndName = (change: { kind: Kind; name: string }) =>
   `${title(change.kind)} ${change.name}`;
@@ -535,7 +533,13 @@ export const setSpots = (
     spots.length > 0 ? { ...layer, spots } : layer,
   );
 
-export const NewLayerKinds = ["linear", "radial", "brush", "range"] as const;
+export const NewLayerKinds = [
+  "linear",
+  "radial",
+  "brush",
+  "people",
+  "range",
+] as const;
 export type NewLayerKind = (typeof NewLayerKinds)[number];
 
 const newMasks = {
@@ -555,8 +559,15 @@ const newMasks = {
     inverted: false,
   },
   brush: { kind: "brush", strokes: [], inverted: false },
+  // All of everyone.
+  people: {
+    kind: "people",
+    person: null,
+    parts: PhotoParts.filter((part) => part !== "backdrop"),
+    inverted: false,
+  },
   range: { kind: "all" },
-} as const satisfies Record<NewLayerKind, Mask>;
+} satisfies Record<NewLayerKind, Mask>;
 
 /** A name that no step has: this one, or with the first number that is free. */
 function freeName(

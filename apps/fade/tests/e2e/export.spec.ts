@@ -211,3 +211,118 @@ test("an export that is called off or refused leaves no doubt", async ({
   await run.click();
   await expect(result).toBeEmpty();
 });
+
+test.describe("several photos", () => {
+  const names = ["_DSC0385.JPG", "_DSC0455.JPG", "_DSC0466.JPG"] as const;
+  const all = names.map((name) => name.replace("JPG", "jpg"));
+
+  /** The names in the folder that exports go to, with their first two bytes. */
+  const exported = (page: Page) =>
+    page.evaluate(async () => {
+      const root = await navigator.storage.getDirectory();
+      const folder = await root.getDirectoryHandle("out", { create: true });
+      const files: Record<string, string> = {};
+      for await (const [name, handle] of folder.entries()) {
+        if (handle.kind !== "file") continue;
+        const file = await (handle as FileSystemFileHandle).getFile();
+        const start = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+        files[name] = Array.from(start, (byte) => byte.toString(16)).join("");
+      }
+      return files;
+    });
+
+  const asJpegs = (names: readonly string[]) =>
+    Object.fromEntries(names.map((name) => [name, "ffd8"]));
+
+  test.beforeEach(async ({ page }) => {
+    await openFolder(page, names.map(fixture));
+    await page.evaluate(() => {
+      (window as any).asked = 0;
+      (window as any).showDirectoryPicker = async () => {
+        (window as any).asked++;
+        const root = await navigator.storage.getDirectory();
+        return root.getDirectoryHandle("out", { create: true });
+      };
+    });
+  });
+
+  test("all are exported into one folder, asked for once", async ({ page }) => {
+    const tools = await openExport(page);
+    const which = tools.getByRole("radiogroup", { name: "Photos to export" });
+    await expect(which.getByRole("radio")).toHaveCount(2);
+    await expect(which.getByRole("radio", { name: "This one" })).toBeChecked();
+    await which.getByRole("radio", { name: "All 3" }).click();
+    await tools.getByRole("button", { name: "Export 3 photos" }).click();
+    const result = tools.getByRole("status", { name: "Export result" });
+    await expect(result).toHaveText("Saved 3 photos.");
+    expect(await exported(page)).toEqual(asJpegs(all));
+    expect(await page.evaluate(() => (window as any).asked)).toBe(1);
+  });
+
+  test("the chosen ones are exported, with an edit made just before", async ({
+    page,
+  }) => {
+    await page
+      .getByRole("button", { name: `Select ${names[1]}`, exact: true })
+      .click({ modifiers: ["Control"] });
+    const read = (name: string) =>
+      page.evaluate(async (name) => {
+        const root = await navigator.storage.getDirectory();
+        const folder = await root.getDirectoryHandle("out");
+        const file = await (await folder.getFileHandle(name)).getFile();
+        const { width, height } = await createImageBitmap(file);
+        const bitmap = await createImageBitmap(file);
+        const context = new OffscreenCanvas(width, height).getContext("2d")!;
+        context.drawImage(bitmap, 0, 0);
+        const { data } = context.getImageData(0, 0, width, height);
+        let spread = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          spread += Math.abs(data[i]! - data[i + 2]!);
+        }
+        return spread / (data.length / 4);
+      }, name);
+
+    // Without any color, red and blue are the same everywhere.
+    await press(page, "Saturation", "Home");
+    const tools = await openExport(page);
+    await expect(tools.getByRole("radio", { name: "Chosen, 2" })).toBeChecked();
+    await tools.getByRole("button", { name: "Export 2 photos" }).click();
+    const result = tools.getByRole("status", { name: "Export result" });
+    await expect(result).toHaveText("Saved 2 photos.");
+    expect(Object.keys(await exported(page)).sort()).toEqual(all.slice(0, 2));
+    for (const name of all.slice(0, 2))
+      expect(await read(name)).toBeLessThan(4);
+  });
+});
+
+test.describe("several photos on a phone", () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+
+  test("all are downloaded where no folder can be picked", async ({ page }) => {
+    const names = ["_DSC0385.JPG", "_DSC0455.JPG"];
+    await openFolder(page, names.map(fixture));
+    await page.evaluate(() => {
+      Reflect.deleteProperty(window, "showDirectoryPicker");
+      Reflect.deleteProperty(Window.prototype, "showDirectoryPicker");
+    });
+    const downloads: string[] = [];
+    page.on("download", (file) => downloads.push(file.suggestedFilename()));
+    await page
+      .getByRole("navigation", { name: "Workspaces" })
+      .getByRole("button", { name: "Export" })
+      .tap();
+    const tools = page.getByRole("group", { name: "Export tools" });
+    await tools.getByRole("radio", { name: "All 2" }).tap();
+    await tools.getByRole("button", { name: "Export 2 photos" }).tap();
+    await expect(
+      tools.getByRole("status", { name: "Export result" }),
+    ).toHaveText("Saved 2 photos.");
+    await expect
+      .poll(() => [...downloads].sort())
+      .toEqual(["_DSC0385.jpg", "_DSC0455.jpg"]);
+  });
+});

@@ -10,7 +10,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { StudioPageLoading } from "@shikanime-studio/design";
 import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
-import { Cause, Effect, Exit } from "effect";
+import { Cause, Effect, Exit, Schema } from "effect";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { AppWindow, Check } from "lucide-react";
 import { useState } from "react";
@@ -23,6 +23,11 @@ const styles = stylex.create({
 });
 
 const LEADING_QUESTION = /^\?/;
+
+/** Where to go once the decision is recorded. */
+const readDecision = Schema.decodeUnknownEffect(
+  Schema.Struct({ redirect: Schema.Literal(true), url: Schema.String }),
+);
 
 interface ConsentSearch {
   client_id?: string;
@@ -85,13 +90,14 @@ function ConsentPage() {
         return yield* Effect.fail(new Error(`Consent failed (${res.status})`));
       }
       const body = yield* Effect.tryPromise({
-        try: () => res.json() as Promise<{ redirect?: boolean; url?: string }>,
+        try: (): Promise<unknown> => res.json(),
         catch: () => new Error("Invalid consent response"),
       });
-      if (body.redirect !== true || typeof body.url !== "string") {
-        return yield* Effect.fail(new Error("Missing redirect target"));
-      }
-      const target = new URL(body.url, window.location.origin);
+      const { url } = yield* Effect.mapError(
+        readDecision(body),
+        () => new Error("Missing redirect target"),
+      );
+      const target = new URL(url, window.location.origin);
       if (target.protocol !== "https:" && target.protocol !== "http:") {
         return yield* Effect.fail(new Error("Unsafe redirect target"));
       }

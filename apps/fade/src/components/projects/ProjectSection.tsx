@@ -7,6 +7,7 @@ import { Effect } from "effect";
 import { Suspense, useState } from "react";
 import { useAddPhotos } from "../../hooks/projects/useAddPhotos";
 import { useWords } from "../../i18n/messages";
+import { toolIcon } from "../../lib/icons";
 import { chosenFilesAtom } from "../../lib/photos/chosen-atoms";
 import { galleryFilesAtom } from "../../lib/photos/gallery-atoms";
 import {
@@ -16,7 +17,6 @@ import {
 } from "../../lib/projects/project-atoms";
 import { openPlaceAtom } from "../../lib/ui-atoms";
 import { CollapsibleSection } from "../CollapsibleSection";
-import { toolIcon } from "../icons";
 import { AddPhotos } from "./AddPhotos";
 import { NewProject } from "./NewProject";
 import { SourceList } from "./SourceList";

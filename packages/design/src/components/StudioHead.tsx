@@ -23,6 +23,7 @@ export function StudioHead({
       <meta content="yes" name="mobile-web-app-capable" />
       <meta content="yes" name="apple-mobile-web-app-capable" />
       <meta content={name} name="apple-mobile-web-app-title" />
+      <link href="/icon.svg" rel="icon" type="image/svg+xml" />
       <link href="/site.webmanifest" rel="manifest" />
       <link
         href="/apple-touch-icon.png"

@@ -19,8 +19,8 @@ export const studioApps = [
     href: "https://fade.shikanime.studio",
   },
   {
-    name: "Hikari",
-    href: "https://hikari.shikanime.studio",
+    name: "Sorties",
+    href: "https://sorties.shikanime.studio",
   },
   {
     name: "Reiya",

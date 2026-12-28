@@ -1,14 +1,15 @@
+import type { PlaceType as Place } from "../../lib/sortie/place";
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 import { Option, Schema } from "effect";
 import { CoordinatesText, PlaceQuery } from "../../lib/inputs";
-
-interface Place {
-  label: string;
-  lat: number | null;
-  lon: number | null;
-  placeId?: string;
-}
+import {
+  addressFromGoogle,
+  addressFromMap,
+  placeFromGoogle,
+  placesFromGoogle,
+  placesFromMap,
+} from "../../lib/sortie/place";
 
 const NOMINATIM = "https://nominatim.openstreetmap.org/search";
 const NOMINATIM_REVERSE = "https://nominatim.openstreetmap.org/reverse";
@@ -34,18 +35,7 @@ async function googleAutocomplete(
   if (!response.ok) {
     return [];
   }
-  const body = (await response.json()) as {
-    suggestions?: Array<{
-      placePrediction?: { placeId?: string; text?: { text?: string } };
-    }>;
-  };
-  return (body.suggestions ?? []).flatMap((item) => {
-    const text = item.placePrediction?.text?.text;
-    const placeId = item.placePrediction?.placeId;
-    return text
-      ? [{ label: text, lat: null, lon: null, ...(placeId ? { placeId } : {}) }]
-      : [];
-  });
+  return placesFromGoogle(await response.json());
 }
 
 async function googleDetails(
@@ -59,19 +49,7 @@ async function googleDetails(
   if (!response.ok) {
     return null;
   }
-  const body = (await response.json()) as {
-    formattedAddress?: string;
-    location?: { latitude?: number; longitude?: number };
-  };
-  if (!body.formattedAddress) {
-    return null;
-  }
-  return {
-    label: body.formattedAddress,
-    lat: body.location?.latitude ?? null,
-    lon: body.location?.longitude ?? null,
-    placeId,
-  };
+  return placeFromGoogle(placeId, await response.json());
 }
 
 async function nominatim(query: string): Promise<Place[]> {
@@ -82,31 +60,14 @@ async function nominatim(query: string): Promise<Place[]> {
   url.searchParams.set("addressdetails", "0");
   const response = await fetch(url, {
     headers: {
-      "User-Agent": "Hikari/1.0 (https://hikari.shikanime.studio)",
+      "User-Agent": "Sorties/1.0 (https://sorties.shikanime.studio)",
       "Accept-Language": "en",
     },
   });
   if (!response.ok) {
     return [];
   }
-  const rows = (await response.json()) as Array<{
-    display_name?: string;
-    lat?: string;
-    lon?: string;
-    place_id?: number;
-  }>;
-  return rows.flatMap((row) =>
-    row.display_name
-      ? [
-          {
-            label: row.display_name,
-            lat: row.lat ? Number(row.lat) : null,
-            lon: row.lon ? Number(row.lon) : null,
-            ...(row.place_id ? { placeId: String(row.place_id) } : {}),
-          },
-        ]
-      : [],
-  );
+  return placesFromMap(await response.json());
 }
 
 /** "Where am I?" — the browser knows the coordinates, this gives them a name. */
@@ -121,13 +82,13 @@ async function reverseNominatim(
   url.searchParams.set("zoom", "16");
   const response = await fetch(url, {
     headers: {
-      "User-Agent": "Hikari/1.0 (https://hikari.shikanime.studio)",
+      "User-Agent": "Sorties/1.0 (https://sorties.shikanime.studio)",
       "Accept-Language": "en",
     },
   });
   if (!response.ok) return null;
-  const body = (await response.json()) as { display_name?: string };
-  return body.display_name ? { label: body.display_name, lat, lon } : null;
+  const label = addressFromMap(await response.json());
+  return label ? { label, lat, lon } : null;
 }
 
 async function reverseGoogle(
@@ -140,10 +101,7 @@ async function reverseGoogle(
   url.searchParams.set("key", key);
   const response = await fetch(url);
   if (!response.ok) return null;
-  const body = (await response.json()) as {
-    results?: Array<{ formatted_address?: string }>;
-  };
-  const label = body.results?.[0]?.formatted_address;
+  const label = addressFromGoogle(await response.json());
   return label ? { label, lat, lon } : null;
 }
 
@@ -155,18 +113,14 @@ export const Route = createFileRoute("/api/places")({
     handlers: {
       GET: async ({ request }: { request: Request }) => {
         const url = new URL(request.url);
-        const key = (env as { GOOGLE_MAPS_API_KEY?: string })
-          .GOOGLE_MAPS_API_KEY;
+        const key = env.GOOGLE_MAPS_API_KEY;
         const reverse = url.searchParams.get("reverse");
         if (reverse) {
           const parsed = readCoordinates(reverse);
           if (Option.isNone(parsed)) {
             return Response.json({ place: null }, { status: 400 });
           }
-          const [lat, lon] = parsed.value.split(",").map(Number) as [
-            number,
-            number,
-          ];
+          const [lat, lon] = parsed.value;
           const place = key
             ? await reverseGoogle(lat, lon, key)
             : await reverseNominatim(lat, lon);

@@ -1,7 +1,6 @@
 import type { StudioUser } from "@shikanime-studio/app/auth/session";
 import type { BooleanFlags } from "@shikanime-studio/flags";
 import type { CastEntry, CharacterEntry } from "../lib/cast";
-import type { SortieStatus } from "../schema";
 import type { CreateSortieInputType } from "./contract";
 import { CurrentUser, Visitor } from "@shikanime-studio/app/auth/session";
 import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
@@ -13,8 +12,15 @@ import {
   normalizeCast,
   normalizeCharacters,
 } from "../lib/cast";
+import { Conventions } from "../lib/convention/convention";
 import { membersOf, standingOf } from "../lib/database";
 import { createD1Database } from "../lib/db";
+import {
+  finishDelivery,
+  listDeliveries,
+  removeDelivery,
+  startDelivery,
+} from "../lib/delivery/delivery";
 import {
   CharacterQuery,
   HandleText,
@@ -22,6 +28,7 @@ import {
   NewInvite,
   NewSortie,
   NewStatus,
+  parseLinks,
   Profile,
   read,
   readId,
@@ -318,6 +325,24 @@ async function insertCharacters(
     );
 }
 
+/** The answer to a sortie that was sent again, as the first one got lost. */
+async function createdBefore(
+  db: Database,
+  user: StudioUser,
+  shareToken: string,
+) {
+  const { sorties } = schema;
+  const [sortie] = await db
+    .select()
+    .from(sorties)
+    .where(
+      and(eq(sorties.shareToken, shareToken), eq(sorties.clientId, user.id)),
+    )
+    .limit(1);
+  if (!sortie) throw new Error("Failed to create sortie");
+  return sortie;
+}
+
 async function implCreateSortie(
   user: StudioUser,
   rawInput: CreateSortieInputType,
@@ -329,6 +354,7 @@ async function implCreateSortie(
     invitees,
     characters,
     cast,
+    shareToken = createShareToken(),
     ...input
   } = read(NewSortie, rawInput);
   const db = createD1Database();
@@ -349,13 +375,14 @@ async function implCreateSortie(
       status: isOwn ? "accepted" : "requested",
       photographerId: lead.id,
       clientId: user.id,
-      shareToken: createShareToken(),
+      shareToken,
       invitees: serializeInvitees(invitees),
       createdAt: now,
       updatedAt: now,
     })
+    .onConflictDoNothing({ target: schema.sorties.shareToken })
     .returning();
-  if (!sortie) throw new Error("Failed to create sortie");
+  if (!sortie) return createdBefore(db, user, shareToken);
   if (!isShoot) return sortie;
 
   await insertCharacters(db, sortie.id, characters);
@@ -424,6 +451,7 @@ async function implGetSharedSortie(tokenRaw: string) {
     locationLat: sortie.locationLat,
     locationLng: sortie.locationLng,
     shareToken: sortie.shareToken,
+    convention: sortie.convention,
     windowStart: sortie.windowStart,
     durationMinutes: sortie.durationMinutes,
     attendees: members
@@ -503,10 +531,7 @@ async function implGetPublicProfile(slugRaw: string) {
       and(
         eq(schema.sorties.photographerId, profile.userId),
         eq(schema.sorties.kind, "shoot"),
-        inArray(schema.sorties.status, [
-          "completed",
-          "delivered",
-        ] as SortieStatus[]),
+        inArray(schema.sorties.status, ["completed", "delivered"]),
       ),
     )
     .orderBy(desc(schema.sorties.shootingDate))
@@ -519,7 +544,7 @@ async function implGetPublicProfile(slugRaw: string) {
     bio: profile.bio,
     location: profile.location,
     instagram: profile.instagram,
-    links: JSON.parse(profile.links || "[]"),
+    links: parseLinks(profile.links),
     acceptRequests: profile.acceptRequests,
     plans: upcoming,
     past: pastRows.map((row) => ({ ...row, photoCount: row.photoCount ?? 0 })),
@@ -529,7 +554,6 @@ async function implGetPublicProfile(slugRaw: string) {
 /** The pages of the app itself, which a handle would hide behind. */
 const RESERVED_SLUGS = new Set([
   "api",
-  "commissions",
   "new",
   "profile",
   "rpc",
@@ -607,7 +631,7 @@ async function implGetMyProfile(user: StudioUser) {
     location,
     instagram,
     acceptRequests,
-    links: JSON.parse(links || "[]") as Array<{ label: string; url: string }>,
+    links: parseLinks(links),
     name: user.name,
   };
 }
@@ -790,6 +814,8 @@ async function implChangeSortieStatus(user: StudioUser, rawInput: unknown) {
     throw new Error("Not found");
   }
   const next = data.status;
+  // Sent again, as the first answer got lost.
+  if (sortie.status === next) return sortie;
   if (
     !canTransition(
       sortie.kind,
@@ -851,8 +877,7 @@ async function implMarkNotificationRead(user: StudioUser, id: number) {
 
 /**
  * Every flag this app reads, with the value used when Flagship cannot answer.
- * The keys belong to the app named `hikari` in Cloudflare Flagship; the Worker
- * reaches it through the FLAGS binding declared in wrangler.jsonc.
+ * The Worker reaches them through the FLAGS binding declared in wrangler.jsonc.
  *
  * Resolution lives in @shikanime-studio/flags and is imported dynamically:
  * OpenFeature and the Flagship SDK pull Node built-ins and `cloudflare:workers`,
@@ -889,6 +914,10 @@ export const handlersLayer = group.toLayer({
   getSortie: ({ id }) => asUser((user) => implGetSortie(user, id)),
   createSortie: (payload) => asUser((user) => implCreateSortie(user, payload)),
   getSharedSortie: ({ token }) => call(() => implGetSharedSortie(token)),
+  getConvention: ({ slug }) =>
+    Effect.flatMap(Conventions, ({ find }) => find(slug)).pipe(
+      Effect.mapError(() => new ApiError({ message: "Reiya did not answer" })),
+    ),
   getPublicProfile: ({ slug }) => call(() => implGetPublicProfile(slug)),
   saveMyProfile: (payload) =>
     asUser((user) => implSaveMyProfile(user, payload)),
@@ -907,6 +936,14 @@ export const handlersLayer = group.toLayer({
     Effect.flatMap(CurrentUser, ({ id }) => chooseDate(id, payload)),
   leaveSortie: ({ token }) =>
     Effect.flatMap(CurrentUser, ({ id }) => leaveSortie(id, token)),
+  listDeliveries: ({ token }) =>
+    Effect.flatMap(CurrentUser, ({ id }) => listDeliveries(id, token)),
+  startDelivery: ({ token, files }) =>
+    Effect.flatMap(CurrentUser, ({ id }) => startDelivery(id, token, files)),
+  finishDelivery: ({ id }) =>
+    Effect.flatMap(CurrentUser, (user) => finishDelivery(user.id, id)),
+  removeDelivery: ({ id }) =>
+    Effect.flatMap(CurrentUser, (user) => removeDelivery(user.id, id)),
   searchCharacters: ({ query }) => call(() => implSearchCharacters(query)),
   createInvite: (payload) => asUser((user) => implCreateInvite(user, payload)),
   revokeInvite: (payload) => asUser((user) => implRevokeInvite(user, payload)),

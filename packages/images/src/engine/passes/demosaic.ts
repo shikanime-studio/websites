@@ -324,12 +324,9 @@ export function createDemosaicStage(root: TgpuRoot) {
     // The smallest gain is 1, so that every channel can reach white.
     const lowest = Math.min(...sensor.whiteBalance);
     const [r, g, b] = sensor.whiteBalance;
+    const cell = (i: number) => sensor.colorMatrix[i] ?? 0;
     const row = (i: number) =>
-      d.vec3f(...(sensor.colorMatrix.slice(i * 3, i * 3 + 3) as [
-        number,
-        number,
-        number,
-      ]));
+      d.vec3f(cell(i * 3), cell(i * 3 + 1), cell(i * 3 + 2));
     const uniforms = root
       .createBuffer(Uniforms, {
         balance: d.vec3f(r / lowest, g / lowest, b / lowest),

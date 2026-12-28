@@ -14,37 +14,42 @@ export const authorizedClientsAtom = revalidated(
   Client.query("listAuthorizedClients", undefined, { timeToLive: KEPT }),
 );
 
-export interface ActiveSession {
-  id: string;
-  userAgent?: string | null | undefined;
-  ipAddress?: string | null | undefined;
-  createdAt: Date;
-}
+const ActiveSession = Schema.Struct({
+  id: Schema.String,
+  userAgent: Schema.optional(Schema.NullOr(Schema.String)),
+  ipAddress: Schema.optional(Schema.NullOr(Schema.String)),
+  // Better Auth turns the dates of an answer into `Date` by itself.
+  createdAt: Schema.Union([Schema.Date, Schema.DateFromString]),
+});
+export type ActiveSessionType = typeof ActiveSession.Type;
 
-export const sessionsAtom = make(
-  Effect.tryPromise({
-    try: async (): Promise<ActiveSession[]> => {
-      const { data } = await authClient.listSessions();
-      return (data ?? []) as ActiveSession[];
-    },
-    catch: () => [] as ActiveSession[],
-  }),
-).pipe(setIdleTTL(KEPT), revalidated);
+const LinkedAccount = Schema.Struct({
+  id: Schema.String,
+  providerId: Schema.String,
+});
+export type LinkedAccountType = typeof LinkedAccount.Type;
 
-export interface LinkedAccount {
-  id: string;
-  providerId: string;
-}
+/** What Better Auth answers, checked. A failure has nothing to show. */
+const answerAtom = <S extends Schema.ConstraintDecoder<unknown>>(
+  item: S,
+  ask: () => Promise<{ data: unknown }>,
+) =>
+  make(
+    Effect.tryPromise(ask).pipe(
+      Effect.flatMap(({ data }) =>
+        Schema.decodeUnknownEffect(Schema.Array(item))(data ?? []),
+      ),
+      Effect.mapError((): readonly S["Type"][] => []),
+    ),
+  ).pipe(setIdleTTL(KEPT), revalidated);
 
-export const accountsAtom = make(
-  Effect.tryPromise({
-    try: async (): Promise<LinkedAccount[]> => {
-      const { data } = await authClient.listAccounts();
-      return (data ?? []) as LinkedAccount[];
-    },
-    catch: () => [] as LinkedAccount[],
-  }),
-).pipe(setIdleTTL(KEPT), revalidated);
+export const sessionsAtom = answerAtom(ActiveSession, () =>
+  authClient.listSessions(),
+);
+
+export const accountsAtom = answerAtom(LinkedAccount, () =>
+  authClient.listAccounts(),
+);
 
 export const appsAtom = revalidated(
   Client.query("listApps", undefined, { timeToLive: KEPT }),

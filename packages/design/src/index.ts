@@ -12,10 +12,6 @@ export {
 export { StudioHero } from "./components/StudioHero";
 export { StudioKicker } from "./components/StudioKicker";
 export {
-  type StudioLanguage,
-  StudioLanguageMenu,
-} from "./components/StudioLanguageMenu";
-export {
   StudioContentLoading,
   StudioLoading,
   StudioPageLoading,
@@ -30,3 +26,4 @@ export {
   StudioUserMenu,
   type StudioUserMenuProps,
 } from "./components/StudioUserMenu";
+export { useIsOnline } from "./useIsOnline";

@@ -19,10 +19,22 @@ and this package puts the rest around it:
 | `./auth/client`    | `studioSession`, `useStudioUser`, `useSignOut`, `SessionMenu`, `SignInButton`   |
 | `./one-tap`        | What the one-tap prompt of Accounts and an app tell each other                  |
 | `./one-tap-prompt` | `OneTapPrompt`: signs in with one tap. `StudioRoot` shows it                    |
+| `./access/scopes`  | What an app can let the others do for someone, and the names of it              |
+| `./access/caller`  | `callersOf`: who allowed the app that calls, from its token                     |
+| `./access/sending` | `SendingApi`: sending files with Transfert                                      |
+| `./access/transfer` | What a transfer is, and its limits. For pages too                               |
 | `./rpc-server`     | `answerRpc`: answers a call with the app's handlers                             |
 | `./rpc-client`     | `studioRpc`: how the app's pages and loaders make that call                     |
 | `./head`           | `studioHead`: title, description and styles of every page                       |
 | `./root`           | `StudioDocument`, `StudioRoot`: the page, its look, words, links and session    |
+| `./kept`           | `copies`, `deviceFirst`, `isAway`: what was read stays on the device            |
+| `./use-keep`       | `useKeep`: keeps what a loader read on the server                               |
+| `./outbox`         | `ChangeRefused`: why a change could not be made                                 |
+| `./outbox-atoms`   | `studioOutbox`, `usePerform`, `useWaiting`: changes made without a connection   |
+| `./waiting-changes` | `SendChanges` and `WaitingNote`: sends what waits, and says what does |
+| `./use-online-only` | `useOnlineOnly`: greys the button of what needs the server                     |
+| `./shell`          | `answerShell`: the page that opens at any address without a connection          |
+| `./page-failed`    | `PageFailed`: a page that could not be read, with a way to try again            |
 
 ## The root of an app
 
@@ -50,8 +62,89 @@ An app whose state is read outside of its pages too, such as Fade, takes
 `StudioSurface` instead of `StudioRoot`: the same without a state of its own.
 
 Both also hold the place where `useToast` shows its messages: at the foot of the
-window, and on a phone at the top, away from the tabs. An app adds no
+window, and on a phone below the header, away from the tabs. An app adds no
 `ToastViewport` of its own.
+
+## The device first
+
+What an app reads from its server stays on the device. The next time it shows
+that copy at once and asks the server behind it, so an app opens as fast without
+a connection as with one. What the server says always wins:
+
+| The server                 | The copy                       |
+| -------------------------- | ------------------------------ |
+| answers                    | is replaced                    |
+| refuses (signed out, gone) | is erased, and the page says so |
+| does not answer            | stays, and is what is shown    |
+
+```ts
+export const { Client, kept, runKept } = studioRpc("sorties/Rpc", group, send);
+
+// A copy is read with the schema of the call, never trusted.
+const sortieCopy = (token: string) =>
+  copies.of(["getSortie", token], Sortie);
+
+// An atom: the copy at once, then what the server says.
+const sortieAtom = Atom.family((token: string) =>
+  kept(sortieCopy(token), (client) => client("getSortie", { token })),
+);
+
+// A loader: the server first, and the copy when it does not answer in 4 seconds.
+export const getSortie = (token: string) =>
+  runKept(sortieCopy(token), (client) => client("getSortie", { token }));
+```
+
+- The first page comes from the server with its data in it. Its component calls
+  `useKeep(sortieCopy(token), data)`, or there would be no copy of it.
+- The router of an app calls `answerShell(router)` and has `PageFailed` as its
+  `defaultErrorComponent`.
+- Signing out erases every copy. So does a server that says nobody, or somebody
+  else, is signed in.
+- Don't keep what would be dangerous when it is old, such as the list of
+  sessions in Accounts, nor what is large, such as photos.
+- `StudioRoot` says in a toast that the connection is gone.
+- What someone changed is on top of the copy: see below.
+
+## Changes without a connection
+
+A change is put on the device first, and then sent. Without an answer it waits,
+and goes later: when the app opens, when the connection is back, and every
+minute in between. Closing the page loses nothing.
+
+```ts
+const outbox = studioOutbox({
+  runtime: Client.runtime,
+  schema: Change, // a union of what can be changed
+  deliver, // sends one change
+  refusalOf, // why the server will not have it, or null without an answer
+  touches, // what to read again after it
+  session,
+});
+
+function useLeave(token: string) {
+  const perform = usePerform(outbox);
+  // Ends as "sent" or "waiting".
+  return () => perform({ _tag: "leaveSortie", token });
+}
+```
+
+- **The server has to make the same of a change that comes twice**, as its
+  answer can get lost. What is new gets its key on the device: a sortie brings
+  the end of its own link.
+- **What needs an answer does not wait**: a date that may be taken, an
+  invitation, a photo. Its button takes `useOnlineOnly()`.
+- **In order.** One that gets no answer holds up the ones after it. One that is
+  refused does not: `SendChanges` says so in a toast, on any page, to try again
+  or to discard.
+- **A page shows a change at once.** The app puts what `useWaiting` gives on top
+  of what it read. That must change nothing once the server has it: see
+  `src/lib/changes.ts` of Sorties, and its test. `WaitingNote` stands next to it,
+  and takes it back.
+- **They belong to who made them**, and are only ever sent as that person. They
+  stay when a session runs out. `SessionMenu` asks before signing out erases
+  them.
+- A newer build reads the changes of an older one: only add optional fields to
+  the schema of a change.
 
 ## One tap
 
@@ -106,6 +199,12 @@ export const identity = studioIdentity(createAuth);
   only.
 - Secrets and the database stay in the app: only an app knows its own
   `cloudflare:workers` bindings.
+
+An app that uses another one in someone's name says so in `accounts`, with
+`uses: { transfert: TRANSFERT_SITE }`. A page then asks for the permission with
+`authClient.linkSocial({ provider: accessProviderOf("transfert") })`, and the
+server gets a token from Better Auth's `getAccessToken` with that provider. The
+app that is asked reads the token with `callersOf`.
 
 The browser, in `src/lib/auth-client.ts`:
 

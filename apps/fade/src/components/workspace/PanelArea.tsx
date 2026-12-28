@@ -1,212 +1,141 @@
-import type { ReactNode } from "react";
-import type { Panel, PanelName } from "../../lib/workspace/panel-atoms";
-import type { Dock } from "../../lib/workspace/panels";
-import type { Place } from "../../lib/workspace/workspaces";
+import type { CSSProperties, ReactNode } from "react";
+import type { Box, PlacedEdge } from "../../lib/workspace/grid-boxes";
 import { ResizeHandle, useResizable } from "@astryxdesign/core/Resizable";
-import { useAtomValue } from "@effect/atom-react";
-import { Fragment } from "react";
-import { useGallery } from "../../hooks/photos/useGallery";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useEffect, useRef } from "react";
+import { useElementSize } from "../../hooks/useElementSize";
+import { AreaAttribute } from "../../hooks/workspace/usePanelDrag";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import { useWords } from "../../i18n/messages";
-import { heldPanelAtom } from "../../lib/workspace/panel-atoms";
-import { fillOf } from "../../lib/workspace/panels";
-import { AreaAttribute, PanelFrame } from "./PanelFrame";
+import { frontOf, panelsIn } from "../../lib/workspace/grid";
+import { LeastSize, placeIn } from "../../lib/workspace/grid-boxes";
+import {
+  heldPanelAtom,
+  nameIn,
+  placedAtom,
+} from "../../lib/workspace/panel-atoms";
+import { FoldedPanels, PanelFrame } from "./PanelFrame";
 
-const Widths = { left: 240, right: 280 } as const;
+/** Dragged to less than this, a panel folds. */
+const FoldsBelow = 60;
 
-/** Dragged to less than this, a panel hides. */
-const HidesBelow = 48;
+const styleOf = ({ left, top, width, height }: Box): CSSProperties => ({
+  ...{ left, top, width, height },
+});
 
 /**
- * The photo, and the panels around it. An edge that is dragged resizes them, or
- * hides them when it is dragged all the way, and stays there to bring them back.
+ * The photo, and the panels around it. All of them are next to each other in
+ * the page, wherever they are on screen, so that none starts again when it or
+ * another one moves.
  */
-export function PanelArea({
-  place,
-  children,
-}: {
-  place: Place;
-  children: ReactNode;
-}) {
+export function PanelArea({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { width, height } = useElementSize(ref);
+  const { panel, shown, isFolded } = usePanels();
+  const showPlaced = useAtomSet(placedAtom);
+  const placed = placeIn(
+    shown,
+    { left: 0, top: 0, width, height },
+    { panel, isFolded },
+  );
+  useEffect(() => showPlaced(placed), [showPlaced, placed]);
+
   return (
     <div
+      ref={ref}
       {...{ [AreaAttribute]: "" }}
-      className="relative flex min-h-0 flex-1 overflow-hidden"
+      className="relative min-h-0 flex-1 overflow-hidden"
     >
-      <SideDock dock="left" place={place} />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="absolute flex flex-col" style={styleOf(placed.photo)}>
         {children}
-        <Stack dock="bottom" place={place} />
       </div>
-      <SideDock dock="right" place={place} />
+      {width > 0 &&
+        placed.spaces.map(({ space, box, look }) => (
+          <div
+            key={frontOf(space)}
+            className="bg-surface absolute overflow-hidden"
+            style={styleOf(box)}
+          >
+            {look === "open" ? (
+              <PanelFrame space={space} isWide={box.width > box.height} />
+            ) : (
+              <FoldedPanels space={space} look={look} />
+            )}
+          </div>
+        ))}
+      {width > 0 &&
+        placed.edges.map((edge) => (
+          <Edge
+            key={`${edge.axis}:${edge.ids.join()}`}
+            edge={edge}
+            seen={panelsIn(shown)}
+          />
+        ))}
       <DropMark />
     </div>
   );
 }
 
-const nameOf = (panel: Panel, place: Place): PanelName =>
-  panel.names?.[place] ?? panel;
-
-/** The panels of a dock that have something to show here. */
-function usePanelsIn(dock: Dock, place: Place) {
-  const { panelsIn, isShown, show } = usePanels();
-  const { selectedFile } = useGallery();
-  const panels = panelsIn(dock).filter(
-    ({ places, isFor }) =>
-      places.includes(place) && (isFor?.(selectedFile) ?? true),
-  );
-  return { panels, visible: panels.filter(isShown), show };
-}
-
-interface DockProps<D extends Dock = Dock> {
-  dock: D;
-  place: Place;
-}
-
-function SideDock({ dock, place }: DockProps<"left" | "right">) {
+/** The line next to a part, which resizes it, or folds it all the way. */
+function Edge({ edge, seen }: { edge: PlacedEdge; seen: readonly string[] }) {
   const t = useWords();
-  const { panels, visible, show } = usePanelsIn(dock, place);
-  const isHidden = visible.length === 0;
-  const { size, props } = useResizable({
-    autoSaveId: `fade-${dock}`,
-    defaultSize: Widths[dock],
-    minSizePx: 200,
-    maxSizePx: 560,
+  const { place, panel, change } = usePanels();
+  const { axis, box, ids, isReversed, isFolded, size: wanted } = edge;
+  const first = panel(ids[0] ?? "");
+  /** Its size before a drag that is not over yet. */
+  const beforeRef = useRef<number | null>(null);
+  const resizeTo = (next: number) =>
+    change({ _tag: "resize", place, ids, axis, size: next, seen });
+  const region = useResizable({
+    defaultSize: wanted,
+    minSizePx: LeastSize[axis],
     collapsible: true,
-    collapsedSize: HidesBelow * 2,
-    isCollapsed: isHidden,
-    onCollapseChange: (isCollapsed) =>
-      show(
-        panels.map(({ id }) => id),
-        !isCollapsed,
-      ),
+    collapsedSize: FoldsBelow,
+    isCollapsed: isFolded,
+    onSizeChange: (next) => {
+      // It is told of a fold as a size of none.
+      if (next > 0 && next !== wanted) resizeTo(next);
+    },
+    onCollapseChange: (next) => {
+      // To fold it, a drag makes it small first, which is not how it was.
+      if (next && beforeRef.current !== null) resizeTo(beforeRef.current);
+      change({ _tag: "fold", place, ids, isFolded: next });
+    },
   });
-  if (panels.length === 0) return null;
+  const { size: known, resize } = region;
+  // It may have another size by now, as after it was unfolded with a button.
+  useEffect(() => {
+    if (!isFolded && Math.abs(known - wanted) >= 1) resize(wanted);
+  }, [isFolded, known, resize, wanted]);
+  if (!first) return null;
 
-  const edge = (
-    <ResizeHandle
-      hasDivider
-      isAlwaysVisible={isHidden}
-      isReversed={dock === "right"}
-      label={t(`panel.width.${dock}`)}
-      resizable={props}
-    />
-  );
-  return (
-    <>
-      {dock === "right" && edge}
-      <div
-        className="flex max-w-[40vw] shrink-0 flex-col overflow-hidden"
-        style={{ width: size }}
-      >
-        {!isHidden && <Stack dock={dock} place={place} />}
-      </div>
-      {dock === "left" && edge}
-    </>
-  );
-}
-
-/** The panels of a dock. At a side, one of them takes the height that is left. */
-function Stack({ dock, place }: DockProps) {
-  const t = useWords();
-  const { panels, visible, show } = usePanelsIn(dock, place);
-  const fill = dock === "bottom" ? undefined : fillOf(visible);
-  const middle = fill ? panels.indexOf(fill) : -1;
-
+  const name = t(nameIn(first, place).title);
   return (
     <div
-      data-dock={dock}
-      className={
-        dock === "bottom"
-          ? "max-h-3/5 shrink-0 overflow-y-auto"
-          : "flex min-h-0 flex-1 flex-col"
-      }
+      className="absolute z-10 flex"
+      style={styleOf(box)}
+      onPointerDownCapture={() => {
+        beforeRef.current = isFolded ? null : wanted;
+      }}
+      onPointerUp={() => {
+        beforeRef.current = null;
+      }}
     >
-      {panels.map((panel, index) => (
-        <Fragment key={panel.id}>
-          {panel === fill ? (
-            <PanelFrame
-              icon={nameOf(panel, place).icon}
-              panel={panel}
-              title={t(nameOf(panel, place).title)}
-            >
-              <panel.Show dock={dock} place={place} />
-            </PanelFrame>
-          ) : (
-            <SizedPanel
-              dock={dock}
-              isBeforeFill={index < middle}
-              isHidden={!visible.includes(panel)}
-              panel={panel}
-              place={place}
-              onHide={(isHidden) => show([panel.id], !isHidden)}
-            />
-          )}
-        </Fragment>
-      ))}
+      <ResizeHandle
+        direction={axis === "row" ? "horizontal" : "vertical"}
+        hasDivider
+        isAlwaysVisible={isFolded}
+        isReversed={isReversed}
+        label={t(axis === "row" ? "panel.width" : "panel.height", {
+          panel: name,
+        })}
+        // Clear of the title below it, and of the buttons at the end of one.
+        pillPlacement={axis === "row" ? "end" : "start"}
+        resizable={region.props}
+      />
     </div>
   );
 }
-
-interface SizedPanelProps extends DockProps {
-  panel: Panel;
-  isHidden: boolean;
-  /** Its edge is on the side of the panel that gives it its height. */
-  isBeforeFill: boolean;
-  onHide: (isHidden: boolean) => void;
-}
-
-function SizedPanel({
-  dock,
-  panel,
-  place,
-  isHidden,
-  isBeforeFill,
-  onHide,
-}: SizedPanelProps) {
-  const t = useWords();
-  const { title: titleKey, icon } = nameOf(panel, place);
-  const title = t(titleKey);
-  const { size, props } = useResizable({
-    autoSaveId: `fade-${panel.id}`,
-    defaultSize: panel.height,
-    minSizePx: 80,
-    maxSizePx: panel.mostHeight ?? 480,
-    collapsible: true,
-    collapsedSize: HidesBelow,
-    isCollapsed: isHidden,
-    onCollapseChange: onHide,
-  });
-  const edge = (
-    <ResizeHandle
-      direction="vertical"
-      hasDivider
-      isAlwaysVisible={isHidden}
-      isReversed={!isBeforeFill}
-      label={t("panel.height", { panel: title })}
-      // Clear of the title below it, which is dragged too.
-      pillPlacement="start"
-      resizable={props}
-    />
-  );
-  return (
-    <>
-      {!isBeforeFill && edge}
-      {!isHidden && (
-        <PanelFrame height={size} icon={icon} panel={panel} title={title}>
-          <panel.Show dock={dock} place={place} />
-        </PanelFrame>
-      )}
-      {isBeforeFill && edge}
-    </>
-  );
-}
-
-const markClass: Readonly<Record<Dock, string>> = {
-  left: "inset-y-0 left-0 w-1/4",
-  right: "inset-y-0 right-0 w-1/4",
-  bottom: "inset-x-1/4 bottom-0 h-2/5",
-};
 
 /** Where a held panel goes when it is let go. */
 function DropMark() {
@@ -214,7 +143,8 @@ function DropMark() {
   if (!to) return null;
   return (
     <div
-      className={`border-accent-bg bg-accent-bg/10 pointer-events-none absolute z-20 border-2 border-dashed ${markClass[to.dock]}`}
+      className="border-accent-bg bg-accent-bg/10 pointer-events-none absolute z-20 border-2 border-dashed"
+      style={styleOf(to.mark)}
     />
   );
 }

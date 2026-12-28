@@ -64,18 +64,18 @@ export const changeOne = Effect.fnUntraced(function* (
   change: (edits: PhotoEdits) => PhotoEdits,
   registry: AtomRegistry,
 ) {
-  let changed: PhotoChange | null = null;
+  const made: { change: PhotoChange | null } = { change: null };
   yield* changeEdits(
     key,
     (edits) => {
       const before = commit(edits, systemStamp);
       const after = commit(change(before), systemStamp);
-      changed = changedFrom(key, before, after);
-      return Result.succeed(changed ? after : edits);
+      made.change = changedFrom(key, before, after);
+      return Result.succeed(made.change ? after : edits);
     },
     registry,
   );
-  return changed as PhotoChange | null;
+  return made.change;
 });
 
 /** One at a time, so that undoing finds all that came before it. */
@@ -169,6 +169,14 @@ const settle = (registry: AtomRegistry) =>
       { discard: true },
     );
   });
+
+/** Hands out the edits that still wait, for who is about to read them. */
+export const settleEdits = (registry: AtomRegistry) =>
+  Effect.suspend(() =>
+    registry.get(waitingEditsAtom).length > 0 || registry.get(isChangingAllAtom)
+      ? takeTurns(registry)(settle(registry))
+      : Effect.void,
+  );
 
 /** Change photos together, as one thing to undo. */
 export const changeAll = (

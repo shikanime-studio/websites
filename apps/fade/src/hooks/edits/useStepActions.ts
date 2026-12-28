@@ -7,7 +7,6 @@ import {
   Split as SplitIcon,
   Trash2,
 } from "lucide-react";
-import { LayerIcons } from "../../components/icons";
 import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
 import {
@@ -17,6 +16,7 @@ import {
   selectedNodeAtom,
 } from "../../lib/edits/edits-atoms";
 import { stepActionAtom } from "../../lib/edits/step-atoms";
+import { LayerIcons } from "../../lib/icons";
 import { shownToolAtom } from "../../lib/workspace/workspace-atoms";
 
 interface StepAction {
@@ -30,6 +30,7 @@ const NewLayers: readonly NewLayerKind[] = [
   "linear",
   "radial",
   "brush",
+  "people",
   "range",
 ];
 

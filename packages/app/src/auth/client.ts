@@ -1,5 +1,6 @@
-export { SessionMenu } from "./SessionMenu";
-export { SignInButton } from "./SignInButton";
+export { SessionMenu } from "../components/auth/SessionMenu";
+export { SignInButton } from "../components/auth/SignInButton";
+export { knownUser } from "./known-user";
 export {
   type AuthClient,
   SessionFailure,

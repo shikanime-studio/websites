@@ -1,5 +1,6 @@
 import type { Rpc, RpcGroup } from "effect/rpc";
 import type { RpcClientError } from "effect/rpc/RpcClientError";
+import type { Copy } from "./kept";
 import { Effect, Layer } from "effect";
 import {
   Fetch,
@@ -7,6 +8,7 @@ import {
 } from "effect/http/FetchHttpClient";
 import { Service as AtomRpcService } from "effect/reactivity/AtomRpc";
 import { RpcClient, RpcSerialization } from "effect/rpc";
+import { deviceFirst, deviceLast } from "./kept";
 
 /** On the server nothing goes over the network, so that address leads nowhere. */
 const rpcUrl =
@@ -14,7 +16,8 @@ const rpcUrl =
 
 /**
  * How an app's pages talk to its own server: `Client` for atoms, and `run` for
- * loaders, which are outside of them.
+ * loaders, which are outside of them. What a page shows is read with `kept` and
+ * `runKept`, so that it is there without a connection too.
  *
  * A deployed Worker can't reach itself through its own address, so on the
  * server `send` has to go straight to the handlers. It carries no cookies
@@ -24,6 +27,8 @@ export function studioRpc<const Id extends string, Rpcs extends Rpc.Any>(
   id: Id,
   group: RpcGroup.RpcGroup<Rpcs>,
   send: () => typeof fetch,
+  /** What the group's middlewares need in the page: `Layer.empty` if nothing. */
+  needs: Layer.Layer<Rpc.MiddlewareClient<Rpcs> | Rpc.ServicesClient<Rpcs>>,
 ) {
   type Protocol =
     | RpcClient.Protocol
@@ -36,22 +41,37 @@ export function studioRpc<const Id extends string, Rpcs extends Rpc.Any>(
     // Picked at the first call, as it differs on the server.
     Layer.provideMerge(Layer.sync(Fetch, send)),
     Layer.provideMerge(RpcSerialization.layerJson),
-    // The middlewares of the studio ask nothing of the page.
-  ) as unknown as Layer.Layer<Protocol>;
+    Layer.merge(needs),
+  );
 
   const Client = AtomRpcService()<Id, Rpcs, never, Protocol>(id, {
     group,
-    protocol: protocol as never,
+    protocol,
   });
 
   const run = <A, E>(use: (client: Calls) => Effect.Effect<A, E>): Promise<A> =>
     Effect.runPromise(
       RpcClient.make(group, { flatten: true }).pipe(
-        Effect.flatMap((client) => use(client as unknown as Calls)),
+        Effect.flatMap((client) => use(client)),
         Effect.provide(protocol),
         Effect.scoped,
-      ) as Effect.Effect<A, E>,
+      ),
     );
 
-  return { Client, run };
+  /** An atom that shows the copy on the device, then what the server says. */
+  const kept = <A, E>(
+    copy: Copy<A>,
+    ask: (client: Calls) => Effect.Effect<A, E>,
+  ) =>
+    Client.runtime.atom(
+      deviceFirst({ copy, ask: Effect.flatMap(Client, ask) }),
+    );
+
+  /** `run` for a loader, with the copy when the server does not answer. */
+  const runKept = <A, E>(
+    copy: Copy<A>,
+    ask: (client: Calls) => Effect.Effect<A, E>,
+  ): Promise<A> => run((client) => deviceLast({ copy, ask: ask(client) }));
+
+  return { Client, run, kept, runKept };
 }

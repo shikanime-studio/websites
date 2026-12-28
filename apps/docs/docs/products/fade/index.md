@@ -112,16 +112,24 @@ remembers it.
 **Export**, at the top of both, saves the photo with its edits as a file.
 
 Around the photo in Edit are panels: **Versions**, **Steps**, [**Scopes**](#scopes),
-**Photos** and the tools. Fade remembers how you arrange them.
+**Photos** and the tools. Fade remembers how you arrange them, in the Library and
+in Edit each by itself.
 
+- **Move**: drag a panel by its title. A dashed box shows where it goes: next to
+  the photo or another panel, along a whole side, or into the space of another
+  one, as a tab.
 - **Resize**: drag the edge between two panels, or beside the photo.
-- **Hide**: drag the edge all the way. A short line stays there. Drag it back to
-  show the panel again.
-- **Move**: drag a panel by its title to the left, to the right or under the
-  photo. Versions, Scopes and the tools are only at the sides.
+- **Fold**: press the **−** in its title, press the title twice, or drag its edge
+  all the way. Its title stays, or its icon when a whole side is folded. Press
+  that to unfold it.
+- **Pull out**: drag Frame, Color or Effects out of the tools by its name, or
+  press the button beside it, and it is a panel of its own. **···** in its title
+  has **Put back**.
+- **Start over**: search for `put the panels back`.
 
-With the keyboard, go to an edge with Tab. The arrows resize, and Enter hides or
-shows.
+Without a mouse, **···** in the title of a panel has all the moves, and so has
+the search. Go to an edge with Tab: the arrows resize, and Enter folds or
+unfolds.
 
 ### Scopes
 
@@ -157,7 +165,8 @@ tools, sliders, photos, versions, steps and panels. Enter takes the first result
 A graph under the photo shows the edit as steps, from left
 to right. Choose a step, and the tools change that step only. **Global** is the
 whole photo. Buttons beside the graph add a linear or radial gradient, a mask
-that you paint by hand, or a [color range](#color-ranges).
+that you paint by hand, the [people](#people) in the photo, or a
+[color range](#color-ranges).
 
 - **Split** gives the chosen step a second branch beside it. Both start from the
   same picture. Where they meet, choose how they become one: **Add** all that
@@ -166,6 +175,24 @@ that you paint by hand, or a [color range](#color-ranges).
 - The arrows move a step earlier or later, also into a branch and out of it.
 - The eye hides a step, or a whole split, without losing it.
 - When one of two branches is empty, removing it joins the split again.
+
+### People
+
+A step can be for people only, or for part of them: brighter faces, calmer
+clothes, a darker backdrop.
+
+1. Press **Add people** beside the graph. Fade looks for them, which takes a few
+   seconds. The first time it also downloads about 28 MB.
+2. Choose **Who**: everyone, or one person, counted from the left.
+3. Choose **What of them**: face, body skin, hair, clothes, belongings, or the
+   backdrop. A red veil shows it until the step changes something.
+
+Any tool then changes that and nothing else. The photo does not leave your
+device for this. It finds up to eight people. It can be wrong, above all with
+wigs, face paint, masks and people who hold each other: check the edges up close.
+
+The same step on another photo looks for the people there, so you can
+[edit several photos at once](#several-photos-at-once) with it.
 
 ### Color ranges
 
@@ -263,6 +290,11 @@ Every edit becomes a version once you rest for half a second. In
 or at 4096, 2048 or 1080 pixels on its longest side. A JPEG keeps the camera,
 the lens and the exposure. It leaves out where the photo was taken.
 
+With several photos open, choose which to export: this one, those you chose
+together, or all of them. You pick a folder once, and no file in it is replaced.
+A browser that can't open folders downloads them one by one. A photo that fails
+is counted, and the others go on.
+
 With a [drive](#sync-with-your-drive), **Save to drive** puts it in a folder
 **Exports**: beside the photos when their folder is in the drive, and in
 `Fade/Exports` when it is not. It never replaces an earlier export.
@@ -276,6 +308,7 @@ site's data. A folder that Fade never saw needs the drive the first time.
 In **Settings**, under **Plugins**, are the effects and color tools that Fade is
 made of, the crop and the lens too. Switch off what you don't use, and it leaves
 the panels, the phone's tabs and the search. An assistant can't use it either.
+What finds [people](#people) is there too, and downloads nothing while it is off.
 
 A photo is shown and exported without what is off, also when it was edited with
 it. Fade then says so above the tools and in the export, with a button that

@@ -4,6 +4,7 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
+import { PeoplePluginId } from "../../lib/people/people";
 import { leftOutAtom, switchPluginAtom } from "../../lib/plugins/plugin-atoms";
 
 /** Says so when the photo is not shown with all that its edits ask for. */
@@ -11,19 +12,21 @@ export function OffNotice({ className }: { className?: string }) {
   const t = useWords();
   const words = useModuleWords();
   const list = new Intl.ListFormat(formattingTag[useLanguage()]);
-  const { off, unknown } = useAtomValue(leftOutAtom);
+  const { off, isWithoutPeople, unknown } = useAtomValue(leftOutAtom);
   const switchPlugin = useAtomSet(switchPluginAtom);
-  if (off.length === 0 && unknown.length === 0) return null;
+  const names = [
+    ...off.map(words.label),
+    ...(isWithoutPeople ? [t("module.people")] : []),
+  ];
+  if (names.length === 0 && unknown.length === 0) return null;
 
   return (
     <div className={className}>
       <div className="flex flex-col gap-2">
-        {off.length > 0 && (
+        {names.length > 0 && (
           <Banner
             status="info"
-            title={t("plugins.off", {
-              names: list.format(off.map(words.label)),
-            })}
+            title={t("plugins.off", { names: list.format(names) })}
             endContent={
               <Button
                 label={t("plugins.switchOn")}
@@ -31,6 +34,9 @@ export function OffNotice({ className }: { className?: string }) {
                 variant="secondary"
                 onClick={() => {
                   for (const { id } of off) switchPlugin({ id, isOn: true });
+                  if (isWithoutPeople) {
+                    switchPlugin({ id: PeoplePluginId, isOn: true });
+                  }
                 }}
               />
             }

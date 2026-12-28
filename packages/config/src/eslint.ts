@@ -26,12 +26,11 @@ const nameOf = (
 
 /** How files are called, by the folder they are in. See `AGENTS.md`. */
 const named: TypedFlatConfigItem[] = [
-  nameOf(["src/{lib,rpc,i18n,workers,data,scripts}/**/*.ts"], {
+  nameOf(["src/{lib,rpc,i18n,workers,data,scripts}/**/*.{ts,tsx}"], {
     kebabCase: true,
   }),
-  // A file with several small parts, or none, is not called after one.
+  // Each is called after the component it holds. What is not one is elsewhere.
   nameOf(["src/components/**/*.{ts,tsx,astro}", "src/layouts/**/*"], {
-    kebabCase: true,
     pascalCase: true,
   }),
   nameOf(["src/hooks/**/*.{ts,tsx}"], { camelCase: true }),
@@ -62,6 +61,16 @@ const common: TypedFlatConfigItem[] = [
       // Its fix breaks the errors of Effect: it turns `extends
       // Schema.TaggedError` into `extends new Schema.TaggedError`.
       "unicorn/throw-new-error": "off",
+    },
+  },
+  {
+    // A cast says what something is without looking. What comes in is read
+    // with a schema, and the rest is for the compiler to work out. Tests may
+    // still pass off a stand-in as the real thing.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["**/*.spec.ts", "**/*-fixture.ts"],
+    rules: {
+      "ts/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     },
   },
   ...named,

@@ -1,5 +1,5 @@
 import type { PhotoEdits, Version } from "../lib/edits/edits";
-import type { Say } from "./messages";
+import type { MessageKey, Say } from "./messages";
 import {
   changesBetween,
   describeChange,
@@ -19,19 +19,21 @@ import { moduleWords } from "./module-words";
  */
 
 const NumberedFork = /^Fork (\d+)$/;
-const NumberedStep = /^(Linear|Radial|Brush|Range|Split) (\d+)$/;
-const StepKeys = {
-  Linear: "step.linear",
-  Radial: "step.radial",
-  Brush: "step.brush",
-  Range: "step.range",
-  Split: "step.split",
-} as const;
+const NumberedStep = /^(Linear|Radial|Brush|People|Range|Split) (\d+)$/;
+const StepKeys: ReadonlyMap<string, `step.${string}` & MessageKey> = new Map([
+  ["Linear", "step.linear"],
+  ["Radial", "step.radial"],
+  ["Brush", "step.brush"],
+  ["People", "step.people"],
+  ["Range", "step.range"],
+  ["Split", "step.split"],
+] as const);
 
 function stepName(t: Say, name: string): string {
   if (name === "Global") return t("step.global");
-  const [, kind, number] = NumberedStep.exec(name) ?? [];
-  return kind ? t(StepKeys[kind as keyof typeof StepKeys], { number }) : name;
+  const [, kind = "", number = ""] = NumberedStep.exec(name) ?? [];
+  const key = StepKeys.get(kind);
+  return key ? t(key, { number }) : name;
 }
 
 function forkName(t: Say, name: string): string {

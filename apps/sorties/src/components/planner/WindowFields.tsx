@@ -1,4 +1,3 @@
-import type { DateInputProps } from "@astryxdesign/core/DateInput";
 import { DateInput } from "@astryxdesign/core/DateInput";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { NumberInput } from "@astryxdesign/core/NumberInput";
@@ -6,6 +5,7 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { useWords } from "../../i18n/messages";
 import { formatDuration } from "../../lib/format";
 import { DURATIONS, MAX_WINDOW_DAYS } from "../../lib/planner/planner";
+import { isDate } from "../../lib/planner/zone";
 
 export interface WindowValue {
   windowStart: string;
@@ -34,7 +34,7 @@ export function WindowFields({
         onChange={(windowStart) => {
           if (windowStart) onChange({ ...value, windowStart });
         }}
-        value={value.windowStart as NonNullable<DateInputProps["value"]>}
+        {...(isDate(value.windowStart) ? { value: value.windowStart } : {})}
       />
       <NumberInput
         isIntegerOnly

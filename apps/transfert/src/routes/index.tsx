@@ -1,14 +1,18 @@
+import type { TransferRow } from "../rpc/contract";
 import { Badge } from "@astryxdesign/core/Badge";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
+import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { SignInButton, useStudioUser } from "@shikanime-studio/app/auth/client";
 import { StudioLoading } from "@shikanime-studio/design";
 import { createFileRoute } from "@tanstack/react-router";
+import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Panel } from "../components/Panel";
 import { TransfertForm } from "../components/TransfertForm";
 import { useWords } from "../i18n/messages";
+import { transfersAtom } from "../lib/transfers-atoms";
 import { MAX_UPLOAD_SIZE, TRANSFER_TTL_DAYS } from "../lib/transfert";
 import { client } from "../rpc/client";
 
@@ -43,28 +47,14 @@ function HomePage() {
   );
 }
 
-interface TransferRow {
-  id: string;
-  filename: string;
-  size: number;
-  downloads: number;
-  unseen: number;
-  expiresAt: string;
-}
+/** How an app is called, from what Accounts knows it by. */
+const appName = (id: string) => id.charAt(0).toUpperCase() + id.slice(1);
 
 function SignedInArea({ email }: { email: string }) {
   const t = useWords();
-  const [transfers, setTransfers] = useState<Array<TransferRow> | null>(null);
-
-  const refresh = () =>
-    client
-      .listMyTransfers()
-      .then(setTransfers)
-      .catch(() => setTransfers([]));
-
-  useEffect(() => {
-    refresh();
-  }, []);
+  const read = useAtomValue(transfersAtom);
+  const transfers = isInitial(read) ? null : getOrElse(read, () => []);
+  const refresh = useAtomRefresh(transfersAtom);
 
   const unseen = transfers?.some((row) => row.unseen > 0) ?? false;
   useEffect(() => {
@@ -81,9 +71,12 @@ function SignedInArea({ email }: { email: string }) {
       : row.id;
     const existing = links.get(linkId);
     if (existing) {
-      existing.downloads += row.downloads;
-      existing.unseen += row.unseen;
-      existing.size += row.size;
+      links.set(linkId, {
+        ...existing,
+        downloads: existing.downloads + row.downloads,
+        unseen: existing.unseen + row.unseen,
+        size: existing.size + row.size,
+      });
     } else {
       links.set(linkId, { ...row, id: linkId });
     }
@@ -92,11 +85,7 @@ function SignedInArea({ email }: { email: string }) {
 
   async function revoke(linkId: string) {
     await client.revokeTransfer(linkId);
-    setTransfers((current) =>
-      (current ?? []).filter(
-        (row) => row.id !== linkId && !row.id.startsWith(`${linkId}/`),
-      ),
-    );
+    refresh();
   }
 
   return (
@@ -111,7 +100,16 @@ function SignedInArea({ email }: { email: string }) {
               key={row.id}
               className="border-border flex w-full items-center justify-between gap-2 border-b py-2"
             >
-              <span className="truncate text-sm">{row.filename}</span>
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate text-sm">
+                  {row.title || row.filename}
+                </span>
+                {row.sentWith ? (
+                  <span className="text-secondary text-xs">
+                    {t("home.sentWith", { app: appName(row.sentWith) })}
+                  </span>
+                ) : null}
+              </span>
               <span className="flex shrink-0 items-center gap-2">
                 {row.unseen > 0 ? (
                   <Badge
@@ -125,7 +123,7 @@ function SignedInArea({ email }: { email: string }) {
                 )}
                 <IconButton
                   icon={<Trash2 className="h-4 w-4" />}
-                  label={t("home.revoke", { name: row.filename })}
+                  label={t("home.revoke", { name: row.title || row.filename })}
                   onClick={() => revoke(row.id)}
                   size="sm"
                   tooltip={t("home.revokeHint")}

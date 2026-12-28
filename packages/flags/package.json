@@ -16,7 +16,8 @@
   },
   "dependencies": {
     "@cloudflare/flagship": "catalog:runtime",
-    "@openfeature/server-sdk": "catalog:runtime"
+    "@openfeature/server-sdk": "catalog:runtime",
+    "effect": "catalog:"
   },
   "devDependencies": {
     "@shikanime-studio/config": "workspace:*",

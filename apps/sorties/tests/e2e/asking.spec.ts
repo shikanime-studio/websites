@@ -125,6 +125,7 @@ test("a request can go to someone else, or to nobody", async ({ browser }) => {
   await whenAlive(page);
   await shoots.page.getByRole("switch", { name: /requests/i }).click();
   await shoots.page.getByRole("button", { name: "Save profile" }).click();
+  await expect(shoots.page.getByText("Saved.")).toBeVisible();
   await shoots.page.goto(`/${handle}`);
   await expect(
     shoots.page.getByText("Not taking requests right now."),

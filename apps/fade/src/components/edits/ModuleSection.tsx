@@ -13,10 +13,10 @@ import { useModuleWords } from "../../i18n/module-words";
 import { AloneContext } from "../../lib/alone-context";
 import { GlobalLayerId } from "../../lib/edits/edits";
 import { editActionAtom, moduleLayerAtom } from "../../lib/edits/edits-atoms";
+import { toolIcon } from "../../lib/icons";
 import { settingActionAtom, settingsAtom } from "../../lib/settings";
 import { soughtAtom } from "../../lib/workspace/sought-atoms";
 import { Section } from "../CollapsibleSection";
-import { toolIcon } from "../icons";
 import { Slider } from "../Slider";
 import { ModuleControl } from "./ModuleControl";
 

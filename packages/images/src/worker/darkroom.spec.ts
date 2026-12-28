@@ -1,4 +1,9 @@
-import type { LoadedPhoto, PhotoSource, RenderEngine } from "../engine";
+import type {
+  FoundPeople,
+  LoadedPhoto,
+  PhotoSource,
+  RenderEngine,
+} from "../engine";
 import { Deferred, Effect, Layer } from "effect";
 import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -6,6 +11,7 @@ import { ModelTagId } from "../codec/exif/exif";
 import { buildTiff, wrapJpeg } from "../codec/exif/exif-fixture";
 import { readExif } from "../codec/exif/exif-read";
 import { buildRaf, XTrans } from "../codec/raf/raf-fixture";
+import { anyPeople } from "../engine/graph/people-fixture";
 import { NoGpu, OutOfGpuMemory } from "../errors";
 import { Darkroom, Gpu } from "./darkroom";
 
@@ -35,6 +41,8 @@ afterEach(() => void vi.unstubAllGlobals());
 function fakeGpu() {
   const started: Array<{ isOn: boolean; held: Set<LoadedPhoto> }> = [];
   const asked: Array<PhotoSource["kind"]> = [];
+  /** Who was in the photo that was drawn last. */
+  const drawn: { people?: FoundPeople | undefined } = {};
   let lose: Effect.Effect<unknown> = Effect.void;
   /** How many of the next loads do not fit. */
   const shortage = { loads: 0 };
@@ -60,7 +68,8 @@ function fakeGpu() {
         Effect.suspend(() => {
           asked.push(kind);
           if (shortage.loads-- > 0) return Effect.fail(new OutOfGpuMemory());
-          const photo = { width: 30, height: 20 } as LoadedPhoto;
+          const view = {};
+          const photo = { width: 30, height: 20, view } as LoadedPhoto;
           return Effect.acquireRelease(
             Effect.sync(() => {
               held.add(photo);
@@ -72,14 +81,24 @@ function fakeGpu() {
       render: (photo) =>
         Effect.sync(() => {
           expect(gpu.isOn).toBe(true);
-          expect(held).toContain(photo);
+          expect(Array.from(held, ({ view }) => view)).toContain(photo.view);
+          drawn.people = photo.people;
           return frame;
         }),
     };
     return { engine, lost: Deferred.await(lost) };
   });
-  const layer = Darkroom.layer.pipe(Layer.provide(Layer.succeed(Gpu, { start })));
-  return { started, asked, shortage, layer, lose: Effect.suspend(() => lose) };
+  const layer = Darkroom.layer.pipe(
+    Layer.provide(Layer.succeed(Gpu, { start })),
+  );
+  return {
+    started,
+    asked,
+    drawn,
+    shortage,
+    layer,
+    lose: Effect.suspend(() => lose),
+  };
 }
 
 /** Let the fibers in the background do what they have to. */
@@ -98,6 +117,14 @@ describe("darkroom", () => {
           at: fc.nat(5),
         }),
       },
+      {
+        weight: 2,
+        arbitrary: fc.record({
+          kind: fc.constant("people"),
+          at: fc.nat(5),
+          found: fc.option(anyPeople),
+        }),
+      },
       fc.record({ kind: fc.constant("lose") }),
     );
     await fc.assert(
@@ -106,7 +133,11 @@ describe("darkroom", () => {
         await Effect.gen(function* () {
           const darkroom = yield* Darkroom;
           /** Every photo ever loaded, and whether it still is. */
-          const photos: Array<{ id: string; isLoaded: boolean }> = [];
+          const photos: Array<{
+            id: string;
+            isLoaded: boolean;
+            people?: FoundPeople | undefined;
+          }> = [];
           for (const step of actions) {
             if (step.kind === "load") {
               const { photo } = yield* darkroom.load(source);
@@ -121,6 +152,12 @@ describe("darkroom", () => {
               if (step.kind === "unload") {
                 yield* darkroom.unload(photo.id);
                 photo.isLoaded = false;
+              } else if ("found" in step) {
+                const told = yield* Effect.result(
+                  darkroom.setPeople(photo.id, step.found),
+                );
+                expect(told._tag).toBe(photo.isLoaded ? "Success" : "Failure");
+                photo.people = step.found ?? undefined;
               } else {
                 const drawn = yield* Effect.result(
                   darkroom.render(photo.id, [], options),
@@ -130,6 +167,10 @@ describe("darkroom", () => {
                     ? { success: frame }
                     : { failure: { _tag: "NotOpen", id: photo.id } },
                 );
+                // Also after the GPU was lost, and never of another photo.
+                if (photo.isLoaded) {
+                  expect(gpu.drawn.people).toBe(photo.people);
+                }
               }
             }
             const on = gpu.started.filter(({ isOn }) => isOn);

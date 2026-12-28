@@ -44,7 +44,7 @@ export function linkCalendar(
       "wrangler",
       "d1",
       "execute",
-      "hikari",
+      "sorties",
       "--local",
       "--command",
       `INSERT INTO account (id, account_id, provider_id, user_id, access_token, scope, created_at, updated_at)
@@ -61,15 +61,23 @@ export function dayFromNow(days: number): string {
   );
 }
 
-/** A click before the page is alive does nothing, and gives no error. */
+/**
+ * A click before the page is alive does nothing, and gives no error. The first
+ * page of a new development server takes its time: the app is compiled then.
+ */
 export async function whenAlive(page: Page) {
   await expect
-    .poll(() =>
-      page.evaluate(() =>
-        [...document.querySelectorAll("button")].some((button) =>
-          Object.keys(button).some((key) => key.startsWith("__reactProps")),
-        ),
-      ),
+    .poll(
+      () =>
+        page
+          .evaluate(() =>
+            [...document.querySelectorAll("button")].some((button) =>
+              Object.keys(button).some((key) => key.startsWith("__reactProps")),
+            ),
+          )
+          // The page was left, or a new server loads it again.
+          .catch(() => false),
+      { timeout: 20_000 },
     )
     .toBe(true);
 }

@@ -1,5 +1,4 @@
 import type { CropParams } from "@shikanime-studio/images";
-import type { Aspect } from "../../lib/crop/crop";
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Selector } from "@astryxdesign/core/Selector";
@@ -10,7 +9,13 @@ import * as stylex from "@stylexjs/stylex";
 import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
-import { Aspects, isCropped, pullHandle, uncropped } from "../../lib/crop/crop";
+import {
+  Aspects,
+  isAspect,
+  isCropped,
+  pullHandle,
+  uncropped,
+} from "../../lib/crop/crop";
 import {
   aspectAtom,
   cropAtom,
@@ -19,8 +24,8 @@ import {
   turnAtom,
 } from "../../lib/crop/crop-atoms";
 import { activeEditsAtom, editActionAtom, isCroppingAtom } from "../../lib/edits/edits-atoms";
+import { toolIcon } from "../../lib/icons";
 import { CollapsibleSection } from "../CollapsibleSection";
-import { toolIcon } from "../icons";
 import { Slider } from "../Slider";
 
 const styles = stylex.create({
@@ -104,7 +109,7 @@ export function CropSection() {
                     : value,
             }))}
             value={aspect}
-            onChange={(value) => setAspect((value ?? "Free") as Aspect)}
+            onChange={(value) => setAspect(isAspect(value) ? value : "Free")}
           />
         )}
         <Slider

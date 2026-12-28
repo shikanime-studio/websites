@@ -18,6 +18,7 @@
     "start": "vite dev",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:offline": "playwright test -c playwright.offline.config.ts",
     "test:watch": "vitest",
     "types": "wrangler types src/worker-configuration.d.ts",
     "upload": "pnpm run build && wrangler versions upload"

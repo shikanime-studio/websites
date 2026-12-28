@@ -29,12 +29,12 @@ const rpc = (): Promise<RawApi> =>
       }),
       FetchHttpClient.layer,
     ),
-  ) as Promise<RawApi>);
+  ));
 
 function withClient<A>(
   f: (rpc: RawApi) => Effect.Effect<A, unknown, never>,
 ): Promise<A> {
-  return rpc().then((c) => Effect.runPromise(f(c)) as Promise<A>);
+  return rpc().then((c) => Effect.runPromise(f(c)));
 }
 
 export const client = {
@@ -54,6 +54,7 @@ export const client = {
       readonly filename: string;
       readonly size: number;
     }>;
+    title: string;
     live: boolean;
   }> => withClient((rpc) => rpc.getTransferMeta({ params: input })),
   listMyTransfers: (): Promise<Array<TransferRow>> =>

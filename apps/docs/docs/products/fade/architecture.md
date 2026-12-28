@@ -6,7 +6,8 @@ sidebar_label: Architecture
 # Fade: architecture
 
 Everything that touches a photo happens in the browser. The page keeps React and
-the edits. One web worker reads files and owns the graphics card.
+the edits. One web worker reads files and owns the graphics card. Another finds
+the people in a photo, once a mask asks for them.
 
 ```mermaid
 flowchart LR
@@ -20,6 +21,9 @@ flowchart LR
     CODEC[Codec: JPEG, TIFF, RAF]
     ENGINE[Render engine: TypeGPU]
   end
+  subgraph finder["Web worker: packages/people"]
+    FIND[Finds people]
+  end
   PLACE[(Folder, copies in the browser, or drive)]
   IDB[(IndexedDB)]
   UI -->|action| ATOMS --> EDITS
@@ -28,6 +32,8 @@ flowchart LR
   ATOMS -->|overlays| RPC
   RPC --> CODEC --> ENGINE
   ENGINE -->|frame, moved| UI
+  ATOMS -->|small photo| FIND
+  FIND -->|maps| ATOMS
 ```
 
 ## Edits are data
@@ -123,20 +129,34 @@ The workspace is in the address, so a refresh and the back button keep to it. A
 wide window reads the same addresses: `?workspace=effects` is Edit, with that
 group open unless it was folded by hand.
 
-## Panels are an open list
+## Panels are an open list, in a grid
 
 The parts around the photo are plugins as well. Each says in one place what it
-is called, which docks it can be in and where it starts, how tall it is, and
-what it shows. Fade draws the frame, the title and the edges, and never asks for
-a panel by its name to lay it out. The ones that Fade has are in
-`own-panels.tsx`.
+is called, at which side it starts, how large it is, and what it shows. Fade
+draws the title and the edges, and never asks for a panel by its name to lay it
+out. The ones that Fade has are in `own-panels.tsx`.
 
-`arrange` in `panels.ts` turns those and what is stored into where each panel
-is:
+Where they are is a tree, in `grid.ts`: a row holds columns, those hold rows, and
+at the ends are the photo and spaces with one or more panels as tabs. The Library
+and Edit have one each. All that is done to it are functions from one grid to
+another, and the tests hold them to this for any grid:
 
-- Every panel is in one dock, once, and only where it can be.
+- The photo is in it once, and so is every panel. A line has two parts or more.
+- Moving a panel keeps the others in their order.
+- What is stored is mended, whatever it is, and loses no panel. One that is not
+  there now keeps its spot, to be back in it later.
 - One that is new goes where it says that it starts, and moves no other.
-- One that is stored but not there keeps its spot, to be back in it later.
+- One that says that it is `within` another is shown in that one until it is
+  moved into the grid. That is how Frame, Color and Effects are pulled out of
+  the tools.
+
+`grid-boxes.ts` turns a grid and the size of the window into boxes, which fill it
+with no gap and nothing over anything else. All panels and the photo are next to
+each other in the page, and only their boxes change. So a panel that moves does
+not start again, nor does the photo.
+
+Every change goes through `layoutAtom`. It also puts the crop and the healing
+brush away when the panel with their buttons goes out of sight.
 
 ## From a slider to the screen
 
@@ -198,6 +218,43 @@ ask of the others is left out of the drawing, and stays in the edits.
 When the graphics card is lost, the next drawing starts a new engine and loads
 the photo again.
 
+## Finding people
+
+A mask of people says who and what, such as the hair of the second person, and
+not where that is. The edits hold no pixels, and the same step works on another
+photo.
+
+```mermaid
+sequenceDiagram
+  participant A as Atoms
+  participant I as Image worker
+  participant P as People worker
+  participant F as Fade's server
+  A->>I: draw the photo as it was taken, small
+  I-->>A: bitmap
+  A->>P: find people
+  opt the first time
+    P->>F: the model
+    Note over P: checked against its hash, then kept
+  end
+  P-->>A: maps of who and what is where
+  A->>I: these are the people
+  A->>I: draw the edits again
+```
+
+- The photo stays on the device. The model is fetched from Fade's own server,
+  which hands it on from who made it, so nobody else learns that a photo is open.
+- Frames do not wait: the step does nothing until its people are found. An export
+  does wait, and fails with the reason if they can't be.
+- The people are looked for again after five minutes away from a photo. Nothing
+  of them is saved.
+- The worker goes when it has had nothing to do for a minute, and its memory with
+  it.
+- It is a plugin, `fade.people`, that can be switched off in Settings.
+
+How they are found is in the README of
+[`packages/people`](https://github.com/shikanime-studio/websites/tree/main/packages/people).
+
 ## Assistants
 
 An assistant reaches Fade through a program on the same computer,
@@ -238,6 +295,7 @@ called off, ends on `/sign-in-failed`, in the language of the reader.
 | `/`                    | the editor, with `?workspace=` and `?modal=`   |
 | `/projects`            | the projects; `?new=true` starts one           |
 | `/settings`            | settings; the photos and an assistant go on    |
+| `/api/models/<id>`     | hands on a model that finds people             |
 | `/api/studio/login`    | goes to the Accounts Center, with PKCE         |
 | `/api/studio/callback` | exchanges the code, sets the cookie for 30 days |
 | `/api/studio/session`  | who is signed in, or `null`                    |

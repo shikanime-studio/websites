@@ -8,6 +8,7 @@ import {
   Id,
   NewInvite,
   NewSortie,
+  parseLinks,
   Position,
   Profile,
   read,
@@ -125,5 +126,37 @@ it("gives an invitation no name and no end, unless asked", () => {
     role: "assistant",
     label: "",
     days: 0,
+  });
+});
+
+describe("the links of a profile", () => {
+  it("come back as they were kept", async () => {
+    const link = fc.record({ label: fc.string(), url: fc.webUrl() });
+    await fc.assert(
+      fc.property(fc.array(link), (links) => {
+        expect(parseLinks(JSON.stringify(links))).toEqual(links);
+      }),
+    );
+  });
+
+  it("are none when they cannot be read", async () => {
+    await fc.assert(
+      fc.property(fc.string(), fc.integer(), (text, number) => {
+        expect(parseLinks(`${text}[`)).toEqual([]);
+        expect(parseLinks(JSON.stringify([number]))).toEqual([]);
+      }),
+    );
+  });
+});
+
+describe("coordinates", () => {
+  it("are the two numbers of the address", async () => {
+    const number = fc.integer({ min: -9e6, max: 9e6 }).map((n) => n / 1e5);
+    await fc.assert(
+      fc.property(number, number, (lat, lon) => {
+        fc.pre(!/e/.test(`${lat}${lon}`));
+        expect(read(CoordinatesText, `${lat},${lon}`)).toEqual([lat, lon]);
+      }),
+    );
   });
 });

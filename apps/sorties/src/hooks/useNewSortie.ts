@@ -1,16 +1,17 @@
 import type { SortieDraft } from "../lib/draft";
 import type { DraftProblem } from "../lib/sortie/request";
 import { useToast } from "@astryxdesign/core/Toast";
-import { useAtom, useAtomSet } from "@effect/atom-react";
+import { useAtom } from "@effect/atom-react";
+import { ChangeRefused } from "@shikanime-studio/app/outbox";
 import { useNavigate } from "@tanstack/react-router";
 import { Cause, Exit, Result } from "effect";
 import { useState, useSyncExternalStore } from "react";
 import { useWords } from "../i18n/messages";
 import { EMPTY_SORTIE, sortieDraftAtom } from "../lib/draft";
+import { useChange } from "../lib/outbox";
 import { firstWindow } from "../lib/planner/planner";
 import { faultyFields, readDraft } from "../lib/sortie/request";
-import { Client } from "../rpc/client";
-import { ApiError } from "../rpc/contract";
+import { createShareToken } from "../lib/sortie/sharing";
 
 const STUDIO_ZONE = "Europe/Paris";
 const never = () => () => {};
@@ -29,9 +30,7 @@ export function useNewSortie() {
   const t = useWords();
   const navigate = useNavigate();
   const toast = useToast();
-  const createSortie = useAtomSet(Client.mutation("createSortie"), {
-    mode: "promiseExit",
-  });
+  const perform = useChange();
   const timezone = useTimeZone();
 
   const [draft, setDraft] = useAtom(sortieDraftAtom);
@@ -75,22 +74,31 @@ export function useNewSortie() {
       return;
     }
     setIsSubmitting(true);
-    const exit = await createSortie({
-      payload: asked.success,
-      reactivityKeys: ["sorties"],
+    const shareToken = createShareToken();
+    const exit = await perform({
+      _tag: "createSortie",
+      ...asked.success,
+      shareToken,
     });
     setIsSubmitting(false);
     if (Exit.isFailure(exit)) {
       const error = Cause.squash(exit.cause);
       refuse(
-        error instanceof ApiError ? error.message : t("form.createFailed"),
+        (error instanceof ChangeRefused && error.reason) ||
+          t("form.createFailed"),
       );
       return;
     }
     setDraft(EMPTY_SORTIE);
+    setIsAttempted(false);
+    if (exit.value === "waiting") {
+      // Its own page is made by the server. The list has it already.
+      await navigate({ to: "/", search: {} });
+      return;
+    }
     await navigate({
       to: "/s/$token",
-      params: { token: exit.value.shareToken },
+      params: { token: shareToken },
       search: {},
     });
   }

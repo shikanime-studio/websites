@@ -27,7 +27,7 @@ export function defineCatalogs<const En extends Record<string, string>>(
   return {
     catalogs,
     /** The words in the reader's language, inside `StudioI18n`. */
-    useWords: useTranslator as () => (key: Key, blanks?: Blanks) => string,
+    useWords: (): ((key: Key, blanks?: Blanks) => string) => useTranslator(),
     /** One message without blanks, where there is no component. */
     wordIn: (language: Language, key: Key): string => catalogs[language][key],
   };

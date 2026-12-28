@@ -23,7 +23,7 @@ export function RouterLink({
       {...props}
       activeOptions={{ exact: true }}
       hash={page.hash}
-      search={defaultParseSearch(page.search) as never}
+      search={defaultParseSearch(page.search)}
       to={page.pathname}
     >
       {children}

@@ -1,13 +1,12 @@
 import type { SortieKind, SortieStatus } from "../../lib/sortie/sortie";
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
-import { useAtomSet } from "@effect/atom-react";
 import { useRouter } from "@tanstack/react-router";
 import { Exit } from "effect";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
+import { useChange } from "../../lib/outbox";
 import { nextStatuses, statusKey } from "../../lib/sortie/sortie";
-import { Client } from "../../rpc/client";
 import { Panel } from "../Panel";
 
 /** Moves a sortie to its next stage, for the person who runs it. */
@@ -16,38 +15,28 @@ export function StatusControls({
   isDated,
   kind,
   status,
-  token,
 }: {
   id: number;
   isDated: boolean;
   kind: SortieKind;
   status: SortieStatus;
-  token: string;
 }) {
   const t = useWords();
   const toast = useToast();
   const router = useRouter();
   const [isBusy, setIsBusy] = useState(false);
-  const changeStatus = useAtomSet(Client.mutation("changeSortieStatus"), {
-    mode: "promiseExit",
-  });
+  const perform = useChange();
   const next = nextStatuses(kind, status, isDated);
 
   async function move(to: SortieStatus) {
     setIsBusy(true);
-    const exit = await changeStatus({
-      payload: { id, status: to },
-      reactivityKeys: [
-        { sortie: [String(id)] },
-        { plan: [token] },
-        "sorties",
-      ],
-    });
+    const exit = await perform({ _tag: "changeSortieStatus", id, status: to });
     setIsBusy(false);
     if (Exit.isFailure(exit)) {
       toast({ body: t("detail.statusChangeFailed"), type: "error" });
       return;
     }
+    if (exit.value === "waiting") return;
     toast({ body: t("detail.statusUpdated"), type: "info" });
     await router.invalidate();
   }

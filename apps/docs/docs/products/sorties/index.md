@@ -6,10 +6,9 @@ sidebar_label: Sorties
 # Sorties
 
 Sorties is for going out together, on one link: say what it is, send the
-link, and choose a date that everyone has free. It will replace
-[Hikari](../hikari/), and does all that Hikari does.
+link, and choose a date that everyone has free.
 
-It is **not online yet**. Its address will be `sorties.shikanime.studio`.
+Open it at [sorties.shikanime.studio](https://sorties.shikanime.studio).
 
 ## Two kinds
 
@@ -37,6 +36,11 @@ Everything else can wait, or goes in first under **More details**:
 
 **Request a shoot** on a photographer's page opens this form with their name in
 it, so that you don't need their email. **Ask someone else** takes it out.
+
+A convention can start one too. The address `/?convention=` with its name in
+[Reiya](../reiya/) fills in an outing with its title, place and days, for you to
+change before you get the link. The sortie then shows the convention's days,
+booths and merch as Reiya has them, to everyone with the link.
 
 Your sorties are listed under the question. A search joins them from the seventh
 on.
@@ -71,6 +75,35 @@ The photographer and the client both run a shoot. Google only tells Sorties
 
 The photographer uploads JPEG, PNG, WebP or AVIF files of up to 25 MiB each. The
 client is told about them in the app.
+
+## Share the files
+
+**Files** on the page of a sortie sends files of any kind, RAW too, with
+[Transfert](../transfert/). On an outing everyone who is on it can send. On a
+shoot the photographer does.
+
+1. The first time, press **Allow sending with Transfert** and accept.
+2. Choose the files: up to 50 at a time, 100 MiB each. Send as often as you
+   like.
+3. Everyone on the sortie is told in the app, and opens them in Transfert.
+
+- Files are deleted after seven days. The list says when.
+- Only people on the sortie see them there. Someone who only has the link of the
+  sortie does not. But who gets the Transfert link from one of them can open it.
+- You can remove what you sent. Your live files can hold 512 MiB in all.
+
+## Without a connection
+
+Sorties opens on the way to a shoot, in the metro or abroad. You see your
+sorties, and every shared link you opened before.
+
+You can also plan a sortie, move one to its next step, change the days, join or
+leave, and edit your page. What you changed says **waiting to be sent**, and
+goes by itself when there is a connection. Discard takes it back until then. If
+something can't be accepted anymore, a message lets you try again or discard it.
+
+Choosing a date, inviting by role, uploading photos and sharing files need a
+connection. Their buttons are grey until then.
 
 ## Find your way
 

@@ -5,43 +5,36 @@ sidebar_label: Architecture
 
 # Sorties: architecture
 
-One Worker serves the pages and the API. It shares its database and its bucket
-with [Hikari](../hikari/).
+One Worker serves the pages and the API.
 
 ```mermaid
 flowchart LR
   B[Browser] -->|Effect RPC, photos| W[Worker: sorties]
-  H[Worker: hikari] --> D1
-  H --> R2
-  W --> D1[(D1: hikari)]
-  W --> R2[(R2: hikari)]
+  W --> D1[(D1: sorties)]
+  W --> R2[(R2: sorties)]
   W -->|sign-in| ACC[Accounts Center]
   W -->|busy times, events| G[Google Calendar]
+  W -->|files, in someone's name| T[Transfert]
   W -->|places| M[Google Maps or OpenStreetMap]
+  W -->|conventions| RE[Reiya]
   W -->|flags| F[Cloudflare Flagship]
 ```
-
-## Shared with Hikari
-
-A shoot is a row of `commissions`. `src/schema.ts` gives the tables new names in
-the code and leaves them as they are in the database, so no data has to move and
-shared links keep working. Migration `0007_sorties_planner` adds columns with
-defaults and two tables.
 
 ## The data
 
 ```mermaid
 erDiagram
-  user ||--o{ commissions : "photographer, client"
-  commissions ||--o{ commission_cast : "call sheet"
-  commissions ||--o{ commission_attendees : "joined by link"
-  commissions ||--o{ commission_invites : "links by role"
-  commissions ||--o{ commission_photos : delivers
-  commissions ||--o{ commission_characters : shows
-  commission_characters }o--|| characters : is
+  user ||--o{ sorties : "photographer, client"
+  sorties ||--o{ sortie_cast : "call sheet"
+  sorties ||--o{ sortie_attendees : "joined by link"
+  sorties ||--o{ sortie_invites : "links by role"
+  sorties ||--o{ sortie_photos : delivers
+  sorties ||--o{ sortie_deliveries : "sent with Transfert"
+  sorties ||--o{ sortie_characters : shows
+  sortie_characters }o--|| characters : is
   characters }o--o| series : "comes from"
-  commissions ||--o{ commission_locations : "shared positions"
-  commissions ||--o{ sortie_calendars : "read for"
+  sorties ||--o{ sortie_locations : "shared positions"
+  sorties ||--o{ sortie_calendars : "read for"
   sortie_calendars ||--o{ sortie_busy : contains
   user ||--o| photographer_profiles : has
 ```
@@ -85,6 +78,42 @@ sequenceDiagram
 - Each busy time keeps when it was first seen. That is how a clash is told from
   something that was there when the date was chosen.
 - The date is kept even when the event could not be written.
+
+## Files
+
+The files are in Transfert, and `sortie_deliveries` only keeps which transfers
+belong to a sortie: any number of them. The browser gives each file to Sorties,
+which passes it on with the token of the person, so the token never reaches the
+page. [Transfert](../transfert/architecture#sending-from-another-app) shows how
+the permission works.
+
+A transfer is shown to the others when its last file has arrived. The list is
+made for who asks: `membersOf` says who is on the sortie, and nobody else learns
+that there are files.
+
+## Changes without a connection
+
+`src/lib/changes.ts` lists the changes that can wait on the device. The server
+makes the same of each, once or twice, because the page sends it again when the
+answer got lost:
+
+- a new sortie brings the end of its own link, which is unique;
+- a step that was reached already, or leaving twice, is a success;
+- the others say what something becomes, so the last one counts.
+
+`src/lib/outbox.ts` sends them. How they wait is in
+[`packages/app`](https://github.com/shikanime-studio/websites/tree/main/packages/app#changes-without-a-connection).
+
+## Conventions
+
+A sortie to a convention keeps only its name in Reiya, in `convention_slug`.
+Its days, booths and merch are asked of Reiya each time, by the server, so they
+follow what changes there. They are public: no permission is involved. What
+Reiya answers is checked before it is used, and a sortie still opens when Reiya
+does not answer.
+
+An address with `?convention=` only fills in the form. Nothing is made until
+someone presses the button.
 
 ## Rights
 

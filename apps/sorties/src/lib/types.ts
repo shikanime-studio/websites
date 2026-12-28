@@ -1,6 +1,7 @@
 import type {
   CastMemberType,
   CharacterRefType,
+  DeliveryType,
   InviteLinkType,
   NotificationItemType,
   PlanPersonType,
@@ -23,6 +24,7 @@ export type CastMember = CastMemberType;
 export type InviteLink = InviteLinkType;
 export type SortieDetail = SortieDetailType;
 export type PublicProfile = PublicProfileType;
+export type Delivery = DeliveryType;
 export type Plan = PlanType;
 export type PlanPerson = PlanPersonType;
 export type SharedSortie = SharedSortieType;

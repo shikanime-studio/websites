@@ -56,7 +56,7 @@ export function continueStroke(
   if (!last) return mask;
   const points = [...last.points];
   for (const { x, y } of places) {
-    const [fromX, fromY] = points.slice(-2) as [number, number];
+    const [fromX = x, fromY = y] = points.slice(-2);
     if (isFarther({ x: fromX, y: fromY }, { x, y }, last.size, photo)) {
       points.push(round(x), round(y));
     }

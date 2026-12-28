@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Fragment } from "react";
 import { useStudioWords } from "../i18n/words";
-import { SettingsIcon } from "./icons";
+import { Icon } from "./Icon";
 import { StudioApps } from "./StudioApps";
 import { StudioMark } from "./StudioMark";
 
@@ -117,7 +117,13 @@ export function StudioHeader({
           {settings ? (
             <IconButton
               href={settings}
-              icon={<SettingsIcon />}
+              icon={
+                <Icon>
+                  <path d="M2 4.5h6M12 4.5h2M2 11.5h2M8 11.5h6" />
+                  <circle cx="10" cy="4.5" r="2" />
+                  <circle cx="6" cy="11.5" r="2" />
+                </Icon>
+              }
               label={words.settings}
               size="sm"
               variant="ghost"

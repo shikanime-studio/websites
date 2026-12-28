@@ -1,18 +1,14 @@
+import type { SharedLocation } from "../../lib/sortie/live";
 import { Button } from "@astryxdesign/core/Button";
 import { useLocale } from "@astryxdesign/core/i18n";
+import { Option, Schema } from "effect";
 import { useEffect, useRef, useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { formatRelative } from "../../lib/format";
-import { shareLive } from "../../lib/sortie/live";
+import { SharedLocations, shareLive } from "../../lib/sortie/live";
 import { Panel } from "../Panel";
 
-interface SharedLocation {
-  name: string;
-  lat: number;
-  lng: number;
-  accuracy: number | null;
-  updatedAt: string;
-}
+const readLocations = Schema.decodeUnknownOption(SharedLocations);
 
 /** Where people are on the day: each one's choice, for everyone with the link. */
 export function LiveLocations({
@@ -28,20 +24,23 @@ export function LiveLocations({
   const lang = useLocale();
   const [sharing, setSharing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [locations, setLocations] = useState<SharedLocation[] | null>(null);
+  const [locations, setLocations] = useState<readonly SharedLocation[] | null>(
+    null,
+  );
   const endRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     const load = () => {
       fetch(`/api/share/${token}/location`)
-        .then(async (response) =>
-          response.ok
-            ? ((await response.json()) as { locations: SharedLocation[] })
-            : { locations: [] },
-        )
-        .then((body) => {
-          if (!cancelled) setLocations(body.locations);
+        .then(async (response) => {
+          const answer = response.ok
+            ? readLocations(await response.json())
+            : Option.none();
+          return Option.isSome(answer) ? answer.value.locations : [];
+        })
+        .then((found) => {
+          if (!cancelled) setLocations(found);
         })
         .catch(() => {});
     };
@@ -129,7 +128,7 @@ export function LiveLocations({
                 {item.name}
                 <span className="text-secondary">
                   {" · "}
-                  {formatRelative(new Date(item.updatedAt), lang)}
+                  {formatRelative(item.updatedAt, lang)}
                 </span>
               </span>
               <a

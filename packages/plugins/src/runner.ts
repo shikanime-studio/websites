@@ -82,7 +82,7 @@ const CORE = "core";
  * All plugins stop when the scope closes.
  */
 export const makeRunner = Effect.fnUntraced(function* (
-  core: Context.Context<any> = Context.empty() as Context.Context<any>,
+  core: Context.Context<any> = Context.makeUnsafe<any>(new Map()),
 ) {
   const states = yield* SubscriptionRef.make<PluginStates>(new Map());
   // One change at a time. A plugin starts outside of it, so that a slow one
@@ -167,7 +167,7 @@ export const makeRunner = Effect.fnUntraced(function* (
       services: Context.empty(),
     };
     runs.set(plugin.id, run);
-    run.fiber = yield* (plugin.start as Effect.Effect<unknown, unknown>).pipe(
+    run.fiber = yield* plugin.start.pipe(
       Effect.provideContext(context),
       Effect.flatMap((returned) => checkProvided(plugin, returned)),
       Effect.exit,

@@ -6,7 +6,12 @@ import {
 import { betterAuth } from "better-auth";
 import { env } from "cloudflare:workers";
 import * as schema from "../schema";
-import { ACCOUNTS_SITE, GOOGLE_CLIENT_ID, SITE } from "./config";
+import {
+  ACCOUNTS_SITE,
+  GOOGLE_CLIENT_ID,
+  SITE,
+  TRANSFERT_SITE,
+} from "./config";
 import { createD1Database } from "./db";
 import { FREE_BUSY_SCOPE } from "./scopes";
 
@@ -25,6 +30,7 @@ export function createAuth() {
         accountsSite: ACCOUNTS_SITE,
         clientId: "sorties",
         clientSecret: env.ACCOUNTS_CLIENT_SECRET,
+        uses: { transfert: TRANSFERT_SITE },
       },
     }),
     account: {

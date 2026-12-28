@@ -134,9 +134,8 @@ export function reduceZoom(
 export function placeOf(zoom: Zoom, stage: Stage): Place {
   const { size, viewport } = stage;
   const { scale, x, y } = settle(zoom, stage);
-  const [width, height] = [size.width * scale, size.height * scale].map(
-    (length) => Math.max(1, Math.round(length)),
-  ) as [number, number];
+  const drawn = (length: number) => Math.max(1, Math.round(length * scale));
+  const [width, height] = [drawn(size.width), drawn(size.height)];
   return {
     ...{ width, height },
     left: Math.round(viewport.width / 2 - x * width),

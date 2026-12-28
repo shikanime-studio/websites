@@ -58,4 +58,4 @@ are.
 - One provider per isolate is assumed; a Worker binding to one Flagship app is
   the supported shape.
 - Do not evaluate flags in the browser. Resolve them server-side and pass the
-  result down, as `hikari` does with its `flagsAtom`.
+  result down, as `sorties` does with its `flagsAtom`.

@@ -6,8 +6,7 @@ sidebar_label: Accounts
 # Accounts
 
 Accounts is the one sign-in of the studio's apps. Each app asks it who you are,
-so no app keeps your password or talks to Google to sign you in. Hikari still
-offers Google as well.
+so no app keeps your password or talks to Google to sign you in.
 
 Open it at [accounts.shikanime.studio](https://accounts.shikanime.studio).
 

@@ -4,6 +4,7 @@ import type { Plugin } from "vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { developmentPorts } from "@shikanime-studio/design/ports";
 import { studioStylex } from "@shikanime-studio/design/vite";
+import { offlineApp } from "@shikanime-studio/offline/build";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
@@ -31,5 +32,6 @@ export function studioApp(name: AppName, worker: PluginConfig = {}) {
     tanstackStart(),
     studioStylex(),
     react(),
+    offlineApp(),
   ];
 }

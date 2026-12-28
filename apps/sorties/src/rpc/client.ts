@@ -1,7 +1,8 @@
+import { copies } from "@shikanime-studio/app/kept";
 import { studioRpc } from "@shikanime-studio/app/rpc-client";
 import { createIsomorphicFn } from "@tanstack/react-start";
-import { Effect } from "effect";
-import { ApiError, group } from "./contract";
+import { Effect, Layer, Schema } from "effect";
+import { ApiError, group, PublicProfile, SharedSortie } from "./contract";
 
 /** Written in the app, so that its server stays out of what browsers load. */
 const send = createIsomorphicFn()
@@ -11,14 +12,27 @@ const send = createIsomorphicFn()
   })
   .client((): typeof fetch => (input, init) => fetch(input, init));
 
-export const { Client, run } = studioRpc("sorties/Rpc", group, send);
+export const { Client, kept, runKept } = studioRpc(
+  "sorties/Rpc",
+  group,
+  send,
+  Layer.empty,
+);
+
+/** What the loaders below read. */
+export const profileCopy = (slug: string) =>
+  copies.of(["getPublicProfile", slug], Schema.NullOr(PublicProfile));
+export const sharedSortieCopy = (token: string) =>
+  copies.of(["getSharedSortie", token], Schema.NullOr(SharedSortie));
 
 /** For loaders. */
 export const getPublicProfile = (slug: string) =>
-  run((client) => client("getPublicProfile", { slug }));
+  runKept(profileCopy(slug), (client) => client("getPublicProfile", { slug }));
 
 export const getSharedSortie = (token: string) =>
-  run((client) => client("getSharedSortie", { token }));
+  runKept(sharedSortieCopy(token), (client) =>
+    client("getSharedSortie", { token }),
+  );
 
 /** Photo upload is multipart; RPC payloads are schema-encoded JSON, so this stays a plain route. */
 export const uploadSortiePhoto = (id: number, file: File) => {

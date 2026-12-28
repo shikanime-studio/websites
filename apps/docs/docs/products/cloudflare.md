@@ -22,8 +22,7 @@ flowchart LR
 | ------------------------- | -------------- | ------------------- | --------------- | -------------------- |
 | [Fade](./fade/)           | TanStack Start | none                | none            | deployed             |
 | [Transfert](./transfert/) | TanStack Start | `transfert`         | `transfert`     | by hand              |
-| [Sorties](./sorties/)     | TanStack Start | `hikari`            | `hikari`        | by hand              |
-| [Hikari](./hikari/)       | TanStack Start | `hikari`            | `hikari`        | deployed             |
+| [Sorties](./sorties/)     | TanStack Start | `sorties`           | `sorties`       | by hand              |
 | [Reiya](./reiya/)         | TanStack Start | `reiya`             | none            | deployed             |
 | [Accounts](./accounts/)   | TanStack Start | `accounts`          | none            | deployed             |
 | [Studio site](./www/)     | Astro          | none                | none            | deployed             |
@@ -73,8 +72,6 @@ The tables are described with Drizzle, and each change is a file in
 | ------------------------ | ------------------ |
 | `pnpm db:migrate:local`  | the local database |
 | `pnpm db:migrate:remote` | the live database  |
-
-Hikari still has `pnpm db:migrate`, for its local database.
 
 Apply a migration before the code that needs it, and keep it such that the old
 code still works with it.

@@ -16,12 +16,15 @@ them.
 - Edits as a graph of steps, for the whole photo, behind a mask or for a range
   of colors, which can split in branches and blend again. With presets, and
   copying from photo to photo.
+- Masks of the people in a photo: one or all of them, by skin, hair, clothes or
+  backdrop. They are found on your own device.
 - Several photos chosen by touch, mouse or keys are edited together, and one
   press undoes it on all of them.
 - Color wheels, an RGB mixer, and curves over tones, hues and saturation.
 - Every effect and color tool is a plugin that can be switched off.
 - Every edit is a version. Go back to any of them, or fork from it.
-- Export to JPEG, WebP or PNG, at full size or smaller.
+- Export one, several or all photos to JPEG, WebP or PNG, at full size or
+  smaller.
 - After a refresh the same project and photo are open again. When the browser
   wants to ask first, one button does it.
 - A project can be synced with a drive in Transfert: photos go up, edits go both
@@ -53,6 +56,8 @@ Nothing has to be set up, except for signing in.
   edit model, drawing
 - [`packages/images`](../../packages/images/README.md): reading and drawing
   photos
+- [`packages/people`](../../packages/people/README.md): finding the people in a
+  photo
 - [`packages/plugins`](../../packages/plugins/README.md): starting and stopping
   what Fade is made of
 - [`packages/vfs`](../../packages/vfs/README.md): reading files, wherever they

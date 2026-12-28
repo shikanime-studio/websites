@@ -104,9 +104,9 @@ const shownMaskAtom = make((get): number | undefined => {
   if (!layer) return undefined;
   const { id, mask, modules, range } = layer;
   // Until it changes the photo, painting or picking would show nothing.
+  const isChosen = mask.kind === "brush" || mask.kind === "people";
   const isBlank =
-    (mask.kind === "brush" || range !== undefined) &&
-    Object.keys(modules).length === 0;
+    (isChosen || range !== undefined) && Object.keys(modules).length === 0;
   if ((mask.kind === "all" && !range) || get(isCroppingAtom)) return undefined;
   if (get(isRetouchingAtom)) return undefined;
   if (!isBlank && !get(isMaskShownAtom)) return undefined;

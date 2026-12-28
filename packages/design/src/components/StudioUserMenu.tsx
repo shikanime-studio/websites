@@ -4,7 +4,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
 import { useSyncExternalStore } from "react";
 import { useStudioWords } from "../i18n/words";
-import { UserIcon } from "./icons";
+import { Icon } from "./Icon";
 import { StudioByWidth } from "./StudioByWidth";
 
 /** Where the account that every app shares is kept. */
@@ -62,7 +62,12 @@ export function StudioUserMenu({
             {...(typeof signIn === "string"
               ? { href: signIn }
               : { clickAction: signIn })}
-            icon={<UserIcon />}
+            icon={
+              <Icon>
+                <circle cx="8" cy="5" r="3" />
+                <path d="M2.5 14a5.5 5.5 0 0 1 11 0" />
+              </Icon>
+            }
             isIconOnly={isIconOnly}
             label={words.signIn}
             size="sm"

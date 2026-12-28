@@ -15,6 +15,7 @@ import {
 import { RpcServer } from "effect/rpc";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyPeople } from "../engine/graph/people-fixture";
 import { DrawFailed } from "../errors";
 import { ImageRpcs } from "./contract";
 import { PhotoEngine } from "./photo-engine";
@@ -62,6 +63,7 @@ function fakeWorker(ready: Effect.Effect<unknown, DrawFailed> = Effect.void) {
         Effect.tap(ready),
       ),
     export: ({ options }) => note("export", options.type, new Blob([])),
+    people: (payload) => note("people", { ...payload }, undefined),
     unload: ({ photo }) => note("unload", photo, undefined),
     open: () =>
       Effect.succeed({
@@ -223,5 +225,24 @@ describe("photoEngine", () => {
       }
     }).pipe(Effect.scoped, Effect.runPromise);
     for (const { asked } of workers) expect(asked).toEqual([["unload", "7"]]);
+  });
+
+  it("tells the worker who is in which photo", async () => {
+    await fc.assert(
+      fc.property(
+        fc.array(fc.option(anyPeople), { maxLength: 4 }),
+        async (list) => {
+          const { layer, asked } = fakeWorker();
+          await Effect.gen(function* () {
+            const photo = yield* (yield* PhotoEngine).open(source);
+            yield* Effect.forEach(list, photo.setPeople);
+          }).pipe(Effect.scoped, Effect.provide(layer), Effect.runPromise);
+          expect(asked.filter(([name]) => name === "people")).toEqual(
+            list.map((found) => ["people", { photo: "7", found }]),
+          );
+        },
+      ),
+      { numRuns: 10 },
+    );
   });
 });

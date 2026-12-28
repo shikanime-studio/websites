@@ -3,6 +3,7 @@ import type { TgpuRoot, TgpuTextureView } from "typegpu";
 import type { LensProfile } from "../codec/raf/raf-lens";
 import type { Chosen } from "./chosen-plugins";
 import type { Graph } from "./graph/graph";
+import type { FoundPeople } from "./graph/people";
 import type { Step } from "./graph/plan";
 import type { Area, View } from "./part";
 import type { Framing, Size } from "./passes/framing";
@@ -61,6 +62,8 @@ export interface LoadedPhoto {
   readonly quarterTurns: number;
   /** What the lens did to it, if the camera says. */
   readonly lens?: LensProfile | undefined;
+  /** Who is in it, once that is found. Masks of people wait for it. */
+  readonly people?: FoundPeople | undefined;
 }
 
 /** A photo as the engine keeps it. Only the scope it was loaded in frees it. */

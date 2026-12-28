@@ -9,7 +9,9 @@ The code is in
 [`apps/fade`](https://github.com/shikanime-studio/websites/tree/main/apps/fade).
 Reading and drawing photos is in
 [`packages/images`](https://github.com/shikanime-studio/websites/tree/main/packages/images),
-whose README explains plugins, masks, formats and working copies.
+whose README explains plugins, masks, formats and working copies. Finding people
+is in
+[`packages/people`](https://github.com/shikanime-studio/websites/tree/main/packages/people).
 
 ## Stack
 
@@ -97,10 +99,15 @@ Fade among the JavaScript origins of the client.
 | `src/lib/projects/place.ts`         | where the open photos are, and adding copies        |
 | `src/lib/photos/fs.ts`            | the pickers, and listing and grouping the files     |
 | `src/lib/projects/folder-store.ts`  | what was open last, asking to read it again, and what is synced |
+| `src/lib/export/export-atoms.ts` | which photos are exported, and how far that is      |
+| `src/lib/export/export-each.ts`  | one photo after the other, and which failed. Pure   |
+| `src/lib/export/draw-photo.ts`   | a photo with its edits as a file, on screen or not  |
 | `src/lib/drive/drive-sync.ts`    | keeping a folder of the drive like the open one     |
 | `src/lib/drive/drive-export.ts`  | saving an export in the drive                       |
 | `src/lib/drive/drive-atoms.ts`   | when to sync, and what came of it                   |
 | `src/lib/masks/color-picks.ts`   | the colors under the pointer, for a color range     |
+| `src/lib/people/people-atoms.ts` | who is in a photo, and telling the engine           |
+| `src/routes/api/models/$id.ts`   | hands on the models that finding people needs       |
 | `src/lib/drive/drives.ts`        | the drives there are, each as a `Vfs`               |
 | `src/lib/drive/google-access.ts` | asking for access to Google Drive, and keeping it   |
 | `src/lib/edits/edits-merge.ts`   | putting together the edits of two devices. Pure     |
@@ -112,10 +119,13 @@ Fade among the JavaScript origins of the client.
 | `src/lib/assistant/assistant-atoms.ts` | connecting to the assistant's program             |
 | `src/lib/studio-session.ts` | the signed cookie                                  |
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
-| `src/components/workspace/workspace-tools.tsx` | the tools of each workspace               |
-| `src/lib/workspace/panels.ts`        | where the panels around the photo are. Pure         |
+| `src/workers/people.worker.ts` | another, which serves `packages/people`         |
+| `src/lib/workspace/workspace-tools.tsx` | the tools of each workspace               |
+| `src/lib/workspace/grid.ts`          | the grid that the panels are in, and all that is done to it. Pure |
+| `src/lib/workspace/grid-boxes.ts`    | where a grid is on screen, and where a dragged panel goes. Pure |
 | `src/lib/workspace/panel-atoms.ts`   | what a panel is, and the list that plugins add them to |
-| `src/components/workspace/own-panels.tsx` | the panels that Fade comes with                |
+| `src/lib/workspace/layout-atoms.ts`  | the grid of each place, and every way to change it |
+| `src/lib/workspace/own-panels.tsx`        | the panels that Fade comes with                |
 | `src/lib/scopes/scopes.ts`        | the pictures of the scopes, and where a color is on them. Pure |
 | `src/lib/workspace/search.ts`        | finding entries by name, and amounts. Pure          |
 | `src/hooks/workspace/useSearchEntries.ts` | everything the search can find and do          |
@@ -135,6 +145,7 @@ Fade among the JavaScript origins of the client.
 | `fade-folder`            | IndexedDB      | what was open last, and what is synced with the drive |
 | `photos`                 | private file storage | copies of photos that were chosen one by one |
 | `drive`                  | private file storage | downloaded photos of the drive |
+| `models`                 | Cache storage  | the model that finds people        |
 | `fade-drive-kind`        | `localStorage` | which drive is connected           |
 | `fade-google`            | `sessionStorage` | access to Google Drive, for an hour |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
@@ -175,9 +186,13 @@ There is no screen to change keys yet: `fade-keymaps` is only read.
   it edits.
 - **After changing an edit command:** run `pnpm vitest run assistant-edits -u`,
   which updates what assistants are told about it.
+- **Another model:** add it to `models.ts` in `packages/people`, with an address
+  that never changes and its hash. Check that its license allows commercial use.
 
 ## Traps
 
+- Behind a proxy, `pnpm dev` needs `NODE_USE_ENV_PROXY=1` to fetch the model that
+  finds people.
 - Steps, forks and versions are saved with English names, and `edit-words.ts`
   translates them when they are shown. Never save a translated one: another
   device may be in another language, and assistants read them too.

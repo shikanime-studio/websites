@@ -1,6 +1,8 @@
+import { NewTransfer } from "@shikanime-studio/app/access/transfer";
 import { SignedIn, Visited } from "@shikanime-studio/app/auth/session";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
+import { Convention, ConventionSlug } from "../lib/convention/convention";
 import { MAX_WINDOW_DAYS } from "../lib/planner/planner";
 import { isDate } from "../lib/planner/zone";
 
@@ -24,6 +26,24 @@ export class NotAllowed extends Schema.TaggedError<NotAllowed>()(
 export class NotOffered extends Schema.TaggedError<NotOffered>()(
   "NotOffered",
   {},
+) {}
+
+/** Nobody allowed Sorties to send with Transfert, or it was taken back. */
+export class NotConnected extends Schema.TaggedError<NotConnected>()(
+  "NotConnected",
+  {},
+) {}
+
+/** The live transfers of this person hold as much as they can. */
+export class TransfertFull extends Schema.TaggedError<TransfertFull>()(
+  "TransfertFull",
+  {},
+) {}
+
+/** Transfert did not answer, or not in a way that makes sense. */
+export class TransfertAway extends Schema.TaggedError<TransfertAway>()(
+  "TransfertAway",
+  { cause: Schema.Defect() },
 ) {}
 
 export const Kind = Schema.Literals(["shoot", "outing"]);
@@ -55,6 +75,7 @@ export const Sortie = Schema.Struct({
   locationQuery: Schema.String,
   locationLat: Schema.NullOr(Schema.Number),
   locationLng: Schema.NullOr(Schema.Number),
+  convention: Schema.NullOr(Schema.String),
   deliveryReadyAt: Schema.NullOr(Schema.Date),
   createdAt: Schema.Date,
   updatedAt: Schema.Date,
@@ -135,6 +156,7 @@ export const SharedSortie = Schema.Struct({
   locationLat: Schema.NullOr(Schema.Number),
   locationLng: Schema.NullOr(Schema.Number),
   shareToken: Schema.String,
+  convention: Schema.NullOr(Schema.String),
   windowStart: Schema.NullOr(Schema.String),
   durationMinutes: Schema.Number,
   attendees: Schema.Array(Schema.String),
@@ -243,6 +265,28 @@ export const Plan = Schema.Struct({
 });
 export type PlanType = (typeof Plan)["Type"];
 
+/** Files of a sortie, all behind one link of Transfert. */
+export const Delivery = Schema.Struct({
+  id: Schema.Number,
+  fileCount: Schema.Number,
+  size: Schema.Number,
+  sender: Schema.String,
+  isMine: Schema.Boolean,
+  /** Only its sender ever sees one that is not. */
+  isReady: Schema.Boolean,
+  /** Transfert no longer has the files. */
+  isExpired: Schema.Boolean,
+  expiresAt: Schema.Date,
+  url: Schema.String,
+});
+export type DeliveryType = (typeof Delivery)["Type"];
+
+export const Deliveries = Schema.Struct({
+  canSend: Schema.Boolean,
+  isConnected: Schema.Boolean,
+  deliveries: Schema.Array(Delivery),
+});
+
 const DayText = Schema.String.check(
   Schema.makeFilter((text) => isDate(text) || "Expected a date"),
 );
@@ -272,6 +316,11 @@ export const Place = Schema.Struct({
 });
 
 export const CreateSortieInput = Schema.Struct({
+  /**
+   * The end of its link, which is made on the device: a sortie that is sent
+   * twice is still one.
+   */
+  shareToken: Schema.optional(Schema.String),
   kind: Kind,
   window: Schema.optional(Window),
   title: Schema.String,
@@ -291,8 +340,36 @@ export const CreateSortieInput = Schema.Struct({
   locationLng: Schema.optional(Schema.Number),
   timezone: Schema.String,
   invitees: Schema.Array(Invitee),
+  convention: Schema.optional(ConventionSlug),
 });
 export type CreateSortieInputType = (typeof CreateSortieInput)["Type"];
+
+export const SaveProfileInput = Schema.Struct({
+  slug: Schema.String,
+  headline: Schema.String,
+  bio: Schema.String,
+  location: Schema.String,
+  instagram: Schema.String,
+  links: Schema.Array(ProfileLink),
+  acceptRequests: Schema.Boolean,
+});
+
+export const StatusInput = Schema.Struct({ id: Schema.Number, status: Status });
+
+/** The end of a sortie's link. */
+export const TokenInput = Schema.Struct({ token: Schema.String });
+
+export const WindowInput = Schema.Struct({
+  token: Schema.String,
+  ...Window.fields,
+});
+
+export const NotificationInput = Schema.Struct({ id: Schema.Number });
+
+export const Flags = Schema.Record(Schema.String, Schema.Boolean);
+
+/** What will be sent, as Transfert takes it. */
+const DeliveryFiles = NewTransfer.fields.files;
 
 /** What only who is signed in may ask. */
 const mine = RpcGroup.make(
@@ -311,15 +388,7 @@ const mine = RpcGroup.make(
     error: ApiError,
   }),
   Rpc.make("saveMyProfile", {
-    payload: Schema.Struct({
-      slug: Schema.String,
-      headline: Schema.String,
-      bio: Schema.String,
-      location: Schema.String,
-      instagram: Schema.String,
-      links: Schema.Array(ProfileLink),
-      acceptRequests: Schema.Boolean,
-    }),
+    payload: SaveProfileInput,
     success: Schema.Struct({ slug: Schema.String }),
     error: ApiError,
   }),
@@ -328,7 +397,7 @@ const mine = RpcGroup.make(
     error: ApiError,
   }),
   Rpc.make("joinSharedSortie", {
-    payload: Schema.Struct({ token: Schema.String }),
+    payload: TokenInput,
     success: Schema.Struct({ name: Schema.String }),
     error: ApiError,
   }),
@@ -337,7 +406,7 @@ const mine = RpcGroup.make(
     error: Schema.Union([SortieNotFound, NotAllowed]),
   }),
   Rpc.make("setWindow", {
-    payload: Schema.Struct({ token: Schema.String, ...Window.fields }),
+    payload: WindowInput,
     error: Schema.Union([SortieNotFound, NotAllowed]),
   }),
   Rpc.make("setPlace", {
@@ -358,8 +427,34 @@ const mine = RpcGroup.make(
     error: Schema.Union([SortieNotFound, NotAllowed, NotOffered]),
   }),
   Rpc.make("leaveSortie", {
-    payload: Schema.Struct({ token: Schema.String }),
+    payload: TokenInput,
     error: Schema.Union([SortieNotFound, NotAllowed]),
+  }),
+  Rpc.make("listDeliveries", {
+    payload: Schema.Struct({ token: Schema.String }),
+    success: Deliveries,
+    error: Schema.Union([SortieNotFound, NotAllowed]),
+  }),
+  /** Makes room for the files, which `uploadDeliveryFile` then sends. */
+  Rpc.make("startDelivery", {
+    payload: Schema.Struct({ token: Schema.String, files: DeliveryFiles }),
+    success: Schema.Struct({ id: Schema.Number }),
+    error: Schema.Union([
+      SortieNotFound,
+      NotAllowed,
+      NotConnected,
+      TransfertFull,
+      TransfertAway,
+    ]),
+  }),
+  /** Shows the files to the people on the sortie, and tells them. */
+  Rpc.make("finishDelivery", {
+    payload: Schema.Struct({ id: Schema.Number }),
+    error: NotAllowed,
+  }),
+  Rpc.make("removeDelivery", {
+    payload: Schema.Struct({ id: Schema.Number }),
+    error: Schema.Union([NotAllowed, NotConnected, TransfertAway]),
   }),
   Rpc.make("searchCharacters", {
     payload: Schema.Struct({ query: Schema.String }),
@@ -393,7 +488,7 @@ const mine = RpcGroup.make(
     error: ApiError,
   }),
   Rpc.make("changeSortieStatus", {
-    payload: Schema.Struct({ id: Schema.Number, status: Status }),
+    payload: StatusInput,
     success: Sortie,
     error: ApiError,
   }),
@@ -402,7 +497,7 @@ const mine = RpcGroup.make(
     error: ApiError,
   }),
   Rpc.make("markNotificationRead", {
-    payload: Schema.Struct({ id: Schema.Number }),
+    payload: NotificationInput,
     success: Ok,
     error: ApiError,
   }),
@@ -419,13 +514,19 @@ export const group = mine.add(
     success: Schema.NullOr(SharedSortie),
     error: ApiError,
   }),
+  /** What Reiya knows of a convention. Null when it knows none by this name. */
+  Rpc.make("getConvention", {
+    payload: Schema.Struct({ slug: ConventionSlug }),
+    success: Schema.NullOr(Convention),
+    error: ApiError,
+  }),
   Rpc.make("getPublicProfile", {
     payload: Schema.Struct({ slug: Schema.String }),
     success: Schema.NullOr(PublicProfile),
     error: ApiError,
   }),
   Rpc.make("getFlags", {
-    success: Schema.Record(Schema.String, Schema.Boolean),
+    success: Flags,
     error: ApiError,
   }),
 );

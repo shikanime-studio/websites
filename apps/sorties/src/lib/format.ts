@@ -48,6 +48,17 @@ export function formatDay(
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
+/** "8 – 11 July 2027", wherever the reader is. */
+export function formatDays(
+  { from, to }: { from: string; to: string },
+  locale: string,
+): string {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
+    dateStyle: "long",
+    timeZone: "UTC",
+  }).formatRange(new Date(`${from}T00:00:00Z`), new Date(`${to}T00:00:00Z`));
+}
+
 /** "2 hr 30 min", as the language of the reader puts it. */
 export function formatDuration(minutes: number, locale: string): string {
   const part = (value: number, unit: "hour" | "minute") =>

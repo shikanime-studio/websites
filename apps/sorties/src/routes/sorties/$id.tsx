@@ -5,12 +5,10 @@ import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { FileInput } from "@astryxdesign/core/FileInput";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { useToast } from "@astryxdesign/core/Toast";
-import {
-  useAtomRefresh,
-  useAtomSuspense,
-  useAtomValue,
-} from "@effect/atom-react";
+import { useAtomRefresh, useAtomSuspense } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
+import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
+import { WaitingNote } from "@shikanime-studio/app/waiting-changes";
 import {
   PageShell,
   StudioKicker,
@@ -19,10 +17,12 @@ import {
 } from "@shikanime-studio/design";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Cause, Effect, Exit } from "effect";
-import { getOrElse, isFailure, isInitial } from "effect/reactivity/AsyncResult";
+import { isFailure } from "effect/reactivity/AsyncResult";
 import { Suspense, useState } from "react";
 import { CallSheet } from "../../components/cast/CallSheet";
 import { InvitePanel } from "../../components/cast/InvitePanel";
+import { ConventionPanel } from "../../components/convention/ConventionPanel";
+import { DeliveryPanel } from "../../components/delivery/DeliveryPanel";
 import { Panel } from "../../components/Panel";
 import { Planner } from "../../components/planner/Planner";
 import { SignInButton } from "../../components/SignInButton";
@@ -31,11 +31,14 @@ import { StatusBadge } from "../../components/sortie/StatusBadge";
 import { StatusControls } from "../../components/sortie/StatusControls";
 import { Track } from "../../components/sortie/Track";
 import { SortiePath } from "../../components/SortiePath";
+import { usePlan } from "../../hooks/usePlan";
 import { useWords } from "../../i18n/messages";
-import { planAtom, sortieAtom, sortiesAtom } from "../../lib/atoms";
+import { sortieAtom, sortiesAtom } from "../../lib/atoms";
 import { charactersText } from "../../lib/cast";
+import { isAboutSortie, statusWith } from "../../lib/changes";
 import { SITE } from "../../lib/config";
 import { formatShootDate, formatTimestamp } from "../../lib/format";
+import { outbox, useChanges } from "../../lib/outbox";
 import { parseInvitees, shareCalendarUrl } from "../../lib/sortie/sharing";
 import {
   mapEmbedUrl,
@@ -84,6 +87,7 @@ function LoadedShoot({ id }: { id: string }) {
   const t = useWords();
   const refresh = useAtomRefresh(sortieAtom(id));
   const result = useAtomSuspense(sortieAtom(id), { includeFailure: true });
+  const changes = useChanges();
   if (isFailure(result)) {
     return (
       <>
@@ -115,7 +119,7 @@ function LoadedShoot({ id }: { id: string }) {
       to="/s/$token"
     />
   ) : (
-    <Shoot sortie={sortie} />
+    <Shoot sortie={{ ...sortie, status: statusWith(sortie, changes) }} />
   );
 }
 
@@ -123,8 +127,7 @@ function Shoot({ sortie }: { sortie: SortieDetail }) {
   const t = useWords();
   const lang = useLocale();
   const token = sortie.shareToken;
-  const planned = useAtomValue(planAtom(token));
-  const plan = getOrElse(planned, () => null);
+  const { plan, isKnown } = usePlan(token);
   // Choosing the date in the planner changes the plan before this shoot.
   const shootingDate = plan?.shootingDate ?? sortie.shootingDate;
   const invitees = parseInvitees(sortie.invitees);
@@ -198,6 +201,10 @@ function Shoot({ sortie }: { sortie: SortieDetail }) {
             ) : null}
           </div>
         </header>
+        <WaitingNote
+          isAbout={(change) => isAboutSortie(change, sortie)}
+          outbox={outbox}
+        />
 
         <Track
           label={t("detail.progress")}
@@ -221,8 +228,12 @@ function Shoot({ sortie }: { sortie: SortieDetail }) {
               </Panel>
             ) : null}
             {plan ? <Planner plan={plan} token={token} /> : null}
-            {isInitial(planned) ? <StudioLoading /> : null}
+            {isKnown ? null : <StudioLoading />}
+            {sortie.convention ? (
+              <ConventionPanel slug={sortie.convention} />
+            ) : null}
             <Photos sortie={sortie} />
+            <DeliveryPanel sortieId={sortie.id} token={token} />
             {sortie.isOwner ? (
               <Panel label={t("detail.invites")}>
                 <InvitePanel
@@ -240,7 +251,6 @@ function Shoot({ sortie }: { sortie: SortieDetail }) {
                 isDated={sortie.shootingDate !== null}
                 kind="shoot"
                 status={sortie.status}
-                token={token}
               />
             ) : (
               <Panel label={t("detail.nextStep")}>
@@ -290,6 +300,7 @@ function Photos({ sortie }: { sortie: SortieDetail }) {
   const lang = useLocale();
   const toast = useToast();
   const [isBusy, setIsBusy] = useState(false);
+  const onlineOnly = useOnlineOnly();
   const refreshSortie = useAtomRefresh(sortieAtom(String(sortie.id)));
   const refreshSorties = useAtomRefresh(sortiesAtom);
 
@@ -351,8 +362,8 @@ function Photos({ sortie }: { sortie: SortieDetail }) {
         <FileInput
           accept="image/jpeg,image/png,image/webp,image/avif"
           changeAction={upload}
-          description={t("detail.uploadHint")}
-          isDisabled={isBusy}
+          description={onlineOnly.tooltip ?? t("detail.uploadHint")}
+          isDisabled={isBusy || onlineOnly.isDisabled === true}
           isLoading={isBusy}
           isMultiple
           label={t("detail.uploadCta")}

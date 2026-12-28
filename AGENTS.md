@@ -15,15 +15,16 @@ workspace monorepo.
   - `links` — Link hub / landing page (`https://links.shikanime.studio`)
   - `fade` — Photo editor using WebGPU (`https://fade.shikanime.studio`)
   - `reiya` — Merch/community site (`https://reiya.shikanime.studio`)
-  - `hikari` — Cosplay photoshoot commission planner
-    (`https://hikari.shikanime.studio`), being replaced by `sorties`
-  - `sorties` — Going out together, planned on one link; shares
-    `hikari`'s database and bucket (not live yet)
+  - `sorties` — Going out together, planned on one link
+    (`https://sorties.shikanime.studio`)
   - `transfert` — Sends files with a link that expires
     (`https://transfert.shikanime.studio`)
 - `packages/*` — What apps share. Set up a new app from `packages/config`
   (build, lint, types, tests) and `packages/app` (sign-in, calls to the
   server, addresses, page root), and change it there, not in one app
+- Every app is local first: it installs, opens without a connection, and shows
+  what is on the device before it asks the server (`packages/offline`, and "The
+  device first" in `packages/app/README.md`)
 - Every workspace has the same scripts for the same things (`dev`, `check`,
   `lint`, `test`, `test:e2e`, `build`), its versions from the catalog, and a
   `README.md` that says how to run it
@@ -33,7 +34,8 @@ workspace monorepo.
 
 - `src/routes` or `src/pages` — One file per address. Pages below another go in
   its folder (`settings/profile.tsx`, not `settings.profile.tsx`)
-- `src/components` — Components, `PascalCase.tsx`
+- `src/components` — Components, `PascalCase.tsx`. Tables, styles and lists of
+  tools are not components, and go in `src/lib`
 - `src/hooks` — Hooks, `useName.ts`
 - `src/lib` — Everything without a page, `kebab-case.ts`. That includes what
   `src/rpc` calls

@@ -1,14 +1,13 @@
 import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
-import { freeName } from "@shikanime-studio/vfs";
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 import { eq, sql } from "drizzle-orm";
-import { zipSync } from "fflate";
 import { identity } from "../../../lib/auth";
 import { partOf } from "../../../lib/byte-range";
 import { createD1Database, inTransfer } from "../../../lib/db";
 import { downloadHeaders, previewHeaders } from "../../../lib/file-headers";
 import { MAX_UPLOAD_SIZE } from "../../../lib/transfert";
+import { zipOf } from "../../../lib/zip";
 import { transfers } from "../../../schema";
 
 async function sendFile(
@@ -90,10 +89,10 @@ export const Route = createFileRoute("/api/t/$")({
         const rows = (exact ? [exact] : dbRows).filter(
           (row) => row.expiresAt.getTime() >= Date.now(),
         );
-        if (rows.length === 0) {
+        const first = rows[0];
+        if (!first) {
           return new Response("not found", { status: 404 });
         }
-        const first = rows[0] as (typeof rows)[number];
         // A zip is made anew each time, and always sent whole.
         const part =
           rows.length === 1
@@ -112,19 +111,14 @@ export const Route = createFileRoute("/api/t/$")({
         if (rows.length === 1) {
           return sendFile(first, part, isPreview);
         }
-        // ponytail: whole-batch zipSync buffers all files in memory; stream
-        // through fflate's Zip if multi-GB batches show up.
-        const entries: Record<string, Uint8Array> = {};
-        for (const row of rows) {
-          const object = await env.BUCKET.get(row.objectKey || row.id);
-          if (object) {
-            // Two folders can have a file of the same name.
-            const name = freeName(row.filename, new Set(Object.keys(entries)));
-            entries[name] = new Uint8Array(await object.arrayBuffer());
-          }
-        }
-        const zipped = zipSync(entries) as Uint8Array;
-        return new Response(new Uint8Array(zipped), {
+        const zip = zipOf(
+          rows.map((row) => ({
+            name: row.filename,
+            open: async () =>
+              (await env.BUCKET.get(row.objectKey || row.id))?.body ?? null,
+          })),
+        );
+        return new Response(zip, {
           headers: downloadHeaders(`${splat}.zip`),
         });
       },

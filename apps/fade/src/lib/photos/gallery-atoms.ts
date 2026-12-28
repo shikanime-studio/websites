@@ -1,5 +1,5 @@
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
-import type { FnContext } from "effect/reactivity/Atom";
+import type { FnContext, Type } from "effect/reactivity/Atom";
 import type { Place } from "../projects/place";
 import type { FileItem } from "./fs";
 import type { Drawing } from "./photo-atoms";
@@ -13,6 +13,7 @@ import {
   map,
 } from "effect/reactivity/AsyncResult";
 import { fn, make, writable } from "effect/reactivity/Atom";
+import { knownPeopleAtom } from "../people/people-atoms";
 import { isSamePlace } from "../projects/place";
 import {
   chosenAtom,
@@ -94,6 +95,16 @@ export const selectedItemAtom = make((get): FileItem | null => {
   const view = get(galleryViewAtom);
   return isSuccess(view) ? view.value.selectedFile : null;
 });
+
+/** Who is in the selected photo. Asking for it is what makes Fade look. */
+export const selectedPeopleAtom = make(
+  (get): Type<ReturnType<typeof knownPeopleAtom>> => {
+    const item = get(selectedItemAtom);
+    return item?.mimeType?.startsWith("image/")
+      ? get(knownPeopleAtom(item))
+      : initial();
+  },
+);
 
 /** The drawing of the selected photo, once there is one. */
 export const selectedDrawingAtom = make((get): Drawing | null => {

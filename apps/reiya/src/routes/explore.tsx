@@ -1,4 +1,5 @@
 import { Button } from "@astryxdesign/core/Button";
+import { useKeep } from "@shikanime-studio/app/use-keep";
 import { PageShell, StudioPageHeader } from "@shikanime-studio/design";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
@@ -26,6 +27,7 @@ import {
   charactersAtom,
   eventsAtom,
   getCategories,
+  categories as kept,
   merchsAtom,
   showcasesAtom,
 } from "../rpc/client";
@@ -115,6 +117,7 @@ function ExplorePage() {
   const t = useWords();
   const categoryName = useCategoryName();
   const categories = Route.useLoaderData();
+  useKeep(kept, categories);
   const { q } = Route.useSearch();
 
   if (q) {

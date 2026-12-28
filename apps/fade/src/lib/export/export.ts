@@ -27,6 +27,13 @@ export interface Destination {
   readonly abandon: Effect.Effect<void>;
 }
 
+declare global {
+  interface FileSystemHandle {
+    /** Chromium's own, which TypeScript does not know. */
+    readonly remove?: () => Promise<void>;
+  }
+}
+
 const attempt = <A>(run: () => Promise<A>) =>
   Effect.tryPromise({
     try: run,
@@ -45,7 +52,7 @@ const picked = (handle: FileSystemFileHandle): Destination => ({
   abandon: Effect.ignore(
     attempt(async () => {
       if ((await handle.getFile()).size > 0) return;
-      await (handle as { remove?: () => Promise<void> }).remove?.();
+      await handle.remove?.();
     }),
   ),
 });

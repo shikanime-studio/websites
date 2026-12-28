@@ -142,6 +142,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.profile": "Your name and profile picture",
     "scope.email": "Your email address",
     "scope.offline_access": "Stay connected while you're away",
+    "scope.transfert.send": "Send files with Transfert in your name, and take them back",
   },
   fr: {
     "app.description": "Un seul compte pour tout Shikanime Studio",
@@ -283,6 +284,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.profile": "Votre nom et votre photo de profil",
     "scope.email": "Votre adresse e-mail",
     "scope.offline_access": "Rester connecté en votre absence",
+    "scope.transfert.send": "Envoyer des fichiers avec Transfert en votre nom, et les retirer",
   },
   ja: {
     "app.description": "Shikanime Studio のすべてで使えるひとつのアカウント",
@@ -424,6 +426,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.profile": "名前とプロフィール写真",
     "scope.email": "メールアドレス",
     "scope.offline_access": "離れているあいだも接続を保つ",
+    "scope.transfert.send": "あなたの名前で Transfert からファイルを送信し、取り消すこと",
   },
 });
 
