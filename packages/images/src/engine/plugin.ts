@@ -2,7 +2,7 @@ import type { StorageFlag, TgpuRoot, TgpuTexture } from "typegpu";
 import type { LensProfile } from "../codec/raf/raf-lens";
 import type { Framing, Size } from "./passes/framing";
 import type { LensModel } from "./passes/lens";
-import { Schema } from "effect";
+import { Record, Schema } from "effect";
 import { d } from "typegpu";
 
 /**
@@ -213,22 +213,52 @@ export const compareStages = (
   b: Pick<RenderPlugin, "kind" | "stage">,
 ): number => Stages.indexOf(stageOf(a)) - Stages.indexOf(stageOf(b));
 
-/** Keep the parameter names in the types of `apply`. */
-export const defineColorPlugin = <const P extends Params>(
+/*
+ * Each of these knows the names of its parameters where it is defined, and any
+ * plugin at all once it is among others: `paramValues` gives it those names.
+ */
+
+export function defineColorPlugin<const P extends Params>(
   plugin: Omit<ColorPlugin<P>, "kind">,
-): ColorPlugin => ({ ...plugin, kind: "color" }) as unknown as ColorPlugin;
+): ColorPlugin;
+export function defineColorPlugin(
+  plugin: Omit<ColorPlugin, "kind">,
+): ColorPlugin {
+  return { ...plugin, kind: "color" };
+}
 
-export const definePassPlugin = <const P extends Params>(
+export function definePassPlugin<const P extends Params>(
   plugin: Omit<PassPlugin<P>, "kind">,
-): PassPlugin => ({ ...plugin, kind: "pass" }) as unknown as PassPlugin;
+): PassPlugin;
+export function definePassPlugin(plugin: Omit<PassPlugin, "kind">): PassPlugin {
+  return { ...plugin, kind: "pass" };
+}
 
-export const defineFramePlugin = <const P extends Params>(
+export function defineFramePlugin<const P extends Params>(
   plugin: Omit<FramePlugin<P>, "kind">,
-): FramePlugin => ({ ...plugin, kind: "frame" }) as unknown as FramePlugin;
+): FramePlugin;
+export function defineFramePlugin(
+  plugin: Omit<FramePlugin, "kind">,
+): FramePlugin {
+  return { ...plugin, kind: "frame" };
+}
 
-export const defineLensPlugin = <const P extends Params>(
+export function defineLensPlugin<const P extends Params>(
   plugin: Omit<LensPlugin<P>, "kind">,
-): LensPlugin => ({ ...plugin, kind: "lens" }) as unknown as LensPlugin;
+): LensPlugin;
+export function defineLensPlugin(plugin: Omit<LensPlugin, "kind">): LensPlugin {
+  return { ...plugin, kind: "lens" };
+}
+
+/** Parameters made in a loop, which keep the names that the loop gives. */
+export function paramTable<Name extends string>(
+  entries: ReadonlyArray<readonly [Name, ParamSpec]>,
+): Record<Name, ParamSpec>;
+export function paramTable(
+  entries: ReadonlyArray<readonly [string, ParamSpec]>,
+): Record<string, ParamSpec> {
+  return Object.fromEntries(entries);
+}
 
 /** What an overlay asks of the plugins, by plugin id then parameter name. */
 export const ModuleSettingsSchema = Schema.Record(
@@ -237,19 +267,17 @@ export const ModuleSettingsSchema = Schema.Record(
 );
 export type ModuleSettings = typeof ModuleSettingsSchema.Type;
 
-/** A plugin's parameters, with defaults for those not set. */
-export function paramValues(
-  plugin: RenderPlugin,
+/** Parameters by name, with defaults for those not set. */
+export const valuesOf = <Name extends string>(
+  params: Readonly<Record<Name, ParamSpec>>,
+  set: ModuleSettings[string] = {},
+): Record<Name, number> =>
+  Record.map(params, (spec, name) => set[name] ?? spec.default);
+
+export const paramValues = (
+  { id, params }: RenderPlugin,
   settings: ModuleSettings,
-): Record<string, number> {
-  const set = settings[plugin.id];
-  return Object.fromEntries(
-    Object.entries(plugin.params).map(([key, spec]) => [
-      key,
-      set?.[key] ?? spec.default,
-    ]),
-  );
-}
+): Record<string, number> => valuesOf(params, settings[id]);
 
 export function isActive(
   plugin: RenderPlugin,

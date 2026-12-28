@@ -1,7 +1,6 @@
-import type { ParamSpec } from "../plugin";
 import { d, std } from "typegpu";
 import { luma } from "../color-math";
-import { defineColorPlugin } from "../plugin";
+import { defineColorPlugin, paramTable } from "../plugin";
 import { curveAt, CurveKnots } from "./curve";
 
 /** The points of a curve over how strong a color is, from gray to pure. */
@@ -14,11 +13,7 @@ const Curves = [
   { id: "light", group: "Sat vs Lum", axis: "saturation", knots: Strengths, changes: "brightness" },
 ] as const;
 
-type Param =
-  | `byLight${(typeof CurveKnots)[number]}`
-  | `${"byStrength" | "light"}${(typeof Strengths)[number]}`;
-
-const params = Object.fromEntries(
+const params = paramTable(
   Curves.flatMap(({ id, group, knots, changes }) =>
     knots.map((knot) => [
       `${id}${knot}`,
@@ -26,9 +21,9 @@ const params = Object.fromEntries(
         ...{ label: `${knot} ${changes}`, group },
         ...{ default: 0, min: -1, max: 1, step: 0.01 },
       },
-    ]),
+    ] as const),
   ),
-) as Record<Param, ParamSpec>;
+);
 
 /** Curves for how strong colors are, by how bright or how strong they were. */
 export const saturation = defineColorPlugin({

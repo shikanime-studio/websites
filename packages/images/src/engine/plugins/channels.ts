@@ -1,23 +1,23 @@
-import type { ParamSpec } from "../plugin";
+import { String } from "effect";
 import { d, std } from "typegpu";
-import { defineColorPlugin } from "../plugin";
+import { defineColorPlugin, paramTable } from "../plugin";
 
 const Channels = ["red", "green", "blue"] as const;
-type Channel = (typeof Channels)[number];
 
-const titleOf = (name: string) => name[0]!.toUpperCase() + name.slice(1);
-
-const params = Object.fromEntries(
+const params = paramTable(
   Channels.flatMap((to) =>
-    Channels.map((from) => [
-      `${to}From${titleOf(from)}`,
-      {
-        ...{ label: `${titleOf(to)} from ${from}`, group: titleOf(to) },
-        ...{ default: Number(from === to), min: -2, max: 2, step: 0.01 },
-      },
-    ]),
+    Channels.map((from) => {
+      const group = String.capitalize(to);
+      return [
+        `${to}From${String.capitalize(from)}`,
+        {
+          ...{ label: `${group} from ${from}`, group },
+          ...{ default: Number(from === to), min: -2, max: 2, step: 0.01 },
+        },
+      ] as const;
+    }),
   ),
-) as Record<`${Channel}From${Capitalize<Channel>}`, ParamSpec>;
+);
 
 /** Makes each channel of a mix of all three, also to swap them. */
 export const channels = defineColorPlugin({

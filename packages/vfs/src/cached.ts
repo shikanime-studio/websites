@@ -1,4 +1,4 @@
-import type { FileEntry } from "./entry";
+import type { Entry, FileEntry } from "./entry";
 import type { Tiers } from "./tiers";
 import type { NewContents, NewFile, Part } from "./vfs";
 import { Effect, Stream } from "effect";
@@ -20,9 +20,8 @@ const copyName = ({ id, revision }: FileEntry): string => `${id} ${revision}`;
  */
 export const makeCached = (far: Place, tiers: Tiers): Place => {
   const listed = new Map<string, FileEntry>();
-  const know = <A extends { readonly kind: string }>(entry: A): A => {
-    const { kind, id } = entry as unknown as FileEntry;
-    if (kind === "file") listed.set(id, entry as unknown as FileEntry);
+  const know = <A extends Entry>(entry: A): A => {
+    if (entry.kind === "file") listed.set(entry.id, entry);
     return entry;
   };
 

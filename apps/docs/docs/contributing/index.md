@@ -68,6 +68,9 @@ out.
 - **User stories**, what a person does in an app, are tested in a browser, with
   Playwright. Names, files and dates are drawn anew in each run, with
   `generated` of `packages/config`, and are shown when a test fails.
+- **What comes in** is checked with Effect Schema before it is used: what a
+  network, a store, a file, a worker or an address holds, also from another app
+  of the studio. The linter refuses type casts (`as`) outside of tests.
 - **Docs** change in the same pull request as what they describe.
 - **Secrets** are never written in clear: see
   [Identity and secrets](../infrastructure/identity-secrets#secrets).

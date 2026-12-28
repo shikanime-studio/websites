@@ -18,7 +18,7 @@ import {
   NotFound,
   Unavailable,
 } from "../errors";
-import { inParts } from "../parts";
+import { inParts, ownBytes } from "../parts";
 import { Vfs } from "../vfs";
 import {
   FolderType,
@@ -80,17 +80,17 @@ const refusal = Effect.fnUntraced(function* (response: Response, id: string) {
     : new DeniedError();
 });
 
+const folderOf = ({ id, name }: GoogleFile): FolderEntry => ({
+  ...{ kind: "folder", id, name },
+});
+const fileOf = (file: GoogleFile): FileEntry => ({
+  ...{ kind: "file", id: file.id, name: file.name },
+  size: Number(file.size ?? 0),
+  modifiedAt: Date.parse(file.modifiedTime),
+  revision: file.headRevisionId ?? file.modifiedTime,
+});
 const entryOf = (file: GoogleFile): Entry =>
-  file.mimeType === FolderType
-    ? { kind: "folder", id: file.id, name: file.name }
-    : {
-        kind: "file",
-        id: file.id,
-        name: file.name,
-        size: Number(file.size ?? 0),
-        modifiedAt: Date.parse(file.modifiedTime),
-        revision: file.headRevisionId ?? file.modifiedTime,
-      };
+  file.mimeType === FolderType ? folderOf(file) : fileOf(file);
 
 const isOlder = (one: GoogleFile, other: GoogleFile): boolean =>
   one.createdTime === other.createdTime
@@ -186,13 +186,14 @@ export const makeGoogle = Effect.fnUntraced(function* ({
     if (file.trashed || isNative(file)) return yield* new NotFound({ id });
     return entryOf(file);
   });
-  const checkKind = Effect.fnUntraced(function* (
-    id: string,
-    kind: Entry["kind"],
-  ) {
+  const statFile = Effect.fnUntraced(function* (id: string) {
     const entry = yield* stat(id);
-    if (entry.kind !== kind) return yield* new NotFound({ id });
+    if (entry.kind !== "file") return yield* new NotFound({ id });
     return entry;
+  });
+  const checkFolder = Effect.fnUntraced(function* (id: string) {
+    const { kind } = yield* stat(id);
+    if (kind !== "folder") return yield* new NotFound({ id });
   });
   const together = { concurrency: "unbounded" } as const;
 
@@ -207,7 +208,7 @@ export const makeGoogle = Effect.fnUntraced(function* ({
   /** Google keeps two files of one name, so we have to look. */
   const checkFree = Effect.fnUntraced(function* (folder: string, name: string) {
     const [, taken] = yield* Effect.all(
-      [checkKind(folder, "folder"), named(folder, name)],
+      [checkFolder(folder), named(folder, name)],
       together,
     );
     if (taken.length > 0) return yield* new NameTaken({ name });
@@ -218,7 +219,7 @@ export const makeGoogle = Effect.fnUntraced(function* ({
     made: GoogleFile,
   ) {
     const others = yield* named(folder, made.name);
-    if (!others.some((other) => isOlder(other, made))) return entryOf(made);
+    if (!others.some((other) => isOlder(other, made))) return made;
     yield* discard(made.id);
     return yield* new NameTaken({ name: made.name });
   });
@@ -320,7 +321,7 @@ export const makeGoogle = Effect.fnUntraced(function* ({
     root: Root,
     list: (folder) =>
       Effect.map(
-        Effect.all([search(folder), checkKind(folder, "folder")], together),
+        Effect.all([search(folder), checkFolder(folder)], together),
         ([found]) => found.filter((file) => !isNative(file)).map(entryOf),
       ),
     stat,
@@ -330,8 +331,7 @@ export const makeGoogle = Effect.fnUntraced(function* ({
           const request = HttpClientRequest.get(fileUrl(id), {
             urlParams: { alt: "media" },
           });
-          const entry = yield* checkKind(id, "file");
-          const { size } = entry as FileEntry;
+          const { size } = yield* statFile(id);
           const { offset, length } = part ?? { offset: 0, length: size };
           const end = Math.min(offset + length, size);
           if (offset >= end) return Stream.empty;
@@ -349,7 +349,7 @@ export const makeGoogle = Effect.fnUntraced(function* ({
             ),
           );
           return answer.stream.pipe(
-            Stream.map((chunk) => chunk as Bytes),
+            Stream.map(ownBytes),
             Stream.mapError(unavailable),
           );
         }),
@@ -363,11 +363,11 @@ export const makeGoogle = Effect.fnUntraced(function* ({
           folder,
           { size, bytes },
         );
-        return (yield* settle(folder, made)) as FileEntry;
+        return fileOf(yield* settle(folder, made));
       }),
     replace: <E>(id: string, { size, bytes, over }: NewContents<E>) =>
       Effect.gen(function* () {
-        const { revision } = (yield* checkKind(id, "file")) as FileEntry;
+        const { revision } = yield* statFile(id);
         if (over !== undefined && over !== revision) {
           return yield* new Changed({ id });
         }
@@ -377,7 +377,7 @@ export const makeGoogle = Effect.fnUntraced(function* ({
           id,
           { size, bytes },
         );
-        return entryOf(file) as FileEntry;
+        return fileOf(file);
       }),
     makeFolder: Effect.fnUntraced(function* (folder: string, name: string) {
       yield* checkFree(folder, name);
@@ -391,7 +391,7 @@ export const makeGoogle = Effect.fnUntraced(function* ({
         ),
         folder,
       );
-      return (yield* settle(folder, yield* fileFrom(answer))) as FolderEntry;
+      return folderOf(yield* settle(folder, yield* fileFrom(answer)));
     }),
     /** Into the bin, where Google keeps it for 30 days. */
     remove: Effect.fnUntraced(function* (id: string) {

@@ -33,8 +33,11 @@ export function useHold(onHold: () => void) {
     onPointerCancel: cancel,
     // The menu of the browser comes up at about the same time.
     onContextMenu: (event: MouseEvent) => {
-      const { pointerType } = event.nativeEvent as globalThis.PointerEvent;
-      if (pointerType !== "mouse") event.preventDefault();
+      const { nativeEvent } = event;
+      // Not every browser says what opened it.
+      const isMouse =
+        "pointerType" in nativeEvent && nativeEvent.pointerType === "mouse";
+      if (!isMouse) event.preventDefault();
     },
     // The finger that lifts is no tap as well.
     onClickCapture: (event: MouseEvent) => {

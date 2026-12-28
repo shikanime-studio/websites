@@ -1,5 +1,6 @@
 export * from "./codec/analysis";
 export * from "./codec/analyze";
+export * from "./codec/exif/camera";
 export * from "./codec/exif/exif";
 export * from "./codec/exif/exif-read";
 export * from "./codec/exif/exif-write";

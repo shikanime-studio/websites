@@ -24,9 +24,10 @@ function targetOf(panel: Panel, event: PointerEvent<HTMLElement>) {
   const frames = area.querySelectorAll<HTMLElement>(
     `[data-dock="${dock}"] [data-panel]`,
   );
-  const boxes = Array.from(frames, (frame) => {
+  const boxes = [...frames].flatMap((frame) => {
     const { top, height } = frame.getBoundingClientRect();
-    return { id: frame.getAttribute("data-panel")!, top, height };
+      const { panel: id } = frame.dataset;
+      return id ? [{ id, top, height }] : [];
   });
   return { dock, before: panelBelow(y, boxes) };
 }

@@ -5,7 +5,7 @@ import { Effect, Semaphore, Stream } from "effect";
 import { Cut, marked } from "./cut";
 import { layerPrivate } from "./directory";
 import { isName } from "./entry";
-import { Full } from "./errors";
+import { Full, NameTaken } from "./errors";
 import { makeMemory } from "./memory";
 import { turnsByName } from "./turns";
 import { contentsOf, measured, Vfs } from "./vfs";
@@ -45,6 +45,7 @@ const filesIn = (place: Place) =>
   );
 
 const isFull = (error: unknown): boolean => error instanceof Full;
+const isNameTaken = (error: unknown): boolean => error instanceof NameTaken;
 
 /** The copies of one tier, from the one that was not used for longest. */
 const openShelf = Effect.fnUntraced(function* ({
@@ -114,7 +115,7 @@ const openShelf = Effect.fnUntraced(function* ({
       // The browser has less room than that.
       Effect.catchIf(isFull, () => Effect.andThen(makeRoom(size, 0), create)),
       Effect.catchIf(
-        (error) => (error as { _tag?: string })._tag === "NameTaken",
+        isNameTaken,
         (error) =>
           // Another page has made it in the meantime.
           Effect.flatMap(filesIn(place), (files) => {

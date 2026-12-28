@@ -83,7 +83,7 @@ const encodeText = (value: unknown): Encoded | null => {
 const number =
   (encode: (value: number) => Encoded | null) =>
   (value: unknown): Encoded | null =>
-    Number.isFinite(value) ? encode(value as number) : null;
+    typeof value === "number" && Number.isFinite(value) ? encode(value) : null;
 
 const isShort = (value: number): boolean =>
   Number.isInteger(value) && value >= 0 && value <= 0xffff;

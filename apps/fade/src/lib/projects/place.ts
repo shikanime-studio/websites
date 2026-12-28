@@ -9,27 +9,38 @@ import {
   Vfs,
   within,
 } from "@shikanime-studio/vfs";
-import { Effect } from "effect";
-import { nearDrive } from "../drive/drives";
+import { Effect, Schema } from "effect";
+import { DriveKindSchema, nearDrive } from "../drive/drives";
 
 /** A folder of a drive. */
-export interface DriveFolder {
+const DriveFolderSchema = Schema.Struct({
   /** Its id there. */
-  readonly drive: string;
+  drive: Schema.String,
   /** Which drive. The studio's, where nothing is said. */
-  readonly kind?: DriveKind;
-  readonly name: string;
-}
+  kind: Schema.optional(DriveKindSchema),
+  name: Schema.String,
+});
+export type DriveFolder = typeof DriveFolderSchema.Type;
+export const isDriveFolder = Schema.is(DriveFolderSchema);
+
+export const isHandle = (kept: unknown): kept is FileSystemDirectoryHandle =>
+  typeof FileSystemDirectoryHandle !== "undefined" &&
+  kept instanceof FileSystemDirectoryHandle;
 
 /** A folder, the storage that the browser has for Fade, or one of a drive. */
 export type SourceKept = FileSystemDirectoryHandle | "browser" | DriveFolder;
 
 /** The photos of a project, which can be from several of those. */
-export interface KeptProject {
-  readonly project: string;
-}
+const KeptProjectSchema = Schema.Struct({ project: Schema.String });
+export type KeptProject = typeof KeptProjectSchema.Type;
 
-export type KeptPlace = SourceKept | KeptProject;
+export const KeptPlaceSchema = Schema.Union([
+  Schema.declare(isHandle),
+  Schema.Literal("browser"),
+  DriveFolderSchema,
+  KeptProjectSchema,
+]);
+export type KeptPlace = typeof KeptPlaceSchema.Type;
 
 export const isProject = (kept: KeptPlace): kept is KeptProject =>
   typeof kept === "object" && "project" in kept;

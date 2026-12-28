@@ -11,18 +11,8 @@ import type { PhotoEdits } from "../edits/edits";
 import type { EditsStore } from "../edits/edits-store";
 import type { Answered, CannotDo } from "./assistant-photos";
 import { MostPhotos, PreviewLongEdge, tools } from "@shikanime-studio/fade-mcp";
-import {
-  DateTimeOriginalTagId,
-  ExposureTimeTagId,
-  FNumberTagId,
-  FocalLengthTagId,
-  framingOf,
-  ISOTagId,
-  LensModelTagId,
-  MakeTagId,
-  ModelTagId,
-} from "@shikanime-studio/images";
-import { Effect, Schema } from "effect";
+import { cameraOf, framingOf } from "@shikanime-studio/images";
+import { Effect, Predicate, Record, Schema } from "effect";
 import { Base64 } from "effect/encoding";
 import { getResult } from "effect/reactivity/AtomRegistry";
 import { drawnGraph, isSplit } from "../edits/edit-graph";
@@ -52,28 +42,6 @@ import {
  * What Fade answers an assistant. Only what is in `editingAnswers` changes the
  * edits of a photo, and only when the user lets it.
  */
-
-/** Leaves out all that is not named here, such as where a photo was taken. */
-const CameraTags: ReadonlyArray<readonly [string, number]> = [
-  ["make", MakeTagId],
-  ["model", ModelTagId],
-  ["lens", LensModelTagId],
-  ["iso", ISOTagId],
-  ["aperture", FNumberTagId],
-  ["exposureSeconds", ExposureTimeTagId],
-  ["focalLengthMm", FocalLengthTagId],
-  ["takenAt", DateTimeOriginalTagId],
-];
-
-export const cameraOf = (tags: readonly ExifTagEntry[]) =>
-  Object.fromEntries(
-    CameraTags.flatMap(([name, id]) => {
-      const value = tags.find(({ tagId }) => tagId === id)?.value;
-      return typeof value === "string" || Number.isFinite(value)
-        ? [[name, value]]
-        : [];
-    }),
-  );
 
 type LayerOutline = Omit<Layer, "mask" | "spots"> & {
   readonly mask: object;
@@ -218,7 +186,7 @@ const answers: Answers = {
         type: item.mimeType,
         isOnScreen: isShown,
         isEdited: isEdited(edits),
-        camera: cameraOf(tags),
+        camera: Record.filter(cameraOf(tags), Predicate.isNotUndefined),
         steps: draft.map(outlineOf),
         versions:
           edits && versions.length > 0
@@ -328,9 +296,7 @@ const run = <Name extends ToolName>(
   by: string,
 ) =>
   // The other side checks as well, but may be another version of itself.
-  Schema.decodeUnknownEffect(
-    tools[name].input as Schema.Codec<ToolInput<Name>>,
-  )(input, { onExcessProperty: "error" }).pipe(
+  Schema.decodeUnknownEffect(tools[name].input)(input, { onExcessProperty: "error" }).pipe(
     Effect.mapError(({ message }) => cannot(message)),
     Effect.flatMap((read) => answers[name](read, registry, by)),
   );

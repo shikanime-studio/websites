@@ -5,11 +5,9 @@ import { Effect, Exit, Layer, Schedule, Schema, Stream } from "effect";
 import { FetchHttpClient, HttpClient } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
 import { ReadErrors, Unavailable, WriteErrors } from "../errors";
-import { inParts } from "../parts";
+import { inParts, ownBytes } from "../parts";
 import { Vfs } from "../vfs";
 import { DriveApi, PartSize, Root } from "./contract";
-
-type Bytes = Uint8Array<ArrayBuffer>;
 
 const isWriteError = Schema.is(Schema.Union(WriteErrors));
 const isReadError = Schema.is(Schema.Union(ReadErrors));
@@ -92,10 +90,7 @@ const make = Effect.fnUntraced(function* (options: DriveOptions) {
           api.read({ params: { id }, query: { ...part } }),
           asReadError,
         ),
-      ).pipe(
-        Stream.map((chunk) => chunk as Bytes),
-        Stream.mapError(asReadError),
-      ),
+      ).pipe(Stream.map(ownBytes), Stream.mapError(asReadError)),
     create: <E>({ folder, name, size, bytes }: NewFile<E>) =>
       upload({ kind: "create", folder, name, size }, { size, bytes }),
     replace: <E>(id: string, { size, bytes, over }: NewContents<E>) =>

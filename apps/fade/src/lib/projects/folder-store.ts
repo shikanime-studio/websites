@@ -1,13 +1,14 @@
 import type { DatabaseFailed } from "../database";
-import type { DriveKind } from "../drive/drives";
 import type { KeptPlace, Place } from "./place";
-import { Effect, Option } from "effect";
+import { readEach } from "@shikanime-studio/app/read-each";
+import { Effect, Option, Schema } from "effect";
 import { makeDatabase } from "../database";
-import { isOffered } from "../drive/drives";
+import { DriveKindSchema, isOffered } from "../drive/drives";
 import {
   folderPlace,
   isInDrive,
   isProject,
+  KeptPlaceSchema,
   kindOf,
   openBrowserPlace,
   openDrivePlace,
@@ -25,8 +26,13 @@ import { loadProject } from "./projects-store";
 
 /** Chromium's part of the handles, which TypeScript does not know. */
 interface WithPermission {
-  queryPermission?: (how: { mode: "read" }) => Promise<PermissionState>;
-  requestPermission?: (how: { mode: "read" }) => Promise<PermissionState>;
+  readonly queryPermission?: Ask;
+  readonly requestPermission?: Ask;
+}
+type Ask = (how: { readonly mode: "read" }) => Promise<PermissionState>;
+
+declare global {
+  interface FileSystemHandle extends WithPermission {}
 }
 
 export interface RememberedFolder {
@@ -37,6 +43,7 @@ export interface RememberedFolder {
 
 const { ask } = makeDatabase("fade-folder", ["handles"]);
 const Key = "last";
+const isKeptPlace = Schema.is(KeptPlaceSchema);
 
 /** Without a way to ask, a folder that was kept can simply be read. */
 const permissionOf = (
@@ -44,8 +51,7 @@ const permissionOf = (
   how: keyof WithPermission,
 ): Effect.Effect<boolean> =>
   Effect.tryPromise(
-    async () =>
-      (await (handle as WithPermission)[how]?.({ mode: "read" })) ?? "granted",
+    async () => (await handle[how]?.({ mode: "read" })) ?? "granted",
   ).pipe(
     Effect.map((state) => state === "granted"),
     Effect.orElseSucceed(() => false),
@@ -83,12 +89,8 @@ const placeOf = Effect.fnUntraced(function* (kept: KeptPlace) {
 export const loadFolder: Effect.Effect<RememberedFolder | null> = Effect.gen(
   function* () {
     if (typeof indexedDB === "undefined") return null;
-    const kept = yield* ask<KeptPlace | undefined>(
-      "handles",
-      "readonly",
-      (store) => store.get(Key),
-    );
-    const place = kept ? yield* placeOf(kept) : null;
+    const kept = yield* ask("handles", "readonly", (store) => store.get(Key));
+    const place = isKeptPlace(kept) ? yield* placeOf(kept) : null;
     if (!place) return null;
     return { place, isAllowed: yield* isReadable(place, "queryPermission") };
   },
@@ -120,22 +122,22 @@ export const askForFolder = (place: Place): Effect.Effect<boolean> =>
   isReadable(place, "requestPermission");
 
 /** A place on this device that is kept the same as a folder of the drive. */
-export interface SyncedPlace {
-  readonly kept: KeptPlace;
+const SyncedPlaceSchema = Schema.Struct({
+  kept: KeptPlaceSchema,
   /** The id of the folder in the drive. */
-  readonly folder: string;
+  folder: Schema.String,
   /** Which drive. The studio's, where nothing is said. */
-  readonly kind?: DriveKind;
-}
+  kind: Schema.optional(DriveKindSchema),
+});
+export type SyncedPlace = typeof SyncedPlaceSchema.Type;
+const readSynced = readEach(SyncedPlaceSchema);
 
 const SyncedKey = "synced";
 
 export const loadSynced: Effect.Effect<readonly SyncedPlace[], DatabaseFailed> =
   Effect.map(
-    ask<readonly SyncedPlace[] | undefined>("handles", "readonly", (store) =>
-      store.get(SyncedKey),
-    ),
-    (synced) => synced ?? [],
+    ask("handles", "readonly", (store) => store.get(SyncedKey)),
+    readSynced,
   );
 
 export const saveSynced = (synced: readonly SyncedPlace[]) =>

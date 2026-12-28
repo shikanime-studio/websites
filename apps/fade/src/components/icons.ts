@@ -60,19 +60,19 @@ export const PlaceIcons: Readonly<Record<Place, LucideIcon>> = {
 };
 
 /** The tools that are not a rendering module. */
-const ToolIcons = {
-  info: Info,
-  camera: Camera,
-  copy: ClipboardCopy,
-  drive: Cloud,
-  files: Files,
-  project: Folders,
-  heal: Bandage,
-  step: Workflow,
-  presets: Bookmark,
-  scopes: ChartColumn,
-  export: FileDown,
-} as const satisfies Readonly<Record<string, LucideIcon>>;
+const ToolIcons: ReadonlyMap<string, LucideIcon> = new Map([
+  ["info", Info],
+  ["camera", Camera],
+  ["copy", ClipboardCopy],
+  ["drive", Cloud],
+  ["files", Files],
+  ["project", Folders],
+  ["heal", Bandage],
+  ["step", Workflow],
+  ["presets", Bookmark],
+  ["scopes", ChartColumn],
+  ["export", FileDown],
+]);
 
 /** What a rendering module can name as its icon, as Lucide names them. */
 const ModuleIcons: ReadonlyMap<string, LucideIcon> = new Map([
@@ -100,13 +100,12 @@ export const SomeModuleIcon = SlidersHorizontal;
 /** The icon of a tool, by its id. That of a module is the id of its plugin. */
 export function toolIcon(id: string): LucideIcon {
   const icon = findPlugin(id)?.icon;
-  if (icon !== undefined) return ModuleIcons.get(icon) ?? SomeModuleIcon;
-  return Object.hasOwn(ToolIcons, id)
-    ? ToolIcons[id as keyof typeof ToolIcons]
-    : SomeModuleIcon;
+  const known =
+    icon === undefined ? ToolIcons.get(id) : ModuleIcons.get(icon);
+  return known ?? SomeModuleIcon;
 }
 
-export const ownToolIds = Object.keys(ToolIcons);
+export const ownToolIds = [...ToolIcons.keys()];
 
 /** An overlay, by the part or the colors of the photo that it changes. */
 export const LayerIcons: Readonly<Record<Mask["kind"] | "range", LucideIcon>> =

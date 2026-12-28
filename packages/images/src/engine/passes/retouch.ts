@@ -98,7 +98,8 @@ export interface Outline {
 export function outlineOf(pieces: readonly Piece[], radius: number): Outline {
   const lines = pieces.map(({ start, end }) => {
     const [x, y] = [end.x - start.x, end.y - start.y];
-    return { from: [start.x, start.y] as Pair, x, y, length: Math.hypot(x, y) };
+    const from: Pair = [start.x, start.y];
+    return { from, x, y, length: Math.hypot(x, y) };
   });
   const total = lines.reduce((sum, { length }) => sum + 2 * length, 0);
   const spacing = Math.max(
@@ -434,12 +435,15 @@ export function createRetouchStage(root: TgpuRoot) {
     const { spots, photo, quarterTurns, view } = wanted;
     if (spots.length === 0) return;
     /** Where one step across or down the photo goes in the one stored. */
-    const [across, down] = ([[1.5, 0.5], [0.5, 1.5]] as const).map((step) =>
-      storedPlaceOf(quarterTurns, step).map((value) => value - 0.5),
-    ) as [number[], number[]];
+    const along = (step: Pair) => {
+      const [x, y] = storedPlaceOf(quarterTurns, step);
+      return { x: x - 0.5, y: y - 0.5 };
+    };
+    const across = along([1.5, 0.5]);
+    const down = along([0.5, 1.5]);
     stored.write({
-      x: d.vec2f(across[0]!, down[0]!),
-      y: d.vec2f(across[1]!, down[1]!),
+      x: d.vec2f(across.x, down.x),
+      y: d.vec2f(across.y, down.y),
       aspect: photo.width / photo.height,
     });
     framingBuffer.write(toShaderFraming(framing, photo, framing.size.width));

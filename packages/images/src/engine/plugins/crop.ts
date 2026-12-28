@@ -1,6 +1,6 @@
 import type { Framing, Size } from "../passes/framing";
-import type { ParamValues } from "../plugin";
-import { defineFramePlugin } from "../plugin";
+import type { ModuleSettings, ParamValues } from "../plugin";
+import { defineFramePlugin, valuesOf } from "../plugin";
 
 /** The least that is left of a side, whatever is cut off. */
 export const SmallestCrop = 0.02;
@@ -18,6 +18,9 @@ const params = {
 } as const;
 
 export type CropParams = ParamValues<typeof params>;
+
+export const cropValues = ({ crop: set }: ModuleSettings): CropParams =>
+  valuesOf(params, set);
 
 /** Where a side starts, and how much of it stays. */
 function cut(before: number, after: number): readonly [number, number] {

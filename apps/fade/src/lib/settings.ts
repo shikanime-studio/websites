@@ -79,46 +79,36 @@ const KEYMAPS_KEY = "fade-keymaps";
 const storage = (): Storage | null =>
   typeof window === "undefined" ? null : window.localStorage;
 
+const FieldsSchema = Schema.Record(Schema.String, Schema.Unknown);
+type Fields = typeof FieldsSchema.Type;
+const isFields = Schema.is(FieldsSchema);
+
 /**
  * Earlier builds persisted through a collection library that wrapped every
  * entry as `{ versionKey, data }`. Read that shape once so existing choices
  * survive, and write the flat shape from now on.
  */
-function legacyEntries(raw: unknown): Array<unknown> | null {
-  if (typeof raw !== "object" || raw === null) return null;
-  const values = Object.values(raw as Record<string, unknown>);
-  if (values.length === 0) return null;
-  const wrapped = values.every(
-    (entry) =>
-      typeof entry === "object" &&
-      entry !== null &&
-      "versionKey" in entry &&
-      "data" in entry,
-  );
-  return wrapped
-    ? values.map((entry) => (entry as { data: unknown }).data)
-    : null;
-}
-
-type Fields = Readonly<Record<string, unknown>>;
-
-const isFields = (value: unknown): value is Fields =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
+const LegacySchema = Schema.Record(
+  Schema.String,
+  Schema.Struct({ versionKey: Schema.Unknown, data: Schema.Unknown }),
+);
+const isLegacy = Schema.is(LegacySchema);
+const readFields = Schema.decodeUnknownOption(
+  Schema.fromJsonString(FieldsSchema),
+);
 
 /** What is stored under a key, or an empty object for what cannot be read. */
 function readStored(key: string, idName: string, valueName: string): Fields {
-  const text = storage()?.getItem(key) ?? "{}";
-  const raw = Option.getOrElse(
-    Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown))(text),
-    () => ({}),
+  const stored = Option.getOrElse(
+    readFields(storage()?.getItem(key)),
+    (): Fields => ({}),
   );
-  const entries = legacyEntries(raw);
-  if (!entries) return isFields(raw) ? raw : {};
+  if (!isLegacy(stored)) return stored;
   return Object.fromEntries(
-    entries.flatMap((entry) => {
-      const fields = new Object(entry) as Record<string, unknown>;
-      const id = fields[idName];
-      return typeof id === "string" ? [[id, fields[valueName]]] : [];
+    Object.values(stored).flatMap(({ data }) => {
+      if (!isFields(data)) return [];
+      const id = data[idName];
+      return typeof id === "string" ? [[id, data[valueName]]] : [];
     }),
   );
 }
@@ -131,9 +121,7 @@ export function readSettings(): Settings {
   return Object.fromEntries(
     Object.entries(SettingsSchema.fields).flatMap(([id, schema]) => {
       if (!Object.hasOwn(stored, id)) return [];
-      const read = Schema.decodeUnknownOption(schema as Schema.Codec<unknown>)(
-        stored[id],
-      );
+      const read = Schema.decodeUnknownOption(schema)(stored[id]);
       return Option.isSome(read) ? [[id, read.value]] : [];
     }),
   );

@@ -1,6 +1,6 @@
-import type { CurveControl, ParamSpec } from "../plugin";
+import type { CurveControl } from "../plugin";
 import { d, std } from "typegpu";
-import { defineColorPlugin } from "../plugin";
+import { defineColorPlugin, paramTable } from "../plugin";
 
 /** What a curve bends: all colors together, or one of the primaries. */
 export const CurveChannels = ["all", "red", "green", "blue"] as const;
@@ -107,13 +107,10 @@ const bend = (
   return curveAt(heights, std.saturate(1 + whites), x);
 };
 
-type CurveParam =
-  `${(typeof CurveChannels)[number]}${(typeof CurveKnots)[number]}`;
-
 const groupOf = (channel: (typeof CurveChannels)[number]) =>
   channel[0]!.toUpperCase() + channel.slice(1);
 
-const params = Object.fromEntries(
+const params = paramTable(
   CurveChannels.flatMap((channel) =>
     CurveKnots.map((knot) => {
       const group = groupOf(channel);
@@ -124,10 +121,10 @@ const params = Object.fromEntries(
           ...{ label: `${name} ${knot.toLowerCase()}`, group },
           ...{ default: 0, min: -0.5, max: 0.5, step: 0.01 },
         },
-      ];
+      ] as const;
     }),
   ),
-) as Record<CurveParam, ParamSpec>;
+);
 
 /** Tone curves: five points for all colors, and five for each primary. */
 export const curve = defineColorPlugin({

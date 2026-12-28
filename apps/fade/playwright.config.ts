@@ -1,4 +1,5 @@
 import type { PlaywrightTestConfig } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 import process from "node:process";
 import { defineConfig } from "@playwright/test";
 import { developmentSite } from "@shikanime-studio/design/ports";
@@ -59,6 +60,9 @@ export default defineConfig({
     url,
     reuseExistingServer: !isCI,
     env: {
+      CLOUDFLARE_INCLUDE_PROCESS_ENV: "true",
+      ACCOUNTS_CLIENT_SECRET: randomUUID(),
+      STUDIO_SESSION_SECRET: randomUUID(),
       VITE_MIXPANEL_TOKEN: "test",
       // Nobody answers there: a test does not wait for the network.
       VITE_MIXPANEL_API_HOST: "http://localhost:9",

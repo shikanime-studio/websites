@@ -17,7 +17,7 @@ import { vignette } from "./vignette";
 import { wheels } from "./wheels";
 
 export { channels, color, colorTone, crop, curve, grain, lens, light, mixer, noise, pixelSort, presence, saturation, sharpen, vignette, wheels };
-export { frameCrop, SmallestCrop } from "./crop";
+export { cropValues, frameCrop, SmallestCrop } from "./crop";
 export type { CropParams } from "./crop";
 export { controlCurveAt, curveAt, CurveChannels, CurveKnots, curveThrough } from "./curve";
 

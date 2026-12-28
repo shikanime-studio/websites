@@ -62,6 +62,9 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     "use gpu";
     let color = d.vec3f(source);
     for (const id of tgpu.unroll(ids)) {
+      // The schema is built from the plugins, which types cannot follow, and
+      // nothing can be checked in a shader.
+      // eslint-disable-next-line ts/consistent-type-assertions
       const overlay = layout.$.overlays[index] as unknown as ShaderOverlay;
       color = byId[id]!.apply(color, overlay[id]!, at);
     }
@@ -219,8 +222,7 @@ export function createDevelopStage(
           ]),
         ),
       }));
-      // The schema is built from the plugins, which types cannot follow.
-      overlayBuffer.write(values as never);
+      overlayBuffer.write(values);
     },
     /** Color overlays `from` to `to`, each through its mask unless told not. */
     draw(

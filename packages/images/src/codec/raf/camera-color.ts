@@ -61,11 +61,7 @@ const multiply = (a: readonly number[], b: readonly number[]): number[] =>
   });
 
 function invert(m: readonly number[]): number[] {
-  const [a, b, c, d, e, f, g, h, i] = m as [
-    ...[number, number, number],
-    ...[number, number, number],
-    ...[number, number, number],
-  ];
+  const [a = 0, b = 0, c = 0, d = 0, e = 0, f = 0, g = 0, h = 0, i = 0] = m;
   const determinant =
     a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
   return [

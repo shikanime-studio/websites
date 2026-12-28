@@ -9,7 +9,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
 import { Root } from "@shikanime-studio/vfs/drive";
-import { Cause } from "effect";
+import { Cause, Predicate } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ChevronRight, FolderClosed } from "lucide-react";
 import { useState } from "react";
@@ -42,8 +42,8 @@ export function DriveBrowser({ isOpen, onClose, onPick }: DriveBrowserProps) {
 }
 
 /** As it is on each visit to Google Drive, so it is no error. */
-const isDenied = (cause: Cause.Cause<{ readonly _tag: string }>) =>
-  (Cause.squash(cause) as { readonly _tag?: string })._tag === "Denied";
+const isDenied = (cause: Cause.Cause<unknown>) =>
+  Predicate.isTagged(Cause.squash(cause), "Denied");
 
 function Folders({ onClose, onPick }: Omit<DriveBrowserProps, "isOpen">) {
   const t = useWords();

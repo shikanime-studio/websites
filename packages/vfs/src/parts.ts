@@ -2,6 +2,16 @@ import { Stream } from "effect";
 
 type Bytes = Uint8Array<ArrayBuffer>;
 
+/** The same bytes, copied only when their memory is shared with a worker. */
+export const ownBytes = ({
+  buffer,
+  byteOffset,
+  byteLength,
+}: Uint8Array): Bytes =>
+  buffer instanceof ArrayBuffer
+    ? new Uint8Array(buffer, byteOffset, byteLength)
+    : new Uint8Array(buffer, byteOffset, byteLength).slice();
+
 /** The same bytes, in parts of the size that a drive takes. */
 export const inParts = <E>(
   bytes: Stream.Stream<Bytes, E>,
