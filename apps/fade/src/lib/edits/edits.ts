@@ -5,7 +5,7 @@ import type {
   Spot,
 } from "@shikanime-studio/images";
 import type { Branch, Graph, Layer, Split, Step } from "./edit-graph";
-import { everyColor, paramValues } from "@shikanime-studio/images";
+import { everyColor, paramValues, PhotoParts } from "@shikanime-studio/images";
 import { Equal, Schema } from "effect";
 import { findPlugin } from "../plugins/plugins";
 import {
@@ -533,7 +533,13 @@ export const setSpots = (
     spots.length > 0 ? { ...layer, spots } : layer,
   );
 
-export const NewLayerKinds = ["linear", "radial", "brush", "range"] as const;
+export const NewLayerKinds = [
+  "linear",
+  "radial",
+  "brush",
+  "people",
+  "range",
+] as const;
 export type NewLayerKind = (typeof NewLayerKinds)[number];
 
 const newMasks = {
@@ -553,8 +559,15 @@ const newMasks = {
     inverted: false,
   },
   brush: { kind: "brush", strokes: [], inverted: false },
+  // All of everyone.
+  people: {
+    kind: "people",
+    person: null,
+    parts: PhotoParts.filter((part) => part !== "backdrop"),
+    inverted: false,
+  },
   range: { kind: "all" },
-} as const satisfies Record<NewLayerKind, Mask>;
+} satisfies Record<NewLayerKind, Mask>;
 
 /** A name that no step has: this one, or with the first number that is free. */
 function freeName(

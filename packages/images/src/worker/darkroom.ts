@@ -3,6 +3,7 @@ import type { LensProfile } from "../codec/raf/raf-lens";
 import type { ImageSource } from "../codec/source";
 import type {
   ExportOptions,
+  FoundPeople,
   Frame,
   Graph,
   LoadedPhoto,
@@ -91,6 +92,11 @@ export class Darkroom extends Context.Service<
       overlays: Graph,
       options: DrawnExport,
     ) => Effect.Effect<Blob, DrawError>;
+    /** What masks of people go by, until told otherwise. */
+    readonly setPeople: (
+      photo: string,
+      found: FoundPeople | null,
+    ) => Effect.Effect<void, NotOpen>;
     readonly unload: (photo: string) => Effect.Effect<void>;
   }
 >()("@shikanime-studio/images/worker/Darkroom") {
@@ -99,6 +105,7 @@ export class Darkroom extends Context.Service<
     Effect.gen(function* () {
       const gpu = yield* Gpu;
       const sources = new Map<string, ImageSource>();
+      const people = new Map<string, FoundPeople>();
       let nextId = 1;
 
       /** Decode a photo for this engine, until the scope closes. */
@@ -146,6 +153,7 @@ export class Darkroom extends Context.Service<
 
       const unload = Effect.fnUntraced(function* (id: string) {
         sources.delete(id);
+        people.delete(id);
         for (const { photos } of yield* ScopedCache.values(benches)) {
           yield* ScopedCache.invalidate(photos, id);
         }
@@ -158,7 +166,9 @@ export class Darkroom extends Context.Service<
       ) {
         const { engine, photos } = yield* bench;
         const photo = yield* ScopedCache.get(photos, id);
-        return yield* engine.render(photo, overlays, options);
+        const found = people.get(id);
+        const known = found ? { ...photo, people: found } : photo;
+        return yield* engine.render(known, overlays, options);
       });
 
       return Darkroom.of({
@@ -173,6 +183,11 @@ export class Darkroom extends Context.Service<
           return { photo: id, width, height, lens };
         }),
         render,
+        setPeople: Effect.fnUntraced(function* (id, found) {
+          if (!sources.has(id)) return yield* new NotOpen({ id });
+          if (found) people.set(id, found);
+          else people.delete(id);
+        }),
         export: Effect.fnUntraced(function* (id, overlays, options) {
           const source = sources.get(id);
           if (!source) return yield* new NotOpen({ id });

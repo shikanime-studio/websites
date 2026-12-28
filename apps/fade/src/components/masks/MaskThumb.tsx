@@ -11,6 +11,7 @@ function lightOf(mask: Mask): string {
       return "radial-gradient(white 15%, black 65%)";
     case "all":
     case "brush":
+    case "people":
       return "black";
   }
 }

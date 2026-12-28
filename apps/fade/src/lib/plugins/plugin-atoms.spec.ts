@@ -4,12 +4,15 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { Wrench } from "lucide-react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { PeoplePluginId } from "../people/people";
 import { ownPanelsAtom } from "../workspace/panel-atoms";
 import {
   addedAtom,
+  hasPeopleAtom,
   leftOutOf,
   panelsAtom,
+  peopleFinderAtom,
   pluginIdsAtom,
   pluginsAtom,
   switchPluginAtom,
@@ -104,6 +107,37 @@ describe("panelsAtom", () => {
       }),
       { numRuns: 40 },
     );
+  });
+});
+
+describe("peopleFinderAtom", () => {
+  it("is there while its plugin is on, and starts no worker by itself", async () => {
+    const spawned = vi.fn();
+    vi.stubGlobal("Worker", spawned);
+    await fc.assert(
+      fc.asyncProperty(
+        fc.array(fc.boolean(), { maxLength: 5 }),
+        async (turns) => {
+          localStorage.clear();
+          const registry = makeRegistry();
+          const stop = registry.mount(peopleFinderAtom);
+          for (const isOn of [true, ...turns]) {
+            registry.set(switchPluginAtom, { id: PeoplePluginId, isOn });
+            expect(registry.get(hasPeopleAtom)).toBe(isOn);
+            await expect
+              .poll(() => registry.get(peopleFinderAtom) !== null, {
+                interval: 1,
+              })
+              .toBe(isOn);
+          }
+          stop();
+          registry.dispose();
+        },
+      ),
+      { numRuns: 20 },
+    );
+    expect(spawned).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 });
 

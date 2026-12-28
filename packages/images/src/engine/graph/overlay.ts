@@ -8,6 +8,7 @@ import {
   toShaderRange,
 } from "../passes/color-range";
 import { ModuleSettingsSchema } from "../plugin";
+import { PhotoPartSchema } from "./people";
 
 const shape = { softness: Schema.Finite, inverted: Schema.Boolean };
 
@@ -45,8 +46,19 @@ export const MaskSchema = Schema.Union([
     strokes: Schema.Array(StrokeSchema),
     inverted: Schema.Boolean,
   }),
+  /** What the photo shows there. Until that is found, it covers nothing. */
+  Schema.Struct({
+    kind: Schema.Literal("people"),
+    /** One of them by number, from the left, or `null` for all. */
+    person: Schema.NullOr(
+      Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 254 })),
+    ),
+    parts: Schema.Array(PhotoPartSchema),
+    inverted: Schema.Boolean,
+  }),
 ]);
 export type Mask = typeof MaskSchema.Type;
+export type PeopleMask = Extract<Mask, { kind: "people" }>;
 
 /** A blemish, and the clean place that covers it. */
 export const SpotSchema = Schema.Struct({
@@ -78,7 +90,10 @@ export const OverlaySchema = Schema.Struct({
 });
 export type Overlay = typeof OverlaySchema.Type;
 
-const MaskKind = { all: 0, linear: 1, radial: 2, brush: 3 } as const;
+export const MaskKind = {
+  ...{ all: 0, linear: 1, radial: 2, brush: 3 },
+  people: 4,
+} as const;
 
 /** A mask and an opacity, as the shader reads them. */
 export const CoverageSchema = d.struct({
@@ -90,22 +105,24 @@ export const CoverageSchema = d.struct({
   anchor: d.vec2f,
   /** Linear: the position along that direction. Radial: the radius. */
   extent: d.f32,
-  /** Brush: the layer of the masks it is painted on. */
+  /** Brush and people: the layer of the masks it is drawn on. */
   layer: d.u32,
   range: RangeSchema,
 });
 export type Coverage = d.Infer<typeof CoverageSchema>;
 
+/** With `null` for a layer, there is nothing yet to go by: it covers nothing. */
 export function toCoverage(
-  { mask, opacity, range }: Overlay,
-  layer = 0,
+  { mask, opacity: wanted, range }: Overlay,
+  layer: number | null = 0,
 ): Coverage {
+  const opacity = layer === null ? 0 : wanted;
   const base = {
-    ...{ kind: MaskKind[mask.kind], opacity, layer },
+    ...{ kind: MaskKind[mask.kind], opacity, layer: layer ?? 0 },
     range: toShaderRange(range),
   };
-  if (mask.kind === "all" || mask.kind === "brush") {
-    const inverted = Number(mask.kind === "brush" && mask.inverted);
+  if (mask.kind !== "linear" && mask.kind !== "radial") {
+    const inverted = Number(mask.kind !== "all" && mask.inverted);
     return { ...base, inverted, softness: 0, anchor: d.vec2f(), extent: 0 };
   }
   const shape = {
@@ -123,7 +140,7 @@ export function toCoverage(
 
 /**
  * How much of an overlay shows at a point of the photo. `painted` is how much
- * the brush covers there, for a mask that is painted, and `color` is what the
+ * the mask covers there, for one that is painted or found, and `color` is what the
  * overlay is given to change.
  */
 export const coverageAt = (
@@ -145,7 +162,7 @@ export const coverageAt = (
     const away = std.length(at.uv.sub(coverage.anchor).mul(aspect));
     const radius = std.max(coverage.extent, 0.0001);
     amount = 1 - std.smoothstep(1 - softness, 1, away / radius);
-  } else if (coverage.kind === MaskKind.brush) {
+  } else if (coverage.kind >= MaskKind.brush) {
     amount = painted;
   }
   if (coverage.inverted === 1) {

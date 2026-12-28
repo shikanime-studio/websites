@@ -1,17 +1,21 @@
-import type { Histogram, Scopes } from "@shikanime-studio/images";
+import type { Graph, Histogram, Scopes } from "@shikanime-studio/images";
 import type { OpenPhoto } from "@shikanime-studio/images/worker";
+import type { Failure } from "effect/reactivity/Atom";
 import type { Place } from "../projects/place";
 import type { FileItem } from "./fs";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { Effect, Result, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { family, make, setIdleTTL } from "effect/reactivity/Atom";
+import { getResult } from "effect/reactivity/AtomRegistry";
 import { shownEditsAtom } from "../edits/edits-atoms";
-import { photoKey } from "../edits/edits-store";
+import { usesPeople } from "../people/people";
+import { drawnPeopleAtom, knownPeopleAtom } from "../people/people-atoms";
 import { pluginIdsAtom } from "../plugins/plugin-atoms";
 import { shownScopesAtom } from "../scopes/scope-atoms";
 import { kindsFor } from "../scopes/scopes";
 import { scanPlace } from "./fs";
+import { loadedPhotoAtom } from "./loaded-photo-atom";
 import { inTurn } from "./nearby-atoms";
 import { engineRuntime } from "./photo-engine";
 
@@ -43,12 +47,22 @@ export const exifAtom = family((item: FileItem) =>
   ),
 );
 
+type Exported = ReturnType<OpenPhoto["export"]>;
+type FindFailure = Failure<ReturnType<typeof knownPeopleAtom>>;
+
+/** A photo as Fade uses it. An export waits until its masks can be drawn. */
+export interface ShownPhoto extends Omit<OpenPhoto, "export" | "setPeople"> {
+  readonly export: (
+    ...args: Parameters<OpenPhoto["export"]>
+  ) => Effect.Effect<Blob, Effect.Error<Exported> | FindFailure>;
+}
+
 /** What is on screen: the size of the whole photo, and its latest frame. */
 export interface Drawing {
   readonly width: number;
   readonly height: number;
   readonly lens: OpenPhoto["lens"];
-  readonly export: OpenPhoto["export"];
+  readonly export: ShownPhoto["export"];
   readonly bitmap: ImageBitmap;
   readonly histogram: Histogram | null;
   readonly scopes: Scopes | null;
@@ -62,26 +76,31 @@ export const windowLongEdge = () =>
 
 /**
  * A photo on the GPU, for as long as something shows it. It is drawn and
- * exported with the plugins that are on then, but `frames` is told which.
+ * exported with the plugins that are on then, but `frames` is told which. Those
+ * do not wait for the people in it either.
  */
 export const openPhotoAtom = family((item: FileItem) =>
   engineRuntime.atom((get) =>
     Effect.gen(function* () {
-      const file = yield* item.read;
-      const key = item.isKeyFixed ? item.key : photoKey(file);
-      const engine = yield* PhotoEngine;
-      const opened = yield* engine.open({ file, mimeType: item.mimeType });
+      const { photo: loaded, key } = yield* get.result(loadedPhotoAtom(item));
       const plugins = Effect.sync(() => get.registry.get(pluginIdsAtom));
-      const photo: OpenPhoto = {
-        ...opened,
-        render: ({ overlays, options }) =>
-          Effect.flatMap(plugins, (plugins) =>
-            opened.render({ overlays, options: { plugins, ...options } }),
-          ),
-        export: (overlays, options) =>
-          Effect.flatMap(plugins, (plugins) =>
-            opened.export(overlays, { plugins, ...options }),
-          ),
+      const knowing = (overlays: Graph) =>
+        usesPeople(overlays)
+          ? getResult(get.registry, knownPeopleAtom(item))
+          : Effect.void;
+      const photo: ShownPhoto = {
+        ...loaded,
+        render: Effect.fnUntraced(function* ({ overlays, options }) {
+          // Without them it is drawn as it is on screen until they are found.
+          yield* Effect.ignore(knowing(overlays));
+          const asked = { plugins: yield* plugins, ...options };
+          return yield* loaded.render({ overlays, options: asked });
+        }),
+        export: Effect.fnUntraced(function* (overlays, options) {
+          yield* knowing(overlays);
+          const asked = { plugins: yield* plugins, ...options };
+          return yield* loaded.export(overlays, asked);
+        }),
       };
       return { photo, key };
     }),
@@ -103,12 +122,17 @@ const drawnAtom = family((item: FileItem) =>
         if (shown?.key !== key) return null;
         const { overlays, maskOf } = shown;
         const scopes = kindsFor(read(shownScopesAtom));
-        return { overlays, maskOf, scopes, plugins: read(pluginIdsAtom) };
+        // Once they are found, it is drawn again.
+        const people = usesPeople(overlays)
+          ? read(drawnPeopleAtom(item))
+          : null;
+        const plugins = read(pluginIdsAtom);
+        return { overlays, people, options: { maskOf, scopes, plugins } };
       });
       return get.stream(wanted).pipe(
         Stream.filter((drawing) => drawing !== null),
         Stream.changes,
-        Stream.map(({ overlays, ...options }) => ({
+        Stream.map(({ overlays, options }) => ({
           overlays,
           options: { longEdge: windowLongEdge(), histogram: true, ...options },
         })),

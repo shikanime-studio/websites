@@ -4,6 +4,7 @@ import { d } from "typegpu";
 import { describe, expect, it } from "vitest";
 import { everyColor, rangeWeight } from "../passes/color-range";
 import { coverageAt, toCoverage } from "./overlay";
+import { PhotoParts } from "./people";
 
 const fraction = fc.double({ min: 0, max: 1, noNaN: true });
 const shape = { softness: fraction, inverted: fc.boolean() };
@@ -29,6 +30,27 @@ const amount = (mask: Mask, at: At, opacity = 1) =>
   coverageAt(toCoverage({ modules: {}, mask, opacity }), at, 0, gray);
 
 describe("coverageAt", () => {
+  it("is what was found for people, and nothing until then", async () => {
+    const people = fc.record({
+      kind: fc.constant("people" as const),
+      person: fc.option(fc.nat({ max: 7 })),
+      parts: fc.subarray([...PhotoParts]),
+      inverted: fc.boolean(),
+    });
+    const layer = fc.option(fc.nat({ max: 9 }));
+    await fc.assert(
+      fc.property(people, layer, point, fraction, fraction, (...given) => {
+        const [mask, layer, at, there, opacity] = given;
+        const coverage = toCoverage({ modules: {}, mask, opacity }, layer);
+        const share = mask.inverted ? 1 - there : there;
+        expect(coverageAt(coverage, at, there, gray)).toBeCloseTo(
+          layer === null ? 0 : share * opacity,
+          5,
+        );
+      }),
+    );
+  });
+
   it("is what was painted for a brush, and nothing else is", async () => {
     await fc.assert(
       fc.property(shaped, point, fraction, fraction, (mask, at, painted, by) => {

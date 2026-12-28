@@ -5,6 +5,8 @@ import { Effect, Result, Stream } from "effect";
 import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
 import { editedSizeAtom } from "../crop/crop-atoms";
 import { shownEditsAtom } from "../edits/edits-atoms";
+import { usesPeople } from "../people/people";
+import { drawnPeopleAtom } from "../people/people-atoms";
 import { pluginIdsAtom } from "../plugins/plugin-atoms";
 import { selectedDrawingAtom } from "./gallery-atoms";
 import { openPhotoAtom, windowLongEdge } from "./photo-atoms";
@@ -86,6 +88,9 @@ export const closeUpFrameAtom = family((item: FileItem) =>
         if (!closeUp || shown?.key !== key) return null;
         return {
           overlays: shown.overlays,
+          people: usesPeople(shown.overlays)
+            ? read(drawnPeopleAtom(item))
+            : null,
           options: {
             ...{ longEdge: windowLongEdge(), view: closeUp.view },
             maskOf: shown.maskOf,
@@ -96,6 +101,7 @@ export const closeUpFrameAtom = family((item: FileItem) =>
       return get.stream(wanted).pipe(
         Stream.filter((drawing) => drawing !== null),
         Stream.changes,
+        Stream.map(({ overlays, options }) => ({ overlays, options })),
         photo.frames,
         Stream.tap(
           Result.match({

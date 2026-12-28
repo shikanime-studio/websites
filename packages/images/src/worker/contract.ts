@@ -1,9 +1,10 @@
-import { Schema, SchemaGetter } from "effect";
+import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { Transferable } from "effect/workers";
 import { LensProfileSchema } from "../codec/raf/raf-lens";
 import {
   ExportOptionsSchema,
+  FoundPeopleSchema,
   GraphSchema,
   ScopeKindSchema,
   ViewSchema,
@@ -20,28 +21,9 @@ import {
   StorageFailed,
   UnreadablePhoto,
 } from "../errors";
+import { cloned, isObjectWith } from "./cloned";
 
 /** Everything the image worker can be asked, and what it answers with. */
-
-/**
- * A value that crosses to the worker as it is, since the browser can clone it:
- * a file goes over by reference, without its bytes.
- */
-const cloned = <A>(is: (value: unknown) => value is A) =>
-  Schema.declare(is, {
-    toCodecJson: () =>
-      Schema.link<A>()(Schema.Any, {
-        decode: SchemaGetter.passthrough(),
-        encode: SchemaGetter.passthrough(),
-      }),
-  });
-
-const isObjectWith =
-  <A>(...keys: string[]) =>
-  (value: unknown): value is A =>
-    typeof value === "object" &&
-    value !== null &&
-    keys.every((key) => key in value);
 
 const BlobSchema = cloned((value): value is Blob => value instanceof Blob);
 const FileSchema = cloned((value): value is File => value instanceof File);
@@ -146,6 +128,14 @@ export class ImageRpcs extends RpcGroup.make(
     },
     success: BlobSchema,
     error: DrawError,
+  }),
+  /** Tell who is in a loaded photo, or with `null` forget it. */
+  Rpc.make("people", {
+    payload: {
+      photo: Schema.String,
+      found: Schema.NullOr(cloned(Schema.is(FoundPeopleSchema))),
+    },
+    error: NotOpen,
   }),
   Rpc.make("unload", { payload: { photo: Schema.String } }),
   /** Start editing: copy the photo aside, or pick up its unsaved edits. */

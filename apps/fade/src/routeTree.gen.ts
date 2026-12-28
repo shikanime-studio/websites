@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
+import { Route as ApiModelsIdRouteImport } from './routes/api/models/$id'
 import { Route as ApiStudioCallbackRouteImport } from './routes/api/studio/callback'
 import { Route as ApiStudioLoginRouteImport } from './routes/api/studio/login'
 import { Route as ApiStudioLogoutRouteImport } from './routes/api/studio/logout'
@@ -36,6 +37,11 @@ const SettingsRoute = SettingsRouteImport.update({
 const SignInFailedRoute = SignInFailedRouteImport.update({
   id: '/sign-in-failed',
   path: '/sign-in-failed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiModelsIdRoute = ApiModelsIdRouteImport.update({
+  id: '/api/models/$id',
+  path: '/api/models/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiStudioCallbackRoute = ApiStudioCallbackRouteImport.update({
@@ -64,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/api/models/$id': typeof ApiModelsIdRoute
   '/api/studio/callback': typeof ApiStudioCallbackRoute
   '/api/studio/login': typeof ApiStudioLoginRoute
   '/api/studio/logout': typeof ApiStudioLogoutRoute
@@ -74,6 +81,7 @@ export interface FileRoutesByTo {
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/api/models/$id': typeof ApiModelsIdRoute
   '/api/studio/callback': typeof ApiStudioCallbackRoute
   '/api/studio/login': typeof ApiStudioLoginRoute
   '/api/studio/logout': typeof ApiStudioLogoutRoute
@@ -85,6 +93,7 @@ export interface FileRoutesById {
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/api/models/$id': typeof ApiModelsIdRoute
   '/api/studio/callback': typeof ApiStudioCallbackRoute
   '/api/studio/login': typeof ApiStudioLoginRoute
   '/api/studio/logout': typeof ApiStudioLogoutRoute
@@ -97,6 +106,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
+    | '/api/models/$id'
     | '/api/studio/callback'
     | '/api/studio/login'
     | '/api/studio/logout'
@@ -107,6 +117,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
+    | '/api/models/$id'
     | '/api/studio/callback'
     | '/api/studio/login'
     | '/api/studio/logout'
@@ -117,6 +128,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
+    | '/api/models/$id'
     | '/api/studio/callback'
     | '/api/studio/login'
     | '/api/studio/logout'
@@ -128,6 +140,7 @@ export interface RootRouteChildren {
   ProjectsRoute: typeof ProjectsRoute
   SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
+  ApiModelsIdRoute: typeof ApiModelsIdRoute
   ApiStudioCallbackRoute: typeof ApiStudioCallbackRoute
   ApiStudioLoginRoute: typeof ApiStudioLoginRoute
   ApiStudioLogoutRoute: typeof ApiStudioLogoutRoute
@@ -162,6 +175,13 @@ declare module '@tanstack/react-router' {
       path: '/sign-in-failed'
       fullPath: '/sign-in-failed'
       preLoaderRoute: typeof SignInFailedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/models/$id': {
+      id: '/api/models/$id'
+      path: '/api/models/$id'
+      fullPath: '/api/models/$id'
+      preLoaderRoute: typeof ApiModelsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/studio/callback': {
@@ -200,6 +220,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProjectsRoute: ProjectsRoute,
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
+  ApiModelsIdRoute: ApiModelsIdRoute,
   ApiStudioCallbackRoute: ApiStudioCallbackRoute,
   ApiStudioLoginRoute: ApiStudioLoginRoute,
   ApiStudioLogoutRoute: ApiStudioLogoutRoute,

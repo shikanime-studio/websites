@@ -54,6 +54,7 @@ flowchart LR
 | `packages/app`      | sign-in, calls to the server, addresses, the root of the page | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/config`   | how a workspace is built, linted and tested                   | every app                         |
 | `packages/images`   | reads, edits and draws photos                                 | Fade                              |
+| `packages/people`   | finds the people in a photo, and what of them is where        | Fade                              |
 | `packages/preview`  | shows files of any kind                                       | Fade, Transfert                   |
 | `packages/plugins`  | starts and stops the parts of an app while it runs            | Fade, soon                        |
 | `packages/flags`    | turns a feature on or off without a new deployment            | Sorties                           |

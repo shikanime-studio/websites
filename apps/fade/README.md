@@ -16,6 +16,8 @@ them.
 - Edits as a graph of steps, for the whole photo, behind a mask or for a range
   of colors, which can split in branches and blend again. With presets, and
   copying from photo to photo.
+- Masks of the people in a photo: one or all of them, by skin, hair, clothes or
+  backdrop. They are found on your own device.
 - Several photos chosen by touch, mouse or keys are edited together, and one
   press undoes it on all of them.
 - Color wheels, an RGB mixer, and curves over tones, hues and saturation.
@@ -54,6 +56,8 @@ Nothing has to be set up, except for signing in.
   edit model, drawing
 - [`packages/images`](../../packages/images/README.md): reading and drawing
   photos
+- [`packages/people`](../../packages/people/README.md): finding the people in a
+  photo
 - [`packages/plugins`](../../packages/plugins/README.md): starting and stopping
   what Fade is made of
 - [`packages/vfs`](../../packages/vfs/README.md): reading files, wherever they
