@@ -75,9 +75,18 @@ async function connect(page: Page) {
   await allow(page);
 }
 
+/**
+ * Sends the files, until the last one is there. They are listed from the start,
+ * and leaving the page before the end would leave them unfinished.
+ */
 async function send(page: Page) {
-  await panel(page).locator("input[type=file]").setInputFiles(files);
-  await expect(sent(page)).toBeVisible({ timeout: 30_000 });
+  const arrived = panel(page).getByText(/^From .+, until /);
+  const field = panel(page).locator("input[type=file]");
+  // It comes with the list, so what was sent before is counted.
+  await field.waitFor({ state: "attached" });
+  const before = await arrived.count();
+  await field.setInputFiles(files);
+  await expect(arrived).toHaveCount(before + 1, { timeout: 30_000 });
 }
 
 test("a photographer sends the files of a shoot to the people on it", async ({
