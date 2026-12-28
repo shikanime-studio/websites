@@ -1,17 +1,15 @@
-import type { LocationValue } from "./LocationField";
+import type { PlaceType } from "../../lib/place/place";
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useAtomSet } from "@effect/atom-react";
 import { useRouter } from "@tanstack/react-router";
 import { Exit } from "effect";
-import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
-import { flagsAtom } from "../../lib/atoms";
-import { isUnpicked, placeOf } from "../../lib/sortie/request";
+import { placeOf } from "../../lib/sortie/request";
 import { Client } from "../../rpc/client";
 import { Panel } from "../Panel";
-import { LocationField } from "./LocationField";
+import { PlaceField } from "./PlaceField";
 
 /** Where it happens, for who runs it: most sorties begin without a place. */
 export function PlaceEditor({
@@ -20,28 +18,23 @@ export function PlaceEditor({
   onDone,
 }: {
   token: string;
-  initial: LocationValue;
+  initial: PlaceType | null;
   onDone: () => void;
 }) {
   const t = useWords();
   const toast = useToast();
   const router = useRouter();
-  const flags = getOrElse(useAtomValue(flagsAtom), () => null);
-  const setPlace = useAtomSet(Client.mutation("setPlace"), {
+  const savePlace = useAtomSet(Client.mutation("setPlace"), {
     mode: "promiseExit",
   });
-  const [location, setLocation] = useState(initial);
+  const [place, setPlace] = useState(initial);
   const [isSaving, setIsSaving] = useState(false);
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
-    if (isUnpicked(location)) {
-      toast({ body: t("form.pickPlace"), type: "error" });
-      return;
-    }
     setIsSaving(true);
-    const exit = await setPlace({
-      payload: { token, ...placeOf(location) },
+    const exit = await savePlace({
+      payload: { token, ...placeOf(place) },
       reactivityKeys: ["sorties"],
     });
     if (Exit.isFailure(exit)) {
@@ -57,12 +50,7 @@ export function PlaceEditor({
   return (
     <Panel label={t("place.label")}>
       <form className="flex flex-col gap-4" onSubmit={save}>
-        <LocationField
-          // eslint-disable-next-line dot-notation -- index signature access required by TS4111
-          interactivePin={flags?.["placePin"] ?? true}
-          onChange={setLocation}
-          value={location}
-        />
+        <PlaceField onChange={setPlace} value={place} />
         <div className="flex flex-wrap gap-2">
           <Button
             isLoading={isSaving}

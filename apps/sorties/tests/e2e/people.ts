@@ -100,7 +100,9 @@ export async function plan(
   await page.getByRole("radio", { name: sortie.kind }).click();
   await page.getByLabel("Title").fill(sortie.title);
   if (sortie.guests) {
-    await page.getByLabel("Who to invite").fill(sortie.guests);
+    await page
+      .getByRole("combobox", { name: "Who to invite" })
+      .fill(sortie.guests);
   }
   if (sortie.photographer) {
     await page

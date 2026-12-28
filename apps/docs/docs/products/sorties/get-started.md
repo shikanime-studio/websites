@@ -19,8 +19,10 @@ from your Google account.
 2. Choose **Outing**, and give it a title.
 3. Optional: under **More details**, add what you know already:
    - a date, or other days to look in, up to 28
-   - a place, which you can also add or change later
-   - the guests to invite when the date is set
+   - a place: look for its name, or press **Choose on the map** and tap where it
+     is. You can also add or change it later
+   - the guests to invite when the date is set. Type a name to find someone from
+     an earlier sortie of yours, or the email address of anyone else
 4. Press **Get the link**.
 
 What you type is kept while the tab is open, also after a refresh. Signing out

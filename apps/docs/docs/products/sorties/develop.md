@@ -39,14 +39,15 @@ only, `/api/auth/sign-up/email` makes an account with a password.
 | `BETTER_AUTH_SECRET`     | secret / `.dev.vars` | signs the sessions                          |
 | `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `sorties` client of the Accounts Center |
 | `GOOGLE_CLIENT_SECRET`   | secret / `.dev.vars` | connecting a Google Calendar                |
-| `GOOGLE_MAPS_API_KEY`    | secret, optional     | finding places. OpenStreetMap without it    |
+| `VITE_PUBLIC_GOOGLE_MAPS_KEY` | build, optional | the Google map. Without it, places are found by name only |
 | `VITE_SITE`              | build, optional      | the address of the site                     |
 | `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center          |
 | `VITE_TRANSFERT_SITE`    | build, optional      | the address of Transfert                    |
 | `VITE_REIYA_SITE`        | build, optional      | the address of Reiya                        |
 | `VITE_GOOGLE_API`        | development only     | a stand-in for Google                       |
 
-One flag: `place-pin`, a pin on the map that can be moved.
+One flag: `place-pin`, the Google map to choose a place on. Off, places are
+found by name only, for example when the map costs too much.
 
 ## Stack
 
@@ -76,7 +77,7 @@ One flag: `place-pin`, a pin on the map that can be moved.
 
 | Route                                                  | What it does                          |
 | ------------------------------------------------------ | ------------------------------------- |
-| `/api/places`                                          | finds a place, or names a position    |
+| `/api/places`                                          | finds places by name, or names a position |
 | `/api/sorties/$id/photos`, `/api/sorties/$id/photos/$photoId` | photos, for who takes part     |
 | `/api/share/$token/photos/$photoId`                    | a photo, for who has the link         |
 | `/api/deliveries/$delivery/$position`                  | a file on its way to Transfert        |
@@ -98,10 +99,33 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 | `src/lib/delivery/`   | the files of a sortie, and sending them with Transfert     |
 | `src/rpc/handlers.ts` | the other requests                                         |
 | `src/lib/convention/convention.ts` | what Reiya says of a convention, checked, and the sortie it starts |
+| `src/lib/people/`     | whom someone can invite again, and finding them by name    |
+| `src/lib/place/`      | finding a place, and the Google map                        |
 | `src/lib/database.ts` | who takes part in a sortie, and as what                    |
 | `src/lib/draft.ts`    | what was typed and not sent, for one tab                   |
 | `src/hooks/useNewSortie.ts` | making a sortie, for the start page and `/new`       |
 | `src/i18n/messages.ts` | the texts in English, French and Japanese                |
+
+## Places
+
+The map is Google's, and the names are from OpenStreetMap.
+
+- Google bills each map that is opened, after the free ones of the month. So it
+  is loaded when someone presses **Choose on the map**, and not before. That
+  also keeps Google from learning of everyone who opens the form.
+- Names and addresses from Google may not be shown beside a map by a customer in
+  the [European Economic Area](https://developers.google.com/maps/comms/eea/places),
+  and its positions may not be kept for more than 30 days. A sortie keeps its
+  place, so nothing from Google's Places or Geocoding is used.
+- The names come from [Photon](https://github.com/komoot/photon), as the
+  [rules of Nominatim](https://operations.osmfoundation.org/policies/nominatim/)
+  forbid searching while someone types. Its public server is for occasional
+  searches. With many people, run one of our own.
+
+To get a key, enable only the Maps JavaScript API in the Google Cloud console,
+and restrict the key to that API and to `https://sorties.shikanime.studio/*`.
+Browsers see the key, so this is what protects it. Set
+`VITE_PUBLIC_GOOGLE_MAPS_KEY` when you build.
 
 ## Known pitfalls
 

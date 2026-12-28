@@ -14,6 +14,8 @@ export default studioBrowserTests({
     VITE_GOOGLE_API: `http://localhost:${googlePort}`,
     VITE_REIYA_SITE: `http://localhost:${reiyaPort}`,
     SORTIES_OFFLINE: "true",
+    // Any value: the tests stand in for the map too.
+    VITE_PUBLIC_GOOGLE_MAPS_KEY: "only-for-the-browser-tests",
     // Nothing here is a secret: it only signs the sessions of this run.
     BETTER_AUTH_SECRET: "only-for-the-browser-tests-0123456789",
   },

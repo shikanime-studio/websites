@@ -15,11 +15,11 @@ import { CallSheet } from "../../components/cast/CallSheet";
 import { ConventionPanel } from "../../components/convention/ConventionPanel";
 import { DeliveryPanel } from "../../components/delivery/DeliveryPanel";
 import { Panel } from "../../components/Panel";
+import { PlaceEditor } from "../../components/place/PlaceEditor";
 import { Planner } from "../../components/planner/Planner";
 import { CopyLink } from "../../components/sortie/CopyLink";
 import { JoinControls } from "../../components/sortie/JoinControls";
 import { LiveLocations } from "../../components/sortie/LiveLocations";
-import { PlaceEditor } from "../../components/sortie/PlaceEditor";
 import { StatusBadge } from "../../components/sortie/StatusBadge";
 import { StatusControls } from "../../components/sortie/StatusControls";
 import { Track } from "../../components/sortie/Track";
@@ -279,16 +279,15 @@ function Header({ sortie, plan }: { sortie: SharedSortie; plan: Plan | null }) {
       </div>
       {isPlacing ? (
         <PlaceEditor
-          initial={{
-            text: sortie.locationName,
-            place: sortie.locationName
+          initial={
+            sortie.locationName
               ? {
                   label: sortie.locationName,
                   lat: sortie.locationLat,
                   lon: sortie.locationLng,
                 }
-              : null,
-          }}
+              : null
+          }
           onDone={() => {
             setIsPlacing(false);
           }}

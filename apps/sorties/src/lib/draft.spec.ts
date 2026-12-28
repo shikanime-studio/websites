@@ -10,7 +10,7 @@ import {
 } from "./draft";
 
 const text = fc.string();
-const degrees = fc.option(fc.integer({ min: -180, max: 180 }));
+const degrees = fc.option(fc.integer({ min: -90, max: 90 }));
 
 const sorties: fc.Arbitrary<SortieDraft> = fc.record({
   kind: fc.constantFrom("shoot", "outing"),
@@ -25,10 +25,7 @@ const sorties: fc.Arbitrary<SortieDraft> = fc.record({
       durationMinutes: fc.nat(),
     }),
   ),
-  location: fc.record({
-    text,
-    place: fc.option(fc.record({ label: text, lat: degrees, lon: degrees })),
-  }),
+  place: fc.option(fc.record({ label: text, lat: degrees, lon: degrees })),
   convention: fc.option(
     fc.record({
       slug: fc.string(),
@@ -36,7 +33,7 @@ const sorties: fc.Arbitrary<SortieDraft> = fc.record({
       timezone: fc.option(fc.string()),
     }),
   ),
-  guests: text,
+  guests: fc.array(fc.record({ name: text, email: text })),
   photographer: fc.option(fc.record({ handle: text, name: text })),
   photographerEmail: text,
   characters: fc.array(fc.record({ name: text, series: text })),

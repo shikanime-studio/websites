@@ -10,25 +10,24 @@ import {
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useAtomSet } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { PageShell } from "@shikanime-studio/design";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Option, Schema } from "effect";
-import { getOrElse } from "effect/reactivity/AsyncResult";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { CastEditor } from "../components/cast/CastEditor";
 import { CharacterPicker } from "../components/cast/CharacterPicker";
 import { ConventionLine } from "../components/convention/ConventionLine";
 import { Panel } from "../components/Panel";
+import { GuestField } from "../components/people/GuestField";
+import { PlaceField } from "../components/place/PlaceField";
 import { WindowFields } from "../components/planner/WindowFields";
 import { SignInButton } from "../components/SignInButton";
 import { AskedPhotographer } from "../components/sortie/AskedPhotographer";
-import { LocationField } from "../components/sortie/LocationField";
 import { SortiePath } from "../components/SortiePath";
 import { useNewSortie } from "../hooks/useNewSortie";
 import { useWords } from "../i18n/messages";
-import { flagsAtom } from "../lib/atoms";
 import { sortieDraftAtom } from "../lib/draft";
 import { Handle } from "../lib/inputs";
 import { isDate } from "../lib/planner/zone";
@@ -84,7 +83,6 @@ function NewSortiePage() {
 
 function NewSortieForm() {
   const t = useWords();
-  const flags = getOrElse(useAtomValue(flagsAtom), () => null);
   const setDraft = useAtomSet(sortieDraftAtom);
   const { draft, change, days, faults, statusOf, isSubmitting, submit } =
     useNewSortie();
@@ -92,8 +90,8 @@ function NewSortieForm() {
     draft;
   const date =
     draft.date !== null && isWallTime(draft.date) ? draft.date : null;
-  const { location } = draft;
   const isShoot = kind === "shoot";
+  const [unfinished, setUnfinished] = useState("");
   const { kind: asked, for: handle } = Route.useSearch();
   const profile = Route.useLoaderData();
   const navigate = Route.useNavigate();
@@ -130,7 +128,14 @@ function NewSortieForm() {
           <h1 className="studio-title">{t("form.title")}</h1>
           <p className="text-secondary studio-measure">{t("form.intro")}</p>
         </header>
-        <form className="flex max-w-3xl flex-col gap-6" onSubmit={submit}>
+        <form
+          className="flex max-w-3xl flex-col gap-6"
+          onSubmit={(event) => {
+            // Someone who was typed and not found would stay behind unseen.
+            if (unfinished) event.preventDefault();
+            else void submit(event);
+          }}
+        >
           <Panel label={t("form.kind")}>
             <div>
               <SegmentedControl
@@ -212,26 +217,21 @@ function NewSortieForm() {
                 value={days}
               />
             )}
-            <LocationField
-              // eslint-disable-next-line dot-notation -- index signature access required by TS4111
-              interactivePin={flags?.["placePin"] ?? true}
-              onChange={(location) => {
-                change({ location });
+            <PlaceField
+              onChange={(place) => {
+                change({ place });
               }}
-              value={location}
+              value={draft.place}
             />
           </Panel>
 
           <Panel label={t("form.sectionPeople")}>
-            <TextArea
-              description={t("form.guestsHint")}
-              isOptional
-              label={t("form.guests")}
+            <GuestField
               onChange={(guests) => {
                 change({ guests });
               }}
-              placeholder={"Aiko <aiko@example.com>\nren@example.com"}
-              rows={3}
+              onUnfinished={setUnfinished}
+              unfinished={unfinished}
               value={guests}
             />
             {isShoot ? (

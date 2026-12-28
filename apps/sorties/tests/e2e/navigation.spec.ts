@@ -33,7 +33,7 @@ test("a draft survives leaving the page and refreshing it", async ({
   await expect(page).toHaveURL("/new");
   await page.getByRole("radio", { name: "Outing" }).click();
   await page.getByLabel("Title").fill("Ramen after work");
-  await page.getByLabel("Who to invite").fill("ren@example.com");
+  await page.getByRole("combobox", { name: "Who to invite" }).fill("ren@example.com");
 
   await page.goBack();
   await expect(page).toHaveURL("/");
@@ -47,7 +47,9 @@ test("a draft survives leaving the page and refreshing it", async ({
   });
   await page.reload();
   await expect(page.getByLabel("Title")).toHaveValue("Ramen after work");
-  await expect(page.getByLabel("Who to invite")).toHaveValue("ren@example.com");
+  await expect(
+    page.getByRole("group", { name: "Who to invite" }),
+  ).toContainText("ren@example.com");
   await expect(page.getByRole("radio", { name: "Outing" })).toBeChecked();
   expect(errors).toEqual([]);
 
@@ -199,7 +201,7 @@ test("pages fade into each other, but not while typing or after a swipe", async 
   });
   const fades = () =>
     page.evaluate(() => (window as unknown as { fades: number }).fades);
-  const form = page.getByLabel("Who to invite");
+  const form = page.getByRole("combobox", { name: "Who to invite" });
 
   await page.goto("/");
   await whenAlive(page);

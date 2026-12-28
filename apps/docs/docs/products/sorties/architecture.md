@@ -15,7 +15,8 @@ flowchart LR
   W -->|sign-in| ACC[Accounts Center]
   W -->|busy times, events| G[Google Calendar]
   W -->|files, in someone's name| T[Transfert]
-  W -->|places| M[Google Maps or OpenStreetMap]
+  W -->|names of places| M[OpenStreetMap, by Photon]
+  B -->|map, once it is opened| GM[Google Maps]
   W -->|conventions| RE[Reiya]
   W -->|flags| F[Cloudflare Flagship]
 ```

@@ -2,6 +2,7 @@ import type { Writable } from "effect/reactivity/Atom";
 import { Schema } from "effect";
 import { layerMemory, layerStorage } from "effect/persistence/KeyValueStore";
 import { keepAlive, kvs, runtime, withServerValue } from "effect/reactivity/Atom";
+import { Place } from "./place/place";
 
 /**
  * What someone has typed and not sent yet. It lives as long as the tab: a
@@ -45,17 +46,7 @@ export const SortieDraftSchema = Schema.Struct({
       durationMinutes: Schema.Number,
     }),
   ),
-  location: Schema.Struct({
-    text: Schema.String,
-    place: Schema.NullOr(
-      Schema.Struct({
-        label: Schema.String,
-        lat: Schema.NullOr(Schema.Number),
-        lon: Schema.NullOr(Schema.Number),
-        placeId: Schema.optionalKey(Schema.String),
-      }),
-    ),
-  }),
+  place: Schema.NullOr(Place),
   /** The convention of Reiya that it goes to. Its days are on its own clock. */
   convention: Schema.NullOr(
     Schema.Struct({
@@ -64,7 +55,9 @@ export const SortieDraftSchema = Schema.Struct({
       timezone: Schema.NullOr(Schema.String),
     }),
   ),
-  guests: Schema.String,
+  guests: Schema.Array(
+    Schema.Struct({ name: Schema.String, email: Schema.String }),
+  ),
   /** Asked from their page, instead of by their address. */
   photographer: Schema.NullOr(
     Schema.Struct({ handle: Schema.String, name: Schema.String }),
@@ -90,9 +83,9 @@ export const EMPTY_SORTIE: SortieDraft = {
   knowsDate: false,
   date: null,
   days: null,
-  location: { text: "", place: null },
+  place: null,
   convention: null,
-  guests: "",
+  guests: [],
   photographer: null,
   photographerEmail: "",
   characters: [],

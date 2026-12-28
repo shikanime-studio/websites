@@ -2,7 +2,6 @@ import type { Server } from "node:http";
 import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import * as fc from "fast-check";
 import { startGoogle } from "./google";
 import {
   dayFromNow,
@@ -84,7 +83,7 @@ test("a place can be added after the link is made, by who runs it", async ({
   await makeQuickly(page, "Tea in the garden");
   await expect(page.getByText("Location TBD")).toBeVisible();
   await page.getByRole("button", { name: "Add a place" }).click();
-  const field = page.getByRole("textbox", { name: "Location" });
+  const field = page.getByRole("combobox", { name: "Location" });
   await field.fill("Garden");
   await page.getByRole("option", { name: label }).click();
   await page.getByRole("button", { name: "Save the place" }).click();
@@ -453,51 +452,3 @@ for (const scheme of ["light", "dark"] as const) {
     }
   });
 }
-
-test("someone picks a place, even after an answer that makes no sense", async ({
-  browser,
-}) => {
-  const { page } = await person(browser, "Mika");
-  const [drawn] = await fc.sample(
-      fc.tuple(
-        fc.record({
-          label: fc.stringMatching(/^[A-Z][a-z]{4,12} [A-Z][a-z]{4,12}$/),
-          lat: fc.integer({ min: -80, max: 80 }),
-          lon: fc.integer({ min: -170, max: 170 }),
-        }),
-        fc.oneof(
-          fc.jsonValue(),
-          fc.record({ places: fc.array(fc.integer(), { minLength: 1 }) }),
-          // A place that is on no map.
-          fc.constant({ places: [{ label: "Nowhere", lat: 91, lon: 0 }] }),
-        ),
-      ),
-      { numRuns: 1 },
-    );
-  if (!drawn) throw new Error("Nothing was drawn");
-  const [place, junk] = drawn;
-  let answer: unknown = junk;
-  // The pin is ours, the map under it is not.
-  await page.route("https://tile.openstreetmap.org/**", (route) =>
-    route.abort(),
-  );
-  await page.route("**/api/places?*", (route) =>
-    route.fulfill({ json: answer }),
-  );
-
-  await page.goto("/new");
-  await whenAlive(page);
-  const field = page.getByRole("textbox", { name: /^Location/ });
-  await field.fill(place.label.slice(0, 5));
-  await expect(page.getByText("No place matched yet.")).toBeVisible();
-
-  answer = { places: [place] };
-  await field.fill(place.label.slice(0, 7));
-  await page.getByRole("option", { name: place.label }).click();
-  await expect(field).toHaveValue(place.label);
-  await expect(page.getByRole("link", { name: "Open in Maps" })).toHaveAttribute(
-    "href",
-    new RegExp(`query=${place.lat},${place.lon}$`),
-  );
-  await expect(page.getByTitle("Location", { exact: true })).toBeVisible();
-});

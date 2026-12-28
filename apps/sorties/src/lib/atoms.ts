@@ -10,6 +10,7 @@ import { Client, kept } from "../rpc/client";
 import {
   Deliveries,
   Flags,
+  KnownPerson,
   MyProfile,
   NotificationItem,
   Plan,
@@ -51,6 +52,11 @@ export const myProfileAtom = kept(
   copies.of(["getMyProfile"], MyProfile),
   (client) => client("getMyProfile", undefined),
 ).pipe(withReactivity(["myProfile"]));
+
+export const knownPeopleAtom = kept(
+  copies.of(["listKnownPeople"], Schema.Array(KnownPerson)),
+  (client) => client("listKnownPeople", undefined),
+).pipe(withReactivity(["sorties"]), revalidated);
 
 export const searchCharactersAtom = family((query: string) =>
   Client.query("searchCharacters", { query }),
