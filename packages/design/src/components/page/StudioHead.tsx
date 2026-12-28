@@ -1,4 +1,4 @@
-import type { StudioThemeChoice } from "../settings/theme";
+import type { StudioThemeChoice } from "../../settings/theme";
 import { StudioThemeColor } from "./StudioThemeColor";
 
 /**

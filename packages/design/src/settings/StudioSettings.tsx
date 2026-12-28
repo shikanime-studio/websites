@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
-import type { StudioPathLevel } from "../components/StudioPath";
+import type { StudioPathLevel } from "../components/navigation/StudioPath";
 import {
   SegmentedControl,
   SegmentedControlItem,
 } from "@astryxdesign/core/SegmentedControl";
 import { useId } from "react";
-import { Icon } from "../components/Icon";
-import { PageShell } from "../components/PageShell";
-import { StudioPageHeader } from "../components/StudioPageHeader";
-import { StudioPath } from "../components/StudioPath";
+import { Icon } from "../components/icons/Icon";
+import { StudioPath } from "../components/navigation/StudioPath";
+import { PageShell } from "../components/page/PageShell";
+import { StudioPageHeader } from "../components/page/StudioPageHeader";
 import { chooseLanguage, useLanguage } from "../i18n/current";
 import { languageOf, languages } from "../i18n/languages";
 import { useStudioWords } from "../i18n/words";

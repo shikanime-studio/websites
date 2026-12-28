@@ -1,4 +1,4 @@
-import { StudioPageLoading } from "../components/StudioLoading";
+import { StudioPageLoading } from "../components/page/StudioLoading";
 
 /** What the router says about a change of address. */
 export interface AddressChange {

@@ -18,7 +18,7 @@ the apps.
 | Theme    | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`             |
 | Styles   | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app       |
 | Marks    | `src/marks.ts`         | The logo of each product                                    |
-| React    | `src/components/`      | Header, path, hero, kicker, page shell, logo                |
+| React    | `src/components/`      | `navigation`, `page` and `icons`: header, path, hero, logo  |
 | Words    | `src/i18n/`            | The languages, and the words of the shared parts            |
 | Settings | `src/settings/`        | The settings page of every app, and the theme               |
 | Router   | `src/router/`          | How an app moves between its pages without reloading        |

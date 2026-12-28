@@ -3,8 +3,8 @@ import { Avatar } from "@astryxdesign/core/Avatar";
 import { Button } from "@astryxdesign/core/Button";
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
 import { useSyncExternalStore } from "react";
-import { useStudioWords } from "../i18n/words";
-import { Icon } from "./Icon";
+import { useStudioWords } from "../../i18n/words";
+import { Icon } from "../icons/Icon";
 import { StudioByWidth } from "./StudioByWidth";
 
 /** Where the account that every app shares is kept. */

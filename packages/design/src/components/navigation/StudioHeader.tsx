@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Fragment } from "react";
-import { useStudioWords } from "../i18n/words";
-import { HomeIcon } from "./HomeIcon";
-import { Icon } from "./Icon";
+import { useStudioWords } from "../../i18n/words";
+import { HomeIcon } from "../icons/HomeIcon";
+import { Icon } from "../icons/Icon";
+import { StudioMark } from "../icons/StudioMark";
 import { StudioApps } from "./StudioApps";
-import { StudioMark } from "./StudioMark";
 
 export interface StudioHeaderLink {
   href: string;
@@ -110,9 +110,7 @@ export function StudioHeader({
                 children: (
                   <>
                     {link.icon}
-                    <span className="studio-nav-link__label">
-                      {link.label}
-                    </span>
+                    <span className="studio-nav-link__label">{link.label}</span>
                   </>
                 ),
                 ...(link.icon ? { title: link.label } : {}),

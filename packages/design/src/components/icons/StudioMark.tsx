@@ -1,4 +1,4 @@
-import { cubes, cubesTransform, cubesViewBox } from "../mark";
+import { cubes, cubesTransform, cubesViewBox } from "../../mark";
 
 /** The studio's logo, in its orange, at the size of the text around it. */
 export function StudioMark({ size = 32 }: { size?: number }) {
