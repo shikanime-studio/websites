@@ -4,6 +4,7 @@ import { Image } from "@unpic/react";
 import { ArrowUp } from "lucide-react";
 import { useRef, useState } from "react";
 import { useWords } from "../../i18n/messages";
+import { NoPicture } from "../cards/NoPicture";
 
 /** How far down it is worth a button to go back up. */
 const FAR = 200;
@@ -25,6 +26,14 @@ export function CardPictures({
       className="scrollbar-hide relative flex h-2/5 w-full shrink-0 flex-col overflow-y-auto overscroll-contain bg-surface md:h-auto md:w-[60%]"
     >
       <div className="flex flex-col gap-4 p-4 md:p-8">
+        {images.length === 0 && (
+          <NoPicture
+            title={title}
+            width={600}
+            height={400}
+            className="h-auto w-full"
+          />
+        )}
         {images.map((image) => (
           <div
             key={image.src}

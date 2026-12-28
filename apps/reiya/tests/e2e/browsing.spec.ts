@@ -76,6 +76,30 @@ test("an item says what it is, who makes it and shows its pictures", async ({
   );
 });
 
+test("what has no picture shows its name in its place, opened too", async ({
+  page,
+}) => {
+  let opened = 0;
+  for (const tab of FOLLOWING_TABS) {
+    await page.goto(`/following?tab=${tab}`);
+    const panel = page.getByRole("tabpanel");
+    for (const { title, href } of await shownCards(panel)) {
+      const standIn = panel
+        .locator(`a[href="${href}"]`)
+        .getByRole("img", { name: title, exact: true });
+      if ((await standIn.count()) === 0) continue;
+      await page.goto(`/following?tab=${tab}&open=${encodeURIComponent(href)}`);
+      await expect(
+        page
+          .getByRole("dialog", { name: title })
+          .getByRole("img", { name: title, exact: true }),
+      ).toHaveCount(1);
+      opened += 1;
+    }
+  }
+  expect(opened).toBeGreaterThan(0);
+});
+
 test("the pictures of an item turn both ways, round and round", async ({
   page,
 }) => {
