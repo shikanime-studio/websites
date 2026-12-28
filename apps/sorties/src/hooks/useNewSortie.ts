@@ -34,8 +34,14 @@ export function useNewSortie() {
 
   const [draft, setDraft] = useAtom(sortieDraftAtom);
   // Answers that come late, like an address, change the draft as it is then.
-  const change = (patch: Partial<SortieDraft>) => {
-    setDraft((current) => ({ ...current, ...patch }));
+  const change = (
+    patch:
+      Partial<SortieDraft> | ((current: SortieDraft) => Partial<SortieDraft>),
+  ) => {
+    setDraft((current) => ({
+      ...current,
+      ...(typeof patch === "function" ? patch(current) : patch),
+    }));
   };
   const [firstDays] = useState(() => firstWindow(STUDIO_ZONE, Date.now()));
   const days = draft.days ?? firstDays;

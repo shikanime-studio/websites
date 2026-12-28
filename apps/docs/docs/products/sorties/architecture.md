@@ -15,7 +15,7 @@ flowchart LR
   W -->|sign-in, notifications| ACC[Accounts Center]
   W -->|busy times, events| G[Google Calendar]
   W -->|files, in someone's name| T[Transfert]
-  W -->|projects, in someone's name| ACC
+  W -->|projects and people, in someone's name| ACC
   B -->|files of a folder| T
   W -->|names of places| M[OpenStreetMap, by Photon]
   B -->|map, once it is opened| GM[Google Maps]
@@ -82,6 +82,31 @@ sequenceDiagram
 - Each busy time keeps when it was first seen. That is how a clash is told from
   something that was there when the date was chosen.
 - The date is kept even when the event could not be written.
+
+## Finding a guest
+
+```mermaid
+sequenceDiagram
+  participant P as Page
+  participant W as Worker
+  participant A as Accounts
+  P->>W: whom can I invite again?
+  W-->>P: guests of their own sorties, with addresses
+  P->>P: match what is typed
+  P->>W: who has this name?
+  W->>A: find, in someone's name
+  A-->>W: people who agreed: id, name, picture
+  W-->>P: the same, with an address only if they know it
+  P->>W: invite the one who was picked
+  W->>A: name and address
+```
+
+- An address that is typed never goes to Accounts. A name goes there once
+  someone stops typing, and after they allowed it.
+- The way to allow it is offered only once a name was looked for, as most guests
+  are found without it.
+- Without an answer in three seconds, or without a connection, the people from
+  earlier sorties are offered alone.
 
 ## Files
 

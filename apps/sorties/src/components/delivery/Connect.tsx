@@ -13,10 +13,13 @@ export function Connect({
   access,
   hint,
   label,
+  section = MORE_HASH,
 }: {
   access: Access;
   hint: string;
   label: string;
+  /** The part of the page to come back to. */
+  section?: string;
 }) {
   const t = useWords();
   const toast = useToast();
@@ -27,7 +30,7 @@ export function Connect({
     setIsBusy(true);
     const { error } = await authClient.linkSocial({
       provider: accessProviderOf(access),
-      callbackURL: `${window.location.pathname}${MORE_HASH}`,
+      callbackURL: `${window.location.pathname}${section}`,
       errorCallbackURL: window.location.pathname,
     });
     // Otherwise the page is on its way to Accounts.

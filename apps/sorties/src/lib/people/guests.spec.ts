@@ -1,7 +1,13 @@
 import type { KnownPerson } from "../../rpc/contract";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { everyone, findGuests, withGuests } from "./guests";
+import {
+  everyone,
+  findGuests,
+  guestsOf,
+  withGuests,
+  withStudioPeople,
+} from "./guests";
 
 const word = fc.stringMatching(/^[a-z]{2,8}$/);
 const email = fc.tuple(word, word).map(([a, b]) => `${a}@${b}.com`);
@@ -20,9 +26,7 @@ const people: fc.Arbitrary<Array<typeof KnownPerson.Type>> = fc.uniqueArray(
   { selector: (person) => person.email },
 );
 const emailsOf = (items: ReturnType<typeof findGuests>) =>
-  items.flatMap((item) =>
-    (item.auxiliaryData?.guests ?? []).map((each) => each.email),
-  );
+  items.flatMap((item) => guestsOf(item).map((each) => each.email));
 
 describe("findGuests", () => {
   it("finds someone by any part of their name or address, however written", async () => {
@@ -86,6 +90,42 @@ describe("findGuests", () => {
           expect(new Set(emails).size).toBe(emails.length);
         }
       }),
+    );
+  });
+});
+
+describe("withStudioPeople", () => {
+  it("offers everyone who was found once, after the people one knows", async () => {
+    await fc.assert(
+      fc.property(
+        people,
+        fc.uniqueArray(
+          fc.record({
+            id: fc.uuid(),
+            name: word,
+            image: fc.constant(null),
+            isKnown: fc.boolean(),
+          }),
+          { selector: ({ id }) => id },
+        ),
+        word,
+        (known, others, text) => {
+          // Accounts names who is known too, with the address they have here.
+          const found = others.map(({ isKnown, ...person }, at) => ({
+            ...person,
+            email: isKnown ? (known[at]?.email ?? null) : null,
+          }));
+          const guests = findGuests(text, known);
+          const items = withStudioPeople(guests, found);
+          expect(items.slice(0, guests.length)).toEqual(guests);
+          const ids = items.map(({ id }) => id);
+          expect(new Set(ids).size).toBe(ids.length);
+          for (const { id, email } of found) expect(ids).toContain(email ?? id);
+          expect(items.length).toBeLessThanOrEqual(
+            guests.length + found.length,
+          );
+        },
+      ),
     );
   });
 });

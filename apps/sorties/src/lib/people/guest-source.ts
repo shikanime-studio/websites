@@ -1,0 +1,51 @@
+import type { SearchSource } from "@astryxdesign/core/Typeahead";
+import type { KnownPerson, StudioPerson } from "../../rpc/contract";
+import type { GuestItem } from "./guests";
+import { NameSearch } from "@shikanime-studio/app/access/people";
+import { Effect, Option, Schema } from "effect";
+import { everyone, findGuests, withStudioPeople } from "./guests";
+
+const nameIn = Schema.decodeUnknownOption(NameSearch);
+
+/** Long enough to type the next letter. */
+const pause = Effect.sleep("200 millis");
+
+/**
+ * Whom to offer while someone types: the people they know, then those of
+ * Accounts that `find` gives. Someone can type before `known` has arrived.
+ */
+export function guestSource(
+  known: Effect.Effect<ReadonlyArray<typeof KnownPerson.Type>>,
+  find: (
+    name: string,
+  ) => Effect.Effect<ReadonlyArray<typeof StudioPerson.Type>>,
+): SearchSource<GuestItem> {
+  let typing = new AbortController();
+  const answer = (items: Effect.Effect<GuestItem[]>) =>
+    // Nobody waits for the answer to what was typed over.
+    Effect.runPromise(items, { signal: typing.signal }).catch(() => []);
+
+  const inStudio = (text: string) => {
+    const name = nameIn(text);
+    // An address says who it is.
+    return Option.isNone(name) || text.includes("@")
+      ? Effect.succeed([])
+      : Effect.flatMap(pause, () => find(name.value));
+  };
+
+  return {
+    cancel: () => {
+      typing.abort();
+      typing = new AbortController();
+    },
+    search: (text) =>
+      answer(
+        Effect.map(
+          Effect.all([known, inStudio(text)], { concurrency: "unbounded" }),
+          ([people, found]) =>
+            withStudioPeople(findGuests(text, people), found),
+        ),
+      ),
+    bootstrap: () => answer(Effect.map(known, everyone)),
+  };
+}

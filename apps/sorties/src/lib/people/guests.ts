@@ -1,18 +1,20 @@
 import type { SearchableItem } from "@astryxdesign/core/Typeahead";
-import type { KnownPerson } from "../../rpc/contract";
+import type { KnownPerson, StudioPerson } from "../../rpc/contract";
 import type { Invitee } from "../sortie/sharing";
 import { parseInviteeInput } from "../sortie/sharing";
 
 type Known = typeof KnownPerson.Type;
+type Studio = typeof StudioPerson.Type;
 
 /** What the field knows of someone: an account, an earlier guest, or neither. */
 export type GuestKind = "account" | "guest" | "new";
 
 /** One line of the list. A pasted list of addresses is one line too. */
-export type GuestItem = SearchableItem<{
-  readonly kind: GuestKind;
-  readonly guests: readonly Invitee[];
-}>;
+export type GuestItem = SearchableItem<
+  | { readonly kind: GuestKind; readonly guests: readonly Invitee[] }
+  /** Found in Accounts, which tells their address once they are picked. */
+  | { readonly kind: "studio"; readonly person: Studio }
+>;
 
 const MARKS = /\p{M}/gu;
 const SPACES = /\s+/;
@@ -30,6 +32,16 @@ export const guestItem = (
   id: email,
   label: nameOf({ name, email }),
   auxiliaryData: { kind, guests: [{ name, email }] },
+});
+
+/** The guests that a line stands for, as far as their address is known. */
+export const guestsOf = ({ auxiliaryData }: GuestItem): readonly Invitee[] =>
+  !auxiliaryData || auxiliaryData.kind === "studio" ? [] : auxiliaryData.guests;
+
+export const studioItem = (person: Studio): GuestItem => ({
+  id: person.id,
+  label: person.name,
+  auxiliaryData: { kind: "studio", person },
 });
 
 const knownItem = (person: Known) =>
@@ -59,6 +71,24 @@ export function findGuests(text: string, known: readonly Known[]): GuestItem[] {
     auxiliaryData: { kind: "new", guests: invitees },
   };
   return [typed, ...found.map(knownItem)];
+}
+
+/** Those of Accounts after the others, and nobody twice. */
+export function withStudioPeople(
+  items: readonly GuestItem[],
+  found: readonly Studio[],
+): GuestItem[] {
+  const listed = new Set(
+    items.flatMap((item) => guestsOf(item).map(({ email }) => email)),
+  );
+  return [
+    ...items,
+    ...found.flatMap((person) => {
+      const { name, email } = person;
+      if (email === null) return [studioItem(person)];
+      return listed.has(email) ? [] : [guestItem({ name, email }, "account")];
+    }),
+  ];
 }
 
 /** Everyone once, in the order they were added. */

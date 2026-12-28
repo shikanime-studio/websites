@@ -37,6 +37,7 @@ A photoshoot is an outing with roles, a call sheet and photos on top.
 | has the link          | date, place, names, photos, and the positions people share        |
 | joined                | also who is free, and the addresses of the guests                 |
 | runs it               | also the invitation links, and chooses the date. Later, finds who joined or was invited by name and address, to invite them again |
+| looks for a guest     | the name and picture of people with a studio account who [agreed to be found](../accounts/guides/manage-account.md), and the address of the one they pick |
 | is the photographer   | also moves it to the next step and uploads the photos             |
 
 The photographer and the client both run a shoot. Google only tells Sorties

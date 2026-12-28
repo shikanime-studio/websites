@@ -62,6 +62,19 @@ export async function allow(page: Page) {
   await page.getByRole("button", { name: "Allow", exact: true }).click();
 }
 
+/** Turns on being found by their name, in Accounts. */
+export async function agreeToBeFound(page: Page) {
+  await page.goto(`${accounts}/settings/profile`);
+  await whenAlive(page);
+  const choice = page.getByRole("switch", {
+    name: "Let people find me by my name",
+  });
+  await choice.click();
+  await expect(choice).toBeChecked();
+  await page.reload();
+  await expect(choice).toBeChecked();
+}
+
 /** Makes the tokens that Sorties holds old, so that it has to ask for new ones. */
 export function expireTokens() {
   execFileSync(

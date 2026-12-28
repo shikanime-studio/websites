@@ -22,7 +22,9 @@ from your Google account.
    - a place: look for its name, or press **Choose on the map** and tap where it
      is. You can also add or change it later
    - the guests to invite when the date is set. Type a name to find someone from
-     an earlier sortie of yours, or the email address of anyone else
+     an earlier sortie of yours, or the email address of anyone else. People with
+     a Shikanime Studio account who agreed to it are found by their name too,
+     once you press **Allow finding people**
 4. Press **Get the link**.
 
 What you type is kept while the tab is open, also after a refresh. Signing out
