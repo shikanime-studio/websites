@@ -97,6 +97,16 @@ export class FakeDrive {
     });
   }
 
+  /** Puts other bytes in a file, as another device would. */
+  replace(path: string, bytes: Buffer) {
+    const found = [...this.#nodes].find(
+      ([, node]) => this.#pathOf(node) === path,
+    );
+    if (!found) throw new Error(`There is no ${path}`);
+    const [id, node] = found;
+    this.#nodes.set(id, { ...node, bytes, revision: this.#next() });
+  }
+
   /** The person's own drive, or the folder of a project that they are in. */
   async serve(context: BrowserContext, project?: string) {
     const place = project === undefined ? "" : `/projects/${project}`;
@@ -176,6 +186,9 @@ export class FakeDrive {
             })
           : send(this.#entry(id));
       }
+      case "DELETE entries":
+        this.#nodes.delete(id);
+        return send(undefined);
       case "POST uploads": {
         if (id) return this.#finish(id, send, fail);
         const upload = this.#next();

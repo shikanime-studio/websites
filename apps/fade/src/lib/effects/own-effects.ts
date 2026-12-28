@@ -6,7 +6,7 @@ import { Option, Schema } from "effect";
 /** Effects that people wrote or were given, beside those that Fade has. */
 
 /** Which effect of the marketplace it is, and what that was when it came. */
-const OriginSchema = Schema.Struct({
+export const OriginSchema = Schema.Struct({
   id: Schema.String,
   source: Schema.String,
 });
@@ -19,6 +19,8 @@ const OwnEffectSchema = Schema.Struct({
   source: Schema.String,
   /** Not there for one that someone wrote or opened from a file. */
   origin: Schema.optionalKey(OriginSchema),
+  /** Its source when the drive last had the same. */
+  inDrive: Schema.optionalKey(Schema.String),
   /** Made of the last source that was an effect. */
   effect: Schema.optionalKey(AddedEffectSchema),
 });
@@ -88,6 +90,10 @@ export function withFreeId(
 /** What to call an effect that never was one yet. */
 export const idIn = (source: string): string | undefined =>
   IdInSource.exec(source)?.[2];
+
+/** How an effect is called, or nothing while it never was one. */
+export const nameOf = ({ effect, source }: OwnEffect): string | undefined =>
+  effect?.declaration.label ?? idIn(source);
 
 const withId = (source: string, id: string | undefined): string =>
   id === undefined

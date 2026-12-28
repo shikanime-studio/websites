@@ -57,7 +57,7 @@ export const isDriveConnectedAtom = make(
 );
 
 /** Another one each time that a drive gave access, for what waits for it. */
-const accessAtom = keepAlive(make(0));
+export const accessAtom = keepAlive(make(0));
 
 /** While something that connects to the drive is on screen. */
 export const prepareDriveAtom = family((drive: Drive) => make(drive.prepare));

@@ -8,6 +8,7 @@ import { listedEffects } from "@shikanime-studio/effects/listed";
 import { useState } from "react";
 import { useEffectName } from "../../hooks/effects/useEffectName";
 import { useWords } from "../../i18n/messages";
+import { effectsInDriveAtom } from "../../lib/drive/drive-effects-atoms";
 import { ownEffectsAtom } from "../../lib/effects/own-effect-atoms";
 import { isRewritten } from "../../lib/effects/own-effects";
 import { effectActionAtom } from "../../lib/effects/write-effects";
@@ -15,6 +16,7 @@ import { toolIcon } from "../../lib/icons";
 import { updateFor } from "../../lib/plugins/marketplace";
 import { DeleteEffect } from "../effects/DeleteEffect";
 import { BuiltInPlugins } from "./BuiltInPlugins";
+import { DrivePlugins } from "./DrivePlugins";
 import { EffectState } from "./EffectState";
 import { PluginSwitch } from "./PluginSwitch";
 
@@ -38,6 +40,7 @@ export function InstalledPlugins() {
           </ul>
         )}
       </StudioSettingsGroup>
+      <DrivePlugins />
       <StudioSettingsGroup title={t("plugins.builtIn")}>
         <BuiltInPlugins />
       </StudioSettingsGroup>
@@ -72,6 +75,7 @@ function AddedPlugin({ effect }: { effect: OwnEffect }) {
       </div>
       <EffectState effect={effect} />
       {listed && <UpdatePlugin effect={effect} listed={listed} />}
+      <OtherVersion effect={effect} />
     </li>
   );
 }
@@ -116,6 +120,39 @@ function UpdatePlugin({
         onOpenChange={setIsAsking}
         title={t("plugins.updateTitle", { name })}
       />
+    </div>
+  );
+}
+
+/** What another device made of it, which waits until someone chooses. */
+function OtherVersion({ effect }: { effect: OwnEffect }) {
+  const t = useWords();
+  const name = useEffectName()(effect);
+  const change = useAtomValue(effectsInDriveAtom).changes.get(effect.key);
+  const dispatch = useAtomSet(effectActionAtom);
+  if (!change) return null;
+  const { theirs, isBoth } = change;
+  const { key, source } = theirs;
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="studio-setting__hint">
+        {t(isBoth ? "plugins.driveBoth" : "plugins.driveNewer", { name })}{" "}
+        {t("plugins.driveKeepWhy")}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          label={t("plugins.driveTake", { name })}
+          size="sm"
+          variant="secondary"
+          onClick={() => dispatch({ _tag: "take", theirs })}
+        />
+        <Button
+          label={t("plugins.driveKeep", { name })}
+          size="sm"
+          variant="ghost"
+          onClick={() => dispatch({ _tag: "seen", key, source })}
+        />
+      </div>
     </div>
   );
 }

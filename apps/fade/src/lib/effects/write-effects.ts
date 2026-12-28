@@ -1,6 +1,7 @@
 import type { ListedEffect } from "@shikanime-studio/effects/listed";
 import type { FnContext } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
+import type { DriveEffect } from "../drive/drive-effects";
 import type { OwnEffect, Trouble } from "./own-effects";
 import { compileEffect, MostSource } from "@shikanime-studio/effects";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
@@ -143,6 +144,11 @@ export type EffectAction =
   | { readonly _tag: "remove"; readonly key: string }
   | { readonly _tag: "install"; readonly listed: Listed }
   | { readonly _tag: "update"; readonly key: string; readonly listed: Listed }
+  /** From the drive, under the same key as on the other devices. */
+  | { readonly _tag: "bring"; readonly theirs: DriveEffect }
+  | { readonly _tag: "take"; readonly theirs: DriveEffect }
+  /** The drive had this code: what differs here is newer, or the same. */
+  | { readonly _tag: "seen"; readonly key: string; readonly source: string }
   /** Makes it again, when something else than its code was in the way. */
   | { readonly _tag: "retry"; readonly key: string };
 
@@ -155,20 +161,12 @@ const idsIn = (effects: readonly OwnEffect[]): readonly string[] => [
 ];
 
 /** Puts an effect with the others, switched on, and starts to make it. */
-const add = Effect.fnUntraced(function* (
+const put = Effect.fnUntraced(function* (
   registry: AtomRegistry,
-  text: string,
-  origin?: OwnEffect["origin"],
+  own: OwnEffect,
 ) {
-  const effects = registry.get(ownEffectsAtom);
-  const ids = idsIn(effects);
-  const source = withFreeId(text, (id) => ids.includes(id));
-  const key = crypto.randomUUID();
-  const own: OwnEffect = {
-    ...{ key, source, addedAt: Date.now() },
-    ...(origin && { origin }),
-  };
-  registry.set(changedEffectsAtom, [...effects, own]);
+  const { key, source } = own;
+  registry.set(changedEffectsAtom, [...registry.get(ownEffectsAtom), own]);
   registry.set(makeEffectAtom(key), { source, isTyped: false });
   const id = idIn(source);
   // One that was here before by this id may have been switched off.
@@ -178,6 +176,21 @@ const add = Effect.fnUntraced(function* (
   yield* Effect.catch(saveOwnEffect(own), logFailure);
   return key;
 });
+
+/** Adds one that is new, under an id that is free. */
+const add = (
+  registry: AtomRegistry,
+  text: string,
+  origin?: OwnEffect["origin"],
+) => {
+  const ids = idsIn(registry.get(ownEffectsAtom));
+  return put(registry, {
+    key: crypto.randomUUID(),
+    source: withFreeId(text, (id) => ids.includes(id)),
+    addedAt: Date.now(),
+    ...(origin && { origin }),
+  });
+};
 
 /** Every change of the effects that people added goes through here. */
 export const effectActionAtom = engineRuntime.fn(
@@ -209,6 +222,35 @@ export const effectActionAtom = engineRuntime.fn(
         registry.set(makeEffectAtom(key), { source, isTyped: false });
         return yield* update(registry, key, (own) => ({
           ...{ ...own, source, origin },
+        }));
+      }
+      case "bring": {
+        const { key, source, addedAt, origin } = action.theirs;
+        const isHere = registry
+          .get(ownEffectsAtom)
+          .some((one) => one.key === key);
+        if (isHere) return;
+        // Its id stays, since the edits of the other device have it.
+        yield* put(registry, {
+          ...{ key, source, addedAt, inDrive: source },
+          ...(origin && { origin }),
+        });
+        return;
+      }
+      case "take": {
+        const { key, source, origin } = action.theirs;
+        registry.set(makeEffectAtom(key), { source, isTyped: false });
+        return yield* update(registry, key, ({ origin: _, ...own }) => ({
+          ...{ ...own, source, inDrive: source },
+          ...(origin && { origin }),
+        }));
+      }
+      case "seen": {
+        const { key, source } = action;
+        const own = registry.get(ownEffectsAtom).find((one) => one.key === key);
+        if (own?.inDrive === source) return;
+        return yield* update(registry, key, (own) => ({
+          ...{ ...own, inDrive: source },
         }));
       }
       case "write": {

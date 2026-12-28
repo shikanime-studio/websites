@@ -430,6 +430,11 @@ called off, ends on `/sign-in-failed`, in the language of the reader.
   the projects go by that. A project keeps the id of the drive that its photos
   are from. When Fade has no drive with that id, those photos are left out, and
   are back with the drive.
+- **Effects in the drive are only offered.** Those that someone added are files
+  in `Fade/Plugins`, one each. They are code, so a device never adds or changes
+  one by itself. Each remembers the code that both sides had last: with that,
+  `standingOf` tells who changed it, and nothing is written over what this
+  device has not seen.
 - **The drive comes last.** A photo is looked for in memory (128 MB), then in
   the browser's storage (4 GB), and only then in the drive, so it is downloaded
   once. A copy is named after its content, so it is never out of date. Folders
