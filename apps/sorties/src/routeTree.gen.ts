@@ -17,8 +17,6 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as ApiPlacesRouteImport } from './routes/api/places'
-import { Route as CommissionsIdRouteImport } from './routes/commissions/$id'
-import { Route as CommissionsNewRouteImport } from './routes/commissions/new'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as STokenRouteImport } from './routes/s/$token'
 import { Route as SortiesIdRouteImport } from './routes/sorties/$id'
@@ -67,16 +65,6 @@ const SignInFailedRoute = SignInFailedRouteImport.update({
 const ApiPlacesRoute = ApiPlacesRouteImport.update({
   id: '/api/places',
   path: '/api/places',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CommissionsIdRoute = CommissionsIdRouteImport.update({
-  id: '/commissions/$id',
-  path: '/commissions/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CommissionsNewRoute = CommissionsNewRouteImport.update({
-  id: '/commissions/new',
-  path: '/commissions/new',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RpcIndexRoute = RpcIndexRouteImport.update({
@@ -136,8 +124,6 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/api/places': typeof ApiPlacesRoute
-  '/commissions/$id': typeof CommissionsIdRoute
-  '/commissions/new': typeof CommissionsNewRoute
   '/s/$token': typeof STokenRoute
   '/sorties/$id': typeof SortiesIdRoute
   '/rpc/': typeof RpcIndexRoute
@@ -157,8 +143,6 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/api/places': typeof ApiPlacesRoute
-  '/commissions/$id': typeof CommissionsIdRoute
-  '/commissions/new': typeof CommissionsNewRoute
   '/s/$token': typeof STokenRoute
   '/sorties/$id': typeof SortiesIdRoute
   '/rpc': typeof RpcIndexRoute
@@ -179,8 +163,6 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/api/places': typeof ApiPlacesRoute
-  '/commissions/$id': typeof CommissionsIdRoute
-  '/commissions/new': typeof CommissionsNewRoute
   '/s/$token': typeof STokenRoute
   '/sorties/$id': typeof SortiesIdRoute
   '/rpc/': typeof RpcIndexRoute
@@ -202,8 +184,6 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/api/places'
-    | '/commissions/$id'
-    | '/commissions/new'
     | '/s/$token'
     | '/sorties/$id'
     | '/rpc/'
@@ -223,8 +203,6 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/api/places'
-    | '/commissions/$id'
-    | '/commissions/new'
     | '/s/$token'
     | '/sorties/$id'
     | '/rpc'
@@ -244,8 +222,6 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/api/places'
-    | '/commissions/$id'
-    | '/commissions/new'
     | '/s/$token'
     | '/sorties/$id'
     | '/rpc/'
@@ -266,8 +242,6 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
   ApiPlacesRoute: typeof ApiPlacesRoute
-  CommissionsIdRoute: typeof CommissionsIdRoute
-  CommissionsNewRoute: typeof CommissionsNewRoute
   STokenRoute: typeof STokenRoute
   SortiesIdRoute: typeof SortiesIdRoute
   RpcIndexRoute: typeof RpcIndexRoute
@@ -334,20 +308,6 @@ declare module '@tanstack/react-router' {
       path: '/api/places'
       fullPath: '/api/places'
       preLoaderRoute: typeof ApiPlacesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/commissions/$id': {
-      id: '/commissions/$id'
-      path: '/commissions/$id'
-      fullPath: '/commissions/$id'
-      preLoaderRoute: typeof CommissionsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/commissions/new': {
-      id: '/commissions/new'
-      path: '/commissions/new'
-      fullPath: '/commissions/new'
-      preLoaderRoute: typeof CommissionsNewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rpc/': {
@@ -436,8 +396,6 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
   ApiPlacesRoute: ApiPlacesRoute,
-  CommissionsIdRoute: CommissionsIdRoute,
-  CommissionsNewRoute: CommissionsNewRoute,
   STokenRoute: STokenRoute,
   SortiesIdRoute: SortiesIdRoute,
   RpcIndexRoute: RpcIndexRoute,

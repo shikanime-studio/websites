@@ -15,10 +15,8 @@ workspace monorepo.
   - `links` — Link hub / landing page (`https://links.shikanime.studio`)
   - `fade` — Photo editor using WebGPU (`https://fade.shikanime.studio`)
   - `reiya` — Merch/community site (`https://reiya.shikanime.studio`)
-  - `hikari` — Cosplay photoshoot commission planner
-    (`https://hikari.shikanime.studio`), being replaced by `sorties`
-  - `sorties` — Going out together, planned on one link; shares
-    `hikari`'s database and bucket (not live yet)
+  - `sorties` — Going out together, planned on one link
+    (`https://sorties.shikanime.studio`)
   - `transfert` — Sends files with a link that expires
     (`https://transfert.shikanime.studio`)
 - `packages/*` — What apps share. Set up a new app from `packages/config`

@@ -182,7 +182,6 @@ export function NotificationsBell() {
   );
 }
 
-/** Those from before the merge with Hikari start with `commission_`. */
 const NOTIFICATION_KEYS: Readonly<Record<string, MessageKey>> = {
   sortie_requested: "notif.sortie_requested",
   sortie_accepted: "notif.sortie_accepted",
@@ -193,9 +192,6 @@ const NOTIFICATION_KEYS: Readonly<Record<string, MessageKey>> = {
   photos_ready: "notif.photos_ready",
 };
 
-/** Notifications from before the two apps became one. */
-const FROM_HIKARI = /^commission_/;
-
 function notificationKey(type: string): MessageKey | null {
-  return NOTIFICATION_KEYS[type.replace(FROM_HIKARI, "sortie_")] ?? null;
+  return NOTIFICATION_KEYS[type] ?? null;
 }

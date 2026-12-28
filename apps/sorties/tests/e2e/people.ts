@@ -44,7 +44,7 @@ export function linkCalendar(
       "wrangler",
       "d1",
       "execute",
-      "hikari",
+      "sorties",
       "--local",
       "--command",
       `INSERT INTO account (id, account_id, provider_id, user_id, access_token, scope, created_at, updated_at)

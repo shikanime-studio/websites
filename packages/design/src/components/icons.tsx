@@ -61,12 +61,3 @@ export function MoonIcon() {
     </Icon>
   );
 }
-
-export function GlobeIcon() {
-  return (
-    <Icon>
-      <circle cx="8" cy="8" r="6" />
-      <path d="M2 8h12M8 2c2 2 2.5 4 2.5 6S10 12 8 14C6 12 5.5 10 5.5 8S6 4 8 2" />
-    </Icon>
-  );
-}

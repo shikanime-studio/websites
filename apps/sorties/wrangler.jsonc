@@ -29,19 +29,17 @@
       "remote": true,
     },
   ],
-  // Hikari's own database and bucket: its shoots, share links and photos are
-  // read where they are, so nothing has to be copied.
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "hikari",
-      "database_id": "c76c040c-3d7f-46e3-add6-aede81c1499f",
+      "database_name": "sorties",
+      "database_id": "b37e7d01-889b-4dc8-bd2e-da7bd32774a9",
     },
   ],
   "r2_buckets": [
     {
       "binding": "PHOTOS",
-      "bucket_name": "hikari",
+      "bucket_name": "sorties",
     },
   ],
   "placement": { "mode": "smart" },

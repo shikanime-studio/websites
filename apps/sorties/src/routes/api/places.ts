@@ -82,7 +82,7 @@ async function nominatim(query: string): Promise<Place[]> {
   url.searchParams.set("addressdetails", "0");
   const response = await fetch(url, {
     headers: {
-      "User-Agent": "Hikari/1.0 (https://hikari.shikanime.studio)",
+      "User-Agent": "Sorties/1.0 (https://sorties.shikanime.studio)",
       "Accept-Language": "en",
     },
   });
@@ -121,7 +121,7 @@ async function reverseNominatim(
   url.searchParams.set("zoom", "16");
   const response = await fetch(url, {
     headers: {
-      "User-Agent": "Hikari/1.0 (https://hikari.shikanime.studio)",
+      "User-Agent": "Sorties/1.0 (https://sorties.shikanime.studio)",
       "Accept-Language": "en",
     },
   });

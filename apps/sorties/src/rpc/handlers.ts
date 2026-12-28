@@ -529,7 +529,6 @@ async function implGetPublicProfile(slugRaw: string) {
 /** The pages of the app itself, which a handle would hide behind. */
 const RESERVED_SLUGS = new Set([
   "api",
-  "commissions",
   "new",
   "profile",
   "rpc",
@@ -851,8 +850,7 @@ async function implMarkNotificationRead(user: StudioUser, id: number) {
 
 /**
  * Every flag this app reads, with the value used when Flagship cannot answer.
- * The keys belong to the app named `hikari` in Cloudflare Flagship; the Worker
- * reaches it through the FLAGS binding declared in wrangler.jsonc.
+ * The Worker reaches them through the FLAGS binding declared in wrangler.jsonc.
  *
  * Resolution lives in @shikanime-studio/flags and is imported dynamically:
  * OpenFeature and the Flagship SDK pull Node built-ins and `cloudflare:workers`,

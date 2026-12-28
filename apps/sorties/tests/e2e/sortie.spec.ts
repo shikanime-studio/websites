@@ -37,15 +37,6 @@ test("a visitor finds out what it is for", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("the addresses of Hikari lead to the same pages here", async ({
-  page,
-}) => {
-  await page.goto("/commissions/7");
-  await expect(page).toHaveURL("/sorties/7");
-  await page.goto("/commissions/new");
-  await expect(page).toHaveURL("/new");
-});
-
 test("one question makes a sortie, and its link is the next thing to send", async ({
   browser,
 }) => {
@@ -58,7 +49,9 @@ test("one question makes a sortie, and its link is the next thing to send", asyn
   await whenAlive(page);
   // Without a name there is nothing to send.
   await page.getByRole("button", { name: "Get the link" }).click();
-  await expect(page.getByRole("main").getByText("This field is required.")).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("This field is required."),
+  ).toBeVisible();
   await makeQuickly(page, title);
 
   const link = page.getByRole("button", { name: "Copy link" });
@@ -94,8 +87,9 @@ test("a place can be added after the link is made, by who runs it", async ({
   await field.fill("Garden");
   await page.getByRole("option", { name: label }).click();
   await page.getByRole("button", { name: "Save the place" }).click();
-  await expect(page.getByRole("button", { name: "Change the place" }))
-    .toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Change the place" }),
+  ).toBeVisible();
   await expect(page.getByText(label)).toBeVisible();
 
   await guest.page.goto(page.url());
@@ -121,9 +115,9 @@ test("the form is for an outing, until it is a photoshoot", async ({
   await shoot.click();
   await expect(photographer).toBeVisible();
 
-  // Hikari only knew photoshoots, so its form opens on one, and says so once.
+  // A link can open the form on a photoshoot, and says so once.
   await outing.click();
-  await page.goto("/commissions/new");
+  await page.goto("/new?kind=shoot");
   await expect(shoot).toBeChecked();
   await expect(page).toHaveURL("/new");
   await outing.click();
@@ -373,7 +367,9 @@ test("a cosplayer asks a photographer for a shoot", async ({ browser }) => {
     // The browser itself takes this for an address.
     await email.fill("mika@example");
     await send.click();
-    await expect(page.getByRole("alert").getByText("This is not an email address.")).toBeVisible();
+    await expect(
+      page.getByRole("alert").getByText("This is not an email address."),
+    ).toBeVisible();
 
     await email.fill(photographer.email);
     const characters = page.getByLabel("Characters");
