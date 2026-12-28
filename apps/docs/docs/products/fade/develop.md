@@ -50,7 +50,7 @@ does nothing until another is moved has to be named in `Needs`.
 | ------------------------ | -------------------- | ---------------------------------------- |
 | `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `fade` client of the Accounts Center |
 | `STUDIO_SESSION_SECRET`  | secret / `.dev.vars` | signs the cookie of who is signed in     |
-| `VITE_MIXPANEL_TOKEN`    | build                | Mixpanel project                         |
+| `VITE_MIXPANEL_TOKEN`    | build                | Mixpanel project. Without it, nobody is asked or recorded |
 | `VITE_MIXPANEL_API_HOST` | build                | Mixpanel address                         |
 | `VITE_SITE`              | build, optional      | the address of the site                  |
 | `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center       |

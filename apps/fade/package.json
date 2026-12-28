@@ -44,7 +44,6 @@
     "effect": "catalog:",
     "file-type": "catalog:runtime",
     "lucide-react": "catalog:runtime",
-    "mixpanel-browser": "catalog:runtime",
     "react": "catalog:runtime",
     "react-dom": "catalog:runtime",
     "tailwindcss": "catalog:runtime"

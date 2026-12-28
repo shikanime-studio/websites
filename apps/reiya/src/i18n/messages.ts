@@ -140,11 +140,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "home.readyBody": "Start in Explore, then come back when you need something new to draw, buy, or find for your next con.",
     "home.go": "Go to Explore",
     "user.privacy": "How Reiya handles your data",
-    "settings.privacy": "Privacy",
-    "privacy.kicker": "Legal",
-    "privacy.title": "Privacy notice",
-    "privacy.updated": "Last updated {date}",
-    "privacy.english": "This notice is written in English.",
   },
   fr: {
     "app.description": "Ruinons-nous ensemble",
@@ -284,11 +279,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "home.readyBody": "Commencez par Explorer, puis revenez quand vous cherchez quoi dessiner, acheter ou trouver pour votre prochaine convention.",
     "home.go": "Aller à Explorer",
     "user.privacy": "Comment Reiya traite vos données",
-    "settings.privacy": "Confidentialité",
-    "privacy.kicker": "Mentions légales",
-    "privacy.title": "Politique de confidentialité",
-    "privacy.updated": "Dernière mise à jour : {date}",
-    "privacy.english": "Cette politique est rédigée en anglais.",
   },
   ja: {
     "app.description": "一緒に散財しましょう",
@@ -428,11 +418,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "home.readyBody": "まずは「探す」から。描きたいもの、買いたいもの、次のイベントのお目当てを探しに、また来てください。",
     "home.go": "探しに行く",
     "user.privacy": "Reiya でのデータの取り扱い",
-    "settings.privacy": "プライバシー",
-    "privacy.kicker": "法的事項",
-    "privacy.title": "プライバシーポリシー",
-    "privacy.updated": "最終更新日: {date}",
-    "privacy.english": "このポリシーは英語で書かれています。",
   },
 });
 

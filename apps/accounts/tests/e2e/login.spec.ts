@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { languageCookieName } from "@shikanime-studio/design/i18n/cookie";
+import { legalAddress } from "@shikanime-studio/design/legal";
 import { test } from "./without-google";
 
 const CONTINUE = {
@@ -22,6 +23,11 @@ for (const language of ["en", "fr", "ja"] as const) {
     );
 
     await page.goto("/login");
+    for (const name of ["terms", "privacy"] as const) {
+      await expect(
+        page.locator(`main a[href="${legalAddress(name, language)}"]`),
+      ).toBeVisible();
+    }
     await page.getByRole("button", { name: CONTINUE[language] }).click();
 
     await expect(page.getByRole("heading", { name: "Google" })).toBeVisible();

@@ -1,0 +1,27 @@
+import type { SatteriProcessorOptions } from "@astrojs/markdown-satteri";
+
+type Plugin = NonNullable<SatteriProcessorOptions["mdastPlugins"]>[number];
+
+const file = /^\.\/([\w-]+)\.md(#.*)?$/;
+
+/** The address of the page in another file, from the page of this one. */
+export const pageOfFile = (url: string): string =>
+  url.replace(file, "../$1/$2");
+
+// Han, then the marks and kana, of which some belong to no script.
+const wide = "[\\p{sc=Han}\\u3000-\\u30FF\\uFF00-\\uFFEF]";
+const wrapped = new RegExp(`(?<=${wide})\\n(?=${wide})`, "gu");
+
+/** Japanese has no blanks, so a line that goes on in the next takes none. */
+export const joinLines = (text: string): string => text.replace(wrapped, "");
+
+/** Leads from one legal page to another, and puts Japanese lines together. */
+export const legalMarkdown: Plugin = {
+  name: "legal-markdown",
+  link(node, context) {
+    context.setField(node, "url", pageOfFile(node.url));
+  },
+  text(node, context) {
+    context.setField(node, "value", joinLines(node.value));
+  },
+};

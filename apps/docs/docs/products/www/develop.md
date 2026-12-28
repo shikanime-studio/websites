@@ -43,7 +43,7 @@ pnpm build
 
 | Name                       | Where           | Purpose          |
 | -------------------------- | --------------- | ---------------- |
-| `PUBLIC_MIXPANEL_TOKEN`    | build           | Mixpanel project |
+| `PUBLIC_MIXPANEL_TOKEN`    | build           | Mixpanel project. Without it, nobody is asked or recorded |
 | `PUBLIC_MIXPANEL_API_HOST` | build, optional | Mixpanel address |
 
 ## Languages
@@ -55,17 +55,31 @@ else to the first one the browser asks for. `StudioLanguageHead.astro` in
 The page for an address that does not exist is written on request, in the
 reader's language.
 
+## Change a legal page
+
+Each page is one file per language in `src/content/legal`.
+
+1. Change all three languages together. A browser test finds a part that one of
+   them misses. Where they differ, the French one counts.
+2. Change the date at the top of each file.
+
+The privacy page says what each app keeps, and who else gets it. It has to be
+true, so a change to that in any app comes with a change to the page.
+
 ## Source map
 
 | Path                          | What it holds                                   |
 | ----------------------------- | ----------------------------------------------- |
 | `src/pages/[...language]/index.astro` | the page, section by section, once for each language |
+| `src/pages/[...language]/legal/[page].astro` | the legal pages, once for each language |
+| `src/content/legal`           | their texts, in a folder for each language      |
+| `src/lib/legal-markdown.ts`   | the links between them, and lines in Japanese   |
 | `src/data/sections.ts`        | the sections that the header leads to           |
 | `src/i18n/messages.ts`        | the texts in English, French and Japanese       |
 | `src/components/SiteHeader.astro` | the header                                  |
 | `src/scripts/page.ts`         | the section on show                             |
 | `src/scripts/index-table.ts`  | choosing an app in the table                    |
-| `src/layouts/BaseLayout.astro` | head, icons, Mixpanel                          |
+| `src/layouts/BaseLayout.astro` | head, icons, asking to record visits           |
 
 ## Deploy
 

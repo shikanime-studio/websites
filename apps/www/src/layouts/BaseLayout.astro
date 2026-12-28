@@ -1,6 +1,7 @@
 ---
 import type { Language } from '@shikanime-studio/design/i18n/languages'
 import StudioLanguageHead from '@shikanime-studio/design/astro/StudioLanguageHead.astro'
+import StudioMeasuring from '@shikanime-studio/design/astro/StudioMeasuring.astro'
 import StudioThemeHead from '@shikanime-studio/design/astro/StudioThemeHead.astro'
 import { messages } from '../i18n/messages'
 import '../assets/global.css'
@@ -32,14 +33,10 @@ const { title = messages[language].title, description = messages[language].descr
   </head>
   <body>
     <slot />
-    <script>
-      import mixpanel from 'mixpanel-browser'
-
-      mixpanel.init(import.meta.env.PUBLIC_MIXPANEL_TOKEN, {
-        autocapture: true,
-        record_sessions_percent: 100,
-        api_host: import.meta.env.PUBLIC_MIXPANEL_API_HOST || 'https://api-eu.mixpanel.com',
-      })
-    </script>
+    <StudioMeasuring
+      host={import.meta.env.PUBLIC_MIXPANEL_API_HOST}
+      language={language}
+      token={import.meta.env.PUBLIC_MIXPANEL_TOKEN}
+    />
   </body>
 </html>

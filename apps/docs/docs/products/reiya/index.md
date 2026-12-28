@@ -40,8 +40,6 @@ asks for. Change it in
 **Settings**, the key with the two sliders in the header, where the theme is
 too: the other apps follow.
 
-The privacy notice is in English only.
-
 ## Not there yet
 
 Some of what the pages show does not work yet:

@@ -1,0 +1,171 @@
+---
+title: Privacy
+summary: What our apps know about you, who else gets it, and how to have it deleted.
+updated: 2026-12-28
+---
+
+## In short
+
+- We keep what an app needs to work, and nothing to sell. There are no ads.
+- Fade works on your device. Your photos stay there unless you send them.
+- We only record visits if you say yes, on shikanime.studio, Links and Fade.
+- You can ask for everything we have about you, or have it deleted, at
+  [contact@shikanime.studio](mailto:contact@shikanime.studio).
+
+## Who is responsible
+
+The person named in the [legal notice](./notice.md) decides how your data is
+used. Write to [contact@shikanime.studio](mailto:contact@shikanime.studio) with
+any question about it.
+
+## What each app keeps
+
+### Your account
+
+When you sign in with Google, it gives us your name, email address and picture.
+Accounts keeps them, with the keys that Google gives for your sign-in. Each app
+that you sign in to gets a copy of your name, email address and picture.
+
+For each device that you are signed in on, we keep its IP address, its browser
+and the time. You see them in Accounts, where you can sign the others out.
+
+### Sorties
+
+- What you write in a plan: its title, text, date, place, characters, and the
+  names and email addresses of the guests.
+- Who joined, and the photos of a shoot. Anyone who has the link of a plan sees
+  its date, place, names and photos.
+- When you invite people again, Sorties can suggest the guests of the plans you
+  ran before. Only you see them.
+- The photographer's page, if you make one. It is public.
+- When you are busy, if you connect your Google Calendar. See
+  [Google](#google-calendar-and-drive).
+- Where you are, only while you share your position. Everyone who has the link
+  sees it. It is hidden at most five minutes after you stop, and erased.
+
+### Transfert
+
+- The files that you send, their names and sizes, and how often they were
+  downloaded. A link stops working after seven days. The files are erased the
+  next time that someone sends some.
+- The files in your drive, if you have one. What you delete stays 30 days in the
+  bin.
+
+### Fade
+
+Photos and edits stay in your browser. They leave it in two cases, and only if
+you start it: when you sync a project with your drive, and when you connect an
+assistant, whose maker then gets the previews that it asks for. Finding faces
+and people in a photo happens on your device, and recognises nobody.
+
+### Reiya, the site, Links and Docs
+
+Reiya keeps your account. The others keep nothing about you, apart from the
+recording of visits that you can allow.
+
+### On your device
+
+The apps keep copies on your device, so that they open without a connection.
+Signing out erases what belongs to your account. Your projects in Fade stay
+until you delete them.
+
+## Google Calendar and Drive
+
+Sorties can read from your Google Calendar when you are busy, to find a date for
+everyone. It gets the times, never the titles. Whoever chooses the date can also
+let Sorties write the event in their calendar, and Google then invites the
+guests by email.
+
+The people who joined the plan see when everyone is free. Nobody else gets it.
+Leaving a plan deletes the times that were read for it. You can take the access
+back at any time on
+[your Google account's page](https://myaccount.google.com/permissions).
+
+Where Fade offers Google Drive, it only reaches the files that it made there.
+The key stays in your browser tab, and we never get it.
+
+The use and transfer of information received from Google APIs follows the
+[Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy),
+including its Limited Use requirements. We don't sell it, don't use it for ads,
+and don't train AI on it. No person reads it, unless you ask us to, or safety or
+the law requires it.
+
+## Why we may
+
+- **To give you what you asked for**: your account, plans, files and messages.
+- **Because you said yes**: your calendar, your position and the recording of
+  visits. You can take each back whenever you like.
+- **To keep the apps safe and working**: IP addresses, limits on repeated
+  requests and technical logs. This is our legitimate interest.
+- **Because the law requires it**: for example, to answer a court.
+
+## Who else gets it
+
+- **Cloudflare** runs our servers and stores the data. It is an American company
+  with servers all over the world, certified under the EU-US Data Privacy
+  Framework.
+- **Google** signs you in, and gives the calendar, the maps and the places in
+  Sorties. When you search a place, or look at a map, Google gets what you look
+  for. It is certified under the same framework.
+- **OpenStreetMap** gives Sorties the map on which you place a pin, and finds
+  places when Google doesn't. It gets your IP address or what you look for.
+- **Photon**, a service of the German company komoot, finds places in Sorties by
+  their name or on the map. It gets what you look for, but not your IP address.
+- **placehold.co** gives Reiya some of its pictures, and gets your IP address.
+- **Mixpanel** records visits, if you said yes. It keeps them in the European
+  Union.
+- **The people you share with**, as said for each app above.
+
+We don't sell or rent your data to anyone.
+
+## Cookies and the recording of visits
+
+These are needed, so we don't ask for them:
+
+- the cookies that keep you signed in, for up to seven days without a visit
+- `studio-theme`, `studio-language` and `studio-measuring`, which keep your
+  choices for a year.
+
+If you say yes, Mixpanel records your visits to shikanime.studio, Links and
+Fade: the pages, what you press, how you scroll, your kind of device, and
+roughly where you are from your IP address. It can also play a visit back, with
+every text hidden and every picture left out, and never what you type. We use
+this to find what is hard to use. It sets a cookie that lasts a year.
+
+If you say no, or don't answer, nothing of this is loaded. You can change your
+answer in the settings of any app, and it holds for all of them.
+
+## How long we keep it
+
+- **Your account and plans**: until you ask us to delete them.
+- **Files**: as said under Transfert.
+- **Technical logs**: up to seven days.
+- **Recordings of visits**: 30 days for what can be played back, and up to five
+  years for the rest.
+
+## Your rights
+
+You can ask us what we have about you, get a copy of it, correct it, have it
+deleted, ask us to stop or limit a use, or take back a yes. Write to
+[contact@shikanime.studio](mailto:contact@shikanime.studio) from the address of
+your account. It is free, and we answer within a month.
+
+If our answer doesn't suit you, you can complain to the
+[CNIL](https://www.cnil.fr/en/plaintes), the French data protection authority,
+or to that of your country.
+
+## Children
+
+The apps are for people of 15 and older, or younger with a parent's agreement.
+If a child gave us data without it, write to us and we delete it.
+
+## Keeping it safe
+
+Everything travels encrypted, and only the studio reaches the servers. If
+something goes wrong and puts you at risk, we tell you and the CNIL.
+
+## Changes
+
+When we change this page, we change the date at the top. If a change matters to
+you, we tell you in the apps before it applies. If the languages differ, the
+French text counts.

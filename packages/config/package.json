@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./answered": "./src/answered.ts",
     "./astro": "./src/astro.ts",
     "./drizzle": "./src/drizzle.ts",
     "./eslint": "./src/eslint.ts",

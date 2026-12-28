@@ -15,6 +15,28 @@ export function valueInCookie(
   return undefined;
 }
 
+/** The names of the cookies in a `Cookie` header. */
+export function cookieNames(header: string): string[] {
+  return header
+    .split(";")
+    .map((pair) => (pair.split("=")[0] ?? "").trim())
+    .filter((name) => name !== "");
+}
+
+const isStudioHost = (hostname: string) =>
+  hostname === studioHost || hostname.endsWith(`.${studioHost}`);
+
+/** Ends a cookie, whether it is of this address or of all the studio's. */
+export function endedCookie(
+  name: string,
+  { hostname }: { hostname: string },
+): string[] {
+  const ended = `${name}=; Path=/; Max-Age=0`;
+  return isStudioHost(hostname)
+    ? [ended, `${ended}; Domain=${studioHost}`]
+    : [ended];
+}
+
 /**
  * The cookie that keeps a choice. On the studio's own addresses all apps read
  * the same one, so it is made once for all of them.
@@ -24,14 +46,12 @@ export function studioCookie(
   value: string,
   { hostname, protocol }: { hostname: string; protocol: string },
 ): string {
-  const isStudio =
-    hostname === studioHost || hostname.endsWith(`.${studioHost}`);
   return [
     `${name}=${value}`,
     "Path=/",
     `Max-Age=${String(year)}`,
     "SameSite=Lax",
-    ...(isStudio ? [`Domain=${studioHost}`] : []),
+    ...(isStudioHost(hostname) ? [`Domain=${studioHost}`] : []),
     ...(protocol === "https:" ? ["Secure"] : []),
   ].join("; ");
 }

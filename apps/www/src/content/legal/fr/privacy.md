@@ -1,0 +1,191 @@
+---
+title: Confidentialité
+summary: Ce que nos apps savent de vous, qui d'autre le reçoit, et comment le faire supprimer.
+updated: 2026-12-28
+---
+
+## En bref
+
+- Nous gardons ce dont une app a besoin pour marcher, et rien pour le vendre. Il
+  n'y a pas de publicité.
+- Fade travaille sur votre appareil. Vos photos y restent, sauf si vous les
+  envoyez.
+- Nous n'enregistrons les visites que si vous dites oui, sur shikanime.studio,
+  Links et Fade.
+- Vous pouvez demander tout ce que nous avons sur vous, ou le faire supprimer, à
+  [contact@shikanime.studio](mailto:contact@shikanime.studio).
+
+## Qui est responsable
+
+La personne nommée dans les [mentions légales](./notice.md) est responsable du
+traitement de vos données. Pour toute question, écrivez à
+[contact@shikanime.studio](mailto:contact@shikanime.studio).
+
+## Ce que garde chaque app
+
+### Votre compte
+
+Quand vous vous connectez avec Google, il nous donne votre nom, votre adresse
+e-mail et votre photo de profil. Accounts les garde, avec les clés que Google
+fournit pour votre connexion. Chaque app où vous vous connectez reçoit une copie
+de votre nom, de votre adresse et de votre photo.
+
+Pour chaque appareil connecté, nous gardons son adresse IP, son navigateur et
+l'heure. Vous les voyez dans Accounts, où vous pouvez déconnecter les autres.
+
+### Sorties
+
+- Ce que vous écrivez dans une sortie : son titre, son texte, sa date, son lieu,
+  les personnages, et les noms et adresses e-mail des invités.
+- Qui l'a rejointe, et les photos d'un shooting. Toute personne qui a le lien
+  d'une sortie voit sa date, son lieu, les noms et les photos.
+- Quand vous invitez à nouveau, Sorties peut vous proposer les invités des
+  sorties que vous avez déjà organisées. Personne d'autre ne les voit.
+- La page du photographe, si vous en créez une. Elle est publique.
+- Quand vous êtes occupé, si vous connectez votre Google Agenda. Voir
+  [Google](#google-agenda-et-drive).
+- Où vous êtes, seulement pendant que vous partagez votre position. Toute
+  personne qui a le lien la voit. Elle disparaît au plus tard cinq minutes après
+  l'arrêt, puis elle est effacée.
+
+### Transfert
+
+- Les fichiers que vous envoyez, leurs noms et tailles, et le nombre de
+  téléchargements. Un lien cesse de fonctionner après sept jours. Les fichiers
+  sont effacés au prochain envoi, par vous ou par quelqu'un d'autre.
+- Les fichiers de votre drive, si vous en avez un. Ce que vous supprimez reste
+  30 jours dans la corbeille.
+
+### Fade
+
+Les photos et les retouches restent dans votre navigateur. Elles en sortent dans
+deux cas, et seulement si vous le lancez : quand vous synchronisez un projet
+avec votre drive, et quand vous connectez un assistant, dont l'éditeur reçoit
+alors les aperçus qu'il demande. Trouver les visages et les personnes dans une
+photo se fait sur votre appareil, et n'identifie personne.
+
+### Reiya, le site, Links et Docs
+
+Reiya garde votre compte. Les autres ne gardent rien sur vous, à part
+l'enregistrement des visites que vous pouvez autoriser.
+
+### Sur votre appareil
+
+Les apps gardent des copies sur votre appareil, pour s'ouvrir sans connexion.
+Vous déconnecter efface ce qui est lié à votre compte. Vos projets dans Fade
+restent jusqu'à ce que vous les supprimiez.
+
+## Google Agenda et Drive
+
+Sorties peut lire dans votre Google Agenda quand vous êtes occupé, pour trouver
+une date qui va à tout le monde. Il reçoit les horaires, jamais les titres. La
+personne qui choisit la date peut aussi laisser Sorties écrire l'événement dans
+son agenda, et Google invite alors les participants par e-mail.
+
+Les personnes qui ont rejoint la sortie voient quand chacun est libre. Personne
+d'autre ne le reçoit. Quitter une sortie supprime les horaires lus pour elle.
+Vous pouvez retirer l'accès à tout moment sur
+[la page de votre compte Google](https://myaccount.google.com/permissions).
+
+Là où Fade propose Google Drive, il n'atteint que les fichiers qu'il y a créés.
+La clé reste dans l'onglet de votre navigateur, et nous ne la recevons jamais.
+
+L'utilisation et le transfert des informations reçues des API Google respectent
+les
+[règles de Google sur les données des utilisateurs](https://developers.google.com/terms/api-services-user-data-policy),
+y compris les exigences d'usage limité (« Limited Use »). Nous ne les vendons
+pas, ne les utilisons pas pour la publicité et n'entraînons aucune IA avec.
+Personne ne les lit, sauf si vous nous le demandez, ou si la sécurité ou la loi
+l'exige.
+
+## Pourquoi nous en avons le droit
+
+- **Pour vous fournir ce que vous avez demandé** : votre compte, vos sorties,
+  vos fichiers et vos messages.
+- **Parce que vous avez dit oui** : votre agenda, votre position et
+  l'enregistrement des visites. Vous pouvez retirer chaque accord quand vous
+  voulez.
+- **Pour que les apps restent sûres et fonctionnent** : adresses IP, limites sur
+  les demandes répétées et journaux techniques. C'est notre intérêt légitime.
+- **Parce que la loi l'exige** : par exemple, pour répondre à un tribunal.
+
+## Qui d'autre les reçoit
+
+- **Cloudflare** fait tourner nos serveurs et stocke les données. C'est une
+  entreprise américaine qui a des serveurs dans le monde entier, certifiée au
+  titre du cadre de protection des données UE–États-Unis (Data Privacy
+  Framework).
+- **Google** vous connecte, et fournit l'agenda, les cartes et les lieux dans
+  Sorties. Quand vous cherchez un lieu ou regardez une carte, Google reçoit ce
+  que vous cherchez. Il est certifié au titre du même cadre.
+- **OpenStreetMap** fournit à Sorties la carte où vous placez un repère, et
+  trouve les lieux quand Google ne le fait pas. Il reçoit votre adresse IP ou ce
+  que vous cherchez.
+- **Photon**, un service de l'entreprise allemande komoot, trouve des lieux dans
+  Sorties par leur nom ou sur la carte. Il reçoit ce que vous cherchez, mais pas
+  votre adresse IP.
+- **placehold.co** fournit à Reiya certaines de ses images, et reçoit votre
+  adresse IP.
+- **Mixpanel** enregistre les visites, si vous avez dit oui. Il les garde dans
+  l'Union européenne.
+- **Les personnes avec qui vous partagez**, comme indiqué plus haut pour chaque
+  app.
+
+Nous ne vendons ni ne louons vos données à personne.
+
+## Cookies et enregistrement des visites
+
+Ceux-ci sont nécessaires, donc nous ne demandons pas votre accord :
+
+- les cookies qui vous gardent connecté, jusqu'à sept jours sans visite
+- `studio-theme`, `studio-language` et `studio-measuring`, qui gardent vos choix
+  pendant un an.
+
+Si vous dites oui, Mixpanel enregistre vos visites sur shikanime.studio, Links
+et Fade : les pages, où vous appuyez, comment vous faites défiler, votre type
+d'appareil et votre position approximative d'après votre adresse IP. Il peut
+aussi rejouer une visite, avec tous les textes masqués et toutes les images
+retirées, et jamais ce que vous écrivez. Cela nous sert à trouver ce qui est
+difficile à utiliser. Il dépose un cookie qui dure un an.
+
+Si vous dites non, ou ne répondez pas, rien de tout cela n'est chargé. Vous
+pouvez changer votre réponse dans les réglages de n'importe quelle app, et elle
+vaut pour toutes.
+
+## Combien de temps nous les gardons
+
+- **Votre compte et vos sorties** : jusqu'à ce que vous demandiez leur
+  suppression.
+- **Les fichiers** : comme indiqué sous Transfert.
+- **Les journaux techniques** : jusqu'à sept jours.
+- **Les enregistrements de visites** : 30 jours pour ce qui peut être rejoué, et
+  jusqu'à cinq ans pour le reste.
+
+## Vos droits
+
+Vous pouvez nous demander ce que nous avons sur vous, en recevoir une copie, le
+corriger, le faire supprimer, nous demander d'arrêter ou de limiter une
+utilisation, ou retirer un accord. Vous pouvez aussi nous dire ce que vos
+données doivent devenir après votre mort. Écrivez à
+[contact@shikanime.studio](mailto:contact@shikanime.studio) depuis l'adresse de
+votre compte. C'est gratuit, et nous répondons en un mois au plus.
+
+Si notre réponse ne vous convient pas, vous pouvez déposer une plainte auprès de
+la [CNIL](https://www.cnil.fr/fr/plaintes) ou de l'autorité de votre pays.
+
+## Enfants
+
+Les apps s'adressent aux personnes de 15 ans et plus, ou plus jeunes avec
+l'accord d'un parent. Si un enfant nous a donné des données sans cet accord,
+écrivez-nous et nous les supprimons.
+
+## Sécurité
+
+Tout circule chiffré, et seul le studio accède aux serveurs. Si un incident vous
+met en danger, nous vous prévenons, ainsi que la CNIL.
+
+## Modifications
+
+Quand nous modifions cette page, nous changeons la date en haut. Si un
+changement compte pour vous, nous vous l'annonçons dans les apps avant qu'il
+s'applique. Si les langues diffèrent, le texte français fait foi.

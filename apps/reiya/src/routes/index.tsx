@@ -2,6 +2,8 @@ import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useKeep } from "@shikanime-studio/app/use-keep";
 import { StudioHero, StudioKicker } from "@shikanime-studio/design";
+import { useLanguage } from "@shikanime-studio/design/i18n";
+import { legalAddress } from "@shikanime-studio/design/legal";
 import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCategoryName } from "../hooks/useCategoryName";
@@ -32,6 +34,7 @@ const FALLBACK_CATEGORIES: Array<CategoryRow> = [
 
 function HomePage() {
   const t = useWords();
+  const language = useLanguage();
   const categoryName = useCategoryName();
   const rows = Route.useLoaderData();
   useKeep(kept, rows);
@@ -148,12 +151,12 @@ function HomePage() {
           />
         </section>
 
-        <Link
+        <a
           className="text-secondary hover:text-primary w-fit text-sm underline"
-          to="/privacy-notices"
+          href={legalAddress("privacy", language)}
         >
           {t("user.privacy")}
-        </Link>
+        </a>
       </div>
     </div>
   );

@@ -1,0 +1,70 @@
+---
+import type { Language } from '@shikanime-studio/design/i18n/languages'
+import type { LegalPage } from '@shikanime-studio/design/legal'
+import { formattingTag } from '@shikanime-studio/design/i18n/languages'
+import { languagePages } from '@shikanime-studio/design/i18n/paths'
+import { legalPages, legalPath } from '@shikanime-studio/design/legal'
+import { getEntry, render } from 'astro:content'
+import SiteHeader from '../../../components/SiteHeader.astro'
+import { messages } from '../../../i18n/messages'
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+import '../../../assets/legal.css'
+
+export const prerender = true
+
+export function getStaticPaths() {
+  return languagePages().flatMap(({ params, props }) =>
+    legalPages.map((page) => ({
+      params: { ...params, page },
+      props: { ...props, page },
+    })),
+  )
+}
+
+interface Props {
+  language: Language
+  page: LegalPage
+}
+
+const { language, page } = Astro.props
+const words = messages[language]
+const entry = await getEntry('legal', `${language}/${page}`)
+if (!entry) throw new Error(`There is no ${page} in ${language}`)
+const { title, summary, updated } = entry.data
+const { Content } = await render(entry)
+const date = new Intl.DateTimeFormat(formattingTag[language], {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+}).format(updated)
+---
+
+<BaseLayout language={language} title={`${title} • Shikanime Studio`} description={summary}>
+  <SiteHeader language={language} />
+  <main class="studio-page">
+    <div class="studio-shell">
+      <header class="studio-page__header">
+        <h1 class="studio-title">{title}</h1>
+        <p class="studio-page__lede">{summary}</p>
+        <p class="studio-label">
+          <time datetime={updated.toISOString().slice(0, 10)}>{words['legal.updated'].replace('{date}', date)}</time>
+        </p>
+      </header>
+      <nav class="legal-pages" aria-label={words.legal}>
+        {
+          legalPages.map((each) => (
+            <a
+              class="studio-nav-link"
+              href={legalPath(each, language)}
+              aria-current={each === page ? 'page' : undefined}
+            >
+              {words[`legal.${each}`]}
+            </a>
+          ))
+        }
+      </nav>
+      <article class="legal">
+        <Content />
+      </article>
+    </div>
+  </main>
+</BaseLayout>

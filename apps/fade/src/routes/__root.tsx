@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { studioHead } from "@shikanime-studio/app/head";
 import { StudioDocument, StudioSurface } from "@shikanime-studio/app/root";
+import { StudioMeasuringPrompt } from "@shikanime-studio/design/measuring";
 import { chooseTheme, themeInCookie } from "@shikanime-studio/design/settings";
 import { ClientOnly, createRootRoute, Outlet } from "@tanstack/react-router";
 import { useEffect } from "react";
 import appCss from "../assets/global.css?url";
 import { Background } from "../components/Background";
-import { MixpanelProvider } from "../components/MixpanelProvider";
 import { catalogs } from "../i18n/messages";
 import { ACCOUNTS_SITE } from "../lib/config";
 import { takeOldTheme } from "../lib/settings";
@@ -26,18 +26,9 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   return (
-    <MixpanelProvider
-      token={import.meta.env.VITE_MIXPANEL_TOKEN}
-      config={{
-        autocapture: true,
-        record_sessions_percent: 100,
-        api_host: import.meta.env.VITE_MIXPANEL_API_HOST,
-      }}
-    >
-      <ClientOnly>
-        <Surface />
-      </ClientOnly>
-    </MixpanelProvider>
+    <ClientOnly>
+      <Surface />
+    </ClientOnly>
   );
 }
 
@@ -55,6 +46,10 @@ function Surface() {
     >
       <Outlet />
       <Background />
+      <StudioMeasuringPrompt
+        host={import.meta.env.VITE_MIXPANEL_API_HOST}
+        token={import.meta.env.VITE_MIXPANEL_TOKEN}
+      />
     </StudioSurface>
   );
 }

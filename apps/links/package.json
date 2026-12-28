@@ -25,7 +25,6 @@
     "@shikanime-studio/design": "workspace:*",
     "astro": "catalog:build",
     "lightningcss": "catalog:build",
-    "mixpanel-browser": "catalog:runtime",
     "sharp": "catalog:build",
     "tailwindcss": "catalog:runtime"
   },

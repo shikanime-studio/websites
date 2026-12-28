@@ -56,7 +56,9 @@ yours, see
   [sync a project](./guides/sync-drive.md) or
   [connect an assistant](./guides/assistant.md).
 - **Signing in is optional.** It shows your name and picture, and nothing else.
-- **Usage is measured** with Mixpanel, including recordings of sessions.
+- **Visits are recorded only when you say yes**, with Mixpanel. Fade asks once,
+  and you can change your answer in **Settings**. Your photos, and all texts on
+  the page, are left out.
 
 ## Learn more
 
