@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CompatibilityRouteImport } from './routes/compatibility'
+import { Route as PluginsRouteImport } from './routes/plugins'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
@@ -28,6 +29,11 @@ const IndexRoute = IndexRouteImport.update({
 const CompatibilityRoute = CompatibilityRouteImport.update({
   id: '/compatibility',
   path: '/compatibility',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PluginsRoute = PluginsRouteImport.update({
+  id: '/plugins',
+  path: '/plugins',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsRoute = ProjectsRouteImport.update({
@@ -74,6 +80,7 @@ const ApiStudioSessionRoute = ApiStudioSessionRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/compatibility': typeof CompatibilityRoute
+  '/plugins': typeof PluginsRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
@@ -86,6 +93,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/compatibility': typeof CompatibilityRoute
+  '/plugins': typeof PluginsRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
@@ -99,6 +107,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/compatibility': typeof CompatibilityRoute
+  '/plugins': typeof PluginsRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
@@ -113,6 +122,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/compatibility'
+    | '/plugins'
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
@@ -125,6 +135,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/compatibility'
+    | '/plugins'
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
@@ -137,6 +148,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/compatibility'
+    | '/plugins'
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
@@ -150,6 +162,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CompatibilityRoute: typeof CompatibilityRoute
+  PluginsRoute: typeof PluginsRoute
   ProjectsRoute: typeof ProjectsRoute
   SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
@@ -174,6 +187,13 @@ declare module '@tanstack/react-router' {
       path: '/compatibility'
       fullPath: '/compatibility'
       preLoaderRoute: typeof CompatibilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plugins': {
+      id: '/plugins'
+      path: '/plugins'
+      fullPath: '/plugins'
+      preLoaderRoute: typeof PluginsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects': {
@@ -238,6 +258,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CompatibilityRoute: CompatibilityRoute,
+  PluginsRoute: PluginsRoute,
   ProjectsRoute: ProjectsRoute,
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,

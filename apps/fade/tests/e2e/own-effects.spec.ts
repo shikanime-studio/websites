@@ -5,9 +5,9 @@ import {
   colorsAt,
   enter,
   fixture,
-  leaveSettings,
+  leavePlugins,
   openFolder,
-  openSettings,
+  openPlugins,
   photo,
   picture,
   press,
@@ -205,11 +205,11 @@ test("an effect that is deleted leaves the photo, and its settings stay", async 
   await works(page);
   await press(page, "Paint amount", "End");
   await expect.poll(() => middle(page)).toEqual([0, 255, 0]);
-  await openSettings(page);
+  await openPlugins(page);
   await expect(
     page.getByRole("switch", { name: "Paint", exact: true }),
   ).toBeChecked();
-  await leaveSettings(page);
+  await leavePlugins(page);
 
   await page.getByRole("button", { name: "Delete Paint" }).click();
   await page

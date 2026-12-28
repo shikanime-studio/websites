@@ -1,11 +1,7 @@
 import type { OwnEffect } from "../../lib/effects/own-effects";
-import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { Button } from "@astryxdesign/core/Button";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { Trash2 } from "lucide-react";
-import { useState } from "react";
 import { useEffectName } from "../../hooks/effects/useEffectName";
 import { useIsPhone } from "../../hooks/useIsPhone";
 import { usePanels } from "../../hooks/workspace/usePanels";
@@ -19,6 +15,7 @@ import { toolIcon } from "../../lib/icons";
 import { rowStyles } from "../../lib/row-styles";
 import { CollapsibleSection } from "../CollapsibleSection";
 import { AddEffect } from "./AddEffect";
+import { DeleteEffect } from "./DeleteEffect";
 import { EffectCode } from "./EffectCode";
 
 /** The effects that someone wrote or was given, and a way to add more. */
@@ -63,7 +60,6 @@ function EffectRow({ effect }: { effect: OwnEffect }) {
   const name = useEffectName()(effect);
   const dispatch = useAtomSet(effectActionAtom);
   const { place, change } = usePanels();
-  const [isAsking, setIsAsking] = useState(false);
   return (
     <li className="flex items-center gap-1">
       <Button
@@ -78,21 +74,7 @@ function EffectRow({ effect }: { effect: OwnEffect }) {
       >
         {name}
       </Button>
-      <IconButton
-        icon={<Trash2 className="h-4 w-4" />}
-        label={t("effects.delete", { name })}
-        size="sm"
-        variant="ghost"
-        onClick={() => setIsAsking(true)}
-      />
-      <AlertDialog
-        actionLabel={t("effects.delete", { name })}
-        description={t("effects.deleteWhy")}
-        isOpen={isAsking}
-        onAction={() => dispatch({ _tag: "remove", key })}
-        onOpenChange={setIsAsking}
-        title={t("effects.deleteTitle", { name })}
-      />
+      <DeleteEffect effect={effect} />
     </li>
   );
 }

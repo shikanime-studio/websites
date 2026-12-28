@@ -1,4 +1,4 @@
-import type { OwnEffect, Trouble } from "../../lib/effects/own-effects";
+import type { OwnEffect } from "../../lib/effects/own-effects";
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { IconButton } from "@astryxdesign/core/IconButton";
@@ -16,6 +16,7 @@ import {
   troubleAtom,
 } from "../../lib/effects/write-effects";
 import { saveText } from "../../lib/export/export";
+import { TroubleText } from "./TroubleText";
 
 /** The code of the effect that is open. The photo follows what is typed. */
 export function EffectCode() {
@@ -120,14 +121,5 @@ function State({
         />
       )}
     </div>
-  );
-}
-
-function TroubleText({ trouble: { kind, message } }: { trouble: Trouble }) {
-  const t = useWords();
-  return (
-    <span className="text-sm wrap-anywhere whitespace-pre-wrap">
-      {t(`effects.trouble.${kind}`, { said: message })}
-    </span>
   );
 }

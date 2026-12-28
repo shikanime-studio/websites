@@ -4,9 +4,9 @@ import { expect, test } from "@playwright/test";
 import {
   enter,
   fixture,
-  leaveSettings,
+  leavePlugins,
   openFolder,
-  openSettings,
+  openPlugins,
   photo,
   picture,
   press,
@@ -28,10 +28,10 @@ const notice = (page: Page, text: string) =>
   page.getByRole("status").filter({ hasText: text });
 
 async function turn(page: Page, label: string, isOn: boolean) {
-  await openSettings(page);
+  await openPlugins(page);
   await plugin(page, label).click();
   await expect(plugin(page, label)).toBeChecked({ checked: isOn });
-  await leaveSettings(page);
+  await leavePlugins(page);
   await expect(photo(page, name)).toBeVisible();
 }
 
@@ -87,7 +87,7 @@ test("sounds are not played with their viewer off, and are with it on", async ({
   await page.reload();
   await page.getByRole("button", { name: "Switch on" }).click();
   await expect(page.locator("audio[aria-label='sound.wav']")).toBeVisible();
-  await openSettings(page);
+  await openPlugins(page);
   await expect(plugin(page, "Sounds")).toBeChecked();
   // Photos can't be switched off.
   await expect(plugin(page, "Photos")).toHaveCount(0);
@@ -137,7 +137,7 @@ test.describe("on a phone", () => {
 
   test("a workspace shows what is left of its tools", async ({ page }) => {
     await openFolder(page, [camera]);
-    await openSettings(page);
+    await openPlugins(page);
     const group = page.getByRole("group", { name: "Effects plugins" });
     for (const one of await group.getByRole("switch").all()) await one.tap();
     await plugin(page, "Crop").tap();
@@ -145,7 +145,7 @@ test.describe("on a phone", () => {
       () => document.documentElement.scrollWidth,
     );
     expect(width).toBe(390);
-    await leaveSettings(page);
+    await leavePlugins(page);
 
     const tab = (label: string) =>
       page

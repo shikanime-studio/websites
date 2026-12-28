@@ -11,10 +11,12 @@ import {
   History,
   Image,
   Plus,
+  Puzzle,
   RotateCcw,
   Settings,
   Split,
   Stethoscope,
+  Store,
   Undo2,
 } from "lucide-react";
 import { useEditWords } from "../../i18n/edit-words";
@@ -37,7 +39,12 @@ import {
   lastSharedChangeAtom,
   undoAllAtom,
 } from "../../lib/edits/together-atoms";
-import { LayerIcons, PlaceIcons, toolIcon, WorkspaceIcons } from "../../lib/icons";
+import {
+  LayerIcons,
+  PlaceIcons,
+  toolIcon,
+  WorkspaceIcons,
+} from "../../lib/icons";
 import { chooseAtom } from "../../lib/photos/chosen-atoms";
 import { pluginsAtom } from "../../lib/plugins/plugin-atoms";
 import { spaceOf } from "../../lib/workspace/grid";
@@ -287,6 +294,20 @@ export function useSearchEntries(): readonly SearchEntry[] {
       ...{ id: "new-project", group: "Fade", label: t("project.new") },
       icon: Plus,
       run: () => void navigate({ to: "/projects", search: { new: true } }),
+    },
+    {
+      ...{ id: "plugins", group: "Fade", label: t("plugins.manage") },
+      icon: Puzzle,
+      run: () => void navigate({ to: "/plugins", search: { workspace } }),
+    },
+    {
+      ...{ id: "marketplace", group: "Fade", label: t("plugins.marketplace") },
+      icon: Store,
+      run: () =>
+        void navigate({
+          to: "/plugins",
+          search: { workspace, show: "marketplace" },
+        }),
     },
     {
       ...{ id: "compatibility", group: "Fade", label: t("compat") },

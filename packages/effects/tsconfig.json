@@ -6,5 +6,5 @@
     "types": ["vite/client", "@webgpu/types"]
   },
   "extends": "@shikanime-studio/config/tsconfig/library.json",
-  "include": ["src/**/*.ts", "examples/**/*.ts"]
+  "include": ["src/**/*.ts", "examples/**/*.ts", "listed/**/*.ts"]
 }

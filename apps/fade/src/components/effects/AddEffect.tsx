@@ -1,6 +1,7 @@
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
 import { useAtomSet } from "@effect/atom-react";
 import { effectExamples, MostSource } from "@shikanime-studio/effects";
+import { useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { useRef } from "react";
 import { useWords } from "../../i18n/messages";
@@ -12,6 +13,7 @@ const MostRead = 4 * MostSource + 4;
 /** Adds an effect from a file, or from an example to start from. */
 export function AddEffect() {
   const t = useWords();
+  const navigate = useNavigate();
   const dispatch = useAtomSet(effectActionAtom);
   const pickerRef = useRef<HTMLInputElement>(null);
   const add = (source: string) => dispatch({ _tag: "add", source });
@@ -25,6 +27,14 @@ export function AddEffect() {
           ...{ size: "sm", variant: "secondary" },
         }}
         items={[
+          {
+            label: t("plugins.look"),
+            onClick: () =>
+              void navigate({
+                to: "/plugins",
+                search: { workspace: "effects", show: "marketplace" },
+              }),
+          },
           {
             label: t("effects.fromFile"),
             onClick: () => pickerRef.current?.click(),

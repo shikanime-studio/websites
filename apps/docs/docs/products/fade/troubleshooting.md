@@ -49,8 +49,8 @@ the project](./guides/sync-drive.md).
 
 ## A tool is missing
 
-It may be switched off. Look in **Settings**, under **Plugins**, or
-[switch it on again](./guides/customize.md#switch-tools-off) from the
+It may be switched off. Look under **Installed** on the page of your
+[plugins](./guides/plugins.md#switch-tools-off), or switch it on again from the
 message above the tools.
 
 ## A RAW file looks like the camera's JPEG

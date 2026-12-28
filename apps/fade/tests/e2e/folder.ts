@@ -217,6 +217,22 @@ export async function leaveSettings(page: Page) {
   await expect(page.getByRole("heading", { name: "Settings" })).toBeHidden();
 }
 
+/** The settings have a group by the same name. */
+const pluginsTitle = (page: Page) =>
+  page.getByRole("heading", { name: "Plugins", level: 1 });
+
+/** From the editor, by way of the settings. */
+export async function openPlugins(page: Page) {
+  await openSettings(page);
+  await page.getByRole("link", { name: "Manage plugins" }).click();
+  await expect(pluginsTitle(page)).toBeVisible();
+}
+
+export async function leavePlugins(page: Page) {
+  await whereItIs(page).getByRole("link").last().click();
+  await expect(pluginsTitle(page)).toBeHidden();
+}
+
 const anything = /./;
 /** Find something by its name, and do or open the first result. */
 export const search = async (page: Page, query: string) => {

@@ -1,3 +1,4 @@
+import type { ListedEffect } from "@shikanime-studio/effects/listed";
 import type { FnContext } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { OwnEffect, Trouble } from "./own-effects";
@@ -6,9 +7,15 @@ import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { Effect } from "effect";
 import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
 import { engineRuntime } from "../photos/photo-engine";
+import { pluginsOffAtom } from "../plugins/plugin-atoms";
 import { plugins } from "../plugins/plugins";
-import { changedEffectsAtom, ownEffectsAtom } from "./own-effect-atoms";
-import { withFreeId } from "./own-effects";
+import { switchPluginAtom } from "../plugins/switch-atoms";
+import {
+  changedEffectsAtom,
+  effectsLoaded,
+  ownEffectsAtom,
+} from "./own-effect-atoms";
+import { idIn, sourceForUpdate, withFreeId } from "./own-effects";
 import { forgetOwnEffect, saveOwnEffect } from "./own-effects-store";
 import { slowEffectsAtom } from "./slow-effects";
 
@@ -133,41 +140,88 @@ export type EffectAction =
   | { readonly _tag: "add"; readonly source: string }
   | { readonly _tag: "write"; readonly key: string; readonly source: string }
   | { readonly _tag: "open"; readonly key: string }
-  | { readonly _tag: "remove"; readonly key: string };
+  | { readonly _tag: "remove"; readonly key: string }
+  | { readonly _tag: "install"; readonly listed: Listed }
+  | { readonly _tag: "update"; readonly key: string; readonly listed: Listed }
+  /** Makes it again, when something else than its code was in the way. */
+  | { readonly _tag: "retry"; readonly key: string };
+
+/** An effect of the marketplace. */
+type Listed = Pick<ListedEffect, "id" | "source">;
 
 const idsIn = (effects: readonly OwnEffect[]): readonly string[] => [
   ...plugins.map(({ id }) => id),
   ...effects.flatMap(({ effect }) => effect?.declaration.id ?? []),
 ];
 
+/** Puts an effect with the others, switched on, and starts to make it. */
+const add = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  text: string,
+  origin?: OwnEffect["origin"],
+) {
+  const effects = registry.get(ownEffectsAtom);
+  const ids = idsIn(effects);
+  const source = withFreeId(text, (id) => ids.includes(id));
+  const key = crypto.randomUUID();
+  const own: OwnEffect = {
+    ...{ key, source, addedAt: Date.now() },
+    ...(origin && { origin }),
+  };
+  registry.set(changedEffectsAtom, [...effects, own]);
+  registry.set(makeEffectAtom(key), { source, isTyped: false });
+  const id = idIn(source);
+  // One that was here before by this id may have been switched off.
+  if (id !== undefined && registry.get(pluginsOffAtom).includes(id)) {
+    registry.set(switchPluginAtom, { id, isOn: true });
+  }
+  yield* Effect.catch(saveOwnEffect(own), logFailure);
+  return key;
+});
+
 /** Every change of the effects that people added goes through here. */
 export const effectActionAtom = engineRuntime.fn(
   Effect.fnUntraced(function* (action: EffectAction, { registry }: FnContext) {
+    yield* effectsLoaded(registry);
     switch (action._tag) {
       case "add": {
-        const effects = registry.get(ownEffectsAtom);
-        const ids = idsIn(effects);
-        const source = withFreeId(
+        const key = yield* add(
+          registry,
           action.source.slice(0, MostSource + 1),
-          (id) => ids.includes(id),
         );
-        const key = crypto.randomUUID();
-        const own: OwnEffect = { key, source, addedAt: Date.now() };
-        registry.set(changedEffectsAtom, [...effects, own]);
         registry.set(openEffectAtom, key);
+        return;
+      }
+      case "install": {
+        const { id, source } = action.listed;
+        const isHere = registry
+          .get(ownEffectsAtom)
+          .some(({ origin }) => origin?.id === id);
+        if (!isHere) yield* add(registry, source, { id, source });
+        return;
+      }
+      case "update": {
+        const { key, listed } = action;
+        const own = registry.get(ownEffectsAtom).find((one) => one.key === key);
+        if (!own) return;
+        const source = sourceForUpdate(own, listed.source);
+        const origin = { id: listed.id, source: listed.source };
         registry.set(makeEffectAtom(key), { source, isTyped: false });
-        return yield* Effect.catch(saveOwnEffect(own), logFailure);
+        return yield* update(registry, key, (own) => ({
+          ...{ ...own, source, origin },
+        }));
       }
       case "write": {
         const { key, source } = action;
         registry.set(makeEffectAtom(key), { source, isTyped: true });
         return yield* update(registry, key, (own) => ({ ...own, source }));
       }
-      case "open": {
+      case "open":
+      case "retry": {
         const { key } = action;
         const own = registry.get(ownEffectsAtom).find((one) => one.key === key);
         if (!own) return;
-        registry.set(openEffectAtom, key);
+        if (action._tag === "open") registry.set(openEffectAtom, key);
         // What is wrong with it is not kept.
         registry.set(makeEffectAtom(key), {
           ...{ source: own.source, isTyped: false },
