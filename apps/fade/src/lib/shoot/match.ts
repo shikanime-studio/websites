@@ -1,0 +1,184 @@
+import type { ModuleSettings } from "@shikanime-studio/images";
+import type { Picture } from "@shikanime-studio/people";
+import type { Graph } from "../edits/edit-graph";
+import type { PhotoEdits, Stamp } from "../edits/edits";
+import { color, light, paramValues } from "@shikanime-studio/images";
+import { Effect } from "effect";
+import {
+  GlobalLayerId,
+  globalLayerOf,
+  replaceDraft,
+  setParam,
+} from "../edits/edits";
+
+/**
+ * Making photos look as if they were taken in the light of another. It moves
+ * the same sliders as a person would, so that all of it can be changed after.
+ */
+
+/** The sliders that are moved, and how far they go from where they are. */
+const Sliders = [
+  { plugin: light, param: "exposure", reach: 3, nudge: 0.1 },
+  { plugin: light, param: "contrast", reach: 0.4, nudge: 0.03 },
+  { plugin: color, param: "temperature", reach: 1, nudge: 0.05 },
+  { plugin: color, param: "tint", reach: 1, nudge: 0.05 },
+  { plugin: color, param: "saturation", reach: 1, nudge: 0.05 },
+] as const;
+
+/** Where each of the sliders is. */
+export type Places = readonly number[];
+
+export const placesIn = (modules: ModuleSettings): Places =>
+  Sliders.map(({ plugin, param }) => paramValues(plugin, modules)[param]!);
+
+/** A graph with the sliders of the whole photo there. */
+export const withPlaces = (graph: Graph, places: Places): Graph =>
+  graph.map((step) => {
+    if (step.id !== GlobalLayerId || !("modules" in step)) return step;
+    const modules = { ...step.modules };
+    Sliders.forEach(({ plugin, param }, i) => {
+      modules[plugin.id] = { ...modules[plugin.id], [param]: places[i]! };
+    });
+    return { ...step, modules };
+  });
+
+/**
+ * What a picture looks like in numbers: how bright it is, by how much that
+ * differs, how far it is towards red and blue, and how strong colors are.
+ */
+export type Light = readonly number[];
+
+export function lightOf({ data }: Pick<Picture, "data">): Light {
+  const count = data.length / 4;
+  let [sum, squares, reds, blues, strength] = [0, 0, 0, 0, 0];
+  for (let at = 0; at < data.length; at += 4) {
+    const [r, g, b] = [
+      data[at]! / 255,
+      data[at + 1]! / 255,
+      data[at + 2]! / 255,
+    ];
+    const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    sum += y;
+    squares += y * y;
+    reds += r - y;
+    blues += b - y;
+    strength += Math.hypot(r - y, b - y);
+  }
+  const mean = sum / count;
+  const spread = Math.sqrt(Math.max(0, squares / count - mean * mean));
+  return [mean, spread, reds / count, blues / count, strength / count];
+}
+
+/** How much two of them differ. */
+export const farFrom = (a: Light, b: Light): number =>
+  Math.hypot(...a.map((value, i) => value - b[i]!));
+
+/** Solves a small set of equations, which has to have one solution. */
+function solve(rows: readonly (readonly number[])[]): number[] {
+  const left = rows.map((row) => [...row]);
+  const size = left.length;
+  for (let i = 0; i < size; i++) {
+    let pivot = i;
+    for (let j = i + 1; j < size; j++) {
+      if (Math.abs(left[j]![i]!) > Math.abs(left[pivot]![i]!)) pivot = j;
+    }
+    [left[i], left[pivot]] = [left[pivot]!, left[i]!];
+    for (let j = 0; j < size; j++) {
+      if (j === i) continue;
+      const factor = left[j]![i]! / left[i]![i]!;
+      for (let k = i; k <= size; k++) left[j]![k]! -= factor * left[i]![k]!;
+    }
+  }
+  return left.map((row, i) => row[size]! / row[i]!);
+}
+
+/** Rounds of looking at what each slider does. Mostly fewer are needed. */
+const MostRounds = 6;
+/** A difference that no one sees. */
+const NearEnough = 0.004;
+/** A round that brings less, as a part of the difference, was the last. */
+const LeastGain = 0.03;
+
+/** What a slider can do. */
+const specOf = (plugin: (typeof Sliders)[number]["plugin"], param: string) =>
+  Object.entries(plugin.params).find(([name]) => name === param)![1];
+
+/** The nearest place that a slider has, not too far from where it was. */
+const kept = (value: number, from: number, i: number): number => {
+  const { plugin, param, reach } = Sliders[i]!;
+  const { min, max, step } = specOf(plugin, param);
+  const near = Math.max(from - reach, Math.min(from + reach, value));
+  const place = Math.round(near / step) * step;
+  return Number(Math.max(min, Math.min(max, place)).toFixed(4));
+};
+
+/**
+ * Where the sliders make a photo look most like `wanted`. `drawn` tells what it
+ * looks like with them somewhere. Never worse than where they started.
+ */
+export const matchLight = Effect.fnUntraced(function* <E, R>(
+  start: Places,
+  wanted: Light,
+  drawn: (places: Places) => Effect.Effect<Light, E, R>,
+) {
+  let places = start;
+  let now = yield* drawn(places);
+  let far = farFrom(now, wanted);
+  for (let round = 0; round < MostRounds && far > NearEnough; round++) {
+    // What each slider does to the picture from here, for a move of its own.
+    const effects: Light[] = [];
+    for (const [i, { nudge }] of Sliders.entries()) {
+      const moved = places.map((place, j) => (j === i ? place + nudge : place));
+      const then = yield* drawn(moved);
+      effects.push(then.map((value, k) => value - now[k]!));
+    }
+    const before = far;
+    // A careful step where a bold one misses.
+    for (const care of [1e-5, 1e-3, 1e-1]) {
+      const moves = solve(
+        effects.map((effect, i) => [
+          ...effects.map(
+            (other, j) =>
+              effect.reduce((sum, value, k) => sum + value * other[k]!, 0) +
+              (i === j ? care : 0),
+          ),
+          effect.reduce(
+            (sum, value, k) => sum + value * (wanted[k]! - now[k]!),
+            0,
+          ),
+        ]),
+      );
+      const next = places.map((place, i) =>
+        kept(place + moves[i]! * Sliders[i]!.nudge, start[i]!, i),
+      );
+      const then = yield* drawn(next);
+      const left = farFrom(then, wanted);
+      if (left < far) {
+        [places, now, far] = [next, then, left];
+        break;
+      }
+    }
+    if (before - far < before * LeastGain) break;
+  }
+  return places;
+});
+
+/** What a version that came of it is called. */
+export const MatchLabel = "Match colors";
+
+/** A new version of a photo with the sliders there. */
+export function moveTo(
+  edits: PhotoEdits,
+  places: Places,
+  stamp: Stamp,
+): PhotoEdits {
+  const before = placesIn(globalLayerOf(edits.draft).modules);
+  const { draft } = Sliders.reduce(
+    (now, { plugin, param }, i) =>
+      places[i] === before[i]
+        ? now
+        : setParam(now, GlobalLayerId, plugin.id, param, places[i]!),
+    edits,
+  );
+  return replaceDraft(edits, draft, MatchLabel, stamp);
+}

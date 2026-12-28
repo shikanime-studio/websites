@@ -1,5 +1,5 @@
 ---
-sidebar_position: 4
+sidebar_position: 5
 ---
 
 # Edit several photos
@@ -38,7 +38,25 @@ a version of its own, so you can go back on one of them later.
 
 The crop and the healed spots go along only when you ask for them.
 
+## Match the colors of photos
+
+Photos of one shoot can differ in light and colors, because the sun moved or the
+camera chose for itself. Fade can make them look like one of them:
+
+1. Choose the photos, and open the one that looks right.
+2. In the **Library**, open **Match colors** and press **Match other photos**.
+
+It moves exposure, contrast, temperature, tint and saturation of the others, and
+leaves their other edits alone. You can change those sliders after. The arrow in
+the bar takes it back on all of them.
+
+It compares whole photos, so it works best on those that show much the same. A
+portrait before a white wall and one in a forest are not to look alike.
+
+It needs WebGPU, as all edits do.
+
 ## What's next
 
+- [Sort a shoot](./sort-a-shoot.md)
 - [Export several photos](./export.md#export-several-photos)
 - [Go back to a version](./versions.md)

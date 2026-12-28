@@ -241,6 +241,53 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "chosen.result": "What was changed",
     "chosen.changed": "{count} of {of} photos changed",
     "chosen.undone": "Undone on {count} of {of} photos",
+    "sort": "Sort",
+    "sort.check": "{count, plural, one {Check # photo} other {Check # photos}}",
+    "sort.checkMore":
+      "{count, plural, one {Check # more photo} other {Check # more photos}}",
+    "sort.checkNone": "Check photos",
+    "sort.stop": "Stop checking",
+    "sort.checking": "Checking photo {at} of {of}",
+    "sort.how":
+      "Looks for blur, closed eyes and photos that are nearly the same. The first time downloads about 32 MB. Your photos stay on this device.",
+    "sort.howWithoutPeople":
+      "Looks for blur and photos that are nearly the same, on this device. Closed eyes are left out: finding people is switched off in Settings.",
+    "sort.all": "All photos are checked.",
+    "sort.none": "There are no photos to check.",
+    "sort.failed":
+      "{count, plural, one {# photo} other {# photos}} could not be read.",
+    "sort.kinds": "Kinds of photos",
+    "sort.choose": "Choose these photos together:",
+    "sort.best": "Best ({count})",
+    "sort.similar":
+      "Similar ({count}, in {sets, plural, one {# set} other {# sets}})",
+    "sort.blurry": "Blurry ({count})",
+    "sort.closed": "Eyes closed ({count})",
+    "sort.bestHow":
+      "The best are the sharpest of each set and all others, without those that are blurry or have closed eyes. Fade can be wrong, so look at them yourself.",
+    "sort.this": "This photo",
+    "sort.mayBeBlurry": "It may be blurry.",
+    "sort.mayBeClosed": "Someone's eyes may be closed.",
+    "sort.isLike":
+      "{count, plural, one {# other photo is} other {# other photos are}} nearly the same.",
+    "sort.fine": "Nothing stood out.",
+    "match": "Match colors",
+    "match.others": "Match the others",
+    "match.do":
+      "{count, plural, one {Match # other photo} other {Match # other photos}}",
+    "match.stop": "Stop matching",
+    "match.matching": "Matching photo {at} of {of}",
+    "match.how":
+      "Moves exposure, contrast, temperature, tint and saturation of the others until they look like the photo on screen. It works best when they show much the same.",
+    "match.chooseMore":
+      "Choose several photos. The others then take the light and colors of the one on screen.",
+    "match.noGpu": "Colors can't be matched: this browser has no WebGPU.",
+    "match.result": "Match result",
+    "match.failed": "The colors could not be matched.",
+    "match.done":
+      "{count, plural, one {Matched # photo} other {Matched # photos}}",
+    "match.doneSome":
+      "{count, plural, one {Matched # photo} other {Matched # photos}}. {failed, plural, one {# photo} other {# photos}} could not be matched",
     "copy.severalByTouch": "Hold a finger on a photo to choose several.",
     "copy": "Copy edits",
     "copy.title": "Copy to other photos",
@@ -833,6 +880,55 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "chosen.result": "Résultat de la modification",
     "chosen.changed": "{count} photos modifiées sur {of}",
     "chosen.undone": "Annulé sur {count} photos sur {of}",
+    "sort": "Trier",
+    "sort.check":
+      "{count, plural, one {Vérifier # photo} other {Vérifier # photos}}",
+    "sort.checkMore":
+      "{count, plural, one {Vérifier # photo de plus} other {Vérifier # photos de plus}}",
+    "sort.checkNone": "Vérifier les photos",
+    "sort.stop": "Arrêter la vérification",
+    "sort.checking": "Vérification de la photo {at} sur {of}",
+    "sort.how":
+      "Cherche le flou, les yeux fermés et les photos presque identiques. La première fois, environ 32 Mo sont téléchargés. Vos photos restent sur cet appareil.",
+    "sort.howWithoutPeople":
+      "Cherche le flou et les photos presque identiques, sur cet appareil. Les yeux fermés sont ignorés : la recherche de personnes est désactivée dans les Réglages.",
+    "sort.all": "Toutes les photos sont vérifiées.",
+    "sort.none": "Il n'y a aucune photo à vérifier.",
+    "sort.failed":
+      "{count, plural, one {# photo n'a pas pu être lue} other {# photos n'ont pas pu être lues}}.",
+    "sort.kinds": "Types de photos",
+    "sort.choose": "Choisir ces photos ensemble :",
+    "sort.best": "Meilleures ({count})",
+    "sort.similar":
+      "Semblables ({count}, en {sets, plural, one {# série} other {# séries}})",
+    "sort.blurry": "Floues ({count})",
+    "sort.closed": "Yeux fermés ({count})",
+    "sort.bestHow":
+      "Les meilleures sont la plus nette de chaque série et toutes les autres, sans celles qui sont floues ou qui ont des yeux fermés. Fade peut se tromper : regardez-les vous-même.",
+    "sort.this": "Cette photo",
+    "sort.mayBeBlurry": "Elle est peut-être floue.",
+    "sort.mayBeClosed": "Quelqu'un a peut-être les yeux fermés.",
+    "sort.isLike":
+      "{count, plural, one {# autre photo est presque identique} other {# autres photos sont presque identiques}}.",
+    "sort.fine": "Rien à signaler.",
+    "match": "Harmoniser les couleurs",
+    "match.others": "Harmoniser les autres",
+    "match.do":
+      "{count, plural, one {Harmoniser # autre photo} other {Harmoniser # autres photos}}",
+    "match.stop": "Arrêter l'harmonisation",
+    "match.matching": "Harmonisation de la photo {at} sur {of}",
+    "match.how":
+      "Règle l'exposition, le contraste, la température, la teinte et la saturation des autres jusqu'à ce qu'elles ressemblent à la photo affichée. C'est plus juste quand elles montrent à peu près la même chose.",
+    "match.chooseMore":
+      "Choisissez plusieurs photos. Les autres prendront alors la lumière et les couleurs de celle qui est affichée.",
+    "match.noGpu":
+      "Les couleurs ne peuvent pas être harmonisées : ce navigateur n'a pas WebGPU.",
+    "match.result": "Résultat de l'harmonisation",
+    "match.failed": "Les couleurs n'ont pas pu être harmonisées.",
+    "match.done":
+      "{count, plural, one {# photo harmonisée} other {# photos harmonisées}}",
+    "match.doneSome":
+      "{count, plural, one {# photo harmonisée} other {# photos harmonisées}}. {failed, plural, one {# photo n'a pas pu l'être} other {# photos n'ont pas pu l'être}}",
     "copy.severalByTouch": "Gardez le doigt sur une photo pour en choisir plusieurs.",
     "copy": "Copier les retouches",
     "copy.title": "Copier sur d'autres photos",
@@ -1428,6 +1524,48 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "chosen.result": "変更の結果",
     "chosen.changed": "{of}枚中{count}枚を変更しました",
     "chosen.undone": "{of}枚中{count}枚を元に戻しました",
+    "sort": "選別",
+    "sort.check": "写真{count}枚を確認",
+    "sort.checkMore": "残りの写真{count}枚を確認",
+    "sort.checkNone": "写真を確認",
+    "sort.stop": "確認を停止",
+    "sort.checking": "{of}枚中{at}枚目を確認中",
+    "sort.how":
+      "ぼけ、閉じた目、ほぼ同じ写真を探します。初回は約 32MB をダウンロードします。写真がこの端末から出ることはありません。",
+    "sort.howWithoutPeople":
+      "ぼけとほぼ同じ写真を、この端末で探します。人物の検出が設定でオフのため、閉じた目は探しません。",
+    "sort.all": "すべての写真を確認しました。",
+    "sort.none": "確認する写真がありません。",
+    "sort.failed": "写真{count}枚を読み込めませんでした。",
+    "sort.kinds": "写真の種類",
+    "sort.choose": "まとめて選択する写真：",
+    "sort.best": "ベスト（{count}枚）",
+    "sort.similar": "似た写真（{sets}組、{count}枚）",
+    "sort.blurry": "ぼけ（{count}枚）",
+    "sort.closed": "閉じた目（{count}枚）",
+    "sort.bestHow":
+      "ベストは、各組で最もくっきりした写真と、ほかのすべての写真です。ぼけた写真と目を閉じた写真は除きます。間違うこともあるので、ご自身で確かめてください。",
+    "sort.this": "この写真",
+    "sort.mayBeBlurry": "ぼけている可能性があります。",
+    "sort.mayBeClosed": "目を閉じている人がいる可能性があります。",
+    "sort.isLike": "ほぼ同じ写真がほかに{count}枚あります。",
+    "sort.fine": "気になる点はありません。",
+    "match": "色を合わせる",
+    "match.others": "ほかの写真を合わせる",
+    "match.do": "ほかの写真{count}枚を合わせる",
+    "match.stop": "停止",
+    "match.matching": "{of}枚中{at}枚目を調整中",
+    "match.how":
+      "ほかの写真の露出、コントラスト、色温度、色かぶり、彩度を、表示中の写真に近づくように動かします。写っているものが似ているほど、うまく合います。",
+    "match.chooseMore":
+      "写真を複数選択してください。ほかの写真が、表示中の写真の明るさと色に合わせられます。",
+    "match.noGpu":
+      "このブラウザーには WebGPU がないため、色を合わせられません。",
+    "match.result": "色合わせの結果",
+    "match.failed": "色を合わせられませんでした。",
+    "match.done": "写真{count}枚の色を合わせました",
+    "match.doneSome":
+      "写真{count}枚の色を合わせました。{failed}枚は合わせられませんでした",
     "copy.severalByTouch": "写真を長押しすると、複数の写真を選択できます。",
     "copy": "編集をコピー",
     "copy.title": "ほかの写真にコピー",

@@ -300,13 +300,35 @@ sequenceDiagram
 - Frames do not wait: the step does nothing until its people are found. An
   export does wait, and fails with the reason if they can't be.
 - The people are looked for again after five minutes away from a photo. Nothing
-  of them is saved.
+  of them is saved, but for how far their eyes are open, once a shoot is sorted.
 - The worker goes when it has had nothing to do for a minute, and its memory
   with it.
 - It is a plugin, `fade.people`, that can be switched off in Settings.
 
 How they are found is in the README of
 [`packages/people`](https://github.com/shikanime-studio/websites/tree/main/packages/people).
+
+## Sorting a shoot
+
+Sorting looks at each photo once, in the small picture that the camera put in
+it, because developing a RAW file takes much longer. It measures three things:
+
+- **Sharpness:** how much of an edge lies within one pixel, among the steepest
+  edges. Light and contrast don't change it. Where there are faces, only they
+  count.
+- **Eyes:** the height of an eye by its length, from the outlines that finding
+  people gives. The wider eye of each person counts.
+- **Look:** 16 by 16 colors. Two photos are similar when their light and dark
+  match, also with the camera moved a little.
+
+The numbers are kept in IndexedDB for each photo. What they mean, such as from
+where on a photo is blurry, is decided in `src/lib/shoot/shoot.ts` when they are
+shown, so a better limit needs no second look.
+
+Matching colors draws a photo at 128 pixels with its sliders in other places,
+sees what each of them changes, and moves them all until the picture has the
+brightness, contrast and color of the other. What comes out are the sliders'
+values, as one version.
 
 ## Assistants
 

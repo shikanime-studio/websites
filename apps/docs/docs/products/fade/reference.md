@@ -29,9 +29,14 @@ Look up a tool, a scope, a shortcut or a limit.
 | Noise reduction, Presence, Sharpening | Effects | detail, clarity and dehaze                                                                                                       |
 | Pixel sort                            | Effects | sorts runs of pixels by brightness                                                                                               |
 
-Two more tools aren't tied to a group: **Step** says where the chosen step shows
-and how strongly, and **Copy to other photos** takes the edits of one photo to
-the photos you chose.
+**Step** isn't tied to a group. It says where the chosen step shows and how
+strongly. These tools in the **Library** are for many photos at once:
+
+- **Copy to other photos** takes the edits of one photo to the photos you chose.
+- **Match colors** gives them its [light and
+  colors](./guides/edit-several-photos.md#match-the-colors-of-photos).
+- **Sort** finds [blur, closed eyes and similar
+  photos](./guides/sort-a-shoot.md).
 
 ## Scopes
 

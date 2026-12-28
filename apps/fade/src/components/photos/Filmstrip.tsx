@@ -4,7 +4,7 @@ import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useId, useRef } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useHold } from "../../hooks/photos/useHold";
 import { useNearby } from "../../hooks/photos/useNearby";
@@ -12,6 +12,7 @@ import { useElementSize } from "../../hooks/useElementSize";
 import { useWords } from "../../i18n/messages";
 import { howToPick, pickAtom } from "../../lib/photos/chosen-atoms";
 import { chosenAtom } from "../../lib/ui-atoms";
+import { FaultMarks } from "../shoot/FaultMarks";
 import { ChosenMark } from "./ChosenMark";
 import { Thumbnail } from "./Thumbnail";
 
@@ -139,6 +140,7 @@ function FilmstripItemSkeleton({
   const t = useWords();
   const { name } = fileItem;
   const hold = useHold(() => onPick("hold"));
+  const faults = useId();
   return (
     <button
       {...hold}
@@ -148,8 +150,10 @@ function FilmstripItemSkeleton({
       aria-label={t("photos.select", { name })}
       aria-current={isSelected ? "true" : "false"}
       aria-pressed={isChosen}
+      aria-describedby={faults}
     >
       <StudioLoading />
+      <FaultMarks fileItem={fileItem} id={faults} />
       <ChosenMark isSelected={isSelected} isChosen={isChosen} />
     </button>
   );
@@ -165,6 +169,7 @@ function FilmstripItemContent({
   const t = useWords();
   const { name } = fileItem;
   const hold = useHold(() => onPick("hold"));
+  const faults = useId();
 
   return (
     <button
@@ -175,6 +180,7 @@ function FilmstripItemContent({
       aria-label={t("photos.select", { name })}
       aria-current={isSelected ? "true" : "false"}
       aria-pressed={isChosen}
+      aria-describedby={faults}
     >
       <Thumbnail fileItem={fileItem} />
       <div
@@ -182,6 +188,7 @@ function FilmstripItemContent({
           isSelected ? "" : "bg-linear-to-t from-black/30 to-transparent"
         }`}
       />
+      <FaultMarks fileItem={fileItem} id={faults} />
       <ChosenMark isSelected={isSelected} isChosen={isChosen} />
     </button>
   );

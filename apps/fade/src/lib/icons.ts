@@ -35,6 +35,7 @@ import {
   Info,
   Laugh,
   Layers,
+  ListChecks,
   LoaderPinwheel,
   PaintbrushVertical,
   Palette,
@@ -82,6 +83,8 @@ export const PlaceIcons: Readonly<Record<Place, LucideIcon>> = {
 const ToolIcons: ReadonlyMap<string, LucideIcon> = new Map([
   ["info", Info],
   ["camera", Camera],
+  ["sort", ListChecks],
+  ["match", Contrast],
   ["copy", ClipboardCopy],
   ["drive", Cloud],
   ["files", Files],

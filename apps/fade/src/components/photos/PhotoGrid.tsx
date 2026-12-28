@@ -3,7 +3,7 @@ import type { FileItem } from "../../lib/photos/fs";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useId, useRef } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useHold } from "../../hooks/photos/useHold";
 import { useNearby } from "../../hooks/photos/useNearby";
@@ -11,6 +11,7 @@ import { useElementSize } from "../../hooks/useElementSize";
 import { useWords } from "../../i18n/messages";
 import { howToPick, pickAtom } from "../../lib/photos/chosen-atoms";
 import { chosenAtom } from "../../lib/ui-atoms";
+import { FaultMarks } from "../shoot/FaultMarks";
 import { ChosenMark } from "./ChosenMark";
 import { Thumbnail } from "./Thumbnail";
 
@@ -126,6 +127,7 @@ function GridPhoto({
 }) {
   const t = useWords();
   const hold = useHold(onHold);
+  const faults = useId();
   return (
     <button
       {...hold}
@@ -133,6 +135,7 @@ function GridPhoto({
       aria-label={t("photos.select", { name: fileItem.name })}
       aria-current={isSelected}
       aria-pressed={isChosen}
+      aria-describedby={faults}
       className={`bg-card relative aspect-square touch-manipulation select-none overflow-hidden border-2 p-0 ${
         isSelected
           ? "border-accent-bg"
@@ -146,6 +149,7 @@ function GridPhoto({
       <Suspense fallback={<StudioLoading />}>
         <Thumbnail fileItem={fileItem} />
       </Suspense>
+      <FaultMarks fileItem={fileItem} id={faults} />
       <ChosenMark isSelected={isSelected} isChosen={isChosen} />
     </button>
   );

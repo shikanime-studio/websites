@@ -1,0 +1,103 @@
+import type { Places } from "./match";
+import { color, light } from "@shikanime-studio/images";
+import { applyPlugin } from "@shikanime-studio/images/plugin-fixture";
+import { Effect } from "effect";
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import {
+  createEdits,
+  globalLayerOf,
+  history,
+  systemStamp,
+} from "../edits/edits";
+import {
+  farFrom,
+  lightOf,
+  matchLight,
+  moveTo,
+  placesIn,
+  withPlaces,
+} from "./match";
+import { anyTiles, drawPicture } from "./picture-fixture";
+
+const Side = 8;
+type Tiles = (x: number, y: number) => readonly [number, number, number];
+
+/** What Fade's own plugins make of a picture, on the processor. */
+const drawn = (tiles: Tiles, places: Places) => {
+  const [exposure, contrast, temperature, tint, saturation] = places;
+  return lightOf(
+    drawPicture(Side, Side, (x, y) => {
+      const [r, g, b] = tiles(x / Side, y / Side);
+      const toned = applyPlugin(
+        light,
+        { exposure: exposure!, contrast: contrast! },
+        [r / 255, g / 255, b / 255],
+      );
+      const [red, green, blue] = applyPlugin(
+        color,
+        {
+          ...{ temperature: temperature!, tint: tint! },
+          saturation: saturation!,
+        },
+        toned,
+      );
+      return [red * 255, green * 255, blue * 255];
+    }),
+  );
+};
+
+const amount = (most: number) =>
+  fc.double({ min: -most, max: most, noNaN: true });
+const places = fc.tuple(
+  ...[amount(0.6), amount(0.2), amount(0.4), amount(0.4), amount(0.4)],
+);
+const start = [0, 0, 0, 0, 0];
+
+describe("matchLight", () => {
+  it("makes a photo look like itself in another light", async () => {
+    await fc.assert(
+      fc.asyncProperty(anyTiles, places, async (tiles, moved) => {
+        const wanted = drawn(tiles, moved);
+        const look = (at: Places) => Effect.sync(() => drawn(tiles, at));
+        const found = await Effect.runPromise(matchLight(start, wanted, look));
+        const before = farFrom(drawn(tiles, start), wanted);
+        const left = farFrom(drawn(tiles, found), wanted);
+        expect(left).toBeLessThanOrEqual(Math.max(0.02, before * 0.25));
+      }),
+      { numRuns: 40 },
+    );
+  });
+
+  it("never makes it worse, whatever the other photo shows", async () => {
+    await fc.assert(
+      fc.asyncProperty(anyTiles, anyTiles, places, async (one, other, from) => {
+        const wanted = drawn(other, start);
+        const look = (at: Places) => Effect.sync(() => drawn(one, at));
+        const found = await Effect.runPromise(matchLight(from, wanted, look));
+        expect(found.every(Number.isFinite)).toBe(true);
+        expect(farFrom(drawn(one, found), wanted)).toBeLessThanOrEqual(
+          farFrom(drawn(one, from), wanted),
+        );
+      }),
+      { numRuns: 40 },
+    );
+  });
+});
+
+describe("moveTo", () => {
+  it("is one version with the sliders there, or none when they are", async () => {
+    await fc.assert(
+      fc.property(places, (to) => {
+        const edits = createEdits(systemStamp);
+        const moved = moveTo(edits, to, systemStamp);
+        const placed = placesIn(globalLayerOf(moved.draft).modules);
+        placed.forEach((place, i) => expect(place).toBeCloseTo(to[i]!, 6));
+        expect(history(moved)).toHaveLength(to.some((at) => at !== 0) ? 2 : 1);
+        expect(moveTo(moved, to, systemStamp)).toEqual(moved);
+        const drawnThere = withPlaces(edits.draft, to);
+        expect(placesIn(globalLayerOf(drawnThere).modules)).toEqual(to);
+      }),
+    );
+  });
+});

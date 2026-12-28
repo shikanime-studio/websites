@@ -113,3 +113,18 @@ export const chooseAtom = writable(
     ctx.set(selectedNameAtom, shown.name);
   },
 );
+
+/** Choose these photos, or go to the one there is. */
+export const chooseFilesAtom = writable(
+  () => null,
+  (ctx, files: readonly FileItem[]) => {
+    const [first] = files;
+    if (!first) return;
+    const shown = ctx.get(selectedItemAtom);
+    // It stays on screen when it is one of them.
+    const next = files.find(({ name }) => name === shown?.name) ?? first;
+    const several = files.length > 1 ? files : [];
+    ctx.set(chosenAtom, new Map(several.map((file) => [file.name, file])));
+    ctx.set(selectedNameAtom, next.name);
+  },
+);
