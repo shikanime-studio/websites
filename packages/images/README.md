@@ -93,6 +93,7 @@ const overlay = {
 | `vignette` | darker or lighter corners, following the crop |
 | `whiten` | whiter eyes and teeth, for a mask of people |
 | `makeup` | a color laid over lips, cheeks or eyelids, for a mask of people |
+| `backdrop` | a new or blurred backdrop, for a mask of people |
 | `skin` | skin without blotches, uneven tone, shine and lines, for a mask of people |
 | `noise` | noise reduction, for brightness and color apart |
 | `presence` | clarity and dehaze |
@@ -127,6 +128,10 @@ from those pixels to a color, which unit tests can call.
 
 Distances in a pass are in pixels of the drawing, which is smaller on screen
 than in an export. `scale` and `photo` say by how much, so that both look alike.
+
+The engine lays what a pass draws over the picture through the mask. A pass that
+has to know where that is, such as `backdrop.ts`, which must not mix people into
+the backdrop, calls `mask()` for a picture of it.
 
 A frame plugin (`defineFramePlugin`) decides which part of the photo is shown.
 The lowest overlay that has one wins, and its mask and opacity do nothing. Masks
@@ -197,6 +202,11 @@ yield* photo.setPeople(found);
 Until then such an overlay does nothing, inverted or not. The maps are much
 smaller than a photo, so the mask follows the edges that the photo itself has
 (`passes/people.ts`): each place takes after those around it with its color.
+
+A mask of the backdrop, or of all of someone, is finer still
+(`passes/cut-out.ts`). Near its edge, a place is as much of the person as there
+is of their color in it, which finds single hairs. Where the person and the
+backdrop have the same color, it stays with the map.
 
 Eyes and lips are too small for that. They are `outlines`, closed lines that are
 drawn as finely as the mask is, except where hair or clothes are in front.

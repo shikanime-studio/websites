@@ -142,6 +142,20 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     return std.mix(below, drawn, coverage(layout.$.range.first, at, below.xyz));
   });
 
+  /** What a mask covers, as if its overlay were at full opacity. */
+  const cover = tgpu.fragmentFn({
+    in: { uv: d.vec2f, position: d.builtin.position },
+    out: d.vec4f,
+  })(({ uv, position }) => {
+    "use gpu";
+    const below = std.textureLoad(layout.$.source, d.vec2u(position.xy), 0);
+    const index = layout.$.range.first;
+    const opacity = layout.$.overlays[index]!.coverage.opacity;
+    const at = placeIn(layout.$.framing, uv);
+    const amount = coverage(index, at, below.xyz);
+    return d.vec4f(amount / std.max(opacity, 0.0001));
+  });
+
   /**
    * The image with a red veil over what a mask covers. A veil would hide which
    * colors a range takes, so with one the rest turns gray instead.
@@ -172,6 +186,7 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     revealLayout,
     develop,
     composite,
+    cover,
     reveal,
   };
 }
@@ -192,6 +207,11 @@ export function createDevelopStage(
   const composite = root.createRenderPipeline({
     vertex,
     fragment: shaders.composite,
+    targets,
+  });
+  const cover = root.createRenderPipeline({
+    vertex,
+    fragment: shaders.cover,
     targets,
   });
   const reveal = root.createRenderPipeline({
@@ -263,6 +283,14 @@ export function createDevelopStage(
       range.write({ first: from, end: to, masked: Number(masked) });
       develop
         .with(bind(input))
+        .withColorAttachment({ view: output })
+        .draw(3);
+    },
+    /** Draw what the mask of one overlay covers of `below`. */
+    cover(below: WorkingTexture, output: WorkingTexture, index: number) {
+      range.write({ first: index, end: index + 1, masked: 1 });
+      cover
+        .with(bind(below))
         .withColorAttachment({ view: output })
         .draw(3);
     },

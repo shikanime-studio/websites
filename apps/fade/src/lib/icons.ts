@@ -19,6 +19,7 @@ import {
   Contrast,
   Crop,
   Droplet,
+  Droplets,
   Eclipse,
   EyeClosed,
   Feather,
@@ -37,6 +38,7 @@ import {
   Layers,
   ListChecks,
   LoaderPinwheel,
+  Mountain,
   PaintbrushVertical,
   Palette,
   Pipette,
@@ -59,6 +61,7 @@ import {
   Tornado,
   Triangle,
   Users,
+  Wallpaper,
   Waves,
   Workflow,
 } from "lucide-react";
@@ -123,6 +126,7 @@ const ModuleIcons: ReadonlyMap<string, LucideIcon> = new Map([
   ["swatch-book", SwatchBook],
   ["tornado", Tornado],
   ["triangle", Triangle],
+  ["wallpaper", Wallpaper],
   ["waves", Waves],
 ]);
 
@@ -154,5 +158,7 @@ export const LayerIcons: Readonly<
   lips: Heart,
   blush: Cherry,
   eyeshadow: Feather,
+  backdrop: Mountain,
+  blur: Droplets,
   range: Pipette,
 };

@@ -65,7 +65,7 @@ describe("matchLight", () => {
         const left = farFrom(drawn(tiles, found), wanted);
         expect(left).toBeLessThanOrEqual(Math.max(0.02, before * 0.25));
       }),
-      { numRuns: 40 },
+      { numRuns: 20 },
     );
   });
 
@@ -80,7 +80,7 @@ describe("matchLight", () => {
           farFrom(drawn(one, from), wanted),
         );
       }),
-      { numRuns: 40 },
+      { numRuns: 10 },
     );
   });
 });

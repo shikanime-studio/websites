@@ -5,8 +5,8 @@ sidebar_position: 3
 # Retouch people
 
 Fade can find the people in a photo and change only them, or only a part of
-them: brighter faces, calmer clothes, a darker backdrop. The photo doesn't leave
-your device for this.
+them: brighter faces, calmer clothes, a darker backdrop. It can also put a new
+backdrop behind them. The photo doesn't leave your device for this.
 
 ## Before you begin
 
@@ -75,6 +75,31 @@ all spots in one step.
 These tools work on any mask, also one that you paint. Finding a part of a face
 needs one that shows both eyes, more or less, and leaves hair over it alone. In
 a face that's far away, eyes are only a few pixels, so look up close.
+
+## Change the backdrop
+
+1. Press **Retouch people** beside the graph, then **Change the backdrop**. It
+   puts a plain backdrop behind everyone, with a light on it.
+
+2. Under **Backdrop** in **Effects**, choose its color with the wheel, and adjust
+   the sliders:
+
+   | Slider                   | What it does                                                    |
+   | ------------------------ | --------------------------------------------------------------- |
+   | **New backdrop**         | how much of the new one there is, over the old one              |
+   | **Backdrop brightness**  | from black to white                                             |
+   | **Backdrop light**       | a light in the middle, which leaves the corners darker          |
+   | **Darker below**         | gets darker towards the bottom, or towards the top              |
+   | **Keep what stands out** | brings back a prop, a wing or a base that went with the old one |
+
+3. Look at the edges up close, above all around hair.
+
+To keep the backdrop and only take it out of focus, press **Blur the backdrop**
+instead, and set **Backdrop blur**.
+
+Hair comes out best on a plain backdrop that differs from it. Where both have the
+same color, Fade can't tell them apart. **Keep what stands out** goes by color
+too: it's meant for a plain backdrop, and would keep the pattern of a wallpaper.
 
 ## What's next
 

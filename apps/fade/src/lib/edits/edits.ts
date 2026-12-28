@@ -7,6 +7,7 @@ import type {
 } from "@shikanime-studio/images";
 import type { Branch, Graph, Layer, Split, Step } from "./edit-graph";
 import {
+  backdrop,
   everyColor,
   makeup,
   paramValues,
@@ -589,6 +590,8 @@ export const RetouchKinds = [
   "lips",
   "blush",
   "eyeshadow",
+  "backdrop",
+  "blur",
 ] as const;
 
 export const NewLayerKinds = [
@@ -633,6 +636,8 @@ const newMasks = {
   lips: everyones("lips"),
   blush: everyones("cheeks"),
   eyeshadow: everyones("lids"),
+  backdrop: everyones("backdrop"),
+  blur: everyones("backdrop"),
   range: { kind: "all" },
 } satisfies Record<NewLayerKind, Mask>;
 
@@ -656,6 +661,8 @@ const newModules: Partial<Record<NewLayerKind, ModuleSettings>> = {
   eyeshadow: {
     [makeup.id]: { amount: 0.4, hue: 0.06, richness: 0.45, depth: 0.5 },
   },
+  backdrop: { [backdrop.id]: { fill: 1, glow: 0.5 } },
+  blur: { [backdrop.id]: { blur: 0.5 } },
 };
 
 /** A name that no step has: this one, or with the first number that is free. */

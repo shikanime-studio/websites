@@ -183,6 +183,8 @@
             "lips",
             "blush",
             "eyeshadow",
+            "backdrop",
+            "blur",
             "range"
           ]
         },

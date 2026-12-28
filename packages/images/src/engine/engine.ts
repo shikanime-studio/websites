@@ -428,17 +428,26 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     ) => {
       let drawn = pool.take();
       develop.draw(below, drawn, index, index + 1, false);
+      let covered: WorkingTexture | undefined;
+      const mask = () => {
+        if (!covered) {
+          covered = pool.take();
+          develop.cover(below, covered, index);
+        }
+        return covered;
+      };
       for (const plugin of plugins) {
         const params = paramValues(plugin, overlays[index]!.modules);
         const input = drawn;
         drawn = into(input, (output) =>
           effectOf(plugin)({
-            ...{ input, output, width, height, params },
+            ...{ input, output, width, height, params, mask },
             ...{ photo: drawnPhoto, frame: whole, scale },
             origin: { x: area.left, y: area.top },
           }),
         );
       }
+      if (covered) pool.release(covered);
       return into(drawn, (output) =>
         develop.composite(below, drawn, output, index),
       );
@@ -587,6 +596,7 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     for (const params of trialsOf(effect)) {
       run({
         ...{ input: input!, output: output!, params, scale: 1 },
+        mask: () => input!,
         ...{ ...size, photo: size, frame: size, origin: { x: 0, y: 0 } },
       });
     }

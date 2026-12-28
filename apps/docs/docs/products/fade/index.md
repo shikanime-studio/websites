@@ -21,6 +21,7 @@ Open Fade at [fade.shikanime.studio](https://fade.shikanime.studio).
 | Change light and color, in the whole photo or a part of it | [Edit a photo](./guides/edit-photos.md)                |
 | Find the best photos of a shoot                            | [Sort a shoot](./guides/sort-a-shoot.md)               |
 | Smooth skin, brighten eyes, add makeup                     | [Retouch people](./guides/retouch-people.md)           |
+| Change or blur the backdrop                                | [Change the backdrop](./guides/retouch-people.md#change-the-backdrop) |
 | Give several photos the same edits                         | [Edit several photos](./guides/edit-several-photos.md) |
 | Return to an earlier edit, or try another one              | [Go back to a version](./guides/versions.md)           |
 | Save the result as a file                                  | [Export photos](./guides/export.md)                    |
