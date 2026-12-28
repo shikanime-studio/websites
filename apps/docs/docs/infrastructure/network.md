@@ -48,7 +48,7 @@ runs them, and only a merge applies the rules. GitHub proves who it is to
 Tailscale for each run, so no key is stored.
 
 The full map is in the repository, in
-[Network-Boundaries.md](https://github.com/shikanime-labs/tailnet/blob/main/docs/Network-Boundaries.md).
+[network-boundaries.md](https://github.com/shikanime-labs/tailnet/blob/main/docs/network-boundaries.md).
 
 ## Open to the internet
 
