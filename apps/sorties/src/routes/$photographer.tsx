@@ -53,6 +53,7 @@ const WWW_PREFIX = /^www\./;
 function PhotographerProfilePage() {
   const t = useWords();
   const profile = Route.useLoaderData() as PublicProfileView;
+  const { photographer } = Route.useParams();
   return (
     <>
       <SortiePath current={profile.name} />
@@ -88,7 +89,11 @@ function PhotographerProfilePage() {
             </p>
           ) : null}
           {profile.acceptRequests ? (
-            <Link className="mt-1" search={{ kind: "shoot" }} to="/new">
+            <Link
+              className="mt-1"
+              search={{ kind: "shoot", for: photographer }}
+              to="/new"
+            >
               <Button label={t("public.request")} size="md" variant="primary" />
             </Link>
           ) : (

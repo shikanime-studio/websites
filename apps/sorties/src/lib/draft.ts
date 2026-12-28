@@ -57,6 +57,10 @@ export const SortieDraftSchema = Schema.Struct({
     ),
   }),
   guests: Schema.String,
+  /** Asked from their page, instead of by their address. */
+  photographer: Schema.NullOr(
+    Schema.Struct({ handle: Schema.String, name: Schema.String }),
+  ),
   photographerEmail: Schema.String,
   characters: Schema.Array(
     Schema.Struct({ name: Schema.String, series: Schema.String }),
@@ -80,6 +84,7 @@ export const EMPTY_SORTIE: SortieDraft = {
   days: null,
   location: { text: "", place: null },
   guests: "",
+  photographer: null,
   photographerEmail: "",
   characters: [],
   cast: [],

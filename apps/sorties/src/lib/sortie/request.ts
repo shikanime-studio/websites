@@ -18,15 +18,24 @@ export type DraftProblem = Data.TaggedEnum<{
 
 const Problem = Data.taggedEnum<DraftProblem>();
 
-const photographerOf = ({ kind, photographerEmail }: SortieDraft): string =>
-  kind === "shoot" ? photographerEmail.trim() : "";
+/** Who is asked for a shoot: by their page, or else by their address. */
+export function photographerOf(
+  draft: Pick<SortieDraft, "kind" | "photographer" | "photographerEmail">,
+) {
+  if (draft.kind !== "shoot") return {};
+  if (draft.photographer) {
+    return { photographerHandle: draft.photographer.handle };
+  }
+  const email = draft.photographerEmail.trim();
+  return email === "" ? {} : { photographerEmail: email };
+}
 
 /** The fields that cannot stay as they are. */
 export function faultyFields(draft: SortieDraft) {
-  const email = photographerOf(draft);
+  const { photographerEmail: email } = photographerOf(draft);
   return {
     title: draft.title.trim() === "",
-    photographerEmail: email !== "" && !EMAIL.test(email),
+    photographerEmail: email !== undefined && !EMAIL.test(email),
   };
 }
 
@@ -91,7 +100,7 @@ export function readDraft(
     kind: draft.kind,
     title: draft.title,
     description: draft.description,
-    photographerEmail: photographerOf(draft) || undefined,
+    ...photographerOf(draft),
     characterName: lineOf(characters),
     characters,
     cast,
