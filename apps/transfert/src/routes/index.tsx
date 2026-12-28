@@ -47,6 +47,9 @@ function HomePage() {
   );
 }
 
+/** How an app is called, from what Accounts knows it by. */
+const appName = (id: string) => id.charAt(0).toUpperCase() + id.slice(1);
+
 function SignedInArea({ email }: { email: string }) {
   const t = useWords();
   const read = useAtomValue(transfersAtom);
@@ -97,7 +100,16 @@ function SignedInArea({ email }: { email: string }) {
               key={row.id}
               className="border-border flex w-full items-center justify-between gap-2 border-b py-2"
             >
-              <span className="truncate text-sm">{row.filename}</span>
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate text-sm">
+                  {row.title || row.filename}
+                </span>
+                {row.sentWith ? (
+                  <span className="text-secondary text-xs">
+                    {t("home.sentWith", { app: appName(row.sentWith) })}
+                  </span>
+                ) : null}
+              </span>
               <span className="flex shrink-0 items-center gap-2">
                 {row.unseen > 0 ? (
                   <Badge
@@ -111,7 +123,7 @@ function SignedInArea({ email }: { email: string }) {
                 )}
                 <IconButton
                   icon={<Trash2 className="h-4 w-4" />}
-                  label={t("home.revoke", { name: row.filename })}
+                  label={t("home.revoke", { name: row.title || row.filename })}
                   onClick={() => revoke(row.id)}
                   size="sm"
                   tooltip={t("home.revokeHint")}

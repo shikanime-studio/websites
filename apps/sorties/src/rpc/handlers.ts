@@ -15,6 +15,12 @@ import {
 import { membersOf, standingOf } from "../lib/database";
 import { createD1Database } from "../lib/db";
 import {
+  finishDelivery,
+  listDeliveries,
+  removeDelivery,
+  startDelivery,
+} from "../lib/delivery/delivery";
+import {
   CharacterQuery,
   HandleText,
   Id,
@@ -924,6 +930,14 @@ export const handlersLayer = group.toLayer({
     Effect.flatMap(CurrentUser, ({ id }) => chooseDate(id, payload)),
   leaveSortie: ({ token }) =>
     Effect.flatMap(CurrentUser, ({ id }) => leaveSortie(id, token)),
+  listDeliveries: ({ token }) =>
+    Effect.flatMap(CurrentUser, ({ id }) => listDeliveries(id, token)),
+  startDelivery: ({ token, files }) =>
+    Effect.flatMap(CurrentUser, ({ id }) => startDelivery(id, token, files)),
+  finishDelivery: ({ id }) =>
+    Effect.flatMap(CurrentUser, (user) => finishDelivery(user.id, id)),
+  removeDelivery: ({ id }) =>
+    Effect.flatMap(CurrentUser, (user) => removeDelivery(user.id, id)),
   searchCharacters: ({ query }) => call(() => implSearchCharacters(query)),
   createInvite: (payload) => asUser((user) => implCreateInvite(user, payload)),
   revokeInvite: (payload) => asUser((user) => implRevokeInvite(user, payload)),

@@ -71,6 +71,22 @@ The photographer and the client both run a shoot. Google only tells Sorties
 The photographer uploads JPEG, PNG, WebP or AVIF files of up to 25 MiB each. The
 client is told about them in the app.
 
+## Share the files
+
+**Files** on the page of a sortie sends files of any kind, RAW too, with
+[Transfert](../transfert/). On an outing everyone who is on it can send. On a
+shoot the photographer does.
+
+1. The first time, press **Allow sending with Transfert** and accept.
+2. Choose the files: up to 50 at a time, 100 MiB each. Send as often as you
+   like.
+3. Everyone on the sortie is told in the app, and opens them in Transfert.
+
+- Files are deleted after seven days. The list says when.
+- Only people on the sortie see them there. Someone who only has the link of the
+  sortie does not. But who gets the Transfert link from one of them can open it.
+- You can remove what you sent. Your live files can hold 512 MiB in all.
+
 ## Without a connection
 
 Sorties opens on the way to a shoot, in the metro or abroad. You see your
@@ -81,8 +97,8 @@ leave, and edit your page. What you changed says **waiting to be sent**, and
 goes by itself when there is a connection. Discard takes it back until then. If
 something can't be accepted anymore, a message lets you try again or discard it.
 
-Choosing a date, inviting by role and uploading photos need a connection. Their
-buttons are grey until then.
+Choosing a date, inviting by role, uploading photos and sharing files need a
+connection. Their buttons are grey until then.
 
 ## Find your way
 

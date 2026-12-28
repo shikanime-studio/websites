@@ -69,11 +69,14 @@ export async function whenAlive(page: Page) {
   await expect
     .poll(
       () =>
-        page.evaluate(() =>
-          [...document.querySelectorAll("button")].some((button) =>
-            Object.keys(button).some((key) => key.startsWith("__reactProps")),
-          ),
-        ),
+        page
+          .evaluate(() =>
+            [...document.querySelectorAll("button")].some((button) =>
+              Object.keys(button).some((key) => key.startsWith("__reactProps")),
+            ),
+          )
+          // The page was left, or a new server loads it again.
+          .catch(() => false),
       { timeout: 20_000 },
     )
     .toBe(true);

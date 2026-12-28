@@ -14,6 +14,7 @@ flowchart LR
   W --> R2[(R2: sorties)]
   W -->|sign-in| ACC[Accounts Center]
   W -->|busy times, events| G[Google Calendar]
+  W -->|files, in someone's name| T[Transfert]
   W -->|places| M[Google Maps or OpenStreetMap]
   W -->|flags| F[Cloudflare Flagship]
 ```
@@ -27,6 +28,7 @@ erDiagram
   sorties ||--o{ sortie_attendees : "joined by link"
   sorties ||--o{ sortie_invites : "links by role"
   sorties ||--o{ sortie_photos : delivers
+  sorties ||--o{ sortie_deliveries : "sent with Transfert"
   sorties ||--o{ sortie_characters : shows
   sortie_characters }o--|| characters : is
   characters }o--o| series : "comes from"
@@ -75,6 +77,18 @@ sequenceDiagram
 - Each busy time keeps when it was first seen. That is how a clash is told from
   something that was there when the date was chosen.
 - The date is kept even when the event could not be written.
+
+## Files
+
+The files are in Transfert, and `sortie_deliveries` only keeps which transfers
+belong to a sortie: any number of them. The browser gives each file to Sorties,
+which passes it on with the token of the person, so the token never reaches the
+page. [Transfert](../transfert/architecture#sending-from-another-app) shows how
+the permission works.
+
+A transfer is shown to the others when its last file has arrived. The list is
+made for who asks: `membersOf` says who is on the sortie, and nobody else learns
+that there are files.
 
 ## Changes without a connection
 

@@ -8,6 +8,7 @@ import {
 } from "effect/reactivity/Atom";
 import { Client, kept } from "../rpc/client";
 import {
+  Deliveries,
   Flags,
   MyProfile,
   NotificationItem,
@@ -58,4 +59,10 @@ export const planAtom = family((token: string) =>
   kept(copies.of(["getPlan", token], Plan), (client) =>
     client("getPlan", { token }),
   ).pipe(withReactivity([{ plan: [token] }]), revalidated),
+);
+
+export const deliveriesAtom = family((token: string) =>
+  kept(copies.of(["listDeliveries", token], Deliveries), (client) =>
+    client("listDeliveries", { token }),
+  ).pipe(withReactivity([{ deliveries: [token] }]), revalidated),
 );

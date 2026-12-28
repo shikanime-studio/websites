@@ -1,6 +1,7 @@
 import type { Language } from "@shikanime-studio/design/i18n/languages";
 import type { BetterAuthPlugin } from "better-auth";
 import type { DB } from "better-auth/adapters/drizzle";
+import type { UsableApp } from "../access/scopes";
 import type { StudioUser } from "./session";
 import { i18n } from "@better-auth/i18n";
 import { en, fr, ja } from "@better-auth/i18n/locales";
@@ -8,6 +9,12 @@ import { languageCookieName } from "@shikanime-studio/design/i18n/cookie";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { genericOAuth } from "better-auth/plugins";
 import { Effect, Layer } from "effect";
+import {
+  accessProviderOf,
+  accessScopes,
+  isUsableApp,
+  signInScopes,
+} from "../access/scopes";
 import {
   CurrentUser,
   NotSignedIn,
@@ -22,6 +29,8 @@ export interface AccountsClient {
   accountsSite: string;
   clientId: string;
   clientSecret: string;
+  /** The apps that this one uses in people's names, and where they live. */
+  uses?: { readonly [App in UsableApp]?: string };
 }
 
 /**
@@ -35,14 +44,45 @@ export const authWords = () =>
     localeCookie: languageCookieName,
   });
 
-/** Lets people into an app with their account of the Accounts Center. */
-function accountsSignIn({
-  accountsSite,
+const usedBy = ({ uses = {} }: AccountsClient) =>
+  Object.entries(uses).filter(
+    (used): used is [UsableApp, string] => used[1] !== undefined,
+  );
+
+/**
+ * Lets someone allow this app to use another one in their name. The tokens it
+ * gives work in that app only, and only for what its scope says.
+ */
+const accessTo = (
+  { accountsSite, clientId, clientSecret }: AccountsClient,
+  [app, site]: [UsableApp, string],
+) => ({
+  providerId: accessProviderOf(app),
+  // Written out, as finding them would add a request to each page.
+  authorizationUrl: `${accountsSite}/api/auth/oauth2/authorize`,
+  tokenUrl: `${accountsSite}/api/auth/oauth2/token`,
+  userInfoUrl: `${accountsSite}/api/auth/oauth2/userinfo`,
   clientId,
   clientSecret,
-}: AccountsClient) {
+  scopes: [...signInScopes, accessScopes[app]],
+  pkce: true,
+  authorizationUrlParams: { resource: site },
+  tokenUrlParams: { resource: site },
+  refreshTokenParams: { resource: site },
+  // Without discovery, only the plugin's own name for it would be looked at.
+  accountSubject: ({ profile }: { profile: { sub?: unknown } }) =>
+    typeof profile.sub === "string" ? profile.sub : "",
+  // It is linked to who is signed in, and lets nobody in by itself.
+  disableSignUp: true,
+  disableProviderLogout: true,
+});
+
+/** Lets people into an app with their account of the Accounts Center. */
+function accountsSignIn(client: AccountsClient) {
+  const { accountsSite, clientId, clientSecret } = client;
   return genericOAuth({
     config: [
+      ...usedBy(client).map((used) => accessTo(client, used)),
       {
         providerId: "accounts",
         discoveryUrl: `${accountsSite}/api/auth/.well-known/openid-configuration`,
@@ -64,7 +104,10 @@ function accountsSignIn({
  */
 export const accountsLinking = {
   enabled: true,
-  trustedProviders: ["accounts"],
+  trustedProviders: [
+    "accounts",
+    ...Object.keys(accessScopes).filter(isUsableApp).map(accessProviderOf),
+  ],
 };
 
 /**

@@ -19,6 +19,10 @@ and this package puts the rest around it:
 | `./auth/client`    | `studioSession`, `useStudioUser`, `useSignOut`, `SessionMenu`, `SignInButton`   |
 | `./one-tap`        | What the one-tap prompt of Accounts and an app tell each other                  |
 | `./one-tap-prompt` | `OneTapPrompt`: signs in with one tap. `StudioRoot` shows it                    |
+| `./access/scopes`  | What an app can let the others do for someone, and the names of it              |
+| `./access/caller`  | `callersOf`: who allowed the app that calls, from its token                     |
+| `./access/sending` | `SendingApi`: sending files with Transfert                                      |
+| `./access/transfer` | What a transfer is, and its limits. For pages too                               |
 | `./rpc-server`     | `answerRpc`: answers a call with the app's handlers                             |
 | `./rpc-client`     | `studioRpc`: how the app's pages and loaders make that call                     |
 | `./head`           | `studioHead`: title, description and styles of every page                       |
@@ -195,6 +199,12 @@ export const identity = studioIdentity(createAuth);
   only.
 - Secrets and the database stay in the app: only an app knows its own
   `cloudflare:workers` bindings.
+
+An app that uses another one in someone's name says so in `accounts`, with
+`uses: { transfert: TRANSFERT_SITE }`. A page then asks for the permission with
+`authClient.linkSocial({ provider: accessProviderOf("transfert") })`, and the
+server gets a token from Better Auth's `getAccessToken` with that provider. The
+app that is asked reads the token with `callersOf`.
 
 The browser, in `src/lib/auth-client.ts`:
 

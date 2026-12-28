@@ -4,6 +4,7 @@ import { Effect, Layer, Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { accessProviderOf, accessScopes } from "../access/scopes";
 import { studioRpc } from "../rpc-client";
 import { answerRpc } from "../rpc-server";
 import { authWords, studioAuth, studioIdentity } from "./server";
@@ -22,6 +23,21 @@ const group = RpcGroup.make(Rpc.make("mine", { success: Schema.String }))
       Visited,
     ),
   );
+
+/** What the plugin was told, as it keeps it. */
+const Configured = Schema.Struct({
+  options: Schema.Struct({
+    config: Schema.Array(
+      Schema.StructWithRest(
+        Schema.Struct({
+          providerId: Schema.String,
+          scopes: Schema.Array(Schema.String),
+        }),
+        [Schema.Record(Schema.String, Schema.Unknown)],
+      ),
+    ),
+  }),
+});
 
 const someone = fc.record({
   id: fc.uuid(),
@@ -126,7 +142,39 @@ describe("the sign-in server of an app", () => {
     expect(studioAuth(app)).not.toHaveProperty("account");
     expect(studioAuth({ ...app, accounts })).toHaveProperty(
       "account.accountLinking.trustedProviders",
-      ["accounts"],
+      ["accounts", accessProviderOf("transfert")],
+    );
+  });
+
+  it("asks to use another app only where it lives, and for that alone", async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.webUrl(), fc.webUrl(), async (site, other) => {
+        fc.pre(site !== other);
+        const { plugins } = studioAuth({
+          ...app,
+          accounts: { ...accounts, uses: { transfert: site } },
+        });
+        const oauth: unknown = plugins.find(
+          ({ id }: { id: string }) => id === "generic-oauth",
+        );
+        const { options } = Schema.decodeUnknownSync(Configured)(oauth);
+        const [access] = options.config.filter(
+          ({ providerId }) => providerId === accessProviderOf("transfert"),
+        );
+        expect(access).toMatchObject({
+          disableSignUp: true,
+          authorizationUrlParams: { resource: site },
+          tokenUrlParams: { resource: site },
+          refreshTokenParams: { resource: site },
+        });
+        expect(access?.scopes).toContain(accessScopes.transfert);
+        // Signing in stays as it was, and asks for nothing more.
+        const signIn = options.config.filter(
+          ({ providerId }) => providerId === "accounts",
+        );
+        expect(signIn).toHaveLength(1);
+        expect(signIn[0]?.scopes).not.toContain(accessScopes.transfert);
+      }),
     );
   });
 });

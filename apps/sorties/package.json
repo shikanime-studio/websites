@@ -31,6 +31,7 @@
     "@shikanime-studio/app": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/flags": "workspace:*",
+    "@shikanime-studio/preview": "workspace:*",
     "@stylexjs/stylex": "catalog:",
     "@tanstack/react-router": "catalog:runtime",
     "@tanstack/react-start": "catalog:runtime",

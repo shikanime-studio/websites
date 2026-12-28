@@ -9,6 +9,10 @@ import {
 export const TransferRowSchema = Schema.Struct({
   id: Schema.String,
   filename: Schema.String,
+  /** What the files are of, when the app that sent them said it. */
+  title: Schema.String,
+  /** The app that sent them, or null for this site. */
+  sentWith: Schema.NullOr(Schema.String),
   size: Schema.Number,
   downloads: Schema.Number,
   unseen: Schema.Number,
@@ -25,6 +29,7 @@ export const TransferMetaSchema = Schema.Struct({
       size: Schema.Number,
     }),
   ),
+  title: Schema.String,
   live: Schema.Boolean,
 });
 

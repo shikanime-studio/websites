@@ -29,6 +29,10 @@ export const transfers = sqliteTable("transfer", {
   userId: text("user_id")
     .notNull()
     .references(() => users.id),
+  /** What the files are of. Empty when only their names say it. */
+  title: text("title").notNull().default(""),
+  /** The app that sent them for this person, or null for this site itself. */
+  sentWith: text("sent_with"),
   downloads: integer("downloads").notNull().default(0),
   /** Downloads count the author has already seen on the home page. */
   downloadSeen: integer("download_seen").notNull().default(0),

@@ -180,6 +180,7 @@ const NOTIFICATION_KEYS: Readonly<Record<string, MessageKey>> = {
   sortie_delivered: "notif.sortie_delivered",
   photos_added: "notif.photos_added",
   photos_ready: "notif.photos_ready",
+  files_ready: "notif.files_ready",
 };
 
 function notificationKey(type: string): MessageKey | null {

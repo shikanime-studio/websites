@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./access/caller": "./src/access/caller.ts",
+    "./access/scopes": "./src/access/scopes.ts",
+    "./access/sending": "./src/access/sending.ts",
+    "./access/transfer": "./src/access/transfer.ts",
     "./auth-words": "./src/auth-words.ts",
     "./auth/client": "./src/auth/client.ts",
     "./auth/server": "./src/auth/server.ts",

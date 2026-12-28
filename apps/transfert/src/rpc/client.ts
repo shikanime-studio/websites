@@ -54,6 +54,7 @@ export const client = {
       readonly filename: string;
       readonly size: number;
     }>;
+    title: string;
     live: boolean;
   }> => withClient((rpc) => rpc.getTransferMeta({ params: input })),
   listMyTransfers: (): Promise<Array<TransferRow>> =>

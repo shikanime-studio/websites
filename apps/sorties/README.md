@@ -7,6 +7,8 @@ choose a date that everyone has free.
 
 - Outings of any kind, and photoshoots, which add a photographer, a cast and
   delivered photos.
+- Shares files of any kind with the people on a sortie, through
+  [Transfert](../transfert/README.md).
 - Finds a time that is free in everyone's Google Calendar. Only busy times are
   read, never what they are for.
 - Anyone with the link can follow, without an account.
@@ -34,3 +36,15 @@ pnpm test:e2e            # Playwright, without an account or a network
 
 Merging does not deploy it. `pnpm db:migrate:remote` when there is a new
 migration, then `pnpm build && pnpm run deploy`.
+
+Sending files needs the permission of Accounts, on the client `sorties`. Run in
+`apps/accounts`, once Transfert is migrated and deployed:
+
+```sh
+callback=https://sorties.shikanime.studio/api/auth/callback
+node scripts/register-client.mjs --id sorties --name Sorties \
+  --redirect "$callback/accounts" --redirect "$callback/accounts-transfert" \
+  --uses transfert
+```
+
+Sorties keeps its secret. Until then, only sending files does not work.

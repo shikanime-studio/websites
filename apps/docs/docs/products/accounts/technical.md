@@ -77,8 +77,12 @@ node scripts/register-client.mjs --id reiya --name Reiya \
   the app has.
 - The secret is written to `--out` once, and only its hash is stored. Put it in
   the app's `ACCOUNTS_CLIENT_SECRET`. Keep the file out of the repository.
-- Running it again for an app changes its secret. The app can't sign anyone in
-  until it has the new one.
+- Running it again with `--out` changes the app's secret. The app can't sign
+  anyone in until it has the new one. Without `--out` it keeps its secret, and
+  only its addresses and permissions change.
+- `--uses transfert` lets people allow the app to use Transfert in their name.
+  It needs a second `--redirect`, to `/api/auth/callback/accounts-transfert`.
+  Without it, the permission is taken away.
 
 | App       | Client      | Callback                      |
 | --------- | ----------- | ----------------------------- |
@@ -86,6 +90,8 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 | Reiya     | `reiya`     | `/api/auth/callback/accounts` |
 | Sorties   | `sorties`   | `/api/auth/callback/accounts` |
 | Transfert | `transfert` | `/api/auth/callback/accounts` |
+
+Sorties also uses Transfert.
 
 ## Where things are
 

@@ -29,6 +29,18 @@ Open it at [transfert.shikanime.studio](https://transfert.shikanime.studio).
 **Your live transfers** lists each link with its number of downloads, and marks
 new ones. The bin icon revokes a link: its files are deleted at once.
 
+## Send from another app
+
+[Sorties](../sorties/) can send files with Transfert in your name, once you
+allow it on the page of your Shikanime Studio account. Those transfers are
+listed with yours, with the name of the sortie and **Sent with Sorties**, and
+you can revoke them here. They count in your 512 MiB. Each of their files can be
+100 MiB, instead of all of them together.
+
+To take the permission back, open
+[Apps and websites](https://accounts.shikanime.studio) in your account. Sorties
+can then send for ten more minutes at most.
+
 ## Receive files
 
 The page behind the link shows every file it can: images, video, sound, PDF and

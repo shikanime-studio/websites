@@ -45,8 +45,9 @@ for the API when they send some.
 | `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center            |
 | `VITE_FADE_SITE`         | build, optional      | the address of Fade, which may use the drive  |
 
-The limits are constants in `src/lib/transfert.ts`, and that of the drive in
-`src/lib/drive/drive-server.ts`. Without `DRIVE_OWNERS`, nobody has a drive.
+The limits of a transfer are constants in `packages/app/src/access/transfer.ts`,
+and that of the drive is in `src/lib/drive/drive-server.ts`. Without
+`DRIVE_OWNERS`, nobody has a drive.
 
 ## API
 
@@ -64,6 +65,21 @@ The limits are constants in `src/lib/transfert.ts`, and that of the drive in
 
 `?preview` on a file shows it on the page instead of saving it, and is not
 counted as a download.
+
+### For the studio's other apps
+
+An app sends in someone's name with an access token of Accounts, meant for
+Transfert and with the scope `transfert.send`. The contract is
+`@shikanime-studio/app/access/sending`.
+
+| Request under `/api/sending/transfers` | What it does                         |
+| -------------------------------------- | ------------------------------------ |
+| `POST /`                               | takes a title and the files' names and sizes, answers the id and when it ends |
+| `PUT /:id/:n`                          | the content of file `n`              |
+| `DELETE /:id`                          | deletes the files                    |
+
+An app reaches only the transfers that it opened, for the person who allowed it.
+Any other one is answered like one that does not exist.
 
 ### The drive
 
@@ -104,6 +120,8 @@ The page and programs use it through `layerDrive` of
 | `src/lib/drive/drive-link.ts`   | links to files of the drive                       |
 | `src/lib/transfer-store.ts` | room for the files of a new link                |
 | `src/lib/drive/drive-atoms.ts`  | what the drive page shows, through the `Vfs`      |
+| `src/lib/sending/`        | what the studio's other apps may ask              |
+| `src/lib/zip.ts`          | the zip of a transfer, made while it is sent      |
 | `src/schema.ts`           | the tables                                        |
 
 ## Traps
@@ -116,9 +134,9 @@ The page and programs use it through `layerDrive` of
 - Every statement of `drive-store.ts` names the owner. Keep it so: ids come from
   the address.
 - The tests of the drive run it on a local D1 and R2, and take about 25 seconds.
-- D1 takes 100 values in a statement, so rows are added ten at a time.
-- The zip is made in memory, so larger transfers would need it to be streamed.
-- Two files with the same name in one transfer become one in the zip.
+- D1 takes 100 values in a statement, so rows are added eight at a time.
+- The zip is streamed and does not compress: a Worker has 128 MB of memory, and
+  photos do not get smaller.
 
 ## Deploy
 
