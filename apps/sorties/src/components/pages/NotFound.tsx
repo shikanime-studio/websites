@@ -1,6 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
 import { StudioKicker } from "@shikanime-studio/design";
-import { useWords } from "../i18n/messages";
+import { useWords } from "../../i18n/messages";
 
 export function NotFound() {
   const t = useWords();

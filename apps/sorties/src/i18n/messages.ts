@@ -335,6 +335,9 @@ const en = {
 
   "public.request": "Request a shoot",
   "public.closed": "Not taking requests right now.",
+  "public.upcoming": "Upcoming shoots",
+  "public.recent": "Recent work",
+  "public.photoCount": "Photos: {count}",
 
   "profile.kicker": "Public profile",
   "profile.title": "Your page",
@@ -695,6 +698,9 @@ const fr: Record<keyof typeof en, string> = {
 
   "public.request": "Demander un shooting",
   "public.closed": "N'accepte pas de demandes en ce moment.",
+  "public.upcoming": "Prochains shootings",
+  "public.recent": "Travaux récents",
+  "public.photoCount": "Photos : {count}",
 
   "profile.kicker": "Profil public",
   "profile.title": "Votre page",
@@ -1055,6 +1061,9 @@ const ja: Record<keyof typeof en, string> = {
 
   "public.request": "撮影を依頼する",
   "public.closed": "現在、依頼を受け付けていません。",
+  "public.upcoming": "今後の撮影",
+  "public.recent": "最近の作品",
+  "public.photoCount": "写真：{count}",
 
   "profile.kicker": "公開プロフィール",
   "profile.title": "あなたのページ",

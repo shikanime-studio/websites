@@ -9,7 +9,7 @@ import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { createRootRoute, Outlet, useParams } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
 import { Navbar } from "../components/Navbar";
-import { NotFound } from "../components/NotFound";
+import { NotFound } from "../components/pages/NotFound";
 import { TabBar } from "../components/TabBar";
 import { changeName } from "../i18n/change-name";
 import { catalogs, useWords, wordIn } from "../i18n/messages";

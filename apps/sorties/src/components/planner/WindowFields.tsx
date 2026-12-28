@@ -1,3 +1,4 @@
+import type { WindowValue } from "../../lib/planner/planner";
 import { DateInput } from "@astryxdesign/core/DateInput";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { NumberInput } from "@astryxdesign/core/NumberInput";
@@ -6,12 +7,6 @@ import { useWords } from "../../i18n/messages";
 import { formatDuration } from "../../lib/format";
 import { DURATIONS, MAX_WINDOW_DAYS } from "../../lib/planner/planner";
 import { isDate } from "../../lib/planner/zone";
-
-export interface WindowValue {
-  windowStart: string;
-  windowDays: number;
-  durationMinutes: number;
-}
 
 /** The days to look for a date in, and how long it takes. */
 export function WindowFields({

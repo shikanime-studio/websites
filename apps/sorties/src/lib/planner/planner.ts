@@ -177,8 +177,15 @@ export function isInWindow(
   );
 }
 
+/** The days to look for a date in, and how long it takes. */
+export interface WindowValue {
+  readonly windowStart: string;
+  readonly windowDays: number;
+  readonly durationMinutes: number;
+}
+
 /** Two weeks from tomorrow on: a start that suits most sorties. */
-export function firstWindow(timeZone: string, now: number) {
+export function firstWindow(timeZone: string, now: number): WindowValue {
   const today = wallTime(now, timeZone).slice(0, 10);
   return {
     windowStart: dateRange(today, 2)[1] ?? today,
@@ -193,3 +200,17 @@ export const canPlan = ({
   windowStart,
 }: Pick<Plan, "viewer" | "windowStart">): boolean =>
   viewer === "owner" || (viewer === "member" && windowStart !== null);
+
+/** When the sortie is, once its date has a time too. */
+export function chosenInterval({
+  shootingDate,
+  timezone,
+  durationMinutes,
+}: Pick<
+  Plan,
+  "shootingDate" | "timezone" | "durationMinutes"
+>): Interval | null {
+  if (!shootingDate?.includes("T")) return null;
+  const startsAt = instantAt(shootingDate, timezone);
+  return { startsAt, endsAt: startsAt + durationMinutes * 60_000 };
+}
