@@ -6,7 +6,7 @@ import * as Atom from "effect/reactivity/Atom";
 import { useSendFiles } from "../../hooks/useSendFiles";
 import { useWords } from "../../i18n/messages";
 import { Phase, reduce } from "../../lib/phase";
-import { LinkReady } from "../LinkReady";
+import { LinkReady } from "../links/LinkReady";
 import { FilePicker } from "./FilePicker";
 import { PickedFiles } from "./PickedFiles";
 

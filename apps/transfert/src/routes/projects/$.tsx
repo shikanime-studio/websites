@@ -3,7 +3,7 @@ import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useMemo } from "react";
-import { DrivePage } from "../../components/DrivePage";
+import { DrivePage } from "../../components/drive/DrivePage";
 import { useWords, wordIn } from "../../i18n/messages";
 import { projectsAtom } from "../../lib/drive/drive-atoms";
 import { projectPlace } from "../../lib/drive/drive-place";
