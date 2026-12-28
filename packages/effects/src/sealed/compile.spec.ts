@@ -27,9 +27,13 @@ export default defineEffect({
 `;
 
 const names = fc.uniqueArray(
-  fc
-    .stringMatching(/^[a-z][a-zA-Z0-9]{0,8}$/)
-    .filter((name) => ParamName.test(name) && !(name in {})),
+  fc.oneof(
+    // Words of shaders are fine names for sliders.
+    fc.constantFrom("fn", "var", "let", "loop", "struct", "f32", "texture"),
+    fc
+      .stringMatching(/^[a-z][a-zA-Z0-9]{0,8}$/)
+      .filter((name) => ParamName.test(name) && !(name in {})),
+  ),
   { minLength: 1, maxLength: 5 },
 );
 

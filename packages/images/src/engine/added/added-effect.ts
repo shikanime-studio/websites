@@ -16,6 +16,7 @@ import {
   EffectFormat,
   effectLayoutOf,
   EffectTile,
+  paramInShader,
   paramsSchemaOf,
 } from "./effect-layout";
 import { limitLoops, RoundsName } from "./limit-loops";
@@ -133,7 +134,11 @@ const createPass =
         origin: d.vec2f(origin.x, origin.y),
         unit: unitOf(pass.photo),
       });
-      params.write(pass.params);
+      params.write(
+        Object.fromEntries(
+          names.map((name) => [paramInShader(name), pass.params[name] ?? 0]),
+        ),
+      );
       const group = root.createBindGroup(layout, {
         ...{ drawing, params },
         source: input.createView(d.texture2d(d.f32)),
