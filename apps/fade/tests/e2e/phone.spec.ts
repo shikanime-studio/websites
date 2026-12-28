@@ -215,6 +215,9 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
     Effects: {
       Step: "Opacity",
       Vignette: "Vignette size",
+      Skin: "Softer lines",
+      Whiten: "Brighten",
+      Makeup: "Makeup hue",
       "Noise reduction": "Color noise",
       Presence: "Clarity",
       Sharpening: "Radius",
