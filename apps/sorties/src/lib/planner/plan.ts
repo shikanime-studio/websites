@@ -462,9 +462,12 @@ export const leaveSortie = Effect.fnUntraced(function* (
   token: string,
 ) {
   const db = yield* Database;
-  const { sortie, me } = yield* asMember(token, viewerId);
+  const sortie = yield* sortieBy(token);
+  const members = yield* Effect.promise(() => membersOf(db, sortie));
+  // Someone who left already is told the same, in case an answer got lost.
+  const me = members.find((member) => member.id === viewerId);
   // It would be left without anyone to run it.
-  if (me.standing === "owner") return yield* new NotAllowed();
+  if (me?.standing === "owner") return yield* new NotAllowed();
   yield* Effect.promise(async () => {
     for (const table of [
       // The busy times read from it go with it.

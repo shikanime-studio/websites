@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { studioHead } from "@shikanime-studio/app/head";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
+import { SendChanges } from "@shikanime-studio/app/waiting-changes";
 import { StudioKicker } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { createRootRoute, Outlet, useParams } from "@tanstack/react-router";
@@ -10,10 +11,12 @@ import appCss from "../assets/global.css?url";
 import { Navbar } from "../components/Navbar";
 import { NotFound } from "../components/NotFound";
 import { TabBar } from "../components/TabBar";
+import { changeName } from "../i18n/change-name";
 import { catalogs, useWords, wordIn } from "../i18n/messages";
 import { planAtom } from "../lib/atoms";
 import { session } from "../lib/auth-client";
 import { ACCOUNTS_SITE } from "../lib/config";
+import { outbox } from "../lib/outbox";
 
 export const Route = createRootRoute({
   head: () => {
@@ -83,6 +86,7 @@ function RootComponent() {
       }}
       session={session}
     >
+      <SendWaiting />
       <div className="studio-frame">
         <Navbar />
         <main className="flex grow flex-col">
@@ -91,6 +95,13 @@ function RootComponent() {
         <TabBar />
       </div>
     </StudioRoot>
+  );
+}
+
+function SendWaiting() {
+  const t = useWords();
+  return (
+    <SendChanges nameOf={(change) => changeName(change, t)} outbox={outbox} />
   );
 }
 

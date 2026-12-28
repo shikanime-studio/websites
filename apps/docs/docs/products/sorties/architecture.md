@@ -76,6 +76,19 @@ sequenceDiagram
   something that was there when the date was chosen.
 - The date is kept even when the event could not be written.
 
+## Changes without a connection
+
+`src/lib/changes.ts` lists the changes that can wait on the device. The server
+makes the same of each, once or twice, because the page sends it again when the
+answer got lost:
+
+- a new sortie brings the end of its own link, which is unique;
+- a step that was reached already, or leaving twice, is a success;
+- the others say what something becomes, so the last one counts.
+
+`src/lib/outbox.ts` sends them. How they wait is in
+[`packages/app`](https://github.com/shikanime-studio/websites/tree/main/packages/app#changes-without-a-connection).
+
 ## Rights
 
 | Right          | Comes from                                           |

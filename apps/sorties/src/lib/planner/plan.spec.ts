@@ -206,9 +206,10 @@ describe("who sees what", () => {
           writeEvent: true,
         }),
     },
-    // Without its owner, a sortie would have nobody to run it.
+    // Without its owner, a sortie would have nobody to run it. Who already left
+    // is a stranger, and may be asking again because the answer was lost.
     leaveSortie: {
-      may: ["guest"],
+      may: ["guest", "stranger"],
       ask: (who: string) => leaveSortie(who, TOKEN),
     },
   } as const;
@@ -236,8 +237,8 @@ describe("who sees what", () => {
     const before = await state();
     const exit = await run<unknown, unknown>(ask(who));
     expect(Exit.isSuccess(exit)).toBe(isAllowed);
-    // Who is turned away has changed nothing on the way.
-    if (!isAllowed) expect(await state()).toBe(before);
+    // Who is turned away has changed nothing on the way, nor has a stranger.
+    if (!isAllowed || who === "stranger") expect(await state()).toBe(before);
   });
 
   it("drops a guest from the invited once they joined", async () => {
@@ -485,6 +486,8 @@ describe("leaving", () => {
     ]);
     await run(refreshPlan(TOKEN, "owner", true));
     expect(Exit.isFailure(await run(leaveSortie("owner", TOKEN)))).toBe(true);
+    expect(Exit.isSuccess(await run(leaveSortie("guest", TOKEN)))).toBe(true);
+    // The first answer may get lost, and the call is then made again.
     expect(Exit.isSuccess(await run(leaveSortie("guest", TOKEN)))).toBe(true);
     expect(await db.select().from(schema.sortieBusy)).toEqual([]);
     expect(valueOf(await run(getPlan(TOKEN, "guest"))).viewer).toBe("visitor");

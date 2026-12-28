@@ -29,6 +29,12 @@ export const signInPage = "/api/studio/login";
 export const session: StudioSession = {
   userAtom: known.userAtom,
   isSignedIn: known.isSignedIn,
+  whoAsks: Effect.mapError(
+    known.whoAsks,
+    () => new SessionFailure({ answer: null }),
+  ),
+  // Edits are files, and stay on the device when someone signs out.
+  unsent: Effect.succeed(0),
   signIn: () =>
     Effect.try({
       try: () => {

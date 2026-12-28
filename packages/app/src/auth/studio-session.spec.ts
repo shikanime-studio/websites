@@ -1,6 +1,8 @@
 import { Effect } from "effect";
+import { KeyValueStore, layerMemory } from "effect/persistence/KeyValueStore";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { copiesIn } from "../kept";
 import { returnPath, studioSession } from "./studio-session";
 
 const user = { id: "a", name: "A", email: "a@example.com" };
@@ -21,6 +23,8 @@ function clientWith(answer: "fine" | "refused" | "unreachable") {
     signOut: () => reply({}),
   };
 }
+
+const refusing = { signOut: clientWith("refused").signOut };
 
 const troubles = fc.constantFrom("refused" as const, "unreachable" as const);
 
@@ -70,6 +74,37 @@ describe("the session of an app", () => {
     });
     await Effect.runPromise(session.signOut);
     expect(steps).toEqual(["forget", "/"]);
+  });
+});
+
+describe("what someone changed and did not send", () => {
+  it("is counted, and erased only once they are out", async () => {
+    vi.stubGlobal("window", { location: { assign: () => {} } });
+    await fc.assert(
+      fc.asyncProperty(fc.nat(), fc.boolean(), async (count, isOut) => {
+        const left = new Map([[user.id, count]]);
+        const session = await Effect.runPromise(
+          Effect.map(KeyValueStore, (store) =>
+            studioSession(
+              { ...clientWith("fine"), ...(isOut ? {} : refusing) },
+              {
+                copies: copiesIn(Effect.succeed(store)),
+                changesOf: (owner) => ({
+                  count: Effect.sync(() => left.get(owner) ?? 0),
+                  forget: Effect.sync(() => {
+                    left.delete(owner);
+                  }),
+                }),
+              },
+            ),
+          ).pipe(Effect.provide(layerMemory)),
+        );
+        expect(await Effect.runPromise(session.whoAsks)).toBe(user.id);
+        expect(await Effect.runPromise(session.unsent)).toBe(count);
+        await Effect.runPromise(Effect.ignore(session.signOut));
+        expect(left.has(user.id)).toBe(!isOut);
+      }),
+    );
   });
 });
 

@@ -12,6 +12,8 @@
     "./kept": "./src/kept.ts",
     "./one-tap": "./src/one-tap.ts",
     "./one-tap-prompt": "./src/components/auth/OneTapPrompt.tsx",
+    "./outbox": "./src/outbox.ts",
+    "./outbox-atoms": "./src/outbox-atoms.ts",
     "./page-failed": "./src/page-failed.tsx",
     "./read-each": "./src/read-each.ts",
     "./root": "./src/root.tsx",
@@ -21,7 +23,9 @@
     "./sign-in-failed": "./src/components/auth/SignInFailed.tsx",
     "./site": "./src/site.ts",
     "./styles.css": "./src/styles.css",
-    "./use-keep": "./src/use-keep.ts"
+    "./use-keep": "./src/use-keep.ts",
+    "./use-online-only": "./src/use-online-only.ts",
+    "./waiting-changes": "./src/waiting-changes.tsx"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",

@@ -318,6 +318,24 @@ async function insertCharacters(
     );
 }
 
+/** The answer to a sortie that was sent again, as the first one got lost. */
+async function createdBefore(
+  db: Database,
+  user: StudioUser,
+  shareToken: string,
+) {
+  const { sorties } = schema;
+  const [sortie] = await db
+    .select()
+    .from(sorties)
+    .where(
+      and(eq(sorties.shareToken, shareToken), eq(sorties.clientId, user.id)),
+    )
+    .limit(1);
+  if (!sortie) throw new Error("Failed to create sortie");
+  return sortie;
+}
+
 async function implCreateSortie(
   user: StudioUser,
   rawInput: CreateSortieInputType,
@@ -329,6 +347,7 @@ async function implCreateSortie(
     invitees,
     characters,
     cast,
+    shareToken = createShareToken(),
     ...input
   } = read(NewSortie, rawInput);
   const db = createD1Database();
@@ -349,13 +368,14 @@ async function implCreateSortie(
       status: isOwn ? "accepted" : "requested",
       photographerId: lead.id,
       clientId: user.id,
-      shareToken: createShareToken(),
+      shareToken,
       invitees: serializeInvitees(invitees),
       createdAt: now,
       updatedAt: now,
     })
+    .onConflictDoNothing({ target: schema.sorties.shareToken })
     .returning();
-  if (!sortie) throw new Error("Failed to create sortie");
+  if (!sortie) return createdBefore(db, user, shareToken);
   if (!isShoot) return sortie;
 
   await insertCharacters(db, sortie.id, characters);
@@ -786,6 +806,8 @@ async function implChangeSortieStatus(user: StudioUser, rawInput: unknown) {
     throw new Error("Not found");
   }
   const next = data.status;
+  // Sent again, as the first answer got lost.
+  if (sortie.status === next) return sortie;
   if (
     !canTransition(
       sortie.kind,

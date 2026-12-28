@@ -25,6 +25,10 @@ and this package puts the rest around it:
 | `./root`           | `StudioDocument`, `StudioRoot`: the page, its look, words, links and session    |
 | `./kept`           | `copies`, `deviceFirst`, `isAway`: what was read stays on the device            |
 | `./use-keep`       | `useKeep`: keeps what a loader read on the server                               |
+| `./outbox`         | `ChangeRefused`: why a change could not be made                                 |
+| `./outbox-atoms`   | `studioOutbox`, `usePerform`, `useWaiting`: changes made without a connection   |
+| `./waiting-changes` | `SendChanges` and `WaitingNote`: sends what waits, and says what does |
+| `./use-online-only` | `useOnlineOnly`: greys the button of what needs the server                     |
 | `./shell`          | `answerShell`: the page that opens at any address without a connection          |
 | `./page-failed`    | `PageFailed`: a page that could not be read, with a way to try again            |
 
@@ -94,8 +98,49 @@ export const getSortie = (token: string) =>
   else, is signed in.
 - Don't keep what would be dangerous when it is old, such as the list of
   sessions in Accounts, nor what is large, such as photos.
-- Only reading works like this so far. A change still needs the server.
 - `StudioRoot` says in a toast that the connection is gone.
+- What someone changed is on top of the copy: see below.
+
+## Changes without a connection
+
+A change is put on the device first, and then sent. Without an answer it waits,
+and goes later: when the app opens, when the connection is back, and every
+minute in between. Closing the page loses nothing.
+
+```ts
+const outbox = studioOutbox({
+  runtime: Client.runtime,
+  schema: Change, // a union of what can be changed
+  deliver, // sends one change
+  refusalOf, // why the server will not have it, or null without an answer
+  touches, // what to read again after it
+  session,
+});
+
+function useLeave(token: string) {
+  const perform = usePerform(outbox);
+  // Ends as "sent" or "waiting".
+  return () => perform({ _tag: "leaveSortie", token });
+}
+```
+
+- **The server has to make the same of a change that comes twice**, as its
+  answer can get lost. What is new gets its key on the device: a sortie brings
+  the end of its own link.
+- **What needs an answer does not wait**: a date that may be taken, an
+  invitation, a photo. Its button takes `useOnlineOnly()`.
+- **In order.** One that gets no answer holds up the ones after it. One that is
+  refused does not: `SendChanges` says so in a toast, on any page, to try again
+  or to discard.
+- **A page shows a change at once.** The app puts what `useWaiting` gives on top
+  of what it read. That must change nothing once the server has it: see
+  `src/lib/changes.ts` of Sorties, and its test. `WaitingNote` stands next to it,
+  and takes it back.
+- **They belong to who made them**, and are only ever sent as that person. They
+  stay when a session runs out. `SessionMenu` asks before signing out erases
+  them.
+- A newer build reads the changes of an older one: only add optional fields to
+  the schema of a change.
 
 ## One tap
 

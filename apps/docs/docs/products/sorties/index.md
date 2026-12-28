@@ -71,6 +71,19 @@ The photographer and the client both run a shoot. Google only tells Sorties
 The photographer uploads JPEG, PNG, WebP or AVIF files of up to 25 MiB each. The
 client is told about them in the app.
 
+## Without a connection
+
+Sorties opens on the way to a shoot, in the metro or abroad. You see your
+sorties, and every shared link you opened before.
+
+You can also plan a sortie, move one to its next step, change the days, join or
+leave, and edit your page. What you changed says **waiting to be sent**, and
+goes by itself when there is a connection. Discard takes it back until then. If
+something can't be accepted anymore, a message lets you try again or discard it.
+
+Choosing a date, inviting by role and uploading photos need a connection. Their
+buttons are grey until then.
+
 ## Find your way
 
 **Sorties** and **Your page** are in the header, and at the foot of the screen

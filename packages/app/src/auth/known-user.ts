@@ -79,5 +79,8 @@ export function knownUser<Session, E>({
         ),
       ),
     forget: copies.forgetAll,
+    /** Who was signed in last on this device. */
+    last: Effect.map(last.read, Option.getOrNull),
+    whoAsks: Effect.map(asked, (session) => toUser(session)?.id ?? null),
   };
 }

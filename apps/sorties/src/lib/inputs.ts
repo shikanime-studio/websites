@@ -58,6 +58,7 @@ export const Handle = lowered.check(
 
 export const NewSortie = Schema.Struct({
   ...CreateSortieInput.fields,
+  shareToken: Schema.optional(ShareToken),
   title: line(120).check(isMinLength(1)),
   description: line(2000),
   photographerEmail: Schema.optional(Email),
