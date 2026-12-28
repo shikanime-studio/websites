@@ -35,6 +35,16 @@ what the app will read. Close it, and no app shows it for a week.
 | `/settings/security` | see where you are signed in, and sign out everywhere else |
 | `/settings/security` | see which apps use your account, and remove one           |
 
+Two more pages are there for people with a role in the studio:
+
+| Page               | Who          | What they can do                                     |
+| ------------------ | ------------ | ---------------------------------------------------- |
+| `/settings/apps`   | Developers   | register apps, and look after their own              |
+| `/settings/apps`   | Admins       | look after the studio's apps, and switch off any app |
+| `/settings/people` | Admins       | choose who is a user, a developer or an admin        |
+
+To get a role, ask an admin.
+
 **Profile** and **Security** are in the header, and at the foot of the screen on
 a phone. The line under the header leads back from a page below them. In every
 app, your name in the header opens your profile here.

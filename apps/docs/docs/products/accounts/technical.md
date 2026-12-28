@@ -40,9 +40,31 @@ secret when there is none.
 | `VITE_PUBLIC_GOOGLE_CLIENT_ID` | build, optional      | another Google client   |
 | `VITE_SITE`                    | build, optional      | the address of the site |
 
+## Roles
+
+Better Auth's `admin` plugin keeps one role for each person. What each may do is
+in `src/lib/roles.ts`.
+
+| Role        | May                                                               |
+| ----------- | ----------------------------------------------------------------- |
+| `user`      | nothing more than their own account. Everyone starts here         |
+| `developer` | register apps, and give a new secret to or switch off their own   |
+| `admin`     | the same for the studio's apps, switch off any app, give roles    |
+
+Admins give roles under "People". That page is closed until there is an admin,
+so the first one is made with a script, after signing in once:
+
+```sh
+node scripts/give-role.mjs --email someone@example.com --role admin --local
+```
+
+Without `--local` it changes the live database.
+
 ## Register an app
 
-An app can't register itself. This adds one, or gives it a new secret:
+An app can't register itself. A developer or an admin adds one under "Apps", and
+gets its secret there, once. An app that uses another one still needs the
+script, which adds an app or gives it a new secret:
 
 ```sh
 node scripts/register-client.mjs --id reiya --name Reiya \
@@ -78,6 +100,7 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 | `src/routes/settings/`        | the account, for who is signed in                   |
 | `src/routes/preferences.tsx`  | the settings that every app has                     |
 | `src/rpc/`                    | who is signed in, and the apps with access          |
+| `src/lib/roles.ts`            | the roles, and what each may do                     |
 | `src/lib/scopes.ts`           | what each permission means, in words                |
 | `src/lib/apps.ts`             | the apps listed on the pages                        |
 | `src/lib/draft.ts`            | a name typed and not saved, for one tab             |
@@ -95,6 +118,10 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 - What Better Auth says comes from its `i18n` plugin, in the language of the
   reader. Its page for failed sign-ins is only in English, so `/sign-in-failed`
   takes its place. Both are set up in `packages/app`.
+- Better Auth's own calls check the role in `clientPrivileges`, and the calls in
+  `src/rpc/` check it again. A new right goes in `src/lib/roles.ts` for both.
+- Apps of the studio have `reference_id` `studio`, those of a developer have
+  their `user_id`. Better Auth lets only the owner give a new secret.
 - The issuer must end in `/api/auth`, or the discovery document is not found.
 - The consent page sends its own query string back unchanged: the provider
   signed it.

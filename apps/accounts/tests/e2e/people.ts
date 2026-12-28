@@ -6,7 +6,7 @@ export const NAME = "Playwright User";
 
 /** Each test gets its own identity so parallel runs never share a session. */
 function identity() {
-  const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const id = crypto.randomUUID();
   return {
     email: `playwright-${id}@example.test`,
     password: PASSWORD,

@@ -19,6 +19,8 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
+import { Route as SettingsAppsRouteImport } from './routes/settings/apps'
+import { Route as SettingsPeopleRouteImport } from './routes/settings/people'
 import { Route as SettingsProfileRouteImport } from './routes/settings/profile'
 import { Route as SettingsSecurityRouteImport } from './routes/settings/security'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -73,6 +75,16 @@ const SettingsIndexRoute = SettingsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => SettingsRoute,
 } as any)
+const SettingsAppsRoute = SettingsAppsRouteImport.update({
+  id: '/apps',
+  path: '/apps',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsPeopleRoute = SettingsPeopleRouteImport.update({
+  id: '/people',
+  path: '/people',
+  getParentRoute: () => SettingsRoute,
+} as any)
 const SettingsProfileRoute = SettingsProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -98,6 +110,8 @@ export interface FileRoutesByFullPath {
   '/preferences': typeof PreferencesRoute
   '/settings': typeof SettingsRouteWithChildren
   '/sign-in-failed': typeof SignInFailedRoute
+  '/settings/apps': typeof SettingsAppsRoute
+  '/settings/people': typeof SettingsPeopleRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/security': typeof SettingsSecurityRoute
   '/rpc/': typeof RpcIndexRoute
@@ -112,6 +126,8 @@ export interface FileRoutesByTo {
   '/one-tap': typeof OneTapRoute
   '/preferences': typeof PreferencesRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/settings/apps': typeof SettingsAppsRoute
+  '/settings/people': typeof SettingsPeopleRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/security': typeof SettingsSecurityRoute
   '/rpc': typeof RpcIndexRoute
@@ -128,6 +144,8 @@ export interface FileRoutesById {
   '/preferences': typeof PreferencesRoute
   '/settings': typeof SettingsRouteWithChildren
   '/sign-in-failed': typeof SignInFailedRoute
+  '/settings/apps': typeof SettingsAppsRoute
+  '/settings/people': typeof SettingsPeopleRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/security': typeof SettingsSecurityRoute
   '/rpc/': typeof RpcIndexRoute
@@ -145,6 +163,8 @@ export interface FileRouteTypes {
     | '/preferences'
     | '/settings'
     | '/sign-in-failed'
+    | '/settings/apps'
+    | '/settings/people'
     | '/settings/profile'
     | '/settings/security'
     | '/rpc/'
@@ -159,6 +179,8 @@ export interface FileRouteTypes {
     | '/one-tap'
     | '/preferences'
     | '/sign-in-failed'
+    | '/settings/apps'
+    | '/settings/people'
     | '/settings/profile'
     | '/settings/security'
     | '/rpc'
@@ -174,6 +196,8 @@ export interface FileRouteTypes {
     | '/preferences'
     | '/settings'
     | '/sign-in-failed'
+    | '/settings/apps'
+    | '/settings/people'
     | '/settings/profile'
     | '/settings/security'
     | '/rpc/'
@@ -266,6 +290,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsIndexRouteImport
       parentRoute: typeof SettingsRoute
     }
+    '/settings/apps': {
+      id: '/settings/apps'
+      path: '/apps'
+      fullPath: '/settings/apps'
+      preLoaderRoute: typeof SettingsAppsRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/people': {
+      id: '/settings/people'
+      path: '/people'
+      fullPath: '/settings/people'
+      preLoaderRoute: typeof SettingsPeopleRouteImport
+      parentRoute: typeof SettingsRoute
+    }
     '/settings/profile': {
       id: '/settings/profile'
       path: '/profile'
@@ -291,12 +329,16 @@ declare module '@tanstack/react-router' {
 }
 
 interface SettingsRouteChildren {
+  SettingsAppsRoute: typeof SettingsAppsRoute
+  SettingsPeopleRoute: typeof SettingsPeopleRoute
   SettingsProfileRoute: typeof SettingsProfileRoute
   SettingsSecurityRoute: typeof SettingsSecurityRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
 }
 
 const SettingsRouteChildren: SettingsRouteChildren = {
+  SettingsAppsRoute: SettingsAppsRoute,
+  SettingsPeopleRoute: SettingsPeopleRoute,
   SettingsProfileRoute: SettingsProfileRoute,
   SettingsSecurityRoute: SettingsSecurityRoute,
   SettingsIndexRoute: SettingsIndexRoute,

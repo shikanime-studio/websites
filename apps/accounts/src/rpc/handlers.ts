@@ -3,16 +3,18 @@ import { CurrentUser } from "@shikanime-studio/app/auth/session";
 import { and, eq, isNull } from "drizzle-orm";
 import { Effect } from "effect";
 import { createD1Database } from "../lib/db";
+import { may, roleOf } from "../lib/roles";
 import {
   oauthAccessTokens,
   oauthClients,
   oauthConsents,
   oauthRefreshTokens,
+  users,
 } from "../schema";
-import { group } from "./contract";
+import { group, NotAllowed } from "./contract";
 
 /** D1 may hand JSON columns back as strings; never trust the shape. */
-export function normalizeScopes(value: unknown): string[] {
+export function textsOf(value: unknown): string[] {
   const parsed =
     typeof value === "string"
       ? (() => {
@@ -43,7 +45,7 @@ export const listAuthorizedClientsFor = async (userId: string) => {
   return rows.map((row) => ({
     clientId: row.clientId,
     name: row.name,
-    scopes: normalizeScopes(row.scopes),
+    scopes: textsOf(row.scopes),
     authorizedAt: row.authorizedAt ? row.authorizedAt.toISOString() : null,
   }));
 };
@@ -74,9 +76,7 @@ export const allowAppFor = async (
     );
   const now = new Date();
   if (known) {
-    const scopes = [
-      ...new Set([...normalizeScopes(known.scopes), ...appScopes]),
-    ];
+    const scopes = [...new Set([...textsOf(known.scopes), ...appScopes])];
     await db
       .update(oauthConsents)
       .set({ scopes, updatedAt: now })
@@ -124,6 +124,68 @@ export const revokeClientAccessFor = async (
     );
 };
 
+/** Asked of the database each time, so that a role taken back ends at once. */
+const roleFor = async (userId: string) => {
+  const [person] = await createD1Database()
+    .select({ role: users.role })
+    .from(users)
+    .where(eq(users.id, userId));
+  return roleOf(person?.role);
+};
+
+/** Goes on with whether they look after every app, or only their own. */
+const lookingAfterApps = <A>(
+  action: "list" | "switch",
+  work: (userId: string, overseesAll: boolean) => Promise<A>,
+) =>
+  Effect.gen(function* () {
+    const { id } = yield* CurrentUser;
+    const role = yield* Effect.promise(() => roleFor(id));
+    if (!may(role, "app", action)) return yield* new NotAllowed();
+    return yield* Effect.promise(() => work(id, may(role, "app", "oversee")));
+  });
+
+const listAppsFor = async (userId: string, overseesAll: boolean) => {
+  const rows = await createD1Database()
+    .select({
+      clientId: oauthClients.clientId,
+      name: oauthClients.name,
+      redirects: oauthClients.redirectUris,
+      disabled: oauthClients.disabled,
+      makerId: oauthClients.userId,
+      maker: users.email,
+    })
+    .from(oauthClients)
+    .leftJoin(users, eq(users.id, oauthClients.userId))
+    .where(overseesAll ? undefined : eq(oauthClients.userId, userId))
+    .orderBy(oauthClients.name);
+  return rows.map(({ redirects, disabled, makerId, ...app }) => ({
+    ...app,
+    redirects: textsOf(redirects),
+    isOwn: makerId === null ? overseesAll : makerId === userId,
+    isOn: !disabled,
+  }));
+};
+
+/** Whether there was such an app for them to switch. */
+const switchAppFor = async (
+  { clientId, isOn }: { clientId: string; isOn: boolean },
+  userId: string,
+  overseesAll: boolean,
+): Promise<boolean> => {
+  const switched = await createD1Database()
+    .update(oauthClients)
+    .set({ disabled: !isOn, updatedAt: new Date() })
+    .where(
+      and(
+        eq(oauthClients.clientId, clientId),
+        overseesAll ? undefined : eq(oauthClients.userId, userId),
+      ),
+    )
+    .returning({ clientId: oauthClients.clientId });
+  return switched.length > 0;
+};
+
 export const handlersLayer = group.toLayer({
   listAuthorizedClients: () =>
     Effect.flatMap(CurrentUser, ({ id }) =>
@@ -136,5 +198,16 @@ export const handlersLayer = group.toLayer({
   revokeClientAccess: ({ clientId }) =>
     Effect.flatMap(CurrentUser, ({ id }) =>
       Effect.promise(() => revokeClientAccessFor(clientId, id)),
+    ),
+  listApps: () => lookingAfterApps("list", listAppsFor),
+  switchApp: (asked) =>
+    lookingAfterApps("switch", (userId, overseesAll) =>
+      switchAppFor(asked, userId, overseesAll),
+    ).pipe(
+      Effect.filterOrFail(
+        (isSwitched) => isSwitched,
+        () => new NotAllowed(),
+      ),
+      Effect.asVoid,
     ),
 });
