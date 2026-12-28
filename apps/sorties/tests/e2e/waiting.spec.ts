@@ -32,6 +32,28 @@ test("a sortie is made once, even when the answer to it gets lost", async ({
   await expect(waiting).toHaveCount(0);
 });
 
+test("a sortie made before the page knows who is there is theirs", async ({
+  browser,
+}) => {
+  const { page } = await person(browser, "Mio");
+  const title = `Harbor ${String(Date.now())}`;
+  let answer = () => {};
+  const isAnswered = new Promise<void>((resolve) => {
+    answer = resolve;
+  });
+  await page.route("**/api/auth/get-session*", async (route) => {
+    await isAnswered;
+    await route.continue();
+  });
+  await page.goto("/new");
+  await whenAlive(page);
+  await page.getByLabel("Title").fill(title);
+  await page.getByRole("button", { name: "Create and get the link" }).click();
+  answer();
+  await page.waitForURL(/\/s\//);
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+});
+
 test("signing out asks before changes that were not sent are lost", async ({
   browser,
 }) => {

@@ -3,7 +3,6 @@ import type { Copies } from "../kept";
 import type { StudioUser } from "./session";
 import { Effect, Option } from "effect";
 import {
-  isFailure,
   isInitial,
   isSuccess,
   map,
@@ -56,7 +55,8 @@ export function knownUser<Session, E>({
       const now = map(get(sessionAtom), toUser);
       if (isSuccess(now)) return now;
       const before = get(lastAtom);
-      if (!isSuccess(before)) return isFailure(now) ? now : before;
+      // Without an answer it is who was here last, once that is read.
+      if (!isSuccess(before)) return isInitial(before) ? before : now;
       // Nobody was here: that is only an answer once there is no other.
       return before.value === null
         ? now

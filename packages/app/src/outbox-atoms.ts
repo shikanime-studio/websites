@@ -1,17 +1,17 @@
 import type { Context, Schema } from "effect";
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import type { StudioSession } from "./auth/studio-session";
-import type { ChangeRefused, Delivery, Waiting } from "./outbox";
+import type { Delivery, Waiting } from "./outbox";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
-import { Effect, Exit } from "effect";
+import { Effect, Exit, Option } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { invalidate } from "effect/reactivity/Reactivity";
 import { useEffect, useEffectEvent } from "react";
 import { useStudioUser } from "./auth/use-session";
-import { changesStore, outboxIn } from "./outbox";
+import { ChangeRefused, changesStore, outboxIn } from "./outbox";
 import { CONNECTION_TOAST } from "./toast-ids";
 
 /** What reads the changes that wait. */
@@ -27,6 +27,7 @@ export function studioOutbox<C, I, E, R, ER>({
   deliver,
   touches,
   session,
+  store = changesStore,
   ...delivery
 }: Omit<Delivery<C, E>, "deliver" | "whoAsks"> & {
   /** Of the app's `Client`. */
@@ -36,11 +37,13 @@ export function studioOutbox<C, I, E, R, ER>({
   deliver: (change: C) => Effect.Effect<unknown, E, R>;
   /** The reactivity keys of what has to be read again after a change. */
   touches: (change: C) => readonly unknown[];
-  session: Pick<StudioSession, "whoAsks">;
+  session: Pick<StudioSession, "userAtom" | "whoAsks">;
+  /** Where the changes wait. */
+  store?: typeof changesStore;
 }) {
   const box = Effect.contextWith((context: Context.Context<R>) =>
     Effect.succeed(
-      outboxIn(changesStore, schema, {
+      outboxIn(store, schema, {
         ...delivery,
         deliver: (change) => Effect.provide(deliver(change), context),
         whoAsks: session.whoAsks,
@@ -61,9 +64,16 @@ export function studioOutbox<C, I, E, R, ER>({
         .atom(Effect.flatMap(box, ({ list }) => list(owner)))
         .pipe(Atom.withReactivity([waitingKey])),
     ),
-    performAtom: runtime.fn<{ owner: string; change: C }>()(
-      ({ owner, change }) =>
+    performAtom: runtime.fn<C>()(
+      (change, get) =>
         Effect.gen(function* () {
+          // A page can be used before it knows who is there. A change that is
+          // nobody's would be kept, and never sent.
+          const user = yield* Effect.option(get.result(session.userAtom));
+          const owner = Option.getOrNull(user)?.id;
+          if (owner === undefined) {
+            return yield* new ChangeRefused({ reason: "" });
+          }
           const outcome = yield* (yield* box).perform(owner, change);
           if (outcome === "sent") yield* invalidate([...touches(change)]);
           return outcome;
@@ -94,7 +104,7 @@ export interface StudioOutbox<C, E = unknown> {
     owner: string,
   ) => Atom.Atom<AsyncResult<readonly Waiting<C>[], E>>;
   readonly performAtom: Atom.AtomResultFn<
-    { owner: string; change: C },
+    C,
     "sent" | "waiting",
     ChangeRefused | E
   >;
@@ -114,16 +124,18 @@ export function useWaiting<C, E>({
   return getOrElse(useAtomValue(waitingAtom(useOwner())), () => []);
 }
 
-/** Makes a change, now or as soon as it can be, and says so when it waits. */
+/**
+ * Makes a change, now or as soon as it can be, and says so when it waits. It is
+ * refused when nobody is signed in.
+ */
 export function usePerform<C, E>({
   performAtom,
 }: Pick<StudioOutbox<C, E>, "performAtom">) {
-  const owner = useOwner();
   const perform = useAtomSet(performAtom, { mode: "promiseExit" });
   const words = useStudioWords();
   const toast = useToast();
   return async (change: C) => {
-    const exit = await perform({ owner, change });
+    const exit = await perform(change);
     if (Exit.isSuccess(exit) && exit.value === "waiting") {
       // It takes the place of the one that says there is no connection.
       toast({ body: words.changeKept, uniqueID: CONNECTION_TOAST });

@@ -37,7 +37,8 @@ it("goes by the server, else by who was there last, and keeps nothing for anothe
       const store = await Effect.runPromise(
         KeyValueStore.pipe(Effect.provide(layerMemory)),
       );
-      const copies = copiesIn(Effect.succeed(store));
+      // What the device has takes a moment too, maybe longer than the server.
+      const copies = copiesIn(Effect.delay(Effect.succeed(store), 1));
       const note = copies.of(["note"], Schema.String);
       let last: StudioUser | null = null;
       for (const answer of visits) {
@@ -54,16 +55,28 @@ it("goes by the server, else by who was there last, and keeps nothing for anothe
 
         expect(await known.isSignedIn()).toBe(last !== null);
         const registry = AtomRegistry.make();
-        const stop = registry.mount(known.userAtom);
-        await vi.waitFor(() => {
-          const shown = registry.get(known.userAtom);
-          if (last === null && answer === "away") {
-            expect(shown._tag).toBe("Failure");
-          } else {
-            expect(shown).toMatchObject({ _tag: "Success", value: last });
-          }
-        });
+        const seen: string[] = [];
+        const stop = registry.subscribe(
+          known.userAtom,
+          ({ _tag }) => {
+            seen.push(_tag);
+          },
+          { immediate: true },
+        );
+        await vi.waitFor(
+          () => {
+            const shown = registry.get(known.userAtom);
+            if (last === null && answer === "away") {
+              expect(shown._tag).toBe("Failure");
+            } else {
+              expect(shown).toMatchObject({ _tag: "Success", value: last });
+            }
+          },
+          { interval: 1 },
+        );
         stop();
+        // Not for a moment is someone who is known taken for nobody.
+        if (last !== null) expect(seen).not.toContain("Failure");
 
         const mine = await Effect.runPromise(note.read);
         const isSamePerson = before !== null && before.id === last?.id;
