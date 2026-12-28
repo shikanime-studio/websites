@@ -53,6 +53,8 @@ Every app installs like an app of the phone and opens without a connection.
 [`offline`](../offline). The app brings `public/site.webmanifest` and its icons,
 and `src/manifests.spec.ts` checks them.
 
+[`icons`](../icons) draws the icons.
+
 `pnpm test:offline` builds the app, opens it, cuts the connection and opens it
 again. It is not part of `pnpm test:e2e`, which runs on the development server:
 there is no service worker in development, or it would hide what one just wrote.

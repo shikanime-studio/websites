@@ -33,7 +33,6 @@ export const Route = createRootRoute({
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary" },
       ],
-      links: [{ rel: "icon", href: "/icon.svg", type: "image/svg+xml" }],
     });
   },
   component: RootComponent,
