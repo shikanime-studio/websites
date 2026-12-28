@@ -20,7 +20,7 @@ import { findingAtom } from "../../lib/compatibility/compatibility-atoms";
 import { Features } from "../../lib/compatibility/features";
 import { reportOf } from "../../lib/compatibility/report";
 import { AccountMenu } from "../AccountMenu";
-import { FadePath } from "../FadePath";
+import { BackToPhotos } from "../BackToPhotos";
 import { BrowserTable } from "./BrowserTable";
 import { FeatureList } from "./FeatureList";
 
@@ -32,6 +32,7 @@ export function CompatibilityPage() {
     <StudioFrame
       header={
         <StudioHeader
+          actions={<BackToPhotos />}
           brand={{ name: "Fade", href: "/projects", active: false }}
           links={links}
           renderLink={(props) => <RouterLink {...props} />}
@@ -40,7 +41,6 @@ export function CompatibilityPage() {
         />
       }
     >
-      <FadePath current={t("compat")} />
       <PageShell>
         <StudioPageHeader title={t("compat")} />
         <div className="studio-settings">

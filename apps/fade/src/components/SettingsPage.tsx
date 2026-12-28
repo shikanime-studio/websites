@@ -8,7 +8,7 @@ import { useWords } from "../i18n/messages";
 import { ACCOUNTS_SITE } from "../lib/config";
 import { settingsSectionsAtom } from "../lib/plugins/plugin-atoms";
 import { AccountMenu } from "./AccountMenu";
-import { FadePath } from "./FadePath";
+import { BackToPhotos } from "./BackToPhotos";
 import { NewsMenu } from "./NewsMenu";
 
 /** What holds for all photos. The open ones stay open behind this page. */
@@ -21,11 +21,11 @@ export function SettingsPage({
   const t = useWords();
   const links = usePlaceLinks();
   const sections = useAtomValue(settingsSectionsAtom);
-  const back = `/${search}`;
   return (
     <StudioFrame
       header={
         <StudioHeader
+          actions={<BackToPhotos search={search} />}
           brand={{ name: "Fade", href: "/projects", active: false }}
           links={links}
           news={<NewsMenu />}
@@ -35,7 +35,6 @@ export function SettingsPage({
         />
       }
     >
-      <FadePath back={back} current={t("fade.settings")} />
       <AppSettings accountsSite={ACCOUNTS_SITE}>
         {sections.map(({ id, title, render }) => (
           <StudioSettingsGroup key={id} title={t(title)}>

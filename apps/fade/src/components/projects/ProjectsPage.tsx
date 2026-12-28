@@ -24,9 +24,8 @@ import * as stylex from "@stylexjs/stylex";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Cause, Exit } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { ArrowLeft, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { useIsWide } from "../../hooks/useIsPhone";
 import { usePlaceLinks } from "../../hooks/workspace/usePlaceLinks";
 import { useWords } from "../../i18n/messages";
 import { toolIcon } from "../../lib/icons";
@@ -42,6 +41,7 @@ import {
 import { countPhotos } from "../../lib/projects/projects";
 import { openPlaceAtom, waitingFolderAtom } from "../../lib/ui-atoms";
 import { AccountMenu } from "../AccountMenu";
+import { BackToPhotos } from "../BackToPhotos";
 import { CompatibilityNotice } from "../compatibility/CompatibilityNotice";
 import { SharedProblem } from "../drive/SharedBrowser";
 import { NewsMenu } from "../NewsMenu";
@@ -56,7 +56,6 @@ const styles = stylex.create({
 /** Where Fade begins: the projects, and making one. */
 export function ProjectsPage() {
   const t = useWords();
-  const isWide = useIsWide();
   const links = usePlaceLinks();
   const navigate = useNavigate();
   const { new: isCreating = false, shared } = useSearch({ from: "/projects" });
@@ -77,18 +76,7 @@ export function ProjectsPage() {
     <StudioFrame
       header={
         <StudioHeader
-          actions={
-            isOpen ? (
-              <Button
-                href="/"
-                icon={<ArrowLeft className="h-4 w-4" />}
-                isIconOnly={!isWide}
-                label={t("fade.back")}
-                size="sm"
-                variant="secondary"
-              />
-            ) : null
-          }
+          actions={<BackToPhotos />}
           brand={{ name: "Fade", href: "/projects", active: true }}
           links={isOpen ? links : []}
           news={<NewsMenu />}

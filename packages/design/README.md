@@ -173,7 +173,8 @@ client-only editor or a server-rendered app.
   link, then its own name. It stays under the header while the page moves, and a
   long one moves sideways and shows its end. A link there goes up, whatever was
   open before; the browser's own button goes back. No page draws a back link of
-  its own.
+  its own. Fade alone has no such line, since it takes room from the photo: a key
+  in its header leads back to the open photos.
 - **Without a connection** a toast says so once, in every app: `StudioRoot` of
   `packages/app` brings it, and the header stays as it is. What can't be done then
   is greyed with the reason. `useIsOnline()` tells a component.

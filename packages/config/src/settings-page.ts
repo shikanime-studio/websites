@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { languages } from "@shikanime-studio/design/i18n/languages";
 import { legalAddress, legalPages } from "@shikanime-studio/design/legal";
@@ -34,8 +34,18 @@ const inLanguages = [
   { language: "日本語", lang: "ja", title: "設定" },
 ] as const;
 
+/** The nearest page above, on the line under the header. */
+const pageAbove = (page: Page) =>
+  page
+    .getByRole("navigation", { name: "Where this page is" })
+    .getByRole("link")
+    .last();
+
 /** What the settings of every app have to do, from one of its pages. */
-export function testSharedSettings(from: string) {
+export function testSharedSettings(
+  from: string,
+  { wayOut = pageAbove }: { wayOut?: (page: Page) => Locator } = {},
+) {
   for (const { language, lang, title } of inLanguages) {
     test(`the settings turn the app to ${language}, for good`, async ({
       page,
@@ -96,14 +106,15 @@ export function testSharedSettings(from: string) {
     });
   }
 
-  test("the line under the navbar leads out of the settings", async ({
+  test("the navbar or the line under it leads out of the settings", async ({
     page,
   }) => {
     await page.goto(from);
     await settingsKey(page).click();
-    const way = page.getByRole("navigation", { name: "Where this page is" });
-    await expect(way.locator("[aria-current]")).toHaveText("Settings");
-    await way.getByRole("link").last().click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Settings" }),
+    ).toBeVisible();
+    await wayOut(page).click();
     await expect(
       page.getByRole("heading", { level: 1, name: "Settings" }),
     ).toHaveCount(0);

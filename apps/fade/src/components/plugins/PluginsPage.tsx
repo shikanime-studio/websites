@@ -14,7 +14,7 @@ import { usePlaceLinks } from "../../hooks/workspace/usePlaceLinks";
 import { useWords } from "../../i18n/messages";
 import { searchOf } from "../../lib/workspace/workspaces";
 import { AccountMenu } from "../AccountMenu";
-import { FadePath } from "../FadePath";
+import { BackToPhotos } from "../BackToPhotos";
 import { InstalledPlugins } from "./InstalledPlugins";
 import { Marketplace } from "./Marketplace";
 
@@ -34,6 +34,7 @@ export function PluginsPage({ show, workspace }: PluginsPageProps) {
     <StudioFrame
       header={
         <StudioHeader
+          actions={<BackToPhotos search={search} />}
           brand={{ name: "Fade", href: "/projects", active: false }}
           links={links}
           renderLink={(props) => <RouterLink {...props} />}
@@ -42,7 +43,6 @@ export function PluginsPage({ show, workspace }: PluginsPageProps) {
         />
       }
     >
-      <FadePath back={`/${search}`} current={t("plugins")} />
       <PageShell>
         <StudioPageHeader
           title={t("plugins")}

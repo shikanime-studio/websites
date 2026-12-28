@@ -25,9 +25,9 @@ starts with the edits it had.
      [share one with you](./shared-projects.md)
 4. Press **Create project**.
 
-To switch projects, press **Projects** before the project's name, on the line
-under the header, or **Home** in the header of a wide window. A project opens on
-the photo you left it on.
+To switch projects, press Fade's logo, or **Home** in the header of a wide
+window. A project opens on the photo you left it on. To return to the open one
+from there, press **Back to photos**, the arrow in the header.
 
 ## Add photos
 

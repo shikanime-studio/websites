@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test as base, expect } from "@playwright/test";
 import { FakeDrive } from "./drive";
-import { createProject, fixture, slider } from "./folder";
+import { createProject, fixture, slider, toProjects } from "./folder";
 
 /**
  * What Fade does in every browser, also one that opens no folder and has no
@@ -174,10 +174,7 @@ test("what won't work is said at the start, with what to do", async ({
   await expect(page.getByRole("heading", { name: "Figures" })).toBeVisible();
   await page.goto("/compatibility");
   await expect(edits.getByText("Doesn't work")).toBeVisible();
-  await page
-    .getByRole("navigation")
-    .getByRole("link", { name: "Projects" })
-    .click();
+  await toProjects(page);
   await expect(page.getByRole("heading", { name: "Figures" })).toBeVisible();
   await expect(notice).toHaveCount(0);
 

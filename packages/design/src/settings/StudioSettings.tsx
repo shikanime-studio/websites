@@ -41,7 +41,7 @@ const themeIcons = {
  * The settings page of every app: first what all of them share, then the app's
  * own groups, each a `StudioSettingsGroup`, and at the end what they agree to.
  * What is
- * `above` makes the way back; Fade leaves it out, and draws a longer one.
+ * `above` makes the line that leads back; Fade leaves it out, for the room.
  */
 export function StudioSettings({
   above,
