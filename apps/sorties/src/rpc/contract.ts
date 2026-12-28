@@ -1,3 +1,8 @@
+import {
+  FoundPersonSchema,
+  NameSearch,
+  NobodyFound,
+} from "@shikanime-studio/app/access/people";
 import { ProjectId, TooMany } from "@shikanime-studio/app/access/projects";
 import { NewTransfer } from "@shikanime-studio/app/access/transfer";
 import { SignedIn, Visited } from "@shikanime-studio/app/auth/session";
@@ -149,6 +154,13 @@ export const Invitee = Schema.Struct({
 export const KnownPerson = Schema.Struct({
   ...Invitee.fields,
   hasAccount: Schema.Boolean,
+});
+
+/** Someone who agreed, in Accounts, to be found by their name. */
+export const StudioPerson = Schema.Struct({
+  ...FoundPersonSchema.fields,
+  /** Only of someone whom who asks can invite again anyway. */
+  email: Schema.NullOr(Schema.String),
 });
 
 /** The public recap. Anyone with the link can read it, so it has no emails. */
@@ -477,6 +489,17 @@ const mine = RpcGroup.make(
     error: Schema.Union([NotAllowed, NotConnected, TransfertAway]),
   }),
   Rpc.make("listKnownPeople", { success: Schema.Array(KnownPerson) }),
+  Rpc.make("findPeople", {
+    payload: Schema.Struct({ name: NameSearch }),
+    success: Schema.Array(StudioPerson),
+    error: Schema.Union([NotConnected, AccountsAway]),
+  }),
+  /** The address of someone who was found, once they are picked. */
+  Rpc.make("invitePerson", {
+    payload: Schema.Struct({ person: FoundPersonSchema.fields.id }),
+    success: Invitee,
+    error: Schema.Union([NotConnected, AccountsAway, NobodyFound]),
+  }),
   Rpc.make("searchCharacters", {
     payload: Schema.Struct({ query: Schema.String }),
     success: Schema.Array(CharacterRef),

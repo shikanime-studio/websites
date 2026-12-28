@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { person, plan, SHARED, whenAlive } from "./people";
+import { agreeToBeFound, allow, studioPerson } from "./studio-people";
 
 const PHONE = { width: 390, height: 844 };
 const word = fc.stringMatching(/^[A-Z][a-z]{5,10}$/);
@@ -93,4 +94,51 @@ test("an address that was typed and not confirmed survives a refresh", async ({
   await expect(
     page.getByRole("group", { name: "Who to invite" }),
   ).toContainText(address);
+});
+
+test("someone of the studio who agreed to it is found by name", async ({
+  browser,
+}) => {
+  test.slow();
+  const [hostName, agreedName, silentName] = await generated(
+    "studio names",
+    fc.uniqueArray(word, { minLength: 3, maxLength: 3 }),
+  );
+  const agreed = await studioPerson(browser, agreedName!);
+  await studioPerson(browser, silentName!);
+  await agreeToBeFound(agreed.page);
+
+  const { page } = await studioPerson(browser, hostName!, { viewport: PHONE });
+  await page.goto("/new");
+  await whenAlive(page);
+  await page.getByLabel("Title").fill("Tea");
+  const field = page.getByRole("combobox", { name: "Who to invite" });
+  const chosen = page.getByRole("group", { name: "Who to invite" });
+
+  // Asked for only once it would help, and the form is as it was after it.
+  const connect = page.getByRole("button", { name: "Allow finding people" });
+  await expect(connect).toHaveCount(0);
+  await field.fill(agreedName!);
+  await connect.click();
+  await allow(page);
+  await expect(page).toHaveURL("/new");
+  await whenAlive(page);
+  await expect(page.getByLabel("Title")).toHaveValue("Tea");
+
+  await field.fill(silentName!);
+  await expect(
+    page.getByText("Nobody by this name yet.").first(),
+  ).toBeVisible();
+  await expect(page.getByRole("option")).toHaveCount(0);
+  await expect(connect).toHaveCount(0);
+
+  await field.fill(agreedName!.slice(0, 4).toLowerCase());
+  const option = page.getByRole("option", { name: agreedName! });
+  await expect(option).toContainText("Shikanime Studio account");
+  await expect(option).not.toContainText("@");
+  await option.click();
+  await expect(chosen).toContainText(agreedName!);
+  await page.getByRole("button", { name: "Create and get the link" }).click();
+  await page.waitForURL(SHARED);
+  await expect(page.getByText(agreedName!).first()).toBeVisible();
 });

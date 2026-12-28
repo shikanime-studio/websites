@@ -10,6 +10,8 @@ choose a date that everyone has free.
 - Shares files of any kind with the people on a sortie, through
   [Transfert](../transfert/README.md), for a week or in a folder that stays and
   that Fade opens.
+- Invites people by name: those of earlier sorties, and those who agreed to it
+  in [Accounts](../accounts/README.md). Anyone else by email address.
 - Finds a time that is free in everyone's Google Calendar. Only busy times are
   read, never what they are for.
 - Tells people what is new, in the bell of every studio app.
@@ -39,15 +41,17 @@ pnpm test:e2e            # Playwright, without an account or a network
 Merging does not deploy it. `pnpm db:migrate:remote` when there is a new
 migration, then `pnpm build && pnpm run deploy`.
 
-Sending files needs the permission of Accounts, on the client `sorties`. Run in
-`apps/accounts`, once Transfert is migrated and deployed:
+Sending files and finding people need the permission of Accounts, on the client
+`sorties`. Run in `apps/accounts`, once Transfert is migrated and deployed, and
+before Sorties is:
 
 ```sh
 callback=https://sorties.shikanime.studio/api/auth/callback
 node scripts/register-client.mjs --id sorties --name Sorties \
   --redirect "$callback/accounts" --redirect "$callback/accounts-transfert" \
   --redirect "$callback/accounts-project-making" \
-  --uses transfert --uses project-making
+  --redirect "$callback/accounts-people" \
+  --uses transfert --uses project-making --uses people
 ```
 
-Sorties keeps its secret. Until then, only sending files does not work.
+Sorties keeps its secret. Until then, only these two do not work.

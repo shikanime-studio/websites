@@ -62,10 +62,12 @@ const secrets = {
       "accounts",
       accessProviderOf("transfert"),
       accessProviderOf("project-making"),
+      accessProviderOf("people"),
     ],
     [
       ...["--name", "Sorties"],
       ...["--uses", "transfert", "--uses", "project-making"],
+      ...["--uses", "people"],
     ],
   ),
   transfert: register(

@@ -47,6 +47,7 @@ import {
 import { sortieNews } from "../lib/news/news";
 import { tell } from "../lib/news/tell";
 import { knownPeople } from "../lib/people/known-people";
+import { findPeople, invitePerson } from "../lib/people/studio-people";
 import {
   chooseDate,
   getPlan,
@@ -977,6 +978,10 @@ export const handlersLayer = group.toLayer({
     Effect.flatMap(CurrentUser, (user) => removeDelivery(user.id, id)),
   listKnownPeople: () =>
     Effect.flatMap(CurrentUser, ({ id }) => knownPeople(id)),
+  findPeople: ({ name }) =>
+    Effect.flatMap(CurrentUser, ({ id }) => findPeople(id, name)),
+  invitePerson: ({ person }) =>
+    Effect.flatMap(CurrentUser, ({ id }) => invitePerson(id, person)),
   getFolder: ({ token }) =>
     Effect.flatMap(CurrentUser, ({ id }) => getFolder(id, token)),
   makeFolder: ({ token }) =>
