@@ -141,9 +141,10 @@ function useLeave(token: string) {
   of what it read. That must change nothing once the server has it: see
   `src/lib/changes.ts` of Sorties, and its test. `WaitingNote` stands next to it,
   and takes it back.
-- **They belong to who made them**, and are only ever sent as that person. They
-  stay when a session runs out. `SessionMenu` asks before signing out erases
-  them.
+- **They belong to who made them**, and are only ever sent as that person. One
+  made before the page knows who is there waits for that, and is refused when
+  it is nobody, so a form keeps what was typed. They stay when a session runs
+  out. `SessionMenu` asks before signing out erases them.
 - **Files go beside a change**, which holds text only: `release` erases them when
   the change leaves, and `patience` gives it more than 15 seconds. See
   `src/lib/waiting` of Transfert.
