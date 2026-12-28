@@ -1,0 +1,26 @@
+import type { ConventionType } from "../../rpc/contract";
+import { Button } from "@astryxdesign/core/Button";
+import { useWords } from "../../i18n/messages";
+import { SORTIES_SITE } from "../../lib/config";
+import { isOver } from "../../lib/conventions";
+
+/** Sorties fills in the rest, for whoever goes to change and send around. */
+export function PlanSortie({ convention }: { convention: ConventionType }) {
+  const t = useWords();
+  const today = new Date().toISOString().slice(0, 10);
+  const isPast = isOver(convention.days, today);
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <Button
+        href={`${SORTIES_SITE}/?convention=${convention.slug}`}
+        isDisabled={isPast}
+        label={t("convention.plan")}
+        size="lg"
+        variant="primary"
+      />
+      <p className="text-secondary text-sm">
+        {t(isPast ? "convention.over" : "convention.planHint")}
+      </p>
+    </div>
+  );
+}
