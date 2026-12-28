@@ -1,0 +1,40 @@
+import type { ReactNode } from "react";
+import { RouterLink } from "@shikanime-studio/design/router";
+import { ArrowRight } from "lucide-react";
+import { useWords } from "../../i18n/messages";
+
+interface ExploreSectionProps {
+  title: string;
+  /** Where all of them are. */
+  href: string;
+  /** What the link there says, when not that it shows them all. */
+  more?: string;
+  children: ReactNode;
+}
+
+/** One kind of things on Explore, with the way to all of them. */
+export function ExploreSection({
+  title,
+  href,
+  more,
+  children,
+}: ExploreSectionProps) {
+  const t = useWords();
+  return (
+    <section className="flex flex-col gap-6">
+      <div className="flex items-center justify-between px-1">
+        <h2 className="flex items-center gap-2 studio-heading text-xl">
+          {title}
+        </h2>
+        <RouterLink
+          href={href}
+          className="flex items-center gap-1 text-sm font-semibold text-primary transition-colors hover:text-secondary"
+        >
+          {more ?? t("viewAll")}
+          <ArrowRight className="h-3 w-3" />
+        </RouterLink>
+      </div>
+      {children}
+    </section>
+  );
+}

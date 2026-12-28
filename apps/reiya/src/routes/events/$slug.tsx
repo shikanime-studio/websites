@@ -1,4 +1,4 @@
-import type { CardList, ConventionType } from "../../rpc/contract";
+import type { ConventionType } from "../../rpc/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { useKeep } from "@shikanime-studio/app/use-keep";
 import {
@@ -7,12 +7,10 @@ import {
   StudioPath,
 } from "@shikanime-studio/design";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
-import { useWindowInAddress } from "@shikanime-studio/design/router";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Image } from "@unpic/react";
-import { CardModal } from "../../components/card-modal/CardModal";
-import { GalleryItems } from "../../components/gallery/Gallery";
 import { GalleryColumns } from "../../components/gallery/GalleryColumns";
+import { OpenableCards } from "../../components/gallery/OpenableCards";
 import { EmptyState } from "../../components/pages/EmptyState";
 import { useWords } from "../../i18n/messages";
 import { SORTIES_SITE } from "../../lib/config";
@@ -58,7 +56,9 @@ function ConventionPage() {
             {t("convention.merch")}
           </h2>
           {convention.merch.length > 0 ? (
-            <Merch items={convention.merch} />
+            <GalleryColumns>
+              <OpenableCards cards={convention.merch} />
+            </GalleryColumns>
           ) : (
             <EmptyState
               description={t("convention.noMerchHint")}
@@ -67,31 +67,6 @@ function ConventionPage() {
           )}
         </section>
       </PageShell>
-    </>
-  );
-}
-
-function Merch({ items }: { items: CardList }) {
-  const [opened, open] = useWindowInAddress("open");
-  const card = items.find((item) => item.href === opened);
-  return (
-    <>
-      <GalleryColumns>
-        <GalleryItems
-          items={items}
-          onSelect={(item) => {
-            open(item.href);
-          }}
-        />
-      </GalleryColumns>
-      {card ? (
-        <CardModal
-          card={card}
-          onClose={() => {
-            open(null);
-          }}
-        />
-      ) : null}
     </>
   );
 }

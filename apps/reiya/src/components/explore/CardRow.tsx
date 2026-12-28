@@ -1,0 +1,51 @@
+import type { showcasesAtom } from "../../rpc/client";
+import { Carousel } from "@astryxdesign/core/Carousel";
+import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
+import { useCardResult } from "../../hooks/useCardResult";
+import { useWords } from "../../i18n/messages";
+import { CardRowLoading } from "../cards/CardsLoading";
+import { ItemCard } from "../gallery/ItemCard";
+import { EmptyState } from "../pages/EmptyState";
+
+const styles = stylex.create({
+  // Runs to the edges of a phone's screen.
+  cards: {
+    marginInline: {
+      default: `calc(-1 * ${spacingVars["--spacing-4"]})`,
+      "@media (min-width: 40rem)": "0",
+    },
+    width: "100%",
+  },
+});
+
+/** Every card of one kind, in a row that scrolls sideways. */
+export function CardRow({ atom }: { atom: typeof showcasesAtom }) {
+  const t = useWords();
+  const result = useCardResult(atom);
+  if (isInitial(result)) return <CardRowLoading />;
+
+  const cards = getOrElse(result, () => []);
+  return (
+    <div className="flex w-full flex-col gap-6">
+      {cards.length > 0 ? (
+        <Carousel hasButtons={false} hasEdgeFade={false} xstyle={styles.cards}>
+          {cards.map((card) => (
+            <div
+              key={card.id}
+              className="w-70 min-w-70 sm:w-[320px] sm:min-w-[320px]"
+            >
+              <ItemCard card={card} />
+            </div>
+          ))}
+        </Carousel>
+      ) : (
+        <EmptyState
+          title={t("featured.none")}
+          description={t("featured.noneHint")}
+        />
+      )}
+    </div>
+  );
+}
