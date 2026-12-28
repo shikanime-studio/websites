@@ -330,6 +330,49 @@ test("panels stay where an earlier Fade had them, for each place", async ({
     .toBeGreaterThan(steps.x);
 });
 
+test("layouts are saved under a name, and gone back to", async ({ page }) => {
+  const list = page.getByRole("dialog", { name: "Layouts" });
+  const layout = (of: string) =>
+    list.getByRole("button", { name: of, exact: true });
+  const isUsed = (of: string, is: boolean) =>
+    expect(layout(of)).toHaveAttribute("aria-pressed", String(is));
+  const start = await boxOf(page, "Scopes");
+  await dragPanel(page, "Scopes", { x: 5, y: 300 });
+  await expect.poll(async () => (await boxOf(page, "Scopes")).x).toBe(0);
+
+  await button(page, "Layouts").click();
+  await isUsed("Fade's own", false);
+  await expect(layout("Save layout")).toBeDisabled();
+  await list.getByRole("textbox").fill("Color work");
+  await page.keyboard.press("Enter");
+  await isUsed("Color work", true);
+  await layout("Fade's own").click();
+  await isUsed("Color work", false);
+  await isUsed("Fade's own", true);
+  await page.keyboard.press("Escape");
+  await expect(list).toHaveCount(0);
+  await expect.poll(() => boxOf(page, "Scopes")).toEqual(start);
+
+  // It is there on the next visit, and the search knows it by its name.
+  await openFolder(page, [{ name, bytes }]);
+  await search(page, "color work");
+  await expect.poll(async () => (await boxOf(page, "Scopes")).x).toBe(0);
+
+  // The Library has layouts of its own.
+  await enter(page, "Library");
+  await button(page, "Layouts").click();
+  await isUsed("Fade's own", true);
+  await expect(layout("Color work")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await enter(page, "Color");
+
+  await search(page, "layouts");
+  await layout("Delete the layout Color work").click();
+  await expect(layout("Color work")).toHaveCount(0);
+  // The panels stay where they are.
+  expect((await boxOf(page, "Scopes")).x).toBe(0);
+});
+
 test("a group of tools is pulled out, and put back", async ({ page }) => {
   const isIn = (of: string, label: string) =>
     expect(panel(page, of).getByRole("slider", { name: label })).toHaveCount(1);

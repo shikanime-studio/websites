@@ -1,7 +1,8 @@
-import type { Settings } from "../settings";
+import type { SavedLayout, Settings } from "../settings";
 import type { Axis, Part, Spot } from "./grid";
 import type { Panel } from "./panel-atoms";
 import type { EditGroup, Place } from "./workspaces";
+import { Equal } from "effect";
 import { make, writable } from "effect/reactivity/Atom";
 import { panelsAtom } from "../plugins/plugin-atoms";
 import { settingActionAtom, settingsAtom } from "../settings";
@@ -23,6 +24,10 @@ import { frameToolAtom } from "./workspace-atoms";
 const inPlace = (panels: readonly Panel[], place: Place): readonly Panel[] =>
   panels.filter(({ places }) => places.includes(place));
 
+/** What was stored, with the panels that are new since then. */
+const whole = (stored: Part, here: readonly Panel[]): Part =>
+  complete(mend(stored), here);
+
 /** The grid of a place: as it is stored, with what is new since then. */
 export function gridOf(
   { layouts, arrangement, panels: shown = {} }: Settings,
@@ -31,7 +36,7 @@ export function gridOf(
 ): Part {
   const here = inPlace(panels, place);
   const stored = layouts?.[place];
-  if (stored) return complete(mend(stored), here);
+  if (stored) return whole(stored, here);
 
   // Before there was a grid, there was one arrangement for all places.
   const docks = arrangement ?? { left: [], right: [], bottom: [] };
@@ -66,6 +71,8 @@ export type LayoutAction = { readonly place: Place } & (
     }
   | { readonly _tag: "putBack"; readonly id: string }
   | { readonly _tag: "reset" }
+  /** Go back to a layout that was saved. */
+  | { readonly _tag: "use"; readonly name: string }
 );
 
 const layoutsAtom = make((get) => {
@@ -81,6 +88,7 @@ function change(
   grid: Part,
   action: LayoutAction,
   panels: readonly Panel[],
+  saved: readonly SavedLayout[],
 ): Part {
   switch (action._tag) {
     case "fold":
@@ -100,6 +108,8 @@ function change(
     }
     case "reset":
       return photoPart;
+    case "use":
+      return saved.find(({ name }) => name === action.name)?.grid ?? grid;
   }
 }
 
@@ -126,7 +136,8 @@ export const layoutAtom = writable(
     const { place } = action;
     const panels = ctx.get(panelsAtom);
     const before = ctx.get(layoutsAtom)[place];
-    const after = change(before, action, panels);
+    const saved = ctx.get(settingsAtom).savedLayouts?.[place] ?? [];
+    const after = change(before, action, panels, saved);
     ctx.set(settingActionAtom, {
       _tag: "set",
       id: "layouts",
@@ -141,3 +152,63 @@ export const layoutAtom = writable(
     }
   },
 );
+
+/** A layout to go back to, and whether the panels are like that now. */
+export interface LayoutChoice {
+  readonly name: string;
+  readonly isUsed: boolean;
+}
+
+export interface LayoutChoices {
+  /** Whether the panels are where they started. */
+  readonly isOwn: boolean;
+  readonly saved: readonly LayoutChoice[];
+}
+
+export type SavedLayoutAction = {
+  readonly place: Place;
+  readonly name: string;
+} &
+  /** In place of one with that name, if there is. */
+  ({ readonly _tag: "save" } | { readonly _tag: "delete" });
+
+/** For each place, the layouts that were saved. The panels stay as they are. */
+export const savedLayoutsAtom = writable(
+  (get): Readonly<Record<Place, LayoutChoices>> => {
+    const { savedLayouts } = get(settingsAtom);
+    const panels = get(panelsAtom);
+    const grids = get(layoutsAtom);
+    const choices = (place: Place): LayoutChoices => {
+      const here = inPlace(panels, place);
+      const isUsed = (grid: Part) =>
+        Equal.equals(whole(grid, here), grids[place]);
+      return {
+        isOwn: isUsed(photoPart),
+        saved: (savedLayouts?.[place] ?? []).map(({ name, grid }) => ({
+          name,
+          isUsed: isUsed(grid),
+        })),
+      };
+    };
+    return { library: choices("library"), edit: choices("edit") };
+  },
+  (ctx, { _tag, place, name }: SavedLayoutAction) => {
+    const { savedLayouts } = ctx.get(settingsAtom);
+    const saved = savedLayouts?.[place] ?? [];
+    const grid = ctx.get(layoutsAtom)[place];
+    const isThere = saved.some((one) => one.name === name);
+    const after =
+      _tag === "delete"
+        ? saved.filter((one) => one.name !== name)
+        : isThere
+          ? saved.map((one) => (one.name === name ? { name, grid } : one))
+          : [...saved, { name, grid }];
+    ctx.set(settingActionAtom, {
+      ...{ _tag: "set", id: "savedLayouts" },
+      value: { ...savedLayouts, [place]: after },
+    });
+  },
+);
+
+/** Whether the list of layouts is open. */
+export const isChoosingLayoutAtom = make(false);

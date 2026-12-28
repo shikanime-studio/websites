@@ -84,7 +84,7 @@ All paths are in
 | `src/lib/workspace/grid.ts`          | the grid that the panels are in, and all that is done to it. Pure |
 | `src/lib/workspace/grid-boxes.ts`    | where a grid is on screen, and where a dragged panel goes. Pure |
 | `src/lib/workspace/panel-atoms.ts`   | what a panel is, and the list that plugins add them to |
-| `src/lib/workspace/layout-atoms.ts`  | the grid of each place, and every way to change it |
+| `src/lib/workspace/layout-atoms.ts`  | the grid of each place, every way to change it, and the ones saved under a name |
 | `src/lib/workspace/own-panels.tsx`        | the panels that Fade comes with                |
 | `src/lib/photos/viewer-atoms.ts`     | what a viewer is, and the list that plugins add them to |
 | `src/lib/photos/own-viewers.tsx` | what Fade shows each kind of file with          |
@@ -114,7 +114,7 @@ All paths are in
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
 | `fade-drawing-effects` | `sessionStorage` | the added effects that are being drawn, to know which one ended a tab |
 | `fade-visit`             | `sessionStorage` | that this tab has been here, so a refresh does not go to the projects |
-| `fade-settings`          | `localStorage` | which panels and sections are open, which plugins are off, which of them were too slow, and which warnings were closed |
+| `fade-settings`          | `localStorage` | where the panels are, the layouts saved under a name, which sections are open, which plugins are off, which of them were too slow, and which warnings were closed |
 | `fade-keymaps`           | `localStorage` | keys that differ from the defaults |
 | `fade-presets`           | `localStorage` | your presets                       |
 | `fade-export`            | `localStorage` | the last export options            |

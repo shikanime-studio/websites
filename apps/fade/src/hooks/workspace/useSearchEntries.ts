@@ -10,6 +10,7 @@ import {
   ClipboardPaste,
   History,
   Image,
+  LayoutDashboard,
   Plus,
   Puzzle,
   RotateCcw,
@@ -48,6 +49,10 @@ import {
 import { chooseAtom } from "../../lib/photos/chosen-atoms";
 import { pluginsAtom } from "../../lib/plugins/plugin-atoms";
 import { spaceOf } from "../../lib/workspace/grid";
+import {
+  isChoosingLayoutAtom,
+  savedLayoutsAtom,
+} from "../../lib/workspace/layout-atoms";
 import { nameIn } from "../../lib/workspace/panel-atoms";
 import { soughtAtom, soughtGroup } from "../../lib/workspace/sought-atoms";
 import { allToolsOf } from "../../lib/workspace/tools";
@@ -234,6 +239,8 @@ function usePanelEntries(): readonly SearchEntry[] {
   const t = useWords();
   const { place, panels, isShown, grid, change } = usePanels();
   const actionsOf = useActionsOf();
+  const { saved } = useAtomValue(savedLayoutsAtom)[place];
+  const choose = useAtomSet(isChoosingLayoutAtom);
   if (useIsPhone()) return [];
   const group = t("panels");
   return [
@@ -268,6 +275,16 @@ function usePanelEntries(): readonly SearchEntry[] {
       ...{ label: t("panel.reset"), isSearchedOnly: true },
       run: () => change({ _tag: "reset", place }),
     },
+    {
+      ...{ id: "layouts", group, icon: LayoutDashboard },
+      ...{ label: t("layouts"), isSearchedOnly: true },
+      run: () => choose(true),
+    },
+    ...saved.map(({ name }) => ({
+      ...{ id: `layout:${name}`, group, icon: LayoutDashboard },
+      ...{ label: t("layout.use", { name }), isSearchedOnly: true },
+      run: () => change({ _tag: "use", place, name }),
+    })),
   ];
 }
 

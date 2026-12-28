@@ -159,6 +159,10 @@ does not start again, nor does the photo.
 Every change goes through `layoutAtom`. It also puts the crop and the healing
 brush away when the panel with their buttons goes out of sight.
 
+A layout that was saved is a grid with a name, for one place. It is mended when
+it is used, like the one that is on screen. So a panel that a plugin added since
+then comes along, and one that is gone keeps its spot.
+
 ## Viewers are an open list too
 
 What shows a file in the middle of the window is a plugin: one for photos, with
