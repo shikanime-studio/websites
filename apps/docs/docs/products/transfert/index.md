@@ -17,6 +17,11 @@ Open it at [transfert.shikanime.studio](https://transfert.shikanime.studio).
    files while it runs.
 3. Press **Copy link**, and send it.
 
+Without a connection the files wait on your device, under **Not sent yet**. They
+are sent when the connection is back and Transfert is open, also if you closed
+it in between. Their link is then in **Your live transfers**, with a button that
+copies it. **Discard** gives them up. The seven days begin when they are sent.
+
 | Limit             | Value                                      |
 | ----------------- | ------------------------------------------ |
 | Size of a transfer | 100 MiB, all files together               |
@@ -27,7 +32,8 @@ Open it at [transfert.shikanime.studio](https://transfert.shikanime.studio).
 ## Follow and revoke
 
 **Your live transfers** lists each link with its number of downloads, and marks
-new ones. The bin icon revokes a link: its files are deleted at once.
+new ones. The chain icon copies a link again, and the bin icon revokes a link:
+its files are deleted at once.
 
 ## Send from another app
 
@@ -77,7 +83,9 @@ too: the other apps follow.
   for.
 - The page always says that files expire in seven days, also when fewer are
   left.
-- When a transfer is refused because your 512 MiB are used, the message does not
-  say so. Revoke a link, or wait for one to expire.
+- Files that wait are only on the device you chose them on. Signing out erases
+  them, and asks you first.
+- A browser that is short of room may erase what waits. Don't delete the
+  originals before the link is there.
 
 Next: [how it is built](./architecture) and [how to work on it](./technical).

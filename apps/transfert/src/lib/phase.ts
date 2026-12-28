@@ -1,7 +1,7 @@
 import { Data } from "effect";
 
 /** Why files were not sent. */
-export type Problem = "tooLarge" | "failed";
+export type Problem = "tooLarge" | "full" | "failed";
 
 /** One upload-flow phase. */
 export type Phase = Data.TaggedEnum<{
@@ -21,7 +21,8 @@ const phaseError = Phase.Error;
 export type PhaseEvent =
   | { readonly _tag: "pick"; readonly size: number; readonly maxBytes: number }
   | { readonly _tag: "linkReady"; readonly url: string }
-  | { readonly _tag: "fail" }
+  | { readonly _tag: "fail"; readonly reason: Problem }
+  | { readonly _tag: "wait" }
   | { readonly _tag: "reset" };
 
 /** Pure phase machine: every UI event maps to the next phase. */
@@ -34,7 +35,9 @@ export function reduce(_phase: Phase, event: PhaseEvent): Phase {
     case "linkReady":
       return Phase.Done({ url: event.url });
     case "fail":
-      return phaseError({ reason: "failed" });
+      return phaseError({ reason: event.reason });
+    // They are on the device, so others can be chosen in the meantime.
+    case "wait":
     case "reset":
       return Phase.Idle();
   }

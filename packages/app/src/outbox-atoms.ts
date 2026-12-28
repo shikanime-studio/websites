@@ -25,9 +25,9 @@ export function studioOutbox<C, I, E, R, ER>({
   runtime,
   schema,
   deliver,
-  refusalOf,
   touches,
   session,
+  ...delivery
 }: Omit<Delivery<C, E>, "deliver" | "whoAsks"> & {
   /** Of the app's `Client`. */
   runtime: Atom.AtomRuntime<R, ER>;
@@ -41,8 +41,8 @@ export function studioOutbox<C, I, E, R, ER>({
   const box = Effect.contextWith((context: Context.Context<R>) =>
     Effect.succeed(
       outboxIn(changesStore, schema, {
+        ...delivery,
         deliver: (change) => Effect.provide(deliver(change), context),
-        refusalOf,
         whoAsks: session.whoAsks,
       }),
     ),

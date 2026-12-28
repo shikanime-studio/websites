@@ -143,6 +143,9 @@ function useLeave(token: string) {
 - **They belong to who made them**, and are only ever sent as that person. They
   stay when a session runs out. `SessionMenu` asks before signing out erases
   them.
+- **Files go beside a change**, which holds text only: `release` erases them when
+  the change leaves, and `patience` gives it more than 15 seconds. See
+  `src/lib/waiting` of Transfert.
 - A newer build reads the changes of an older one: only add optional fields to
   the schema of a change.
 

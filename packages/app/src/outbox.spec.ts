@@ -328,6 +328,76 @@ describe("a change that the server refuses", () => {
   });
 });
 
+describe("what an app keeps besides a change", () => {
+  it("is there while the change waits, and goes with it", async () => {
+    const step = fc.constantFrom("send", "drop", "again");
+    await fc.assert(
+      fc.asyncProperty(
+        fc.array(put, { minLength: 1 }),
+        fc.subarray(["a", "b", "c"]),
+        fc.array(fc.tuple(step, fc.nat(), connection)),
+        async (changes, locked, steps) => {
+          const server = new Server();
+          for (const cell of locked) server.locked.add(cell);
+          const kept = new Set<PutValue["value"]>();
+          await Effect.runPromise(
+            Effect.gen(function* () {
+              const store = Effect.succeed(yield* KeyValueStore);
+              const outbox = outboxIn(store, Put, {
+                deliver: server.deliver,
+                refusalOf: (error) =>
+                  error._tag === "Refused" ? error.why : null,
+                whoAsks: Effect.succeed("ann"),
+                release: ({ value }) => Effect.sync(() => kept.delete(value)),
+              });
+              const isRight = Effect.map(outbox.list("ann"), (waiting) => {
+                expect([...kept].sort()).toEqual(
+                  waiting.map(({ change }) => change.value).sort(),
+                );
+              });
+              server.connection = "away";
+              for (const [value, { cell }] of changes.entries()) {
+                kept.add(value);
+                yield* Effect.orDie(outbox.perform("ann", { cell, value }));
+              }
+              yield* isRight;
+              for (const [what, at, state] of steps) {
+                server.connection = state;
+                const waiting = yield* outbox.list("ann");
+                const one = waiting[at % Math.max(waiting.length, 1)];
+                if (what === "send") yield* outbox.send("ann");
+                else if (one) yield* outbox[what](one.id);
+                yield* isRight;
+              }
+            }).pipe(Effect.provide(layerMemory)),
+          );
+        },
+      ),
+    );
+  });
+
+  it("does not come back when it was given up on its way", async () => {
+    await fc.assert(
+      fc.asyncProperty(put, fc.boolean(), async (change, isRefused) => {
+        await withOutbox((open, server) =>
+          Effect.gen(function* () {
+            server.connection = "away";
+            yield* Effect.orDie(open().perform("ann", change));
+            const [waiting] = yield* open().list("ann");
+            server.connection = "fine";
+            if (isRefused) server.locked.add(change.cell);
+            yield* Effect.all(
+              [open().send("ann"), open().drop(waiting?.id ?? "")],
+              { concurrency: "unbounded" },
+            );
+            expect(yield* open().list("ann")).toEqual([]);
+          }),
+        );
+      }),
+    );
+  });
+});
+
 describe("a device that keeps nothing", () => {
   it("still makes a change, or says that it did not", async () => {
     const broken = Effect.die("There is no storage.");

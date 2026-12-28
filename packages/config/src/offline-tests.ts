@@ -1,4 +1,5 @@
 import type { BrowserContext, Page } from "@playwright/test";
+import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 
 /** Opens a page, and waits until the app can do without a connection. */
@@ -12,6 +13,44 @@ export async function visit(page: Page, path = "/"): Promise<void> {
 /** Cuts the connection, for the pages of the app and for its worker. */
 export async function goOffline(context: BrowserContext): Promise<void> {
   await context.setOffline(true);
+}
+
+/** Where an app runs, and the secret that it signs its sessions with. */
+export interface TestedServer {
+  readonly baseURL: string;
+  readonly secret: string;
+  /** Changes its database, as someone else would. */
+  readonly run: (sql: string) => void;
+}
+
+/**
+ * Someone new, who is signed in in this browser. A build has no sign-in with a
+ * password, so the session is put where the server looks for it.
+ */
+export async function someoneNew(
+  context: BrowserContext,
+  { baseURL, secret, run }: TestedServer,
+): Promise<{ id: string; name: string }> {
+  const id = randomUUID();
+  const name = `Person ${id.slice(0, 8)}`;
+  const token = randomBytes(24).toString("hex");
+  const now = Math.floor(Date.now() / 1000);
+  run(
+    `insert into user (id, name, email, email_verified, created_at, updated_at)
+       values ('${id}', '${name}', '${id}@example.com', 1, ${now}, ${now});
+     insert into session (id, token, user_id, expires_at, created_at, updated_at)
+       values ('${id}', '${token}', '${id}', ${now + 86_400}, ${now}, ${now});`,
+  );
+  const signature = createHmac("sha256", secret).update(token).digest("base64");
+  await context.addCookies([
+    {
+      name: "better-auth.session_token",
+      value: encodeURIComponent(`${token}.${signature}`),
+      url: baseURL,
+      httpOnly: true,
+    },
+  ]);
+  return { id, name };
 }
 
 /** What someone sees at each address when there is no connection. */

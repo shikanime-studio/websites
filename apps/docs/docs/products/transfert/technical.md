@@ -113,6 +113,7 @@ The page and programs use it through `layerDrive` of
 | `src/lib/file-headers.ts` | the headers a file is sent with                   |
 | `src/lib/byte-range.ts`   | reading a `Range` header                          |
 | `src/lib/transfer-id.ts`  | finding the files behind a link                   |
+| `src/lib/waiting/`        | files that wait on the device, and sending them   |
 | `src/lib/phase.ts`        | the steps of sending: idle, uploading, done, error |
 | `src/i18n/messages.ts`    | the texts in English, French and Japanese         |
 | `src/lib/drive/drive-server.ts` | who may use the drive, and its requests           |
@@ -126,6 +127,10 @@ The page and programs use it through `layerDrive` of
 
 ## Traps
 
+- `POST /api/transfers` answers 409 with a reason for what can't be sent. Any
+  other failure counts as no answer, and the page tries again later.
+- The outbox gives a change 15 seconds. Files take longer, so here each request
+  has a time that goes by its size: see `src/lib/waiting/outbox.ts`.
 - An id comes from the address. Compare it with `inTransfer`, never with `LIKE`.
 - The page and the previews come from the same address as other people's files.
   Send files only with the headers of `file-headers.ts`.

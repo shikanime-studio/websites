@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { studioHead } from "@shikanime-studio/app/head";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
+import { SendChanges } from "@shikanime-studio/app/waiting-changes";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import {
   createRootRoute,
@@ -11,10 +12,11 @@ import appCss from "../assets/global.css?url";
 import { Navbar } from "../components/Navbar";
 import { NotFound } from "../components/NotFound";
 import { TabBar } from "../components/TabBar";
-import { catalogs, wordIn } from "../i18n/messages";
+import { catalogs, useWords, wordIn } from "../i18n/messages";
 import { session } from "../lib/auth-client";
 import { ACCOUNTS_SITE } from "../lib/config";
 import { usageAtom } from "../lib/drive/drive-atoms";
+import { outbox } from "../lib/waiting/outbox";
 
 const APP_NAME = "Transfert";
 
@@ -52,6 +54,7 @@ function RootComponent() {
       }
       session={session}
     >
+      <SendWaiting />
       <div className="studio-frame">
         <Navbar />
         <main className="studio-blueprint flex grow flex-col justify-center">
@@ -60,6 +63,21 @@ function RootComponent() {
         <TabBar />
       </div>
     </StudioRoot>
+  );
+}
+
+function SendWaiting() {
+  const t = useWords();
+  return (
+    <SendChanges
+      nameOf={({ files }) =>
+        t("waiting.files", {
+          name: files[0]?.filename ?? "",
+          count: files.length,
+        })
+      }
+      outbox={outbox}
+    />
   );
 }
 

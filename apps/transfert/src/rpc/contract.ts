@@ -33,11 +33,25 @@ export const TransferMetaSchema = Schema.Struct({
   live: Schema.Boolean,
 });
 
+/** The files can't go behind a link, however often it is asked. */
+export class TransferRefused extends Schema.TaggedError<TransferRefused>()(
+  "TransferRefused",
+  {
+    /**
+     * They are not files that can be sent, there is no room left for them, or
+     * the link has other files behind it.
+     */
+    reason: Schema.Literals(["invalid", "full", "taken"]),
+  },
+  { httpApiStatus: 409 },
+) {}
+
 export class CreateTransfer extends HttpApiEndpoint.post(
   "createTransfer",
   "/transfers",
   {
     payload: Schema.Struct({
+      id: Schema.optional(Schema.String),
       files: Schema.Array(
         Schema.Struct({
           filename: Schema.String,
@@ -45,8 +59,12 @@ export class CreateTransfer extends HttpApiEndpoint.post(
         }),
       ),
     }),
-    success: Schema.Struct({ url: Schema.String }),
-    error: HttpApiError.InternalServerError,
+    success: Schema.Struct({
+      url: Schema.String,
+      /** The positions of the files whose contents are there already. */
+      arrived: Schema.Array(Schema.Number),
+    }),
+    error: [HttpApiError.InternalServerError, TransferRefused],
   },
 ) {}
 

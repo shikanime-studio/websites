@@ -1,3 +1,4 @@
+import type { Duration } from "effect";
 import type { KeyValueStoreError } from "effect/persistence/KeyValueStore";
 import { layerIndexedDb } from "@effect/platform-browser/BrowserKeyValueStore";
 import { layerWindow } from "@effect/platform-browser/IndexedDb";
@@ -55,6 +56,13 @@ export interface Delivery<C, E> {
   readonly refusalOf: (error: E) => string | null;
   /** Who the server would take the changes to be from. */
   readonly whoAsks: Effect.Effect<string | null, unknown>;
+  /**
+   * Erases what the app keeps for a change besides it, such as files. For one
+   * that was sent it can be erased already when the change is sent again.
+   */
+  readonly release?: (change: C) => Effect.Effect<void>;
+  /** How long one change may take before it counts as not answered. */
+  readonly patience?: Duration.Input;
 }
 
 const entryOf = <C, I>(change: Schema.Codec<C, I>) =>
@@ -63,9 +71,6 @@ const entryOf = <C, I>(change: Schema.Codec<C, I>) =>
     change,
     refusal: Schema.NullOr(Schema.String),
   });
-
-/** How long one change may take before it counts as not answered. */
-const patience = "15 seconds";
 
 type Store = Effect.Effect<KeyValueStore>;
 /** Lets one page at a time send, of all that are open. */
@@ -99,7 +104,13 @@ const oneByOne: Turns = (step) =>
 export function outboxIn<C, I, E>(
   store: Store,
   schema: Schema.Codec<C, I>,
-  { deliver, refusalOf, whoAsks }: Delivery<C, E>,
+  {
+    deliver,
+    refusalOf,
+    whoAsks,
+    release = () => Effect.void,
+    patience = "15 seconds",
+  }: Delivery<C, E>,
   inTurn: Turns = oneByOne,
 ): Outbox<C> {
   const entry = entryOf(schema);
@@ -112,8 +123,15 @@ export function outboxIn<C, I, E>(
     );
   const write = (id: string, value: (typeof entry)["Type"]) =>
     Effect.flatMap(entries, (kvs) => kvs.set(id, value));
-  const drop = (id: string) =>
-    Effect.ignore(Effect.flatMap(store, (kvs) => kvs.remove(id)));
+  const leave = (id: string, change: C) =>
+    release(change).pipe(
+      Effect.andThen(Effect.flatMap(store, (kvs) => kvs.remove(id))),
+      Effect.ignore,
+    );
+  const drop = Effect.fnUntraced(function* (id: string) {
+    const entry = yield* read(id);
+    if (Option.isSome(entry)) yield* leave(id, entry.value.change);
+  });
 
   const list = Effect.fnUntraced(function* (owner: string) {
     const ids = yield* Effect.flatMap(store, (kvs) => kvs.keys).pipe(
@@ -154,9 +172,10 @@ export function outboxIn<C, I, E>(
       // A later change may build on this one, so it does not go first.
       if (Option.isNone(answer)) break;
       if (answer.value === null) {
-        yield* drop(id);
+        yield* leave(id, change);
         taken.push(change);
-      } else {
+      } else if (Option.isSome(yield* read(id))) {
+        // Nobody gave it up while it was on its way.
         yield* Effect.ignore(
           write(id, { owner, change, refusal: answer.value }),
         );

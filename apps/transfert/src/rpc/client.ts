@@ -39,13 +39,10 @@ function withClient<A>(
 
 export const client = {
   createTransfer: (input: {
-    files: Array<{ filename: string; size: number }>;
-  }): Promise<{ url: string }> =>
-    withClient((rpc) =>
-      rpc.createTransfer({
-        payload: { files: [...input.files] },
-      }),
-    ),
+    id: string;
+    files: ReadonlyArray<{ readonly filename: string; readonly size: number }>;
+  }): Promise<{ url: string; arrived: ReadonlyArray<number> }> =>
+    withClient((rpc) => rpc.createTransfer({ payload: input })),
   getTransferMeta: (input: {
     id: string;
   }): Promise<{

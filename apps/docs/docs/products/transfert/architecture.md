@@ -24,20 +24,31 @@ sequenceDiagram
   participant W as Worker
   participant D as D1
   participant R as R2
-  P->>W: names and sizes
+  P->>P: keep the files on the device
+  P->>W: an id, names and sizes
   W->>D: delete what expired
   W->>R: delete its contents
   W->>D: check the quota, add one row per file
-  W-->>P: /t/id
-  loop each file, one after the other
+  W-->>P: /t/id, and which contents are there
+  loop each file that is not, one after the other
     P->>W: content
     W->>W: right owner, right size?
     W->>R: store
   end
+  P->>P: erase them from the device
 ```
 
 The rows are written first, so the quota holds before anything is uploaded, and
 the size of each file must be the one that was announced.
+
+Without an answer the page tries again later, so the server may be asked twice.
+The page makes the id, so both times it is the same link. The second time the
+server says which contents it has, and only the others are sent. An id that has
+other files behind it, or another sender, is refused.
+
+What waits is in two places on the device. The list, with names and sizes, is
+the outbox that every app shares, which decides when to send. The contents are
+in an IndexedDB database of their own, `transfert-waiting`, under the same id.
 
 ## Sending from another app
 
@@ -78,7 +89,8 @@ other tables belong to better-auth.
 
 ## The link is the key
 
-The id is 20 characters from a cryptographic source. Knowing it is all it takes
+The id is 20 characters from a cryptographic source, on the device or on the
+server. Knowing it is all it takes
 to read the files, so it is never listed to anyone but the sender.
 
 A file on the page comes from a stranger. It is sent with its type fixed
