@@ -1,7 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
-import { useCopy } from "../hooks/useCopy";
-import { useWords } from "../i18n/messages";
+import { useCopy } from "../../hooks/useCopy";
+import { useWords } from "../../i18n/messages";
 
 /** A new link, to copy. */
 export function LinkReady({

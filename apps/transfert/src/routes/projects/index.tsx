@@ -9,7 +9,7 @@ import {
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { isSuccess } from "effect/reactivity/AsyncResult";
-import { ProjectFolders } from "../../components/ProjectFolders";
+import { ProjectFolders } from "../../components/projects/ProjectFolders";
 import { useWords, wordIn } from "../../i18n/messages";
 import { projectsAtom } from "../../lib/drive/drive-atoms";
 import { wayBack } from "../../lib/projects/way-back";

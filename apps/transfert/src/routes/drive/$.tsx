@@ -1,6 +1,6 @@
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { createFileRoute } from "@tanstack/react-router";
-import { DrivePage } from "../../components/DrivePage";
+import { DrivePage } from "../../components/drive/DrivePage";
 import { wordIn } from "../../i18n/messages";
 import { ownDrive } from "../../lib/drive/drive-place";
 
