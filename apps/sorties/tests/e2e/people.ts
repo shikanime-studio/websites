@@ -64,6 +64,17 @@ export async function openMore(page: Page) {
   if ((await more.getAttribute("aria-expanded")) !== "true") await more.click();
 }
 
+/**
+ * From the page behind the link to the page of the shoot. The first one stays
+ * on screen until the other is there, so its link has to be gone: both pages
+ * have a "More" to press.
+ */
+export async function openShoot(page: Page) {
+  const open = page.getByRole("link", { name: "Open the shoot" });
+  await open.click();
+  await expect(open).toHaveCount(0);
+}
+
 /** The date `days` from now, as a sortie in Paris has it. */
 export function dayFromNow(days: number): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(

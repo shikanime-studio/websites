@@ -1,0 +1,12 @@
+import { useWords } from "../../i18n/messages";
+import { Panel } from "../Panel";
+
+/** What the sortie is about, if someone wrote it down. */
+export function Brief({ text }: { text: string }) {
+  const t = useWords();
+  return text ? (
+    <Panel label={t("detail.brief")}>
+      <p className="whitespace-pre-wrap">{text}</p>
+    </Panel>
+  ) : null;
+}

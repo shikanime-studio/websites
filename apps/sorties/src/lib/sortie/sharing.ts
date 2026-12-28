@@ -1,4 +1,4 @@
-import type { SortieStatus } from "../../schema";
+import type { SortieKind, SortieStatus } from "../../schema";
 import { readEach } from "@shikanime-studio/app/read-each";
 import { Effect, Schema } from "effect";
 import { dateRange, instantAt, isDate } from "../planner/zone";
@@ -242,6 +242,33 @@ export function hasItsDayCome(
   if (status === "completed" || status === "delivered") return true;
   const day = shootingDate?.slice(0, 10) ?? "";
   return isDate(day) && instantAt(`${day}T00:00`, timezone) <= now;
+}
+
+/** The words for who a sortie is from, and the names in them. */
+export function authorsOf({
+  kind,
+  photographerName,
+  clientName,
+}: {
+  kind: SortieKind;
+  photographerName: string;
+  clientName: string;
+}) {
+  if (kind === "outing") {
+    return {
+      key: "sortie.byOuting",
+      names: { name: photographerName },
+    } as const;
+  }
+  return photographerName === clientName
+    ? ({
+        key: "sortie.bySelf",
+        names: { photographer: photographerName },
+      } as const)
+    : ({
+        key: "sortie.byShoot",
+        names: { photographer: photographerName, client: clientName },
+      } as const);
 }
 
 export type StageState = "done" | "current" | "upcoming";

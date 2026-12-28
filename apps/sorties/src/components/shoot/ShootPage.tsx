@@ -1,0 +1,38 @@
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { useStudioUser } from "@shikanime-studio/app/auth/client";
+import { PageShell, StudioPageLoading } from "@shikanime-studio/design";
+import { Suspense } from "react";
+import { useWords } from "../../i18n/messages";
+import { SignInButton } from "../SignInButton";
+import { SortiePath } from "../SortiePath";
+import { LoadedShoot } from "./LoadedShoot";
+
+/** A shoot, for the people who are on it. */
+export function ShootPage({ id }: { id: string }) {
+  const user = useStudioUser();
+  const t = useWords();
+  if (user === undefined) return <StudioPageLoading />;
+  if (user === null) {
+    return (
+      <PageShell>
+        <EmptyState
+          actions={<SignInButton callbackURL={`/sorties/${id}`} size="md" />}
+          headingLevel={1}
+          title={t("detail.signInToView")}
+        />
+      </PageShell>
+    );
+  }
+  return (
+    <Suspense
+      fallback={
+        <>
+          <SortiePath />
+          <StudioPageLoading />
+        </>
+      }
+    >
+      <LoadedShoot id={id} />
+    </Suspense>
+  );
+}

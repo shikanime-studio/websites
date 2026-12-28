@@ -10,6 +10,7 @@ import {
   linkCalendar,
   makeQuickly,
   openMore,
+  openShoot,
   person,
   plan,
   SHARED,
@@ -267,7 +268,7 @@ test("photos and files wait for the day of a shoot", async ({ browser }) => {
     await page.keyboard.press("Tab");
     await page.getByRole("button", { name: "Create and get the link" }).click();
     await page.waitForURL(SHARED);
-    await page.getByRole("link", { name: "Open the shoot" }).click();
+    await openShoot(page);
     const more = page.getByRole("button", { name: /^More/ });
     await expect(more).toBeVisible();
     for (const name of ["Photos", "Files"]) {
@@ -285,7 +286,7 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
   const photographer = await person(browser, "Mika");
   const cosplayer = await person(browser, "Sora");
   await plan(photographer, { kind: "Shoot", title: "Autumn portraits" });
-  await photographer.page.getByRole("link", { name: "Open the shoot" }).click();
+  await openShoot(photographer.page);
   await photographer.page.waitForURL(/\/sorties\/\d+$/);
   // The page before it has a planner too, and stays until this one is ready.
   await expect(
@@ -414,7 +415,7 @@ test("a cosplayer asks a photographer for a shoot", async ({ browser }) => {
     await email.fill(photographer.email);
     await send.click();
     await page.waitForURL(SHARED);
-    await page.getByRole("link", { name: "Open the shoot" }).click();
+    await openShoot(page);
     await page.getByRole("button", { name: "Edit characters" }).click();
     const characters = page.getByLabel("Characters");
     for (const [typed, name] of [
