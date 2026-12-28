@@ -12,6 +12,7 @@ import {
   SHARED,
   whenAlive,
 } from "./people";
+import { studioPerson } from "./studio-people";
 
 /** Asking someone for a shoot, and who gets to be part of it. */
 
@@ -25,21 +26,30 @@ const titles = fc
 test("a photographer hears of a request, and accepts it", async ({
   browser,
 }) => {
+  test.setTimeout(120_000);
   const [client, photographer] = await generated("Who", people);
   const title = await generated("The shoot", titles);
-  const asks = await person(browser, client!);
-  const runs = await person(browser, photographer!);
+  // Accounts keeps the news, so both have an account there.
+  const asks = await studioPerson(browser, client!);
+  const runs = await studioPerson(browser, photographer!);
   const link = await plan(asks, { kind: "Shoot", title, photographer: runs });
   await expect(asks.page.getByText("Requested").first()).toBeVisible();
 
-  await runs.page.goto("/");
+  // It is told behind the answer, so it can take a moment.
+  await expect(async () => {
+    await runs.page.goto("/");
+    await expect(
+      runs.page.getByRole("button", { name: "Notifications: 1" }),
+    ).toBeVisible({ timeout: 5000 });
+  }).toPass({ timeout: 60_000 });
   await whenAlive(runs.page);
   await runs.page.getByRole("button", { name: /Notifications/ }).click();
-  await expect(
-    runs.page.getByText(`${client!} requested: ${title}`),
-  ).toBeVisible();
-  await runs.page.keyboard.press("Escape");
-  await runs.page.getByRole("link").filter({ hasText: title }).click();
+  const news = runs.page
+    .getByRole("dialog", { name: "Notifications" })
+    .getByRole("link")
+    .filter({ hasText: title });
+  await expect(news).toContainText(client!);
+  await news.click();
   await runs.page.getByRole("button", { name: "Move to Accepted" }).click();
   // Without a date it can't be said to have one.
   await openMore(runs.page);

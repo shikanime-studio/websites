@@ -10,6 +10,7 @@ app asks it who someone is and keeps no password of its own.
 - Settings: name, active sessions, and the apps that use the account.
 - Roles: developers register apps, admins look after them all and give roles.
 - Projects, which the apps share: a name, its people, and what each may do.
+- Keeps the notifications of every app, which the bell in each of them shows.
 - Asks before an app may use an account for the first time.
 - In English, French and Japanese.
 

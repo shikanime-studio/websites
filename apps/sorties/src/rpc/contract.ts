@@ -229,19 +229,6 @@ export const MyProfile = Schema.Struct({
 });
 export type MyProfileType = (typeof MyProfile)["Type"];
 
-export const NotificationItem = Schema.Struct({
-  id: Schema.Number,
-  userId: Schema.String,
-  type: Schema.String,
-  title: Schema.String,
-  message: Schema.String,
-  relatedId: Schema.NullOr(Schema.Number),
-  relatedType: Schema.NullOr(Schema.String),
-  isRead: Schema.NullOr(Schema.Boolean),
-  createdAt: Schema.Date,
-});
-export type NotificationItemType = (typeof NotificationItem)["Type"];
-
 export const Ok = Schema.Struct({ ok: Schema.Literal(true) });
 
 const Interval = Schema.Struct({
@@ -394,8 +381,6 @@ export const WindowInput = Schema.Struct({
   token: Schema.String,
   ...Window.fields,
 });
-
-export const NotificationInput = Schema.Struct({ id: Schema.Number });
 
 export const Flags = Schema.Record(Schema.String, Schema.Boolean);
 
@@ -556,15 +541,6 @@ const mine = RpcGroup.make(
   Rpc.make("changeSortieStatus", {
     payload: StatusInput,
     success: Sortie,
-    error: ApiError,
-  }),
-  Rpc.make("listNotifications", {
-    success: Schema.Array(NotificationItem),
-    error: ApiError,
-  }),
-  Rpc.make("markNotificationRead", {
-    payload: NotificationInput,
-    success: Ok,
     error: ApiError,
   }),
 ).middleware(SignedIn);

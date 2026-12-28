@@ -7,6 +7,7 @@ import { NotAllowed, NotOffered, SortieNotFound } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { SITE } from "../config";
 import { Database, membersOf, statusOnceDated } from "../database";
+import { sortieNews, Teller } from "../news/news";
 import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../scopes";
 import { parseInvitees } from "../sortie/sharing";
 import { Calendar } from "./calendar";
@@ -401,21 +402,12 @@ export const chooseDate = Effect.fnUntraced(function* (
         updatedAt: new Date(now),
       })
       .where(eq(schema.sorties.id, sortie.id));
-    const others = members.filter((member) => member.id !== viewerId);
-    for (const some of chunks(others, 10)) {
-      await db.insert(schema.notifications).values(
-        some.map((member) => ({
-          userId: member.id,
-          type: "sortie_scheduled",
-          title: "A date is set",
-          message: `${sortie.title}: ${shootingDate.replace("T", " ")}`,
-          relatedId: sortie.id,
-          relatedType: "sortie",
-          createdAt: new Date(now),
-        })),
-      );
-    }
   });
+  const tell = yield* Teller;
+  yield* tell(
+    members.flatMap(({ id }) => (id === viewerId ? [] : [id])),
+    sortieNews("sortie_scheduled", { ...sortie, shootingDate }),
+  );
   // An event written for an earlier date stays in the calendar.
   const leftEvent = sortie.eventId !== null;
   if (!input.writeEvent) return { event: "none" as const, leftEvent };

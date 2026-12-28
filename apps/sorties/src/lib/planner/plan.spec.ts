@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
 import { Database } from "../database";
 import { openDatabase } from "../database-fixture";
+import { Teller } from "../news/news";
 import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../scopes";
 import { Calendar, CalendarUnavailable } from "./calendar";
 import {
@@ -30,6 +31,7 @@ interface World {
   /** What Google answers for someone, or null when it refuses. */
   busy: Map<string, readonly Interval[] | null>;
   reads: string[];
+  told: Array<{ to: readonly string[]; key: string }>;
   events: Array<{ guests: readonly string[] } & Interval>;
 }
 
@@ -98,9 +100,9 @@ async function outing(linked: Record<string, ReadonlyArray<"read" | "write">>) {
   await db
     .insert(schema.sortieAttendees)
     .values({ sortieId: 1, userId: "guest", createdAt: now });
-  const world: World = { busy: new Map(), reads: [], events: [] };
+  const world: World = { busy: new Map(), reads: [], events: [], told: [] };
   const run = <A, E>(
-    effect: Effect.Effect<A, E, Calendar | Database>,
+    effect: Effect.Effect<A, E, Calendar | Database | Teller>,
     when = NOW,
   ) =>
     Effect.runPromiseExit(
@@ -111,6 +113,11 @@ async function outing(linked: Record<string, ReadonlyArray<"read" | "write">>) {
         Effect.provide([
           fakeCalendar(world),
           Layer.succeed(Database, db),
+          Layer.succeed(Teller, (to, { key }) =>
+            Effect.sync(() => {
+              world.told.push({ to, key });
+            }),
+          ),
           TestClock.layer(),
         ]),
       ),
@@ -371,8 +378,7 @@ describe("choosing the date", () => {
       status: "scheduled",
       eventId: "event",
     });
-    const told = await db.select().from(schema.notifications);
-    expect(told.map((each) => each.userId)).toEqual(["guest"]);
+    expect(world.told).toEqual([{ to: ["guest"], key: "status/1" }]);
     // Everyone once, the owner not at all: the event is in their calendar.
     expect(world.events[0]?.guests).toEqual([
       "guest@example.com",

@@ -1,14 +1,8 @@
-import type {
-  MyProfileType,
-  NotificationItemType,
-  PlanType,
-  SortieType,
-} from "../rpc/contract";
+import type { MyProfileType, PlanType, SortieType } from "../rpc/contract";
 import type { SortieStatus } from "./sortie/sortie";
 import { Schema } from "effect";
 import {
   CreateSortieInput,
-  NotificationInput,
   SaveProfileInput,
   StatusInput,
   TokenInput,
@@ -30,7 +24,6 @@ export const Change = Schema.Union([
   Schema.TaggedStruct("joinSharedSortie", TokenInput.fields),
   Schema.TaggedStruct("leaveSortie", TokenInput.fields),
   Schema.TaggedStruct("saveMyProfile", SaveProfileInput.fields),
-  Schema.TaggedStruct("markNotificationRead", NotificationInput.fields),
 ]);
 export type ChangeType = (typeof Change)["Type"];
 type Of<Tag extends ChangeType["_tag"]> = Extract<ChangeType, { _tag: Tag }>;
@@ -79,8 +72,6 @@ export function touchedBy(change: ChangeType): readonly unknown[] {
       return [{ plan: [change.token] }, "sorties"];
     case "saveMyProfile":
       return ["myProfile"];
-    case "markNotificationRead":
-      return ["notifications"];
   }
 }
 
@@ -167,18 +158,4 @@ export function profileWith(
   if (!saved) return profile;
   const { _tag, ...fields } = saved;
   return { ...profile, ...fields };
-}
-
-export function notificationsWith(
-  notifications: readonly NotificationItemType[],
-  changes: Changes,
-): NotificationItemType[] {
-  const read = new Set(
-    changes.flatMap((change) =>
-      change._tag === "markNotificationRead" ? [change.id] : [],
-    ),
-  );
-  return notifications.map((item) =>
-    read.has(item.id) ? { ...item, isRead: true } : item,
-  );
 }

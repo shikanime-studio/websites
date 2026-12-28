@@ -35,6 +35,11 @@ them may do, and the email addresses that you invited, until you delete it.
 People in it see each other's name and picture. Transfert, and an app that you
 allow to make projects, see the same once you allow it.
 
+Accounts also keeps your notifications: which app told you what, when, and
+whether you read it, with the apps that you turned off. The names of people,
+plans and files can be in them. You see them for 90 days. Then they are erased
+the next time that an app notifies someone.
+
 ### Sorties
 
 - What you write in a plan: its title, text, date, place, characters, and the

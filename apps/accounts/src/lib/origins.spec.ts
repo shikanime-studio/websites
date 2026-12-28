@@ -1,0 +1,99 @@
+// @vitest-environment node
+import { oneTapApps } from "@shikanime-studio/app/one-tap";
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { forStudioPages, isStudioOrigin } from "./origins";
+
+const studio = fc
+  .constantFrom(...Object.keys(oneTapApps))
+  .map((app) => `https://${app}.shikanime.studio`);
+const local = fc.nat({ max: 65_535 }).map((port) => `http://localhost:${port}`);
+const label = fc.stringMatching(/^[a-z]{1,12}$/);
+/** Close to those of the studio, and not of it. */
+const elsewhere = fc.oneof(
+  fc.webUrl().map((url) => new URL(url).origin),
+  studio.map((origin) => origin.replace("https:", "http:")),
+  fc.tuple(studio, label).map(([origin, end]) => `${origin}.${end}`),
+  fc.tuple(studio, label).map(([origin, end]) => `${origin}${end}`),
+  label.map((name) => `https://${name}-fade.shikanime.studio`),
+  label.map((name) => `http://localhost.${name}`),
+  fc.constant("null"),
+);
+
+const asking = (origin: string | null, method: string) =>
+  new Request("https://accounts.shikanime.studio/rpc/news", {
+    method,
+    headers: origin === null ? {} : { origin },
+  });
+
+describe("who may ask Accounts about who is signed in", () => {
+  it("is every page of the studio's apps", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        studio,
+        fc.constantFrom("POST", "OPTIONS"),
+        fc.string(),
+        async (origin, method, body) => {
+          const response = await forStudioPages(
+            asking(origin, method),
+            () => Promise.resolve(new Response(body, { status: 200 })),
+            false,
+          );
+          expect(response.ok).toBe(true);
+          expect(response.headers.get("access-control-allow-origin")).toBe(
+            origin,
+          );
+          expect(response.headers.get("access-control-allow-credentials")).toBe(
+            "true",
+          );
+          expect(response.headers.get("vary")).toContain("origin");
+          expect(await response.text()).toBe(method === "POST" ? body : "");
+        },
+      ),
+    );
+  });
+
+  it("is no page of another site, which is not answered at all", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        elsewhere,
+        fc.constantFrom("POST", "OPTIONS"),
+        async (origin, method) => {
+          let answered = false;
+          const response = await forStudioPages(
+            asking(origin, method),
+            () => {
+              answered = true;
+              return Promise.resolve(new Response());
+            },
+            false,
+          );
+          expect(answered).toBe(false);
+          expect(response.status).toBe(403);
+          expect(response.headers.has("access-control-allow-origin")).toBe(
+            false,
+          );
+        },
+      ),
+    );
+  });
+
+  it("is a page on this computer in development, and only then", async () => {
+    await fc.assert(
+      fc.property(local, (origin) => {
+        expect(isStudioOrigin(origin, true)).toBe(true);
+        expect(isStudioOrigin(origin, false)).toBe(false);
+      }),
+    );
+  });
+
+  it("is a server too, which no page can pass for", async () => {
+    const response = await forStudioPages(
+      asking(null, "POST"),
+      () => Promise.resolve(new Response("told")),
+      false,
+    );
+    expect(await response.text()).toBe("told");
+    expect(response.headers.has("access-control-allow-origin")).toBe(false);
+  });
+});

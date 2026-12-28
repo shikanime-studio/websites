@@ -103,6 +103,7 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 | `src/lib/people/`     | whom someone can invite again, and finding them by name    |
 | `src/lib/place/`      | finding a place, and the Google map                        |
 | `src/lib/database.ts` | who takes part in a sortie, and as what                    |
+| `src/lib/news/`       | what people are told, and telling it through Accounts      |
 | `src/lib/draft.ts`    | what was typed and not sent, for one tab                   |
 | `src/hooks/useNewSortie.ts` | making a sortie, for the start page and `/new`       |
 | `src/i18n/messages.ts` | the texts in English, French and Japanese                |
@@ -134,6 +135,8 @@ Browsers see the key, so this is what protects it. Set
   call the handlers directly (`src/rpc/client.ts`).
 - A new page at the top level needs its name in `RESERVED_SLUGS`, or a
   photographer can take it as a handle.
+- Nothing reads or writes the table `notifications`. Sorties tells people through
+  Accounts (`src/lib/news/`).
 - Drafts hold the addresses of guests. Keep them in `sessionStorage`, and clear
   them on signing out.
 - D1 takes 100 values at most in one statement.

@@ -13,7 +13,7 @@ flowchart LR
   RECEIVER[Receiver] -->|link| W
   W -->|names, sizes, dates, downloads| D1[(D1: transfert)]
   W -->|contents| R2[(R2: transfert)]
-  W -->|who is it| ACC[Accounts Center]
+  W -->|who is it, first download| ACC[Accounts Center]
 ```
 
 ## Sending

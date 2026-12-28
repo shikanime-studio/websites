@@ -5,7 +5,9 @@ sidebar_position: 1
 # Follow and revoke links
 
 **Your live transfers** lists each link that you sent, with its number of
-downloads. New downloads are marked.
+downloads. New downloads are marked. The bell in every app also tells you when
+someone first downloads a link of yours. To turn it off, see
+[Choose your notifications](../../accounts/guides/manage-account.md#choose-your-notifications).
 
 - **To copy a link again**, press the chain icon.
 - **To revoke a link**, press the bin icon. Its files are deleted at once.

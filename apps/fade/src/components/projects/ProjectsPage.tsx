@@ -44,6 +44,7 @@ import { openPlaceAtom, waitingFolderAtom } from "../../lib/ui-atoms";
 import { AccountMenu } from "../AccountMenu";
 import { CompatibilityNotice } from "../compatibility/CompatibilityNotice";
 import { SharedProblem } from "../drive/SharedBrowser";
+import { NewsMenu } from "../NewsMenu";
 import { NewProject } from "./NewProject";
 
 const ProjectIcon = toolIcon("project");
@@ -90,6 +91,7 @@ export function ProjectsPage() {
           }
           brand={{ name: "Fade", href: "/projects", active: true }}
           links={isOpen ? links : []}
+          news={<NewsMenu />}
           renderLink={(props) => <RouterLink {...props} />}
           settings="/settings"
           user={<AccountMenu />}

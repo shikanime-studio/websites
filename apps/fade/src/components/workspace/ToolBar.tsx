@@ -21,6 +21,7 @@ import { AccountMenu } from "../AccountMenu";
 import { AssistantButton } from "../assistant/AssistantButton";
 import { VersionsSheet } from "../edits/VersionsSheet";
 import { FadePath } from "../FadePath";
+import { NewsMenu } from "../NewsMenu";
 import { LayoutsMenu } from "./LayoutsMenu";
 
 /** The header that every app shares, with the editor's own keys in it. */
@@ -45,6 +46,7 @@ export function ToolBar() {
         }
         brand={{ name: "Fade", href: "/projects", active: false }}
         links={links}
+        news={<NewsMenu />}
         renderLink={(props) => <RouterLink {...props} />}
         settings={settings}
         user={<AccountMenu />}

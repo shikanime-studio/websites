@@ -1,15 +1,15 @@
 import { useAtomValue } from "@effect/atom-react";
+import { AppSettings } from "@shikanime-studio/app/settings";
 import { StudioFrame, StudioHeader } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
-import {
-  StudioSettings,
-  StudioSettingsGroup,
-} from "@shikanime-studio/design/settings";
+import { StudioSettingsGroup } from "@shikanime-studio/design/settings";
 import { usePlaceLinks } from "../hooks/workspace/usePlaceLinks";
 import { useWords } from "../i18n/messages";
+import { ACCOUNTS_SITE } from "../lib/config";
 import { settingsSectionsAtom } from "../lib/plugins/plugin-atoms";
 import { AccountMenu } from "./AccountMenu";
 import { FadePath } from "./FadePath";
+import { NewsMenu } from "./NewsMenu";
 
 /** What holds for all photos. The open ones stay open behind this page. */
 export function SettingsPage({
@@ -28,6 +28,7 @@ export function SettingsPage({
         <StudioHeader
           brand={{ name: "Fade", href: "/projects", active: false }}
           links={links}
+          news={<NewsMenu />}
           renderLink={(props) => <RouterLink {...props} />}
           settings={`/settings${search}`}
           user={<AccountMenu />}
@@ -35,13 +36,13 @@ export function SettingsPage({
       }
     >
       <FadePath back={back} current={t("fade.settings")} />
-      <StudioSettings>
+      <AppSettings accountsSite={ACCOUNTS_SITE}>
         {sections.map(({ id, title, render }) => (
           <StudioSettingsGroup key={id} title={t(title)}>
             {render(search)}
           </StudioSettingsGroup>
         ))}
-      </StudioSettings>
+      </AppSettings>
     </StudioFrame>
   );
 }

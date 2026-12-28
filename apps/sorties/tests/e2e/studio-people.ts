@@ -1,4 +1,5 @@
 import type { Browser, Page } from "@playwright/test";
+import type { Person } from "./people";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { expect } from "@playwright/test";
@@ -6,11 +7,6 @@ import { developmentSite } from "@shikanime-studio/design/ports";
 import { whenAlive } from "./people";
 
 const accounts = developmentSite("accounts");
-
-export interface StudioPerson {
-  readonly name: string;
-  readonly page: Page;
-}
 
 /**
  * Someone with a studio account, in a browser of their own, who then signs in
@@ -22,7 +18,7 @@ export async function studioPerson(
   name: string,
   options: Parameters<Browser["newContext"]>[0] = {},
   email = `${randomUUID()}@example.com`,
-): Promise<StudioPerson> {
+): Promise<Person> {
   const context = await browser.newContext(options);
   // The tests are not to depend on Google, nor to ask it anything.
   await context.route("https://accounts.google.com/**", (route) =>
@@ -54,7 +50,7 @@ export async function studioPerson(
     .click();
   await allow(page);
   await expect(page).toHaveURL("/");
-  return { name, page };
+  return { name, email, page };
 }
 
 /** Says yes to what Accounts asks for an app. */

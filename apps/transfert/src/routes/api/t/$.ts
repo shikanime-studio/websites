@@ -6,6 +6,8 @@ import { identity } from "../../../lib/auth";
 import { partOf } from "../../../lib/byte-range";
 import { createD1Database, inTransfer } from "../../../lib/db";
 import { downloadHeaders, previewHeaders } from "../../../lib/file-headers";
+import { downloadedNews } from "../../../lib/news";
+import { tell } from "../../../lib/tell";
 import { MAX_UPLOAD_SIZE } from "../../../lib/transfert";
 import { zipOf } from "../../../lib/zip";
 import { transfers } from "../../../schema";
@@ -107,6 +109,15 @@ export const Route = createFileRoute("/api/t/$")({
             .update(transfers)
             .set({ downloads: sql`${transfers.downloads} + 1` })
             .where(eq(transfers.id, first.id));
+          const [link = ""] = first.id.split("/");
+          // Trying one's own link is no news.
+          if (
+            first.downloads === 0 &&
+            (await identity.userOf(request.headers))?.id !== first.userId
+          ) {
+            const name = first.title || first.filename;
+            tell([first.userId], downloadedNews(link, name));
+          }
         }
         if (rows.length === 1) {
           return sendFile(first, part, isPreview);
