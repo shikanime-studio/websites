@@ -4,7 +4,7 @@ export interface Manifest {
   devDependencies?: Record<string, string>;
 }
 
-export type Kind = "app" | "docs" | "package" | "site";
+export type Kind = "app" | "package" | "site";
 
 const shared = /^(?:catalog|workspace):/;
 
@@ -44,7 +44,6 @@ export const scripts: Record<Kind, Record<string, string>> = {
     preview: "astro preview",
     start: "astro dev",
   },
-  docs: { ...online, build: "docusaurus build", check: "tsc --noEmit" },
   package: everywhere,
 };
 

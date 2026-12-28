@@ -1,6 +1,5 @@
+/// <reference types="vitest/config" />
 import { moduleTests } from "@shikanime-studio/config/vitest";
-import { defineConfig } from "vitest/config";
+import { getViteConfig } from "astro/config";
 
-export default defineConfig({
-  test: { ...moduleTests, include: ["*.spec.ts", ...moduleTests.include] },
-});
+export default getViteConfig({ test: moduleTests }, { configFile: false });

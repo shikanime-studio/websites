@@ -110,7 +110,7 @@ import { studioTheme } from "@shikanime-studio/design/theme";
 ```
 
 `renderLink` is how a router participates: the components never import
-TanStack Router, so the same header works in a Docusaurus page, a
+TanStack Router, so the same header works in a static page, a
 client-only editor or a server-rendered app.
 
 ## One frame for every page
@@ -344,9 +344,8 @@ before `react()` in `vite.config.ts`, and in `vitest.config.ts` when its tests
 render components. In development the rules come from `/virtual:stylex.css`,
 which the root route links to.
 
-The site and links are Astro pages and docs is Docusaurus. None of them uses
-Astryx's components, so none has StyleX. The first two take `tokens.css` and
-`parts.css`. Docs takes `tokens.css` and gives it to Docusaurus's own theme.
+The site, links and docs are Astro pages. None of them uses Astryx's components,
+so none has StyleX. They take `tokens.css` and `parts.css`.
 
 ## Rules
 
