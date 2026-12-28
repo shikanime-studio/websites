@@ -45,5 +45,6 @@ now, you play it from the code.
 | ------------------------------------------ | --------------------------------------------------------- |
 | what the apps share, and how they're made  | [How the apps are built](./shared-parts.md)               |
 | how one account works in every app         | [Sign-in](./identity-mesh.md)                             |
+| what each app stores, and what links them  | [Databases](./databases.md)                               |
 | where they run, and how a merge gets there | [Hosting on Cloudflare](./cloudflare.md)                  |
 | how to change one                          | its **Develop** page, such as [Fade's](./fade/develop.md) |
