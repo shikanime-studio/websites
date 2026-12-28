@@ -77,9 +77,9 @@ export function QuickSortie() {
               {t("start.asks", { name: draft.photographer.name })}
             </p>
           ) : null}
-          {draft.location.place ? (
+          {draft.place ? (
             <p className="text-secondary text-sm">
-              {draft.location.place.label}
+              {draft.place.label}
             </p>
           ) : null}
           <Button

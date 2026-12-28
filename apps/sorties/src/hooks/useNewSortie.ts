@@ -1,5 +1,4 @@
 import type { SortieDraft } from "../lib/draft";
-import type { DraftProblem } from "../lib/sortie/request";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom } from "@effect/atom-react";
 import { ChangeRefused } from "@shikanime-studio/app/outbox";
@@ -53,26 +52,12 @@ export function useNewSortie() {
     toast({ body, type: "error" });
   };
 
-  const explain = (problem: DraftProblem) => {
-    switch (problem._tag) {
-      case "Fields":
-        return;
-      case "NoPlace":
-        refuse(t("form.pickPlace"));
-        return;
-      case "Guests":
-        refuse(t("form.guestsInvalid", { list: problem.invalid.join(", ") }));
-    }
-  };
-
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setIsAttempted(true);
     const asked = readDraft(draft, days, timezone);
-    if (Result.isFailure(asked)) {
-      explain(asked.failure);
-      return;
-    }
+    // Each field says what is wrong with it.
+    if (Result.isFailure(asked)) return;
     setIsSubmitting(true);
     const shareToken = createShareToken();
     const exit = await perform({

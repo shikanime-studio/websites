@@ -1,22 +1,14 @@
 import type { CreateSortieInputType } from "../../rpc/contract";
 import type { CharacterEntry } from "../cast";
 import type { SortieDraft } from "../draft";
+import type { PlaceType } from "../place/place";
 import { Data, Result } from "effect";
 import { normalizeCast, normalizeCharacters } from "../cast";
-import { parseInviteeInput } from "./sharing";
 
 const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
-/** Why a draft cannot be sent yet. */
-export type DraftProblem = Data.TaggedEnum<{
-  /** Told beside each field, see `faultyFields`. */
-  Fields: object;
-  /** A place was typed, and none was picked from the list. */
-  NoPlace: object;
-  Guests: { readonly invalid: readonly string[] };
-}>;
-
-const Problem = Data.taggedEnum<DraftProblem>();
+/** Some fields cannot stay as they are: `faultyFields` says which. */
+export class DraftFaulty extends Data.TaggedError("DraftFaulty") {}
 
 /** Who is asked for a shoot: by their page, or else by their address. */
 export function photographerOf(
@@ -55,11 +47,11 @@ const peopleOf = ({ kind, characters, cast }: SortieDraft) =>
       }
     : { characters: [], cast: [] };
 
-const NOWHERE = { label: "", lat: null, lon: null };
+const NOWHERE: PlaceType = { label: "", lat: null, lon: null };
 
 /** What is kept of a place, or of none. */
-export const placeOf = (location: SortieDraft["location"]) => {
-  const { label, lat, lon } = location.place ?? NOWHERE;
+export const placeOf = (place: PlaceType | null) => {
+  const { label, lat, lon } = place ?? NOWHERE;
   return {
     locationName: label,
     locationQuery: label,
@@ -77,24 +69,16 @@ const whenOf = (
     ? { shootingDate: date?.slice(0, 16) || undefined }
     : { window: days };
 
-/** Something was typed, and no place was picked for it. */
-export const isUnpicked = ({ text, place }: SortieDraft["location"]) =>
-  text.trim() !== "" && !place;
-
-/** What to ask the server for, or the first thing to correct before that. */
+/** What to ask the server for, or that it needs correcting before that. */
 export function readDraft(
   draft: SortieDraft,
   days: NonNullable<SortieDraft["days"]>,
   timezone: string,
-): Result.Result<CreateSortieInputType, DraftProblem> {
+): Result.Result<CreateSortieInputType, DraftFaulty> {
   const faults = faultyFields(draft);
   if (faults.title || faults.photographerEmail) {
-    return Result.fail(Problem.Fields());
+    return Result.fail(new DraftFaulty());
   }
-  if (isUnpicked(draft.location)) return Result.fail(Problem.NoPlace());
-  const { invitees, invalid } = parseInviteeInput(draft.guests);
-  if (invalid.length > 0) return Result.fail(Problem.Guests({ invalid }));
-
   const { characters, cast } = peopleOf(draft);
   return Result.succeed({
     kind: draft.kind,
@@ -105,9 +89,9 @@ export function readDraft(
     characters,
     cast,
     ...whenOf(draft, days),
-    ...placeOf(draft.location),
+    ...placeOf(draft.place),
     timezone: draft.convention?.timezone ?? timezone,
-    invitees,
+    invitees: draft.guests,
     convention: draft.convention?.slug,
   });
 }

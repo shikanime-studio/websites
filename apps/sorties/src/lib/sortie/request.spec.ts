@@ -23,13 +23,7 @@ const ready: fc.Arbitrary<SortieDraft> = fc.record({
   knowsDate: fc.boolean(),
   date: fc.option(fc.constant("2027-01-02T10:30:00")),
   days: fc.constant(null),
-  location: fc.oneof(
-    blank.map((text) => ({ text, place: null })),
-    fc.record({
-      text: word,
-      place: fc.record({ label: word, lat: degrees, lon: degrees }),
-    }),
-  ),
+  place: fc.option(fc.record({ label: word, lat: degrees, lon: degrees })),
   convention: fc.option(
     fc.record({
       slug: word,
@@ -37,7 +31,7 @@ const ready: fc.Arbitrary<SortieDraft> = fc.record({
       timezone: fc.option(fc.constantFrom("Asia/Tokyo", "Europe/London")),
     }),
   ),
-  guests: fc.uniqueArray(email, { maxLength: 4 }).map((all) => all.join("\n")),
+  guests: fc.array(fc.record({ name: fc.string(), email }), { maxLength: 4 }),
   photographer: fc.option(fc.record({ handle: word, name: fc.string() })),
   photographerEmail: fc.oneof(blank, email),
   characters: fc.array(
@@ -53,18 +47,13 @@ const ready: fc.Arbitrary<SortieDraft> = fc.record({
 });
 
 const read = (draft: SortieDraft) => readDraft(draft, days, "Europe/Paris");
-const problemOf = (draft: SortieDraft) =>
-  Result.match(read(draft), {
-    onFailure: (problem) => problem,
-    onSuccess: () => null,
-  });
 
 describe("readDraft", () => {
   it("asks for what was typed", async () => {
     await fc.assert(
       fc.property(ready, (draft) => {
         const asked = Result.getOrThrow(read(draft));
-        const { place } = draft.location;
+        const { place } = draft;
         const isShoot = draft.kind === "shoot";
         expect(asked).toMatchObject({
           kind: draft.kind,
@@ -75,9 +64,7 @@ describe("readDraft", () => {
           convention: draft.convention?.slug,
         });
         expect(asked.locationLat).toBe(place?.lat ?? undefined);
-        expect(asked.invitees.map((guest) => guest.email)).toEqual(
-          draft.guests.split("\n").filter(Boolean),
-        );
+        expect(asked.invitees).toEqual(draft.guests);
         expect(asked.characterName.length).toBeLessThanOrEqual(120);
         if (!isShoot) expect([asked.characters, asked.cast]).toEqual([[], []]);
       }),
@@ -111,17 +98,11 @@ describe("readDraft", () => {
     );
   });
 
-  it("names the first thing to correct", async () => {
+  it("asks for nothing while a field is at fault", async () => {
     await fc.assert(
-      fc.property(ready, blank, word, (draft, title, typed) => {
-        const lost = { ...draft, location: { text: typed, place: null } };
-        const guests = { ...draft, guests: typed };
-        expect(problemOf(lost)?._tag).toBe("NoPlace");
-        expect(problemOf(guests)).toMatchObject({
-          _tag: "Guests",
-          invalid: [typed],
-        });
-        expect(problemOf({ ...lost, title })?._tag).toBe("Fields");
+      fc.property(ready, blank, (draft, title) => {
+        expect(Result.isSuccess(read(draft))).toBe(true);
+        expect(Result.isFailure(read({ ...draft, title }))).toBe(true);
       }),
     );
   });

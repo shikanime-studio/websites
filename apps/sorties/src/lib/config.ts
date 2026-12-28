@@ -18,6 +18,13 @@ export const GOOGLE_CLIENT_ID =
   import.meta.env.VITE_PUBLIC_GOOGLE_CLIENT_ID ??
   "822479462122-ljet576v96iqgknrm813cf2qpg65sbiv.apps.googleusercontent.com";
 
+/**
+ * Google gives this key to every browser, so it is no secret. In the Google
+ * console, it only works on the address of Sorties. Without it there is no map,
+ * and a place is found by its name.
+ */
+export const GOOGLE_MAPS_KEY = import.meta.env.VITE_PUBLIC_GOOGLE_MAPS_KEY ?? "";
+
 /** The end-to-end tests stand in for Google here. */
 export const GOOGLE_API =
   (import.meta.env.DEV && import.meta.env.VITE_GOOGLE_API) ||

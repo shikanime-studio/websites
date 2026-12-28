@@ -1,0 +1,85 @@
+import { readEach } from "@shikanime-studio/app/read-each";
+import { Option, Schema } from "effect";
+import { Latitude, Longitude } from "../inputs";
+
+/** What a sortie keeps of a name. */
+const LONGEST = 200;
+
+/** Where a sortie can be. One that was only typed has no position. */
+export const Place = Schema.Struct({
+  label: Schema.String,
+  lat: Schema.NullOr(Latitude),
+  lon: Schema.NullOr(Longitude),
+});
+export type PlaceType = typeof Place.Type;
+
+export interface Point {
+  readonly lat: number;
+  readonly lng: number;
+}
+
+/** What `/api/places` answers, about a few letters and about a position. */
+export const PlacesAnswer = Schema.Struct({ places: Schema.Array(Place) });
+
+/** Photon says what it finds in OpenStreetMap as GeoJSON. */
+const Found = Schema.Struct({
+  geometry: Schema.Struct({
+    coordinates: Schema.Tuple([Longitude, Latitude]),
+  }),
+  properties: Schema.Struct({
+    name: Schema.optional(Schema.String),
+    housenumber: Schema.optional(Schema.String),
+    street: Schema.optional(Schema.String),
+    city: Schema.optional(Schema.String),
+    country: Schema.optional(Schema.String),
+  }),
+});
+const FoundList = Schema.Struct({ features: Schema.Unknown });
+const readFound = readEach(Found);
+
+/** "Parc de Bercy, Quai de Bercy, Paris, France", each part once. */
+function labelOf({
+  name,
+  housenumber,
+  street,
+  city,
+  country,
+}: (typeof Found.Type)["properties"]): string {
+  const address = street && [housenumber, street].filter(Boolean).join(" ");
+  const parts = [name, address, city, country].flatMap((part) => {
+    const text = part?.trim();
+    return text ? [text] : [];
+  });
+  return [...new Set(parts)].join(", ").slice(0, LONGEST);
+}
+
+/** The places in an answer of Photon. One without a name is of no use. */
+export const placesFromPhoton = (answer: unknown): PlaceType[] =>
+  Option.match(Schema.decodeUnknownOption(FoundList)(answer), {
+    onNone: () => [],
+    onSome: ({ features }) =>
+      readFound(features).flatMap(({ geometry, properties }) => {
+        const [lon, lat] = geometry.coordinates;
+        const label = labelOf(properties);
+        return label ? [{ label, lat, lon }] : [];
+      }),
+  });
+
+/** A place as someone wrote it, or nothing when they wrote nothing. */
+export function typedPlace(text: string): PlaceType | null {
+  const label = text.trim().slice(0, LONGEST);
+  return label ? { label, lat: null, lon: null } : null;
+}
+
+/** A position, until its name is known. */
+export const placeAt = ({ lat, lng }: Point): PlaceType => ({
+  label: `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+  lat,
+  lon: lng,
+});
+
+/** Where the pin of a place goes. */
+export const pointOf = (place: PlaceType | null): Point | null =>
+  place && place.lat !== null && place.lon !== null
+    ? { lat: place.lat, lng: place.lon }
+    : null;

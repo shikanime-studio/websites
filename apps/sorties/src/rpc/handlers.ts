@@ -36,6 +36,7 @@ import {
   ShareToken,
   UsedInvite,
 } from "../lib/inputs";
+import { knownPeople } from "../lib/people/known-people";
 import {
   chooseDate,
   getPlan,
@@ -944,6 +945,8 @@ export const handlersLayer = group.toLayer({
     Effect.flatMap(CurrentUser, (user) => finishDelivery(user.id, id)),
   removeDelivery: ({ id }) =>
     Effect.flatMap(CurrentUser, (user) => removeDelivery(user.id, id)),
+  listKnownPeople: () =>
+    Effect.flatMap(CurrentUser, ({ id }) => knownPeople(id)),
   searchCharacters: ({ query }) => call(() => implSearchCharacters(query)),
   createInvite: (payload) => asUser((user) => implCreateInvite(user, payload)),
   revokeInvite: (payload) => asUser((user) => implRevokeInvite(user, payload)),

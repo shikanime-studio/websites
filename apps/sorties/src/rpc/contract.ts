@@ -141,6 +141,12 @@ export const Invitee = Schema.Struct({
   email: Schema.String,
 });
 
+/** Someone whom who asks can invite again, by the address that they gave. */
+export const KnownPerson = Schema.Struct({
+  ...Invitee.fields,
+  hasAccount: Schema.Boolean,
+});
+
 /** The public recap. Anyone with the link can read it, so it has no emails. */
 export const SharedSortie = Schema.Struct({
   id: Schema.Number,
@@ -456,6 +462,7 @@ const mine = RpcGroup.make(
     payload: Schema.Struct({ id: Schema.Number }),
     error: Schema.Union([NotAllowed, NotConnected, TransfertAway]),
   }),
+  Rpc.make("listKnownPeople", { success: Schema.Array(KnownPerson) }),
   Rpc.make("searchCharacters", {
     payload: Schema.Struct({ query: Schema.String }),
     success: Schema.Array(CharacterRef),

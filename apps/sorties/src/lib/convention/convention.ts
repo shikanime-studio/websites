@@ -141,12 +141,9 @@ export function draftFor(
     knowsDate: false,
     date: null,
     days: daysLeft(convention, today),
-    location: place
-      ? {
-          text: place,
-          place: { label: place, lat: point?.lat ?? null, lon: point?.lng ?? null },
-        }
-      : { text: "", place: null },
+    place: place
+      ? { label: place, lat: point?.lat ?? null, lon: point?.lng ?? null }
+      : null,
     convention: { slug, name, timezone },
   };
 }
