@@ -4,6 +4,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { instantAt, wallTime } from "../planner/zone";
 import {
+  authorsOf,
   buildIcs,
   hasItsDayCome,
   parseInviteeInput,
@@ -377,6 +378,28 @@ const doneIn = (recap: (typeof recaps)[number]) =>
       .filter(({ state }) => state === "done")
       .map(({ key }) => key),
   );
+
+describe("who a sortie is from", () => {
+  const names = fc.string({ minLength: 1, maxLength: 20 });
+
+  it("names each person once, and the client of a shoot alone", async () => {
+    await fc.assert(
+      fc.property(
+        fc.constantFrom("shoot", "outing"),
+        names,
+        names,
+        (kind, photographerName, clientName) => {
+          const by = authorsOf({ kind, photographerName, clientName });
+          const named =
+            kind === "outing"
+              ? [photographerName]
+              : [...new Set([photographerName, clientName])];
+          expect(Object.values(by.names)).toEqual(named);
+        },
+      ),
+    );
+  });
+});
 
 describe("the day of a sortie", () => {
   const planned = fc.constantFrom<SortieStatus>(

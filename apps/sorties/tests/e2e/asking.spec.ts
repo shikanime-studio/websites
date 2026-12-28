@@ -7,6 +7,7 @@ import * as fc from "fast-check";
 import {
   dayFromNow,
   openMore,
+  openShoot,
   person,
   plan,
   SHARED,
@@ -63,7 +64,7 @@ test("a photographer hears of a request, and accepts it", async ({
   // Who asked sees it, and leaves the next step to the photographer.
   await asks.page.goto(link);
   await expect(asks.page.getByText("Accepted").first()).toBeVisible();
-  await asks.page.getByRole("link", { name: "Open the shoot" }).click();
+  await openShoot(asks.page);
   await openMore(asks.page);
   await expect(
     asks.page.getByText("The photographer moves the shoot forward."),
@@ -173,7 +174,7 @@ test("an invitation that was taken back lets nobody in", async ({
   const runs = await person(browser, host!);
   const comes = await person(browser, late!);
   await plan(runs, { kind: "Shoot", title });
-  await runs.page.getByRole("link", { name: "Open the shoot" }).click();
+  await openShoot(runs.page);
   await openMore(runs.page);
   await runs.page.getByRole("button", { name: "Create link" }).click();
   const invite = await runs.page

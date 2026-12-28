@@ -1,5 +1,5 @@
 import { test as setup } from "@playwright/test";
-import { person, plan } from "./people";
+import { openShoot, person, plan } from "./people";
 
 /** The first visit to a new dev server, which is slow. No test is about this. */
 setup("the dev server compiles the app", async ({ browser }) => {
@@ -19,7 +19,7 @@ setup("the dev server compiles the app", async ({ browser }) => {
   }
   await plan(host, { kind: "Shoot", title: "Warm-up" });
   await page.reload({ waitUntil: "networkidle" });
-  await page.getByRole("link", { name: "Open the shoot" }).click();
+  await openShoot(page);
   await page.getByRole("button", { name: "Edit characters" }).waitFor();
   await page.reload({ waitUntil: "networkidle" });
 });

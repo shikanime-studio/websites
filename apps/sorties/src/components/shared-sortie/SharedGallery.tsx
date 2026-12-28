@@ -1,0 +1,32 @@
+import type { SharedSortie } from "../../lib/types";
+import { useWords } from "../../i18n/messages";
+import { Panel } from "../Panel";
+
+/** The photos of a sortie, once there are some. */
+export function SharedGallery({ sortie }: { sortie: SharedSortie }) {
+  const t = useWords();
+  const { photos, shareToken } = sortie;
+  if (photos.length === 0) return null;
+  return (
+    <Panel
+      aside={<span className="studio-label">{photos.length}</span>}
+      label={t("detail.photos")}
+    >
+      <div className="grid grid-cols-2 gap-px sm:grid-cols-3">
+        {photos.map(({ id }) => {
+          const src = `/api/share/${shareToken}/photos/${String(id)}`;
+          return (
+            <a href={src} key={id} rel="noopener noreferrer" target="_blank">
+              <img
+                alt={t("detail.photoAlt", { id: String(id) })}
+                className="aspect-[4/5] w-full object-cover"
+                loading="lazy"
+                src={src}
+              />
+            </a>
+          );
+        })}
+      </div>
+    </Panel>
+  );
+}

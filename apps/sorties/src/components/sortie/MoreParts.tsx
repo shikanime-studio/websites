@@ -1,13 +1,8 @@
-import type { ReactNode } from "react";
+import type { SortiePart } from "./PagePart";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { useState, useSyncExternalStore } from "react";
 import { useWords } from "../../i18n/messages";
 import { MORE_HASH } from "../../lib/sortie/sharing";
-
-interface Part {
-  label: string;
-  content: ReactNode;
-}
 
 const never = () => () => {};
 
@@ -15,7 +10,7 @@ const never = () => () => {};
  * What there is to a sortie that nobody needs yet. It says what is in it, so
  * that nothing has to be looked for, and stays closed until it is asked for.
  */
-export function MoreParts({ parts }: { parts: readonly Part[] }) {
+export function MoreParts({ of }: { of: readonly SortiePart[] }) {
   const t = useWords();
   const isAsked = useSyncExternalStore(
     never,
@@ -23,6 +18,7 @@ export function MoreParts({ parts }: { parts: readonly Part[] }) {
     () => false,
   );
   const [isOpen, setIsOpen] = useState<boolean>();
+  const parts = of.filter(({ spot }) => spot === "more");
   if (parts.length === 0) return null;
   return (
     <div className="border-border border-t py-3">
