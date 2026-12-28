@@ -1,6 +1,7 @@
 ---
 title: Privacy
-summary: What our apps know about you, who else gets it, and how to have it deleted.
+summary:
+  What our apps know about you, who else gets it, and how to have it deleted.
 updated: 2026-12-28
 ---
 
@@ -115,11 +116,9 @@ the law requires it.
 - **Cloudflare** runs our servers and stores the data. It is an American company
   with servers all over the world, certified under the EU-US Data Privacy
   Framework.
-- **Google** signs you in, and gives the calendar, the maps and the places in
-  Sorties. When you search a place, or look at a map, Google gets what you look
-  for. It is certified under the same framework.
-- **OpenStreetMap** gives Sorties the map on which you place a pin, and finds
-  places when Google doesn't. It gets your IP address or what you look for.
+- **Google** signs you in, and gives the calendar and the maps in Sorties. When
+  you look at a map, Google gets your IP address and the place that it shows. It
+  is certified under the same framework.
 - **Photon**, a service of the German company komoot, finds places in Sorties by
   their name or on the map. It gets what you look for, but not your IP address.
 - **placehold.co** gives Reiya some of its pictures, and gets your IP address.

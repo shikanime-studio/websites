@@ -1,6 +1,8 @@
 ---
 title: Confidentialité
-summary: Ce que nos apps savent de vous, qui d'autre le reçoit, et comment le faire supprimer.
+summary:
+  Ce que nos apps savent de vous, qui d'autre le reçoit, et comment le faire
+  supprimer.
 updated: 2026-12-28
 ---
 
@@ -127,12 +129,9 @@ l'exige.
   entreprise américaine qui a des serveurs dans le monde entier, certifiée au
   titre du cadre de protection des données UE–États-Unis (Data Privacy
   Framework).
-- **Google** vous connecte, et fournit l'agenda, les cartes et les lieux dans
-  Sorties. Quand vous cherchez un lieu ou regardez une carte, Google reçoit ce
-  que vous cherchez. Il est certifié au titre du même cadre.
-- **OpenStreetMap** fournit à Sorties la carte où vous placez un repère, et
-  trouve les lieux quand Google ne le fait pas. Il reçoit votre adresse IP ou ce
-  que vous cherchez.
+- **Google** vous connecte, et fournit l'agenda et les cartes dans Sorties.
+  Quand vous regardez une carte, Google reçoit votre adresse IP et le lieu
+  affiché. Il est certifié au titre du même cadre.
 - **Photon**, un service de l'entreprise allemande komoot, trouve des lieux dans
   Sorties par leur nom ou sur la carte. Il reçoit ce que vous cherchez, mais pas
   votre adresse IP.
