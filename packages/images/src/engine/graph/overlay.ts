@@ -1,6 +1,7 @@
 import type { Point } from "../plugin";
 import { Schema } from "effect";
 import { d, std } from "typegpu";
+import { FillSchema } from "../fill/cells";
 import {
   ColorRangeSchema,
   RangeSchema,
@@ -75,6 +76,8 @@ export const SpotSchema = Schema.Struct({
   size: Schema.Finite,
   /** Copy the place as it is, instead of matching what is around the spot. */
   clone: Schema.Boolean,
+  /** An object that was removed, covered with many places instead of one. */
+  fill: Schema.optionalKey(FillSchema),
 });
 export type Spot = typeof SpotSchema.Type;
 

@@ -3,9 +3,7 @@ import type { Point } from "../photos/zoom";
 import type { ColorReader, SpotTool } from "./retouch";
 import { frameUvOf, framingOf } from "@shikanime-studio/images";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
-import { globalLayerOf } from "../edits/edits";
 import {
-  activeEditsAtom,
   editActionAtom,
   isRetouchingAtom,
   overlaysAtom,
@@ -14,21 +12,17 @@ import { photoPlaceOf } from "../masks/brush";
 import { selectedDrawingAtom } from "../photos/gallery-atoms";
 import { pluginsAtom } from "../plugins/plugin-atoms";
 import { pictureOf } from "./picture";
+import { removeObjectAtom } from "./removal-atoms";
 import {
   colorsOf,
   defaultSpot,
   extendStroke,
+  kindOf,
   newSpot,
   patchSpot,
+  shapeOf,
 } from "./retouch";
-
-const noSpots: readonly Spot[] = [];
-
-/** The spots of the photo on screen. They belong to the global overlay. */
-export const spotsAtom = make((get) => {
-  const stack = get(activeEditsAtom)?.edits.draft;
-  return (stack && globalLayerOf(stack).spots) ?? noSpots;
-});
+import { spotsAtom } from "./spots-atom";
 
 const toolAtom = keepAlive(make<SpotTool>(defaultSpot));
 const chosenSpotAtom = keepAlive(make<number | null>(null));
@@ -42,7 +36,9 @@ export const selectedSpotAtom = make((get) => {
 /** The size and kind of the selected spot, or of the next one. */
 export const spotToolAtom = make((get): SpotTool => {
   const index = get(selectedSpotAtom);
-  return index === null ? get(toolAtom) : get(spotsAtom)[index]!;
+  if (index === null) return get(toolAtom);
+  const spot = get(spotsAtom)[index]!;
+  return { size: spot.size, kind: kindOf(spot) };
 });
 
 const strokeAtom = keepAlive(make<readonly [Point, ...Point[]] | null>(null));
@@ -121,29 +117,43 @@ export const retouchActionAtom = writable(
         const stroke = ctx.get(strokeAtom);
         if (!stroke) return;
         ctx.set(strokeAtom, null);
+        const { size, kind } = ctx.get(spotToolAtom);
+        if (kind === "remove") {
+          ctx.set(removeObjectAtom, shapeOf(stroke, size, photo));
+          return;
+        }
         const colorAt = readerOf(photo.bitmap, ({ x, y }) =>
           frameUvOf(framing, [x, y]),
         );
         change([
           ...spots,
-          newSpot(stroke, ctx.get(spotToolAtom), photo, colorAt),
+          newSpot(stroke, { size, clone: kind === "copy" }, photo, colorAt),
         ]);
         ctx.set(chosenSpotAtom, spots.length);
         break;
       }
       case "move": {
-        if (index === null) return;
+        // What covers a removed object was found for where it is.
+        if (index === null || spots[index]!.fill) return;
         const { x, y } = photoPlaceOf(framing, action.to);
         const patch = action.end === "spot" ? { x, y } : { fromX: x, fromY: y };
         change(patchSpot(spots, index, patch, photo));
         break;
       }
-      case "tool":
+      case "tool": {
         // The next spot is as this one was left.
-        ctx.set(toolAtom, { ...ctx.get(toolAtom), ...action.patch });
-        if (index !== null)
-          change(patchSpot(spots, index, action.patch, photo));
+        const tool = { ...ctx.get(spotToolAtom), ...action.patch };
+        ctx.set(toolAtom, tool);
+        if (index === null) return;
+        const isRemoval = Boolean(spots[index]!.fill) || tool.kind === "remove";
+        // A removed object stays as it was found: this is for the next one.
+        if (isRemoval) ctx.set(chosenSpotAtom, null);
+        else {
+          const patch = { size: tool.size, clone: tool.kind === "copy" };
+          change(patchSpot(spots, index, patch, photo));
+        }
         break;
+      }
       case "select":
         ctx.set(chosenSpotAtom, action.index);
         break;

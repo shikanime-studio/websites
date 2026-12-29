@@ -1,10 +1,16 @@
-import type { TgpuBuffer, TgpuRoot, TgpuTextureView, UniformFlag } from "typegpu";
+import type {
+  TgpuBuffer,
+  TgpuRoot,
+  TgpuTextureView,
+  UniformFlag,
+} from "typegpu";
 import type { Spot } from "../graph/overlay";
 import type { WorkingTexture } from "../plugin";
 import type { Framing, Size } from "./framing";
 import type { LensCorrection } from "./lens";
 import { Equal } from "effect";
 import tgpu, { d, std } from "typegpu";
+import { gridOf } from "../fill/cells";
 import { WorkingFormat } from "../plugin";
 import { coverOf, PieceSchema, piecesOf } from "./brush";
 import { frameUvOf, FramingSchema, placeIn, toShaderFraming } from "./framing";
@@ -23,6 +29,8 @@ const RoundPlaces = 32;
 const MostPlaces = 1024;
 /** Part of the radius over which the edge fades. */
 const Softness = 0.25;
+/** The same for a removed object, of which nothing may be left at the edge. */
+const FillSoftness = 0.1;
 
 /** A place on the edge of a spot, in photo heights. */
 export const EdgeSchema = d.struct({
@@ -68,7 +76,11 @@ export function storedPlaceOf(quarterTurns: number, [x, y]: Pair): Pair {
 }
 
 /** Where a spot was painted: x and y in turns, as fractions of the photo. */
-export const pathOf = ({ x, y, path = [] }: Spot): number[] => [
+export const pathOf = ({
+  x,
+  y,
+  path = [],
+}: Pick<Spot, "x" | "y" | "path">): number[] => [
   ...[x, y],
   ...path.map((offset, i) => offset + (i % 2 === 0 ? x : y)),
 ];
@@ -80,7 +92,7 @@ export const spotPieces = (spot: Spot, photo: Size): Piece[] =>
   piecesOf(
     {
       ...{ points: pathOf(spot), size: spot.size },
-      ...{ softness: Softness, erase: false },
+      ...{ softness: spot.fill ? FillSoftness : Softness, erase: false },
     },
     photo.width / photo.height,
   );
@@ -113,7 +125,10 @@ export function outlineOf(pieces: readonly Piece[], radius: number): Outline {
       const along =
         (across * line.x + down * line.y) / Math.max(line.length ** 2, 1e-20);
       const nearest = Math.min(Math.max(along, 0), 1);
-      const away = Math.hypot(across - line.x * nearest, down - line.y * nearest);
+      const away = Math.hypot(
+        across - line.x * nearest,
+        down - line.y * nearest,
+      );
       return away > radius * 0.999;
     });
   const last = lines.at(-1)!;
@@ -171,13 +186,21 @@ export function boxOf(
   const ends = pieces.flatMap(({ start, end }) => [start, end]);
   const sideOf = (axis: "x" | "y") => {
     const values = ends.map((end) => end[axis]);
-    return [Math.min(...values) - radius, Math.max(...values) + radius] as const;
+    return [
+      Math.min(...values) - radius,
+      Math.max(...values) + radius,
+    ] as const;
   };
   const [[left, right], [top, bottom]] = [sideOf("x"), sideOf("y")];
   const edge = Array.from({ length: BoxSteps + 1 }, (_, i) => {
     const part = i / BoxSteps;
     const [x, y] = [left + (right - left) * part, top + (bottom - top) * part];
-    return [[x, top], [x, bottom], [left, y], [right, y]] as const;
+    return [
+      [x, top],
+      [x, bottom],
+      [left, y],
+      [right, y],
+    ] as const;
   }).flat();
   const drawn = edge.map(([x, y]) => frameUvOf(framing, [x / aspect, y]));
   const range = (axis: 0 | 1) => {
@@ -202,13 +225,33 @@ export const SpotPlaceSchema = d.struct({
   /** The copy of the photo in which edge places are a pixel apart. */
   level: d.f32,
   clone: d.u32,
+  /** The squares of a removed object. Another spot has none. */
+  origin: d.vec2f,
+  step: d.f32,
+  columns: d.i32,
+  rows: d.i32,
+  firstCell: d.i32,
 });
+
+/** A square that covers a part of a removed object. */
+export const CellSchema = d.struct({
+  /** To where it is copied from, as fractions of the photo. */
+  shift: d.vec2f,
+  /** 0 where there is no square. */
+  isThere: d.f32,
+  change: d.vec3f,
+});
+
+type SpotPlace = d.Infer<typeof SpotPlaceSchema>;
+type Cell = d.Infer<typeof CellSchema>;
 
 const PhotoSchema = d.struct({
   /** From the photo as displayed to the one stored, from their middles. */
   x: d.vec2f,
   y: d.vec2f,
   aspect: d.f32,
+  /** Its height at full size, in pixels. */
+  height: d.f32,
 });
 
 const photoLayout = tgpu.bindGroupLayout({
@@ -226,6 +269,7 @@ const drawLayout = tgpu.bindGroupLayout({
   boxes: { storage: d.arrayOf(d.vec4f) },
   pieces: { storage: d.arrayOf(PieceSchema) },
   edges: { storage: d.arrayOf(EdgeSchema) },
+  cells: { storage: d.arrayOf(CellSchema) },
 });
 
 const storedAt = (uv: d.v2f): d.v2f => {
@@ -235,16 +279,16 @@ const storedAt = (uv: d.v2f): d.v2f => {
   return d.vec2f(std.dot(stored.x, from), std.dot(stored.y, from)).add(0.5);
 };
 
-/** The copy of the photo that `readEdge` reads: a smaller one for each step. */
-const edgeLevel = tgpu.privateVar(d.f32);
+/** The copy of the photo that `readCopy` reads: a smaller one for each step. */
+const copyLevel = tgpu.privateVar(d.f32);
 
-const readEdge = createLensReader((uv) => {
+const readCopy = createLensReader((uv) => {
   "use gpu";
   return std.textureSampleLevel(
     photoLayout.$.photo,
     photoLayout.$.linear,
     uv,
-    edgeLevel.$,
+    copyLevel.$,
   );
 });
 
@@ -265,10 +309,10 @@ export const compareEdges = tgpu.computeFn({
     const edge = compareLayout.$.edges[id.x]!;
     const spot = photoLayout.$.spots[edge.spot]!;
     const uv = edge.at.div(d.vec2f(photoLayout.$.stored.aspect, 1));
-    edgeLevel.$ = spot.level;
+    copyLevel.$ = spot.level;
     const lens = photoLayout.$.lens;
-    const blemish = readEdge(lens, storedAt(uv));
-    const clean = readEdge(lens, storedAt(uv.add(spot.shift)));
+    const blemish = readCopy(lens, storedAt(uv));
+    const clean = readCopy(lens, storedAt(uv.add(spot.shift)));
     compareLayout.$.edges[id.x]!.change = blemish.xyz.sub(clean.xyz);
   }
 });
@@ -305,6 +349,43 @@ const changeAt = createHealer((index) => {
   return EdgeSchema(drawLayout.$.edges[index]!);
 });
 
+/** The square at a place in the grid of a spot, or one that is not there. */
+const cellAt = (spot: SpotPlace, column: number, row: number): Cell => {
+  "use gpu";
+  if (column < 0 || row < 0 || column >= spot.columns || row >= spot.rows) {
+    return CellSchema({ shift: d.vec2f(), isThere: 0, change: d.vec3f() });
+  }
+  const index = spot.firstCell + row * spot.columns + column;
+  return CellSchema(drawLayout.$.cells[index]!);
+};
+
+/** The squares over a place, laid over each other, and whether there are any. */
+const filledAt = (spot: SpotPlace, at: d.v2f): d.v4f => {
+  "use gpu";
+  const aspect = d.vec2f(photoLayout.$.stored.aspect, 1);
+  const place = at.mul(aspect).sub(spot.origin).div(spot.step);
+  const first = std.floor(place);
+  const part = place.sub(first);
+  let color = d.vec3f(0);
+  let shares = d.f32(0);
+  for (let i = d.i32(0); i < 4; i++) {
+    const right = i % 2;
+    const below = d.i32(i / 2);
+    const cell = cellAt(spot, d.i32(first.x) + right, d.i32(first.y) + below);
+    const across = std.select(1 - part.x, part.x, right === 1);
+    const down = std.select(1 - part.y, part.y, below === 1);
+    const share = across * down * cell.isThere;
+    if (share > 0) {
+      const from = storedAt(at.add(cell.shift));
+      const source = readCopy(photoLayout.$.lens, from).xyz;
+      color = color.add(source.add(cell.change).mul(share));
+      shares += share;
+    }
+  }
+  const mixed = std.max(color.div(std.max(shares, 0.0001)), d.vec3f(0));
+  return d.vec4f(mixed, std.step(0.0001, shares));
+};
+
 export const spotFragment = tgpu.fragmentFn({
   in: { uv: d.vec2f, index: d.interpolate("flat", d.u32) },
   out: d.vec4f,
@@ -314,6 +395,12 @@ export const spotFragment = tgpu.fragmentFn({
   const at = placeIn(drawLayout.$.framing, uv).uv;
   const from = storedAt(at.add(spot.shift));
   const clean = readSource(photoLayout.$.lens, from).xyz;
+  // How many pixels of the photo there are for each that is drawn.
+  const size = d.vec2f(photoLayout.$.stored.aspect, 1);
+  const pixels = size.mul(photoLayout.$.stored.height);
+  const right = std.dpdx(at).mul(pixels);
+  const below = std.dpdy(at).mul(pixels);
+  const drawnLevel = std.log2(std.max(std.length(right), std.length(below), 1));
   const place = at.mul(d.vec2f(photoLayout.$.stored.aspect, 1));
   let cover = d.f32(0);
   for (let i = d.u32(0); i < spot.pieces; i++) {
@@ -321,7 +408,12 @@ export const spotFragment = tgpu.fragmentFn({
     cover = std.max(cover, coverOf(piece, place));
   }
   let color = d.vec3f(clean);
-  if (spot.clone === 0 && cover > 0) {
+  if (spot.columns > 0) {
+    copyLevel.$ = drawnLevel;
+    const filled = filledAt(spot, at);
+    color = filled.xyz;
+    cover *= filled.w;
+  } else if (spot.clone === 0 && cover > 0) {
     const change = changeAt(spot.firstEdge, spot.edges, place);
     color = std.max(clean.add(change), d.vec3f(0));
   }
@@ -342,7 +434,11 @@ export interface Retouched {
 export function placeSpots(spots: readonly Spot[], photo: Size) {
   const shapes = spots.map((spot) => {
     const pieces = spotPieces(spot, photo);
-    return { spot, pieces, outline: outlineOf(pieces, spot.size) };
+    const { fill } = spot;
+    const outline = fill
+      ? { places: [], spacing: 0 }
+      : outlineOf(pieces, spot.size);
+    return { spot, pieces, outline, grid: fill ? gridOf(fill, photo) : null };
   });
   const pieces = shapes.flatMap((shape) => shape.pieces);
   const edges = shapes.flatMap(({ outline }, index) =>
@@ -351,20 +447,31 @@ export function placeSpots(spots: readonly Spot[], photo: Size) {
       change: d.vec3f(),
     })),
   );
-  let [firstPiece, firstEdge] = [0, 0];
-  const places = shapes.map(({ spot, pieces, outline }) => {
+  const cells = shapes.flatMap(({ grid }) =>
+    (grid?.cells ?? []).map((cell) => ({
+      shift: d.vec2f(...(cell?.shift ?? [0, 0])),
+      isThere: Number(cell !== null),
+      change: d.vec3f(...(cell?.change ?? [0, 0, 0])),
+    })),
+  );
+  let [firstPiece, firstEdge, firstCell] = [0, 0, 0];
+  const places = shapes.map(({ spot, pieces, outline, grid }) => {
     const place = {
       shift: d.vec2f(spot.fromX - spot.x, spot.fromY - spot.y),
       ...{ firstPiece, pieces: pieces.length },
       ...{ firstEdge, edges: outline.places.length },
       level: Math.max(0, Math.log2(outline.spacing * photo.height)),
       clone: Number(spot.clone),
+      origin: d.vec2f(...(grid?.origin ?? [0, 0])),
+      step: spot.fill?.step ?? 1,
+      ...{ columns: grid?.columns ?? 0, rows: grid?.rows ?? 0, firstCell },
     };
     firstPiece += pieces.length;
     firstEdge += outline.places.length;
+    firstCell += grid?.cells.length ?? 0;
     return place;
   });
-  return { shapes, places, pieces, edges };
+  return { shapes, places, pieces, edges, cells };
 }
 
 /** Draws the spots over the photo, before its overlays. */
@@ -409,19 +516,32 @@ export function createRetouchStage(root: TgpuRoot) {
     const pieces = root
       .createBuffer(d.arrayOf(PieceSchema, lists.pieces.length), lists.pieces)
       .$usage("storage");
+    // A buffer can't be empty, and removed objects have no edges.
     const edges = root
-      .createBuffer(d.arrayOf(EdgeSchema, lists.edges.length), lists.edges)
+      .createBuffer(
+        d.arrayOf(EdgeSchema, Math.max(1, lists.edges.length)),
+        lists.edges.length > 0 ? lists.edges : undefined,
+      )
+      .$usage("storage");
+    const cells = root
+      .createBuffer(
+        d.arrayOf(CellSchema, Math.max(1, lists.cells.length)),
+        lists.cells.length > 0 ? lists.cells : undefined,
+      )
       .$usage("storage");
     const photoGroup = root.createBindGroup(photoLayout, {
       ...{ spots: places, stored, photo: view, linear, lens },
     });
-    compare
-      .with(photoGroup)
-      .with(root.createBindGroup(compareLayout, { edges }))
-      .dispatchWorkgroups(Math.ceil(lists.edges.length / CompareGroup));
+    if (lists.edges.length > 0) {
+      compare
+        .with(photoGroup)
+        .with(root.createBindGroup(compareLayout, { edges }))
+        .dispatchWorkgroups(Math.ceil(lists.edges.length / CompareGroup));
+    }
     return {
-      ...{ shapes, pieces, edges, photoGroup },
-      destroy: () => [places, pieces, edges].forEach((it) => it.destroy()),
+      ...{ shapes, pieces, edges, cells, photoGroup },
+      destroy: () =>
+        [places, pieces, edges, cells].forEach((it) => it.destroy()),
     };
   }
   let last: { of: Retouched; prepared: ReturnType<typeof prepare> } | undefined;
@@ -445,6 +565,7 @@ export function createRetouchStage(root: TgpuRoot) {
       x: d.vec2f(across.x, down.x),
       y: d.vec2f(across.y, down.y),
       aspect: photo.width / photo.height,
+      height: photo.height,
     });
     framingBuffer.write(toShaderFraming(framing, photo, framing.size.width));
 
@@ -456,7 +577,7 @@ export function createRetouchStage(root: TgpuRoot) {
       last?.prepared.destroy();
       last = { of: wanted, prepared: prepare(wanted, lens) };
     }
-    const { shapes, pieces, edges, photoGroup } = last.prepared;
+    const { shapes, pieces, edges, cells, photoGroup } = last.prepared;
     const boxes = root
       .createBuffer(
         d.arrayOf(d.vec4f, shapes.length),
@@ -469,7 +590,7 @@ export function createRetouchStage(root: TgpuRoot) {
       .with(photoGroup)
       .with(
         root.createBindGroup(drawLayout, {
-          ...{ framing: framingBuffer, boxes, pieces, edges },
+          ...{ framing: framingBuffer, boxes, pieces, edges, cells },
         }),
       )
       .withColorAttachment({ view: image, loadOp: "load", storeOp: "store" })

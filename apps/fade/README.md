@@ -16,6 +16,7 @@ them.
 - Edits as a graph of steps, for the whole photo, behind a mask or for a range
   of colors, which can split in branches and blend again. With presets, and
   copying from photo to photo.
+- Removing objects, covered with what is around them in the photo.
 - Masks of the people in a photo: one or all of them, by skin, hair, clothes or
   backdrop. They are found on your own device.
 - Skin retouching: smoothing that keeps texture, an even tone, less shine, softer

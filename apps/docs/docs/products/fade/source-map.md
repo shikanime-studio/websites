@@ -59,6 +59,7 @@ All paths are in
 | `src/lib/masks/color-picks.ts`   | the colors under the pointer, for a color range     |
 | `src/lib/people/people-atoms.ts` | who is in a photo, and telling the engine           |
 | `src/lib/backdrops/picture-atoms.ts` | keeping a photo of a backdrop, and loading it to draw with |
+| `src/lib/retouch/removal-atoms.ts` | removing an object, and covering it with what is around |
 | `src/lib/retouch/blemish-atoms.ts` | finding blemishes, and covering them as spots     |
 | `src/lib/shoot/sharpness.ts`     | how sharp a photo is, by its edges. Pure            |
 | `src/lib/shoot/eyes.ts`          | how far eyes are open, by their outlines. Pure      |
@@ -81,6 +82,7 @@ All paths are in
 | `src/lib/compatibility/browsers.ts` | what other browsers can do, compared with MDN's data by a test |
 | `src/lib/studio-session.ts` | the signed cookie                                  |
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
+| `src/workers/filler.worker.ts` | another, which finds what covers a removed object |
 | `src/workers/people.worker.ts` | another, which serves `packages/people`         |
 | `src/lib/workspace/tools.ts` | what a tool is, the list that plugins add them to, and which are shown now |
 | `src/lib/settings-sections.ts` | what a section of the settings is, and the list that plugins add them to |

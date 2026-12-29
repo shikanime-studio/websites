@@ -25,6 +25,12 @@ const mark = (page: Page, label: string) =>
 const circle = (page: Page, label: string) =>
   page.locator(`circle[aria-label="${label}"]`);
 
+const chooseKind = (page: Page, name: string) =>
+  page
+    .getByRole("radiogroup", { name: "What a stroke does" })
+    .getByRole("radio", { name })
+    .click();
+
 async function drag(page: Page, label: string, to: readonly [number, number]) {
   const box = (await circle(page, label).boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -47,15 +53,11 @@ test("a spot is covered by a place that can be moved", async ({ page }) => {
   await expect(circle(page, "Source of spot 1")).toBeVisible();
 
   // Copied from the dark, the spot is dark.
-  await page
-    .getByRole("switch", { name: "Copy without matching colors" })
-    .click();
+  await chooseKind(page, "Copy");
   await drag(page, "Source of spot 1", await placeOf(page, Dark));
   await expect.poll(() => brightness(page, Spot)).toBeLessThan(60);
   // Matched to its surroundings, it is not.
-  await page
-    .getByRole("switch", { name: "Copy without matching colors" })
-    .click();
+  await chooseKind(page, "Heal");
   await expect.poll(() => brightness(page, Spot)).toBeGreaterThan(150);
   expect(await brightness(page, [0.8, 0.8])).toBe(far);
 
@@ -111,9 +113,7 @@ test("what is painted over is covered, and moves as one", async ({ page }) => {
   ] as const;
   const levels = () => Promise.all(path.map((at) => brightness(page, at)));
   const before = await levels();
-  await page
-    .getByRole("switch", { name: "Copy without matching colors" })
-    .click();
+  await chooseKind(page, "Copy");
   await page.mouse.move(...(await placeOf(page, path[0])));
   await page.mouse.down();
   for (const at of path.slice(1)) {

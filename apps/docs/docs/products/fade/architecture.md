@@ -342,6 +342,38 @@ with a picture when it has a control of the kind `picture`.
 How they are found is in the README of
 [`packages/people`](https://github.com/shikanime-studio/websites/tree/main/packages/people).
 
+## Removing an object
+
+A removed object is a spot, as a healed one is, with a `fill`: a grid of small
+squares over it. Each square says how far away its pixels are copied from, and
+how much lighter or darker they get there.
+
+```mermaid
+sequenceDiagram
+  participant A as Atoms
+  participant I as Image worker
+  participant F as Filler
+  A->>I: draw the photo around the object, as it was taken
+  I-->>A: bitmap
+  A->>F: what covers this?
+  F-->>A: squares
+  A->>I: draw the edits, with one more spot
+```
+
+- No pixels are kept, only the squares, at 14 bytes each. So a removal is a step
+  as small as others, syncs with them, and is as sharp in an export as the photo.
+- The filler first looks through a very small copy of the photo, from the edge of
+  the object inwards. In larger ones it only looks near what it found.
+- A place counts as strange if few pixels right beside the object have its
+  colors, and strange places are avoided. Else a backdrop next to a person would
+  soon go on into them, because plain places fit anything.
+- Neighboring squares overlap. How light each is gets worked out for all of them
+  at once, so that a backdrop that gets darker goes on doing so.
+- There is no model, so nothing is downloaded, and nothing leaves the device. The
+  models at hand were too large, or their makers don't allow commercial use.
+- Edits with a removal have a newer format. An older Fade leaves them alone,
+  rather than showing a smear of one copied place.
+
 ## Sorting a shoot
 
 Sorting looks at each photo once, in the small picture that the camera put in
