@@ -79,7 +79,7 @@ function GalleryContainer() {
 
   if (isLeaving) return <Navigate to="/projects" replace />;
   return (
-    <div className="bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
+    <div className="work-area bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <ToolBar />
       <ExportDialog />
       {isPhone ? <PhoneLayout /> : <WideLayout />}
@@ -150,7 +150,7 @@ function App() {
   return (
     <Suspense
       fallback={
-        <div className="h-dvh">
+        <div className="work-area h-dvh">
           <StudioLoading size="lg" />
         </div>
       }
