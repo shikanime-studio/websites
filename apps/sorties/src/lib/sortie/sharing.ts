@@ -9,7 +9,8 @@ export interface Invitee {
   email: string;
 }
 
-const EMAIL_PATTERN = /^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+$/;
+/** None of the signs that part an address from the next, or from a name. */
+const EMAIL_PATTERN = /^[^@\s,;<>]+@[^@\s.,;<>]+(?:\.[^@\s.,;<>]+)+$/;
 const INVITE_SPLIT_PATTERN = /[\n,;]+/;
 const SHOOTING_PATTERN = /^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}))?$/;
 const DASH_COLON = /[-:]/g;

@@ -118,7 +118,16 @@ describe("invitee input", () => {
           fc.string(),
           fc.json(),
           fc
-            .array(fc.record({ name: fc.anything(), email: fc.string() }))
+            .array(
+              fc.record({
+                name: fc.anything(),
+                email: fc.oneof(
+                  fc.string(),
+                  // Close to an address, with the signs that part a list.
+                  fc.string({ unit: fc.constantFrom(..."ab@@..,;<> ") }),
+                ),
+              }),
+            )
             .map((all) => JSON.stringify(all)),
         ),
         (stored) => {
