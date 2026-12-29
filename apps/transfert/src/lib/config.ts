@@ -15,3 +15,8 @@ export const SORTIES_SITE = siteOf(
 
 /** Fade works on the files of the drive from its own site. */
 export const FADE_SITE = siteOf("fade", import.meta.env.VITE_FADE_SITE);
+
+/** The end-to-end tests stand in for Google here. */
+export const GOOGLE_API =
+  (import.meta.env.DEV && import.meta.env.VITE_GOOGLE_API) ||
+  "https://www.googleapis.com";

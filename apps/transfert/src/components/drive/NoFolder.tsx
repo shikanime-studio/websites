@@ -8,6 +8,7 @@ import { messageOf } from "../../lib/drive/drive-message";
 import { useDrivePlace } from "../../lib/drive/drive-place";
 import { refusalOf } from "../../lib/drive/refusal";
 import { ConnectProjects } from "../projects/ConnectProjects";
+import { StorageChoice } from "../storage/StorageChoice";
 
 /** Says why a folder does not open, with the way on. */
 export function NoFolder({ error }: { error: unknown }) {
@@ -41,7 +42,12 @@ export function NoFolder({ error }: { error: unknown }) {
         />
       );
     case "private":
-      return (
+      return isSignedIn ? (
+        <div className="flex flex-col gap-4">
+          <h1 className="studio-heading">{t("storage.none")}</h1>
+          <StorageChoice address={address} />
+        </div>
+      ) : (
         <EmptyState
           actions={<SignInButton callbackURL={address} size="md" />}
           description={t("drive.deniedBody")}

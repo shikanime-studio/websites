@@ -1,18 +1,20 @@
 import type { Project } from "@shikanime-studio/app/access/projects";
 import type { NotConnected, ProjectFolder } from "@shikanime-studio/vfs/drive";
+import type { Hosting } from "../drive/drive-host";
 import type { DriveFiles, DriveSpace } from "../drive/drive-store";
 import { mayInProject } from "@shikanime-studio/app/access/project-roles";
 import { Denied, Unavailable } from "@shikanime-studio/vfs";
 import { and, eq, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { accounts, users } from "../../schema";
-import { hasDrive } from "../drive/drive-owner";
+import { hostedBy, isLinked } from "../drive/drive-host";
 import { retireProjects } from "../drive/drive-store";
 
 /**
  * The folders of projects. Accounts says who is in a project and what they may
  * do; the files are in the drive of who made it. So a project has a folder when
- * its owner has a drive, and its people need none.
+ * its owner has a drive, and its people need none: not even an account at
+ * Google, when that is where the files are.
  */
 
 /** The projects of someone, and when Accounts was asked for them. */
@@ -27,26 +29,22 @@ export type ProjectsOf = (
   options: { readonly isFresh: boolean },
 ) => Effect.Effect<Known, NotConnected | Unavailable>;
 
-interface Folders extends DriveFiles {
-  /** The addresses of who has a drive. */
-  readonly owners: string | undefined;
+interface Folders extends DriveFiles, Hosting {
   readonly projectsOf: ProjectsOf;
 }
 
 /** The people of these projects who made them and have a drive, as known here. */
-const hostsOf = (
-  { db, owners }: Pick<Folders, "db" | "owners">,
-  projects: readonly Project[],
-) =>
+const hostsOf = (store: Folders, projects: readonly Project[]) =>
   Effect.map(
     Effect.tryPromise({
       try: () =>
-        db
+        store.db
           .select({
             subject: accounts.accountId,
             id: users.id,
             email: users.email,
             emailVerified: users.emailVerified,
+            hasGoogle: isLinked(sql`${users}.id`),
           })
           .from(accounts)
           .innerJoin(users, eq(users.id, accounts.userId))
@@ -63,9 +61,10 @@ const hostsOf = (
     }),
     (found) =>
       new Map(
-        found
-          .filter((user) => hasDrive(user, owners))
-          .map(({ subject, id }) => [subject, id]),
+        found.flatMap(({ subject, hasGoogle, ...user }) => {
+          const space = hostedBy(store, user, Boolean(hasGoogle));
+          return space ? [[subject, space]] : [];
+        }),
       ),
   );
 
@@ -101,7 +100,7 @@ export const foldersOf = Effect.fnUntraced(function* (
 
 /** The folder of one project, for someone who is in it now. */
 export const spaceIn = Effect.fnUntraced(function* (
-  store: Folders & { readonly quota: number },
+  store: Folders,
   userId: string,
   id: string,
 ) {
@@ -116,10 +115,10 @@ export const spaceIn = Effect.fnUntraced(function* (
   const host = hosts.get(project.owner.id);
   if (host === undefined) return yield* new Denied();
   return {
-    id: host,
-    quota: store.quota,
+    ...host,
     project: {
       id,
+      name: project.name,
       by: userId,
       mayAdd: mayInProject(project.role, { file: ["add"] }),
       mayChange: mayInProject(project.role, { file: ["change"] }),

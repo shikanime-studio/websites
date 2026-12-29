@@ -75,7 +75,7 @@ which may be gone, so the code that reads it handles that.
 | `account.account_id` in Reiya, Sorties and Transfert, where `provider_id` is `accounts` | `user.id` of Accounts | the app keeps its own row of the person |
 | `sortie_folders.project_id` in Sorties     | `project.id` of Accounts       | the row is deleted when Sorties next changes who is in the project |
 | `sortie_folders.seats` in Sorties          | `user.id` of Accounts, in JSON | that person is skipped |
-| `drive_entry.project`, `drive_upload.project` in Transfert | `project.id` of Accounts | the files are deleted when the owner next lists their projects, and kept 30 days |
+| `drive_entry.project`, `drive_upload.project`, `drive_home.project` in Transfert | `project.id` of Accounts | the files are deleted when the owner next lists their projects, and kept 30 days |
 | `transfer.sent_with` in Transfert          | `oauth_client.client_id` of Accounts | the transfer stays |
 | `project.made_with` in Accounts            | `oauth_client.client_id`, in the same database but without a foreign key | the project stays |
 | `news.app`, `muted_news.app` in Accounts   | `oauth_client.client_id`, in the same database but without a foreign key | news goes after three months, the choice stays |
@@ -224,6 +224,10 @@ See [Sorties architecture](./sorties/architecture.md#the-data).
 | `drive_entry`  | a file or a folder of a drive     | `user`, as owner and as who added it |
 | `drive_upload` | a file on its way into a drive    | `user`, as owner and as who added it |
 | `drive_part`   | a part of it that has arrived     | goes with `drive_upload`  |
+| `drive_home`   | a folder at the top of someone's Google Drive | `user`, as owner |
+
+`google_id` is what a row is in the Google Drive of its owner, and is empty for
+what is in R2.
 
 Two columns hold an id without a foreign key: `folder` is the `drive_entry` that
 a file is in, or `root`, and `entry` of `drive_upload` is the one that it

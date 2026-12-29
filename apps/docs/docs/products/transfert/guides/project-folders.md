@@ -10,8 +10,9 @@ open to its people and to nobody else.
 ## Before you begin
 
 - You're in a project.
-- The owner of the project has a drive, and has opened Transfert once. You need
-  no drive of your own.
+- The owner of the project has opened Transfert, and
+  [chose where to keep files](./drive.md#choose-where-the-files-are-kept). You
+  need no drive of your own, and no Google account.
 
 ## Open the folder
 
@@ -25,7 +26,9 @@ open to its people and to nobody else.
 - Who can add files changes and deletes what they added. The owner does so with
   everything. What you can't do is greyed out.
 - There are no links to files of a project: invite people to it instead.
-- The files take room in the drive of the owner.
+- The files are in the drive of the owner, such as their Google Drive, and take
+  room there.
+- When the owner disconnects their Google Drive, the files no longer open.
 - Who is removed from the project loses the files within a minute.
 
 > **Caution:** When the project is deleted, its files are too.

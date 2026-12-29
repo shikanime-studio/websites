@@ -8,8 +8,29 @@ The drive holds files that stay until you delete them. Only you can see them.
 
 ## Before you begin
 
-The drive is for a few people. If you have one, **Drive** shows beside **Home**,
-in the header or at the foot of the screen on a phone.
+Sign in. **Drive** then shows beside **Home**, in the header or at the foot of
+the screen on a phone.
+
+## Choose where the files are kept
+
+Your files are kept in your own Google Drive.
+
+1. Open **Drive**, or **Settings**, and press **Connect Google Drive**.
+2. Choose your Google account, and allow Transfert to keep files in it.
+
+Your files are then in a folder named `Transfert` in your Google Drive, with the
+folder of each of your projects in it. Transfert reaches only the files that it
+made there. What else you put in that folder doesn't show in Transfert.
+
+A few people have room in the studio's own storage instead. Their files go there
+until they connect a Google Drive, and those that are there already stay there.
+
+- **To stop**, press **Disconnect** in **Settings**. The files stay in your
+  Google Drive, but nobody can open them in Transfert until you connect it again.
+- **To delete a file**, do it in Transfert. If you delete it in Google Drive, its
+  name stays in Transfert, and it no longer opens.
+
+> **Note:** While **Connect Google Drive** is greyed out, it isn't set up yet.
 
 ## Add and open files
 
@@ -31,7 +52,8 @@ It has the [limits](../index.md#limits) of any other link, and is listed under
 ## Delete files
 
 Press the button with three dots, and delete the file. This can't be undone on
-the page. What you delete still counts as used for 30 days.
+the page. A file in your Google Drive goes to the bin there for 30 days. One in
+the studio's storage still counts as used for 30 days.
 
 ## What's next
 

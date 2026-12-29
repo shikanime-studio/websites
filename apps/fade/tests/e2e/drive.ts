@@ -154,7 +154,7 @@ export class FakeDrive {
     const body = () => request.postDataJSON();
     switch (`${method} ${what}`) {
       case "GET usage":
-        return send({ used: 0, quota: 1000 });
+        return send({ used: 0, quota: 1000, whose: "someone" });
       case "GET folders":
         if (id !== "root" && !this.#nodes.has(id)) {
           return fail(404, "NotFound", { id });

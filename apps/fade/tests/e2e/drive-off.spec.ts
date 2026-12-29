@@ -27,6 +27,6 @@ test("google Drive is not offered, also to who had it", async ({
   await expect(
     page.getByRole("button", { name: "Connect drive" }),
   ).toBeVisible();
-  await expect(page.getByText(/google/i)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /google/i })).toHaveCount(0);
   expect(asked).toEqual([]);
 });

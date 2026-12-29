@@ -5,8 +5,9 @@ sidebar_label: API
 
 # Transfert API
 
-Transfert has four groups of requests: transfers, sending for another studio
-app, the drive, and the folders of projects. The contract of the first is
+Transfert has five groups of requests: transfers, sending for another studio
+app, the drive, the folders of projects, and where files are kept. The contract
+of the first is
 [`src/rpc/contract.ts`](https://github.com/shikanime-studio/websites/blob/main/apps/transfert/src/rpc/contract.ts).
 
 ## Transfers
@@ -48,14 +49,14 @@ To see how the permission works, read
 
 ## Drive
 
-Only for people in `DRIVE_OWNERS`, and only for their own files. Everyone else
-gets 403, and someone else's file is answered like one that does not exist.
-The page and programs use it through `layerDrive` of
-`@shikanime-studio/vfs/drive`, which holds the contract too.
+For people who connected a Google Drive or are in `DRIVE_OWNERS`, and only for
+their own files. Everyone else gets 403, and someone else's file is answered
+like one that does not exist. The page and programs use it through `layerDrive`
+of `@shikanime-studio/vfs/drive`, which holds the contract too.
 
 | Request under `/api/drive`     | What it does                               |
 | ------------------------------ | ------------------------------------------ |
-| `GET /usage`                   | bytes used, and the limit                  |
+| `GET /usage`                   | bytes used, the limit or `null`, and whose |
 | `GET /folders/:id`             | what a folder holds. The top one is `root` |
 | `POST /folders/:id`            | makes a folder in it                       |
 | `GET /entries/:id`             | one file or folder                         |
@@ -82,3 +83,12 @@ which leads back to Fade or Sorties, and to no other site.
 In a program that is `projectFolders()`, and `layerDrive({ project })`. To see
 who may open a folder, read
 [The folders of projects](./architecture.md#the-folders-of-projects).
+
+## Where files are kept
+
+| Request                      | Who       | What it does                              |
+| ---------------------------- | --------- | ----------------------------------------- |
+| `GET /api/storage`           | signed in | `google`: `unavailable`, `none`, `connected` or `lost`, and `studio`: `none` or `room` |
+| `DELETE /api/storage/google` | signed in | forgets the permission of Google          |
+
+Better Auth connects a Google Drive, at `/api/auth/link-social`.

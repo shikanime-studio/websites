@@ -34,7 +34,16 @@ const CountText = Schema.FiniteFromString.check(
   Schema.isGreaterThanOrEqualTo(0),
 );
 
-export const UsageSchema = Schema.Struct({ used: Count, quota: Count });
+export const UsageSchema = Schema.Struct({
+  used: Count,
+  /** Null where there is no limit. */
+  quota: Schema.NullOr(Count),
+  /**
+   * Whose drive it is, as a name that says nothing. What waits on a device goes
+   * to no other. The folder of a project has none.
+   */
+  whose: Schema.optional(Schema.String),
+});
 
 export const UploadSchema = Schema.Union([
   Schema.Struct({

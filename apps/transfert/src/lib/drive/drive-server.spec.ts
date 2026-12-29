@@ -1,9 +1,9 @@
 import type { FileEntry } from "@shikanime-studio/vfs";
 import type { Schema } from "../../schema";
+import type { Platform } from "./drive-fixture";
 import type { DriveUser } from "./drive-owner";
 import type { DriveServerOptions } from "./drive-server";
 import { Buffer } from "node:buffer";
-import { readdirSync, readFileSync } from "node:fs";
 import { contentsOf, Vfs } from "@shikanime-studio/vfs";
 import {
   layerDrive,
@@ -24,7 +24,7 @@ import {
   it,
   vi,
 } from "vitest";
-import { getPlatformProxy } from "wrangler";
+import { emailOf, newPerson as somebody, startPlatform } from "./drive-fixture";
 import { TransfertDriveApi } from "./drive-link";
 import { driveHttp } from "./drive-server";
 
@@ -43,36 +43,14 @@ const Site = "https://transfert.test";
 const Fade = "https://fade.test";
 const Day = 24 * 60 * 60 * 1000;
 
-type Env = Pick<Cloudflare.Env, "DB" | "BUCKET">;
-let platform: Awaited<ReturnType<typeof getPlatformProxy<Env>>>;
-
+let platform: Platform;
 beforeAll(async () => {
-  platform = await getPlatformProxy<Env>({ persist: false });
-  const folder = new URL("../../../migrations/", import.meta.url);
-  const files = readdirSync(folder).filter((name) => name.endsWith(".sql"));
-  for (const name of files.sort()) {
-    const statements = readFileSync(new URL(name, folder), "utf8")
-      .split("--> statement-breakpoint")
-      .map((statement) => platform.env.DB.prepare(statement));
-    await platform.env.DB.batch(statements);
-  }
+  platform = await startPlatform();
 }, 60_000);
 afterEach(() => vi.useRealTimers());
 afterAll(() => platform.dispose());
 
-const emailOf = (id: string) => `${id}@drive.test`;
-let people = 0;
-
-/** Someone new, whose drive is empty. */
-async function newPerson(): Promise<string> {
-  const id = `person-${String(people++)}`;
-  await platform.env.DB.prepare(
-    "insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, 1, 0, 0)",
-  )
-    .bind(id, id, emailOf(id))
-    .run();
-  return id;
-}
+const newPerson = () => somebody(platform);
 
 function ask(
   request: Request,

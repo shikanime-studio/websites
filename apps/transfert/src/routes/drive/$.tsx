@@ -7,8 +7,13 @@ import { ownDrive } from "../../lib/drive/drive-place";
 /** The address names every folder on the way, so going back goes up. */
 export const Route = createFileRoute("/drive/$")({
   // It shows private files only, which are asked for by the page itself.
-  validateSearch: (search: { open?: unknown }): { open?: string } =>
-    search.open === undefined ? {} : { open: String(search.open) },
+  validateSearch: (search: {
+    open?: unknown;
+    google?: unknown;
+  }): { open?: string; google?: "refused" } => ({
+    ...(search.open === undefined ? {} : { open: String(search.open) }),
+    ...(search.google === "refused" ? { google: "refused" } : {}),
+  }),
   ssr: false,
   head: () => ({
     meta: [{ title: `${wordIn(currentLanguage(), "nav.drive")} | Transfert` }],

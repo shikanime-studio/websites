@@ -52,6 +52,10 @@ export interface GoogleServer {
   readonly put: (name: string, bytes?: Bytes, mimeType?: string) => string;
   /** The names there are, with those that are there twice. */
   readonly names: () => readonly string[];
+  /** Where each thing is, with what a file holds. */
+  readonly paths: () => readonly string[];
+  /** Its owner puts something in the bin, or anyone else with the drive. */
+  readonly bin: (path: string) => void;
   /** Runs once, before the next file is made. */
   beforeMade: (() => void) | undefined;
   /** What the next requests answer with, if not as usual. */
@@ -87,10 +91,11 @@ export const makeGoogleServer = ({
     parent: string,
     mimeType: string,
     bytes?: Bytes,
+    id?: string,
   ): Node => {
     const time = now();
     const node: Node = {
-      ...{ id: `g${count}`, name, parent, mimeType, trashed: false },
+      ...{ id: id ?? `g${count}`, name, parent, mimeType, trashed: false },
       ...{ createdTime: time, modifiedTime: time, revision: count },
       ...(bytes && { bytes }),
     };
@@ -98,7 +103,16 @@ export const makeGoogleServer = ({
     return node;
   };
   const used = () =>
-    [...nodes.values()].reduce((sum, { bytes }) => sum + (bytes?.length ?? 0), 0);
+    [...nodes.values()].reduce(
+      (sum, { bytes }) => sum + (bytes?.length ?? 0),
+      0,
+    );
+
+  const pathOf = ({ name, parent }: Node): string => {
+    const above = nodes.get(parent);
+    return `${above ? pathOf(above) : ""}/${name}`;
+  };
+  const kept = () => [...nodes.values()].filter((node) => !isTrashed(node));
 
   const faults: Fault[] = [];
   /** Without a fault, all that is sent arrives. */
@@ -139,9 +153,7 @@ export const makeGoogleServer = ({
   const readFile = (node: Node, request: Request, url: URL) => {
     if (url.searchParams.get("alt") !== "media") return json(answer(node));
     if (!node.bytes) return problem(403, "fileNotDownloadable");
-    const range = Range.exec(
-      request.headers.get("Range") ?? "",
-    );
+    const range = Range.exec(request.headers.get("Range") ?? "");
     if (!range) return new Response(node.bytes);
     const [start, end] = [Number(range[1]), Number(range[2])];
     if (start >= node.bytes.length) return problem(416, "badRange");
@@ -179,6 +191,19 @@ export const makeGoogleServer = ({
         .filter((node) => !isTrashed(node))
         .map(({ name }) => name)
         .sort(),
+    paths: () =>
+      kept()
+        .map((node) =>
+          node.bytes
+            ? `${pathOf(node)}=${new TextDecoder().decode(node.bytes)}`
+            : pathOf(node),
+        )
+        .sort(),
+    bin: (path) => {
+      for (const node of kept()) {
+        if (pathOf(node) === path) node.trashed = true;
+      }
+    },
     fetch: async (input, init) => {
       const request = new Request(input, init);
       const url = new URL(request.url);
@@ -193,15 +218,26 @@ export const makeGoogleServer = ({
         return problem(401, "authError");
       }
 
+      if (url.pathname === "/drive/v3/about") {
+        return json({
+          storageQuota: {
+            usage: String(used()),
+            ...(room !== Infinity && { limit: String(room) }),
+          },
+        });
+      }
+      if (url.pathname === "/drive/v3/files/generateIds") {
+        return json({ ids: [`i${++count}`] });
+      }
       const text = new TextDecoder().decode(body);
-      const [, upload, id] =
-        Path.exec(url.pathname) ?? [];
+      const [, upload, id] = Path.exec(url.pathname) ?? [];
       const node = id === undefined ? undefined : nodes.get(id);
       if (id !== undefined && !node) return problem(404, "notFound");
       if (request.method === "GET") {
         return node ? readFile(node, request, url) : find(url);
       }
       const given = JSON.parse(text) as {
+        id?: string;
         name: string;
         parents: string[];
         mimeType?: string;
@@ -220,6 +256,9 @@ export const makeGoogleServer = ({
         server.beforeMade = undefined;
         return json(answer(add(given.name, parent, given.mimeType!)));
       }
+      if (given.id !== undefined && nodes.has(given.id)) {
+        return problem(409, "fileIdInUse");
+      }
       const size = Number(request.headers.get("X-Upload-Content-Length"));
       if (used() + size > room) return problem(403, "storageQuotaExceeded");
       const key = `u${++count}`;
@@ -234,7 +273,13 @@ export const makeGoogleServer = ({
           }
           server.beforeMade?.();
           server.beforeMade = undefined;
-          return add(given.name, parent, "application/octet-stream", bytes);
+          return add(
+            given.name,
+            parent,
+            "application/octet-stream",
+            bytes,
+            given.id,
+          );
         },
       });
       const Location = `${GoogleSite}/upload/drive/v3/files?upload_id=${key}`;
@@ -243,4 +288,3 @@ export const makeGoogleServer = ({
   };
   return server;
 };
-

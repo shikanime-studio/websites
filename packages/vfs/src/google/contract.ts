@@ -44,6 +44,9 @@ export const GoogleProblem = Schema.Struct({
   }),
 });
 
+/** Among the reasons for a refusal. */
+export const TooFast = /RateLimitExceeded$/i;
+
 export const isNative = ({ mimeType }: GoogleFile): boolean =>
   mimeType !== FolderType && mimeType.startsWith(NativeTypes);
 
