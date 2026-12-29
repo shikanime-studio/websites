@@ -149,10 +149,14 @@ export function testSharedSettings(
         await answer(name).click();
         await expect(answer(name)).toBeChecked({ timeout: 1000 });
       }).toPass();
-      const cookies = await page.context().cookies();
-      expect(
-        cookies.find((cookie) => cookie.name === measuringCookieName)?.value,
-      ).toBe(value);
+      // The cookie comes a moment after the choice is on screen.
+      await expect
+        .poll(async () => {
+          const cookies = await page.context().cookies();
+          return cookies.find(({ name }) => name === measuringCookieName)
+            ?.value;
+        })
+        .toBe(value);
       await page.reload();
       await expect(answer(name)).toBeChecked();
     }
