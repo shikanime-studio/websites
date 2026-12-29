@@ -205,6 +205,7 @@ export const items = sqliteTable("items", {
     .$type<Array<{ src: string; width: number; height: number }>>()
     .default(sql`'[]'`),
   category: text("category"),
+  /** "JPY 1500", or "JPY 1500-3000": see lib/price.ts. */
   priceRange: text("price_range"),
   availabilityStatus: text("availability_status").default("available"),
   makerId: integer("maker_id").references(() => makers.id),

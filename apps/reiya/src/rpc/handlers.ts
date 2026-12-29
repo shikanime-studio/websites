@@ -20,6 +20,7 @@ import {
   getRecentItems,
   normalizeImages,
 } from "../lib/items";
+import { readPrice } from "../lib/price";
 import { categories } from "../schema";
 import { group } from "./contract";
 
@@ -67,7 +68,7 @@ const merchCard = (item: ItemWithMaker): Card => ({
   rating: 5,
   reviewCount: 12,
   status: "OPEN",
-  price: item.priceRange ?? undefined,
+  price: readPrice(item.priceRange) ?? undefined,
   href: `/items/${String(item.id)}`,
 });
 
@@ -146,7 +147,6 @@ const characterCard = (char: Character): Card => ({
   rating: 5,
   reviewCount: Math.floor(Math.random() * 200) + 10,
   status: "OPEN",
-  price: undefined,
   href: `/characters/${String(char.id)}`,
 });
 
@@ -164,7 +164,7 @@ const showcaseCard = (item: RecentItem): Card => ({
   reviewCount: Math.floor(Math.random() * 100),
   status:
     item.availabilityStatus?.toUpperCase() === "AVAILABLE" ? "OPEN" : "CLOSED",
-  price: item.priceRange ?? undefined,
+  price: readPrice(item.priceRange) ?? undefined,
   href: `/items/${String(item.id)}`,
 });
 

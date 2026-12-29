@@ -163,9 +163,15 @@ async function main() {
     },
     { count: COUNT },
   );
-  const itemPrices = faker.helpers.multiple(() => faker.commerce.price(), {
-    count: COUNT,
-  });
+  const itemPrices = faker.helpers.multiple(
+    () => {
+      const currency = faker.helpers.arrayElement(["JPY", "EUR", "USD"]);
+      const from = faker.number.int({ min: 5, max: 200 });
+      const to = from + faker.number.int({ max: 50 });
+      return `${currency} ${from}-${to}`;
+    },
+    { count: COUNT },
+  );
 
   await seed(seedDb, seedSchema, { count: COUNT, seed: 12345 }).refine((f) => ({
     users: {

@@ -66,6 +66,7 @@ with its days, place, booths and merch, or with nothing.
 | `src/rpc/page-data.ts`             | what a page needs before it opens                         |
 | `src/lib/items.ts`                 | reads from the database                                   |
 | `src/lib/conventions.ts`           | checks what a convention's row holds                      |
+| `src/lib/price.ts`                 | reads a price, and writes it in a language                |
 | `src/hooks/useCardResult.ts`       | says once that a list could not be loaded                 |
 | `src/components/gallery/OpenableCards.tsx` | cards, and the window that opens, in `?open=` |
 | `src/lib/search.ts` | what a search finds among the cards |

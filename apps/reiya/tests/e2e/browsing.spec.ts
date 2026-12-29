@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { chooseInSettings } from "@shikanime-studio/config/settings-page";
+import { formattingTag, languages } from "@shikanime-studio/design/i18n/languages";
 import * as fc from "fast-check";
 import { FOLLOWING_TABS, isFollowingTab } from "../../src/lib/following";
 import { shownCards } from "./cards";
@@ -72,11 +73,83 @@ test("an item says what it is, who makes it and shows its pictures", async ({
   const window = page.getByRole("dialog", { name: title });
   await expect(window.getByRole("heading", { name: title })).toBeVisible();
   await expect(window.getByText(maker, { exact: true }).last()).toBeVisible();
-  await expect(window.getByText(/^From €\d/)).toBeVisible();
   // An artist's own portrait has their name too.
   await expect(window.getByRole("img", { name: title })).toHaveCount(
     title === maker ? pictures + 1 : pictures,
   );
+});
+
+test("a piece shows its price in its own currency, as each language writes it", async ({
+  page,
+}) => {
+  test.slow();
+  const [low, high] = await generated(
+    "The amounts",
+    fc.tuple(fc.nat(100_000), fc.nat(100_000)),
+  );
+  const price = {
+    currency: await generated(
+      "The currency",
+      fc.oneof(
+        fc.constantFrom(...Intl.supportedValuesOf("currency")),
+        fc.stringMatching(/^[A-Z]{3}$/),
+      ),
+    ),
+    from: Math.min(low, high),
+    to: Math.max(low, high),
+  };
+  await page.route(
+    ({ pathname }) => pathname.startsWith("/rpc"),
+    async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      await route.fulfill({
+        response,
+        body: body.replaceAll(
+          /"price":(?:null|\{[^}]*\})/g,
+          `"price":${JSON.stringify(price)}`,
+        ),
+      });
+    },
+  );
+  for (const { code, label } of languages) {
+    await page.goto("/");
+    await chooseInSettings(page, label);
+    await page.goto("/following");
+    const cards = await shownCards(page.getByRole("tabpanel"));
+    const { href } = await generated("The item", fc.constantFrom(...cards));
+    await page.goto(`/following?open=${encodeURIComponent(href)}`);
+    // Asked of the browser, which may write one otherwise than Node does.
+    const written = await page.evaluate(
+      ({ currency, from, to, tag }) => {
+        const format = new Intl.NumberFormat(tag, {
+          style: "currency",
+          currency,
+        });
+        return from === to ? format.format(from) : format.formatRange(from, to);
+      },
+      { ...price, tag: formattingTag[code] },
+    );
+    await expect(
+      page.getByRole("dialog").getByText(written, { exact: true }),
+    ).toBeVisible();
+  }
+  // Cards are read again behind the page, also as the test ends.
+  await page.unrouteAll({ behavior: "wait" });
+});
+
+test("what has no known price shows none", async ({ page }) => {
+  const tab = await generated(
+    "The tab",
+    fc.constantFrom("artists", "characters"),
+  );
+  await page.goto(`/following?tab=${tab}`);
+  const cards = await shownCards(page.getByRole("tabpanel"));
+  const { title, href } = await generated("The card", fc.constantFrom(...cards));
+  await page.goto(`/following?tab=${tab}&open=${encodeURIComponent(href)}`);
+  const window = page.getByRole("dialog", { name: title });
+  await expect(window.getByRole("heading", { name: title })).toBeVisible();
+  await expect(window.getByText(/\p{Sc}\s?\d|\d\s?\p{Sc}/u)).toHaveCount(0);
 });
 
 test("the pictures of an item turn both ways, round and round", async ({

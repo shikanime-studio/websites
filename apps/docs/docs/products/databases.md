@@ -190,8 +190,9 @@ When a session ends, its tokens stay, and their `session_id` becomes empty. See
 | `votes`               | a vote for merch, or against   | `user`, `items`      |
 | `notifications`       | not used                       | `user`               |
 
-`items.category` is a text, and does not point at `categories`. See [Reiya
-architecture](./reiya/architecture.md#the-data).
+`items.category` is a text, and does not point at `categories`.
+`items.price_range` names its currency first: `JPY 1500`, or `JPY 1500-3000`.
+See [Reiya architecture](./reiya/architecture.md#the-data).
 
 ### Sorties
 
