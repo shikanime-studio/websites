@@ -107,9 +107,9 @@ export const DraftCommandSchema = Schema.TaggedUnion({
    * "eyes", "teeth", "undereyes", "lips", "blush" and "eyeshadow" have a mask of
    * people, and retouch from the start. So do "backdrop", which puts a color
    * behind them, and "blur", which blurs what is there. "faceshape" has one of
-   * faces, and changes nothing until the module "face" is set. One of the kind
-   * "whole" is for the whole photo, such as a step for each thing that is done
-   * to it.
+   * faces, and changes nothing until the module "face" is set. "bodyshape" is the
+   * same for bodies, with the module "body". One of the kind "whole" is for the
+   * whole photo, such as a step for each thing that is done to it.
    */
   addLayer: {
     kind: Schema.Literals(AddedLayerKinds),

@@ -25,6 +25,7 @@ them.
   lines, and blemishes that are found and covered.
 - The shape of faces with sliders, for everyone or one person: width, jaw, chin,
   eyes, nose, mouth and smile.
+- The shape of bodies in the same way: shoulders, waist, hips, arms and legs.
 - Whiter eyes and teeth, and makeup for lips, cheeks and eyelids.
 - Several photos chosen by touch, mouse or keys are edited together, and one
   press undoes it on all of them.

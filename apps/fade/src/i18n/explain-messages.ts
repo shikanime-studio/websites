@@ -82,6 +82,8 @@ export const explainMessages = {
       "Puts a color or a photo behind people, or blurs what is there.\nAdd it with Retouch people beside the steps, and look at the hair up close.",
     "explain.face":
       "Changes the shape of a face: its width, jaw, chin, eyes, nose and mouth.\nSmall changes look natural. What is right beside the face bends a little too.",
+    "explain.body":
+      "Changes how wide shoulders, waist, hips, arms and legs are, on both sides alike.\nSmall changes look natural. Straight lines right beside the person, such as a door, bend a little too.",
   },
   fr: {
     explain: "À propos : {name}",
@@ -162,6 +164,8 @@ export const explainMessages = {
       "Met une couleur ou une photo derrière les personnes, ou rend flou ce qui s'y trouve.\nAjoutez-le avec Retoucher les personnes, à côté des étapes, et regardez les cheveux de près.",
     "explain.face":
       "Change la forme d'un visage : sa largeur, la mâchoire, le menton, les yeux, le nez et la bouche.\nDe petits changements restent naturels. Ce qui touche le visage se courbe un peu aussi.",
+    "explain.body":
+      "Change la largeur des épaules, de la taille, des hanches, des bras et des jambes, des deux côtés à la fois.\nDe petits changements restent naturels. Les lignes droites juste à côté de la personne, comme une porte, se courbent un peu aussi.",
   },
   ja: {
     explain: "{name}について",
@@ -242,5 +246,7 @@ export const explainMessages = {
       "人物の後ろに色や写真を置いたり、背景をぼかしたりします。\nステップの横にある「人物をレタッチ」から追加し、髪の周りを近くで確認してください。",
     "explain.face":
       "顔の幅、あご、目、鼻、口など、顔の形を変えます。\n少しだけ変えると自然です。顔のすぐ隣にあるものも少し曲がります。",
+    "explain.body":
+      "肩、ウエスト、腰、腕、脚の幅を、左右同じように変えます。\n少しだけ変えると自然です。ドアなど、人物のすぐ隣にあるまっすぐな線も少し曲がります。",
   },
 } as const;

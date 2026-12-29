@@ -12,6 +12,7 @@ import {
   createEdits,
   forkFrom,
   GlobalLayerId,
+  NewLayerKinds,
   patchLayer,
   replaceDraft,
   setParam,
@@ -170,6 +171,24 @@ describe("useEditWords", () => {
             `${words!.step(name)} ${number}`,
           );
         }
+      }),
+    );
+  });
+
+  it("has words for every kind of step", async () => {
+    const kinds = fc.constantFrom(...NewLayerKinds);
+    await fc.assert(
+      fc.property(kinds, fc.integer({ min: 1, max: 4 }), (kind, count) => {
+        const same = Array.from<typeof kind>({ length: count }).fill(kind);
+        const edits = same.reduce(
+          (before, one) => addLayer(before, one, stamp),
+          createEdits(stamp),
+        );
+        const { name } = stepsIn(edits.draft).at(-1)!;
+        expect(en!.step(name)).toContain(` ${count}`);
+        // In French, some words are the same.
+        expect(ja!.step(name)).toContain(` ${count}`);
+        expect(ja!.step(name)).not.toBe(name);
       }),
     );
   });

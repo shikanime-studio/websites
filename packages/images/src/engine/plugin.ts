@@ -5,7 +5,7 @@ import type {
   TgpuTextureView,
 } from "typegpu";
 import type { LensProfile } from "../codec/raf/raf-lens";
-import type { Face } from "./graph/people";
+import type { Body, Face } from "./graph/people";
 import type { Framing, Size } from "./passes/framing";
 import type { LensModel } from "./passes/lens";
 import type { Move } from "./passes/reshape";
@@ -302,23 +302,32 @@ export interface LensPlugin<P extends Params = Params> extends PluginBase<P> {
   ) => LensModel;
 }
 
-/**
- * Bends the photo around the faces in it, once they are found. If the mask of its
- * overlay is for one person, only theirs is. Masks do nothing else to it, and
- * with less opacity it does as much less.
- */
-export interface ShapePlugin<P extends Params = Params> extends PluginBase<P> {
+interface ShapeBase<
+  P extends Params,
+  Of extends string,
+  Shaped,
+> extends PluginBase<P> {
   readonly kind: "shape";
+  readonly of: Of;
   /**
-   * What to do to a face, one move after the other. The face is where the moves
-   * before these have put it. `aspect` is the width of the photo for its height.
+   * What to do to one of them, one move after the other. They are where the moves
+   * before these have put them. `aspect` is the width of the photo for its height.
    */
   readonly shape: (
-    face: Face,
+    one: Shaped,
     params: ParamValues<P>,
     aspect: number,
   ) => readonly Move[];
 }
+
+/**
+ * Bends the photo around the faces or the bodies in it, once they are found. If
+ * the mask of its overlay is for one person, only theirs is. Masks do nothing
+ * else to it, and with less opacity it does as much less.
+ */
+export type ShapePlugin<P extends Params = Params> =
+  | ShapeBase<P, "faces", Face>
+  | ShapeBase<P, "bodies", Body>;
 
 export type RenderPlugin =
   | ColorPlugin
@@ -383,13 +392,22 @@ export function defineLensPlugin(plugin: Omit<LensPlugin, "kind">): LensPlugin {
   return { ...plugin, kind: "lens" };
 }
 
-export function defineShapePlugin<const P extends Params>(
-  plugin: Omit<ShapePlugin<P>, "kind">,
+export function defineFacePlugin<const P extends Params>(
+  plugin: Omit<ShapeBase<P, "faces", Face>, "kind" | "of">,
 ): ShapePlugin;
-export function defineShapePlugin(
-  plugin: Omit<ShapePlugin, "kind">,
+export function defineFacePlugin(
+  plugin: Omit<ShapeBase<Params, "faces", Face>, "kind" | "of">,
 ): ShapePlugin {
-  return { ...plugin, kind: "shape" };
+  return { ...plugin, kind: "shape", of: "faces" };
+}
+
+export function defineBodyPlugin<const P extends Params>(
+  plugin: Omit<ShapeBase<P, "bodies", Body>, "kind" | "of">,
+): ShapePlugin;
+export function defineBodyPlugin(
+  plugin: Omit<ShapeBase<Params, "bodies", Body>, "kind" | "of">,
+): ShapePlugin {
+  return { ...plugin, kind: "shape", of: "bodies" };
 }
 
 /** Parameters made in a loop, which keep the names that the loop gives. */

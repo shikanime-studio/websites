@@ -99,10 +99,31 @@ a face that's far away, eyes are only a few pixels, so look up close.
 4. Look at what is right beside the face. It's bent along with it, so a straight
    line there curves.
 
-The sliders stay small on purpose. For more, or for a body or a wig, [change the
-shape by hand](./edit-photos.md#change-a-shape-by-hand). Fade needs a face that
+The sliders stay small on purpose. For more, or for a wig, [change the shape by
+hand](./edit-photos.md#change-a-shape-by-hand). Fade needs a face that
 shows both eyes, more or less. It doesn't take the painted face of a figurine or
 a mask for one, and says so.
+
+## Change the shape of bodies
+
+1. Press **Retouch people** beside the graph, then **Change the shape of
+   bodies**. It adds a step for everyone, which changes nothing yet.
+
+2. Optional: choose one person in the step.
+
+3. Under **Body shape** in **Effects**, move the sliders to the right for wider,
+   and to the left for slimmer: **Shoulder width**, **Waist width**, **Hip
+   width**, **Arm width** and **Leg width**. The first time, Fade downloads about
+   10 MB more to find bodies.
+
+4. Look at what is right beside the body. It's bent along with it, so a door
+   frame or a tiled floor there curves.
+
+Fade needs the shoulders and the hips in the photo, and changes only the arms and
+legs that it sees. Where a coat, long hair or a prop hides the outline, it pushes
+where the body usually ends, so look closely there. It works on many figurines
+too. If it says that no body shows well enough, [change the shape by
+hand](./edit-photos.md#change-a-shape-by-hand).
 
 ## Change the backdrop
 

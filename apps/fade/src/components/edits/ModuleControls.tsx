@@ -15,7 +15,7 @@ import { trackGradient } from "../../lib/edits/track-gradient";
 import { hasPeopleAtom } from "../../lib/plugins/plugin-atoms";
 import { soughtAtom } from "../../lib/workspace/sought-atoms";
 import { PictureControl } from "../backdrops/PictureControl";
-import { FaceStatus } from "../people/FaceStatus";
+import { ShapeStatus } from "../people/ShapeStatus";
 import { GroupChoice } from "./GroupChoice";
 import { ModuleControl } from "./ModuleControl";
 import { MoreSliders } from "./MoreSliders";
@@ -48,12 +48,11 @@ export function ModuleControls({
   const folded = shown.filter(([, { place }]) => place === "folded");
   const pictured = pictureControlOf(plugin);
   const hasPictures = pictured?.group === group;
-  const isForFaces = plugin.kind === "shape";
   const hasPeople = useAtomValue(hasPeopleAtom);
   const whyNot =
     hasPictures && picture === undefined
       ? t("backdrop.none")
-      : isForFaces && !hasPeople
+      : plugin.kind === "shape" && !hasPeople
         ? t("people.off")
         : undefined;
   const set = (param: string, value: number) =>
@@ -98,9 +97,10 @@ export function ModuleControls({
           {folded.map(sliderOf)}
         </MoreSliders>
       )}
-      {isForFaces && isActive(plugin, { [plugin.id]: settings }) && (
-        <FaceStatus />
-      )}
+      {plugin.kind === "shape" &&
+        isActive(plugin, { [plugin.id]: settings }) && (
+          <ShapeStatus of={plugin.of} />
+        )}
       {plugin.hint && <Text type="supporting">{modules.hint(plugin)}</Text>}
     </div>
   );

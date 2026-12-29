@@ -1,8 +1,10 @@
 import type { Model } from "../../model";
 import type { PeopleError } from "../../people-error";
+import type { FaceArea } from "../find/faces";
 import { Effect, Layer, Semaphore } from "effect";
 import * as Models from "../../model";
 import { FindFailed, fromUnknown } from "../../people-error";
+import { BodySide, toBodyPoints } from "./body-points";
 import { FaceSide, toFaceInput, toFacePoints } from "./face-points";
 import { withFixedShapes } from "./fixed-shapes";
 import {
@@ -94,6 +96,21 @@ const answerOf = (answers: Answers, index: number) =>
     () => new FindFailed({ message: "The model has no answer" }),
   );
 
+/** The points that a model tells, and how sure it is of them. */
+const bothOf = (answers: Answers) =>
+  Effect.all([answerOf(answers, 0), answerOf(answers, 1)]);
+
+/** Draws an area, turned upright, as a square of so many pixels a side. */
+const drawArea =
+  (photo: ImageBitmap, { x, y, side, turn }: FaceArea, pixels: number) =>
+  (context: OffscreenCanvasRenderingContext2D) => {
+    const scale = pixels / side / photo.height;
+    context.translate(pixels / 2, pixels / 2);
+    context.rotate(-turn);
+    context.scale(scale, scale);
+    context.drawImage(photo, -x * photo.height, -y * photo.height);
+  };
+
 const make = Effect.gen(function* () {
   const store = yield* ModelStore;
   const starting = yield* Semaphore.make(1);
@@ -130,6 +147,7 @@ const make = Effect.gen(function* () {
   };
   const viewParts = viewerOf(Models.parts, LookSide);
   const viewFace = viewerOf(Models.facePoints, FaceSide);
+  const viewBody = viewerOf(Models.bodyPoints, BodySide);
   return PartsReader.of({
     look:
       (photo) =>
@@ -147,21 +165,16 @@ const make = Effect.gen(function* () {
           Effect.flatMap((answers) => answerOf(answers, 0)),
           Effect.map(toShares),
         ),
-    lookAtFace:
-      (photo) =>
-      ({ x, y, side, turn }) =>
-        viewFace((context) => {
-          const scale = FaceSide / side / photo.height;
-          context.translate(FaceSide / 2, FaceSide / 2);
-          context.rotate(-turn);
-          context.scale(scale, scale);
-          context.drawImage(photo, -x * photo.height, -y * photo.height);
-        }, toFaceInput).pipe(
-          Effect.flatMap((answers) =>
-            Effect.all([answerOf(answers, 0), answerOf(answers, 1)]),
-          ),
-          Effect.map(([points, sure]) => toFacePoints(points, sure)),
-        ),
+    lookAtFace: (photo) => (area) =>
+      viewFace(drawArea(photo, area, FaceSide), toFaceInput).pipe(
+        Effect.flatMap(bothOf),
+        Effect.map(([points, sure]) => toFacePoints(points, sure)),
+      ),
+    lookAtBody: (photo) => (area) =>
+      viewBody(drawArea(photo, area, BodySide), toFaceInput).pipe(
+        Effect.flatMap(bothOf),
+        Effect.map(([points, sure]) => toBodyPoints(points, sure)),
+      ),
   });
 });
 

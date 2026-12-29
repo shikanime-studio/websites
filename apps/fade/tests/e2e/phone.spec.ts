@@ -238,6 +238,7 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       Whiten: "Brighten",
       Makeup: "Makeup hue",
       "Face shape": "Jaw width",
+      "Body shape": "Hip width",
       Backdrop: "Darker below",
       "Noise reduction": "Color noise",
       Presence: "Clarity",
