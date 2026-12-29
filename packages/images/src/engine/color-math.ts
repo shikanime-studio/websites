@@ -78,6 +78,9 @@ export const decodeSrgb = (encoded: d.v3f): d.v3f => {
 export const encodeSrgb = (linear: d.v3f): d.v3f => {
   "use gpu";
   const color = std.max(linear, d.vec3f(0));
-  const curve = std.pow(color, d.vec3f(1 / 2.4)).mul(1.055).sub(0.055);
+  const curve = std
+    .pow(color, d.vec3f(1 / 2.4))
+    .mul(1.055)
+    .sub(0.055);
   return std.select(curve, color.mul(12.92), std.le(color, d.vec3f(0.0031308)));
 };

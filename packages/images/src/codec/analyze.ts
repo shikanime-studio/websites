@@ -1,4 +1,10 @@
-import type { Analysis, DataReader, Field, FieldKind, Segment } from "./analysis";
+import type {
+  Analysis,
+  DataReader,
+  Field,
+  FieldKind,
+  Segment,
+} from "./analysis";
 import { fieldWidth } from "./analysis";
 import {
   AsciiExifType,
@@ -132,12 +138,7 @@ function jpegExif(
     const length = view.getUint16(lengthAt);
     if (length < 2 || lengthAt + length > end) return none;
     if (marker === 0xffe1 && length >= 16 && saysExif(view, lengthAt + 2)) {
-      const fields = tiffFields(
-        view,
-        lengthAt + 8,
-        lengthAt + length,
-        "exif",
-      );
+      const fields = tiffFields(view, lengthAt + 8, lengthAt + length, "exif");
       return {
         fields: [
           ...fields,

@@ -117,19 +117,33 @@
                 "${configFile}";
               wgslfmt.enable = true;
             };
-            settings.global.excludes = [
-              "*.gen.ts"
-              ".github/workflows/*"
-              "apps/*/node_modules/*"
-              "packages/*/dist/*"
-              "packages/*/node_modules/*"
-              "packages/design/src/theme/studio.css"
-              "packages/design/src/theme/studio.d.ts"
-              "packages/design/src/theme/studio.js"
-              "packages/design/src/theme/studio.variants.d.ts"
-              "packages/fade-mcp/src/commands.json"
-              "pnpm-lock.yaml"
-            ];
+            settings = {
+              formatter = {
+                # What people read is worded by hand, down to the spaces
+                # between Japanese and numbers.
+                autocorrect.excludes = [
+                  "*.ts"
+                  "*.tsx"
+                  "apps/www/src/content/*"
+                ];
+                # Drizzle reads its own files again, in the order it wrote them.
+                dyff-json.excludes = [ "apps/*/migrations/*" ];
+                oxfmt.excludes = [ "apps/*/migrations/*" ];
+              };
+              global.excludes = [
+                "*.gen.ts"
+                ".github/workflows/*"
+                "apps/*/node_modules/*"
+                "packages/*/dist/*"
+                "packages/*/node_modules/*"
+                "packages/design/src/theme/studio.css"
+                "packages/design/src/theme/studio.d.ts"
+                "packages/design/src/theme/studio.js"
+                "packages/design/src/theme/studio.variants.d.ts"
+                "packages/fade-mcp/src/commands.json"
+                "pnpm-lock.yaml"
+              ];
+            };
           };
         };
       };

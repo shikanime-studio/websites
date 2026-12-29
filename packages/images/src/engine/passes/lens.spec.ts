@@ -131,10 +131,16 @@ describe("lensOf", () => {
   const photo: FramedPhoto = {
     ...{ width: 300, height: 200 },
     lens: {
-      distortion: [[0, 0], [1, -0.05]],
+      distortion: [
+        [0, 0],
+        [1, -0.05],
+      ],
       red: [[1, 0.001]],
       blue: [[1, 0]],
-      light: [[0, 1], [1, 0.6]],
+      light: [
+        [0, 1],
+        [1, 0.6],
+      ],
     },
   };
   const overlay = (lens: Record<string, number>) => ({
@@ -154,10 +160,12 @@ describe("lensOf", () => {
   });
 
   it("uses the lowest overlay with settings for it", () => {
-    const [weak, strong] = [{ distortion: 0.2 }, { distortion: 1 }].map(overlay);
-    const only = lensOf([weak!], builtinPlugins, photo);
-    expect(lensOf([overlay({}), weak!, strong!], builtinPlugins, photo)).toEqual(
-      only,
+    const [weak, strong] = [{ distortion: 0.2 }, { distortion: 1 }].map(
+      overlay,
     );
+    const only = lensOf([weak!], builtinPlugins, photo);
+    expect(
+      lensOf([overlay({}), weak!, strong!], builtinPlugins, photo),
+    ).toEqual(only);
   });
 });

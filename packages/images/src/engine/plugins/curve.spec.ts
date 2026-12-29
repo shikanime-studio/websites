@@ -57,7 +57,10 @@ describe("curveThrough", () => {
 describe("controlCurveAt", () => {
   /** A curve by any two or more places, with a value for each. */
   const drawn = fc
-    .uniqueArray(fc.integer({ min: 0, max: 99 }), { minLength: 2, maxLength: 8 })
+    .uniqueArray(fc.integer({ min: 0, max: 99 }), {
+      minLength: 2,
+      maxLength: 8,
+    })
     .chain((places) => {
       const sorted = [...places].sort((a, b) => a - b);
       return fc.record({
@@ -80,7 +83,10 @@ describe("controlCurveAt", () => {
           ...{ axis, points },
         };
         points.forEach(({ at }, i) => {
-          expect(controlCurveAt(control, values, at)).toBeCloseTo(values[i]!, 6);
+          expect(controlCurveAt(control, values, at)).toBeCloseTo(
+            values[i]!,
+            6,
+          );
         });
         const value = controlCurveAt(control, values, x);
         expect(value).toBeGreaterThanOrEqual(Math.min(...values) - 1e-6);

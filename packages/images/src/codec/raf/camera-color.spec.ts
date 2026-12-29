@@ -11,14 +11,22 @@ const model = fc.oneof(
 describe("cameraToSrgb", () => {
   it("keeps every gray as it is, for any camera", async () => {
     await fc.assert(
-      fc.property(model, fc.double({ min: 0, max: 1, noNaN: true }), (name, gray) => {
-        const matrix = cameraToSrgb(name);
-        expect(matrix).toHaveLength(9);
-        for (const row of [0, 3, 6]) {
-          const [r, g, b] = matrix.slice(row, row + 3) as [number, number, number];
-          expect(r * gray + g * gray + b * gray).toBeCloseTo(gray, 6);
-        }
-      }),
+      fc.property(
+        model,
+        fc.double({ min: 0, max: 1, noNaN: true }),
+        (name, gray) => {
+          const matrix = cameraToSrgb(name);
+          expect(matrix).toHaveLength(9);
+          for (const row of [0, 3, 6]) {
+            const [r, g, b] = matrix.slice(row, row + 3) as [
+              number,
+              number,
+              number,
+            ];
+            expect(r * gray + g * gray + b * gray).toBeCloseTo(gray, 6);
+          }
+        },
+      ),
     );
   });
 

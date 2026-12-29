@@ -73,7 +73,11 @@ const bayerPattern = (layout: readonly number[]): number[] =>
   });
 
 function readModel(view: DataView): string {
-  const bytes = new Uint8Array(view.buffer, view.byteOffset + ModelOffset, ModelLength);
+  const bytes = new Uint8Array(
+    view.buffer,
+    view.byteOffset + ModelOffset,
+    ModelLength,
+  );
   return new TextDecoder().decode(bytes).split("\0", 1)[0]!.trim();
 }
 
@@ -342,7 +346,11 @@ function sensorOf(
             ),
       black,
       white: 2 ** bits - 1,
-      whiteBalance: readBalance(block, header, tags.get(HeaderTag.whiteBalance)),
+      whiteBalance: readBalance(
+        block,
+        header,
+        tags.get(HeaderTag.whiteBalance),
+      ),
       colorMatrix: cameraToSrgb(readModel(view)),
       lens,
     };

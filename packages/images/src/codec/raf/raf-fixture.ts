@@ -70,7 +70,10 @@ export function buildRaf(fixture: RafFixture): Uint8Array<ArrayBuffer> {
     4 + 8 * 3 + (layout ? 4 + 4 : 0) + (pattern ? 4 + 36 : 0) + (4 + 8);
   const cfaAt = (headerAt + headerLength + 3) & ~3;
   const { lens = [] } = fixture;
-  const lensSize = lens.reduce((sum, [, list]) => sum + 12 + list.length * 8, 0);
+  const lensSize = lens.reduce(
+    (sum, [, list]) => sum + 12 + list.length * 8,
+    0,
+  );
   const PixelsAt = 256 + lensSize;
   const bytes = new Uint8Array(cfaAt + PixelsAt + pixels.length);
   const view = new DataView(bytes.buffer);
@@ -79,8 +82,14 @@ export function buildRaf(fixture: RafFixture): Uint8Array<ArrayBuffer> {
 
   text(0, "FUJIFILMCCD-RAW 0201FF129502");
   text(28, fixture.model ?? "X-T2");
-  [JpegAt, jpeg.length, headerAt, headerLength, cfaAt, PixelsAt + pixels.length]
-    .forEach((value, i) => view.setUint32(84 + i * 4, value));
+  [
+    JpegAt,
+    jpeg.length,
+    headerAt,
+    headerLength,
+    cfaAt,
+    PixelsAt + pixels.length,
+  ].forEach((value, i) => view.setUint32(84 + i * 4, value));
   bytes.set(jpeg, JpegAt);
 
   view.setUint32(headerAt, 4 + Number(!!layout) + Number(!!pattern));

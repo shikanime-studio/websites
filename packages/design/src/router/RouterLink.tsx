@@ -15,8 +15,7 @@ export function RouterLink({
   ...props
 }: ComponentProps<"a">) {
   const isElsewhere = target !== undefined && target !== "_self";
-  const page =
-    isElsewhere || download !== undefined ? null : pageOf(href);
+  const page = isElsewhere || download !== undefined ? null : pageOf(href);
   // Astryx passes the whole address as `to` as well, so ours comes last.
   return page ? (
     <Link

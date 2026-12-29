@@ -39,13 +39,16 @@ describe("colorsNear", () => {
 
   it("has every pixel once, with both ends of any stroke", async () => {
     await fc.assert(
-      fc.property(fc.array(place, { minLength: 1, maxLength: 200 }), (stroke) => {
-        const pixels = pixelsAt(stroke);
-        expect(new Set(pixels.map(String)).size).toBe(pixels.length);
-        for (const end of [stroke[0]!, stroke.at(-1)!]) {
-          expect(pixels).toEqual(expect.arrayContaining(pixelsAt([end])));
-        }
-      }),
+      fc.property(
+        fc.array(place, { minLength: 1, maxLength: 200 }),
+        (stroke) => {
+          const pixels = pixelsAt(stroke);
+          expect(new Set(pixels.map(String)).size).toBe(pixels.length);
+          for (const end of [stroke[0]!, stroke.at(-1)!]) {
+            expect(pixels).toEqual(expect.arrayContaining(pixelsAt([end])));
+          }
+        },
+      ),
     );
   });
 
@@ -53,7 +56,12 @@ describe("colorsNear", () => {
     const outside = fc.constantFrom(-0.5, -0.001, 1, 1.5);
     await fc.assert(
       fc.property(outside, share, (x, y) => {
-        expect(pixelsAt([{ x, y }, { x: y, y: x }])).toEqual([]);
+        expect(
+          pixelsAt([
+            { x, y },
+            { x: y, y: x },
+          ]),
+        ).toEqual([]);
       }),
     );
   });

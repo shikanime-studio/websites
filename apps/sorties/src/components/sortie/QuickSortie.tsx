@@ -78,9 +78,7 @@ export function QuickSortie() {
             </p>
           ) : null}
           {draft.place ? (
-            <p className="text-secondary text-sm">
-              {draft.place.label}
-            </p>
+            <p className="text-secondary text-sm">{draft.place.label}</p>
           ) : null}
           <Button
             href="/new"

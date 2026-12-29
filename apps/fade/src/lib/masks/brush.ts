@@ -12,10 +12,7 @@ export type Brush = Omit<Stroke, "points">;
 export const defaultBrush: Brush = { erase: false, size: 0.06, softness: 0.5 };
 
 /** Where in the photo a place in its frame is, both as fractions. */
-export const photoPlaceOf = (
-  framing: Framing,
-  at: Point,
-): Point => {
+export const photoPlaceOf = (framing: Framing, at: Point): Point => {
   const [x, y] = photoUvOf(framing, [at.x, at.y]);
   return { x, y };
 };
@@ -24,7 +21,8 @@ export const photoPlaceOf = (
 const Spacing = 0.15;
 /** Finer than a pixel of any photo, and short to store. */
 const Precision = 1e5;
-export const round = (value: number) => Math.round(value * Precision) / Precision;
+export const round = (value: number) =>
+  Math.round(value * Precision) / Precision;
 
 export const startStroke = (
   mask: BrushMask,
@@ -62,5 +60,8 @@ export function continueStroke(
     }
   }
   if (points.length === last.points.length) return mask;
-  return { ...mask, strokes: [...mask.strokes.slice(0, -1), { ...last, points }] };
+  return {
+    ...mask,
+    strokes: [...mask.strokes.slice(0, -1), { ...last, points }],
+  };
 }

@@ -42,8 +42,9 @@ describe.each(containers)("%s", (mimeType, View, wrap) => {
       fc.property(model, before, async (value, first) => {
         const view = await read(build(value, first), mimeType);
         expect(view).toBeInstanceOf(View);
-        expect((view as JpegDataView<ArrayBuffer>).getExif()!.getTagEntries())
-          .toEqual([{ tagId: ModelTagId, value }]);
+        expect(
+          (view as JpegDataView<ArrayBuffer>).getExif()!.getTagEntries(),
+        ).toEqual([{ tagId: ModelTagId, value }]);
       }),
     );
   });
@@ -64,9 +65,9 @@ describe.each(containers)("%s", (mimeType, View, wrap) => {
 describe("createImageDataView", () => {
   it("opens RAFs too, and nothing it does not know", async () => {
     const bytes = new Uint8Array(4);
-    expect(
-      await read(bytes, "image/x-fujifilm-raf"),
-    ).toBeInstanceOf(RafDataView);
+    expect(await read(bytes, "image/x-fujifilm-raf")).toBeInstanceOf(
+      RafDataView,
+    );
     for (const type of ["image/avif", "text/plain", undefined]) {
       expect(await read(bytes, type)).toBeNull();
     }

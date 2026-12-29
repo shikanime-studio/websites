@@ -164,10 +164,9 @@ test("the ecosystem tells about the app that is chosen", async ({ page }) => {
   await page.getByRole("button", { name: "Sorties" }).click();
   await expect(page.getByRole("heading", { name: "Sorties" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Fade" })).toBeHidden();
-  await expect(page.getByRole("link", { name: "Open Sorties" })).toHaveAttribute(
-    "href",
-    "https://sorties.shikanime.studio",
-  );
+  await expect(
+    page.getByRole("link", { name: "Open Sorties" }),
+  ).toHaveAttribute("href", "https://sorties.shikanime.studio");
 });
 
 test("on a phone each app is one row that opens it", async ({ page }) => {

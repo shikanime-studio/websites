@@ -6,10 +6,12 @@ import { WorkingFormat } from "../plugin";
 
 /** Making one picture of the branches of a split, a branch at a time. */
 
-const Mode = { add: 0, mix: 1, lighten: 2, darken: 3 } as const satisfies Record<
-  BlendMode,
-  number
->;
+const Mode = {
+  add: 0,
+  mix: 1,
+  lighten: 2,
+  darken: 3,
+} as const satisfies Record<BlendMode, number>;
 
 export const BlendSchema = d.struct({
   mode: d.u32,
@@ -85,12 +87,7 @@ export const blendFragment = tgpu.fragmentFn({
   const source = std.textureLoad(layout.$.source, pixel, 0);
   const blended = std.textureLoad(layout.$.blended, pixel, 0);
   const branch = std.textureLoad(layout.$.branch, pixel, 0);
-  const color = blendIn(
-    layout.$.blend,
-    source.xyz,
-    blended.xyz,
-    branch.xyz,
-  );
+  const color = blendIn(layout.$.blend, source.xyz, blended.xyz, branch.xyz);
   return d.vec4f(color, source.w);
 });
 
@@ -106,7 +103,11 @@ export function createBlendStage(root: TgpuRoot) {
 
   return (
     blend: Blend,
-    { source, blended, branch }: Record<"source" | "blended" | "branch", WorkingTexture>,
+    {
+      source,
+      blended,
+      branch,
+    }: Record<"source" | "blended" | "branch", WorkingTexture>,
     output: WorkingTexture,
   ) => {
     uniform.write(blend);

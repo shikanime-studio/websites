@@ -179,7 +179,10 @@ describe("reachOf", () => {
     await fc.assert(
       fc.property(stacks, stacks, (below, above) => {
         const [a, b] = [reach(below), reach(above)];
-        const together = { width: a.width + b.width, height: a.height + b.height };
+        const together = {
+          width: a.width + b.width,
+          height: a.height + b.height,
+        };
         expect(reach([...below, ...above])).toEqual(together);
         expect(reach([...above, ...below])).toEqual(together);
       }),

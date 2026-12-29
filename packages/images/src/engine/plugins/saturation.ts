@@ -8,20 +8,41 @@ const Strengths = ["Grays", "Muted", "Medium", "Strong", "Pure"] as const;
 
 /** What each curve goes by, what it changes, and its five points. */
 const Curves = [
-  { id: "byLight", group: "Lum vs Sat", axis: "tone", knots: CurveKnots, changes: "saturation" },
-  { id: "byStrength", group: "Sat vs Sat", axis: "saturation", knots: Strengths, changes: "saturation" },
-  { id: "light", group: "Sat vs Lum", axis: "saturation", knots: Strengths, changes: "brightness" },
+  {
+    id: "byLight",
+    group: "Lum vs Sat",
+    axis: "tone",
+    knots: CurveKnots,
+    changes: "saturation",
+  },
+  {
+    id: "byStrength",
+    group: "Sat vs Sat",
+    axis: "saturation",
+    knots: Strengths,
+    changes: "saturation",
+  },
+  {
+    id: "light",
+    group: "Sat vs Lum",
+    axis: "saturation",
+    knots: Strengths,
+    changes: "brightness",
+  },
 ] as const;
 
 const params = paramTable(
   Curves.flatMap(({ id, group, knots, changes }) =>
-    knots.map((knot) => [
-      `${id}${knot}`,
-      {
-        ...{ label: `${knot} ${changes}`, group },
-        ...{ default: 0, min: -1, max: 1, step: 0.01 },
-      },
-    ] as const),
+    knots.map(
+      (knot) =>
+        [
+          `${id}${knot}`,
+          {
+            ...{ label: `${knot} ${changes}`, group },
+            ...{ default: 0, min: -1, max: 1, step: 0.01 },
+          },
+        ] as const,
+    ),
   ),
 );
 

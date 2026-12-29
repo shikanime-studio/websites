@@ -53,15 +53,30 @@ describe("coverageAt", () => {
 
   it("is what was painted for a brush, and nothing else is", async () => {
     await fc.assert(
-      fc.property(shaped, point, fraction, fraction, (mask, at, painted, by) => {
-        const of = (mask: Mask, value: number) =>
-          coverageAt(toCoverage({ modules: {}, mask, opacity: by }), at, value, gray);
-        const brush = { kind: "brush", strokes: [], inverted: false } as const;
-        expect(of(brush, painted)).toBeCloseTo(painted * by, 5);
-        const inverted = { ...brush, inverted: true };
-        expect(of(inverted, painted)).toBeCloseTo((1 - painted) * by, 5);
-        expect(of(mask, painted)).toBe(of(mask, 0));
-      }),
+      fc.property(
+        shaped,
+        point,
+        fraction,
+        fraction,
+        (mask, at, painted, by) => {
+          const of = (mask: Mask, value: number) =>
+            coverageAt(
+              toCoverage({ modules: {}, mask, opacity: by }),
+              at,
+              value,
+              gray,
+            );
+          const brush = {
+            kind: "brush",
+            strokes: [],
+            inverted: false,
+          } as const;
+          expect(of(brush, painted)).toBeCloseTo(painted * by, 5);
+          const inverted = { ...brush, inverted: true };
+          expect(of(inverted, painted)).toBeCloseTo((1 - painted) * by, 5);
+          expect(of(mask, painted)).toBe(of(mask, 0));
+        },
+      ),
     );
   });
 
@@ -110,40 +125,53 @@ describe("coverageAt", () => {
 
   it("is a circle around a radial mask's center, in any frame", async () => {
     await fc.assert(
-      fc.property(radial, point, fraction, fraction, (mask, { size }, turn, r) => {
-        const around = { ...mask, inverted: false };
-        const at = (angle: number, distance: number) => ({
-          size,
-          // Distances are measured in image heights.
-          uv: d.vec2f(
-            mask.x + (Math.cos(angle) * distance * size.y) / size.x,
-            mask.y + Math.sin(angle) * distance,
-          ),
-        });
-        const middle = mask.softness < 0.05 ? 0.5 : 1;
-        expect(amount(around, at(0, 0))).toBe(1);
-        expect(amount(around, at(turn * 7, mask.size * 1.01))).toBe(0);
-        // A hard edge is a jump: stay on one side of it.
-        const distance = mask.size * r * middle;
-        expect(amount(around, at(turn * 7, distance))).toBeCloseTo(
-          amount(around, at(0, distance)),
-          2,
-        );
-      }),
+      fc.property(
+        radial,
+        point,
+        fraction,
+        fraction,
+        (mask, { size }, turn, r) => {
+          const around = { ...mask, inverted: false };
+          const at = (angle: number, distance: number) => ({
+            size,
+            // Distances are measured in image heights.
+            uv: d.vec2f(
+              mask.x + (Math.cos(angle) * distance * size.y) / size.x,
+              mask.y + Math.sin(angle) * distance,
+            ),
+          });
+          const middle = mask.softness < 0.05 ? 0.5 : 1;
+          expect(amount(around, at(0, 0))).toBe(1);
+          expect(amount(around, at(turn * 7, mask.size * 1.01))).toBe(0);
+          // A hard edge is a jump: stay on one side of it.
+          const distance = mask.size * r * middle;
+          expect(amount(around, at(turn * 7, distance))).toBeCloseTo(
+            amount(around, at(0, distance)),
+            2,
+          );
+        },
+      ),
     );
   });
 
   it("takes only the colors of a range, of what the mask covers", async () => {
     const channel = fraction;
     await fc.assert(
-      fc.property(shaped, point, channel, channel, channel, (mask, at, r, g, b) => {
-        const range = { ...everyColor, hue: 0.6, hueWidth: 0.3 };
-        const overlay = { modules: {}, mask, opacity: 0.5, range };
-        const color = d.vec3f(r, g, b);
-        const covered = coverageAt(toCoverage(overlay), at, 0, color);
-        const share = rangeWeight(range, [r, g, b]);
-        expect(covered).toBeCloseTo(amount(mask, at, 0.5) * share, 5);
-      }),
+      fc.property(
+        shaped,
+        point,
+        channel,
+        channel,
+        channel,
+        (mask, at, r, g, b) => {
+          const range = { ...everyColor, hue: 0.6, hueWidth: 0.3 };
+          const overlay = { modules: {}, mask, opacity: 0.5, range };
+          const color = d.vec3f(r, g, b);
+          const covered = coverageAt(toCoverage(overlay), at, 0, color);
+          const share = rangeWeight(range, [r, g, b]);
+          expect(covered).toBeCloseTo(amount(mask, at, 0.5) * share, 5);
+        },
+      ),
     );
   });
 });

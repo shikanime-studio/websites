@@ -56,7 +56,11 @@ describe("layoutGraph", () => {
         // All but the photo are led to, a split by each of its branches.
         const leads = nodes.map(({ x, y, height, kind, ...node }) => {
           const wanted =
-            kind === "photo" ? 0 : "split" in node ? node.split.branches.length : 1;
+            kind === "photo"
+              ? 0
+              : "split" in node
+                ? node.split.branches.length
+                : 1;
           const led = wires.filter(
             ({ to }) => to.x === x && to.y === y + height / 2,
           );

@@ -23,7 +23,7 @@ export const inParts = <E>(
     return bytes.pipe(
       Stream.flatMap((chunk) => {
         const full: Bytes[] = [];
-        for (let at = 0; at < chunk.length; ) {
+        for (let at = 0; at < chunk.length;) {
           if (filled === 0) part = new Uint8Array(size);
           const taken = chunk.subarray(at, at + size - filled);
           part.set(taken, filled);

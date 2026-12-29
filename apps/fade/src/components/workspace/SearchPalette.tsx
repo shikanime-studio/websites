@@ -53,9 +53,7 @@ function OpenPalette({ onClose }: { onClose: () => void }) {
       isOpen
       label={t("fade.search")}
       searchSource={{ search: find, bootstrap: () => find("") }}
-      input={
-        <CommandPaletteInput placeholder={t("search.hint")} />
-      }
+      input={<CommandPaletteInput placeholder={t("search.hint")} />}
       footer={
         <>
           <FirstIsNext />

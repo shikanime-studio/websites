@@ -24,17 +24,23 @@ describe("createSharpenKernel", () => {
   it("leaves flat areas and slopes alone", async () => {
     const slope = fc.double({ min: -0.03, max: 0.03, noNaN: true });
     await fc.assert(
-      fc.property(anyColor, slope, slope, settings, (color, across, down, how) => {
-        const picture = Array.from({ length: PictureSide ** 2 }, (_, i) => {
-          const more =
-            (i % PictureSide) * across + Math.floor(i / PictureSide) * down;
-          return color.map((value) => value + more) as unknown as Color;
-        });
-        const middle = middleOf(picture);
-        applyKernel(createSharpenKernel, picture, how).forEach((value, i) => {
-          expect(value).toBeCloseTo(middle[i]!, 4);
-        });
-      }),
+      fc.property(
+        anyColor,
+        slope,
+        slope,
+        settings,
+        (color, across, down, how) => {
+          const picture = Array.from({ length: PictureSide ** 2 }, (_, i) => {
+            const more =
+              (i % PictureSide) * across + Math.floor(i / PictureSide) * down;
+            return color.map((value) => value + more) as unknown as Color;
+          });
+          const middle = middleOf(picture);
+          applyKernel(createSharpenKernel, picture, how).forEach((value, i) => {
+            expect(value).toBeCloseTo(middle[i]!, 4);
+          });
+        },
+      ),
       few,
     );
   });

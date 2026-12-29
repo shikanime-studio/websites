@@ -45,16 +45,24 @@ export function startGoogle(): Promise<Server> {
         "",
       );
       response.setHeader("content-type", "application/json");
-      if (request.url === "/calendar/v3/freeBusy" && token.startsWith("busy:")) {
+      if (
+        request.url === "/calendar/v3/freeBusy" &&
+        token.startsWith("busy:")
+      ) {
         const busy = busyTimes(
           token,
           Date.parse(body.timeMin),
           Date.parse(body.timeMax),
         );
         response.end(JSON.stringify({ calendars: { primary: { busy } } }));
-      } else if (request.url?.startsWith("/calendar/v3/calendars/primary/events")) {
+      } else if (
+        request.url?.startsWith("/calendar/v3/calendars/primary/events")
+      ) {
         response.end(
-          JSON.stringify({ id: "event-1", htmlLink: "https://calendar.google.com/event-1" }),
+          JSON.stringify({
+            id: "event-1",
+            htmlLink: "https://calendar.google.com/event-1",
+          }),
         );
       } else {
         response.statusCode = 401;

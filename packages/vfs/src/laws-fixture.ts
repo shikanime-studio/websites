@@ -11,13 +11,25 @@ import { Vfs } from "./vfs";
 type Bytes = Uint8Array<ArrayBuffer>;
 
 const bytes = fc.uint8Array({ maxLength: 64 }).map((all) => all.slice());
-const name = fc.constantFrom("a", "b.RAF", "ç é", "日本.jpg", "%2F", "constructor");
+const name = fc.constantFrom(
+  "a",
+  "b.RAF",
+  "ç é",
+  "日本.jpg",
+  "%2F",
+  "constructor",
+);
 
 /** What anyone can do, with `pick` to say to which of the files there are. */
 const step = fc.oneof(
   {
     weight: 4,
-    arbitrary: fc.record({ do: fc.constant("create"), name, bytes, pick: fc.nat() }),
+    arbitrary: fc.record({
+      do: fc.constant("create"),
+      name,
+      bytes,
+      pick: fc.nat(),
+    }),
   },
   fc.record({ do: fc.constant("replace"), bytes, pick: fc.nat() }),
   fc.record({ do: fc.constant("folder"), name, pick: fc.nat() }),
@@ -41,10 +53,7 @@ const collect = <E>(stream: Stream.Stream<Bytes, E>) =>
 /** All there is, as text that says where each thing is. */
 const snapshot = Effect.gen(function* () {
   const vfs = yield* Vfs;
-  const walk = (
-    id: string,
-    path: string,
-  ): Effect.Effect<string[], unknown> =>
+  const walk = (id: string, path: string): Effect.Effect<string[], unknown> =>
     Effect.gen(function* () {
       const lines: string[] = [];
       for (const entry of yield* vfs.list(id)) {
@@ -84,9 +93,13 @@ export function describeLaws(
               const at = (paths: string[], pick: number) =>
                 paths[pick % paths.length];
               const folders = () =>
-                [...model].flatMap(([path, held]) => (held === "" ? [path] : []));
+                [...model].flatMap(([path, held]) =>
+                  held === "" ? [path] : [],
+                );
               const files = () =>
-                [...model].flatMap(([path, held]) => (held === "" ? [] : [path]));
+                [...model].flatMap(([path, held]) =>
+                  held === "" ? [] : [path],
+                );
 
               for (const action of todo) {
                 if (action.do === "create" || action.do === "folder") {
@@ -234,12 +247,10 @@ export function describeLaws(
           const results = yield* Effect.forEach(
             [1, 2, 3, 4],
             (value) =>
-              vfs
-                .replace(id, { ...contents(Uint8Array.of(value)), over })
-                .pipe(
-                  Effect.as(value),
-                  Effect.catchTag("Changed", () => Effect.succeed(0)),
-                ),
+              vfs.replace(id, { ...contents(Uint8Array.of(value)), over }).pipe(
+                Effect.as(value),
+                Effect.catchTag("Changed", () => Effect.succeed(0)),
+              ),
             { concurrency: "unbounded" },
           );
           const winners = results.filter((value) => value > 0);
@@ -290,9 +301,15 @@ export function describeLaws(
             vfs.remove(id),
             vfs.remove(vfs.root),
             collect(vfs.read(id)),
-            vfs.create({ folder: id, name: "b", ...contents(new Uint8Array()) }),
+            vfs.create({
+              folder: id,
+              name: "b",
+              ...contents(new Uint8Array()),
+            }),
           ]) {
-            expect(yield* Effect.flip(gone)).toMatchObject({ _tag: "NotFound" });
+            expect(yield* Effect.flip(gone)).toMatchObject({
+              _tag: "NotFound",
+            });
           }
           expect(yield* vfs.list(vfs.root)).toEqual([]);
         }),

@@ -19,7 +19,10 @@ describe("wheels", () => {
           ...{ [`${name}Hue`]: hue, [`${name}Amount`]: amount },
           [`${name}Level`]: by,
         });
-        const [black, white] = [[0, 0, 0], [1, 1, 1]] as const;
+        const [black, white] = [
+          [0, 0, 0],
+          [1, 1, 1],
+        ] as const;
         closeTo(applyPlugin(wheels, set("lift"), white), white);
         closeTo(applyPlugin(wheels, set("gain"), black), black);
         closeTo(applyPlugin(wheels, set("gamma"), black), black);
@@ -30,12 +33,23 @@ describe("wheels", () => {
 
   it("moves all colors alike with offset", async () => {
     await fc.assert(
-      fc.property(anyColor, anyColor, anyLevel, anyLevel, level, (a, b, hue, amount, by) => {
-        const params = { offsetHue: hue, offsetAmount: amount, offsetLevel: by };
-        const moved = (color: typeof a) =>
-          applyPlugin(wheels, params, color).map((v, i) => v - color[i]!);
-        closeTo(moved(a), moved(b));
-      }),
+      fc.property(
+        anyColor,
+        anyColor,
+        anyLevel,
+        anyLevel,
+        level,
+        (a, b, hue, amount, by) => {
+          const params = {
+            offsetHue: hue,
+            offsetAmount: amount,
+            offsetLevel: by,
+          };
+          const moved = (color: typeof a) =>
+            applyPlugin(wheels, params, color).map((v, i) => v - color[i]!);
+          closeTo(moved(a), moved(b));
+        },
+      ),
     );
   });
 

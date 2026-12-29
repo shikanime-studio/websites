@@ -22,9 +22,7 @@ export const color = defineColorPlugin({
     // Temperature trades blue for red, tint trades green for magenta.
     const warmth = params.temperature * 0.2;
     const magenta = params.tint * 0.2;
-    const balanced = source.mul(
-      d.vec3f(1 + warmth, 1 - magenta, 1 - warmth),
-    );
+    const balanced = source.mul(d.vec3f(1 + warmth, 1 - magenta, 1 - warmth));
 
     const turned = rotateHue(balanced, params.hue);
 

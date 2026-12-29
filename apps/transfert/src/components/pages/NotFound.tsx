@@ -12,9 +12,7 @@ export function NotFound() {
   const t = useWords();
   return (
     <Panel label="404" title={t("notFound.title")}>
-      <Text color="secondary">
-        {t("notFound.body")}
-      </Text>
+      <Text color="secondary">{t("notFound.body")}</Text>
       <Button
         href="/"
         label={t("notFound.home")}

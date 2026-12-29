@@ -34,9 +34,7 @@ describe("createThumbnail", () => {
     await fc.assert(
       fc.property(side, side, side, async (width, height, longEdge) => {
         const { canvases, close } = stubBrowser({ width, height });
-        const blob = await Effect.runPromise(
-          createThumbnail(photo, longEdge),
-        );
+        const blob = await Effect.runPromise(createThumbnail(photo, longEdge));
         expect(blob.type).toBe("image/webp");
         expect(canvases).toEqual([fitSize(width, height, longEdge)]);
         expect(close).toHaveBeenCalledOnce();

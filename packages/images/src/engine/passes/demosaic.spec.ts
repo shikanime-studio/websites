@@ -81,31 +81,42 @@ describe.each([
   it("keeps an upright or level gray edge sharp and gray", async () => {
     const at = fc.integer({ min: Margin + 2, max: Size - Margin - 2 });
     await fc.assert(
-      fc.property(level, level, at, fc.boolean(), (one, other, edge, isLevel) => {
-        const picture: Picture = (x, y) => {
-          const gray = (isLevel ? y : x) < edge ? one : other;
-          return [gray, gray, gray];
-        };
-        expect(worstError(pattern, picture)).toBeLessThan(
-          0.12 * Math.abs(one - other) + 0.002,
-        );
-      }),
+      fc.property(
+        level,
+        level,
+        at,
+        fc.boolean(),
+        (one, other, edge, isLevel) => {
+          const picture: Picture = (x, y) => {
+            const gray = (isLevel ? y : x) < edge ? one : other;
+            return [gray, gray, gray];
+          };
+          expect(worstError(pattern, picture)).toBeLessThan(
+            0.12 * Math.abs(one - other) + 0.002,
+          );
+        },
+      ),
       few,
     );
   });
 });
 
 describe("the speckle kernel", () => {
-  const brightness = ([r, g, b]: Iterable<number>) =>
-    (r! + 2 * g! + b!) / 4;
+  const brightness = ([r, g, b]: Iterable<number>) => (r! + 2 * g! + b!) / 4;
   const picture = fc.array(color, { minLength: 25, maxLength: 25 });
   const clean = (pixels: readonly Color[]) =>
-    createSpeckleKernel((x, y) => d.vec3f(...pixels[(y + 2) * 5 + x + 2]!))(0, 0);
+    createSpeckleKernel((x, y) => d.vec3f(...pixels[(y + 2) * 5 + x + 2]!))(
+      0,
+      0,
+    );
 
   it("keeps the brightness of any pixel in any surroundings", async () => {
     await fc.assert(
       fc.property(picture, (pixels) => {
-        expect(brightness(clean(pixels))).toBeCloseTo(brightness(pixels[12]!), 4);
+        expect(brightness(clean(pixels))).toBeCloseTo(
+          brightness(pixels[12]!),
+          4,
+        );
       }),
     );
   });

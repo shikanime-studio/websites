@@ -60,9 +60,7 @@ function Agreement() {
       {t("login.agree")}{" "}
       <Link href={legalAddress("terms", language)}>{t("login.terms")}</Link>
       {" · "}
-      <Link href={legalAddress("privacy", language)}>
-        {t("login.privacy")}
-      </Link>
+      <Link href={legalAddress("privacy", language)}>{t("login.privacy")}</Link>
     </Text>
   );
 }

@@ -40,7 +40,8 @@ export const rangeReader =
             });
             // There is nothing at `start`: the file is shorter, or empty.
             if (response.status === 416) return new Blob();
-            if (!response.ok) throw new Error(`HTTP ${String(response.status)}`);
+            if (!response.ok)
+              throw new Error(`HTTP ${String(response.status)}`);
             const body = await response.blob();
             // A server may send the whole file instead.
             return response.status === 206 ? body : body.slice(start, end);

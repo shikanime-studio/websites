@@ -12,15 +12,22 @@ it("says the same in every language", () => {
 
 describe("the names that come from elsewhere", () => {
   it("has each module, with its settings, as it names itself", () => {
-    const named = plugins.flatMap(({ id, label, hint, params, controls = [] }) => [
-      [`module.${id}`, label],
-      ...(hint === undefined ? [] : [[`hint.${id}`, hint]]),
-      ...controls.map((control) => [`control.${control.label}`, control.label]),
-      ...Object.entries(params).flatMap(([param, spec]) => [
-        [`param.${id}.${param}`, spec.label],
-        ...(spec.group === undefined ? [] : [[`group.${spec.group}`, spec.group]]),
-      ]),
-    ]);
+    const named = plugins.flatMap(
+      ({ id, label, hint, params, controls = [] }) => [
+        [`module.${id}`, label],
+        ...(hint === undefined ? [] : [[`hint.${id}`, hint]]),
+        ...controls.map((control) => [
+          `control.${control.label}`,
+          control.label,
+        ]),
+        ...Object.entries(params).flatMap(([param, spec]) => [
+          [`param.${id}.${param}`, spec.label],
+          ...(spec.group === undefined
+            ? []
+            : [[`group.${spec.group}`, spec.group]]),
+        ]),
+      ],
+    );
     expect(moduleMessages.en).toEqual(Object.fromEntries(named));
   });
 

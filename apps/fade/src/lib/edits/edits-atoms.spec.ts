@@ -38,7 +38,8 @@ describe("editActionAtom", () => {
     await fc.assert(
       fc.property(fc.array(fc.tuple(action, fc.nat(9))), (list) => {
         const { registry, act } = open();
-        const stack = () => layersIn(registry.get(activeEditsAtom)!.edits.draft);
+        const stack = () =>
+          layersIn(registry.get(activeEditsAtom)!.edits.draft);
         for (const [now, index] of list) {
           const before = stack();
           const { id: selected } = registry.get(selectedLayerAtom)!;

@@ -18,7 +18,11 @@ describe("saturation", () => {
   it("never changes a gray by its saturation", async () => {
     await fc.assert(
       fc.property(anyLevel, settings("by"), (level, params) => {
-        for (const value of applyPlugin(saturation, params, [level, level, level])) {
+        for (const value of applyPlugin(saturation, params, [
+          level,
+          level,
+          level,
+        ])) {
           expect(value).toBeCloseTo(level, 5);
         }
       }),
@@ -39,24 +43,32 @@ describe("saturation", () => {
   it("does what the slider says to a color at its point", async () => {
     const names = ["Grays", "Muted", "Medium", "Strong", "Pure"] as const;
     await fc.assert(
-      fc.property(anyLevel, fc.integer({ min: 1, max: 4 }), by, (hue, i, amount) => {
-        // Black and a pure hue, mixed: as strong as its share of the hue.
-        const color = hueRgb(hue).map((v) => (v * i) / 4) as unknown as Rgb;
-        const stronger = applyPlugin(
-          saturation,
-          { [`byStrength${names[i]}`]: amount },
-          color,
-        );
-        expect(measureColor(stronger).chroma).toBeCloseTo((i / 4) * (1 + amount), 4);
-        const lighter = applyPlugin(
-          saturation,
-          { [`light${names[i]}`]: amount },
-          color,
-        );
-        lighter.forEach((value, c) => {
-          expect(value).toBeCloseTo(color[c]! * (1 + amount / 2), 4);
-        });
-      }),
+      fc.property(
+        anyLevel,
+        fc.integer({ min: 1, max: 4 }),
+        by,
+        (hue, i, amount) => {
+          // Black and a pure hue, mixed: as strong as its share of the hue.
+          const color = hueRgb(hue).map((v) => (v * i) / 4) as unknown as Rgb;
+          const stronger = applyPlugin(
+            saturation,
+            { [`byStrength${names[i]}`]: amount },
+            color,
+          );
+          expect(measureColor(stronger).chroma).toBeCloseTo(
+            (i / 4) * (1 + amount),
+            4,
+          );
+          const lighter = applyPlugin(
+            saturation,
+            { [`light${names[i]}`]: amount },
+            color,
+          );
+          lighter.forEach((value, c) => {
+            expect(value).toBeCloseTo(color[c]! * (1 + amount / 2), 4);
+          });
+        },
+      ),
     );
   });
 

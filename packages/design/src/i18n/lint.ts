@@ -1,7 +1,8 @@
 const letters = "/\\p{L}{2}/u";
 // A message key has no capital at its start and no space in it.
 const phrase = "/^\\p{Lu}.*\\p{Ll}|\\p{L}\\s/u";
-const spoken = "/^(?:label|title|description|placeholder|alt|heading|body|aria-label|kicker|lede)$/";
+const spoken =
+  "/^(?:label|title|description|placeholder|alt|heading|body|aria-label|kicker|lede)$/";
 const message = "Put visible words in src/i18n, in every language.";
 
 /**
@@ -13,7 +14,12 @@ export const studioWordsLint: {
   name: string;
   files: string[];
   ignores: string[];
-  rules: { "no-restricted-syntax": ["error", ...{ selector: string; message: string }[]] };
+  rules: {
+    "no-restricted-syntax": [
+      "error",
+      ...{ selector: string; message: string }[],
+    ];
+  };
 } = {
   name: "studio/words",
   files: ["src/components/**/*.tsx", "src/routes/**/*.tsx"],

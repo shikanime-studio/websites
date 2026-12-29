@@ -6,7 +6,12 @@ import { useKeydown } from "./useKeydown";
 const TextFields = "input:not([type=range]), textarea, [contenteditable]";
 
 /** Keys typed into a field, or held with another, mean something else there. */
-const isMeantElsewhere = ({ target, ctrlKey, metaKey, altKey }: KeyboardEvent) =>
+const isMeantElsewhere = ({
+  target,
+  ctrlKey,
+  metaKey,
+  altKey,
+}: KeyboardEvent) =>
   ctrlKey ||
   metaKey ||
   altKey ||

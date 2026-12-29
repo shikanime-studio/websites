@@ -26,7 +26,12 @@ describe("photoPlaceOf", () => {
       fc.property(photo, fc.nat(3), fc.nat(1), (size, turns, mirrored) => {
         const none = { left: 0, top: 0, right: 0, bottom: 0, angle: 0 };
         const framing = frameCrop(size, { ...none, turns, mirrored });
-        const corners = [[0, 0], [0, 1], [1, 0], [1, 1]] as const;
+        const corners = [
+          [0, 0],
+          [0, 1],
+          [1, 0],
+          [1, 1],
+        ] as const;
         const found = corners.map(([x, y]) => {
           const at = photoPlaceOf(framing, { x, y });
           return `${Math.abs(Math.round(at.x))},${Math.abs(Math.round(at.y))}`;
@@ -42,7 +47,10 @@ describe("photoPlaceOf", () => {
     await fc.assert(
       fc.property(photo, cuts, place, (size, sides, at) => {
         const rest = { angle: 0, turns: 0, mirrored: 0 };
-        const { x, y } = photoPlaceOf(frameCrop(size, { ...sides, ...rest }), at);
+        const { x, y } = photoPlaceOf(
+          frameCrop(size, { ...sides, ...rest }),
+          at,
+        );
         const across = sides.left + at.x * (1 - sides.left - sides.right);
         const down = sides.top + at.y * (1 - sides.top - sides.bottom);
         expect(x).toBeCloseTo(across, 6);
@@ -95,7 +103,11 @@ describe("a stroke", () => {
     await fc.assert(
       fc.property(photo, place, path, path, (size, start, one, two) => {
         const begun = startStroke(empty, defaultBrush, start);
-        const steps = continueStroke(continueStroke(begun, one, size), two, size);
+        const steps = continueStroke(
+          continueStroke(begun, one, size),
+          two,
+          size,
+        );
         expect(steps).toEqual(continueStroke(begun, [...one, ...two], size));
         expect(continueStroke(empty, one, size)).toEqual(empty);
       }),

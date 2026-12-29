@@ -37,7 +37,8 @@ export const moduleMessages = {
     "param.grain.size": "Grain size",
     "param.grain.roughness": "Grain roughness",
     "module.lens": "Lens",
-    "hint.lens": "The camera's correction is for RAW photos. Others already have it.",
+    "hint.lens":
+      "The camera's correction is for RAW photos. Others already have it.",
     "param.lens.profile": "Camera's correction",
     "param.lens.distortion": "Distortion",
     "param.lens.shade": "Dark corners",
@@ -79,7 +80,8 @@ export const moduleMessages = {
     "group.Backdrop": "Backdrop",
     "group.Photo": "Photo",
     "module.noise": "Noise reduction",
-    "hint.noise": "Judge this at 100%. A photo that is scaled down hides fine detail.",
+    "hint.noise":
+      "Judge this at 100%. A photo that is scaled down hides fine detail.",
     "param.noise.brightness": "Brightness noise",
     "param.noise.color": "Color noise",
     "module.pixelSort": "Pixel sort",
@@ -91,7 +93,8 @@ export const moduleMessages = {
     "param.presence.clarity": "Clarity",
     "param.presence.dehaze": "Dehaze",
     "module.sharpen": "Sharpening",
-    "hint.sharpen": "Judge this at 100%. A photo that is scaled down hides fine detail.",
+    "hint.sharpen":
+      "Judge this at 100%. A photo that is scaled down hides fine detail.",
     "param.sharpen.amount": "Sharpening",
     "param.sharpen.radius": "Radius",
     "param.sharpen.masking": "Edges only",
@@ -111,9 +114,11 @@ export const moduleMessages = {
     "control.Midtones": "Midtones",
     "control.Highlights": "Highlights",
     "module.channels": "RGB mixer",
-    "hint.channels": "How much of each channel goes into red, green and blue. Shares that add up to 1 keep grays gray.",
+    "hint.channels":
+      "How much of each channel goes into red, green and blue. Shares that add up to 1 keep grays gray.",
     "module.wheels": "Color wheels",
-    "hint.wheels": "Lift moves the blacks, gain the whites, gamma what is between them, and offset everything.",
+    "hint.wheels":
+      "Lift moves the blacks, gain the whites, gamma what is between them, and offset everything.",
     "module.saturation": "Saturation curves",
     "param.channels.redFromRed": "Red from red",
     "param.channels.redFromGreen": "Red from green",
@@ -249,7 +254,8 @@ export const moduleMessages = {
     "param.grain.size": "Taille du grain",
     "param.grain.roughness": "Irrégularité du grain",
     "module.lens": "Objectif",
-    "hint.lens": "La correction de l'appareil concerne les photos RAW. Les autres l'ont déjà.",
+    "hint.lens":
+      "La correction de l'appareil concerne les photos RAW. Les autres l'ont déjà.",
     "param.lens.profile": "Correction de l'appareil",
     "param.lens.distortion": "Distorsion",
     "param.lens.shade": "Coins sombres",
@@ -277,7 +283,8 @@ export const moduleMessages = {
     "param.makeup.richness": "Intensité de la couleur",
     "param.makeup.depth": "Profondeur",
     "module.backdrop": "Arrière-plan",
-    "hint.backdrop": "À utiliser avec un masque de personnes, sur l'arrière-plan.",
+    "hint.backdrop":
+      "À utiliser avec un masque de personnes, sur l'arrière-plan.",
     "control.Backdrop color": "Couleur de l'arrière-plan",
     "param.backdrop.fill": "Nouvel arrière-plan",
     "param.backdrop.hue": "Teinte de l'arrière-plan",
@@ -306,7 +313,8 @@ export const moduleMessages = {
     "param.presence.clarity": "Clarté",
     "param.presence.dehaze": "Correction du voile",
     "module.sharpen": "Netteté",
-    "hint.sharpen": "À juger à 100 %. Une photo réduite cache les détails fins.",
+    "hint.sharpen":
+      "À juger à 100 %. Une photo réduite cache les détails fins.",
     "param.sharpen.amount": "Netteté",
     "param.sharpen.radius": "Rayon",
     "param.sharpen.masking": "Contours seulement",
@@ -326,9 +334,11 @@ export const moduleMessages = {
     "control.Midtones": "Moyens",
     "control.Highlights": "Clairs",
     "module.channels": "Mélangeur RVB",
-    "hint.channels": "La part de chaque canal dans le rouge, le vert et le bleu. Si leur somme vaut 1, les gris restent gris.",
+    "hint.channels":
+      "La part de chaque canal dans le rouge, le vert et le bleu. Si leur somme vaut 1, les gris restent gris.",
     "module.wheels": "Roues chromatiques",
-    "hint.wheels": "Le lift agit sur les noirs, le gain sur les blancs, le gamma entre les deux, et l'offset sur tout.",
+    "hint.wheels":
+      "Le lift agit sur les noirs, le gain sur les blancs, le gamma entre les deux, et l'offset sur tout.",
     "module.saturation": "Courbes de saturation",
     "param.channels.redFromRed": "Rouge dans le rouge",
     "param.channels.redFromGreen": "Vert dans le rouge",
@@ -518,7 +528,8 @@ export const moduleMessages = {
     "param.presence.clarity": "明瞭度",
     "param.presence.dehaze": "かすみの除去",
     "module.sharpen": "シャープ",
-    "hint.sharpen": "100%表示で確認してください。縮小表示では細部が見えません。",
+    "hint.sharpen":
+      "100%表示で確認してください。縮小表示では細部が見えません。",
     "param.sharpen.amount": "シャープ",
     "param.sharpen.radius": "半径",
     "param.sharpen.masking": "輪郭のみ",
@@ -538,9 +549,11 @@ export const moduleMessages = {
     "control.Midtones": "中間調",
     "control.Highlights": "ハイライト",
     "module.channels": "RGB ミキサー",
-    "hint.channels": "赤、緑、青に各チャンネルをどれだけ混ぜるかを決めます。合計が1なら、グレーはグレーのままです。",
+    "hint.channels":
+      "赤、緑、青に各チャンネルをどれだけ混ぜるかを決めます。合計が1なら、グレーはグレーのままです。",
     "module.wheels": "カラーホイール",
-    "hint.wheels": "リフトは黒、ゲインは白、ガンマはその間、オフセットは全体を動かします。",
+    "hint.wheels":
+      "リフトは黒、ゲインは白、ガンマはその間、オフセットは全体を動かします。",
     "module.saturation": "彩度カーブ",
     "param.channels.redFromRed": "赤に混ぜる赤",
     "param.channels.redFromGreen": "赤に混ぜる緑",

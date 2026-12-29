@@ -1,6 +1,11 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { createMemoryStore, moveBytes, readExactly, writeExactly } from "./store";
+import {
+  createMemoryStore,
+  moveBytes,
+  readExactly,
+  writeExactly,
+} from "./store";
 
 const contents = (store: ReturnType<typeof createMemoryStore>) => {
   const bytes = new Uint8Array(store.getSize());
@@ -73,7 +78,11 @@ describe("moveBytes", () => {
         const size = source.length - Math.max(from, to);
         const store = createMemoryStore(source);
         moveBytes(store, from, to, size);
-        const expected = new Uint8Array(source).copyWithin(to, from, from + size);
+        const expected = new Uint8Array(source).copyWithin(
+          to,
+          from,
+          from + size,
+        );
         // Comparing megabytes with a matcher would take seconds.
         expect(contents(store).every((byte, i) => byte === expected[i])).toBe(
           true,
@@ -87,12 +96,17 @@ describe("moveBytes", () => {
 describe("readExactly and writeExactly", () => {
   it("refuse a short read, and a short write", async () => {
     await fc.assert(
-      fc.property(bytes, at, fc.integer({ min: 1, max: 64 }), (all, start, n) => {
-        const store = createMemoryStore(all);
-        const read = () => readExactly(store, new Uint8Array(n), start);
-        if (start + n <= all.length) expect(read).not.toThrow();
-        else expect(read).toThrow(RangeError);
-      }),
+      fc.property(
+        bytes,
+        at,
+        fc.integer({ min: 1, max: 64 }),
+        (all, start, n) => {
+          const store = createMemoryStore(all);
+          const read = () => readExactly(store, new Uint8Array(n), start);
+          if (start + n <= all.length) expect(read).not.toThrow();
+          else expect(read).toThrow(RangeError);
+        },
+      ),
     );
     const full = { ...createMemoryStore(new Uint8Array(4)), write: () => 1 };
     expect(() => writeExactly(full, new Uint8Array(2), 0)).toThrow("1 of 2");

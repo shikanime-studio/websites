@@ -21,10 +21,7 @@ export function Hero() {
   const t = useWords();
   return (
     <div className="flex flex-col gap-6">
-      <StudioPageHeader
-        kicker={t("nav.explore")}
-        title={t("hero.title")}
-      />
+      <StudioPageHeader kicker={t("nav.explore")} title={t("hero.title")} />
 
       <div className="studio-grid">
         {PANELS.map((panel) => (

@@ -28,9 +28,12 @@ const area = fc.array(anyColor, { minLength: 1, maxLength: 12 });
 const strength = fc.double({ min: -1, max: 1, noNaN: true });
 const some = fc.double({ min: 0.1, max: 1, noNaN: true });
 
-const apply = (color: Color, around: d.v4f, clarity: number, dehaze: number) => [
-  ...applyPresence(vec(color), around, d.vec2f(clarity, dehaze)),
-];
+const apply = (
+  color: Color,
+  around: d.v4f,
+  clarity: number,
+  dehaze: number,
+) => [...applyPresence(vec(color), around, d.vec2f(clarity, dehaze))];
 
 describe("clarity", () => {
   it("leaves a flat area alone", async () => {
@@ -77,7 +80,8 @@ describe("dehaze", () => {
         ...[haze, some],
         (colors, thick, by) => {
           const hazy = colors.map(
-            (color) => color.map((v) => v * (1 - thick) + thick) as never as Color,
+            (color) =>
+              color.map((v) => v * (1 - thick) + thick) as never as Color,
           );
           const around = areaOf(hazy);
           // As if there had been this much less.

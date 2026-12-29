@@ -57,10 +57,7 @@ function ExplorePage() {
       <Hero />
       <Categories categories={categories} />
 
-      <ExploreSection
-        title={t("explore.trending")}
-        href="/explore?type=merchs"
-      >
+      <ExploreSection title={t("explore.trending")} href="/explore?type=merchs">
         <CardRow atom={showcasesAtom} />
       </ExploreSection>
       <ExploreSection title={t("explore.artists")} href="/explore?type=artists">

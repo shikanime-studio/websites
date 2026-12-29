@@ -33,8 +33,7 @@ export function ModuleControl({
       control.kind === "wheel",
   );
   const curves = controls.filter(
-    (control) =>
-      control.kind === "curve" && (control.group ?? group) === group,
+    (control) => control.kind === "curve" && (control.group ?? group) === group,
   );
   return (
     <>
@@ -45,20 +44,21 @@ export function ModuleControl({
           {wheels.map((wheel) => {
             const { label, group: own, hue, amount, level } = wheel;
             return (
-
-            <ColorWheel
-              key={label}
-              label={words.control(wheel)}
-              hue={values[hue]!}
-              amount={values[amount]!}
-              level={level === undefined ? undefined : values[level]!}
-              onPull={(turns, reach) => {
-                onChange(hue, turns);
-                onChange(amount, reach);
-              }}
-              onLevel={(value) => level !== undefined && onChange(level, value)}
-              onTake={() => own !== undefined && onGroup(own)}
-            />
+              <ColorWheel
+                key={label}
+                label={words.control(wheel)}
+                hue={values[hue]!}
+                amount={values[amount]!}
+                level={level === undefined ? undefined : values[level]!}
+                onPull={(turns, reach) => {
+                  onChange(hue, turns);
+                  onChange(amount, reach);
+                }}
+                onLevel={(value) =>
+                  level !== undefined && onChange(level, value)
+                }
+                onTake={() => own !== undefined && onGroup(own)}
+              />
             );
           })}
         </div>

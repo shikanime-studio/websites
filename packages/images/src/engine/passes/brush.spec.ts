@@ -52,7 +52,10 @@ describe("coverOf", () => {
           expect(coverOf(piece, piece.start)).toBe(1);
           expect(coverOf(piece, piece.end)).toBeCloseTo(1, 4);
         }
-        const [dot] = piecesOf({ ...one, points: one.points.slice(0, 2) }, ratio);
+        const [dot] = piecesOf(
+          { ...one, points: one.points.slice(0, 2) },
+          ratio,
+        );
         const away = d.vec2f(Math.cos(angle), Math.sin(angle));
         const beyond = dot!.start.add(away.mul(by * one.size));
         expect(coverOf(dot!, beyond)).toBe(0);
@@ -94,7 +97,7 @@ describe("strokesToAdd", () => {
         const once = paintOver(0, wanted, ratio, at);
         const twice = paintOver(
           paintOver(0, before, ratio, at),
-          ...[added, ratio, at] as const,
+          ...([added, ratio, at] as const),
         );
         expect(twice).toBeCloseTo(once, 6);
         expect(strokesToAdd(wanted, wanted)).toEqual([]);

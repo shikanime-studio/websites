@@ -29,7 +29,13 @@ function look(framing: Framing, u: number, v: number): [number, number] {
   return [uv.x, uv.y];
 }
 const places = [
-  ...[[0, 0], [1, 0], [0, 1], [1, 1], [0.2, 0.7]],
+  ...[
+    [0, 0],
+    [1, 0],
+    [0, 1],
+    [1, 1],
+    [0.2, 0.7],
+  ],
 ] as Array<[number, number]>;
 
 function expectSame(a: Framing, b: Framing) {

@@ -128,7 +128,13 @@ export const pixelSort = definePassPlugin({
   icon: "arrow-down-wide-narrow",
   params: {
     length: { label: "Length", default: 0, min: 0, max: 1, step: 0.01 },
-    low: { label: "From brightness", default: 0.25, min: 0, max: 1, step: 0.01 },
+    low: {
+      label: "From brightness",
+      default: 0.25,
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
     high: { label: "To brightness", default: 0.8, min: 0, max: 1, step: 0.01 },
     vertical: { label: "Vertical", default: 0, min: 0, max: 1, step: 1 },
   },

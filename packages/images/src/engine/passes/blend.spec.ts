@@ -55,7 +55,15 @@ describe("blendIn", () => {
   it("leaves the picture alone when no branch changes it, or at no opacity", async () => {
     await fc.assert(
       fc.property(mode, anyColor, branches, (how, source, list) => {
-        near(blendAll(how, 1, source, list.map(() => source)), source);
+        near(
+          blendAll(
+            how,
+            1,
+            source,
+            list.map(() => source),
+          ),
+          source,
+        );
         near(blendAll(how, 0, source, list), source);
       }),
     );
@@ -65,13 +73,30 @@ describe("blendIn", () => {
     await fc.assert(
       fc.property(anyColor, branches, (source, list) => {
         const each = (of: (values: number[], before: number) => number) =>
-          source.map((before, i) => of(list.map((color) => color[i]!), before));
+          source.map((before, i) =>
+            of(
+              list.map((color) => color[i]!),
+              before,
+            ),
+          );
         const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
         const all = (how: BlendMode) => blendAll(how, 1, source, list);
-        near(all("add"), each((v, s) => s + sum(v.map((value) => value - s))));
-        near(all("mix"), each((v) => sum(v) / v.length));
-        near(all("lighten"), each((v) => Math.max(...v)));
-        near(all("darken"), each((v) => Math.min(...v)));
+        near(
+          all("add"),
+          each((v, s) => s + sum(v.map((value) => value - s))),
+        );
+        near(
+          all("mix"),
+          each((v) => sum(v) / v.length),
+        );
+        near(
+          all("lighten"),
+          each((v) => Math.max(...v)),
+        );
+        near(
+          all("darken"),
+          each((v) => Math.min(...v)),
+        );
       }),
     );
   });

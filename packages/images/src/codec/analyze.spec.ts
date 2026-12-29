@@ -59,7 +59,9 @@ describe.each(containers)("a map of %s", (mimeType, wrap) => {
         const [model, orientation] = fixture.entries;
         expect(read(view, analysis, "model")).toBe(model!.value);
         expect(read(view, analysis, "orientation")).toBe(orientation!.value);
-        expect(read(view, analysis, "lensModel")).toBe(fixture.nested![0]!.value);
+        expect(read(view, analysis, "lensModel")).toBe(
+          fixture.nested![0]!.value,
+        );
         expect(analysis.fields.has("artist")).toBe(false);
       }),
     );
@@ -76,7 +78,9 @@ describe.each(containers)("a map of %s", (mimeType, wrap) => {
           const analysis = analyze(viewOf(damaged), mimeType)!;
           const problems = validate(analysis);
           // A RAF header may itself lie; `plan` refuses to use such a map.
-          const others = problems.filter((p) => !/^segment (?:jpeg|cfa)/.test(p));
+          const others = problems.filter(
+            (p) => !/^segment (?:jpeg|cfa)/.test(p),
+          );
           expect(others).toEqual([]);
         }
       }),
@@ -112,7 +116,9 @@ describe("analyzeJpeg", () => {
         const tail = photo.subarray(end);
         expect(image).toHaveLength(tail.length);
         expect(image.every((byte, i) => byte === tail[i])).toBe(true);
-        expect(new JpegDataView(after.buffer).getExif()!.getTagEntries()).toEqual(
+        expect(
+          new JpegDataView(after.buffer).getExif()!.getTagEntries(),
+        ).toEqual(
           before.map((tag) => (tag.tagId === 0x0110 ? { ...tag, value } : tag)),
         );
         expect(view.analysis).toEqual(analyzeJpeg(view));
@@ -133,7 +139,10 @@ describe("analyzeJpeg", () => {
 
 describe("analyzeRaf", () => {
   it("lets no value move the sensor data", () => {
-    const tags = { littleEndian: true, entries: [{ tag: 0x0110, value: "X-T4" }] };
+    const tags = {
+      littleEndian: true,
+      entries: [{ tag: 0x0110, value: "X-T4" }],
+    };
     const bytes = raf(wrapJpeg(buildTiff(tags)));
     const view = new FileDataView(createMemoryStore(bytes));
     view.setAnalysis(analyzeRaf(view));

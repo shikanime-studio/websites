@@ -31,7 +31,9 @@ const tiff: fc.Arbitrary<TiffFixture> = fc.record({
     fc.record({ tag: fc.constant(ModelTagId), value: word }),
     fc.record({ tag: fc.constant(Orientation), value: fc.nat(0xffff) }),
   ),
-  nested: fc.tuple(fc.record({ tag: fc.constant(LensModelTagId), value: word })),
+  nested: fc.tuple(
+    fc.record({ tag: fc.constant(LensModelTagId), value: word }),
+  ),
 });
 
 const open = (bytes: Uint8Array) =>
@@ -64,7 +66,9 @@ describe("getTagEntries", () => {
         for (const [at, value] of changes) bytes[at % bytes.length] = value;
         const size = cut % (bytes.length + 1);
         expect(() => open(bytes).getTagEntries()).not.toThrow();
-        expect(() => open(bytes.subarray(0, size)).getTagEntries()).not.toThrow();
+        expect(() =>
+          open(bytes.subarray(0, size)).getTagEntries(),
+        ).not.toThrow();
       }),
       { numRuns: 2000 },
     );
@@ -97,16 +101,19 @@ describe("getValue", () => {
     );
   });
 
-  it.each(ratios)("reads type %i as a ratio of %s", async (type, native, value) => {
-    await fc.assert(
-      fc.property(value, value, fc.boolean(), (above, below, le) => {
-        const view = open(new Uint8Array(8));
-        view[`set${native}`](0, above, le);
-        view[`set${native}`](4, below, le);
-        expect(view.getValue(0, type, le)).toBe(above / below);
-      }),
-    );
-  });
+  it.each(ratios)(
+    "reads type %i as a ratio of %s",
+    async (type, native, value) => {
+      await fc.assert(
+        fc.property(value, value, fc.boolean(), (above, below, le) => {
+          const view = open(new Uint8Array(8));
+          view[`set${native}`](0, above, le);
+          view[`set${native}`](4, below, le);
+          expect(view.getValue(0, type, le)).toBe(above / below);
+        }),
+      );
+    },
+  );
 
   it("reads nothing of the types that hold several values", () => {
     expect(open(new Uint8Array(8)).getValue(0, ByteExifType)).toBeNull();

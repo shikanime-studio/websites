@@ -24,7 +24,15 @@ function device(name: string, skew = 0): Stamp {
 }
 
 const step = fc.record({
-  kind: fc.constantFrom("edit", "edit", "edit", "draft", "show", "fork", "switch"),
+  kind: fc.constantFrom(
+    "edit",
+    "edit",
+    "edit",
+    "draft",
+    "show",
+    "fork",
+    "switch",
+  ),
   pick: fc.nat(20),
   value: fc.integer({ min: -4, max: 4 }),
 });
@@ -88,9 +96,9 @@ describe("mergeEdits", () => {
     await fc.assert(
       fc.property(devices, ([a, b, c]) => {
         expect(sameHistory(merge(a, b), merge(b, a))).toBe(true);
-        expect(
-          sameHistory(merge(merge(a, b), c), merge(a, merge(b, c))),
-        ).toBe(true);
+        expect(sameHistory(merge(merge(a, b), c), merge(a, merge(b, c)))).toBe(
+          true,
+        );
         const all = merge(merge(a, b), c);
         expect(sameHistory(merge(all, b), all)).toBe(true);
         expect(sameHistory(merge(a, a), a)).toBe(true);
@@ -137,7 +145,8 @@ describe("mergeEdits", () => {
         const local = stamps.map((stamp) => createEdits(stamp));
         let shared: PhotoEdits | undefined;
         const sync = (who: number) => {
-          if (shared) local[who] = mergeEdits(local[who]!, shared, stamps[who]!);
+          if (shared)
+            local[who] = mergeEdits(local[who]!, shared, stamps[who]!);
           else local[who] = commit(local[who]!, stamps[who]!);
           shared = local[who];
         };

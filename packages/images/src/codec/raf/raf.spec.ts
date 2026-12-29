@@ -13,28 +13,31 @@ describe("the parts of a RAF", () => {
     ["getCfa", raf.CfaOffset],
   ] as const;
 
-  it.each(parts)("%s gives its bytes exactly when they are there", async (get, at) => {
-    const position = fc.nat(Size + 8);
-    await fc.assert(
-      // The file may itself start anywhere in its buffer.
-      fc.property(position, position, fc.nat(16), (start, length, lead) => {
-        const buffer = new ArrayBuffer(lead + Size);
-        const view = new RafDataView(buffer, lead);
-        view.setUint32(at, start);
-        view.setUint32(at + 4, length);
-        const part = view[get]();
-        const exists = start > 0 && length > 0 && start + length <= Size;
-        expect(part !== null).toBe(exists);
-        if (!part) return;
-        expect([part.byteOffset, part.byteLength]).toEqual([
-          lead + start,
-          length,
-        ]);
-        expect(part instanceof JpegDataView).toBe(get === "getJpegImage");
-      }),
-      { numRuns: 300 },
-    );
-  });
+  it.each(parts)(
+    "%s gives its bytes exactly when they are there",
+    async (get, at) => {
+      const position = fc.nat(Size + 8);
+      await fc.assert(
+        // The file may itself start anywhere in its buffer.
+        fc.property(position, position, fc.nat(16), (start, length, lead) => {
+          const buffer = new ArrayBuffer(lead + Size);
+          const view = new RafDataView(buffer, lead);
+          view.setUint32(at, start);
+          view.setUint32(at + 4, length);
+          const part = view[get]();
+          const exists = start > 0 && length > 0 && start + length <= Size;
+          expect(part !== null).toBe(exists);
+          if (!part) return;
+          expect([part.byteOffset, part.byteLength]).toEqual([
+            lead + start,
+            length,
+          ]);
+          expect(part instanceof JpegDataView).toBe(get === "getJpegImage");
+        }),
+        { numRuns: 300 },
+      );
+    },
+  );
 });
 
 describe("the tags of a CFA header", () => {
@@ -65,7 +68,9 @@ describe("the tags of a CFA header", () => {
     })
     .map(({ tagId, first, second, text }) => {
       if (tagId === raf.QualityTagId) {
-        const bytes = new TextEncoder().encode(text.padEnd(text.length + 2, "\0"));
+        const bytes = new TextEncoder().encode(
+          text.padEnd(text.length + 2, "\0"),
+        );
         return { tagId, bytes, value: text as unknown };
       }
       const bytes = new Uint8Array(4);

@@ -27,7 +27,13 @@ describe("createDevelopShaders", () => {
   });
 
   it("compiles the plugins of an app with the built-in ones", () => {
-    const strength = { label: "Strength", default: 0, min: 0, max: 1, step: 0.01 };
+    const strength = {
+      label: "Strength",
+      default: 0,
+      min: 0,
+      max: 1,
+      step: 0.01,
+    };
     const invert = defineColorPlugin({
       id: "invert",
       label: "Invert",

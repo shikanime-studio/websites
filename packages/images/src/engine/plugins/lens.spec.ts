@@ -9,14 +9,23 @@ const within = (min: number, max: number) =>
   fc.double({ min, max, noNaN: true });
 const settings = fc.record(
   Object.fromEntries(
-    Object.entries(params).map(([key, { min, max }]) => [key, within(min, max)]),
+    Object.entries(params).map(([key, { min, max }]) => [
+      key,
+      within(min, max),
+    ]),
   ),
 );
 const known = {
-  distortion: [[0, 0], [1, -0.08]],
+  distortion: [
+    [0, 0],
+    [1, -0.08],
+  ],
   red: [[0, 0.001]],
   blue: [[0, -0.001]],
-  light: [[0, 1], [1, 0.6]],
+  light: [
+    [0, 1],
+    [1, 0.6],
+  ],
 } as const;
 const profile = fc.constantFrom(undefined, known);
 const distance = within(0, 1);

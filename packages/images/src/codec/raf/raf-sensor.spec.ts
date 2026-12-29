@@ -85,7 +85,9 @@ const camera = fc
               height: fc.integer({ min: 1, max: rest.height - y }),
             }),
           ),
-      }) as unknown as fc.Arbitrary<RafFixture & { model: string; bits: number }>,
+      }) as unknown as fc.Arbitrary<
+        RafFixture & { model: string; bits: number }
+      >,
     }),
   );
 
@@ -110,10 +112,24 @@ describe("readSensor", () => {
             whiteBalance: [red / green, 1, blue / green],
             colorMatrix: cameraToSrgb(fixture.model),
             lens: fixture.lens && {
-              distortion: [[0, 0], [0.5, -0.01], [1, -0.05]],
-              red: [[0.5, 0.0004], [1, 0.0008]],
-              blue: [[0.5, -0.0003], [1, 0]],
-              light: [[0, 1], [0.5, 0.9], [1, 0.6]],
+              distortion: [
+                [0, 0],
+                [0.5, -0.01],
+                [1, -0.05],
+              ],
+              red: [
+                [0.5, 0.0004],
+                [1, 0.0008],
+              ],
+              blue: [
+                [0.5, -0.0003],
+                [1, 0],
+              ],
+              light: [
+                [0, 1],
+                [0.5, 0.9],
+                [1, 0.6],
+              ],
             },
           }),
         );

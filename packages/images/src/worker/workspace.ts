@@ -129,10 +129,7 @@ const readMeta = (directory: FileSystemDirectoryHandle) =>
   storage(async () => {
     const handle = await directory.getFileHandle(MetaName);
     return (await handle.getFile()).text();
-  }).pipe(
-    Effect.flatMap(Schema.decodeUnknownEffect(MetaJson)),
-    Effect.option,
-  );
+  }).pipe(Effect.flatMap(Schema.decodeUnknownEffect(MetaJson)), Effect.option);
 
 const copyInto = Effect.fnUntraced(function* (store: ByteStore, file: File) {
   yield* storageSync(() => store.truncate(0));
@@ -344,7 +341,10 @@ export class Workspace extends Context.Service<
         const plan = yield* Effect.try({
           try: () => {
             // Recorded first, so a crash in the write does not lose the edit.
-            setMeta(session, { ...meta, edits: { ...meta.edits, [id]: value } });
+            setMeta(session, {
+              ...meta,
+              edits: { ...meta.edits, [id]: value },
+            });
             return view.setField(id, value);
           },
           catch: () => new CopyDamaged(),
@@ -403,7 +403,10 @@ export class Workspace extends Context.Service<
           storage(() => target.createWritable({ keepExistingData: true })),
           (writable) =>
             // Closing is what replaces the photo: it comes last, or not at all.
-            Effect.tap(write(writable), storage(() => writable.close())),
+            Effect.tap(
+              write(writable),
+              storage(() => writable.close()),
+            ),
           (writable, exit) =>
             Exit.isSuccess(exit)
               ? Effect.void

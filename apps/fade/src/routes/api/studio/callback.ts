@@ -55,9 +55,7 @@ export const Route = createFileRoute("/api/studio/callback")({
           },
         );
         if (!tokenResponse.ok) {
-          return fail(
-            `token_rejected_${String(tokenResponse.status)}`,
-          );
+          return fail(`token_rejected_${String(tokenResponse.status)}`);
         }
         const token = Option.getOrNull(await readToken(tokenResponse));
         if (!token) return fail("no_access_token");

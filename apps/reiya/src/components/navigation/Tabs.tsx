@@ -48,10 +48,7 @@ export function Tabs<Value extends string>({
         ))}
       </TabList>
       {tabs.map(({ label, value, content }, index) => (
-        <Activity
-          key={value}
-          mode={value === selected ? "visible" : "hidden"}
-        >
+        <Activity key={value} mode={value === selected ? "visible" : "hidden"}>
           <div aria-label={label} id={`${id}-${index}`} role="tabpanel">
             {content}
           </div>

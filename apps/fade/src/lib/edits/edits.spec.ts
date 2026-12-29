@@ -116,8 +116,17 @@ const step = fc.oneof(
     kind: fc.constantFrom("remove", "commit", "show", "fork", "switch"),
     pick,
   }),
-  { weight: 2, arbitrary: fc.record({ kind: fc.constantFrom("split", "unbranch", "join"), pick }) },
-  { weight: 2, arbitrary: fc.record({ kind: fc.constant("place"), pick, to: pick }) },
+  {
+    weight: 2,
+    arbitrary: fc.record({
+      kind: fc.constantFrom("split", "unbranch", "join"),
+      pick,
+    }),
+  },
+  {
+    weight: 2,
+    arbitrary: fc.record({ kind: fc.constant("place"), pick, to: pick }),
+  },
 );
 type Step = typeof step extends fc.Arbitrary<infer A> ? A : never;
 const steps = fc.array(step, { maxLength: 25 });
@@ -139,9 +148,17 @@ function perform(edits: PhotoEdits, action: Step, stamp: Stamp): PhotoEdits {
     case "add":
       return addLayer(edits, action.shape, stamp);
     case "patch":
-      return patchLayer(edits, at(layersIn(edits.draft), action.pick).id, action.patch);
+      return patchLayer(
+        edits,
+        at(layersIn(edits.draft), action.pick).id,
+        action.patch,
+      );
     case "preset":
-      return setModules(edits, at(layersIn(edits.draft), action.pick).id, action.modules);
+      return setModules(
+        edits,
+        at(layersIn(edits.draft), action.pick).id,
+        action.modules,
+      );
     case "remove":
       return removeStep(edits, at(stepsIn(edits.draft), action.pick).id);
     case "split": {
@@ -294,8 +311,7 @@ describe("commit", () => {
         const { id, modules } = at(layersIn(saved.draft), index);
         const { module, param, value } = moved;
         const spec = plugins.find((plugin) => plugin.id === module)!;
-        const before =
-          modules[module]?.[param] ?? spec.params[param]!.default;
+        const before = modules[module]?.[param] ?? spec.params[param]!.default;
         const away = setParam(saved, id, module, param, value);
         const back = setParam(away, id, module, param, before);
         expect(back.draft).toEqual(saved.draft);
@@ -422,7 +438,9 @@ describe("moveStep", () => {
         const after = at(placesIn(rest.draft), b);
         const there = moveStep(edits, moved.id, after);
         expect(stepsIn(there.draft)).toContain(moved);
-        expect(placesIn(there.draft)).toHaveLength(placesIn(edits.draft).length);
+        expect(placesIn(there.draft)).toHaveLength(
+          placesIn(edits.draft).length,
+        );
         expect(removeStep(there, moved.id)).toEqual(rest);
         const places = placesIn(there.draft);
         expect(places.indexOf(moved.id)).toBeGreaterThan(places.indexOf(after));
@@ -455,8 +473,10 @@ describe("formatOf", () => {
   it("is that of older builds until something splits, or has a range, a picture, a removal or a bend, and stays so", async () => {
     await fc.assert(
       fc.property(reached, ({ edits, stamp }) => {
-        const all = [edits.draft, ...edits.versions.map((v) => v.stack)]
-          .flatMap(stepsIn);
+        const all = [
+          edits.draft,
+          ...edits.versions.map((v) => v.stack),
+        ].flatMap(stepsIn);
         const hasSplit = all.some((s) => "branches" in s);
         const hasRange = all.some((s) => "range" in s);
         const hasPicture = all.some((s) => "picture" in s);
@@ -464,7 +484,15 @@ describe("formatOf", () => {
           (s) => "spots" in s && s.spots?.some((spot) => spot.fill),
         );
         const isBent = all.some((s) => "reshape" in s);
-        const least = isBent ? 6 : hasFill ? 5 : hasPicture ? 4 : hasRange ? 3 : 1;
+        const least = isBent
+          ? 6
+          : hasFill
+            ? 5
+            : hasPicture
+              ? 4
+              : hasRange
+                ? 3
+                : 1;
         expect(formatOf(edits)).toBe(Math.max(least, hasSplit ? 2 : 1));
         const split = commit(addSplit(edits, stamp, { id: "s" }), stamp);
         expect(formatOf(removeStep(split, "s"))).toBe(Math.max(least, 2));
@@ -475,7 +503,10 @@ describe("formatOf", () => {
 
 describe("setModules", () => {
   it("gives an overlay a look, and leaves its crop alone", async () => {
-    const crop = fc.constantFrom<Layer["modules"][]>({}, { crop: { turns: 1 } });
+    const crop = fc.constantFrom<Layer["modules"][]>(
+      {},
+      { crop: { turns: 1 } },
+    );
     const look = fc.constantFrom<Layer["modules"][]>(
       {},
       { light: { exposure: 1 } },

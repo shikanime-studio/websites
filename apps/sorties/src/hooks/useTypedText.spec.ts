@@ -43,19 +43,23 @@ describe("a text typed in a field and kept elsewhere", async () => {
 
   it("gives way to a change from outside, and hands over nothing after leaving", async () => {
     await fc.assert(
-      fc.property(fc.string({ minLength: 1 }), fc.string(), (typed, outside) => {
-        const keep = vi.fn();
-        const field = renderHook(({ kept }) => useTypedText(kept, keep), {
-          initialProps: { kept: `${outside}!` },
-        });
-        act(() => field.result.current[1](typed));
-        field.rerender({ kept: outside });
-        expect(field.result.current[0]).toBe(outside);
-        act(() => field.result.current[1](`${outside}${typed}`));
-        field.unmount();
-        vi.advanceTimersByTime(1000);
-        expect(keep).not.toHaveBeenCalled();
-      }),
+      fc.property(
+        fc.string({ minLength: 1 }),
+        fc.string(),
+        (typed, outside) => {
+          const keep = vi.fn();
+          const field = renderHook(({ kept }) => useTypedText(kept, keep), {
+            initialProps: { kept: `${outside}!` },
+          });
+          act(() => field.result.current[1](typed));
+          field.rerender({ kept: outside });
+          expect(field.result.current[0]).toBe(outside);
+          act(() => field.result.current[1](`${outside}${typed}`));
+          field.unmount();
+          vi.advanceTimersByTime(1000);
+          expect(keep).not.toHaveBeenCalled();
+        },
+      ),
       { numRuns: 50 },
     );
   });

@@ -22,15 +22,25 @@ const strength = fc.double({ min: 0, max: 0.3, noNaN: true });
 describe("createNoiseKernel", () => {
   it("answers with a brightness that is in the picture, and a flat one as it is", async () => {
     await fc.assert(
-      fc.property(anyPicture, anyColor, strength, strength, (picture, flat, a, b) => {
-        const result = bright(apply(picture, a, b));
-        const all = picture.map(bright);
-        expect(result).toBeGreaterThan(Math.min(...all) - 1e-4);
-        expect(result).toBeLessThan(Math.max(...all) + 1e-4);
+      fc.property(
+        anyPicture,
+        anyColor,
+        strength,
+        strength,
+        (picture, flat, a, b) => {
+          const result = bright(apply(picture, a, b));
+          const all = picture.map(bright);
+          expect(result).toBeGreaterThan(Math.min(...all) - 1e-4);
+          expect(result).toBeLessThan(Math.max(...all) + 1e-4);
 
-        const same = apply(picture.map(() => flat), a, b);
-        same.forEach((value, i) => expect(value).toBeCloseTo(flat[i]!, 4));
-      }),
+          const same = apply(
+            picture.map(() => flat),
+            a,
+            b,
+          );
+          same.forEach((value, i) => expect(value).toBeCloseTo(flat[i]!, 4));
+        },
+      ),
       few,
     );
   });
