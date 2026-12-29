@@ -5,6 +5,8 @@ import {
   fixture,
   openFolder,
   openSettings,
+  photo,
+  search,
   toProjects,
 } from "./folder";
 
@@ -52,7 +54,8 @@ test("nothing is said where everything works, and the page shows it", async ({
 test("the settings and the search lead there, and back to the photo", async ({
   page,
 }) => {
-  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  const name = "_DSC0385.JPG";
+  await openFolder(page, [fixture(name)]);
   const heading = page.getByRole("heading", {
     name: "Compatibility",
     level: 1,
@@ -61,10 +64,10 @@ test("the settings and the search lead there, and back to the photo", async ({
   await page.getByRole("link", { name: "See what works" }).click();
   await expect(heading).toBeVisible();
   await backToPhotos(page).click();
+  // Only the editor listens for the keys of the search.
+  await expect(photo(page, name)).toBeVisible();
 
-  await page.keyboard.press("Control+k");
-  await page.keyboard.type("compatibility");
-  await page.keyboard.press("Enter");
+  await search(page, "compatibility");
   await expect(heading).toBeVisible();
 });
 
