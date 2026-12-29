@@ -11,9 +11,10 @@ do.
 
 Fade tests each thing that it needs, on your own device.
 
-1. Press **See what works**: on the page of your projects, next to a photo
-   without its edits, or in **Settings**.
-2. Under **This browser**, read what doesn't work and what to do about it.
+1. Open **Settings** and go to **Compatibility**. **See what works**, on the
+   page of your projects and next to a photo without its edits, leads there too.
+2. Under **This browser**, what works is green and what doesn't is red. Read
+   what to do about the red ones.
 3. Optional: under **Other browsers**, see what the others can do, and from
    which version.
 
