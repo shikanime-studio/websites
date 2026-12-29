@@ -3,7 +3,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { firstWindow } from "../../lib/planner/planner";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 import { WindowForm } from "./WindowForm";
 
 /** What there is before anyone has said which days to look at. */

@@ -3,9 +3,9 @@ import { NewsBell } from "@shikanime-studio/app/news/bell";
 import { StudioHeader } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useMatchRoute, useNavigate } from "@tanstack/react-router";
-import { useOwnDevice } from "../hooks/useOwnDevice";
-import { usePages } from "../hooks/usePages";
-import { SITE } from "../lib/config";
+import { useOwnDevice } from "../../hooks/useOwnDevice";
+import { usePages } from "../../hooks/usePages";
+import { SITE } from "../../lib/config";
 
 export function Navbar() {
   useOwnDevice();

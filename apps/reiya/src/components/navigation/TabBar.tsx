@@ -4,7 +4,7 @@ import { StudioTabBar } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useRouterState } from "@tanstack/react-router";
 import { Compass, Heart } from "lucide-react";
-import { useWords } from "../i18n/messages";
+import { useWords } from "../../i18n/messages";
 
 /** Reiya's pages on a phone, in place of the header's links. */
 export function TabBar() {

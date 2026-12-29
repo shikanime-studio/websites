@@ -2,7 +2,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
 import { useDropFolder } from "../../hooks/delivery/useDropFolder";
 import { useWords } from "../../i18n/messages";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 
 /** For who made it: the others can't do anything about it. */
 export function FolderMissing({ token }: { token: string }) {

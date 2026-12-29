@@ -2,7 +2,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 
 /** The one link of a sortie, to send around. */
 export function CopyLink({

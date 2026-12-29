@@ -1,6 +1,6 @@
 import type { ProfileForm } from "../../hooks/useMyProfile";
 import { Card } from "@astryxdesign/core/Card";
-import { WaitingNote } from "@shikanime-studio/app/waiting-changes";
+import { WaitingNote } from "@shikanime-studio/app/waiting-note";
 import { outbox } from "../../lib/outbox";
 import { ProfileFields } from "./ProfileFields";
 import { ProfileLinks } from "./ProfileLinks";

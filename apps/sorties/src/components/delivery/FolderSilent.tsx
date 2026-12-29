@@ -1,6 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useWords } from "../../i18n/messages";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 
 /** Transfert does not answer, or did not in time. */
 export function FolderSilent({ onAgain }: { onAgain: () => void }) {

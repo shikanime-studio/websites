@@ -1,7 +1,7 @@
 import type { SortieForm } from "../../hooks/useNewSortie";
 import type { GuestItem } from "../../lib/people/guests";
 import { useWords } from "../../i18n/messages";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 import { GuestField } from "../people/GuestField";
 import { PhotographerField } from "./PhotographerField";
 

@@ -28,11 +28,12 @@
     "./one-tap-prompt": "./src/components/auth/OneTapPrompt.tsx",
     "./outbox": "./src/outbox.ts",
     "./outbox-atoms": "./src/outbox-atoms.ts",
-    "./page-failed": "./src/page-failed.tsx",
+    "./page-failed": "./src/components/page/PageFailed.tsx",
     "./read-each": "./src/read-each.ts",
     "./root": "./src/root.tsx",
     "./rpc-client": "./src/rpc-client.ts",
     "./rpc-server": "./src/rpc-server.ts",
+    "./send-changes": "./src/components/changes/SendChanges.tsx",
     "./settings": "./src/components/settings/AppSettings.tsx",
     "./shell": "./src/shell.ts",
     "./sign-in-failed": "./src/components/auth/SignInFailed.tsx",
@@ -40,7 +41,7 @@
     "./styles.css": "./src/styles.css",
     "./use-keep": "./src/use-keep.ts",
     "./use-online-only": "./src/use-online-only.ts",
-    "./waiting-changes": "./src/waiting-changes.tsx"
+    "./waiting-note": "./src/components/changes/WaitingNote.tsx"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",

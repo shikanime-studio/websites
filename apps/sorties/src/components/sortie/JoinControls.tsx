@@ -8,7 +8,7 @@ import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { useChange } from "../../lib/outbox";
 import { Client } from "../../rpc/client";
-import { SignInButton } from "../SignInButton";
+import { SignInButton } from "../sign-in/SignInButton";
 
 /** Joining a sortie by its link, or taking the role that an invitation gives. */
 export function JoinControls({

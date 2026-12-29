@@ -1,7 +1,7 @@
 import type { FileEntry } from "@shikanime-studio/vfs";
 import { useWords } from "../../i18n/messages";
 import { pictureUrl } from "../../lib/delivery/folder-atoms";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 
 /** What came back from Fade, to look at. */
 export function FinishedPhotos({

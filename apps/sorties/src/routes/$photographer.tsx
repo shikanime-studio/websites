@@ -1,9 +1,9 @@
 import { useKeep } from "@shikanime-studio/app/use-keep";
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { SortiePath } from "../components/navigation/SortiePath";
 import { PhotographerHeader } from "../components/photographer/PhotographerHeader";
 import { PhotographerLinks } from "../components/photographer/PhotographerLinks";
 import { PhotographerWork } from "../components/photographer/PhotographerWork";
-import { SortiePath } from "../components/SortiePath";
 import { getPublicProfile, profileCopy } from "../rpc/client";
 
 export const Route = createFileRoute("/$photographer")({

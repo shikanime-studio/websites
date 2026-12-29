@@ -4,7 +4,7 @@ import {
   SegmentedControlItem,
 } from "@astryxdesign/core/SegmentedControl";
 import { useWords } from "../../i18n/messages";
-import { Panel } from "../Panel";
+import { Panel } from "../pages/Panel";
 import { PlaceField } from "../place/PlaceField";
 import { WindowFields } from "../planner/WindowFields";
 import { KnownDate } from "./KnownDate";
