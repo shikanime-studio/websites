@@ -11,6 +11,16 @@ import { AccountMenu } from "../navigation/AccountMenu";
 import { BackToPhotos } from "../navigation/BackToPhotos";
 import { NewsMenu } from "../navigation/NewsMenu";
 
+/**
+ * An address can lead to one section, as `#compatibility`. Plugins add them
+ * after the page is there, so the browser has looked for it too early.
+ */
+const showIfAsked = (section: HTMLElement | null) => {
+  if (section && window.location.hash === `#${section.id}`) {
+    section.scrollIntoView();
+  }
+};
+
 /** What holds for all photos. The open ones stay open behind this page. */
 export function SettingsPage({
   search,
@@ -37,9 +47,16 @@ export function SettingsPage({
     >
       <AppSettings accountsSite={ACCOUNTS_SITE}>
         {sections.map(({ id, title, render }) => (
-          <StudioSettingsGroup key={id} title={t(title)}>
-            {render(search)}
-          </StudioSettingsGroup>
+          <div
+            key={id}
+            ref={showIfAsked}
+            id={id}
+            className="scroll-mt-[calc(env(safe-area-inset-top)+var(--studio-header-height)+1rem)]"
+          >
+            <StudioSettingsGroup title={t(title)}>
+              {render(search)}
+            </StudioSettingsGroup>
+          </div>
         ))}
       </AppSettings>
     </StudioFrame>

@@ -4,6 +4,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { useAtomSuspense, useAtomValue } from "@effect/atom-react";
 import { NoPreview } from "@shikanime-studio/preview";
 import { useId } from "react";
+import { useSettingsAddress } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
 import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
 import { plainPhotoAtom } from "../../lib/photos/photo-atoms";
@@ -20,6 +21,7 @@ export function PlainPhoto({ fileItem, why }: PlainPhotoProps) {
   const t = useWords();
   const url = useAtomSuspense(plainPhotoAtom(fileItem)).value;
   const hasNoGpu = useAtomValue(hasNoGpuAtom);
+  const settings = useSettingsAddress();
   const reason = useId();
   if (!url) return <NoPreview type={fileItem.mimeType} />;
 
@@ -35,7 +37,7 @@ export function PlainPhoto({ fileItem, why }: PlainPhotoProps) {
         <span id={reason}>
           <Text type="label">{why}</Text>
         </span>{" "}
-        <Link href="/compatibility" type="label">
+        <Link href={`${settings}#compatibility`} type="label">
           {t("compat.see")}
         </Link>
       </figcaption>

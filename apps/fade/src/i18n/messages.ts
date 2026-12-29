@@ -39,7 +39,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Edits are not shown: the photo could not be drawn ({said}).",
     "noEdits.draw": "Edits are not shown: the photo could not be drawn.",
     compat: "Compatibility",
-    "compat.hint": "Tries what Fade needs, and says what to do about the rest.",
     "compat.why":
       "What Fade can do in this browser, on this device. It was tried just now.",
     "compat.here": "This browser",
@@ -855,8 +854,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "noEdits.draw":
       "Les retouches ne sont pas affichées : la photo n'a pas pu être dessinée.",
     compat: "Compatibilité",
-    "compat.hint":
-      "Essaie ce dont Fade a besoin, et dit quoi faire pour le reste.",
     "compat.why":
       "Ce que Fade peut faire dans ce navigateur, sur cet appareil. L'essai vient d'être fait.",
     "compat.here": "Ce navigateur",
@@ -1700,7 +1697,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "編集は表示されません。写真を描画できませんでした({said})。",
     "noEdits.draw": "編集は表示されません。写真を描画できませんでした。",
     compat: "対応状況",
-    "compat.hint": "Fade に必要な機能を試し、使えないものの対処を示します。",
     "compat.why":
       "この端末のこのブラウザーで Fade ができることです。いま実際に試した結果です。",
     "compat.here": "このブラウザー",

@@ -326,7 +326,12 @@ export function useSearchEntries(): readonly SearchEntry[] {
     {
       ...{ id: "compatibility", group: "Fade", label: t("compat") },
       icon: Stethoscope,
-      run: () => void navigate({ to: "/compatibility" }),
+      run: () =>
+        void navigate({
+          to: "/settings",
+          search: { workspace },
+          hash: "compatibility",
+        }),
     },
     {
       ...{ id: "settings", group: "Fade", label: t("fade.settings") },
