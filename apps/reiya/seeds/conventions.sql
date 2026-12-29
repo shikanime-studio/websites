@@ -3,7 +3,8 @@
 --
 -- Running it again corrects what is there. The slug is the address, and other
 -- apps keep it: never change the one of a convention that is online.
-INSERT INTO events (
+INSERT INTO event (
+    id,
     slug,
     name,
     description,
@@ -12,8 +13,8 @@ INSERT INTO events (
     timezone,
     location_lat,
     location_lng,
-    starts_at,
-    ends_at,
+    starts_on,
+    ends_on,
     event_type,
     website_url,
     created_at,
@@ -21,10 +22,11 @@ INSERT INTO events (
 ) VALUES
 -- Source: https://www.comiket.co.jp/info-a/TAFO/C108TAFO/index.html
 (
+    lower(hex(randomblob(16))),
     'comic-market-109',
     'Comic Market 109',
     'The largest fair of self-published works, held twice a year.',
-    '',
+    NULL,
     'Tokyo Big Sight, Tokyo, Japan',
     'Asia/Tokyo',
     35.63,
@@ -38,10 +40,11 @@ INSERT INTO events (
 ),
 -- Source: https://anime-japan.jp/about/ (the days open to the public)
 (
+    lower(hex(randomblob(16))),
     'animejapan-2027',
     'AnimeJapan 2027',
     'New anime from its studios, in Osaka for the first time.',
-    '',
+    NULL,
     'Intex Osaka, Osaka, Japan',
     'Asia/Tokyo',
     34.6377,
@@ -55,10 +58,11 @@ INSERT INTO events (
 ),
 -- Source: https://www.mcmcomiccon.com/london/en-us/home.html
 (
+    lower(hex(randomblob(16))),
     'mcm-london-may-2027',
     'MCM Comic Con London, May 2027',
     'Comics, games, anime and cosplay.',
-    '',
+    NULL,
     'ExCeL London, London, United Kingdom',
     'Europe/London',
     51.5085,
@@ -72,10 +76,11 @@ INSERT INTO events (
 ),
 -- Source: https://www.anime-expo.org/2026/07/10/anime-expo-2026-wraps-its-35th-edition-with-attendees-from-over-65-countries-and-over-1400-hours-of-programming/ -- noqa: LT05
 (
+    lower(hex(randomblob(16))),
     'anime-expo-2027',
     'Anime Expo 2027',
     'Anime and manga over four days in Los Angeles.',
-    '',
+    NULL,
     'Los Angeles Convention Center, Los Angeles, USA',
     'America/Los_Angeles',
     34.0403,
@@ -89,10 +94,11 @@ INSERT INTO events (
 ),
 -- Source: https://paris.japan-expo.com/en
 (
+    lower(hex(randomblob(16))),
     'japan-expo-paris-2027',
     'Japan Expo Paris 2027',
     'Manga, anime, music and crafts from Japan.',
-    '',
+    NULL,
     'Paris-Nord Villepinte, France',
     'Europe/Paris',
     48.9717,
@@ -106,10 +112,11 @@ INSERT INTO events (
 ),
 -- Source: https://dokomi.de/en/event/when-and-where
 (
+    lower(hex(randomblob(16))),
     'dokomi-2027',
     'DoKomi 2027',
     'Anime, manga and cosplay in Düsseldorf.',
-    '',
+    NULL,
     'Messe Düsseldorf, Düsseldorf, Germany',
     'Europe/Berlin',
     51.261,
@@ -128,8 +135,8 @@ ON CONFLICT (slug) DO UPDATE SET
     timezone = excluded.timezone,
     location_lat = excluded.location_lat,
     location_lng = excluded.location_lng,
-    starts_at = excluded.starts_at,
-    ends_at = excluded.ends_at,
+    starts_on = excluded.starts_on,
+    ends_on = excluded.ends_on,
     event_type = excluded.event_type,
     website_url = excluded.website_url,
     updated_at = excluded.updated_at;

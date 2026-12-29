@@ -15,6 +15,13 @@
       "when": 1798382474105,
       "tag": "0001_convention_places",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798481225157,
+      "tag": "0002_same_as_other_apps",
+      "breakpoints": true
     }
   ]
 }

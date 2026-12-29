@@ -16,14 +16,17 @@ import {
 
 export { accounts, rateLimits, sessions, users, verifications };
 
-export const categories = sqliteTable("categories", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+/** Made up here, unlike the ids of what was there before: "12". */
+const newId = () => crypto.randomUUID();
+
+export const categories = sqliteTable("category", {
+  id: text("id").primaryKey().$defaultFn(newId),
   name: text("name").notNull().unique(),
   icon: text("icon").notNull(),
 });
 
-export const makers = sqliteTable("makers", {
-  id: integer("id").primaryKey(),
+export const makers = sqliteTable("maker", {
+  id: text("id").primaryKey().$defaultFn(newId),
   name: text("name").notNull(),
   description: text("description"),
   avatarImageUrl: text("avatar_image_url"),
@@ -40,35 +43,35 @@ export const makers = sqliteTable("makers", {
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });
 
-export const usersToMakers = sqliteTable(
-  "users_to_makers",
+export const userMakers = sqliteTable(
+  "user_maker",
   {
     userId: text("user_id")
       .notNull()
-      .references(() => users.id),
-    makerId: integer("maker_id")
+      .references(() => users.id, { onDelete: "cascade" }),
+    makerId: text("maker_id")
       .notNull()
-      .references(() => makers.id),
-    createdAt: text("created_at")
+      .references(() => makers.id, { onDelete: "cascade" }),
+    createdAt: integer("created_at", { mode: "timestamp" })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
+      .default(sql`(unixepoch())`),
   },
   (t) => [primaryKey({ columns: [t.userId, t.makerId] })],
 );
 
-export const usersToMakersRelations = relations(usersToMakers, ({ one }) => ({
+export const userMakersRelations = relations(userMakers, ({ one }) => ({
   user: one(users, {
-    fields: [usersToMakers.userId],
+    fields: [userMakers.userId],
     references: [users.id],
   }),
   maker: one(makers, {
-    fields: [usersToMakers.makerId],
+    fields: [userMakers.makerId],
     references: [makers.id],
   }),
 }));
 
-export const licenses = sqliteTable("licenses", {
-  id: integer("id").primaryKey(),
+export const licenses = sqliteTable("license", {
+  id: text("id").primaryKey().$defaultFn(newId),
   name: text("name").notNull(),
   description: text("description").notNull(),
   imageUrl: text("image_url").notNull(),
@@ -76,38 +79,35 @@ export const licenses = sqliteTable("licenses", {
   imageHeight: integer("image_height").notNull().default(0),
 });
 
-export const usersToLicenses = sqliteTable(
-  "users_to_licenses",
+export const userLicenses = sqliteTable(
+  "user_license",
   {
     userId: text("user_id")
       .notNull()
-      .references(() => users.id),
-    licenseId: integer("license_id")
+      .references(() => users.id, { onDelete: "cascade" }),
+    licenseId: text("license_id")
       .notNull()
-      .references(() => licenses.id),
-    createdAt: text("created_at")
+      .references(() => licenses.id, { onDelete: "cascade" }),
+    createdAt: integer("created_at", { mode: "timestamp" })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
+      .default(sql`(unixepoch())`),
   },
   (t) => [primaryKey({ columns: [t.userId, t.licenseId] })],
 );
 
-export const usersToLicensesRelations = relations(
-  usersToLicenses,
-  ({ one }) => ({
-    user: one(users, {
-      fields: [usersToLicenses.userId],
-      references: [users.id],
-    }),
-    license: one(licenses, {
-      fields: [usersToLicenses.licenseId],
-      references: [licenses.id],
-    }),
+export const userLicensesRelations = relations(userLicenses, ({ one }) => ({
+  user: one(users, {
+    fields: [userLicenses.userId],
+    references: [users.id],
   }),
-);
+  license: one(licenses, {
+    fields: [userLicenses.licenseId],
+    references: [licenses.id],
+  }),
+}));
 
-export const characters = sqliteTable("characters", {
-  id: integer("id").primaryKey(),
+export const characters = sqliteTable("character", {
+  id: text("id").primaryKey().$defaultFn(newId),
   name: text("name").notNull(),
   description: text("description").notNull(),
   imageUrl: text("image_url").notNull(),
@@ -115,48 +115,45 @@ export const characters = sqliteTable("characters", {
   imageHeight: integer("image_height").notNull().default(0),
 });
 
-export const usersToCharacters = sqliteTable(
-  "users_to_characters",
+export const userCharacters = sqliteTable(
+  "user_character",
   {
     userId: text("user_id")
       .notNull()
-      .references(() => users.id),
-    characterId: integer("character_id")
+      .references(() => users.id, { onDelete: "cascade" }),
+    characterId: text("character_id")
       .notNull()
-      .references(() => characters.id),
-    createdAt: text("created_at")
+      .references(() => characters.id, { onDelete: "cascade" }),
+    createdAt: integer("created_at", { mode: "timestamp" })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
+      .default(sql`(unixepoch())`),
   },
   (t) => [primaryKey({ columns: [t.userId, t.characterId] })],
 );
 
-export const usersToCharactersRelations = relations(
-  usersToCharacters,
-  ({ one }) => ({
-    user: one(users, {
-      fields: [usersToCharacters.userId],
-      references: [users.id],
-    }),
-    character: one(characters, {
-      fields: [usersToCharacters.characterId],
-      references: [characters.id],
-    }),
+export const userCharactersRelations = relations(userCharacters, ({ one }) => ({
+  user: one(users, {
+    fields: [userCharacters.userId],
+    references: [users.id],
   }),
-);
+  character: one(characters, {
+    fields: [userCharacters.characterId],
+    references: [characters.id],
+  }),
+}));
 
-export const events = sqliteTable("events", {
-  id: integer("id").primaryKey(),
+export const events = sqliteTable("event", {
+  id: text("id").primaryKey().$defaultFn(newId),
   /** Its address, "japan-expo-paris-2027". Other apps point at it: keep it. */
   slug: text("slug").notNull().unique(),
   name: text("name").notNull(),
   description: text("description").notNull(),
-  imageUrl: text("image_url").notNull(),
+  imageUrl: text("image_url"),
   imageWidth: integer("image_width").notNull().default(0),
   imageHeight: integer("image_height").notNull().default(0),
   /** The first and last days it is open, "YYYY-MM-DD", in its own zone. */
-  startsAt: text("starts_at").notNull(),
-  endsAt: text("ends_at").notNull(),
+  startsOn: text("starts_on").notNull(),
+  endsOn: text("ends_on").notNull(),
   location: text("location"),
   /** An IANA name, "Europe/Paris". Null when it is not known. */
   timezone: text("timezone"),
@@ -168,36 +165,32 @@ export const events = sqliteTable("events", {
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });
 
-export const eventsToMakers = sqliteTable(
-  "events_to_makers",
+export const eventMakers = sqliteTable(
+  "event_maker",
   {
-    eventId: integer("event_id")
+    eventId: text("event_id")
       .notNull()
-      .references(() => events.id),
-    makerId: integer("maker_id")
+      .references(() => events.id, { onDelete: "cascade" }),
+    makerId: text("maker_id")
       .notNull()
-      .references(() => makers.id),
+      .references(() => makers.id, { onDelete: "cascade" }),
   },
   (t) => [primaryKey({ columns: [t.eventId, t.makerId] })],
 );
 
-export const eventsToMakersRelations = relations(eventsToMakers, ({ one }) => ({
+export const eventMakersRelations = relations(eventMakers, ({ one }) => ({
   event: one(events, {
-    fields: [eventsToMakers.eventId],
+    fields: [eventMakers.eventId],
     references: [events.id],
   }),
   maker: one(makers, {
-    fields: [eventsToMakers.makerId],
+    fields: [eventMakers.makerId],
     references: [makers.id],
   }),
 }));
 
-export const licenseRelations = relations(licenses, ({ many }) => ({
-  characters: many(characters),
-}));
-
-export const items = sqliteTable("items", {
-  id: integer("id").primaryKey(),
+export const items = sqliteTable("item", {
+  id: text("id").primaryKey().$defaultFn(newId),
   name: text("name").notNull(),
   description: text("description"),
   imageUrls: text("image_urls", { mode: "json" })
@@ -208,53 +201,52 @@ export const items = sqliteTable("items", {
   /** "JPY 1500", or "JPY 1500-3000": see lib/price.ts. */
   priceRange: text("price_range"),
   availabilityStatus: text("availability_status").default("available"),
-  makerId: integer("maker_id").references(() => makers.id),
+  makerId: text("maker_id").references(() => makers.id, {
+    onDelete: "set null",
+  }),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });
 
-export const itemsToLicenses = sqliteTable(
-  "items_to_licenses",
+export const itemLicenses = sqliteTable(
+  "item_license",
   {
-    itemId: integer("item_id")
+    itemId: text("item_id")
       .notNull()
-      .references(() => items.id),
-    licenseId: integer("license_id")
+      .references(() => items.id, { onDelete: "cascade" }),
+    licenseId: text("license_id")
       .notNull()
-      .references(() => licenses.id),
+      .references(() => licenses.id, { onDelete: "cascade" }),
   },
   (t) => [primaryKey({ columns: [t.itemId, t.licenseId] })],
 );
 
-export const itemsToLicensesRelations = relations(
-  itemsToLicenses,
-  ({ one }) => ({
-    item: one(items, {
-      fields: [itemsToLicenses.itemId],
-      references: [items.id],
-    }),
-    license: one(licenses, {
-      fields: [itemsToLicenses.licenseId],
-      references: [licenses.id],
-    }),
+export const itemLicensesRelations = relations(itemLicenses, ({ one }) => ({
+  item: one(items, {
+    fields: [itemLicenses.itemId],
+    references: [items.id],
   }),
-);
+  license: one(licenses, {
+    fields: [itemLicenses.licenseId],
+    references: [licenses.id],
+  }),
+}));
 
-export const votes = sqliteTable("votes", {
-  id: integer("id").primaryKey(),
+export const votes = sqliteTable("vote", {
+  id: text("id").primaryKey().$defaultFn(newId),
   userId: text("user_id")
     .notNull()
-    .references(() => users.id),
-  itemId: integer("item_id")
+    .references(() => users.id, { onDelete: "cascade" }),
+  itemId: text("item_id")
     .notNull()
-    .references(() => items.id),
-  type: text("type").notNull().$type<"upvote" | "downvote">(),
-  createdAt: text("created_at")
+    .references(() => items.id, { onDelete: "cascade" }),
+  type: text("type", { enum: ["upvote", "downvote"] }).notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
-    .default(sql`CURRENT_TIMESTAMP`),
-  updatedAt: text("updated_at")
+    .default(sql`(unixepoch())`),
+  updatedAt: integer("updated_at", { mode: "timestamp" })
     .notNull()
-    .default(sql`CURRENT_TIMESTAMP`),
+    .default(sql`(unixepoch())`),
 });
 
 export const votesRelations = relations(votes, ({ one }) => ({
@@ -268,22 +260,25 @@ export const votesRelations = relations(votes, ({ one }) => ({
   }),
 }));
 
-export const notifications = sqliteTable("notifications", {
-  id: integer("id").primaryKey(),
-  userId: text("user_id").references(() => users.id),
+export const notifications = sqliteTable("notification", {
+  id: text("id").primaryKey().$defaultFn(newId),
+  userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
   type: text("type").notNull(),
   title: text("title").notNull(),
   message: text("message").notNull(),
-  relatedId: integer("related_id"),
+  relatedId: text("related_id"),
   relatedType: text("related_type"),
-  isRead: integer("is_read", { mode: "boolean" }).default(false),
+  readAt: integer("read_at", { mode: "timestamp" }),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 });
 
-// Relations
+export const licenseRelations = relations(licenses, ({ many }) => ({
+  characters: many(characters),
+}));
+
 export const makersRelations = relations(makers, ({ many }) => ({
   items: many(items),
-  events: many(eventsToMakers),
+  events: many(eventMakers),
 }));
 
 export const itemsRelations = relations(items, ({ one, many }) => ({
@@ -291,12 +286,12 @@ export const itemsRelations = relations(items, ({ one, many }) => ({
     fields: [items.makerId],
     references: [makers.id],
   }),
-  licenses: many(itemsToLicenses),
+  licenses: many(itemLicenses),
   votes: many(votes),
 }));
 
 export const eventsRelations = relations(events, ({ many }) => ({
-  makers: many(eventsToMakers),
+  makers: many(eventMakers),
 }));
 
 export const charactersRelations = relations(characters, ({ many }) => ({
@@ -309,22 +304,22 @@ export interface Schema extends Record<string, unknown> {
   sessions: typeof sessions;
   accounts: typeof accounts;
   verifications: typeof verifications;
-  usersToMakers: typeof usersToMakers;
-  usersToMakersRelations: typeof usersToMakersRelations;
-  usersToLicenses: typeof usersToLicenses;
-  usersToLicensesRelations: typeof usersToLicensesRelations;
-  usersToCharacters: typeof usersToCharacters;
-  usersToCharactersRelations: typeof usersToCharactersRelations;
+  userMakers: typeof userMakers;
+  userMakersRelations: typeof userMakersRelations;
+  userLicenses: typeof userLicenses;
+  userLicensesRelations: typeof userLicensesRelations;
+  userCharacters: typeof userCharacters;
+  userCharactersRelations: typeof userCharactersRelations;
   events: typeof events;
-  eventsToMakers: typeof eventsToMakers;
-  eventsToMakersRelations: typeof eventsToMakersRelations;
+  eventMakers: typeof eventMakers;
+  eventMakersRelations: typeof eventMakersRelations;
   licenses: typeof licenses;
   licenseRelations: typeof licenseRelations;
   characters: typeof characters;
   makers: typeof makers;
   items: typeof items;
-  itemsToLicenses: typeof itemsToLicenses;
-  itemsToLicensesRelations: typeof itemsToLicensesRelations;
+  itemLicenses: typeof itemLicenses;
+  itemLicensesRelations: typeof itemLicensesRelations;
   votes: typeof votes;
   votesRelations: typeof votesRelations;
   notifications: typeof notifications;

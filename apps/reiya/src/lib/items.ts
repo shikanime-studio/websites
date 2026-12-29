@@ -3,7 +3,7 @@ import type { Schema as Tables } from "../schema";
 import { readEach } from "@shikanime-studio/app/read-each";
 import { desc, eq } from "drizzle-orm";
 import { Effect, Schema } from "effect";
-import { characters, events, eventsToMakers, items, makers } from "../schema";
+import { characters, eventMakers, events, items, makers } from "../schema";
 
 /** Zero when it is not known. */
 const Length = Schema.Finite.pipe(
@@ -64,7 +64,7 @@ export function getAllMakers(db: DrizzleD1Database<Tables>) {
 }
 
 export function getAllEvents(db: DrizzleD1Database<Tables>) {
-  return db.select().from(events).orderBy(desc(events.startsAt));
+  return db.select().from(events).orderBy(desc(events.startsOn));
 }
 
 export function getAllCharacters(db: DrizzleD1Database<Tables>) {
@@ -76,7 +76,7 @@ export function getEvent(db: DrizzleD1Database<Tables>, slug: string) {
 }
 
 /** Who has a booth at an event. */
-export function getEventMakers(db: DrizzleD1Database<Tables>, id: number) {
+export function getEventMakers(db: DrizzleD1Database<Tables>, id: string) {
   return db
     .select({
       id: makers.id,
@@ -85,14 +85,14 @@ export function getEventMakers(db: DrizzleD1Database<Tables>, id: number) {
       avatarImageWidth: makers.avatarImageWidth,
       avatarImageHeight: makers.avatarImageHeight,
     })
-    .from(eventsToMakers)
-    .innerJoin(makers, eq(eventsToMakers.makerId, makers.id))
-    .where(eq(eventsToMakers.eventId, id))
+    .from(eventMakers)
+    .innerJoin(makers, eq(eventMakers.makerId, makers.id))
+    .where(eq(eventMakers.eventId, id))
     .orderBy(makers.name);
 }
 
 /** What those who have a booth at an event make. */
-export function getEventItems(db: DrizzleD1Database<Tables>, id: number) {
+export function getEventItems(db: DrizzleD1Database<Tables>, id: string) {
   return db
     .select({
       id: items.id,
@@ -110,7 +110,7 @@ export function getEventItems(db: DrizzleD1Database<Tables>, id: number) {
     })
     .from(items)
     .innerJoin(makers, eq(items.makerId, makers.id))
-    .innerJoin(eventsToMakers, eq(eventsToMakers.makerId, makers.id))
-    .where(eq(eventsToMakers.eventId, id))
+    .innerJoin(eventMakers, eq(eventMakers.makerId, makers.id))
+    .where(eq(eventMakers.eventId, id))
     .orderBy(desc(items.createdAt));
 }

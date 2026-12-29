@@ -12,7 +12,7 @@ export const ImageRef = Schema.Struct({
 const CardStatus = Schema.Literals(["OPEN", "CLOSED", "WAITLIST"]);
 
 export const CardData = Schema.Struct({
-  id: Schema.Union([Schema.String, Schema.Number]),
+  id: Schema.String,
   title: Schema.String,
   status: CardStatus,
   href: Schema.String,
@@ -36,7 +36,7 @@ export const CardData = Schema.Struct({
 });
 
 export const Category = Schema.Struct({
-  id: Schema.Number,
+  id: Schema.String,
   name: Schema.String,
   icon: Schema.NullOr(Schema.String),
 });
@@ -57,7 +57,7 @@ export const Convention = Schema.Struct({
   website: Schema.NullOr(Schema.String),
   booths: Schema.Array(
     Schema.Struct({
-      id: Schema.Number,
+      id: Schema.String,
       name: Schema.String,
       avatar: ImageRef,
       itemCount: Schema.Number,

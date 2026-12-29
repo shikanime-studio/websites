@@ -187,7 +187,7 @@ describe("soonestFirst", () => {
   const event = fc
     .tuple(day, day)
     .map((days) => [...days].sort())
-    .map(([startsAt = "", endsAt = ""]) => ({ startsAt, endsAt }));
+    .map(([startsOn = "", endsOn = ""]) => ({ startsOn, endsOn }));
 
   it("keeps every convention, and puts none that is over before one to come", async () => {
     await fc.assert(
@@ -195,7 +195,7 @@ describe("soonestFirst", () => {
         const sorted = soonestFirst(events, today);
         expect(new Set(sorted)).toEqual(new Set(events));
         expect(sorted).toHaveLength(events.length);
-        const over = sorted.map(({ endsAt }) => endsAt < today);
+        const over = sorted.map(({ endsOn }) => endsOn < today);
         expect(over).toEqual([...over].sort((a, b) => Number(a) - Number(b)));
       }),
     );
@@ -205,8 +205,8 @@ describe("soonestFirst", () => {
     await fc.assert(
       fc.property(fc.array(event), day, (events, today) => {
         const starts = soonestFirst(events, today)
-          .filter(({ endsAt }) => endsAt >= today)
-          .map(({ startsAt }) => startsAt);
+          .filter(({ endsOn }) => endsOn >= today)
+          .map(({ startsOn }) => startsOn);
         expect(starts).toEqual([...starts].sort());
       }),
     );

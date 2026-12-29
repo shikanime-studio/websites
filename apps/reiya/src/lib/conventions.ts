@@ -40,10 +40,10 @@ export interface Days {
 }
 
 /** The days a convention is open. One that ends before it starts lasts a day. */
-export function readDays(startsAt: string, endsAt: string): Days | null {
-  const from = readDay(startsAt);
+export function readDays(startsOn: string, endsOn: string): Days | null {
+  const from = readDay(startsOn);
   if (from === null) return null;
-  const to = readDay(endsAt);
+  const to = readDay(endsOn);
   return { from, to: to === null || to < from ? from : to };
 }
 
@@ -91,15 +91,15 @@ export const isOver = (days: Days | null, today: string): boolean =>
 
 /** Those still to come or under way, soonest first, then the latest to end. */
 export function soonestFirst<
-  T extends { readonly startsAt: string; readonly endsAt: string },
+  T extends { readonly startsOn: string; readonly endsOn: string },
 >(events: readonly T[], today: string): T[] {
   const lastDay = (event: T) =>
-    readDays(event.startsAt, event.endsAt)?.to ?? "";
+    readDays(event.startsOn, event.endsOn)?.to ?? "";
   const isOver = (event: T) => lastDay(event) < today;
   return [
     ...events
       .filter((event) => !isOver(event))
-      .sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
+      .sort((a, b) => a.startsOn.localeCompare(b.startsOn)),
     ...events
       .filter(isOver)
       .sort((a, b) => lastDay(b).localeCompare(lastDay(a))),
