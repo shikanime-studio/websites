@@ -34,15 +34,33 @@ database, and answer for the API when they send some.
 | ------------------------ | -------------------- | --------------------------------------------- |
 | `BETTER_AUTH_SECRET`     | secret / `.dev.vars` | signs the sessions                            |
 | `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `transfert` client of the Accounts Center |
-| `DRIVE_OWNERS`           | secret / `.dev.vars` | who has a drive: addresses, apart by commas   |
+| `DRIVE_OWNERS`           | secret / `.dev.vars`, optional | who has room in R2: addresses, apart by commas |
+| `GOOGLE_CLIENT_ID`       | `wrangler.jsonc`      | the client of Google that keeps files in people's Google Drive |
+| `GOOGLE_CLIENT_SECRET`   | secret / `.dev.vars`, optional | its secret                                    |
 | `VITE_SITE`              | build, optional      | the address of the site                       |
 | `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center            |
 | `VITE_FADE_SITE`         | build, optional      | the address of Fade, which may use the drive  |
 | `VITE_SORTIES_SITE`      | build, optional      | the address of Sorties, which may use the folders of projects |
 
 The limits of a transfer are constants in `packages/app/src/access/transfer.ts`,
-and that of the drive is in `src/lib/drive/drive-server.ts`. Without
-`DRIVE_OWNERS`, nobody has a drive.
+and that of the drive in R2 is in `src/lib/drive/drive-server.ts`. Without both
+settings of Google, **Connect Google Drive** is greyed out, and only the people
+in `DRIVE_OWNERS` have a drive.
+
+### Set up Google Drive
+
+In the [Google Cloud console](https://console.cloud.google.com), in the project
+of the studio:
+
+1. Under **APIs & Services** > **Library**, enable the **Google Drive API**.
+2. Under **Google Auth Platform** > **Data Access**, add the scope
+   `https://www.googleapis.com/auth/drive.file`.
+3. Under **Audience**, check that the publishing status is **In production**. In
+   **Testing**, Google ends each permission after seven days.
+4. Under **Clients**, make a client of the type **Web application**, with the
+   redirect `https://transfert.shikanime.studio/api/auth/callback/google`.
+5. Put the id of the client in `apps/transfert/wrangler.jsonc`. In
+   `apps/transfert`, run `pnpm exec wrangler secret put GOOGLE_CLIENT_SECRET`.
 
 ## Stack
 
@@ -68,7 +86,10 @@ and that of the drive is in `src/lib/drive/drive-server.ts`. Without
 | `src/lib/phase.ts`        | the steps of sending: idle, uploading, done, error |
 | `src/i18n/messages.ts`    | the texts in English, French and Japanese         |
 | `src/lib/drive/drive-server.ts` | who may use the drive, and its requests           |
-| `src/lib/drive/drive-store.ts`  | the files of the drive, in D1 and R2              |
+| `src/lib/drive/drive-store.ts`  | the files of the drive, in D1 and R2 or Google Drive |
+| `src/lib/drive/drive-host.ts`   | where someone keeps their files                   |
+| `src/lib/drive/google-folders.ts` | the folders in someone's Google Drive           |
+| `src/lib/storage/`        | connecting and forgetting a Google Drive          |
 | `src/lib/drive/drive-link.ts`   | links to files of the drive                       |
 | `src/lib/projects/`       | who may open the folder of a project              |
 | `src/lib/transfer-store.ts` | room for the files of a new link                |
@@ -91,7 +112,10 @@ and that of the drive is in `src/lib/drive/drive-server.ts`. Without
   checks 100 MiB for each file, 50 files, and the quota.
 - Every statement of `drive-store.ts` names the owner. Keep it so: ids come from
   the address.
-- The tests of the drive run it on a local D1 and R2, and take about 25 seconds.
+- The tests of the drive run it on a local D1 and R2, and take about a minute.
+  Google Drive is a stand-in, `@shikanime-studio/vfs/google-fixture`.
+- Someone else's permission never answers `Denied`: when Google refuses, that is
+  `Unavailable`, since who asks did nothing wrong.
 - D1 takes 100 values in a statement, so rows are added eight at a time.
 - The zip is streamed and does not compress: a Worker has 128 MB of memory, and
   photos do not get smaller.

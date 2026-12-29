@@ -11,7 +11,8 @@ open.
 
 ## Before you begin
 
-- You need a [drive in Transfert](../../transfert/guides/drive.md).
+- You need a [drive in Transfert](../../transfert/guides/drive.md), which can be
+  in your own Google Drive.
 - Sign in to Transfert in the same browser.
 
 ## Connect your drive

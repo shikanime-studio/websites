@@ -98,7 +98,8 @@ A file on the page comes from a stranger. It is sent with its type fixed
 
 ## The drive
 
-Files that stay, for the people it is turned on for. Fade is to keep photos and
+Files that stay, for who [chose where to keep them](#where-the-contents-are).
+Fade is to keep photos and
 their edits in it, so a request can come from Fade's own site, with the cookie
 of the session. Pages of any other site are refused before anything is read.
 
@@ -132,12 +133,59 @@ the file changed, and can put both together.
 | `drive_entry`  | files and folders: owner, project, who added it, folder, name, size, revision |
 | `drive_upload` | contents on their way, which count as used               |
 | `drive_part`   | the parts that have arrived                              |
+| `drive_home`   | the folders at the top of someone's Google Drive         |
 
 A deleted file keeps its room for 30 days. After that it goes, with uploads
 given up for two days, when the same person adds something.
 
 A link to files of the drive has copies of them. So a link stays as it was sent,
 and one that expires takes nothing out of the drive.
+
+### Where the contents are
+
+The names, the folders and the rules are always in D1. The contents are in R2
+for people in `DRIVE_OWNERS`, or in the person's own Google Drive once they
+connect it. Each file says where it is: with a `google_id` it is in Google Drive,
+and without one in R2. So connecting a Google Drive moves nothing.
+
+```mermaid
+sequenceDiagram
+  participant P as Page, or Fade
+  participant W as Worker
+  participant D as D1
+  participant R as R2
+  participant G as Google Drive of the owner
+  P->>W: parts of 8 MiB
+  W->>R: store
+  P->>W: finish
+  W->>G: reserve an id
+  W->>D: keep it with the upload
+  W->>G: make the folders that are missing
+  W->>G: the whole content, straight from R2
+  W->>D: point at it
+  W->>R: delete it
+  P->>W: read
+  W->>D: may they?
+  W->>G: with the owner's permission
+  G-->>P: through the Worker
+```
+
+- **Only the server asks Google**, with the permission of the owner, after it
+  checked who asks. Google gives an app access per person and per file, so the
+  people of a project could not open the files themselves, even in this app.
+- **The permission is `drive.file`**: the files that Transfert made, and nothing
+  else. Better Auth keeps it encrypted in `account`, and renews it.
+- **The id is kept before the file is sent.** Google refuses a second file of the
+  same id, so an upload that is tried again is still one file.
+- **A new content is a new file in Google Drive**, and the old one goes to the
+  bin, as in R2. So a reader never sees a half of each.
+- **The folders are made for the first file in them**, and again when their owner
+  put them in the bin. A folder that a guest deletes stays there, empty for all
+  that Transfert knows, as the owner may keep something else in it.
+- **Google Drive is not read back.** What is renamed or moved there keeps its
+  name and place here, and what is deleted there no longer opens.
+- **Disconnecting forgets the permission here only.** Taking it back at Google
+  would end what the studio's other apps were allowed as well.
 
 ## The folders of projects
 

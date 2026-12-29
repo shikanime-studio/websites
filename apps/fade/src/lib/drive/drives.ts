@@ -17,6 +17,7 @@ import { driveUsage, layerDrive } from "@shikanime-studio/vfs/drive";
 import { layerGoogle } from "@shikanime-studio/vfs/google";
 import { Context, Effect, Schema } from "effect";
 import { HAS_GOOGLE_DRIVE, TRANSFERT_SITE } from "../config";
+import { keepOwner, keptOwner, onlyFor } from "./drive-owner";
 import {
   connectGoogle,
   forgetGoogle,
@@ -49,6 +50,11 @@ export interface Drive {
   /** Run it in the click, for a drive that asks in a window of its own. */
   readonly connect: Effect.Effect<void, ConnectFailed>;
   readonly disconnect: Effect.Effect<void>;
+  /**
+   * Whose files it has now, for a drive that goes by who is signed in there.
+   * Null when it does not say.
+   */
+  readonly whose?: Effect.Effect<string | null, ReadError>;
   /** Whether its access ends by itself, and `connect` gives it again. */
   readonly isRenewed: boolean;
   /** New files are there at once or not at all, and none waits in the browser. */
@@ -66,6 +72,9 @@ export interface Drive {
 /** What was kept before there was a choice is from this one. */
 export const StudioDrive = "studio";
 
+const usage = driveUsage({ url: TRANSFERT_SITE });
+const whose = Effect.map(usage, ({ whose = null }) => whose);
+
 const studio: Drive = {
   id: StudioDrive,
   name: "Transfert",
@@ -73,9 +82,10 @@ const studio: Drive = {
   order: 20,
   files: Effect.provide(Vfs, layerDrive({ url: TRANSFERT_SITE })),
   prepare: Effect.void,
-  connect: Effect.asVoid(driveUsage({ url: TRANSFERT_SITE })).pipe(
+  connect: Effect.flatMap(whose, keepOwner).pipe(
     Effect.mapError((cause) => new ConnectFailed({ cause })),
   ),
+  whose,
   disconnect: Effect.void,
   isRenewed: false,
   says: {
@@ -163,7 +173,12 @@ const privatePlace = (name: string) =>
     ),
   );
 
-const openNearDrive = ({ id, files, isDirect = false }: Drive) =>
+/** `id` is of the drive and whose it is, as two people can share a browser. */
+const openNearDrive = (
+  { files, whose = Effect.succeed(null), isDirect = false }: Drive,
+  id: string,
+  owner: string | null,
+) =>
   Effect.gen(function* () {
     const drive = yield* files;
     const lists = yield* privatePlace(`drive-lists-${id}`);
@@ -177,11 +192,12 @@ const openNearDrive = ({ id, files, isDirect = false }: Drive) =>
       return { vfs, send: Effect.void, waiting: Effect.succeed([]) };
     }
     const lock = `fade-drive-outbox-${id}`;
-    return makeOutbox(vfs, outbox, {
+    const waiting = makeOutbox(vfs, outbox, {
       journalTurn: browserTurn(lock),
       sendTurn: browserTurn(`${lock}-send`),
       listNow: drive.list,
     });
+    return owner === null ? waiting : onlyFor(owner, whose, waiting);
   });
 
 const opened = new Map<string, Effect.Effect<Outbox>>();
@@ -194,11 +210,13 @@ const opened = new Map<string, Effect.Effect<Outbox>>();
  */
 export const nearDrive = (drive: Drive): Effect.Effect<Outbox> =>
   Effect.suspend(() => {
-    const before = opened.get(drive.id);
+    const owner = drive.whose && !drive.isDirect ? keptOwner() : null;
+    const id = owner === null ? drive.id : `${drive.id}-${owner}`;
+    const before = opened.get(id);
     if (before) return before;
     const open = Effect.runSync(
-      Effect.cached(Effect.uninterruptible(openNearDrive(drive))),
+      Effect.cached(Effect.uninterruptible(openNearDrive(drive, id, owner))),
     );
-    opened.set(drive.id, open);
+    opened.set(id, open);
     return open;
   });

@@ -1,5 +1,6 @@
 import type { Unavailable } from "@shikanime-studio/vfs";
 import type { ProjectsOf } from "../projects/project-folders";
+import type { Hosting } from "./drive-host";
 import type { DriveUser } from "./drive-owner";
 import type { DriveFiles, DriveSpace, DriveStore } from "./drive-store";
 import { Denied } from "@shikanime-studio/vfs";
@@ -23,6 +24,9 @@ import { HttpApiBuilder } from "effect/http-api";
 import { partOf } from "../byte-range";
 import { downloadHeaders, previewHeaders } from "../file-headers";
 import { foldersOf, spaceIn } from "../projects/project-folders";
+import { forgetGoogleOf } from "../storage/google-account";
+import { StorageApi } from "../storage/storage-api";
+import { hasLinked, hostedBy } from "./drive-host";
 import { makeLink, TransfertDriveApi } from "./drive-link";
 import { hasDrive } from "./drive-owner";
 import { makeDriveStore } from "./drive-store";
@@ -30,21 +34,24 @@ import { makeDriveStore } from "./drive-store";
 /** What one person can keep: 100 GB, as the page counts them. */
 export const DRIVE_QUOTA_BYTES = 100 * 1024 ** 3;
 
-export interface DriveServerOptions extends DriveFiles {
+export interface DriveServerOptions
+  extends DriveFiles, Pick<Hosting, "owners"> {
+  readonly google?: Hosting["google"];
+  /** What each of the owners can keep in our storage. */
+  readonly quota?: number;
   /** Who is signed in, from the headers of a request. */
   readonly whoIs: (headers: Headers) => Promise<DriveUser | null>;
-  readonly owners: string | undefined;
   /** The sites whose pages may use the drive. */
   readonly origins: readonly string[];
   /** Those whose pages may use the folders of projects, and no own drive. */
   readonly projectOrigins?: readonly string[];
-  readonly quota?: number;
   /** The projects of someone, from Accounts. */
   readonly projectsOf: ProjectsOf;
 }
 
 /** One request: what it is about, and whether who asks may reach that. */
-interface DriveRequest extends DriveServerOptions {
+interface DriveRequest
+  extends Omit<DriveServerOptions, keyof Hosting>, Hosting {
   readonly user: Effect.Effect<DriveUser, Denied>;
   readonly space: Effect.Effect<DriveSpace, Denied | Unavailable>;
 }
@@ -62,7 +69,8 @@ const requestOf = Effect.fnUntraced(function* (
   options: DriveServerOptions,
   project: string | undefined,
 ) {
-  const { owners, quota = DRIVE_QUOTA_BYTES } = options;
+  const { owners, google, quota = DRIVE_QUOTA_BYTES } = options;
+  const hosting: Hosting = { owners, google, quota };
   // Asked at the door and again behind it, but found once.
   const user = yield* Effect.cached(
     Effect.flatMap(
@@ -71,16 +79,19 @@ const requestOf = Effect.fnUntraced(function* (
     ),
   );
   const space = yield* Effect.cached(
-    Effect.gen(function* () {
+    Effect.gen(function* (): Effect.fn.Return<
+      DriveSpace,
+      Denied | Unavailable
+    > {
       const found = yield* user;
       if (project !== undefined) {
-        return yield* spaceIn({ ...options, quota }, found.id, project);
+        return yield* spaceIn({ ...options, ...hosting }, found.id, project);
       }
-      const own: DriveSpace = { id: found.id, quota };
-      return hasDrive(found, owners) ? own : yield* new Denied();
+      const isLinked = yield* hasLinked(options.db, found.id);
+      return hostedBy(hosting, found, isLinked) ?? (yield* new Denied());
     }),
   );
-  return { ...options, user, space } satisfies DriveRequest;
+  return { ...options, ...hosting, user, space } satisfies DriveRequest;
 });
 
 /** Everything goes through here, so nothing is done without an owner. */
@@ -94,7 +105,13 @@ const withDrive = <A, E, R>(
 
 const DriveHandlers = HttpApiBuilder.group(DriveApi, "drive", (handlers) =>
   handlers
-    .handle("usage", () => withDrive(({ usage }) => usage))
+    .handle("usage", () =>
+      Effect.gen(function* () {
+        const { id, project } = yield* (yield* DriveServer).space;
+        const usage = yield* withDrive((drive) => drive.usage);
+        return project ? usage : { ...usage, whose: id };
+      }),
+    )
     .handle("list", ({ params: { id } }) =>
       withDrive((drive) => drive.list(id)),
     )
@@ -163,6 +180,36 @@ const FoldersHandlers = HttpApiBuilder.group(
     ),
 );
 
+const StorageHandlers = HttpApiBuilder.group(
+  StorageApi,
+  "storage",
+  (handlers) =>
+    handlers
+      .handle("storage", () =>
+        Effect.gen(function* () {
+          const { db, google, owners, ...server } = yield* DriveServer;
+          const user = yield* Effect.orDie(server.user);
+          const studio = hasDrive(user, owners) ? "room" : "none";
+          if (!google) return { studio, google: "unavailable" } as const;
+          const isLinked = yield* hasLinked(db, user.id);
+          if (!isLinked) return { studio, google: "none" } as const;
+          return {
+            studio,
+            google: yield* Effect.match(google(user.id).room, {
+              onSuccess: () => "connected" as const,
+              onFailure: () => "lost" as const,
+            }),
+          };
+        }),
+      )
+      .handle("forgetGoogle", () =>
+        Effect.gen(function* () {
+          const { id } = yield* DriveOwner;
+          yield* forgetGoogleOf(yield* DriveServer, id);
+        }),
+      ),
+);
+
 const SignedInAccess = Layer.effect(
   FoldersAccess,
   Effect.map(
@@ -190,6 +237,11 @@ const apis = {
   ),
   folders: HttpApiBuilder.layer(ProjectFoldersApi).pipe(
     Layer.provide(FoldersHandlers),
+    Layer.provide(SignedInAccess),
+    Layer.provide(HttpServer.layerServices),
+  ),
+  storage: HttpApiBuilder.layer(StorageApi).pipe(
+    Layer.provide(StorageHandlers),
     Layer.provide(SignedInAccess),
     Layer.provide(HttpServer.layerServices),
   ),
@@ -268,6 +320,8 @@ const sendFile = (id: string, request: Request, options: DriveRequest) =>
 const InProject = /^\/projects\/([\w-]{1,64})(\/api\/drive\/.*)$/;
 /** Which folders there are. */
 const FoldersPath = /^\/api\/projects\/?$/;
+/** Where someone keeps their files. */
+const StoragePath = /^\/api\/storage(?:\/google)?\/?$/;
 
 /**
  * One request to the drive, or to the folder of a project, which has the same
@@ -324,11 +378,12 @@ export async function driveHttp(
   }
   // The rest is for programs. A page inside a file must never run here.
   headers.set("content-security-policy", "sandbox; default-src 'none'");
-  const answer = await run(
-    inside,
-    asked,
-    isFolders ? "folders" : project === undefined ? "own" : "project",
-  );
+  const about = (): keyof typeof apis => {
+    if (isFolders) return "folders";
+    if (StoragePath.test(url.pathname)) return "storage";
+    return project === undefined ? "own" : "project";
+  };
+  const answer = await run(inside, asked, about());
   for (const [name, value] of answer.headers) {
     if (!headers.has(name)) headers.set(name, value);
   }

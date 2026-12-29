@@ -22,6 +22,8 @@ import { Route as TIdRouteImport } from './routes/t/$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiDriveSplatRouteImport } from './routes/api/drive/$'
 import { Route as ApiSendingSplatRouteImport } from './routes/api/sending/$'
+import { Route as ApiStorageIndexRouteImport } from './routes/api/storage/index'
+import { Route as ApiStorageSplatRouteImport } from './routes/api/storage/$'
 import { Route as ApiTSplatRouteImport } from './routes/api/t/$'
 import { Route as ProjectsProjectApiDriveSplatRouteImport } from './routes/projects/$project/api/drive/$'
 
@@ -90,6 +92,16 @@ const ApiSendingSplatRoute = ApiSendingSplatRouteImport.update({
   path: '/api/sending/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiStorageIndexRoute = ApiStorageIndexRouteImport.update({
+  id: '/api/storage/',
+  path: '/api/storage/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStorageSplatRoute = ApiStorageSplatRouteImport.update({
+  id: '/api/storage/$',
+  path: '/api/storage/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTSplatRoute = ApiTSplatRouteImport.update({
   id: '/api/t/$',
   path: '/api/t/$',
@@ -116,7 +128,9 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/drive/$': typeof ApiDriveSplatRoute
   '/api/sending/$': typeof ApiSendingSplatRoute
+  '/api/storage/$': typeof ApiStorageSplatRoute
   '/api/t/$': typeof ApiTSplatRoute
+  '/api/storage/': typeof ApiStorageIndexRoute
   '/projects/$project/api/drive/$': typeof ProjectsProjectApiDriveSplatRoute
 }
 export interface FileRoutesByTo {
@@ -133,7 +147,9 @@ export interface FileRoutesByTo {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/drive/$': typeof ApiDriveSplatRoute
   '/api/sending/$': typeof ApiSendingSplatRoute
+  '/api/storage/$': typeof ApiStorageSplatRoute
   '/api/t/$': typeof ApiTSplatRoute
+  '/api/storage': typeof ApiStorageIndexRoute
   '/projects/$project/api/drive/$': typeof ProjectsProjectApiDriveSplatRoute
 }
 export interface FileRoutesById {
@@ -151,7 +167,9 @@ export interface FileRoutesById {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/drive/$': typeof ApiDriveSplatRoute
   '/api/sending/$': typeof ApiSendingSplatRoute
+  '/api/storage/$': typeof ApiStorageSplatRoute
   '/api/t/$': typeof ApiTSplatRoute
+  '/api/storage/': typeof ApiStorageIndexRoute
   '/projects/$project/api/drive/$': typeof ProjectsProjectApiDriveSplatRoute
 }
 export interface FileRouteTypes {
@@ -170,7 +188,9 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/drive/$'
     | '/api/sending/$'
+    | '/api/storage/$'
     | '/api/t/$'
+    | '/api/storage/'
     | '/projects/$project/api/drive/$'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -187,7 +207,9 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/drive/$'
     | '/api/sending/$'
+    | '/api/storage/$'
     | '/api/t/$'
+    | '/api/storage'
     | '/projects/$project/api/drive/$'
   id:
     | '__root__'
@@ -204,7 +226,9 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/drive/$'
     | '/api/sending/$'
+    | '/api/storage/$'
     | '/api/t/$'
+    | '/api/storage/'
     | '/projects/$project/api/drive/$'
   fileRoutesById: FileRoutesById
 }
@@ -222,7 +246,9 @@ export interface RootRouteChildren {
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiDriveSplatRoute: typeof ApiDriveSplatRoute
   ApiSendingSplatRoute: typeof ApiSendingSplatRoute
+  ApiStorageSplatRoute: typeof ApiStorageSplatRoute
   ApiTSplatRoute: typeof ApiTSplatRoute
+  ApiStorageIndexRoute: typeof ApiStorageIndexRoute
   ProjectsProjectApiDriveSplatRoute: typeof ProjectsProjectApiDriveSplatRoute
 }
 
@@ -319,6 +345,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSendingSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/storage/': {
+      id: '/api/storage/'
+      path: '/api/storage'
+      fullPath: '/api/storage/'
+      preLoaderRoute: typeof ApiStorageIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/storage/$': {
+      id: '/api/storage/$'
+      path: '/api/storage/$'
+      fullPath: '/api/storage/$'
+      preLoaderRoute: typeof ApiStorageSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/t/$': {
       id: '/api/t/$'
       path: '/api/t/$'
@@ -350,7 +390,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiDriveSplatRoute: ApiDriveSplatRoute,
   ApiSendingSplatRoute: ApiSendingSplatRoute,
+  ApiStorageSplatRoute: ApiStorageSplatRoute,
   ApiTSplatRoute: ApiTSplatRoute,
+  ApiStorageIndexRoute: ApiStorageIndexRoute,
   ProjectsProjectApiDriveSplatRoute: ProjectsProjectApiDriveSplatRoute,
 }
 export const routeTree = rootRouteImport

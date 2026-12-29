@@ -2,21 +2,12 @@ import type { Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { checkAddress, DriveOwner, signIn } from "./people";
+import { checkAddress, DriveOwner, openDrive, signIn } from "./people";
 import { samples } from "./sample";
 
 /** The drive, against the real server, database and bucket. */
 
 test.describe.configure({ mode: "serial" });
-
-const openDrive = (page: Page, title: string) =>
-  // A new dev server may reload the page while it compiles the app.
-  expect(async () => {
-    await page.goto("/drive");
-    await expect(page.getByRole("heading", { name: title })).toBeVisible({
-      timeout: 10_000,
-    });
-  }).toPass({ timeout: 60_000 });
 
 const act = async (page: Page, name: string, action: string) => {
   await page.getByRole("button", { name: `Actions for ${name}` }).click();
@@ -35,15 +26,13 @@ async function newFolder(page: Page) {
   return name;
 }
 
-test("who has no drive is told so, and is not shown the way", async ({
+test("who is not signed in is asked to, and is not shown the way", async ({
   page,
 }) => {
-  await openDrive(page, "The drive is for a few people");
-  await signIn(page);
-  await openDrive(page, "The drive is for a few people");
+  await openDrive(page, "Sign in to open your drive");
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Choose files" }),
+    page.getByText("Sign in with your Shikanime Studio account"),
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "Drive" })).toHaveCount(0);
 });

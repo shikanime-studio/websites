@@ -1,5 +1,11 @@
-import type { Entry, FileEntry, FolderEntry } from "@shikanime-studio/vfs";
+import type {
+  Entry,
+  FileEntry,
+  FolderEntry,
+  WriteError,
+} from "@shikanime-studio/vfs";
 import type { Upload } from "@shikanime-studio/vfs/drive";
+import type { GoogleContents } from "@shikanime-studio/vfs/google";
 import type { SQL } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { Schema } from "../../schema";
@@ -23,6 +29,8 @@ import {
 import { and, asc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { Effect, Stream } from "effect";
 import { driveEntries, driveParts, driveUploads } from "../../schema";
+import { attempt } from "./attempt";
+import { googleFolders } from "./google-folders";
 
 /**
  * The files of the studio's drive: names in D1, contents in R2.
@@ -34,15 +42,27 @@ import { driveEntries, driveParts, driveUploads } from "../../schema";
  * The folder of a project is a drive too. Its files are the owner's, whose room
  * they take, and every statement names the project as well: neither the drive of
  * its owner nor another project can be reached from it.
+ *
+ * Who connected a Google Drive has the contents there instead. What is new goes
+ * through R2, where its parts are put together, and leaves it once Google has
+ * it all. The names and the rules stay here, for the people of a project too:
+ * nobody but this server ever asks Google. Each file says where its contents
+ * are, so those from before stay where they were.
  */
 
 /** How long a deleted file can still be had back. */
 export const TRASH_DAYS = 30;
 /** After this an upload was given up. */
 const UPLOAD_DAYS = 2;
+/** What can be on its way to someone's Google Drive at once. */
+const StagingBytes = 10 * 1024 ** 3;
+/** What the people of a project hear at most of the room in a Google Drive. */
+const MostTold = 100 * 1024 ** 3;
 const Day = 24 * 60 * 60 * 1000;
 /** R2 deletes at most 1000 at once. */
 const PurgeLimit = 500;
+/** Google deletes each by itself, while someone waits. */
+const DiscardLimit = 30;
 
 export interface DriveFiles {
   readonly db: DrizzleD1Database<Schema>;
@@ -53,6 +73,7 @@ export interface DriveFiles {
 export interface ProjectGuest {
   /** The project. */
   readonly id: string;
+  readonly name: string;
   /** Who asks, as this app knows them. */
   readonly by: string;
   readonly mayAdd: boolean;
@@ -63,7 +84,10 @@ export interface ProjectGuest {
 export interface DriveSpace {
   /** Whose files they are. */
   readonly id: string;
+  /** What they can keep in R2. */
   readonly quota: number;
+  /** Their Google Drive, where new files go for who connected one. */
+  readonly google?: GoogleContents;
   /** Without it, this is about the owner's own drive. */
   readonly project?: ProjectGuest;
 }
@@ -120,18 +144,6 @@ const toEntryFor =
 
 const rootEntry: FolderEntry = { kind: "folder", id: Root, name: "" };
 
-const attempt = <A>(run: () => Promise<A>) =>
-  Effect.tryPromise({
-    try: run,
-    catch: (cause) => new Unavailable({ message: String(cause) }),
-  }).pipe(
-    // What broke is for the log, not for whoever asks.
-    Effect.tapError(({ message }) => Effect.logError("The drive:", message)),
-    Effect.mapError(
-      () => new Unavailable({ message: "The drive did not answer." }),
-    ),
-  );
-
 /** Whether D1 refused a second entry of the same name in a folder. */
 function isTaken(cause: unknown): boolean {
   for (let error = cause; error instanceof Error; error = error.cause) {
@@ -160,7 +172,7 @@ const attemptNamed = <A>(name: string, run: () => Promise<A>) =>
   });
 
 export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
-  const { project } = owner;
+  const { project, google } = owner;
   const projectId = project?.id ?? null;
   const by = project?.by ?? null;
   const toEntry = toEntryFor(project);
@@ -228,12 +240,12 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
     if (taken) return yield* new NameTaken({ name });
   });
 
+  const stagedSql = sql<number>`(select coalesce(sum(size), 0)
+    from ${driveUploads} where user_id = ${owner.id})`;
   /** What is deleted counts until it is gone, and so does what is coming. */
   const usedSql = sql<number>`(
     (select coalesce(sum(size), 0) from ${driveEntries}
-      where user_id = ${owner.id})
-    + (select coalesce(sum(size), 0) from ${driveUploads}
-      where user_id = ${owner.id}))`;
+      where user_id = ${owner.id} and google_id is null) + ${stagedSql})`;
 
   /** An upload is for who began it alone, in a project too. */
   const myUploads = and(
@@ -253,6 +265,18 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
     return row ?? (yield* new NotFound({ id }));
   });
 
+  const noGoogle = new Unavailable({
+    message: "The Google Drive of its owner is not connected.",
+  });
+  /**
+   * Contents that no file points at any more. In someone's Google Drive they go
+   * to the bin, unless it is no longer connected: then they are theirs to keep.
+   */
+  const discard = (key: string, googleId: string | null) =>
+    googleId === null
+      ? attempt(() => bucket.delete(key))
+      : (google?.discard(googleId) ?? Effect.void);
+
   /** Forget uploads that did not become a file, and then their contents. */
   const abandon = Effect.fnUntraced(function* (which: SQL) {
     const gone = yield* attempt(() =>
@@ -261,7 +285,7 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
         .where(and(eq(driveUploads.userId, owner.id), which))
         .returning(),
     );
-    yield* Effect.forEach(gone, ({ id, multipart }) =>
+    yield* Effect.forEach(gone, ({ id, multipart, googleId }) =>
       attempt(async () => {
         const key = objectKey(id);
         if (multipart) {
@@ -272,7 +296,13 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
             .catch(() => {});
         }
         await bucket.delete(key);
-      }),
+      }).pipe(
+        Effect.andThen(
+          googleId === null
+            ? Effect.void
+            : Effect.ignore(discard(objectKey(id), googleId)),
+        ),
+      ),
     );
   });
 
@@ -280,7 +310,7 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
    * Contents that arrived after their upload was given up. Without the upload
    * no file can come to point at them any more.
    */
-  const forget = (id: string) =>
+  const forget = (id: string, googleId: string | null = null) =>
     Effect.gen(function* () {
       const { needed } = yield* attempt(() =>
         db.get<{ needed: number }>(sql`select
@@ -288,7 +318,9 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
           or exists (select 1 from ${driveEntries} where revision = ${id})
           as needed`),
       );
-      if (!needed) yield* attempt(() => bucket.delete(objectKey(id)));
+      if (needed) return;
+      yield* attempt(() => bucket.delete(objectKey(id)));
+      if (googleId !== null) yield* discard(objectKey(id), googleId);
     }).pipe(Effect.ignore);
 
   /** What was deleted long ago, and uploads that were given up. */
@@ -297,7 +329,12 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
     yield* abandon(lt(driveUploads.createdAt, daysAgo(UPLOAD_DAYS)));
     const old = yield* attempt(() =>
       db
-        .select({ id: driveEntries.id, revision: driveEntries.revision })
+        .select({
+          id: driveEntries.id,
+          kind: driveEntries.kind,
+          revision: driveEntries.revision,
+          googleId: driveEntries.googleId,
+        })
         .from(driveEntries)
         .where(
           and(
@@ -305,14 +342,24 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
             lt(driveEntries.deletedAt, daysAgo(TRASH_DAYS)),
           ),
         )
-        .limit(PurgeLimit),
+        .limit(google ? DiscardLimit : PurgeLimit),
     );
     if (old.length === 0) return;
     // Contents first: a row that stays behind is found again the next time.
-    const keys = old.flatMap(({ revision }) =>
-      revision ? [objectKey(revision)] : [],
+    const keys = old.flatMap(({ revision, googleId }) =>
+      revision && googleId === null ? [objectKey(revision)] : [],
     );
     yield* attempt(() => bucket.delete(keys));
+    // Most are in the bin since they were deleted, but Google may not have
+    // answered then. A folder is left alone, as its owner may use it.
+    yield* Effect.forEach(
+      old,
+      ({ kind, googleId }) =>
+        kind === "file" && googleId !== null
+          ? Effect.ignore(discard("", googleId))
+          : Effect.void,
+      { concurrency: 4 },
+    );
     // D1 takes 100 values in a statement.
     for (let at = 0; at < old.length; at += 90) {
       const ids = old.slice(at, at + 90).map(({ id }) => id);
@@ -364,6 +411,37 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
     }
   });
 
+  /**
+   * Takes what was put together to the owner's Google Drive. The id is kept
+   * before anything is sent, so that a second try makes no second file.
+   */
+  const settle = Effect.fnUntraced(function* (upload: UploadRow) {
+    if (!google) return { ...upload, googleId: null };
+    const { id, folder, name, size } = upload;
+    let { googleId } = upload;
+    if (googleId === null) {
+      const fresh = yield* google.newId;
+      yield* attempt(() =>
+        db
+          .update(driveUploads)
+          .set({ googleId: fresh })
+          .where(and(eq(driveUploads.id, id), isNull(driveUploads.googleId))),
+      );
+      googleId = (yield* findUpload(id)).googleId ?? fresh;
+    }
+    const object = yield* attempt(() => bucket.get(objectKey(id)));
+    if (!object) return yield* new NotFound({ id });
+    const there = yield* googleFolders({ db }, owner, google).folderOf(folder);
+    yield* google.put({
+      id: googleId,
+      folder: there,
+      name,
+      size,
+      body: object.body,
+    });
+    return { ...upload, googleId };
+  });
+
   /** Once the file points at the upload, there is nothing left to forget. */
   const settled = (id: string) =>
     db.delete(driveUploads).where(
@@ -375,13 +453,14 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
     );
 
   const asNew = Effect.fnUntraced(function* (upload: UploadRow) {
-    const { id, folder, name, size } = upload;
+    const { id, folder, name, size, googleId } = upload;
     const [made] = yield* attemptNamed(name, () =>
       db.batch([
         // Every column, in the order of the schema.
         db.insert(driveEntries).select(sql`select
             ${id}, ${owner.id}, ${folder}, ${name}, 'file', ${size},
-            ${id}, ${asKept(Date.now())}, null, ${projectId}, ${by}
+            ${id}, ${asKept(Date.now())}, null, ${projectId}, ${by},
+            ${googleId}
           where ${isFolder(folder)} and exists (
             select 1 from ${driveUploads} where ${driveUploads.id} = ${id})`),
         settled(id),
@@ -397,7 +476,7 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
     upload: UploadRow,
     entry: string,
   ) {
-    const { id, over, size } = upload;
+    const { id, over, size, googleId } = upload;
     for (;;) {
       const old = yield* findFile(entry);
       yield* checkUnlocked(old);
@@ -408,7 +487,7 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
         db.batch([
           db
             .update(driveEntries)
-            .set({ revision: id, size, modifiedAt: new Date() })
+            .set({ revision: id, size, modifiedAt: new Date(), googleId })
             .where(
               and(
                 mine(entry),
@@ -423,9 +502,7 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
       );
       if (changed.meta.changes > 0) {
         // The file is already written, so this may fail.
-        yield* Effect.ignore(
-          attempt(() => bucket.delete(objectKey(old.revision))),
-        );
+        yield* Effect.ignore(discard(objectKey(old.revision), old.googleId));
         return yield* findFile(entry);
       }
       // Someone else was faster, or the upload is gone.
@@ -433,18 +510,55 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
     }
   });
 
+  /** Some of the bytes of a file, from where they are. */
+  const bytesOf = Effect.fnUntraced(function* (
+    { id, googleId, revision }: FileRow,
+    range: { readonly offset: number; readonly length: number },
+  ) {
+    if (googleId !== null) {
+      return yield* google
+        ? google.read(googleId, range).pipe(
+            // The id of Google is not for whoever asks.
+            Effect.catchTag("NotFound", () => new NotFound({ id })),
+          )
+        : noGoogle;
+    }
+    const object = yield* attempt(() =>
+      bucket.get(objectKey(revision), { range }),
+    );
+    return object?.body ?? (yield* new NotFound({ id }));
+  });
+
+  /** All of a Google Drive, or for a project what is in it and what is left. */
+  const googleUsage = Effect.fnUntraced(function* (
+    { room }: GoogleContents,
+    inside: number,
+  ) {
+    const { used, limit } = yield* room;
+    if (!project) return { used, quota: limit };
+    const left = limit === null ? MostTold : Math.max(0, limit - used);
+    return { used: inside, quota: inside + Math.min(left, MostTold) };
+  });
+
   return {
     /** In a project, its own files and the room that its owner has left. */
-    usage: Effect.map(
+    usage: Effect.flatMap(
       attempt(() =>
         db.get<{ used: number; inside: number }>(sql`select ${usedSql} as used,
           (select coalesce(sum(size), 0) from ${driveEntries}
             where ${here} and ${isNull(driveEntries.deletedAt)}) as inside`),
       ),
       ({ used, inside }) =>
-        project
-          ? { used: inside, quota: inside + Math.max(0, owner.quota - used) }
-          : { used, quota: owner.quota },
+        google
+          ? googleUsage(google, inside)
+          : Effect.succeed(
+              project
+                ? {
+                    used: inside,
+                    quota: inside + Math.max(0, owner.quota - used),
+                  }
+                : { used, quota: owner.quota },
+            ),
     ),
 
     list: Effect.fnUntraced(function* (id: string) {
@@ -489,8 +603,10 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
      * it holds, so not when some of that is locked.
      */
     remove: Effect.fnUntraced(function* (id: string) {
-      const { meta } = yield* attempt(() =>
-        db.run(sql`with recursive gone(id) as (
+      const gone = yield* attempt(() =>
+        db.all<
+          Pick<Row, "id" | "kind"> & { google_id: string | null }
+        >(sql`with recursive gone(id) as (
             select id from ${driveEntries} where ${mine(id)}
             union
             select child.id from ${driveEntries} as child
@@ -504,26 +620,40 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
             unlocked &&
             sql`and not exists (select 1 from ${driveEntries}
               where id in (select id from gone) and not (${unlocked}))`
-          }`),
+          }
+          returning id, kind, google_id`),
       );
-      if (meta.changes === 0) {
+      if (gone.length === 0) {
         yield* find(id);
         return yield* new Denied();
       }
+      // A folder of Google may hold what its owner put there, which nobody sees
+      // here. So it only goes at once for them, and else file by file.
+      const isOwners = project === undefined || project.mayChange;
+      const there = gone.filter((one) =>
+        isOwners ? one.id === id : one.kind === "file",
+      );
+      // What is left, or was not answered, goes when this is no longer kept.
+      yield* Effect.forEach(
+        there.slice(0, DiscardLimit),
+        ({ google_id }) =>
+          google_id === null
+            ? Effect.void
+            : Effect.ignore(discard("", google_id)),
+        { concurrency: 4 },
+      );
     }),
 
     read: Effect.fnUntraced(function* (id: string, part: Asked) {
       const open = Effect.gen(function* () {
-        const { revision, size } = yield* findFile(id);
+        const row = yield* findFile(id);
+        const { size } = row;
         const { offset = 0 } = part;
         const length = Math.min(part.length ?? size, size - offset);
         if (length <= 0) return Stream.empty;
-        const object = yield* attempt(() =>
-          bucket.get(objectKey(revision), { range: { offset, length } }),
-        );
-        if (!object) return yield* new NotFound({ id });
+        const body = yield* bytesOf(row, { offset, length });
         return Stream.fromReadableStream({
-          evaluate: () => object.body,
+          evaluate: () => body,
           onError: () => new Unavailable({ message: "The file was cut off." }),
         });
       });
@@ -534,10 +664,12 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
       });
     }),
 
-    /** All of these contents, even if the file has others by now. */
-    open: Effect.fnUntraced(function* ({ id, revision }: FileEntry) {
-      const object = yield* attempt(() => bucket.get(objectKey(revision)));
-      return object?.body ?? (yield* new NotFound({ id }));
+    /** All of these contents, or nothing if the file has others by now. */
+    open: Effect.fnUntraced(function* ({ id, revision, size }: FileEntry) {
+      const row = yield* findFile(id);
+      if (row.revision !== revision) return yield* new NotFound({ id });
+      if (size === 0) return new Blob([]).stream();
+      return yield* bytesOf(row, { offset: 0, length: size });
     }),
 
     begin: Effect.fnUntraced(function* (what: Upload) {
@@ -565,6 +697,13 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
 
       const id = crypto.randomUUID();
       const { size } = what;
+      if (google) {
+        const { used, limit } = yield* google.room;
+        if (limit !== null && used + size > limit) return yield* new Full();
+      }
+      const fits = google
+        ? sql`${stagedSql} + ${size} <= ${StagingBytes}`
+        : sql`${usedSql} + ${size} <= ${owner.quota}`;
       const { meta } = yield* attempt(() =>
         db.run(sql`insert into ${driveUploads}
           (id, user_id, entry, over, folder, name, size, created_at,
@@ -572,7 +711,7 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
           select ${id}, ${owner.id}, ${target.entry}, ${target.over},
             ${target.folder}, ${target.name}, ${size}, ${asKept(Date.now())},
             ${projectId}, ${by}
-          where ${usedSql} + ${size} <= ${owner.quota}`),
+          where ${fits}`),
       );
       if (meta.changes === 0) return yield* new Full();
       if (size > PartSize) {
@@ -624,9 +763,23 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
         yield* checkAdding;
         const upload = yield* findUpload(id);
         yield* assemble(upload);
-        return yield* upload.entry === null
-          ? asNew(upload)
-          : asReplacement(upload, upload.entry);
+        const there = yield* settle(upload).pipe(
+          Effect.tapError((error) =>
+            Effect.logError("Google Drive did not take a file:", error),
+          ),
+        );
+        const put: Effect.Effect<FileRow, WriteError> =
+          there.entry === null
+            ? asNew(there)
+            : asReplacement(there, there.entry);
+        const row = yield* Effect.tapError(put, () =>
+          forget(id, there.googleId),
+        );
+        // Google has it now.
+        if (there.googleId !== null) {
+          yield* Effect.ignore(attempt(() => bucket.delete(objectKey(id))));
+        }
+        return row;
       }).pipe(
         // It was finished before, and the answer did not arrive.
         Effect.catchTag("NotFound", (error) =>

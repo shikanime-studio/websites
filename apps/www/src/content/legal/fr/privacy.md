@@ -3,7 +3,7 @@ title: Confidentialité
 summary:
   Ce que nos apps savent de vous, qui d'autre le reçoit, et comment le faire
   supprimer.
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 ## En bref
@@ -83,6 +83,9 @@ langue, jusqu'à ce que vous les désactiviez ou vous y déconnectiez.
   30 jours dans la corbeille.
 - Les fichiers du dossier d'un projet, et qui a ajouté chacun. Les membres du
   projet les voient.
+- Si vous connectez votre Google Drive, ces fichiers y sont conservés. Nous
+  gardons leurs noms et l'autorisation que Google nous donne. Voir
+  [Google](#google-agenda-et-drive).
 
 ### Fade
 
@@ -116,8 +119,17 @@ d'autre ne le reçoit. Quitter une sortie supprime les horaires lus pour elle.
 Vous pouvez retirer l'accès à tout moment sur
 [la page de votre compte Google](https://myaccount.google.com/permissions).
 
-Là où Fade propose Google Drive, il n'atteint que les fichiers qu'il y a créés.
-La clé reste dans l'onglet de votre navigateur, et nous ne la recevons jamais.
+Si vous connectez votre Google Drive dans Transfert, votre drive et les dossiers
+de vos projets y sont conservés. Transfert n'atteint que les fichiers qu'il a
+créés, et rien d'autre dans votre Google Drive. Il garde l'autorisation,
+chiffrée, et s'en sert quand vous, Fade en votre nom ou les membres de vos
+projets ouvrent ou modifient ces fichiers. En chemin, les fichiers passent par
+nos serveurs. Quand vous le déconnectez, nous effaçons l'autorisation, et les
+fichiers restent chez vous.
+
+Là où Fade propose lui-même Google Drive, il n'atteint que les fichiers qu'il
+y a créés. La clé reste dans l'onglet de votre navigateur, et nous ne la recevons
+jamais.
 
 L'utilisation et le transfert des informations reçues des API Google respectent
 les
@@ -131,9 +143,9 @@ l'exige.
 
 - **Pour vous fournir ce que vous avez demandé** : votre compte, vos sorties,
   vos fichiers et vos messages.
-- **Parce que vous avez dit oui** : votre agenda, votre position, le fait d'être
-  trouvé par votre nom et l'enregistrement des visites. Vous pouvez retirer
-  chaque accord quand vous voulez.
+- **Parce que vous avez dit oui** : votre agenda, votre Google Drive, votre
+  position, le fait d'être trouvé par votre nom et l'enregistrement des visites.
+  Vous pouvez retirer chaque accord quand vous voulez.
 - **Pour que les apps restent sûres et fonctionnent** : adresses IP, limites sur
   les demandes répétées et journaux techniques. C'est notre intérêt légitime.
 - **Parce que la loi l'exige** : par exemple, pour répondre à un tribunal.
@@ -144,7 +156,8 @@ l'exige.
   entreprise américaine qui a des serveurs dans le monde entier, certifiée au
   titre du cadre de protection des données UE–États-Unis (Data Privacy
   Framework).
-- **Google** vous connecte, et fournit l'agenda et les cartes dans Sorties.
+- **Google** vous connecte, fournit l'agenda et les cartes dans Sorties, et
+  conserve les fichiers de votre drive si vous connectez votre Google Drive.
   Quand vous regardez une carte, Google reçoit votre adresse IP et le lieu
   affiché. Il est certifié au titre du même cadre.
 - **L'éditeur de votre navigateur** (Google, Mozilla, Apple ou Microsoft)

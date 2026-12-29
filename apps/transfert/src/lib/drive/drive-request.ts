@@ -1,27 +1,39 @@
 import type { Known } from "../projects/project-folders";
 import { accessProviderOf } from "@shikanime-studio/app/access/scopes";
+import { Unavailable } from "@shikanime-studio/vfs";
+import { makeGoogleContents } from "@shikanime-studio/vfs/google";
 import { env } from "cloudflare:workers";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
+import { Effect } from "effect";
 import { accounts } from "../../schema";
-import { createAuth } from "../auth";
-import { ACCOUNTS_SITE, FADE_SITE, SITE, SORTIES_SITE } from "../config";
+import { createAuth, hasGoogle } from "../auth";
+import {
+  ACCOUNTS_SITE,
+  FADE_SITE,
+  GOOGLE_API,
+  SITE,
+  SORTIES_SITE,
+} from "../config";
 import { createD1Database } from "../db";
 import { projectsFrom } from "../projects/accounts-projects";
+import { GoogleProvider } from "./drive-host";
 import { driveHttp } from "./drive-server";
 
 const kept = new Map<string, Known>();
 
 /** Better Auth renews it when it is old, and throws when it was taken back. */
-async function tokenOf(userId: string): Promise<string | null> {
+async function tokenOf(
+  providerId: string,
+  userId: string,
+): Promise<string | null> {
   const [permission] = await createD1Database()
     .select({ id: accounts.id })
     .from(accounts)
     .where(
-      and(
-        eq(accounts.providerId, accessProviderOf("projects")),
-        eq(accounts.userId, userId),
-      ),
+      and(eq(accounts.providerId, providerId), eq(accounts.userId, userId)),
     )
+    // Who connected another account of Google means that one from then on.
+    .orderBy(desc(accounts.updatedAt))
     .limit(1);
   if (!permission) return null;
   return createAuth()
@@ -32,18 +44,37 @@ async function tokenOf(userId: string): Promise<string | null> {
     );
 }
 
+/** The Google Drive of someone who connected one. */
+const googleOf = (userId: string) =>
+  makeGoogleContents({
+    url: GOOGLE_API,
+    token: Effect.tryPromise(() => tokenOf(GoogleProvider, userId)).pipe(
+      Effect.catch(() => Effect.succeed(null)),
+      Effect.flatMap((token) =>
+        token === null
+          ? new Unavailable({ message: "Google Drive gave no permission." })
+          : Effect.succeed(token),
+      ),
+    ),
+  });
+
 /** One request to the drive or to a project, with what this app runs on. */
 function answer({ request }: { request: Request }): Promise<Response> {
   return driveHttp(request, {
     db: createD1Database(),
     bucket: env.BUCKET,
     owners: env.DRIVE_OWNERS,
+    google: hasGoogle() ? googleOf : undefined,
     origins: [SITE, FADE_SITE],
     projectOrigins: [SORTIES_SITE],
     // More than `identity` says: a drive needs an address that was checked.
     whoIs: async (headers) =>
       (await createAuth().api.getSession({ headers }))?.user ?? null,
-    projectsOf: projectsFrom({ accountsSite: ACCOUNTS_SITE, tokenOf, kept }),
+    projectsOf: projectsFrom({
+      accountsSite: ACCOUNTS_SITE,
+      tokenOf: (userId) => tokenOf(accessProviderOf("projects"), userId),
+      kept,
+    }),
   });
 }
 

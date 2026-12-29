@@ -62,6 +62,8 @@ export const driveEntries = sqliteTable(
     addedBy: text("added_by").references(() => users.id, {
       onDelete: "no action",
     }),
+    /** What it is in the user's Google Drive, or null for contents in R2. */
+    googleId: text("google_id"),
   },
   (table) => [
     // Each null is another value in an index, so that one could not hold both.
@@ -97,6 +99,8 @@ export const driveUploads = sqliteTable(
     addedBy: text("added_by").references(() => users.id, {
       onDelete: "no action",
     }),
+    /** What it will be in the user's Google Drive, once it is on its way. */
+    googleId: text("google_id"),
   },
   (table) => [index("drive_upload_user").on(table.userId)],
 );
@@ -111,6 +115,28 @@ export const driveParts = sqliteTable(
     etag: text("etag").notNull(),
   },
   (table) => [primaryKey({ columns: [table.upload, table.part] })],
+);
+
+/** The folders at the top, in the Google Drive of who keeps files there. */
+export const driveHomes = sqliteTable(
+  "drive_home",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "no action" }),
+    /** The project whose files are in it, or null for the user's own drive. */
+    project: text("project"),
+    googleId: text("google_id").notNull(),
+  },
+  (table) => [
+    uniqueIndex("drive_home_own")
+      .on(table.userId)
+      .where(sql`${table.project} is null`),
+    uniqueIndex("drive_home_project")
+      .on(table.userId, table.project)
+      .where(sql`${table.project} is not null`),
+  ],
 );
 
 export const usersRelations = relations(users, ({ many }) => ({
@@ -137,6 +163,7 @@ export interface Schema extends Record<string, unknown> {
   driveEntries: typeof driveEntries;
   driveUploads: typeof driveUploads;
   driveParts: typeof driveParts;
+  driveHomes: typeof driveHomes;
   users: typeof users;
   sessions: typeof sessions;
   accounts: typeof accounts;

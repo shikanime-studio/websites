@@ -127,6 +127,10 @@ shows an app only the files that the app made.
 - `remove` puts things in the bin, where Google keeps them for 30 days.
 - Google documents are left out, since they have no bytes.
 
+`makeGoogleContents({ token })` is for a server that keeps the names and the
+rules itself, as Transfert does: it stores contents under an id that Google gave
+before, and passes the bytes on without holding them.
+
 `google-fixture` answers like Google does, for tests. The layer was not tried
 against the real one yet.
 

@@ -127,6 +127,7 @@ it("keeps everything once times are in seconds and nothing is empty", async () =
                 : seconds(entries[at]!.deletedAt),
             project: orNull(entries[at]!.project),
             added_by: orNull(entries[at]!.addedBy),
+            google_id: null,
           })),
         );
         expect(all("drive_upload")).toEqual(
@@ -135,6 +136,7 @@ it("keeps everything once times are in seconds and nothing is empty", async () =
             created_at: seconds(uploads[at]!.createdAt),
             project: orNull(uploads[at]!.project),
             added_by: orNull(uploads[at]!.addedBy),
+            google_id: null,
           })),
         );
         expect(all("drive_part")).toEqual(before.parts);

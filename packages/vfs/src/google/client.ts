@@ -31,6 +31,7 @@ import {
   PartSize,
   quoted,
   Root,
+  TooFast,
 } from "./contract";
 
 type Bytes = Uint8Array<ArrayBuffer>;
@@ -38,8 +39,6 @@ type Request = HttpClientRequest.HttpClientRequest;
 type Response = HttpClientResponse.HttpClientResponse;
 
 const PageSize = 1000;
-/** Among the reasons for a refusal. */
-const TooFast = /RateLimitExceeded$/i;
 /** Of a range such as `bytes=0-42`. */
 const LastByte = /-(\d+)$/;
 /** Again after 0.5, 1, 2 and 4 seconds. */
@@ -118,12 +117,17 @@ export const makeGoogle = Effect.fnUntraced(function* ({
 
   /** The answer, whatever it is. Google does not allow a trace's headers. */
   const send = (request: Request): Effect.Effect<Response, Unavailable> =>
-    http.execute(request).pipe(
-      Effect.provideService(HttpClient.TracerPropagationEnabled, false),
-      Effect.mapError(unavailable),
-    );
+    http
+      .execute(request)
+      .pipe(
+        Effect.provideService(HttpClient.TracerPropagationEnabled, false),
+        Effect.mapError(unavailable),
+      );
   /** `id` is what is not there when Google finds nothing. */
-  const askToWrite = Effect.fnUntraced(function* (request: Request, id: string) {
+  const askToWrite = Effect.fnUntraced(function* (
+    request: Request,
+    id: string,
+  ) {
     const answer = yield* send(
       HttpClientRequest.bearerToken(request, yield* token),
     );
@@ -255,7 +259,10 @@ export const makeGoogle = Effect.fnUntraced(function* ({
       // The address is a secret of its own, and outlives the token.
       const answer = yield* send(
         HttpClientRequest.put(session).pipe(
-          HttpClientRequest.setHeader("Content-Range", `bytes ${range}/${size}`),
+          HttpClientRequest.setHeader(
+            "Content-Range",
+            `bytes ${range}/${size}`,
+          ),
           HttpClientRequest.bodyUint8Array(part ?? new Uint8Array()),
         ),
       );

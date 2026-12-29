@@ -2,8 +2,8 @@ import type { ProjectRole } from "@shikanime-studio/app/access/project-roles";
 import type { Project } from "@shikanime-studio/app/access/projects";
 import type { Entry } from "@shikanime-studio/vfs";
 import type { Schema as Tables } from "../../schema";
+import type { Platform } from "../drive/drive-fixture";
 import type { Known } from "./project-folders";
-import { readdirSync, readFileSync } from "node:fs";
 import { contentsOf, Unavailable, Vfs } from "@shikanime-studio/vfs";
 import {
   layerDrive,
@@ -24,11 +24,16 @@ import {
   it,
   vi,
 } from "vitest";
-import { getPlatformProxy } from "wrangler";
+import {
+  emailOf,
+  makeGoogles,
+  newPerson as somebody,
+  startPlatform,
+} from "../drive/drive-fixture";
 import { driveHttp } from "../drive/drive-server";
 
 // Each request goes to a real database, and there are hundreds.
-vi.setConfig({ testTimeout: 60_000 });
+vi.setConfig({ testTimeout: 120_000 });
 
 /**
  * The folders of projects, from the client that Fade uses to a database and a
@@ -41,46 +46,19 @@ const Site = "https://transfert.test";
 const Guest = "https://guest.test";
 const Minute = 60 * 1000;
 
-type Env = Pick<Cloudflare.Env, "DB" | "BUCKET">;
-let platform: Awaited<ReturnType<typeof getPlatformProxy<Env>>>;
-
+let platform: Platform;
 beforeAll(async () => {
-  platform = await getPlatformProxy<Env>({ persist: false });
-  const folder = new URL("../../../migrations/", import.meta.url);
-  const files = readdirSync(folder).filter((name) => name.endsWith(".sql"));
-  for (const name of files.sort()) {
-    const statements = readFileSync(new URL(name, folder), "utf8")
-      .split("--> statement-breakpoint")
-      .map((statement) => platform.env.DB.prepare(statement));
-    await platform.env.DB.batch(statements);
-  }
+  platform = await startPlatform();
 }, 60_000);
 afterEach(() => vi.useRealTimers());
 afterAll(() => platform.dispose());
 
-const emailOf = (id: string) => `${id}@drive.test`;
 const decodeBegun = Schema.decodeUnknownSync(
   Schema.Struct({ upload: Schema.String }),
 );
 let count = 0;
 
-/** Someone new, whom Accounts knows by another id than this app. */
-async function newPerson(): Promise<string> {
-  const id = `person-${String(count++)}`;
-  const { DB } = platform.env;
-  await DB.batch([
-    DB.prepare(
-      `insert into user (id, name, email, email_verified, created_at, updated_at)
-       values (?, ?, ?, 1, 0, 0)`,
-    ).bind(id, id, emailOf(id)),
-    DB.prepare(
-      `insert into account
-        (id, account_id, provider_id, user_id, created_at, updated_at)
-       values (?, ?, 'accounts', ?, 0, 0)`,
-    ).bind(id, `accounts-${id}`, id),
-  ]);
-  return id;
-}
+const newPerson = () => somebody(platform);
 
 /** What Accounts knows: the owner and the roles of the others. */
 interface Shared {
@@ -127,11 +105,18 @@ function newProject(owner: string, others: Record<string, ProjectRole> = {}) {
   return project;
 }
 
-/** Only these people have a drive of their own. */
+/** Where the files of an owner are, which changes no rule. */
+const hosts = ["studio", "google"] as const;
+type Host = (typeof hosts)[number];
+const anyHost = fc.constantFrom<Host>(...hosts);
+
+/** Only these people have room in our storage. */
 const owners = new Set<string>();
-async function newOwner() {
+const googles = makeGoogles(() => platform);
+async function newOwner(host: Host = "studio") {
   const id = await newPerson();
-  owners.add(emailOf(id));
+  if (host === "studio") owners.add(emailOf(id));
+  else await googles.connect(id);
   return id;
 }
 
@@ -147,6 +132,7 @@ const ask = (person: string | null, request: Request, quota?: number) => {
           : { id: person, email: emailOf(person), emailVerified: true },
       ),
     owners: [...owners].join(),
+    google: googles.google,
     origins: [Site],
     projectOrigins: [Guest],
     projectsOf,
@@ -183,17 +169,19 @@ const outcome = (effect: Effect.Effect<unknown, { _tag: string }>) =>
 const names = (entries: readonly Entry[]) =>
   entries.map(({ name }) => name).sort();
 
-describeLaws(
-  "the folder of a project",
-  Effect.gen(function* () {
-    const [owner, editor] = yield* Effect.promise(() =>
-      Promise.all([newOwner(), newPerson()]),
-    );
-    const { id } = newProject(owner, { [editor]: "editor" });
-    return yield* open(editor, id);
-  }),
-  { numRuns: 10 },
-);
+for (const host of hosts) {
+  describeLaws(
+    `the folder of a project, in the owner's drive (${host})`,
+    Effect.gen(function* () {
+      const [owner, editor] = yield* Effect.promise(() =>
+        Promise.all([newOwner(host), newPerson()]),
+      );
+      const { id } = newProject(owner, { [editor]: "editor" });
+      return yield* open(editor, id);
+    }),
+    { numRuns: 8 },
+  );
+}
 
 /** Every way to change what is there. */
 const changes = {
@@ -210,10 +198,10 @@ describe("who reaches the files of a project", () => {
       null,
     );
     await fc.assert(
-      fc.asyncProperty(role, role, async (as, by) => {
+      fc.asyncProperty(role, role, anyHost, async (as, by, host) => {
         // Nobody who is not in it, or only looks, can have added something.
         fc.pre(by === "owner" || by === "editor");
-        const owner = await newOwner();
+        const owner = await newOwner(host);
         const other = await newPerson();
         const project = newProject(owner, { [other]: "editor" });
         const adder = by === "owner" ? owner : other;
@@ -263,94 +251,103 @@ describe("who reaches the files of a project", () => {
     );
   });
 
-  it("changes what they added themselves, and nothing around it", async () => {
-    const owner = await newOwner();
-    const [one, two] = [await newPerson(), await newPerson()];
-    const { id } = newProject(owner, { [one]: "editor", [two]: "editor" });
-    await run(
-      Effect.gen(function* () {
-        const [mine, other] = [yield* open(one, id), yield* open(two, id)];
-        const folder = yield* mine.makeFolder(mine.root, "Mine");
-        const file = yield* add(mine, "a", folder.id);
-        const theirs = yield* add(other, "b", folder.id);
-        yield* mine.replace(file.id, text("again"));
-        // The folder is mine, but not all that is in it.
-        expect(yield* outcome(mine.remove(folder.id))).toBe("Denied");
-        expect(names(yield* mine.list(folder.id))).toEqual(["a", "b"]);
-        yield* other.remove(theirs.id);
-        yield* mine.remove(folder.id);
-        expect(yield* mine.list(mine.root)).toEqual([]);
-      }),
-    );
-  });
+  it.each(hosts)(
+    "changes what they added themselves, and nothing around it (%s)",
+    async (host) => {
+      const owner = await newOwner(host);
+      const [one, two] = [await newPerson(), await newPerson()];
+      const { id } = newProject(owner, { [one]: "editor", [two]: "editor" });
+      await run(
+        Effect.gen(function* () {
+          const [mine, other] = [yield* open(one, id), yield* open(two, id)];
+          const folder = yield* mine.makeFolder(mine.root, "Mine");
+          const file = yield* add(mine, "a", folder.id);
+          const theirs = yield* add(other, "b", folder.id);
+          yield* mine.replace(file.id, text("again"));
+          // The folder is mine, but not all that is in it.
+          expect(yield* outcome(mine.remove(folder.id))).toBe("Denied");
+          expect(names(yield* mine.list(folder.id))).toEqual(["a", "b"]);
+          yield* other.remove(theirs.id);
+          yield* mine.remove(folder.id);
+          expect(yield* mine.list(mine.root)).toEqual([]);
+        }),
+      );
+    },
+  );
 
-  it("is let in to one project alone, and not to the owner's drive", async () => {
-    const owner = await newOwner();
-    const guest = await newPerson();
-    const [here, there] = [
-      newProject(owner, { [guest]: "editor" }),
-      newProject(owner),
-    ];
-    await run(
-      Effect.gen(function* () {
-        const own = yield* open(owner);
-        const elsewhere = yield* open(owner, there.id);
-        const files = [
-          yield* add(own, "private"),
-          yield* own.makeFolder(own.root, "Private"),
-          yield* add(elsewhere, "other"),
-          yield* elsewhere.makeFolder(elsewhere.root, "Other"),
-        ];
-        // The owner may see them all, but each at its own address only.
-        for (const person of [guest, owner]) {
-          const vfs = yield* open(person, here.id);
-          for (const { id, kind } of files) {
-            const tries: Effect.Effect<unknown, { _tag: string }>[] = [
-              vfs.stat(id),
-              vfs.remove(id),
-              ...(kind === "folder"
-                ? [vfs.list(id), add(vfs, "x", id), vfs.makeFolder(id, "x")]
-                : [vfs.file(id), vfs.replace(id, text("x"))]),
-            ];
-            for (const attempt of tries) {
-              expect(yield* outcome(attempt)).toBe("NotFound");
+  it.each(hosts)(
+    "is let in to one project alone, and not to the owner's drive (%s)",
+    async (host) => {
+      const owner = await newOwner(host);
+      const guest = await newPerson();
+      const [here, there] = [
+        newProject(owner, { [guest]: "editor" }),
+        newProject(owner),
+      ];
+      await run(
+        Effect.gen(function* () {
+          const own = yield* open(owner);
+          const elsewhere = yield* open(owner, there.id);
+          const files = [
+            yield* add(own, "private"),
+            yield* own.makeFolder(own.root, "Private"),
+            yield* add(elsewhere, "other"),
+            yield* elsewhere.makeFolder(elsewhere.root, "Other"),
+          ];
+          // The owner may see them all, but each at its own address only.
+          for (const person of [guest, owner]) {
+            const vfs = yield* open(person, here.id);
+            for (const { id, kind } of files) {
+              const tries: Effect.Effect<unknown, { _tag: string }>[] = [
+                vfs.stat(id),
+                vfs.remove(id),
+                ...(kind === "folder"
+                  ? [vfs.list(id), add(vfs, "x", id), vfs.makeFolder(id, "x")]
+                  : [vfs.file(id), vfs.replace(id, text("x"))]),
+              ];
+              for (const attempt of tries) {
+                expect(yield* outcome(attempt)).toBe("NotFound");
+              }
             }
+            expect(yield* vfs.list(vfs.root)).toEqual([]);
           }
-          expect(yield* vfs.list(vfs.root)).toEqual([]);
-        }
-        expect(yield* outcome(foldersFor(guest))).toBe("done");
-        const drive = yield* open(guest);
-        expect(yield* outcome(drive.list(drive.root))).toBe("Denied");
-        const other = yield* open(guest, there.id);
-        expect(yield* outcome(other.list(other.root))).toBe("Denied");
-        // The same name in each of the three is no clash.
-        const vfs = yield* open(owner, here.id);
-        yield* add(vfs, "private");
-        expect(names(yield* own.list(own.root))).toEqual([
-          "Private",
-          "private",
-        ]);
-      }),
-    );
-  });
+          expect(yield* outcome(foldersFor(guest))).toBe("done");
+          const drive = yield* open(guest);
+          expect(yield* outcome(drive.list(drive.root))).toBe("Denied");
+          const other = yield* open(guest, there.id);
+          expect(yield* outcome(other.list(other.root))).toBe("Denied");
+          // The same name in each of the three is no clash.
+          const vfs = yield* open(owner, here.id);
+          yield* add(vfs, "private");
+          expect(names(yield* own.list(own.root))).toEqual([
+            "Private",
+            "private",
+          ]);
+        }),
+      );
+    },
+  );
 
   it("loses them with the project, the role or the owner's drive", async () => {
-    const lose = fc.constantFrom<(project: Shared, person: string) => void>(
+    const lose = fc.constantFrom<(project: Shared, person: string) => unknown>(
       ({ people }, person) => people.delete(person),
       (project) => shared.splice(shared.indexOf(project), 1),
-      ({ owner }) => owners.delete(emailOf(owner)),
+      ({ owner }) => {
+        owners.delete(emailOf(owner));
+        return googles.disconnect(owner);
+      },
       (_, person) => strangers.add(person),
     );
     await fc.assert(
-      fc.asyncProperty(lose, async (loses) => {
-        const owner = await newOwner();
+      fc.asyncProperty(lose, anyHost, async (loses, host) => {
+        const owner = await newOwner(host);
         const guest = await newPerson();
         const project = newProject(owner, { [guest]: "editor" });
         await run(
           Effect.gen(function* () {
             const vfs = yield* open(guest, project.id);
             const { id } = yield* add(vfs, "a");
-            loses(project, guest);
+            yield* Effect.promise(async () => loses(project, guest));
             for (const attempt of [
               vfs.list(vfs.root),
               vfs.file(id),
@@ -363,7 +360,7 @@ describe("who reaches the files of a project", () => {
           }),
         );
       }),
-      { numRuns: 12 },
+      { numRuns: 24 },
     );
   });
 

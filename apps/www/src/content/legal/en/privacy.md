@@ -2,7 +2,7 @@
 title: Privacy
 summary:
   What our apps know about you, who else gets it, and how to have it deleted.
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 ## In short
@@ -75,6 +75,9 @@ you turn it off or sign out there.
   bin.
 - The files in the folder of a project, and who added each. The people in the
   project see them.
+- If you connect your Google Drive, those files are kept there. We keep their
+  names and the permission that Google gives us. See
+  [Google](#google-calendar-and-drive).
 
 ### Fade
 
@@ -107,8 +110,15 @@ Leaving a plan deletes the times that were read for it. You can take the access
 back at any time on
 [your Google account's page](https://myaccount.google.com/permissions).
 
-Where Fade offers Google Drive, it only reaches the files that it made there.
-The key stays in your browser tab, and we never get it.
+If you connect your Google Drive in Transfert, your drive and the folders of your
+projects are kept there. Transfert only reaches the files that it made, and
+nothing else in your Google Drive. It keeps the permission, encrypted, and uses
+it when you, Fade in your name, or the people of your projects open or change
+those files. On their way, the files pass through our servers. When you
+disconnect it, we erase the permission, and the files stay with you.
+
+Where Fade itself offers Google Drive, it only reaches the files that it made
+there. The key stays in your browser tab, and we never get it.
 
 The use and transfer of information received from Google APIs follows the
 [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy),
@@ -119,8 +129,9 @@ the law requires it.
 ## Why we may
 
 - **To give you what you asked for**: your account, plans, files and messages.
-- **Because you said yes**: your calendar, your position, being found by your
-  name and the recording of visits. You can take each back whenever you like.
+- **Because you said yes**: your calendar, your Google Drive, your position,
+  being found by your name and the recording of visits. You can take each back
+  whenever you like.
 - **To keep the apps safe and working**: IP addresses, limits on repeated
   requests and technical logs. This is our legitimate interest.
 - **Because the law requires it**: for example, to answer a court.
@@ -130,7 +141,8 @@ the law requires it.
 - **Cloudflare** runs our servers and stores the data. It is an American company
   with servers all over the world, certified under the EU-US Data Privacy
   Framework.
-- **Google** signs you in, and gives the calendar and the maps in Sorties. When
+- **Google** signs you in, gives the calendar and the maps in Sorties, and keeps
+  the files of your drive if you connect your Google Drive. When
   you look at a map, Google gets your IP address and the place that it shows. It
   is certified under the same framework.
 - **The maker of your browser** (Google, Mozilla, Apple or Microsoft) delivers
