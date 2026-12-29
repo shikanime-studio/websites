@@ -5,6 +5,7 @@ import {
   setIdleTTL,
   swr,
   withReactivity,
+  withServerValueInitial,
 } from "effect/reactivity/Atom";
 import { Client, kept } from "../rpc/client";
 import {
@@ -22,15 +23,20 @@ import { Convention } from "./convention/convention";
 /**
  * On the screen at once when its page is opened again, from memory for a while
  * and else from the device. It is then read again behind what is shown.
+ *
+ * The server has no copies, so a page that it drew starts in the browser without
+ * one too. Starting from the copy would throw the drawn page away. That comes
+ * last, because the steps before it make a new atom.
  */
 const revalidated = flow(
   setIdleTTL("5 minutes"),
   swr({ staleTime: "5 seconds" }),
+  withServerValueInitial,
 );
 
 export const flagsAtom = kept(copies.of(["getFlags"], Flags), (client) =>
   client("getFlags", undefined),
-);
+).pipe(withServerValueInitial);
 
 export const sortiesAtom = kept(
   copies.of(["listSorties"], Schema.Array(Sortie)),
@@ -46,7 +52,7 @@ export const sortieAtom = family((id: string) =>
 export const myProfileAtom = kept(
   copies.of(["getMyProfile"], MyProfile),
   (client) => client("getMyProfile", undefined),
-).pipe(withReactivity(["myProfile"]));
+).pipe(withReactivity(["myProfile"]), withServerValueInitial);
 
 export const knownPeopleAtom = kept(
   copies.of(["listKnownPeople"], Schema.Array(KnownPerson)),
