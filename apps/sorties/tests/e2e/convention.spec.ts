@@ -2,6 +2,7 @@ import type { Server } from "node:http";
 import type { ConventionType } from "../../src/lib/convention/convention";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import { dayFromNow, person, whenAlive } from "./people";
 import { reiyaPort, startReiya } from "./reiya";
 
@@ -59,7 +60,7 @@ test("a convention becomes an outing with friends, and shows on it", async ({
   await expect(main.locator("dl").first()).toContainText(fair.place ?? "");
 
   // Whoever has the link sees the convention, without an account.
-  const visitor = await (await browser.newContext()).newPage();
+  const visitor = await (await ownBrowser(browser)).newPage();
   await visitor.goto(page.url());
   const panel = visitor.getByRole("region", { name: "Convention" });
   await expect(panel).toContainText(fair.name);
@@ -107,9 +108,9 @@ test("a sortie to a convention made without a connection keeps it", async ({
   await page.context().setOffline(false);
   await expect(waiting).toHaveCount(0, { timeout: 30_000 });
   await page.getByRole("link", { name: fair.name }).click();
-  await expect(
-    page.getByRole("region", { name: "Convention" }),
-  ).toContainText(fair.booths[0]?.name ?? "");
+  await expect(page.getByRole("region", { name: "Convention" })).toContainText(
+    fair.booths[0]?.name ?? "",
+  );
 });
 
 test("a convention can be left out, and none is made up", async ({

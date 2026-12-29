@@ -3,6 +3,7 @@ import type { Person } from "./people";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { expect } from "@playwright/test";
+import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import { whenAlive } from "./people";
 
@@ -19,7 +20,7 @@ export async function studioPerson(
   options: Parameters<Browser["newContext"]>[0] = {},
   email = `${randomUUID()}@example.com`,
 ): Promise<Person> {
-  const context = await browser.newContext(options);
+  const context = await ownBrowser(browser, options);
   // The tests are not to depend on Google, nor to ask it anything.
   await context.route("https://accounts.google.com/**", (route) =>
     route.abort(),

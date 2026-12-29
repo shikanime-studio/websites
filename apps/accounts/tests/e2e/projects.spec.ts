@@ -1,6 +1,7 @@
 import type { Browser, Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
+import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import * as fc from "fast-check";
 import { checkAddress, DRIVE_OWNER, NAME, signIn } from "./people";
 
@@ -30,7 +31,7 @@ async function person(
   who: { name?: string; email?: string },
   viewport?: { width: number; height: number },
 ) {
-  const context = await browser.newContext(viewport ? { viewport } : {});
+  const context = await ownBrowser(browser, viewport ? { viewport } : {});
   // The tests are not to depend on Google, nor to ask it anything.
   await context.route("https://accounts.google.com/**", (route) =>
     route.abort(),

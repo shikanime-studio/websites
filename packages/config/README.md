@@ -41,6 +41,10 @@ export default studioBrowserTests({ app: "reiya" });
 Give the app a port of its own in `packages/design/src/ports.ts`. `pnpm dev`, the
 browser tests and the other apps all take it from there.
 
+A test with several people opens a browser for each with `ownBrowser`, from
+`@shikanime-studio/config/own-browser`. It closes those of earlier tests, which
+would go on in the background and slow down every test after them.
+
 ## The same everywhere
 
 `src/workspaces.ts` lists the scripts that every workspace has and what they

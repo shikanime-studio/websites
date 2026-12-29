@@ -3,6 +3,7 @@ import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
+import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import * as fc from "fast-check";
 import { startGoogle } from "./google";
 import {
@@ -361,7 +362,7 @@ test("a request shows on the photographer's page once it is accepted", async ({
 }) => {
   const photographer = await person(browser, "Mika");
   const client = await person(browser, "Sora");
-  const visitor = await (await browser.newContext()).newPage();
+  const visitor = await (await ownBrowser(browser)).newPage();
   const handle = `mika-${randomUUID().slice(0, 8)}`;
   const title = `Request ${randomUUID()}`;
   await photographer.page.goto("/profile");

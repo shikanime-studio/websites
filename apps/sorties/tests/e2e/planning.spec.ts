@@ -1,0 +1,240 @@
+import type { Server } from "node:http";
+import type { Person } from "./people";
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { expect, test } from "@playwright/test";
+import { generated } from "@shikanime-studio/config/generated";
+import { ownBrowser } from "@shikanime-studio/config/own-browser";
+import * as fc from "fast-check";
+import { startGoogle, tokenBusy } from "./google";
+import {
+  linkCalendar,
+  makeQuickly,
+  openMore,
+  person,
+  plan,
+  whenAlive,
+} from "./people";
+
+/** What happens to a date after it was looked for, and to a list that grows. */
+
+// Several people take part in each, one after the other.
+test.describe.configure({ timeout: 60_000 });
+
+let google: Server;
+test.beforeAll(async () => {
+  google = await startGoogle();
+});
+test.afterAll(() => {
+  google.close();
+});
+
+const word = fc.stringMatching(/^[A-Z][a-zéàü]{2,9}$/);
+const pair = fc.uniqueArray(word, { minLength: 2, maxLength: 2 });
+
+/** Someone gets busy at other hours, in UTC, than when they were read. */
+function fillCalendar({ email }: Person, hours: string) {
+  execFileSync(
+    "pnpm",
+    [
+      ...["exec", "wrangler", "d1", "execute", "sorties", "--local"],
+      "--command",
+      `update account set access_token = '${tokenBusy(hours)}' where provider_id = 'google' and user_id = (select id from user where email = '${email}')`,
+    ],
+    { stdio: "pipe" },
+  );
+}
+
+const options = async ({ page }: Person, choice: string) => {
+  await page.getByRole("button", { name: "Options for the date" }).click();
+  await page.getByRole("menuitem", { name: choice }).click();
+};
+const openings = ({ page }: Person) =>
+  page.getByRole("listitem").filter({
+    has: page.getByRole("button", { name: "Choose" }),
+  });
+
+async function join(guest: Person, link: string) {
+  await guest.page.goto(link);
+  await whenAlive(guest.page);
+  await guest.page.getByRole("button", { name: "Join", exact: true }).click();
+  await expect(guest.page.getByText("You are coming.")).toBeVisible();
+}
+
+test("who gets busy after the date was chosen is named to everyone", async ({
+  browser,
+}) => {
+  const [hostName, guestName] = await generated("Who", pair);
+  const host = await person(browser, hostName!);
+  const guest = await person(browser, guestName!);
+  const link = await plan(host, { kind: "Outing", title: "Tea" });
+  await join(guest, link);
+  linkCalendar(host, "4-11");
+  linkCalendar(guest, "13-22");
+  await host.page.reload();
+  await whenAlive(host.page);
+  await openings(host).first().getByRole("button", { name: "Choose" }).click();
+  await expect(host.page.getByText("Chosen", { exact: true })).toBeVisible();
+  const clash = "Someone is no longer free";
+  await expect(host.page.getByText(clash)).toHaveCount(0);
+
+  fillCalendar(guest, "0-24");
+  await options(host, "Read the calendars again");
+  await expect(host.page.getByText(clash)).toBeVisible();
+  await expect(host.page.getByText(`${guestName!} is now busy`)).toBeVisible();
+  // They only learn when, and who else is on the sortie sees it as well.
+  await guest.page.reload();
+  await expect(guest.page.getByText(clash)).toBeVisible();
+
+  // They can make it after all.
+  fillCalendar(guest, "13-22");
+  await options(host, "Read the calendars again");
+  await expect(host.page.getByText(clash)).toHaveCount(0);
+});
+
+test("the days and the length can be changed, and the times follow", async ({
+  browser,
+}) => {
+  const host = await person(browser, await generated("Who", word));
+  const link = await plan(host, { kind: "Outing", title: "Long walk" });
+  // Free from 7 to 9 only, in UTC: two hours fit, and four do not.
+  linkCalendar(host, "0-7,9-24");
+  const days = await generated("How many days", fc.integer({ min: 1, max: 3 }));
+  await host.page.reload();
+  await whenAlive(host.page);
+  await expect(openings(host).first()).toBeVisible();
+
+  await options(host, "Change the days");
+  await host.page.getByLabel("Number of days").fill(String(days));
+  await host.page.getByRole("button", { name: "Look in these days" }).click();
+  await expect(openings(host)).toHaveCount(days);
+
+  await options(host, "Change the days");
+  await host.page.getByRole("combobox", { name: "How long" }).click();
+  await host.page.getByRole("option", { name: /^4/ }).click();
+  await host.page.getByRole("button", { name: "Look in these days" }).click();
+  await expect(
+    host.page.getByText("No time in these days suits everyone."),
+  ).toBeVisible();
+  await expect(openings(host)).toHaveCount(0);
+
+  // Only who runs it chooses the days.
+  const guest = await person(browser, "Guest");
+  await join(guest, link);
+  await guest.page
+    .getByRole("button", { name: "Options for the date" })
+    .click();
+  await expect(
+    guest.page.getByRole("menuitem", { name: "Read the calendars again" }),
+  ).toBeVisible();
+  await expect(
+    guest.page.getByRole("menuitem", { name: "Change the days" }),
+  ).toHaveCount(0);
+});
+
+test("who leaves takes their calendar along", async ({ browser }) => {
+  const [hostName, guestName] = await generated("Who", pair);
+  const host = await person(browser, hostName!);
+  const guest = await person(browser, guestName!);
+  const link = await plan(host, { kind: "Outing", title: "Cinema" });
+  await join(guest, link);
+  linkCalendar(host, "4-11");
+  linkCalendar(guest, "11-24");
+  await host.page.reload();
+  // Between them they are busy all day.
+  await expect(
+    host.page.getByText("No time in these days suits everyone."),
+  ).toBeVisible();
+
+  await guest.page.getByRole("button", { name: "Leave" }).click();
+  await expect(
+    guest.page.getByRole("button", { name: "Join", exact: true }),
+  ).toBeVisible();
+  await host.page.reload();
+  await expect(openings(host).first()).toBeVisible();
+  await expect(host.page.getByText(guestName!)).toHaveCount(0);
+});
+
+test("a list that got long can be searched by title and by status", async ({
+  browser,
+}) => {
+  const host = await person(browser, await generated("Who", word));
+  const { page } = host;
+  const search = page.getByRole("textbox", { name: "Search a title or place" });
+  const titles = await generated(
+    "The sorties",
+    fc.uniqueArray(fc.stringMatching(/^[A-Z][a-z]{7,12}$/), {
+      minLength: 7,
+      maxLength: 7,
+    }),
+  );
+  const rows = page.getByRole("main").getByRole("link", {
+    name: new RegExp(titles.join("|")),
+  });
+  for (const [index, title] of titles.entries()) {
+    await makeQuickly(page, title);
+    if (index < 5) continue;
+    await page.goto("/");
+    await expect(rows).toHaveCount(index + 1);
+    await expect(search).toHaveCount(index < 6 ? 0 : 1);
+  }
+
+  const wanted = await generated("The one", fc.constantFrom(...titles));
+  await whenAlive(page);
+  await search.fill(wanted.toUpperCase());
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText(wanted);
+  await search.fill(randomUUID());
+  await expect(page.getByText("No sortie matches this search.")).toBeVisible();
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect(rows).toHaveCount(titles.length);
+});
+
+test("an outing is never on the page of who runs it", async ({ browser }) => {
+  const host = await person(browser, await generated("Who", word));
+  const { page } = host;
+  const [title, name] = [`Outing ${randomUUID()}`, `Shoot ${randomUUID()}`];
+  const handle = randomUUID().slice(0, 13);
+  await page.goto("/profile");
+  await whenAlive(page);
+  await page.getByRole("textbox", { name: /^Handle/ }).fill(handle);
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByText("Saved.")).toBeVisible();
+  await plan(host, { kind: "Outing", title });
+  // One they shoot themselves has nobody to accept it.
+  await plan(host, { kind: "Shoot", title: name });
+
+  const visitor = await (await ownBrowser(browser)).newPage();
+  await visitor.goto(`/${handle}`);
+  await expect(visitor.getByText(name)).toBeVisible();
+  await expect(visitor.getByText(title)).toHaveCount(0);
+});
+
+test("an outing is done once its host says so", async ({ browser }) => {
+  const [hostName, guestName] = await generated("Who", pair);
+  const host = await person(browser, hostName!);
+  const guest = await person(browser, guestName!);
+  const title = `Outing ${randomUUID()}`;
+  const link = await plan(host, { kind: "Outing", title });
+  await join(guest, link);
+  await openMore(guest.page);
+  await expect(
+    guest.page.getByRole("button", { name: /^Move to/ }),
+  ).toHaveCount(0);
+
+  linkCalendar(host, "4-11");
+  await host.page.reload();
+  await whenAlive(host.page);
+  await openings(host).first().getByRole("button", { name: "Choose" }).click();
+  await expect(host.page.getByText("Chosen", { exact: true })).toBeVisible();
+  await openMore(host.page);
+  await host.page.getByRole("button", { name: "Move to Done" }).click();
+  await expect(host.page.getByRole("button", { name: /^Move to/ })).toHaveCount(
+    0,
+  );
+
+  await guest.page.goto("/");
+  await expect(
+    guest.page.getByRole("link").filter({ hasText: title }),
+  ).toContainText("Done");
+});

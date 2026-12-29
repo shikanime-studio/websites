@@ -23,6 +23,7 @@ pnpm dev                 # http://localhost:3101
 pnpm check && pnpm lint
 pnpm test                # Vitest
 pnpm test:e2e            # Playwright
+pnpm test:studio         # Playwright, with every app running
 ```
 
 It needs `BETTER_AUTH_SECRET` in `.dev.vars`, and `GOOGLE_CLIENT_SECRET` to sign

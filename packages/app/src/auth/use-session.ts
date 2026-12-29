@@ -55,7 +55,7 @@ export function useDoors() {
   return {
     signIn: (returnTo?: string) =>
       attempt(
-        session.signIn(returnTo ?? returnPath(window.location.pathname)),
+        session.signIn(returnTo ?? returnPath(window.location)),
         words.signInFailed,
       ),
     signOut: () => attempt(session.signOut, words.signOutFailed),

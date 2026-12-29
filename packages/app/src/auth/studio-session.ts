@@ -4,6 +4,7 @@ import type { AuthError } from "../auth-words";
 import type { Copies } from "../kept";
 import type { StudioUser } from "./session";
 import { Data, Effect, Schema } from "effect";
+import { signInFailedPage } from "../failure-code";
 import { copies as deviceCopies } from "../kept";
 import { changesOf as deviceChangesOf } from "../outbox";
 import { knownUser } from "./known-user";
@@ -147,8 +148,18 @@ export function studioSession<
   };
 }
 
+const plainSearch = /^\?[^\\]*$/;
 const plainPath = /^\/(?!\/)[\w\-./]*$/;
 
-/** Better Auth refuses to come back to an address with anything unusual. */
-export const returnPath = (pathname: string): string =>
-  plainPath.test(pathname) ? pathname : "/";
+/**
+ * The page they are on, with what its address asks of it, such as a filter.
+ * Better Auth refuses to come back to an address with anything unusual, and
+ * the page of a sign-in that failed is wrong once one works.
+ */
+export const returnPath = ({
+  pathname,
+  search,
+}: Pick<Location, "pathname" | "search">): string =>
+  plainPath.test(pathname) && pathname !== signInFailedPage
+    ? `${pathname}${plainSearch.test(search) ? search : ""}`
+    : "/";
