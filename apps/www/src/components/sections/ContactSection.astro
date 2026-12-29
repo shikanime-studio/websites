@@ -23,7 +23,7 @@ const email = 'contact@shikanime.studio'
   <a class="contact__email" href={`mailto:${email}`}>{email}</a>
   <p class="contact__careers">
     {words['contact.careers']}{' '}
-    <a href="https://linkedin.com/company/shikanimestudio/jobs">{words['contact.careersLink']}</a>
+    <a href="https://linkedin.com/company/shikanime-studio/jobs">{words['contact.careersLink']}</a>
   </p>
   <nav class="contact__legal" aria-label={words.legal}>
     {legalPages.map((page) => <a href={legalPath(page, language)}>{words[`legal.${page}`]}</a>)}
