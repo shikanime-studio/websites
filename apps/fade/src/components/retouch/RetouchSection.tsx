@@ -1,23 +1,21 @@
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { Switch } from "@astryxdesign/core/Switch";
-import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Trash2 } from "lucide-react";
-import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import { activeEditsAtom, isRetouchingAtom } from "../../lib/edits/edits-atoms";
 import { toolIcon } from "../../lib/icons";
 import {
   retouchActionAtom,
   selectedSpotAtom,
-  spotsAtom,
   spotToolAtom,
 } from "../../lib/retouch/retouch-atoms";
+import { spotsAtom } from "../../lib/retouch/spots-atom";
 import { rowStyles } from "../../lib/row-styles";
 import { CollapsibleSection } from "../controls/CollapsibleSection";
 import { Slider } from "../controls/Slider";
 import { BlemishFinder } from "./BlemishFinder";
+import { KindChoice } from "./KindChoice";
 
 /** Dust, blemishes and whatever else should not have been there. */
 export function RetouchSection() {
@@ -26,9 +24,8 @@ export function RetouchSection() {
   const isRetouching = useAtomValue(isRetouchingAtom);
   const spots = useAtomValue(spotsAtom);
   const selected = useAtomValue(selectedSpotAtom);
-  const { size, clone } = useAtomValue(spotToolAtom);
+  const { size } = useAtomValue(spotToolAtom);
   const retouch = useAtomSet(retouchActionAtom);
-  const isPhone = useIsPhone();
   if (!active) return null;
 
   return (
@@ -47,9 +44,7 @@ export function RetouchSection() {
         {isRetouching && (
           <>
             <BlemishFinder />
-            <Text type="supporting">
-              {t(isPhone ? "retouch.howPhone" : "retouch.how")}
-            </Text>
+            <KindChoice />
             <Slider
               label={t("retouch.size")}
               min={0.005}
@@ -58,13 +53,6 @@ export function RetouchSection() {
               value={size}
               onChange={(value) =>
                 retouch({ _tag: "tool", patch: { size: value } })
-              }
-            />
-            <Switch
-              label={t("retouch.clone")}
-              value={clone}
-              onChange={(value) =>
-                retouch({ _tag: "tool", patch: { clone: value } })
               }
             />
             <ul aria-label={t("retouch.spots")} className="m-0 list-none p-0">

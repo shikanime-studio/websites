@@ -2,6 +2,7 @@ import type { Spot } from "../graph/overlay";
 import * as fc from "fast-check";
 import tgpu, { d } from "typegpu";
 import { describe, expect, it } from "vitest";
+import { packCells } from "../fill/cells";
 import { frameCrop } from "../plugins/crop";
 import { coverOf } from "./brush";
 import { frameUvOf } from "./framing";
@@ -204,6 +205,37 @@ describe("placeSpots", () => {
           expect(y).toBeCloseTo(list[i]!.y, 5);
         });
         expect([pieces.length, edges.length]).toEqual([piece, edge]);
+      }),
+    );
+  });
+});
+
+describe("placeSpots with removed objects", () => {
+  const cell = fc.record({
+    ...{ column: fc.nat(9), row: fc.nat(9) },
+    ...{ across: fc.integer(), down: fc.nat(99) },
+    change: fc.constant([0, 0, 0] as const),
+  });
+  const fills = fc
+    .array(cell, { minLength: 1, maxLength: 9 })
+    .map((list) => ({ left: 0, top: 0, step: 0.01, cells: packCells(list) }));
+  const some = fc.tuple(spots, fc.option(fills)).map(([spot, fill]) => ({
+    ...{ ...spot, ...(fill && { fill }) },
+  }));
+
+  it("gives each its own squares, and no edge to compare", async () => {
+    await fc.assert(
+      fc.property(fc.array(some, { maxLength: 5 }), photos, (list, photo) => {
+        const { places, cells } = placeSpots(list, photo);
+        let first = 0;
+        places.forEach((place, i) => {
+          const isRemoval = list[i]!.fill !== undefined;
+          expect(place.columns > 0).toBe(isRemoval);
+          expect(place.edges > 0).toBe(!isRemoval);
+          expect(place.firstCell).toBe(first);
+          first += place.columns * place.rows;
+        });
+        expect(cells).toHaveLength(first);
       }),
     );
   });

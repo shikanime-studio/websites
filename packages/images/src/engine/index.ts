@@ -4,6 +4,7 @@ export * from "./chosen-plugins";
 export * from "./color-math";
 export * from "./encode";
 export * from "./engine";
+export { fillOf, marksFor, viewFor } from "./fill/fill-job";
 export * from "./graph/graph";
 export * from "./graph/overlay";
 export * from "./graph/people";

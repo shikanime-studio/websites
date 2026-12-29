@@ -20,7 +20,7 @@ it.
 
 | Group       | What it's for                                                 |
 | ----------- | ------------------------------------------------------------- |
-| **Frame**   | cropping, correcting the lens, healing spots                  |
+| **Frame**   | cropping, correcting the lens, healing spots, removing objects |
 | **Color**   | light, wheels, curves, color, mixers, color tone, presets      |
 | **Effects** | vignette, noise, presence, sharpening, pixel sort, grain      |
 
@@ -68,6 +68,25 @@ To arrange steps:
   they change, **Mix** them evenly, or keep the lightest or darkest of each
   color with **Lighten** and **Darken**.
 - When one of two branches is empty, removing it joins the split again.
+
+## Remove an object
+
+A light stand, a cable or a passer-by can go. What is around it takes its place,
+copied from the same photo.
+
+1. In **Frame**, press **Heal spots**, then choose **Remove**.
+2. Set **Spot size** to about the width of the object.
+3. Paint over all of it in one stroke, with a little of what is around it. A
+   shadow or a reflection that it leaves has to be painted over too.
+4. Wait a moment, and look at the place up close.
+
+To bring the object back, choose its mark and delete it. A removed object can't
+be moved or resized: delete it, and paint again.
+
+It works best on a plain backdrop, a floor or a sky, also right next to a person.
+Fade only knows what the photo shows, so it can't make up what was hidden: a
+pattern, such as tiles, comes out blurred or crooked, and so does an object that
+was in front of several things at once.
 
 ## Edit only some colors
 

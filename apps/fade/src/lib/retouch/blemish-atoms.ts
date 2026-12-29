@@ -9,7 +9,7 @@ import { selectedItemAtom } from "../photos/gallery-atoms";
 import { loadedPhotoAtom } from "../photos/loaded-photo-atom";
 import { pictureOf } from "./picture";
 import { colorsOf, spotsFor } from "./retouch";
-import { spotsAtom } from "./retouch-atoms";
+import { spotsAtom } from "./spots-atom";
 
 /** Enough to see a small spot on a face that fills a tenth of the photo. */
 const LookLongEdge = 3072;

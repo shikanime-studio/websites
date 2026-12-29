@@ -6,9 +6,22 @@ import { isFarther, round } from "../masks/brush";
 
 /** Covering blemishes, as data. Places are fractions of the photo. */
 
+/**
+ * What a spot does: heal keeps the texture of a clean place, copy its colors as
+ * well, and remove covers an object with many places at once.
+ */
+export const SpotKinds = ["heal", "copy", "remove"] as const;
+export type SpotKind = (typeof SpotKinds)[number];
+
 /** How the next spot is made. */
-export type SpotTool = Pick<Spot, "size" | "clone">;
-export const defaultSpot: SpotTool = { size: 0.02, clone: false };
+export interface SpotTool {
+  readonly size: number;
+  readonly kind: SpotKind;
+}
+export const defaultSpot: SpotTool = { size: 0.02, kind: "heal" };
+
+export const kindOf = ({ clone, fill }: Spot): SpotKind =>
+  fill ? "remove" : clone ? "copy" : "heal";
 
 export type Rgb = readonly [number, number, number];
 /** The color of the photo at a place, or `null` where it does not show. */
@@ -123,7 +136,8 @@ export function chooseSource(
             { x: (point.x + by.x) * aspect, y: point.y + by.y },
             start,
             end,
-          ) >= 2 * size,
+          ) >=
+          2 * size,
       ),
     );
   const isOn = (place: Point) => {
@@ -200,23 +214,37 @@ export function simplify(path: readonly Point[], most: number): Point[] {
 /** Part of the radius that a path may be off after it was made shorter. */
 const PathSlack = 0.1;
 
-/** Cover what is under a stroke, or a round spot when it stays in one place. */
-export function newSpot(
+/** What was painted over, and where that begins. */
+export type PlacedShape = SpotShape & Point;
+
+/** What is under a stroke, or a round place when it stays where it is. */
+export function shapeOf(
   stroke: readonly [Point, ...Point[]],
-  { size, clone }: SpotTool,
+  size: number,
   photo: Size,
-  colorAt: ColorReader,
-): Spot {
+): PlacedShape {
   const aspect = photo.width / photo.height;
   const [at] = stroke;
   const places = simplify(
     stroke.map(({ x, y }) => ({ x: (x - at.x) * aspect, y: y - at.y })),
     size * PathSlack,
   );
-  const path = places.slice(1).flatMap(({ x, y }) => [round(x / aspect), round(y)]);
-  const shape = path.length > 0 ? { size, path } : { size };
-  const from = chooseSource(at, shape, photo, colorAt);
-  return { ...shape, clone, x: at.x, y: at.y, fromX: from.x, fromY: from.y };
+  const path = places
+    .slice(1)
+    .flatMap(({ x, y }) => [round(x / aspect), round(y)]);
+  return { x: at.x, y: at.y, size, ...(path.length > 0 && { path }) };
+}
+
+/** Cover what is under a stroke with a place that looks like it. */
+export function newSpot(
+  stroke: readonly [Point, ...Point[]],
+  { size, clone }: Pick<Spot, "size" | "clone">,
+  photo: Size,
+  colorAt: ColorReader,
+): Spot {
+  const shape = shapeOf(stroke, size, photo);
+  const from = chooseSource(shape, shape, photo, colorAt);
+  return { ...shape, clone, fromX: from.x, fromY: from.y };
 }
 
 /** One spot changed. Its source stays on the photo. */

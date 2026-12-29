@@ -111,6 +111,31 @@
               },
               "clone": {
                 "type": "boolean"
+              },
+              "fill": {
+                "type": "object",
+                "properties": {
+                  "left": {
+                    "type": "number"
+                  },
+                  "top": {
+                    "type": "number"
+                  },
+                  "step": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "cells": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "left",
+                  "top",
+                  "step",
+                  "cells"
+                ],
+                "additionalProperties": true
               }
             },
             "required": [

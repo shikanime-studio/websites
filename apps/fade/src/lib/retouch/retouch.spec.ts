@@ -21,6 +21,7 @@ const side = fc.integer({ min: 100, max: 9000 });
 const photo = fc.record({ width: side, height: side });
 const radius = within(0.005, 0.2);
 const gray: ColorReader = () => [90, 90, 90];
+const healing = { size: defaultSpot.size, clone: false };
 const round = (size: number): SpotShape => ({ size });
 
 /** The places a shape covers the middle of, seen from the first. */
@@ -177,7 +178,7 @@ describe("newSpot", () => {
   it("goes where the stroke went, and is round when it stayed", async () => {
     await fc.assert(
       fc.property(strokes, usual, (stroke, frame) => {
-        const spot = newSpot(stroke, defaultSpot, frame, gray);
+        const spot = newSpot(stroke, healing, frame, gray);
         const [first] = stroke;
         expect([spot.x, spot.y]).toEqual([first.x, first.y]);
         const [x, y] = offsetsOf(spot).at(-1)!;
@@ -196,7 +197,7 @@ describe("patchSpot", () => {
     await fc.assert(
       fc.property(places, pick, place, photo, (list, at, to, frame) => {
         const index = at % list.length;
-        const spots = list.map((one) => newSpot([one], defaultSpot, frame, gray));
+        const spots = list.map((one) => newSpot([one], healing, frame, gray));
         const patch = { fromX: to.x, fromY: to.y };
         const next = patchSpot(spots, index, patch, frame);
         const kept = keepOn(to, defaultSpot, frame);

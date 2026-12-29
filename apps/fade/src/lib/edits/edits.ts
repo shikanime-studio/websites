@@ -833,11 +833,13 @@ export const globalLayerOf = (graph: Graph): Layer =>
 /**
  * Which builds of Fade can read these edits: 1 for all that have versions, 2
  * for those that know of splits, 3 for those that know of color ranges, 4 for
- * those that know of pictures. Others must leave them alone.
+ * those that know of pictures, 5 for those that know of removed objects. Others
+ * must leave them alone.
  */
-export function formatOf({ versions, draft }: PhotoEdits): 1 | 2 | 3 | 4 {
+export function formatOf({ versions, draft }: PhotoEdits): 1 | 2 | 3 | 4 | 5 {
   const graphs = [draft, ...versions.map(({ stack }) => stack)];
   const layers = graphs.flatMap(layersIn);
+  if (layers.some(({ spots }) => spots?.some(({ fill }) => fill))) return 5;
   if (layers.some(({ picture }) => picture !== undefined)) return 4;
   if (layers.some(({ range }) => range)) return 3;
   return graphs.some((graph) => graph.some(isSplit)) ? 2 : 1;

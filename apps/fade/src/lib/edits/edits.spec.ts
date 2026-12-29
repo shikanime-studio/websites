@@ -84,10 +84,15 @@ const step = fc.oneof(
   fc.record({
     kind: fc.constant("heal"),
     spots: fc.array(
-      fc.constant({
-        ...{ x: 0.2, y: 0.3, fromX: 0.4, fromY: 0.5 },
-        ...{ size: 0.1, clone: false },
-      }),
+      fc.record(
+        {
+          ...{ x: fc.constant(0.2), y: fc.constant(0.3) },
+          ...{ fromX: fc.constant(0.4), fromY: fc.constant(0.5) },
+          ...{ size: fc.constant(0.1), clone: fc.constant(false) },
+          fill: fc.constant({ left: 0, top: 0, step: 0.1, cells: "" }),
+        },
+        { requiredKeys: ["x", "y", "fromX", "fromY", "size", "clone"] },
+      ),
       { maxLength: 2 },
     ),
   }),
@@ -434,7 +439,7 @@ describe("joinSplit", () => {
 });
 
 describe("formatOf", () => {
-  it("is that of older builds until something splits, or has a range or a picture, and stays so", async () => {
+  it("is that of older builds until something splits, or has a range, a picture or a removal, and stays so", async () => {
     await fc.assert(
       fc.property(reached, ({ edits, stamp }) => {
         const all = [edits.draft, ...edits.versions.map((v) => v.stack)]
@@ -442,7 +447,10 @@ describe("formatOf", () => {
         const hasSplit = all.some((s) => "branches" in s);
         const hasRange = all.some((s) => "range" in s);
         const hasPicture = all.some((s) => "picture" in s);
-        const least = hasPicture ? 4 : hasRange ? 3 : 1;
+        const hasFill = all.some(
+          (s) => "spots" in s && s.spots?.some((spot) => spot.fill),
+        );
+        const least = hasFill ? 5 : hasPicture ? 4 : hasRange ? 3 : 1;
         expect(formatOf(edits)).toBe(Math.max(least, hasSplit ? 2 : 1));
         const split = commit(addSplit(edits, stamp, { id: "s" }), stamp);
         expect(formatOf(removeStep(split, "s"))).toBe(Math.max(least, 2));

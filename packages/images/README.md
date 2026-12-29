@@ -10,6 +10,7 @@ GPU, off the main thread.
 | --- | --- | --- |
 | Codec | `src/codec` | field model, decoding and encoding, RAF sensor data |
 | Engine | `src/engine` | rendering: plugins, graph, demosaic, histogram, scopes |
+| Filler | `src/filler` | the same boundary for finding what covers a removed object |
 | Worker | `src/worker` | the off-thread boundary: contract, photo engine, darkroom, working copies |
 
 State, React and the app's settings live outside the package.
@@ -227,6 +228,23 @@ are before the overlay. `rangeOf(colors)` is the range around some colors, and
 An overlay can also have `spots`: places of the photo that are covered with
 another one, before any plugin runs. The colors are bent to meet those around
 the spot, or copied as they are (`clone`). The mask does not apply to them.
+
+A spot with a `fill` is a removed object. It is covered with many small squares,
+each copied from its own place of the photo. `ObjectFiller`, from
+`@shikanime-studio/images/filler`, finds them in a worker of its own:
+
+```ts
+const drawn = await photo.render({
+  overlays: [healed],
+  options: { longEdge, view: viewFor(shape, photo), once: true },
+});
+const cells = yield* filler.fill(drawn.bitmap, marksFor(shape, spots, drawn));
+const spot = { ...shape, clone: true, fromX, fromY, fill: fillOf(cells, drawn) };
+```
+
+`marksFor` says what the hole is, and which healed places not to copy from. The
+search is `src/engine/fill`: it needs no GPU and no model. It fails with
+`NothingAround` when no whole square around the hole is known.
 
 ### Drawing a part
 
