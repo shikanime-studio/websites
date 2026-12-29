@@ -1,5 +1,5 @@
 import type { Entry } from "./entry";
-import type { WriteError } from "./errors";
+import type { ReadError, WriteError } from "./errors";
 import type { Turn } from "./turns";
 import type { Vfs } from "./vfs";
 import { Effect, Schema, Stream } from "effect";
@@ -163,3 +163,12 @@ export function openJournal(near: typeof Vfs.Service, turn: Turn) {
   };
 }
 export type OpenJournal = ReturnType<typeof openJournal>;
+
+/** What waits in `near`, for who does not need the far place. */
+export const waitingIn = (
+  near: typeof Vfs.Service,
+  turn: Turn,
+): Effect.Effect<readonly Entry[], ReadError> =>
+  Effect.map(openJournal(near, turn).now, ({ waiting }) =>
+    waiting.map(entryOf),
+  );

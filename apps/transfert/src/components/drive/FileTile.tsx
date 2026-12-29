@@ -1,21 +1,27 @@
 import type { PreviewFile } from "@shikanime-studio/preview";
-import type { Entry, FileEntry } from "@shikanime-studio/vfs";
+import type { Entry } from "@shikanime-studio/vfs";
+import type { ShownFile } from "../../lib/drive/drive-atoms";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { FileThumbnail, formatBytes } from "@shikanime-studio/preview";
+import { useFileMenu } from "../../hooks/drive/useFileMenu";
 import { useWords } from "../../i18n/messages";
 import { EntryMenu } from "./EntryMenu";
+import { FileState } from "./FileState";
 
 /** One file: its picture, which opens it, and what can be done with it. */
 export function FileTile({
   file,
+  held,
   preview,
   isChosen,
   onChoose,
   onOpen,
   onRemove,
 }: {
-  file: FileEntry;
+  file: ShownFile;
+  /** What this device has of it. */
+  held: File | undefined;
   preview: PreviewFile;
   isChosen: boolean;
   onChoose: (isChosen: boolean) => void;
@@ -24,6 +30,7 @@ export function FileTile({
 }) {
   const t = useWords();
   const language = useLanguage();
+  const items = useFileMenu(file, held);
   return (
     <li className="border-border bg-body flex min-w-0 flex-col border">
       <button
@@ -47,8 +54,9 @@ export function FileTile({
             {formatBytes(file.size, language)}
           </span>
         </span>
-        <EntryMenu entry={file} onRemove={onRemove} />
+        <EntryMenu entry={file} items={items} onRemove={onRemove} />
       </div>
+      <FileState file={file} isHeld={held !== undefined} />
     </li>
   );
 }

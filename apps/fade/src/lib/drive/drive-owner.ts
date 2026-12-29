@@ -1,5 +1,3 @@
-import type { Outbox, ReadError } from "@shikanime-studio/vfs";
-import { Denied } from "@shikanime-studio/vfs";
 import { Effect } from "effect";
 
 /**
@@ -16,18 +14,3 @@ export const keepOwner = (owner: string | null) =>
     if (owner === null) localStorage.removeItem(Key);
     else localStorage.setItem(Key, owner);
   });
-
-/** Sends what waits only while the drive is still of `owner`. */
-export const onlyFor = (
-  owner: string,
-  whose: Effect.Effect<string | null, ReadError>,
-  { send, waiting, ...outbox }: Outbox,
-): Outbox => ({
-  ...outbox,
-  waiting,
-  send: Effect.gen(function* () {
-    if ((yield* waiting).length === 0) return;
-    if ((yield* whose) !== owner) return yield* new Denied();
-    yield* send;
-  }),
-});

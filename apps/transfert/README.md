@@ -11,6 +11,7 @@ can look at the files and download them, without an account.
 - Other apps of the studio can send with it, for who allows them.
 - A drive that keeps files, in each person's own Google Drive, or in the studio's
   storage for a few.
+- Files are added to the drive without a connection, and some are kept to open.
 - A folder for each project, open to its people only.
 - Counts downloads and tells the sender of the first.
 - Lets the sender revoke a link.

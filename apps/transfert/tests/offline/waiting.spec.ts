@@ -1,6 +1,5 @@
 import type { BrowserContext, Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
-import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
 import {
   goOffline,
@@ -8,20 +7,8 @@ import {
   visit,
 } from "@shikanime-studio/config/offline-tests";
 import * as fc from "fast-check";
-import offline from "../../playwright.offline.config";
 import { USER_QUOTA_BYTES } from "../../src/lib/transfert";
-
-/** Changes the database of the server, as someone else would. */
-const run = (sql: string) => {
-  const command = ["exec", "wrangler", "d1", "execute", "transfert", "--local"];
-  execFileSync("pnpm", [...command, "--command", sql], { stdio: "pipe" });
-};
-
-const server = {
-  baseURL: offline.use?.baseURL ?? "",
-  secret: "only-for-the-browser-tests-0123456789",
-  run,
-};
+import { run, server } from "./people";
 
 interface Chosen {
   name: string;

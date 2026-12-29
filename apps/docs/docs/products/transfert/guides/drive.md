@@ -40,6 +40,29 @@ until they connect a Google Drive, and those that are there already stay there.
   and RAW.
 - **To download a file**, press the button with three dots.
 
+## Use the drive without a connection
+
+Folders that you opened before show what was in them.
+
+- **To add files or folders**, do as usual. They wait on your device, marked
+  **Waiting to be sent**, and go to the drive when the connection is back and
+  Transfert is open, also if you closed it in between. The button with three
+  dots deletes one that waits.
+- **To open a file without a connection**, press the button with three dots
+  before, and **Keep on this device**. It's then marked **On this device**. The
+  same button removes it from the device again.
+- **To delete what is in the drive already**, or send a link, you need a
+  connection.
+
+When the drive won't take what waits, such as when it's full, Transfert says why.
+Press **Try again** once that's solved, or **Discard** to give it up.
+
+Signing out erases all of this from the device, and asks first when something
+still waits.
+
+> **Caution:** A browser that's short of room may erase what is on your device.
+> Don't delete the originals of files that still wait.
+
 ## Send files of the drive
 
 1. Tick the files.

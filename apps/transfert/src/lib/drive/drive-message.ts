@@ -3,10 +3,17 @@ import type { MessageKey } from "../../i18n/messages";
 import { formatBytes } from "@shikanime-studio/preview";
 import { ReadErrors, WriteErrors } from "@shikanime-studio/vfs";
 import { Match, Schema } from "effect";
+import { NoRoomHere } from "./drive-atoms";
 import { LinksFull, LinkTooLarge } from "./drive-link";
 
 const isKnown = Schema.is(
-  Schema.Union([...ReadErrors, ...WriteErrors, LinkTooLarge, LinksFull]),
+  Schema.Union([
+    ...ReadErrors,
+    ...WriteErrors,
+    LinkTooLarge,
+    LinksFull,
+    NoRoomHere,
+  ]),
 );
 
 /** The words, and what goes in their blanks. */
@@ -27,6 +34,7 @@ export function messageOf(error: unknown, language: Language): Message {
         { limit: formatBytes(limit, language) },
       ],
       NameTaken: ({ name }): Message => ["problem.nameTaken", { name }],
+      NoRoomHere: (): Message => ["problem.noRoomHere"],
       NotFound: (): Message => ["problem.notFound"],
       Unavailable: (): Message => ["problem.unavailable"],
       WrongSize: (): Message => ["problem.wrongSize"],

@@ -1,16 +1,10 @@
-// @vitest-environment node
-import {
-  contentsOf,
-  layerMemory,
-  makeOutbox,
-  Vfs,
-} from "@shikanime-studio/vfs";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { onlyFor } from "./drive-owner";
-
-const place = Effect.provide(Vfs, layerMemory);
+import { makeMemory } from "./memory";
+import { onlyFor } from "./only-for";
+import { makeOutbox } from "./outbox";
+import { contentsOf } from "./vfs";
 
 describe("files that wait for a drive", () => {
   it("go to nobody but whom they were made for", async () => {
@@ -19,12 +13,12 @@ describe("files that wait for a drive", () => {
       fc.asyncProperty(people, (signedIn) =>
         Effect.runPromise(
           Effect.gen(function* () {
-            const drive = yield* place;
+            const drive = yield* makeMemory;
             let now: string | null = null;
             const { vfs, send, waiting } = onlyFor(
               "a",
               Effect.sync(() => now),
-              makeOutbox(drive, yield* place),
+              makeOutbox(drive, yield* makeMemory),
             );
             yield* vfs.create({
               folder: vfs.root,

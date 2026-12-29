@@ -91,6 +91,8 @@ of the studio:
 | `src/lib/drive/google-folders.ts` | the folders in someone's Google Drive           |
 | `src/lib/storage/`        | connecting and forgetting a Google Drive          |
 | `src/lib/drive/drive-link.ts`   | links to files of the drive                       |
+| `src/lib/drive/near-drive.ts`   | what this browser has of a drive                  |
+| `src/lib/drive/drive-outbox.ts` | what waits for a drive, and sending it            |
 | `src/lib/projects/`       | who may open the folder of a project              |
 | `src/lib/transfer-store.ts` | room for the files of a new link                |
 | `src/lib/drive/drive-atoms.ts`  | what the drive page shows, through the `Vfs`      |

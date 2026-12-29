@@ -11,9 +11,17 @@ import { FileGrid } from "./FileGrid";
 import { FolderHeader } from "./FolderHeader";
 import { FolderList } from "./FolderList";
 import { RemoveEntry } from "./RemoveEntry";
+import { WaitingHere } from "./WaitingHere";
 
 /** What is in a folder. Files can be dropped anywhere on it. */
-export function FolderView({ folder: { entries, path } }: { folder: Folder }) {
+export function FolderView({
+  address,
+  folder: { entries, path },
+}: {
+  /** The ids on the way to it, with `/` between. */
+  address: string;
+  folder: Folder;
+}) {
   const t = useWords();
   const { canAdd, title } = useDrivePlace();
   const open = path.at(-1);
@@ -34,6 +42,7 @@ export function FolderView({ folder: { entries, path } }: { folder: Folder }) {
         title={open?.name ?? title ?? t("drive.yourFiles")}
       />
       <AddingProgress />
+      <WaitingHere />
       <FolderList
         folders={entries.filter((entry) => entry.kind === "folder")}
         onRemove={setRemoving}
@@ -42,6 +51,7 @@ export function FolderView({ folder: { entries, path } }: { folder: Folder }) {
       <FileGrid
         files={entries.filter((entry) => entry.kind === "file")}
         onRemove={setRemoving}
+        path={address}
       />
       {entries.length === 0 ? (
         <EmptyState

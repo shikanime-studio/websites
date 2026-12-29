@@ -1,15 +1,12 @@
 import type { OpenList, Plugin } from "@shikanime-studio/plugins";
-import type { Outbox, ReadError } from "@shikanime-studio/vfs";
+import type { Near, ReadError } from "@shikanime-studio/vfs";
 import type { MessageKey } from "../../i18n/messages";
 import { definePlugin } from "@shikanime-studio/plugins";
 import {
-  browserTurn,
-  layerPrivate,
-  makeCached,
-  makeOutbox,
-  makeRemembered,
   makeTiers,
   memoryTier,
+  onlyFor,
+  openNear,
   privateTier,
   Vfs,
 } from "@shikanime-studio/vfs";
@@ -17,7 +14,7 @@ import { driveUsage, layerDrive } from "@shikanime-studio/vfs/drive";
 import { layerGoogle } from "@shikanime-studio/vfs/google";
 import { Context, Effect, Schema } from "effect";
 import { HAS_GOOGLE_DRIVE, TRANSFERT_SITE } from "../config";
-import { keepOwner, keptOwner, onlyFor } from "./drive-owner";
+import { keepOwner, keptOwner } from "./drive-owner";
 import {
   connectGoogle,
   forgetGoogle,
@@ -165,42 +162,22 @@ const MemoryRoom = 128 * MiB;
 /** Bytes that stay in the browser from one visit to the next. */
 const BrowserRoom = 4 * 1024 * MiB;
 
-/** The browser's own storage of this name, or nothing when it has none. */
-const privatePlace = (name: string) =>
-  Effect.provide(Vfs, layerPrivate(name)).pipe(
-    Effect.catch((error: ReadError) =>
-      Effect.as(Effect.logWarning(`Nothing is kept in ${name}:`, error), null),
-    ),
-  );
-
-/** `id` is of the drive and whose it is, as two people can share a browser. */
+/** `name` is of the drive and whose it is, as two people can share a browser. */
 const openNearDrive = (
   { files, whose = Effect.succeed(null), isDirect = false }: Drive,
-  id: string,
+  name: string,
   owner: string | null,
 ) =>
   Effect.gen(function* () {
-    const drive = yield* files;
-    const lists = yield* privatePlace(`drive-lists-${id}`);
-    const outbox = isDirect ? null : yield* privatePlace(`drive-outbox-${id}`);
     const tiers = yield* makeTiers([
       memoryTier(MemoryRoom),
       privateTier("drive", BrowserRoom),
     ]);
-    const vfs = makeCached(lists ? makeRemembered(drive, lists) : drive, tiers);
-    if (!outbox) {
-      return { vfs, send: Effect.void, waiting: Effect.succeed([]) };
-    }
-    const lock = `fade-drive-outbox-${id}`;
-    const waiting = makeOutbox(vfs, outbox, {
-      journalTurn: browserTurn(lock),
-      sendTurn: browserTurn(`${lock}-send`),
-      listNow: drive.list,
-    });
-    return owner === null ? waiting : onlyFor(owner, whose, waiting);
+    const near = yield* openNear({ far: yield* files, name, tiers, isDirect });
+    return owner === null ? near : onlyFor(owner, whose, near);
   });
 
-const opened = new Map<string, Effect.Effect<Outbox>>();
+const opened = new Map<string, Effect.Effect<Near>>();
 
 /**
  * The files of a drive, from wherever they are nearest: in memory, in the
@@ -208,7 +185,7 @@ const opened = new Map<string, Effect.Effect<Outbox>>();
  * they are safe before the drive has them. There is one for the whole page, so
  * that nothing is removed that another part of it reads.
  */
-export const nearDrive = (drive: Drive): Effect.Effect<Outbox> =>
+export const nearDrive = (drive: Drive): Effect.Effect<Near> =>
   Effect.suspend(() => {
     const owner = drive.whose && !drive.isDirect ? keptOwner() : null;
     const id = owner === null ? drive.id : `${drive.id}-${owner}`;

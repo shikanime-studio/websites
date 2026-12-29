@@ -168,7 +168,8 @@ export const sendWaitingAtom = make((get) => {
         Effect.as(null),
         Effect.catch((error) => Effect.succeed(error)),
       );
-      const files = yield* Effect.orElseSucceed(waiting, () => []);
+      const all = yield* Effect.orElseSucceed(waiting, () => []);
+      const files = all.filter(({ kind }) => kind === "file");
       registry.set(waitingAtom, { count: files.length, stopped });
       const another = toStream(registry, keptAtom).pipe(
         Stream.filter((count) => count !== kept),

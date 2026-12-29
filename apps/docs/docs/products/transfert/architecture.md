@@ -141,6 +141,29 @@ given up for two days, when the same person adds something.
 A link to files of the drive has copies of them. So a link stays as it was sent,
 and one that expires takes nothing out of the drive.
 
+### On the device first
+
+The page asks `lib/drive/near-drive.ts`, which puts what this browser has in
+front of the drive, with `openNear` of `@shikanime-studio/vfs`:
+
+| Place in the browser's own storage | Holds                                     |
+| ---------------------------------- | ----------------------------------------- |
+| `drive-lists-…`                    | how folders were last seen                |
+| `drive-copies-…`                   | files that were kept, up to 4 GB for each drive |
+| `drive-outbox-…`                   | files and folders that wait for the drive |
+
+Each name ends in who is signed in and the project, so two people who share a
+browser don't see each other's. Before anything is sent, the server is asked who
+is signed in, and it only goes when that is who added it.
+
+A new file is always in the outbox first, also with a connection. `driveOutbox`
+has the shape of the outbox that every app shares, so the same code decides when
+to send, and says when the drive refuses. A drive that answers with a no loses
+its lists and copies here. What waits stays until it is given up.
+
+A file that waited keeps its id on the page once it has arrived. Addresses and
+links need the one that the server knows, which is `there`.
+
 ### Where the contents are
 
 The names, the folders and the rules are always in D1. The contents are in R2

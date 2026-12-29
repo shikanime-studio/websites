@@ -156,6 +156,7 @@ test("a project is made, shared, used in Transfert, and ended", async ({
       buffer: Buffer.from(contents),
     });
     await expect(files(page)).toHaveCount(1);
+    await expect(page.getByText("Waiting to be sent")).toHaveCount(0);
     await fitsThePhone(page);
 
     // An app that sent them here gets them back, and no other site does.
@@ -199,6 +200,7 @@ test("a project is made, shared, used in Transfert, and ended", async ({
       buffer: Buffer.from(contents),
     });
     await expect(files(page)).toHaveCount(2);
+    await expect(page.getByText("Waiting to be sent")).toHaveCount(0);
   });
 
   await test.step("the guest can delete their file, not the owner's", async () => {

@@ -30,6 +30,8 @@ open to its people and to nobody else.
   room there.
 - When the owner disconnects their Google Drive, the files no longer open.
 - Who is removed from the project loses the files within a minute.
+- You can [add files without a connection](./drive.md#use-the-drive-without-a-connection),
+  and keep some on your device.
 
 > **Caution:** When the project is deleted, its files are too.
 

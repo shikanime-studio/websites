@@ -45,7 +45,10 @@ test("someone keeps their files in their own Google Drive", async ({
   await page.getByRole("button", { name: "Preview note.txt" }).click();
   await expect(page.getByText("hello")).toBeVisible();
   await page.goBack();
-  expect(google.paths()).toEqual(["/Transfert", "/Transfert/note.txt=hello"]);
+  // It is on the device first, and on its way from there.
+  await expect
+    .poll(() => google.paths())
+    .toEqual(["/Transfert", "/Transfert/note.txt=hello"]);
 
   await page.goto("/settings");
   await expect(

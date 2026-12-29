@@ -18,7 +18,14 @@ import {
   Unavailable,
 } from "./errors";
 import { freeName } from "./free-name";
-import { entryOf, isOwnId, look, newId, openJournal } from "./outbox-journal";
+import {
+  entryOf,
+  isOwnId,
+  look,
+  newId,
+  openJournal,
+  waitingIn,
+} from "./outbox-journal";
 import { makeSend } from "./outbox-send";
 import { pageTurn } from "./turns";
 import { Vfs } from "./vfs";
@@ -47,8 +54,13 @@ export interface Outbox {
   readonly vfs: Place;
   /** Takes what waits to the far place. A failure leaves it for the next time. */
   readonly send: Effect.Effect<void, WriteError>;
-  /** The files that the far place does not have yet. */
-  readonly waiting: Effect.Effect<readonly FileEntry[], ReadError>;
+  /** The files and folders that the far place does not have yet. */
+  readonly waiting: Effect.Effect<readonly Entry[], ReadError>;
+  /**
+   * The id that the far place knows a thing by, for what asks it without this
+   * outbox, such as an address. One that waits keeps the id it has.
+   */
+  readonly real: Effect.Effect<(id: string) => string>;
 }
 
 /**
@@ -356,8 +368,7 @@ export function makeOutbox(
       ...{ list, stat, file, read, create, makeFolder, replace, remove },
     }),
     send: sendTurn(makeSend({ far, near, listNow, journal, discard })),
-    waiting: Effect.map(journal.now, ({ waiting }) =>
-      waiting.flatMap((one) => (one.kind === "file" ? [entryOf(one)] : [])),
-    ),
+    waiting: waitingIn(near, journalTurn),
+    real: Effect.map(journal.nowOrEmpty, ({ real }) => real),
   };
 }
