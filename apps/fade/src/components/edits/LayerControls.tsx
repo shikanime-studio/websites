@@ -26,18 +26,18 @@ export function LayerControls({ layer }: { layer: Layer }) {
         value={opacity}
         onChange={(value) => change({ opacity: value })}
       />
-      <MaskControls mask={mask} onChange={(value) => change({ mask: value })} />
-      {id !== GlobalLayerId && (
-        <RangeControls
-          range={range}
-          onChange={(value) => change({ range: value })}
-        />
-      )}
       {(mask.kind !== "all" || range) && (
         <Switch
           label={t("step.showMask")}
           value={isShown}
           onChange={setIsShown}
+        />
+      )}
+      <MaskControls mask={mask} onChange={(value) => change({ mask: value })} />
+      {id !== GlobalLayerId && (
+        <RangeControls
+          range={range}
+          onChange={(value) => change({ range: value })}
         />
       )}
     </>

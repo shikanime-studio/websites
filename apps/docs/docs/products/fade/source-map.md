@@ -59,6 +59,7 @@ All paths are in
 | `src/lib/drive/send-back.ts`     | putting a finished photo in the place of the last   |
 | `src/lib/drive/drive-atoms.ts`   | when to sync, and what came of it                   |
 | `src/lib/masks/color-picks.ts`   | the colors under the pointer, for a color range     |
+| `src/lib/masks/shapes.ts`        | the shape of a gradient, and pulling at it          |
 | `src/lib/people/people-atoms.ts` | who is in a photo, and telling the engine           |
 | `src/lib/photos/framing-atoms.ts` | how the photo on screen is cut, turned and bent    |
 | `src/lib/backdrops/picture-atoms.ts` | keeping a photo of a backdrop, and loading it to draw with |
