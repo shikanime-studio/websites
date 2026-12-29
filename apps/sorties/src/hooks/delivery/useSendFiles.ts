@@ -18,7 +18,7 @@ export function useSendFiles({
   limits,
   onRefused,
 }: {
-  sortieId: number;
+  sortieId: string;
   token: string;
   /** What to name when there are too many files, or one is too large. */
   limits: { count: number; size: string };

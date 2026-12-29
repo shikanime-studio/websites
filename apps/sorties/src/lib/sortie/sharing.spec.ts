@@ -10,7 +10,6 @@ import {
   parseInviteeInput,
   parseInvitees,
   progressStages,
-  serializeInvitees,
   shareCalendarUrl,
   shootingInstant,
 } from "./sharing";
@@ -106,7 +105,7 @@ describe("invitee input", () => {
   it("is the same after it was stored", async () => {
     await fc.assert(
       fc.property(fc.array(invitees), (people) => {
-        expect(parseInvitees(serializeInvitees(people))).toEqual(people);
+        expect(parseInvitees(JSON.stringify(people))).toEqual(people);
       }),
     );
   });

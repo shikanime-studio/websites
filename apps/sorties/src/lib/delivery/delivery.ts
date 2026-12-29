@@ -7,7 +7,7 @@ import { Clock, Effect } from "effect";
 import { NotAllowed, NotConnected } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { TRANSFERT_SITE } from "../config";
-import { Database, standingOf } from "../database";
+import { added, Database, standingOf } from "../database";
 import { maySend, permissionOf, sortieBy } from "./rights";
 import { tellOthers } from "./tell";
 import { Transfert } from "./transfert";
@@ -25,7 +25,7 @@ const permitted = Effect.fnUntraced(function* (userId: string) {
 });
 
 /** A delivery, for who sent it. Nobody else can change it. */
-const mine = Effect.fnUntraced(function* (userId: string, id: number) {
+const mine = Effect.fnUntraced(function* (userId: string, id: string) {
   const db = yield* Database;
   const [delivery] = yield* Effect.promise(() =>
     db
@@ -65,7 +65,7 @@ export const listDeliveries = Effect.fnUntraced(function* (
         eq(schema.users.id, schema.sortieDeliveries.sentBy),
       )
       .where(eq(schema.sortieDeliveries.sortieId, sortie.id))
-      .orderBy(desc(schema.sortieDeliveries.id)),
+      .orderBy(desc(added(schema.sortieDeliveries))),
   );
   const deliveries = rows
     .filter(({ delivery }) => delivery.readyAt || delivery.sentBy === userId)
@@ -120,7 +120,7 @@ export const startDelivery = Effect.fnUntraced(function* (
 /** Sends one file of a delivery that is not finished. */
 export const fillDelivery = Effect.fnUntraced(function* (
   userId: string,
-  id: number,
+  id: string,
   file: Omit<DeliveredFile, "transfer">,
 ) {
   const transfert = yield* Transfert;
@@ -133,7 +133,7 @@ export const fillDelivery = Effect.fnUntraced(function* (
 /** Shows the files to everyone on the sortie, and tells them. */
 export const finishDelivery = Effect.fnUntraced(function* (
   userId: string,
-  id: number,
+  id: string,
 ) {
   const db = yield* Database;
   const { sortieId } = yield* mine(userId, id);
@@ -157,7 +157,7 @@ export const finishDelivery = Effect.fnUntraced(function* (
 /** Takes the files back, for everyone. */
 export const removeDelivery = Effect.fnUntraced(function* (
   userId: string,
-  id: number,
+  id: string,
 ) {
   const db = yield* Database;
   const transfert = yield* Transfert;

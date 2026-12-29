@@ -109,7 +109,7 @@ describe("the characters", () => {
       fc.property(words, series, (name, from) => {
         const character = { name, series: from };
         expect(
-          parseCharacterInput(charactersText([{ ...character, id: 0 }])),
+          parseCharacterInput(charactersText([{ ...character, id: "id" }])),
         ).toEqual(character);
         expect(parseCharacterInput(` ${name} — ${from} `)).toEqual(character);
       }),

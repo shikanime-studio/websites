@@ -11,19 +11,18 @@ import { Schema } from "effect";
 
 export type Seats = ReadonlyMap<string, GivenRole>;
 
-const SeatsText = Schema.fromJsonString(
-  Schema.Array(Schema.Tuple([Schema.String, GivenRoleSchema])),
-);
-const decode = Schema.decodeUnknownOption(SeatsText);
+const SeatList = Schema.Array(Schema.Tuple([Schema.String, GivenRoleSchema]));
+const decode = Schema.decodeUnknownOption(SeatList);
 
 /** What can't be read counts as nobody: they are then put there again. */
-export const readSeats = (text: string): Seats => {
-  const read = decode(text);
+export const readSeats = (kept: unknown): Seats => {
+  const read = decode(kept);
   return new Map(read._tag === "Some" ? read.value : []);
 };
 
-export const writeSeats = (seats: Seats): string =>
-  Schema.encodeSync(SeatsText)([...seats]);
+export const writeSeats = (seats: Seats): (typeof SeatList)["Type"] => [
+  ...seats,
+];
 
 export interface SeatChange {
   readonly person: string;

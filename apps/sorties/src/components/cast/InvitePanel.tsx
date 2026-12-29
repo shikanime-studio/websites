@@ -13,7 +13,7 @@ export function InvitePanel({
   shareToken,
   invites,
 }: {
-  sortieId: number;
+  sortieId: string;
   shareToken: string;
   invites: readonly InviteLink[];
 }) {

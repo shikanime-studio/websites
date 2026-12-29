@@ -7,7 +7,7 @@ import { liveSince } from "./live";
  * Where people are now. Positions that nobody sends any more are deleted, on
  * every sortie: their owners may have closed the page without stopping.
  */
-export async function positionsOf(db: Db, sortieId: number, now: Date) {
+export async function positionsOf(db: Db, sortieId: string, now: Date) {
   const since = liveSince(now);
   await db
     .delete(schema.sortieLocations)
@@ -21,10 +21,7 @@ export async function positionsOf(db: Db, sortieId: number, now: Date) {
       updatedAt: schema.sortieLocations.createdAt,
     })
     .from(schema.sortieLocations)
-    .innerJoin(
-      schema.users,
-      eq(schema.users.id, schema.sortieLocations.userId),
-    )
+    .innerJoin(schema.users, eq(schema.users.id, schema.sortieLocations.userId))
     .where(
       and(
         eq(schema.sortieLocations.sortieId, sortieId),
@@ -34,7 +31,7 @@ export async function positionsOf(db: Db, sortieId: number, now: Date) {
 }
 
 /** Takes someone's position away. */
-export async function removePosition(db: Db, sortieId: number, userId: string) {
+export async function removePosition(db: Db, sortieId: string, userId: string) {
   await db
     .delete(schema.sortieLocations)
     .where(

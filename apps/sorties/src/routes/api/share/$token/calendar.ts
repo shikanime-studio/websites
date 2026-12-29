@@ -39,15 +39,15 @@ export const Route = createFileRoute("/api/share/$token/calendar")({
         const ics = buildIcs(
           {
             title: sortie.title,
-            details: sortie.description || sortie.characterName,
-            location: sortie.locationName || sortie.locationQuery,
+            details: sortie.description ?? sortie.characterName ?? "",
+            location: sortie.locationName ?? sortie.locationQuery ?? "",
             shootingDate: sortie.shootingDate,
             timeZone: sortie.timezone,
             durationMinutes: sortie.durationMinutes,
             invitees: isMember ? parseInvitees(sortie.invitees) : [],
             url,
           },
-          `sortie-${String(sortie.id)}@sorties.shikanime.studio`,
+          `sortie-${sortie.id}@sorties.shikanime.studio`,
         );
         return new Response(ics, {
           headers: {

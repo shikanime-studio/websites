@@ -72,6 +72,13 @@ const accountsWith = Effect.fnUntraced(function* (
   );
 });
 
+type Busy = Pick<typeof schema.sortieBusy.$inferSelect, "startsAt" | "endsAt">;
+
+const toInterval = ({ startsAt, endsAt }: Busy): Interval => ({
+  startsAt: startsAt.getTime(),
+  endsAt: endsAt.getTime(),
+});
+
 const spanOf = (sortie: SortieRow): Interval | null =>
   sortie.windowStart
     ? windowSpan(sortie.windowStart, sortie.windowDays, sortie.timezone)
@@ -144,7 +151,10 @@ export const getPlan = Effect.fnUntraced(function* (
     const intervals = isRead
       ? busy
           .filter((each) => each.calendarId === calendar.id)
-          .map((each) => ({ ...each, firstSeenAt: each.firstSeenAt.getTime() }))
+          .map(({ firstSeenAt, ...each }) => ({
+            ...toInterval(each),
+            firstSeenAt: firstSeenAt.getTime(),
+          }))
       : [];
     return {
       id: member.id,
@@ -152,7 +162,7 @@ export const getPlan = Effect.fnUntraced(function* (
       isMe: member.id === me.id,
       calendar: !linked.has(member.id)
         ? ("unshared" as const)
-        : calendar?.failed
+        : calendar?.failedAt
           ? ("failed" as const)
           : isRead
             ? ("read" as const)
@@ -182,9 +192,15 @@ export const getPlan = Effect.fnUntraced(function* (
   };
 });
 
+/** On whole seconds, as it is kept, and never shorter than it was. */
+const toBusy = ({ startsAt, endsAt }: Interval): Busy => ({
+  startsAt: new Date(Math.floor(startsAt / 1000) * 1000),
+  endsAt: new Date(Math.ceil(endsAt / 1000) * 1000),
+});
+
 /** Keeps what was already known, so that a busy time is new only once. */
 const saveBusy = Effect.fnUntraced(function* (
-  sortieId: number,
+  sortieId: string,
   userId: string,
   busy: readonly Interval[],
   now: Date,
@@ -193,13 +209,13 @@ const saveBusy = Effect.fnUntraced(function* (
   yield* Effect.promise(async () => {
     const [calendar] = await db
       .insert(schema.sortieCalendars)
-      .values({ sortieId, userId, readAt: now, failed: false })
+      .values({ sortieId, userId, readAt: now, failedAt: null })
       .onConflictDoUpdate({
         target: [
           schema.sortieCalendars.sortieId,
           schema.sortieCalendars.userId,
         ],
-        set: { readAt: now, failed: false },
+        set: { readAt: now, failedAt: null },
       })
       .returning({ id: schema.sortieCalendars.id });
     if (!calendar) return;
@@ -207,9 +223,11 @@ const saveBusy = Effect.fnUntraced(function* (
       .select()
       .from(schema.sortieBusy)
       .where(eq(schema.sortieBusy.calendarId, calendar.id));
-    const keyOf = (each: Interval) =>
-      `${String(each.startsAt)}-${String(each.endsAt)}`;
-    const current = new Map(busy.map((each) => [keyOf(each), each]));
+    const keyOf = ({ startsAt, endsAt }: Busy) =>
+      `${String(startsAt.getTime())}-${String(endsAt.getTime())}`;
+    const current = new Map(
+      busy.map(toBusy).map((each) => [keyOf(each), each]),
+    );
     const gone = known.filter((each) => !current.has(keyOf(each)));
     for (const each of known) current.delete(keyOf(each));
     // D1 takes 100 values at most in one statement.
@@ -241,20 +259,21 @@ function chunks<T>(items: readonly T[], size: number): T[][] {
 }
 
 const markFailed = Effect.fnUntraced(function* (
-  sortieId: number,
+  sortieId: string,
   userId: string,
+  now: Date,
 ) {
   const db = yield* Database;
   yield* Effect.promise(() =>
     db
       .insert(schema.sortieCalendars)
-      .values({ sortieId, userId, failed: true })
+      .values({ sortieId, userId, failedAt: now })
       .onConflictDoUpdate({
         target: [
           schema.sortieCalendars.sortieId,
           schema.sortieCalendars.userId,
         ],
-        set: { failed: true },
+        set: { failedAt: now },
       }),
   );
 });
@@ -288,7 +307,7 @@ export const refreshPlan = Effect.fnUntraced(function* (
     read
       .filter(
         (each) =>
-          !each.failed &&
+          each.failedAt === null &&
           each.readAt !== null &&
           now - each.readAt.getTime() < FRESH_MS,
       )
@@ -304,7 +323,7 @@ export const refreshPlan = Effect.fnUntraced(function* (
           saveBusy(sortie.id, account.userId, busy, new Date(now)),
         ),
         Effect.catchTag("CalendarUnavailable", () =>
-          markFailed(sortie.id, account.userId),
+          markFailed(sortie.id, account.userId, new Date(now)),
         ),
       ),
     { concurrency: 4, discard: true },
@@ -354,8 +373,8 @@ export const setPlace = Effect.fnUntraced(function* (
     await db
       .update(schema.sorties)
       .set({
-        locationName: place.locationName,
-        locationQuery: place.locationQuery,
+        locationName: place.locationName || null,
+        locationQuery: place.locationQuery || null,
         // One that was left out has to go, not stay from the place before.
         locationLat: place.locationLat ?? null,
         locationLng: place.locationLng ?? null,
@@ -426,7 +445,7 @@ export const chooseDate = Effect.fnUntraced(function* (
       details: [sortie.description, `${SITE}/s/${sortie.shareToken}`]
         .filter(Boolean)
         .join("\n\n"),
-      location: sortie.locationName || sortie.locationQuery,
+      location: sortie.locationName ?? sortie.locationQuery ?? "",
       timeZone: sortie.timezone,
       startsAt: input.startsAt,
       endsAt: input.startsAt + sortie.durationMinutes * 60_000,

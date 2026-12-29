@@ -100,7 +100,7 @@ export function Shoot({ sortie }: { sortie: SortieDetail }) {
             <PagePart part={nextStep} />
             <ShootPeople sortie={sortie} />
             <CopyLink url={`${SITE}/s/${token}`} />
-            <ShootMap query={sortie.locationQuery} />
+            <ShootMap query={sortie.locationQuery ?? ""} />
           </div>
         </div>
         <MoreParts of={[planner, invites, photos, files, nextStep]} />

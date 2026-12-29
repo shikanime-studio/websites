@@ -106,10 +106,10 @@ Better Auth are Better Auth's, and come from `packages/app/src/auth/tables.ts`.
 - **JSON** — `text` with `mode: "json"`, read through a Schema
 - **Indexes** — `<table>_<what it finds>`: `drive_entry_deleted`
 
-`src/schema.spec.ts` checks this with `packages/config/src/tables.ts`, and lists
-what was live before. `packages/config/src/migrations.ts` runs the migrations,
-to check that they make the tables of the code and keep what is in them. Changing
-a live table takes a migration, and a go-ahead.
+`src/schema.spec.ts` checks this with `packages/config/src/tables.ts`.
+`packages/config/src/migrations.ts` runs the migrations, to check that they make
+the tables of the code and keep what is in them. Changing a live table takes a
+migration, and a go-ahead.
 
 ## Commit Style
 

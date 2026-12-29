@@ -49,7 +49,7 @@ async function send(names: readonly string[], answers: readonly number[]) {
   const exit = await Effect.runPromise(
     Effect.gen(function* () {
       const sending = yield* Effect.forkChild(
-        Effect.exit(sendFiles(7, files, (position) => heard.push(position))),
+        Effect.exit(sendFiles("7", files, (position) => heard.push(position))),
       );
       yield* TestClock.adjust("1 hour");
       return yield* Fiber.join(sending);

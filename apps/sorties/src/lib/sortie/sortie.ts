@@ -71,8 +71,8 @@ export function mapEmbedUrl(locationQuery: string): string {
 }
 
 export interface PlaceShown {
-  locationName: string;
-  locationQuery: string;
+  locationName: string | null;
+  locationQuery: string | null;
   locationLat: number | null;
   locationLng: number | null;
 }
@@ -82,7 +82,7 @@ export function whereabouts(place: PlaceShown): string {
   const { locationLat: lat, locationLng: lng } = place;
   return lat !== null && lng !== null
     ? `${String(lat)},${String(lng)}`
-    : place.locationQuery || place.locationName;
+    : place.locationQuery || place.locationName || "";
 }
 
 export function mapLinkUrl(locationQuery: string): string {
@@ -109,8 +109,8 @@ export function photoFault(file: {
 }
 
 export function photoObjectKey(
-  sortieId: number,
-  photoId: number,
+  sortieId: string,
+  photoId: string,
   contentType: string,
 ): string {
   const extension = contentType.split("/")[1] ?? "bin";

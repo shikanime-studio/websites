@@ -109,7 +109,7 @@ describe("whereabouts", () => {
 
 describe("photos", () => {
   it("have a key of their own, that ends in their type", async () => {
-    const ids = fc.nat();
+    const ids = fc.uuid();
     await fc.assert(
       fc.property(ids, ids, ids, ids, (sortie, photo, other, another) => {
         const key = photoObjectKey(sortie, photo, "image/webp");

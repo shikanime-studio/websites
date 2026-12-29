@@ -16,7 +16,7 @@ export function StatusControls({
   kind,
   status,
 }: {
-  id: number;
+  id: string;
   isDated: boolean;
   kind: SortieKind;
   status: SortieStatus;

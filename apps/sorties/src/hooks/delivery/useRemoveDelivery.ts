@@ -12,7 +12,7 @@ export function useRemoveDelivery({
   token,
   onRefused,
 }: {
-  id: number;
+  id: string;
   token: string;
   onRefused: () => void;
 }) {

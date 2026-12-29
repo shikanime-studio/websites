@@ -9,7 +9,7 @@ import { MakeFolder } from "./MakeFolder";
  * The files of a sortie: in the folder that its people share, if someone made
  * one, or else sent for a week.
  */
-export function FilesPanel(sortie: { sortieId: number; token: string }) {
+export function FilesPanel(sortie: { sortieId: string; token: string }) {
   const { token } = sortie;
   const weekly = <DeliveryPanel {...sortie} />;
   return AsyncResult.match(useAtomValue(folderAtom(token)), {

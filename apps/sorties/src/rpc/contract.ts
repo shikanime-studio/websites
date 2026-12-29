@@ -62,23 +62,28 @@ export const Status = Schema.Literals([
   "delivered",
 ]);
 
+export const Invitee = Schema.Struct({
+  name: Schema.String,
+  email: Schema.String,
+});
+
 export const Sortie = Schema.Struct({
-  id: Schema.Number,
+  id: Schema.String,
   kind: Kind,
   title: Schema.String,
-  description: Schema.String,
+  description: Schema.NullOr(Schema.String),
   status: Status,
   photographerId: Schema.String,
   clientId: Schema.String,
-  characterName: Schema.String,
+  characterName: Schema.NullOr(Schema.String),
   shootingDate: Schema.NullOr(Schema.String),
   timezone: Schema.String,
   shareToken: Schema.String,
   windowStart: Schema.NullOr(Schema.String),
   durationMinutes: Schema.Number,
-  invitees: Schema.String,
-  locationName: Schema.String,
-  locationQuery: Schema.String,
+  invitees: Schema.Array(Invitee),
+  locationName: Schema.NullOr(Schema.String),
+  locationQuery: Schema.NullOr(Schema.String),
   locationLat: Schema.NullOr(Schema.Number),
   locationLng: Schema.NullOr(Schema.Number),
   convention: Schema.NullOr(Schema.String),
@@ -89,39 +94,35 @@ export const Sortie = Schema.Struct({
 export type SortieType = (typeof Sortie)["Type"];
 
 export const PhotoItem = Schema.Struct({
-  id: Schema.Number,
+  id: Schema.String,
   contentType: Schema.String,
   size: Schema.Number,
   createdAt: Schema.Date,
 });
 export const SharedPhotoItem = Schema.Struct({
-  id: Schema.Number,
+  id: Schema.String,
   contentType: Schema.String,
   size: Schema.Number,
 });
 
-export const Attendee = Schema.Struct({
-  id: Schema.Number,
-  name: Schema.String,
-});
 export const CharacterRef = Schema.Struct({
-  id: Schema.Number,
+  id: Schema.String,
   name: Schema.String,
   series: Schema.NullOr(Schema.String),
 });
 export type CharacterRefType = (typeof CharacterRef)["Type"];
 export const CastMember = Schema.Struct({
-  id: Schema.Number,
+  id: Schema.String,
   role: Role,
   name: Schema.String,
 });
 export type CastMemberType = (typeof CastMember)["Type"];
 export const InviteLink = Schema.Struct({
-  id: Schema.Number,
-  sortieId: Schema.Number,
+  id: Schema.String,
+  sortieId: Schema.String,
   token: Schema.String,
   role: Role,
-  label: Schema.String,
+  label: Schema.NullOr(Schema.String),
   expiresAt: Schema.NullOr(Schema.Date),
   revokedAt: Schema.NullOr(Schema.Date),
   createdBy: Schema.String,
@@ -135,7 +136,8 @@ export const SortieDetail = Schema.Struct({
   isPhotographer: Schema.Boolean,
   isOwner: Schema.Boolean,
   photos: Schema.Array(PhotoItem),
-  attendees: Schema.Array(Attendee),
+  /** The names of who joined by the link. */
+  attendees: Schema.Array(Schema.String),
   characters: Schema.Array(CharacterRef),
   /** Whoever joined with an account is there by their own choice. */
   cast: Schema.Array(
@@ -144,11 +146,6 @@ export const SortieDetail = Schema.Struct({
   invites: Schema.Array(InviteLink),
 });
 export type SortieDetailType = (typeof SortieDetail)["Type"];
-
-export const Invitee = Schema.Struct({
-  name: Schema.String,
-  email: Schema.String,
-});
 
 /** Someone whom who asks can invite again, by the address that they gave. */
 export const KnownPerson = Schema.Struct({
@@ -165,16 +162,16 @@ export const StudioPerson = Schema.Struct({
 
 /** The public recap. Anyone with the link can read it, so it has no emails. */
 export const SharedSortie = Schema.Struct({
-  id: Schema.Number,
+  id: Schema.String,
   kind: Kind,
   title: Schema.String,
-  description: Schema.String,
+  description: Schema.NullOr(Schema.String),
   status: Status,
-  characterName: Schema.String,
+  characterName: Schema.NullOr(Schema.String),
   shootingDate: Schema.NullOr(Schema.String),
   timezone: Schema.String,
-  locationName: Schema.String,
-  locationQuery: Schema.String,
+  locationName: Schema.NullOr(Schema.String),
+  locationQuery: Schema.NullOr(Schema.String),
   locationLat: Schema.NullOr(Schema.Number),
   locationLng: Schema.NullOr(Schema.Number),
   shareToken: Schema.String,
@@ -199,30 +196,30 @@ export const PublicProfile = Schema.Struct({
   name: Schema.String,
   image: Schema.NullOr(Schema.String),
   slug: Schema.String,
-  headline: Schema.String,
-  bio: Schema.String,
-  location: Schema.String,
-  instagram: Schema.String,
+  headline: Schema.NullOr(Schema.String),
+  bio: Schema.NullOr(Schema.String),
+  location: Schema.NullOr(Schema.String),
+  instagram: Schema.NullOr(Schema.String),
   links: Schema.Array(ProfileLink),
   acceptRequests: Schema.Boolean,
   plans: Schema.Array(
     Schema.Struct({
-      id: Schema.Number,
+      id: Schema.String,
       title: Schema.String,
-      characterName: Schema.String,
+      characterName: Schema.NullOr(Schema.String),
       shootingDate: Schema.NullOr(Schema.String),
       timezone: Schema.String,
-      locationName: Schema.String,
+      locationName: Schema.NullOr(Schema.String),
       status: Schema.String,
     }),
   ),
   past: Schema.Array(
     Schema.Struct({
-      id: Schema.Number,
+      id: Schema.String,
       title: Schema.String,
-      characterName: Schema.String,
+      characterName: Schema.NullOr(Schema.String),
       shootingDate: Schema.NullOr(Schema.String),
-      locationName: Schema.String,
+      locationName: Schema.NullOr(Schema.String),
       photoCount: Schema.Number,
     }),
   ),
@@ -276,7 +273,7 @@ export type PlanType = (typeof Plan)["Type"];
 
 /** Files of a sortie, all behind one link of Transfert. */
 export const Delivery = Schema.Struct({
-  id: Schema.Number,
+  id: Schema.String,
   fileCount: Schema.Number,
   size: Schema.Number,
   sender: Schema.String,
@@ -367,7 +364,7 @@ export type CreateSortieInputType = (typeof CreateSortieInput)["Type"];
 
 /** What is photographed, and who is named for it: once the shoot exists. */
 export const ShootInput = Schema.Struct({
-  sortieId: Schema.Number,
+  sortieId: Schema.String,
   characters: Schema.Array(
     Schema.Struct({ name: Schema.String, series: Schema.String }),
   ),
@@ -384,7 +381,7 @@ export const SaveProfileInput = Schema.Struct({
   acceptRequests: Schema.Boolean,
 });
 
-export const StatusInput = Schema.Struct({ id: Schema.Number, status: Status });
+export const StatusInput = Schema.Struct({ id: Schema.String, status: Status });
 
 /** The end of a sortie's link. */
 export const TokenInput = Schema.Struct({ token: Schema.String });
@@ -470,7 +467,7 @@ const mine = RpcGroup.make(
   /** Makes room for the files, which `uploadDeliveryFile` then sends. */
   Rpc.make("startDelivery", {
     payload: Schema.Struct({ token: Schema.String, files: DeliveryFiles }),
-    success: Schema.Struct({ id: Schema.Number }),
+    success: Schema.Struct({ id: Schema.String }),
     error: Schema.Union([
       SortieNotFound,
       NotAllowed,
@@ -481,11 +478,11 @@ const mine = RpcGroup.make(
   }),
   /** Shows the files to the people on the sortie, and tells them. */
   Rpc.make("finishDelivery", {
-    payload: Schema.Struct({ id: Schema.Number }),
+    payload: Schema.Struct({ id: Schema.String }),
     error: NotAllowed,
   }),
   Rpc.make("removeDelivery", {
-    payload: Schema.Struct({ id: Schema.Number }),
+    payload: Schema.Struct({ id: Schema.String }),
     error: Schema.Union([NotAllowed, NotConnected, TransfertAway]),
   }),
   Rpc.make("listKnownPeople", { success: Schema.Array(KnownPerson) }),
@@ -537,7 +534,7 @@ const mine = RpcGroup.make(
   }),
   Rpc.make("createInvite", {
     payload: Schema.Struct({
-      sortieId: Schema.Number,
+      sortieId: Schema.String,
       role: Role,
       label: Schema.optional(Schema.String),
       days: Schema.optional(Schema.Number),
@@ -547,8 +544,8 @@ const mine = RpcGroup.make(
   }),
   Rpc.make("revokeInvite", {
     payload: Schema.Struct({
-      sortieId: Schema.Number,
-      inviteId: Schema.Number,
+      sortieId: Schema.String,
+      inviteId: Schema.String,
     }),
     success: Ok,
     error: ApiError,

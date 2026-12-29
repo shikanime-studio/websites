@@ -15,7 +15,7 @@ import { Client } from "../../rpc/client";
 const DAY_OPTIONS = [0, 7, 30];
 
 /** Makes a link for a role, with a note of whom it is for. */
-export function InviteForm({ sortieId }: { sortieId: number }) {
+export function InviteForm({ sortieId }: { sortieId: string }) {
   const t = useWords();
   const onlineOnly = useOnlineOnly();
   const toast = useToast();

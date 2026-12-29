@@ -23,10 +23,10 @@ export class FileNotSent extends Schema.TaggedError<FileNotSent>()(
 /** The network, or Transfert, which may well be back a second later. */
 const mayPass = ({ status }: FileNotSent) => status === null || status >= 500;
 
-const sendFile = (delivery: number, position: number, file: File) =>
+const sendFile = (delivery: string, position: number, file: File) =>
   Effect.tryPromise({
     try: (signal) =>
-      fetch(`/api/deliveries/${String(delivery)}/${String(position)}`, {
+      fetch(`/api/deliveries/${delivery}/${String(position)}`, {
         method: "PUT",
         body: file,
         signal,
@@ -48,7 +48,7 @@ const sendFile = (delivery: number, position: number, file: File) =>
  * more than the connection of a phone. `onFile` hears which one is on its way.
  */
 export const sendFiles = (
-  delivery: number,
+  delivery: string,
   files: readonly File[],
   onFile: (position: number) => void,
 ): Effect.Effect<void, FileNotSent> =>

@@ -37,7 +37,7 @@ const titleOf = {
 export const sortieNewsKinds = Struct.keys(subjects);
 
 export interface NewsSortie {
-  readonly id: number;
+  readonly id: string;
   readonly title: string;
   readonly shootingDate: string | null;
 }
@@ -61,8 +61,8 @@ export const sortieNews = (
       .filter(Boolean)
       .join(" · "),
   })),
-  path: `/sorties/${String(id)}`,
-  key: `${subjects[kind]}/${String(id)}`,
+  path: `/sorties/${id}`,
+  key: `${subjects[kind]}/${id}`,
   replaces: true,
 });
 

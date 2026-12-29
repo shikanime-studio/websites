@@ -1,6 +1,6 @@
-import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
+import type { BaseSQLiteDatabase, SQLiteTable } from "drizzle-orm/sqlite-core";
 import type { SortieStatus } from "./sortie/sortie";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { Context } from "effect";
 import * as schema from "../schema";
 
@@ -22,7 +22,10 @@ export const withoutAddresses = <
 ): Row =>
   [sortie.photographerId, sortie.clientId].includes(userId)
     ? sortie
-    : { ...sortie, invitees: "[]" };
+    : { ...sortie, invitees: [] };
+
+/** The order in which rows were added, which their ids do not tell. */
+export const added = (table: SQLiteTable) => sql`${table}.rowid`;
 
 /** What someone is to a sortie. Anyone else with the link is a visitor. */
 export type Standing = "owner" | "member";

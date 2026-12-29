@@ -7,7 +7,8 @@ import { sortieNews, sortieNewsKinds } from "./news";
 const { words: Words, path: Path } = NewsItemSchema.fields;
 
 const sortie = fc.record({
-  id: fc.integer({ min: 1 }),
+  // As they were before, and as they are made now.
+  id: fc.oneof(fc.integer({ min: 1 }).map(String), fc.uuid()),
   title: fc.string({ minLength: 1, maxLength: 600 }),
   shootingDate: fc.option(
     fc

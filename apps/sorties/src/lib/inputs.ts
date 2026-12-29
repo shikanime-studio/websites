@@ -26,9 +26,9 @@ const Email = lowered.check(
   isPattern(EMAIL, { message: "Expected an email address" }),
 );
 
-const positive = Schema.isGreaterThan(0);
-export const Id = Schema.Int.check(positive);
-const IdText = Schema.FiniteFromString.check(Schema.isInt(), positive);
+export const Id = Schema.String.check(
+  isPattern(/^[\w-]{1,64}$/, { message: "Expected an id" }),
+);
 
 /** Free text is fine only while Intl can actually format with it. */
 function isTimeZone(value: string): boolean {
@@ -113,7 +113,7 @@ export const Profile = Schema.Struct({
 });
 
 /** The links kept with a profile. One that cannot be read is left out. */
-export const parseLinks: (json: string) => (typeof ProfileLink.Type)[] =
+export const parseLinks: (kept: unknown) => (typeof ProfileLink.Type)[] =
   readEach(ProfileLink);
 
 /** A handle someone typed in the address bar. */
@@ -179,7 +179,7 @@ export const read = <S extends Schema.ConstraintDecoder<unknown>>(
 ): S["Type"] => Schema.decodeUnknownSync(schema)(input);
 
 /** An id in an address. The router may hand back one that was read already. */
-export const readId = (value: unknown): number => read(IdText, String(value));
+export const readId = (value: unknown): string => read(Id, value);
 
 const PositionText = Schema.FiniteFromString.check(
   Schema.isInt(),

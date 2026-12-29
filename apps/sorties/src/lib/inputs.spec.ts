@@ -5,7 +5,6 @@ import {
   CharacterQuery,
   CoordinatesText,
   Handle,
-  Id,
   NewInvite,
   NewSortie,
   parseLinks,
@@ -67,22 +66,31 @@ describe("text from outside", () => {
   });
 });
 
-describe("numbers from outside", () => {
-  it("are ids when whole and above zero, also in an address", async () => {
+describe("ids from outside", () => {
+  const known = fc.oneof(fc.uuid(), fc.integer({ min: 1 }).map(String));
+
+  it("are taken as they were made, also in an address", async () => {
     await fc.assert(
-      fc.property(fc.oneof(fc.integer(), fc.double()), (value) => {
-        const isId = Number.isSafeInteger(value) && value > 0;
-        expect(takes(Id, value)).toBe(isId);
+      fc.property(known, (id) => {
         // The router reads the ids of an address twice.
-        const readTwice = () => readId(readId(String(value)));
-        if (isId) expect(readTwice()).toBe(value);
-        else expect(readTwice).toThrow();
+        expect(readId(readId(id))).toBe(id);
+      }),
+    );
+  });
+
+  it("hold nothing that means more in an address or a key", async () => {
+    const other = fc.constantFrom("/", ".", "?", "#", "%", " ", "\n");
+    await fc.assert(
+      fc.property(known, other, known, (before, sign, after) => {
+        expect(() => readId(`${before}${sign}${after}`)).toThrow();
       }),
     );
     expect(() => readId("")).toThrow();
-    expect(() => readId("one")).toThrow();
+    expect(() => readId(1)).toThrow();
   });
+});
 
+describe("numbers from outside", () => {
   it("are a position on Earth, or nothing", async () => {
     const degrees = fc.oneof(
       fc.double({ min: -200, max: 200 }),
@@ -118,8 +126,8 @@ describe("what is wrong", () => {
 });
 
 it("gives an invitation no name and no end, unless asked", () => {
-  expect(read(NewInvite, { sortieId: 1, role: "assistant" })).toEqual({
-    sortieId: 1,
+  expect(read(NewInvite, { sortieId: "1", role: "assistant" })).toEqual({
+    sortieId: "1",
     role: "assistant",
     label: "",
     days: 0,

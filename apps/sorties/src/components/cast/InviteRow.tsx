@@ -21,7 +21,7 @@ export function InviteRow({
 }: {
   invite: InviteLink;
   shareToken: string;
-  sortieId: number;
+  sortieId: string;
 }) {
   const t = useWords();
   const language = useLanguage();

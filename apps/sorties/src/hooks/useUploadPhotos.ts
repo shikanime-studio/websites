@@ -8,7 +8,7 @@ import { uploadSortiePhoto } from "../rpc/client";
 import { ApiError } from "../rpc/contract";
 
 /** Sends photos one after the other. The first that fails stops the rest. */
-export function useUploadPhotos(sortieId: number) {
+export function useUploadPhotos(sortieId: string) {
   const t = useWords();
   const toast = useToast();
   const [isUploading, setIsUploading] = useState(false);

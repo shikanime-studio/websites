@@ -23,7 +23,7 @@ export function DeliveryPanel({
   children?: ReactNode;
   /** New files go to a folder: only what was sent before it is left to show. */
   isOver?: boolean;
-  sortieId: number;
+  sortieId: string;
   token: string;
 }) {
   const t = useWords();

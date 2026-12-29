@@ -81,6 +81,7 @@ async function outing(linked: Record<string, ReadonlyArray<"read" | "write">>) {
     });
   }
   await db.insert(schema.sorties).values({
+    id: "1",
     title: "Picnic",
     kind: "outing",
     status: "accepted",
@@ -90,16 +91,16 @@ async function outing(linked: Record<string, ReadonlyArray<"read" | "write">>) {
     shareToken: TOKEN,
     windowStart: "2026-06-02",
     windowDays: 3,
-    invitees: JSON.stringify([
+    invitees: [
       { name: "Aiko", email: "aiko@example.com" },
       { name: "", email: "guest@example.com" },
-    ]),
+    ],
     createdAt: now,
     updatedAt: now,
   });
   await db
     .insert(schema.sortieAttendees)
-    .values({ sortieId: 1, userId: "guest", createdAt: now });
+    .values({ sortieId: "1", userId: "guest", createdAt: now });
   const world: World = { busy: new Map(), reads: [], events: [], told: [] };
   const run = <A, E>(
     effect: Effect.Effect<A, E, Calendar | Database | Teller>,
@@ -257,7 +258,8 @@ describe("the place", () => {
       fc.asyncProperty(place, async (next) => {
         valueOf(await world.run(setPlace("owner", { token: TOKEN, ...next })));
         expect(await kept(world)).toEqual({
-          ...next,
+          locationName: next.locationName || null,
+          locationQuery: next.locationQuery || null,
           locationLat: next.locationLat ?? null,
           locationLng: next.locationLng ?? null,
         });

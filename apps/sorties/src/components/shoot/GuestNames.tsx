@@ -1,12 +1,8 @@
-import type { parseInvitees } from "../../lib/sortie/sharing";
+import type { Invitee } from "../../lib/sortie/sharing";
 import { useWords } from "../../i18n/messages";
 
 /** Who was invited, by name, or by address when there is none. */
-export function GuestNames({
-  guests,
-}: {
-  guests: ReturnType<typeof parseInvitees>;
-}) {
+export function GuestNames({ guests }: { guests: readonly Invitee[] }) {
   const t = useWords();
   return guests.length > 0 ? (
     <>

@@ -43,12 +43,12 @@ export const invitePerson = (person: string) =>
   run((client) => Effect.result(client("invitePerson", { person })));
 
 /** Photo upload is multipart; RPC payloads are schema-encoded JSON, so this stays a plain route. */
-export const uploadSortiePhoto = (id: number, file: File) => {
+export const uploadSortiePhoto = (id: string, file: File) => {
   const form = new FormData();
   form.append("file", file);
   return Effect.tryPromise({
     try: (signal) =>
-      fetch(`/api/sorties/${String(id)}/photos`, {
+      fetch(`/api/sorties/${id}/photos`, {
         method: "POST",
         body: form,
         signal,

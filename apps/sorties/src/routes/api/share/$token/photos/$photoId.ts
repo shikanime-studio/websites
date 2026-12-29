@@ -18,7 +18,7 @@ export const Route = createFileRoute("/api/share/$token/photos/$photoId")({
       GET: async ({
         params,
       }: {
-        params: { token: string; photoId: number };
+        params: { token: string; photoId: string };
       }) => {
         const db = createD1Database();
         const rows = await db

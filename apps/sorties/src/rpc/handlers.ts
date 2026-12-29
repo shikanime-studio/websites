@@ -1,6 +1,7 @@
 import type { StudioUser } from "@shikanime-studio/app/auth/session";
 import type { BooleanFlags } from "@shikanime-studio/flags";
 import type { CastEntry, CharacterEntry } from "../lib/cast";
+import type { SortieRow } from "../lib/database";
 import type { CreateSortieInputType } from "./contract";
 import { CurrentUser, Visitor } from "@shikanime-studio/app/auth/session";
 import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
@@ -14,7 +15,12 @@ import {
   normalizeCharacters,
 } from "../lib/cast";
 import { Conventions } from "../lib/convention/convention";
-import { membersOf, standingOf, withoutAddresses } from "../lib/database";
+import {
+  added,
+  membersOf,
+  standingOf,
+  withoutAddresses,
+} from "../lib/database";
 import { createD1Database } from "../lib/db";
 import {
   finishDelivery,
@@ -56,10 +62,16 @@ import {
   setPlace,
   setWindow,
 } from "../lib/planner/plan";
-import { createShareToken, serializeInvitees } from "../lib/sortie/sharing";
+import { createShareToken, parseInvitees } from "../lib/sortie/sharing";
 import { canTransition } from "../lib/sortie/sortie";
 import * as schema from "../schema";
 import { ApiError, group } from "./contract";
+
+/** A sortie as its pages have it. */
+const sortieFor = (user: StudioUser, sortie: SortieRow) => {
+  const shown = withoutAddresses(sortie, user.id);
+  return { ...shown, invitees: parseInvitees(shown.invitees) };
+};
 
 async function implListSorties(user: StudioUser) {
   const db = createD1Database();
@@ -85,7 +97,7 @@ async function implListSorties(user: StudioUser) {
       ),
     )
     .orderBy(desc(schema.sorties.updatedAt));
-  return rows.map((sortie) => withoutAddresses(sortie, user.id));
+  return rows.map((sortie) => sortieFor(user, sortie));
 }
 
 async function implGetSortie(user: StudioUser, idRaw: string) {
@@ -114,16 +126,13 @@ async function implGetSortie(user: StudioUser, idRaw: string) {
     })
     .from(schema.sortiePhotos)
     .where(eq(schema.sortiePhotos.sortieId, id))
-    .orderBy(asc(schema.sortiePhotos.id));
+    .orderBy(asc(added(schema.sortiePhotos)));
   const attendees = await db
-    .select({
-      id: schema.sortieAttendees.id,
-      name: schema.users.name,
-    })
+    .select({ name: schema.users.name })
     .from(schema.sortieAttendees)
     .innerJoin(schema.users, eq(schema.users.id, schema.sortieAttendees.userId))
     .where(eq(schema.sortieAttendees.sortieId, id))
-    .orderBy(asc(schema.sortieAttendees.id));
+    .orderBy(asc(added(schema.sortieAttendees)));
   const characters = await listCharacters(db, id);
   const cast = await listCast(db, id);
   // Invite tokens are capabilities: crew can read the shoot, not hand out
@@ -133,14 +142,14 @@ async function implGetSortie(user: StudioUser, idRaw: string) {
         .select()
         .from(schema.sortieInvites)
         .where(eq(schema.sortieInvites.sortieId, id))
-        .orderBy(desc(schema.sortieInvites.id))
+        .orderBy(desc(added(schema.sortieInvites)))
     : [];
   return {
-    ...withoutAddresses(sortie, user.id),
+    ...sortieFor(user, sortie),
     isOwner,
     isPhotographer: sortie.photographerId === user.id,
     photos,
-    attendees,
+    attendees: attendees.map(({ name }) => name),
     characters,
     cast,
     invites,
@@ -154,7 +163,7 @@ async function seriesNamed(
   db: Database,
   name: string,
   now: Date,
-): Promise<number | null> {
+): Promise<string | null> {
   const find = db
     .select({ id: schema.series.id })
     .from(schema.series)
@@ -171,9 +180,9 @@ async function seriesNamed(
 async function characterNamed(
   db: Database,
   name: string,
-  seriesId: number | null,
+  seriesId: string | null,
   now: Date,
-): Promise<number | null> {
+): Promise<string | null> {
   const { characters } = schema;
   const isInSeries =
     seriesId === null
@@ -192,10 +201,10 @@ async function characterNamed(
   return findOrAdd(find, add);
 }
 
-type Ids = PromiseLike<ReadonlyArray<{ id: number }>>;
+type Ids = PromiseLike<ReadonlyArray<{ id: string }>>;
 
 /** Queries run when they are awaited, and may run again. */
-async function findOrAdd(find: Ids, add: Ids): Promise<number | null> {
+async function findOrAdd(find: Ids, add: Ids): Promise<string | null> {
   // Adds nothing when someone else was faster: then it is there to be found.
   const row = (await find)[0] ?? (await add)[0] ?? (await find)[0];
   return row?.id ?? null;
@@ -205,8 +214,8 @@ async function findOrAdd(find: Ids, add: Ids): Promise<number | null> {
 async function resolveCharacters(
   db: Database,
   entries: readonly CharacterEntry[],
-): Promise<number[]> {
-  const ids: number[] = [];
+): Promise<string[]> {
+  const ids: string[] = [];
   const now = new Date();
   for (const { name, series } of normalizeCharacters(entries)) {
     const seriesId = series ? await seriesNamed(db, series, now) : null;
@@ -218,7 +227,7 @@ async function resolveCharacters(
 
 async function insertCast(
   db: ReturnType<typeof createD1Database>,
-  sortieId: number,
+  sortieId: string,
   entries: readonly CastEntry[],
   now: Date,
 ): Promise<void> {
@@ -237,8 +246,8 @@ async function insertCast(
 /** Characters on a shoot, with their series, in the order they were added. */
 async function listCharacters(
   db: ReturnType<typeof createD1Database>,
-  sortieId: number,
-): Promise<Array<{ id: number; name: string; series: string | null }>> {
+  sortieId: string,
+): Promise<Array<{ id: string; name: string; series: string | null }>> {
   return db
     .select({
       id: schema.characters.id,
@@ -258,10 +267,10 @@ async function listCharacters(
 /** The cast, grouped later by role on the client. */
 async function listCast(
   db: ReturnType<typeof createD1Database>,
-  sortieId: number,
+  sortieId: string,
 ): Promise<
   Array<{
-    id: number;
+    id: string;
     role: schema.SortieRole;
     name: string;
     hasAccount: boolean;
@@ -277,11 +286,11 @@ async function listCast(
     .from(schema.sortieCast)
     .leftJoin(schema.users, eq(schema.users.id, schema.sortieCast.userId))
     .where(eq(schema.sortieCast.sortieId, sortieId))
-    .orderBy(asc(schema.sortieCast.id));
+    .orderBy(asc(added(schema.sortieCast)));
   return rows.map((row) => ({
     id: row.id,
     role: row.role,
-    name: row.userName ?? row.displayName,
+    name: row.userName ?? row.displayName ?? "",
     hasAccount: row.userName !== null,
   }));
 }
@@ -317,14 +326,14 @@ async function leadAt(db: Database, user: StudioUser, handle: string) {
     .select({
       id: users.id,
       name: users.name,
-      acceptRequests: profiles.acceptRequests,
+      requests: profiles.requests,
     })
     .from(profiles)
     .innerJoin(users, eq(users.id, profiles.userId))
     .where(eq(profiles.slug, handle))
     .limit(1);
   if (!named) throw new Error("No photographer has this page any more");
-  if (!named.acceptRequests && named.id !== user.id) {
+  if (named.requests === "closed" && named.id !== user.id) {
     throw new Error("This photographer is not taking requests right now");
   }
   return named;
@@ -332,7 +341,7 @@ async function leadAt(db: Database, user: StudioUser, handle: string) {
 
 async function insertCharacters(
   db: Database,
-  sortieId: number,
+  sortieId: string,
   entries: readonly CharacterEntry[],
 ): Promise<void> {
   const ids = await resolveCharacters(db, entries);
@@ -359,7 +368,7 @@ async function createdBefore(
     )
     .limit(1);
   if (!sortie) throw new Error("Failed to create sortie");
-  return sortie;
+  return sortieFor(user, sortie);
 }
 
 async function implCreateSortie(
@@ -389,24 +398,28 @@ async function implCreateSortie(
     .values({
       ...input,
       ...window,
+      description: input.description || null,
+      locationName: input.locationName || null,
+      locationQuery: input.locationQuery || null,
       status: isOwn ? "accepted" : "requested",
       photographerId: lead.id,
       clientId: user.id,
       shareToken,
-      invitees: serializeInvitees(invitees),
+      invitees: [...invitees],
       createdAt: now,
       updatedAt: now,
     })
     .onConflictDoNothing({ target: schema.sorties.shareToken })
     .returning();
   if (!sortie) return createdBefore(db, user, shareToken);
-  if (!isShoot) return sortie;
+  const created = sortieFor(user, sortie);
+  if (!isShoot) return created;
 
   const onSet = castOf([], lead.name ?? "", isOwn ? null : user.name);
   await insertCast(db, sortie.id, onSet, now);
-  if (isOwn) return sortie;
+  if (isOwn) return created;
   tell([lead.id], sortieNews("sortie_requested", sortie, user.name));
-  return sortie;
+  return created;
 }
 
 /** What a shoot is of, and who is named for it, by one of the two who own it. */
@@ -449,7 +462,7 @@ async function implSetShoot(user: StudioUser, rawInput: unknown) {
   await db
     .update(sorties)
     .set({
-      characterName: charactersLine(normalizeCharacters(characters)),
+      characterName: charactersLine(normalizeCharacters(characters)) || null,
       updatedAt: now,
     })
     .where(eq(sorties.id, sortieId));
@@ -479,7 +492,7 @@ async function implGetSharedSortie(tokenRaw: string) {
     })
     .from(schema.sortiePhotos)
     .where(eq(schema.sortiePhotos.sortieId, sortie.id))
-    .orderBy(asc(schema.sortiePhotos.id));
+    .orderBy(asc(added(schema.sortiePhotos)));
   const photographer = await db
     .select({ name: schema.users.name })
     .from(schema.users)
@@ -535,7 +548,7 @@ async function implGetPublicProfile(slugRaw: string) {
       location: schema.photographerProfiles.location,
       instagram: schema.photographerProfiles.instagram,
       links: schema.photographerProfiles.links,
-      acceptRequests: schema.photographerProfiles.acceptRequests,
+      requests: schema.photographerProfiles.requests,
       name: schema.users.name,
       image: schema.users.image,
     })
@@ -603,7 +616,7 @@ async function implGetPublicProfile(slugRaw: string) {
     location: profile.location,
     instagram: profile.instagram,
     links: parseLinks(profile.links),
-    acceptRequests: profile.acceptRequests,
+    acceptRequests: profile.requests === "open",
     plans: upcoming,
     past: pastRows.map((row) => ({ ...row, photoCount: row.photoCount ?? 0 })),
   };
@@ -633,45 +646,25 @@ async function implSaveMyProfile(user: StudioUser, rawInput: unknown) {
   if (holder && holder.userId !== user.id) {
     throw new Error("This handle is taken");
   }
+  const profile = {
+    slug: data.slug,
+    headline: data.headline || null,
+    bio: data.bio || null,
+    location: data.location || null,
+    instagram: data.instagram || null,
+    links: data.links,
+    requests: data.acceptRequests ? ("open" as const) : ("closed" as const),
+    updatedAt: new Date(),
+  };
   await db
     .insert(schema.photographerProfiles)
-    .values({
-      userId: user.id,
-      slug: data.slug,
-      headline: data.headline,
-      bio: data.bio,
-      location: data.location,
-      instagram: data.instagram,
-      links: JSON.stringify(data.links),
-      acceptRequests: data.acceptRequests,
-      updatedAt: new Date(),
-    })
+    .values({ userId: user.id, ...profile })
     .onConflictDoUpdate({
       target: schema.photographerProfiles.userId,
-      set: {
-        slug: data.slug,
-        headline: data.headline,
-        bio: data.bio,
-        location: data.location,
-        instagram: data.instagram,
-        links: JSON.stringify(data.links),
-        acceptRequests: data.acceptRequests,
-        updatedAt: new Date(),
-      },
+      set: profile,
     });
   return { slug: data.slug };
 }
-
-/** What someone who never saved a profile starts from. */
-const NO_PROFILE = {
-  slug: "",
-  headline: "",
-  bio: "",
-  location: "",
-  instagram: "",
-  links: "[]",
-  acceptRequests: true,
-};
 
 async function implGetMyProfile(user: StudioUser) {
   const db = createD1Database();
@@ -680,16 +673,16 @@ async function implGetMyProfile(user: StudioUser) {
     .from(schema.photographerProfiles)
     .where(eq(schema.photographerProfiles.userId, user.id))
     .limit(1);
-  const { slug, headline, bio, location, instagram, links, acceptRequests } =
-    rows[0] ?? NO_PROFILE;
+  // Who never saved one starts from an empty one.
+  const profile = rows[0];
   return {
-    slug,
-    headline,
-    bio,
-    location,
-    instagram,
-    acceptRequests,
-    links: parseLinks(links),
+    slug: profile?.slug ?? "",
+    headline: profile?.headline ?? "",
+    bio: profile?.bio ?? "",
+    location: profile?.location ?? "",
+    instagram: profile?.instagram ?? "",
+    acceptRequests: profile?.requests !== "closed",
+    links: parseLinks(profile?.links),
     name: user.name,
   };
 }
@@ -744,7 +737,7 @@ async function implSearchCharacters(qRaw: string) {
     .limit(8);
 }
 
-async function requireSortieOwner(sortieId: number, user: StudioUser) {
+async function requireSortieOwner(sortieId: string, user: StudioUser) {
   const db = createD1Database();
   const rows = await db
     .select()
@@ -780,7 +773,7 @@ async function implCreateInvite(user: StudioUser, rawInput: unknown) {
       sortieId: sortie.id,
       token: createInviteToken(),
       role: data.role,
-      label: data.label,
+      label: data.label || null,
       expiresAt,
       createdBy: user.id,
       createdAt: now,
@@ -873,7 +866,7 @@ async function implChangeSortieStatus(user: StudioUser, rawInput: unknown) {
   }
   const next = data.status;
   // Sent again, as the first answer got lost.
-  if (sortie.status === next) return sortie;
+  if (sortie.status === next) return sortieFor(user, sortie);
   if (
     !canTransition(
       sortie.kind,
@@ -897,7 +890,7 @@ async function implChangeSortieStatus(user: StudioUser, rawInput: unknown) {
   if (!row) {
     throw new Error("Sortie not found");
   }
-  return row;
+  return sortieFor(user, row);
 }
 
 /**
