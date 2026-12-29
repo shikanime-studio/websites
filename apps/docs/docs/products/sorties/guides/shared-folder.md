@@ -11,8 +11,9 @@ finds its files on the page, and Fade opens the photos. It's a
 ## Before you begin
 
 - You can [send files](./share-files.md) on the sortie.
-- You have a [drive in Transfert](../../transfert/guides/drive.md), and opened it
-  once. The files take room in it. The others need none.
+- You [connected your Google Drive](../../transfert/guides/drive.md#choose-where-the-files-are-kept)
+  in Transfert. The files are kept there, and take room in it. The others need
+  no drive.
 
 ## Make the folder
 
@@ -30,6 +31,12 @@ On an outing, everyone can add files. On a shoot, the photographer does.
 Press **Open in Fade**.
 [What Fade sends back](../../fade/guides/shared-projects.md#send-the-finished-photos)
 shows under **Finished photos**.
+
+## When there is no folder
+
+The page says that Transfert has no folder for the sortie when you have no drive
+yet. Press **Go to Transfert**, connect your Google Drive, and come back. To send
+files for a week instead, press **Go back to weekly links**.
 
 ## Know who is in it
 

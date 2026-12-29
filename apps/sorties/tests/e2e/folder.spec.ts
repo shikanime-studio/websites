@@ -193,13 +193,19 @@ test("the people of an outing share a folder", async ({ browser }) => {
   });
 });
 
-test("without a drive, there is a way back to links", async ({ browser }) => {
+test("without a drive, there is a way to one, and back to links", async ({
+  browser,
+}) => {
   test.setTimeout(180_000);
   const { page } = await studioPerson(browser, guestName, phone);
   await plan(page);
   await makeFolder(page);
   await seeFolder(page);
   await expect(panel(page)).toContainText("Transfert has no folder");
+  await expect(
+    panel(page).getByRole("link", { name: "Go to Transfert" }),
+  ).toHaveAttribute("href", `${transfert}/drive`);
+  await fits(page);
   await whenAlive(page);
   await panel(page)
     .getByRole("button", { name: "Go back to weekly links" })
