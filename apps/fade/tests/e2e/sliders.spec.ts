@@ -66,10 +66,15 @@ const reset = (tools: Locator, label: string) =>
     .filter({ hasText: new RegExp(`^${label}$`) })
     .dblclick();
 
+/** What a version says. One noted together with others is only counted. */
+const noted = (label: string) => new RegExp(`${label}|\\d+ changes`);
+
 async function moves(page: Page, file: string, plugin: RenderPlugin) {
   const tools = page.getByRole("group", { name: ToolsOfAny });
   const specs = Object.values(plugin.params);
   const groups = new Set(specs.map(({ group }) => group));
+  /** How the photo looks with only one slider moved, by its name. */
+  const looks = new Map<string, string>();
   for (const group of groups) {
     if (groups.size > 1) {
       await tools
@@ -80,9 +85,14 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
     const pictured = pictureControlOf(plugin);
     if (pictured && pictured.group === group) {
       const before = await picture(page, file);
+      // Until the chosen photo has loaded, its place has only a color.
+      const colored = looks.get(plugin.params[pictured.amount]!.label);
+      expect(colored).toBeDefined();
       // Behind nobody, the photo itself would look as it did before.
       await chooseFile(page, "Choose a photo", turnedChart);
-      await expect.poll(() => picture(page, file)).not.toBe(before);
+      await expect
+        .poll(async () => [before, colored].includes(await picture(page, file)))
+        .toBe(false);
       await settled(page, file);
     }
     for (const { label, default: usual } of specs.filter(
@@ -96,6 +106,7 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
           await expect.poll(() => picture(page, file)).not.toBe(plain);
         }
         const before = need ? await settled(page, file) : plain;
+        if (need) looks.set(need, before);
 
         const thumb = slider(page, label);
         await expect(thumb).toHaveAttribute("aria-valuenow", String(usual));
@@ -110,10 +121,7 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
           await press(page, label, isAtMost ? "Home" : "End");
         }
         await expect.poll(() => picture(page, file)).not.toBe(before);
-        // Noted together with what came before it, it is only counted.
-        await expect(versions(page).first()).toContainText(
-          new RegExp(`${label}|\\d+ changes`),
-        );
+        await expect(versions(page).first()).toContainText(noted(label));
 
         await reset(tools, label);
         await expect(thumb).toHaveAttribute("aria-valuenow", String(usual));
@@ -122,7 +130,7 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
           await reset(tools, need);
           await expect.poll(() => picture(page, file)).toBe(plain);
           // Moved again before this is noted, nothing would have changed.
-          await expect(versions(page).first()).toContainText(need);
+          await expect(versions(page).first()).toContainText(noted(need));
           // An older version can say the same, so the pause is waited for too.
           await page.waitForTimeout(700);
         }
