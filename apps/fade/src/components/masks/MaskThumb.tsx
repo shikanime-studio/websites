@@ -19,7 +19,9 @@ function lightOf(mask: Mask): string {
 /** The hue in the middle of a range, or all of them. */
 function colorOf({ hue, hueWidth }: ColorRange): string {
   const css = (turns: number) =>
-    `rgb(${hueRgb(turns).map((v) => Math.round(v * 255)).join(" ")})`;
+    `rgb(${hueRgb(turns)
+      .map((v) => Math.round(v * 255))
+      .join(" ")})`;
   if (hueWidth < 1) return css(hue);
   const all = [0, 1, 2, 3, 4, 5, 6].map((sixth) => css(sixth / 6));
   return `linear-gradient(90deg, ${all.join(", ")})`;

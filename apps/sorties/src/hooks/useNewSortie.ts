@@ -36,7 +36,8 @@ export function useNewSortie() {
   // Answers that come late, like an address, change the draft as it is then.
   const change = (
     patch:
-      Partial<SortieDraft> | ((current: SortieDraft) => Partial<SortieDraft>),
+      | Partial<SortieDraft>
+      | ((current: SortieDraft) => Partial<SortieDraft>),
   ) => {
     setDraft((current) => ({
       ...current,

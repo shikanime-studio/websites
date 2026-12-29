@@ -7,7 +7,11 @@ import {
   isRetouchingAtom,
 } from "../edits/edits-atoms";
 import { switchPluginAtom } from "../plugins/switch-atoms";
-import { frameToolAtom, FrameToolSchema, workspaceAtom } from "./workspace-atoms";
+import {
+  frameToolAtom,
+  FrameToolSchema,
+  workspaceAtom,
+} from "./workspace-atoms";
 import { OwnPlaces, Workspaces } from "./workspaces";
 
 const tool = fc.constantFrom(...FrameToolSchema.literals, null);

@@ -89,7 +89,10 @@ export const placesIn = (graph: Graph): readonly string[] =>
       : [step.id],
   );
 
-const mapBranches = (split: Split, change: (branch: Branch) => Graph): Split => ({
+const mapBranches = (
+  split: Split,
+  change: (branch: Branch) => Graph,
+): Split => ({
   ...split,
   branches: split.branches.map((branch) => ({
     ...branch,
@@ -120,11 +123,7 @@ export const filterSteps = (
     );
 
 /** Put steps after a step, or at the start of a branch. */
-export const insertAfter = (
-  graph: Graph,
-  added: Graph,
-  after: string,
-): Graph =>
+export const insertAfter = (graph: Graph, added: Graph, after: string): Graph =>
   graph.flatMap((step) => {
     const here = isSplit(step)
       ? mapBranches(step, ({ id, steps }) => [
@@ -166,7 +165,10 @@ export const withNewIds = (graph: Graph, newId: () => string): Graph =>
   mapSteps(graph, (step) => {
     const id = newId();
     if (!isSplit(step)) return { ...step, id };
-    const branches = step.branches.map((branch) => ({ ...branch, id: newId() }));
+    const branches = step.branches.map((branch) => ({
+      ...branch,
+      id: newId(),
+    }));
     return { ...step, id, branches };
   });
 
@@ -180,8 +182,7 @@ export const drawnGraph = (graph: Graph): DrawnGraph =>
         const drawn = branches.map(({ steps }) => drawnGraph(steps));
         return { branches: drawn, blend, opacity };
       }
-      const { modules, mask, opacity, range, spots, reshape, picture } =
-        step;
+      const { modules, mask, opacity, range, spots, reshape, picture } = step;
       return {
         ...{ modules, mask, opacity },
         ...(range && { range }),

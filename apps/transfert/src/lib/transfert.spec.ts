@@ -60,7 +60,7 @@ describe("uploadIntentSchema", () => {
   it("takes 1 to 50 of them", async () => {
     await fc.assert(
       fc.property(fc.nat(60), (count) => {
-        const files = Array.from({length: count}).fill({
+        const files = Array.from({ length: count }).fill({
           filename: "photo.jpg",
           size: 1,
         });

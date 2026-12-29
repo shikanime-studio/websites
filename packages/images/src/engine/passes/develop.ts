@@ -37,7 +37,10 @@ const mapValues = <A, B>(
 
 function overlaySchema(plugins: readonly ColorPlugin[]) {
   const modules = Object.fromEntries(
-    plugins.map(({ id, params }) => [id, d.struct(mapValues(params, () => d.f32))]),
+    plugins.map(({ id, params }) => [
+      id,
+      d.struct(mapValues(params, () => d.f32)),
+    ]),
   );
   return d.struct({ coverage: CoverageSchema, ...modules });
 }
@@ -114,11 +117,7 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     out: d.vec4f,
   })(({ uv, position }) => {
     "use gpu";
-    const source = std.textureLoad(
-      layout.$.source,
-      d.vec2u(position.xy),
-      0,
-    );
+    const source = std.textureLoad(layout.$.source, d.vec2u(position.xy), 0);
     const at = takenPointOf(placeIn(layout.$.framing, uv));
     let color = d.vec3f(source.xyz);
     for (let i = d.u32(layout.$.range.first); i < layout.$.range.end; i++) {

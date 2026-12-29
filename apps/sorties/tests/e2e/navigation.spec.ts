@@ -37,7 +37,9 @@ test("a draft survives leaving the page and refreshing it", async ({
   ).toBeVisible();
   await page.getByRole("radio", { name: "Outing" }).click();
   await page.getByLabel("Title").fill("Ramen after work");
-  await page.getByRole("combobox", { name: "Who to invite" }).fill("ren@example.com");
+  await page
+    .getByRole("combobox", { name: "Who to invite" })
+    .fill("ren@example.com");
 
   await page.goBack();
   await expect(page).toHaveURL("/");

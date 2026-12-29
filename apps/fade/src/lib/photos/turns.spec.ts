@@ -17,7 +17,8 @@ const atOnce = fc.integer({ min: 1, max: 4 });
 const makeWork = (count: number) => {
   const started: number[] = [];
   const ends = Array.from(Array.from({ length: count }).keys(), () =>
-    Deferred.makeUnsafe<void>());
+    Deferred.makeUnsafe<void>(),
+  );
   const work = (index: number) =>
     Effect.andThen(
       Effect.sync(() => void started.push(index)),

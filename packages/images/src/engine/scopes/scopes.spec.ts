@@ -3,7 +3,14 @@ import tgpu, { d } from "typegpu";
 import { describe, expect, it } from "vitest";
 import { hueColor, hueRgb } from "../color-math";
 import { anyColor, anyLevel } from "../plugin-fixture";
-import { brightnessOf, chromaAt, chromaOf, countColors, countLevels, hueTowards } from "./scopes";
+import {
+  brightnessOf,
+  chromaAt,
+  chromaOf,
+  countColors,
+  countLevels,
+  hueTowards,
+} from "./scopes";
 
 type Rgb = readonly [number, number, number];
 const chroma = (rgb: Rgb) => [...chromaOf(d.vec3f(...rgb))] as [number, number];
@@ -71,16 +78,25 @@ describe("brightnessOf", () => {
 
   it("is brighter for more, and does not depend on the size of a photo", async () => {
     await fc.assert(
-      fc.property(counts, full, fc.integer({ min: 2, max: 9 }), (counted, most, by) => {
-        const sorted = [...counted].sort((a, b) => a - b);
-        const pixels = sorted.reduce((sum, count) => sum + count, 0);
-        const cells = brightnessOf(sorted, pixels, most);
-        expect([...cells]).toEqual([...cells].sort((a, b) => a - b));
-        const larger = brightnessOf(sorted.map((c) => c * by), pixels * by, most);
-        larger.forEach((cell, i) => {
-          expect(Math.abs(cell - cells[i]!)).toBeLessThanOrEqual(1);
-        });
-      }),
+      fc.property(
+        counts,
+        full,
+        fc.integer({ min: 2, max: 9 }),
+        (counted, most, by) => {
+          const sorted = [...counted].sort((a, b) => a - b);
+          const pixels = sorted.reduce((sum, count) => sum + count, 0);
+          const cells = brightnessOf(sorted, pixels, most);
+          expect([...cells]).toEqual([...cells].sort((a, b) => a - b));
+          const larger = brightnessOf(
+            sorted.map((c) => c * by),
+            pixels * by,
+            most,
+          );
+          larger.forEach((cell, i) => {
+            expect(Math.abs(cell - cells[i]!)).toBeLessThanOrEqual(1);
+          });
+        },
+      ),
     );
   });
 });

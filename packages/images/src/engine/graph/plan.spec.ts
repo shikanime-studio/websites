@@ -50,7 +50,9 @@ const placesOf = (steps: readonly Step[]): number[] =>
 const lostOf = (graph: Graph): readonly Overlay[] =>
   graph.flatMap((step) => {
     if (!("branches" in step)) return [];
-    return step.opacity === 0 ? overlaysOf([step]) : step.branches.flatMap(lostOf);
+    return step.opacity === 0
+      ? overlaysOf([step])
+      : step.branches.flatMap(lostOf);
   });
 
 describe("planSteps", () => {
@@ -121,9 +123,9 @@ describe("fitSize", () => {
           [fitted.height, height],
         ] as const) {
           expect(Number.isInteger(now)).toBe(true);
-          expect(Math.abs(now - Math.max(1, before * scale))).toBeLessThanOrEqual(
-            0.5 + 1e-9,
-          );
+          expect(
+            Math.abs(now - Math.max(1, before * scale)),
+          ).toBeLessThanOrEqual(0.5 + 1e-9);
         }
       }),
     );

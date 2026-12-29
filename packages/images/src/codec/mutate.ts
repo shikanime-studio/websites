@@ -54,7 +54,11 @@ export type Plan = Data.TaggedEnum<{
   unknownField: { readonly id: string };
   outOfRange: { readonly id: string; readonly value: number };
   /** The mutation tag does not match the field's kind (number on ascii, ascii on numeric). */
-  kindMismatch: { readonly id: string; readonly expected: Field["kind"]; readonly got: "number" | "ascii" };
+  kindMismatch: {
+    readonly id: string;
+    readonly expected: Field["kind"];
+    readonly got: "number" | "ascii";
+  };
   /** The value is longer than the bytes reserved for it: relocate, never truncate. */
   needsRelocation: { readonly id: string; readonly required: number };
   /** The descriptor itself is unsound (validate() found problems): refuse before any write. */
@@ -132,7 +136,9 @@ export function apply(view: DataView, planned: Planned): DataView {
   // whole or throws with the view untouched.
   for (const write of planned.writes) {
     if (write.offset + write.bytes.byteLength > view.byteLength) {
-      throw new RangeError(`write at ${write.offset} exceeds ${view.byteLength} bytes`);
+      throw new RangeError(
+        `write at ${write.offset} exceeds ${view.byteLength} bytes`,
+      );
     }
   }
   for (const write of planned.writes) {
@@ -238,7 +244,11 @@ function relocate(
   // The old reservation is cut, so everything after it moves left before the
   // new value is appended at what is now the segment's end.
   const at = segment.start + segment.length;
-  const removed = shift(analysis, field.offset + field.reserved, -field.reserved);
+  const removed = shift(
+    analysis,
+    field.offset + field.reserved,
+    -field.reserved,
+  );
   const insertAt = at - field.reserved;
   const moved = shift(removed, insertAt, required);
 
@@ -347,10 +357,7 @@ export function applyRelocation(
 
   // prefix · (bytes between the cut and the append point) · new value · suffix
   out.set(source.subarray(0, removed.at), 0);
-  const middle = source.subarray(
-    removed.at + removed.length,
-    inserted.at,
-  );
+  const middle = source.subarray(removed.at + removed.length, inserted.at);
   out.set(middle, removed.at);
   const insertAt = inserted.at - removed.length;
   out.set(inserted.bytes, insertAt);

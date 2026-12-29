@@ -121,8 +121,7 @@ export const countColors = tgpu.computeFn({
   if (id.x < size.x && id.y < size.y) {
     const color = std.textureLoad(vectorscopeLayout.$.source, id.xy, 0);
     const chroma = chromaOf(std.saturate(color.xyz));
-    const cell =
-      chromaCellOf(chroma.y) * ScopeSize + chromaCellOf(chroma.x);
+    const cell = chromaCellOf(chroma.y) * ScopeSize + chromaCellOf(chroma.x);
     std.atomicAdd(vectorscopeLayout.$.counts[cell]!, 1);
   }
 });
@@ -153,9 +152,7 @@ export function createScopesStage(root: TgpuRoot) {
 
   /** Counts are read once the GPU is done, and then let go. */
   const newCounts = (length: number) =>
-    root
-      .createBuffer(d.arrayOf(d.atomic(d.u32), length))
-      .$usage("storage");
+    root.createBuffer(d.arrayOf(d.atomic(d.u32), length)).$usage("storage");
   const read = async (counts: ReturnType<typeof newCounts>) => {
     try {
       return await counts.read();
@@ -171,7 +168,10 @@ export function createScopesStage(root: TgpuRoot) {
     wanted: readonly ScopeKind[],
   ): Promise<Scopes> => {
     const source = image.createView(d.texture2d(d.f32));
-    const groups = [Math.ceil(width / Group), Math.ceil(height / Group)] as const;
+    const groups = [
+      Math.ceil(width / Group),
+      Math.ceil(height / Group),
+    ] as const;
     const pixels = width * height;
 
     const countWaveform = async () => {

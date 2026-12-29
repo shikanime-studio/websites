@@ -111,9 +111,7 @@ test("one of several files can be saved under its own name", async ({
   expect(readFileSync(await file.path())).toEqual(samples[2]!.buffer);
 });
 
-test("a web page that was sent does not run on this site", async ({
-  page,
-}) => {
+test("a web page that was sent does not run on this site", async ({ page }) => {
   await page.goto(`/api/t/${SampleId}/3?preview`);
   await expect(page.getByText(Script)).toBeVisible();
   await expect(page).not.toHaveTitle("taken over");
@@ -128,7 +126,9 @@ test("a part of a file is that part of it", async ({ request }) => {
     `bytes 10-19/${String(buffer.length)}`,
   );
   expect(await some.body()).toEqual(buffer.subarray(10, 20));
-  const past = await request.get(url, { headers: { range: "bytes=99999999-" } });
+  const past = await request.get(url, {
+    headers: { range: "bytes=99999999-" },
+  });
   expect(past.status()).toBe(416);
   const all = await request.get(url);
   expect(all.status()).toBe(200);

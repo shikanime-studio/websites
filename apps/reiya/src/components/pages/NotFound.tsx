@@ -15,9 +15,7 @@ export function NotFound() {
           <Heading level={1} type="display-3">
             {t("notFound.title")}
           </Heading>
-          <Text color="secondary">
-            {t("notFound.body")}
-          </Text>
+          <Text color="secondary">{t("notFound.body")}</Text>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Button href="/" label={t("notFound.home")} variant="primary" />
             <Button

@@ -174,11 +174,7 @@ const stepAt = (lens: ShaderLens, uv: d.v2f): d.v4f => {
   const distance = std.length(uv.sub(0.5).mul(lens.shape));
   const at = std.min(distance, 1) * LensSteps;
   const index = d.u32(std.min(std.floor(at), LensSteps - 1));
-  return std.mix(
-    lens.steps[index]!,
-    lens.steps[index + 1]!,
-    at - d.f32(index),
-  );
+  return std.mix(lens.steps[index]!, lens.steps[index + 1]!, at - d.f32(index));
 };
 
 /** As `bend`, in a shader. */

@@ -29,7 +29,13 @@ const kept = fc
         if (type === RationalExifType) {
           return [tagId, fc.oneof(shutter, thousandths)];
         }
-        return [tagId, fc.oneof(thousandths, thousandths.map((n) => 0 - n))];
+        return [
+          tagId,
+          fc.oneof(
+            thousandths,
+            thousandths.map((n) => 0 - n),
+          ),
+        ];
       }),
     ) as Record<string, fc.Arbitrary<string | number>>,
     { requiredKeys: [] },

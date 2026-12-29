@@ -30,7 +30,10 @@ const day = fc
 
 const days = fc
   .tuple(day, fc.integer({ min: 1, max: 60 }))
-  .map(([from, count]) => ({ from, to: dateRange(from, count).at(-1) ?? from }));
+  .map(([from, count]) => ({
+    from,
+    to: dateRange(from, count).at(-1) ?? from,
+  }));
 
 const convention: fc.Arbitrary<ConventionType> = fc.record({
   slug,
@@ -105,7 +108,10 @@ describe("draftFor", () => {
         const draft = { ...EMPTY_SORTIE, ...draftFor(known, today) };
         expect(Schema.is(SortieDraftSchema)(draft)).toBe(true);
         const asked = readDraft(draft, draft.days ?? fallback, "Europe/Paris");
-        const taken = read(NewSortie, asked._tag === "Success" && asked.success);
+        const taken = read(
+          NewSortie,
+          asked._tag === "Success" && asked.success,
+        );
         expect(taken).toMatchObject({
           kind: "outing",
           convention: known.slug,
@@ -120,7 +126,10 @@ describe("draftFor", () => {
     await fc.assert(
       fc.property(convention, day, fc.string(), (known, today, typed) => {
         const before = { ...EMPTY_SORTIE, guests: typed, description: typed };
-        const { guests, description } = { ...before, ...draftFor(known, today) };
+        const { guests, description } = {
+          ...before,
+          ...draftFor(known, today),
+        };
         expect({ guests, description }).toEqual({
           guests: typed,
           description: typed,

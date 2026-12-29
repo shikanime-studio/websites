@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { chooseInSettings } from "@shikanime-studio/config/settings-page";
-import { formattingTag, languages } from "@shikanime-studio/design/i18n/languages";
+import {
+  formattingTag,
+  languages,
+} from "@shikanime-studio/design/i18n/languages";
 import * as fc from "fast-check";
 import { FOLLOWING_TABS, isFollowingTab } from "../../src/lib/following";
 import { shownCards } from "./cards";
@@ -145,7 +148,10 @@ test("what has no known price shows none", async ({ page }) => {
   );
   await page.goto(`/following?tab=${tab}`);
   const cards = await shownCards(page.getByRole("tabpanel"));
-  const { title, href } = await generated("The card", fc.constantFrom(...cards));
+  const { title, href } = await generated(
+    "The card",
+    fc.constantFrom(...cards),
+  );
   await page.goto(`/following?tab=${tab}&open=${encodeURIComponent(href)}`);
   const window = page.getByRole("dialog", { name: title });
   await expect(window.getByRole("heading", { name: title })).toBeVisible();

@@ -23,10 +23,13 @@ export function NotFound() {
         <Heading level={1} type="display-3">
           {t("notFound.title")}
         </Heading>
-        <Text color="secondary">
-          {t("notFound.body")}
-        </Text>
-        <Button href="/" label={t("backHome")} variant="primary" xstyle={styles.action} />
+        <Text color="secondary">{t("notFound.body")}</Text>
+        <Button
+          href="/"
+          label={t("backHome")}
+          variant="primary"
+          xstyle={styles.action}
+        />
       </div>
     </div>
   );

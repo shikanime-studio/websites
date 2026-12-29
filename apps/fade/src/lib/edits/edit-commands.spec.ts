@@ -80,7 +80,11 @@ const draftCommand: fc.Arbitrary<DraftCommand> = fc.oneof(
   fc.record(
     {
       _tag: fc.constant("addLayer" as const),
-      kind: fc.constantFrom("linear" as const, "brush" as const, "range" as const),
+      kind: fc.constantFrom(
+        "linear" as const,
+        "brush" as const,
+        "range" as const,
+      ),
       id: fc.constantFrom("a", "b"),
       name: fc.constantFrom("Sky", "Linear 1"),
       ...{ mask, range },
@@ -192,7 +196,11 @@ describe("run", () => {
     const patch = (edits: PhotoEdits, id: string, range: ColorRange | null) =>
       run(edits, { _tag: "patchLayer", id, patch: { range } }, stamp);
     const added = Result.getOrThrow(
-      run(createEdits(stamp), { _tag: "addLayer", kind: "range", id: "a" }, stamp),
+      run(
+        createEdits(stamp),
+        { _tag: "addLayer", kind: "range", id: "a" },
+        stamp,
+      ),
     );
     expect(added.draft[1]).toMatchObject({
       ...{ name: "Range 1", mask: { kind: "all" }, range: everyColor },
@@ -244,7 +252,9 @@ describe("run", () => {
         const edits = createEdits(stamp);
         const layer = GlobalLayerId;
         const next = { _tag: "adjust", layer, module, param, value } as const;
-        const { min, max } = plugins.find((p) => p.id === module)!.params[param]!;
+        const { min, max } = plugins.find((p) => p.id === module)!.params[
+          param
+        ]!;
         const result = run(edits, next, stamp);
         expect(Result.isSuccess(result)).toBe(value >= min && value <= max);
       }),
@@ -305,7 +315,9 @@ describe("run", () => {
     ];
     for (const [next, refusal] of cases) {
       const result = run(edits, next, stamp);
-      expect(Result.isFailure(result) && result.failure).toBeInstanceOf(refusal);
+      expect(Result.isFailure(result) && result.failure).toBeInstanceOf(
+        refusal,
+      );
     }
   });
 });

@@ -24,7 +24,9 @@ export function StudioI18n({
   useEffect(() => {
     if (shownRef.current === language) return;
     shownRef.current = language;
-    void router.invalidate({ filter: ({ routeId }) => routeId === rootRouteId });
+    void router.invalidate({
+      filter: ({ routeId }) => routeId === rootRouteId,
+    });
   }, [language, router]);
 
   return (

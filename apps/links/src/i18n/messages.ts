@@ -20,7 +20,8 @@ export const messages: Catalogs<keyof typeof en> = {
     "lost.description": "Page introuvable",
     "lost.kicker": "Introuvable",
     "lost.heading": "Portail mal calibré.",
-    "lost.lead": "Le vide répond « réessayez ». Choisissez une ligne temporelle stable ci-dessous.",
+    "lost.lead":
+      "Le vide répond « réessayez ». Choisissez une ligne temporelle stable ci-dessous.",
     "lost.site": "Site principal",
     job: "Ingénieur logiciel senior – Data & IA",
   },
@@ -30,7 +31,8 @@ export const messages: Catalogs<keyof typeof en> = {
     "lost.description": "ページが見つかりません",
     "lost.kicker": "見つかりません",
     "lost.heading": "ポータルの調整ミスです。",
-    "lost.lead": "虚無が「やり直し」と言っています。下から安定した世界線を選んでください。",
+    "lost.lead":
+      "虚無が「やり直し」と言っています。下から安定した世界線を選んでください。",
     "lost.site": "メインサイト",
     job: "シニアソフトウェアエンジニア – データ & AI",
   },

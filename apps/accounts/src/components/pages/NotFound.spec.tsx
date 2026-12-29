@@ -19,9 +19,8 @@ describe("not found page", () => {
     expect(
       screen.getByRole("heading", { name: catalogs[code]["notFound.title"] }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: catalogs[code].backHome })).toHaveAttribute(
-      "href",
-      "/",
-    );
+    expect(
+      screen.getByRole("link", { name: catalogs[code].backHome }),
+    ).toHaveAttribute("href", "/");
   });
 });

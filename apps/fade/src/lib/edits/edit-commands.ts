@@ -1,4 +1,8 @@
-import type { ColorRange, ModuleSettings, ParamSpec } from "@shikanime-studio/images";
+import type {
+  ColorRange,
+  ModuleSettings,
+  ParamSpec,
+} from "@shikanime-studio/images";
 import type { Graph } from "./edit-graph";
 import type { Author, PhotoEdits, Stamp } from "./edits";
 import {
@@ -173,7 +177,16 @@ export type EditCommand = typeof EditCommandSchema.Type;
 
 /** The command names something that is not there. */
 export class NotFound extends Schema.TaggedError<NotFound>()("NotFound", {
-  what: Schema.Literals(["step", "overlay", "split", "branch", "version", "fork", "module", "parameter"]),
+  what: Schema.Literals([
+    "step",
+    "overlay",
+    "split",
+    "branch",
+    "version",
+    "fork",
+    "module",
+    "parameter",
+  ]),
   id: Schema.String,
 }) {
   override get message() {
@@ -257,7 +270,8 @@ const checkNew = (
 ): Refusal | null => {
   const taken = placesIn(draft);
   return firstOf(ids, (id) =>
-    id !== undefined && (taken.includes(id) || ids.indexOf(id) !== ids.lastIndexOf(id))
+    id !== undefined &&
+    (taken.includes(id) || ids.indexOf(id) !== ids.lastIndexOf(id))
       ? new NotAllowed({ message: `The id ${JSON.stringify(id)} is taken` })
       : null,
   );
@@ -279,7 +293,8 @@ const checkOpacity = (opacity: number | undefined): Refusal | null =>
 const checkColors = (range: ColorRange | null | undefined): Refusal | null => {
   if (!range) return null;
   const { inverted: _, ...numbers } = range;
-  const { saturationLow, saturationHigh, brightnessLow, brightnessHigh } = range;
+  const { saturationLow, saturationHigh, brightnessLow, brightnessHigh } =
+    range;
   const isBackwards =
     saturationLow > saturationHigh || brightnessLow > brightnessHigh;
   return (
@@ -399,7 +414,9 @@ const rules: Rules = {
     refuse: ({ draft }, { id, branch }) => {
       const splits = splitsIn(draft);
       const branches = splits.find((split) => split.id === id)?.branches ?? [];
-      return checkId("split", splits, id) ?? checkId("branch", branches, branch);
+      return (
+        checkId("split", splits, id) ?? checkId("branch", branches, branch)
+      );
     },
     perform: (edits, { id, branch }) => joinSplit(edits, id, branch),
   },
@@ -434,10 +451,7 @@ const rules: Rules = {
         refuseIf(id === GlobalLayerId, "The global overlay stays first") ??
         checkId("step", steps, id) ??
         checkPlace(edits, after) ??
-        refuseIf(
-          placesIn(moved).includes(after),
-          "A step cannot follow itself",
-        )
+        refuseIf(placesIn(moved).includes(after), "A step cannot follow itself")
       );
     },
     perform: (edits, { id, after }) => moveStep(edits, id, after),

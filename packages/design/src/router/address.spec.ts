@@ -17,7 +17,11 @@ describe("the page a link leads to", async () => {
     await fc.assert(
       fc.property(path, search, hash, (pathname, query, section) => {
         const href = `${pathname}${query}${section ? `#${section}` : ""}`;
-        expect(pageOf(href)).toEqual({ pathname, search: query, hash: section });
+        expect(pageOf(href)).toEqual({
+          pathname,
+          search: query,
+          hash: section,
+        });
       }),
     );
   });
@@ -52,7 +56,9 @@ describe("the page a link leads to", async () => {
     const home = "https://app.example";
     await fc.assert(
       fc.property(
-        fc.string({ unit: fc.constantFrom("/", "\\", "a", ":", "?", "#", ".") }),
+        fc.string({
+          unit: fc.constantFrom("/", "\\", "a", ":", "?", "#", "."),
+        }),
         (href) => {
           if (pageOf(href)) expect(new URL(href, home).origin).toBe(home);
         },

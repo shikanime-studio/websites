@@ -17,7 +17,8 @@ export function useSought(
     if (!isSought) return;
     // The search gives the focus back as it closes, so this comes after.
     const timer = setTimeout(() => {
-      const wanted = param === undefined ? "button, input" : "[role=slider], input";
+      const wanted =
+        param === undefined ? "button, input" : "[role=slider], input";
       ref.current?.scrollIntoView({ block: "nearest" });
       ref.current?.querySelector<HTMLElement>(wanted)?.focus();
       seek(null);

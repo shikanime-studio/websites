@@ -32,8 +32,8 @@ export const vignette = defineColorPlugin({
     const amount = params.amount * covered;
     // Down to black on one side, and as far towards white on the other.
     const darker = color.mul(1 + std.min(amount, 0));
-    return darker.add(std.max(amount, 0) * 0.8).sub(
-      darker.mul(std.max(amount, 0) * 0.8),
-    );
+    return darker
+      .add(std.max(amount, 0) * 0.8)
+      .sub(darker.mul(std.max(amount, 0) * 0.8));
   },
 });

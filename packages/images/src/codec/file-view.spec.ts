@@ -8,7 +8,10 @@ import { applyRelocation } from "./mutate";
 import { createMemoryStore } from "./store";
 
 /** Every getter and setter, looked up by name. */
-type Accessors = Record<string, (offset: number, ...rest: unknown[]) => unknown>;
+type Accessors = Record<
+  string,
+  (offset: number, ...rest: unknown[]) => unknown
+>;
 
 const contents = (view: FileDataView) => view.getBytes(0, view.byteLength);
 
@@ -65,7 +68,11 @@ describe("the native DataView contract", () => {
     accessor("Uint32", 4, integer(32, false)),
     accessor("Float32", 4, fc.float()),
     accessor("Float64", 8, fc.double()),
-    accessor("BigInt64", 8, fc.bigInt({ min: -(2n ** 63n), max: 2n ** 63n - 1n })),
+    accessor(
+      "BigInt64",
+      8,
+      fc.bigInt({ min: -(2n ** 63n), max: 2n ** 63n - 1n }),
+    ),
     accessor("BigUint64", 8, fc.bigInt({ min: 0n, max: 2n ** 64n - 1n })),
   );
 
@@ -79,8 +86,12 @@ describe("the native DataView contract", () => {
         const written: ByteRange[] = [];
         for (const { type, size, value, at, le } of accesses) {
           if (at < 0 || at + size > Size) {
-            expect(() => native[`set${type}`]!(at, value, le)).toThrow(RangeError);
-            expect(() => file[`set${type}`]!(at, value, le)).toThrow(RangeError);
+            expect(() => native[`set${type}`]!(at, value, le)).toThrow(
+              RangeError,
+            );
+            expect(() => file[`set${type}`]!(at, value, le)).toThrow(
+              RangeError,
+            );
             expect(() => file[`get${type}`]!(at, le)).toThrow(RangeError);
             continue;
           }

@@ -93,7 +93,10 @@ export function CurvePlot({
           />
         ))}
       </svg>
-      <div className="mx-[3.7%] mb-1 h-1" style={{ background: Grounds[axis] }} />
+      <div
+        className="mx-[3.7%] mb-1 h-1"
+        style={{ background: Grounds[axis] }}
+      />
     </div>
   );
 }

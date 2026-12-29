@@ -36,7 +36,8 @@ const describeField = (field: Omit<Field, "id">): Analysis => ({
   segments: [],
 });
 
-const viewOf = (bytes: Uint8Array) => new DataView(new Uint8Array(bytes).buffer);
+const viewOf = (bytes: Uint8Array) =>
+  new DataView(new Uint8Array(bytes).buffer);
 const bytesOf = (view: DataView) => new Uint8Array(view.buffer);
 
 function planned(result: Plan): Planned {
@@ -92,9 +93,9 @@ describe("a number", () => {
         const analysis = describeField({ ...f, reserved: 4 });
         const [min, max] = Ranges[f.kind];
         const fits = Number.isInteger(v) && v >= min && v <= max;
-        expect(plan(analysis, Mutation.number({ id: "v", value: v }))._tag).toBe(
-          fits ? "ok" : "outOfRange",
-        );
+        expect(
+          plan(analysis, Mutation.number({ id: "v", value: v }))._tag,
+        ).toBe(fits ? "ok" : "outOfRange");
       }),
       { numRuns: 500 },
     );

@@ -8,7 +8,7 @@ import { Aspects } from "./crop";
 import { aspectAtom, cropAtom, turnAtom } from "./crop-atoms";
 
 const turn = fc.constantFrom<Turn[]>(
-  ...["left", "right", "horizontally", "vertically"] as const,
+  ...(["left", "right", "horizontally", "vertically"] as const),
 );
 
 describe("turnAtom", () => {

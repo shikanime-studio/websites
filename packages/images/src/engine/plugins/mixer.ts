@@ -18,14 +18,17 @@ const Properties = ["Hue", "Saturation", "Brightness"] as const;
 
 const params = paramTable(
   Properties.flatMap((property) =>
-    Ranges.map((range) => [
-      `${range}${property}`,
-      {
-        label: `${range[0]!.toUpperCase()}${range.slice(1)} ${property.toLowerCase()}`,
-        group: property,
-        ...{ default: 0, min: -1, max: 1, step: 0.01 },
-      },
-    ] as const),
+    Ranges.map(
+      (range) =>
+        [
+          `${range}${property}`,
+          {
+            label: `${range[0]!.toUpperCase()}${range.slice(1)} ${property.toLowerCase()}`,
+            group: property,
+            ...{ default: 0, min: -1, max: 1, step: 0.01 },
+          },
+        ] as const,
+    ),
   ),
 );
 
@@ -109,8 +112,6 @@ export const mixer = defineColorPlugin({
     const tone = luma(color);
     const turned = rotateHue(color, amount.x / 12);
     const even = turned.add(tone - luma(turned));
-    return std
-      .mix(d.vec3f(tone), even, 1 + amount.y)
-      .mul(1 + amount.z * 0.5);
+    return std.mix(d.vec3f(tone), even, 1 + amount.y).mul(1 + amount.z * 0.5);
   },
 });

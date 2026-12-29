@@ -72,13 +72,21 @@ describe("grainOf", () => {
 
   it("covers as much of the photo at any scale, and is faint from afar", async () => {
     await fc.assert(
-      fc.property(anyLevel, anyLevel, longest, longest, (amount, size, a, b) => {
-        const [one, other] = [a, b].map((side) => grainOf({ amount, size }, side));
-        expect(one!.width / a).toBeCloseTo(other!.width / b, 8);
-        const [low, high] = a < b ? [one!, other!] : [other!, one!];
-        expect(low.strength).toBeLessThanOrEqual(high.strength + 1e-9);
-        expect(high.strength).toBeLessThanOrEqual(amount);
-      }),
+      fc.property(
+        anyLevel,
+        anyLevel,
+        longest,
+        longest,
+        (amount, size, a, b) => {
+          const [one, other] = [a, b].map((side) =>
+            grainOf({ amount, size }, side),
+          );
+          expect(one!.width / a).toBeCloseTo(other!.width / b, 8);
+          const [low, high] = a < b ? [one!, other!] : [other!, one!];
+          expect(low.strength).toBeLessThanOrEqual(high.strength + 1e-9);
+          expect(high.strength).toBeLessThanOrEqual(amount);
+        },
+      ),
     );
   });
 
@@ -87,7 +95,9 @@ describe("grainOf", () => {
       fc.property(anyLevel, anyLevel, longest, (size, other, side) => {
         expect(grainOf({ amount: 0, size }, side).strength).toBe(0);
         const [small, large] = [size, other].sort((a, b) => a - b);
-        expect(grainOf({ amount: 1, size: small! }, side).width).toBeLessThanOrEqual(
+        expect(
+          grainOf({ amount: 1, size: small! }, side).width,
+        ).toBeLessThanOrEqual(
           grainOf({ amount: 1, size: large! }, side).width + 1e-9,
         );
       }),

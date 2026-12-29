@@ -44,7 +44,7 @@ function fakeDirectory(): FakeDirectory {
   return {
     files,
     directories,
-    async *keys () {
+    async *keys() {
       yield* [...directories.keys()];
     },
     getDirectoryHandle: async (name: string) => {
@@ -248,7 +248,9 @@ describe("a working copy", () => {
     expect(disk.writes).toHaveLength(1);
     expect(disk.writes[0]!.length).toBeLessThan(64);
     // Nothing changed since, so there is nothing to write.
-    expect(await workspace.save(session, disk.target)).toEqual({ bytesWritten: 0 });
+    expect(await workspace.save(session, disk.target)).toEqual({
+      bytesWritten: 0,
+    });
   });
 
   it("groups the flushes of edits made close together", async () => {
@@ -296,9 +298,7 @@ describe("a working copy", () => {
   it("refuses to save over a photo that changed underneath", async () => {
     const { create, disk } = setup();
     const workspace = await create();
-    const { session } = await workspace.open(
-      await disk.target.getFile(),
-    );
+    const { session } = await workspace.open(await disk.target.getFile());
     await workspace.edit(session, "model", "X");
     disk.touch();
     await expect(workspace.save(session, disk.target)).rejects.toMatchObject({
@@ -328,16 +328,18 @@ describe("a working copy", () => {
   it("will not save a copy whose write failed half way", async () => {
     const { create, copies, disk } = setup();
     const workspace = await create();
-    const { session } = await workspace.open(
-      await disk.target.getFile(),
-    );
+    const { session } = await workspace.open(await disk.target.getFile());
     vi.spyOn(copies()[0]!.files.get("data")!, "write").mockImplementation(
       () => {
         throw new Error("QuotaExceededError");
       },
     );
-    await expect(workspace.edit(session, "model", "X")).rejects.toMatchObject({ _tag: "CopyDamaged" });
-    await expect(workspace.save(session, disk.target)).rejects.toMatchObject({ _tag: "CopyDamaged" });
+    await expect(workspace.edit(session, "model", "X")).rejects.toMatchObject({
+      _tag: "CopyDamaged",
+    });
+    await expect(workspace.save(session, disk.target)).rejects.toMatchObject({
+      _tag: "CopyDamaged",
+    });
     expect(disk.writes).toEqual([]);
   });
 });

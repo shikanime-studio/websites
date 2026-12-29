@@ -36,9 +36,7 @@ describe("scanPlace", () => {
         expect(all.map(({ name }) => name).sort()).toEqual(
           [...folder.keys()].sort(),
         );
-        expect(names).toEqual(
-          [...names].sort((a, b) => a.localeCompare(b)),
-        );
+        expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
         for (const item of items) {
           const isPhoto = item.mimeType?.startsWith("image/") ?? false;
           for (const { name, mimeType } of item.sidecars) {
@@ -54,7 +52,12 @@ describe("scanPlace", () => {
 
 describe("scanPlace, far away", () => {
   it("tells files by their names, and reads none of them", async () => {
-    const { vfs } = await folderOf(new Map([["a.raf", false], ["b", true]]));
+    const { vfs } = await folderOf(
+      new Map([
+        ["a.raf", false],
+        ["b", true],
+      ]),
+    );
     const items = await Effect.runPromise(
       scanPlace({
         ...vfs,

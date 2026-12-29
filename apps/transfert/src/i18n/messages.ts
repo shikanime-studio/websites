@@ -7,12 +7,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "news.downloaded": "Your files were downloaded",
     "nav.drive": "Drive",
     "nav.phone": "Transfert on a phone",
-    "signIn": "Sign in",
+    signIn: "Sign in",
     "notFound.title": "This page doesn't exist",
-    "notFound.body": "The page you're looking for may have moved or never existed.",
+    "notFound.body":
+      "The page you're looking for may have moved or never existed.",
     "notFound.home": "Go home",
     "home.label": "Send files",
-    "home.lead": "Send files with a link. After {days, plural, one {# day} other {# days}} they are gone.",
+    "home.lead":
+      "Send files with a link. After {days, plural, one {# day} other {# days}} they are gone.",
     "home.signIn": "Sign in with your Shikanime Studio account to send files.",
     "home.transfers": "Your live transfers",
     "home.unseen": "+{count} new",
@@ -22,12 +24,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "home.revoke": "Revoke {name}",
     "home.revokeHint": "Revoke link",
     "send.choose": "Choose files",
-    "send.uploading": "Uploading {count, plural, one {# file} other {# files}}…",
+    "send.uploading":
+      "Uploading {count, plural, one {# file} other {# files}}…",
     "send.again": "Send another",
     "send.tooMany": "A link holds up to {count} files. Choose fewer.",
     "send.empty": "{name} is empty. Leave it out and choose the others again.",
     "send.tooLarge": "These files are too large. A link holds up to {limit}.",
-    "send.full": "Your links hold as much as they can. Revoke one, or wait for one to expire.",
+    "send.full":
+      "Your links hold as much as they can. Revoke one, or wait for one to expire.",
     "send.failed": "The files could not be sent. Try again.",
     "waiting.title": "Not sent yet",
     "waiting.files": "{name} · {count, plural, one {# file} other {# files}}",
@@ -36,18 +40,22 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.copied": "Copied!",
     "link.hint": "Anyone with this link can download until it expires.",
     "receive.label": "Receive files",
-    "receive.ready": "{count, plural, one {Download ready} other {# files ready}}",
+    "receive.ready":
+      "{count, plural, one {Download ready} other {# files ready}}",
     "receive.expired": "Link expired",
     "receive.unknown": "No answer yet",
-    "receive.noAnswer": "This link could not be looked up. Try again once you have a connection.",
+    "receive.noAnswer":
+      "This link could not be looked up. Try again once you have a connection.",
     "receive.gone": "The files were deleted or the link has expired.",
     "receive.files": "{count, plural, one {# file} other {# files}}",
-    "receive.about": "{what} · {size} · expires in {days, plural, one {# day} other {# days}}",
+    "receive.about":
+      "{what} · {size} · expires in {days, plural, one {# day} other {# days}}",
     "receive.downloadAll": "Download all · {size}",
     "receive.download": "Download",
     "drive.opening": "Opening the drive",
     "drive.deniedTitle": "Sign in to open your drive",
-    "drive.deniedBody": "It keeps files until you delete them. Anyone can send files with a link.",
+    "drive.deniedBody":
+      "It keeps files until you delete them. Anyone can send files with a link.",
     "drive.open": "Open the drive",
     "drive.noFolder": "This folder did not open",
     "drive.yourFiles": "Your files",
@@ -67,12 +75,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.letGo": "Remove from this device",
     "drive.kept": "On this device",
     "drive.waiting": "Not in the drive yet",
-    "drive.waitingItems": "{name} · {count, plural, one {# item} other {# items}}",
+    "drive.waitingItems":
+      "{name} · {count, plural, one {# item} other {# items}}",
     "drive.linkLater": "Files that wait to be sent can't have a link yet",
     "drive.delete": "Delete",
     "drive.actions": "Actions for {name}",
     "drive.deleteTitle": "Delete {name}?",
-    "drive.deleteFolder": "It goes with everything in it, and can't be brought back here.",
+    "drive.deleteFolder":
+      "It goes with everything in it, and can't be brought back here.",
     "drive.deleteFile": "It can't be brought back here.",
     "drive.toAdd": "Files to add",
     "drive.add": "Add files",
@@ -86,33 +96,42 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.usedOnly": "{used} used",
     "storage.title": "Where your files are kept",
     "storage.none": "Choose where to keep your files",
-    "storage.lead": "Your drive and the folders of your projects are kept in your own Google Drive, in a folder named Transfert.",
-    "storage.studio": "You have room in the studio's storage. New files go there until you connect a Google Drive.",
-    "storage.limits": "Transfert only reaches the files that it made there, and nothing else in your Google Drive. The people of your projects open theirs through Transfert, and need no Google account.",
+    "storage.lead":
+      "Your drive and the folders of your projects are kept in your own Google Drive, in a folder named Transfert.",
+    "storage.studio":
+      "You have room in the studio's storage. New files go there until you connect a Google Drive.",
+    "storage.limits":
+      "Transfert only reaches the files that it made there, and nothing else in your Google Drive. The people of your projects open theirs through Transfert, and need no Google account.",
     "storage.connect": "Connect Google Drive",
     "storage.unavailable": "Google Drive can't be connected yet.",
     "storage.connected": "New files go to your Google Drive.",
-    "storage.lost": "Your Google Drive did not let Transfert in. Connect it again if this goes on.",
+    "storage.lost":
+      "Your Google Drive did not let Transfert in. Connect it again if this goes on.",
     "storage.again": "Connect again",
     "storage.disconnect": "Disconnect",
     "storage.disconnectTitle": "Disconnect your Google Drive?",
-    "storage.disconnectBody": "The files stay in your Google Drive. Nobody can open them here, the people of your projects included, until you connect it again.",
-    "storage.refused": "Google Drive was not connected. Allow Transfert to keep files in it, and try again.",
+    "storage.disconnectBody":
+      "The files stay in your Google Drive. Nobody can open them here, the people of your projects included, until you connect it again.",
+    "storage.refused":
+      "Google Drive was not connected. Allow Transfert to keep files in it, and try again.",
     "projects.title": "Projects",
     "projects.one": "Project",
     "projects.all": "All projects",
     "projects.lead": "Folders that you share with the people of a project.",
-    "projects.connectHint": "Let Transfert see your projects to open their folders here. This is asked once.",
+    "projects.connectHint":
+      "Let Transfert see your projects to open their folders here. This is asked once.",
     "projects.connect": "Show my projects",
     "projects.connectFailed": "Accounts did not answer. Try again.",
     "projects.back": "Go back to {app}",
-    "projects.none": "No project has a folder yet. Projects are made in your account, and one has a folder when its owner has a drive.",
+    "projects.none":
+      "No project has a folder yet. Projects are made in your account, and one has a folder when its owner has a drive.",
     "projects.manage": "Manage projects",
     "projects.openInFade": "Open in Fade",
     "projects.mine": "Yours",
     "projects.of": "By {name}",
     "projects.deniedTitle": "This project is not open to you",
-    "projects.deniedBody": "Its files are for the people in it, and its owner needs a drive. Ask its owner to invite you.",
+    "projects.deniedBody":
+      "Its files are for the people in it, and its owner needs a drive. Ask its owner to invite you.",
     "projects.onlyLook": "You can look at this project, not add to it.",
     "projects.noLinks": "Files of a project are only for its people",
     "problem.unknown": "Something went wrong. Try again.",
@@ -121,7 +140,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "problem.denied": "You are signed out, or have no drive.",
     "problem.full": "There is not enough room left in the drive.",
     "problem.noRoomHere": "There is not enough room on this device.",
-    "problem.linksFull": "Your links hold as much as they can. Revoke one, or wait for one to expire.",
+    "problem.linksFull":
+      "Your links hold as much as they can. Revoke one, or wait for one to expire.",
     "problem.linkTooLarge": "A link holds up to {limit}. Choose fewer files.",
     "problem.nameTaken": "There is already something called “{name}”.",
     "problem.notFound": "It is not there any more.",
@@ -129,51 +149,67 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "problem.wrongSize": "The file changed while it was sent. Try again.",
   },
   fr: {
-    "app.description": "Envoyez des fichiers avec un lien. Après une semaine, ils disparaissent.",
+    "app.description":
+      "Envoyez des fichiers avec un lien. Après une semaine, ils disparaissent.",
     "news.downloaded": "Vos fichiers ont été téléchargés",
     "nav.drive": "Drive",
     "nav.phone": "Transfert sur téléphone",
-    "signIn": "Se connecter",
+    signIn: "Se connecter",
     "notFound.title": "Cette page n'existe pas",
-    "notFound.body": "La page que vous cherchez a peut-être été déplacée, ou n'a jamais existé.",
+    "notFound.body":
+      "La page que vous cherchez a peut-être été déplacée, ou n'a jamais existé.",
     "notFound.home": "Retour à l'accueil",
     "home.label": "Envoyer des fichiers",
-    "home.lead": "Envoyez des fichiers avec un lien. Après {days, plural, one {# jour} other {# jours}}, ils disparaissent.",
-    "home.signIn": "Connectez-vous avec votre compte Shikanime Studio pour envoyer des fichiers.",
+    "home.lead":
+      "Envoyez des fichiers avec un lien. Après {days, plural, one {# jour} other {# jours}}, ils disparaissent.",
+    "home.signIn":
+      "Connectez-vous avec votre compte Shikanime Studio pour envoyer des fichiers.",
     "home.transfers": "Vos envois en cours",
     "home.unseen": "+{count, plural, one {# nouveau} other {# nouveaux}}",
     "home.sentWith": "Envoyé avec {app}",
-    "home.downloads": "{count, plural, one {# téléchargement} other {# téléchargements}}",
+    "home.downloads":
+      "{count, plural, one {# téléchargement} other {# téléchargements}}",
     "home.copy": "Copier le lien vers {name}",
     "home.revoke": "Révoquer {name}",
     "home.revokeHint": "Révoquer le lien",
     "send.choose": "Choisir des fichiers",
-    "send.uploading": "Envoi de {count, plural, one {# fichier} other {# fichiers}}…",
+    "send.uploading":
+      "Envoi de {count, plural, one {# fichier} other {# fichiers}}…",
     "send.again": "Envoyer autre chose",
-    "send.tooMany": "Un lien contient jusqu'à {count} fichiers. Choisissez-en moins.",
-    "send.empty": "{name} est vide. Choisissez à nouveau les autres, sans ce fichier.",
-    "send.tooLarge": "Ces fichiers sont trop lourds. Un lien contient jusqu'à {limit}.",
-    "send.full": "Vos liens sont pleins. Révoquez-en un, ou attendez qu'il expire.",
+    "send.tooMany":
+      "Un lien contient jusqu'à {count} fichiers. Choisissez-en moins.",
+    "send.empty":
+      "{name} est vide. Choisissez à nouveau les autres, sans ce fichier.",
+    "send.tooLarge":
+      "Ces fichiers sont trop lourds. Un lien contient jusqu'à {limit}.",
+    "send.full":
+      "Vos liens sont pleins. Révoquez-en un, ou attendez qu'il expire.",
     "send.failed": "Les fichiers n'ont pas pu être envoyés. Réessayez.",
     "waiting.title": "Pas encore envoyés",
-    "waiting.files": "{name} · {count, plural, one {# fichier} other {# fichiers}}",
+    "waiting.files":
+      "{name} · {count, plural, one {# fichier} other {# fichiers}}",
     "link.ready": "Le lien est prêt",
     "link.copy": "Copier le lien",
     "link.copied": "Copié !",
-    "link.hint": "Toute personne ayant ce lien peut télécharger jusqu'à son expiration.",
+    "link.hint":
+      "Toute personne ayant ce lien peut télécharger jusqu'à son expiration.",
     "receive.label": "Recevoir des fichiers",
-    "receive.ready": "{count, plural, one {Téléchargement prêt} other {# fichiers prêts}}",
+    "receive.ready":
+      "{count, plural, one {Téléchargement prêt} other {# fichiers prêts}}",
     "receive.expired": "Lien expiré",
     "receive.unknown": "Pas encore de réponse",
-    "receive.noAnswer": "Ce lien n'a pas pu être vérifié. Réessayez une fois la connexion revenue.",
+    "receive.noAnswer":
+      "Ce lien n'a pas pu être vérifié. Réessayez une fois la connexion revenue.",
     "receive.gone": "Les fichiers ont été supprimés ou le lien a expiré.",
     "receive.files": "{count, plural, one {# fichier} other {# fichiers}}",
-    "receive.about": "{what} · {size} · expire dans {days, plural, one {# jour} other {# jours}}",
+    "receive.about":
+      "{what} · {size} · expire dans {days, plural, one {# jour} other {# jours}}",
     "receive.downloadAll": "Tout télécharger · {size}",
     "receive.download": "Télécharger",
     "drive.opening": "Ouverture du drive",
     "drive.deniedTitle": "Connectez-vous pour ouvrir votre drive",
-    "drive.deniedBody": "Il garde vos fichiers jusqu'à ce que vous les supprimiez. Tout le monde peut envoyer des fichiers avec un lien.",
+    "drive.deniedBody":
+      "Il garde vos fichiers jusqu'à ce que vous les supprimiez. Tout le monde peut envoyer des fichiers avec un lien.",
     "drive.open": "Ouvrir le drive",
     "drive.noFolder": "Ce dossier ne s'est pas ouvert",
     "drive.yourFiles": "Vos fichiers",
@@ -184,7 +220,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.preview": "Aperçu de {name}",
     "drive.choose": "Choisir {name}",
     "drive.chosenFiles": "Fichiers choisis",
-    "drive.chosen": "{count, plural, one {# choisi} other {# choisis}} · {size}",
+    "drive.chosen":
+      "{count, plural, one {# choisi} other {# choisis}} · {size}",
     "drive.clear": "Effacer",
     "drive.sendLink": "Envoyer un lien",
     "drive.done": "Terminé",
@@ -193,12 +230,15 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.letGo": "Retirer de cet appareil",
     "drive.kept": "Sur cet appareil",
     "drive.waiting": "Pas encore dans le drive",
-    "drive.waitingItems": "{name} · {count, plural, one {# élément} other {# éléments}}",
-    "drive.linkLater": "Les fichiers en attente d'envoi ne peuvent pas encore avoir de lien",
+    "drive.waitingItems":
+      "{name} · {count, plural, one {# élément} other {# éléments}}",
+    "drive.linkLater":
+      "Les fichiers en attente d'envoi ne peuvent pas encore avoir de lien",
     "drive.delete": "Supprimer",
     "drive.actions": "Actions pour {name}",
     "drive.deleteTitle": "Supprimer {name} ?",
-    "drive.deleteFolder": "Il part avec tout son contenu, et ne peut pas être récupéré ici.",
+    "drive.deleteFolder":
+      "Il part avec tout son contenu, et ne peut pas être récupéré ici.",
     "drive.deleteFile": "Il ne peut pas être récupéré ici.",
     "drive.toAdd": "Fichiers à ajouter",
     "drive.add": "Ajouter des fichiers",
@@ -212,43 +252,57 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.usedOnly": "{used} utilisés",
     "storage.title": "Où vos fichiers sont conservés",
     "storage.none": "Choisissez où conserver vos fichiers",
-    "storage.lead": "Votre drive et les dossiers de vos projets sont conservés dans votre propre Google Drive, dans un dossier nommé Transfert.",
-    "storage.studio": "Vous avez de la place dans l'espace du studio. Les nouveaux fichiers y vont tant que vous n'avez pas connecté de Google Drive.",
-    "storage.limits": "Transfert n'accède qu'aux fichiers qu'il y a créés, et à rien d'autre dans votre Google Drive. Les membres de vos projets ouvrent les leurs dans Transfert, sans compte Google.",
+    "storage.lead":
+      "Votre drive et les dossiers de vos projets sont conservés dans votre propre Google Drive, dans un dossier nommé Transfert.",
+    "storage.studio":
+      "Vous avez de la place dans l'espace du studio. Les nouveaux fichiers y vont tant que vous n'avez pas connecté de Google Drive.",
+    "storage.limits":
+      "Transfert n'accède qu'aux fichiers qu'il y a créés, et à rien d'autre dans votre Google Drive. Les membres de vos projets ouvrent les leurs dans Transfert, sans compte Google.",
     "storage.connect": "Connecter Google Drive",
     "storage.unavailable": "Google Drive ne peut pas encore être connecté.",
     "storage.connected": "Les nouveaux fichiers vont dans votre Google Drive.",
-    "storage.lost": "Votre Google Drive n'a pas laissé entrer Transfert. Reconnectez-le si cela continue.",
+    "storage.lost":
+      "Votre Google Drive n'a pas laissé entrer Transfert. Reconnectez-le si cela continue.",
     "storage.again": "Reconnecter",
     "storage.disconnect": "Déconnecter",
     "storage.disconnectTitle": "Déconnecter votre Google Drive ?",
-    "storage.disconnectBody": "Les fichiers restent dans votre Google Drive. Personne ne pourra les ouvrir ici, pas même les membres de vos projets, tant que vous ne l'aurez pas reconnecté.",
-    "storage.refused": "Google Drive n'a pas été connecté. Autorisez Transfert à y conserver des fichiers, puis réessayez.",
+    "storage.disconnectBody":
+      "Les fichiers restent dans votre Google Drive. Personne ne pourra les ouvrir ici, pas même les membres de vos projets, tant que vous ne l'aurez pas reconnecté.",
+    "storage.refused":
+      "Google Drive n'a pas été connecté. Autorisez Transfert à y conserver des fichiers, puis réessayez.",
     "projects.title": "Projets",
     "projects.one": "Projet",
     "projects.all": "Tous les projets",
     "projects.lead": "Des dossiers partagés avec les membres d'un projet.",
-    "projects.connectHint": "Laissez Transfert voir vos projets pour ouvrir leurs dossiers ici. C'est demandé une seule fois.",
+    "projects.connectHint":
+      "Laissez Transfert voir vos projets pour ouvrir leurs dossiers ici. C'est demandé une seule fois.",
     "projects.connect": "Afficher mes projets",
     "projects.connectFailed": "Accounts n'a pas répondu. Réessayez.",
     "projects.back": "Retour à {app}",
-    "projects.none": "Aucun projet n'a encore de dossier. Les projets se créent dans votre compte, et un projet a un dossier quand son propriétaire a un drive.",
+    "projects.none":
+      "Aucun projet n'a encore de dossier. Les projets se créent dans votre compte, et un projet a un dossier quand son propriétaire a un drive.",
     "projects.manage": "Gérer les projets",
     "projects.openInFade": "Ouvrir dans Fade",
     "projects.mine": "Le vôtre",
     "projects.of": "Par {name}",
     "projects.deniedTitle": "Ce projet ne vous est pas ouvert",
-    "projects.deniedBody": "Ses fichiers sont réservés à ses membres, et son propriétaire doit avoir un drive. Demandez-lui une invitation.",
-    "projects.onlyLook": "Vous pouvez consulter ce projet, mais pas y ajouter de fichiers.",
+    "projects.deniedBody":
+      "Ses fichiers sont réservés à ses membres, et son propriétaire doit avoir un drive. Demandez-lui une invitation.",
+    "projects.onlyLook":
+      "Vous pouvez consulter ce projet, mais pas y ajouter de fichiers.",
     "projects.noLinks": "Les fichiers d'un projet sont réservés à ses membres",
     "problem.unknown": "Quelque chose n'a pas marché. Réessayez.",
-    "problem.badName": "« {name} » ne peut pas servir de nom. Essayez-en un autre.",
-    "problem.changed": "Le fichier a changé entre-temps. Regardez-le à nouveau.",
+    "problem.badName":
+      "« {name} » ne peut pas servir de nom. Essayez-en un autre.",
+    "problem.changed":
+      "Le fichier a changé entre-temps. Regardez-le à nouveau.",
     "problem.denied": "Vous êtes déconnecté(e), ou n'avez pas de drive.",
     "problem.full": "Il n'y a plus assez de place dans le drive.",
     "problem.noRoomHere": "Il n'y a pas assez de place sur cet appareil.",
-    "problem.linksFull": "Vos liens sont pleins. Révoquez-en un, ou attendez qu'il expire.",
-    "problem.linkTooLarge": "Un lien contient jusqu'à {limit}. Choisissez moins de fichiers.",
+    "problem.linksFull":
+      "Vos liens sont pleins. Révoquez-en un, ou attendez qu'il expire.",
+    "problem.linkTooLarge":
+      "Un lien contient jusqu'à {limit}. Choisissez moins de fichiers.",
     "problem.nameTaken": "Il y a déjà quelque chose qui s'appelle « {name} ».",
     "problem.notFound": "Il n'est plus là.",
     "problem.unavailable": "Le drive n'a pas répondu. Réessayez.",
@@ -259,13 +313,15 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "news.downloaded": "ファイルがダウンロードされました",
     "nav.drive": "ドライブ",
     "nav.phone": "スマートフォン版 Transfert",
-    "signIn": "ログイン",
+    signIn: "ログイン",
     "notFound.title": "このページは存在しません",
-    "notFound.body": "お探しのページは移動したか、もともと存在しない可能性があります。",
+    "notFound.body":
+      "お探しのページは移動したか、もともと存在しない可能性があります。",
     "notFound.home": "ホームへ戻る",
     "home.label": "ファイルを送る",
     "home.lead": "リンクでファイルを送れます。{days}日後に消えます。",
-    "home.signIn": "ファイルを送るには、Shikanime Studio のアカウントでログインしてください。",
+    "home.signIn":
+      "ファイルを送るには、Shikanime Studio のアカウントでログインしてください。",
     "home.transfers": "有効な送信",
     "home.unseen": "新着 {count}件",
     "home.sentWith": "{app} から送信",
@@ -276,22 +332,29 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.choose": "ファイルを選ぶ",
     "send.uploading": "{count}件のファイルを送信中…",
     "send.again": "ほかのファイルを送る",
-    "send.tooMany": "1つのリンクで送れるのは {count} 件までです。ファイルを減らしてください。",
-    "send.empty": "{name} は空のファイルです。これを除いて、もう一度選んでください。",
-    "send.tooLarge": "ファイルが大きすぎます。1つのリンクで送れるのは {limit} までです。",
-    "send.full": "リンクの容量がいっぱいです。どれかを無効にするか、期限が切れるまでお待ちください。",
+    "send.tooMany":
+      "1つのリンクで送れるのは {count} 件までです。ファイルを減らしてください。",
+    "send.empty":
+      "{name} は空のファイルです。これを除いて、もう一度選んでください。",
+    "send.tooLarge":
+      "ファイルが大きすぎます。1つのリンクで送れるのは {limit} までです。",
+    "send.full":
+      "リンクの容量がいっぱいです。どれかを無効にするか、期限が切れるまでお待ちください。",
     "send.failed": "ファイルを送信できませんでした。もう一度お試しください。",
     "waiting.title": "未送信",
     "waiting.files": "{name}・{count}ファイル",
     "link.ready": "リンクができました",
     "link.copy": "リンクをコピー",
     "link.copied": "コピーしました",
-    "link.hint": "期限が切れるまで、このリンクを知っている人は誰でもダウンロードできます。",
+    "link.hint":
+      "期限が切れるまで、このリンクを知っている人は誰でもダウンロードできます。",
     "receive.label": "ファイルを受け取る",
-    "receive.ready": "{count, plural, =1 {ダウンロードできます} other {#件のファイルを受け取れます}}",
+    "receive.ready":
+      "{count, plural, =1 {ダウンロードできます} other {#件のファイルを受け取れます}}",
     "receive.expired": "リンクの期限切れ",
     "receive.unknown": "まだ応答がありません",
-    "receive.noAnswer": "リンクを確認できませんでした。接続が戻ったらもう一度お試しください。",
+    "receive.noAnswer":
+      "リンクを確認できませんでした。接続が戻ったらもう一度お試しください。",
     "receive.gone": "ファイルが削除されたか、リンクの期限が切れています。",
     "receive.files": "{count}件のファイル",
     "receive.about": "{what} · {size} · {days}日で期限切れ",
@@ -299,7 +362,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "receive.download": "ダウンロード",
     "drive.opening": "ドライブを開いています",
     "drive.deniedTitle": "ログインしてドライブを開いてください",
-    "drive.deniedBody": "ファイルは削除するまで保存されます。リンクでの送信は誰でも使えます。",
+    "drive.deniedBody":
+      "ファイルは削除するまで保存されます。リンクでの送信は誰でも使えます。",
     "drive.open": "ドライブを開く",
     "drive.noFolder": "フォルダを開けませんでした",
     "drive.yourFiles": "あなたのファイル",
@@ -338,47 +402,64 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.usedOnly": "{used} 使用中",
     "storage.title": "ファイルの保存先",
     "storage.none": "ファイルの保存先を選んでください",
-    "storage.lead": "ドライブとプロジェクトのフォルダーは、ご自身の Google ドライブの「Transfert」フォルダーに保存されます。",
-    "storage.studio": "スタジオのストレージを使えます。Google ドライブを接続するまで、新しいファイルはそこに保存されます。",
-    "storage.limits": "Transfert が扱えるのは、Transfert が作成したファイルだけです。Google ドライブのほかのファイルには触れません。プロジェクトのメンバーは Transfert でファイルを開けるので、Google アカウントは不要です。",
+    "storage.lead":
+      "ドライブとプロジェクトのフォルダーは、ご自身の Google ドライブの「Transfert」フォルダーに保存されます。",
+    "storage.studio":
+      "スタジオのストレージを使えます。Google ドライブを接続するまで、新しいファイルはそこに保存されます。",
+    "storage.limits":
+      "Transfert が扱えるのは、Transfert が作成したファイルだけです。Google ドライブのほかのファイルには触れません。プロジェクトのメンバーは Transfert でファイルを開けるので、Google アカウントは不要です。",
     "storage.connect": "Google ドライブを接続",
     "storage.unavailable": "Google ドライブはまだ接続できません。",
     "storage.connected": "新しいファイルは Google ドライブに保存されます。",
-    "storage.lost": "Google ドライブにアクセスできませんでした。続く場合は、もう一度接続してください。",
+    "storage.lost":
+      "Google ドライブにアクセスできませんでした。続く場合は、もう一度接続してください。",
     "storage.again": "もう一度接続",
     "storage.disconnect": "接続を解除",
     "storage.disconnectTitle": "Google ドライブの接続を解除しますか？",
-    "storage.disconnectBody": "ファイルは Google ドライブに残ります。もう一度接続するまで、プロジェクトのメンバーを含め、誰もここでは開けません。",
-    "storage.refused": "Google ドライブを接続できませんでした。ファイルの保存を許可して、もう一度お試しください。",
+    "storage.disconnectBody":
+      "ファイルは Google ドライブに残ります。もう一度接続するまで、プロジェクトのメンバーを含め、誰もここでは開けません。",
+    "storage.refused":
+      "Google ドライブを接続できませんでした。ファイルの保存を許可して、もう一度お試しください。",
     "projects.title": "プロジェクト",
     "projects.one": "プロジェクト",
     "projects.all": "すべてのプロジェクト",
     "projects.lead": "プロジェクトのメンバーと共有するフォルダーです。",
-    "projects.connectHint": "Transfertにプロジェクトの表示を許可すると、ここでフォルダーを開けます。確認は一度だけです。",
+    "projects.connectHint":
+      "Transfertにプロジェクトの表示を許可すると、ここでフォルダーを開けます。確認は一度だけです。",
     "projects.connect": "プロジェクトを表示",
-    "projects.connectFailed": "Accountsから応答がありません。もう一度お試しください。",
+    "projects.connectFailed":
+      "Accountsから応答がありません。もう一度お試しください。",
     "projects.back": "{app}に戻る",
-    "projects.none": "フォルダーのあるプロジェクトはまだありません。プロジェクトはアカウントで作成でき、オーナーがドライブを持っているとフォルダーができます。",
+    "projects.none":
+      "フォルダーのあるプロジェクトはまだありません。プロジェクトはアカウントで作成でき、オーナーがドライブを持っているとフォルダーができます。",
     "projects.manage": "プロジェクトを管理",
     "projects.openInFade": "Fade で開く",
     "projects.mine": "自分のプロジェクト",
     "projects.of": "{name}さんのプロジェクト",
     "projects.deniedTitle": "このプロジェクトは開けません",
-    "projects.deniedBody": "ファイルを見られるのはメンバーだけで、オーナーにはドライブが必要です。オーナーに招待してもらってください。",
-    "projects.onlyLook": "このプロジェクトは閲覧のみです。ファイルは追加できません。",
+    "projects.deniedBody":
+      "ファイルを見られるのはメンバーだけで、オーナーにはドライブが必要です。オーナーに招待してもらってください。",
+    "projects.onlyLook":
+      "このプロジェクトは閲覧のみです。ファイルは追加できません。",
     "projects.noLinks": "プロジェクトのファイルはメンバーだけのものです",
     "problem.unknown": "問題が発生しました。もう一度お試しください。",
-    "problem.badName": "「{name}」は名前に使えません。別の名前をお試しください。",
-    "problem.changed": "その間にファイルが変更されました。もう一度確認してください。",
+    "problem.badName":
+      "「{name}」は名前に使えません。別の名前をお試しください。",
+    "problem.changed":
+      "その間にファイルが変更されました。もう一度確認してください。",
     "problem.denied": "ログアウトしているか、ドライブがありません。",
     "problem.full": "ドライブの空き容量が足りません。",
     "problem.noRoomHere": "この端末の空き容量が足りません。",
-    "problem.linksFull": "リンクの容量がいっぱいです。どれかを無効にするか、期限が切れるまでお待ちください。",
-    "problem.linkTooLarge": "1つのリンクで送れるのは {limit} までです。ファイルを減らしてください。",
+    "problem.linksFull":
+      "リンクの容量がいっぱいです。どれかを無効にするか、期限が切れるまでお待ちください。",
+    "problem.linkTooLarge":
+      "1つのリンクで送れるのは {limit} までです。ファイルを減らしてください。",
     "problem.nameTaken": "「{name}」という名前はすでに使われています。",
     "problem.notFound": "もう存在しません。",
-    "problem.unavailable": "ドライブが応答しませんでした。もう一度お試しください。",
-    "problem.wrongSize": "送信中にファイルが変更されました。もう一度お試しください。",
+    "problem.unavailable":
+      "ドライブが応答しませんでした。もう一度お試しください。",
+    "problem.wrongSize":
+      "送信中にファイルが変更されました。もう一度お試しください。",
   },
 });
 

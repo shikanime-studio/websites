@@ -89,7 +89,9 @@ export function ColorWheel({
           style={{
             background:
               amount > 0
-                ? `rgb(${hueRgb(hue).map((v) => v * 255).join(" ")})`
+                ? `rgb(${hueRgb(hue)
+                    .map((v) => v * 255)
+                    .join(" ")})`
                 : undefined,
             left: `${50 + x * amount * 46}%`,
             top: `${50 + y * amount * 46}%`,

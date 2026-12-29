@@ -15,8 +15,7 @@ export function useAddPhotos() {
     if (Exit.isSuccess(exit) || Cause.hasInterruptsOnly(exit.cause)) return;
     const tag = Option.getOrUndefined(Cause.findErrorOption(exit.cause))?._tag;
     toast({
-      body:
-        t(tag === "Full" ? "add.full" : "add.failed"),
+      body: t(tag === "Full" ? "add.full" : "add.failed"),
       type: "error",
     });
   };

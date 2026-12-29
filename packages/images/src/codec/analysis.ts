@@ -138,7 +138,10 @@ function problemsOfField(field: Field, analysis: Analysis): readonly string[] {
   const whole = rangeOf(0, analysis.byteLength);
   const home = segment ? rangeOf(segment.start, segment.length) : range;
   return [
-    ...when(reserved < width, `field ${id}: reserved ${reserved} < width ${width}`),
+    ...when(
+      reserved < width,
+      `field ${id}: reserved ${reserved} < width ${width}`,
+    ),
     ...when(
       Boolean(field.segment) && !segment,
       `field ${id}: unknown segment ${field.segment}`,

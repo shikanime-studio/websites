@@ -6,7 +6,8 @@ import { anyColor, anyLevel, applyPlugin } from "../plugin-fixture";
 import { color } from "./color";
 
 const unit = fc.double({ min: -1, max: 1, noNaN: true });
-const lumaOf = (rgb: readonly [number, number, number]) => luma(d.vec3f(...rgb));
+const lumaOf = (rgb: readonly [number, number, number]) =>
+  luma(d.vec3f(...rgb));
 
 describe("color", () => {
   it("takes all color out at -1, and only then", async () => {

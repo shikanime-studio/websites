@@ -39,7 +39,11 @@ export const wheels = defineColorPlugin({
   hint: "Lift moves the blacks, gain the whites, gamma what is between them, and offset everything.",
   workspace: "color",
   controls: Wheels.map((wheel) => ({
-    ...{ kind: "wheel", label: String.capitalize(wheel), group: String.capitalize(wheel) },
+    ...{
+      kind: "wheel",
+      label: String.capitalize(wheel),
+      group: String.capitalize(wheel),
+    },
     ...{ hue: `${wheel}Hue`, amount: `${wheel}Amount` },
     level: `${wheel}Level`,
   })),

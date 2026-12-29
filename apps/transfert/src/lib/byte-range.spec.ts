@@ -21,7 +21,9 @@ describe("partOf", () => {
         const bytes = file(length);
         const expected = bytes.slice(start, start + more + 1);
         const header = `bytes=${String(start)}-${String(start + more)}`;
-        expect(read(header, bytes)).toEqual(expected.length ? expected : "none");
+        expect(read(header, bytes)).toEqual(
+          expected.length ? expected : "none",
+        );
       }),
     );
   });

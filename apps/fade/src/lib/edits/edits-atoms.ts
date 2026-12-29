@@ -97,8 +97,7 @@ export const isReshapingAtom = keepAlive(make(false));
 
 /** Whether a tool for the whole photo is in hand, which goes before a mask's. */
 export const isFramingAtom = make(
-  (get) =>
-    get(isCroppingAtom) || get(isRetouchingAtom) || get(isReshapingAtom),
+  (get) => get(isCroppingAtom) || get(isRetouchingAtom) || get(isReshapingAtom),
 );
 
 /** What picking a color from the photo does to the range, while it is on. */

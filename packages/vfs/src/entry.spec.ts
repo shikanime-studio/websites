@@ -16,7 +16,7 @@ describe("isName", () => {
   });
 
   it("never takes one that leads elsewhere, or that a system refuses", async () => {
-    const bad = fc.constantFrom(..."/\\:*?\"<>|\0\n");
+    const bad = fc.constantFrom(...'/\\:*?"<>|\0\n');
     await fc.assert(
       fc.property(fc.string(), bad, fc.string(), (before, char, after) => {
         expect(isName(before + char + after)).toBe(false);

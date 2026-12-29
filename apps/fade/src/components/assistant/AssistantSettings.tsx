@@ -47,9 +47,7 @@ export function AssistantSettings() {
         setIsAllowed(true);
       }}
     >
-      <p className="text-secondary text-xs opacity-80">
-        {t("assistant.why")}
-      </p>
+      <p className="text-secondary text-xs opacity-80">{t("assistant.why")}</p>
       <SegmentedControl
         label={t("assistant.may")}
         layout="fill"

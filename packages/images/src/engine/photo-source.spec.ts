@@ -42,7 +42,10 @@ describe("readPhoto", () => {
         const file = raf(isWhole ? Whole : 10, jpeg);
         const source = await read(file, Raf, largestSide);
         if (isWhole && largestSide >= 12) {
-          expect(source).toMatchObject({ kind: "sensor", sensor: { width: 12 } });
+          expect(source).toMatchObject({
+            kind: "sensor",
+            sensor: { width: 12 },
+          });
           return;
         }
         if (source.kind !== "bitmap") throw new Error("Not the JPEG");

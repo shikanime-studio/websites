@@ -16,7 +16,9 @@ export function FileThumbnail({ file }: { file: PreviewFile }) {
     </span>
   );
   if (kind !== "image" && kind !== "raw" && kind !== "video") return icon;
-  return <Picture file={file} type={type} isVideo={kind === "video"} icon={icon} />;
+  return (
+    <Picture file={file} type={type} isVideo={kind === "video"} icon={icon} />
+  );
 }
 
 interface PictureProps {

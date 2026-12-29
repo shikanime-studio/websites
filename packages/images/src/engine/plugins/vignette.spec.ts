@@ -36,7 +36,11 @@ describe("vignette", () => {
         ...[anyColor, anyLevel, anyLevel, anyLevel],
         (params, color, x, y, part) => {
           const here = at(params, color, x, y);
-          for (const [a, b] of [[1 - x, y], [x, 1 - y], [y, x]] as const) {
+          for (const [a, b] of [
+            [1 - x, y],
+            [x, 1 - y],
+            [y, x],
+          ] as const) {
             at(params, color, a, b).forEach((value, i) => {
               expect(value).toBeCloseTo(here[i]!, 5);
             });
@@ -61,15 +65,23 @@ describe("vignette", () => {
 
   it("darkens one way and lightens the other, and leaves the middle", async () => {
     await fc.assert(
-      fc.property(anyColor, fc.double({ min: 0.05, max: 1, noNaN: true }), (color, by) => {
-        const [darker, lighter] = [{ amount: -by }, { amount: by }];
-        color.forEach((value, i) => {
-          expect(at(darker, color, 0, 0)[i]).toBeLessThanOrEqual(value + 1e-6);
-          expect(at(lighter, color, 0, 0)[i]).toBeGreaterThanOrEqual(value - 1e-6);
-          expect(at(darker, color, 0.5, 0.5)[i]).toBeCloseTo(value, 6);
-          expect(at(lighter, color, 0.5, 0.5)[i]).toBeCloseTo(value, 6);
-        });
-      }),
+      fc.property(
+        anyColor,
+        fc.double({ min: 0.05, max: 1, noNaN: true }),
+        (color, by) => {
+          const [darker, lighter] = [{ amount: -by }, { amount: by }];
+          color.forEach((value, i) => {
+            expect(at(darker, color, 0, 0)[i]).toBeLessThanOrEqual(
+              value + 1e-6,
+            );
+            expect(at(lighter, color, 0, 0)[i]).toBeGreaterThanOrEqual(
+              value - 1e-6,
+            );
+            expect(at(darker, color, 0.5, 0.5)[i]).toBeCloseTo(value, 6);
+            expect(at(lighter, color, 0.5, 0.5)[i]).toBeCloseTo(value, 6);
+          });
+        },
+      ),
     );
   });
 });

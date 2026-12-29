@@ -1,4 +1,9 @@
-import { AsciiExifType, ExifOffsetTagId, LongExifType, ShortExifType } from "./exif";
+import {
+  AsciiExifType,
+  ExifOffsetTagId,
+  LongExifType,
+  ShortExifType,
+} from "./exif";
 
 /** Builds small files that carry EXIF, in every container that can. */
 
@@ -21,7 +26,8 @@ const directorySize = (entries: number) => 2 + entries * EntrySize + 4;
 /** A TIFF: its directories come first, then the text that does not fit there. */
 export function buildTiff(fixture: TiffFixture): Uint8Array<ArrayBuffer> {
   const { littleEndian: le, entries, nested = [] } = fixture;
-  const nestedAt = 8 + directorySize(entries.length + Math.min(1, nested.length));
+  const nestedAt =
+    8 + directorySize(entries.length + Math.min(1, nested.length));
   const textAt =
     nestedAt + (nested.length > 0 ? directorySize(nested.length) : 0);
   const encode = (text: string) => new TextEncoder().encode(`${text}\0`);

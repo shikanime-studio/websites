@@ -13,16 +13,18 @@ const layer: fc.Arbitrary<Layer> = fc.record({
 });
 
 /** Any graph with at least one step, with splits in splits. */
-export const anyGraph = fc.letrec<{ steps: Graph; step: Step }>((tie) => ({
-  steps: fc.array(tie("step"), { maxLength: 4 }),
-  step: fc.oneof(
-    { depthSize: "small", withCrossShrink: true },
-    { weight: 3, arbitrary: layer },
-    fc.record({
-      ...{ ...known, opacity, blend: fc.constantFrom(...BlendModes) },
-      branches: fc.array(fc.record({ id: fc.uuid(), steps: tie("steps") }), {
-        ...{ minLength: 2, maxLength: 3 },
+export const anyGraph = fc
+  .letrec<{ steps: Graph; step: Step }>((tie) => ({
+    steps: fc.array(tie("step"), { maxLength: 4 }),
+    step: fc.oneof(
+      { depthSize: "small", withCrossShrink: true },
+      { weight: 3, arbitrary: layer },
+      fc.record({
+        ...{ ...known, opacity, blend: fc.constantFrom(...BlendModes) },
+        branches: fc.array(fc.record({ id: fc.uuid(), steps: tie("steps") }), {
+          ...{ minLength: 2, maxLength: 3 },
+        }),
       }),
-    }),
-  ),
-})).steps.filter((steps) => steps.length > 0);
+    ),
+  }))
+  .steps.filter((steps) => steps.length > 0);

@@ -144,9 +144,7 @@ test("a sortie is planned from a convention, unless it is over", async ({
   for (const { address } of await listed(page)) {
     await page.goto(address);
     const slug = address.split("/").at(-1) ?? "";
-    const isOver = await page
-      .getByText("This convention is over.")
-      .isVisible();
+    const isOver = await page.getByText("This convention is over.").isVisible();
     const plan = page
       .locator("main")
       .getByRole(isOver ? "button" : "link", { name: "Plan a sortie" });

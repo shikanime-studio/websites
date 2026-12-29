@@ -115,18 +115,20 @@ export const strokeVertex = tgpu.vertexFn({
 
 const strokeIn = { at: d.vec2f, index: d.interpolate("flat", d.u32) };
 
-export const paintFragment = tgpu.fragmentFn({ in: strokeIn, out: d.vec4f })(
-  ({ at, index }) => {
-    "use gpu";
-    return d.vec4f(coverOf(layout.$.pieces[index]!, at));
-  },
-);
-export const eraseFragment = tgpu.fragmentFn({ in: strokeIn, out: d.vec4f })(
-  ({ at, index }) => {
-    "use gpu";
-    return d.vec4f(1 - coverOf(layout.$.pieces[index]!, at));
-  },
-);
+export const paintFragment = tgpu.fragmentFn({ in: strokeIn, out: d.vec4f })(({
+  at,
+  index,
+}) => {
+  "use gpu";
+  return d.vec4f(coverOf(layout.$.pieces[index]!, at));
+});
+export const eraseFragment = tgpu.fragmentFn({ in: strokeIn, out: d.vec4f })(({
+  at,
+  index,
+}) => {
+  "use gpu";
+  return d.vec4f(1 - coverOf(layout.$.pieces[index]!, at));
+});
 
 /** The masks of one stack of overlays, kept for the next frame. */
 export function createBrushStage(root: TgpuRoot) {

@@ -29,7 +29,10 @@ import {
   correctionOf,
   unbend,
 } from "../../../../packages/images/src/engine/passes/lens";
-import { crop, frameCrop } from "../../../../packages/images/src/engine/plugins/crop";
+import {
+  crop,
+  frameCrop,
+} from "../../../../packages/images/src/engine/plugins/crop";
 import { lens } from "../../../../packages/images/src/engine/plugins/lens";
 
 const base64 = (bytes: Uint8Array) => Buffer.from(bytes).toString("base64");

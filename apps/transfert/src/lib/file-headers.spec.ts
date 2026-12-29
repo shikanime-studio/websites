@@ -14,7 +14,9 @@ describe("downloadHeaders", () => {
         const headers = new Headers(downloadHeaders(name));
         const disposition = headers.get("content-disposition")!;
         const [, encoded] = disposition.split("; filename*=UTF-8''");
-        expect(decodeURIComponent(encoded!)).toBe(name.replace(/\p{Surrogate}/gu, "\uFFFD"));
+        expect(decodeURIComponent(encoded!)).toBe(
+          name.replace(/\p{Surrogate}/gu, "\uFFFD"),
+        );
         // One quoted name, that cannot end early.
         expect(disposition.split('"')).toHaveLength(3);
         expect(disposition.startsWith("attachment; ")).toBe(true);

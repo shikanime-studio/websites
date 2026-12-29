@@ -76,13 +76,23 @@ export function layoutGraph(graph: Graph, metrics: Metrics): GraphLayout {
   const height = Math.max(size.height, joint.height);
 
   /** A box around a line, which wires from the left lead to. */
-  const box = (from: readonly Point[], x: number, y: number, of: typeof node) => {
+  const box = (
+    from: readonly Point[],
+    x: number,
+    y: number,
+    of: typeof node,
+  ) => {
     wires.push(...from.map((start) => ({ from: start, to: { x, y } })));
     return { x, y: y - of.height / 2, width: of.width, height: of.height };
   };
 
   /** Put steps along a line. Answers with where the wire goes on from. */
-  const place = (steps: Graph, left: number, y: number, start: Point): Point => {
+  const place = (
+    steps: Graph,
+    left: number,
+    y: number,
+    start: Point,
+  ): Point => {
     let [x, from] = [left, start];
     for (const step of steps) {
       if (isSplit(step)) {
@@ -96,16 +106,31 @@ export function layoutGraph(graph: Graph, metrics: Metrics): GraphLayout {
             return place(branch.steps, x, middle, from);
           }
           const { id } = branch;
-          nodes.push({ ...box([from], x, middle, node), kind: "branch", id, branch });
+          nodes.push({
+            ...box([from], x, middle, node),
+            kind: "branch",
+            id,
+            branch,
+          });
           return { x: x + node.width, y: middle };
         });
         const at = x + width - joint.width;
         const { id } = step;
-        nodes.push({ ...box(ends, at, y, joint), kind: "split", id, split: step });
+        nodes.push({
+          ...box(ends, at, y, joint),
+          kind: "split",
+          id,
+          split: step,
+        });
         x += width;
       } else {
         const { id } = step;
-        nodes.push({ ...box([from], x, y, node), kind: "layer", id, layer: step });
+        nodes.push({
+          ...box([from], x, y, node),
+          kind: "layer",
+          id,
+          layer: step,
+        });
         x += node.width;
       }
       from = { x, y };

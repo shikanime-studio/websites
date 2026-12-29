@@ -6,8 +6,10 @@ import { useWords } from "../../i18n/messages";
 import { GalleryLoading } from "../cards/CardsLoading";
 import { OpenableCards } from "./OpenableCards";
 
-interface GalleryProps
-  extends Omit<ComponentProps<typeof OpenableCards>, "cards"> {
+interface GalleryProps extends Omit<
+  ComponentProps<typeof OpenableCards>,
+  "cards"
+> {
   atom: typeof showcasesAtom;
 }
 

@@ -13,13 +13,20 @@ describe("readPreview", () => {
     await fc.assert(
       fc.property(fc.uint8Array({ maxLength: 64 }), async (jpeg) => {
         const raf = buildRaf({
-          ...{ width: 6, height: 6, data: new Uint16Array(36), pattern: XTrans },
+          ...{
+            width: 6,
+            height: 6,
+            data: new Uint16Array(36),
+            pattern: XTrans,
+          },
           ...{ crop: { x: 0, y: 0, width: 6, height: 6 }, black: 0 },
           ...{ whiteBalance: [1, 1, 1], jpeg },
         });
         const result = await read(new File([raf], "a"), "image/x-fujifilm-raf");
         if (jpeg.length === 0) {
-          expect(result).toMatchObject({ failure: { _tag: "UnreadablePhoto" } });
+          expect(result).toMatchObject({
+            failure: { _tag: "UnreadablePhoto" },
+          });
           return;
         }
         const preview = Result.getOrThrow(result);

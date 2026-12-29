@@ -10,7 +10,12 @@ import {
 } from "./plugin";
 
 const name = fc.stringMatching(/^[a-z][a-zA-Z0-9]{0,8}$/);
-const value = fc.double({ min: -1, max: 1, noNaN: true, noDefaultInfinity: true });
+const value = fc.double({
+  min: -1,
+  max: 1,
+  noNaN: true,
+  noDefaultInfinity: true,
+});
 
 const plugin: fc.Arbitrary<ColorPlugin> = fc
   .record({
