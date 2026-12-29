@@ -6,6 +6,8 @@ import { packCells } from "../fill/cells";
 import { frameCrop } from "../plugins/crop";
 import { coverOf } from "./brush";
 import { frameUvOf } from "./framing";
+import { movesOf } from "./reshape";
+import { anyReshape } from "./reshape-fixture";
 import {
   boxOf,
   compareEdges,
@@ -169,11 +171,14 @@ const crops = fc.record({
 });
 
 describe("boxOf", () => {
-  it("has all of the spot in it, however the photo lies", async () => {
+  it("has all of the spot in it, however the photo lies or is bent", async () => {
     await fc.assert(
-      fc.property(shapes, crops, ({ spot, photo, pieces, place }, crop) => {
+      fc.property(shapes, crops, anyReshape, (shape, crop, strokes) => {
+        const { spot, photo, pieces, place } = shape;
         fc.pre(pieces.some((piece) => coverOf(piece, place) > 0));
-        const framing = frameCrop(photo, crop);
+        const moves = movesOf(strokes, photo);
+        const bent = { moves, aspect: photo.width / photo.height };
+        const framing = { ...frameCrop(photo, crop), bent };
         const box = boxOf(pieces, spot.size, framing, photo);
         const aspect = photo.width / photo.height;
         const [u, v] = frameUvOf(framing, [place.x / aspect, place.y]);

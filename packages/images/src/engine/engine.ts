@@ -34,13 +34,14 @@ import { clampArea, growArea, partOf, reachOf, scaleSize } from "./part";
 import { blendAt, createBlendStage } from "./passes/blend";
 import { createDemosaicStage } from "./passes/demosaic";
 import { createDevelopStage } from "./passes/develop";
-import { framingOf } from "./passes/framing";
 import {
-  bendIn,
-  createLensReader,
-  LensSchema,
-  toShaderLens,
-} from "./passes/lens";
+  framingOf,
+  FramingSchema,
+  placeIn,
+  toShaderFraming,
+} from "./passes/framing";
+import { createLensReader, LensSchema, toShaderLens } from "./passes/lens";
+import { createReshapeStage, takenPointOf } from "./passes/reshape";
 import { createRetouchStage, storedPlaceOf } from "./passes/retouch";
 import {
   checkPlugins,
@@ -136,10 +137,13 @@ interface Placement {
 
 type PhotoView = TgpuTextureView<d.WgslTexture2d<d.F32>>;
 
-const Turn = d.struct({ x: d.vec2f, y: d.vec2f, center: d.vec2f });
+/** From the upright photo to the one stored, from their middles. */
+const Turn = d.struct({ x: d.vec2f, y: d.vec2f });
 
 const intakeLayout = tgpu.bindGroupLayout({
+  framing: { uniform: FramingSchema },
   turn: { uniform: Turn },
+  /** For the photo as it is stored. */
   lens: { uniform: LensSchema },
   photo: { texture: d.texture2d(d.f32) },
   linear: { sampler: "filtering" },
@@ -150,17 +154,17 @@ const readPhotoAt = createLensReader((uv) => {
   return std.textureSample(intakeLayout.$.photo, intakeLayout.$.linear, uv);
 });
 
-/** Draw the part of the photo that is framed, corrected and the right way up. */
+/** Draw the part of the photo that is framed, corrected, bent and upright. */
 export const intake = tgpu.fragmentFn({
   in: { uv: d.vec2f },
   out: d.vec4f,
 })(({ uv }) => {
   "use gpu";
-  const from = uv.sub(0.5);
+  const at = takenPointOf(placeIn(intakeLayout.$.framing, uv)).uv;
+  const from = at.sub(0.5);
   const turn = intakeLayout.$.turn;
-  const at = d.vec2f(std.dot(turn.x, from), std.dot(turn.y, from));
-  const lens = intakeLayout.$.lens;
-  return readPhotoAt(lens, bendIn(lens, at.add(turn.center)));
+  const stored = d.vec2f(std.dot(turn.x, from), std.dot(turn.y, from));
+  return readPhotoAt(intakeLayout.$.lens, stored.add(0.5));
 });
 
 const outputLayout = tgpu.bindGroupLayout({
@@ -253,14 +257,16 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     mipmapFilter: "linear",
   });
   const turn = root.createBuffer(Turn).$usage("uniform");
+  const framingBuffer = root.createBuffer(FramingSchema).$usage("uniform");
   const lensBuffer = root.createBuffer(LensSchema).$usage("uniform");
   const start = root.createBuffer(d.vec2u).$usage("uniform");
-  const develop = createDevelopStage(root, installed);
+  const reshape = createReshapeStage(root);
+  const develop = createDevelopStage(root, installed, reshape);
   let blend: ReturnType<typeof createBlendStage> | undefined;
   const countHistogram = createHistogramStage(root);
   let countScopes: ReturnType<typeof createScopesStage> | undefined;
   let demosaic: ReturnType<typeof createDemosaicStage> | undefined;
-  const retouch = createRetouchStage(root);
+  const retouch = createRetouchStage(root, reshape);
   const pool = createTexturePool(root);
   const canvas = new OffscreenCanvas(1, 1);
   const context = drawOn(canvas);
@@ -370,21 +376,21 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     const framing = partOf(frame, area, whole);
     const overlays = overlaysOf(graph);
     const current = pool.take();
-    // From a place in the upright photo to one as the camera stored it.
-    const { x, y, center: middle } = framing;
-    const center = storedPlaceOf(photo.quarterTurns, middle);
-    /** Along a side of the frame, from its middle. */
-    const along = (side: 0 | 1) => {
-      const to = [middle[0] + x[side], middle[1] + y[side]] as const;
-      const [across, down] = storedPlaceOf(photo.quarterTurns, to);
-      return [across - center[0], down - center[1]] as const;
+    /** Where a step in the upright photo goes in the one stored. */
+    const along = (step: readonly [number, number]) => {
+      const [x, y] = storedPlaceOf(photo.quarterTurns, step);
+      return [x - 0.5, y - 0.5] as const;
     };
-    const [across, down] = [along(0), along(1)];
+    const [across, down] = [along([1.5, 0.5]), along([0.5, 1.5])];
     turn.write({
       x: d.vec2f(across[0], down[0]),
       y: d.vec2f(across[1], down[1]),
-      center: d.vec2f(...center),
     });
+    framingBuffer.write(toShaderFraming(framing, photo, width));
+    reshape.update(
+      overlays.flatMap(({ reshape: strokes = [] }) => strokes),
+      photo,
+    );
     const isSideways = photo.quarterTurns % 2 === 1;
     const stored = isSideways
       ? { width: photo.height, height: photo.width }
@@ -393,12 +399,14 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     intakePipeline
       .with(
         root.createBindGroup(intakeLayout, {
+          framing: framingBuffer,
           turn,
           lens: lensBuffer,
           photo: photo.view,
           linear: sampler,
         }),
       )
+      .with(reshape.group())
       .withColorAttachment({ view: current })
       .draw(3);
 

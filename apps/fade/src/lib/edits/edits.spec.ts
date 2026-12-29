@@ -28,6 +28,7 @@ import {
   removeStep,
   setModules,
   setParam,
+  setReshape,
   setSpots,
   shownVersion,
   showVersion,
@@ -97,6 +98,16 @@ const step = fc.oneof(
     ),
   }),
   fc.record({
+    kind: fc.constant("reshape"),
+    strokes: fc.array(
+      fc.constant({
+        ...{ kind: "push", size: 0.1, strength: 1 },
+        points: [0.2, 0.2, 0.3, 0.2],
+      } as const),
+      { maxLength: 2 },
+    ),
+  }),
+  fc.record({
     kind: fc.constant("preset"),
     modules: fc.constantFrom({}, { light: { exposure: 1 } }),
     pick,
@@ -123,6 +134,8 @@ function perform(edits: PhotoEdits, action: Step, stamp: Stamp): PhotoEdits {
     }
     case "heal":
       return setSpots(edits, action.spots);
+    case "reshape":
+      return setReshape(edits, action.strokes);
     case "add":
       return addLayer(edits, action.shape, stamp);
     case "patch":
@@ -439,7 +452,7 @@ describe("joinSplit", () => {
 });
 
 describe("formatOf", () => {
-  it("is that of older builds until something splits, or has a range, a picture or a removal, and stays so", async () => {
+  it("is that of older builds until something splits, or has a range, a picture, a removal or a bend, and stays so", async () => {
     await fc.assert(
       fc.property(reached, ({ edits, stamp }) => {
         const all = [edits.draft, ...edits.versions.map((v) => v.stack)]
@@ -450,7 +463,8 @@ describe("formatOf", () => {
         const hasFill = all.some(
           (s) => "spots" in s && s.spots?.some((spot) => spot.fill),
         );
-        const least = hasFill ? 5 : hasPicture ? 4 : hasRange ? 3 : 1;
+        const isBent = all.some((s) => "reshape" in s);
+        const least = isBent ? 6 : hasFill ? 5 : hasPicture ? 4 : hasRange ? 3 : 1;
         expect(formatOf(edits)).toBe(Math.max(least, hasSplit ? 2 : 1));
         const split = commit(addSplit(edits, stamp, { id: "s" }), stamp);
         expect(formatOf(removeStep(split, "s"))).toBe(Math.max(least, 2));

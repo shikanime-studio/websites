@@ -25,7 +25,7 @@ A bar says how many are chosen. The arrow keys go from one to the next.
    all chosen photos. A slider sets the same value on each.
 3. Press **Done** or `Escape` to go back to one photo.
 
-The crop, healed spots and versions stay with their own photo.
+The crop, healed spots, shaping and versions stay with their own photo.
 
 To undo the last change on all of them at once, press the arrow in the bar. A
 photo that you edited since is left as it is. Each photo also has the change as
@@ -36,7 +36,7 @@ a version of its own, so you can go back on one of them later.
 1. Open the photo that has the edits, and press `Ctrl`+`Shift`+`C`.
 2. Choose the other photos, and press `Ctrl`+`Shift`+`V`.
 
-The crop and the healed spots go along only when you ask for them.
+The crop, the healed spots and the shaping go along only when you ask for them.
 
 ## Match the colors of photos
 

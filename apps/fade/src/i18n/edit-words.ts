@@ -69,7 +69,8 @@ const alone = (
       | "opacity"
       | "picture"
       | "range"
-      | "removeBranch";
+      | "removeBranch"
+      | "reshape";
   },
   t: Say,
 ) => t(`change.${change.kind}`);
@@ -101,6 +102,7 @@ const changeName = nameWith<[t: Say, amount: Amount]>({
   range: alone,
   picture: alone,
   heal: alone,
+  reshape: alone,
 });
 
 /** What is saved for versions that were not made by hand, and their words. */

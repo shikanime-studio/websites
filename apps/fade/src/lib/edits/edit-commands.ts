@@ -8,6 +8,7 @@ import {
   MaskSchema,
   ModuleSettingsSchema,
   PictureIdSchema,
+  ReshapeStrokeSchema,
   SpotSchema,
 } from "@shikanime-studio/images";
 import { Result, Schema } from "effect";
@@ -38,6 +39,7 @@ import {
   replaceDraft,
   setModules,
   setParam,
+  setReshape,
   setSpots,
   showVersion,
   splitOf,
@@ -87,6 +89,8 @@ export const DraftCommandSchema = Schema.TaggedUnion({
   },
   /** Heal these spots of the photo, and no others. */
   heal: { spots: Schema.Array(SpotSchema) },
+  /** Bend the photo with these strokes, and no others. */
+  reshape: { strokes: Schema.Array(ReshapeStrokeSchema) },
   /**
    * Give an overlay these settings in place of its own. The crop is left as it
    * is, and so is the lens unless the overlay is the global one.
@@ -341,6 +345,10 @@ const rules: Rules = {
   heal: {
     refuse: nothingAgainst,
     perform: (edits, { spots }) => setSpots(edits, spots),
+  },
+  reshape: {
+    refuse: nothingAgainst,
+    perform: (edits, { strokes }) => setReshape(edits, strokes),
   },
   applyModules: {
     refuse: ({ draft }, { layer, modules }) =>

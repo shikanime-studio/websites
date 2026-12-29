@@ -162,6 +162,63 @@
         "_tag": {
           "type": "string",
           "enum": [
+            "reshape"
+          ]
+        },
+        "strokes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "push",
+                  "grow",
+                  "shrink"
+                ]
+              },
+              "size": {
+                "type": "number",
+                "minimum": 0.005,
+                "maximum": 2
+              },
+              "strength": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "points": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 2
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "size",
+              "strength",
+              "points"
+            ],
+            "additionalProperties": true
+          }
+        }
+      },
+      "required": [
+        "_tag",
+        "strokes"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "_tag": {
+          "type": "string",
+          "enum": [
             "applyModules"
           ]
         },

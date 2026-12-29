@@ -125,9 +125,12 @@ describe("what an assistant is told of a photo", () => {
       ...globalLayer,
       mask: { kind: "brush", strokes: [stroke, stroke], inverted: false },
       spots: [{ x: 0, y: 0, fromX: 1, fromY: 1, size: 0.1, clone: false }],
+      reshape: [{ kind: "push", size: 0.1, strength: 1, points: [0, 0, 1, 1] }],
     });
     expect(outline).toMatchObject({ mask: { strokes: 2 }, healedSpots: 1 });
     expect(outline).not.toHaveProperty("spots");
+    expect(outline).toMatchObject({ reshapeStrokes: 1 });
+    expect(outline).not.toHaveProperty("reshape");
   });
 
   it("keeps every step of a graph, whatever the splits in it", async () => {

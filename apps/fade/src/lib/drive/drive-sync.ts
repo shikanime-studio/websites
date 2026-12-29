@@ -42,7 +42,7 @@ export class EditsUnreadable extends Schema.TaggedError<EditsUnreadable>()(
   {},
 ) {}
 
-const KnownFormats = [1, 2, 3, 4, 5];
+const KnownFormats = [1, 2, 3, 4, 5, 6];
 const Marked = Schema.fromJsonString(Schema.Struct({ format: Schema.Finite }));
 const Written = Schema.fromJsonString(
   Schema.Struct({ format: Schema.Finite, edits: PhotoEditsSchema }),

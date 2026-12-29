@@ -2,10 +2,12 @@ import type { LensProfile } from "../../codec/raf/raf-lens";
 import type { Graph } from "../graph/graph";
 import type { FramePlugin, Point, RenderPlugin } from "../plugin";
 import type { LensCorrection } from "./lens";
+import type { Move } from "./reshape";
 import { d, std } from "typegpu";
 import { overlaysOf } from "../graph/graph";
 import { isActive, paramValues, PointSchema } from "../plugin";
 import { bend, bendIn, lensOf, LensSchema, toShaderLens, unbend } from "./lens";
+import { movesOf, shownPlaceOf, takenPlaceOf } from "./reshape";
 
 export interface Size {
   readonly width: number;
@@ -24,6 +26,12 @@ export interface Framing {
   readonly y: readonly [number, number];
   readonly center: readonly [number, number];
   readonly lens?: LensCorrection | undefined;
+  /** What bends the photo by hand, if anything does. */
+  readonly bent?: {
+    readonly moves: readonly Move[];
+    /** Of the photo: its width for each of its height. */
+    readonly aspect: number;
+  };
 }
 
 /** What there is to know of a photo to frame it. */
@@ -50,8 +58,16 @@ export function framingOf(
   );
   const overlays = overlaysOf(graph);
   const lens = lensOf(overlays, plugins, photo);
-  const corrected = (framing: Framing): Framing =>
-    lens ? { ...framing, lens } : framing;
+  const strokes = overlays.flatMap(({ reshape = [] }) => reshape);
+  const bent = {
+    moves: movesOf(strokes, photo),
+    aspect: photo.width / photo.height,
+  };
+  const corrected = (framing: Framing): Framing => ({
+    ...framing,
+    ...(lens && { lens }),
+    ...(bent.moves.length > 0 && { bent }),
+  });
   for (const { modules } of overlays) {
     const plugin = framers.find((framer) => isActive(framer, modules));
     if (!plugin) continue;
@@ -64,7 +80,7 @@ type Pair = readonly [number, number];
 
 /** Where in the photo a place in its frame is, both as fractions. */
 export function photoUvOf(
-  { x, y, center, lens }: Framing,
+  { x, y, center, lens, bent }: Framing,
   [across, down]: Pair,
 ): Pair {
   const [right, below] = [across - 0.5, down - 0.5];
@@ -72,14 +88,16 @@ export function photoUvOf(
     x[0] * right + x[1] * below + center[0],
     y[0] * right + y[1] * below + center[1],
   ] as const;
-  return lens ? bend(lens, at) : at;
+  const place = lens ? bend(lens, at) : at;
+  return bent ? takenPlaceOf(bent.moves, place, bent.aspect) : place;
 }
 
 /** Where in the frame a place of the photo is, also when that is outside. */
 export function frameUvOf(
-  { x, y, center, lens }: Framing,
-  place: Pair,
+  { x, y, center, lens, bent }: Framing,
+  taken: Pair,
 ): Pair {
+  const place = bent ? shownPlaceOf(bent.moves, taken, bent.aspect) : taken;
   const [across, down] = lens ? unbend(lens, place) : place;
   const [right, below] = [across - center[0], down - center[1]];
   const area = x[0] * y[1] - x[1] * y[0];
@@ -120,7 +138,10 @@ export const toShaderFraming = (
   };
 };
 
-/** Where in the photo a place in the frame is. Masks stay on what they cover. */
+/**
+ * Where in the photo a place in the frame is, before it is bent by hand: see
+ * `takenPointOf`.
+ */
 export const placeIn = (
   framing: d.Infer<typeof FramingSchema>,
   uv: d.v2f,

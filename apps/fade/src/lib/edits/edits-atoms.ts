@@ -92,6 +92,15 @@ export const isCroppingAtom = keepAlive(make(false));
 /** Whether a click on the photo heals a spot. */
 export const isRetouchingAtom = keepAlive(make(false));
 
+/** Whether a stroke over the photo bends it. */
+export const isReshapingAtom = keepAlive(make(false));
+
+/** Whether a tool for the whole photo is in hand, which goes before a mask's. */
+export const isFramingAtom = make(
+  (get) =>
+    get(isCroppingAtom) || get(isRetouchingAtom) || get(isReshapingAtom),
+);
+
 /** What picking a color from the photo does to the range, while it is on. */
 export type PickMode = "replace" | "add";
 export const pickModeAtom = keepAlive(make<PickMode | null>(null));
@@ -108,8 +117,7 @@ const shownMaskAtom = make((get): number | undefined => {
   const isChosen = mask.kind === "brush" || mask.kind === "people";
   const isBlank =
     (isChosen || range !== undefined) && Object.keys(modules).length === 0;
-  if ((mask.kind === "all" && !range) || get(isCroppingAtom)) return undefined;
-  if (get(isRetouchingAtom)) return undefined;
+  if ((mask.kind === "all" && !range) || get(isFramingAtom)) return undefined;
   if (!isBlank && !get(isMaskShownAtom)) return undefined;
   const visible = filterSteps(get(stackAtom), (step) => step.visible);
   const drawn = layersIn(visible);

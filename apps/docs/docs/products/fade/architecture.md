@@ -172,8 +172,8 @@ it with no gap and nothing over anything else. All panels and the photo are next
 to each other in the page, and only their boxes change. So a panel that moves
 does not start again, nor does the photo.
 
-Every change goes through `layoutAtom`. It also puts the crop and the healing
-brush away when the panel with their buttons goes out of sight.
+Every change goes through `layoutAtom`. It also puts the crop, the healing
+brush and shaping away when the panel with their buttons goes out of sight.
 
 A layout that was saved is a grid with a name, for one place. It is mended when
 it is used, like the one that is on screen. So a panel that a plugin added since
@@ -373,6 +373,26 @@ sequenceDiagram
   models at hand were too large, or their makers don't allow commercial use.
 - Edits with a removal have a newer format. An older Fade leaves them alone,
   rather than showing a smear of one copied place.
+
+## Changing a shape
+
+A stroke that bends the photo belongs to the global overlay, as healed spots do.
+`packages/images/src/engine/passes/reshape.ts` works out where each place of the
+bent photo is taken from.
+
+- A stroke is made of many small moves. Each of them bends one circle, so little
+  that what is added to two places never differs by more than three quarters of
+  how far they are apart. So nothing is ever folded or torn, every place is still
+  there once, and it can be found back: tests check this for any strokes.
+- A move fades out towards the edges of the photo, which so stay straight.
+- The way from each place to the one it shows is kept for a grid of at most 512
+  places along the longest side. It doesn't depend on how large the photo is
+  drawn, so an export is bent just as the screen is.
+- The grid is read where the photo is first drawn, and wherever a mask or a spot
+  asks which place of the photo a pixel shows. So those stay on what they cover,
+  as they do when the lens correction changes.
+- While a stroke is made, only that one is worked out again.
+- Edits with a bend have a newer format, which an older Fade leaves alone.
 
 ## Sorting a shoot
 

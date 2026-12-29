@@ -11,6 +11,7 @@ import { placesAtom } from "../../lib/plugins/plugin-atoms";
 import { phoneToolOf } from "../../lib/workspace/tools";
 import {
   frameToolAtom,
+  isFrameTool,
   shownToolAtom,
 } from "../../lib/workspace/workspace-atoms";
 import { Workspaces } from "../../lib/workspace/workspaces";
@@ -36,7 +37,7 @@ export function WorkspaceTabs() {
     // There is no room for a button that starts it as well.
     if (next !== "frame" || isOpen) return;
     const tool = phoneToolOf(next, tools, taken.frame)?.id;
-    if (tool === "crop" || tool === "heal") holdFrameTool(tool);
+    if (isFrameTool(tool)) holdFrameTool(tool);
   };
 
   if (!isPhone) {

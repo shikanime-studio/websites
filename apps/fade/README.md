@@ -17,6 +17,7 @@ them.
   of colors, which can split in branches and blend again. With presets, and
   copying from photo to photo.
 - Removing objects, covered with what is around them in the photo.
+- Shaping by hand: a stroke pushes, enlarges or shrinks what is under it.
 - Masks of the people in a photo: one or all of them, by skin, hair, clothes or
   backdrop. They are found on your own device.
 - Skin retouching: smoothing that keeps texture, an even tone, less shine, softer

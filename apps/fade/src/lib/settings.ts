@@ -53,6 +53,7 @@ export const SettingsSchema = Schema.Struct({
   sidebarSectionCollapsedProject: Flag,
   sidebarSectionCollapsedCrop: Flag,
   sidebarSectionCollapsedRetouch: Flag,
+  sidebarSectionCollapsedReshape: Flag,
   sidebarSectionCollapsedStep: Flag,
   sidebarSectionCollapsedPresets: Flag,
   sidebarSectionCollapsedCopy: Flag,

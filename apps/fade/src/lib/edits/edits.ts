@@ -3,6 +3,7 @@ import type {
   Mask,
   ModuleSettings,
   PeoplePart,
+  ReshapeStroke,
   Spot,
 } from "@shikanime-studio/images";
 import type { Branch, Graph, Layer, Split, Step } from "./edit-graph";
@@ -183,7 +184,8 @@ export type Change =
         | "mask"
         | "range"
         | "picture"
-        | "heal";
+        | "heal"
+        | "reshape";
       readonly in?: string;
     }
   | {
@@ -233,6 +235,7 @@ const changesOfLayer = (old: Layer, now: Layer, place: Place) => [
   ...when(!same(now.range, old.range), { kind: "range", ...place }),
   ...when(now.picture !== old.picture, { kind: "picture", ...place }),
   ...when(!same(now.spots ?? [], old.spots ?? []), { kind: "heal" }),
+  ...when(!same(now.reshape ?? [], old.reshape ?? []), { kind: "reshape" }),
 ];
 
 /** What only a split has. */
@@ -340,6 +343,7 @@ const nameOf = nameWith({
   opacity: () => "Opacity",
   mask: () => "Mask",
   heal: () => "Heal",
+  reshape: () => "Shape",
 });
 
 /**
@@ -584,6 +588,15 @@ export const setSpots = (
 ): PhotoEdits =>
   updateLayer(edits, GlobalLayerId, ({ spots: _, ...layer }) =>
     spots.length > 0 ? { ...layer, spots } : layer,
+  );
+
+/** Bend the photo with these strokes, and no others. */
+export const setReshape = (
+  edits: PhotoEdits,
+  strokes: readonly ReshapeStroke[],
+): PhotoEdits =>
+  updateLayer(edits, GlobalLayerId, ({ reshape: _, ...layer }) =>
+    strokes.length > 0 ? { ...layer, reshape: strokes } : layer,
   );
 
 /** Steps that retouch what a mask of people finds. */
@@ -833,12 +846,16 @@ export const globalLayerOf = (graph: Graph): Layer =>
 /**
  * Which builds of Fade can read these edits: 1 for all that have versions, 2
  * for those that know of splits, 3 for those that know of color ranges, 4 for
- * those that know of pictures, 5 for those that know of removed objects. Others
- * must leave them alone.
+ * those that know of pictures, 5 for those that know of removed objects, 6 for
+ * those that can bend a photo. Others must leave them alone.
  */
-export function formatOf({ versions, draft }: PhotoEdits): 1 | 2 | 3 | 4 | 5 {
+export function formatOf({
+  versions,
+  draft,
+}: PhotoEdits): 1 | 2 | 3 | 4 | 5 | 6 {
   const graphs = [draft, ...versions.map(({ stack }) => stack)];
   const layers = graphs.flatMap(layersIn);
+  if (layers.some(({ reshape }) => reshape)) return 6;
   if (layers.some(({ spots }) => spots?.some(({ fill }) => fill))) return 5;
   if (layers.some(({ picture }) => picture !== undefined)) return 4;
   if (layers.some(({ range }) => range)) return 3;

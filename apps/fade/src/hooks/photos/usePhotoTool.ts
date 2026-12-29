@@ -5,6 +5,7 @@ import { brushAtom, paintActionAtom } from "../../lib/masks/brush-atoms";
 import { pickColorsAtom } from "../../lib/masks/range-atoms";
 import { hasSlipped, isOnPhoto, swipeOf } from "../../lib/photos/gestures";
 import { photoToolAtom } from "../../lib/photos/tool-atom";
+import { reshapeActionAtom } from "../../lib/reshape/reshape-atoms";
 import { retouchActionAtom } from "../../lib/retouch/retouch-atoms";
 import { useGallery } from "./useGallery";
 
@@ -39,6 +40,22 @@ function useHealing(): Tool {
       end: () => retouch({ _tag: "heal" }),
       pinch: cancel,
       lose: cancel,
+    };
+  };
+}
+
+/** What a stroke goes over is bent, while it is made. */
+function useReshaping(): Tool {
+  const reshape = useAtomSet(reshapeActionAtom);
+  const undo = () => reshape({ _tag: "undo" });
+  return (_, start) => {
+    if (!isOnPhoto(start)) return null;
+    reshape({ _tag: "start", at: start });
+    return {
+      move: (_event, to) => reshape({ _tag: "move", to }),
+      end: () => reshape({ _tag: "end" }),
+      pinch: undo,
+      lose: undo,
     };
   };
 }
@@ -88,9 +105,10 @@ const move: Tool = () => null;
 /** What a pointer does with the tool in hand. */
 export function usePhotoTool(isClose: boolean): Tool {
   const heal = useHealing();
+  const reshape = useReshaping();
   const pick = usePicking();
   const paint = usePainting();
   const swipe = useSwiping();
   const tool = useAtomValue(photoToolAtom);
-  return tool ? { heal, pick, paint }[tool] : isClose ? move : swipe;
+  return tool ? { heal, reshape, pick, paint }[tool] : isClose ? move : swipe;
 }

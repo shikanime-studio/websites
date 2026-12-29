@@ -3,6 +3,7 @@ import type {
   Graph,
   LensPlugin,
   Overlay,
+  ReshapeStroke,
   Spot,
   Stroke,
   View,
@@ -21,10 +22,14 @@ import {
   piecesOf,
 } from "../../../../packages/images/src/engine/passes/brush";
 import {
+  framingOf,
+  photoUvOf,
+} from "../../../../packages/images/src/engine/passes/framing";
+import {
   correctionOf,
   unbend,
 } from "../../../../packages/images/src/engine/passes/lens";
-import { frameCrop } from "../../../../packages/images/src/engine/plugins/crop";
+import { crop, frameCrop } from "../../../../packages/images/src/engine/plugins/crop";
 import { lens } from "../../../../packages/images/src/engine/plugins/lens";
 
 const base64 = (bytes: Uint8Array) => Buffer.from(bytes).toString("base64");
@@ -663,6 +668,79 @@ test("a wire is covered along all of it, also through a lens", async ({
   };
   expect(darkest(wired)).toBeLessThan(20);
   expect(darkest(clean)).toBeGreaterThan(75);
+});
+
+test("a photo is bent by strokes, and masks stay on what they cover", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const [width, height] = [120, 90];
+  // Lighter to the right, so that a color says where it is from.
+  const file = bitmapFile(width, height, (at) => 40 + Math.floor(at / 3));
+  const reshape: ReshapeStroke[] = [
+    ...[
+      { kind: "push", points: [0.35, 0.5, 0.6, 0.45] } as const,
+      { kind: "grow", points: [0.7, 0.4] } as const,
+      { kind: "shrink", points: [0.2, 0.7] } as const,
+    ].map((stroke) => ({ ...stroke, size: 0.3, strength: 1 })),
+  ];
+  const dark = {
+    ...overlay(
+      { light: { exposure: -2 } },
+      {
+        ...{ kind: "radial", x: 0.4, y: 0.5, size: 0.2 },
+        ...{ softness: 0, inverted: false },
+      },
+    ),
+  };
+  const turned = { crop: { turns: 1, left: 0.1 }, lens: { distortion: 0.5 } };
+  const looks = [
+    { modules: {}, view: undefined },
+    { modules: turned, view: undefined },
+    {
+      modules: {},
+      view: { scale: 1, left: 40, top: 20, width: 50, height: 40 },
+    },
+  ];
+  for (const { modules, view } of looks) {
+    const base = { ...overlay(modules), reshape };
+    const drawn = await draw(
+      ...[page, file, "image/bmp"],
+      [[base], [base, dark]],
+      view,
+    );
+    test.skip(drawn === null, "This browser has no WebGPU device");
+    const [bent, masked] = drawn!.frames as [Frame, Frame];
+    const framing = framingOf([base], [crop, lens], { width, height });
+    const part = view ?? { left: 0, top: 0, ...framing.size };
+    let worst = 0;
+    let [inside, moved] = [0, 0];
+    for (let y = 0; y < bent.height; y++) {
+      for (let x = 0; x < bent.width; x++) {
+        const at = [
+          (part.left + ((x + 0.5) * part.width) / bent.width) /
+            framing.size.width,
+          (part.top + ((y + 0.5) * part.height) / bent.height) /
+            framing.size.height,
+        ] as const;
+        const [u, v] = photoUvOf(framing, at);
+        const value = pixel(bent, x, y)[0]!;
+        const expected = 40 + Math.min(Math.max(u * width - 0.5, 0), width - 1);
+        worst = Math.max(worst, Math.abs(value - expected));
+        moved = Math.max(moved, Math.abs(expected - 40 - x));
+        const away = Math.hypot((u - 0.4) * (width / height), v - 0.5);
+        // Not where the edge of the mask goes through a pixel.
+        if (Math.abs(away - 0.2) < 0.03) continue;
+        const isDark = pixel(masked, x, y)[0]! < value * 0.8;
+        expect(isDark, `${x}, ${y}`).toBe(away < 0.2);
+        inside += Number(isDark);
+      }
+    }
+    expect(worst).toBeLessThan(2);
+    expect(moved).toBeGreaterThan(5);
+    expect(inside).toBeGreaterThan(100);
+  }
 });
 
 test("branches start from the same picture, and are blended", async ({

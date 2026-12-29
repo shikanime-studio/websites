@@ -26,6 +26,7 @@ interface ZoomablePhotoProps {
 /** What the pointer looks like. A ring shows where the others are. */
 const cursors: Readonly<Record<PhotoTool, string>> = {
   heal: "cursor-none",
+  reshape: "cursor-none",
   paint: "cursor-none",
   pick: "cursor-crosshair",
 };

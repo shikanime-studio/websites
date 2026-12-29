@@ -7,6 +7,7 @@ import type {
   WorkingTexture,
 } from "../plugin";
 import type { PeopledPhoto } from "./people";
+import type { ReshapeStage } from "./reshape";
 import tgpu, { common, d, std } from "typegpu";
 import { luma } from "../color-math";
 import {
@@ -19,6 +20,7 @@ import { paramValues, WorkingFormat } from "../plugin";
 import { createBrushStage } from "./brush";
 import { FramingSchema, placeIn, toShaderFraming } from "./framing";
 import { createPeopleStage } from "./people";
+import { takenPointOf } from "./reshape";
 
 const Range = d.struct({ first: d.u32, end: d.u32, masked: d.u32 });
 
@@ -117,7 +119,7 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
       d.vec2u(position.xy),
       0,
     );
-    const at = placeIn(layout.$.framing, uv);
+    const at = takenPointOf(placeIn(layout.$.framing, uv));
     let color = d.vec3f(source.xyz);
     for (let i = d.u32(layout.$.range.first); i < layout.$.range.end; i++) {
       const developed = applyModules(color, i, at);
@@ -138,7 +140,7 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     const pixel = d.vec2u(position.xy);
     const below = std.textureLoad(layout.$.source, pixel, 0);
     const drawn = std.textureLoad(compositeLayout.$.drawn, pixel, 0);
-    const at = placeIn(layout.$.framing, uv);
+    const at = takenPointOf(placeIn(layout.$.framing, uv));
     return std.mix(below, drawn, coverage(layout.$.range.first, at, below.xyz));
   });
 
@@ -151,7 +153,7 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     const below = std.textureLoad(layout.$.source, d.vec2u(position.xy), 0);
     const index = layout.$.range.first;
     const opacity = layout.$.overlays[index]!.coverage.opacity;
-    const at = placeIn(layout.$.framing, uv);
+    const at = takenPointOf(placeIn(layout.$.framing, uv));
     const amount = coverage(index, at, below.xyz);
     return d.vec4f(amount / std.max(opacity, 0.0001));
   });
@@ -169,7 +171,7 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     const image = std.textureLoad(layout.$.source, pixel, 0);
     const given = std.textureLoad(revealLayout.$.given, pixel, 0);
     const index = layout.$.range.first;
-    const at = placeIn(layout.$.framing, uv);
+    const at = takenPointOf(placeIn(layout.$.framing, uv));
     const amount = coverage(index, at, given.xyz);
     let color = std.mix(image.xyz, d.vec3f(1, 0.1, 0.1), amount * 0.55);
     if (layout.$.overlays[index]!.coverage.range.isLimited === 1) {
@@ -195,6 +197,7 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
 export function createDevelopStage(
   root: TgpuRoot,
   plugins: readonly RenderPlugin[],
+  reshape: ReshapeStage,
 ) {
   const shaders = createDevelopShaders(plugins);
   const targets = { format: WorkingFormat } as const;
@@ -283,6 +286,7 @@ export function createDevelopStage(
       range.write({ first: from, end: to, masked: Number(masked) });
       develop
         .with(bind(input))
+        .with(reshape.group())
         .withColorAttachment({ view: output })
         .draw(3);
     },
@@ -291,6 +295,7 @@ export function createDevelopStage(
       range.write({ first: index, end: index + 1, masked: 1 });
       cover
         .with(bind(below))
+        .with(reshape.group())
         .withColorAttachment({ view: output })
         .draw(3);
     },
@@ -307,6 +312,7 @@ export function createDevelopStage(
       });
       composite
         .with(bind(below))
+        .with(reshape.group())
         .with(group)
         .withColorAttachment({ view: output })
         .draw(3);
@@ -327,6 +333,7 @@ export function createDevelopStage(
       });
       reveal
         .with(bind(input))
+        .with(reshape.group())
         .with(group)
         .withColorAttachment({ view: output })
         .draw(3);

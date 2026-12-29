@@ -6,6 +6,7 @@ import { anyAddedEffect } from "../engine/added/added-effect-fixture";
 import { anyGraph } from "../engine/graph/graph-fixture";
 import { PhotoParts } from "../engine/graph/people";
 import { anyPeople } from "../engine/graph/people-fixture";
+import { anyReshape } from "../engine/passes/reshape-fixture";
 import { ScopeKinds } from "../engine/scopes/scopes";
 import * as errors from "../errors";
 import { ImageRpcs } from "./contract";
@@ -69,8 +70,8 @@ const spot = fc.record(
 const overlay = fc.oneof(
   plainOverlay,
   fc
-    .tuple(plainOverlay, fc.array(spot))
-    .map(([plain, spots]) => ({ ...plain, spots })),
+    .tuple(plainOverlay, fc.array(spot), anyReshape)
+    .map(([plain, spots, reshape]) => ({ ...plain, spots, reshape })),
 );
 const photo = {
   file: text.map((name) => new File([], name)),

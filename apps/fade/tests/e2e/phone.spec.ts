@@ -200,7 +200,12 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       "Match colors": "Match the others",
       "Copy edits": "Paste the crop",
     },
-    Frame: { Crop: "Straighten", Lens: "Distortion", Heal: "Spot size" },
+    Frame: {
+      Crop: "Straighten",
+      Lens: "Distortion",
+      Heal: "Spot size",
+      Shape: "Ring size",
+    },
     Color: {
       Step: "Opacity",
       Light: "Exposure",

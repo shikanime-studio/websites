@@ -20,7 +20,7 @@ it.
 
 | Group       | What it's for                                                 |
 | ----------- | ------------------------------------------------------------- |
-| **Frame**   | cropping, correcting the lens, healing spots, removing objects |
+| **Frame**   | cropping, correcting the lens, healing spots, removing objects, shaping |
 | **Color**   | light, wheels, curves, color, mixers, color tone, presets      |
 | **Effects** | vignette, noise, presence, sharpening, pixel sort, grain      |
 
@@ -87,6 +87,27 @@ It works best on a plain backdrop, a floor or a sky, also right next to a person
 Fade only knows what the photo shows, so it can't make up what was hidden: a
 pattern, such as tiles, comes out blurred or crooked, and so does an object that
 was in front of several things at once.
+
+## Change a shape by hand
+
+A jaw, a waist, a sleeve or a wig can be pushed in or out, and eyes or hands made
+larger or smaller.
+
+1. In **Frame**, press **Shape by hand**.
+2. Choose what a stroke does:
+   - **Push** takes what is under the ring along with the pointer. Start on the
+     edge that you want to move.
+   - **Enlarge** and **Shrink** change the size of what is under the ring, with
+     each tap and all along a stroke.
+3. Set **Ring size** and **Strength**. Many small pushes with a large ring look
+   more natural than a long one with a small ring.
+
+Masks, healed spots and removed objects stay on what they cover, and the edges of
+the photo stay where they are. **Undo all shaping** brings the photo back as it
+was, and each stroke is a version that you can go back to.
+
+What is right beside the ring bends too. That doesn't show on a plain backdrop,
+but a door frame or tiles behind someone get a dent: look at them up close.
 
 ## Edit only some colors
 
