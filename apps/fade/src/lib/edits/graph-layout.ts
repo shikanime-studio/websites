@@ -27,7 +27,7 @@ export type PlacedNode = Place &
     | { readonly kind: "branch"; readonly id: string; readonly branch: Branch }
   );
 
-interface Point {
+export interface Point {
   readonly x: number;
   readonly y: number;
 }
@@ -38,11 +38,18 @@ export interface Wire {
   readonly to: Point;
 }
 
+/** Where a step can be put, and what shows it: a line in a wire, or a branch. */
+export type Slot = Place & {
+  /** What the step would follow: another one, or the start of a branch. */
+  readonly after: string;
+};
+
 export interface GraphLayout {
   readonly width: number;
   readonly height: number;
   readonly nodes: readonly PlacedNode[];
   readonly wires: readonly Wire[];
+  readonly slots: readonly Slot[];
 }
 
 const sum = (values: readonly number[]) =>
@@ -68,10 +75,20 @@ function sizeOf(graph: Graph, metrics: Metrics): Omit<Place, "x" | "y"> {
   };
 }
 
+/** How many splits start where these steps do, one in the other. */
+const startsIn = ([first]: Graph): number =>
+  first && isSplit(first)
+    ? 1 + Math.max(...first.branches.map(({ steps }) => startsIn(steps)))
+    : 0;
+
+/** How wide the line is that shows where a step goes. */
+const LineWidth = 4;
+
 export function layoutGraph(graph: Graph, metrics: Metrics): GraphLayout {
   const { node, joint, gap } = metrics;
   const nodes: PlacedNode[] = [];
   const wires: Wire[] = [];
+  const slots: Slot[] = [];
   const size = sizeOf(graph, metrics);
   const height = Math.max(size.height, joint.height);
 
@@ -84,6 +101,21 @@ export function layoutGraph(graph: Graph, metrics: Metrics): GraphLayout {
   ) => {
     wires.push(...from.map((start) => ({ from: start, to: { x, y } })));
     return { x, y: y - of.height / 2, width: of.width, height: of.height };
+  };
+
+  const line = (after: string, x: number, y: number) =>
+    slots.push({
+      ...{ after, x: x - LineWidth / 2, y: y - node.height / 2 },
+      ...{ width: LineWidth, height: node.height },
+    });
+
+  /**
+   * The start of a branch. Where splits start in splits their starts lie on one
+   * wire, so the outer ones are further from the step.
+   */
+  const startLine = ({ id, steps }: Branch, x: number, y: number) => {
+    const splits = startsIn(steps);
+    line(id, x - gap.x * (1 / 4 + splits / (splits + 1) / 2), y);
   };
 
   /** Put steps along a line. Answers with where the wire goes on from. */
@@ -103,15 +135,13 @@ export function layoutGraph(graph: Graph, metrics: Metrics): GraphLayout {
           const middle = top + own.height / 2;
           top += own.height + gap.y;
           if (branch.steps.length > 0) {
+            startLine(branch, x, middle);
             return place(branch.steps, x, middle, from);
           }
           const { id } = branch;
-          nodes.push({
-            ...box([from], x, middle, node),
-            kind: "branch",
-            id,
-            branch,
-          });
+          const empty = box([from], x, middle, node);
+          nodes.push({ ...empty, kind: "branch", id, branch });
+          slots.push({ ...empty, after: id });
           return { x: x + node.width, y: middle };
         });
         const at = x + width - joint.width;
@@ -134,6 +164,7 @@ export function layoutGraph(graph: Graph, metrics: Metrics): GraphLayout {
         x += node.width;
       }
       from = { x, y };
+      line(step.id, x + gap.x / 4, y);
       x += gap.x;
     }
     return from;
@@ -143,5 +174,5 @@ export function layoutGraph(graph: Graph, metrics: Metrics): GraphLayout {
   nodes.push({ ...box([], 0, middle, joint), kind: "photo", id: "photo" });
   const start = { x: joint.width, y: middle };
   const end = place(graph, joint.width + gap.x, middle, start);
-  return { width: end.x, height, nodes, wires };
+  return { width: end.x, height, nodes, wires, slots };
 }

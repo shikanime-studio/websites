@@ -144,6 +144,17 @@ export function nodeOf(graph: Graph, id: string): Step | Branch | undefined {
   );
 }
 
+/** The places in a step, which go where it goes. Its own is the last. */
+export const placesOf = (graph: Graph, id: string): readonly string[] =>
+  placesIn(stepsIn(graph).filter((step) => step.id === id));
+
+/** What a step follows now. None for the first of the graph. */
+export function placeBefore(graph: Graph, id: string): string | undefined {
+  const [first] = placesOf(graph, id);
+  const places = placesIn(graph);
+  return first === undefined ? undefined : places[places.indexOf(first) - 1];
+}
+
 /**
  * What a step has to follow to go one place earlier or later: past its
  * neighbour, or in or out of a branch. None at the ends of the graph.
@@ -153,11 +164,11 @@ export function placeBeside(
   id: string,
   by: -1 | 1,
 ): string | undefined {
-  const own = placesIn(stepsIn(graph).filter((step) => step.id === id));
-  const places = placesIn(graph);
-  const now = places.indexOf(own[0] ?? "") - 1;
-  if (now < 0) return undefined;
-  return places.filter((place) => !own.includes(place))[now + by];
+  const own = placesOf(graph, id);
+  const now = placeBefore(graph, id);
+  if (now === undefined) return undefined;
+  const places = placesIn(graph).filter((place) => !own.includes(place));
+  return places[places.indexOf(now) + by];
 }
 
 /** The same graph, with ids of its own. */

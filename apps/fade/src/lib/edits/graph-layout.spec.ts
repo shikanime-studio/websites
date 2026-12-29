@@ -71,4 +71,25 @@ describe("layoutGraph", () => {
       }),
     );
   });
+
+  it("has one place of its own for each that a step can go to", async () => {
+    await fc.assert(
+      fc.property(anyGraph, (graph) => {
+        const { slots, width, height } = layoutGraph(graph, metrics);
+        expect(slots.map(({ after }) => after).sort()).toEqual(
+          [...placesIn(graph)].sort(),
+        );
+        const middles = slots.map(
+          (slot) => `${slot.x + slot.width / 2},${slot.y + slot.height / 2}`,
+        );
+        expect(new Set(middles).size).toBe(slots.length);
+        for (const slot of slots) {
+          expect(slot.x).toBeGreaterThan(metrics.joint.width);
+          expect(slot.x).toBeLessThan(width + metrics.gap.x);
+          expect(slot.y).toBeGreaterThanOrEqual(0);
+          expect(slot.y + slot.height).toBeLessThanOrEqual(height);
+        }
+      }),
+    );
+  });
 });

@@ -18,6 +18,8 @@ async function swipe(
   page: Page,
   from: { x: number; y: number },
   by: { x: number; y: number },
+  /** What the finger waits for before it moves. */
+  isHeld?: () => Promise<void>,
 ) {
   const client = await page.context().newCDPSession(page);
   const touch = (
@@ -25,6 +27,7 @@ async function swipe(
     touchPoints: Array<{ x: number; y: number }>,
   ) => client.send("Input.dispatchTouchEvent", { type, touchPoints });
   await touch("touchStart", [from]);
+  await isHeld?.();
   const steps = 10;
   for (let i = 1; i <= steps; i++) {
     await touch("touchMove", [
@@ -248,4 +251,59 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       ).toBeVisible();
     }
   }
+});
+
+test("a finger moves the graph, and one that stays moves a step", async ({
+  page,
+}) => {
+  await openFolder(page, [camera]);
+  await tab(page, "Color").tap();
+  await change(page, "Add radial");
+  await change(page, "Add linear");
+  const step = (name: string) => button(page, name);
+  const boxOf = async (name: string) => (await step(name).boundingBox())!;
+  const middle = async (name: string) => {
+    const { x, y, width, height } = await boxOf(name);
+    return { x: x + width / 2, y: y + height / 2 };
+  };
+  await expect(step("Linear 1")).toBeInViewport({ ratio: 1 });
+  /**
+   * Where a step is once the graph no longer glides. A finger that lands on it
+   * before that goes on scrolling, whatever the page wants.
+   */
+  const rest = async (name: string) => {
+    let last = { x: Number.NaN, y: Number.NaN };
+    await expect
+      .poll(
+        async () => {
+          const [now, was] = [await middle(name), last];
+          last = now;
+          return now.x === was.x;
+        },
+        { intervals: [500] },
+      )
+      .toBe(true);
+    return last;
+  };
+
+  // Quickly, it scrolls, also when it starts on a step.
+  const before = await rest("Linear 1");
+  await swipe(page, before, { x: 90, y: 0 });
+  await expect
+    .poll(async () => (await middle("Linear 1")).x)
+    .toBeGreaterThan(before.x + 40);
+  await expect(step("Radial 1")).toBeInViewport({ ratio: 1 });
+  const isFirst = async (name: string, other: string) =>
+    (await boxOf(name)).x < (await boxOf(other)).x;
+  expect(await isFirst("Radial 1", "Linear 1")).toBe(true);
+
+  // Once it is picked up, it goes past the other.
+  const from = await rest("Radial 1");
+  const to = await middle("Linear 1");
+  await swipe(page, from, { x: to.x + 60 - from.x, y: 0 }, () =>
+    expect(page.locator("[data-graph-carried]")).toHaveCount(1),
+  );
+  await expect.poll(() => isFirst("Linear 1", "Radial 1")).toBe(true);
+  await expect(step("Radial 1")).toHaveAttribute("aria-pressed", "true");
+  await expect(step("Radial 1")).toBeInViewport({ ratio: 1 });
 });
