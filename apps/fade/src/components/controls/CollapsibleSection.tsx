@@ -1,9 +1,9 @@
-import type { BooleanSettingId } from "../lib/settings";
+import type { BooleanSettingId } from "../../lib/settings";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { use } from "react";
-import { AloneContext } from "../lib/alone-context";
-import { settingActionAtom, settingsAtom } from "../lib/settings";
+import { AloneContext } from "../../lib/alone-context";
+import { settingActionAtom, settingsAtom } from "../../lib/settings";
 
 interface SectionProps {
   title: string;

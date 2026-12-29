@@ -1,4 +1,5 @@
 import type { MessageKey } from "../../i18n/messages";
+import type { Drive } from "../../lib/drive/drives";
 import type { Place } from "../../lib/projects/place";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Link } from "@astryxdesign/core/Link";
@@ -23,7 +24,7 @@ import {
 import { toolIcon } from "../../lib/icons";
 import { isInDrive, isProject } from "../../lib/projects/place";
 import { openPlaceAtom } from "../../lib/ui-atoms";
-import { CollapsibleSection } from "../CollapsibleSection";
+import { CollapsibleSection } from "../controls/CollapsibleSection";
 import { ConnectAgain } from "./ConnectAgain";
 
 /** Many notices say the same thing: something is wrong with the drive. */
@@ -40,15 +41,12 @@ export function DriveSection() {
   const connected = useAtomValue(connectedDriveAtom);
   const place = useAtomValue(openPlaceAtom);
   const folder = useAtomValue(driveFolderAtom);
-  const state = useAtomValue(syncStateAtom);
   const waiting = useAtomValue(waitingAtom);
   const [setting, setSync] = useAtom(setSyncAtom);
   if (!connected || !place) return null;
 
-  const isOn = folder !== null;
   const drive = folder?.drive ?? connected;
   const isThere = isInDrive(place.kept);
-  const notices = isOn ? syncNotices(state, drive, t) : [];
   const kept = waitingNotice(waiting, connected, t);
   return (
     <CollapsibleSection
@@ -65,35 +63,52 @@ export function DriveSection() {
             description={t("drive.syncHint", { drive: drive.name })}
             isLoading={setting.waiting}
             onChange={(value) => setSync(value)}
-            value={isOn}
+            value={folder !== null}
           />
         )}
-        {isOn && (
-          <>
-            <Text role="status" type="supporting">
-              {syncStatus(state, t)}
-            </Text>
-            <Link href={drive.page} isExternalLink>
-              {t("drive.open")}
-            </Link>
-          </>
-        )}
+        {folder && <SyncProgress drive={drive} />}
         {kept !== null && <Text type="supporting">{kept}</Text>}
         {AsyncResult.isFailure(setting) && !setting.waiting && (
           <Banner status="error" title={t("drive.noAnswer")} />
         )}
-        {isOn && drive.isRenewed && isSignedOut(state) && (
-          <ConnectAgain drive={drive} />
-        )}
-        {notices.slice(0, MaxNotices).map((notice) => (
-          <Banner key={notice} status="warning" title={notice} />
-        ))}
-        {notices.length > MaxNotices && (
-          <Text type="supporting">
-            {t("drive.moreNotices", { count: notices.length - MaxNotices })}
-          </Text>
-        )}
+        {folder && <SyncTroubles drive={drive} />}
       </div>
     </CollapsibleSection>
+  );
+}
+
+/** How far the edits are, and the way to where they go. */
+function SyncProgress({ drive }: { drive: Drive }) {
+  const t = useWords();
+  const state = useAtomValue(syncStateAtom);
+  return (
+    <>
+      <Text role="status" type="supporting">
+        {syncStatus(state, t)}
+      </Text>
+      <Link href={drive.page} isExternalLink>
+        {t("drive.open")}
+      </Link>
+    </>
+  );
+}
+
+/** What keeps the drive from being up to date. */
+function SyncTroubles({ drive }: { drive: Drive }) {
+  const t = useWords();
+  const state = useAtomValue(syncStateAtom);
+  const notices = syncNotices(state, drive, t);
+  return (
+    <>
+      {drive.isRenewed && isSignedOut(state) && <ConnectAgain drive={drive} />}
+      {notices.slice(0, MaxNotices).map((notice) => (
+        <Banner key={notice} status="warning" title={notice} />
+      ))}
+      {notices.length > MaxNotices && (
+        <Text type="supporting">
+          {t("drive.moreNotices", { count: notices.length - MaxNotices })}
+        </Text>
+      )}
+    </>
   );
 }

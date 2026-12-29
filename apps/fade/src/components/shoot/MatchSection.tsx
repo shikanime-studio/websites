@@ -13,7 +13,7 @@ import {
   matchProgressAtom,
   matchTargetsAtom,
 } from "../../lib/shoot/match-atoms";
-import { CollapsibleSection } from "../CollapsibleSection";
+import { CollapsibleSection } from "../controls/CollapsibleSection";
 
 /** Gives the chosen photos the light and colors of the one on screen. */
 export function MatchSection() {

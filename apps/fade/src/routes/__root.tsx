@@ -6,7 +6,7 @@ import { chooseTheme, themeInCookie } from "@shikanime-studio/design/settings";
 import { ClientOnly, createRootRoute, Outlet } from "@tanstack/react-router";
 import { useEffect } from "react";
 import appCss from "../assets/global.css?url";
-import { Background } from "../components/Background";
+import { Background } from "../components/workspace/Background";
 import { catalogs } from "../i18n/messages";
 import { ACCOUNTS_SITE } from "../lib/config";
 import { takeOldTheme } from "../lib/settings";

@@ -5,7 +5,7 @@ import {
   usedOptionsAtom,
 } from "../../lib/export/export-atoms";
 import { exporterOf } from "../../lib/export/exporters";
-import { Slider } from "../Slider";
+import { Slider } from "../controls/Slider";
 
 /** How much may be lost for a smaller file, where the format has a say. */
 export function QualityChoice() {

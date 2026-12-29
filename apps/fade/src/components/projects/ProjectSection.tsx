@@ -16,7 +16,7 @@ import {
   wholePlace,
 } from "../../lib/projects/project-atoms";
 import { openPlaceAtom } from "../../lib/ui-atoms";
-import { CollapsibleSection } from "../CollapsibleSection";
+import { CollapsibleSection } from "../controls/CollapsibleSection";
 import { AddPhotos } from "./AddPhotos";
 import { NewProject } from "./NewProject";
 import { SourceList } from "./SourceList";

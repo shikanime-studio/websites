@@ -1,5 +1,5 @@
 import { useWords } from "../../i18n/messages";
-import { Slider } from "../Slider";
+import { Slider } from "../controls/Slider";
 
 /** How much of a step goes into the photo. */
 export function OpacitySlider({

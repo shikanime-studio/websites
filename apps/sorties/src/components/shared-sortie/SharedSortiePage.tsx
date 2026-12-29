@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { SharedSortie } from "../../lib/types";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { WaitingNote } from "@shikanime-studio/app/waiting-note";
@@ -98,12 +99,9 @@ export function SharedSortiePage({
         {sortie.kind === "shoot" ? <SharedProgress sortie={sortie} /> : null}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
           <div className="flex flex-col gap-6">
-            <Brief text={sortie.description} />
-            <PagePart part={planner} />
-            {sortie.convention ? (
-              <ConventionPanel slug={sortie.convention} />
-            ) : null}
-            <SharedGallery sortie={sortie} />
+            <Plans sortie={sortie}>
+              <PagePart part={planner} />
+            </Plans>
             <PagePart part={files} />
           </div>
           <div className="flex flex-col gap-6">
@@ -123,6 +121,24 @@ export function SharedSortiePage({
         <MoreParts of={[planner, files, positions, nextStep]} />
         <p className="studio-label">{t("sortie.privateNote")}</p>
       </PageShell>
+    </>
+  );
+}
+
+/** What is going to be done, with when it can be in the middle of it. */
+function Plans({
+  sortie,
+  children,
+}: {
+  sortie: SharedSortie;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <Brief text={sortie.description} />
+      {children}
+      {sortie.convention ? <ConventionPanel slug={sortie.convention} /> : null}
+      <SharedGallery sortie={sortie} />
     </>
   );
 }

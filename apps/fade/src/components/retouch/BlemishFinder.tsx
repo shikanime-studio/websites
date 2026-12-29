@@ -12,7 +12,7 @@ import {
   coverBlemishesAtom,
   sensitivityAtom,
 } from "../../lib/retouch/blemish-atoms";
-import { Slider } from "../Slider";
+import { Slider } from "../controls/Slider";
 
 /** Finds what there is to heal on skin, to be checked by who pressed it. */
 export function BlemishFinder() {

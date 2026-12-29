@@ -1,5 +1,5 @@
 import type { Stop } from "../../lib/masks/range-stops";
-import { Slider } from "../Slider";
+import { Slider } from "../controls/Slider";
 import { RangeStrip } from "./RangeStrip";
 
 interface RangeBoundsProps {

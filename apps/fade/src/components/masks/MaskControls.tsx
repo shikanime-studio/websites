@@ -1,8 +1,8 @@
 import type { Mask } from "@shikanime-studio/images";
 import { Switch } from "@astryxdesign/core/Switch";
 import { useWords } from "../../i18n/messages";
+import { Slider } from "../controls/Slider";
 import { PeopleControls } from "../people/PeopleControls";
-import { Slider } from "../Slider";
 import { BrushControls } from "./BrushControls";
 
 const unit = { min: 0, max: 1, step: 0.01 };

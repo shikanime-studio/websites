@@ -39,8 +39,9 @@ workspace monorepo.
 
 - `src/routes` or `src/pages` — One file per address. Pages below another go in
   its folder (`settings/profile.tsx`, not `settings.profile.tsx`)
-- `src/components` — Components, `PascalCase.tsx`. Tables, styles and lists of
-  tools are not components, and go in `src/lib`
+- `src/components` — Components, each in the folder of its subject:
+  `components/crop/CropSection.tsx`. Tables, styles and lists of tools are not
+  components, and go in `src/lib`
 - `src/hooks` — Hooks, `useName.ts`
 - `src/lib` — Everything without a page, `kebab-case.ts`. That includes what
   `src/rpc` calls
@@ -59,7 +60,23 @@ Once a folder has more than about fifteen modules, its files go in a folder per
 subject, not per kind of file: `lib/crop/crop.ts` and `lib/crop/crop-atoms.ts`,
 not `lib/atoms/crop.ts`. A subject has the same name in `lib`, `components` and
 `hooks`. Files keep their full name, so that each can be found by it. What
-belongs to no subject stays at the top. The same goes for `packages/*/src`.
+belongs to no subject stays at the top, except in `components`, where all have
+one. The same goes for `packages/*/src`.
+
+### Components
+
+- **Small** — A component does one job. One that does more is split, and its
+  parts have names that say what each is for
+- **Private** — A file exports one component. The parts that only it uses stay in
+  the file, not exported, until the file is long. Then they get a file beside it
+- **Named states** — In components and hooks, states that exclude each other are
+  one value with names (`idle`, `saving`, `saved`, `failed`), not several
+  booleans. Props of Astryx keep their names, such as `isDisabled`
+- **Few branches** — A choice among more than two is a table or a `switch`, not
+  conditions inside each other
+
+The linter refuses a component outside of a folder, a second exported one, a file
+of more than 150 lines, and a function with more than 12 ways through it.
 
 ### Databases
 

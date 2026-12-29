@@ -19,8 +19,8 @@ import { useWords } from "../../i18n/messages";
 import { findingAtom } from "../../lib/compatibility/compatibility-atoms";
 import { Features } from "../../lib/compatibility/features";
 import { reportOf } from "../../lib/compatibility/report";
-import { AccountMenu } from "../AccountMenu";
-import { BackToPhotos } from "../BackToPhotos";
+import { AccountMenu } from "../navigation/AccountMenu";
+import { BackToPhotos } from "../navigation/BackToPhotos";
 import { BrowserTable } from "./BrowserTable";
 import { FeatureList } from "./FeatureList";
 

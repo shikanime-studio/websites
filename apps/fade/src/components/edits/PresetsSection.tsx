@@ -11,7 +11,7 @@ import { editActionAtom, selectedLayerAtom } from "../../lib/edits/edits-atoms";
 import { builtinPresets, presetsAtom } from "../../lib/edits/presets";
 import { toolIcon } from "../../lib/icons";
 import { rowStyles } from "../../lib/row-styles";
-import { CollapsibleSection } from "../CollapsibleSection";
+import { CollapsibleSection } from "../controls/CollapsibleSection";
 
 /** Looks to put on the selected overlay, in place of its settings. */
 export function PresetsSection() {

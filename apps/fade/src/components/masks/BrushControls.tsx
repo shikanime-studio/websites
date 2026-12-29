@@ -4,7 +4,7 @@ import { useAtom } from "@effect/atom-react";
 import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import { brushAtom } from "../../lib/masks/brush-atoms";
-import { Slider } from "../Slider";
+import { Slider } from "../controls/Slider";
 
 /** How the next stroke over the photo paints. */
 export function BrushControls() {
