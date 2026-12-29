@@ -36,6 +36,9 @@ export const sharedFoldersAtom = make(
 export const allowUrl = (path: string) =>
   `${TRANSFERT_SITE}/projects?from=${encodeURIComponent(new URL(path, SITE).href)}`;
 
+/** Where people connect a drive of their own, to have folders in it. */
+export const driveUrl = `${TRANSFERT_SITE}/drive`;
+
 export const folderUrl = (project: string) =>
   `${TRANSFERT_SITE}${projectPath(project)}`;
 
