@@ -1,6 +1,7 @@
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { ConventionSlug, Day } from "../lib/conventions";
+import { Price } from "../lib/price";
 
 export const ImageRef = Schema.Struct({
   src: Schema.String,
@@ -28,7 +29,8 @@ export const CardData = Schema.Struct({
   }),
   rating: Schema.Number,
   reviewCount: Schema.Number,
-  price: Schema.optional(Schema.String),
+  /** Left out when it is not known. */
+  price: Schema.optional(Price),
   /** When an event starts, as an ISO date. */
   startsAt: Schema.optional(Schema.String),
 });

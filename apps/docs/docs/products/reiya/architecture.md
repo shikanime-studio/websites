@@ -20,6 +20,10 @@ Merch, artists, characters and events are all shown as a card. The server turns
 each kind of row into the same `CardData`, so one grid, one search and one
 window serve them all.
 
+The window shows a price only when the row has one that names its currency. It
+keeps that currency, written the way of the reader's language. Nothing is
+converted.
+
 ```mermaid
 sequenceDiagram
   participant P as Page
