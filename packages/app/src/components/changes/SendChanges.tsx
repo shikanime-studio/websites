@@ -15,7 +15,7 @@ export function SendChanges<C, E>({
   outbox,
   nameOf,
 }: {
-  outbox: StudioOutbox<C, E>;
+  outbox: Omit<StudioOutbox<C, E>, "performAtom">;
   /** What a change is, in the words of the app. */
   nameOf: (change: C) => string;
 }) {
@@ -34,7 +34,7 @@ function RefusedChange<C, E>({
 }: {
   id: string;
   name: string;
-  outbox: StudioOutbox<C, E>;
+  outbox: Pick<StudioOutbox<C, E>, "againAtom" | "dropAtom">;
 }) {
   const words = useStudioWords();
   const toast = useToast();

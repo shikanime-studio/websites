@@ -217,17 +217,33 @@ export const layerDirectory = (
   directory: FileSystemDirectoryHandle,
 ): Layer.Layer<Vfs> => Layer.succeed(Vfs, makeDirectory(directory));
 
+/** The names that `layerPrivate` was given here before. */
+export const privateNames: Effect.Effect<readonly string[], ReadError> =
+  attempt("", async () => {
+    const root = await navigator.storage.getDirectory();
+    const names: string[] = [];
+    for await (const name of root.keys()) names.push(name);
+    return names;
+  });
+
+/** Removes one of them, with all that is in it. */
+export const erasePrivate = (name: string): Effect.Effect<void, ReadError> =>
+  attempt(name, async () => {
+    const root = await navigator.storage.getDirectory();
+    await root.removeEntry(name, { recursive: true });
+  });
+
 /**
  * The browser's own storage for this site, which needs no permission. A
  * browser may empty it, so it can hold a copy but not the only one.
  */
-export const layerPrivate = (
-  name: string,
-): Layer.Layer<Vfs, ReadError> =>
+export const layerPrivate = (name: string): Layer.Layer<Vfs, ReadError> =>
   Layer.effect(
     Vfs,
     attempt(name, async () => {
       const root = await navigator.storage.getDirectory();
-      return makeDirectory(await root.getDirectoryHandle(name, { create: true }));
+      return makeDirectory(
+        await root.getDirectoryHandle(name, { create: true }),
+      );
     }),
   );

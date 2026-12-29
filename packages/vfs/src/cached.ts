@@ -8,7 +8,8 @@ import { contentsOf, Vfs } from "./vfs";
 type Place = typeof Vfs.Service;
 
 /** Another one for each content, so that a copy is never out of date. */
-const copyName = ({ id, revision }: FileEntry): string => `${id} ${revision}`;
+export const copyName = ({ id, revision }: FileEntry): string =>
+  `${id} ${revision}`;
 
 /**
  * A place that is far away, with copies of the files that were read whole in

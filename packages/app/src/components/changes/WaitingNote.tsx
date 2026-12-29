@@ -9,7 +9,7 @@ export function WaitingNote<C, E>({
   outbox,
   isAbout,
 }: {
-  outbox: StudioOutbox<C, E>;
+  outbox: Pick<StudioOutbox<C, E>, "dropAtom" | "waitingAtom">;
   /** Which changes belong to what it stands next to. */
   isAbout: (change: C) => boolean;
 }) {

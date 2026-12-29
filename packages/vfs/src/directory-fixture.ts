@@ -70,7 +70,11 @@ class FakeDirectory {
     if (!this.#children.delete(name)) throw refuse("NotFoundError");
   };
 
-  async* values() {
+  async *keys() {
+    yield* this.#children.keys();
+  }
+
+  async *values() {
     yield* this.#children.values();
   }
 }

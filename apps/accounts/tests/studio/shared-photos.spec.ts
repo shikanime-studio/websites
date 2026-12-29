@@ -78,6 +78,7 @@ test("photos of a project are edited by someone else in Fade, and come back", as
       buffer: original,
     });
     await expect(files(owner.page)).toHaveCount(1);
+    await expect(owner.page.getByText("Waiting to be sent")).toHaveCount(0);
   });
 
   await test.step("the editor joins, and opens it in Fade", async () => {

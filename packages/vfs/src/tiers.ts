@@ -114,16 +114,14 @@ const openShelf = Effect.fnUntraced(function* ({
     const copy = yield* create.pipe(
       // The browser has less room than that.
       Effect.catchIf(isFull, () => Effect.andThen(makeRoom(size, 0), create)),
-      Effect.catchIf(
-        isNameTaken,
-        (error) =>
-          // Another page has made it in the meantime.
-          Effect.flatMap(filesIn(place), (files) => {
-            const other = files.find((file) => file.name === name);
-            return other?.size === size
-              ? Effect.succeed(other)
-              : Effect.fail(error);
-          }),
+      Effect.catchIf(isNameTaken, (error) =>
+        // Another page has made it in the meantime.
+        Effect.flatMap(filesIn(place), (files) => {
+          const other = files.find((file) => file.name === name);
+          return other?.size === size
+            ? Effect.succeed(other)
+            : Effect.fail(error);
+        }),
       ),
       Effect.onError(() =>
         Effect.sync(() => {
@@ -135,7 +133,8 @@ const openShelf = Effect.fnUntraced(function* ({
     copies.set(name, copy);
   });
 
-  return { take, put, room, letGo: (name: string) => void held.delete(name) };
+  const letGo = (name: string) => void held.delete(name);
+  return { take, put, drop, room, letGo };
 });
 
 /**
@@ -200,6 +199,11 @@ export const makeTiers = Effect.fnUntraced(function* (
   });
 
   return {
+    /** Removes the copy with this name. */
+    drop: (name: string): Effect.Effect<void> =>
+      inTurn(name)(
+        Effect.forEach(shelves, (shelf) => shelf.drop(name), { discard: true }),
+      ),
     /** The copy with this name, or nothing. */
     find: (name: string, size?: number): Effect.Effect<File | null> =>
       inTurn(name)(look(name, size)),

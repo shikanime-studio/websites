@@ -1,22 +1,38 @@
 import type { PreviewFile } from "@shikanime-studio/preview";
-import type { Entry, FileEntry } from "@shikanime-studio/vfs";
+import type { Entry } from "@shikanime-studio/vfs";
+import type { ShownFile } from "./drive-atoms";
+import { isWaiting } from "@shikanime-studio/vfs";
+
+/** Whether a file or folder waits on this device, and the drive has it not. */
+export const isOnlyHere = ({
+  id,
+  there = id,
+}: Pick<ShownFile, "id" | "there">): boolean => isWaiting(there);
 
 /** Where the contents of a file are, below the address of its drive. */
-export const fileAddress = (files: string, { id }: Pick<Entry, "id">) =>
-  `${files}/entries/${id}/file`;
+export const fileAddress = (
+  files: string,
+  { id, there = id }: Pick<ShownFile, "id" | "there">,
+) => `${files}/entries/${there}/file`;
 
 /** The page of a folder, found by the ids on the way to it. */
 export const folderAddress = (address: string, way: readonly string[]) =>
   [address, ...way].join("/");
 
-/** A file as the previews want it. */
-export function previewOf(files: string, file: FileEntry): PreviewFile {
+/** A file as the previews want it, from this device when it has it. */
+export function previewOf(
+  files: string,
+  file: ShownFile,
+  held?: File,
+): PreviewFile {
   const address = fileAddress(files, file);
+  const { name, size } = file;
+  if (isOnlyHere(file)) return { name, size, source: held ?? new Blob() };
   return {
-    name: file.name,
-    size: file.size,
+    name,
+    size,
     // Another address for other contents, or the old picture stays.
-    source: `${address}?preview&revision=${file.revision}`,
+    source: held ?? `${address}?preview&revision=${file.revision}`,
     downloadUrl: address,
   };
 }

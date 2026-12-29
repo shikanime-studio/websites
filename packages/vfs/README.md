@@ -58,6 +58,8 @@ const { vfs, send, waiting } = makeOutbox(cached, outbox);
 | `makeCached(far, tiers)` | reads files from their copies, and downloads each content once |
 | `makeRemembered(far, near)` | lists folders as they were last seen, while `far` is unavailable |
 | `makeOutbox(far, near)` | keeps new files in `near` at once, and takes them to `far` with `send` |
+| `openNear({ far, name, tiers })` | all of them for one drive, in the browser's own storage |
+| `onlyFor(owner, whose, outbox)` | sends only while the far place is still of `owner` |
 
 Reading:
 
@@ -140,6 +142,6 @@ against the real one yet.
   does so after seven days of use without a visit to the site. A file that waits
   in an outbox is the only copy until it is sent: ask for
   `navigator.storage.persist()`.
-- An outbox does not know whose drive it is for. When someone else signs in to
-  the drive in this browser, what waits goes to theirs.
+- An outbox does not know whose drive it is for. Where someone else can sign in
+  to the drive in the same browser, use `onlyFor`, and a name for each person.
 - Moving and renaming are not there yet.

@@ -59,5 +59,9 @@ describe("makeRemembered", () => {
       // Someone who may not look gets a no.
       fails = new Denied();
       expect(yield* Effect.flip(next.list(shoot))).toBe(fails);
+      // What they saw before goes with it.
+      fails = away;
+      expect(yield* Effect.flip(next.list(shoot))).toBe(away);
+      expect(yield* near.list(near.root)).toEqual([]);
     }).pipe(Effect.runPromise));
 });

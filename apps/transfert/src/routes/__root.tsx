@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { studioHead } from "@shikanime-studio/app/head";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
 import { SendChanges } from "@shikanime-studio/app/send-changes";
-import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { currentLanguage, useLanguage } from "@shikanime-studio/design/i18n";
 import {
   createRootRoute,
   Outlet,
@@ -16,6 +16,8 @@ import { catalogs, useWords, wordIn } from "../i18n/messages";
 import { session } from "../lib/auth-client";
 import { ACCOUNTS_SITE } from "../lib/config";
 import { usageAtom } from "../lib/drive/drive-atoms";
+import { messageOf } from "../lib/drive/drive-message";
+import { driveOutbox } from "../lib/drive/drive-outbox";
 import { outbox } from "../lib/waiting/outbox";
 
 const APP_NAME = "Transfert";
@@ -55,6 +57,7 @@ function RootComponent() {
       session={session}
     >
       <SendWaiting />
+      <SendToDrives />
       <div className="studio-frame">
         <Navbar />
         <main className="studio-blueprint flex grow flex-col justify-center">
@@ -77,6 +80,23 @@ function SendWaiting() {
         })
       }
       outbox={outbox}
+    />
+  );
+}
+
+/** What was added to a drive without a connection, on every page. */
+function SendToDrives() {
+  const t = useWords();
+  const language = useLanguage();
+  return (
+    <SendChanges
+      nameOf={({ name, count, problem }) => {
+        const items = t("drive.waitingItems", { name, count });
+        return problem === null
+          ? items
+          : `${items}. ${t(...messageOf(problem, language))}`;
+      }}
+      outbox={driveOutbox}
     />
   );
 }

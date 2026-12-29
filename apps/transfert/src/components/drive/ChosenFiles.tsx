@@ -1,4 +1,4 @@
-import type { FileEntry } from "@shikanime-studio/vfs";
+import type { ShownFile } from "../../lib/drive/drive-atoms";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog } from "@astryxdesign/core/Dialog";
 import { useLanguage } from "@shikanime-studio/design/i18n";
@@ -13,7 +13,7 @@ export function ChosenFiles({
   files,
   onClear,
 }: {
-  files: readonly FileEntry[];
+  files: readonly ShownFile[];
   onClear: () => void;
 }) {
   const t = useWords();

@@ -15,7 +15,7 @@ const nameOf = (folder: string): string => `${encodeURIComponent(folder)}.json`;
 /**
  * A place that is far away, whose folders can be listed without a network as
  * they were last seen. Only then: a place that answers, also with a no, is
- * believed. `near` holds a file for each folder.
+ * believed, and a no makes it forget the folder. `near` holds a file for each.
  */
 export const makeRemembered = (far: Place, near: Place): Place => {
   /** What is in `near`, so that the same is not written again. */
@@ -53,6 +53,12 @@ export const makeRemembered = (far: Place, near: Place): Place => {
     seen.set(folder, entries);
     return entries;
   });
+  const forget = Effect.fnUntraced(function* (folder: string) {
+    seen.delete(folder);
+    written.delete(folder);
+    const kept = yield* find(folder);
+    if (kept) yield* near.remove(kept.id);
+  });
   /** What this page did itself needs no new look at the folder. */
   const update = (
     isIn: (folder: string, entries: readonly Entry[]) => boolean,
@@ -79,6 +85,11 @@ export const makeRemembered = (far: Place, near: Place): Place => {
       far.list(folder).pipe(
         Effect.tap((entries) =>
           Effect.ignore(inTurn(remember(folder, entries))),
+        ),
+        Effect.tapError(({ _tag }) =>
+          _tag === "Unavailable"
+            ? Effect.void
+            : Effect.ignore(inTurn(forget(folder))),
         ),
         Effect.catchTag("Unavailable", (error) =>
           Effect.mapError(recall(folder), () => error),

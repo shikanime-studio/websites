@@ -28,7 +28,9 @@ export function DrivePage({
         {AsyncResult.match(result, {
           onInitial: () => <StudioContentLoading label={t("drive.opening")} />,
           onFailure: ({ cause }) => <NoFolder error={Cause.squash(cause)} />,
-          onSuccess: ({ value }) => <FolderView folder={value} />,
+          onSuccess: ({ value }) => (
+            <FolderView address={path} folder={value} />
+          ),
         })}
         {place.project === null && path === "" ? <ProjectFolders /> : null}
       </PageShell>
