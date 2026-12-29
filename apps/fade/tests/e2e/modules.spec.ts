@@ -214,7 +214,9 @@ test("a lens is corrected for the whole photo only", async ({ page }) => {
     const kept = brightness([now[middle]!]) - brightness([original[middle]!]);
     return lit > 5 && lit > kept + 5;
   });
-  // Another overlay has no lens of its own, and leaves this one be.
+  const lit = await settled(page);
+  // Another overlay has no lens of its own, and leaves this one be. What it covers
+  // is shown in red until it changes something, but not here.
   await enter(page, "Color");
   await page.getByRole("button", { name: "Add linear" }).click();
   // Its name says it is not of the step, as that of the others does.
@@ -225,7 +227,6 @@ test("a lens is corrected for the whole photo only", async ({ page }) => {
     page.getByRole("button", { name: "Light: Linear 1", exact: true }),
   ).toBeVisible();
   await expect(slider(page, "Exposure")).toBeVisible();
-  const lit = await settled(page);
   await enter(page, "Frame");
   await expect(slider(page, "Dark corners")).toHaveAttribute(
     "aria-valuenow",

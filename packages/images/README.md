@@ -198,10 +198,11 @@ branch can split again. A plain list of overlays is a graph too.
 
 ### Masks
 
-A mask is a gradient (`linear`, `radial`) or painted by hand (`brush`): strokes
-that paint or erase, kept as points and drawn on a texture as large as the
-photo, up to 4096 pixels. A stroke that grows is added to what is there. With
-`maskOf`, a frame shows the mask of one overlay as a red veil.
+A mask is a gradient (`linear`, `radial`) or painted by hand (`brush`). A radial
+one is a circle, unless `stretch` and `angle` make it an ellipse. A brush has
+strokes that paint or erase, kept as points and drawn on a texture as large as
+the photo, up to 4096 pixels. A stroke that grows is added to what is there.
+With `maskOf`, a frame shows the mask of one overlay as a red veil.
 
 A mask of `people` covers what the photo shows there: `parts` of one `person`, or
 of everyone with `null`. The engine does not look for them. Tell it who was

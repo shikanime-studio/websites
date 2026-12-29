@@ -62,6 +62,7 @@ looks closer.
 | `Home` / `End`             | first, last photo                   |
 | `+` / `-`                  | zoom in, zoom out                   |
 | `z`                        | whole photo or 100%                 |
+| `o`                        | show what the chosen step covers    |
 | `Ctrl`+`K`, `⌘`+`K`        | search                              |
 | `Ctrl`+`A`                 | choose all photos                   |
 | `Ctrl`+`Shift`+`C`         | copy the edits of the photo         |

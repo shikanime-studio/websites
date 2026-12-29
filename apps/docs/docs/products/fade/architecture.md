@@ -414,6 +414,23 @@ them too.
 - What is saved is only where the sliders are. The same step on another photo
   goes by the faces there.
 
+## Shapes on the photo
+
+A linear or radial mask can be pulled at over the photo.
+`apps/fade/src/lib/masks/shapes.ts` works out the next mask from the last one,
+the part that is held, and the places of the photo that the pointer came from and
+is at. It knows nothing of the screen.
+
+- Every move starts again from the mask as it was when it was taken, so nothing
+  is lost when the pointer goes beyond a limit and comes back.
+- What is drawn goes through the same framing as the photo. So a shape stays on
+  what it covers in a photo that is cut, turned, bent or zoomed, and its lines
+  bend with the lens.
+- A radial mask is a circle until it is stretched or turned. Only then do the
+  edits have a newer format, which an older Fade leaves alone.
+- The veil over what a step covers is drawn by the engine, with the coverage that
+  the step itself has (`maskOf`).
+
 ## Sorting a shoot
 
 Sorting looks at each photo once, in the small picture that the camera put in

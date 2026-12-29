@@ -1,3 +1,4 @@
+import type { Mask } from "@shikanime-studio/images";
 import type { Layer } from "./edit-graph";
 import type { PhotoEdits, Stamp } from "./edits";
 import { everyColor } from "@shikanime-studio/images";
@@ -57,6 +58,12 @@ const move = fc
       .map((value) => ({ module: id, param, value: value + 0 })),
   );
 
+const circle = {
+  kind: "radial",
+  ...{ x: 0.5, y: 0.5, size: 0.3 },
+  ...{ softness: 0.5, inverted: false },
+} as const;
+
 /** One thing a user can do. `pick` says to which overlay, version or fork. */
 const pick = fc.nat(20);
 const step = fc.oneof(
@@ -74,7 +81,9 @@ const step = fc.oneof(
       {
         visible: fc.boolean(),
         opacity: fc.constantFrom(0, 0.5, 1),
-        mask: fc.constant({ kind: "all" }),
+        mask: fc.constantFrom<Mask>({ kind: "all" }, circle, {
+          ...{ ...circle, stretch: 2, angle: 30 },
+        }),
         range: fc.constantFrom(null, everyColor),
         picture: fc.constantFrom(null, "0".repeat(32), "f".repeat(32)),
       },
@@ -470,7 +479,7 @@ describe("joinSplit", () => {
 });
 
 describe("formatOf", () => {
-  it("is that of older builds until something splits, or has a range, a picture, a removal or a bend, and stays so", async () => {
+  it("is that of older builds until something splits, or has a range, a picture, a removal, a bend or an ellipse, and stays so", async () => {
     await fc.assert(
       fc.property(reached, ({ edits, stamp }) => {
         const all = [
@@ -484,15 +493,23 @@ describe("formatOf", () => {
           (s) => "spots" in s && s.spots?.some((spot) => spot.fill),
         );
         const isBent = all.some((s) => "reshape" in s);
-        const least = isBent
-          ? 6
-          : hasFill
-            ? 5
-            : hasPicture
-              ? 4
-              : hasRange
-                ? 3
-                : 1;
+        const isEllipse = all.some(
+          (s) =>
+            "mask" in s &&
+            s.mask.kind === "radial" &&
+            (s.mask.stretch !== undefined || s.mask.angle !== undefined),
+        );
+        const least = isEllipse
+          ? 7
+          : isBent
+            ? 6
+            : hasFill
+              ? 5
+              : hasPicture
+                ? 4
+                : hasRange
+                  ? 3
+                  : 1;
         expect(formatOf(edits)).toBe(Math.max(least, hasSplit ? 2 : 1));
         const split = commit(addSplit(edits, stamp, { id: "s" }), stamp);
         expect(formatOf(removeStep(split, "s"))).toBe(Math.max(least, 2));

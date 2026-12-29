@@ -1,9 +1,11 @@
 import { useAtomValue } from "@effect/atom-react";
+import { useMaskKey } from "../../hooks/masks/useMaskKey";
 import { brushAtom } from "../../lib/masks/brush-atoms";
 import { photoToolAtom } from "../../lib/photos/tool-atom";
 import { reshapeToolAtom } from "../../lib/reshape/reshape-atoms";
 import { spotToolAtom } from "../../lib/retouch/retouch-atoms";
 import { BrushRing } from "../masks/BrushRing";
+import { ShapeMarks } from "../masks/ShapeMarks";
 import { SpotMarks } from "../retouch/SpotMarks";
 import { ColorPointer } from "../scopes/ColorPointer";
 
@@ -14,6 +16,7 @@ const ReshapeSoftness = 0.5;
 
 /** What the tool in hand draws over the photo. */
 export function ToolMarks({ bitmap }: { bitmap: ImageBitmap }) {
+  useMaskKey();
   const tool = useAtomValue(photoToolAtom);
   const brush = useAtomValue(brushAtom);
   const spot = useAtomValue(spotToolAtom);
@@ -21,6 +24,7 @@ export function ToolMarks({ bitmap }: { bitmap: ImageBitmap }) {
   return (
     <>
       <ColorPointer bitmap={bitmap} />
+      <ShapeMarks />
       {tool === "paint" && (
         <BrushRing size={brush.size} softness={brush.softness} />
       )}
