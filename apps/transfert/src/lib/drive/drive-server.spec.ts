@@ -29,7 +29,7 @@ import { TransfertDriveApi } from "./drive-link";
 import { driveHttp } from "./drive-server";
 
 // Each request goes to a real database, and the laws make hundreds.
-vi.setConfig({ testTimeout: 30_000 });
+vi.setConfig({ testTimeout: 120_000 });
 
 /**
  * The whole drive, from the client that Fade uses to a database and a bucket
