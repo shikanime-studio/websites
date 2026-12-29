@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
 import { Database } from "../database";
 import { openDatabase } from "../database-fixture";
-import { serializeInvitees } from "../sortie/sharing";
 import { knownPeople } from "./known-people";
 
 const PEOPLE = ["ana", "bo", "chi", "dee"] as const;
@@ -44,14 +43,14 @@ async function databaseWith(sorties: readonly Sortie[]) {
     });
   }
   for (const [at, each] of sorties.entries()) {
-    const sortieId = at + 1;
+    const sortieId = String(at + 1);
     await db.insert(schema.sorties).values({
       id: sortieId,
       title: "Picnic",
       photographerId: each.photographer,
       clientId: each.client,
-      shareToken: String(sortieId),
-      invitees: serializeInvitees(each.invited),
+      shareToken: sortieId,
+      invitees: each.invited,
       createdAt: now,
       updatedAt: now,
     });

@@ -9,7 +9,7 @@ export function WorkRow({
 }: {
   icon: ReactNode;
   title: string;
-  details: readonly string[];
+  details: ReadonlyArray<string | null>;
   /** What stands at the end of the line. */
   children?: ReactNode;
 }) {

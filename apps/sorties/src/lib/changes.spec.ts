@@ -17,7 +17,7 @@ import {
 
 /** Few of them, so that changes meet what they are about. */
 const token = fc.constantFrom("a", "b");
-const id = fc.constantFrom(1, 2);
+const id = fc.constantFrom("1", "2");
 const status = fc.constantFrom(...Status.literals);
 const move = fc.record({
   _tag: fc.constantFrom("joinSharedSortie" as const, "leaveSortie" as const),
@@ -61,7 +61,7 @@ const changes: fc.Arbitrary<ChangeType[]> = fc.array(
 );
 
 const when = new Date(0);
-const sortieOf = (key: number, at: SortieStatus): SortieType => ({
+const sortieOf = (key: string, at: SortieStatus): SortieType => ({
   id: key,
   kind: "shoot",
   title: "",
@@ -72,10 +72,10 @@ const sortieOf = (key: number, at: SortieStatus): SortieType => ({
   characterName: "",
   shootingDate: null,
   timezone: "Europe/Paris",
-  shareToken: key === 1 ? "a" : "b",
+  shareToken: key === "1" ? "a" : "b",
   windowStart: null,
   durationMinutes: 60,
-  invitees: "[]",
+  invitees: [],
   locationName: "",
   locationQuery: "",
   locationLat: null,
@@ -106,7 +106,7 @@ const plan: fc.Arbitrary<PlanType> = fc.record({
 const world: fc.Arbitrary<World> = fc.record({
   sorties: fc
     .tuple(status, status)
-    .map(([one, other]) => [sortieOf(1, one), sortieOf(2, other)]),
+    .map(([one, other]) => [sortieOf("1", one), sortieOf("2", other)]),
   plans: fc.record({ a: plan, b: plan }),
   profile: saving.map(({ _tag, ...fields }) => ({ ...fields, name: "P" })),
 });
@@ -224,6 +224,17 @@ describe("a change", () => {
       }),
     );
   });
+
+  it("is still read when it waits since ids were numbers", async () => {
+    await fc.assert(
+      fc.property(fc.nat(), status, (id, status) => {
+        const kept = { _tag: "changeSortieStatus", id, status };
+        expect(
+          Schema.decodeUnknownSync(Schema.toCodecJson(Change))(kept),
+        ).toEqual({ ...kept, id: String(id) });
+      }),
+    );
+  });
 });
 
 describe("what waits next to a sortie", () => {
@@ -237,7 +248,7 @@ describe("what waits next to a sortie", () => {
           const names = [
             { id, token: shareToken },
             { id, token: "" },
-            { id: 0, token: shareToken },
+            { id: "", token: shareToken },
           ];
           const [both, byId, byToken] = names.map((name) =>
             isAboutSortie(change, { id: name.id, shareToken: name.token }),
@@ -247,7 +258,7 @@ describe("what waits next to a sortie", () => {
           expect(byId).toBe(
             change._tag === "changeSortieStatus" && change.id === id,
           );
-          expect(isAboutSortie(change, { id: 0, shareToken: "" })).toBe(false);
+          expect(isAboutSortie(change, { id: "", shareToken: "" })).toBe(false);
           if (change._tag === "leaveSortie" || change._tag === "setWindow")
             expect(byToken).toBe(change.token === shareToken);
         },

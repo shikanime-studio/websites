@@ -2,7 +2,7 @@ import type { KnownPerson } from "../../rpc/contract";
 import { and, desc, eq, ne, or } from "drizzle-orm";
 import { Effect } from "effect";
 import * as schema from "../../schema";
-import { Database } from "../database";
+import { added, Database } from "../database";
 import { parseInvitees } from "../sortie/sharing";
 
 /** More sorties than anyone looks back on, and still one quick answer. */
@@ -40,7 +40,7 @@ export const knownPeople = Effect.fnUntraced(function* (userId: string) {
           eq(schema.users.id, schema.sortieAttendees.userId),
         )
         .where(isGuest)
-        .orderBy(desc(schema.sortieAttendees.id))
+        .orderBy(desc(added(schema.sortieAttendees)))
         .limit(SORTIES),
       db
         .select(person)
@@ -51,13 +51,13 @@ export const knownPeople = Effect.fnUntraced(function* (userId: string) {
         )
         .innerJoin(schema.users, eq(schema.users.id, schema.sortieCast.userId))
         .where(isGuest)
-        .orderBy(desc(schema.sortieCast.id))
+        .orderBy(desc(added(schema.sortieCast)))
         .limit(SORTIES),
       db
         .select({ invitees: schema.sorties.invitees })
         .from(schema.sorties)
         .where(isRunBy)
-        .orderBy(desc(schema.sorties.id))
+        .orderBy(desc(added(schema.sorties)))
         .limit(SORTIES),
     ]),
   );

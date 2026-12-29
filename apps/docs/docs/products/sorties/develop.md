@@ -135,7 +135,7 @@ Browsers see the key, so this is what protects it. Set
   call the handlers directly (`src/rpc/client.ts`).
 - A new page at the top level needs its name in `RESERVED_SLUGS`, or a
   photographer can take it as a handle.
-- Nothing reads or writes the table `notifications`. Sorties tells people through
+- Nothing reads or writes the table `notification`. Sorties tells people through
   Accounts (`src/lib/news/`).
 - Drafts hold the addresses of guests. Keep them in `sessionStorage`, and clear
   them on signing out.

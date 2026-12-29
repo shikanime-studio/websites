@@ -8,7 +8,6 @@ import { AccountsAway, NotConnected } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { Database } from "../database";
 import { openDatabase } from "../database-fixture";
-import { serializeInvitees } from "../sortie/sharing";
 import { findPeople, invitePerson, StudioPeople } from "./studio-people";
 
 const word = fc.stringMatching(/^[a-z]{2,8}$/);
@@ -57,17 +56,15 @@ async function databaseWith(people: readonly Person[], isConnected = true) {
     });
   }
   await db.insert(schema.sorties).values({
-    id: 1,
+    id: "1",
     title: "Picnic",
     kind: "outing",
     photographerId: "me",
     clientId: "me",
     shareToken: "token",
-    invitees: serializeInvitees(
-      people
-        .filter(({ tie }) => tie === "guest")
-        .map((each) => ({ name: each.name, email: emailOf(each) })),
-    ),
+    invitees: people
+      .filter(({ tie }) => tie === "guest")
+      .map((each) => ({ name: each.name, email: emailOf(each) })),
     ...dates,
   });
   for (const each of people) {
@@ -76,7 +73,7 @@ async function databaseWith(people: readonly Person[], isConnected = true) {
     if (each.tie === "attendee") {
       await db
         .insert(schema.sortieAttendees)
-        .values({ sortieId: 1, userId: `user-${each.id}`, createdAt: now });
+        .values({ sortieId: "1", userId: `user-${each.id}`, createdAt: now });
     }
   }
   return db;

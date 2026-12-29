@@ -1,6 +1,7 @@
 import type { BrowserContext } from "@playwright/test";
 import type { TestedServer } from "@shikanime-studio/config/offline-tests";
 import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { someoneNew } from "@shikanime-studio/config/offline-tests";
 import { createShareToken } from "../../src/lib/sortie/sharing";
 
@@ -27,8 +28,8 @@ export async function someoneWith(
   const shareToken = createShareToken();
   const now = Math.floor(Date.now() / 1000);
   onServer(
-    `insert into sorties (title, location_name, photographer_id, client_id, share_token, created_at, updated_at)
-       values (${text(title)}, ${text(place)}, '${id}', '${id}', '${shareToken}', ${now}, ${now});`,
+    `insert into sortie (id, title, location_name, photographer_id, client_id, share_token, created_at, updated_at)
+       values ('${randomUUID()}', ${text(title)}, ${text(place)}, '${id}', '${id}', '${shareToken}', ${now}, ${now});`,
   );
   return { name, shareToken };
 }

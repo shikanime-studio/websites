@@ -9,7 +9,7 @@ import { sortieNews, Teller } from "../news/news";
  * first ones after a shoot mark it ready.
  */
 export const tellOthers = Effect.fnUntraced(function* (
-  sortieId: number,
+  sortieId: string,
   userId: string,
 ) {
   const db = yield* Database;

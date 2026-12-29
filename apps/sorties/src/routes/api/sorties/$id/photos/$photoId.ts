@@ -21,7 +21,7 @@ export const Route = createFileRoute("/api/sorties/$id/photos/$photoId")({
         params,
       }: {
         request: Request;
-        params: { id: number; photoId: number };
+        params: { id: string; photoId: string };
       }) => {
         const user = await identity.userOf(request.headers);
         if (!user) {

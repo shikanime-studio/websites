@@ -27,20 +27,20 @@ flowchart LR
 
 ```mermaid
 erDiagram
-  user ||--o{ sorties : "photographer, client"
-  sorties ||--o{ sortie_cast : "call sheet"
-  sorties ||--o{ sortie_attendees : "joined by link"
-  sorties ||--o{ sortie_invites : "links by role"
-  sorties ||--o{ sortie_photos : delivers
-  sorties ||--o{ sortie_deliveries : "sent with Transfert"
-  sorties ||--o| sortie_folders : "keeps its files in"
-  sorties ||--o{ sortie_characters : shows
-  sortie_characters }o--|| characters : is
-  characters }o--o| series : "comes from"
-  sorties ||--o{ sortie_locations : "shared positions"
-  sorties ||--o{ sortie_calendars : "read for"
-  sortie_calendars ||--o{ sortie_busy : contains
-  user ||--o| photographer_profiles : has
+  user ||--o{ sortie : "photographer, client"
+  sortie ||--o{ sortie_cast : "call sheet"
+  sortie ||--o{ sortie_attendee : "joined by link"
+  sortie ||--o{ sortie_invite : "links by role"
+  sortie ||--o{ sortie_photo : delivers
+  sortie ||--o{ sortie_delivery : "sent with Transfert"
+  sortie ||--o| sortie_folder : "keeps its files in"
+  sortie ||--o{ sortie_character : shows
+  sortie_character }o--|| character : is
+  character }o--o| series : "comes from"
+  sortie ||--o{ sortie_location : "shared positions"
+  sortie ||--o{ sortie_calendar : "read for"
+  sortie_calendar ||--o{ sortie_busy : contains
+  user ||--o| photographer_profile : has
 ```
 
 ## Steps
@@ -110,7 +110,7 @@ sequenceDiagram
 
 ## Files
 
-The files are in Transfert, and `sortie_deliveries` only keeps which transfers
+The files are in Transfert, and `sortie_delivery` only keeps which transfers
 belong to a sortie: any number of them. The browser gives each file to Sorties,
 which passes it on with the token of the person, so the token never reaches the
 page. [Transfert](../transfert/architecture.md#sending-from-another-app) shows
@@ -122,7 +122,7 @@ that there are files.
 
 ### In a folder
 
-`sortie_folders` says which project of Accounts keeps the files of a sortie, and
+`sortie_folder` says which project of Accounts keeps the files of a sortie, and
 who made it. The page then lists and adds files in Transfert itself, as who is
 signed in there: the server of Sorties never has them, and can't read them.
 

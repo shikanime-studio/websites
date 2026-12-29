@@ -13,7 +13,7 @@ export function SendFiles({
   token,
 }: {
   onRefused: () => void;
-  sortieId: number;
+  sortieId: string;
   token: string;
 }) {
   const t = useWords();

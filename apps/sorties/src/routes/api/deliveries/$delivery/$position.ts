@@ -30,7 +30,7 @@ export const Route = createFileRoute("/api/deliveries/$delivery/$position")({
         params: { delivery, position },
       }: {
         request: Request;
-        params: { delivery: number; position: number };
+        params: { delivery: string; position: number };
       }) => {
         const user = await identity.userOf(request.headers);
         if (!user) return refuse(401);

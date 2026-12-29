@@ -115,6 +115,7 @@ async function sortieOf(kind: SortieKind = "outing", isConnected = true) {
     }
   }
   await db.insert(schema.sorties).values({
+    id: "1",
     title: "Shrine",
     kind,
     status: "accepted",
@@ -159,14 +160,14 @@ async function sortieOf(kind: SortieKind = "outing", isConnected = true) {
   const join = (who: Name) =>
     db
       .insert(schema.sortieAttendees)
-      .values({ sortieId: 1, userId: who, createdAt: now })
+      .values({ sortieId: "1", userId: who, createdAt: now })
       .onConflictDoNothing();
   const leave = (who: Name) =>
     db
       .delete(schema.sortieAttendees)
       .where(
         and(
-          eq(schema.sortieAttendees.sortieId, 1),
+          eq(schema.sortieAttendees.sortieId, "1"),
           eq(schema.sortieAttendees.userId, who),
         ),
       );

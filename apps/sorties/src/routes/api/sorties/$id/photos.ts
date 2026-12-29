@@ -25,7 +25,7 @@ export const Route = createFileRoute("/api/sorties/$id/photos")({
         params,
       }: {
         request: Request;
-        params: { id: number };
+        params: { id: string };
       }) => {
         const user = await identity.userOf(request.headers);
         if (!user) {
@@ -51,30 +51,20 @@ export const Route = createFileRoute("/api/sorties/$id/photos")({
         if (fault !== null) return refuse(400, fault);
 
         const now = new Date();
-        const inserted = await db
-          .insert(schema.sortiePhotos)
-          .values({
-            sortieId: sortie.id,
-            objectKey: "pending",
-            contentType: file.type,
-            size: file.size,
-            uploadedBy: user.id,
-            createdAt: now,
-          })
-          .returning();
-        const photoRow = inserted[0];
-        if (!photoRow) {
-          return refuse(500, "Failed to record photo");
-        }
-
-        const objectKey = photoObjectKey(sortie.id, photoRow.id, file.type);
+        const photoId = crypto.randomUUID();
+        const objectKey = photoObjectKey(sortie.id, photoId, file.type);
         await env.PHOTOS.put(objectKey, file.stream(), {
           httpMetadata: { contentType: file.type },
         });
-        await db
-          .update(schema.sortiePhotos)
-          .set({ objectKey })
-          .where(eq(schema.sortiePhotos.id, photoRow.id));
+        await db.insert(schema.sortiePhotos).values({
+          id: photoId,
+          sortieId: sortie.id,
+          objectKey,
+          contentType: file.type,
+          size: file.size,
+          uploadedBy: user.id,
+          createdAt: now,
+        });
 
         const deliveryReady =
           sortie.status === "completed" && !sortie.deliveryReadyAt;
@@ -91,7 +81,7 @@ export const Route = createFileRoute("/api/sorties/$id/photos")({
 
         return Response.json(
           {
-            id: photoRow.id,
+            id: photoId,
             objectKey,
             contentType: file.type,
             size: file.size,

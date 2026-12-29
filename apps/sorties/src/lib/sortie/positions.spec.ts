@@ -1,32 +1,16 @@
 // @vitest-environment node
-import { readdirSync, readFileSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
-import { drizzle } from "drizzle-orm/sqlite-proxy";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
+import { openDatabase } from "../database-fixture";
 import { LIVE_MS } from "./live";
 import { positionsOf, removePosition } from "./positions";
 
 const NOW = Date.parse("2026-06-01T08:00:00Z");
 const PEOPLE = ["aiko", "ren", "mika"] as const;
-const migrations = readdirSync("migrations")
-  .filter((name) => name.endsWith(".sql"))
-  .sort()
-  .map((name) => readFileSync(`migrations/${name}`, "utf8"));
-
-/** The database of the app, made by its own migrations, with two shoots. */
-async function openDatabase() {
-  const sqlite = new DatabaseSync(":memory:");
-  for (const migration of migrations) sqlite.exec(migration);
-  const db = drizzle<schema.Schema>((sql, params, method) => {
-    const statement = sqlite.prepare(sql);
-    statement.setReturnArrays(true);
-    const rows = statement.all(...(params as string[])) as unknown as unknown[];
-    return Promise.resolve({
-      rows: (method === "get" ? rows[0] : rows) as unknown[],
-    });
-  });
+/** Two shoots, and the people on them. */
+async function openShoots() {
+  const db = openDatabase();
   const then = { createdAt: new Date(0), updatedAt: new Date(0) };
   await db.insert(schema.users).values(
     PEOPLE.map((id) => ({
@@ -38,11 +22,12 @@ async function openDatabase() {
     })),
   );
   await db.insert(schema.sorties).values(
-    ["One", "Two"].map((title) => ({
-      title,
+    ["1", "2"].map((id) => ({
+      id,
+      title: id,
       photographerId: "aiko",
       clientId: "ren",
-      shareToken: title,
+      shareToken: id,
       ...then,
     })),
   );
@@ -51,7 +36,7 @@ async function openDatabase() {
 
 const positions = fc.uniqueArray(
   fc.record({
-    sortieId: fc.constantFrom(1, 2),
+    sortieId: fc.constantFrom("1", "2"),
     userId: fc.constantFrom(...PEOPLE),
     // Whole seconds, as the database keeps them.
     age: fc.integer({ min: 0, max: (2 * LIVE_MS) / 1000 }),
@@ -63,7 +48,7 @@ describe("positionsOf", () => {
   it("shows only what was sent lately for this link, and keeps nothing older", async () => {
     await fc.assert(
       fc.asyncProperty(positions, async (sent) => {
-        const db = await openDatabase();
+        const db = await openShoots();
         for (const { age, ...each } of sent) {
           await db.insert(schema.sortieLocations).values({
             ...each,
@@ -74,10 +59,10 @@ describe("positionsOf", () => {
         }
         const live = sent.filter(({ age }) => age * 1000 < LIVE_MS);
 
-        const shown = await positionsOf(db, 1, new Date(NOW));
+        const shown = await positionsOf(db, "1", new Date(NOW));
         expect(shown.map(({ name }) => name).sort()).toEqual(
           live
-            .filter((each) => each.sortieId === 1)
+            .filter((each) => each.sortieId === "1")
             .map(({ userId }) => userId)
             .sort(),
         );
@@ -96,7 +81,7 @@ describe("removePosition", () => {
         positions,
         fc.constantFrom(...PEOPLE),
         async (sent, userId) => {
-          const db = await openDatabase();
+          const db = await openShoots();
           for (const { sortieId, userId } of sent) {
             await db.insert(schema.sortieLocations).values({
               sortieId,
@@ -106,11 +91,11 @@ describe("removePosition", () => {
               createdAt: new Date(NOW),
             });
           }
-          await removePosition(db, 1, userId);
+          await removePosition(db, "1", userId);
           const kept = await db.select().from(schema.sortieLocations);
           expect(kept).toHaveLength(
             sent.filter(
-              (each) => each.sortieId !== 1 || each.userId !== userId,
+              (each) => each.sortieId !== "1" || each.userId !== userId,
             ).length,
           );
         },

@@ -31,8 +31,8 @@ export function AddToCalendar({
   if (!shootingDate) return null;
   const google = shareCalendarUrl({
     title: sortie.title,
-    details: sortie.description || sortie.characterName,
-    location: sortie.locationName || sortie.locationQuery,
+    details: sortie.description ?? sortie.characterName ?? "",
+    location: sortie.locationName ?? sortie.locationQuery ?? "",
     shootingDate,
     timeZone: sortie.timezone,
     durationMinutes: sortie.durationMinutes,

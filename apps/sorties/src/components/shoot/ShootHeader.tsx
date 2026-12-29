@@ -4,7 +4,6 @@ import { StudioKicker } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { charactersText } from "../../lib/cast";
 import { formatShootDate } from "../../lib/format";
-import { parseInvitees } from "../../lib/sortie/sharing";
 import { PlaceLink } from "../place/PlaceLink";
 import { AddToCalendar } from "../sortie/AddToCalendar";
 import { Fact } from "../sortie/Fact";
@@ -37,10 +36,7 @@ export function ShootHeader({ sortie }: { sortie: SortieDetail }) {
         </Fact>
       </dl>
       <div className="empty:hidden">
-        <AddToCalendar
-          invitees={parseInvitees(sortie.invitees)}
-          sortie={sortie}
-        />
+        <AddToCalendar invitees={sortie.invitees} sortie={sortie} />
       </div>
     </header>
   );

@@ -288,7 +288,7 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
   const cosplayer = await person(browser, "Sora");
   await plan(photographer, { kind: "Shoot", title: "Autumn portraits" });
   await openShoot(photographer.page);
-  await photographer.page.waitForURL(/\/sorties\/\d+$/);
+  await photographer.page.waitForURL(/\/sorties\/[\w-]+$/);
   // The page before it has a planner too, and stays until this one is ready.
   await expect(
     photographer.page.getByRole("button", { name: "Edit characters" }),

@@ -3,7 +3,7 @@ import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
 import { useUploadPhotos } from "../../hooks/useUploadPhotos";
 import { useWords } from "../../i18n/messages";
 
-export function UploadPhotos({ sortieId }: { sortieId: number }) {
+export function UploadPhotos({ sortieId }: { sortieId: string }) {
   const t = useWords();
   const onlineOnly = useOnlineOnly();
   const { isUploading, upload } = useUploadPhotos(sortieId);

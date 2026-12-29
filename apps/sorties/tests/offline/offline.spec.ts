@@ -138,7 +138,7 @@ test("a change that is refused later can be given up", async ({
 
   // It went further from another device.
   onServer(
-    `update sorties set status = 'delivered' where share_token = '${shareToken}'`,
+    `update sortie set status = 'delivered' where share_token = '${shareToken}'`,
   );
   await context.setOffline(false);
   const refused = page.locator("[data-toast-id]", {

@@ -68,7 +68,7 @@ export function parseInviteeInput(raw: string): {
 }
 
 /** The guests kept with a sortie. One without an address is left out. */
-export const parseInvitees: (json: string) => Invitee[] = readEach(
+export const parseInvitees: (kept: unknown) => Invitee[] = readEach(
   Schema.Struct({
     name: Schema.String.pipe(
       Schema.catchDecoding(() => Effect.succeedSome("")),
@@ -77,10 +77,6 @@ export const parseInvitees: (json: string) => Invitee[] = readEach(
     email: Schema.String.check(Schema.isPattern(EMAIL_PATTERN)),
   }),
 );
-
-export function serializeInvitees(invitees: readonly Invitee[]): string {
-  return JSON.stringify(invitees);
-}
 
 /**
  * Interprets "YYYY-MM-DD" or "YYYY-MM-DDTHH:mm" as wall time in `timeZone`

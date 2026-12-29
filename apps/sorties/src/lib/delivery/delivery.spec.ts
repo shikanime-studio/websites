@@ -104,6 +104,7 @@ async function sortieOf({
     });
   }
   await db.insert(schema.sorties).values({
+    id: "1",
     title: "Shrine",
     kind,
     status,
@@ -113,7 +114,7 @@ async function sortieOf({
     ...dates,
   });
   await db.insert(schema.sortieCast).values({
-    sortieId: 1,
+    sortieId: "1",
     userId: "cast",
     role: "cosplayer",
     displayName: "cast",
@@ -121,7 +122,7 @@ async function sortieOf({
   });
   await db
     .insert(schema.sortieAttendees)
-    .values({ sortieId: 1, userId: "guest", createdAt: now });
+    .values({ sortieId: "1", userId: "guest", createdAt: now });
 
   const held = new Held();
   const told: string[][] = [];
@@ -263,7 +264,7 @@ describe("the files of a shoot", () => {
       fc.asyncProperty(files, fc.nat(20), async (sent, position) => {
         const { refused, send, start } = await sortieOf();
         const done = await send(sent);
-        const fill = (id: number, at: number) =>
+        const fill = (id: string, at: number) =>
           refused(fillDelivery("photographer", id, contentsOf(at)));
         expect(await fill(done, position % sent.length)).toMatchObject(
           NotAllowed,

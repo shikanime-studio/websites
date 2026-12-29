@@ -1,6 +1,6 @@
 import type { MyProfileType, PlanType, SortieType } from "../rpc/contract";
 import type { SortieStatus } from "./sortie/sortie";
-import { Schema } from "effect";
+import { Schema, SchemaTransformation } from "effect";
 import {
   CreateSortieInput,
   SaveProfileInput,
@@ -8,6 +8,17 @@ import {
   TokenInput,
   WindowInput,
 } from "../rpc/contract";
+
+/** Ids were numbers once, and a change with one may still wait on a device. */
+const KeptId = Schema.Union([
+  Schema.String,
+  Schema.Number.pipe(
+    Schema.decodeTo(
+      Schema.String,
+      SchemaTransformation.transform({ decode: String, encode: Number }),
+    ),
+  ),
+]);
 
 /**
  * What can be changed without a connection. The server makes the same of each
@@ -19,7 +30,10 @@ export const Change = Schema.Union([
     ...CreateSortieInput.fields,
     shareToken: Schema.String,
   }),
-  Schema.TaggedStruct("changeSortieStatus", StatusInput.fields),
+  Schema.TaggedStruct("changeSortieStatus", {
+    ...StatusInput.fields,
+    id: KeptId,
+  }),
   Schema.TaggedStruct("setWindow", WindowInput.fields),
   Schema.TaggedStruct("joinSharedSortie", TokenInput.fields),
   Schema.TaggedStruct("leaveSortie", TokenInput.fields),
@@ -45,7 +59,7 @@ const lastOf = <Tag extends ChangeType["_tag"]>(
 /** Whether a change is about a sortie that the server knows. */
 export function isAboutSortie(
   change: ChangeType,
-  { id, shareToken }: { id: number; shareToken: string },
+  { id, shareToken }: { id: string; shareToken: string },
 ): boolean {
   switch (change._tag) {
     case "changeSortieStatus":
@@ -65,7 +79,7 @@ export function touchedBy(change: ChangeType): readonly unknown[] {
     case "createSortie":
       return ["sorties"];
     case "changeSortieStatus":
-      return [{ sortie: [String(change.id)] }, "sorties"];
+      return [{ sortie: [change.id] }, "sorties"];
     case "setWindow":
     case "joinSharedSortie":
     case "leaveSortie":
@@ -89,7 +103,7 @@ export const newSorties = (changes: Changes): Of<"createSortie">[] =>
  */
 
 export const statusWith = (
-  { id, status }: { id: number; status: SortieStatus },
+  { id, status }: { id: string; status: SortieStatus },
   changes: Changes,
 ): SortieStatus =>
   lastOf("changeSortieStatus", changes, (change) => change.id === id)?.status ??

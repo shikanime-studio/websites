@@ -7,9 +7,9 @@ const sortie = fc.record({
   title: fc.string(),
   photographerId: someone,
   clientId: someone,
-  invitees: fc
-    .array(fc.record({ name: fc.string(), email: fc.emailAddress() }))
-    .map((guests) => JSON.stringify(guests)),
+  invitees: fc.array(
+    fc.record({ name: fc.string(), email: fc.emailAddress() }),
+  ),
 });
 
 it("tells the addresses of guests only to who runs the sortie", async () => {
@@ -20,7 +20,7 @@ it("tells the addresses of guests only to who runs the sortie", async () => {
       );
       expect(withoutAddresses(sortie, reader)).toEqual({
         ...sortie,
-        invitees: isRunning ? sortie.invitees : "[]",
+        invitees: isRunning ? sortie.invitees : [],
       });
     }),
   );

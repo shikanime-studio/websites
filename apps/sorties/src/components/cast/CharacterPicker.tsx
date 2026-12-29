@@ -9,7 +9,7 @@ import { searchCharactersAtom } from "../../lib/atoms";
 import { parseCharacterInput } from "../../lib/cast";
 
 export interface CharacterRef {
-  id?: number;
+  id?: string;
   name: string;
   series: string | null;
 }
