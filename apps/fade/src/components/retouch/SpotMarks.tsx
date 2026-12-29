@@ -4,13 +4,13 @@ import type { PlacedShape } from "../../lib/retouch/retouch";
 import { useAtomValue } from "@effect/atom-react";
 import { frameUvOf, pathOf } from "@shikanime-studio/images";
 import { useWords } from "../../i18n/messages";
+import { shownFramingAtom } from "../../lib/photos/framing-atoms";
 import { onPage } from "../../lib/photos/zoom";
 import { shownHeightAtom, shownPlaceAtom } from "../../lib/photos/zoom-atoms";
 import { lineThrough, pairsOf, roundLine } from "../../lib/retouch/marks";
 import { removalsAtom } from "../../lib/retouch/removal-atoms";
 import {
   healStrokeAtom,
-  retouchFramingAtom,
   selectedSpotAtom,
   spotToolAtom,
 } from "../../lib/retouch/retouch-atoms";
@@ -21,7 +21,7 @@ import { SpotMark } from "./SpotMark";
 export function SpotMarks() {
   const t = useWords();
   const shown = useAtomValue(shownPlaceAtom);
-  const framing = useAtomValue(retouchFramingAtom);
+  const framing = useAtomValue(shownFramingAtom);
   const height = useAtomValue(shownHeightAtom);
   const spots = useAtomValue(spotsAtom);
   const selected = useAtomValue(selectedSpotAtom);

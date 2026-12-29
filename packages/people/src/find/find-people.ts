@@ -4,7 +4,7 @@ import type { Area, Look, PartGrids, Size } from "./part-map";
 import type { Region, Regions } from "./regions";
 import { PhotoParts } from "@shikanime-studio/images/people";
 import { Effect } from "effect";
-import { findOutlines } from "./faces";
+import { findFaces } from "./faces";
 import { emptyMap, layOver, mapSizeOf, toBytes, Whole } from "./part-map";
 import { None, regionsOf, spread } from "./regions";
 
@@ -209,6 +209,6 @@ export const findPeople = Effect.fnUntraced(function* <E, R>(
     }
   }
   const known = tellApart(map);
-  const outlines = yield* findOutlines(map, known.people, lookAtFace);
-  return { width, height, ...known, parts: toBytes(map), outlines };
+  const faces = yield* findFaces(map, known.people, lookAtFace);
+  return { width, height, ...known, parts: toBytes(map), ...faces };
 });

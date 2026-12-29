@@ -7,10 +7,10 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
 import { FaceParts, PeopleParts, PhotoParts } from "@shikanime-studio/images";
-import { ModelUnavailable } from "@shikanime-studio/people";
-import { Cause, Schema } from "effect";
+import { Schema } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useId } from "react";
+import { usePeopleStatus } from "../../hooks/people/usePeopleStatus";
 import { useWords } from "../../i18n/messages";
 import {
   hasNoGpuAtom,
@@ -40,22 +40,7 @@ export function PeopleControls({
   // One that is asked for stays in the list, whether it was found or not.
   const listed = Math.max(count ?? 0, person === null ? 0 : person + 1);
 
-  const said = () => {
-    if (!isOn) return t("people.off");
-    if (hasNoGpu) return t("people.noGpu");
-    if (AsyncResult.isFailure(result) && !result.waiting) {
-      return Cause.squash(result.cause) instanceof ModelUnavailable
-        ? t("people.noModel")
-        : t("people.failed");
-    }
-    if (count === undefined) return t("people.finding");
-    if (count === 0) return t("people.none");
-    if (person !== null && person >= count) {
-      return t("people.gone", { number: person + 1 });
-    }
-    return null;
-  };
-  const message = said();
+  const message = usePeopleStatus(person);
 
   return (
     <div

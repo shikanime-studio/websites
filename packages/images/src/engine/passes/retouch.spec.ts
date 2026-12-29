@@ -177,10 +177,10 @@ describe("boxOf", () => {
         const { spot, photo, pieces, place } = shape;
         fc.pre(pieces.some((piece) => coverOf(piece, place) > 0));
         const moves = movesOf(strokes, photo);
-        const bent = { moves, aspect: photo.width / photo.height };
+        const aspect = photo.width / photo.height;
+        const bent = { moves, settled: 0, aspect };
         const framing = { ...frameCrop(photo, crop), bent };
         const box = boxOf(pieces, spot.size, framing, photo);
-        const aspect = photo.width / photo.height;
         const [u, v] = frameUvOf(framing, [place.x / aspect, place.y]);
         expect(u).toBeGreaterThanOrEqual(box.x);
         expect(v).toBeGreaterThanOrEqual(box.y);

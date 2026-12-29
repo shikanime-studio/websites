@@ -309,7 +309,7 @@ sequenceDiagram
     P->>F: two models
     Note over P: checked against their hashes, then kept
   end
-  P-->>A: maps of who and what is where, outlines of the faces
+  P-->>A: maps of who and what is where, the faces
   A->>I: these are the people
   A->>I: draw the edits again
 ```
@@ -393,6 +393,21 @@ bent photo is taken from.
   as they do when the lens correction changes.
 - While a stroke is made, only that one is worked out again.
 - Edits with a bend have a newer format, which an older Fade leaves alone.
+
+### Faces
+
+The sliders for faces are a plugin of the kind `shape`. It is given where the
+features of a face are, and answers with moves, so all of the above holds for
+them too.
+
+- Whoever finds the people also says where the eyes, nose, mouth and jaw of each
+  face are. Until then the sliders do nothing, and an export waits.
+- Every move is worked out from where the ones before it have put the face. The
+  right side is done between two halves of the left, so that a face stays even.
+- Faces come before strokes. A stroke is made on a face as it is shown, so it
+  keeps its place when a slider changes later.
+- What is saved is only where the sliders are. The same step on another photo
+  goes by the faces there.
 
 ## Sorting a shoot
 

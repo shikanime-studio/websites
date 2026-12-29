@@ -1,4 +1,4 @@
-import type { FacePart, Outline } from "@shikanime-studio/images/people";
+import type { Face, FacePart, Outline } from "@shikanime-studio/images/people";
 import type { Place } from "./faces";
 
 /**
@@ -76,6 +76,37 @@ const Shapes: readonly Shape[] = [
   { part: "teeth", soft: 0.015, loops: [Mouth.inner] },
 ];
 
+/** From beside the left eye down along the jaw, around the chin and up again. */
+const Edge: Line = [
+  ...[234, 93, 132, 58, 172, 136, 150, 149, 176, 148],
+  152,
+  ...[377, 400, 378, 379, 365, 397, 288, 361, 323, 454],
+];
+
+const middleOf = (a: Place, b: Place): Place => [
+  (a[0] + b[0]) / 2,
+  (a[1] + b[1]) / 2,
+];
+
+/** Where the features of a face are. Its places are as for `outlinesOfFace`. */
+export function featuresOfFace(
+  places: readonly Place[],
+  person: number,
+  aspect: number,
+): Face {
+  const part = ([x, y]: Place): Place => [x / aspect, y];
+  const at = (index: number) => part(places[index]!);
+  const between = (from: number, to: number) =>
+    part(middleOf(places[from]!, places[to]!));
+  return {
+    ...{ person, forehead: at(10), chin: at(152) },
+    eyes: [between(33, 133), between(362, 263)],
+    nose: [at(129), at(358)],
+    mouth: [at(61), at(291)],
+    edge: Edge.map(at),
+  };
+}
+
 /**
  * The outlines of a face. Its places are in heights of the photo, those of the
  * outlines are fractions of it.
@@ -85,10 +116,8 @@ export function outlinesOfFace(
   person: number,
   aspect: number,
 ): readonly Outline[] {
-  const middle = (from: number, to: number): Place => [
-    (places[from]![0] + places[to]![0]) / 2,
-    (places[from]![1] + places[to]![1]) / 2,
-  ];
+  const middle = (from: number, to: number) =>
+    middleOf(places[from]!, places[to]!);
   const [left, right] = [middle(33, 133), middle(362, 263)];
   const apart = Math.hypot(right[0] - left[0], right[1] - left[1]);
   // Someone in profile has eyes that are close, and a face as large.

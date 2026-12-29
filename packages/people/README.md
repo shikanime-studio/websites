@@ -31,7 +31,8 @@ worker starts with the first photo, and goes when it has been idle for a minute.
    part of someone without a face is a person too. There are at most eight, from
    left to right.
 4. In each face, a second model tells where 478 points are, from which come the
-   outlines of eyes, brows, eyelids, cheeks, lips and teeth (`outlines.ts`). It
+   outlines of eyes, brows, eyelids, cheeks, lips and teeth, and where the
+   eyes, nose, mouth and jaw are to bend them (`outlines.ts`). It
    needs a face upright and in the middle, so it looks once to see how the face
    is turned, and once more with that undone. A face that is not upright enough
    for the first look is tried on its sides and upside down.
@@ -52,7 +53,7 @@ a freckle from a blemish: show what it found, and let people take spots away.
 - The parts of each place add up to all of it, and each place is one person's.
 - Whatever the models say, there are at most 17 looks at parts, and five at each
   of at most twelve faces.
-- A face of which it is not sure has no outlines.
+- A face of which it is not sure has no outlines, and can't be bent.
 - A model is used only when it is, byte for byte, the one that was asked for.
   It is downloaded once, and then kept by the browser.
 

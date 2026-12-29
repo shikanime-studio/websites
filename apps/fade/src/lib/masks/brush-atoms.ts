@@ -1,16 +1,14 @@
 import type { Point } from "../photos/zoom";
 import type { Brush, BrushMask } from "./brush";
-import { framingOf } from "@shikanime-studio/images";
 import { Match } from "effect";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import {
   editActionAtom,
   isFramingAtom,
-  overlaysAtom,
   selectedLayerAtom,
 } from "../edits/edits-atoms";
+import { shownFramingAtom } from "../photos/framing-atoms";
 import { selectedDrawingAtom } from "../photos/gallery-atoms";
-import { pluginsAtom } from "../plugins/plugin-atoms";
 import { workspaceAtom } from "../workspace/workspace-atoms";
 import { hasSteps } from "../workspace/workspaces";
 import {
@@ -50,12 +48,8 @@ export const paintActionAtom = writable(
     const mask = ctx.get(paintedMaskAtom);
     const photo = ctx.get(selectedDrawingAtom);
     const id = ctx.get(selectedLayerAtom)?.id;
-    if (!mask || !photo || id === undefined) return;
-    const framing = framingOf(
-      ctx.get(overlaysAtom),
-      ctx.get(pluginsAtom),
-      photo,
-    );
+    const framing = ctx.get(shownFramingAtom);
+    if (!mask || !photo || !framing || id === undefined) return;
     const placeOf = (at: Point) => photoPlaceOf(framing, at);
     const painted = Match.valueTags(action, {
       start: ({ at, erase }) =>

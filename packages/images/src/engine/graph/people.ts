@@ -63,6 +63,33 @@ export const OutlineSchema = Schema.Struct({
 );
 export type Outline = typeof OutlineSchema.Type;
 
+/** The most points that the edge of a face has. */
+export const MostEdge = 32;
+
+const PairSchema = Schema.Tuple([PointSchema, PointSchema]);
+
+/**
+ * Where the features of someone's face are, as fractions of the photo. Of two,
+ * the first is the one on the left when the face is upright.
+ */
+export const FaceSchema = Schema.Struct({
+  /** Whose it is, by number. */
+  person: Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 254 })),
+  /** The top of the forehead, and the tip of the chin. */
+  forehead: PointSchema,
+  chin: PointSchema,
+  /** The middle of each eye, both sides of the nose, and the corners of the mouth. */
+  eyes: PairSchema,
+  nose: PairSchema,
+  mouth: PairSchema,
+  /** From beside one eye along the cheek and around the chin to the other. */
+  edge: Schema.Array(PointSchema).check(
+    Schema.isMinLength(3),
+    Schema.isMaxLength(MostEdge),
+  ),
+});
+export type Face = typeof FaceSchema.Type;
+
 const Side = Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 8192 }));
 
 /** Maps over the whole photo, the right way up and without its crop. */
@@ -77,6 +104,8 @@ export const FoundPeopleSchema = Schema.Struct({
   parts: Schema.instanceOf(Uint8Array),
   /** What the faces have, for those that show well enough. */
   outlines: Schema.Array(OutlineSchema),
+  /** The same faces, by their features. */
+  faces: Schema.Array(FaceSchema),
 }).check(
   Schema.makeFilter(
     ({ width, height, people, parts }) =>

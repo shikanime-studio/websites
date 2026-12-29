@@ -1,11 +1,13 @@
 import type { LensProfile } from "../../codec/raf/raf-lens";
 import type { Graph } from "../graph/graph";
+import type { FoundPeople } from "../graph/people";
 import type { FramePlugin, Point, RenderPlugin } from "../plugin";
 import type { LensCorrection } from "./lens";
-import type { Move } from "./reshape";
+import type { Bends } from "./reshape";
 import { d, std } from "typegpu";
 import { overlaysOf } from "../graph/graph";
 import { isActive, paramValues, PointSchema } from "../plugin";
+import { movesOfFaces } from "./face-moves";
 import { bend, bendIn, lensOf, LensSchema, toShaderLens, unbend } from "./lens";
 import { movesOf, shownPlaceOf, takenPlaceOf } from "./reshape";
 
@@ -26,9 +28,8 @@ export interface Framing {
   readonly y: readonly [number, number];
   readonly center: readonly [number, number];
   readonly lens?: LensCorrection | undefined;
-  /** What bends the photo by hand, if anything does. */
-  readonly bent?: {
-    readonly moves: readonly Move[];
+  /** What bends the photo, if anything does. */
+  readonly bent?: Bends & {
     /** Of the photo: its width for each of its height. */
     readonly aspect: number;
   };
@@ -37,6 +38,8 @@ export interface Framing {
 /** What there is to know of a photo to frame it. */
 export interface FramedPhoto extends Size {
   readonly lens?: LensProfile | undefined;
+  /** Who is in it, once that is found. No face is bent before. */
+  readonly people?: Pick<FoundPeople, "faces"> | null | undefined;
 }
 
 /** The whole photo, as it is. */
@@ -59,8 +62,11 @@ export function framingOf(
   const overlays = overlaysOf(graph);
   const lens = lensOf(overlays, plugins, photo);
   const strokes = overlays.flatMap(({ reshape = [] }) => reshape);
+  // Strokes are painted on faces that are already bent.
+  const faces = movesOfFaces(overlays, plugins, photo);
   const bent = {
-    moves: movesOf(strokes, photo),
+    moves: [...faces, ...movesOf(strokes, photo)],
+    settled: faces.length + movesOf(strokes.slice(0, -1), photo).length,
     aspect: photo.width / photo.height,
   };
   const corrected = (framing: Framing): Framing => ({

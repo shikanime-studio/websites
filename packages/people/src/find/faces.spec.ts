@@ -3,9 +3,9 @@ import { FaceParts } from "@shikanime-studio/images/people";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { areaOfFace, findOutlines, placeIn } from "./faces";
+import { areaOfFace, findFaces, placeIn } from "./faces";
 import { findPeople } from "./find-people";
-import { outlinesOfFace } from "./outlines";
+import { featuresOfFace, outlinesOfFace } from "./outlines";
 import { emptyMap, mapSizeOf } from "./part-map";
 import { facePlaces, lookAt, lookAtFace, scene } from "./scene-fixture";
 
@@ -79,11 +79,11 @@ describe("outlinesOfFace", () => {
   });
 });
 
-describe("findOutlines", () => {
+describe("findFaces", () => {
   it("finds the same face however it is turned", async () => {
     await fc.assert(
       fc.property(scene, turn, ({ photo, figures }, turn) => {
-        const { outlines } = Effect.runSync(
+        const { outlines, faces } = Effect.runSync(
           findPeople(photo, lookAt(figures, photo), lookAtFace(figures, turn)),
         );
         const map = mapSizeOf(photo);
@@ -92,6 +92,15 @@ describe("findOutlines", () => {
           outlinesOfFace(facePlaces(one, turn), person, aspect),
         );
         expect(outlines).toHaveLength(wanted.length);
+        expect(faces).toHaveLength(figures.length);
+        for (const { person, eyes, edge } of faces) {
+          const places = facePlaces(figures[person]!, turn);
+          const known = featuresOfFace(places, person, aspect);
+          [...eyes, ...edge].forEach((place, at) => {
+            const other = [...known.eyes, ...known.edge][at]!;
+            expect(distance(place, other)).toBeLessThan(1e-6);
+          });
+        }
         for (const { person, part, loops } of outlines) {
           const near = wanted.some(
             (one) =>
@@ -110,11 +119,11 @@ describe("findOutlines", () => {
 
   it("does not look when no face shows", () => {
     const size = { width: 40, height: 30 };
-    const outlines = Effect.runSync(
-      findOutlines(emptyMap(size), new Uint8Array(1200), () =>
+    const faces = Effect.runSync(
+      findFaces(emptyMap(size), new Uint8Array(1200), () =>
         Effect.die("It looked"),
       ),
     );
-    expect(outlines).toEqual([]);
+    expect(faces).toEqual({ outlines: [], faces: [] });
   });
 });
