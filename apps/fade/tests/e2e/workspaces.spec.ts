@@ -1,5 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { generated } from "@shikanime-studio/config/generated";
+import * as fc from "fast-check";
 import {
   colorsAt,
   enter,
@@ -478,4 +480,82 @@ test("edits split in branches, blend, move, and join again", async ({
   await button(page, "Original").click();
   await expect.poll(seen).toEqual(original);
   await expect.poll(() => steps(page)).toEqual(["Photo", "Global"]);
+});
+
+test("the graph is dragged by its background, and its steps to other places", async ({
+  page,
+}) => {
+  const start = ["Photo", "Global"];
+  const order = (...names: string[]) =>
+    expect.poll(() => steps(page)).toEqual([...start, ...names]);
+  const boxOfStep = async (label: string) =>
+    (await button(page, label).boundingBox())!;
+  await button(page, "Add radial").click();
+  await button(page, "Add linear").click();
+  await order("Radial 1", "Linear 1");
+
+  // By its background: all of it goes along, and nothing else is chosen.
+  const radial = await boxOfStep("Radial 1");
+  const by = await generated(
+    "how far the graph is dragged",
+    fc.record({
+      x: fc.integer({ min: -120, max: -30 }),
+      y: fc.integer({ min: -20, max: 20 }),
+    }),
+  );
+  const linear = await boxOfStep("Linear 1");
+  // Between the two.
+  const from = { x: linear.x - 16, y: linear.y + linear.height / 2 };
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x + by.x, from.y + by.y, { steps: 5 });
+  await page.mouse.up();
+  const moved = await boxOfStep("Radial 1");
+  expect(moved.x - radial.x).toBeCloseTo(by.x, 0);
+  expect(moved.y - radial.y).toBeCloseTo(by.y, 0);
+  await expect(button(page, "Linear 1")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  // A step goes in front of another, and is chosen.
+  const slot = page.locator("[data-graph-slot]");
+  await drag(page, button(page, "Linear 1"), {
+    x: moved.x + 10,
+    y: moved.y + moved.height / 2,
+  });
+  await expect(slot).toBeVisible();
+  // Until it is let go, it can still stay where it was.
+  await page.keyboard.press("Escape");
+  await expect(slot).toHaveCount(0);
+  await page.mouse.up();
+  await order("Radial 1", "Linear 1");
+  await drag(page, button(page, "Linear 1"), {
+    x: moved.x + 10,
+    y: moved.y + moved.height / 2,
+  });
+  await page.mouse.up();
+  await order("Linear 1", "Radial 1");
+
+  // Into a branch, and with its split.
+  await button(page, "Radial 1").click();
+  await button(page, "Split").click();
+  await order("Linear 1", "Radial 1", "Empty branch", "Split 1: Add");
+  const empty = await boxOfStep("Empty branch");
+  await drag(page, button(page, "Linear 1"), {
+    x: empty.x + empty.width / 2,
+    y: empty.y + empty.height / 2,
+  });
+  await page.mouse.up();
+  await order("Radial 1", "Linear 1", "Split 1: Add");
+  await expect(button(page, "Linear 1")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  // Let go outside of the graph, it stays.
+  await drag(page, button(page, "Linear 1"), { x: empty.x, y: 100 });
+  await expect(slot).toHaveCount(0);
+  await page.mouse.up();
+  await order("Radial 1", "Linear 1", "Split 1: Add");
 });

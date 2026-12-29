@@ -61,7 +61,10 @@ step that you chose.
 
 To arrange steps:
 
-- The arrows move a step earlier or later, also into a branch and out of it.
+- Drag a step to another place, also into a branch or out of it. A line shows
+  where it goes. Let go away from the graph, or press `Escape`, and it
+  stays where it was. The arrows do the same, one place at a time.
+- Drag the background to move the graph itself.
 - The eye hides a step, or a whole split, without losing it.
 - **Split** gives the chosen step a second branch beside it. Both start from the
   same picture. Where they meet, choose how they become one: **Add** all that
@@ -143,7 +146,8 @@ leaves only the photo. Swipe across the photo to go to the next or the previous
 one, or choose one in **Library**.
 
 In Color and Effects, **+** beside the graph adds, splits, moves and removes
-steps. The versions are behind the clock at the top.
+steps. Swipe the graph to move it. To drag a step, keep a finger on it for a
+moment first. The versions are behind the clock at the top.
 
 Chrome on Android can open folders. On the iPhone you
 [choose photos](./projects.md#work-without-folders) instead.
