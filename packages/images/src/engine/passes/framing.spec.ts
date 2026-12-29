@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { builtinPlugins } from "../plugins";
 import { frameCrop } from "../plugins/crop";
 import { frameUvOf, framingOf, photoUvOf, wholePhoto } from "./framing";
+import { anyReshape } from "./reshape-fixture";
 
 const photo = { width: 300, height: 200 };
 const overlay: fc.Arbitrary<Overlay> = fc.record({
@@ -37,7 +38,7 @@ describe("framingOf", () => {
   });
 });
 
-/** Any crop of any photo, corrected or not. */
+/** Any crop of any photo, corrected or bent or neither. */
 const framed = fc
   .record({
     width: fc.integer({ min: 50, max: 9000 }),
@@ -48,14 +49,16 @@ const framed = fc
     turns: fc.nat(3),
     mirrored: fc.nat(1),
     distortion: fc.double({ min: -1, max: 1, noNaN: true }),
+    reshape: anyReshape,
   })
-  .map(({ width, height, distortion, ...crop }) =>
+  .map(({ width, height, distortion, reshape, ...crop }) =>
     framingOf(
       [
         {
           modules: { crop, lens: { distortion } },
           mask: { kind: "all" },
           opacity: 1,
+          reshape,
         },
       ],
       builtinPlugins,
@@ -65,7 +68,7 @@ const framed = fc
 const fraction = fc.double({ min: 0, max: 1, noNaN: true });
 
 describe("photoUvOf", () => {
-  it("is undone by frameUvOf, whatever the crop and the lens", async () => {
+  it("is undone by frameUvOf, whatever the crop, the lens and the bends", async () => {
     await fc.assert(
       fc.property(framed, fraction, fraction, (framing, u, v) => {
         const [backU, backV] = frameUvOf(framing, photoUvOf(framing, [u, v]));

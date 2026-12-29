@@ -1,25 +1,34 @@
 import type { Workspace } from "./workspaces";
 import { crop } from "@shikanime-studio/images";
+import { Schema } from "effect";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
-import { isCroppingAtom, isRetouchingAtom } from "../edits/edits-atoms";
+import {
+  isCroppingAtom,
+  isReshapingAtom,
+  isRetouchingAtom,
+} from "../edits/edits-atoms";
 import { pluginIdsAtom } from "../plugins/plugin-atoms";
 import { retouchActionAtom } from "../retouch/retouch-atoms";
 
 /** What changes the meaning of a finger or a click on the photo. */
-export type FrameTool = "crop" | "heal";
+export const FrameToolSchema = Schema.Literals(["crop", "heal", "reshape"]);
+export type FrameTool = typeof FrameToolSchema.Type;
+export const isFrameTool = Schema.is(FrameToolSchema);
 
 /**
- * The tool in hand, or null to look at the photo. Cropping and healing last
- * until they are ended, wherever that is.
+ * The tool in hand, or null to look at the photo. Each of these lasts
+ * until it is ended, wherever that is.
  */
 export const frameToolAtom = writable(
   (get): FrameTool | null => {
     if (get(isCroppingAtom)) return "crop";
-    return get(isRetouchingAtom) ? "heal" : null;
+    if (get(isRetouchingAtom)) return "heal";
+    return get(isReshapingAtom) ? "reshape" : null;
   },
   (ctx, tool: FrameTool | null) => {
     const canCrop = ctx.get(pluginIdsAtom).includes(crop.id);
     ctx.set(isCroppingAtom, tool === "crop" && canCrop);
+    ctx.set(isReshapingAtom, tool === "reshape");
     if (ctx.get(isRetouchingAtom) !== (tool === "heal")) {
       ctx.set(retouchActionAtom, { _tag: "toggle" });
     }

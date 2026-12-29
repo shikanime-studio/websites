@@ -1,6 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { useAtom, useAtomSet } from "@effect/atom-react";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as stylex from "@stylexjs/stylex";
 import {
   FlipHorizontal2,
@@ -11,6 +11,7 @@ import {
 import { useWords } from "../../i18n/messages";
 import { turnAtom } from "../../lib/crop/crop-atoms";
 import { isCroppingAtom } from "../../lib/edits/edits-atoms";
+import { frameToolAtom } from "../../lib/workspace/workspace-atoms";
 
 const styles = stylex.create({
   toggle: { flex: "1" },
@@ -26,7 +27,8 @@ const Turns = [
 /** Opens the crop, and turns the photo with or without it. */
 export function CropButtons() {
   const t = useWords();
-  const [isCropping, setCropping] = useAtom(isCroppingAtom);
+  const isCropping = useAtomValue(isCroppingAtom);
+  const holdFrameTool = useAtomSet(frameToolAtom);
   const turnPhoto = useAtomSet(turnAtom);
   return (
     <div className="flex gap-1">
@@ -35,7 +37,7 @@ export function CropButtons() {
         label={t(isCropping ? "fade.done" : "crop.photo")}
         size="sm"
         variant={isCropping ? "primary" : "secondary"}
-        onClick={() => setCropping(!isCropping)}
+        onClick={() => holdFrameTool(isCropping ? null : "crop")}
       />
       {Turns.map(([Icon, turn]) => (
         <IconButton

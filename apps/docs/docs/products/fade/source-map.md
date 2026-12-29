@@ -60,6 +60,8 @@ All paths are in
 | `src/lib/people/people-atoms.ts` | who is in a photo, and telling the engine           |
 | `src/lib/backdrops/picture-atoms.ts` | keeping a photo of a backdrop, and loading it to draw with |
 | `src/lib/retouch/removal-atoms.ts` | removing an object, and covering it with what is around |
+| `src/lib/reshape/reshape.ts`     | strokes that bend a photo, as data. Pure            |
+| `src/lib/reshape/reshape-atoms.ts` | bending the photo on screen while a stroke is made |
 | `src/lib/retouch/blemish-atoms.ts` | finding blemishes, and covering them as spots     |
 | `src/lib/shoot/sharpness.ts`     | how sharp a photo is, by its edges. Pure            |
 | `src/lib/shoot/eyes.ts`          | how far eyes are open, by their outlines. Pure      |

@@ -8,13 +8,14 @@ import { placesIn } from "./edit-graph";
 /** Doing to several photos what was done to one, as data. */
 
 /**
- * Whether a command suits any photo. A crop and healed spots are made for one,
- * and so is its history.
+ * Whether a command suits any photo. A crop, healed spots and what bends it
+ * are made for one, and so is its history.
  */
 export function isForAll(command: EditCommand): command is DraftCommand {
   switch (command._tag) {
     case "crop":
     case "heal":
+    case "reshape":
     case "showVersion":
     case "fork":
     case "switchFork":

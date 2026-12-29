@@ -1,3 +1,4 @@
+import type { ReshapeStroke } from "@shikanime-studio/images";
 import type { PasteOptions } from "./copied";
 import type { Graph, Layer, Split } from "./edit-graph";
 import type { Stamp } from "./edits";
@@ -25,6 +26,10 @@ const spot = {
   ...{ x: 0.2, y: 0.3, fromX: 0.6, fromY: 0.7 },
   ...{ size: 0.02, clone: false },
 };
+const stroke: ReshapeStroke = {
+  ...{ kind: "grow", size: 0.1, strength: 1 },
+  points: [0.2, 0.3],
+};
 const looks = {
   modules,
   visible: fc.boolean(),
@@ -36,7 +41,14 @@ const global = fc
     ...looks,
     mask: fc.constant({ kind: "all" } as const),
   })
-  .chain((layer) => fc.constantFrom<Layer>(layer, { ...layer, spots: [spot] }));
+  .chain((layer) =>
+    fc.constantFrom<Layer>(
+      layer,
+      { ...layer, spots: [spot] },
+      { ...layer, reshape: [stroke] },
+      { ...layer, spots: [spot], reshape: [stroke] },
+    ),
+  );
 const overlay: fc.Arbitrary<Layer> = fc.record({
   ...{ id: fc.uuid(), name: fc.constantFrom("Linear 1", "Radial 1") },
   ...looks,
@@ -60,6 +72,7 @@ const stack = fc
   .map(([bottom, others]): [Layer, ...Graph] => [bottom, ...others]);
 const options: fc.Arbitrary<PasteOptions> = fc.record({
   ...{ overlays: fc.boolean(), crop: fc.boolean(), healing: fc.boolean() },
+  reshaping: fc.boolean(),
 });
 
 const edited = (draft: Graph, stamp = stamps()) => ({
@@ -80,6 +93,8 @@ describe("pasteInto", () => {
         const [crop, cropped] = ["crop", wanted.crop ? from : before] as const;
         expect(after.modules[crop]).toEqual(cropped.modules[crop]);
         expect(after.spots).toEqual((wanted.healing ? from : before).spots);
+        const bent = wanted.reshaping ? from : before;
+        expect(after.reshape).toEqual(bent.reshape);
         expect(drawnGraph(draft.slice(1))).toEqual(
           drawnGraph((wanted.overlays ? copied : own).slice(1)),
         );
@@ -88,7 +103,10 @@ describe("pasteInto", () => {
   });
 
   it("makes a photo look like the one it is from, with all options", async () => {
-    const all = { overlays: true, crop: true, healing: true };
+    const all = {
+      ...{ overlays: true, crop: true },
+      ...{ healing: true, reshaping: true },
+    };
     await fc.assert(
       fc.property(stack, stack, (own, copied) => {
         const { draft } = pasteInto(edited(own), copied, all, stamps());

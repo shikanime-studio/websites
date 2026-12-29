@@ -164,6 +164,12 @@ export const tools = {
           description: "Also the healed spots. false when left out",
         }),
       ),
+      reshaping: Schema.optionalKey(
+        Schema.Boolean.annotate({
+          description:
+            "Also the strokes that bend the photo. false when left out",
+        }),
+      ),
     }),
   },
   restore_version: {

@@ -246,6 +246,17 @@ const spot = { ...shape, clone: true, fromX, fromY, fill: fillOf(cells, drawn) }
 search is `src/engine/fill`: it needs no GPU and no model. It fails with
 `NothingAround` when no whole square around the hole is known.
 
+### Bends
+
+An overlay can also have `reshape`: strokes that push what is under them along
+(`push`), or make it larger or smaller (`grow`, `shrink`). They bend the photo
+itself, whatever the mask, and each is painted on what the ones before it made.
+
+`framingOf` takes them in. So `photoUvOf` says which place of the photo is seen
+somewhere in the frame, and `frameUvOf` where a place of the photo is seen, with
+the crop, the lens and the bends. No stroke folds or tears the photo, or takes
+its edges out of the frame.
+
 ### Drawing a part
 
 `photo.render({ overlays, options: { longEdge, view } })` draws only `view`: a

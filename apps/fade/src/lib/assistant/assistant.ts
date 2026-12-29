@@ -50,9 +50,10 @@ import { ownAssistantToolsAtom } from "./assistant-tools";
  * edits of a photo, and only when the user lets it.
  */
 
-type LayerOutline = Omit<Layer, "mask" | "spots"> & {
+type LayerOutline = Omit<Layer, "mask" | "spots" | "reshape"> & {
   readonly mask: object;
   readonly healedSpots?: number;
+  readonly reshapeStrokes?: number;
 };
 type StepOutline =
   | LayerOutline
@@ -72,12 +73,13 @@ export function outlineOf(step: Step): StepOutline {
     }));
     return { ...step, branches };
   }
-  const { mask, spots, ...layer } = step;
+  const { mask, spots, reshape, ...layer } = step;
   return {
     ...layer,
     mask:
       mask.kind === "brush" ? { ...mask, strokes: mask.strokes.length } : mask,
     ...(spots && { healedSpots: spots.length }),
+    ...(reshape && { reshapeStrokes: reshape.length }),
   };
 }
 

@@ -14,6 +14,7 @@ import { toolIcon } from "../../lib/icons";
 import { phoneToolOf, toolsOf } from "../../lib/workspace/tools";
 import {
   frameToolAtom,
+  isFrameTool,
   shownToolAtom,
 } from "../../lib/workspace/workspace-atoms";
 import { hasSteps, isEditGroup } from "../../lib/workspace/workspaces";
@@ -57,7 +58,7 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
             onChange={(next) => {
               take({ workspace, tool: next });
               if (workspace !== "frame") return;
-              holdFrameTool(next === "crop" || next === "heal" ? next : null);
+              holdFrameTool(isFrameTool(next) ? next : null);
             }}
           >
             {tools.map(({ id, label }) => {

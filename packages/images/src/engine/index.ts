@@ -14,6 +14,7 @@ export * from "./part";
 export * from "./passes/color-range";
 export * from "./passes/framing";
 export * from "./passes/lens";
+export { movesOf } from "./passes/reshape";
 export { outlineOf, pathOf, spotPieces } from "./passes/retouch";
 export * from "./photo-source";
 export * from "./plugin";

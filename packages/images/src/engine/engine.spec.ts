@@ -15,6 +15,7 @@ describe("engine", () => {
     const wgsl = tgpu.resolve([intake, present]);
     expect(wgsl).toContain("fn intake");
     expect(wgsl).toContain("fn present");
+    expect(wgsl).toContain("fn takenPointOf");
   });
 
   it("has no device where there is no GPU", async () => {

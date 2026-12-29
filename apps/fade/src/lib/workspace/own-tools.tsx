@@ -13,6 +13,7 @@ import { CameraSection } from "../../components/photos/CameraSection";
 import { GeneralSection } from "../../components/photos/GeneralSection";
 import { GroupedFilesSection } from "../../components/photos/GroupedFilesSection";
 import { ProjectSection } from "../../components/projects/ProjectSection";
+import { ReshapeSection } from "../../components/reshape/ReshapeSection";
 import { RetouchSection } from "../../components/retouch/RetouchSection";
 import { ScopesPanel } from "../../components/scopes/ScopesPanel";
 import { MatchSection } from "../../components/shoot/MatchSection";
@@ -79,6 +80,10 @@ export const ownTools: readonly Tool[] = [
   {
     ...{ id: "heal", label: "retouch.heal", workspaces: ["frame"], order: 60 },
     render: () => <RetouchSection />,
+  },
+  {
+    ...{ id: "reshape", label: "reshape", workspaces: ["frame"], order: 70 },
+    render: () => <ReshapeSection />,
   },
   {
     ...{ id: StepToolId, label: "step", order: 0 },

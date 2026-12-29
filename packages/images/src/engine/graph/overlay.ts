@@ -81,6 +81,26 @@ export const SpotSchema = Schema.Struct({
 });
 export type Spot = typeof SpotSchema.Type;
 
+/**
+ * One stroke that bends the photo: it pushes what is under it along, or makes it
+ * larger or smaller.
+ */
+export const ReshapeStrokeSchema = Schema.Struct({
+  kind: Schema.Literals(["push", "grow", "shrink"]),
+  /** Radius, as a fraction of the image height. */
+  size: Schema.Finite.check(Schema.isBetween({ minimum: 0.005, maximum: 2 })),
+  /** At 1, what is pushed keeps up with the stroke. */
+  strength: Schema.Finite.check(Schema.isBetween({ minimum: 0, maximum: 1 })),
+  /**
+   * Where it went: x and y in turns, as fractions of the image, as it is bent by
+   * the strokes before this one.
+   */
+  points: Schema.Array(
+    Schema.Finite.check(Schema.isBetween({ minimum: -1, maximum: 2 })),
+  ),
+});
+export type ReshapeStroke = typeof ReshapeStrokeSchema.Type;
+
 /** Names a picture by what is in it: the start of its SHA-256, in hexadecimal. */
 export const PictureIdSchema = Schema.String.check(
   Schema.isPattern(/^[0-9a-f]{32}$/),
@@ -95,6 +115,8 @@ export const OverlaySchema = Schema.Struct({
   opacity: Schema.Finite,
   /** Healed in the photo itself, whatever the mask and the opacity. */
   spots: Schema.optionalKey(Schema.Array(SpotSchema)),
+  /** Bends the photo itself, whatever the mask and the opacity. */
+  reshape: Schema.optionalKey(Schema.Array(ReshapeStrokeSchema)),
   /** Another picture, for modules that draw with one. Who draws has it. */
   picture: Schema.optionalKey(PictureIdSchema),
 });

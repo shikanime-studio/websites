@@ -21,6 +21,7 @@ const Options = [
   "overlays",
   "crop",
   "healing",
+  "reshaping",
 ] as const satisfies ReadonlyArray<keyof PasteOptions>;
 
 /** Takes the edits of the photo on screen to others. */

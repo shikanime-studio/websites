@@ -5,8 +5,7 @@ import { make } from "effect/reactivity/Atom";
 import { drawnGraph, filterSteps, layersIn } from "../edits/edit-graph";
 import {
   editActionAtom,
-  isCroppingAtom,
-  isRetouchingAtom,
+  isFramingAtom,
   pickModeAtom,
   selectedLayerAtom,
   stackAtom,
@@ -21,8 +20,7 @@ import { colorsNear } from "./color-picks";
 /** Whether pointing at the photo picks colors for the chosen step. */
 export const isPickingAtom = make((get) => {
   const layer = get(selectedLayerAtom);
-  const isBusy =
-    !hasSteps(get(workspaceAtom)) || get(isCroppingAtom) || get(isRetouchingAtom);
+  const isBusy = !hasSteps(get(workspaceAtom)) || get(isFramingAtom);
   const canPick = layer?.visible === true && layer.range !== undefined;
   return !isBusy && canPick && get(pickModeAtom) !== null;
 });

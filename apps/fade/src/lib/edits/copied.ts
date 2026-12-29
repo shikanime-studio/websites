@@ -13,6 +13,7 @@ export interface PasteOptions {
   readonly overlays: boolean;
   readonly crop: boolean;
   readonly healing: boolean;
+  readonly reshaping: boolean;
 }
 
 /** Those that suit another photo as it is. The rest is made for one. */
@@ -20,6 +21,7 @@ export const defaultPasteOptions: PasteOptions = {
   overlays: true,
   crop: false,
   healing: false,
+  reshaping: false,
 };
 
 /** All that `lookOf` leaves out: what is of one photo only. */
@@ -52,7 +54,8 @@ export function pasteInto(
 ): PhotoEdits {
   const [from, own] = [globalLayerOf(copied), globalLayerOf(edits.draft)];
   const { spots } = options.healing ? from : own;
-  const { spots: _, ...rest } = from;
+  const { reshape } = options.reshaping ? from : own;
+  const { spots: _, reshape: __, ...rest } = from;
   const pasted: Layer = {
     ...rest,
     modules: {
@@ -60,6 +63,7 @@ export function pasteInto(
       ...cropOnly((options.crop ? from : own).modules),
     },
     ...(spots && { spots }),
+    ...(reshape && { reshape }),
   };
   const before = othersOf(edits.draft);
   const after = othersOf(copied);

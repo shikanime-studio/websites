@@ -75,7 +75,7 @@ describe("replay", () => {
 });
 
 describe("isForAll", () => {
-  it("leaves the crop, healed spots and history to one photo", () => {
+  it("leaves the crop, healed spots, bends and history to one photo", () => {
     const adjust = (module: string, param: string) => ({
       ...{ _tag: "adjust" as const, layer: GlobalLayerId },
       ...{ module, param, value: 0 },
@@ -83,6 +83,7 @@ describe("isForAll", () => {
     expect(isForAll({ _tag: "crop", patch: { turns: 1 } })).toBe(false);
     expect(isForAll(adjust("crop", "turns"))).toBe(false);
     expect(isForAll({ _tag: "heal", spots: [] })).toBe(false);
+    expect(isForAll({ _tag: "reshape", strokes: [] })).toBe(false);
     expect(isForAll({ _tag: "commit" })).toBe(false);
     expect(isForAll(adjust("light", "exposure"))).toBe(true);
   });

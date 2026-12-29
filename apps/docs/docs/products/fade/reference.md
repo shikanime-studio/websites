@@ -13,6 +13,7 @@ Look up a tool, a scope, a shortcut or a limit.
 | Crop                                  | Frame   | sides, shape, straightening, quarter turns, mirroring                                                                            |
 | Lens                                  | Frame   | distortion, dark corners and color fringes, from the RAW file's own data                                                         |
 | Retouch                               | Frame   | heals spots, finds [blemishes](./guides/retouch-people.md#cover-blemishes), copies another place over them, or [removes objects](./guides/edit-photos.md#remove-an-object) |
+| Shape                                 | Frame   | [pushes, enlarges or shrinks](./guides/edit-photos.md#change-a-shape-by-hand) what a stroke goes over                            |
 | Light                                 | Color   | exposure, contrast, highlights, shadows, whites, blacks                                                                          |
 | Color wheels                          | Color   | lift, gamma, gain and offset: a hue and a brightness for the blacks, what's between, the whites, and everything                  |
 | RGB mixer                             | Color   | what red, green and blue are made of, also to swap them                                                                          |

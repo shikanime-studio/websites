@@ -1,17 +1,21 @@
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { isCroppingAtom, isRetouchingAtom } from "../edits/edits-atoms";
+import {
+  isCroppingAtom,
+  isReshapingAtom,
+  isRetouchingAtom,
+} from "../edits/edits-atoms";
 import { switchPluginAtom } from "../plugins/switch-atoms";
-import { frameToolAtom, workspaceAtom } from "./workspace-atoms";
+import { frameToolAtom, FrameToolSchema, workspaceAtom } from "./workspace-atoms";
 import { OwnPlaces, Workspaces } from "./workspaces";
 
-const tool = fc.constantFrom("crop", "heal", null);
+const tool = fc.constantFrom(...FrameToolSchema.literals, null);
 const from = fc.constantFrom("frame", "edit");
 const workspace = fc.constantFrom(undefined, ...Workspaces, ...OwnPlaces);
 
 describe("frameToolAtom", () => {
-  it("holds one tool, and crops or heals only while that is the one", async () => {
+  it("holds one tool, and does what that one is for only while that is the one", async () => {
     await fc.assert(
       fc.property(fc.array(tool, { minLength: 1 }), (taken) => {
         const registry = makeRegistry();
@@ -20,6 +24,7 @@ describe("frameToolAtom", () => {
         expect(registry.get(frameToolAtom)).toBe(last);
         expect(registry.get(isCroppingAtom)).toBe(last === "crop");
         expect(registry.get(isRetouchingAtom)).toBe(last === "heal");
+        expect(registry.get(isReshapingAtom)).toBe(last === "reshape");
       }),
     );
   });

@@ -5,8 +5,7 @@ import { Match } from "effect";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import {
   editActionAtom,
-  isCroppingAtom,
-  isRetouchingAtom,
+  isFramingAtom,
   overlaysAtom,
   selectedLayerAtom,
 } from "../edits/edits-atoms";
@@ -31,8 +30,7 @@ const paintedMaskAtom = make((get): BrushMask | null => {
   // The brush is a tool of the workspaces that show what it paints on.
   const isBusy =
     !hasSteps(get(workspaceAtom)) ||
-    get(isCroppingAtom) ||
-    get(isRetouchingAtom) ||
+    get(isFramingAtom) ||
     get(isPickingAtom);
   return !isBusy && layer?.visible && layer.mask.kind === "brush"
     ? layer.mask

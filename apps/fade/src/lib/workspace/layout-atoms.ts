@@ -116,7 +116,7 @@ function change(
   }
 }
 
-/** The panel with the buttons that end a crop or healing. */
+/** The panel with the buttons that end a crop, healing or shaping. */
 const FrameGroup: EditGroup = "frame";
 
 /** Whether that is in front, and not folded away by hand. */

@@ -12,6 +12,7 @@ import {
 } from "../../lib/retouch/retouch-atoms";
 import { spotsAtom } from "../../lib/retouch/spots-atom";
 import { rowStyles } from "../../lib/row-styles";
+import { frameToolAtom } from "../../lib/workspace/workspace-atoms";
 import { CollapsibleSection } from "../controls/CollapsibleSection";
 import { Slider } from "../controls/Slider";
 import { BlemishFinder } from "./BlemishFinder";
@@ -26,6 +27,7 @@ export function RetouchSection() {
   const selected = useAtomValue(selectedSpotAtom);
   const { size } = useAtomValue(spotToolAtom);
   const retouch = useAtomSet(retouchActionAtom);
+  const holdFrameTool = useAtomSet(frameToolAtom);
   if (!active) return null;
 
   return (
@@ -39,7 +41,7 @@ export function RetouchSection() {
           label={t(isRetouching ? "retouch.stop" : "retouch.start")}
           size="sm"
           variant={isRetouching ? "primary" : "secondary"}
-          onClick={() => retouch({ _tag: "toggle" })}
+          onClick={() => holdFrameTool(isRetouching ? null : "heal")}
         />
         {isRetouching && (
           <>

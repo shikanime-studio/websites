@@ -8,6 +8,7 @@ import type { Spot } from "../graph/overlay";
 import type { WorkingTexture } from "../plugin";
 import type { Framing, Size } from "./framing";
 import type { LensCorrection } from "./lens";
+import type { ReshapeStage } from "./reshape";
 import { Equal } from "effect";
 import tgpu, { d, std } from "typegpu";
 import { gridOf } from "../fill/cells";
@@ -15,6 +16,7 @@ import { WorkingFormat } from "../plugin";
 import { coverOf, PieceSchema, piecesOf } from "./brush";
 import { frameUvOf, FramingSchema, placeIn, toShaderFraming } from "./framing";
 import { createLensReader, LensSchema } from "./lens";
+import { shownBoxOf, takenPointOf } from "./reshape";
 
 /**
  * Covers spots of the photo with a clean place of it, before anything else is
@@ -191,18 +193,27 @@ export function boxOf(
       Math.max(...values) + radius,
     ] as const;
   };
-  const [[left, right], [top, bottom]] = [sideOf("x"), sideOf("y")];
+  const [across, down] = [sideOf("x"), sideOf("y")];
+  const { bent, ...unbent } = framing;
+  const covered = {
+    low: [across[0] / aspect, down[0]],
+    high: [across[1] / aspect, down[1]],
+  } as const;
+  const { low, high } = bent
+    ? shownBoxOf(bent.moves, covered, aspect)
+    : covered;
   const edge = Array.from({ length: BoxSteps + 1 }, (_, i) => {
     const part = i / BoxSteps;
-    const [x, y] = [left + (right - left) * part, top + (bottom - top) * part];
+    const x = low[0] + (high[0] - low[0]) * part;
+    const y = low[1] + (high[1] - low[1]) * part;
     return [
-      [x, top],
-      [x, bottom],
-      [left, y],
-      [right, y],
+      [x, low[1]],
+      [x, high[1]],
+      [low[0], y],
+      [high[0], y],
     ] as const;
   }).flat();
-  const drawn = edge.map(([x, y]) => frameUvOf(framing, [x / aspect, y]));
+  const drawn = edge.map((at) => frameUvOf(unbent, at));
   const range = (axis: 0 | 1) => {
     const values = drawn.map((at) => at[axis]);
     const [low, high] = [Math.min(...values), Math.max(...values)];
@@ -210,8 +221,8 @@ export function boxOf(
     const margin = (high - low) / 50;
     return [low - margin, high + margin] as const;
   };
-  const [across, down] = [range(0), range(1)];
-  return d.vec4f(across[0], down[0], across[1], down[1]);
+  const [wide, tall] = [range(0), range(1)];
+  return d.vec4f(wide[0], tall[0], wide[1], tall[1]);
 }
 
 /** A spot as the shader needs it. */
@@ -392,7 +403,7 @@ export const spotFragment = tgpu.fragmentFn({
 })(({ uv, index }) => {
   "use gpu";
   const spot = photoLayout.$.spots[index]!;
-  const at = placeIn(drawLayout.$.framing, uv).uv;
+  const at = takenPointOf(placeIn(drawLayout.$.framing, uv)).uv;
   const from = storedAt(at.add(spot.shift));
   const clean = readSource(photoLayout.$.lens, from).xyz;
   // How many pixels of the photo there are for each that is drawn.
@@ -475,7 +486,7 @@ export function placeSpots(spots: readonly Spot[], photo: Size) {
 }
 
 /** Draws the spots over the photo, before its overlays. */
-export function createRetouchStage(root: TgpuRoot) {
+export function createRetouchStage(root: TgpuRoot, reshape: ReshapeStage) {
   const compare = root.createComputePipeline({ compute: compareEdges });
   const pipeline = root.createRenderPipeline({
     vertex: spotVertex,
@@ -588,6 +599,7 @@ export function createRetouchStage(root: TgpuRoot) {
       .$usage("storage");
     pipeline
       .with(photoGroup)
+      .with(reshape.group())
       .with(
         root.createBindGroup(drawLayout, {
           ...{ framing: framingBuffer, boxes, pieces, edges, cells },
