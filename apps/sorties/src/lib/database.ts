@@ -13,6 +13,17 @@ export class Database extends Context.Service<Database, Db>()(
 
 export type SortieRow = typeof schema.sorties.$inferSelect;
 
+/** Addresses of guests are for the two who run the sortie, and nobody else. */
+export const withoutAddresses = <
+  Row extends Pick<SortieRow, "photographerId" | "clientId" | "invitees">,
+>(
+  sortie: Row,
+  userId: string,
+): Row =>
+  [sortie.photographerId, sortie.clientId].includes(userId)
+    ? sortie
+    : { ...sortie, invitees: "[]" };
+
 /** What someone is to a sortie. Anyone else with the link is a visitor. */
 export type Standing = "owner" | "member";
 

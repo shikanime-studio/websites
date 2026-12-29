@@ -14,7 +14,7 @@ import {
   normalizeCharacters,
 } from "../lib/cast";
 import { Conventions } from "../lib/convention/convention";
-import { membersOf, standingOf } from "../lib/database";
+import { membersOf, standingOf, withoutAddresses } from "../lib/database";
 import { createD1Database } from "../lib/db";
 import {
   finishDelivery,
@@ -74,7 +74,7 @@ async function implListSorties(user: StudioUser) {
       .where(eq(schema.sortieAttendees.userId, user.id)),
   ]);
   const ids = new Set([...seats, ...joined].map((row) => row.sortieId));
-  return db
+  const rows = await db
     .select()
     .from(schema.sorties)
     .where(
@@ -85,6 +85,7 @@ async function implListSorties(user: StudioUser) {
       ),
     )
     .orderBy(desc(schema.sorties.updatedAt));
+  return rows.map((sortie) => withoutAddresses(sortie, user.id));
 }
 
 async function implGetSortie(user: StudioUser, idRaw: string) {
@@ -135,9 +136,7 @@ async function implGetSortie(user: StudioUser, idRaw: string) {
         .orderBy(desc(schema.sortieInvites.id))
     : [];
   return {
-    ...sortie,
-    // Addresses are for whoever sends the invitations.
-    invitees: isOwner ? sortie.invitees : "[]",
+    ...withoutAddresses(sortie, user.id),
     isOwner,
     isPhotographer: sortie.photographerId === user.id,
     photos,
