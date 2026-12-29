@@ -202,7 +202,7 @@ test("the contact section has one way to write, and one to careers", async ({
   ]);
   await expect(contact.getByRole("link", { name: /careers/i })).toHaveAttribute(
     "href",
-    "https://linkedin.com/company/shikanimestudio/jobs",
+    "https://linkedin.com/company/shikanime-studio/jobs",
   );
 });
 
