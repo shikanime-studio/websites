@@ -13,11 +13,11 @@ repository, [`websites`](https://github.com/shikanime-studio/websites).
 
 | App                               | What it's for                            | Start here                                                |
 | --------------------------------- | ---------------------------------------- | --------------------------------------------------------- |
-| [Fade](./fade/index.md)           | editing photos, RAW and JPEG             | [Edit a first photo](./fade/get-started.md)               |
-| [Transfert](./transfert/index.md) | sending files with a link that expires   | [Send files](./transfert/get-started.md)                  |
-| [Sorties](./sorties/index.md)     | planning to go out together, on one link | [Plan an outing](./sorties/get-started.md)                |
-| [Reiya](./reiya/index.md)         | merch, artists and conventions           | [Browse the gallery](./reiya/index.md#browse-the-gallery) |
-| [Accounts](./accounts/index.md)   | one sign-in for every app                | [Sign in](./accounts/guides/sign-in.md)                   |
+| [Fade](./fade/index.md)           | editing photos, RAW and JPEG             | [Edit a first photo](https://fade.shikanime.studio/guide/get-started)               |
+| [Transfert](./transfert/index.md) | sending files with a link that expires   | [Send files](https://transfert.shikanime.studio/guide/get-started)                  |
+| [Sorties](./sorties/index.md)     | planning to go out together, on one link | [Plan an outing](https://sorties.shikanime.studio/guide/get-started)                |
+| [Reiya](./reiya/index.md)         | merch, artists and conventions           | [Browse the gallery](https://reiya.shikanime.studio/guide) |
+| [Accounts](./accounts/index.md)   | one sign-in for every app                | [Sign in](https://accounts.shikanime.studio/guide/sign-in)                   |
 | [Studio site](./www/index.md)     | what the studio is and makes             | [shikanime.studio](https://shikanime.studio)              |
 | [Links](./links/index.md)         | pages of links                           | [Find a page](./links/index.md#find-a-page)               |
 | [Docs](./docs/index.md)           | this site                                | [Find your way](./docs/index.md#find-your-way)            |

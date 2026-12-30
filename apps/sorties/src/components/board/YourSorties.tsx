@@ -1,4 +1,5 @@
 import { useAtomRefresh, useAtomSuspense } from "@effect/atom-react";
+import { GuideOffer } from "@shikanime-studio/app/guide/offer";
 import { isFailure } from "effect/reactivity/AsyncResult";
 import { useOpenedAt } from "../../hooks/useMoment";
 import { sortiesAtom } from "../../lib/atoms";
@@ -29,6 +30,12 @@ export function YourSorties() {
   const sorties = sortiesWith(result.value, changes).map((sortie) =>
     asOf(sortie, now),
   );
-  if (sorties.length === 0 && waiting.length === 0) return null;
+  if (sorties.length === 0 && waiting.length === 0) {
+    return (
+      <div className="px-4 pt-4 sm:px-8">
+        <GuideOffer />
+      </div>
+    );
+  }
   return <SortieBoard sorties={sorties} waiting={waiting} />;
 }

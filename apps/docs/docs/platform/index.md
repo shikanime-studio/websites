@@ -12,9 +12,9 @@ behind them are built, and change them.
 
 | I want to                   | Start here                                                         |
 | --------------------------- | ------------------------------------------------------------------ |
-| edit a photo                | [Get started with Fade](../products/fade/get-started.md)           |
-| send files with a link      | [Get started with Transfert](../products/transfert/get-started.md) |
-| plan to go out with friends | [Get started with Sorties](../products/sorties/get-started.md)     |
+| edit a photo                | [Get started with Fade](https://fade.shikanime.studio/guide/get-started)           |
+| send files with a link      | [Get started with Transfert](https://transfert.shikanime.studio/guide/get-started) |
+| plan to go out with friends | [Get started with Sorties](https://sorties.shikanime.studio/guide/get-started)     |
 | change the code of anything | [Set up your computer](../contributing/get-started.md)             |
 | understand the whole system | [System overview](./system-map.md)                                 |
 

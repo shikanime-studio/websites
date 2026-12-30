@@ -1,5 +1,6 @@
 import process from "node:process";
 import { studioApp } from "@shikanime-studio/config/vite";
+import { guide } from "@shikanime-studio/guide/vite";
 import { defineConfig } from "vite";
 
 const { SORTIES_OFFLINE } = process.env;
@@ -12,5 +13,6 @@ export default defineConfig({
       app: "sorties",
       worker: { remoteBindings: SORTIES_OFFLINE !== "true" },
     }),
+    guide({ folder: new URL("guide/", import.meta.url), base: "/guide" }),
   ],
 });

@@ -212,6 +212,17 @@ A layout that was saved is a grid with a name, for one place. It is mended when
 it is used, like the one that is on screen. So a panel that a plugin added since
 then comes along, and one that is gone keeps its spot.
 
+## The guide is a part of Fade
+
+What people read to use Fade is Markdown in `apps/fade/guide`. `packages/guide`
+reads it while Fade is built, and turns each page into a small piece of the app
+that is loaded when it's opened. So the guide always belongs to the version of
+Fade that it's in, and needs no connection. A link that leads nowhere stops the
+build.
+
+The panel **Guide** shows it beside the photo. The address `/guide` has the same
+pages for phones, and for who has no photos yet.
+
 ## Viewers are an open list too
 
 What shows a file in the middle of the window is a plugin: one for photos, with

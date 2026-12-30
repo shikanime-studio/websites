@@ -30,7 +30,7 @@ pnpm test:e2e            # Playwright, without an account or a network
 
 ## Documentation
 
-- [Using Sorties](../docs/docs/products/sorties/index.md)
+- [Using Sorties](./guide/index.md)
 - [Developing it](../docs/docs/products/sorties/develop.md): settings, routes,
   where things are
 - [Architecture](../docs/docs/products/sorties/architecture.md): the data, the

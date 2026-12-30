@@ -134,6 +134,8 @@ All paths are in
 | `src/lib/photos/own-viewers.tsx` | what Fade shows each kind of file with          |
 | `src/lib/scopes/scopes.ts`        | the pictures of the scopes, and where a color is on them. Pure |
 | `src/lib/workspace/search.ts`        | finding entries by name, and amounts. Pure          |
+| `src/lib/guide/trail.ts`         | the pages of the guide that were read, to go back. Pure |
+| `src/lib/guide/guide-atoms.ts`   | which page of the guide is open, and its text       |
 | `src/hooks/workspace/useSearchEntries.ts` | everything the search can find and do          |
 | `src/i18n/messages.ts`     | every word of Fade, in each language                |
 | `src/i18n/module-messages.ts` | the names of the rendering modules and sliders   |
@@ -141,6 +143,7 @@ All paths are in
 | `src/i18n/edit-words.ts`   | saved steps and versions, in the reader's language  |
 | `src/components/`          | a folder per subject, as in `lib` and `hooks`                          |
 | `tests/e2e/`                     | Playwright tests and their photos                   |
+| `tests/pictures/`                | takes the pictures of the guide                     |
 
 ## Browser storage
 

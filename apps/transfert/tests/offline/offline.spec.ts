@@ -7,7 +7,10 @@ import {
 } from "@shikanime-studio/config/offline-tests";
 import { SampleId, samples } from "../e2e/sample";
 
-opensOffline({ "/": "Transfert" });
+opensOffline({
+  "/": "Transfert",
+  "/guide/get-started": "Get started with Transfert",
+});
 saysWhenOffline();
 
 test("a link that was opened still says what is behind it", async ({

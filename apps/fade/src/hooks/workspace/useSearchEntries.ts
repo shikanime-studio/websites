@@ -3,9 +3,11 @@ import type { SearchEntry } from "../../lib/workspace/search";
 import type { Sought } from "../../lib/workspace/sought-atoms";
 import type { Workspace } from "../../lib/workspace/workspaces";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import * as Pages from "@shikanime-studio/guide/pages";
 import { crop, slidersOf } from "@shikanime-studio/images";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
+  BookOpen,
   Bug,
   CheckCheck,
   ClipboardPaste,
@@ -64,6 +66,7 @@ import {
   Workspaces,
 } from "../../lib/workspace/workspaces";
 import { useStepActions } from "../edits/useStepActions";
+import { useOpenGuide } from "../guide/useOpenGuide";
 import { useGallery } from "../photos/useGallery";
 import { useIsPhone } from "../useIsPhone";
 import { useEditGroups } from "./useEditGroups";
@@ -293,6 +296,18 @@ function usePanelEntries(): readonly SearchEntry[] {
   ];
 }
 
+/** The pages of the guide, by what they are about. */
+function useGuideEntries(): readonly SearchEntry[] {
+  const t = useWords();
+  const open = useOpenGuide();
+  return Pages.all.map(({ path, title }) => ({
+    id: `guide:${path}`,
+    ...{ group: t("guide"), label: title, isSearchedOnly: true },
+    icon: BookOpen,
+    run: () => open({ path }),
+  }));
+}
+
 /** Everything that the search can find and do now. */
 export function useSearchEntries(): readonly SearchEntry[] {
   const t = useWords();
@@ -304,6 +319,7 @@ export function useSearchEntries(): readonly SearchEntry[] {
     ...useToolEntries(),
     ...useEditEntries(),
     ...usePanelEntries(),
+    ...useGuideEntries(),
     ...files.map(({ name }, index) => ({
       id: `photo:${name}`,
       ...{ group: t("photos"), label: name, isSearchedOnly: true },

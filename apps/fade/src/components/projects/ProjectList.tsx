@@ -2,6 +2,7 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { useAtomValue } from "@effect/atom-react";
+import { GuideOffer } from "@shikanime-studio/app/guide/offer";
 import { StudioWaiting } from "@shikanime-studio/design";
 import * as stylex from "@stylexjs/stylex";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -32,6 +33,7 @@ export function ProjectList({ focused }: { focused: string | undefined }) {
         title={t("project.none")}
         description={t("project.noneWhy")}
         icon={<ProjectIcon className="h-16 w-16 opacity-30" />}
+        actions={<GuideOffer />}
       />
     );
   }

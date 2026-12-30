@@ -1,12 +1,17 @@
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
+import { useGuideTab } from "@shikanime-studio/app/guide/tab";
 import { useRouterState } from "@tanstack/react-router";
 import { Camera } from "lucide-react";
 import { useWords } from "../i18n/messages";
 
-/** Home and the pages of who is signed in: the header, and a phone's tabs. */
+/**
+ * Home, the pages of who is signed in, and the guide: the header, and a phone's
+ * tabs.
+ */
 export function usePages() {
   const t = useWords();
   const user = useStudioUser();
+  const guide = useGuideTab();
   const pathname = useRouterState({
     select: ({ location }) => location.pathname,
   });
@@ -20,5 +25,8 @@ export function usePages() {
         },
       ]
     : [];
-  return { home: { href: "/", active: pathname === "/" }, pages };
+  return {
+    home: { href: "/", active: pathname === "/" },
+    pages: [...pages, guide],
+  };
 }

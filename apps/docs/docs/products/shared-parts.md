@@ -39,6 +39,7 @@ flowchart LR
 | `packages/images`   | reads, edits and draws photos                                 | Fade                              |
 | `packages/effects` | turns effects that people write into shaders, sealed off | Fade |
 | `packages/people`   | finds the people in a photo, and what of them is where        | Fade                              |
+| `packages/guide`    | brings the guide of an app into it, from Markdown             | Accounts, Fade, Reiya, Sorties, Transfert                           |
 | `packages/preview`  | shows files of any kind                                       | Fade, Transfert                   |
 | `packages/plugins`  | starts and stops the parts of an app while it runs            | Fade, soon                        |
 | `packages/flags`    | turns a feature on or off without a new deployment, and says what the plan of someone allows | Sorties, Transfert |

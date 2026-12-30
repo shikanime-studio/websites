@@ -12,7 +12,7 @@ Docs is this site, at [docs.shikanime.studio](https://docs.shikanime.studio).
 | Section        | What it covers                                             |
 | -------------- | ---------------------------------------------------------- |
 | Home           | the whole system, the repositories, the words              |
-| Products       | the apps and the game: how to use, build and change them   |
+| Products       | the apps and the game: how they are built, and run         |
 | Infrastructure | machines, clusters, network, storage, how changes arrive   |
 | Services       | what runs on the clusters: AI, agents, files, messages     |
 | Contributing   | how to change something, and how to write docs             |
@@ -24,10 +24,8 @@ Each page does one job, and its place in the sidebar says which:
 | Page            | Answers                                          |
 | --------------- | ------------------------------------------------ |
 | Overview        | what is it, and is it for me?                    |
-| Get started     | how do I get a first result?                     |
 | Guides          | how do I do this one thing?                      |
 | Reference       | what exactly are the values and names?           |
-| Troubleshooting | why doesn't it work?                             |
 | Architecture    | how is it built, and why?                        |
 | Develop         | how do I run and change the code?                |
 
@@ -44,6 +42,8 @@ Each page does one job, and its place in the sidebar says which:
   can install the site from the menu of your browser.
 
 There is no search.
+
+How to use an app is in the app, under **Guide** in its settings.
 
 ## Report or fix a mistake
 

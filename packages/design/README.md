@@ -15,6 +15,7 @@ the apps.
 | Colour   | `src/theme/palette.ts` | Every colour, in light and dark. The one place to change it |
 | Tokens   | `src/tokens.css`       | Colours, fonts, corners and measures, as `--studio-*`       |
 | Parts    | `src/parts.css`        | Keys, labels, lights, grids, readouts, header               |
+| Text     | `src/prose.css`        | Written pages, with `.prose`: Docs, and the guides of apps  |
 | Theme    | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`             |
 | Styles   | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app       |
 | Marks    | `src/marks.ts`         | The logo of each product                                    |

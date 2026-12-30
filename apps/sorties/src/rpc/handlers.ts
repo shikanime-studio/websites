@@ -616,6 +616,7 @@ async function implGetPublicProfile(slugRaw: string) {
 /** The pages of the app itself, which a handle would hide behind. */
 const RESERVED_SLUGS = new Set([
   "api",
+  "guide",
   "new",
   "profile",
   "rpc",

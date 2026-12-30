@@ -1,3 +1,4 @@
+import { GuideOffer } from "@shikanime-studio/app/guide/offer";
 import { StudioHero, StudioKicker } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { SignInButton } from "../sign-in/SignInButton";
@@ -15,6 +16,7 @@ export function LandingPage() {
         <h1 className="studio-display max-w-4xl">{t("landing.title")}</h1>
         <p className="studio-lede">{t("landing.body")}</p>
         <SignInButton />
+        <GuideOffer />
       </StudioHero>
 
       <section className="studio-shell flex flex-col gap-8 py-16 md:py-24">

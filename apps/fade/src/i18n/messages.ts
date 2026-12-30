@@ -7,6 +7,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
     ...moduleMessages.en,
     ...explainMessages.en,
+    guide: "Guide",
+    "guide.back": "Back to the page before",
+    "guide.apart": "Open in a tab of its own",
     "project.gone": "The photos are no longer there.",
     "fade.projects": "Projects",
     "fade.settings": "Settings",
@@ -1067,6 +1070,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
   fr: {
     ...moduleMessages.fr,
     ...explainMessages.fr,
+    guide: "Guide",
+    "guide.back": "Revenir à la page précédente",
+    "guide.apart": "Ouvrir dans un onglet à part",
     "project.gone": "Les photos ne sont plus là.",
     "fade.projects": "Projets",
     "fade.settings": "Réglages",
@@ -2166,6 +2172,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
   ja: {
     ...moduleMessages.ja,
     ...explainMessages.ja,
+    guide: "ガイド",
+    "guide.back": "前のページに戻る",
+    "guide.apart": "別のタブで開く",
     "project.gone": "写真が見つかりません。",
     "fade.projects": "プロジェクト",
     "fade.settings": "設定",
