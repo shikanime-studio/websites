@@ -1,5 +1,6 @@
+import type { ModuleSettings } from "../module-settings";
 import type { Framing, Size } from "../passes/framing";
-import type { ModuleSettings, ParamValues } from "../plugin";
+import type { ParamValues } from "../plugin";
 import { defineFramePlugin, valuesOf } from "../plugin";
 
 /** The least that is left of a side, whatever is cut off. */
