@@ -2,9 +2,14 @@ import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { Finding } from "../compatibility/checks";
 import type { Feature } from "../compatibility/features";
 import type { Facts } from "./report";
-import { Effect } from "effect";
+import { Effect, Equal } from "effect";
 import { getOrElse, isSuccess } from "effect/reactivity/AsyncResult";
-import { make, writable } from "effect/reactivity/Atom";
+import {
+  keepAlive,
+  make,
+  withEquality,
+  writable,
+} from "effect/reactivity/Atom";
 import { findingAtom } from "../compatibility/compatibility-atoms";
 import { Features } from "../compatibility/features";
 import { reportOf } from "../compatibility/report";
@@ -16,6 +21,7 @@ import { pluginsOffAtom } from "../plugins/plugin-atoms";
 import { settingActionAtom, settingsAtom } from "../settings";
 import { recorder } from "./recorder";
 import { troubleReport } from "./report";
+import { signsOf } from "./signs";
 
 /** Whether the editor has the panel. */
 export const isTroubleshootingAtom = writable(
@@ -43,6 +49,26 @@ export const recordAtom = make((get) => {
   });
   return record();
 });
+
+/** Work that hangs says nothing, so somebody has to look at the clock. */
+const LookAgainEvery = 5000;
+
+const nowAtom = make((get) => {
+  const timer = setInterval(() => get.setSelf(Date.now()), LookAgainEvery);
+  get.addFinalizer(() => clearInterval(timer));
+  return Date.now();
+});
+
+/** When the photo engine was last started again here, in milliseconds. */
+export const restartedAtom = keepAlive(make(0));
+
+/** What is wrong right now. */
+export const signsAtom = make((get) =>
+  signsOf(get(recordAtom), {
+    ...{ now: get(nowAtom), loaded: performance.timeOrigin },
+    restarted: get(restartedAtom),
+  }),
+).pipe(withEquality(Equal.equals));
 
 export const clearRecordAtom = writable(
   () => null,

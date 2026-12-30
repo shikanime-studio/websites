@@ -13,6 +13,7 @@ import scopes from "../../guide/images/scopes.webp";
 import search from "../../guide/images/search.webp";
 import several from "../../guide/images/several.webp";
 import layers from "../../whats-new/images/layers.webp";
+import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
@@ -122,6 +123,31 @@ export const changes: readonly Change[] = [
       ja: {
         title: "AI モデルを一つの一覧から選ぶ",
         text: "設定の「AI」にまとまりました。ブラウザーのモデルもアカウントのモデルも同じ一覧にあり、選んだモデルが答えます。写真のすぐ下から Hugging Face でもログインでき、ウィンドウは自動で閉じます。貼り付けた Claude と Gemini のキーは使えなくなり、このブラウザーから消去しました。不要なキーは提供元で削除してください。ログイン情報は端末内で暗号化されるようになったため、もう一度ログインしてください。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "See at once whether something is wrong",
+        text: "Settings, then Troubleshooting, now starts with the answer: all is well, or what needs attention and what helps. The numbers and errors behind it are under Technical details.",
+      },
+      fr: {
+        title: "Voyez tout de suite si quelque chose ne va pas",
+        text: "Dans les réglages, Dépannage commence maintenant par la réponse : tout va bien, ou bien ce qui est à vérifier et ce qui aide. Les chiffres et les erreurs sont sous Détails techniques.",
+      },
+      ja: {
+        title: "問題があるか、ひと目でわかる",
+        text: "設定の「トラブルシューティング」で、最初に答えが見えます。問題がないか、あれば何を確認し、どうすればよいかを表示します。数値やエラーは「技術的な詳細」にあります。",
+      },
+    },
+    picture: {
+      src: troubleshooting,
+      alt: {
+        en: "Troubleshooting, with one thing that needs attention and a button that helps",
+        fr: "Dépannage, avec un point à vérifier et un bouton qui aide",
+        ja: "確認が必要な項目と、対処するボタンが表示された「トラブルシューティング」",
       },
     },
   },
@@ -265,15 +291,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Simpler steps",
-        text: "One button, Add step, has all that can be added. What can be done with a step is behind the three dots on it. A crop needs no Done any more, and a mouse that rests on a small picture shows that step or version on the photo.",
+        text: "The next step is added where it goes, at the end of the graph: press Add step there. What can be done with a step is behind the three dots on it. A crop needs no Done any more, and a mouse that rests on a small picture shows that step or version on the photo.",
       },
       fr: {
         title: "Des étapes plus simples",
-        text: "Un seul bouton, Ajouter une étape, regroupe tout ce qu'on peut ajouter. Ce qu'on peut faire d'une étape est derrière ses trois points. Un recadrage n'a plus besoin de Terminé, et la souris posée sur une petite image montre cette étape ou cette version sur la photo.",
+        text: "L'étape suivante s'ajoute là où elle va, au bout du graphe : appuyez-y sur Ajouter une étape. Ce qu'on peut faire d'une étape est derrière ses trois points. Un recadrage n'a plus besoin de Terminé, et la souris posée sur une petite image montre cette étape ou cette version sur la photo.",
       },
       ja: {
         title: "ステップがもっと簡単に",
-        text: "追加できるものは、すべて「ステップを追加」にまとまりました。ステップの操作は、ステップの「…」から行えます。切り抜きに「完了」は要らなくなり、小さな写真にマウスを置くと、そのステップやバージョンが写真に表示されます。",
+        text: "次のステップは、グラフの最後にある「ステップを追加」からその場所に追加できます。ステップの操作は、ステップの「…」から行えます。切り抜きに「完了」は要らなくなり、小さな写真にマウスを置くと、そのステップやバージョンが写真に表示されます。",
       },
     },
   },
