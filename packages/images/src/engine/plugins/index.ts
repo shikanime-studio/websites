@@ -5,6 +5,7 @@ import { color } from "./color";
 import { colorTone } from "./color-tone";
 import { crop } from "./crop";
 import { curve } from "./curve";
+import { face } from "./face";
 import { grain } from "./grain";
 import { lens } from "./lens";
 import { light } from "./light";
@@ -27,6 +28,7 @@ export {
   colorTone,
   crop,
   curve,
+  face,
   grain,
   lens,
   light,
@@ -56,6 +58,7 @@ export {
 export const builtinPlugins: readonly RenderPlugin[] = [
   crop,
   lens,
+  face,
   light,
   wheels,
   channels,

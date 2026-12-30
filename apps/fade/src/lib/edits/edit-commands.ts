@@ -105,7 +105,8 @@ export const DraftCommandSchema = Schema.TaggedUnion({
    * colors of the whole photo, and any other can have a range too. "skin",
    * "eyes", "teeth", "undereyes", "lips", "blush" and "eyeshadow" have a mask of
    * people, and retouch from the start. So do "backdrop", which puts a color
-   * behind them, and "blur", which blurs what is there.
+   * behind them, and "blur", which blurs what is there. "faceshape" has one of
+   * faces, and changes nothing until the module "face" is set.
    */
   addLayer: {
     kind: Schema.Literals(NewLayerKinds),

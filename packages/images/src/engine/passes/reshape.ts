@@ -135,6 +135,28 @@ export function movesOfStroke(
   });
 }
 
+/** Pushes a circle from its middle to another place. */
+export function pushMoves(
+  from: Pair,
+  to: Pair,
+  radius: number,
+  aspect: number,
+): Move[] {
+  const places = along([...from, ...to], aspect, radius * PushStep);
+  return places.slice(1).map((at, i) => {
+    const last = places[i]!;
+    const by = [(at[0] - last[0]) * aspect, at[1] - last[1]] as const;
+    return { at, radius, by, growth: 0 };
+  });
+}
+
+/** Makes the middle of a circle this much larger, or smaller below zero. */
+export function growMoves(at: Pair, growth: number, radius: number): Move[] {
+  const count = Math.ceil(Math.abs(growth) / Growth);
+  const move: Move = { at, radius, by: [0, 0], growth: growth / count };
+  return Array.from<Move>({ length: count }).fill(move);
+}
+
 /** What a stroke does, for as long as someone has it. */
 const known = new WeakMap<ReshapeStroke, { of: number; moves: Move[] }>();
 
@@ -272,6 +294,13 @@ export function addMoves(
   return field;
 }
 
+/** Moves to make a field of. */
+export interface Bends {
+  readonly moves: readonly Move[];
+  /** How many of them are there before the last stroke, which may go on. */
+  readonly settled: number;
+}
+
 /** A field, and what it was made with. */
 interface Made {
   readonly moves: readonly Move[];
@@ -288,14 +317,14 @@ const isSame = (a: Move, b: Move | undefined) =>
   a.growth === b.growth;
 
 /**
- * Makes the field of a photo's strokes. A stroke that goes on adds moves to
+ * Makes the field of what bends a photo. A stroke that goes on adds moves to
  * those it had, so only the new ones are worked out. The field without the last
  * stroke is kept too, for when that one is undone.
  */
 export function createFieldMaker() {
   let aspect = 0;
   let kept: readonly Made[] = [];
-  return (strokes: readonly ReshapeStroke[], photo: Size): MoveField => {
+  return ({ moves: all, settled }: Bends, photo: Size): MoveField => {
     if (aspect !== photo.width / photo.height) {
       aspect = photo.width / photo.height;
       kept = [];
@@ -310,9 +339,9 @@ export function createFieldMaker() {
       const rest = moves.slice(start.moves.length);
       return { moves, field: addMoves(start.field, rest, aspect) };
     };
-    const before = after(movesOf(strokes.slice(0, -1), photo));
+    const before = after(all.slice(0, settled));
     kept = [before, ...kept];
-    const now = after(movesOf(strokes, photo));
+    const now = after(all);
     kept = [before, now];
     return now.field;
   };
@@ -367,18 +396,18 @@ export function createReshapeStage(root: TgpuRoot) {
   let ways = newWays(count);
   const bind = () => root.createBindGroup(reshapeLayout, { cells, ways });
   let group = bind();
-  let last: { strokes: readonly ReshapeStroke[]; photo: Size } | null = null;
+  let last: { bends: Bends | undefined; photo: Size } | null = null;
 
-  const update = (strokes: readonly ReshapeStroke[], photo: Size) => {
+  const update = (bends: Bends | undefined, photo: Size) => {
     const { width, height } = photo;
-    const wanted = { strokes, photo: { width, height } };
+    const wanted = { bends, photo: { width, height } };
     if (Equal.equals(last, wanted)) return;
     last = wanted;
-    if (strokes.length === 0) {
+    if (!bends) {
       cells.write(d.vec2u(0));
       return;
     }
-    const field = makeField(strokes, wanted.photo);
+    const field = makeField(bends, wanted.photo);
     if (field.width * field.height !== count) {
       ways.destroy();
       count = field.width * field.height;

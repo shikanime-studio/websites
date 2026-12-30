@@ -387,10 +387,7 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
       y: d.vec2f(across[1], down[1]),
     });
     framingBuffer.write(toShaderFraming(framing, photo, width));
-    reshape.update(
-      overlays.flatMap(({ reshape: strokes = [] }) => strokes),
-      photo,
-    );
+    reshape.update(frame.bent, photo);
     const isSideways = photo.quarterTurns % 2 === 1;
     const stored = isSideways
       ? { width: photo.height, height: photo.width }

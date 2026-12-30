@@ -5,14 +5,20 @@ import {
 } from "@astryxdesign/core/SegmentedControl";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { paramValues, pictureControlOf } from "@shikanime-studio/images";
+import {
+  isActive,
+  paramValues,
+  pictureControlOf,
+} from "@shikanime-studio/images";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
+import { hasPeopleAtom } from "../../lib/plugins/plugin-atoms";
 import { soughtAtom } from "../../lib/workspace/sought-atoms";
 import { PictureControl } from "../backdrops/PictureControl";
 import { Slider } from "../controls/Slider";
+import { FaceStatus } from "../people/FaceStatus";
 import { ModuleControl } from "./ModuleControl";
 
 type ModuleParams = ModuleSettings[string];
@@ -40,8 +46,14 @@ export function ModuleControls({
   const shown = params.filter(([, spec]) => (spec.group ?? "") === group);
   const pictured = pictureControlOf(plugin);
   const hasPictures = pictured?.group === group;
+  const isForFaces = plugin.kind === "shape";
+  const hasPeople = useAtomValue(hasPeopleAtom);
   const whyNot =
-    hasPictures && picture === undefined ? t("backdrop.none") : undefined;
+    hasPictures && picture === undefined
+      ? t("backdrop.none")
+      : isForFaces && !hasPeople
+        ? t("people.off")
+        : undefined;
   const set = (param: string, value: number) =>
     dispatch({
       ...{ _tag: "adjust", layer: id, module: plugin.id },
@@ -81,6 +93,9 @@ export function ModuleControls({
           onDoubleClick={() => set(param, spec.default)}
         />
       ))}
+      {isForFaces && isActive(plugin, { [plugin.id]: settings }) && (
+        <FaceStatus />
+      )}
       {plugin.hint && <Text type="supporting">{modules.hint(plugin)}</Text>}
     </div>
   );

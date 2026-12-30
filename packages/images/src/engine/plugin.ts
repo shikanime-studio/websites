@@ -5,8 +5,10 @@ import type {
   TgpuTextureView,
 } from "typegpu";
 import type { LensProfile } from "../codec/raf/raf-lens";
+import type { Face } from "./graph/people";
 import type { Framing, Size } from "./passes/framing";
 import type { LensModel } from "./passes/lens";
+import type { Move } from "./passes/reshape";
 import { Record, Schema } from "effect";
 import { d } from "typegpu";
 
@@ -53,6 +55,7 @@ export type Point = d.Infer<typeof PointSchema>;
 export const Stages = [
   "frame",
   "lens",
+  "shape",
   "tone",
   "color",
   "detail",
@@ -236,11 +239,35 @@ export interface LensPlugin<P extends Params = Params> extends PluginBase<P> {
   ) => LensModel;
 }
 
-export type RenderPlugin = ColorPlugin | PassPlugin | FramePlugin | LensPlugin;
+/**
+ * Bends the photo around the faces in it, once they are found. If the mask of its
+ * overlay is for one person, only theirs is. Masks do nothing else to it, and
+ * with less opacity it does as much less.
+ */
+export interface ShapePlugin<P extends Params = Params> extends PluginBase<P> {
+  readonly kind: "shape";
+  /**
+   * What to do to a face, one move after the other. The face is where the moves
+   * before these have put it. `aspect` is the width of the photo for its height.
+   */
+  readonly shape: (
+    face: Face,
+    params: ParamValues<P>,
+    aspect: number,
+  ) => readonly Move[];
+}
+
+export type RenderPlugin =
+  | ColorPlugin
+  | PassPlugin
+  | FramePlugin
+  | LensPlugin
+  | ShapePlugin;
 
 const StageOfKind: Readonly<Record<RenderPlugin["kind"], Stage>> = {
   frame: "frame",
   lens: "lens",
+  shape: "shape",
   color: "color",
   pass: "effect",
 };
@@ -291,6 +318,15 @@ export function defineLensPlugin<const P extends Params>(
 ): LensPlugin;
 export function defineLensPlugin(plugin: Omit<LensPlugin, "kind">): LensPlugin {
   return { ...plugin, kind: "lens" };
+}
+
+export function defineShapePlugin<const P extends Params>(
+  plugin: Omit<ShapePlugin<P>, "kind">,
+): ShapePlugin;
+export function defineShapePlugin(
+  plugin: Omit<ShapePlugin, "kind">,
+): ShapePlugin {
+  return { ...plugin, kind: "shape" };
 }
 
 /** Parameters made in a loop, which keep the names that the loop gives. */

@@ -508,6 +508,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.lips": "Lips {number}",
     "step.blush": "Blush {number}",
     "step.eyeshadow": "Eye shadow {number}",
+    "step.faceshape": "Face shape {number}",
     "step.backdrop": "Backdrop {number}",
     "step.blur": "Blur {number}",
     "step.range": "Range {number}",
@@ -559,6 +560,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "graph.lips": "Add lip color",
     "graph.blush": "Add blush",
     "graph.eyeshadow": "Add eye shadow",
+    "graph.faceshape": "Change the shape of faces",
     "graph.backdrop": "Change the backdrop",
     "graph.blur": "Blur the backdrop",
     "graph.range": "Add color range",
@@ -589,6 +591,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "people.finding":
       "Looking for people. The first time downloads about 32 MB, and your photo stays on this device.",
     "people.none": "No people were found in this photo.",
+    "people.noFace": "No face shows well enough to change its shape.",
     "people.gone": "This photo has no person {number}.",
     "people.noModel":
       "What finds people could not be downloaded. Check your connection.",
@@ -1343,6 +1346,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.lips": "Lèvres {number}",
     "step.blush": "Fard à joues {number}",
     "step.eyeshadow": "Fard à paupières {number}",
+    "step.faceshape": "Forme du visage {number}",
     "step.backdrop": "Arrière-plan {number}",
     "step.blur": "Flou {number}",
     "step.range": "Plage {number}",
@@ -1395,6 +1399,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "graph.lips": "Ajouter une couleur aux lèvres",
     "graph.blush": "Ajouter un fard à joues",
     "graph.eyeshadow": "Ajouter un fard à paupières",
+    "graph.faceshape": "Changer la forme des visages",
     "graph.backdrop": "Changer l'arrière-plan",
     "graph.blur": "Flouter l'arrière-plan",
     "graph.range": "Ajouter une plage de couleurs",
@@ -1425,6 +1430,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "people.finding":
       "Recherche des personnes. La première fois, environ 32 Mo sont téléchargés. Votre photo reste sur cet appareil.",
     "people.none": "Personne n'a été trouvé sur cette photo.",
+    "people.noFace":
+      "Aucun visage n'est assez visible pour en changer la forme.",
     "people.gone": "Il n'y a pas de personne {number} sur cette photo.",
     "people.noModel":
       "Ce qui trouve les personnes n'a pas pu être téléchargé. Vérifiez votre connexion.",
@@ -2156,6 +2163,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.lips": "唇 {number}",
     "step.blush": "チーク {number}",
     "step.eyeshadow": "アイシャドウ {number}",
+    "step.faceshape": "顔の形 {number}",
     "step.backdrop": "背景 {number}",
     "step.blur": "ぼかし {number}",
     "step.range": "範囲 {number}",
@@ -2208,6 +2216,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "graph.lips": "リップを追加",
     "graph.blush": "チークを追加",
     "graph.eyeshadow": "アイシャドウを追加",
+    "graph.faceshape": "顔の形を変える",
     "graph.backdrop": "背景を変える",
     "graph.blur": "背景をぼかす",
     "graph.range": "色の範囲を追加",
@@ -2238,6 +2247,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "people.finding":
       "人物を探しています。初回のみ約 32MB をダウンロードします。写真はこの端末の外に出ません。",
     "people.none": "この写真に人物は見つかりませんでした。",
+    "people.noFace": "形を変えられるほどはっきり写っている顔がありません。",
     "people.gone": "この写真に{number}人目はいません。",
     "people.noModel":
       "人物を見つけるためのデータをダウンロードできませんでした。接続を確認してください。",

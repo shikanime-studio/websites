@@ -1,9 +1,9 @@
-import type { Outline } from "@shikanime-studio/images/people";
+import type { FoundPeople } from "@shikanime-studio/images/people";
 import type { PartGrids, Size } from "./part-map";
 import type { Region } from "./regions";
 import { PhotoParts } from "@shikanime-studio/images/people";
 import { Effect } from "effect";
-import { outlinesOfFace } from "./outlines";
+import { featuresOfFace, outlinesOfFace } from "./outlines";
 import { regionsOf } from "./regions";
 
 /**
@@ -93,23 +93,26 @@ function areaOfRegion(region: Region, { height }: Size): FaceArea {
   };
 }
 
-/** The outlines of every face of a map, of which it is known whose it is. */
-export const findOutlines = Effect.fnUntraced(function* <E, R>(
+/** What is known of the faces in a photo. */
+export type KnownFaces = Pick<FoundPeople, "outlines" | "faces">;
+
+/** Every face of a map, of which it is known whose it is. */
+export const findFaces = Effect.fnUntraced(function* <E, R>(
   map: PartGrids,
   people: Uint8Array,
   look: FaceLook<E, R>,
-): Effect.fn.Return<readonly Outline[], E, R> {
+): Effect.fn.Return<KnownFaces, E, R> {
   const { width, height, shares } = map;
   const start = PhotoParts.indexOf("face") * width * height;
   const isFace = (at: number) => shares[start + at]! > 0.5;
   const { regions } = regionsOf(isFace, width, width * height);
-  const faces = regions
+  const heads = regions
     .filter(({ size }) => size >= Smallest)
     .sort((a, b) => b.size - a.size)
     .slice(0, MostFaces);
   const known: FaceArea[] = [];
-  const outlines: Outline[] = [];
-  for (const region of faces) {
+  const found: KnownFaces[] = [];
+  for (const region of heads) {
     const rough = areaOfRegion(region, map);
     // A strand of hair can part a face in two.
     const isSeen = known.some(
@@ -131,9 +134,16 @@ export const findOutlines = Effect.fnUntraced(function* <E, R>(
       const [x, y] = region.middle;
       const person = people[Math.round(y) * width + Math.round(x)]!;
       const places = points.map((point) => placeIn(closer, point));
-      outlines.push(...outlinesOfFace(places, person, width / height));
+      const aspect = width / height;
+      found.push({
+        outlines: outlinesOfFace(places, person, aspect),
+        faces: [featuresOfFace(places, person, aspect)],
+      });
       break;
     }
   }
-  return outlines;
+  return {
+    outlines: found.flatMap(({ outlines }) => outlines),
+    faces: found.flatMap(({ faces }) => faces),
+  };
 });

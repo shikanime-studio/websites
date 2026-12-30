@@ -6,6 +6,7 @@ import { pictureControlOf } from "@shikanime-studio/images";
 import { plugins } from "../../src/lib/plugins/plugins";
 import { modulesOf, Workspaces } from "../../src/lib/workspace/workspaces";
 import { colorChart, grayRamp, turnedChart } from "./chart";
+import { drawnPeople } from "./drawn-face";
 import {
   chooseFile,
   colorsAt,
@@ -150,8 +151,13 @@ for (const workspace of Workspaces) {
     }) => {
       const count = Object.keys(plugin.params).length;
       test.setTimeout(180_000 + count * 10_000);
-      // Only a RAF says what its lens does.
-      const file = plugin.kind === "lens" ? lensRaf() : colorChart;
+      // Only a RAF says what its lens does, and only a face has a shape.
+      const file =
+        plugin.kind === "lens"
+          ? lensRaf()
+          : plugin.kind === "shape"
+            ? await drawnPeople(page)
+            : colorChart;
       await openFolder(page, [file]);
       if (workspace !== "color") {
         await enter(page, title(workspace) as Workspace);

@@ -94,6 +94,7 @@ const overlay = {
 | `vignette` | darker or lighter corners, following the crop |
 | `whiten` | whiter eyes and teeth, for a mask of people |
 | `makeup` | a color laid over lips, cheeks or eyelids, for a mask of people |
+| `face` | the shape of faces, for everyone or for the person of a mask |
 | `backdrop` | a color, a picture or a blur behind people      |
 | `skin` | skin without blotches, uneven tone, shine and lines, for a mask of people |
 | `noise` | noise reduction, for brightness and color apart |
@@ -143,6 +144,11 @@ A frame plugin (`defineFramePlugin`) decides which part of the photo is shown.
 The lowest overlay that has one wins, and its mask and opacity do nothing. Masks
 are placed on the photo, not on the frame, so a crop does not move them.
 
+A shape plugin (`defineShapePlugin`) bends the photo around the faces that were
+found in it. It is given a face, in fractions of the photo, and answers with
+moves (`pushMoves`, `growMoves`). Its overlay's mask of people says whose face,
+and nothing else of the mask counts.
+
 Give the list to `serveImageWorker(plugins)`. The parameters describe the
 sliders, so a panel can be built from the same list; those with the same `group`
 are shown together. Defaults must leave the
@@ -154,10 +160,10 @@ parameters: a `wheel` for a hue and an amount, or a `curve` through points. A
 control only sets those parameters, so sliders, search and assistants know
 nothing of it. `controlCurveAt` is what a curve does at a place, to plot it.
 
-`stage` says when it runs: `frame`, `lens`, `tone`, `color`, `detail`, `effect`
-or `finish`, in this order (`compareStages`). Without it, a color plugin is
-`color` and a pass is `effect`. The engine draws in the order of the list it is
-given, so sort that when it comes from several places.
+`stage` says when it runs: `frame`, `lens`, `shape`, `tone`, `color`, `detail`,
+`effect` or `finish`, in this order (`compareStages`). Without it, a color plugin
+is `color` and a pass is `effect`. The engine draws in the order of the list it
+is given, so sort that when it comes from several places.
 
 With `plugins`, a list of ids, a frame or an export is drawn as if only those
 were there (`choosePlugins`). The graph can still hold settings of the others.
@@ -252,10 +258,10 @@ An overlay can also have `reshape`: strokes that push what is under them along
 (`push`), or make it larger or smaller (`grow`, `shrink`). They bend the photo
 itself, whatever the mask, and each is painted on what the ones before it made.
 
-`framingOf` takes them in. So `photoUvOf` says which place of the photo is seen
-somewhere in the frame, and `frameUvOf` where a place of the photo is seen, with
-the crop, the lens and the bends. No stroke folds or tears the photo, or takes
-its edges out of the frame.
+`framingOf` takes them in, after what shape plugins do to the faces it is given.
+So `photoUvOf` says which place of the photo is seen somewhere in the frame, and
+`frameUvOf` where a place of the photo is seen, with the crop, the lens and the
+bends. No stroke folds or tears the photo, or takes its edges out of the frame.
 
 ### Drawing a part
 
