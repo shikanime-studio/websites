@@ -105,6 +105,10 @@ All paths are in
 | `src/lib/shoot/match.ts`         | which sliders make a photo look like another. Pure  |
 | `src/routes/api/models/$id.ts`   | hands on the models that finding people needs       |
 | `src/lib/drive/drives.ts`        | what a drive is, and those that Fade comes with     |
+| `src/lib/devices/shared-folders.ts` | the folders that other devices may look into, as one place |
+| `src/lib/devices/device-room.ts` | the Durable Object where the devices of a person find each other |
+| `src/lib/devices/device-drive.ts` | another device, as a drive that one can only look at |
+| `src/lib/devices/device-atoms.ts` | letting other devices in, and which are open now |
 | `src/lib/drive/google-access.ts` | asking for access to Google Drive, and keeping it   |
 | `src/lib/edits/edits-merge.ts`   | putting together the edits of two devices. Pure     |
 | `src/lib/assistant/assistant.ts`     | what an assistant is answered                       |
@@ -187,6 +191,8 @@ All paths are in
 | `drive`                  | private file storage | downloaded photos of the drive |
 | `models`                 | Cache storage  | the models that find people        |
 | `fade-drive-kind`        | `localStorage` | which drive is connected           |
+| `fade-devices`           | `localStorage` | whether other devices of the person are let in |
+| `fade-device`            | `localStorage` | an id that this browser gave itself |
 | `fade-google`            | `sessionStorage` | access to Google Drive, for an hour |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
 | `fade-drawing-effects` | `sessionStorage` | the added effects that are being drawn, to know which one ended a tab |

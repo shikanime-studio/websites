@@ -56,6 +56,8 @@ behind the name **Fade**.
 
 ### Work with others and on other devices
 
+- [Open photos from another device](./other-devices.md): those on your computer,
+  on your phone
 - [Sync with a drive](./sync-drive.md) to continue elsewhere
 - [Share a project](./share-projects.md): invite people, and choose what they
   may do
@@ -78,7 +80,8 @@ look at your photos, and Fade says what helps.
 
 Only Chrome and Edge open folders. Elsewhere, you
 [choose photos](./projects.md#work-without-folders) one by one or several at
-once, and exports go to your downloads.
+once, or open a folder [of another device](./other-devices.md), and exports go to
+your downloads.
 
 What your browser can't do is greyed out, with the reason next to it. More
 on that is under
@@ -91,11 +94,13 @@ on that is under
   the site's data deletes them.
 - **Nothing is uploaded by default.** Photos leave your computer only when you
   [sync a project](./sync-drive.md),
+  [open them on another device](./other-devices.md) of yours,
   [send them to a shared one](./shared-projects.md) or
   [connect an assistant](./assistant.md). If you
   [ask for an edit](./ask.md) through OpenRouter or with a key of your own, your
   words and where the sliders are go to the provider, and the photo does not.
-- **Signing in is optional.** It shows your name and picture, and nothing else.
+- **Signing in is optional.** It shows your name and picture, and is needed for
+  your other devices and for shared projects.
 - **Visits are recorded only when you say yes**, with Mixpanel. Fade asks once,
   and you can change your answer in **Settings**. Your photos, and all texts on
   the page, are left out.

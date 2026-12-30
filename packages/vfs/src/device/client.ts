@@ -1,0 +1,102 @@
+import type { Scope } from "effect";
+import type { DataChannel } from "./channel";
+import { Effect, Layer, RcRef, Schedule, Semaphore, Stream } from "effect";
+import { RpcClient } from "effect/rpc";
+import { fromWebSocket, Socket } from "effect/socket/Socket";
+import { Denied } from "../errors";
+import { ownBytes } from "../parts";
+import { asReadError, unavailable } from "../requests";
+import { Vfs } from "../vfs";
+import { socketOf } from "./channel";
+import { deviceCalls, DeviceRoot, layerDeviceSerialization } from "./contract";
+
+/** The files of another device, as a place. */
+export interface OpenDevice<E> {
+  readonly vfs: typeof Vfs.Service;
+  /** Connects to it, or says why that can't be. The place does so by itself. */
+  readonly reach: Effect.Effect<void, E>;
+}
+
+/** How long a connection stays that nobody uses. */
+const Idle = "10 minutes";
+
+/** The calls of a device over one channel, until that closes. */
+const connect = Effect.fnUntraced(function* <E>(
+  dial: Effect.Effect<DataChannel, E, Scope.Scope>,
+) {
+  const channel = yield* dial;
+  const socket = Layer.effect(
+    Socket,
+    fromWebSocket(Effect.succeed(socketOf(channel))),
+  );
+  // A channel does not open again. Another one is dialed when it is needed.
+  const protocol = yield* Layer.build(
+    RpcClient.layerProtocolSocket({ retryPolicy: Schedule.recurs(0) }).pipe(
+      Layer.provide([socket, layerDeviceSerialization]),
+    ),
+  );
+  const api = yield* Effect.provide(RpcClient.make(deviceCalls), protocol);
+  return { api, channel };
+});
+
+/**
+ * Another device of the same person, that is reached with `dial` when something
+ * is asked, and again after the connection was lost.
+ */
+export const openDevice = Effect.fnUntraced(function* <E>(
+  dial: Effect.Effect<DataChannel, E, Scope.Scope>,
+) {
+  const line = yield* RcRef.make({
+    acquire: connect(dial),
+    idleTimeToLive: Idle,
+  });
+  // Else one would hang up what another has just dialed.
+  const turn = yield* Semaphore.make(1);
+  const connected = RcRef.get(line).pipe(
+    Effect.tap(({ channel }) =>
+      channel.readyState === "open" ? Effect.void : RcRef.invalidate(line),
+    ),
+    Effect.flatMap((found) =>
+      found.channel.readyState === "open"
+        ? Effect.succeed(found)
+        : RcRef.get(line),
+    ),
+    turn.withPermits(1),
+  );
+
+  type Api = Effect.Success<typeof connected>["api"];
+  const ask = <A, E>(use: (api: Api) => Effect.Effect<A, E>) =>
+    connected.pipe(
+      Effect.flatMap(({ api }) => use(api)),
+      Effect.scoped,
+      Effect.catchDefect((defect) => Effect.fail(unavailable(defect))),
+      Effect.mapError(asReadError),
+    );
+
+  const refuse = () => Effect.fail(new Denied());
+  const vfs = Vfs.from({
+    abilities: { isShared: true, isOffline: false, isGuarded: true },
+    root: DeviceRoot,
+    list: (id) => ask((api) => api.list({ id })),
+    stat: (id) => ask((api) => api.stat({ id })),
+    read: (id, part) =>
+      Stream.unwrap(
+        Effect.map(connected, ({ api }) =>
+          api.read({ id, ...(part && { part }) }),
+        ),
+      ).pipe(
+        Stream.catchDefect((defect) => Stream.fail(unavailable(defect))),
+        Stream.map(ownBytes),
+        Stream.mapError(asReadError),
+      ),
+    // Another device can look, and change nothing.
+    create: refuse,
+    replace: refuse,
+    makeFolder: refuse,
+    remove: refuse,
+  });
+  return {
+    vfs,
+    reach: Effect.scoped(Effect.asVoid(connected)),
+  } satisfies OpenDevice<E>;
+});

@@ -8,6 +8,10 @@ import type {
 } from "@shikanime-studio/images";
 import type { PeopleError } from "@shikanime-studio/people";
 import type { ReadError, WriteError } from "@shikanime-studio/vfs";
+import type {
+  DeviceAway,
+  DeviceUnreachable,
+} from "@shikanime-studio/vfs/device";
 import type { KeyValueStoreError } from "effect/persistence/KeyValueStore";
 import type { RpcClientError } from "effect/rpc/RpcClientError";
 import type { WorkerError } from "effect/workers/WorkerError";
@@ -36,6 +40,8 @@ export type Failure =
   | DatabaseFailed
   | KeyValueStoreError
   | PickFailed
+  | DeviceAway
+  | DeviceUnreachable
   | NothingPicked
   | NoneFound
   | ProjectGone
@@ -60,6 +66,8 @@ const wordsOf = Match.typeTags<Failure, MessageKey>()({
   Changed: () => "failed.changed",
   DatabaseFailed: () => "failed.browser",
   Denied: () => "failed.denied",
+  DeviceAway: () => "devices.away",
+  DeviceUnreachable: () => "devices.unreachable",
   DrawFailed: () => "failed.draw",
   EffectTooSlow: () => "failed.slow",
   ExportFailed: () => "export.ExportFailed",

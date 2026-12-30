@@ -1,6 +1,6 @@
 import { Effect, Option } from "effect";
 import { ErrorInBrowser, readBrowserFailure } from "./internal/browser-failure";
-import { browserOf } from "./internal/user-agent";
+import { browserOf } from "./user-agent";
 
 /** Far more than ten places in the code need. */
 const MostBytes = 4096;

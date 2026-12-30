@@ -7,8 +7,8 @@ sidebar_label: Fade
 
 Fade is a photo editor that runs in the browser. It gathers photos in projects,
 develops JPEG and Fujifilm RAW files on the graphics card, and exports the
-result. Photos stay on the device, unless someone syncs a project or lets an
-assistant see them.
+result. Photos stay on the device, unless someone syncs a project, opens them on
+another device of theirs, or lets an assistant see them.
 
 Open Fade at [fade.shikanime.studio](https://fade.shikanime.studio). To learn to
 use it, read its [guide](https://fade.shikanime.studio/guide), which is also a tab

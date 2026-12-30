@@ -105,12 +105,18 @@ that after 30 days, the next time that it sends one.
 Fade works without an account. If you sign in, it keeps the copy of your name,
 email address and picture, and where you are signed in.
 
-Photos and edits stay in your browser. They leave it in four cases, and only if
-you start it: when you sync a project with your drive, when you send finished
-photos to a shared project, whose people then see them, when you send photos
-with a link, which [Transfert](#transfert) then keeps, and when you connect an
-assistant, whose maker then gets the previews that it asks for. Finding faces
-and people in a photo happens on your device, and recognises nobody.
+Photos and edits stay in your browser. They leave it in five cases, and only if
+you start it: when you sync a project with your drive, when you open a folder of
+one of your devices on another, when you send finished photos to a shared
+project, whose people then see them, when you send photos with a link, which
+[Transfert](#transfert) then keeps, and when you connect an assistant, whose
+maker then gets the previews that it asks for. Finding faces and people in a
+photo happens on your device, and recognises nobody.
+
+When you let your other devices in, our server knows, while Fade is open, which
+browser and system each one has, and passes on the network addresses with which
+they find each other. It keeps none of it. The photos go straight from one device
+to the other, encrypted, and we never get them.
 
 For a project that you share, Fade keeps its name, and the name, picture and role
 of each person in it. They all see that, and so do the apps of the studio that
