@@ -2,6 +2,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
 import { useWords } from "../../i18n/messages";
 import { activeEditsAtom, selectedNodeAtom } from "../../lib/edits/edits-atoms";
+import { isPhotoPart } from "../../lib/edits/photo-parts";
 import { toolIcon } from "../../lib/icons";
 import { CollapsibleSection } from "../controls/CollapsibleSection";
 import { LayerControls } from "./LayerControls";
@@ -25,6 +26,8 @@ export function StepSection() {
           <Text type="supporting">{t("step.emptyHint")}</Text>
         ) : "branches" in node ? (
           <SplitControls split={node} />
+        ) : isPhotoPart(node) ? (
+          <Text type="supporting">{t("step.forPhoto")}</Text>
         ) : (
           <LayerControls layer={node} />
         )}

@@ -52,7 +52,7 @@ test("edits are copied to several photos at once, and can be undone", async ({
     await expect(page.getByText("584 × 876")).toBeVisible();
     await enter(page, "Color");
     await expect(button(page, "Hide Linear 1")).toBeVisible();
-    await button(page, "Global").click();
+    await button(page, "Exposure").click();
     await expect(slider(page, "Exposure")).toHaveAttribute(
       "aria-valuenow",
       "0.2",

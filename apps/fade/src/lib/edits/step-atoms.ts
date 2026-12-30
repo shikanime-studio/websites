@@ -1,7 +1,12 @@
 import type { DraftCommand } from "./edit-commands";
 import type { Branch, Graph, Step } from "./edit-graph";
 import { Equal } from "effect";
-import { make, withEquality, writable } from "effect/reactivity/Atom";
+import {
+  keepAlive,
+  make,
+  withEquality,
+  writable,
+} from "effect/reactivity/Atom";
 import { FewestBranches, placeBeside, placesIn } from "./edit-graph";
 import { GlobalLayerId, splitOf, systemStamp } from "./edits";
 import {
@@ -10,6 +15,9 @@ import {
   selectedNodeAtom,
   stackAtom,
 } from "./edits-atoms";
+
+/** The step whose name is being typed. */
+export const renamedStepAtom = keepAlive(make<string | null>(null));
 
 export type StepAction =
   /** Give the chosen overlay a branch beside it, or start two after it. */

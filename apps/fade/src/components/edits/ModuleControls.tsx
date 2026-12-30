@@ -31,7 +31,7 @@ export function ModuleControls({
   picture,
 }: {
   plugin: RenderPlugin;
-  /** The overlay that it changes. */
+  /** The chosen overlay. What is moved can also start one after it. */
   id: string;
   settings: ModuleParams;
   /** What it draws with, if that was chosen. */
@@ -57,15 +57,11 @@ export function ModuleControls({
         ? t("people.off")
         : undefined;
   const set = (param: string, value: number) =>
-    dispatch({
-      ...{ _tag: "adjust", layer: id, module: plugin.id },
-      ...{ param, value },
-    });
+    dispatch({ _tag: "adjust", module: plugin.id, param, value });
   const sliderOf = ([param, spec]: (typeof params)[number]) => (
     <ParamSlider
       key={param}
       label={modules.param(plugin, param)}
-      layer={id}
       module={plugin.id}
       param={param}
       spec={spec}

@@ -196,6 +196,11 @@ interface PluginBase<P extends Params> {
   /** Among the effects unless it says. */
   readonly workspace?: PluginWorkspace;
   readonly controls?: readonly Control[];
+  /**
+   * Whether each control, and each parameter without one, changes a photo by
+   * itself, so that each can be an edit of its own. Otherwise they are one.
+   */
+  readonly apart?: true;
   /** That of its kind unless it says: see `stageOf`. */
   readonly stage?: Stage;
   readonly params: P;

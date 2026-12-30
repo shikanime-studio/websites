@@ -74,6 +74,7 @@ export const mixer = defineColorPlugin({
   id: "mixer",
   label: "Color mixer",
   icon: "swatch-book",
+  apart: true,
   workspace: "color",
   controls: Properties.map((property) => ({
     ...{ kind: "curve", label: `Hue vs ${property}`, group: property },

@@ -56,6 +56,7 @@ export const wheels = defineColorPlugin({
   id: "wheels",
   label: "Color wheels",
   icon: "loader-pinwheel",
+  apart: true,
   stage: "tone",
   hint: "Lift moves the blacks, gain the whites, gamma what is between them, and offset everything.",
   workspace: "color",

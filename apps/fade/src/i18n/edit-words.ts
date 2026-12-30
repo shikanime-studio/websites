@@ -7,7 +7,8 @@ import {
   MostNamed,
   nameWith,
 } from "../lib/edits/edits";
-import { findPlugin } from "../lib/plugins/plugins";
+import { builtinPresets } from "../lib/edits/presets";
+import { findPlugin, plugins } from "../lib/plugins/plugins";
 import { MatchLabel } from "../lib/shoot/match";
 import { useAmount } from "./amounts";
 import { useWords } from "./messages";
@@ -22,7 +23,7 @@ import { moduleWords } from "./module-words";
 const NumberedFork = /^Fork (\d+)$/;
 const NumberedRelease = /^Release (\d+)$/;
 const NumberedStep =
-  /^(Linear|Radial|Brush|People|Skin|Eyes|Teeth|Undereyes|Lips|Blush|Eyeshadow|Backdrop|Blur|Range|Split) (\d+)$/;
+  /^(Whole|Linear|Radial|Brush|People|Skin|Eyes|Teeth|Undereyes|Lips|Blush|Eyeshadow|Faceshape|Backdrop|Blur|Range|Split) (\d+)$/;
 const StepKeys: ReadonlyMap<string, `step.${string}` & MessageKey> = new Map([
   ["Linear", "step.linear"],
   ["Radial", "step.radial"],
@@ -40,13 +41,41 @@ const StepKeys: ReadonlyMap<string, `step.${string}` & MessageKey> = new Map([
   ["Blur", "step.blur"],
   ["Range", "step.range"],
   ["Split", "step.split"],
+  ["Whole", "step.whole"],
 ] as const);
+
+/** What steps are named after: what was moved, as its own words say it. */
+const ToolNames: ReadonlyMap<string, (t: Say) => string> = new Map([
+  ...plugins.flatMap((plugin) => [
+    ...Object.entries(plugin.params).map(
+      ([param, { label }]) =>
+        [label, (t: Say) => moduleWords(t).param(plugin, param)] as const,
+    ),
+    ...(plugin.controls ?? []).map(
+      (control) =>
+        [control.label, (t: Say) => moduleWords(t).control(control)] as const,
+    ),
+  ]),
+  ...plugins.map(
+    (plugin) =>
+      [plugin.label, (t: Say) => moduleWords(t).label(plugin)] as const,
+  ),
+  ...builtinPresets.map(
+    ({ id, name }) => [name, (t: Say) => t(`preset.${id}`)] as const,
+  ),
+  ["Heal", (t: Say) => t("change.heal")] as const,
+  ["Shape", (t: Say) => t("change.reshape")] as const,
+]);
+const Numbered = /^(.+?)( \d+)?$/;
 
 function stepName(t: Say, name: string): string {
   if (name === "Global") return t("step.global");
   const [, kind = "", number = ""] = NumberedStep.exec(name) ?? [];
   const key = StepKeys.get(kind);
-  return key ? t(key, { number }) : name;
+  if (key) return t(key, { number });
+  const [, tool = "", count = ""] = Numbered.exec(name) ?? [];
+  const say = ToolNames.get(tool);
+  return say ? `${say(t)}${count}` : name;
 }
 
 function forkName(t: Say, name: string): string {

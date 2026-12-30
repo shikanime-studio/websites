@@ -10,6 +10,7 @@ export const light = defineColorPlugin({
   id: "light",
   label: "Light",
   icon: "sun",
+  apart: true,
   stage: "tone",
   workspace: "color",
   params: {

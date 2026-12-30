@@ -1,12 +1,12 @@
 import type { Spot } from "@shikanime-studio/images";
 import { make } from "effect/reactivity/Atom";
-import { globalLayerOf } from "../edits/edits";
 import { activeEditsAtom } from "../edits/edits-atoms";
+import { partIn } from "../edits/photo-parts";
 
 const noSpots: readonly Spot[] = [];
 
-/** The spots of the photo on screen. They belong to the global overlay. */
+/** The spots of the photo on screen. They have a step of their own. */
 export const spotsAtom = make((get) => {
   const stack = get(activeEditsAtom)?.edits.draft;
-  return (stack && globalLayerOf(stack).spots) ?? noSpots;
+  return (stack && partIn(stack, "heal")) ?? noSpots;
 });

@@ -34,6 +34,7 @@ export const channels = defineColorPlugin({
   id: "channels",
   label: "RGB mixer",
   icon: "shuffle",
+  apart: true,
   stage: "tone",
   hint: "How much of each channel goes into red, green and blue. Shares that add up to 1 keep grays gray.",
   workspace: "color",

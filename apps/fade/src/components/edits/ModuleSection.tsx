@@ -6,7 +6,6 @@ import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
 import { AloneContext } from "../../lib/alone-context";
-import { GlobalLayerId } from "../../lib/edits/edits";
 import { moduleLayerAtom } from "../../lib/edits/edits-atoms";
 import { toolIcon } from "../../lib/icons";
 import { settingActionAtom, settingsAtom } from "../../lib/settings";
@@ -23,28 +22,29 @@ export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
   const setSetting = useAtomSet(settingActionAtom);
   const isAlone = use(AloneContext);
   if (!layer) return null;
+  const { maskedName, ...edited } = layer;
   const others = collapsedModules.filter((id) => id !== plugin.id);
 
   if (isAlone) {
     return (
       <>
-        {layer.id !== GlobalLayerId && (
+        {maskedName !== null && (
           <Text type="supporting">
-            {t("step.onlyOn", { name: step(layer.name) })}
+            {t("step.onlyOn", { name: step(maskedName) })}
           </Text>
         )}
-        <ModuleControls plugin={plugin} {...layer} />
+        <ModuleControls plugin={plugin} {...edited} />
       </>
     );
   }
   return (
     <Section
       title={
-        layer.id === GlobalLayerId
+        maskedName === null
           ? modules.label(plugin)
           : t("step.module", {
               module: modules.label(plugin),
-              name: step(layer.name),
+              name: step(maskedName),
             })
       }
       icon={toolIcon(plugin.id)}
@@ -57,7 +57,7 @@ export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
         })
       }
     >
-      <ModuleControls plugin={plugin} {...layer} />
+      <ModuleControls plugin={plugin} {...edited} />
     </Section>
   );
 }

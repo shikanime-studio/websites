@@ -18,6 +18,8 @@ All paths are in
 | `src/lib/edits/edits.ts`         | the edit model: overlays, versions, forks. Pure     |
 | `src/lib/edits/marks.ts`         | pins and notes on versions, and merging them. Pure  |
 | `src/lib/edits/edit-graph.ts`    | overlays, splits and branches, and moving them      |
+| `src/lib/edits/transactions.ts`  | which step an edit goes to, or starts. Pure         |
+| `src/lib/edits/photo-parts.ts`   | what a photo has once: crop, lens, spots, bends. Pure |
 | `src/lib/edits/edit-commands.ts` | everything that can be done to edits, as data       |
 | `src/lib/edits/edits-atoms.ts`   | the edits on screen, changed by `editActionAtom`    |
 | `src/lib/edits/edits-store.ts`   | saving and loading edits                            |
@@ -28,6 +30,7 @@ All paths are in
 | `src/lib/photos/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
 | `src/lib/photos/nearby-atoms.ts`  | which photos are near the screen, and load first    |
 | `src/lib/photos/turns.ts`         | a few pieces of work at once, the nearest first     |
+| `src/lib/photos/step-preview-atoms.ts` | the photo as it is at each step                |
 | `src/lib/edits/step-atoms.ts`    | splitting, moving and removing the chosen step      |
 | `src/lib/edits/graph-layout.ts`  | where the steps and wires of the graph are drawn    |
 | `src/lib/edits/graph-drag.ts`    | where a dragged step goes when it is let go. Pure   |

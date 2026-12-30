@@ -21,6 +21,7 @@ export const colorTone = defineColorPlugin({
   id: "colorTone",
   label: "Color tone",
   icon: "eclipse",
+  apart: true,
   workspace: "color",
   controls: [
     {

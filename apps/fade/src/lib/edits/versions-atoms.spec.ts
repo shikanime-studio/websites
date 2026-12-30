@@ -68,17 +68,22 @@ describe("shownVersionsAtom", () => {
 });
 
 describe("a slider that moves", () => {
-  it("changes nothing around it, however many versions there are", async () => {
+  it("changes nothing around its step, however many versions there are", async () => {
     await fc.assert(
       fc.property(
         fc.array(exposure, { maxLength: 8 }),
-        fc.array(exposure, { minLength: 1, maxLength: 20 }),
+        // Back where it began, it takes its step away.
+        fc.array(
+          exposure.filter((value) => value !== 0),
+          { minLength: 1, maxLength: 20 },
+        ),
         (before, values) => {
           const { registry, move, rest } = open();
           for (const value of before) {
             move(value);
             rest();
           }
+          move(values[0]!);
           const told: string[] = [];
           const around = {
             shownVersionsAtom,

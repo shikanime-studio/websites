@@ -2,11 +2,13 @@ import type { ReshapeStroke } from "@shikanime-studio/images";
 import type { PasteOptions } from "./copied";
 import type { Graph, Layer, Split } from "./edit-graph";
 import type { Stamp } from "./edits";
+import type { PhotoPart } from "./photo-parts";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { pasteInto } from "./copied";
-import { drawnGraph, placesIn } from "./edit-graph";
+import { drawnGraph, isMasked, isSplit, placesIn } from "./edit-graph";
 import { createEdits, globalLayer, history } from "./edits";
+import { partIn, withoutPart } from "./photo-parts";
 
 function stamps(): Stamp {
   let count = 0;
@@ -75,6 +77,10 @@ const options: fc.Arbitrary<PasteOptions> = fc.record({
   reshaping: fc.boolean(),
 });
 
+const ownParts = ["crop", "heal", "reshape"] as const;
+const withoutParts = (graph: Graph) =>
+  ownParts.reduce((left, part) => withoutPart(left, part), graph);
+
 const edited = (draft: Graph, stamp = stamps()) => ({
   ...createEdits(stamp),
   draft,
@@ -85,19 +91,29 @@ describe("pasteInto", () => {
     await fc.assert(
       fc.property(stack, stack, options, (own, copied, wanted) => {
         const { draft } = pasteInto(edited(own), copied, wanted, stamps());
-        const [from, before, after] = [copied[0], own[0], draft[0] as Layer];
+        const after = draft[0] as Layer;
         expect(after.id).toBe(globalLayer.id);
-        for (const id of ["light", "lens"]) {
-          expect(after.modules[id]).toEqual(from.modules[id]);
-        }
-        const [crop, cropped] = ["crop", wanted.crop ? from : before] as const;
-        expect(after.modules[crop]).toEqual(cropped.modules[crop]);
-        expect(after.spots).toEqual((wanted.healing ? from : before).spots);
-        const bent = wanted.reshaping ? from : before;
-        expect(after.reshape).toEqual(bent.reshape);
-        expect(drawnGraph(draft.slice(1))).toEqual(
-          drawnGraph((wanted.overlays ? copied : own).slice(1)),
+        const { light } = after.modules;
+        expect(copied[0].modules).toEqual(
+          light
+            ? expect.objectContaining({ light })
+            : expect.not.objectContaining({ light: expect.anything() }),
         );
+        const partOf = (part: PhotoPart, isWanted: boolean) =>
+          expect(partIn(draft, part)).toEqual(
+            partIn(isWanted ? copied : own, part),
+          );
+        partOf("lens", true);
+        partOf("crop", wanted.crop);
+        partOf("heal", wanted.healing);
+        partOf("reshape", wanted.reshaping);
+        const masked = (graph: Graph) =>
+          drawnGraph(
+            withoutParts(graph).filter(
+              (step) => isSplit(step) || isMasked(step),
+            ),
+          );
+        expect(masked(draft)).toEqual(masked(wanted.overlays ? copied : own));
       }),
     );
   });
@@ -110,7 +126,11 @@ describe("pasteInto", () => {
     await fc.assert(
       fc.property(stack, stack, (own, copied) => {
         const { draft } = pasteInto(edited(own), copied, all, stamps());
-        expect(drawnGraph(draft)).toEqual(drawnGraph(copied));
+        for (const part of ownParts) {
+          expect(partIn(draft, part)).toEqual(partIn(copied, part));
+        }
+        const rest = (graph: Graph) => drawnGraph(withoutParts(graph));
+        expect(rest(draft)).toEqual(rest(copied));
       }),
     );
   });

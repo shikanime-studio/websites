@@ -74,6 +74,9 @@ const reset = (tools: Locator, label: string) =>
 /** What a version says. One noted together with others is only counted. */
 const noted = (label: string) => new RegExp(`${label}|\\d+ changes`);
 
+/** Put back, a slider takes the step along that was made for it. */
+const undone = (label: string) => new RegExp(`^Remove |${noted(label).source}`);
+
 async function moves(page: Page, file: string, plugin: RenderPlugin) {
   const tools = page.getByRole("group", { name: ToolsOfAny });
   const specs = slidersOf(plugin).map(([, spec]) => spec);
@@ -140,7 +143,7 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
           await reset(tools, need);
           await expect.poll(() => picture(page, file)).toBe(plain);
           // Moved again before this is noted, nothing would have changed.
-          await expect(versions(page).first()).toContainText(noted(need));
+          await expect(versions(page).first()).toContainText(undone(need));
           // An older version can say the same, so the pause is waited for too.
           await page.waitForTimeout(700);
         }

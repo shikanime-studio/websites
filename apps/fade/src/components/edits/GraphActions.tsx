@@ -20,7 +20,7 @@ const menuOf = (actions: Actions) =>
 const AboveClass = "grid flex-1 grid-cols-[repeat(auto-fill,1.75rem)]";
 /** In two rows, or one in a low panel. */
 const BesideClass =
-  "hidden grid-cols-5 @sm/steps:grid [@container_steps_(max-height:4.25rem)]:grid-cols-10";
+  "hidden grid-cols-6 @sm/steps:grid [@container_steps_(max-height:4.25rem)]:grid-cols-11";
 
 interface GraphActionsProps {
   shape: "wide" | "tall" | undefined;

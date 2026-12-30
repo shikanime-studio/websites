@@ -166,11 +166,7 @@ function useToolEntries(): readonly SearchEntry[] {
             dispatch({ _tag: "crop", patch: { angle: value } });
             return;
           }
-          const isForPhoto = plugin.kind === "lens" || !layer;
-          dispatch({
-            ...{ _tag: "adjust", module: plugin.id, param, value },
-            layer: isForPhoto ? GlobalLayerId : layer.id,
-          });
+          dispatch({ _tag: "adjust", module: plugin.id, param, value });
         },
       })),
   );

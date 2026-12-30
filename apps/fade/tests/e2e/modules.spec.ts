@@ -348,7 +348,7 @@ test("a lens is corrected for the whole photo only", async ({ page }) => {
   await page.getByRole("button", { name: "Add linear" }).click();
   // Its name says it is not of the step, as that of the others does.
   await expect(
-    page.getByRole("button", { name: "Lens", exact: true }),
+    page.getByRole("button", { name: "Lens", exact: true, expanded: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Light: Linear 1", exact: true }),

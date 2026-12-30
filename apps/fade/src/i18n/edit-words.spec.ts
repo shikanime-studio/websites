@@ -17,6 +17,7 @@ import {
   setParam,
   shownVersion,
 } from "../lib/edits/edits";
+import { pieceOf } from "../lib/edits/transactions";
 import { knowPlugins, plugins } from "../lib/plugins/plugins";
 import { versionLabel } from "../lib/releases/releases";
 import { useEditWords } from "./edit-words";
@@ -126,6 +127,9 @@ describe("useEditWords", () => {
       "円形 1を追加",
     ]);
     expect(fr!.step("Global")).toBe("Global");
+    expect(ja!.step("Whole 2")).toBe("写真全体 2");
+    expect(ja!.step("Exposure 3")).toBe("露光量 3");
+    expect(ja!.step("Faceshape 1")).not.toBe("Faceshape 1");
     expect(ja!.step("Brush 12")).toBe("ブラシ 12");
     const { forks } = forkFrom(lit, first.versions[0]!.id, stamp);
     expect(forks.map(({ name }) => fr!.fork(name))).toEqual([
@@ -147,6 +151,25 @@ describe("useEditWords", () => {
         expect(names).toEqual([
           ...[`Release ${number}`, `Livraison ${number}`, `リリース${number}`],
         ]);
+      }),
+    );
+  });
+
+  it("knows a step by what it was made for, as English says it", async () => {
+    const piece = fc.constantFrom(
+      ...plugins.flatMap((plugin) =>
+        Object.keys(plugin.params).map((param) => pieceOf(plugin, param).name),
+      ),
+    );
+    await fc.assert(
+      fc.property(piece, fc.integer({ min: 2, max: 99 }), (name, number) => {
+        expect(en!.step(name)).toBe(name);
+        expect(en!.step(`${name} ${number}`)).toBe(`${name} ${number}`);
+        for (const words of [fr, ja]) {
+          expect(words!.step(`${name} ${number}`)).toBe(
+            `${words!.step(name)} ${number}`,
+          );
+        }
       }),
     );
   });

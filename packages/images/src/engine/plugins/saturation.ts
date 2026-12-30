@@ -66,6 +66,7 @@ export const saturation = defineColorPlugin({
   id: "saturation",
   label: "Saturation curves",
   icon: "chart-spline",
+  apart: true,
   workspace: "color",
   controls: Curves.map(({ id, group, axis, knots }) => ({
     ...{ kind: "curve", label: group, group, axis },

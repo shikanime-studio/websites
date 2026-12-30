@@ -29,13 +29,12 @@ import {
   removeStep,
   setModules,
   setParam,
-  setReshape,
-  setSpots,
   shownVersion,
   showVersion,
   switchFork,
 } from "./edits";
 import { pinVersion, writeNote } from "./marks";
+import { setPart } from "./photo-parts";
 
 function stamps(): Stamp {
   let count = 0;
@@ -157,10 +156,15 @@ function perform(edits: PhotoEdits, action: Step, stamp: Stamp): PhotoEdits {
       const { id } = at(layersIn(edits.draft), action.pick);
       return setParam(edits, id, module, param, value);
     }
-    case "heal":
-      return setSpots(edits, action.spots);
-    case "reshape":
-      return setReshape(edits, action.strokes);
+    case "heal": {
+      const { spots } = action;
+      return setPart(edits, "heal", spots.length ? spots : undefined, stamp);
+    }
+    case "reshape": {
+      const { strokes } = action;
+      const value = strokes.length ? strokes : undefined;
+      return setPart(edits, "reshape", value, stamp);
+    }
     case "add":
       return addLayer(edits, action.shape, stamp);
     case "patch":
@@ -496,7 +500,7 @@ describe("joinSplit", () => {
 });
 
 describe("formatOf", () => {
-  it("is that of older builds until something splits, or has a range, a picture, a removal, a bend, an ellipse, a pin or a note, and stays so", async () => {
+  it("is that of older builds until something needs a newer one, such as a split, a range, a pin or a crop of its own, and stays so", async () => {
     await fc.assert(
       fc.property(reached, ({ edits, stamp }) => {
         const all = [
@@ -516,11 +520,25 @@ describe("formatOf", () => {
             s.mask.kind === "radial" &&
             (s.mask.stretch !== undefined || s.mask.angle !== undefined),
         );
-        const least = Math.max(
-          ...[1, hasRange ? 3 : 1, hasPicture ? 4 : 1, hasFill ? 5 : 1],
-          ...[isBent ? 6 : 1, isEllipse ? 7 : 1],
-          edits.pins || edits.notes ? 8 : 1,
+        const hasOwnPart = all.some(
+          (s) =>
+            s.id !== GlobalLayerId &&
+            "modules" in s &&
+            ("crop" in s.modules ||
+              "lens" in s.modules ||
+              s.spots !== undefined ||
+              s.reshape !== undefined),
         );
+        const needs: ReadonlyArray<readonly [boolean, number]> = [
+          [hasOwnPart, 9],
+          [Boolean(edits.pins ?? edits.notes), 8],
+          [isEllipse, 7],
+          [isBent, 6],
+          [hasFill, 5],
+          [hasPicture, 4],
+          [hasRange, 3],
+        ];
+        const least = needs.find(([isNeeded]) => isNeeded)?.[1] ?? 1;
         expect(formatOf(edits)).toBe(Math.max(least, hasSplit ? 2 : 1));
         const split = commit(addSplit(edits, stamp, { id: "s" }), stamp);
         expect(formatOf(removeStep(split, "s"))).toBe(Math.max(least, 2));
@@ -587,8 +605,10 @@ describe("describeChange, of a split", () => {
 });
 
 describe("describeChange", () => {
-  const radial: Layer = { ...globalLayer, id: "r", name: "Radial 1" };
+  const mask = { kind: "brush", strokes: [], inverted: false } as const;
+  const radial: Layer = { ...globalLayer, id: "r", name: "Radial 1", mask };
   const lit = { light: { exposure: 0.2 } };
+  const whole = { ...globalLayer, id: "w", name: "Mine" };
 
   it("names what changed", () => {
     const cases: Array<[Layer[], Layer[], string]> = [
@@ -602,6 +622,14 @@ describe("describeChange", () => {
       ],
       [[radial], [{ ...radial, range: everyColor }], "Radial 1: Color range"],
       [[globalLayer], [globalLayer, radial], "Add Radial 1"],
+      // A step for the whole photo is what it does, and not its name.
+      [[globalLayer], [globalLayer, whole], "Add Mine"],
+      [
+        [globalLayer],
+        [globalLayer, { ...whole, modules: lit }],
+        "Exposure 0.20",
+      ],
+      [[whole], [{ ...whole, modules: lit }], "Exposure 0.20"],
       [[globalLayer, radial], [globalLayer], "Remove Radial 1"],
       [
         [radial],
