@@ -3,7 +3,8 @@ import { expect, it } from "vitest";
 import { filesIn } from "./dropped-files";
 
 type Tree =
-  string | { readonly name: string; readonly inside: readonly Tree[] };
+  | string
+  | { readonly name: string; readonly inside: readonly Tree[] };
 
 const name = fc.stringMatching(/^[a-z]{1,6}$/);
 const { tree } = fc.letrec<{ tree: Tree }>((tie) => ({
