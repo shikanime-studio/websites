@@ -218,6 +218,14 @@
   position-try-fallbacks: flip-inline !important;
 }
 
+/* Astryx doesn't count the line around that list when it moves it up, so the
+   list ended a pixel below the window. The line takes no room here. */
+[popover] .astryx-selector-popup:not(:has(input)) {
+  border-width: 0 !important;
+  outline: 1px solid var(--studio-hairline);
+  outline-offset: -1px;
+}
+
 /* A step on a track: ink once done, orange now, a line until then. */
 .studio-step {
   height: 0.25rem;

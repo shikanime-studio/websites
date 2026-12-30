@@ -39,7 +39,7 @@ function FoldedPanel({
 }) {
   const t = useWords();
   const { place, change } = usePanels();
-  const { handlers } = usePanelDrag(panel.id);
+  const { handlers } = usePanelDrag([panel.id]);
   const { title, icon: Icon } = nameIn(panel, place);
   const label = t("panel.show", { panel: t(title) });
   const open = () => change({ _tag: "reveal", place, id: panel.id });

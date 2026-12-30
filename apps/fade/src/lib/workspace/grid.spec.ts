@@ -7,34 +7,39 @@ import {
   complete,
   fold,
   fromDocks,
+  fromStored,
   frontOf,
+  holdsPreview,
   mend,
   only,
   panelsIn,
   PartSchema,
+  previewPart,
   put,
   resize,
   reveal,
   spaceOf,
   spacesIn,
+  succeed,
   take,
 } from "./grid";
-import { axes, grids, ids, panelLists, spots } from "./grid.arbitrary";
-import { startsWithin } from "./panels";
+import {
+  axes,
+  earlierIds,
+  grids,
+  ids,
+  panelLists,
+  spots,
+} from "./grid.arbitrary";
+import { heirsOf, PreviewId, startsAsTab, startsWithin } from "./panels";
 
-const whole = grids.map(mend);
+const whole = grids.map((stored) => mend(fromStored(stored)));
 const idLists = fc.uniqueArray(ids);
-
-const photosIn = (part: Part): number => {
-  if (part._tag === "line")
-    return part.parts.reduce((sum, one) => sum + photosIn(one), 0);
-  return part._tag === "photo" ? 1 : 0;
-};
 
 /** What always holds of a grid, whatever is done to it. */
 function expectWhole(grid: Part) {
-  expect(photosIn(grid)).toBe(1);
   const placed = panelsIn(grid);
+  expect(placed).toContain(PreviewId);
   expect(new Set(placed).size).toBe(placed.length);
   for (const { panels } of spacesIn(grid)) expect(panels).not.toEqual([]);
   const expectLines = (part: Part) => {
@@ -50,10 +55,9 @@ function expectWhole(grid: Part) {
 const sorted = (list: readonly string[]) => [...list].sort();
 
 /** From left to right or from top to bottom, where one is to another. */
-function orderOf(grid: Part, a: string, b: string | null) {
+function orderOf(grid: Part, a: string, b: string) {
   if (grid._tag !== "line") return null;
-  const has = (part: Part, id: string | null) =>
-    id === null ? photosIn(part) > 0 : panelsIn(part).includes(id);
+  const has = (part: Part, id: string) => panelsIn(part).includes(id);
   const atA = grid.parts.findIndex((part) => has(part, a));
   const atB = grid.parts.findIndex((part) => has(part, b));
   const both = grid.parts[atA];
@@ -65,10 +69,11 @@ describe("mend", () => {
   it("makes any stored grid whole, and leaves out no panel", async () => {
     await fc.assert(
       fc.property(grids, (stored) => {
-        const grid = mend(stored);
+        const now = fromStored(stored);
+        const grid = mend(now);
         expectWhole(grid);
         expect(sorted(panelsIn(grid))).toEqual(
-          sorted([...new Set(panelsIn(stored))]),
+          sorted([...new Set([...panelsIn(now), PreviewId])]),
         );
       }),
     );
@@ -78,6 +83,17 @@ describe("mend", () => {
     await fc.assert(
       fc.property(whole, (grid) => {
         expect(mend(grid)).toEqual(grid);
+      }),
+    );
+  });
+
+  it("has the preview where an earlier Fade had the photo", async () => {
+    await fc.assert(
+      fc.property(grids, (stored) => {
+        const text = JSON.stringify(stored);
+        const now = JSON.stringify(fromStored(stored));
+        const preview = JSON.stringify(previewPart);
+        expect(now).toBe(text.replaceAll('{"_tag":"photo"}', preview));
       }),
     );
   });
@@ -94,52 +110,62 @@ describe("mend", () => {
 });
 
 describe("put", () => {
-  it("moves one panel, and keeps all others and their order", async () => {
+  const some = fc.uniqueArray(ids, { minLength: 1 });
+
+  it("moves these panels, and keeps all others and their order", async () => {
     await fc.assert(
-      fc.property(whole, ids, spots, (grid, id, spot) => {
-        const after = put(grid, id, spot);
+      fc.property(whole, some, spots, (grid, moved, spot) => {
+        const after = put(grid, moved, spot);
         expectWhole(after);
         const others = (part: Part) =>
-          panelsIn(part).filter((one) => one !== id);
+          panelsIn(part).filter((one) => !moved.includes(one));
         expect(others(after)).toEqual(others(grid));
       }),
     );
   });
 
-  it("puts it where it was asked to", async () => {
+  it("puts them where it was asked to, in their order", async () => {
     await fc.assert(
-      fc.property(whole, ids, spots, (grid, id, spot) => {
-        const after = put(grid, id, spot);
+      fc.property(whole, some, spots, (grid, moved, spot) => {
+        const after = put(grid, moved, spot);
+        const beside = spaceOf(grid, moved[0]!)?.panels.find(
+          (one) => !moved.includes(one),
+        );
+        const isOwn = spot._tag !== "along" && moved.includes(spot.panel);
         const isLost =
-          spot._tag !== "along" &&
-          spot.panel !== null &&
-          (spot.panel === id
-            ? spot._tag === "with" ||
-              (spaceOf(grid, id)?.panels.length ?? 1) === 1
-            : !spaceOf(grid, spot.panel));
+          panelsIn(grid).every((one) => moved.includes(one)) ||
+          (spot._tag !== "along" &&
+            (isOwn
+              ? spot._tag === "with" || beside === undefined
+              : !spaceOf(grid, spot.panel)));
         if (isLost) {
           expect(after).toBe(grid);
           return;
         }
-        const space = spaceOf(after, id);
+        const space = spaceOf(after, moved[0]!);
         expect(space?.isFolded).toBe(false);
-        expect(space && frontOf(space)).toBe(id);
+        expect(moved).toContain(space && frontOf(space));
+        const tabs = space?.panels ?? [];
         if (spot._tag === "with") {
-          expect(space?.panels).toContain(spot.panel);
+          const at = tabs.indexOf(moved[0]!);
+          expect(tabs.slice(at, at + moved.length)).toEqual(moved);
+          const next = {
+            before: tabs[at + moved.length],
+            after: tabs[at - 1],
+          };
+          if (spot.at) expect(next[spot.at]).toBe(spot.panel);
+          else expect(tabs.slice(-moved.length)).toEqual(moved);
+          expect(tabs).toContain(spot.panel);
           return;
         }
-        expect(space?.panels).toEqual([id]);
+        expect(tabs).toEqual(moved);
         const isBefore = spot.side === "left" || spot.side === "top";
         const near =
           spot._tag === "along"
-            ? [null, ...panelsIn(after).filter((one) => one !== id)]
-            : [
-                spot.panel === id
-                  ? (spaceOf(grid, id)?.panels.find((one) => one !== id) ?? "")
-                  : spot.panel,
-              ];
+            ? panelsIn(after).filter((one) => !moved.includes(one))
+            : [isOwn ? (beside ?? "") : spot.panel];
         for (const other of near) {
-          expect(orderOf(after, id, other)).toEqual({
+          expect(orderOf(after, moved[0]!, other)).toEqual({
             ...{ axis: axisOf(spot.side), isBefore },
           });
         }
@@ -147,11 +173,24 @@ describe("put", () => {
     );
   });
 
-  it("is undone for a new panel by taking it out", async () => {
+  it("keeps the one in front of a space that moves as a whole", async () => {
     await fc.assert(
-      fc.property(whole, ids, spots, (all, id, spot) => {
-        const grid = take(all, id);
-        const back = take(put(grid, id, spot), id);
+      fc.property(whole, fc.nat(), spots, (grid, pick, spot) => {
+        const spaces = spacesIn(grid);
+        const space = spaces[pick % Math.max(1, spaces.length)];
+        fc.pre(space !== undefined);
+        const after = spaceOf(put(grid, space.panels, spot), space.panels[0]!);
+        expect(after && frontOf(after)).toBe(frontOf(space));
+      }),
+    );
+  });
+
+  it("is undone for new panels by taking them out", async () => {
+    await fc.assert(
+      fc.property(whole, some, spots, (all, moved, spot) => {
+        const added = moved.filter((id) => id !== PreviewId);
+        const grid = take(all, added);
+        const back = take(put(grid, added, spot), added);
         expect(panelsIn(back)).toEqual(panelsIn(grid));
         expectWhole(back);
       }),
@@ -166,10 +205,12 @@ describe("only", () => {
         const shown = only(grid, new Set(seen));
         expectWhole(shown);
         expect(panelsIn(shown)).toEqual(
-          panelsIn(grid).filter((id) => seen.includes(id)),
+          panelsIn(grid).filter((id) => id === PreviewId || seen.includes(id)),
         );
         for (const id of panelsIn(shown)) {
-          expect(orderOf(shown, id, null)).toEqual(orderOf(grid, id, null));
+          expect(orderOf(shown, id, PreviewId)).toEqual(
+            orderOf(grid, id, PreviewId),
+          );
         }
       }),
     );
@@ -177,12 +218,14 @@ describe("only", () => {
 });
 
 describe("fold and reveal", () => {
-  it("fold the spaces of these panels and no others", async () => {
+  it("fold the spaces of these panels and no others, but the preview", async () => {
     await fc.assert(
       fc.property(whole, idLists, fc.boolean(), (grid, some, isFolded) => {
         const after = fold(grid, some, isFolded);
         for (const [i, space] of spacesIn(after).entries()) {
-          const isOne = space.panels.some((id) => some.includes(id));
+          const isOne =
+            space.panels.some((id) => some.includes(id)) &&
+            !holdsPreview(space);
           const before = spacesIn(grid)[i];
           expect(space).toEqual(isOne ? { ...before, isFolded } : before);
         }
@@ -219,7 +262,9 @@ describe("resize", () => {
         ...[whole, idLists, axes, fc.nat(9), length],
         (grid, seen, axis, pick, size) => {
           const shown = only(grid, new Set(seen));
-          const parts = partsOf(shown, axis).filter((one) => !photosIn(one));
+          const parts = partsOf(shown, axis).filter(
+            (one) => !holdsPreview(one),
+          );
           const part = parts[pick % Math.max(1, parts.length)];
           fc.pre(part !== undefined);
           const all = panelsIn(part);
@@ -254,28 +299,88 @@ describe("complete", () => {
   });
 });
 
-describe("fromDocks", () => {
-  it("keeps the panels of an earlier Fade at the sides they were", async () => {
-    const docked = fc.uniqueArray(ids).chain((all) =>
-      fc.tuple(fc.nat(all.length), fc.nat(all.length)).map(([a, b]) => {
-        const [one, two] = [Math.min(a, b), Math.max(a, b)];
-        return {
-          left: all.slice(0, one),
-          bottom: all.slice(one, two),
-          right: all.slice(two),
-        };
+describe("complete, for tabs", () => {
+  it("has a new one behind the panel that it starts as a tab of", async () => {
+    await fc.assert(
+      fc.property(whole, panelLists, (grid, panels) => {
+        const all = complete(grid, panels);
+        const there = panelsIn(grid);
+        for (const panel of panels) {
+          if (there.includes(panel.id) || startsWithin(panel, panels)) continue;
+          const space = spaceOf(all, panel.id);
+          if (startsAsTab(panel, panels)) {
+            expect(space?.panels).toContain(panel.tabOf);
+            expect(space && frontOf(space)).not.toBe(panel.id);
+          }
+        }
+        // What was in front still is.
+        for (const space of spacesIn(grid)) {
+          const now = spaceOf(all, space.panels[0]!);
+          expect(now && frontOf(now)).toBe(frontOf(space));
+        }
       }),
     );
+  });
+});
+
+describe("succeed", () => {
+  it("has the parts of a panel where that was, and moves no other", async () => {
+    await fc.assert(
+      fc.property(whole, panelLists, earlierIds, (grid, panels, old) => {
+        const known = panels.map(({ id }) => id);
+        const heirs = heirsOf(old, panels);
+        fc.pre(heirs[0] !== old);
+        // It has always been there, and never was a part of another.
+        fc.pre(!heirs.includes(PreviewId));
+        const others = take(grid, known);
+        const spot = { _tag: "along", side: "right" } as const;
+        const stored = put(others, [old], spot);
+        const after = succeed(stored, panels);
+        expectWhole(after);
+        expect(spaceOf(after, heirs[0]!)?.panels).toEqual(heirs);
+        expect(take(after, heirs)).toEqual(take(stored, [old]));
+        // Once is enough.
+        expect(succeed(after, panels)).toEqual(after);
+      }),
+    );
+  });
+
+  it("changes nothing for panels that there are", async () => {
+    await fc.assert(
+      fc.property(whole, panelLists, (grid, panels) => {
+        const known = new Set(panels.map(({ id }) => id));
+        const mine = only(grid, known);
+        expect(succeed(mine, panels)).toEqual(mine);
+      }),
+    );
+  });
+});
+
+describe("fromDocks", () => {
+  it("keeps the panels of an earlier Fade at the sides they were", async () => {
+    const docked = idLists
+      .map((all) => all.filter((id) => id !== PreviewId))
+      .chain((all) =>
+        fc.tuple(fc.nat(all.length), fc.nat(all.length)).map(([a, b]) => {
+          const [one, two] = [Math.min(a, b), Math.max(a, b)];
+          return {
+            left: all.slice(0, one),
+            bottom: all.slice(one, two),
+            right: all.slice(two),
+          };
+        }),
+      );
     await fc.assert(
       fc.property(docked, (docks) => {
         const grid = fromDocks(docks);
         expectWhole(grid);
         expect(panelsIn(grid)).toEqual([
           ...docks.left,
+          PreviewId,
           ...docks.bottom,
           ...docks.right,
         ]);
-        const sideOf = (id: string) => orderOf(grid, id, null);
+        const sideOf = (id: string) => orderOf(grid, id, PreviewId);
         for (const id of docks.left)
           expect(sideOf(id)).toEqual({ axis: "row", isBefore: true });
         for (const id of docks.right)

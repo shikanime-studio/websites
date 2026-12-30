@@ -20,14 +20,8 @@ export interface PanelAction {
   readonly run: () => void;
 }
 
-/** Where a panel can be moved to, in words. */
-export function usePanelActions(panel: Panel): readonly PanelAction[] {
-  const actionsOf = useActionsOf();
-  return actionsOf(panel);
-}
-
-/** The same for any panel, for a list of all of them. */
-export function useActionsOf(): (panel: Panel) => readonly PanelAction[] {
+/** Where each panel can be moved to, in words, for who can't drag it. */
+export function usePanelActions(): (panel: Panel) => readonly PanelAction[] {
   const t = useWords();
   const { place, panels, grid, shown, change } = usePanels();
   const nameOf = (panel: Panel) => t(nameIn(panel, place).title);
@@ -38,7 +32,12 @@ export function useActionsOf(): (panel: Panel) => readonly PanelAction[] {
       id: `${id}.${side}`,
       label: t(MoveWords[side], { panel: nameOf(panel) }),
       run: () =>
-        change({ _tag: "move", place, id, spot: { _tag: "along", side } }),
+        change({
+          _tag: "move",
+          place,
+          ids: [id],
+          spot: { _tag: "along", side },
+        }),
     }));
     const space = spaceOf(grid, id);
     const joins = panels
@@ -49,7 +48,7 @@ export function useActionsOf(): (panel: Panel) => readonly PanelAction[] {
         label: t("panel.join", { panel: nameOf(panel), host: nameOf(other) }),
         run: () =>
           change({
-            ...{ _tag: "move", place, id },
+            ...{ _tag: "move", place, ids: [id] },
             spot: { _tag: "with", panel: other.id },
           }),
       }));

@@ -1,5 +1,11 @@
 import type { Side } from "./grid";
 
+/**
+ * What the panels are around. It is one of them, and moves like them, but it is
+ * always there: it can't be folded, and takes the room that the others leave.
+ */
+export const PreviewId = "preview";
+
 /** What a panel says about where it goes, before anyone moves it. */
 export interface PanelSpot {
   readonly id: string;
@@ -12,11 +18,18 @@ export interface PanelSpot {
   /** In pixels, with its title, until it is resized. */
   readonly width: number;
   readonly height: number;
-  /** The ids of the places that it is in. */
-  readonly places: readonly string[];
+  /** The ids of the places that it is in. Without them, all. */
+  readonly places?: readonly string[];
   /** The panel that it is a part of until it is moved out. */
   readonly within?: string;
+  /** The panel that it starts as a tab of, behind it. */
+  readonly tabOf?: string;
+  /** The panel of an earlier Fade that it was a part of. */
+  readonly was?: string;
 }
+
+export const isIn = ({ places }: PanelSpot, place: string): boolean =>
+  places?.includes(place) ?? true;
 
 export const comparePanels = (a: PanelSpot, b: PanelSpot): number =>
   a.order - b.order || (a.id < b.id ? -1 : Number(a.id > b.id));
@@ -27,3 +40,23 @@ export const startsWithin = (
   panels: readonly PanelSpot[],
 ): boolean =>
   panels.some(({ id, within }) => id === panel.within && within === undefined);
+
+/** Whether a panel starts in the space of another one. */
+export const startsAsTab = (
+  panel: PanelSpot,
+  panels: readonly PanelSpot[],
+): boolean =>
+  panels.some(
+    ({ id, within, tabOf }) =>
+      id === panel.tabOf && within === undefined && tabOf === undefined,
+  );
+
+/** What a stored panel is by now: itself, or those that it was split into. */
+export function heirsOf(
+  id: string,
+  panels: readonly PanelSpot[],
+): readonly string[] {
+  if (panels.some((panel) => panel.id === id)) return [id];
+  const heirs = panels.filter(({ was }) => was === id).sort(comparePanels);
+  return heirs.length > 0 ? heirs.map((heir) => heir.id) : [id];
+}

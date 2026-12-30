@@ -123,9 +123,8 @@ test("what this browser can't do is there, but off, with the reason", async ({
     await expect(button).toBeDisabled();
   }
 
-  const scopes = page.getByRole("group", { name: "Scopes" }).first();
-  await expect(scopes).toHaveAccessibleDescription(/no WebGPU/);
-  await expect(scopes.getByRole("button", { name: "Waveform" })).toBeDisabled();
+  for (const name of ["Levels", "Vectorscope"])
+    await expect(page.getByRole("region", { name })).toContainText(/no WebGPU/);
   await expect(page.getByLabel("Loading scope")).toHaveCount(0);
 
   await page

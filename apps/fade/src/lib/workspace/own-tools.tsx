@@ -98,7 +98,7 @@ export const ownTools: readonly Tool[] = [
   {
     ...{ id: "scopes", label: "panel.scopes", workspaces: ["color"] },
     ...{ order: 70, isForPhone: true },
-    render: () => <ScopesPanel className="h-72" />,
+    render: () => <ScopesPanel />,
   },
   {
     ...{ id: "ownEffects", label: "effects.own", workspaces: ["effects"] },

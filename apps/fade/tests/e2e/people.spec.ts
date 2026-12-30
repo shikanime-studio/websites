@@ -155,7 +155,7 @@ test("an export has the mask, and says so when it can't have it", async ({
   await enter(page, "Export");
   await exportPhoto.click();
   await expect(tools.getByText("could not be downloaded")).toBeVisible();
-  await page.keyboard.press("Escape");
+  await enter(page, "Color");
 
   await page.unroute("**/api/models/*");
   await people(page).getByRole("button", { name: "Try again" }).click();

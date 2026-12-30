@@ -3,7 +3,6 @@ import type { Found } from "../../lib/workspace/search";
 import {
   CommandPalette,
   CommandPaletteFooter,
-  CommandPaletteInput,
   useCommandPaletteContext,
 } from "@astryxdesign/core/CommandPalette";
 import { Text } from "@astryxdesign/core/Text";
@@ -15,6 +14,7 @@ import { useAmount } from "../../i18n/amounts";
 import { useWords } from "../../i18n/messages";
 import { search } from "../../lib/workspace/search";
 import { isSearchingAtom } from "../../lib/workspace/sought-atoms";
+import { SearchInput } from "./SearchInput";
 
 type Item = SearchableItem<Found & { readonly group: string }>;
 
@@ -53,7 +53,7 @@ function OpenPalette({ onClose }: { onClose: () => void }) {
       isOpen
       label={t("fade.search")}
       searchSource={{ search: find, bootstrap: () => find("") }}
-      input={<CommandPaletteInput placeholder={t("search.hint")} />}
+      input={<SearchInput />}
       footer={
         <>
           <FirstIsNext />

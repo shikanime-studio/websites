@@ -1,5 +1,5 @@
 import type { SavedLayout, Settings } from "../settings";
-import type { Axis, Part, Spot } from "./grid";
+import type { Axis, Part, Spot, StoredPart } from "./grid";
 import type { Panel } from "./panel-atoms";
 import type { EditGroup } from "./workspaces";
 import { Equal } from "effect";
@@ -10,23 +10,26 @@ import {
   complete,
   fold,
   fromDocks,
+  fromStored,
   frontOf,
   mend,
-  photoPart,
+  previewPart,
   put,
   resize,
   reveal,
   spaceOf,
+  succeed,
   take,
 } from "./grid";
+import { heirsOf, isIn } from "./panels";
 import { frameToolAtom } from "./workspace-atoms";
 
 const inPlace = (panels: readonly Panel[], place: string): readonly Panel[] =>
-  panels.filter(({ places }) => places.includes(place));
+  panels.filter((panel) => isIn(panel, place));
 
 /** What was stored, with the panels that are new since then. */
-const whole = (stored: Part, here: readonly Panel[]): Part =>
-  complete(mend(stored), here);
+const whole = (stored: StoredPart, here: readonly Panel[]): Part =>
+  complete(mend(succeed(fromStored(stored), here)), here);
 
 /** The grid of a place: as it is stored, with what is new since then. */
 export function gridOf(
@@ -41,8 +44,8 @@ export function gridOf(
   // Before there was a grid, there was one arrangement for all places.
   const docks = arrangement ?? { left: [], right: [], bottom: [] };
   return Object.entries(shown).reduce(
-    (one, [id, isShown]) => fold(one, [id], !isShown),
-    complete(fromDocks(docks), here),
+    (one, [id, isShown]) => fold(one, heirsOf(id, here), !isShown),
+    whole(fromDocks(docks), here),
   );
 }
 
@@ -60,7 +63,12 @@ export type LayoutAction = { readonly place: string } & (
     }
   /** Have a panel seen, or the one that it is within. */
   | { readonly _tag: "reveal"; readonly id: string }
-  | { readonly _tag: "move"; readonly id: string; readonly spot: Spot }
+  /** To a space that they share from then on. */
+  | {
+      readonly _tag: "move";
+      readonly ids: readonly string[];
+      readonly spot: Spot;
+    }
   | {
       readonly _tag: "resize";
       readonly ids: readonly string[];
@@ -101,18 +109,20 @@ function change(
       return sought ? reveal(grid, holderOf(grid, sought)) : grid;
     }
     case "move":
-      return put(grid, action.id, action.spot);
+      return put(grid, action.ids, action.spot);
     case "resize":
       return resize(grid, action, (id) => action.seen.includes(id));
     case "putBack": {
       const host = panels.find(({ id }) => id === action.id)?.within;
-      const without = take(grid, action.id);
+      const without = take(grid, [action.id]);
       return host === undefined ? without : reveal(without, host);
     }
     case "reset":
-      return photoPart;
-    case "use":
-      return saved.find(({ name }) => name === action.name)?.grid ?? grid;
+      return previewPart;
+    case "use": {
+      const used = saved.find(({ name }) => name === action.name);
+      return used ? fromStored(used.grid) : grid;
+    }
   }
 }
 
@@ -183,9 +193,9 @@ export const savedLayoutsAtom = writable(
     return byPlace(get(placesAtom), (place) => {
       const now = gridOf(settings, panels, place);
       const here = inPlace(panels, place);
-      const isUsed = (grid: Part) => Equal.equals(whole(grid, here), now);
+      const isUsed = (grid: StoredPart) => Equal.equals(whole(grid, here), now);
       return {
-        isOwn: isUsed(photoPart),
+        isOwn: isUsed(previewPart),
         saved: (settings.savedLayouts?.[place] ?? []).map(({ name, grid }) => ({
           name,
           isUsed: isUsed(grid),

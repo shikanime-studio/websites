@@ -9,7 +9,8 @@ changed.
 
 ## Export one photo
 
-1. Press **Export**, at the top of the window.
+1. Press the tab **Export**, beside the tools, or **Export** at the top of the
+   window. The tab **Edit** or **Library** brings the tools back.
 2. Choose the format: JPEG, WebP or PNG.
 3. Choose the size: full, or 4096, 2048 or 1080 pixels on the longest side.
 4. Export the photo.
