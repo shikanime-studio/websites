@@ -260,26 +260,25 @@ test("the steps are in the middle of their panel from the start", async ({
     "sizes of a window",
     fc.uniqueArray(
       fc.record({
-        // Narrower, the buttons beside it leave too little room.
-        width: fc.integer({ min: 1330, max: 1920 }),
+        // Narrower, the graph is longer than the panel.
+        width: fc.integer({ min: 1240, max: 1920 }),
         height: fc.integer({ min: 760, max: 1080 }),
       }),
       { minLength: 2, maxLength: 2, selector: ({ width }) => width },
     ),
   );
-  /** How far the graph is from the middle of the panel and its buttons. */
+  /** How far the graph is from the middle of the panel. */
   const aside = async () => {
     const panel = (await page
       .getByRole("region", { name: "Steps" })
       .filter({ has: graph(page) })
       .last()
       .boundingBox())!;
-    const [start, global] = await Promise.all(
-      ["Photo without edits", "Global"].map((name) =>
-        step(page, name).locator("xpath=ancestor::li").boundingBox(),
-      ),
-    );
-    const end = global!.x + global!.width;
+    const [start, next] = await Promise.all([
+      step(page, "Photo without edits").boundingBox(),
+      button(page, "Add step").boundingBox(),
+    ]);
+    const end = next!.x + next!.width;
     return Math.abs((start!.x + end) / 2 - (panel.x + panel.width / 2));
   };
   await page.setViewportSize(first!);
@@ -289,7 +288,7 @@ test("the steps are in the middle of their panel from the start", async ({
   await expect.poll(aside).toBeLessThan(2);
 });
 
-test("one button adds a step, for a part of the photo or as a retouch", async ({
+test("the next node of the graph is a step to add, of a part or as a retouch", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -319,6 +318,8 @@ test("one button adds a step, for a part of the photo or as a retouch", async ({
   );
   await addStep(page, part);
   await hasSteps(page, label);
+  // It comes last, whatever is chosen.
+  await step(page, "Global").click();
   await addStep(page, "Whiten teeth");
   await expect.poll(async () => (await added(page)).length).toBe(2);
   await expect(step(page, label)).toHaveAttribute("aria-pressed", "false");

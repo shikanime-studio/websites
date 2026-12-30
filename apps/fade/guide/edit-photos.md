@@ -97,9 +97,10 @@ whichever step you chose. Hide or remove it like any other.
 A step can be for a part of the photo. It keeps all that you do to that part, so
 that there is one mask to change.
 
-1. With **Add step** beside the graph, add a step: a linear or radial gradient,
-   a mask that you paint by hand, the [people](./retouch-people.md) in the
-   photo, or a [color range](#edit-only-some-colors).
+1. Press **Add step** at the end of the graph, and choose what the step is for:
+   a linear or radial gradient, a mask that you paint by hand, the
+   [people](./retouch-people.md) in the photo, or a
+   [color range](#edit-only-some-colors).
 2. Paint it on the photo, or [pull at its shape](#place-a-gradient). Until the
    step changes something, a red veil shows what it covers.
 3. Use any tool. It changes that part, and nothing else.
@@ -147,6 +148,7 @@ rest in gray. A step without a mask covers all of the photo, and shows nothing.
   same picture. Where they meet, choose how they become one: **Add** all that
   they change, **Mix** them evenly, or keep the lightest or darkest of each
   color with **Lighten** and **Darken**.
+- An empty branch has an **Add step** of its own, for a step in that branch.
 - When one of two branches is empty, removing it joins the split again.
 
 ## Remove an object
@@ -193,8 +195,8 @@ but a door frame or tiles behind someone get a dent: look at them up close.
 
 A step can be for some colors only, such as the blue of a sky.
 
-1. Press **Add step** beside the graph, then **Color range**, or turn on **Only
-   a color range** in the settings of a step that has a mask.
+1. Press **Add step** at the end of the graph, then **Color range**, or turn on
+   **Only a color range** in the settings of a step that has a mask.
 2. Click the color in the photo, or drag over several. Until the step changes
    something, the photo shows what's in the range in color and the rest in gray.
    To see that again later, press **Show mask**.
@@ -227,9 +229,9 @@ opens under the photo, and shows one tool at a time. A second tap on it leaves
 only the photo. Swipe across the photo to go to the next or the previous
 one, or choose one in **Library**.
 
-In Color and Effects, **+** beside the graph adds a step. The three dots on the
-chosen step split, move, rename, hide or remove it, and show the photo up to
-there. Swipe the graph to move it. To drag a step, keep a finger on it for a
+In Color and Effects, **+** at the end of the graph adds a step. The three dots
+on the chosen step split, move, rename, hide or remove it, and show the photo up
+to there. Swipe the graph to move it. To drag a step, keep a finger on it for a
 moment first. The versions are behind the clock at the top.
 
 Chrome on Android can open folders. On the iPhone you

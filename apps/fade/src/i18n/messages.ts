@@ -386,7 +386,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.releases": "Sent photos",
     "sharing.noReleases":
       "Photos of this project that someone sends from Fade with a link are here until the link ends.",
-    "sharing.releaseOf": "{count, plural, one {# photo} other {# photos}}, from {name}",
+    "sharing.releaseOf":
+      "{count, plural, one {# photo} other {# photos}}, from {name}",
     "release.notShared":
       "The people in the shared project don't see this link. Send it to them yourself.",
     "sharing.files": "Its files",
@@ -822,10 +823,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.blur": "Blur {number}",
     "step.range": "Range {number}",
     "step.split": "Split {number}",
-    "step.emptyBranch": "Empty branch",
-    "step.empty": "Empty",
+    "step.emptyBranch": "Empty branch: Add step",
     "step.emptyHint":
-      "This branch is the photo as it was before the split. Add an overlay to change it.",
+      "This branch is the photo as it was before the split. Add a step to change it.",
     "step.opacity": "Opacity",
     "step.whole": "Whole {number}",
     "step.name": "Step name",
@@ -1702,7 +1702,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.releases": "Photos envoyées",
     "sharing.noReleases":
       "Les photos de ce projet que quelqu'un envoie de Fade avec un lien sont ici jusqu'à la fin du lien.",
-    "sharing.releaseOf": "{count, plural, one {# photo} other {# photos}}, de {name}",
+    "sharing.releaseOf":
+      "{count, plural, one {# photo} other {# photos}}, de {name}",
     "release.notShared":
       "Les personnes du projet partagé ne voient pas ce lien. Envoyez-le-leur vous-même.",
     "sharing.files": "Ses fichiers",
@@ -2150,10 +2151,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.blur": "Flou {number}",
     "step.range": "Plage {number}",
     "step.split": "Division {number}",
-    "step.emptyBranch": "Branche vide",
-    "step.empty": "Vide",
+    "step.emptyBranch": "Branche vide : Ajouter une étape",
     "step.emptyHint":
-      "Cette branche est la photo telle qu'elle était avant la division. Ajoutez un calque pour la modifier.",
+      "Cette branche est la photo telle qu'elle était avant la division. Ajoutez une étape pour la modifier.",
     "step.opacity": "Opacité",
     "step.whole": "Tout {number}",
     "step.name": "Nom de l'étape",
@@ -3458,10 +3458,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.blur": "ぼかし {number}",
     "step.range": "範囲 {number}",
     "step.split": "分岐 {number}",
-    "step.emptyBranch": "空のブランチ",
-    "step.empty": "空",
+    "step.emptyBranch": "空のブランチ：ステップを追加",
     "step.emptyHint":
-      "このブランチは分岐前の写真のままです。変更するにはレイヤーを追加してください。",
+      "このブランチは分岐前の写真のままです。変更するにはステップを追加してください。",
     "step.opacity": "不透明度",
     "step.whole": "写真全体 {number}",
     "step.name": "ステップの名前",
