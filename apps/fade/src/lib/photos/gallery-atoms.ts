@@ -13,6 +13,7 @@ import {
   map,
 } from "effect/reactivity/AsyncResult";
 import { fn, make, writable } from "effect/reactivity/Atom";
+import { arrangeAtom, shownFilesAtom } from "../library/shown-atoms";
 import { knownPeopleAtom } from "../people/people-atoms";
 import { isSamePlace } from "../projects/place";
 import {
@@ -23,7 +24,10 @@ import {
 } from "../ui-atoms";
 import { drawingAtom, galleryAtom, listingAtom } from "./photo-atoms";
 
+export { galleryFilesAtom } from "./gallery-files-atom";
+
 export interface GalleryView {
+  /** Those that the filter shows, in the order that was chosen. */
   files: ReadonlyArray<FileItem>;
   selectedIndex: number;
   selectedFile: FileItem | null;
@@ -43,26 +47,13 @@ export const indexOfName = (
 const clampIndex = (index: number, count: number): number =>
   Math.max(0, Math.min(index, count - 1));
 
-/**
- * The listing as a plain array, readable from a write context. Before the
- * scan settles there is nothing to show yet, so it answers with no files.
- */
-export const galleryFilesAtom = make((get) => {
-  const place = get(openPlaceAtom);
-  const result = get(galleryAtom(place));
-  return isSuccess(result) ? result.value : [];
-});
-
 /** The files of a place, and which place that was. */
 const placeViewAtom = make((get) =>
   Effect.gen(function* () {
     yield* get.result(rememberedFolderAtom);
     const place = get(openPlaceAtom);
     const files = yield* get.result(galleryAtom(place));
-    const selectedIndex = indexOfName(files, get(selectedNameAtom));
-    const selectedFile = files[selectedIndex] ?? null;
-    const view: GalleryView = { files, selectedIndex, selectedFile };
-    return { place, view };
+    return { place, files };
   }),
 );
 
@@ -79,7 +70,15 @@ export const galleryViewAtom = make((get): AsyncResult<GalleryView> => {
   const result = get(placeViewAtom);
   const isOfAnother =
     isSuccess(result) && !isSamePlace(result.value.place, get(openPlaceAtom));
-  return isOfAnother ? initial(true) : map(result, ({ view }) => view);
+  if (isOfAnother) return initial(true);
+  const arrange = get(arrangeAtom);
+  const name = get(selectedNameAtom);
+  return map(result, (listed) => {
+    const files = arrange(listed.files);
+    const selectedIndex = indexOfName(files, name);
+    const selectedFile = files[selectedIndex] ?? null;
+    return { files, selectedIndex, selectedFile };
+  });
 });
 
 /** The open place when it does not answer, such as a drive without a network. */
@@ -136,9 +135,9 @@ export type GalleryAction =
  * photos chosen together, the next is the next of those.
  */
 export const galleryActionAtom = writable(
-  (get) => indexOfName(get(galleryFilesAtom), get(selectedNameAtom)),
+  (get) => indexOfName(get(shownFilesAtom), get(selectedNameAtom)),
   (ctx, action: GalleryAction) => {
-    const files = ctx.get(galleryFilesAtom);
+    const files = ctx.get(shownFilesAtom);
     const chosen = ctx.get(chosenAtom);
     const among =
       action._tag === "select" || chosen.size === 0
@@ -163,7 +162,7 @@ export const removePhotoAtom = fn(
   Effect.fnUntraced(function* (photo: FileItem, get: FnContext) {
     const place = get(openPlaceAtom);
     if (!place?.isOwn) return;
-    const files = get(galleryFilesAtom);
+    const files = get(shownFilesAtom);
     const index = indexOfName(files, photo.name);
     const next = files[index + 1] ?? files[index - 1];
     yield* Effect.forEach([photo, ...photo.sidecars], ({ id }) =>

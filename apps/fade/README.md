@@ -27,9 +27,11 @@ them.
 - Whiter eyes and teeth, and makeup for lips, cheeks and eyelids.
 - Several photos chosen by touch, mouse or keys are edited together, and one
   press undoes it on all of them.
-- A shoot is sorted on your own device: blur, closed eyes and photos that are
-  nearly the same are found, and the best are chosen. Photos can take the light
-  and colors of one of them.
+- A shoot is sorted on your own device: blur, closed eyes, copies and photos that
+  are nearly the same are found, each photo gets a quality, and the best are
+  suggested to edit first. Photos can take the light and colors of one of them.
+- Photos get stars and marks with one key or tap. The library is filtered,
+  ordered and chosen from by those, by name, by edits and by what was found.
 - Color wheels, an RGB mixer, and curves over tones, hues and saturation.
 - Every effect and color tool is a plugin that can be switched off.
 - Effects of your own, written in TypeScript while the photo follows. They are

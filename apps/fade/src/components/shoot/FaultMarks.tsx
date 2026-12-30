@@ -2,7 +2,7 @@ import type { FileItem } from "../../lib/photos/fs";
 import { useAtomValue } from "@effect/atom-react";
 import { useWords } from "../../i18n/messages";
 import { faultsOf } from "../../lib/shoot/faults";
-import { findingsAtom } from "../../lib/shoot/shoot-atoms";
+import { findingsAtom } from "../../lib/shoot/findings-atoms";
 
 /** On a small photo, that it may be blurry or that eyes may be closed. */
 export function FaultMarks({

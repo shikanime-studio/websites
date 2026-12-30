@@ -19,6 +19,7 @@ Open Fade at [fade.shikanime.studio](https://fade.shikanime.studio).
 | Edit and export a first photo                              | [Get started](./get-started.md)                        |
 | Keep the photos of a shoot together                        | [Organize photos in projects](./guides/projects.md)    |
 | Change light and color, in the whole photo or a part of it | [Edit a photo](./guides/edit-photos.md)                |
+| Give photos stars, and show only some of them              | [Rate and filter photos](./guides/choose-photos.md)    |
 | Find the best photos of a shoot                            | [Sort a shoot](./guides/sort-a-shoot.md)               |
 | Smooth skin, brighten eyes, add makeup                     | [Retouch people](./guides/retouch-people.md)           |
 | Remove a stand, a cable or a passer-by                     | [Remove an object](./guides/edit-photos.md#remove-an-object) |

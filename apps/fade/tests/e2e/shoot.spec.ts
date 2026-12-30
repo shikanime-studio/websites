@@ -94,11 +94,52 @@ test("a shoot is sorted into its best photos and those that are spoiled", async 
   expect(best).toContain(two.name);
   expect(best).not.toContain(blurred.name);
 
+  // The best of them come first, and get the most stars.
+  const suggestions = page.getByRole("group", { name: "Suggestions" });
+  await suggestions
+    .getByRole("button", { name: "Choose 2 photos to edit" })
+    .click();
+  await expect.poll(async () => (await chosen(page, files)).length).toBe(2);
+  const first = await chosen(page, files);
+  expect(best).toEqual(expect.arrayContaining(first));
+  await suggestions
+    .getByRole("button", { name: "Give stars to 5 photos" })
+    .click();
+  await expect(inFilmstrip(page, blurred.name)).toHaveAccessibleDescription(
+    "1 star It may be blurry.",
+  );
+  for (const name of first) {
+    await expect(inFilmstrip(page, name)).toHaveAccessibleDescription(
+      /^[45] stars/,
+    );
+  }
+  await suggestions
+    .getByRole("button", { name: "Take back the stars (5)" })
+    .click();
+  await expect(inFilmstrip(page, blurred.name)).toHaveAccessibleDescription(
+    "It may be blurry.",
+  );
+
   // Nothing is looked at twice.
   await page.reload();
   await enter(page, "Library");
   await expect(button(page, "Blurry (1)")).toBeEnabled();
   await expect(page.getByText("All photos are checked.")).toBeVisible();
+});
+
+test("a photo that is there twice is found, whatever its name", async ({
+  page,
+}) => {
+  const copy = { ...street, name: "_DSC0999.JPG" };
+  await openFolder(page, [street, other, copy]);
+  await enter(page, "Library");
+  await button(page, "Check 3 photos").click();
+  await button(page, "Exact copies (1)").click();
+  await expect(inFilmstrip(page, copy.name)).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await expect(button(page, "Best (2)")).toBeEnabled();
 });
 
 test("checking stops when asked to, and goes on from there", async ({

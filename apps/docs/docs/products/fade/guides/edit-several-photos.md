@@ -16,6 +16,9 @@ Choose photos in the **Library** or in the row of photos:
 - **With a mouse:** click with `Ctrl` (`Cmd` on a Mac) held for one more or
   less, or with `Shift` held for all between. `Ctrl`+`A` chooses all.
 
+To choose by stars, marks or edits, use **Choose** over the photos. See
+[Rate and filter photos](./choose-photos.md#choose-many-at-once).
+
 A bar says how many are chosen. The arrow keys go from one to the next.
 
 ## Edit them together
