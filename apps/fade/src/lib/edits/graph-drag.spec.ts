@@ -13,6 +13,7 @@ import { layoutGraph } from "./graph-layout";
 const metrics = {
   node: { width: 120, height: 44 },
   joint: { width: 60, height: 28 },
+  next: { width: 80, height: 36 },
   gap: { x: 32, y: 12 },
 };
 
