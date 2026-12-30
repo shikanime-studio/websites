@@ -1,13 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { phone, testOnPhones } from "@shikanime-studio/config/phone-page";
 import { settingsKey } from "@shikanime-studio/config/settings-page";
 
 /** Reiya on a phone, where it should pass for an app of the phone's own. */
 
-test.use({
-  viewport: { width: 390, height: 760 },
-  hasTouch: true,
-  isMobile: true,
-});
+test.use(phone());
+
+testOnPhones(["/", "/explore", "/following", "/settings"]);
 
 test("the tabs stay under the thumb, and lead to the pages", async ({
   page,

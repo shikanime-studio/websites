@@ -24,7 +24,7 @@ export function SignInButton({
       clickAction={() => signIn(callbackURL)}
       icon={
         hasMark ? (
-          <span className="flex size-4 items-center justify-center border border-current text-[9px] font-semibold">
+          <span className="flex size-4 items-center justify-center border border-current text-xs font-semibold">
             S
           </span>
         ) : undefined

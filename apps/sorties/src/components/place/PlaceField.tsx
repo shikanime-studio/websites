@@ -63,7 +63,7 @@ export function PlaceField({
           <LocateMe onFound={chooseAt} />
         )}
         <a
-          className="text-secondary ml-auto text-xs underline"
+          className="text-secondary ml-auto flex min-h-10 items-center text-xs underline"
           href="https://www.openstreetmap.org/copyright"
           rel="noopener noreferrer"
           target="_blank"

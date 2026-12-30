@@ -1,5 +1,9 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import {
+  expectFitForPhone,
+  testOnPhones,
+} from "@shikanime-studio/config/phone-page";
 import { fixture, openFolder, photo, slider } from "./folder";
 
 /** Editing on a phone held upright, with fingers only. */
@@ -12,6 +16,8 @@ test.use({
   hasTouch: true,
   isMobile: true,
 });
+
+testOnPhones(["/projects", "/settings", "/plugins", "/compatibility"]);
 
 /** A finger that goes down, moves in steps, and lifts, as the browser sees it. */
 async function swipe(
@@ -307,4 +313,15 @@ test("a finger moves the graph, and one that stays moves a step", async ({
   await expect.poll(() => isFirst("Linear 1", "Radial 1")).toBe(true);
   await expect(step("Radial 1")).toHaveAttribute("aria-pressed", "true");
   await expect(step("Radial 1")).toBeInViewport({ ratio: 1 });
+});
+
+test("the tools fit the narrowest phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openFolder(page, [camera]);
+  await expectFitForPhone(page);
+  for (const workspace of ["Library", "Frame", "Color", "Effects", "Export"]) {
+    await tab(page, workspace).tap();
+    await expect(tab(page, workspace)).toHaveAttribute("aria-expanded", "true");
+    await expectFitForPhone(page);
+  }
 });

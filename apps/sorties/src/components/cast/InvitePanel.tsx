@@ -26,7 +26,7 @@ export function InvitePanel({
       </p>
       <InviteForm sortieId={sortieId} />
       {usable.length === 0 ? (
-        <p className="text-secondary text-[11.5px]">{t("invite.none")}</p>
+        <p className="text-secondary text-sm">{t("invite.none")}</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {usable.map((invite) => (
