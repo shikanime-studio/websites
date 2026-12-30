@@ -14,7 +14,8 @@ the theme. To switch off the tools you don't need, see
 **Edit** is made of panels: **Preview** with the photo, **Versions**, **Steps**,
 **Photos**, the scopes and the tools. Each has a tab with its name, and panels
 that share a space are tabs beside each other. Fade remembers how you arrange
-them, in the Library, in Edit and in Export each by itself.
+them, in Edit and in Export each by itself. The Library has no panels: it is all
+photos.
 
 - **Move:** drag a panel by its tab. A dashed box shows where it goes: next to
   another panel, or along a whole side. The preview moves like the others.
@@ -30,13 +31,13 @@ them, in the Library, in Edit and in Export each by itself.
   becomes a panel of its own. To undo this, drag it back onto the middle of the
   tools.
 - **Choose a layout:** press **Layouts** in the header, and press the drawing of
-  one. Edit has Simple, Color, Retouching and Sorting, and the Library has Only
-  photos. Only those your window has room for are there.
-  **Fade's own** puts the panels back where they started.
+  one. Edit has Simple, Color, Retouching and Sorting. Only those your window
+  has room for are there. **Fade's own** puts the panels back where they
+  started.
 - **Save your own:** in the same window, give the panels as they are now a name.
   The same name again saves over it. The buttons beside it rename or delete it,
-  and a double click on its name renames it too. The Library, Edit and Export
-  have layouts of their own.
+  and a double click on its name renames it too. Edit and Export have layouts
+  of their own.
 
 Without a mouse, use the [search](./reference.md#keyboard-shortcuts), which has
 all the moves: "move levels to the left". Go to an edge with Tab: the arrows

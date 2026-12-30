@@ -5,7 +5,13 @@ import { generated } from "@shikanime-studio/config/generated";
 import { expectFitForPhone, phone } from "@shikanime-studio/config/phone-page";
 import * as fc from "fast-check";
 import { bitmapFile } from "./chart";
-import { enter, openFolder, openOnPhone } from "./folder";
+import {
+  enter,
+  enterDetails,
+  openDetails,
+  openFolder,
+  openOnPhone,
+} from "./folder";
 import { answerSending, sendCalls } from "./sending";
 
 /** Sending photos to anyone with a link of Transfert, without leaving Fade. */
@@ -116,7 +122,7 @@ test("what was sent is a release, whose links stay with it", async ({
     "Kept as release 1.",
   );
 
-  await enter(page, "Library");
+  await enterDetails(page);
   const release = page
     .getByRole("list", { name: "Releases" })
     .getByRole("listitem");
@@ -153,7 +159,7 @@ test("what was sent is a release, whose links stay with it", async ({
   );
   await page.keyboard.press("Escape");
   await page.reload();
-  await enter(page, "Library");
+  await enterDetails(page);
   await expect(release).toHaveCount(1);
   await expect(release).toContainText("Link works until");
 });
@@ -258,6 +264,7 @@ test.describe("on the narrowest phone", () => {
 
     await button(page, "Done").click();
     await openOnPhone(page, "Library");
+    await openDetails(page);
     await page.getByRole("tab", { name: "Releases", exact: true }).click();
     await page.getByRole("button", { name: "Open Release 1" }).click();
     const opened = page.getByRole("dialog", { name: "Release 1" });

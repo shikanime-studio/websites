@@ -1,6 +1,13 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { fixture, pageTab, photo, startProject } from "./folder";
+import {
+  fixture,
+  pageTab,
+  photo,
+  startProject,
+  tick,
+  withChosen,
+} from "./folder";
 
 /** Browsers that cannot open a folder, as on an iPhone. */
 
@@ -26,14 +33,10 @@ async function choose(page: Page, button: string, names: readonly string[]) {
 
 const listed = (page: Page) => page.getByRole("button", { name: /^Select / });
 
-async function openProjectTool(page: Page) {
-  await pageTab(page, "Library").click();
-  await page.getByRole("tab", { name: "Project" }).click();
-}
-
 /** Add photos in Library, where a phone lists them, and look at the new one. */
 async function add(page: Page, names: readonly string[]) {
-  await openProjectTool(page);
+  await pageTab(page, "Library").click();
+  await page.getByRole("button", { name: "Add photos" }).click();
   await choose(page, "Choose photos", names);
   await expect(listed(page)).toHaveCount(2);
   await pageTab(page, "Edit").click();
@@ -89,13 +92,14 @@ test("a copy is removed only after a question", async ({ page }) => {
   await start(page, [first, second]);
   await pageTab(page, "Library").click();
   await expect(listed(page)).toHaveCount(2);
-  await page.getByRole("button", { name: "Remove from project" }).click();
+  await tick(page, first);
+  await withChosen(page, /^Remove/);
   const question = page.getByRole("alertdialog");
   await question.getByRole("button", { name: "Cancel" }).click();
   await expect(question).toBeHidden();
   await expect(listed(page)).toHaveCount(2);
 
-  await page.getByRole("button", { name: "Remove from project" }).click();
+  await withChosen(page, /^Remove/);
   await question.getByRole("button", { name: "Remove" }).click();
   await expect(listed(page)).toHaveCount(1);
   await expect(

@@ -2,7 +2,8 @@ import type { Tool } from "../../lib/workspace/tools";
 import type { Workspace } from "../../lib/workspace/workspaces";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
-import { StudioLoading } from "@shikanime-studio/design";
+import { StudioIconButton, StudioLoading } from "@shikanime-studio/design";
+import { X } from "lucide-react";
 import { Suspense } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useTools } from "../../hooks/workspace/useTools";
@@ -28,7 +29,14 @@ import { Explain } from "../controls/Explain";
 import { StepGraph } from "../edits/StepGraph";
 
 /** The tools of a workspace on a phone: one at a time, under the photo. */
-export function ToolSheet({ workspace }: { workspace: Workspace }) {
+export function ToolSheet({
+  workspace,
+  onClose,
+}: {
+  workspace: Workspace;
+  /** For one that is not always there. */
+  onClose?: () => void;
+}) {
   const t = useWords();
   const titleOf = useTitles();
   const { selectedFile } = useGallery();
@@ -85,6 +93,15 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
             </TabList>
           </div>
           <Explain id={tool.id} name={nameOf(tool)} />
+          {onClose && (
+            <StudioIconButton
+              icon={<X aria-hidden className="h-4 w-4" />}
+              label={t("details.close")}
+              onClick={onClose}
+              size="sm"
+              variant="ghost"
+            />
+          )}
         </div>
       )}
       <div

@@ -3,8 +3,7 @@ import type { FileItem } from "../photos/fs";
 import type { Place } from "../projects/place";
 import type { Filter, Trait } from "./filter";
 import type { Order } from "./order";
-import type { ReadyFilter } from "./ready-filters";
-import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
+import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import { galleryFilesAtom } from "../photos/gallery-files-atom";
 import { NotRated } from "../ratings/ratings";
 import { ratingsAtom } from "../ratings/ratings-atoms";
@@ -13,9 +12,16 @@ import { rememberShootAtom, verdictsAtom } from "../shoot/findings-atoms";
 import { suggestedAtom } from "../shoot/suggest-atoms";
 import { chosenAtom, openPlaceAtom, selectedNameAtom } from "../ui-atoms";
 import { editedKeysAtom } from "./edited-atoms";
-import { asksFor, countAsked, isShown, NoFilter, typeOf } from "./filter";
+import {
+  asksFor,
+  countAsked,
+  isShown,
+  NoFilter,
+  typeOf,
+  Views,
+  withView,
+} from "./filter";
 import { ByName, inOrder } from "./order";
-import { ReadyFilters } from "./ready-filters";
 
 /** Which photos are shown and in which order, by a filter and by choice. */
 
@@ -104,10 +110,15 @@ export const shownFilesAtom = make((get) =>
   get(arrangeAtom)(get(galleryFilesAtom)),
 );
 
-/** Of those that are shown, the ones that a ready filter would leave. */
-export const readyAtom = family((ready: ReadyFilter) =>
-  make((get) => get(shownFilesAtom).filter(wantedBy(get, ReadyFilters[ready]))),
-);
+/** Each view, and how many files it shows with what else is asked for now. */
+export const viewCountsAtom = make((get) => {
+  const files = get(galleryFilesAtom);
+  const filter = get(currentFilterAtom);
+  return Views.map((view) => ({
+    view,
+    count: files.filter(wantedBy(get, withView(filter, view))).length,
+  }));
+});
 
 /** How many files a filter leaves out. */
 export const hiddenCountAtom = make(

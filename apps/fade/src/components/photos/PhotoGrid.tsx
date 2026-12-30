@@ -2,7 +2,9 @@ import type { MouseEvent } from "react";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useRef } from "react";
+import { useDetails } from "../../hooks/library/useDetails";
 import { useGallery } from "../../hooks/photos/useGallery";
+import { useGoesByKeys } from "../../hooks/photos/useGoesByKeys";
 import { useNearby } from "../../hooks/photos/useNearby";
 import { PhotoAttribute } from "../../hooks/photos/usePhotoItems";
 import { useElementSize } from "../../hooks/useElementSize";
@@ -10,8 +12,8 @@ import { useWords } from "../../i18n/messages";
 import {
   howToPick,
   isChoosingAtom,
-  opensOnTap,
   pickAtom,
+  pressInLibrary,
 } from "../../lib/photos/chosen-atoms";
 import { chosenAtom } from "../../lib/ui-atoms";
 import { GridPhoto } from "./GridPhoto";
@@ -22,10 +24,12 @@ const FewestColumns = 3;
 /** No photo is asked to be wider, as long as there is room for another. */
 const WidestPhoto = 220;
 
+/** In pixels, for the bar that comes up once photos are ticked. */
+const EndRoom = 48;
+
 /**
- * All photos of the folder, in rows. A click or a tap chooses the one to work
- * on. A double click opens it, and so does a tap on the marked one, where there
- * is something to open.
+ * All photos of the folder, in rows. A press opens a photo where there is
+ * something to open, and otherwise goes to it. Once one is ticked, it ticks.
  */
 export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
   const t = useWords();
@@ -33,10 +37,16 @@ export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
   const chosen = useAtomValue(chosenAtom);
   const isChoosing = useAtomValue(isChoosingAtom);
   const pick = useAtomSet(pickAtom);
+  const { isOpen: hasDetails } = useDetails();
+  const goesByKeys = useGoesByKeys();
+  /** Among photos to open, only who can't point at one is shown which it is. */
+  const showsCurrent = !onOpen || goesByKeys || hasDetails;
+  const isTicking = isChoosing || chosen.size > 1;
   const ref = useRef<HTMLDivElement>(null);
   const { width, height } = useElementSize(ref);
   const columns = Math.max(FewestColumns, Math.ceil(width / WidestPhoto));
   const row = Math.max(1, width / columns);
+  const endRoom = onOpen ? EndRoom : 0;
   /** As many rows as fit, so that a swipe finds them loaded. */
   const beside = width > 0 ? Math.ceil(height / row) : 0;
 
@@ -46,6 +56,7 @@ export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
     getScrollElement: () => ref.current,
     estimateSize: () => row,
     overscan: beside,
+    ...{ paddingEnd: endRoom, scrollPaddingEnd: endRoom },
   });
   useNearby({
     ...{ files, each: columns, beside },
@@ -69,21 +80,14 @@ export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
   }, [selectedIndex]);
 
   const select = (index: number, event: MouseEvent) => {
-    const { nativeEvent } = event;
-    const pointerType =
-      "pointerType" in nativeEvent &&
-      typeof nativeEvent.pointerType === "string"
-        ? nativeEvent.pointerType
-        : undefined;
-    const isSelected = index === selectedIndex;
-    if (
-      onOpen &&
-      opensOnTap({ pointerType, isSelected, isChoosing, chosen: chosen.size })
-    ) {
-      onOpen();
-    } else {
-      pick({ index, ...howToPick(event) });
+    const { more } = howToPick(event);
+    if (!onOpen) {
+      pick({ index, more });
+      return;
     }
+    const press = pressInLibrary({ more, isChoosing: isTicking });
+    pick({ index, more: press === "open" ? undefined : press });
+    if (press === "open") onOpen();
   };
 
   return (
@@ -116,8 +120,8 @@ export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
                       fileItem={fileItem}
                       isSelected={index * columns + i === selectedIndex}
                       isChosen={chosen.has(fileItem.name)}
-                      onOpen={onOpen}
-                      isAlone={files.length < 2}
+                      showsCurrent={showsCurrent}
+                      isAlone={!onOpen && files.length < 2}
                       onPick={(more) =>
                         pick({ index: index * columns + i, more })
                       }

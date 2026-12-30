@@ -1,11 +1,15 @@
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useWorkspace } from "../../hooks/workspace/useWorkspace";
+import { ChosenActions } from "../library/ChosenActions";
 import { LibraryBar } from "../library/LibraryBar";
-import { ChosenBar } from "../photos/ChosenBar";
+import { LibraryDetails } from "../library/LibraryDetails";
+import { MainViewer } from "../photos/MainViewer";
 import { PhotoGrid } from "../photos/PhotoGrid";
-import { OnePhoto } from "./OnePhoto";
 
-/** All photos, to choose one from. */
+/**
+ * All photos, to choose one from. What comes up for them lies over the grid, so
+ * that no photo moves away from who is about to press it.
+ */
 export function AllPhotos() {
   const { openPlace } = useWorkspace();
   const { files } = useGallery();
@@ -13,12 +17,15 @@ export function AllPhotos() {
     <>
       <LibraryBar />
       {files.length === 0 ? (
-        <OnePhoto />
+        <MainViewer />
       ) : (
-        <>
+        <div className="relative min-h-0 flex-1">
           <PhotoGrid onOpen={() => openPlace("edit")} />
-          <ChosenBar isBrowsing />
-        </>
+          <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end *:pointer-events-auto">
+            <LibraryDetails />
+            <ChosenActions />
+          </div>
+        </div>
       )}
     </>
   );

@@ -15,6 +15,7 @@ import {
   press,
   slider,
   versions,
+  withChosen,
 } from "./folder";
 
 /** Exporting a photo, and what is in the file. */
@@ -500,7 +501,7 @@ test.describe("several photos on a phone", () => {
     page.on("download", (file) => downloads.push(file.suggestedFilename()));
     await openOnPhone(page, "Library");
     await page.getByRole("checkbox", { name: "Choose _DSC0385.JPG" }).tap();
-    await page.getByRole("button", { name: "Choose all" }).tap();
+    await withChosen(page, "Choose all photos");
     await openOnPhone(page, "Export");
     const tools = page.getByRole("group", { name: "Export tools" });
     await tools.getByRole("button", { name: "Export 2 photos" }).tap();

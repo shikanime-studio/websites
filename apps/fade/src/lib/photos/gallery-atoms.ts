@@ -160,16 +160,21 @@ export const galleryActionAtom = writable(
   },
 );
 
-/** Takes a photo out of a place of Fade's own, with the files beside it. */
-export const removePhotoAtom = fn(
-  Effect.fnUntraced(function* (photo: FileItem, get: FnContext) {
+/** Takes photos out of a place of Fade's own, with the files beside them. */
+export const removeCopiesAtom = fn(
+  Effect.fnUntraced(function* (photos: readonly FileItem[], get: FnContext) {
     const place = get(openPlaceAtom);
     if (!place?.isOwn) return;
     const files = get(shownFilesAtom);
-    const index = indexOfName(files, photo.name);
-    const next = files[index + 1] ?? files[index - 1];
-    yield* Effect.forEach([photo, ...photo.sidecars], ({ id }) =>
-      place.vfs.remove(id),
+    const names = new Set(photos.map(({ name }) => name));
+    const index = files.findIndex(({ name }) => names.has(name));
+    const next = [
+      ...files.slice(index),
+      ...files.slice(0, Math.max(0, index)).reverse(),
+    ].find(({ name }) => !names.has(name));
+    yield* Effect.forEach(
+      photos.flatMap((photo) => [photo, ...photo.sidecars]),
+      ({ id }) => place.vfs.remove(id),
     );
     get.set(selectedNameAtom, next?.name ?? null);
     get.refresh(listingAtom(place));
