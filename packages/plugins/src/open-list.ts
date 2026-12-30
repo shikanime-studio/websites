@@ -1,5 +1,6 @@
 import type { Scope } from "effect";
 import { Effect, Schema, Stream, SubscriptionRef } from "effect";
+import { compareIds } from "./internal/compare-ids";
 import { CurrentPlugin } from "./plugin";
 
 /** One plugin added two entries with the same id. */
@@ -27,17 +28,12 @@ interface Added<Entry> {
   readonly entry: Entry;
 }
 
-/** The same on every device, whatever its language. */
-export function compareIds(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
-}
-
 /**
  * The entries in `order`, and by id where it says nothing. When two plugins
  * use one id, the plugin whose own id comes first is shown. Neither depends on
  * who was started first, so a list is the same on every device.
  */
-export function makeOpenList<Entry extends { readonly id: string }>(
+export function make<Entry extends { readonly id: string }>(
   order: (a: Entry, b: Entry) => number = () => 0,
 ): Effect.Effect<OpenList<Entry>> {
   function shown(all: ReadonlyArray<Added<Entry>>): ReadonlyArray<Entry> {

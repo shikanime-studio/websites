@@ -1,7 +1,8 @@
 import { Effect, Exit, Scope } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { compareIds, DuplicateEntry, makeOpenList } from "./open-list";
+import { compareIds } from "./internal/compare-ids";
+import * as OpenList from "./open-list";
 import { CurrentPlugin } from "./plugin";
 
 interface Tool {
@@ -19,7 +20,7 @@ const tools = fc.uniqueArray(
   { selector: (tool) => `${tool.by}/${tool.id}` },
 );
 
-const make = makeOpenList<Tool>((a, b) => a.rank - b.rank);
+const make = OpenList.make<Tool>((a, b) => a.rank - b.rank);
 
 describe("an open list", () => {
   it("does not depend on the order of adding", () =>
@@ -105,7 +106,7 @@ describe("an open list", () => {
           yield* list.add(first);
           const error = yield* Effect.flip(list.add({ ...first, rank: 1 }));
           expect(error).toEqual(
-            new DuplicateEntry({ plugin: "a", entry: "crop" }),
+            new OpenList.DuplicateEntry({ plugin: "a", entry: "crop" }),
           );
           expect(yield* list.entries).toEqual([first]);
         }),

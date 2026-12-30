@@ -130,6 +130,47 @@ const common: TypedFlatConfigItem[] = [
   },
 ];
 
+const restricted = (
+  because: Record<string, string>,
+): NonNullable<TypedFlatConfigItem["rules"]> => ({
+  "no-restricted-syntax": [
+    "error",
+    ...Object.entries(because).map(([selector, message]) => ({
+      selector,
+      message,
+    })),
+  ],
+});
+
+/** A package is written, and is used, like a package of Effect. */
+const effectStyle: TypedFlatConfigItem[] = [
+  nameOf(["src/**/*.{ts,tsx}"], { kebabCase: true }),
+  {
+    files: ["src/**/*.ts"],
+    ignores: ["**/*.spec.ts", "**/*-fixture.ts"],
+    rules: restricted({
+      ":function[async=true]":
+        "Write it with Effect.fn, and take promises in with Effect.tryPromise.",
+      "NewExpression[callee.name='Promise']": "Use Effect.callback.",
+      ThrowStatement: "Fail with a Schema.TaggedError, which the type shows.",
+      TryStatement: "Use Effect.try, Effect.tryPromise or a Schema.",
+      "MemberExpression[object.name='Data'][property.name='TaggedError']":
+        "Use Schema.TaggedError, which can also be sent and read.",
+      "MemberExpression[object.name='Effect'][property.name=/^run/]":
+        "Give the effect back. The app is what runs it.",
+    }),
+  },
+  {
+    files: ["src/**/index.ts"],
+    rules: restricted({
+      "ExportAllDeclaration[exported=null]":
+        'Export the module under its name: export * as Plugin from "./plugin".',
+      ExportNamedDeclaration:
+        'Export the module under its name: export * as Plugin from "./plugin".',
+    }),
+  },
+];
+
 /** The options of a workspace whose components are written in React. */
 export const reactLint: OptionsConfig = {
   jsx: { a11y: true },
@@ -146,6 +187,11 @@ export function studioLint(
     ...common,
     ...more,
   );
+}
+
+/** The rules of a package. See "Packages" in `AGENTS.md`. */
+export function packageLint(...more: TypedFlatConfigItem[]): Lint {
+  return studioLint({}, ...effectStyle, ...more);
 }
 
 /** The rules of an app on TanStack Start. */
