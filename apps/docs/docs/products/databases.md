@@ -1,6 +1,6 @@
 ---
-sidebar_position: 5
-sidebar_label: Databases
+position: 5
+label: Databases
 ---
 
 # Databases

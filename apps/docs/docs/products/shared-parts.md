@@ -1,6 +1,6 @@
 ---
-sidebar_position: 2
-sidebar_label: How apps are built
+position: 2
+label: How apps are built
 ---
 
 # How the apps are built

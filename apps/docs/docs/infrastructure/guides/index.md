@@ -1,6 +1,6 @@
 ---
-sidebar_position: 10
-sidebar_label: Guides
+position: 10
+label: Guides
 ---
 
 # Infrastructure guides

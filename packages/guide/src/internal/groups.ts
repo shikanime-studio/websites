@@ -22,11 +22,3 @@ export function inGroups<P extends Grouped>(pages: readonly P[]): Group<P>[] {
       : [...groups, { name: page.group, pages: [page] }];
   }, []);
 }
-
-/** The pages to read before and after the one at a path, where there are. */
-export function besides<P extends Grouped>(pages: readonly P[], path: string) {
-  const index = pages.findIndex((page) => page.path === path);
-  return index === -1
-    ? { before: undefined, after: undefined }
-    : { before: pages[index - 1], after: pages[index + 1] };
-}

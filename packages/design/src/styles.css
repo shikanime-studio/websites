@@ -17,6 +17,7 @@
 @import "@astryxdesign/core/tailwind-theme.css";
 @import "./parts.css" layer(components);
 @import "./prose.css" layer(components);
+@import "./reading.css" layer(components);
 @import "tailwindcss/utilities.css" layer(utilities);
 
 /* ---------------------------------------------------------------------------

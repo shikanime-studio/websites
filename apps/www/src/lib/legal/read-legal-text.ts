@@ -9,11 +9,12 @@ export const readLegalText = Effect.fnUntraced(function* (
   source: string,
 ) {
   const front = yield* Markdown.frontOf(file, source);
-  const { html } = yield* Markdown.render(file, source, {
+  const { html, headings } = yield* Markdown.render(file, source, {
     mdast: [legalMarkdown],
   });
   return yield* Schema.decodeUnknownEffect(LegalText)({
     ...(typeof front === "object" ? front : {}),
     html,
+    headings,
   }).pipe(Effect.mapError((cause) => new Markdown.Unreadable({ file, cause })));
 });

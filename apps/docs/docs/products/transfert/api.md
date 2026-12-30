@@ -1,6 +1,6 @@
 ---
-sidebar_position: 3
-sidebar_label: API
+position: 3
+label: API
 ---
 
 # Transfert API

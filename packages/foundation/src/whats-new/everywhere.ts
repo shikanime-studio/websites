@@ -1,10 +1,36 @@
 import type { Change } from "./change";
 import apps from "./images/apps.webp";
 import look from "./images/look.webp";
+import reading from "./images/reading.webp";
 import settings from "./images/settings.webp";
 
 /** What changed in every app that people sign in to. */
 export const everywhere: readonly Change[] = [
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Jump to the part of the guide you need",
+        text: "Beside each page of the guide is now a list of what is on it. On a phone, press On this page. Docs and the legal pages look the same.",
+      },
+      fr: {
+        title: "Allez droit au passage du guide qu'il vous faut",
+        text: "À côté de chaque page du guide se trouve maintenant la liste de ce qu'elle contient. Sur téléphone, appuyez sur Sur cette page. La documentation et les pages légales se présentent de la même façon.",
+      },
+      ja: {
+        title: "ガイドの読みたいところへすぐに",
+        text: "ガイドの各ページの横に、そのページの内容の一覧が付きました。スマートフォンでは「このページの内容」を押してください。ドキュメントと規約のページも同じ形です。",
+      },
+    },
+    picture: {
+      src: reading,
+      alt: {
+        en: "A page of the guide, with all pages on the left and its parts on the right",
+        fr: "Une page du guide, avec toutes les pages à gauche et ses parties à droite",
+        ja: "ガイドのページ。左にすべてのページ、右にそのページの内容",
+      },
+    },
+  },
   {
     doneOn: "2026-12-30",
     words: {

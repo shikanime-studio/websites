@@ -1,6 +1,6 @@
 ---
-sidebar_position: 2
-sidebar_label: API
+position: 2
+label: API
 ---
 
 # Accounts API

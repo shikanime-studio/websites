@@ -1,6 +1,6 @@
 ---
-sidebar_position: 3
-sidebar_label: Architecture
+position: 3
+label: Architecture
 ---
 
 # Sorties architecture

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 2
-sidebar_label: Develop
+position: 2
+label: Develop
 ---
 
 # Develop the studio site

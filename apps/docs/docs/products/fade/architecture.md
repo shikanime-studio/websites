@@ -1,6 +1,6 @@
 ---
-sidebar_position: 5
-sidebar_label: Architecture
+position: 5
+label: Architecture
 ---
 
 # Fade architecture

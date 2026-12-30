@@ -625,6 +625,9 @@ importers:
       '@shikanime-studio/foundation':
         specifier: workspace:*
         version: link:../../packages/foundation
+      '@shikanime-studio/guide':
+        specifier: workspace:*
+        version: link:../../packages/guide
       '@shikanime-studio/markdown':
         specifier: workspace:*
         version: link:../../packages/markdown

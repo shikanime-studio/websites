@@ -1,6 +1,6 @@
 ---
-sidebar_position: 1
-sidebar_label: Architecture
+position: 1
+label: Architecture
 ---
 
 # Docs architecture
@@ -27,8 +27,9 @@ flowchart LR
 - **A page is there before React is.** The browser shows the written page, then
   loads its text again as a file of its own, which the next pages need too. From
   there on, a link changes the page without loading the site again.
-- **The files are the navigation.** Folders, `index.md` and `sidebar_position`
-  give the sidebar, the breadcrumbs, and the previous and next page.
+- **The files are the navigation.** Folders, `index.md` and `position`
+  give the list of pages, the path, and the previous and next page. The guides
+  of the apps work the same way, with the same code and layout.
 - **A library's page is its README**, with a reference below it. TypeScript reads
   the packages when the site is built, so a name or a comment that changes in the
   code changes here too.

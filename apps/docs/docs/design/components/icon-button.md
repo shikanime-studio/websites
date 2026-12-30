@@ -1,5 +1,5 @@
 ---
-sidebar_position: 16
+position: 16
 ---
 
 # Icon button

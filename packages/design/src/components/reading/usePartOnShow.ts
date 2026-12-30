@@ -1,4 +1,4 @@
-import type { Markdown } from "@shikanime-studio/markdown";
+import type { ReadingPart } from "./reading";
 import { useEffect, useState } from "react";
 
 /** How far from the top of the window a part counts as begun. */
@@ -20,7 +20,7 @@ function chosen(ids: readonly string[]): string | undefined {
 
 /** The id of the part that one reads. */
 export function usePartOnShow(
-  parts: readonly Markdown.Heading[],
+  parts: readonly ReadingPart[],
 ): string | undefined {
   const [onShow, setOnShow] = useState<string>();
   useEffect(() => {

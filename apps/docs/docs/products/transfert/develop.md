@@ -1,6 +1,6 @@
 ---
-sidebar_position: 5
-sidebar_label: Develop
+position: 5
+label: Develop
 ---
 
 # Develop Transfert

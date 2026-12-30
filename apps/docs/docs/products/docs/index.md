@@ -1,6 +1,6 @@
 ---
-sidebar_position: 18
-sidebar_label: Docs
+position: 18
+label: Docs
 ---
 
 # Docs
@@ -20,7 +20,7 @@ Docs is this site, at [docs.shikanime.studio](https://docs.shikanime.studio).
 
 ## Kinds of page
 
-Each page does one job, and its place in the sidebar says which:
+Each page does one job, and its place in the list says which:
 
 | Page            | Answers                                          |
 | --------------- | ------------------------------------------------ |

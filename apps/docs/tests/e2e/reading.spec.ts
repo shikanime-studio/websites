@@ -8,6 +8,9 @@ import { anyPage, pagesIn, written } from "./written";
 
 /** What a reader does with a page, whichever it is. */
 
+/** Its name goes on with that of the page that is open. */
+const pagesKey = /^Pages of this section/;
+
 const listOf = (page: Page, name: string) =>
   page.getByRole("navigation", { name });
 const pagesOf = (page: Page) => listOf(page, "Pages of this section");
@@ -94,7 +97,7 @@ test("a wide window always shows both lists, and lights the part on show", async
   const { path } = await generated("The page", anyPage(/^#{2,3} /m));
   await page.goto(addressOf(path));
   await expect(pagesOf(page)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Pages" })).toBeHidden();
+  await expect(page.getByRole("button", { name: pagesKey })).toBeHidden();
   const parts = partsOf(page).getByRole("link");
   const count = await parts.count();
   await expect(page.getByRole("button", { name: "On this page" })).toBeHidden();
@@ -116,11 +119,11 @@ test("on a phone, a list closes when one changes one's mind", async ({
   const [key, list] = await generated(
     "The list",
     constantFrom(
-      ["Pages", "Pages of this section"] as const,
-      ["On this page", "On this page"] as const,
+      [pagesKey, "Pages of this section"] as const,
+      [/^On this page$/, "On this page"] as const,
     ),
   );
-  await page.getByRole("button", { name: key, exact: true }).click();
+  await page.getByRole("button", { name: key }).click();
   await expect(listOf(page, list)).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(listOf(page, list)).toBeHidden();

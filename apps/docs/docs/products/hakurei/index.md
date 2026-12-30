@@ -1,6 +1,6 @@
 ---
-sidebar_position: 19
-sidebar_label: Hakurei
+position: 19
+label: Hakurei
 ---
 
 # Hakurei

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 16
-sidebar_label: Studio site
+position: 16
+label: Studio site
 ---
 
 # Studio site

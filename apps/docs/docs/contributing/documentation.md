@@ -1,5 +1,5 @@
 ---
-sidebar_position: 4
+position: 4
 ---
 
 # Write documentation
@@ -157,17 +157,35 @@ and what to do.
 
 5. Look at it in the app, at `/guide`. The build fails on a broken link.
 
+## How pages get their address
+
+It is the same in the guide of an app and on this site: the place of a file is
+its address, and nothing else has to be told.
+
+| File                                      | Address                            |
+| ----------------------------------------- | ---------------------------------- |
+| `apps/fade/guide/index.md`                | `/guide`, in Fade                  |
+| `apps/fade/guide/export.md`               | `/guide/export`, in Fade           |
+| `apps/docs/docs/products/fade/develop.md` | `/products/fade/develop/`, here    |
+
+`position` above the text puts a page in its place among the others, and `label`
+gives it a shorter name in the list. The pages of a guide stand in one folder,
+and `group` says what they are about. Here the folders do that.
+
+Both show a page in [the same layout](../design/components/reading.md). Its list
+of parts comes from the titles in the text.
+
 ## Add a page to this site
 
 1. Add a `.md` file to a folder of `apps/docs/docs`. A new folder needs an
    `index.md`, which opens it.
 
-2. Begin it with its place in the sidebar and a title:
+2. Begin it with its place in the list and a title:
 
    ```md
    ---
-   sidebar_position: 3
-   sidebar_label: Short name
+   position: 3
+   label: Short name
    ---
 
    # Title of the page
@@ -175,7 +193,7 @@ and what to do.
    The first paragraph is also what search engines show.
    ```
 
-   `sidebar_label` is optional. Without it, the sidebar shows the title.
+   `label` is optional. Without it, the list shows the title.
 
 3. Link to other pages by their file, such as `../services/inference.md`, so
    that the build checks them and the links work on GitHub too.

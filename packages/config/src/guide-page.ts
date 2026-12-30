@@ -159,7 +159,7 @@ export function testGuide(from: string, folder: URL) {
       );
       await page.goto("/guide");
       const key = page.getByRole("button", { name: pagesKey });
-      const list = page.getByRole("dialog", { name: "Pages of the guide" });
+      const list = page.getByRole("navigation", { name: "Pages of the guide" });
       await page.evaluate(() => window.scrollTo(0, 600));
       await expect(key).toBeInViewport({ ratio: 1 });
       await expect(async () => {
@@ -170,6 +170,28 @@ export function testGuide(from: string, folder: URL) {
       await expect(list).toBeHidden();
       await expect(page).toHaveURL(new RegExp(`${address}$`));
       await expect(key).toBeVisible();
+    });
+
+    test("the parts of a page are behind a key, and lead to them", async ({
+      page,
+    }) => {
+      const address = await generated("a page", fc.constantFrom(...addresses));
+      // The browser opens the list by itself, and the page closes it.
+      await page.goto(address, { waitUntil: "networkidle" });
+      const key = page.getByRole("button", { name: "On this page" });
+      test.skip((await key.count()) === 0, "The page has no parts.");
+      const parts = page.getByRole("navigation", { name: "On this page" });
+      await expect(async () => {
+        await key.tap({ timeout: 2000 });
+        await expect(parts).toBeVisible({ timeout: 2000 });
+      }).toPass();
+      const part = parts.getByRole("link").last();
+      const name = ((await part.textContent()) ?? "").trim();
+      await part.tap();
+      await expect(parts).toBeHidden();
+      await expect(
+        article(page).getByRole("heading", { name, exact: true }),
+      ).toBeInViewport();
     });
 
     test("the name of the app opens the way to the guide and the news", async ({

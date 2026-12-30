@@ -83,7 +83,7 @@ test("on a phone, tabs and the list of pages lead everywhere", async ({
   await page.goto("/services/");
   const side = page.getByRole("navigation", { name: "Pages of this section" });
   await expect(side).toBeHidden();
-  await page.getByRole("button", { name: "Pages", exact: true }).click();
+  await page.getByRole("button", { name: /^Pages of this section/ }).click();
   await side.getByRole("link").last().click();
   await expect(page).not.toHaveURL("/services/");
   await expect(side).toBeHidden();

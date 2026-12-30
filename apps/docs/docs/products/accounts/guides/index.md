@@ -1,6 +1,6 @@
 ---
-sidebar_position: 1
-sidebar_label: Guides
+position: 1
+label: Guides
 ---
 
 # Accounts guides

@@ -1,12 +1,13 @@
-import type { Page as DocsPage } from "../../src/lib/navigation";
+import type { Placed } from "@shikanime-studio/guide/order";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { readingOrder } from "@shikanime-studio/guide/order";
 import { constantFrom } from "fast-check";
 import { libraryId, pathOf } from "../../src/lib/addresses";
-import { readingOrder } from "../../src/lib/navigation";
 
 /** A page as its file in `docs/` has it, to compare the site with. */
-export interface WrittenPage extends DocsPage {
+export interface WrittenPage extends Placed {
+  label: string;
   file: string;
   title: string;
   text: string;
@@ -14,8 +15,8 @@ export interface WrittenPage extends DocsPage {
 
 const extension = /\.md$/;
 const heading = /^# (.+)$/m;
-const sidebarLabel = /^sidebar_label: (.+)$/m;
-const sidebarPosition = /^sidebar_position: (.+)$/m;
+const listLabel = /^label: (.+)$/m;
+const listPosition = /^position: (.+)$/m;
 const anything = /^/;
 
 const docs = fileURLToPath(new URL("../../docs/", import.meta.url));
@@ -42,8 +43,8 @@ const inDocs: readonly WrittenPage[] = readdirSync(docs, {
       title,
       text,
       path: pathOf(file.replace(extension, "")),
-      label: sidebarLabel.exec(text)?.[1] ?? title,
-      position: Number(valueOf(sidebarPosition, text, file)),
+      label: listLabel.exec(text)?.[1] ?? title,
+      position: Number(valueOf(listPosition, text, file)),
     };
   });
 
