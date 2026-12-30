@@ -13,6 +13,17 @@ export class UnreadablePhoto extends Schema.TaggedError<UnreadablePhoto>()(
   { message: Schema.String },
 ) {}
 
+/** The XMP in a photo or beside it is not as it should be. None is believed. */
+export class XmpDamaged extends Schema.TaggedError<XmpDamaged>()("XmpDamaged", {
+  reason: Schema.String,
+}) {}
+
+/** The notes of a photo don't fit together, such as a length past its end. */
+export class NotesDamaged extends Schema.TaggedError<NotesDamaged>()(
+  "NotesDamaged",
+  { reason: Schema.String },
+) {}
+
 /** This browser has no WebGPU, or its GPU cannot be used. */
 export class NoGpu extends Schema.TaggedError<NoGpu>()("NoGpu", {
   /** The browser has WebGPU, but not for this graphics card. */

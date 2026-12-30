@@ -36,6 +36,13 @@ export interface NewContents<E = never> extends Contents<E> {
   readonly over?: string;
 }
 
+/** What to take out of a file, and what to put in its place. */
+export interface Change extends Part {
+  readonly bytes: Uint8Array<ArrayBuffer>;
+  /** Refuse, with `Changed`, unless this is still the revision. */
+  readonly over: string;
+}
+
 /** What a place that keeps files has to do. */
 export interface Backend {
   readonly abilities: Abilities;
@@ -57,6 +64,14 @@ export interface Backend {
     id: string,
     contents: NewContents<E>,
   ) => Effect.Effect<FileEntry, E | WriteError>;
+  /**
+   * All or nothing as well. For places that can change a part of a file without
+   * being given all of it. Others get the file anew, through `replace`.
+   */
+  readonly patch?: (
+    id: string,
+    change: Change,
+  ) => Effect.Effect<FileEntry, WriteError>;
   readonly makeFolder: (
     folder: string,
     name: string,
@@ -92,6 +107,22 @@ export function measured<E>({
 const checked = (name: string) =>
   isName(name) ? Effect.void : Effect.fail(new BadName({ name }));
 
+/** What a file is after a change, read from where it is now. */
+const contentsAfter = (
+  { read }: Pick<Backend, "read">,
+  { id, size }: FileEntry,
+  { offset, length, bytes, over }: Change,
+): NewContents<ReadError> => {
+  const end = offset + length;
+  return {
+    ...{ over, size: size - length + bytes.length },
+    bytes: read(id, { offset: 0, length: offset }).pipe(
+      Stream.concat(Stream.succeed(bytes)),
+      Stream.concat(read(id, { offset: end, length: size - end })),
+    ),
+  };
+};
+
 /** What every place has in common, so that a backend can leave it out. */
 const complete = (backend: Backend) => ({
   ...backend,
@@ -105,6 +136,20 @@ const complete = (backend: Backend) => ({
     contents: NewContents<E>,
   ): Effect.Effect<FileEntry, E | WriteError> =>
     backend.replace(id, { ...contents, bytes: measured(contents) }),
+  patch: Effect.fnUntraced(function* (id: string, change: Change) {
+    const entry = yield* backend.stat(id);
+    if (entry.kind === "folder") return yield* new NotFound({ id });
+    const end = change.offset + change.length;
+    if (change.offset < 0 || change.length < 0 || end > entry.size) {
+      return yield* new WrongSize({ expected: end, actual: entry.size });
+    }
+    if (backend.patch) return yield* backend.patch(id, change);
+    const contents = contentsAfter(backend, entry, change);
+    return yield* backend.replace(id, {
+      ...contents,
+      bytes: measured(contents),
+    });
+  }),
   makeFolder: (folder: string, name: string) =>
     Effect.andThen(checked(name), backend.makeFolder(folder, name)),
   /** A file for what takes one, such as a decoder or a form. */

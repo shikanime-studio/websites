@@ -23,7 +23,8 @@ when you press the button again.
 
 - **Choose photos to edit** chooses the best photos that have no edits yet.
 - **Give stars to photos** rates those without stars. Your own stars stay.
-  **Take back the stars** undoes it.
+  **Take back the stars** undoes it. They go
+  [into your photos](./choose-photos.md#where-your-ratings-go) as well.
 
 | Stars  | What gets them                                       |
 | ------ | ---------------------------------------------------- |
