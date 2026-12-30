@@ -25,6 +25,8 @@ import { PeopleRpcs } from "@shikanime-studio/sdk/people";
 | `./own-token` | `ownToken`: the token of an app that speaks in its own name                   |
 | `./sending` | `SendingRpcs`: sending files with Transfert                                     |
 | `./transfer` | What a transfer is, and its limits. For pages too                               |
+| `./details` | `DetailsSchema`: what can be said of a link: its name, its end, its password |
+| `./recipients` | `Recipient`, `EmailLink`: whom a link is emailed to, and how that went |
 | `./rpc-server`     | `answerRpc`: answers a call with the app's handlers                             |
 | `./rpc-client`     | `studioRpc`: how the app's pages and loaders make that call                     |
 | `./copies`         | `Copies.device`, `Copies.deviceFirst`: what was read stays on the device        |

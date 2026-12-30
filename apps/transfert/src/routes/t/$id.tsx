@@ -1,5 +1,6 @@
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
+import { SignInButton } from "@shikanime-studio/foundation/auth/client";
 import { createFileRoute } from "@tanstack/react-router";
 import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
 import { Panel } from "../../components/pages/Panel";
@@ -48,6 +49,13 @@ function DownloadPage() {
       return (
         <Panel label={label} title={t("receive.locked")}>
           <PasswordForm id={id} onOpen={refresh} />
+        </Panel>
+      );
+    case "private":
+      return (
+        <Panel label={label} title={t("receive.private")}>
+          <Text color="secondary">{t("receive.privateBody")}</Text>
+          <SignInButton size="md" />
         </Panel>
       );
     case "gone":

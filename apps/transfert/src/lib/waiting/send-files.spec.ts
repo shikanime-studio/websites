@@ -35,6 +35,8 @@ const fates = fc.array(fc.constantFrom<Fate>("fine", "away", "answer lost"));
 function unreliable(fates: Fate[]) {
   const stored = new Map<string, string>();
   const links = new Set<string>();
+  /** How many files were there each time that people were told. */
+  const told: number[] = [];
   let uploads = 0;
   const request = <A>(take: () => Promise<A>) =>
     Effect.flatMap(
@@ -60,8 +62,12 @@ function unreliable(fates: Fate[]) {
         uploads += 1;
         stored.set(`${id}/${String(position)}`, await file.text());
       }),
+    tell: () =>
+      Effect.sync(() => {
+        told.push(stored.size);
+      }),
   };
-  return { server, stored, links, uploads: () => uploads };
+  return { server, stored, links, told, uploads: () => uploads };
 }
 
 describe("sendFiles", () => {
@@ -73,7 +79,9 @@ describe("sendFiles", () => {
         fates,
         async (id, files, fates) => {
           const tries = fates.length + 1;
-          const { server, stored, links, uploads } = unreliable([...fates]);
+          const { server, stored, links, told, uploads } = unreliable([
+            ...fates,
+          ]);
           const kept = files.map((text) => new Blob([text]));
           const send = sendFiles(server, () => Effect.succeed(kept));
           const transfer = transferOf(id, files);
@@ -85,6 +93,8 @@ describe("sendFiles", () => {
             files.map((text, at) => [`${id}/${String(at)}`, text]),
           );
           expect(uploads()).toBe(files.length);
+          // Nobody hears of a link before all of its files are there.
+          expect(told).toEqual([files.length]);
         },
       ),
     );

@@ -7,6 +7,40 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Ask others for files",
+        text: "Make a link where anyone can send you files, without an account. Only you can open them, and the bell tells you when they arrive.",
+      },
+      fr: {
+        title: "Demandez des fichiers aux autres",
+        text: "Créez un lien où chacun peut vous envoyer des fichiers, sans compte. Vous seul pouvez les ouvrir, et la cloche vous prévient quand ils arrivent.",
+      },
+      ja: {
+        title: "ファイルを送ってもらう",
+        text: "アカウントがない人からもファイルを受け取れるリンクを作れます。開けるのは自分だけで、届くとベルでお知らせします。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Email a link",
+        text: "Write who gets your files, and Transfert emails them the link. It tells you for each address whether the email was sent, and why not.",
+      },
+      fr: {
+        title: "Envoyez un lien par e-mail",
+        text: "Écrivez à qui vont vos fichiers, et Transfert leur envoie le lien par e-mail. Pour chaque adresse, il dit si l'e-mail est parti, ou pourquoi non.",
+      },
+      ja: {
+        title: "リンクをメールで送る",
+        text: "送り先のアドレスを入力すると、リンクをメールで届けます。送れたかどうか、送れなかった理由もアドレスごとに表示します。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Say more with a link, and choose when it ends",
         text: "Give a link a name, a message and a password, and let it last 1, 3, 7 or 30 days. All of it can be changed after you sent it. You can also drop files and folders on the page.",
       },

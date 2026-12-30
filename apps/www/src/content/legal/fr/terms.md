@@ -18,7 +18,8 @@ publicité.
 ## Votre compte
 
 Fade, Reiya, Links et Docs s'utilisent sans compte. Il en faut un pour envoyer
-des fichiers avec Transfert et pour organiser dans Sorties.
+des fichiers avec Transfert et pour organiser dans Sorties, mais pas pour en
+envoyer à quelqu'un qui vous en demande avec un lien.
 
 - Vous vous connectez avec Google. Protégez votre compte Google, car il ouvre le
   nôtre.

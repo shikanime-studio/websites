@@ -52,7 +52,12 @@ async function filesAt(splat = "") {
     (file) => position === undefined || position === String(file.position),
   );
   const [first] = files;
-  return first ? { transfer: found.transfer, files, first } : null;
+  return first
+    ? {
+        transfer: { ...found.transfer, isReceived: found.received !== null },
+        ...{ files, first },
+      }
+    : null;
 }
 
 /** File-body store endpoint. Metadata rides the RPC; bytes ride this route. */
@@ -96,7 +101,7 @@ export const Route = createFileRoute("/api/t/$")({
           request.headers,
           identity.userOf,
         );
-        if (!isOpen) return new Response("password needed", { status: 403 });
+        if (!isOpen) return new Response("not for you", { status: 403 });
         // A zip is made anew each time, and always sent whole.
         const part =
           files.length === 1

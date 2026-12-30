@@ -1,13 +1,15 @@
-import type { Draft } from "../../lib/links/link-draft";
+import type { Draft } from "@shikanime-studio/foundation/sending/draft";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom } from "@effect/atom-react";
+import { detailsOf, noDraft } from "@shikanime-studio/foundation/sending/draft";
+import { LinkReady } from "@shikanime-studio/foundation/sending/link-ready";
+import { addressesIn } from "@shikanime-studio/sdk/recipients";
 import * as Atom from "effect/reactivity/Atom";
 import { useDroppedFiles } from "../../hooks/useDroppedFiles";
 import { useSendFiles } from "../../hooks/useSendFiles";
 import { useWords } from "../../i18n/messages";
-import { detailsOf, noDraft } from "../../lib/links/link-draft";
 import { Phase, reduce } from "../../lib/phase";
-import { LinkReady } from "../links/LinkReady";
+import { LinkEmails } from "../emailing/LinkEmails";
 import { ChosenFiles } from "./ChosenFiles";
 import { FilePicker } from "./FilePicker";
 import { PickedFiles } from "./PickedFiles";
@@ -44,7 +46,11 @@ export function TransfertForm({ maxBytes }: { maxBytes: number }) {
 
   async function upload() {
     setPhase((current) => reduce(current, { _tag: "send" }));
-    const event = await send(picked, detailsOf(draft));
+    const event = await send(
+      picked,
+      detailsOf(draft),
+      addressesIn(draft.recipients).addresses,
+    );
     setPhase((current) => reduce(current, event));
     // They are in the list of what waits.
     if (event._tag === "wait") forget();
@@ -90,14 +96,15 @@ export function TransfertForm({ maxBytes }: { maxBytes: number }) {
       return (
         <div className="flex w-full flex-col gap-3">
           <LinkReady
-            access={phase.access}
+            hasPassword={phase.access === "password"}
             again={t("send.again")}
             onAgain={() => {
               setPhase(Phase.Idle());
               forget();
             }}
-            url={phase.url}
+            url={`${window.location.origin}/t/${phase.id}`}
           />
+          <LinkEmails id={phase.id} />
           <PickedFiles picked={picked} />
         </div>
       );

@@ -17,6 +17,7 @@ Open Transfert at
 | ----------------------------------------- | ------------------------------------------------------------------------------ |
 | Send files with a link                    | [Get started](./get-started.md)                                                |
 | See who downloaded, change or stop a link | [Follow and change links](./manage-links.md)                                   |
+| Get files from others, without an account | [Ask others for files](./ask-for-files.md)                                     |
 | Keep files that don't expire              | [Keep files in the drive](./drive.md)                                          |
 | Share files with the people of a project  | [Open the folder of a project](./project-folders.md)                           |
 | Send the files of an outing or a shoot    | [Share files with Sorties](https://sorties.shikanime.studio/guide/share-files) |

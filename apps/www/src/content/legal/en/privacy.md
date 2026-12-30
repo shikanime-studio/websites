@@ -83,7 +83,15 @@ that after 30 days, the next time that it sends one.
   some.
 - The name and the message that you give a link, until then. Everyone who can
   open the link sees them.
+- The email addresses that you have a link sent to, until the link is gone. Each
+  gets your name, your address, the name and the message of the link, and no word
+  of the others. Only you see the list.
 - The password of a link, scrambled so that nobody can read it, us included.
+- What you ask others for with a link, and the message, until its end. Who has the
+  link sees them, with your name.
+- The files that others send you by such a link, with the name and the message
+  that they give, for 30 days or until you delete them. Only you see them. Who
+  sends them needs no account, and we keep nothing else about them.
 - The files in your drive, if you have one. What you delete stays 30 days in the
   bin.
 - The files in the folder of a project, and who added each. The people in the
@@ -97,9 +105,10 @@ that after 30 days, the next time that it sends one.
 Fade works without an account. If you sign in, it keeps the copy of your name,
 email address and picture, and where you are signed in.
 
-Photos and edits stay in your browser. They leave it in three cases, and only if
+Photos and edits stay in your browser. They leave it in four cases, and only if
 you start it: when you sync a project with your drive, when you send finished
-photos to a shared project, whose people then see them, and when you connect an
+photos to a shared project, whose people then see them, when you send photos
+with a link, which [Transfert](#transfert) then keeps, and when you connect an
 assistant, whose maker then gets the previews that it asks for. Finding faces
 and people in a photo happens on your device, and recognises nobody.
 

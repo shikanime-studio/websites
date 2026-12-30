@@ -1,6 +1,7 @@
+import type { Details } from "@shikanime-studio/sdk/details";
 import type { Schema } from "../schema";
-import type { Details } from "./transfert";
 import { readdirSync, readFileSync } from "node:fs";
+import { LifetimesInDays } from "@shikanime-studio/sdk/details";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import * as fc from "fast-check";
@@ -17,7 +18,7 @@ import {
   sentTransfers,
   takeTransfer,
 } from "./transfer-store";
-import { LifetimesInDays, newTransferId } from "./transfert";
+import { newTransferId } from "./transfert";
 
 // Each run goes to a real database and bucket, which are Cloudflare's own.
 vi.setConfig({ testTimeout: 30_000 });
@@ -85,22 +86,17 @@ describe("takeTransfer", () => {
         fc.array(fc.boolean(), { minLength: 12, maxLength: 12 }),
         async (id, files, isThere) => {
           const [store, sender] = [storeOf(), await newPerson()];
-          expect(
-            await takeTransfer(store, sender, { id, files, most }),
-          ).toEqual({
-            id,
-            arrived: [],
-          });
+          const ask = { id, files, most };
+          const first = await takeTransfer(store, sender, ask);
+          expect(first).toMatchObject({ id, arrived: [] });
           const arrived = [...files.keys()].filter((at) => isThere[at]);
           for (const position of arrived) {
             await store.bucket.put(fileId(id, position), "contents");
           }
-          expect(
-            await takeTransfer(store, sender, { id, files, most }),
-          ).toEqual({
-            id,
-            arrived,
-          });
+          // It is the same link, which ends at the same time.
+          expect(await takeTransfer(store, sender, ask)).toEqual(
+            Object.assign({}, first, { arrived }),
+          );
           expect(await rowsOf(sender)).toBe(files.length);
         },
       ),
@@ -141,7 +137,11 @@ describe("takeTransfer", () => {
           const [store, sender] = [storeOf(), await newPerson()];
           const files = [{ filename: "a", size: most + over }];
           const taken = await takeTransfer(store, sender, { id, files, most });
-          expect(taken).toEqual(over > 0 ? "full" : { id, arrived: [] });
+          expect(taken).toEqual(
+            over > 0
+              ? "full"
+              : { id, arrived: [], expiresAt: expect.any(Date) },
+          );
         },
       ),
       runs,

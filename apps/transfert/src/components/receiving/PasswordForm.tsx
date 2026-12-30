@@ -1,20 +1,23 @@
+import type { WordKey } from "@shikanime-studio/design/i18n";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { TooFast } from "@shikanime-studio/sdk/too-fast";
+import { MAX_PASSWORD_LENGTH } from "@shikanime-studio/sdk/details";
+import { Effect, Match } from "effect";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
-import { MAX_PASSWORD_LENGTH } from "../../lib/transfert";
 import { client } from "../../rpc/client";
-import { WrongPassword } from "../../rpc/contract";
 
-type Refusal = "receive.wrong" | "receive.tooFast" | "receive.noAnswer";
-
-const refusalOf = (error: unknown): Refusal => {
-  if (error instanceof WrongPassword) return "receive.wrong";
-  if (error instanceof TooFast) return "receive.tooFast";
-  return "receive.noAnswer";
-};
+/** What to say of each thing that keeps a link closed. */
+const refusalOf = Match.typeTags<
+  Effect.Error<ReturnType<typeof client.unlockTransfer>>,
+  WordKey<typeof useWords>
+>()({
+  LinkGone: () => "receive.gone",
+  NoAnswer: () => "receive.noAnswer",
+  TooFast: () => "receive.tooFast",
+  WrongPassword: () => "receive.wrong",
+});
 
 interface PasswordFormProps {
   /** Of the link. */
@@ -27,15 +30,17 @@ interface PasswordFormProps {
 export function PasswordForm({ id, onOpen }: PasswordFormProps) {
   const t = useWords();
   const [password, setPassword] = useState("");
-  const [refusal, setRefusal] = useState<Refusal | null>(null);
+  const [refusal, setRefusal] = useState<ReturnType<typeof refusalOf> | null>(
+    null,
+  );
   const unlock = async () => {
     if (!password) return;
-    try {
-      await client.unlockTransfer(id, password);
-      onOpen();
-    } catch (error) {
-      setRefusal(refusalOf(error));
-    }
+    await Effect.runPromise(
+      Effect.match(client.unlockTransfer(id, password), {
+        onFailure: (error) => setRefusal(refusalOf(error)),
+        onSuccess: onOpen,
+      }),
+    );
   };
   return (
     <>

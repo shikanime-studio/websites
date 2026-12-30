@@ -193,10 +193,15 @@ const StorageHandlers = HttpApiBuilder.group(
           if (!isLinked) return { studio, google: "none" } as const;
           return {
             studio,
-            google: yield* Effect.match(google(user.id).room, {
-              onSuccess: () => "connected" as const,
-              onFailure: () => "lost" as const,
-            }),
+            google: yield* google(user.id).room.pipe(
+              Effect.as("connected" as const),
+              Effect.catch((cause) =>
+                Effect.as(
+                  Effect.logWarning("Google Drive is out of reach", cause),
+                  "lost" as const,
+                ),
+              ),
+            ),
           };
         }),
       )

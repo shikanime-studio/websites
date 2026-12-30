@@ -91,8 +91,17 @@ texte, et l'efface après 30 jours, dès qu'il en envoie un autre.
   envoi, par vous ou par quelqu'un d'autre.
 - Le nom et le message que vous donnez à un lien, jusque-là. Toute personne qui
   peut ouvrir le lien les voit.
+- Les adresses e-mail auxquelles vous faites envoyer un lien, jusqu'à ce que le
+  lien disparaisse. Chacune reçoit votre nom, votre adresse, le nom et le message
+  du lien, et rien sur les autres. Vous seul voyez la liste.
 - Le mot de passe d'un lien, brouillé pour que personne ne puisse le lire, nous
   compris.
+- Ce que vous demandez à d'autres avec un lien, et le message, jusqu'à la fin de
+  la demande. Les personnes qui ont le lien les voient, avec votre nom.
+- Les fichiers que d'autres vous envoient par un tel lien, avec le nom et le
+  message qu'ils donnent, pendant 30 jours ou jusqu'à ce que vous les supprimiez.
+  Vous seul les voyez. Aucun compte n'est nécessaire pour les envoyer, et nous ne
+  gardons rien d'autre sur ces personnes.
 - Les fichiers de votre drive, si vous en avez un. Ce que vous supprimez reste
   30 jours dans la corbeille.
 - Les fichiers du dossier d'un projet, et qui a ajouté chacun. Les membres du
@@ -107,10 +116,11 @@ Fade fonctionne sans compte. Si vous vous connectez, il garde la copie de votre
 nom, de votre adresse e-mail et de votre photo, et les appareils connectés.
 
 Les photos et les retouches restent dans votre navigateur. Elles en sortent dans
-trois cas, et seulement si vous le lancez : quand vous synchronisez un projet
+quatre cas, et seulement si vous le lancez : quand vous synchronisez un projet
 avec votre drive, quand vous envoyez des photos terminées à un projet partagé,
-dont les membres les voient alors, et quand vous connectez un assistant, dont
-l'éditeur reçoit alors les aperçus qu'il demande. Trouver les visages et
+dont les membres les voient alors, quand vous envoyez des photos avec un lien,
+que [Transfert](#transfert) garde alors, et quand vous connectez un assistant,
+dont l'éditeur reçoit alors les aperçus qu'il demande. Trouver les visages et
 les personnes dans une photo se fait sur votre appareil, et n'identifie personne.
 
 Pour un projet que vous partagez, Fade garde son nom, ainsi que le nom, la photo

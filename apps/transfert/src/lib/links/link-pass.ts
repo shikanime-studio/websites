@@ -1,7 +1,7 @@
 import type { Transfer } from "../transfer-store";
 import { parseCookies } from "better-auth/cookies";
 import { verifyPassword } from "better-auth/crypto";
-import { Option, Schema } from "effect";
+import { isSigned, sign } from "../signature";
 
 /**
  * Who said the password of a link has a pass for it: a cookie that only this
@@ -9,24 +9,14 @@ import { Option, Schema } from "effect";
  * without asking again. Another password makes the passes of the old one void.
  */
 
-type Locked = Pick<Transfer, "id" | "passwordHash" | "userId">;
-
-const encoder = new TextEncoder();
-const algorithm = { name: "HMAC", hash: "SHA-256" };
-
-const keyOf = (secret: string) =>
-  crypto.subtle.importKey("raw", encoder.encode(secret), algorithm, false, [
-    "sign",
-    "verify",
-  ]);
-
-const Hex = Schema.Uint8ArrayFromHex;
-const readHex = Schema.decodeUnknownOption(Hex);
-const writeHex = Schema.encodeSync(Hex);
+type Locked = Pick<Transfer, "id" | "passwordHash" | "userId"> & {
+  /** It came by a request, and is only for who asked. */
+  readonly isReceived: boolean;
+};
 
 /** The password is in it by its hash, which has a salt of its own. */
 const signed = ({ id, passwordHash }: Locked) =>
-  encoder.encode(JSON.stringify(["link-pass", id, passwordHash]));
+  ["link-pass", id, passwordHash] as const;
 
 const nameOf = ({ id }: Pick<Transfer, "id">) => `link-pass-${id}`;
 
@@ -39,14 +29,9 @@ export async function passFor(
   const { passwordHash } = link;
   if (passwordHash === null) return null;
   if (!(await verifyPassword({ hash: passwordHash, password }))) return null;
-  const signature = await crypto.subtle.sign(
-    algorithm,
-    await keyOf(secret),
-    signed(link),
-  );
   return {
     name: nameOf(link),
-    value: writeHex(new Uint8Array(signature)),
+    value: await sign(secret, signed(link)),
   };
 }
 
@@ -57,18 +42,12 @@ export async function mayOpen(
   headers: Headers,
   viewerOf: (headers: Headers) => Promise<{ readonly id: string } | null>,
 ): Promise<boolean> {
+  const isOwner = async () => (await viewerOf(headers))?.id === link.userId;
+  // Whoever sent it knows the address, and could give it to anyone.
+  if (link.isReceived) return isOwner();
   if (link.passwordHash === null) return true;
   const pass = parseCookies(headers.get("cookie") ?? "").get(nameOf(link));
-  const signature = readHex(pass);
-  const isOurs =
-    Option.isSome(signature) &&
-    (await crypto.subtle.verify(
-      algorithm,
-      await keyOf(secret),
-      new Uint8Array(signature.value),
-      signed(link),
-    ));
-  if (isOurs) return true;
+  if (await isSigned(secret, signed(link), pass)) return true;
   // The sender knows the password, and is not asked for it.
-  return (await viewerOf(headers))?.id === link.userId;
+  return isOwner();
 }

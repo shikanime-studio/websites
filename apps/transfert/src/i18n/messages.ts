@@ -1,8 +1,10 @@
 import type { WordKey } from "@shikanime-studio/design/i18n";
 import { defineCatalogs } from "@shikanime-studio/design/i18n";
+import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
+    ...sendingWords.en,
     "app.description": "Send files with a link that ends when you choose.",
     "news.downloaded": "Your files were downloaded",
     "nav.drive": "Drive",
@@ -25,14 +27,21 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.more": "Add files",
     "send.send": "Get a link",
     "send.progress": "{done} of {total}",
-    "details.title": "Name",
-    "details.message": "Message",
-    "details.end": "The link ends after",
-    "details.days": "{days, plural, one {# day} other {# days}}",
-    "details.password": "Password",
-    "details.passwordHint":
-      "Leave it empty for none. Send it apart from the link.",
-    "details.passwordShort": "Use at least {count} characters.",
+    "send.email": "Send",
+    "emails.title": "Email link",
+    "emails.open": "Email the link to {name}",
+    "emails.send": "Send email",
+    "emails.emailed":
+      "{count, plural, one {Emailed to # person} other {Emailed to # people}}",
+    "emails.missed":
+      "{count, plural, one {# email not sent} other {# emails not sent}}",
+    "email.title": "{name} sent you files",
+    "email.about": "Files: {count} · {size} · until {date}",
+    "email.password": "They are protected with a password. Ask {name} for it.",
+    "email.open": "See the files",
+    "email.why":
+      "{name} ({email}) had Transfert send you this. Answer to write to them.",
+    "email.careful": "If you don't know them, leave the link alone.",
     "change.title": "Change link",
     "change.open": "Change {name}",
     "change.end": "The link ends",
@@ -42,7 +51,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "change.keepPassword": "Leave it empty to keep the one it has.",
     "change.noPassword": "Remove the password",
     "change.save": "Save",
-    "change.failed": "The link was not changed. Try again.",
     "send.uploading":
       "Uploading {count, plural, one {# file} other {# files}}…",
     "send.again": "Send another",
@@ -54,12 +62,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.failed": "The files could not be sent. Try again.",
     "waiting.title": "Not sent yet",
     "waiting.files": "{name} · {count, plural, one {# file} other {# files}}",
-    "link.ready": "Link ready",
-    "link.copy": "Copy link",
-    "link.copied": "Copied!",
-    "link.hint": "Anyone with this link can download until it expires.",
-    "link.hintPassword":
-      "Who has this link needs the password too. Send it apart.",
     "receive.label": "Receive files",
     "receive.ready":
       "{count, plural, one {Download ready} other {# files ready}}",
@@ -78,6 +80,54 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "receive.about": "{what} · {size} · until {date}",
     "receive.downloadAll": "Download all · {size}",
     "receive.download": "Download",
+    "news.received": "{name} sent you files",
+    "ask.open": "Ask for files",
+    "ask.title": "Ask for files",
+    "ask.lead":
+      "You get a link. Anyone who has it can send you files, without an account.",
+    "ask.for": "What for",
+    "ask.forHint": "They see it, with your name.",
+    "ask.message": "Message",
+    "ask.end": "They can send files for",
+    "ask.make": "Get a link",
+    "ask.ready":
+      "Send this link to who has the files. You are told when some arrive.",
+    "ask.again": "Done",
+    "asks.title": "Your requests",
+    "asks.answers":
+      "{count, plural, =0 {Nothing yet} one {Answered once} other {Answered # times}}",
+    "asks.copy": "Copy the request {name}",
+    "asks.close": "Close the request {name}",
+    "asks.closeHint": "Close request",
+    "received.title": "Files you received",
+    "received.about":
+      "From {name} · {count, plural, one {# file} other {# files}} · {size}",
+    "received.delete": "Delete {name} from {from}",
+    "received.deleteHint": "Delete files",
+    "answer.label": "Send files",
+    "answer.lead": "{name} asks you for files. You need no account.",
+    "answer.until": "Until {date}.",
+    "answer.from": "Your name",
+    "answer.fromHint": "{name} sees it with the files.",
+    "answer.message": "Message",
+    "answer.send": "Send to {name}",
+    "answer.sent": "{name} has your files",
+    "answer.sentBody":
+      "{count, plural, one {# file} other {# files}}. Only {name} can open them.",
+    "answer.more": "Send more",
+    "answer.goneTitle": "This request is closed",
+    "answer.gone":
+      "It takes no more files. Ask who sent you the link for a new one.",
+    "requestFailure.RequestGone":
+      "This request was closed just now. Ask {name} for a new link.",
+    "requestFailure.NoRoom":
+      "{name} has no room left for these files. Tell them, or send fewer.",
+    "requestFailure.LinkGone": "These files were not taken. Send them again.",
+    "requestFailure.TooFast":
+      "That was a lot at once. Wait a minute and try again.",
+    "receive.private": "These files are for someone else",
+    "receive.privateBody":
+      "Only who asked for them can open them. If that is you, sign in.",
     "drive.opening": "Opening the drive",
     "drive.deniedTitle": "Sign in to open your drive",
     "drive.deniedBody":
@@ -176,6 +226,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "problem.wrongSize": "The file changed while it was sent. Try again.",
   },
   fr: {
+    ...sendingWords.fr,
     "app.description":
       "Envoyez des fichiers avec un lien, qui expire quand vous le voulez.",
     "news.downloaded": "Vos fichiers ont été téléchargés",
@@ -204,14 +255,23 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.more": "Ajouter des fichiers",
     "send.send": "Obtenir un lien",
     "send.progress": "{done} sur {total}",
-    "details.title": "Nom",
-    "details.message": "Message",
-    "details.end": "Le lien expire après",
-    "details.days": "{days, plural, one {# jour} other {# jours}}",
-    "details.password": "Mot de passe",
-    "details.passwordHint":
-      "Laissez vide pour ne pas en mettre. Envoyez-le séparément du lien.",
-    "details.passwordShort": "Utilisez au moins {count} caractères.",
+    "send.email": "Envoyer",
+    "emails.title": "Envoyer le lien par e-mail",
+    "emails.open": "Envoyer par e-mail le lien vers {name}",
+    "emails.send": "Envoyer l'e-mail",
+    "emails.emailed":
+      "{count, plural, one {Envoyé à # personne} other {Envoyé à # personnes}}",
+    "emails.missed":
+      "{count, plural, one {# e-mail non envoyé} other {# e-mails non envoyés}}",
+    "email.title": "{name} vous a envoyé des fichiers",
+    "email.about": "Fichiers : {count} · {size} · jusqu'au {date}",
+    "email.password":
+      "Ils sont protégés par un mot de passe. Demandez-le à {name}.",
+    "email.open": "Voir les fichiers",
+    "email.why":
+      "{name} ({email}) vous envoie ceci avec Transfert. Répondez pour lui écrire.",
+    "email.careful":
+      "Si vous ne connaissez pas cette personne, n'ouvrez pas le lien.",
     "change.title": "Modifier le lien",
     "change.open": "Modifier {name}",
     "change.end": "Le lien expire",
@@ -221,7 +281,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "change.keepPassword": "Laissez vide pour garder l'actuel.",
     "change.noPassword": "Retirer le mot de passe",
     "change.save": "Enregistrer",
-    "change.failed": "Le lien n'a pas été modifié. Réessayez.",
     "send.uploading":
       "Envoi de {count, plural, one {# fichier} other {# fichiers}}…",
     "send.again": "Envoyer autre chose",
@@ -235,13 +294,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "waiting.title": "Pas encore envoyés",
     "waiting.files":
       "{name} · {count, plural, one {# fichier} other {# fichiers}}",
-    "link.ready": "Le lien est prêt",
-    "link.copy": "Copier le lien",
-    "link.copied": "Copié !",
-    "link.hint":
-      "Toute personne ayant ce lien peut télécharger jusqu'à son expiration.",
-    "link.hintPassword":
-      "Avec ce lien, il faut aussi le mot de passe. Envoyez-le séparément.",
     "receive.label": "Recevoir des fichiers",
     "receive.ready":
       "{count, plural, one {Téléchargement prêt} other {# fichiers prêts}}",
@@ -260,6 +312,56 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "receive.about": "{what} · {size} · jusqu'au {date}",
     "receive.downloadAll": "Tout télécharger · {size}",
     "receive.download": "Télécharger",
+    "news.received": "{name} vous a envoyé des fichiers",
+    "ask.open": "Demander des fichiers",
+    "ask.title": "Demander des fichiers",
+    "ask.lead":
+      "Vous obtenez un lien. Toute personne qui l'a peut vous envoyer des fichiers, sans compte.",
+    "ask.for": "Pour quoi",
+    "ask.forHint": "Ces personnes le voient, avec votre nom.",
+    "ask.message": "Message",
+    "ask.end": "L'envoi est possible pendant",
+    "ask.make": "Obtenir un lien",
+    "ask.ready":
+      "Envoyez ce lien à qui a les fichiers. Vous serez prévenu à leur arrivée.",
+    "ask.again": "Terminé",
+    "asks.title": "Vos demandes",
+    "asks.answers":
+      "{count, plural, =0 {Rien pour l'instant} one {# réponse} other {# réponses}}",
+    "asks.copy": "Copier la demande {name}",
+    "asks.close": "Fermer la demande {name}",
+    "asks.closeHint": "Fermer la demande",
+    "received.title": "Fichiers reçus",
+    "received.about":
+      "De {name} · {count, plural, one {# fichier} other {# fichiers}} · {size}",
+    "received.delete": "Supprimer {name} de {from}",
+    "received.deleteHint": "Supprimer les fichiers",
+    "answer.label": "Envoyer des fichiers",
+    "answer.lead":
+      "{name} vous demande des fichiers. Aucun compte n'est nécessaire.",
+    "answer.until": "Jusqu'au {date}.",
+    "answer.from": "Votre nom",
+    "answer.fromHint": "{name} le voit avec les fichiers.",
+    "answer.message": "Message",
+    "answer.send": "Envoyer à {name}",
+    "answer.sent": "{name} a vos fichiers",
+    "answer.sentBody":
+      "{count, plural, one {# fichier} other {# fichiers}}. Seul le compte de {name} peut les ouvrir.",
+    "answer.more": "En envoyer d'autres",
+    "answer.goneTitle": "Cette demande est fermée",
+    "answer.gone":
+      "Elle ne prend plus de fichiers. Demandez un nouveau lien à qui vous l'a envoyé.",
+    "requestFailure.RequestGone":
+      "Cette demande vient d'être fermée. Demandez un nouveau lien à {name}.",
+    "requestFailure.NoRoom":
+      "{name} n'a plus de place pour ces fichiers. Prévenez cette personne, ou envoyez-en moins.",
+    "requestFailure.LinkGone":
+      "Ces fichiers n'ont pas été pris. Envoyez-les de nouveau.",
+    "requestFailure.TooFast":
+      "C'était beaucoup d'un coup. Attendez une minute et réessayez.",
+    "receive.private": "Ces fichiers sont pour quelqu'un d'autre",
+    "receive.privateBody":
+      "Seule la personne qui les a demandés peut les ouvrir. Si c'est vous, connectez-vous.",
     "drive.opening": "Ouverture du drive",
     "drive.deniedTitle": "Connectez-vous pour ouvrir votre drive",
     "drive.deniedBody":
@@ -364,6 +466,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "problem.wrongSize": "Le fichier a changé pendant l'envoi. Réessayez.",
   },
   ja: {
+    ...sendingWords.ja,
     "app.description": "リンクでファイルを送れます。期限は自由に選べます。",
     "news.downloaded": "ファイルがダウンロードされました",
     "nav.drive": "ドライブ",
@@ -388,14 +491,20 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.more": "ファイルを追加",
     "send.send": "リンクを作る",
     "send.progress": "{done} / {total}",
-    "details.title": "名前",
-    "details.message": "メッセージ",
-    "details.end": "リンクの期限",
-    "details.days": "{days}日",
-    "details.password": "パスワード",
-    "details.passwordHint":
-      "不要なら空のままにします。リンクとは別に伝えてください。",
-    "details.passwordShort": "{count}文字以上にしてください。",
+    "send.email": "送信",
+    "emails.title": "リンクをメールで送る",
+    "emails.open": "{name} のリンクをメールで送る",
+    "emails.send": "メールを送信",
+    "emails.emailed": "{count}人にメール",
+    "emails.missed": "未送信{count}件",
+    "email.title": "{name}さんからファイルが届きました",
+    "email.about": "ファイル：{count}件 · {size} · {date}まで",
+    "email.password":
+      "パスワードで保護されています。{name}さんに確認してください。",
+    "email.open": "ファイルを見る",
+    "email.why":
+      "{name}さん（{email}）が Transfert から送信しました。返信すると本人に届きます。",
+    "email.careful": "心当たりがない場合は、リンクを開かないでください。",
     "change.title": "リンクを変更",
     "change.open": "{name} を変更",
     "change.end": "リンクの期限",
@@ -405,7 +514,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "change.keepPassword": "空のままなら、今のパスワードを使い続けます。",
     "change.noPassword": "パスワードをなくす",
     "change.save": "保存",
-    "change.failed": "リンクを変更できませんでした。もう一度お試しください。",
     "send.uploading": "{count}件のファイルを送信中…",
     "send.again": "ほかのファイルを送る",
     "send.tooMany":
@@ -418,13 +526,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.failed": "ファイルを送信できませんでした。もう一度お試しください。",
     "waiting.title": "未送信",
     "waiting.files": "{name}・{count}ファイル",
-    "link.ready": "リンクができました",
-    "link.copy": "リンクをコピー",
-    "link.copied": "コピーしました",
-    "link.hint":
-      "期限が切れるまで、このリンクを知っている人は誰でもダウンロードできます。",
-    "link.hintPassword":
-      "ダウンロードにはパスワードも必要です。リンクとは別に伝えてください。",
     "receive.label": "ファイルを受け取る",
     "receive.ready":
       "{count, plural, =1 {ダウンロードできます} other {#件のファイルを受け取れます}}",
@@ -443,6 +544,54 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "receive.about": "{what} · {size} · {date}まで",
     "receive.downloadAll": "すべてダウンロード · {size}",
     "receive.download": "ダウンロード",
+    "news.received": "{name} さんからファイルが届きました",
+    "ask.open": "ファイルを依頼する",
+    "ask.title": "ファイルを依頼する",
+    "ask.lead":
+      "リンクができます。受け取った人は、アカウントなしでファイルを送れます。",
+    "ask.for": "用件",
+    "ask.forHint": "お名前と一緒に相手に表示されます。",
+    "ask.message": "メッセージ",
+    "ask.end": "受付期間",
+    "ask.make": "リンクを作る",
+    "ask.ready":
+      "ファイルを持っている人にこのリンクを送ってください。届いたらお知らせします。",
+    "ask.again": "完了",
+    "asks.title": "依頼中",
+    "asks.answers":
+      "{count, plural, =0 {まだ届いていません} other {#回届きました}}",
+    "asks.copy": "{name} の依頼リンクをコピー",
+    "asks.close": "{name} の依頼を終了",
+    "asks.closeHint": "依頼を終了",
+    "received.title": "届いたファイル",
+    "received.about": "{name} さんから · {count}ファイル · {size}",
+    "received.delete": "{from} さんからの {name} を削除",
+    "received.deleteHint": "ファイルを削除",
+    "answer.label": "ファイルを送る",
+    "answer.lead":
+      "{name} さんがファイルを依頼しています。アカウントは不要です。",
+    "answer.until": "{date}まで。",
+    "answer.from": "お名前",
+    "answer.fromHint": "ファイルと一緒に {name} さんに表示されます。",
+    "answer.message": "メッセージ",
+    "answer.send": "{name} さんに送る",
+    "answer.sent": "{name} さんに届きました",
+    "answer.sentBody": "{count}ファイル。開けるのは {name} さんだけです。",
+    "answer.more": "さらに送る",
+    "answer.goneTitle": "この依頼は終了しました",
+    "answer.gone":
+      "ファイルは受け付けていません。リンクを送ってきた人に新しいリンクを頼んでください。",
+    "requestFailure.RequestGone":
+      "この依頼は終了したところです。{name} さんに新しいリンクを頼んでください。",
+    "requestFailure.NoRoom":
+      "{name} さんの容量が足りません。本人に伝えるか、ファイルを減らしてください。",
+    "requestFailure.LinkGone":
+      "ファイルを受け付けられませんでした。もう一度送ってください。",
+    "requestFailure.TooFast":
+      "短い間に多く送信しました。1分ほど待って、もう一度お試しください。",
+    "receive.private": "ほかの人宛てのファイルです",
+    "receive.privateBody":
+      "開けるのは依頼した本人だけです。ご本人の場合はサインインしてください。",
     "drive.opening": "ドライブを開いています",
     "drive.deniedTitle": "ログインしてドライブを開いてください",
     "drive.deniedBody":
@@ -548,3 +697,16 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
 });
 
 export type MessageKey = WordKey<typeof useWords>;
+
+const blank = /\{(\w+)\}/g;
+
+/** One message with its blanks filled in, where there is no component. */
+export const filledIn = (
+  language: Parameters<typeof wordIn>[0],
+  key: Parameters<typeof wordIn>[1],
+  blanks: Readonly<Record<string, string>> = {},
+): string =>
+  wordIn(language, key).replace(
+    blank,
+    (all, name: string) => blanks[name] ?? all,
+  );

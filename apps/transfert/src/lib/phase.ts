@@ -37,7 +37,7 @@ export type Phase = Data.TaggedEnum<{
   };
   // eslint-disable-next-line ts/no-empty-object-type -- Data.taggedEnum requires {} members
   Uploading: {};
-  Done: { readonly url: string; readonly access: Access };
+  Done: { readonly id: string; readonly access: Access };
 }>;
 
 // eslint-disable-next-line ts/no-redeclare -- Data.taggedEnum pattern: value mirrors the type
@@ -53,7 +53,7 @@ export type PhaseEvent =
   | { readonly _tag: "send" }
   | {
       readonly _tag: "linkReady";
-      readonly url: string;
+      readonly id: string;
       readonly access: Access;
     }
   | { readonly _tag: "fail"; readonly reason: Problem }
@@ -77,7 +77,7 @@ export function reduce(phase: Phase, event: PhaseEvent): Phase {
     case "send":
       return canSend(phase) ? Phase.Uploading() : phase;
     case "linkReady":
-      return Phase.Done({ url: event.url, access: event.access });
+      return Phase.Done({ id: event.id, access: event.access });
     case "fail":
       return Phase.Chosen({ problem: { reason: event.reason } });
     // They are on the device, so others can be chosen in the meantime.

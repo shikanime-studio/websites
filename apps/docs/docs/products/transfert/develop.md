@@ -87,6 +87,7 @@ of the studio:
 | `src/routes/api/t/$.ts`           | sending and receiving file contents                  |
 | `src/lib/file-headers.ts`         | the headers a file is sent with                      |
 | `src/lib/byte-range.ts`           | reading a `Range` header                             |
+| `src/lib/emails/`                 | emailing a link, and how that went for each address  |
 | `src/lib/links/`                  | what is said of a link, and who may open it          |
 | `src/lib/waiting/`                | files that wait on the device, and sending them      |
 | `src/lib/phase.ts`                | the steps of sending: idle, chosen, uploading, done  |
@@ -103,6 +104,7 @@ of the studio:
 | `src/lib/plan-limits.ts`          | what the plan of someone allows                      |
 | `src/lib/transfer-store.ts`       | links and their files, in D1 and R2                  |
 | `src/lib/drive/drive-atoms.ts`    | what the drive page shows, through the `Vfs`         |
+| `src/lib/requests/`               | asking others for files, and answering               |
 | `src/lib/sending/`                | what the studio's other apps may ask                 |
 | `src/lib/news.ts`                 | what the sender is told of a first download          |
 | `src/lib/zip.ts`                  | the zip of a transfer, made while it is sent         |

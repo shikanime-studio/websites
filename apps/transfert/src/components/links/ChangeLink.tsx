@@ -1,17 +1,17 @@
-import type { Draft } from "../../lib/links/link-draft";
+import type { Draft } from "@shikanime-studio/foundation/sending/draft";
 import type { TransferRow } from "../../rpc/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
-import { useToast } from "@astryxdesign/core/Toast";
+import { isPasswordShort } from "@shikanime-studio/foundation/sending/draft";
+import { LinkFields } from "@shikanime-studio/foundation/sending/link-fields";
+import { MIN_PASSWORD_LENGTH } from "@shikanime-studio/sdk/details";
 import { useState } from "react";
+import { useAttempt } from "../../hooks/useAttempt";
 import { useDay } from "../../hooks/useDay";
 import { useWords } from "../../i18n/messages";
-import { isPasswordShort } from "../../lib/links/link-draft";
-import { MIN_PASSWORD_LENGTH } from "../../lib/transfert";
 import { client } from "../../rpc/client";
-import { LinkFields } from "../sending/LinkFields";
 
 interface ChangeLinkProps {
   row: TransferRow;
@@ -58,31 +58,29 @@ function ChangeForm({
   onChanged,
 }: Omit<ChangeLinkProps, "isOpen">) {
   const t = useWords();
-  const toast = useToast();
+  const attempt = useAttempt();
   const day = useDay();
   const [draft, setDraft] = useState<Draft>({
     title: row.title,
     message: row.message,
     password: "",
     days: null,
+    recipients: "",
   });
   const [isOpened, setIsOpened] = useState(false);
   const hasPassword = row.access === "password";
 
   async function save() {
     const password = isOpened ? null : draft.password || undefined;
-    try {
-      await client.changeTransfer(row.id, {
-        title: draft.title.trim(),
-        message: draft.message.trim(),
-        ...(password === undefined ? {} : { password }),
-        ...(draft.days === null ? {} : { days: draft.days }),
-      });
-      onChanged();
-      onClose();
-    } catch {
-      toast({ body: t("change.failed"), type: "error" });
-    }
+    const change = client.changeTransfer(row.id, {
+      title: draft.title.trim(),
+      message: draft.message.trim(),
+      ...(password === undefined ? {} : { password }),
+      ...(draft.days === null ? {} : { days: draft.days }),
+    });
+    if (!(await attempt(change))) return;
+    onChanged();
+    onClose();
   }
 
   return (
@@ -92,6 +90,7 @@ function ChangeForm({
         end={{
           label: t("change.end"),
           keep: t("change.keepEnd", { date: day(row.expiresAt) }),
+          inDays: (days) => t("change.fromToday", { days }),
         }}
         onChange={setDraft}
         password={{

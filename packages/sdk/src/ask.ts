@@ -13,8 +13,11 @@ export class AppAway extends Schema.TaggedError<AppAway>()("AppAway", {
 export interface AskedApp {
   /** Where the app answers this group of calls. */
   readonly url: string;
-  /** What Accounts gave for it, which says who asks and what they allowed. */
-  readonly token: string;
+  /**
+   * What Accounts gave for it, which says who asks and what they allowed. A
+   * page has none for its own server, which knows it by its cookies.
+   */
+  readonly token?: string;
   readonly within: Duration.Input;
 }
 
@@ -35,9 +38,13 @@ export const askApp = <Rpcs extends Rpc.Any, A, E>(
     Effect.provide(
       RpcClient.layerProtocolHttp({
         url,
-        transformClient: HttpClient.mapRequest(
-          HttpClientRequest.bearerToken(token),
-        ),
+        ...(token === undefined
+          ? {}
+          : {
+              transformClient: HttpClient.mapRequest(
+                HttpClientRequest.bearerToken(token),
+              ),
+            }),
       }).pipe(
         Layer.provide([FetchHttpClient.layer, RpcSerialization.layerJson]),
       ),

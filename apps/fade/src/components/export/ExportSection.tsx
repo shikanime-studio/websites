@@ -24,6 +24,7 @@ import { QualityChoice } from "./QualityChoice";
 import { SaveHere } from "./SaveHere";
 import { SaveToDrive } from "./SaveToDrive";
 import { SendBack } from "./SendBack";
+import { SendLink } from "./SendLink";
 import { SizeChoice } from "./SizeChoice";
 
 /** Photos with their edits, each as a file of its own. */
@@ -59,6 +60,7 @@ export function ExportSection() {
       {hasDestination && <SendBack {...save} />}
       <SaveHere {...save} variant={hasDestination ? "secondary" : "primary"} />
       {isDriveConnected && <SaveToDrive {...save} />}
+      <SendLink {...save} />
       {hasNoGpu && (
         <Lacking feature="edits" id={noGpu} what={t("export.noGpu")} />
       )}

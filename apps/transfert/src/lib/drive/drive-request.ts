@@ -45,7 +45,9 @@ const googleOf = (userId: string) =>
   makeGoogleContents({
     url: GOOGLE_API,
     token: Effect.tryPromise(() => tokenOf(GoogleProvider, userId)).pipe(
-      Effect.catch(() => Effect.succeed(null)),
+      Effect.catch((cause) =>
+        Effect.as(Effect.logWarning("Google gave no permission", cause), null),
+      ),
       Effect.flatMap((token) =>
         token === null
           ? new Unavailable({ message: "Google Drive gave no permission." })

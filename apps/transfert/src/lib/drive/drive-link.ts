@@ -86,7 +86,7 @@ export const makeLink = Effect.fnUntraced(function* (
     return yield* new Unavailable({ message: "Too many links at once." });
   }
   const most = yield* store.mostFor(userId);
-  const transfer = yield* attempt(() =>
+  const made = yield* attempt(() =>
     reserveTransfer(
       store,
       userId,
@@ -94,7 +94,8 @@ export const makeLink = Effect.fnUntraced(function* (
       { most },
     ),
   );
-  if (transfer === null) return yield* new LinksFull();
+  if (made === null) return yield* new LinksFull();
+  const { id: transfer } = made;
 
   yield* Effect.forEach(files, (file, position) =>
     Effect.flatMap(drive.open(file), (body) =>
@@ -104,6 +105,7 @@ export const makeLink = Effect.fnUntraced(function* (
     Effect.onError(() =>
       Effect.ignore(
         attempt(() => removeTransfers(store, eq(transfers.id, transfer))),
+        { log: true },
       ),
     ),
   );

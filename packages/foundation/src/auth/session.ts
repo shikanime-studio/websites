@@ -24,6 +24,7 @@ export const studioUserOf = ({
 export class NotSignedIn extends Schema.TaggedError<NotSignedIn>()(
   "NotSignedIn",
   {},
+  { httpApiStatus: 401 },
 ) {}
 
 /** Who is asking, in what answers a call behind `SignedIn`. */

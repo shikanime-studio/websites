@@ -115,11 +115,11 @@ What an app reads from its server stays on the device. The next time it shows
 that copy at once and asks the server behind it, so an app opens as fast without
 a connection as with one. What the server says always wins:
 
-| The server                 | The copy                       |
-| -------------------------- | ------------------------------ |
-| answers                    | is replaced                    |
+| The server                 | The copy                        |
+| -------------------------- | ------------------------------- |
+| answers                    | is replaced                     |
 | refuses (signed out, gone) | is erased, and the page says so |
-| does not answer            | stays, and is what is shown    |
+| does not answer            | stays, and is what is shown     |
 
 ```ts
 export const { Client, kept, runKept } = studioRpc("sorties/Rpc", group, send);
@@ -415,6 +415,55 @@ tell(userIds, {
   open, and by email to who asked for that. An app has nothing to do for either.
 - The list is kept on the device, so the bell opens without a connection. What is
   read or turned off then is sent later, as other changes are.
+
+## Sending files with a link
+
+Any app can let people send files with a link of Transfert, without leaving the
+page. The app uses `transfert` (see [Signing in](#signing-in)), answers the
+window's calls at `/rpc/send`, and shows the window:
+
+```ts
+// src/routes/rpc/send.ts
+const handlers = {
+  GET: ({ request }) => answerBack(request),
+  POST: ({ request }) =>
+    answerSend(request, {
+      site: TRANSFERT_SITE,
+      identity: identity.layer,
+      auth: createAuth,
+      db: createD1Database,
+      accounts,
+    }),
+};
+```
+
+```tsx
+<SendWindow
+  app="Fade"
+  files={files}
+  isOpen={isOpen}
+  onClose={close}
+  onSent={({ id, url, expiresAt, count }) => keep(id)}
+  title={project.name}
+/>
+```
+
+- A file is a name and an Effect that gives its contents. The window asks for one
+  at a time, and opens the link once it has them all.
+- The browser puts the files straight at Transfert, with a key for that link
+  alone. The app's server only opens the link, emails it or takes it back.
+- Trying again goes on with the same link. Files that arrived don't go twice.
+- Closing the window before the link is ready takes the link back.
+- Who is signed out, or never allowed it, does so in another tab. The page and
+  what is open in it stay as they were.
+- What goes wrong keeps its type up to the page. `failureWords` has words for
+  each error in `./sending/failures`, and one without words does not compile.
+
+| Entry              | Gives                                                          |
+| ------------------ | -------------------------------------------------------------- |
+| `./sending/window` | `SendWindow`                                                   |
+| `./sending/server` | `answerSend`, `answerBack`: the app's side of it               |
+| `./sending/files`  | `FileToSend`, `SentLink`, `sendFiles`: the same without a page |
 
 ## Calls from pages and loaders
 
