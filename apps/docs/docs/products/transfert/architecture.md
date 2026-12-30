@@ -72,6 +72,29 @@ sequenceDiagram
 The person is found by their account at Accounts. Who never opened Transfert
 gets an account there, the same as if they had signed in.
 
+Fade sends with the window that every app can show, `SendWindow` of
+[`packages/app`](https://github.com/shikanime-studio/websites/tree/main/packages/app#sending-files-with-a-link).
+The files are in the browser there, so they don't pass by Fade's server:
+
+```mermaid
+sequenceDiagram
+  participant B as Fade in the browser
+  participant F as Fade's server
+  participant T as Transfert
+  B->>B: draw each photo
+  B->>F: open, with an id of its own
+  F->>T: open, with the person's token
+  T-->>B: id, end, upload key
+  loop each file that is not there
+    B->>T: content, with the upload key
+  end
+  B->>F: email, if there are addresses
+  F->>T: email
+```
+
+The upload key is signed with the server's secret for one link, and opens
+nothing else: it reads no file and makes no link.
+
 ## The data
 
 | Table                | Holds                                                                                                                                                              |

@@ -26,20 +26,20 @@ and this package puts the rest around it:
 | `./access/people`   | `PeopleRpcs`: finding people, in Accounts                                       |
 | `./access/sending`  | `SendingRpcs`: sending files with Transfert                                     |
 | `./access/transfer` | What a transfer is, and its limits. For pages too                               |
-| `./rpc-server`     | `answerRpc`: answers a call with the app's handlers                             |
-| `./rpc-client`     | `studioRpc`: how the app's pages and loaders make that call                     |
-| `./head`           | `studioHead`: title, description and styles of every page                       |
-| `./header`         | `AppHeader`: the header, with the bell, the settings and the user in it         |
-| `./root`           | `StudioDocument`, `StudioRoot`: the page, its look, words, links and session    |
-| `./kept`           | `copies`, `deviceFirst`, `isAway`: what was read stays on the device            |
-| `./use-keep`       | `useKeep`: keeps what a loader read on the server                               |
-| `./outbox`         | `ChangeRefused`: why a change could not be made                                 |
-| `./outbox-atoms`   | `studioOutbox`, `usePerform`, `useWaiting`: changes made without a connection   |
-| `./send-changes`   | `SendChanges`: sends what waits, and says what was refused                      |
-| `./waiting-note`   | `WaitingNote`: says what is not sent yet, and takes it back                     |
-| `./use-online-only` | `useOnlineOnly`: greys the button of what needs the server                     |
-| `./shell`          | `answerShell`: the page that opens at any address without a connection          |
-| `./page-failed`    | `PageFailed`: a page that could not be read, with a way to try again            |
+| `./rpc-server`      | `answerRpc`: answers a call with the app's handlers                             |
+| `./rpc-client`      | `studioRpc`: how the app's pages and loaders make that call                     |
+| `./head`            | `studioHead`: title, description and styles of every page                       |
+| `./header`          | `AppHeader`: the header, with the bell, the settings and the user in it         |
+| `./root`            | `StudioDocument`, `StudioRoot`: the page, its look, words, links and session    |
+| `./kept`            | `copies`, `deviceFirst`, `isAway`: what was read stays on the device            |
+| `./use-keep`        | `useKeep`: keeps what a loader read on the server                               |
+| `./outbox`          | `ChangeRefused`: why a change could not be made                                 |
+| `./outbox-atoms`    | `studioOutbox`, `usePerform`, `useWaiting`: changes made without a connection   |
+| `./send-changes`    | `SendChanges`: sends what waits, and says what was refused                      |
+| `./waiting-note`    | `WaitingNote`: says what is not sent yet, and takes it back                     |
+| `./use-online-only` | `useOnlineOnly`: greys the button of what needs the server                      |
+| `./shell`           | `answerShell`: the page that opens at any address without a connection          |
+| `./page-failed`     | `PageFailed`: a page that could not be read, with a way to try again            |
 
 ## The root of an app
 
@@ -86,8 +86,7 @@ a connection as with one. What the server says always wins:
 export const { Client, kept, runKept } = studioRpc("sorties/Rpc", group, send);
 
 // A copy is read with the schema of the call, never trusted.
-const sortieCopy = (token: string) =>
-  copies.of(["getSortie", token], Sortie);
+const sortieCopy = (token: string) => copies.of(["getSortie", token], Sortie);
 
 // An atom: the copy at once, then what the server says.
 const sortieAtom = Atom.family((token: string) =>
@@ -304,6 +303,53 @@ tell(userIds, {
   open, and by email to who asked for that. An app has nothing to do for either.
 - The list is kept on the device, so the bell opens without a connection. What is
   read or turned off then is sent later, as other changes are.
+
+## Sending files with a link
+
+Any app can let people send files with a link of Transfert, without leaving the
+page. The app uses `transfert` (see [Signing in](#signing-in)), answers the
+window's calls at `/rpc/send`, and shows the window:
+
+```ts
+// src/routes/rpc/send.ts
+GET: ({ request }) => answerBack(request),
+POST: ({ request }) =>
+  answerSend(request, {
+    site: TRANSFERT_SITE,
+    identity: identity.layer,
+    auth: createAuth,
+    db: createD1Database,
+    accounts,
+  }),
+```
+
+```tsx
+<SendWindow
+  app="Fade"
+  files={files}
+  isOpen={isOpen}
+  onClose={close}
+  onSent={({ id, url, expiresAt, count }) => keep(id)}
+  title={project.name}
+/>
+```
+
+- A file is a name and an Effect that gives its contents. The window asks for one
+  at a time, and opens the link once it has them all.
+- The browser puts the files straight at Transfert, with a key for that link
+  alone. The app's server only opens the link, emails it or takes it back.
+- Trying again goes on with the same link. Files that arrived don't go twice.
+- Closing the window before the link is ready takes the link back.
+- Who is signed out, or never allowed it, does so in another tab. The page and
+  what is open in it stay as they were.
+- What goes wrong keeps its type up to the page. `failureWords` has words for
+  each error in `./sending/failures`, and one without words does not compile.
+
+| Entry              | Gives                                                          |
+| ------------------ | -------------------------------------------------------------- |
+| `./sending/window` | `SendWindow`                                                   |
+| `./sending/server` | `answerSend`, `answerBack`: the app's side of it               |
+| `./sending/files`  | `FileToSend`, `SentLink`, `sendFiles`: the same without a page |
 
 ## Calls from pages and loaders
 

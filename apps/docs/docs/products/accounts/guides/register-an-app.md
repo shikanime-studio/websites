@@ -64,7 +64,7 @@ The script also lets the app notify people in its own name, with the permission
 | Sorties   | `sorties`   | `/api/auth/callback/accounts` |
 | Transfert | `transfert` | `/api/auth/callback/accounts` |
 
-Sorties also uses Transfert, and Transfert uses `projects`.
+Sorties and Fade also use Transfert, and Transfert uses `projects`.
 
 ## What's next
 

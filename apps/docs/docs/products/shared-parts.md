@@ -55,6 +55,8 @@ Each package has a README in
 - **The header** is `AppHeader` of `packages/app` in every app that people sign
   in to: the bell, the settings and the sign-in are in the same corner on every
   page, signed in or not.
+- **Sending files to anyone** is one window, `SendWindow` of `packages/app`. It
+  makes a link of Transfert, and the page stays where it is.
 - **The list of apps** in the header is `packages/design/src/apps.ts`. An app
   joins it when it's online.
 - **Without a connection**, every app still opens, with `packages/offline`.
