@@ -58,13 +58,14 @@ In a portrait from close up, the model takes a face for a whole body. So a body
 counts only if its nose is where the face has it, and if it goes down from there,
 further than the face is long.
 
-## Blemishes
+## Blemishes and lint
 
 `Blemish.find(picture, { people, sensitivity })` finds small spots on skin that
 are darker or redder than the skin on every side of them. There is no model in
 it. A line, an edge or a shadow goes on in some direction, so it is none. It
 can't tell a freckle from a blemish: show what it found, and let people take
-spots away.
+spots away. With `on: "clothes"` it looks at what people wear, for lighter spots
+as well as darker ones.
 
 ## What holds everywhere
 

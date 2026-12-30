@@ -632,11 +632,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "retouch.notRemoved": "It could not be removed. Try again.",
     "retouch.size": "Spot size",
     "retouch.find": "Find blemishes",
+    "retouch.findLint": "Find lint",
     "retouch.findHow":
-      "Covers small dark and red spots on skin. Check them: it can't tell a freckle or drawn makeup from a blemish.",
+      "Covers small spots on skin, or on clothes. Check them: it can't tell a freckle from a blemish, nor a button from lint.",
     "retouch.sensitivity": "How much to find",
     "retouch.found":
       "{count, plural, =0 {No other blemishes found} one {# blemish covered} other {# blemishes covered}}",
+    "retouch.foundLint":
+      "{count, plural, =0 {No other lint found} one {# bit of lint covered} other {# bits of lint covered}}",
     "retouch.spots": "Spots",
     "retouch.spot": "Spot {number}",
     "retouch.source": "Source of spot {number}",
@@ -1861,11 +1864,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "retouch.notRemoved": "L'objet n'a pas pu être effacé. Réessayez.",
     "retouch.size": "Taille du point",
     "retouch.find": "Chercher les imperfections",
+    "retouch.findLint": "Chercher les peluches",
     "retouch.findHow":
-      "Couvre les petites taches sombres et rouges de la peau. Vérifiez-les : une tache de rousseur ou un maquillage dessiné peut être pris pour une imperfection.",
+      "Couvre les petites taches de la peau ou des vêtements. Vérifiez-les : une tache de rousseur peut être prise pour une imperfection, et un bouton pour une peluche.",
     "retouch.sensitivity": "Quantité à trouver",
     "retouch.found":
       "{count, plural, =0 {Aucune autre imperfection trouvée} one {# imperfection couverte} other {# imperfections couvertes}}",
+    "retouch.foundLint":
+      "{count, plural, =0 {Aucune autre peluche trouvée} one {# peluche couverte} other {# peluches couvertes}}",
     "retouch.spots": "Points",
     "retouch.spot": "Point {number}",
     "retouch.source": "Source du point {number}",
@@ -3076,11 +3082,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "retouch.notRemoved": "消去できませんでした。もう一度お試しください。",
     "retouch.size": "スポットのサイズ",
     "retouch.find": "肌の気になる点を探す",
+    "retouch.findLint": "服のほこりを探す",
     "retouch.findHow":
-      "肌の小さな暗い点や赤い点を補正します。そばかすや描いたメイクと区別できないため、結果を確認してください。",
+      "肌や服の小さな点を補正します。そばかすやボタンと区別できないため、結果を確認してください。",
     "retouch.sensitivity": "検出の強さ",
     "retouch.found":
       "{count, plural, =0 {ほかに気になる点は見つかりませんでした} other {#か所を補正しました}}",
+    "retouch.foundLint":
+      "{count, plural, =0 {ほかにほこりは見つかりませんでした} other {ほこりを#か所補正しました}}",
     "retouch.spots": "スポット",
     "retouch.spot": "スポット {number}",
     "retouch.source": "スポット {number} のコピー元",

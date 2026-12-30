@@ -26,7 +26,7 @@ them.
 - Masks of the people in a photo: one or all of them, by skin, hair, clothes or
   backdrop. They are found on your own device.
 - Skin retouching: smoothing that keeps texture, an even tone, less shine, softer
-  lines, and blemishes that are found and covered.
+  lines, and blemishes and lint that are found and covered.
 - The shape of faces with sliders, for everyone or one person: width, jaw, chin,
   eyes, nose, mouth and smile.
 - The shape of bodies in the same way: shoulders, waist, hips, arms and legs.
