@@ -9,11 +9,13 @@ import {
   isActive,
   paramValues,
   pictureControlOf,
+  slidersOf,
 } from "@shikanime-studio/images";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
+import { trackGradient } from "../../lib/edits/track-gradient";
 import { hasPeopleAtom } from "../../lib/plugins/plugin-atoms";
 import { soughtAtom } from "../../lib/workspace/sought-atoms";
 import { PictureControl } from "../backdrops/PictureControl";
@@ -41,7 +43,7 @@ export function ModuleControls({
   const modules = useModuleWords();
   const dispatch = useAtomSet(editActionAtom);
   const values = paramValues(plugin, { [plugin.id]: settings });
-  const params = Object.entries(plugin.params);
+  const params = slidersOf(plugin);
   const { groups, group, setGroup } = useParamGroups(plugin);
   const shown = params.filter(([, spec]) => (spec.group ?? "") === group);
   const pictured = pictureControlOf(plugin);
@@ -89,6 +91,8 @@ export function ModuleControls({
           max={spec.max}
           step={spec.step}
           value={values[param]!}
+          usual={spec.default}
+          track={spec.track && trackGradient(spec.track(values))}
           onChange={(value) => set(param, value)}
           onDoubleClick={() => set(param, spec.default)}
         />

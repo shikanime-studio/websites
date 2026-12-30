@@ -3,7 +3,7 @@ import type { SearchEntry } from "../../lib/workspace/search";
 import type { Sought } from "../../lib/workspace/sought-atoms";
 import type { Workspace } from "../../lib/workspace/workspaces";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { crop } from "@shikanime-studio/images";
+import { crop, slidersOf } from "@shikanime-studio/images";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
   CheckCheck,
@@ -140,7 +140,7 @@ function useToolEntries(): readonly SearchEntry[] {
   const sliders = Workspaces.flatMap((workspace) =>
     modulesOf(workspace, plugins),
   ).flatMap((plugin) =>
-    Object.entries(plugin.params)
+    slidersOf(plugin)
       // The sides of a crop are dragged, and turns have buttons.
       .filter(([param]) => plugin.id !== crop.id || param === "angle")
       .map(([param, { group, min, max }]) => ({

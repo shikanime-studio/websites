@@ -17,7 +17,7 @@ Look up a tool, a scope, a shortcut or a limit.
 | Light                                 | Color   | exposure, contrast, highlights, shadows, whites, blacks                                                                          |
 | Color wheels                          | Color   | lift, gamma, gain and offset: a hue and a brightness for the blacks, what's between, the whites, and everything                  |
 | RGB mixer                             | Color   | what red, green and blue are made of, also to swap them                                                                          |
-| Curve                                 | Color   | tone curve, for all channels or one                                                                                              |
+| Curve                                 | Color   | tone curve through points that you add, for all channels or one                                                                  |
 | Color                                 | Color   | temperature, tint, vibrance, saturation, hue                                                                                     |
 | Color mixer                           | Color   | curves over the hues: another hue, saturation or brightness for eight of them                                                    |
 | Saturation curves                     | Color   | saturation by brightness and by saturation, brightness by saturation                                                             |

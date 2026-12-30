@@ -42,10 +42,17 @@ the first result.
 
 - **Wheels:** drag the dot towards a hue, and the photo goes the same way. The
   bar under it makes that part brighter or darker.
-- **Curves:** drag the points up and down. While you point at the photo, a
+- **Tone curve:** press the curve to add a point, up to eight, and drag it any
+  way. The two ends move too. The buttons under the curve add a point, or take
+  away the one you chose. With the keyboard, the arrow keys move a point, `Shift`
+  makes the steps larger, and `Delete` takes it away.
+- **Other curves:** drag the points up and down. While you point at the photo, a
   dashed line shows where its color is on the curve, and so which point changes
   it.
-- **To reset** a wheel, a point or a slider, double-click it.
+- **Sliders in color:** the track shows the color or the brightness that the
+  slider leads to, such as blue to yellow for the temperature.
+- **To reset** a wheel, a point or a slider, double-click it. A point that you
+  added to the tone curve goes away.
 
 ## Edit a part of the photo
 

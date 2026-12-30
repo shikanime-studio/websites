@@ -1,6 +1,7 @@
 import type { d } from "typegpu";
 import { std } from "typegpu";
 import { defineColorPlugin } from "../plugin";
+import { toneTrack } from "../tracks";
 
 /** How far a place in the frame is from its middle: 1 in the corners. */
 const awayFromMiddle = (inFrame: d.v2f): number => {
@@ -14,7 +15,10 @@ export const vignette = defineColorPlugin({
   label: "Vignette",
   icon: "focus",
   params: {
-    amount: { label: "Vignette", default: 0, min: -1, max: 1, step: 0.01 },
+    amount: {
+      ...{ label: "Vignette", default: 0, min: -1, max: 1, step: 0.01 },
+      track: () => toneTrack(0, 1),
+    },
     size: { label: "Vignette size", default: 0.7, min: 0, max: 1, step: 0.01 },
     softness: {
       label: "Vignette softness",

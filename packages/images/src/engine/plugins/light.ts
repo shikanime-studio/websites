@@ -1,6 +1,7 @@
 import { d, std } from "typegpu";
 import { luma } from "../color-math";
 import { defineColorPlugin } from "../plugin";
+import { toneTrack } from "../tracks";
 
 const unit = { default: 0, min: -1, max: 1, step: 0.01 } as const;
 
@@ -12,12 +13,28 @@ export const light = defineColorPlugin({
   stage: "tone",
   workspace: "color",
   params: {
-    exposure: { label: "Exposure", default: 0, min: -5, max: 5, step: 0.05 },
+    exposure: {
+      ...{ label: "Exposure", default: 0, min: -5, max: 5, step: 0.05 },
+      track: () => toneTrack(0, 1),
+    },
     contrast: { label: "Contrast", ...unit },
-    highlights: { label: "Highlights", ...unit },
-    shadows: { label: "Shadows", ...unit },
-    whites: { label: "Whites", ...unit },
-    blacks: { label: "Blacks", ...unit },
+    // Each has the grays that it is about.
+    highlights: {
+      ...{ label: "Highlights", ...unit },
+      track: () => toneTrack(0.4, 0.9),
+    },
+    shadows: {
+      ...{ label: "Shadows", ...unit },
+      track: () => toneTrack(0.1, 0.6),
+    },
+    whites: {
+      ...{ label: "Whites", ...unit },
+      track: () => toneTrack(0.5, 1),
+    },
+    blacks: {
+      ...{ label: "Blacks", ...unit },
+      track: () => toneTrack(0, 0.5),
+    },
   },
   apply: (source, params) => {
     "use gpu";

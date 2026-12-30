@@ -1,6 +1,8 @@
-import type { CurveControl } from "../plugin";
+import type { CurveControl, PointsControl } from "../plugin";
+import type { Track } from "../tracks";
 import { d, std } from "typegpu";
 import { defineColorPlugin, paramTable } from "../plugin";
+import { inOrder, withSlopes } from "./curve-points";
 
 /** What a curve bends: all colors together, or one of the primaries. */
 export const CurveChannels = ["all", "red", "green", "blue"] as const;
@@ -90,110 +92,265 @@ export function controlCurveAt(
   return base + low + ((high - low) * (x - before)) / (after - before);
 }
 
-/** The same curve, given how far each point is from the straight line. */
-const bend = (
-  x: number,
-  blacks: number,
-  shadows: number,
-  midtones: number,
-  highlights: number,
-  whites: number,
-): number => {
-  "use gpu";
-  const line = d.vec4f(0, 0.25, 0.5, 0.75);
-  const heights = std.saturate(
-    line.add(d.vec4f(blacks, shadows, midtones, highlights)),
-  );
-  return curveAt(heights, std.saturate(1 + whites), x);
-};
-
 const groupOf = (channel: (typeof CurveChannels)[number]) =>
   channel[0]!.toUpperCase() + channel.slice(1);
 
+const nameOf = (channel: (typeof CurveChannels)[number]) =>
+  channel === "all" ? "Curve" : `${groupOf(channel)} curve`;
+
+/** The ends of the line, and points that are not there until they are placed. */
+const Points = [
+  { id: "Black", label: "black point", x: 0, y: 0 },
+  ...Array.from({ length: 8 }, (_, i) => ({
+    ...{ id: `Point${i + 1}`, label: `point ${i + 1}`, x: -1, y: 0 },
+  })),
+  { id: "White", label: "white point", x: 1, y: 1 },
+] as const;
+
+/** The tone that a slider is about, with its channel as low and high as it goes. */
+const trackOf = (
+  channel: (typeof CurveChannels)[number],
+  tone: number,
+): Track =>
+  [-0.5, 0, 0.5].map((by) => {
+    const of = (own: (typeof CurveChannels)[number]) =>
+      channel === "all" || channel === own
+        ? Math.min(1, Math.max(0, tone + by))
+        : tone;
+    return [of("red"), of("green"), of("blue")];
+  });
+
+const Unit = { max: 1, step: 0.01 } as const;
+
 const params = paramTable(
-  CurveChannels.flatMap((channel) =>
-    CurveKnots.map((knot) => {
-      const group = groupOf(channel);
-      const name = channel === "all" ? "Curve" : `${group} curve`;
-      return [
-        `${channel}${knot}`,
-        {
-          ...{ label: `${name} ${knot.toLowerCase()}`, group },
-          ...{ default: 0, min: -0.5, max: 0.5, step: 0.01 },
-        },
-      ] as const;
-    }),
-  ),
+  CurveChannels.flatMap((channel) => {
+    const group = groupOf(channel);
+    const name = nameOf(channel);
+    return [
+      ...CurveKnots.map(
+        (knot, i) =>
+          [
+            `${channel}${knot}`,
+            {
+              ...{ label: `${name} ${knot.toLowerCase()}`, group },
+              ...{ default: 0, min: -0.5, max: 0.5, step: 0.01 },
+              track: () => trackOf(channel, i / 4),
+            },
+          ] as const,
+      ),
+      ...Points.flatMap(({ id, label, x, y }) => {
+        const isOptional = x < 0;
+        const from = isOptional ? "from, or -1 without it" : "from";
+        return [
+          [
+            `${channel}${id}In`,
+            {
+              ...{ label: `${name} ${label}, ${from}`, group, ...Unit },
+              ...{ default: x, min: isOptional ? -1 : 0 },
+            },
+          ],
+          [
+            `${channel}${id}Out`,
+            {
+              ...{ label: `${name} ${label}, to`, group, ...Unit },
+              ...{ default: y, min: 0 },
+            },
+          ],
+        ] as const;
+      }),
+    ];
+  }),
 );
 
-/** Tone curves: five points for all colors, and five for each primary. */
+const controls = CurveChannels.map((channel): PointsControl => {
+  const named = { label: "Tone curve", group: groupOf(channel) };
+  return {
+    ...{ kind: "points", ...named },
+    points: Points.map(({ id }) => ({
+      ...{ x: `${channel}${id}In`, y: `${channel}${id}Out` },
+    })),
+    over: {
+      ...{ kind: "curve", ...named },
+      ...{ axis: "tone", from: "diagonal", through: "smooth" },
+      points: CurveKnots.map((knot, i) => ({
+        ...{ param: `${channel}${knot}`, at: i / 4 },
+      })),
+    },
+  };
+});
+
+/** The points of a curve that are there, from left to right. */
+const placedPoints = (
+  { points }: PointsControl,
+  values: Readonly<Record<string, number>>,
+) =>
+  inOrder(
+    points
+      .map(({ x, y }) => ({ x: values[x]!, y: values[y]! }))
+      .filter(({ x }) => x >= 0),
+  );
+
+const Count = Points.length;
+
+/** What the shader is given: a part of each vector is for one curve. */
+const Curves = d.struct({
+  /** 1 if there are points to go through, which takes the most time. */
+  bent: d.u32,
+  x: d.arrayOf(d.vec4f, Count),
+  y: d.arrayOf(d.vec4f, Count),
+  slope: d.arrayOf(d.vec4f, Count),
+  /** The heights that the sliders give each curve: four, and the last. */
+  heights: d.arrayOf(d.vec4f, CurveChannels.length),
+  whites: d.vec4f,
+});
+
+type Values = Readonly<Record<string, number>>;
+
+/** How high the sliders of a curve hold it, at even distances. */
+const heightsOf = ({ over }: PointsControl, values: Values) =>
+  over.points.map(({ param, at }) =>
+    Math.min(1, Math.max(0, at + values[param]!)),
+  );
+
+function toShaderCurves(values: Values): d.Infer<typeof Curves> {
+  const curves = controls.map((control) =>
+    withSlopes(placedPoints(control, values)),
+  );
+  // Those past the last stand on it, and are never reached.
+  const row = (i: number, of: "x" | "y" | "slope") => {
+    const [all, red, green, blue] = curves.map(
+      (points) => (points[i] ?? points.at(-1)!)[of],
+    );
+    return d.vec4f(all!, red!, green!, blue!);
+  };
+  const rows = (of: "x" | "y" | "slope") =>
+    Array.from({ length: Count }, (_, i) => row(i, of));
+  const heights = controls.map((control) => heightsOf(control, values));
+  const [all, red, green, blue] = heights.map((of) => of.at(-1));
+  const isLine = curves.every(
+    (points) =>
+      points.every(({ x, y }) => x === y) &&
+      points[0]!.x === 0 &&
+      points.at(-1)!.x === 1,
+  );
+  return {
+    ...{ bent: isLine ? 0 : 1, x: rows("x"), y: rows("y") },
+    slope: rows("slope"),
+    heights: heights.map(([a, b, c, e]) => d.vec4f(a!, b!, c!, e!)),
+    whites: d.vec4f(all!, red!, green!, blue!),
+  };
+}
+
+/** A point of three curves at once. */
+const KnotSchema = d.struct({ x: d.vec3f, y: d.vec3f, slope: d.vec3f });
+type Knot = d.Infer<typeof KnotSchema>;
+
+/** From one point to the next, and level after it. Before it, `y` stays. */
+const goOn = (tone: d.v3f, y: d.v3f, start: Knot, end: Knot): d.v3f => {
+  "use gpu";
+  const width = std.max(end.x.sub(start.x), d.vec3f(0.0001));
+  const t = std.saturate(tone.sub(start.x).div(width));
+  const rest = d.vec3f(1).sub(t);
+  const straight = t.mul(t).mul(d.vec3f(3).sub(t.mul(2)));
+  const bent = start.slope.mul(rest).sub(end.slope.mul(t));
+  const along = start.y
+    .add(end.y.sub(start.y).mul(straight))
+    .add(bent.mul(width).mul(t).mul(rest));
+  return std.select(y, along, std.gt(tone, start.x));
+};
+
+/** What the points make of a tone, and on top what the sliders do to it. */
+const both = (tone: d.v3f, through: d.v3f, over: d.v3f): d.v3f => {
+  "use gpu";
+  const past = tone.sub(std.saturate(tone));
+  return std.saturate(through.add(over.sub(tone))).add(past);
+};
+
+/**
+ * What a control does to a tone from 0 to 1, as the shader has it. `over` is how
+ * much of that is from the sliders.
+ */
+export function toneCurveAt(
+  control: PointsControl,
+  values: Values,
+  tone: number,
+): { readonly y: number; readonly over: number } {
+  const points = withSlopes(placedPoints(control, values));
+  const knots = points.map(({ x, y, slope }) =>
+    KnotSchema({ x: d.vec3f(x), y: d.vec3f(y), slope: d.vec3f(slope) }),
+  );
+  const at = d.vec3f(tone);
+  const through = knots
+    .slice(1)
+    .reduce((y, end, i) => goOn(at, y, knots[i]!, end), knots[0]!.y);
+  const over = curveThrough(heightsOf(control, values), tone);
+  return { y: both(at, through, d.vec3f(over)).x, over: over - tone };
+}
+
+/** Tone curves for all colors, and for each primary. */
 export const curve = defineColorPlugin({
   id: "curve",
   label: "Curve",
   icon: "spline",
   stage: "tone",
   workspace: "color",
-  controls: CurveChannels.map((channel) => ({
-    ...{ kind: "curve", label: "Tone curve", group: groupOf(channel) },
-    ...{ axis: "tone", from: "diagonal", through: "smooth" },
-    points: CurveKnots.map((knot, i) => ({
-      param: `${channel}${knot}`,
-      at: i / 4,
-    })),
-  })),
+  controls,
   params,
+  prepared: { schema: Curves, from: toShaderCurves },
   apply: (color, p) => {
     "use gpu";
-    const all = d.vec3f(
-      bend(
-        color.x,
-        p.allBlacks,
-        p.allShadows,
-        p.allMidtones,
-        p.allHighlights,
-        p.allWhites,
-      ),
-      bend(
-        color.y,
-        p.allBlacks,
-        p.allShadows,
-        p.allMidtones,
-        p.allHighlights,
-        p.allWhites,
-      ),
-      bend(
-        color.z,
-        p.allBlacks,
-        p.allShadows,
-        p.allMidtones,
-        p.allHighlights,
-        p.allWhites,
+    let through = std.saturate(color);
+    if (p.bent === 1) {
+      const tone = d.vec3f(through);
+      through = d.vec3f(p.y[0]!.x);
+      for (let i = 1; i < Count; i++) {
+        const start = KnotSchema({
+          x: d.vec3f(p.x[i - 1]!.x),
+          y: d.vec3f(p.y[i - 1]!.x),
+          slope: d.vec3f(p.slope[i - 1]!.x),
+        });
+        const end = KnotSchema({
+          x: d.vec3f(p.x[i]!.x),
+          y: d.vec3f(p.y[i]!.x),
+          slope: d.vec3f(p.slope[i]!.x),
+        });
+        through = goOn(tone, through, start, end);
+      }
+    }
+    const all = both(
+      color,
+      through,
+      d.vec3f(
+        curveAt(p.heights[0]!, p.whites.x, color.x),
+        curveAt(p.heights[0]!, p.whites.x, color.y),
+        curveAt(p.heights[0]!, p.whites.x, color.z),
       ),
     );
-    return d.vec3f(
-      bend(
-        all.x,
-        p.redBlacks,
-        p.redShadows,
-        p.redMidtones,
-        p.redHighlights,
-        p.redWhites,
-      ),
-      bend(
-        all.y,
-        p.greenBlacks,
-        p.greenShadows,
-        p.greenMidtones,
-        p.greenHighlights,
-        p.greenWhites,
-      ),
-      bend(
-        all.z,
-        p.blueBlacks,
-        p.blueShadows,
-        p.blueMidtones,
-        p.blueHighlights,
-        p.blueWhites,
+    let own = std.saturate(all);
+    if (p.bent === 1) {
+      const tone = d.vec3f(own);
+      own = d.vec3f(p.y[0]!.yzw);
+      for (let i = 1; i < Count; i++) {
+        const start = KnotSchema({
+          x: p.x[i - 1]!.yzw,
+          y: p.y[i - 1]!.yzw,
+          slope: p.slope[i - 1]!.yzw,
+        });
+        const end = KnotSchema({
+          x: p.x[i]!.yzw,
+          y: p.y[i]!.yzw,
+          slope: p.slope[i]!.yzw,
+        });
+        own = goOn(tone, own, start, end);
+      }
+    }
+    return both(
+      all,
+      own,
+      d.vec3f(
+        curveAt(p.heights[1]!, p.whites.y, all.x),
+        curveAt(p.heights[2]!, p.whites.z, all.y),
+        curveAt(p.heights[3]!, p.whites.w, all.z),
       ),
     );
   },
