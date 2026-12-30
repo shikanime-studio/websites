@@ -53,7 +53,7 @@ test("lint is found on clothes, and covered with the cloth around it", async ({
   page,
 }) => {
   const file = await withLint(page);
-  await openFolder(page, [file], "/?workspace=frame");
+  await openFolder(page, [file], "frame");
   await settled(page, file.name);
   const before = await colorsAt(page, file.name, Wall);
   await page.getByRole("button", { name: "Heal spots" }).click();

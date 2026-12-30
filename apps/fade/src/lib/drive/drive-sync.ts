@@ -286,8 +286,22 @@ const listing = ({ drive, folder }: Pair) =>
     (entries) => new Map(entries.map((entry) => [entry.name, entry])),
   );
 
-const isSame = ({ size }: FileItem, other: Entry | undefined): boolean =>
-  other?.kind === "file" && other.size === size;
+/**
+ * Whether two are the same photo. Stars that were written into one of them can
+ * have made it larger, since it was added or since it was listed.
+ */
+const isSame = (
+  { size, addedSize, read }: FileItem,
+  other: Entry | undefined,
+): Effect.Effect<boolean> => {
+  if (other?.kind !== "file") return Effect.succeed(false);
+  if (other.size === size || other.size === addedSize) {
+    return Effect.succeed(true);
+  }
+  return Effect.map(read, (file) => file.size === other.size).pipe(
+    Effect.orElseSucceed(() => false),
+  );
+};
 
 /** Runs for each photo, and gathers what went wrong with single ones. */
 const forEachPhoto = <E extends Problem["error"], R>(
@@ -324,7 +338,7 @@ export const syncEdits = Effect.fnUntraced(function* (
   registry: AtomRegistry,
 ) {
   const there = yield* listing(pair);
-  const photos = photosOf(pair).filter((photo) =>
+  const photos = yield* Effect.filter(photosOf(pair), (photo) =>
     isSame(photo, there.get(photo.name)),
   );
   return yield* forEachPhoto(photos, 4, (photo) => {
@@ -365,9 +379,10 @@ export const sendPhotos = Effect.fnUntraced(function* (
     ),
   );
   /** Of the same name, and yet another photo. Both are left alone. */
-  const strangers = photosOf(pair)
-    .filter((photo) => there.has(photo.name))
-    .filter((photo) => !isSame(photo, there.get(photo.name)))
-    .map(({ name }) => name);
-  return { problems, strangers };
+  const strangers = yield* Effect.filter(
+    photosOf(pair).filter(({ name }) => there.has(name)),
+    (photo) =>
+      Effect.map(isSame(photo, there.get(photo.name)), (isOne) => !isOne),
+  );
+  return { problems, strangers: strangers.map(({ name }) => name) };
 });

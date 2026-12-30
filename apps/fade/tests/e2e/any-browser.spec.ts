@@ -97,7 +97,7 @@ const isDrawn = (page: Page, name: string) =>
 test.beforeEach(async ({ page }) => {
   // A new dev server may reload the page in the middle of the first load.
   await expect(async () => {
-    await page.goto("/projects?new=true");
+    await page.goto("/?new=true");
     await choose(page, "Choose photos", [first, second]);
     await startProject(page, "Figures");
     await expect(picture(page, first)).toBeVisible();
@@ -158,7 +158,7 @@ test("what this browser can't do is there, but off, with the reason", async ({
     /use Chrome/,
   );
 
-  await page.goto("/projects?new=true");
+  await page.goto("/?new=true");
   const folder = page.getByRole("button", { name: "Choose a folder" });
   await expect(folder).toBeDisabled();
   await expect(folder).toHaveAccessibleDescription(/can't be opened/);
@@ -172,7 +172,6 @@ test("what this browser can't do is there, but off, with the reason", async ({
 test("what won't work is said by one sign, with what to do", async ({
   page,
 }) => {
-  await page.goto("/projects");
   const told = await troubleWith(page, broken);
   await expect(told).toContainText(/has no WebGPU.*use Chrome/);
   // What works is not in the list, and nor is what has another way.
@@ -181,7 +180,7 @@ test("what won't work is said by one sign, with what to do", async ({
   await expect(told).toBeHidden();
 
   // It goes on for as long as it is so, once for all that is greyed.
-  await page.goto("/");
+  await page.reload();
   await isDrawn(page, first);
   await expect(page.getByText("Not in this browser").first()).toBeVisible();
   await expect(warningSign(page)).toHaveAccessibleName("Needs attention: 1");
@@ -227,7 +226,7 @@ test(
     await page.evaluate(() =>
       localStorage.setItem("fade-drive-kind", `"boites"`),
     );
-    await page.goto("/projects?new=true");
+    await page.goto("/?new=true");
     await page.getByRole("button", { name: "Choose from drive" }).click();
     const dialog = page.getByRole("dialog", { name: "Choose from drive" });
     await dialog.getByRole("button", { name: "shoot" }).click();

@@ -230,6 +230,28 @@ and the ids of its tools in order. The settings keep only that.
 - What is dragged by a pointer shares `usePointerDrag`. A finger on a tool
   scrolls, so there the window behind the plus does the same.
 
+## What is open is in the address
+
+`/` is always the projects. An open one is at `/project/<id>`, with the
+workspace, the photo on screen and the filter of the Library behind it. So a
+refresh, the back button and a second tab each keep to their own.
+
+```mermaid
+flowchart LR
+  A[Address] -- "refresh, back, a typed address" --> S[Screen]
+  S -- "another photo or filter" --> A
+```
+
+- Opening a project or a place is a step to go back. Another photo or filter
+  replaces the address, as nobody wants to go back through each photo.
+- `src/lib/following.ts` decides which of the two changed last. It is pure, and
+  tested with changes on both sides in any order.
+- A photo is its id, and a name that is looked for stays out. A refresh sends
+  the address to the server, which has no business knowing names of files.
+- The order of the photos is a setting, the same in every project.
+- `/project` without an id is a folder that was open before Fade had projects.
+- A project that is not in this browser says so, and leads to the projects.
+
 ## Places are an open list too
 
 The Library, Edit and Export are plugins. A place has a name, an icon and what its
@@ -302,6 +324,11 @@ was moved by hand stays on top, and its strength is the opacity of that step.
 - `withPreset` says what a photo would be with a preset. The row under the photo,
   pointing at a preset and pressing it all go by that, so what is shown is what
   one gets.
+- While a preset is pointed at, `moduleLayerAtom` has two sets of values: the
+  `settings` of the chosen step, and those `shown` on its sliders, which add the
+  preset. Nothing is saved, and a step with a mask keeps its own. A key on a
+  slider first brings its own value back (`useOwnKeys`), so that the preset never
+  gets into the step.
 - The pictures in the row are 400 pixels large. They're drawn one at a time, only
   once they're on screen, and only when no slider moved for 300 ms, so the photo
   itself always goes first.
@@ -637,8 +664,41 @@ shown, so a better limit needs no second look. So are the quality of a photo in
 
 ## Rating and filtering
 
-Ratings are kept by the same key as the edits of a photo, but not in them: a star
-is no version to go back to. `src/lib/library/shown-atoms.ts` is where the filter
+Ratings are kept by the same key as the edits of a photo, but not in them: a
+star is no version to go back to. Under them is what the files say, read once
+when a place opens:
+
+- `packages/images/src/codec/marks` reads stars and flags from the XMP and EXIF
+  of a JPEG, of the JPEG in a RAF, and from an `.xmp` file. XMP goes before
+  EXIF, since Lightroom changes only XMP. An `.xmp` file goes before what is in
+  a RAW.
+- Only what is not in the file yet is kept, so a flag from a file stays when Fade
+  gives the stars, and what another app changes later is seen.
+- Files are not trusted. A packet is checked to its end before any of it is
+  believed: tags that don't match, prefixes nobody declared, entities of its
+  own, a value said twice, or more than 32 MB or 64 levels make it say nothing.
+- A project also shows `.xmp` files that came after its photos were added.
+
+`src/lib/ratings/writing-atoms.ts` writes them a second after the last one, one
+photo at a time. A rating is kept on the device first, with a note that it goes
+to a file, so a page that closes goes on with it on the next visit.
+
+- `rateJpeg` finds which bytes to change. It takes the room that apps leave at
+  the end of a packet, so in most photos no other byte moves. A photo without a
+  packet gets one, before the list of other pictures that phones put in it.
+- EXIF only has the stars, as `Rating`. Without it, the first directory is
+  copied to the end with one entry more, as moving what is there would break
+  the notes of the camera.
+- `patch` writes the bytes over the revision that was read. The whole file is
+  then compared with what it should be, and the old one goes back if it differs.
+- A photo keeps its edits whatever its size and date are, as a project has ids
+  of its own. Sync also takes a photo for the same when it had the size of now
+  or of when it was added. The order by date goes by when a photo was taken.
+- A JPEG that has no room for stars, was not in the drive before it got them,
+  and is on two devices, counts as two photos for sync. Its edits then stay on
+  each device.
+
+`src/lib/library/shown-atoms.ts` is where the filter
 and the order apply. The grid, the row of photos, the arrow keys and choosing all
 use the files it shows, so nothing goes to a photo that nobody sees. When a
 rating or a new filter hides the photo on screen, the next one takes its place.
@@ -771,7 +831,7 @@ many photos, who sent it, and until when. Who can add files can do that. The row
 goes with the project, or at the next link after its own has ended. The photos
 and the edits stay where they are.
 
-Another app leads here with `/projects?link=<transfer>`, and `&shared=<project>`
+Another app leads here with `/?link=<transfer>`, and `&shared=<project>`
 when the photos are for a shared project. Fade copies them into the browser's
 storage, into the one project that this browser has for that shared one. A link
 that was taken in before is only opened. The page asks Transfert itself at
@@ -794,8 +854,9 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
 
 | Route                  | What it does                                   |
 | ---------------------- | ---------------------------------------------- |
-| `/`                    | the editor, with `?workspace=` and `?modal=`   |
-| `/projects`            | the projects; `?new=true` starts one           |
+| `/`                    | the projects; `?new=true` starts one           |
+| `/project/<id>`        | one of them, with `?workspace=`, `&photo=`, `&only=` and `&modal=` |
+| `/projects`            | leads to `/`, for links from before            |
 | `/settings`            | settings; the photos and an assistant go on    |
 | `/modules`             | all modules, on, off or to add; `?tags=` and `?find=` narrow the list |
 | `/modules/<id>`        | what one does to the open photo, and its switch |
@@ -851,7 +912,7 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
   and `src/lib/drive/drives.ts` puts them together.
 - **A shared project is another folder in Transfert.** Fade knows its id and
   nothing of the app that made it, so any app can lead here with
-  `/projects?shared=<id>`. It is a kind of source of its own: a Fade that does
+  `/?shared=<id>`. It is a kind of source of its own: a Fade that does
   not know it must not look for the photos in the person's own drive.
 - **Edits are not synced with a shared project.** Two people would work in each
   other's versions. What was sent, and the edits it was drawn with, is kept in
@@ -875,9 +936,11 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
   for it still go there. Whose files wait is kept for each drive by itself.
 - **Only copies can be removed.** Fade deletes nothing in a folder that the user
   picked.
-- **The original is not changed.** A browser can't change part of a file that
-  the user picked: it rewrites the whole file. `packages/images` can edit a
-  private copy and save it back, but no screen of Fade uses that yet.
+- **Of an original only its rating is changed**, and never of a RAW: other apps
+  look for it there. All else that Fade does stays apart. A browser can't change
+  part of a file that the user picked: it copies the file, and puts the copy in
+  its place. `packages/images` can also edit other fields on a private copy and
+  save it back, but no screen of Fade uses that yet.
 - **A folder is a handle in IndexedDB**, the only place that can keep
   one. The permission to read it may not last, and a page may only ask for it
   in a click, hence the button.

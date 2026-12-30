@@ -12,6 +12,7 @@ import { castOf, charactersLine, normalizeCharacters } from "../cast";
 import { added, standingOf } from "../database";
 import { Shoot, take } from "../inputs";
 import { sortieNews, Teller } from "../news/news";
+import { subjectsOf } from "../subject/sortie-subjects";
 import { ownSortie, query, shownTo, sortieWithId } from "./find";
 import {
   insertCast,
@@ -76,6 +77,7 @@ export const getSortie = Effect.fnUntraced(function* (
     isOwner,
     isPhotographer: sortie.ledBy === userId,
     photos: yield* photosOf(id),
+    subjects: yield* subjectsOf(id),
     attendees: yield* attendeesOf(id),
     characters: yield* query((db) => listCharacters(db, id)),
     cast: yield* query((db) => listCast(db, id)),

@@ -22,6 +22,7 @@ import { Route as ApiFailuresRouteImport } from './routes/api/failures'
 import { Route as GuideSplatRouteImport } from './routes/guide/$'
 import { Route as ModulesIndexRouteImport } from './routes/modules/index'
 import { Route as ModulesModuleRouteImport } from './routes/modules/$module'
+import { Route as ProjectChar123ProjectChar125RouteImport } from './routes/project/{-$project}'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as RpcBoitesRouteImport } from './routes/rpc/boites'
 import { Route as RpcProjectsRouteImport } from './routes/rpc/projects'
@@ -95,6 +96,12 @@ const ModulesModuleRoute = ModulesModuleRouteImport.update({
   path: '/modules/$module',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectChar123ProjectChar125Route =
+  ProjectChar123ProjectChar125RouteImport.update({
+    id: '/project/{-$project}',
+    path: '/project/{-$project}',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const RpcIndexRoute = RpcIndexRouteImport.update({
   id: '/rpc/',
   path: '/rpc/',
@@ -144,6 +151,7 @@ export interface FileRoutesByFullPath {
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
   '/modules/$module': typeof ModulesModuleRoute
+  '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
   '/rpc/boites': typeof RpcBoitesRoute
   '/rpc/projects': typeof RpcProjectsRoute
   '/shared/$project': typeof SharedProjectRoute
@@ -166,6 +174,7 @@ export interface FileRoutesByTo {
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
   '/modules/$module': typeof ModulesModuleRoute
+  '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
   '/rpc/boites': typeof RpcBoitesRoute
   '/rpc/projects': typeof RpcProjectsRoute
   '/shared/$project': typeof SharedProjectRoute
@@ -189,6 +198,7 @@ export interface FileRoutesById {
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
   '/modules/$module': typeof ModulesModuleRoute
+  '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
   '/rpc/boites': typeof RpcBoitesRoute
   '/rpc/projects': typeof RpcProjectsRoute
   '/shared/$project': typeof SharedProjectRoute
@@ -213,6 +223,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/guide/$'
     | '/modules/$module'
+    | '/project/{-$project}'
     | '/rpc/boites'
     | '/rpc/projects'
     | '/shared/$project'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/guide/$'
     | '/modules/$module'
+    | '/project/{-$project}'
     | '/rpc/boites'
     | '/rpc/projects'
     | '/shared/$project'
@@ -257,6 +269,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/guide/$'
     | '/modules/$module'
+    | '/project/{-$project}'
     | '/rpc/boites'
     | '/rpc/projects'
     | '/shared/$project'
@@ -280,6 +293,7 @@ export interface RootRouteChildren {
   ApiFailuresRoute: typeof ApiFailuresRoute
   GuideSplatRoute: typeof GuideSplatRoute
   ModulesModuleRoute: typeof ModulesModuleRoute
+  ProjectChar123ProjectChar125Route: typeof ProjectChar123ProjectChar125Route
   RpcBoitesRoute: typeof RpcBoitesRoute
   RpcProjectsRoute: typeof RpcProjectsRoute
   SharedProjectRoute: typeof SharedProjectRoute
@@ -383,6 +397,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ModulesModuleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/project/{-$project}': {
+      id: '/project/{-$project}'
+      path: '/project/{-$project}'
+      fullPath: '/project/{-$project}'
+      preLoaderRoute: typeof ProjectChar123ProjectChar125RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rpc/': {
       id: '/rpc/'
       path: '/rpc'
@@ -448,6 +469,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFailuresRoute: ApiFailuresRoute,
   GuideSplatRoute: GuideSplatRoute,
   ModulesModuleRoute: ModulesModuleRoute,
+  ProjectChar123ProjectChar125Route: ProjectChar123ProjectChar125Route,
   RpcBoitesRoute: RpcBoitesRoute,
   RpcProjectsRoute: RpcProjectsRoute,
   SharedProjectRoute: SharedProjectRoute,

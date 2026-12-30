@@ -69,7 +69,7 @@ test("connecting another app is found under AI, and leads back there", async ({
 });
 
 test("a theme chosen before all apps shared one is kept", async ({ page }) => {
-  await page.goto("/projects");
+  await page.goto("/");
   await page.evaluate(() =>
     localStorage.setItem("fade-settings", JSON.stringify({ theme: "dark" })),
   );

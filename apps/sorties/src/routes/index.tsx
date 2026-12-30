@@ -2,10 +2,11 @@ import { PageShell, StudioContentLoading } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { publicHome } from "@shikanime-studio/foundation/public-page";
+import { readSubject } from "@shikanime-studio/sdk/subjects";
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import { Suspense } from "react";
-import { FromReiya } from "../components/board/FromReiya";
 import { FromRequest } from "../components/board/FromRequest";
+import { FromSubject } from "../components/board/FromSubject";
 import { YourSorties } from "../components/board/YourSorties";
 import { LandingPage } from "../components/landing/LandingPage";
 import { NewSortie } from "../components/start/NewSortie";
@@ -51,11 +52,12 @@ function HomePage() {
   const user = useStudioUser();
   const search = Route.useSearch();
   const request = readRequest(search);
+  const subject = readSubject(search.about);
   const isSignedInNow = user === undefined ? wasSignedIn : user !== null;
   if (!isSignedInNow) return <LandingPage />;
   return (
     <PageShell>
-      {search.convention ? <FromReiya slug={search.convention} /> : null}
+      {subject ? <FromSubject subject={subject} /> : null}
       {request.kind || request.for ? (
         <FromRequest profile={profile} request={request} />
       ) : null}

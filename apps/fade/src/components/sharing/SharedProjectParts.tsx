@@ -35,7 +35,7 @@ export function SharedProjectParts({ project }: { project: ProjectPage }) {
               </Text>
             </div>
             <Button
-              href={`/projects?shared=${project.id}`}
+              href={`/?shared=${project.id}`}
               label={t("sharing.openPhotos")}
               variant="primary"
             />

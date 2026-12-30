@@ -50,7 +50,7 @@ function IsIn({ provider }: { provider: OwnKey.ProviderId }) {
           <ModelChoice />
         </StudioSettingsRows>
       </div>
-      <Button href="/projects" label={t("ask.goOnHere")} variant="secondary" />
+      <Button href="/" label={t("ask.goOnHere")} variant="secondary" />
     </>
   );
 }

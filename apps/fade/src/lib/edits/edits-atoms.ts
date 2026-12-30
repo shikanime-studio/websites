@@ -14,6 +14,7 @@ import {
 } from "effect/reactivity/Atom";
 import { withoutCut } from "../crop/crop";
 import { findPlugin } from "../plugins/plugins";
+import { lookWith } from "../presets/look-of-photo";
 import { watched } from "../troubleshooting/watch";
 import { chosenAtom } from "../ui-atoms";
 import { run } from "./edit-commands";
@@ -37,7 +38,7 @@ import {
   systemStamp,
 } from "./edits";
 import { holderOf, isCropStep, isPhotoPart } from "./photo-parts";
-import { presetStepOf, withPreset } from "./preset-step";
+import { presetLookOf, presetStepOf, withPreset } from "./preset-step";
 import { isForAll, withIds } from "./together";
 import { adjusting, applying } from "./transactions";
 
@@ -88,11 +89,52 @@ export const selectedLayerAtom = make((get): Layer | null => {
 export const isLoadingEditsAtom = make((get) => get(activeEditsAtom) === null);
 export const hasLayerAtom = make((get) => get(selectedLayerAtom) !== null);
 
+/** The step of the photo's preset, if it has one. */
+export const presetStepAtom = make(
+  (get): Layer | null => presetStepOf(get(stackAtom)) ?? null,
+);
+
+/**
+ * What a pointer or the keyboard rests on, to see it on the photo: a preset,
+ * none of them, or the one that the photo has.
+ */
+export type PointedPreset =
+  | { readonly modules: ModuleSettings }
+  | "none"
+  | "given";
+export const pointedPresetAtom = make<PointedPreset | null>(null);
+
+/** The preset whose settings the sliders show with those of the chosen step. */
+const pointedLayerAtom = make((get): Layer | null => {
+  const pointed = get(pointedPresetAtom);
+  if (pointed === null || pointed === "none") return null;
+  if (pointed === "given") return get(presetStepAtom);
+  return { ...globalLayer, modules: presetLookOf(pointed.modules) };
+});
+
+/** Where the sliders are while a preset is pointed at. Nothing is changed. */
+function shownSettings(
+  layer: Layer,
+  module: string,
+  pointed: PointedPreset | null,
+  tried: Layer | null,
+) {
+  const { [module]: own = {} } = layer.modules;
+  // A mask has a part of the photo, and a preset is for all of it.
+  if (pointed === null || isMasked(layer)) return own;
+  const isPreset = layer.preset !== undefined;
+  if (isPreset && pointed === "given") return own;
+  // The pointed one would take the place of the chosen one.
+  const base = isPreset ? {} : own;
+  return tried ? lookWith(module, base, tried) : base;
+}
+
 /**
  * The settings of one module, and the overlay that it changes: the lens is that
  * of the whole photo, and all else is for the chosen one. It says the name of a
  * step for a part of the photo only: the others are for all of it. It stays the
  * same while other modules change, so that one slider does not draw all others anew.
+ * What is `shown` differs from its settings while a preset is pointed at.
  */
 export const moduleLayerAtom = family((module: string) =>
   make((get) => {
@@ -105,24 +147,17 @@ export const moduleLayerAtom = family((module: string) =>
     const { [module]: settings = {} } = layer.modules;
     const { id, picture } = layer;
     const maskedName = isMasked(layer) ? layer.name : null;
-    return { id, maskedName, picture, settings };
+    const pointed = get(pointedPresetAtom);
+    const tried = get(pointedLayerAtom);
+    const shown = shownSettings(layer, module, pointed, tried);
+    return { id, maskedName, picture, settings, shown };
   }).pipe(withEquality(Equal.equals)),
 );
-
-/** The step of the photo's preset, if it has one. */
-export const presetStepAtom = make(
-  (get): Layer | null => presetStepOf(get(stackAtom)) ?? null,
-);
-
-/** What a pointer rests on, to see it on the photo: a preset, or none of them. */
-export const pointedPresetAtom = make<
-  { readonly modules: ModuleSettings } | "none" | null
->(null);
 
 export const overlaysAtom = make((get) => {
   const pointed = get(pointedPresetAtom);
   const graph = get(stackAtom);
-  if (pointed === null) return drawnGraph(graph);
+  if (pointed === null || pointed === "given") return drawnGraph(graph);
   return drawnGraph(withPreset(graph, pointed === "none" ? null : pointed));
 });
 
@@ -186,7 +221,8 @@ const lookedGraphAtom = make((get): Graph | null => {
 
 /** The edits that are on the photo now. What is pointed at goes first. */
 export const shownOverlaysAtom = make((get) => {
-  if (get(pointedPresetAtom) !== null) return get(overlaysAtom);
+  const pointed = get(pointedPresetAtom);
+  if (pointed !== null && pointed !== "given") return get(overlaysAtom);
   const looked = get(lookedGraphAtom);
   return looked ? drawnGraph(looked) : get(overlaysAtom);
 });

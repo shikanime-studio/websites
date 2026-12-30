@@ -39,7 +39,7 @@ test("a graphics card that is refused is told from no WebGPU", async ({
       body: `navigator.gpu.requestAdapter = async () => null;\n${await response.text()}`,
     });
   });
-  await page.goto("/projects");
+  await page.goto("/");
   await expect(await troubleWith(page, "edits can't be shown")).toContainText(
     "This browser has WebGPU, but not for this graphics card.",
   );

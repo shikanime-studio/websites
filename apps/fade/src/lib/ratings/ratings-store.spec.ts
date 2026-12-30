@@ -3,11 +3,16 @@ import { describe, expect, it } from "vitest";
 import { Flags, StarCounts } from "./ratings";
 import { readRatings } from "./ratings-store";
 
-const kept = fc.record({
-  key: fc.string(),
-  stars: fc.constantFrom(...StarCounts),
-  flag: fc.constantFrom(...Flags),
-});
+/** Only what was rated in Fade is kept, which can be one of the two. */
+const kept = fc.record(
+  {
+    key: fc.string(),
+    stars: fc.constantFrom(...StarCounts),
+    flag: fc.constantFrom(...Flags),
+    goesTo: fc.constant("file"),
+  },
+  { requiredKeys: ["key"] },
+);
 
 describe("ratings that were kept", () => {
   it("are read back, whatever else is among them", async () => {
@@ -23,13 +28,17 @@ describe("ratings that were kept", () => {
       fc.property(fc.array(one), (all) => {
         const read = readRatings(all.map(({ value }) => value));
         const expected = new Map(
-          all.flatMap(({ known }) =>
-            known
-              ? [[known.key, { stars: known.stars, flag: known.flag }] as const]
-              : [],
-          ),
+          all.flatMap(({ known }) => {
+            if (!known) return [];
+            const { key, goesTo: _, ...rating } = known;
+            return [[key, rating] as const];
+          }),
         );
-        expect(read).toEqual(expected);
+        expect(read.ratings).toEqual(expected);
+        const waiting = all.flatMap(({ known }) =>
+          known?.goesTo ? [known.key] : [],
+        );
+        expect(read.waiting).toEqual(new Set(waiting));
       }),
     );
   });
@@ -39,7 +48,7 @@ describe("ratings that were kept", () => {
       fc.property(
         fc.anything().filter((value) => !Array.isArray(value)),
         (value) => {
-          expect(readRatings(value).size).toBe(0);
+          expect(readRatings(value).ratings.size).toBe(0);
         },
       ),
     );

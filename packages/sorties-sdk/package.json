@@ -16,7 +16,6 @@
   },
   "dependencies": {
     "@shikanime-studio/accounts-sdk": "workspace:*",
-    "@shikanime-studio/reiya-sdk": "workspace:*",
     "@shikanime-studio/sdk": "workspace:*",
     "@shikanime-studio/std": "workspace:*",
     "effect": "catalog:runtime"

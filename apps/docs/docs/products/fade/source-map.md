@@ -63,6 +63,8 @@ All paths are in
 | `src/lib/database.ts`      | IndexedDB, for what is not text                     |
 | `src/lib/projects/place.ts`         | where the open photos are, and adding copies        |
 | `src/lib/photos/fs.ts`            | the pickers, and listing and grouping the files     |
+| `src/lib/address.ts`                | what an address of Fade may say, checked            |
+| `src/lib/following.ts`              | keeping the address and the screen the same. Pure   |
 | `src/lib/projects/folder-store.ts`  | what was open last, asking to read it again, and what is synced |
 | `src/lib/export/export-atoms.ts` | which photos are exported, and how far that is      |
 | `src/lib/export/exporters.ts` | what an export format is, and those that Fade writes. Pure |
@@ -102,6 +104,9 @@ All paths are in
 | `src/lib/shoot/suggest.ts`       | suggested stars, and what to edit first. Pure       |
 | `src/lib/shoot/findings-atoms.ts` | what was found in the photos of a place            |
 | `src/lib/ratings/ratings.ts`     | stars and marks. Pure                               |
+| `src/lib/ratings/found.ts`       | the stars and marks that other apps wrote in files  |
+| `src/lib/ratings/write-files.ts` | writing ratings into photos and `.xmp` files        |
+| `src/lib/ratings/writing-atoms.ts` | which ratings wait to be written, and asking      |
 | `src/lib/library/filter.ts`      | which photos a filter shows. Pure                   |
 | `src/lib/library/shown-atoms.ts` | the photos that are shown, and their order          |
 | `src/lib/shoot/shoot-atoms.ts`   | looking at each photo once, and choosing a kind     |
@@ -194,7 +199,8 @@ All paths are in
 | `fade-handed-over`       | IndexedDB      | which releases wait for their link from Transfert |
 | `fade-edits`             | IndexedDB      | versions and forks of each photo, for each project |
 | `fade-edits:<photo>`     | `localStorage` | an edit on its way to IndexedDB    |
-| `fade-ratings`           | IndexedDB      | stars and marks of each photo, for each project    |
+| `fade-ratings`           | IndexedDB      | stars and marks that are not in the files yet      |
+| `fade-rating:<photo>`    | `localStorage` | a rating on its way to IndexedDB   |
 | `fade-shoot`             | IndexedDB      | what sorting found in each photo                   |
 | `fade-folder`            | IndexedDB      | what was open last, and what is synced with the drive |
 | `photos`                 | private file storage | copies of photos that were chosen one by one |
@@ -206,7 +212,6 @@ All paths are in
 | `fade-device`            | `localStorage` | an id that this browser gave itself |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
 | `fade-drawing-effects` | `sessionStorage` | the added effects that are being drawn, to know which one ended a tab |
-| `fade-visit`             | `sessionStorage` | that this tab has been here, so a refresh does not go to the projects |
 | `fade-troubles` | `sessionStorage` | the last errors, for troubleshooting |
 | `fade-running` | `sessionStorage` | what the workers are doing, to know that a tab ended in the middle of it |
 | `fade-settings`        | `localStorage`       | where the panels are, the layouts saved under a name, which sections are open, which plugins are off, which of them were too slow, and the order of the photos |

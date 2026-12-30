@@ -29,7 +29,8 @@ interface WithPermission {
   readonly queryPermission?: Ask;
   readonly requestPermission?: Ask;
 }
-type Ask = (how: { readonly mode: "read" }) => Promise<PermissionState>;
+type Mode = "read" | "readwrite";
+type Ask = (how: { readonly mode: Mode }) => Promise<PermissionState>;
 
 declare global {
   interface FileSystemHandle extends WithPermission {}
@@ -49,9 +50,10 @@ const isKeptPlace = Schema.is(KeptPlaceSchema);
 export const permissionOf = (
   handle: FileSystemDirectoryHandle,
   how: keyof WithPermission,
+  mode: Mode = "read",
 ): Effect.Effect<boolean> =>
   Effect.tryPromise(
-    async () => (await handle[how]?.({ mode: "read" })) ?? "granted",
+    async () => (await handle[how]?.({ mode })) ?? "granted",
   ).pipe(
     Effect.map((state) => state === "granted"),
     Effect.orElseSucceed(() => false),
@@ -85,21 +87,6 @@ const placeOf = Effect.fnUntraced(function* (kept: KeptPlace) {
   return yield* openDrivePlace(kept);
 });
 
-/** None when nothing was open, or when this browser cannot keep it. */
-export const loadFolder: Effect.Effect<RememberedFolder | null, never, Drives> =
-  Effect.gen(function* () {
-    if (typeof indexedDB === "undefined") return null;
-    const kept = yield* ask("handles", "readonly", (store) => store.get(Key));
-    const place = isKeptPlace(kept) ? yield* placeOf(kept) : null;
-    if (!place) return null;
-    return { place, isAllowed: yield* isReadable(place, "queryPermission") };
-  }).pipe(
-    Effect.tapError((error) =>
-      Effect.logWarning("Could not find what was open last:", error),
-    ),
-    Effect.orElseSucceed(() => null),
-  );
-
 /** Not being able to keep it is no reason to stop anyone. */
 export const saveFolder = (place: Place | null): Effect.Effect<void> =>
   (place
@@ -111,6 +98,30 @@ export const saveFolder = (place: Place | null): Effect.Effect<void> =>
     Effect.catch((error) =>
       Effect.logWarning("What is open closes with the page:", error),
     ),
+  );
+
+/**
+ * The project that is asked for, or what was open last. None when nothing was,
+ * when the project is gone, or when this browser cannot keep it.
+ */
+export const loadFolder = (
+  project: string | undefined,
+): Effect.Effect<RememberedFolder | null, never, Drives> =>
+  Effect.gen(function* () {
+    if (typeof indexedDB === "undefined") return null;
+    const kept: unknown =
+      project === undefined
+        ? yield* ask("handles", "readonly", (store) => store.get(Key))
+        : { project };
+    const place = isKeptPlace(kept) ? yield* placeOf(kept) : null;
+    if (!place) return null;
+    if (project !== undefined) yield* saveFolder(place);
+    return { place, isAllowed: yield* isReadable(place, "queryPermission") };
+  }).pipe(
+    Effect.tapError((error) =>
+      Effect.logWarning("Could not find what was open last:", error),
+    ),
+    Effect.orElseSucceed(() => null),
   );
 
 /**

@@ -32,7 +32,7 @@ async function openShoot(page: Page) {
   const dialog = page.getByRole("dialog", { name: "Choose from drive" });
   // A new dev server may reload the page in the middle of the first load.
   await expect(async () => {
-    await page.goto("/projects?new=true");
+    await page.goto("/?new=true");
     await page.getByRole("button", { name: "Choose from drive" }).click();
     await dialog
       .getByRole("button", { name: "Fade" })

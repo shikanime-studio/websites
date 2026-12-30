@@ -1,6 +1,10 @@
 import type { Preset } from "./presets";
 import { make, writable } from "effect/reactivity/Atom";
-import { editActionAtom, presetStepAtom } from "../edits/edits-atoms";
+import {
+  editActionAtom,
+  pointedPresetAtom,
+  presetStepAtom,
+} from "../edits/edits-atoms";
 import { settingActionAtom, settingsAtom } from "../settings";
 import { listPresets } from "./preset-list";
 import { presetsAtom, presetSwitch } from "./presets";
@@ -21,6 +25,15 @@ export const givenPresetAtom = make((get) => {
   return step?.preset === undefined
     ? null
     : { id: step.preset, strength: step.opacity };
+});
+
+/** How strong the preset on screen is, also while another one is pointed at. */
+export const shownStrengthAtom = make((get): number | null => {
+  const given = get(givenPresetAtom);
+  const pointed = get(pointedPresetAtom);
+  if (!given) return null;
+  if (pointed === null || pointed === "given") return given.strength;
+  return pointed === "none" ? 0 : 1;
 });
 
 /** Gives the photo a preset, or none. */

@@ -1,6 +1,6 @@
 import type { SortieKind, SortieStatus } from "./sortie";
 import { HandleSchema } from "@shikanime-studio/accounts-sdk/handle";
-import { readSlug } from "@shikanime-studio/reiya-sdk/conventions";
+import { readSubject, subjectText } from "@shikanime-studio/sdk/subjects";
 import { Option, Schema } from "effect";
 import { isSortieKind, isSortieStatus, SORTIE_STATUSES } from "./sortie";
 
@@ -17,8 +17,8 @@ export interface SortieRequest {
 
 /** What the address of the first page can say. */
 export interface BoardSearch extends SortieRequest {
-  /** The convention to plan a sortie to, by its name in Reiya. */
-  readonly convention?: string | undefined;
+  /** What to plan a sortie about, in another app: "reiya:japan-expo". */
+  readonly about?: string | undefined;
   readonly q?: string | undefined;
   readonly status?: SortieStatus | undefined;
 }
@@ -49,18 +49,20 @@ export const readRequest = (search: {
   ),
 });
 
+const aboutOf = (value: unknown): Pick<BoardSearch, "about"> => {
+  const subject = readSubject(value);
+  return subject === null ? {} : { about: subjectText(subject) };
+};
+
 export const readBoardSearch = (search: {
   kind?: unknown;
   for?: unknown;
-  convention?: unknown;
+  about?: unknown;
   q?: unknown;
   status?: unknown;
 }): BoardSearch => ({
   ...readRequest(search),
-  ...Option.match(readSlug(search.convention), {
-    onNone: () => ({}),
-    onSome: (convention) => ({ convention }),
-  }),
+  ...aboutOf(search.about),
   // An address keeps what was typed, so a number comes back as one.
   ...(typeof search.q === "string" || typeof search.q === "number"
     ? { q: String(search.q) }

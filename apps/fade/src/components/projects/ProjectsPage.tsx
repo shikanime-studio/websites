@@ -1,5 +1,4 @@
 import { Button } from "@astryxdesign/core/Button";
-import { useAtomSet } from "@effect/atom-react";
 import {
   PageShell,
   StudioFrame,
@@ -7,9 +6,8 @@ import {
 } from "@shikanime-studio/design";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Plus, Users } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useWords } from "../../i18n/messages";
-import { isArrivingAtom } from "../../lib/projects/project-atoms";
 import { BrokenHere } from "../attention/BrokenHere";
 import { Navbar } from "../navigation/Navbar";
 import { TabBar } from "../navigation/TabBar";
@@ -22,16 +20,10 @@ import { TakeLink } from "./TakeLink";
 export function ProjectsPage() {
   const t = useWords();
   const navigate = useNavigate();
-  const {
-    new: isCreating = false,
-    link,
-    shared,
-  } = useSearch({ from: "/projects" });
-  const setIsArriving = useAtomSet(isArrivingAtom);
-  useEffect(() => setIsArriving(false), [setIsArriving]);
+  const { new: isCreating = false, link, shared } = useSearch({ from: "/" });
   const setIsCreating = (next: boolean) =>
     void navigate({
-      to: "/projects",
+      to: "/",
       search: next ? { new: true } : {},
       replace: true,
     });

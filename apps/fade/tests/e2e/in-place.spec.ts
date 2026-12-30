@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import {
+  expectPlace,
   fixture,
   openFolder,
   photo,
@@ -75,7 +76,7 @@ test("a project gets another name where it stands", async ({ page }) => {
   await page.getByRole("button", { name: "Cancel" }).click();
   await ask(page, button(page, `Open ${first}`));
   await item(page, "Open").click();
-  await expect(page).toHaveURL("/?workspace=library");
+  await expectPlace(page, "library");
   await expect(button(page, `Select ${camera.name}`)).toBeVisible();
 });
 

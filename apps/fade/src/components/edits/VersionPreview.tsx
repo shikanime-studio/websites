@@ -1,6 +1,7 @@
 import type { Version } from "../../lib/edits/edits";
 import type { FileItem } from "../../lib/photos/fs";
 import { useAtomValue } from "@effect/atom-react";
+import { Pin } from "lucide-react";
 import { useRef } from "react";
 import { useLook } from "../../hooks/edits/useLook";
 import { useSeen } from "../../hooks/useSeen";
@@ -10,11 +11,13 @@ import { NoPicture, SmallPhoto } from "./SmallPhoto";
 
 interface VersionPreviewProps {
   readonly version: Version;
+  readonly isPinned: boolean;
 }
 
 /** The photo as it was in a version, drawn once that is scrolled to. */
 export function VersionPreview({
   version: { id, stack },
+  isPinned,
 }: VersionPreviewProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const isSeen = useSeen(ref);
@@ -25,9 +28,17 @@ export function VersionPreview({
       ref={ref}
       data-version-preview
       {...handlers}
-      className="flex h-12 w-12 shrink-0 items-center justify-center bg-black text-white"
+      className="relative flex h-12 w-12 shrink-0 items-center justify-center bg-black text-white"
     >
       {isSeen && item ? <Drawn item={item} id={id} /> : <NoPicture />}
+      {isPinned && (
+        <span
+          data-pin-mark
+          className="bg-accent-bg text-on-accent absolute top-0 left-0 p-0.5"
+        >
+          <Pin aria-hidden className="h-3.5 w-3.5 fill-current" />
+        </span>
+      )}
     </span>
   );
 }

@@ -24,6 +24,7 @@
     "./sending": "./src/sending.ts",
     "./session": "./src/session.ts",
     "./site": "./src/site.ts",
+    "./subjects": "./src/subjects.ts",
     "./too-fast": "./src/too-fast.ts",
     "./transfer": "./src/transfer.ts",
     "./usage": "./src/usage.ts",

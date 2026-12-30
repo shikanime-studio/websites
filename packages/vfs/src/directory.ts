@@ -1,6 +1,6 @@
 import type { Entry, FileEntry, FolderEntry } from "./entry";
 import type { ReadError } from "./errors";
-import type { Contents, NewContents, NewFile } from "./vfs";
+import type { Change, Contents, NewContents, NewFile } from "./vfs";
 import { Effect, Exit, Layer, Stream } from "effect";
 import {
   Changed,
@@ -62,25 +62,62 @@ const entryOf = (id: string, file: File): FileEntry => ({
   revision: `${file.size}-${file.lastModified}`,
 });
 
-/** The browser writes to a copy, which takes the file's place on `close`. */
-const pour = <E>(
+const checkRevision = (id: string, file: File, over: string | undefined) =>
+  over === undefined || over === entryOf(id, file).revision
+    ? Effect.void
+    : Effect.fail(new Changed({ id }));
+
+/**
+ * The browser writes to a copy, which takes the file's place on `close`. That
+ * is up to the browser: only its own storage has another way, in a worker.
+ */
+const throughCopy = <E>(
   id: string,
   handle: FileSystemFileHandle,
-  { bytes }: Contents<E>,
+  options: FileSystemCreateWritableOptions,
+  write: (writable: FileSystemWritableFileStream) => Effect.Effect<void, E>,
 ) =>
   Effect.acquireUseRelease(
-    attemptWrite(id, () => handle.createWritable()),
+    attemptWrite(id, () => handle.createWritable(options)),
     (writable) =>
       Effect.andThen(
-        Stream.runForEach(bytes, (chunk) =>
-          attemptWrite(id, () => writable.write(chunk)),
-        ),
+        write(writable),
         attemptWrite(id, () => writable.close()),
       ),
     (writable, exit) =>
       Exit.isSuccess(exit)
         ? Effect.void
         : Effect.ignore(Effect.tryPromise(() => writable.abort())),
+  );
+
+const pour = <E>(
+  id: string,
+  handle: FileSystemFileHandle,
+  { bytes }: Contents<E>,
+) =>
+  throughCopy(id, handle, { keepExistingData: false }, (writable) =>
+    Stream.runForEach(bytes, (chunk) =>
+      attemptWrite(id, () => writable.write(chunk)),
+    ),
+  );
+
+/** Moves what comes behind the change, if that is longer or shorter. */
+const patchFile = (
+  id: string,
+  handle: FileSystemFileHandle,
+  file: File,
+  { offset, length, bytes }: Change,
+) =>
+  throughCopy(id, handle, { keepExistingData: true }, (writable) =>
+    attemptWrite(id, async () => {
+      await writable.write({ type: "write", position: offset, data: bytes });
+      if (bytes.length === length) return;
+      // By reference, so that the browser copies it from file to file.
+      const data = file.slice(offset + length);
+      const position = offset + bytes.length;
+      await writable.write({ type: "write", position, data });
+      await writable.truncate(position + data.size);
+    }),
   );
 
 export function makeDirectory(
@@ -186,11 +223,15 @@ export function makeDirectory(
       contents: NewContents<E>,
     ) {
       const handle = yield* openFile(id);
-      const { revision } = entryOf(id, yield* file(id));
-      if (contents.over !== undefined && contents.over !== revision) {
-        return yield* new Changed({ id });
-      }
+      yield* checkRevision(id, yield* file(id), contents.over);
       yield* pour(id, handle, contents);
+      return entryOf(id, yield* file(id));
+    }),
+    patch: Effect.fnUntraced(function* (id: string, change: Change) {
+      const handle = yield* openFile(id);
+      const now = yield* file(id);
+      yield* checkRevision(id, now, change.over);
+      yield* patchFile(id, handle, now, change);
       return entryOf(id, yield* file(id));
     }),
     makeFolder: Effect.fnUntraced(function* (folder: string, name: string) {

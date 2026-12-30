@@ -1,4 +1,4 @@
-import type { Convention } from "@shikanime-studio/reiya-sdk/conventions";
+import type { SubjectCard } from "@shikanime-studio/sdk/subjects";
 import type { Server } from "node:http";
 import { Buffer } from "node:buffer";
 import { createServer } from "node:http";
@@ -7,7 +7,7 @@ import { createServer } from "node:http";
 export const reiyaPort = 3109;
 
 export function startReiya(
-  known: ReadonlyMap<string, Convention>,
+  known: ReadonlyMap<string, SubjectCard>,
 ): Promise<Server> {
   const server = createServer((request, response) => {
     const chunks: Buffer[] = [];
@@ -22,7 +22,7 @@ export function startReiya(
             requestId: asked.id,
             exit: {
               _tag: "Success",
-              value: known.get(asked.payload.slug) ?? null,
+              value: known.get(asked.payload.key) ?? null,
             },
           },
         ]),

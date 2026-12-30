@@ -41,6 +41,8 @@ of yours, or let an assistant see them.
   suggested to edit first. Photos can take the light and colors of one of them.
 - Photos get stars and marks with one key or tap. The library is filtered,
   ordered and chosen from by those, by name, by edits and by what was found.
+  They are kept in the photo itself, or in an `.xmp` file beside a RAW, where
+  Lightroom and other apps read and write them too.
 - Color wheels, an RGB mixer, and curves over tones, hues and saturation.
 - Every effect and color tool is a plugin that can be switched off.
 - Effects of your own, written in TypeScript while the photo follows. They are
@@ -49,7 +51,8 @@ of yours, or let an assistant see them.
   that matter, and write notes on them.
 - Every export of a project is kept as a release, with the edits of that moment.
   Look at it, export it again, or take its edits back.
-- After a refresh the same project and photo are open again. When the browser
+- Fade starts with your projects. After a refresh the same project, photo and
+  filter are open again. When the browser
   wants to ask first, one button does it.
 - A project can be synced with a drive in Transfert: photos go up, edits go both
   ways. It can also be made of a folder of the drive.

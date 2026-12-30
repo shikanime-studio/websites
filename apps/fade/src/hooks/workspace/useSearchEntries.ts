@@ -366,7 +366,7 @@ function useGuideEntries(): readonly SearchEntry[] {
 export function useSearchEntries(): readonly SearchEntry[] {
   const t = useWords();
   const { files, selectFile } = useGallery();
-  const { workspace } = useSearch({ from: "/" });
+  const { workspace } = useSearch({ from: "/project/{-$project}" });
   const navigate = useNavigate();
   const words = useStudioWords();
   const troubleshoot = useTroubleshoot();
@@ -385,12 +385,12 @@ export function useSearchEntries(): readonly SearchEntry[] {
     {
       ...{ id: "projects", group: "Fade", label: t("fade.projects") },
       icon: toolIcon("project"),
-      run: () => void navigate({ to: "/projects" }),
+      run: () => void navigate({ to: "/" }),
     },
     {
       ...{ id: "new-project", group: "Fade", label: t("project.new") },
       icon: Plus,
-      run: () => void navigate({ to: "/projects", search: { new: true } }),
+      run: () => void navigate({ to: "/", search: { new: true } }),
     },
     {
       ...{ id: "plugins", group: "Fade", label: t("plugins") },

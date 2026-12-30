@@ -8,6 +8,7 @@ import {
   slidersOf,
 } from "@shikanime-studio/images";
 import { useState } from "react";
+import { useOwnKeys } from "../../hooks/presets/useOwnKeys";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
@@ -28,19 +29,23 @@ export function ModuleControls({
   plugin,
   id,
   settings,
+  shown: shownSettings,
   picture,
 }: {
   plugin: RenderPlugin;
   /** The chosen overlay. What is moved can also start one after it. */
   id: string;
   settings: ModuleParams;
+  /** Where its sliders are, which can be those of a preset that is tried. */
+  shown: ModuleParams;
   /** What it draws with, if that was chosen. */
   picture: string | undefined;
 }) {
   const t = useWords();
   const modules = useModuleWords();
   const dispatch = useAtomSet(editActionAtom);
-  const values = paramValues(plugin, { [plugin.id]: settings });
+  const values = paramValues(plugin, { [plugin.id]: shownSettings });
+  const ownKeys = useOwnKeys();
   const params = slidersOf(plugin);
   const { groups, group, setGroup, sought } = useParamGroups(plugin);
   const shown = params.filter(([, spec]) => (spec.group ?? "") === group);
@@ -71,7 +76,7 @@ export function ModuleControls({
   );
 
   return (
-    <div className="flex flex-col gap-2 max-md:portrait:gap-4">
+    <div className="flex flex-col gap-2 max-md:portrait:gap-4" {...ownKeys}>
       <ModuleControl
         plugin={plugin}
         values={values}
