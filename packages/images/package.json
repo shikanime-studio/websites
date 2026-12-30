@@ -6,7 +6,6 @@
   "exports": {
     ".": "./src/index.ts",
     "./added-effect": "./src/engine/added/added-effect.ts",
-    "./cloned": "./src/worker/cloned.ts",
     "./effect-fixture": "./src/engine/added/added-effect-fixture.ts",
     "./effect-layout": "./src/engine/added/effect-layout.ts",
     "./filler": "./src/filler/index.ts",
@@ -27,6 +26,7 @@
   "dependencies": {
     "@effect/platform-browser": "catalog:runtime",
     "@shikanime-studio/encoders": "workspace:*",
+    "@shikanime-studio/std": "workspace:*",
     "effect": "catalog:runtime",
     "typegpu": "catalog:runtime"
   },

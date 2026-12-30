@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
+import { sendFromFade } from "./hand-over";
 import { answer, enterApp, person, pressUntil } from "./people";
 
 /**
@@ -76,9 +77,6 @@ test("photos of a sortie are edited in Fade, and everyone gets the finished ones
     await expect(files(page).getByText("Edit in Fade")).toHaveCount(0);
   });
 
-  const sending = host.page.getByRole("dialog", {
-    name: "Send with Transfert",
-  });
   await test.step("the host edits it in Fade, once that is allowed", async () => {
     const { page } = host;
     await allow(page, "Edit in Fade");
@@ -89,46 +87,24 @@ test("photos of a sortie are edited in Fade, and everyone gets the finished ones
     });
   });
 
-  await test.step("the host sends the finished photo", async () => {
-    const { page } = host;
-    await page
-      .getByRole("banner")
-      .getByRole("link", { name: "Export", exact: true })
-      .click();
-    await page.getByRole("button", { name: "Send with a link" }).click();
-    const opened = page.context().waitForEvent("page");
-    await sending.getByRole("button", { name: "Allow it" }).click();
-    const tab = await opened;
-    const closed = tab.waitForEvent("close");
-    await answer(tab, "Allow").catch((error: unknown) => {
-      if (!tab.isClosed()) throw error;
-    });
-    await closed;
-    const goOn = sending.getByRole("button", { name: "I'm back, go on" });
-    await expect(async () => {
-      if (await goOn.isVisible()) await goOn.click({ timeout: 2000 });
-      await expect(sending.getByLabel("Name", { exact: true })).toHaveValue(
-        title,
-        { timeout: 5000 },
-      );
-    }).toPass();
-    await sending.getByRole("button", { name: "Get a link" }).click();
-    await expect(sending.getByText("Link ready")).toBeVisible({
-      timeout: 180_000,
-    });
-  });
-  const sent = await sending.locator("code").textContent();
+  // They close the page there, and Fade hears of the link all the same.
+  const sent = await test.step("the host sends the finished photo", () =>
+    sendFromFade(host, title));
+  await expect(host.page.locator('iframe[src$="/handed-over"]')).toHaveCount(1);
 
   await test.step("both find it on the sortie", async () => {
     for (const { page } of [guest, host]) {
-      await page.goto(link, { waitUntil: "networkidle" });
-      await expect(files(page)).toBeVisible();
       const finished = files(page)
         .getByRole("listitem")
         .filter({ hasText: "1 finished photo · Release 1" });
-      await expect(finished.getByRole("link")).toHaveAttribute(
-        ...(["href", sent ?? ""] as const),
-      );
+      // Fade hears of it while the host is still in Transfert.
+      await expect(async () => {
+        await page.goto(link, { waitUntil: "networkidle" });
+        await expect(finished.getByRole("link")).toHaveAttribute(
+          ...(["href", sent] as const),
+          { timeout: 5000 },
+        );
+      }).toPass({ timeout: 90_000 });
     }
     await expect(files(guest.page).getByText("Project in Fade")).toHaveCount(0);
   });

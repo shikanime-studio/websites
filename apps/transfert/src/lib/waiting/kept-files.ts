@@ -1,5 +1,7 @@
+import type { NotKept } from "@shikanime-studio/sdk/handover";
 import * as Outbox from "@shikanime-studio/foundation/outbox";
 import { Effect, Schema } from "effect";
+import { deviceStore } from "../device-store";
 
 /**
  * The contents of files that wait to be sent. The list of what waits holds text
@@ -12,47 +14,7 @@ const Kept = Schema.Struct({
 });
 const readKept = Schema.decodeUnknownEffect(Kept);
 
-const storeName = "files";
-
-/** The browser has no room for them, or lets the page keep nothing. */
-export class NotKept extends Schema.TaggedError<NotKept>()("NotKept", {
-  cause: Schema.Defect(),
-}) {}
-
-const database = Effect.acquireRelease(
-  Effect.callback<IDBDatabase, NotKept>((resume) => {
-    const request = indexedDB.open("transfert-waiting", 1);
-    request.onupgradeneeded = () => {
-      request.result.createObjectStore(storeName);
-    };
-    request.onsuccess = () => resume(Effect.succeed(request.result));
-    request.onerror = () =>
-      resume(Effect.fail(new NotKept({ cause: request.error })));
-  }),
-  (opened) => Effect.sync(() => opened.close()),
-);
-
-/** What `ask` found, once all it did is on the disk. */
-const inStore = <A>(
-  mode: IDBTransactionMode,
-  ask: (store: IDBObjectStore, found: (value: A) => void) => void,
-): Effect.Effect<A | undefined, NotKept> =>
-  Effect.flatMap(database, (opened) =>
-    Effect.callback<A | undefined, NotKept>((resume) => {
-      const transaction = opened.transaction(storeName, mode);
-      let answer: A | undefined;
-      transaction.oncomplete = () => resume(Effect.succeed(answer));
-      transaction.onabort = () =>
-        resume(Effect.fail(new NotKept({ cause: transaction.error })));
-      ask(transaction.objectStore(storeName), (value) => {
-        answer = value;
-      });
-    }),
-  ).pipe(
-    Effect.scoped,
-    // The browser throws when it can't even begin.
-    Effect.catchDefect((cause) => Effect.fail(new NotKept({ cause }))),
-  );
+const inStore = deviceStore("transfert-waiting", "files");
 
 export const keepFiles = (
   id: string,
@@ -76,6 +38,16 @@ export const keptFiles = (id: string): Effect.Effect<readonly Blob[] | null> =>
     Effect.catch((cause) =>
       Effect.as(Effect.logWarning("Kept files could not be read", cause), null),
     ),
+  );
+
+/** Whether some of a transfer still has to go. */
+export const areFilesKept = (id: string): Effect.Effect<boolean, NotKept> =>
+  Effect.map(
+    inStore<unknown>("readonly", (store, found) => {
+      const request = store.getKey(id);
+      request.onsuccess = () => found(request.result);
+    }),
+    (key) => key !== undefined,
   );
 
 export const eraseFiles = (id: string): Effect.Effect<void> =>

@@ -335,9 +335,14 @@ in the files, even when someone edits during the export.
   that is hidden, is no change.
 - The number is the key of the record. Two tabs that export at once can't take
   the same one: the second looks again.
-- A link of Transfert that photos went out with is noted on their release, once
-  Transfert has all the files. The release keeps its address and its end, and
-  shows it until then. It never asks Transfert whether the link is still there.
+- Photos that go out with a link are handed over to Transfert's page, and are a
+  release from then on. `fade-handed-over` notes which one, until Transfert says
+  what became of it: see
+  [Files from an app in the same browser](../transfert/architecture.md#files-from-an-app-in-the-same-browser).
+  Fade asks when it opens, and when Transfert opens `/handed-over` out of sight.
+- The release then keeps the link's address and its end, and shows it until then.
+  It never asks again whether the link is still there. Of a shared project, the
+  server is told too, so that its people see the link.
 - An export doesn't fail because its release can't be kept. That is only logged.
 
 ## Large folders

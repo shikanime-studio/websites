@@ -76,9 +76,9 @@ export function ReleaseRow({
               {words.difference(difference)}
             </span>
           )}
-          {link && (
-            <span className="text-secondary text-xs">{words.until(link)}</span>
-          )}
+          <span className="text-secondary text-xs">
+            {link ? words.until(link) : t("release.noLink")}
+          </span>
         </button>
       </StudioContextMenu>
     </li>

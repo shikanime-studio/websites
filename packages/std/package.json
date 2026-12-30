@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./browser": "./src/browser.ts",
+    "./cloned": "./src/cloned.ts",
     "./rpc": "./src/rpc.ts",
     "./web-socket": "./src/web-socket.ts"
   },

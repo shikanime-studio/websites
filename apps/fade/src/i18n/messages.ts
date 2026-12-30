@@ -1,10 +1,12 @@
 import type { WordKey } from "@shikanime-studio/design/i18n";
 import { defineCatalogs } from "@shikanime-studio/design/i18n";
+import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 import { explainMessages } from "./explain-messages";
 import { moduleMessages } from "./module-messages";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
+    ...sendingWords.en,
     ...moduleMessages.en,
     ...explainMessages.en,
     guide: "Guide",
@@ -236,6 +238,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# photo has} other {# photos have}} the edits of {name} again. Later versions are still there.",
     "release.takeBackFailed": "The edits could not be taken back.",
     "release.links": "Links of the release",
+    "release.noLink": "No link works at the moment",
+    "release.noLinkHint":
+      "Nobody can get these photos with a link now. Send them with one whenever you want.",
     "release.linkUntil": "Link works until {date}",
     "release.copy.rest": "Copy link",
     "release.copy.copied": "Copied!",
@@ -1293,6 +1298,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {Saved # photo.} other {Saved # photos.}} {failed, plural, one {# photo could not be saved.} other {# photos could not be saved.}}",
   },
   fr: {
+    ...sendingWords.fr,
     ...moduleMessages.fr,
     ...explainMessages.fr,
     guide: "Guide",
@@ -1540,6 +1546,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# photo a} other {# photos ont}} à nouveau les retouches de {name}. Les versions suivantes sont toujours là.",
     "release.takeBackFailed": "Les retouches n'ont pas pu être reprises.",
     "release.links": "Liens de la livraison",
+    "release.noLink": "Aucun lien ne fonctionne pour le moment",
+    "release.noLinkHint":
+      "Personne ne peut obtenir ces photos par un lien pour l'instant. Envoyez-les avec un lien quand vous voulez.",
     "release.linkUntil": "Le lien marche jusqu'au {date}",
     "release.copy.rest": "Copier le lien",
     "release.copy.copied": "Copié !",
@@ -2627,6 +2636,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# photo enregistrée.} other {# photos enregistrées.}} {failed, plural, one {# photo n'a pas pu être enregistrée.} other {# photos n'ont pas pu être enregistrées.}}",
   },
   ja: {
+    ...sendingWords.ja,
     ...moduleMessages.ja,
     ...explainMessages.ja,
     guide: "ガイド",
@@ -2867,6 +2877,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "写真{count}枚が{name}の編集に戻りました。その後のバージョンも残っています。",
     "release.takeBackFailed": "編集を戻せませんでした。",
     "release.links": "リリースのリンク",
+    "release.noLink": "有効なリンクはありません",
+    "release.noLinkHint":
+      "今はリンクでこれらの写真を受け取れません。いつでもリンクで送れます。",
     "release.linkUntil": "リンクは{date}まで有効",
     "release.copy.rest": "リンクをコピー",
     "release.copy.copied": "コピーしました",

@@ -17,6 +17,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Send with a link opens Transfert",
+        text: "Your photos are there with their name, and you finish in one place: a message, a password, emails. The release in Fade gets the link by itself.",
+      },
+      fr: {
+        title: "Envoyer avec un lien ouvre Transfert",
+        text: "Vos photos y sont déjà, avec leur nom, et vous finissez au même endroit : message, mot de passe, e-mails. La livraison dans Fade reçoit le lien toute seule.",
+      },
+      ja: {
+        title: "「リンクで送る」で Transfert が開きます",
+        text: "写真と名前がそのまま入った状態で開き、メッセージ、パスワード、メールをまとめて設定できます。リンクは Fade のリリースに自動で残ります。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Choose the AI model from one list",
         text: "Settings has one place for it now, called AI. The model of your browser and those of your accounts are in the same list, and the one you choose answers. You can sign in with Hugging Face too, right below the photo, and the window closes by itself. Pasted keys for Claude and Gemini are gone: Fade erased them from this browser, and you can delete them at the provider. What a sign-in gives is now encrypted on your device, so please sign in once more.",
       },
@@ -136,15 +153,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Send photos with a link",
-        text: "Choose photos and press Export, then Send with a link. Whoever gets the link looks at them and downloads them without an account, and you can email it from the same window.",
+        text: "Choose photos and press Export, then Send with a link. Whoever gets the link looks at them and downloads them without an account, and you can email it too.",
       },
       fr: {
         title: "Envoyez des photos avec un lien",
-        text: "Choisissez des photos, puis appuyez sur Exporter et Envoyer avec un lien. Qui reçoit le lien les voit et les télécharge sans compte, et la même fenêtre peut l'envoyer par e-mail.",
+        text: "Choisissez des photos, puis appuyez sur Exporter et Envoyer avec un lien. Qui reçoit le lien les voit et les télécharge sans compte, et vous pouvez aussi l'envoyer par e-mail.",
       },
       ja: {
         title: "写真をリンクで送る",
-        text: "写真を選び、書き出しから「リンクで送る」を押してください。受け取った人はアカウントなしで写真を見て、ダウンロードできます。同じ画面からメールでも送れます。",
+        text: "写真を選び、書き出しから「リンクで送る」を押してください。受け取った人はアカウントなしで写真を見て、ダウンロードできます。メールでも送れます。",
       },
     },
   },
