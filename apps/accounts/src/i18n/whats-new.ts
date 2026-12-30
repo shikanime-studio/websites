@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Notifications by email",
+        text: "Turn on By email in the settings, and what the apps tell you also comes to the address of your account. For now it reaches only a few addresses, and says so when it can't reach yours.",
+      },
+      fr: {
+        title: "Les notifications par e-mail",
+        text: "Activez Par e-mail dans les réglages, et ce que les apps vous disent arrive aussi à l'adresse de votre compte. Pour l'instant, seules quelques adresses en reçoivent, et le réglage vous dit si la vôtre n'en fait pas partie.",
+      },
+      ja: {
+        title: "メールでの通知",
+        text: "設定で「メール」をオンにすると、アプリの通知がアカウントのアドレスにも届きます。今のところ届くアドレスは限られていて、送信できない場合はその場で表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Errors say what helps",
         text: "When something doesn't work, the app tells you why and what you can do, such as sign in again or wait for a connection.",
       },

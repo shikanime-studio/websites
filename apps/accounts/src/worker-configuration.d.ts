@@ -5,6 +5,7 @@ interface __BaseEnv_Env {
   DB: D1Database;
   PEOPLE_PACE: RateLimit;
   ADDRESS_PACE: RateLimit;
+  EMAIL: SendEmail;
 }
 declare namespace Cloudflare {
   interface Env extends __BaseEnv_Env {}

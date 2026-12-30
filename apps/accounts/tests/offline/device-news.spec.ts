@@ -1,35 +1,12 @@
 import type { BrowserContext, Page } from "@playwright/test";
 import { createECDH, randomBytes, randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { someoneNew, visit } from "@shikanime-studio/config/offline-tests";
+import { visit } from "@shikanime-studio/config/offline-tests";
 import * as fc from "fast-check";
-import offline from "../../playwright.offline.config";
-import { changeDatabase } from "../e2e/local-database";
-import { secret } from "./secret";
+import { baseURL, change, signedIn } from "./signed-in";
 
 // The smaller browser that tests use otherwise refuses every notification.
 test.use({ channel: "chromium" });
-
-/** Changes the database of the server, as someone else would. */
-const change = (sql: string) =>
-  changeDatabase("pnpm", [
-    ...["exec", "wrangler", "d1", "execute", "accounts", "--local"],
-    ...["--command", sql],
-  ]);
-
-const baseURL = offline.use?.baseURL ?? "";
-
-/** Someone new, who is signed in in this browser. */
-async function signedIn(context: BrowserContext) {
-  const statements: string[] = [];
-  const someone = await someoneNew(context, {
-    baseURL,
-    secret,
-    run: (sql) => void statements.push(sql),
-  });
-  await change(statements.join("\n"));
-  return someone;
-}
 
 /**
  * A browser of a test has no push service behind it. This one gives an address

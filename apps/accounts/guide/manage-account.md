@@ -79,6 +79,23 @@ If the switch is grey, point at it to see why:
 A computer shows them while the browser runs. On Android, the browser can be
 closed.
 
+### Get them by email
+
+1. Open [Settings in Accounts](https://accounts.shikanime.studio/preferences),
+   and sign in.
+2. Under **Notifications**, turn on **By email**. A first email says that it is
+   on.
+
+For now we can only write to a few addresses, that the studio confirmed. For any
+other, the switch turns grey and says so.
+
+They go to the address of your account, in the language of these settings, and
+only from the apps that you left on. You get 20 a day at most, and the same news
+once a day. The rest is in the bell.
+
+To end them, turn the switch off, or press **Stop these emails** under an email.
+You don't have to sign in for that.
+
 ## Change the language and the theme
 
 Accounts is in English, French and Japanese. It starts in the language your

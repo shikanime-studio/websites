@@ -49,6 +49,10 @@ If you turn on notifications for a device, Accounts keeps the address that your
 browser gives for it, the keys that seal the messages, and your language, until
 you turn it off or sign out there.
 
+If you turn on notifications by email, Accounts keeps since when, and the language
+to write in. It also keeps that an email was sent, without its words, and erases
+that after 30 days, the next time that it sends one.
+
 ### Sorties
 
 - What you write in a plan: its title, text, date, place, characters, and the
@@ -164,7 +168,8 @@ the law requires it.
 
 - **Cloudflare** runs our servers and stores the data. It is an American company
   with servers all over the world, certified under the EU-US Data Privacy
-  Framework.
+  Framework. It also delivers our emails, so it handles your address and what they
+  say.
 - **Google** signs you in, gives the calendar and the maps in Sorties, and keeps
   the files of your drive if you connect your Google Drive. When
   you look at a map, Google gets your IP address and the place that it shows. It
