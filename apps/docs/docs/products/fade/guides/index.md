@@ -17,6 +17,7 @@ Each guide covers one task. If you're new to Fade,
 | [Edit several photos](./edit-several-photos.md) | edit photos together, copy edits, match colors     |
 | [Go back to a version](./versions.md)           | undo, compare and branch your edits                |
 | [Export photos](./export.md)                    | save photos as files, one or many                  |
+| [Return to an export](./releases.md)            | see, export or continue from what you sent out     |
 | [Sync with a drive](./sync-drive.md)            | continue on another device                         |
 | [Work on a shared project](./shared-projects.md) | edit photos that others share, and send them back  |
 | [Connect an assistant](./assistant.md)          | let an AI assistant look at photos or edit them    |

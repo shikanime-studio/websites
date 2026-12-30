@@ -15,6 +15,7 @@ import { OffNotice } from "../workspace/OffNotice";
 import { DriveStatus } from "./DriveStatus";
 import { ExportStatus } from "./ExportStatus";
 import { FormatChoice } from "./FormatChoice";
+import { KeptRelease } from "./KeptRelease";
 import { QualityChoice } from "./QualityChoice";
 import { SaveHere } from "./SaveHere";
 import { SaveToDrive } from "./SaveToDrive";
@@ -57,6 +58,9 @@ export function ExportSection() {
           {t("export.noGpu")}
         </p>
       )}
+      <div role="status" aria-label={t("releases")}>
+        <KeptRelease />
+      </div>
       <div role="status" aria-label={t("export.result")}>
         <ExportStatus />
       </div>
