@@ -33,6 +33,7 @@
     "./guide/text": "./src/components/guide/GuideText.tsx",
     "./head": "./src/head.ts",
     "./header": "./src/components/navigation/AppHeader.tsx",
+    "./logged-answer": "./src/logged-answer.ts",
     "./news": "./src/news/news.ts",
     "./news/bell": "./src/components/news/NewsBell.tsx",
     "./news/scope": "./src/news/scope.ts",

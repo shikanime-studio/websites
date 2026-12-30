@@ -397,6 +397,9 @@ importers:
       '@shikanime-studio/std':
         specifier: workspace:*
         version: link:../../packages/std
+      '@shikanime-studio/telemetry':
+        specifier: workspace:*
+        version: link:../../packages/telemetry
       '@stylexjs/stylex':
         specifier: 'catalog:'
         version: 0.19.2
@@ -482,6 +485,9 @@ importers:
       '@shikanime-studio/flags':
         specifier: workspace:*
         version: link:../../packages/flags
+      '@shikanime-studio/telemetry':
+        specifier: workspace:*
+        version: link:../../packages/telemetry
       '@shikanime-studio/vfs':
         specifier: workspace:*
         version: link:../../packages/vfs
@@ -640,6 +646,9 @@ importers:
       '@shikanime-studio/std':
         specifier: workspace:*
         version: link:../../packages/std
+      '@shikanime-studio/telemetry':
+        specifier: workspace:*
+        version: link:../../packages/telemetry
       '@shikanime-studio/vfs':
         specifier: workspace:*
         version: link:../../packages/vfs
@@ -752,6 +761,9 @@ importers:
       '@shikanime-studio/offline':
         specifier: workspace:*
         version: link:../../packages/offline
+      '@shikanime-studio/telemetry':
+        specifier: workspace:*
+        version: link:../../packages/telemetry
       '@tanstack/react-router':
         specifier: catalog:runtime
         version: 1.170.41(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -816,6 +828,9 @@ importers:
       '@shikanime-studio/guide':
         specifier: workspace:*
         version: link:../../packages/guide
+      '@shikanime-studio/telemetry':
+        specifier: workspace:*
+        version: link:../../packages/telemetry
       '@stylexjs/stylex':
         specifier: 'catalog:'
         version: 0.19.2
@@ -949,6 +964,9 @@ importers:
       '@shikanime-studio/std':
         specifier: workspace:*
         version: link:../../packages/std
+      '@shikanime-studio/telemetry':
+        specifier: workspace:*
+        version: link:../../packages/telemetry
       '@shikanime-studio/vfs':
         specifier: workspace:*
         version: link:../../packages/vfs
@@ -1058,6 +1076,9 @@ importers:
       '@shikanime-studio/std':
         specifier: workspace:*
         version: link:../../packages/std
+      '@shikanime-studio/telemetry':
+        specifier: workspace:*
+        version: link:../../packages/telemetry
       '@shikanime-studio/vfs':
         specifier: workspace:*
         version: link:../../packages/vfs
@@ -1985,6 +2006,28 @@ importers:
       vitest:
         specifier: catalog:test
         version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
+
+  packages/telemetry:
+    dependencies:
+      effect:
+        specifier: 'catalog:'
+        version: 4.1.2
+    devDependencies:
+      '@shikanime-studio/config':
+        specifier: workspace:*
+        version: link:../config
+      eslint:
+        specifier: catalog:lint
+        version: 9.39.5(jiti@2.7.0)
+      fast-check:
+        specifier: catalog:test
+        version: 5.0.1
+      typescript:
+        specifier: catalog:types
+        version: 5.9.3
+      vitest:
+        specifier: catalog:test
+        version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@26.4.1)(@vitest/coverage-v8@4.1.12)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
 
   packages/vfs:
     dependencies:

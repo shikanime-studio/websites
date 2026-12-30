@@ -25,6 +25,8 @@ export interface SendingOptions extends DriveFiles, SendingRules {
   readonly callerOf: (headers: Headers) => Promise<Caller | null>;
   /** What Accounts says of that person. */
   readonly profileOf: (caller: Caller) => Promise<ProfileType | null>;
+  /** Where its logs and traces go. */
+  readonly telemetry?: Layer.Layer<never>;
   /** The same bytes, which fail when they are not `size` of them. */
   readonly sized: (
     body: ReadableStream<Uint8Array>,
@@ -110,7 +112,7 @@ export const answerSending = (
 ): Promise<Response> =>
   answerRpc(
     SendingRpcs,
-    Layer.merge(Handlers, Access).pipe(
+    Layer.mergeAll(Handlers, Access, options.telemetry ?? Layer.empty).pipe(
       Layer.provideMerge(Layer.succeed(SendingServer, options)),
     ),
     request,

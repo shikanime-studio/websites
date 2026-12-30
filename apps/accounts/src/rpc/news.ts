@@ -14,6 +14,7 @@ import { createD1Database } from "../lib/db";
 import { appOf, newsOf, readNews, switchNews, tellNews } from "../lib/news";
 import { showOnDevices } from "../lib/push/devices";
 import { sender } from "../lib/push/sender";
+import { telemetry } from "../lib/telemetry";
 
 const now = Effect.map(Clock.currentTimeMillis, (at) => new Date(at));
 
@@ -60,7 +61,7 @@ const handlers = newsGroup.toLayer({
             sender: sender(),
             site: SITE,
             now: at.getTime(),
-          }),
+          }).pipe(Effect.provide(telemetry)),
         ),
       );
     }),
@@ -70,6 +71,6 @@ const handlers = newsGroup.toLayer({
 export const handleNews = (request: Request): Promise<Response> =>
   answerRpc(
     newsGroup,
-    Layer.mergeAll(handlers, identity.layer, fromApp),
+    Layer.mergeAll(handlers, identity.layer, fromApp, telemetry),
     request,
   );

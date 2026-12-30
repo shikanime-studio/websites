@@ -127,6 +127,10 @@ error keeps its type from where it happens to the words on the screen.
 - **Nothing dropped** — No `catch(() => {})`, and no `[]` or `null` in place of
   an error. What may fail without anyone minding is
   `Effect.ignore({ log: true })`
+- **Found again** — A Worker has `telemetry` of its `src/lib/telemetry.ts` in the
+  layer of what answers. A defect is then logged by itself, and the rest with
+  `Effect.logError` or `Effect.logWarning`: words of ours first, then the error.
+  Never the name of a person, a file or a plan. See `packages/telemetry`
 
 `useChange` of Accounts is the example. `failureLint` refuses a failure that is
 caught and not looked at. A workspace adds it once it follows.

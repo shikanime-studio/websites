@@ -5,6 +5,7 @@ import { createAuth } from "../../../lib/auth";
 import { SITE } from "../../../lib/config";
 import { createD1Database } from "../../../lib/db";
 import { projectsHttp } from "../../../lib/projects/projects-server";
+import { telemetry } from "../../../lib/telemetry";
 
 const callerWith = (access: Access) =>
   callersOf({
@@ -25,6 +26,7 @@ const answer = ({ request }: { request: Request }): Promise<Response> =>
     db: createD1Database(),
     auth: createAuth(),
     callers,
+    telemetry,
   });
 
 /** What the other apps of the studio ask, for someone who allowed them to. */
