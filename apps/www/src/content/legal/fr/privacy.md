@@ -35,6 +35,9 @@ de votre nom, de votre adresse et de votre photo.
 Pour chaque appareil connecté, nous gardons son adresse IP, son navigateur et
 l'heure. Vous les voyez dans Accounts, où vous pouvez déconnecter les autres.
 
+Si vous choisissez un identifiant, Accounts le garde, et il est public : il figure
+dans l'adresse de vos pages. Les apps du studio peuvent voir à qui il appartient.
+
 Les projets partagés étaient auparavant dans Accounts, et sont maintenant dans
 Fade. Accounts en a encore l'ancienne copie : leur nom, qui en faisait partie et
 les adresses e-mail invitées. Nous l'effaçons dès que nous savons que tout est
@@ -70,7 +73,8 @@ texte, et l'efface après 30 jours, dès qu'il en envoie un autre.
 - Si vous gardez les fichiers d'une sortie dans un dossier partagé : de quel
   projet il s'agit, et qui Sorties y a mis, c'est-à-dire les participants qui ont
   un compte. Les fichiers sont dans Transfert.
-- La page du photographe, si vous en créez une. Elle est publique.
+- La page du photographe, si vous en créez une, avec une copie de votre
+  identifiant. Elle est publique.
 - Quand vous êtes occupé, si vous connectez votre Google Agenda. Voir
   [Google](#google-agenda-et-drive).
 - Où vous êtes, seulement pendant que vous partagez votre position. Toute

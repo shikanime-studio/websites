@@ -24,6 +24,9 @@ and this package puts the rest around it:
 | `./access/caller`  | `callersOf`: who allowed the app that calls, from its token                     |
 | `./access/ask`     | `askApp`: how the server of one app calls another, in Effect RPC                |
 | `./access/people`  | `PeopleRpcs`: finding people, in Accounts                                       |
+| `./access/handle`  | What a handle looks like, and which ones nobody can take                        |
+| `./access/handles` | `HandlesRpcs`: who has a handle, in Accounts                                    |
+| `./access/own-token` | `ownToken`: the token of an app that speaks in its own name                   |
 | `./access/sending` | `SendingRpcs`: sending files with Transfert                                     |
 | `./access/transfer` | What a transfer is, and its limits. For pages too                               |
 | `./rpc-server`     | `answerRpc`: answers a call with the app's handlers                             |

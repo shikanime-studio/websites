@@ -151,10 +151,8 @@ test("the profile keeps what was typed, and then what was saved", async ({
   browser,
 }) => {
   const { page } = await person(browser, "Hina");
-  const handle = `hina-${String(Date.now())}`;
   await page.goto("/profile");
   await whenAlive(page);
-  await page.getByRole("textbox", { name: /^Handle/ }).fill(handle);
   await page.getByLabel("Headline").fill("Portraits");
   await page.reload();
   await expect(page.getByLabel("Headline")).toHaveValue("Portraits");
@@ -193,7 +191,7 @@ test("pages fade into each other, but not while typing or after a swipe", async 
   });
   const fades = () =>
     page.evaluate(() => (window as unknown as { fades: number }).fades);
-  const form = page.getByRole("textbox", { name: /^Handle/ });
+  const form = page.getByLabel("Headline");
 
   await page.goto("/");
   await whenAlive(page);

@@ -28,11 +28,11 @@ const asked = {
 };
 
 /** A photographer with a page. */
-async function withPage(slug: string, requestPolicy: "open" | "closed") {
+async function withPage(handle: string, requestPolicy: "open" | "closed") {
   const made = await studio();
   await made.db
     .insert(schema.photographerProfiles)
-    .values({ userId: "owner", slug, requestPolicy });
+    .values({ userId: "owner", handle, requestPolicy });
   return made;
 }
 
@@ -61,12 +61,12 @@ describe("a new sortie", () => {
 
   it("asks a photographer who takes requests, and tells them", async () => {
     await fc.assert(
-      fc.asyncProperty(word, policies, async (slug, policy) => {
-        const { db, run, told } = await withPage(slug, policy);
+      fc.asyncProperty(word, policies, async (handle, policy) => {
+        const { db, run, told } = await withPage(handle, policy);
         const exit = await run(
           createSortie(personOf("client"), {
             ...asked,
-            photographerHandle: slug,
+            photographerHandle: handle,
           }),
         );
         const isOpen = policy === "open";

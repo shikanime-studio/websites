@@ -20,14 +20,16 @@ export const { call, Client, kept, runKept } = studioRpc(
 );
 
 /** What the loaders below read. */
-export const profileCopy = (slug: string) =>
-  Copies.device.of(["getPublicProfile", slug], Schema.NullOr(PublicProfile));
+export const profileCopy = (handle: string) =>
+  Copies.device.of(["getPublicProfile", handle], Schema.NullOr(PublicProfile));
 export const sharedSortieCopy = (token: string) =>
   Copies.device.of(["getSharedSortie", token], Schema.NullOr(SharedSortie));
 
 /** For loaders. */
-export const getPublicProfile = (slug: string) =>
-  runKept(profileCopy(slug), (client) => client("getPublicProfile", { slug }));
+export const getPublicProfile = (handle: string) =>
+  runKept(profileCopy(handle), (client) =>
+    client("getPublicProfile", { handle }),
+  );
 
 export const getSharedSortie = (token: string) =>
   runKept(sharedSortieCopy(token), (client) =>
