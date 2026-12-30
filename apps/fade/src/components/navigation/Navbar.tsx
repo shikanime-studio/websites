@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useGuideTab } from "@shikanime-studio/app/guide/tab";
 import { AppHeader } from "@shikanime-studio/app/header";
 import { useProjectsHome } from "../../hooks/projects/useProjectsHome";
 import { usePlaceLinks } from "../../hooks/workspace/usePlaceLinks";
@@ -21,13 +22,16 @@ export function Navbar({
   /** The place that is open, in the editor. */
   place?: string;
 }) {
+  const places = usePlaceLinks(place);
+  const guide = useGuideTab();
   return (
     <AppHeader
       accountsSite={ACCOUNTS_SITE}
       actions={actions}
       app="fade"
       home={useProjectsHome(isHome)}
-      links={usePlaceLinks(place)}
+      // The editor has the guide as a panel, beside the photo.
+      links={place === undefined ? [...places, guide] : places}
       settings={`/settings${search}`}
       signInPage={signInPage}
     />

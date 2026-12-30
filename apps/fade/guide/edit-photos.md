@@ -1,0 +1,224 @@
+---
+position: 12
+---
+
+# Edit a photo
+
+You edit one photo at a time in **Edit**, in steps that you can change, reorder
+and hide. This guide covers the whole photo first, then a part of it.
+
+## Find a tool
+
+The window has two places, named at its top:
+
+- **Library** has all photos of the project. It says what the chosen photo is,
+  copies its edits to others, and syncs. Double-click a photo to edit it.
+- **Edit** has one photo, its steps, and every tool on the right.
+
+The tools are in three groups. Fold away those you don't use, and Fade remembers
+it.
+
+| Group       | What it's for                                                 |
+| ----------- | ------------------------------------------------------------- |
+| **Frame**   | cropping, correcting the lens, healing spots, removing objects, shaping |
+| **Color**   | light, wheels, curves, color, mixers, color tone, presets      |
+| **Effects** | vignette, noise, presence, sharpening, pixel sort, grain      |
+
+What each tool does is in the [reference](./reference.md#tools).
+
+![The search, where exposure 0.5 is found as a slider to set.](./images/search.webp)
+
+To find anything by its name, press **Ctrl K**, or **⌘ K** on a Mac. Enter takes
+the first result.
+
+| Type                                                       | To                                       |
+| ---------------------------------------------------------- | ---------------------------------------- |
+| `exposure`                                                 | go to the slider, ready for the arrow keys |
+| `exposure 0.5`                                             | set it. In French, `exposition 0,5` works too |
+| `add radial`, `hide versions`, `move photos to the left`   | do what they say                         |
+
+## Edit the whole photo
+
+Open a tool, and move its sliders. Each thing that you change becomes a step in
+the graph under the photo, named after it, such as **Exposure**. The small
+picture on a step is the photo with that step and all before it.
+
+- **To go on with a change**, choose its step, and move the same slider. The
+  sliders show what the chosen step does. Another slider starts another step,
+  after the chosen one.
+- **To take a change back**, remove its step, or put its slider back.
+- **Presets** are steps too. Try several, and each takes the place of the one
+  before.
+- **Wheels:** drag the dot towards a hue, and the photo goes the same way. The
+  bar under it makes that part brighter or darker.
+- **Tone curve:** press the curve to add a point, up to eight, and drag it any
+  way. The two ends move too. The buttons under the curve add a point, or take
+  away the one you chose. With the keyboard, the arrow keys move a point, `Shift`
+  makes the steps larger, and `Delete` takes it away.
+- **Around the tone curve:** behind it are the levels of the photo as it is now,
+  and the curves of the other channels, if they are bent. **More settings** has
+  the strength of each curve, and limits for the brightest white and the darkest
+  black. With some softness, tones are pressed together near a limit instead of
+  being cut off. A dashed line then shows what comes out.
+- **Colors behind a curve:** they show where a point leads. For red, the photo
+  gets redder above the diagonal and more cyan below it.
+- **Other curves:** drag the points up and down. While you point at the photo, a
+  dashed line shows where its color is on the curve, and so which point changes
+  it.
+- **Sliders in color:** the track shows the color or the brightness that the
+  slider leads to, such as blue to yellow for the temperature.
+- **To reset** a wheel, a point or a slider, double-click it. A point that you
+  added to the tone curve goes away.
+
+The crop, the lens, healed spots and shaping each have one step for the photo,
+whichever step you chose. Hide or remove it like any other.
+
+## Edit a part of the photo
+
+![The steps of a photo: the exposure, then a split in two branches that are added up.](./images/steps.webp)
+
+A step can be for a part of the photo. It keeps all that you do to that part, so
+that there is one mask to change.
+
+1. With the buttons beside the graph, add a step: a linear or radial gradient, a
+   mask that you paint by hand, the
+   [people](./retouch-people.md) in the photo, or a
+   [color range](#edit-only-some-colors).
+2. Paint it on the photo, or [pull at its shape](#place-a-gradient). Until the
+   step changes something, a red veil shows what it covers.
+3. Use any tool. It changes that part, and nothing else.
+
+### Place a gradient
+
+The shape of the chosen step lies over the photo. Drag it with the mouse or a
+finger. The sliders of the step do the same.
+
+| Shape  | Drag                     | To                                    |
+| ------ | ------------------------ | ------------------------------------- |
+| Radial | the dot in the middle    | move it                               |
+|        | the dots on the edge     | make it wider or higher               |
+|        | the edge between them    | make all of it larger or smaller      |
+|        | the dashed line          | set where it starts to fade           |
+|        | the dot on the stem      | turn it                               |
+| Linear | the line in the middle   | move it                               |
+|        | the dashed lines         | set how softly it fades               |
+|        | a dot beside the middle  | turn it                               |
+
+The other gradients show as a dot in a ring. Click one to choose its step.
+
+### See what a step covers
+
+- Rest the mouse on a step in the graph, or on its dot on the photo.
+- To keep the red veil on for the chosen step, press `o`, or switch on **Show
+  mask** in its settings.
+
+A step for [some colors](#edit-only-some-colors) shows them in color, and the
+rest in gray. A step without a mask covers all of the photo, and shows nothing.
+
+### Arrange steps
+
+- To give a step another name, double-click it, or press `F2` or **Rename**.
+  Enter keeps the name, and `Escape` leaves the old one.
+- Drag a step to another place, also into a branch or out of it. A line shows
+  where it goes. Let go away from the graph, or press `Escape`, and it
+  stays where it was. The arrows do the same, one place at a time.
+- Drag the background to move the graph itself.
+- The eye hides a step, or a whole split, without losing it.
+- **Split** gives the chosen step a second branch beside it. Both start from the
+  same picture. Where they meet, choose how they become one: **Add** all that
+  they change, **Mix** them evenly, or keep the lightest or darkest of each
+  color with **Lighten** and **Darken**.
+- When one of two branches is empty, removing it joins the split again.
+
+## Remove an object
+
+A light stand, a cable or a passer-by can go. What is around it takes its place,
+copied from the same photo.
+
+1. In **Frame**, press **Heal spots**, then choose **Remove**.
+2. Set **Spot size** to about the width of the object.
+3. Paint over all of it in one stroke, with a little of what is around it. A
+   shadow or a reflection that it leaves has to be painted over too.
+4. Wait a moment, and look at the place up close.
+
+To bring the object back, choose its mark and delete it. A removed object can't
+be moved or resized: delete it, and paint again.
+
+It works best on a plain backdrop, a floor or a sky, also right next to a person.
+Fade only knows what the photo shows, so it can't make up what was hidden: a
+pattern, such as tiles, comes out blurred or crooked, and so does an object that
+was in front of several things at once.
+
+## Change a shape by hand
+
+A jaw, a waist, a sleeve or a wig can be pushed in or out, and eyes or hands made
+larger or smaller.
+
+1. In **Frame**, press **Shape by hand**.
+2. Choose what a stroke does:
+   - **Push** takes what is under the ring along with the pointer. Start on the
+     edge that you want to move.
+   - **Enlarge** and **Shrink** change the size of what is under the ring, with
+     each tap and all along a stroke.
+3. Set **Ring size** and **Strength**. Many small pushes with a large ring look
+   more natural than a long one with a small ring.
+
+Masks, healed spots and removed objects stay on what they cover, and the edges of
+the photo stay where they are. **Undo all shaping** brings the photo back as it
+was, and each stroke is a version that you can go back to.
+
+What is right beside the ring bends too. That doesn't show on a plain backdrop,
+but a door frame or tiles behind someone get a dent: look at them up close.
+
+## Edit only some colors
+
+A step can be for some colors only, such as the blue of a sky.
+
+1. Press **Add color range** beside the graph, or turn on **Only a color range**
+   in the settings of a step that has a mask.
+2. Click the color in the photo, or drag over several. Until the step changes
+   something, the photo shows what's in the range in color and the rest in gray.
+   To see that again later, press **Show mask**.
+3. To make the range larger, hold Shift or choose **Add**, and click again.
+4. Optional: adjust the hues, saturations and brightnesses with the sliders
+   under the strips. **Range softness** lets the range fade out instead of
+   ending at once.
+
+Press **Pick** again to drag the photo as before.
+
+## Judge colors with scopes
+
+Scopes measure the colors of the photo with its edits, so you don't need to
+trust your eyes or your screen. Each scope is a panel: press the tab **Levels**,
+**Waveform** or **Parade** beside the photo, with **Vectorscope** under them. To
+see several at once, [drag their tabs apart](./customize.md#arrange-the-panels).
+To choose one, see the [list of scopes](./reference.md#scopes).
+
+![The levels of a photo, and the vectorscope under them.](./images/scopes.webp)
+
+Point at the photo with the mouse to read a color in numbers and to see where it
+is on every scope. H is its hue in degrees, S how far it is from gray, and L how
+bright it is.
+
+## Edit on a phone
+
+Library, Frame, Color, Effects and Export are tabs at the foot of the screen.
+One opens under the photo, and shows one tool at a time. A second tap on its tab
+leaves only the photo. Swipe across the photo to go to the next or the previous
+one, or choose one in **Library**.
+
+In Color and Effects, **+** beside the graph adds, splits, moves, renames and
+removes steps. Swipe the graph to move it. To drag a step, keep a finger on it
+for a moment first. The versions are behind the clock at the top.
+
+Chrome on Android can open folders. On the iPhone you
+[choose photos](./projects.md#work-without-folders) instead.
+
+On a phone, **Scopes** is a tool of the Color workspace, where you switch on as
+many as you like.
+
+## What's next
+
+- [Retouch people](./retouch-people.md)
+- [Go back to a version](./versions.md)
+- [Export photos](./export.md)

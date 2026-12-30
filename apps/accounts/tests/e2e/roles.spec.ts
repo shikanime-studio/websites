@@ -241,3 +241,28 @@ test("an app added by the script is the studio's, with all its addresses", async
     });
   }
 });
+
+test("an admin's tabs fit the narrowest phone, the guide with them", async ({
+  browser,
+}) => {
+  const { page } = await someone(browser, "admin");
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/settings");
+  const tabs = page
+    .getByRole("navigation", { name: "Accounts on a phone" })
+    .getByRole("link");
+  await expect(tabs.filter({ hasText: "People" })).toBeVisible();
+  const boxes = await tabs.evaluateAll((all) =>
+    all.map((tab) => ({
+      tab: tab.clientWidth,
+      word: tab.querySelector("span")?.scrollWidth ?? 0,
+    })),
+  );
+  expect(boxes).toHaveLength(6);
+  for (const { tab, word } of boxes) expect(word).toBeLessThanOrEqual(tab);
+  await expect(tabs.last()).toHaveAttribute("href", "/guide");
+  // What has no tab is on the first page.
+  await expect(
+    page.getByRole("main").locator('a[href^="/settings/security"]').first(),
+  ).toBeVisible();
+});

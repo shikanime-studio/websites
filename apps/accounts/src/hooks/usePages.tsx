@@ -1,4 +1,5 @@
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
+import { useGuideTab } from "@shikanime-studio/app/guide/tab";
 import { useRouterState } from "@tanstack/react-router";
 import {
   AppWindow,
@@ -11,10 +12,14 @@ import { useWords } from "../i18n/messages";
 import { may } from "../lib/roles";
 import { useRole } from "./useRole";
 
-/** Home and the pages of who is signed in: the header, and a phone's tabs. */
+/**
+ * Home, the pages of who is signed in, and the guide: the header, and a phone's
+ * tabs.
+ */
 export function usePages() {
   const t = useWords();
   const user = useStudioUser();
+  const guide = useGuideTab();
   const pathname = useRouterState({
     select: ({ location }) => location.pathname,
   });
@@ -62,5 +67,8 @@ export function usePages() {
     : [];
   // Signed out, it says what an account is for.
   const home = user ? "/settings" : "/";
-  return { home: { href: home, active: pathname === home }, pages };
+  return {
+    home: { href: home, active: pathname === home },
+    pages: [...pages, guide],
+  };
 }

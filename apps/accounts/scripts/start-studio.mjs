@@ -1,5 +1,5 @@
-// Starts every app of the studio with the real Accounts, for the browser tests
-// of what happens between them.
+// Starts the apps of the studio with the real Accounts, for the browser tests
+// of what happens between them. Without names after it, it starts them all.
 import { execFileSync, spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -9,11 +9,14 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { accessProviderOf } from "@shikanime-studio/app/access/scopes";
 import { developmentSite } from "@shikanime-studio/design/ports";
 
+const named = process.argv.slice(2);
+const wanted = (app) => named.length === 0 || named.includes(app);
+
 /**
  * How each app that people sign in to is known to Accounts: what it may do in
  * the others, and what its server is told.
  */
-const clients = {
+const known = {
   transfert: { uses: ["projects"] },
   sorties: {
     uses: ["transfert", "project-making", "people"],
@@ -24,7 +27,10 @@ const clients = {
   // It has no database, and signs its sessions itself.
   fade: { callback: "/api/studio/callback", database: false },
 };
-const sites = ["www", "links", "docs"];
+const clients = Object.fromEntries(
+  Object.entries(known).filter(([app]) => wanted(app)),
+);
+const sites = ["www", "links", "docs"].filter(wanted);
 
 // Nothing here is a secret: it only signs the sessions of this run.
 const secret = "only-for-the-browser-tests-0123456789";

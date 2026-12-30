@@ -8,14 +8,14 @@ it, and how it is built. This file is the map.
 
 | App                         | What                                                | Address                    | Documentation                                                                                                                                                                     |
 | --------------------------- | --------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [accounts](apps/accounts)   | One sign-in for every studio app                    | accounts.shikanime.studio  | [use](apps/docs/docs/products/accounts/index.md), [develop](apps/docs/docs/products/accounts/develop.md), [architecture](apps/docs/docs/products/accounts/architecture.md)    |
+| [accounts](apps/accounts)   | One sign-in for every studio app                    | accounts.shikanime.studio  | [use](apps/accounts/guide/index.md), [develop](apps/docs/docs/products/accounts/develop.md), [architecture](apps/docs/docs/products/accounts/architecture.md)    |
 | [boites](apps/boites)       | Keeps the files of the other apps, without a page   | not live yet               | [use](apps/docs/docs/products/boites/index.md), [develop](apps/docs/docs/products/boites/develop.md), [architecture](apps/docs/docs/products/boites/architecture.md) |
 | [docs](apps/docs)           | Documentation: products, infrastructure, services   | docs.shikanime.studio      | [use](apps/docs/docs/products/docs/index.md), [develop](apps/docs/docs/products/docs/develop.md), [architecture](apps/docs/docs/products/docs/architecture.md)                |
-| [fade](apps/fade)           | Photo editor for RAW and JPEG, on your own computer | fade.shikanime.studio      | [use](apps/docs/docs/products/fade/index.md), [develop](apps/docs/docs/products/fade/develop.md), [architecture](apps/docs/docs/products/fade/architecture.md)                |
+| [fade](apps/fade)           | Photo editor for RAW and JPEG, on your own computer | fade.shikanime.studio      | [use](apps/fade/guide/index.md), [develop](apps/docs/docs/products/fade/develop.md), [architecture](apps/docs/docs/products/fade/architecture.md)                |
 | [links](apps/links)         | Pages of links                                      | links.shikanime.studio     | [use](apps/docs/docs/products/links/index.md), [develop](apps/docs/docs/products/links/develop.md), [architecture](apps/docs/docs/products/links/architecture.md)             |
-| [reiya](apps/reiya)         | Merch, artists and conventions                      | reiya.shikanime.studio     | [use](apps/docs/docs/products/reiya/index.md), [develop](apps/docs/docs/products/reiya/develop.md), [architecture](apps/docs/docs/products/reiya/architecture.md)             |
-| [sorties](apps/sorties)     | Going out together, planned on one link             | sorties.shikanime.studio   | [use](apps/docs/docs/products/sorties/index.md), [develop](apps/docs/docs/products/sorties/develop.md), [architecture](apps/docs/docs/products/sorties/architecture.md)       |
-| [transfert](apps/transfert) | Sends files with a link that expires                | transfert.shikanime.studio | [use](apps/docs/docs/products/transfert/index.md), [develop](apps/docs/docs/products/transfert/develop.md), [architecture](apps/docs/docs/products/transfert/architecture.md) |
+| [reiya](apps/reiya)         | Merch, artists and conventions                      | reiya.shikanime.studio     | [use](apps/reiya/guide/index.md), [develop](apps/docs/docs/products/reiya/develop.md), [architecture](apps/docs/docs/products/reiya/architecture.md)             |
+| [sorties](apps/sorties)     | Going out together, planned on one link             | sorties.shikanime.studio   | [use](apps/sorties/guide/index.md), [develop](apps/docs/docs/products/sorties/develop.md), [architecture](apps/docs/docs/products/sorties/architecture.md)       |
+| [transfert](apps/transfert) | Sends files with a link that expires                | transfert.shikanime.studio | [use](apps/transfert/guide/index.md), [develop](apps/docs/docs/products/transfert/develop.md), [architecture](apps/docs/docs/products/transfert/architecture.md) |
 | [www](apps/www)             | The studio's site                                   | shikanime.studio           | [use](apps/docs/docs/products/www/index.md), [develop](apps/docs/docs/products/www/develop.md), [architecture](apps/docs/docs/products/www/architecture.md)                   |
 
 ## Packages
@@ -29,6 +29,7 @@ it, and how it is built. This file is the map.
 | [@shikanime-studio/effects](packages/effects) | Turns effects that people write into shaders, sealed off |
 | [@shikanime-studio/fade-mcp](packages/fade-mcp) | Lets an assistant look at the photos open in fade          |
 | [@shikanime-studio/flags](packages/flags)       | Feature flags, usage plans and limits                      |
+| [@shikanime-studio/guide](packages/guide)       | Brings the guide of an app into it, from Markdown          |
 | [@shikanime-studio/icons](packages/icons)       | Draws the icons of every app from its mark                 |
 | [@shikanime-studio/encoders](packages/encoders) | JPEG XL and AVIF encoders for exports                      |
 | [@shikanime-studio/images](packages/images)     | Photo codec, byte-level editing and GPU rendering for fade |

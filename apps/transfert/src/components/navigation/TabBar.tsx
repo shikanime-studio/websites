@@ -7,12 +7,12 @@ import { useWords } from "../../i18n/messages";
 export function TabBar() {
   const t = useWords();
   const { home, pages } = usePages();
-  return pages.length > 0 ? (
+  return (
     <StudioTabBar
       home={home}
       label={t("nav.phone")}
       renderLink={(props) => <RouterLink {...props} />}
       tabs={pages}
     />
-  ) : null;
+  );
 }

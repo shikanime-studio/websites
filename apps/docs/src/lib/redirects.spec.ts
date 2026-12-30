@@ -16,11 +16,20 @@ const redirects = readFileSync(fileOf("public/_redirects"), "utf8")
 /** What the build writes, next to the pages. */
 const written = ["/sitemap-index.xml"];
 
+const guide = /^https:\/\/([a-z]+)\.shikanime\.studio\/guide(?:\/([a-z-]+))?$/;
+
+/** A page for who uses an app, which the app shows itself. */
+function isInGuide(address: string): boolean {
+  const [, app, page = "index"] = guide.exec(address) ?? [];
+  return Boolean(app) && existsSync(fileOf(`../${app}/guide/${page}.md`));
+}
+
 function isPage(address: string): boolean {
   const path = address.replace(/#.*$/, "").replace(/\/$/, "");
   return (
     path === "" ||
     written.includes(path) ||
+    isInGuide(address) ||
     existsSync(fileOf(`docs${path}.md`)) ||
     existsSync(fileOf(`docs${path}/index.md`))
   );

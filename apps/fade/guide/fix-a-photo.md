@@ -1,0 +1,95 @@
+---
+position: 3
+---
+
+# Fix a photo
+
+Find what's wrong with your photo, and what to do about it. Each fix takes a
+minute, and you can combine them.
+
+All of them start in **Edit**. Each slider that you move becomes a step in
+**Steps**, so you can take back one fix and keep the others.
+
+## It's too dark or too bright
+
+![A figure in a dark photo, and the same photo after raising the exposure.](./images/too-dark.webp)
+
+1. Under **Light**, drag **Exposure** to the right for brighter, or to the left
+   for darker.
+2. If the bright parts lose their detail, drag **Highlights** to the left.
+3. If the dark parts are still too dark, drag **Shadows** to the right.
+
+![The sliders of Light, with the exposure raised.](./images/light.webp)
+
+A RAW file has much more to bring back than a JPEG.
+
+## It looks flat and gray
+
+1. Under **Light**, drag **Contrast** a little to the right.
+2. Drag **Blacks** to the left until the darkest place is almost black.
+3. Under **Color**, raise **Vibrance**. It strengthens the pale colors, and
+   leaves the strong ones alone.
+
+## The colors are wrong
+
+![A photo with a yellow cast, and the same photo in neutral colors.](./images/wrong-color.webp)
+
+Lamps make a photo yellow, and shade makes it blue.
+
+1. Look for something that is white or gray in reality.
+2. Under **Color**, drag **Temperature** to the left if it looks yellow, or to
+   the right if it looks blue.
+3. If it's green or pink now, drag **Tint** until it isn't.
+
+To check it without trusting your eyes, point at that place: in
+[the scopes](./edit-photos.md#judge-colors-with-scopes), red, green and blue
+should be about the same.
+
+## Only one part is too bright or too dark
+
+![A figure in front of a gray wall, and the same photo with the wall darker around the figure.](./images/one-part.webp)
+
+1. Beside the steps, press **Add radial** for a round part, or **Add linear** for
+   a side, such as a sky.
+2. Drag its shape on the photo to where you want it.
+3. Change the light. Only that part follows.
+4. To change everything around it instead, turn on **Invert mask**.
+
+![A round mask on the photo, with its shape and a red veil over what it covers.](./images/gradient.webp)
+
+For any other shape, press **Add brush** and paint it, or
+[edit only some colors](./edit-photos.md#edit-only-some-colors).
+
+## It isn't straight, or there's too much around it
+
+![A photo that is being cropped, with lines over it and the tools beside it.](./images/crop.webp)
+
+1. In **Frame**, press **Crop photo**.
+2. Drag the edges, or choose a **Shape** such as 1:1.
+3. Drag **Straighten** until the horizon or a wall is level.
+4. Press **Done**.
+
+What you cut off isn't lost. Press **Crop photo** again to bring it back.
+
+## Something is in the way
+
+![A cable that hangs into a photo, and the same photo without it.](./images/removed.webp)
+
+1. In **Frame**, press **Heal spots**, then choose **Remove**.
+2. Paint over all of it in one stroke.
+
+It works best in front of something plain. See
+[Remove an object](./edit-photos.md#remove-an-object) for the rest.
+
+## It's grainy or a little soft
+
+- **Grainy**, as at night: under **Noise reduction** in **Effects**, raise the
+  sliders until the grain is gone, and stop before hair and cloth look smooth.
+- **A little soft:** under **Sharpening** in **Effects**, look at the photo at
+  full size, and raise it slowly. It can't save a photo that is out of focus.
+
+## What's next
+
+- [Retouch people](./retouch-people.md)
+- [Edit several photos](./edit-several-photos.md) the same way
+- [Export photos](./export.md)

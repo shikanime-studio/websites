@@ -19,6 +19,7 @@
     "./palette": "./src/theme/palette.ts",
     "./parts.css": "./src/parts.css",
     "./ports": "./src/ports.ts",
+    "./prose.css": "./src/prose.css",
     "./router": "./src/router/index.ts",
     "./settings": "./src/settings/index.ts",
     "./styles.css": "./src/styles.css",

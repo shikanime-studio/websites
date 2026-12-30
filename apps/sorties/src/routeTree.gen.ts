@@ -17,6 +17,7 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as ApiPlacesRouteImport } from './routes/api/places'
+import { Route as GuideSplatRouteImport } from './routes/guide/$'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as STokenRouteImport } from './routes/s/$token'
 import { Route as SortiesIdRouteImport } from './routes/sorties/$id'
@@ -66,6 +67,11 @@ const SignInFailedRoute = SignInFailedRouteImport.update({
 const ApiPlacesRoute = ApiPlacesRouteImport.update({
   id: '/api/places',
   path: '/api/places',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuideSplatRoute = GuideSplatRouteImport.update({
+  id: '/guide/$',
+  path: '/guide/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RpcIndexRoute = RpcIndexRouteImport.update({
@@ -131,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/api/places': typeof ApiPlacesRoute
+  '/guide/$': typeof GuideSplatRoute
   '/s/$token': typeof STokenRoute
   '/sorties/$id': typeof SortiesIdRoute
   '/rpc/': typeof RpcIndexRoute
@@ -151,6 +158,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/api/places': typeof ApiPlacesRoute
+  '/guide/$': typeof GuideSplatRoute
   '/s/$token': typeof STokenRoute
   '/sorties/$id': typeof SortiesIdRoute
   '/rpc': typeof RpcIndexRoute
@@ -172,6 +180,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/api/places': typeof ApiPlacesRoute
+  '/guide/$': typeof GuideSplatRoute
   '/s/$token': typeof STokenRoute
   '/sorties/$id': typeof SortiesIdRoute
   '/rpc/': typeof RpcIndexRoute
@@ -194,6 +203,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/api/places'
+    | '/guide/$'
     | '/s/$token'
     | '/sorties/$id'
     | '/rpc/'
@@ -214,6 +224,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/api/places'
+    | '/guide/$'
     | '/s/$token'
     | '/sorties/$id'
     | '/rpc'
@@ -234,6 +245,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/api/places'
+    | '/guide/$'
     | '/s/$token'
     | '/sorties/$id'
     | '/rpc/'
@@ -255,6 +267,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
   ApiPlacesRoute: typeof ApiPlacesRoute
+  GuideSplatRoute: typeof GuideSplatRoute
   STokenRoute: typeof STokenRoute
   SortiesIdRoute: typeof SortiesIdRoute
   RpcIndexRoute: typeof RpcIndexRoute
@@ -322,6 +335,13 @@ declare module '@tanstack/react-router' {
       path: '/api/places'
       fullPath: '/api/places'
       preLoaderRoute: typeof ApiPlacesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guide/$': {
+      id: '/guide/$'
+      path: '/guide/$'
+      fullPath: '/guide/$'
+      preLoaderRoute: typeof GuideSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rpc/': {
@@ -417,6 +437,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
   ApiPlacesRoute: ApiPlacesRoute,
+  GuideSplatRoute: GuideSplatRoute,
   STokenRoute: STokenRoute,
   SortiesIdRoute: SortiesIdRoute,
   RpcIndexRoute: RpcIndexRoute,

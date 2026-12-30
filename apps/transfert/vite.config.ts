@@ -1,4 +1,5 @@
 import { studioApp } from "@shikanime-studio/config/vite";
+import { guide } from "@shikanime-studio/guide/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
@@ -7,5 +8,6 @@ export default defineConfig({
     // Cloudflare, which needs a login. Each has its fallback instead, and each
     // limit what the table of plans says.
     studioApp({ app: "transfert", worker: { remoteBindings: false } }),
+    guide({ folder: new URL("guide/", import.meta.url), base: "/guide" }),
   ],
 });

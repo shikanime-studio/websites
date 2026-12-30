@@ -2,6 +2,7 @@ import type { TransferRow } from "../rpc/contract";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { SignInButton, useStudioUser } from "@shikanime-studio/app/auth/client";
+import { GuideOffer } from "@shikanime-studio/app/guide/offer";
 import { StudioLoading } from "@shikanime-studio/design";
 import { createFileRoute } from "@tanstack/react-router";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
@@ -39,6 +40,7 @@ function HomePage() {
           <Text color="secondary" size="sm">
             {t("home.signIn")}
           </Text>
+          <GuideOffer />
         </div>
       ) : (
         <StudioLoading />
@@ -94,6 +96,7 @@ function SignedInArea({ email }: { email: string }) {
       <TransfertForm maxBytes={MAX_UPLOAD_SIZE} />
       <WaitingFiles transfers={waiting} />
       {transfers === null ? <StudioLoading /> : null}
+      {transfers?.length === 0 && waiting.length === 0 ? <GuideOffer /> : null}
       {linkRows.length > 0 ? (
         <div className="flex w-full flex-col gap-2">
           <h2 className="studio-label">{t("home.transfers")}</h2>

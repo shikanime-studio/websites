@@ -110,7 +110,7 @@ test("a request can go to someone else, or to nobody", async ({ browser }) => {
   const shoots = await person(browser, photographer!);
   const handle = await publish(shoots);
   const { page } = asks;
-  const named = page.getByRole("main").getByText(photographer!);
+  const named = page.getByText(`goes to ${photographer!}.`);
 
   await page.goto(`/new?kind=shoot&for=${handle}`);
   await expect(named).toBeVisible();
