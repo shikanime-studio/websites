@@ -3,6 +3,7 @@ import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
 import editing from "../../guide/images/editing.webp";
 import exporting from "../../guide/images/export.webp";
 import gradient from "../../guide/images/gradient.webp";
+import group from "../../guide/images/group.webp";
 import library from "../../guide/images/library.webp";
 import newProject from "../../guide/images/new-project.webp";
 import phone from "../../guide/images/phone.webp";
@@ -36,6 +37,31 @@ export const changes: readonly Change[] = [
         en: "The Export panel, with the button Send with a link",
         fr: "Le panneau Exporter, avec le bouton Envoyer avec un lien",
         ja: "「リンクで送る」ボタンがある書き出しパネル",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Group the tools your way",
+        text: "Frame, Color and Effects are now tabs on top of the tools, so the effects are always in sight. Drag any tool of Color or Effects by its name to have it on its own or in another group. The plus beside the tabs makes a group with a name of yours.",
+      },
+      fr: {
+        title: "Groupez les outils à votre façon",
+        text: "Cadrage, Couleur et Effets sont maintenant des onglets au-dessus des outils : les effets restent toujours visibles. Faites glisser un outil de Couleur ou d'Effets par son nom pour l'isoler ou le mettre dans un autre groupe. Le plus à côté des onglets crée un groupe qui porte le nom de votre choix.",
+      },
+      ja: {
+        title: "ツールを好きなグループに",
+        text: "構図、カラー、効果がツールの上のタブになり、効果がいつも見えるようになりました。カラーと効果のツールは、名前をドラッグして単独のパネルにしたり、別のグループに移したりできます。タブの横の「＋」で、好きな名前のグループを作れます。",
+      },
+    },
+    picture: {
+      src: group,
+      alt: {
+        en: "A new group: its name, and the tools of Color and Effects to tick",
+        fr: "Un nouveau groupe : son nom, et les outils de Couleur et d'Effets à cocher",
+        ja: "新しいグループの画面。名前と、カラーや効果のツールを選ぶ欄",
       },
     },
   },

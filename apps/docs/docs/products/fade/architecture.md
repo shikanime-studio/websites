@@ -204,12 +204,29 @@ window shows all tools of a workspace beside the photo, and a phone shows one of
 them at a time under the photo.
 
 There are three places: the Library, Edit and Export. Edit holds Frame, Color and
-Effects. A wide window shows those as groups that fold, in one panel, and a
-phone as a row of buttons over its pages. Which is which is in `workspaces.ts`.
+Effects. A wide window shows those as tabs in one panel, and a phone as a row of
+buttons over its pages. Which is which is in `workspaces.ts`.
 
 The workspace is in the address, so a refresh and the back button keep to it. A
 wide window reads the same addresses: `?workspace=effects` is Edit, with that
-group open unless it was folded by hand.
+group open.
+
+### Groups of tools
+
+In a wide window people group the tools of Color and Effects themselves, and
+`tool-groups.ts` has the rules. A group has an id, a name if it was given one,
+and the ids of its tools in order. The settings keep only that.
+
+- Whatever was stored, every tool is in one group, once. One that is new, such
+  as that of a plugin just added, is where it says it starts.
+- Color and Effects are always there, and a group that people made is gone with
+  its last tool. Frame takes no other tools and gives none away, as it is about
+  the whole photo.
+- A group that people made is a panel like any other (`group-atoms.ts`), which
+  starts within the tools. So a tool on its own is a group of one, without a
+  name, in a panel of its own, and the grid knows nothing of tools.
+- What is dragged by a pointer shares `usePointerDrag`. A finger on a tool
+  scrolls, so there the window behind the plus does the same.
 
 ## Places are an open list too
 

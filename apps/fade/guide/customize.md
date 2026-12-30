@@ -26,9 +26,9 @@ them, in the Library, in Edit and in Export each by itself.
 - **Fold:** press the **−** beside its tab, press the tab twice, or drag its
   edge all the way. Press what stays, its title or its icon, to unfold it.
   The preview doesn't fold: it takes the room that the others leave.
-- **Pull out:** drag Frame, Color or Effects out of the tools by its name, or
-  press the button beside it. It becomes a panel of its own. To undo this,
-  drag it back onto the middle of the tools.
+- **Pull out:** drag Frame, Color or Effects out of the tools by its name. It
+  becomes a panel of its own. To undo this, drag it back onto the middle of the
+  tools.
 - **Choose a layout:** press **Layouts** in the header, and press the drawing of
   one. Edit has Simple, Color, Retouching and Sorting, and the Library has Only
   photos. Only those your window has room for are there.
@@ -41,6 +41,28 @@ them, in the Library, in Edit and in Export each by itself.
 Without a mouse, use the [search](./reference.md#keyboard-shortcuts), which has
 all the moves: "move levels to the left". Go to an edge with Tab: the arrows
 resize, and Enter folds or unfolds.
+
+## Group the tools your way
+
+In a wide window, every tool of Color and Effects can be where you need it:
+
+- **On its own:** drag a tool by its name out of the panel. It becomes a panel of
+  its own, and **Put back** under it undoes that.
+- **In another group:** drag it onto the tab of that group, or between the tools
+  of one, where a line shows its place.
+- **In a group of your own:** press **+** beside the tabs, give the group a name
+  and tick its tools. They are in it in the order that you tick them. Letting a
+  tool go on **+** starts a group with it.
+
+![A window to make a group: its name, and all tools of Color and Effects.](./images/group.webp)
+
+A tool is in one group at a time. **Change this group**, under the tools of a
+group you made, renames it, adds or takes away tools, or deletes it. Its tools
+then go back to Color and Effects. Fade remembers your groups in this browser.
+
+On a tablet, use **+** and **Change this group**, as a finger on a tool scrolls.
+Phones keep Frame, Color and Effects as they are. Without a mouse, use the
+search: "open grain as a panel" or "new group of tools".
 
 ## Change the keyboard shortcuts
 

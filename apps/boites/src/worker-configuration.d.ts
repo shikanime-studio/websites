@@ -8,7 +8,7 @@ interface __BaseEnv_Env {
   PEOPLE_PACE: RateLimit;
   ADDRESS_PACE: RateLimit;
   STUDIO_ROOM_BYTES: 1073741824;
-  GOOGLE_CLIENT_ID: "822479462122-6u0orolqsqs6ok9vvpvjcag2jgadd9m5.apps.googleusercontent.com";
+  GOOGLE_CLIENT_ID: "822479462122-lrvf87c8kmfvhmi00fjl05o3u4ken13r.apps.googleusercontent.com";
 }
 declare namespace Cloudflare {
   interface GlobalProps {

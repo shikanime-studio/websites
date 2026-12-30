@@ -8,13 +8,14 @@ import {
   colorsAt,
   enter,
   fixture,
-  groupButton,
+  groupTab,
   openFolder,
   photo,
   press,
   search,
   settled,
   slider,
+  toolButton,
   versions,
 } from "./folder";
 
@@ -79,23 +80,33 @@ test.beforeEach(async ({ page }) => {
   await openFolder(page, [{ name, bytes }]);
 });
 
-test("every tool is beside one photo, in groups that fold", async ({
-  page,
-}) => {
+test("every tool is beside one photo, a tab away", async ({ page }) => {
   const stage = page.getByRole("group", { name: /^Photo/ });
   await stage.evaluate((element) => element.setAttribute("data-kept", "yes"));
+
+  // All groups are in sight at once, and so are names of effects.
+  for (const group of ["Frame", "Color", "Effects"])
+    await expect(groupTab(page, group)).toBeInViewport();
+  await groupTab(page, "Effects").click();
+  await expect(toolButton(page, "Vignette")).toBeInViewport();
+  await groupTab(page, "Color").click();
+
   await addStep(page, "Radial gradient");
   await page.keyboard.press("z");
   await expect(button(page, "Fit")).toBeVisible();
 
-  await expect(slider(page, "Dehaze")).toHaveCount(0);
-  await groupButton(page, "Effects").click();
-  await expect(slider(page, "Dehaze")).toBeVisible();
   await expect(slider(page, "Exposure")).toBeVisible();
-  // Where the step goes is asked once, and not in each group.
-  await expect(slider(page, "Center X")).toHaveCount(1);
-  await groupButton(page, "Color").click();
+  await groupTab(page, "Effects").click();
+  await expect(groupTab(page, "Effects")).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect(slider(page, "Exposure")).toHaveCount(0);
+  await expect(slider(page, "Dehaze")).toHaveCount(0);
+  await toolButton(page, "Presence: Radial 1").click();
+  await expect(slider(page, "Dehaze")).toBeVisible();
+  // Where the step goes is asked once, whatever group is open.
+  await expect(slider(page, "Center X")).toHaveCount(1);
   await expect(button(page, "Fit")).toBeVisible();
   // It was never taken away and put back.
   await expect(stage).toHaveAttribute("data-kept", "yes");
@@ -133,7 +144,7 @@ test("addresses of the five workspaces lead to the same tools", async ({
   const at = (workspace: string) =>
     openFolder(page, [{ name, bytes }], `/?workspace=${workspace}`);
   await at("effects");
-  await expect(slider(page, "Dehaze")).toBeVisible();
+  await expect(toolButton(page, "Presence")).toBeVisible();
   await at("frame");
   await expect(button(page, "Crop photo")).toBeVisible();
   // The folder opens by itself.
@@ -165,14 +176,14 @@ test("the export is a tab of its own, and no panel of the others", async ({
   await expect(photo(page, other.name)).toBeVisible();
 });
 
-test("folding Frame ends the crop, and so does leaving", async ({ page }) => {
+test("leaving Frame ends the crop", async ({ page }) => {
   await enter(page, "Frame");
   await button(page, "Crop photo").click();
   const frame = page.getByRole("img", { name: "Crop frame" });
   await expect(frame).toBeVisible();
-  await groupButton(page, "Frame").click();
+  await groupTab(page, "Color").click();
   await expect(frame).toHaveCount(0);
-  await groupButton(page, "Frame").click();
+  await groupTab(page, "Frame").click();
   await button(page, "Crop photo").click();
   await expect(frame).toBeVisible();
   await enter(page, "Library");
@@ -619,17 +630,14 @@ test("a group of tools is pulled out, and put back", async ({ page }) => {
   const isIn = (of: string, label: string) =>
     expect(panel(page, of).getByRole("slider", { name: label })).toHaveCount(1);
 
-  // A click still folds it, and a drag that ends nowhere does not.
-  const color = groupButton(page, "Color");
-  await color.click();
-  await expect(color).toHaveAttribute("aria-expanded", "false");
-  await color.click();
+  // A drag that ends nowhere leaves the group that is open as it is.
+  const color = groupTab(page, "Color");
   const at = (await photo(page, name).boundingBox())!;
   await drag(page, color, {
     ...{ x: at.x + at.width / 2, y: at.y + at.height / 2 },
   });
   await page.mouse.up();
-  await expect(color).toHaveAttribute("aria-expanded", "true");
+  await expect(color).toHaveAttribute("aria-selected", "true");
   await isIn("Edit", "Exposure");
 
   await drag(page, color, { x: 5, y: 300 });
@@ -643,8 +651,8 @@ test("a group of tools is pulled out, and put back", async ({ page }) => {
   await addStep(page, "Radial gradient");
   await expect(slider(page, "Center X")).toHaveCount(1);
 
-  // The keyboard does the same with Frame. Hiding it ends the crop.
-  await button(page, "Open Frame as a panel").press("Enter");
+  // The search does the same with Frame. Hiding it ends the crop.
+  await search(page, "Open Frame as a panel");
   const frame = panel(page, "Frame");
   await frame.getByRole("button", { name: "Crop photo" }).click();
   const crop = page.getByRole("img", { name: "Crop frame" });
@@ -669,7 +677,7 @@ test("a group of tools is pulled out, and put back", async ({ page }) => {
   await isIn("Edit", "Exposure");
   await search(page, "put the panels back");
   await expect(frame).toHaveCount(0);
-  await expect(groupButton(page, "Frame")).toBeVisible();
+  await expect(groupTab(page, "Frame")).toBeVisible();
 });
 
 test("edits split in branches, blend, move, and join again", async ({
