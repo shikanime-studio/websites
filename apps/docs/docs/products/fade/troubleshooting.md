@@ -23,6 +23,32 @@ your browser, and nothing about your photos.
 
 A warning that you close stays closed, until something else stops working.
 
+## See what is slow or went wrong
+
+Fade notes how it is doing while you use it, on your own device and only for
+this tab.
+
+1. Open the search with **Ctrl K** or **⌘ K** and choose **Troubleshooting**, or
+   turn on **Show in the editor** in **Settings**. On a phone, read it in
+   **Settings**, under **Troubleshooting**.
+2. Do again what is slow, or what fails.
+3. Read the answers:
+   - **What went wrong**: errors, the last one first. They are still there after
+     a reload, and so is a note when Fade ended in the middle of its work.
+   - **While you drag**: how often the screen changed. From 50 frames a second
+     it looks smooth.
+   - **How long things take**: each kind of work, such as `render`, which draws
+     a photo.
+
+When you ask for help, press **Copy report** there. It has all of this and what
+your browser can do. It leaves out what your photos show and what they are
+called, and shows you the text.
+
+## Photos stop being drawn
+
+Under **Troubleshooting**, press **Restart the photo engine**. The photo is
+drawn again, and your edits stay as they are.
+
 ## A photo opens, but can't be edited
 
 Your browser has no WebGPU, or it's switched off. Use a

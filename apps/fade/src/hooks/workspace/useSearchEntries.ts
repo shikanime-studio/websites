@@ -6,6 +6,7 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { crop, slidersOf } from "@shikanime-studio/images";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
+  Bug,
   CheckCheck,
   ClipboardPaste,
   History,
@@ -68,6 +69,7 @@ import { useEditGroups } from "./useEditGroups";
 import { usePanelActions } from "./usePanelActions";
 import { usePanels } from "./usePanels";
 import { useTools } from "./useTools";
+import { useTroubleshoot } from "./useTroubleshoot";
 import { useWorkspace } from "./useWorkspace";
 
 /** The workspaces, their tools, and every slider of those. */
@@ -300,6 +302,7 @@ export function useSearchEntries(): readonly SearchEntry[] {
   const { files, selectFile } = useGallery();
   const { workspace } = useSearch({ from: "/" });
   const navigate = useNavigate();
+  const troubleshoot = useTroubleshoot();
   return [
     ...useToolEntries(),
     ...useEditEntries(),
@@ -343,6 +346,11 @@ export function useSearchEntries(): readonly SearchEntry[] {
           search: { workspace },
           hash: "compatibility",
         }),
+    },
+    {
+      ...{ id: "troubleshooting", group: "Fade", label: t("trouble") },
+      icon: Bug,
+      run: troubleshoot,
     },
     {
       ...{ id: "settings", group: "Fade", label: t("fade.settings") },

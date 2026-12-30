@@ -5,6 +5,7 @@ import { family, make, setIdleTTL } from "effect/reactivity/Atom";
 import { getResult } from "effect/reactivity/AtomRegistry";
 import { loadedPhotoAtom } from "../photos/loaded-photo-atom";
 import { peopleFinderAtom } from "../plugins/plugin-atoms";
+import { watched } from "../troubleshooting/watch";
 
 /** Enough to see people in the back, and a small part of a large photo. */
 const FindLongEdge = 2048;
@@ -32,6 +33,7 @@ export const foundPeopleAtom = family((item: FileItem) =>
       Effect.tapError((error) =>
         Effect.logError("Could not find the people in a photo:", error),
       ),
+      watched,
     );
   }).pipe(setIdleTTL(PeopleRest)),
 );

@@ -100,6 +100,11 @@ All paths are in
 | `src/lib/assistant/assistant-atoms.ts` | connecting to the assistant's program             |
 | `src/lib/compatibility/checks.ts` | tries each feature in this browser, as Fade uses it |
 | `src/lib/compatibility/browsers.ts` | what other browsers can do, compared with MDN's data by a test |
+| `src/lib/troubleshooting/record.ts` | what Fade notes about itself, as data. Pure |
+| `src/lib/troubleshooting/recorder.ts` | keeping that for a tab, also over a reload |
+| `src/lib/troubleshooting/watch.ts` | noting each request to a worker, and what is logged as an error |
+| `src/lib/troubleshooting/watch-page.ts` | noting how smooth a drag is, and errors nobody caught |
+| `src/lib/troubleshooting/report.ts` | the report to copy, and what it leaves out. Pure |
 | `src/lib/studio-session.ts` | the signed cookie                                  |
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
 | `src/workers/filler.worker.ts` | another, which finds what covers a removed object |
@@ -148,6 +153,8 @@ All paths are in
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
 | `fade-drawing-effects` | `sessionStorage` | the added effects that are being drawn, to know which one ended a tab |
 | `fade-visit`             | `sessionStorage` | that this tab has been here, so a refresh does not go to the projects |
+| `fade-troubles` | `sessionStorage` | the last errors, for troubleshooting |
+| `fade-running` | `sessionStorage` | what the workers are doing, to know that a tab ended in the middle of it |
 | `fade-settings`          | `localStorage` | where the panels are, the layouts saved under a name, which sections are open, which plugins are off, which of them were too slow, which warnings were closed, and the order of the photos |
 | `fade-keymaps`           | `localStorage` | keys that differ from the defaults |
 | `fade-presets`           | `localStorage` | your presets                       |

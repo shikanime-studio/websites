@@ -89,6 +89,8 @@ export const SettingsSchema = Schema.Struct({
   warningsSeen: Schema.optional(Schema.Array(Schema.String)),
   /** Ids of the rendering modules that are switched off. */
   pluginsOff: Schema.optional(Schema.Array(Schema.String)),
+  /** Whether the editor has a panel that says how Fade is doing. */
+  troubleshooting: Flag,
   /** Whether the effects that were added are sent to the drive. */
   effectsInDrive: Flag,
   /** Of those, the effects of people that took too long to draw. */
