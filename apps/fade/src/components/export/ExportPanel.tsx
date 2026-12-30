@@ -19,7 +19,7 @@ export function ExportPanel() {
       role="group"
       aria-label={t("workspace.tools", { workspace: t("workspace.export") })}
       aria-busy={isLoading}
-      className="p-3"
+      className="max-w-md p-3"
     >
       <Suspense fallback={<StudioLoading />}>
         <ExportSection />

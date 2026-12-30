@@ -33,7 +33,7 @@ type Shape = "wide" | "tall";
 /** Without a shape, it is as high as a small window can spare. */
 const viewClass = (shape: Shape | undefined): string => {
   if (!shape) return "border-border max-h-[18dvh] shrink-0 border-b";
-  return shape === "wide" ? "h-full" : "h-full flex-col-reverse";
+  return `h-full @container-size/steps ${shape === "wide" ? "" : "flex-col-reverse"}`;
 };
 
 /**

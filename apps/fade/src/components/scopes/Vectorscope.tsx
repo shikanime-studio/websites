@@ -30,8 +30,8 @@ export function Vectorscope() {
   if (!vectorscope) return null;
   const scale = isClose ? Closer : 1;
   return (
-    <div className="flex h-full justify-center overflow-hidden">
-      <div className="relative aspect-square h-full">
+    <div className="flex h-full items-center justify-center overflow-hidden [container-type:size]">
+      <div className="relative size-[100cqmin] shrink-0">
         <div className="absolute inset-0" style={{ scale }}>
           <ScopePicture
             label={t("scope.vectorscope")}
