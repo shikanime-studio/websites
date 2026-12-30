@@ -1,12 +1,12 @@
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import type * as Atom from "effect/reactivity/Atom";
 import type { AuthError } from "../auth-words";
-import type { Copies } from "../kept";
 import type { StudioUser } from "./session";
-import { Data, Effect, Schema } from "effect";
+import { Effect, Option, Schema } from "effect";
+import { AuthErrorSchema } from "../auth-words";
+import * as Copies from "../copies";
 import { signInFailedPage } from "../failure-code";
-import { copies as deviceCopies } from "../kept";
-import { changesOf as deviceChangesOf } from "../outbox";
+import * as Outbox from "../outbox";
 import { knownUser } from "./known-user";
 import { studioUserOf } from "./session";
 
@@ -14,9 +14,18 @@ import { studioUserOf } from "./session";
  * Why someone could not get in or out: what Better Auth answered, or null when
  * it could not be reached.
  */
-export class SessionFailure extends Data.TaggedError("SessionFailure")<{
-  readonly answer: AuthError | null;
-}> {}
+export class SessionFailure extends Schema.TaggedError<SessionFailure>()(
+  "SessionFailure",
+  { answer: Schema.NullOr(AuthErrorSchema) },
+) {}
+
+const readAnswer = Schema.decodeUnknownOption(AuthErrorSchema);
+
+/** An answer that can't be read is one that says nothing. */
+const failureOf = (answer: unknown) =>
+  new SessionFailure({
+    answer: Option.getOrElse(readAnswer(answer), () => ({})),
+  });
 
 /** How the pages of an app know who is there, and let them in and out. */
 export interface StudioSession {
@@ -65,15 +74,15 @@ export function studioSession<
   client: AuthClient<Data>,
   {
     forget = () => {},
-    copies = deviceCopies,
-    changesOf = deviceChangesOf,
+    copies = Copies.device,
+    changesOf = Outbox.ownedBy,
   }: {
     /** Drops what the app keeps of them in the browser. */
     forget?: () => void;
     /** What is kept on the device, which belongs to who is signed in. */
-    copies?: Copies;
+    copies?: Copies.Copies;
     /** What someone changed, and the server has not taken yet. */
-    changesOf?: typeof deviceChangesOf;
+    changesOf?: typeof Outbox.ownedBy;
   } = {},
 ) {
   // Better Auth resolves with the error of an answer, and rejects without one.
@@ -84,7 +93,7 @@ export function studioSession<
     }).pipe(
       Effect.filterOrFail(
         ({ error }) => !error,
-        ({ error }) => new SessionFailure({ answer: error }),
+        ({ error }) => failureOf(error),
       ),
     );
 

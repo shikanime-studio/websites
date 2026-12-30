@@ -1,4 +1,3 @@
-import type { Copies } from "./kept";
 import { Data, Effect, Option, Schema, Stream } from "effect";
 import {
   KeyValueStore,
@@ -7,7 +6,7 @@ import {
 } from "effect/persistence/KeyValueStore";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { copiesIn, deviceFirst, deviceLast } from "./kept";
+import * as Copies from "./copies";
 
 class Away extends Data.TaggedError("Away") {}
 class Refused extends Data.TaggedError("Refused") {}
@@ -33,10 +32,10 @@ const ask = (answer: Reply) =>
     : Effect.succeed(answer);
 
 /** Copies in a new memory. */
-const withCopies = <A>(use: (copies: Copies) => Effect.Effect<A>) =>
+const withCopies = <A>(use: (copies: Copies.Copies) => Effect.Effect<A>) =>
   Effect.runPromise(
     Effect.flatMap(KeyValueStore, (store) =>
-      use(copiesIn(Effect.succeed(store))),
+      use(Copies.make(Effect.succeed(store))),
     ).pipe(Effect.provide(layerMemory)),
   );
 
@@ -97,12 +96,14 @@ describe("a copy", () => {
         key,
         thing,
         async (store, name, value) => {
-          const copies = copiesIn(store);
+          const copies = Copies.make(store);
           const copy = copies.of(name, Thing);
           const shown = await Effect.runPromise(
             Effect.andThen(
               copies.forgetAll,
-              Stream.runCollect(deviceFirst({ copy, ask: ask(value), away })),
+              Stream.runCollect(
+                Copies.deviceFirst({ copy, ask: ask(value), away }),
+              ),
             ),
           );
           expect(shown).toEqual([value]);
@@ -125,7 +126,7 @@ describe("a page that reads something", () => {
             let kept: ThingValue | undefined;
             for (const answer of replies) {
               const seen: ThingValue[] = [];
-              const failure = yield* deviceFirst({
+              const failure = yield* Copies.deviceFirst({
                 copy,
                 ask: ask(answer),
                 away,
@@ -169,7 +170,7 @@ describe("a page that reads something", () => {
           Effect.gen(function* () {
             const copy = copies.of(["thing"], Thing);
             if (before) yield* copy.write(before);
-            const given = yield* deviceLast({
+            const given = yield* Copies.deviceLast({
               copy,
               ask: ask(answer),
               away,

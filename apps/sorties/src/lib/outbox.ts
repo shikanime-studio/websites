@@ -1,6 +1,6 @@
 import type { ChangeType } from "./changes";
 import { NotSignedIn } from "@shikanime-studio/app/auth/session";
-import { isAway } from "@shikanime-studio/app/kept";
+import * as Copies from "@shikanime-studio/app/copies";
 import {
   studioOutbox,
   usePerform,
@@ -31,7 +31,7 @@ export const outbox = studioOutbox({
   deliver,
   refusalOf: (error) =>
     // Who has to sign in again keeps what they did until then.
-    isAway(error) || error instanceof NotSignedIn
+    Copies.isAway(error) || error instanceof NotSignedIn
       ? null
       : error instanceof ApiError
         ? error.message

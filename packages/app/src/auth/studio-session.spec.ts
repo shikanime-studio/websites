@@ -2,8 +2,8 @@ import { Effect } from "effect";
 import { KeyValueStore, layerMemory } from "effect/persistence/KeyValueStore";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import * as Copies from "../copies";
 import { signInFailedPage } from "../failure-code";
-import { copiesIn } from "../kept";
 import { returnPath, studioSession } from "./studio-session";
 
 const user = { id: "a", name: "A", email: "a@example.com" };
@@ -89,7 +89,7 @@ describe("what someone changed and did not send", () => {
             studioSession(
               { ...clientWith("fine"), ...(isOut ? {} : refusing) },
               {
-                copies: copiesIn(Effect.succeed(store)),
+                copies: Copies.make(Effect.succeed(store)),
                 changesOf: (owner) => ({
                   count: Effect.sync(() => left.get(owner) ?? 0),
                   forget: Effect.sync(() => {
