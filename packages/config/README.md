@@ -3,28 +3,28 @@
 How every workspace is built, checked and tested. A workspace keeps its own
 config files, as its tools look for them, but each holds only what is its own.
 
-| Entry          | Gives                                | For                                     |
-| -------------- | ------------------------------------ | --------------------------------------- |
-| `./eslint`     | `appLint`, `packageLint`, `studioLint`, `reactLint`, `failureLint` | `eslint.config.ts`       |
-| `./tsconfig/*` | `app`, `library`                     | `tsconfig.json`                         |
-| `./vite`       | `studioApp`                          | `vite.config.ts` of a TanStack app      |
-| `./vitest`     | `componentTests`, `moduleTests`      | `vitest.config.ts`                      |
-| `./playwright` | `studioBrowserTests`                 | `playwright.config.ts`                  |
-| `./settings-page` | `testSharedSettings`, `chooseInNavbar`, `openSettings` | `tests/e2e`                     |
-| `./icon-tooltips` | `testIconTooltips`, `expectTooltips` | `tests/e2e`                     |
-| `./own-logo` | `testOwnLogo`                       | `tests/e2e`                             |
-| `./reported-failure` | `testReportedFailure` | `tests/e2e` |
-| `./picture-run` | `pictureRun`                      | `playwright.pictures.config.ts`         |
-| `./playwright` | `offlineBrowserTests`                | `playwright.offline.config.ts`          |
-| `./offline-tests` | `opensOffline`, `saysWhenOffline`, `visit`, `goOffline` | tests in `tests/offline`             |
-| `./attention`        | `warningSign`, `trouble`, `troubleWith`                               | tests of what is wrong                     |
-| `./phone-page` | `testOnPhones`, `expectSameNavbar`, `phone` | `tests/e2e/phone.spec.ts`         |
-| `./steady-page` | `expectSteady` | `tests/e2e`, for pages behind a sign-in |
-| `./stand-in` | `standIn`, `googleHere` | `tests/e2e/google.ts` |
-| `./share-sheet` | `answerShareSheet`                  | tests that send a link                  |
-| `./drizzle`    | `studioDatabase`                     | `drizzle.config.ts` of a D1 database    |
-| `./tables`     | `faultsOfSchema`                     | `src/schema.spec.ts` of a database      |
-| `./migrations` | `migrated`, `faultsOfMigrations`     | `src/schema.spec.ts` of a database      |
+| Entry                | Gives                                                              | For                                     |
+| -------------------- | ------------------------------------------------------------------ | --------------------------------------- |
+| `./eslint`           | `appLint`, `packageLint`, `studioLint`, `reactLint`, `failureLint` | `eslint.config.ts`                      |
+| `./tsconfig/*`       | `app`, `library`                                                   | `tsconfig.json`                         |
+| `./vite`             | `studioApp`                                                        | `vite.config.ts` of a TanStack app      |
+| `./vitest`           | `componentTests`, `moduleTests`                                    | `vitest.config.ts`                      |
+| `./playwright`       | `studioBrowserTests`                                               | `playwright.config.ts`                  |
+| `./settings-page`    | `testSharedSettings`, `chooseInNavbar`, `openSettings`             | `tests/e2e`                             |
+| `./icon-tooltips`    | `testIconTooltips`, `expectTooltips`                               | `tests/e2e`                             |
+| `./own-logo`         | `testOwnLogo`                                                      | `tests/e2e`                             |
+| `./reported-failure` | `testReportedFailure`                                              | `tests/e2e`                             |
+| `./picture-run`      | `pictureRun`                                                       | `playwright.pictures.config.ts`         |
+| `./playwright`       | `offlineBrowserTests`                                              | `playwright.offline.config.ts`          |
+| `./offline-tests`    | `opensOffline`, `saysWhenOffline`, `visit`, `goOffline`            | tests in `tests/offline`                |
+| `./attention`        | `warningSign`, `trouble`, `troubleWith`                            | tests of what is wrong                  |
+| `./phone-page`       | `testOnPhones`, `expectSameNavbar`, `phone`                        | `tests/e2e/phone.spec.ts`               |
+| `./steady-page`      | `expectSteady`                                                     | `tests/e2e`, for pages behind a sign-in |
+| `./stand-in`         | `standIn`, `googleHere`                                            | `tests/e2e/google.ts`                   |
+| `./share-sheet`      | `answerShareSheet`                                                 | tests that send a link                  |
+| `./drizzle`          | `studioDatabase`                                                   | `drizzle.config.ts` of a D1 database    |
+| `./tables`           | `faultsOfSchema`                                                   | `src/schema.spec.ts` of a database      |
+| `./migrations`       | `migrated`, `faultsOfMigrations`                                   | `src/schema.spec.ts` of a database      |
 
 ## A new app
 
