@@ -2,43 +2,56 @@ import { createHash } from "node:crypto";
 import { Effect, Redacted } from "effect";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import * as OwnKey from "./own-key";
 import * as SignIn from "./sign-in";
 
+const id = fc.constantFrom(...OwnKey.ProviderId.literals);
 const returnTo = fc.webUrl({ validSchemes: ["https"] });
 const code = fc.string({ minLength: 1, maxLength: 40 });
-const key = fc.stringMatching(/^sk-or-v1-[0-9a-f]{40,64}$/);
+const starts = { openrouter: "sk-or-v1-", huggingface: "hf_oauth_" };
+const rest = fc.stringMatching(/^[0-9a-f]{40,64}$/);
 
-interface Exchange {
-  readonly code: string;
-  readonly code_verifier: string;
-  readonly code_challenge_method: string;
-}
+const pages = {
+  openrouter: "https://openrouter.ai/auth",
+  huggingface: "https://huggingface.co/oauth/authorize",
+};
 
 const hashed = (text: string) =>
   createHash("sha256").update(text).digest("base64url");
 
+type Fields = Partial<Record<string, string>>;
+
+const fieldsOf = ({ body }: RequestInit): Fields =>
+  body instanceof URLSearchParams
+    ? Object.fromEntries(body)
+    : JSON.parse(String(body));
+
 /** The provider, played: it checks that who ends the sign-in began it. */
-function provider(challenge: string, right: string, given: object) {
+function provider(began: URLSearchParams, right: string, key: string) {
   const asked: Array<string> = [];
   vi.stubGlobal("fetch", (address: string, init: RequestInit) => {
     asked.push(address);
-    const sent: Exchange = JSON.parse(String(init.body));
+    const sent = fieldsOf(init);
     const isRight =
       sent.code === right &&
-      sent.code_challenge_method === "S256" &&
-      hashed(sent.code_verifier) === challenge;
+      hashed(sent.code_verifier ?? "") === began.get("code_challenge") &&
+      // Those that know the app want the same of it as before.
+      (sent.client_id ?? null) === began.get("client_id") &&
+      (sent.redirect_uri ?? null) === began.get("redirect_uri");
     return Promise.resolve(
       isRight
-        ? Response.json(given)
+        ? Response.json(
+            address.includes("openrouter") ? { key } : { access_token: key },
+          )
         : Response.json({ error: sent }, { status: 403 }),
     );
   });
   return asked;
 }
 
-const begin = async (at: string) => {
-  const begun = await Effect.runPromise(SignIn.begin);
-  const address = await Effect.runPromise(SignIn.addressOf(begun, at));
+const begin = async (which: OwnKey.ProviderId, at: string) => {
+  const begun = await Effect.runPromise(SignIn.begin(which, at));
+  const address = await Effect.runPromise(SignIn.addressOf(begun));
   return { search: new URL(address).searchParams, address, begun };
 };
 
@@ -49,32 +62,62 @@ afterEach(() => {
 describe("signing in at a provider", () => {
   it("gives a key to who began it, and never shows its secret before", () =>
     fc.assert(
-      fc.asyncProperty(returnTo, code, key, async (at, given, made) => {
-        const { search, address, begun } = await begin(at);
-        expect(new URL(address).host).toBe("openrouter.ai");
-        expect(search.get("callback_url")).toBe(at);
-        expect(address).not.toContain(Redacted.value(begun.verifier));
-        provider(search.get("code_challenge") ?? "", given, { key: made });
-        const back = new URLSearchParams({ code: given, state: begun.state });
-        const own = await Effect.runPromise(SignIn.end(begun, `?${back}`));
-        expect(own.provider).toBe("openrouter");
-        expect(Redacted.value(own.key)).toBe(made);
-        expect(JSON.stringify(own)).not.toContain(made);
-      }),
+      fc.asyncProperty(
+        id,
+        returnTo,
+        code,
+        rest,
+        async (which, at, given, end) => {
+          const made = starts[which] + end;
+          const { search, address, begun } = await begin(which, at);
+          const { origin, pathname } = new URL(address);
+          expect(origin + pathname).toBe(pages[which]);
+          expect(search.get("callback_url") ?? search.get("redirect_uri")).toBe(
+            at,
+          );
+          expect(address).not.toContain(Redacted.value(begun.verifier));
+          provider(search, given, made);
+          const back = new URLSearchParams({ code: given, state: begun.state });
+          const others = await Promise.all(
+            OwnKey.ProviderId.literals.map((other) => begin(other, at)),
+          );
+          const access = await Effect.runPromise(
+            SignIn.end(
+              [...others.map((other) => other.begun), begun],
+              `?${back}`,
+            ),
+          );
+          expect(access.provider).toBe(which);
+          expect(Redacted.value(access.key)).toBe(made);
+          expect(JSON.stringify(access)).not.toContain(made);
+        },
+      ),
       { numRuns: 50 },
     ));
 
-  it("asks nothing for a link that is not of this sign-in", () =>
+  it("tells who the app is as the provider is told of it", () =>
     fc.assert(
-      fc.asyncProperty(code, fc.string(), async (given, state) => {
-        const { search, begun } = await begin("https://fade.test/");
-        const asked = provider(search.get("code_challenge") ?? "", given, {});
+      fc.asyncProperty(returnTo, async (at) => {
+        const { search } = await begin("huggingface", at);
+        const said = SignIn.clientDocument("Fade", at);
+        expect(said.client_id).toBe(search.get("client_id"));
+        expect(said.client_id).toBe(new URL(at).origin + SignIn.clientPath);
+        expect(said.redirect_uris).toContain(search.get("redirect_uri"));
+      }),
+    ));
+
+  it("asks nothing for a link that is not of a sign-in here", () =>
+    fc.assert(
+      fc.asyncProperty(id, code, fc.string(), async (which, given, state) => {
+        const { search, begun } = await begin(which, "https://fade.test/");
+        const asked = provider(search, given, "");
         const back = new URLSearchParams({ code: given, state }).toString();
         for (const [kept, from, reason] of [
-          [begun, back, "notBegun"],
-          [null, back, "notBegun"],
-          [begun, "", "calledOff"],
-          [begun, "?error=access_denied", "calledOff"],
+          [[begun], back, "notBegun"],
+          [[], back, "notBegun"],
+          [[begun], "", "calledOff"],
+          [[begun], "?error=access_denied", "calledOff"],
+          [[begun], "?error=invalid_client", "broken"],
         ] as const) {
           const failed = await Effect.runPromise(
             Effect.flip(SignIn.end(kept, from)),
@@ -88,23 +131,23 @@ describe("signing in at a provider", () => {
 
   it("says why there is no key, and nothing of what was sent", () =>
     fc.assert(
-      fc.asyncProperty(code, async (given) => {
+      fc.asyncProperty(id, code, async (which, given) => {
         const [mine, other] = [
-          await begin("https://fade.test/"),
-          await begin("https://fade.test/"),
+          await begin(which, "https://fade.test/"),
+          await begin(which, "https://fade.test/"),
         ];
         const back = new URLSearchParams({
           ...{ code: given, state: mine.begun.state },
         }).toString();
         const end = () =>
-          Effect.runPromise(Effect.flip(SignIn.end(mine.begun, back)));
-        provider(other.search.get("code_challenge") ?? "", given, {});
+          Effect.runPromise(Effect.flip(SignIn.end([mine.begun], back)));
+        provider(other.search, given, "");
         const refused = await end();
         expect(refused.reason).toBe("refused");
         expect(JSON.stringify(refused)).not.toContain(
           Redacted.value(mine.begun.verifier),
         );
-        provider(mine.search.get("code_challenge") ?? "", given, { key: "no" });
+        provider(mine.search, given, "no");
         expect((await end()).reason).toBe("unreadable");
         vi.stubGlobal("fetch", () =>
           Promise.reject(new TypeError("Failed to fetch")),

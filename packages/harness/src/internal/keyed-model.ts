@@ -4,28 +4,21 @@ import type { ModelFailed } from "../model";
 import type { OwnKey } from "../own-key";
 import type { Run } from "./run";
 import type { Thinker } from "./thinker";
-import { anthropicMessagesApi } from "@earendil-works/pi-ai/api/anthropic-messages.lazy";
-import { googleGenerativeAIApi } from "@earendil-works/pi-ai/api/google-generative-ai.lazy";
 import { openAICompletionsApi } from "@earendil-works/pi-ai/api/openai-completions.lazy";
 import { Effect, Option, Redacted } from "effect";
 import { failedAs, failureOf } from "./answer-status";
 
 /** The models of providers, which Pi knows how to talk to. */
 
-/** Each provider brings a library of its own: only the one in use is loaded. */
+/** What Pi knows of the models of each provider: only the one in use is loaded. */
 const load = {
-  anthropic: () =>
-    import("@earendil-works/pi-ai/providers/anthropic.models").then(
-      ({ ANTHROPIC_MODELS }) => ({
-        streams: anthropicMessagesApi(),
-        models: new Map<string, PiModel<Api>>(Object.entries(ANTHROPIC_MODELS)),
-      }),
-    ),
-  google: () =>
-    import("@earendil-works/pi-ai/providers/google.models").then(
-      ({ GOOGLE_MODELS }) => ({
-        streams: googleGenerativeAIApi(),
-        models: new Map<string, PiModel<Api>>(Object.entries(GOOGLE_MODELS)),
+  huggingface: () =>
+    import("@earendil-works/pi-ai/providers/huggingface.models").then(
+      ({ HUGGINGFACE_MODELS }) => ({
+        streams: openAICompletionsApi(),
+        models: new Map<string, PiModel<Api>>(
+          Object.entries(HUGGINGFACE_MODELS),
+        ),
       }),
     ),
   openrouter: () =>
@@ -37,6 +30,37 @@ const load = {
         ),
       }),
     ),
+};
+
+/** What Pi has to know of a model that it was not told of yet. */
+const unknown = {
+  ...{ provider: "", reasoning: false, input: ["text" as const] },
+  cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+  ...{ contextWindow: 128_000, maxTokens: 32_000 },
+};
+
+const chat = (baseUrl: string) => ({
+  ...unknown,
+  ...{ api: "openai-completions" as const, baseUrl },
+});
+
+const chatAt = {
+  openrouter: "https://openrouter.ai/api/v1",
+  huggingface: "https://router.huggingface.co/v1",
+};
+
+/**
+ * Pi knows the models of the day it was built, and a provider may have newer
+ * ones, which are then taken for one like this.
+ */
+const infoOf = (
+  { provider, model: id }: OwnKey,
+  known: ReadonlyMap<string, PiModel<Api>>,
+): PiModel<Api> => {
+  const info = known.get(id);
+  // Pi would ask some of them in the way of the company that made them.
+  if (info?.api === "openai-completions") return info;
+  return { ...chat(chatAt[provider]), id, name: id };
 };
 
 /** Some sliders and a sentence are far less. It is what one reply can cost. */
@@ -56,16 +80,14 @@ const withoutStainless = (init: RequestInit = {}): RequestInit => {
 
 /** `run` is for what the libraries want as promises. */
 export const keyed = Effect.fnUntraced(function* (
-  { provider, model: id, key }: OwnKey,
+  own: OwnKey,
   run: Run,
 ): Effect.fn.Return<Thinker, ModelFailed> {
   const { streams, models } = yield* Effect.tryPromise({
-    try: load[provider],
+    try: load[own.provider],
     catch: () => failedAs("away"),
   });
-  const info = yield* Effect.fromNullishOr(models.get(id)).pipe(
-    Effect.mapError(() => failedAs("missing")),
-  );
+  const info = infoOf(own, models);
   let failure = Option.none<ModelFailed>();
   const failed = (now: Option.Option<ModelFailed>) =>
     Effect.sync(() => {
@@ -79,16 +101,14 @@ export const keyed = Effect.fnUntraced(function* (
         Effect.tap((response) =>
           response.ok
             ? failed(Option.none())
-            : Effect.flatMap(failureOf(response), (why) =>
-                failed(Option.some(why)),
-              ),
+            : failed(Option.some(failureOf(response))),
         ),
       ),
     );
   const streamFn: StreamFn = (model, context, options) =>
     streams.streamSimple(model, context, {
       ...options,
-      apiKey: Redacted.value(key),
+      apiKey: Redacted.value(own.key),
       fetch: watched,
       // Browsers don't let a page say this, or ask the provider first.
       headers: { "User-Agent": null },

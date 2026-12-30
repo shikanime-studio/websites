@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Choose the AI model from one list",
+        text: "Settings has one place for it now, called AI. The model of your browser and those of your accounts are in the same list, and the one you choose answers. You can sign in with Hugging Face too, right below the photo, and the window closes by itself. Pasted keys for Claude and Gemini are gone: Fade erased them from this browser, and you can delete them at the provider. What a sign-in gives is now encrypted on your device, so please sign in once more.",
+      },
+      fr: {
+        title: "Choisissez le modèle d'IA dans une seule liste",
+        text: "Tout est maintenant au même endroit dans les paramètres, sous IA. Le modèle de votre navigateur et ceux de vos comptes sont dans la même liste, et c'est celui que vous choisissez qui répond. Vous pouvez aussi vous connecter avec Hugging Face, juste sous la photo, et la fenêtre se ferme toute seule. Les clés collées pour Claude et Gemini disparaissent : Fade les a effacées de ce navigateur, et vous pouvez les supprimer chez le fournisseur. Ce que donne une connexion est maintenant chiffré sur votre appareil : reconnectez-vous une fois.",
+      },
+      ja: {
+        title: "AI モデルを一つの一覧から選ぶ",
+        text: "設定の「AI」にまとまりました。ブラウザーのモデルもアカウントのモデルも同じ一覧にあり、選んだモデルが答えます。写真のすぐ下から Hugging Face でもログインでき、ウィンドウは自動で閉じます。貼り付けた Claude と Gemini のキーは使えなくなり、このブラウザーから消去しました。不要なキーは提供元で削除してください。ログイン情報は端末内で暗号化されるようになったため、もう一度ログインしてください。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "One page for all modules",
         text: "Settings, then Modules, now lists everything Fade is made of and everything you can add. Turn any of it off right there, narrow the list with tags, and press a module to see it on your photo before and after.",
       },

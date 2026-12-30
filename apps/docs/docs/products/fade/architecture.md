@@ -674,7 +674,7 @@ holds the first two, so that other apps can have it as well.
 flowchart LR
   FIELD[Field in Fade] -- ACP --> PI[Pi, the agent loop]
   PI --> MODEL[Model of the browser]
-  PI -- key of the person --> PROVIDER[Anthropic, Google or OpenRouter]
+  PI -- account of the person --> PROVIDER[Provider]
   PI -- MCP over ACP --> TOOLS[Tools of the modules]
   TOOLS --> EDITS[Edit commands]
 ```
@@ -686,18 +686,30 @@ flowchart LR
   instructions and holds the answer to a JSON Schema. It is not there in
   workers, so all of this runs in the page. The code is only loaded when the
   field opens.
-- **A key of the person** is the other way to a model. Pi then talks to
-  Anthropic, Google or OpenRouter from the page, with the library of that
-  provider, loaded when it is needed. No server of ours takes part. The key is
-  in `localStorage` under a name of its own, `fade-own-key`, so that nothing
-  that sends the settings takes it along. Failures are told apart by their
-  status, and the words of the provider are dropped, as they could repeat the
-  key.
-- **Signing in** at OpenRouter gives such a key without copying it. `SignIn` of
-  the harness does it, with OAuth and PKCE: the page `/signed-in` changes the
-  code in its address for the key. The server that sends that page can see the
-  code, which is worth nothing without the secret that stayed in the browser. Pi
-  has the same sign-in, but only for programs on a computer.
+- **An account at a provider** is the other way to a model. Pi then talks to
+  OpenRouter or Hugging Face from the page. No server of ours takes part.
+  Failures are told apart by their status, and the words of the provider are
+  dropped, as they could repeat the key.
+- **Signing in** is the only way to give Fade such access: nobody pastes a key.
+  `SignIn` of the harness does it, with OAuth and PKCE, in a window of its own:
+  the page `/signed-in` changes the code in its address for the access, and
+  closes the window. The server that sends that page can see the code, which is
+  worth nothing without the secret that stayed in the browser. Hugging Face asks
+  our site who is asking, at `/.well-known/oauth-cimd`, so nothing is registered
+  there.
+- **The access is sealed** on the device by `access-store.ts`: encrypted in
+  IndexedDB, with a key of the browser that no script can export. It is opened
+  only for a request. That keeps it out of `localStorage`, reports and synced
+  settings. It does not stop a script that runs in Fade's own page, which could
+  open it the same way, nor a program that copies the whole folder of the
+  browser. Only a server that holds the access could stop the first of these,
+  and it would then see all that is asked.
+- **The list of models** comes from each provider when it is shown, without those
+  that can't use tools. When a provider does not answer, a few that the harness
+  knows take its place. The chosen model is kept in
+  `localStorage`, which holds nothing secret. If it can't
+  answer any more, the model of the browser does, and else the first one of a
+  provider.
 - **The tools** are those of the modules, as above, without the photo and the
   version, which Fade fills in. It gets only modules with few sliders, and is
   told where the sliders are with each ask.

@@ -1,30 +1,39 @@
 import { Text } from "@astryxdesign/core/Text";
-import { useAtomValue } from "@effect/atom-react";
-import { StudioSettingsRows } from "@shikanime-studio/design/settings";
+import {
+  sectionAddress,
+  StudioSettingsRows,
+  StudioSettingWay,
+} from "@shikanime-studio/design/settings";
+import { OwnKey } from "@shikanime-studio/harness";
+import { useLocation } from "@tanstack/react-router";
 import { useWords } from "../../i18n/messages";
-import { keptAtom } from "../../lib/ask/own-key";
-import { AddKey } from "./AddKey";
-import { KeptKey } from "./KeptKey";
-import { SignIn } from "./SignIn";
+import { Account } from "./Account";
+import { ModelChoice } from "./ModelChoice";
 
-/** What answers when an edit is asked for in words. */
+/** Which model answers, how to get to more of them, and other apps with one. */
 export function AskSettings() {
   const t = useWords();
-  const kept = useAtomValue(keptAtom);
-  if (kept) {
-    return (
-      <StudioSettingsRows>
-        <KeptKey kept={kept} />
-      </StudioSettingsRows>
-    );
-  }
+  const { pathname, searchStr } = useLocation();
   return (
     <div className="flex flex-col gap-6">
       <StudioSettingsRows>
-        <SignIn />
+        <ModelChoice />
       </StudioSettingsRows>
-      <Text type="label">{t("ask.orKey")}</Text>
-      <AddKey />
+      <div className="flex flex-col gap-3">
+        <Text type="label">{t("ai.more")}</Text>
+        <StudioSettingsRows label={t("ai.more")}>
+          {OwnKey.ProviderId.literals.map((provider) => (
+            <Account key={provider} provider={provider} />
+          ))}
+        </StudioSettingsRows>
+      </div>
+      <StudioSettingsRows>
+        <StudioSettingWay
+          hint={t("assistant.hint")}
+          href={sectionAddress(pathname, searchStr, "assistant")}
+          name={t("assistant.connectOne")}
+        />
+      </StudioSettingsRows>
     </div>
   );
 }

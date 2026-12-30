@@ -338,6 +338,8 @@ import {
   its search has to let `section` through. `sectionAddress` writes a link to
   one.
 - An entry with an `href` in place of `content` leads straight to a page.
+- An entry that is `within` another one, by its `id`, is not in the list. The
+  content of that one leads there, with a `StudioSettingWay`, and it leads back.
 - An app that people sign in to takes `AppSettings` of `packages/foundation`
   instead. It has the notifications of each app too, and leads to the guide and
   to what is new.

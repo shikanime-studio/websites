@@ -1,9 +1,8 @@
-import type { ProviderId } from "./own-key";
 import { Effect, Layer, Redacted, Schema } from "effect";
 import { Digest, SecureRandom } from "effect/crypto";
 import { Base64Url } from "effect/encoding";
 import { failedAs, failureOf } from "./internal/answer-status";
-import { OwnKey, providers } from "./own-key";
+import { Access, ProviderId } from "./own-key";
 
 /**
  * Getting a key by signing in at a provider, with nothing to copy. The person
@@ -12,11 +11,11 @@ import { OwnKey, providers } from "./own-key";
  * worth nothing to a server that sees it.
  */
 
-const provider = "openrouter" satisfies ProviderId;
-const Site = "https://openrouter.ai";
-
 /** What the app keeps from the start of a sign-in to its end. */
 export const Begun = Schema.Struct({
+  provider: ProviderId,
+  /** The page of the app that the provider sends the person back to. */
+  returnTo: Schema.String,
   /** Shows the provider that the end belongs to the start. */
   verifier: Schema.RedactedFromValue(Schema.String),
   /** Shows the app the same: someone else's link back has another one. */
@@ -24,10 +23,13 @@ export const Begun = Schema.Struct({
 });
 export type Begun = typeof Begun.Type;
 
-/** The person came back without a code, or with one that is not of this start. */
+/**
+ * The person came back without a code, or with one that is not of a start here,
+ * or the provider could not go on.
+ */
 export class SignInFailed extends Schema.TaggedError<SignInFailed>()(
   "SignInFailed",
-  { reason: Schema.Literals(["calledOff", "notBegun"]) },
+  { reason: Schema.Literals(["calledOff", "notBegun", "broken"]) },
 ) {}
 
 const secret = Effect.map(
@@ -40,33 +42,100 @@ const layer = Layer.mergeAll(
   Digest.layerWebCrypto,
 );
 
-/**
- * Starts a sign-in. It holds until it has ended well, so an app can lead there more
- * than once with the same one, from any of its tabs.
- */
-export const begin: Effect.Effect<Begun> = Effect.gen(function* () {
-  return { verifier: Redacted.make(yield* secret), state: yield* secret };
-}).pipe(Effect.provide(layer), Effect.withSpan("SignIn.begin"));
+/** Where an app has to serve its `clientDocument`. */
+export const clientPath = "/.well-known/oauth-cimd";
 
-/** Where to send the person, who comes back to `returnTo`. */
-export const addressOf = Effect.fn("SignIn.addressOf")(function* (
-  { verifier, state }: Begun,
+/** The app is known by the address of that document, so it needs no account. */
+const clientOf = (returnTo: string) => new URL(clientPath, returnTo).href;
+
+/** What the app says of itself to providers that ask its site who it is. */
+export const clientDocument = (name: string, returnTo: string) => ({
+  client_id: clientOf(returnTo),
+  client_name: name,
+  client_uri: new URL("/", returnTo).href,
+  redirect_uris: [returnTo],
+  token_endpoint_auth_method: "none",
+});
+
+/**
+ * Starts a sign-in, after which the person comes back to `returnTo`. It holds
+ * until it has ended well, so an app can lead there more than once with the same
+ * one, from any of its tabs.
+ */
+export const begin = Effect.fn("SignIn.begin")(function* (
+  provider: ProviderId,
   returnTo: string,
 ) {
-  const challenge = yield* Effect.flatMap(Digest.Digest, (digests) =>
+  const verifier = Redacted.make(yield* secret);
+  const begun: Begun = { provider, returnTo, verifier, state: yield* secret };
+  return begun;
+}, Effect.provide(layer));
+
+/** Where to send the person. */
+export const addressOf = Effect.fn("SignIn.addressOf")(function* ({
+  provider,
+  returnTo,
+  verifier,
+  state,
+}: Begun) {
+  const digest = yield* Effect.flatMap(Digest.Digest, (digests) =>
     digests.digest(
       Digest.sha256,
       new TextEncoder().encode(Redacted.value(verifier)),
     ),
   );
-  const search = new URLSearchParams({
-    callback_url: returnTo,
-    code_challenge: Base64Url.encode(challenge),
+  const proof = {
+    code_challenge: Base64Url.encode(digest),
     code_challenge_method: "S256",
     state,
-  });
-  return `${Site}/auth?${search}`;
+  };
+  switch (provider) {
+    case "openrouter":
+      return `https://openrouter.ai/auth?${new URLSearchParams({
+        callback_url: returnTo,
+        ...proof,
+      })}`;
+    case "huggingface":
+      return `https://huggingface.co/oauth/authorize?${new URLSearchParams({
+        client_id: clientOf(returnTo),
+        redirect_uri: returnTo,
+        response_type: "code",
+        // Only to ask models, and nothing of what the person has there.
+        scope: "openid inference-api",
+        ...proof,
+      })}`;
+  }
 }, Effect.provide(layer));
+
+/** Changes the code for the key, each in the way of the provider. */
+const exchange = (
+  { provider, returnTo, verifier }: Begun,
+  code: string,
+): readonly [address: string, sent: RequestInit] => {
+  const code_verifier = Redacted.value(verifier);
+  switch (provider) {
+    case "openrouter":
+      return [
+        "https://openrouter.ai/api/v1/auth/keys",
+        {
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            ...{ code, code_verifier, code_challenge_method: "S256" },
+          }),
+        },
+      ];
+    case "huggingface":
+      return [
+        "https://huggingface.co/oauth/token",
+        {
+          body: new URLSearchParams({
+            ...{ grant_type: "authorization_code", code, code_verifier },
+            ...{ client_id: clientOf(returnTo), redirect_uri: returnTo },
+          }),
+        },
+      ];
+  }
+};
 
 const Returned = Schema.Struct({
   code: Schema.NonEmptyString,
@@ -74,43 +143,50 @@ const Returned = Schema.Struct({
 });
 const readReturned = Schema.decodeUnknownEffect(Returned);
 
-const Given = Schema.Struct({ key: Schema.String });
+const Given = Schema.Union([
+  Schema.Struct({ key: Schema.String }),
+  Schema.Struct({ access_token: Schema.String }),
+]);
 const readGiven = Schema.decodeUnknownEffect(Given);
-const readOwn = Schema.decodeEffect(OwnKey);
+const readAccess = Schema.decodeEffect(Access);
+
+/** Why the person came back without a code. */
+const whyNoCode = (search: URLSearchParams) => {
+  const error = search.get("error") ?? "access_denied";
+  return error === "access_denied" ? "calledOff" : "broken";
+};
 
 /**
- * Ends the sign-in with the search part of the address that the person came back
- * to. The key begins with the first model of the provider.
+ * Ends one of the sign-ins that began here, with the search part of the address
+ * that the person came back to.
  */
 export const end = Effect.fn("SignIn.end")(function* (
-  begun: Begun | null,
+  all: ReadonlyArray<Begun>,
   search: string,
 ) {
+  const returned = new URLSearchParams(search);
   const { code, state } = yield* readReturned(
-    Object.fromEntries(new URLSearchParams(search)),
-  ).pipe(Effect.mapError(() => new SignInFailed({ reason: "calledOff" })));
-  if (state !== begun?.state) {
+    Object.fromEntries(returned),
+  ).pipe(
+    Effect.mapError(() => new SignInFailed({ reason: whyNoCode(returned) })),
+  );
+  const begun = all.find((one) => one.state === state);
+  if (!begun) {
     return yield* Effect.fail(new SignInFailed({ reason: "notBegun" }));
   }
+  const [address, sent] = exchange(begun, code);
   const response = yield* Effect.tryPromise({
-    try: (signal) =>
-      fetch(`${Site}/api/v1/auth/keys`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          code,
-          code_verifier: Redacted.value(begun.verifier),
-          code_challenge_method: "S256",
-        }),
-        signal,
-      }),
+    try: (signal) => fetch(address, { method: "POST", ...sent, signal }),
     catch: () => failedAs("away"),
   });
-  if (!response.ok) return yield* Effect.flip(failureOf(response));
+  if (!response.ok) return yield* Effect.fail(failureOf(response));
   return yield* Effect.tryPromise(() => response.json()).pipe(
     Effect.flatMap(readGiven),
-    Effect.flatMap(({ key }) =>
-      readOwn({ provider, model: providers[provider].models[0].id, key }),
+    Effect.flatMap((given) =>
+      readAccess({
+        provider: begun.provider,
+        key: "key" in given ? given.key : given.access_token,
+      }),
     ),
     Effect.mapError(() => failedAs("unreadable")),
   );

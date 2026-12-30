@@ -15,6 +15,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as SignedInRouteImport } from './routes/signed-in'
 import { Route as WhatsNewRouteImport } from './routes/whats-new'
+import { Route as DotwellKnownOauthCimdRouteImport } from './routes/[.]well-known/oauth-cimd'
 import { Route as ApiFailuresRouteImport } from './routes/api/failures'
 import { Route as GuideSplatRouteImport } from './routes/guide/$'
 import { Route as ModulesIndexRouteImport } from './routes/modules/index'
@@ -55,6 +56,11 @@ const SignedInRoute = SignedInRouteImport.update({
 const WhatsNewRoute = WhatsNewRouteImport.update({
   id: '/whats-new',
   path: '/whats-new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DotwellKnownOauthCimdRoute = DotwellKnownOauthCimdRouteImport.update({
+  id: '/.well-known/oauth-cimd',
+  path: '/.well-known/oauth-cimd',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiFailuresRoute = ApiFailuresRouteImport.update({
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/sign-in-failed': typeof SignInFailedRoute
   '/signed-in': typeof SignedInRoute
   '/whats-new': typeof WhatsNewRoute
+  '/.well-known/oauth-cimd': typeof DotwellKnownOauthCimdRoute
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
   '/modules/$module': typeof ModulesModuleRoute
@@ -139,6 +146,7 @@ export interface FileRoutesByTo {
   '/sign-in-failed': typeof SignInFailedRoute
   '/signed-in': typeof SignedInRoute
   '/whats-new': typeof WhatsNewRoute
+  '/.well-known/oauth-cimd': typeof DotwellKnownOauthCimdRoute
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
   '/modules/$module': typeof ModulesModuleRoute
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/sign-in-failed': typeof SignInFailedRoute
   '/signed-in': typeof SignedInRoute
   '/whats-new': typeof WhatsNewRoute
+  '/.well-known/oauth-cimd': typeof DotwellKnownOauthCimdRoute
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
   '/modules/$module': typeof ModulesModuleRoute
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/sign-in-failed'
     | '/signed-in'
     | '/whats-new'
+    | '/.well-known/oauth-cimd'
     | '/api/failures'
     | '/guide/$'
     | '/modules/$module'
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/sign-in-failed'
     | '/signed-in'
     | '/whats-new'
+    | '/.well-known/oauth-cimd'
     | '/api/failures'
     | '/guide/$'
     | '/modules/$module'
@@ -218,6 +229,7 @@ export interface FileRouteTypes {
     | '/sign-in-failed'
     | '/signed-in'
     | '/whats-new'
+    | '/.well-known/oauth-cimd'
     | '/api/failures'
     | '/guide/$'
     | '/modules/$module'
@@ -238,6 +250,7 @@ export interface RootRouteChildren {
   SignInFailedRoute: typeof SignInFailedRoute
   SignedInRoute: typeof SignedInRoute
   WhatsNewRoute: typeof WhatsNewRoute
+  DotwellKnownOauthCimdRoute: typeof DotwellKnownOauthCimdRoute
   ApiFailuresRoute: typeof ApiFailuresRoute
   GuideSplatRoute: typeof GuideSplatRoute
   ModulesModuleRoute: typeof ModulesModuleRoute
@@ -293,6 +306,13 @@ declare module '@tanstack/react-router' {
       path: '/whats-new'
       fullPath: '/whats-new'
       preLoaderRoute: typeof WhatsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/oauth-cimd': {
+      id: '/.well-known/oauth-cimd'
+      path: '/.well-known/oauth-cimd'
+      fullPath: '/.well-known/oauth-cimd'
+      preLoaderRoute: typeof DotwellKnownOauthCimdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/failures': {
@@ -382,6 +402,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignInFailedRoute: SignInFailedRoute,
   SignedInRoute: SignedInRoute,
   WhatsNewRoute: WhatsNewRoute,
+  DotwellKnownOauthCimdRoute: DotwellKnownOauthCimdRoute,
   ApiFailuresRoute: ApiFailuresRoute,
   GuideSplatRoute: GuideSplatRoute,
   ModulesModuleRoute: ModulesModuleRoute,

@@ -1,14 +1,14 @@
 import type { Language } from "@shikanime-studio/design/i18n";
-import type { OwnKey } from "@shikanime-studio/harness";
-import { BuiltInModel } from "@shikanime-studio/harness";
+import type { Account, Kept } from "./accounts";
+import { BuiltInModel, OwnKey } from "@shikanime-studio/harness";
 import { Effect, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { family, fn, keepAlive, make } from "effect/reactivity/Atom";
-import { keptAtom } from "./own-key";
+import { keptAtom } from "./accounts";
 
 /**
- * The model that answers: the one of the browser if it has one, and else one at a
- * provider, with the key of the person.
+ * The model that answers: the one that the person chose. Until then it is the one
+ * of the browser if it has one, and else one at a provider where they are signed in.
  */
 
 /** Fade says some things to it in English, whatever the person speaks. */
@@ -25,22 +25,41 @@ export type Answerer =
   /** Not known yet. */
   | { readonly _tag: "Waiting" }
   | { readonly _tag: "BuiltIn" }
-  | { readonly _tag: "OwnKey"; readonly own: OwnKey.OwnKey }
+  | {
+      readonly _tag: "Provider";
+      readonly account: Account;
+      readonly model: string;
+      readonly name: string;
+    }
   /** The browser can get a model, or not even that. */
   | { readonly _tag: "None"; readonly canGet: boolean };
 
-/** Who answers: the device first, unless the person wants it the other way. */
+/** The model that was chosen at a provider, if one is still signed in there. */
+const providedBy = ({ accounts, chosen }: Kept): Answerer | null => {
+  if (!chosen || chosen.provider === "browser") return null;
+  const account = accounts.find(({ provider }) => provider === chosen.provider);
+  if (!account) return null;
+  const { model, name } = chosen;
+  return { _tag: "Provider", account, model, name };
+};
+
+/** Who answers: the choice of the person, or else the device first. */
 export const answererAtom = family((language: Language) =>
   make((get): Answerer => {
     const kept = get(keptAtom);
-    if (kept?.isFirst) return { _tag: "OwnKey", own: kept.own };
+    const provided = providedBy(kept);
+    if (provided) return provided;
     const state = AsyncResult.getOrElse(
       get(modelStateAtom(language)),
       () => null,
     );
     if (state === null) return { _tag: "Waiting" };
     if (state === "available") return { _tag: "BuiltIn" };
-    if (kept) return { _tag: "OwnKey", own: kept.own };
+    const [account] = kept.accounts;
+    if (account) {
+      const [{ id: model, name }] = OwnKey.providers[account.provider].models;
+      return { _tag: "Provider", account, model, name };
+    }
     return { _tag: "None", canGet: state !== "unavailable" };
   }),
 );

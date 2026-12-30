@@ -1,4 +1,4 @@
-import type { BrowserContext, Page } from "@playwright/test";
+import type { BrowserContext } from "@playwright/test";
 import type { Answer } from "./browser-model";
 import { createHash } from "node:crypto";
 
@@ -10,72 +10,62 @@ export interface Sent {
   readonly body: string;
 }
 
-const Providers =
-  /^https:\/\/(generativelanguage\.googleapis|api\.anthropic)\.com\//;
+const idOf = (name: string) => name.toLowerCase().replaceAll(" ", "-");
 
-/** Takes only `key`, and gives these answers, one after the other. */
-export async function playProviders(
-  page: Page,
-  { key, answers }: { key: string; answers: ReadonlyArray<Answer> },
-): Promise<ReadonlyArray<Sent>> {
-  const sent: Array<Sent> = [];
-  let said = 0;
-  const cors = {
-    "access-control-allow-origin": "*",
-    "access-control-allow-headers": "*",
-  };
-  await page.route(Providers, async (route) => {
-    const request = route.request();
-    if (request.method() === "OPTIONS") {
-      return route.fulfill({ status: 200, headers: cors });
-    }
-    const headers = request.headers();
-    const shown = headers["x-goog-api-key"] ?? headers["x-api-key"];
-    const { host } = new URL(request.url());
-    sent.push({ host, key: shown, body: request.postData() ?? "" });
-    if (shown !== key) {
-      return route.fulfill({ status: 401, headers: cors, json: {} });
-    }
-    if (request.method() === "GET") {
-      return route.fulfill({ status: 200, headers: cors, json: {} });
-    }
-    const answer = answers[said++] ?? { calls: [], say: "" };
-    const parts = [
-      ...answer.calls.map(({ tool, input }, at) => ({
-        functionCall: { id: `${said}-${at}`, name: tool, args: input },
-      })),
-      ...(answer.say === "" ? [] : [{ text: answer.say }]),
-    ];
-    const event = {
-      candidates: [{ finishReason: "STOP", content: { role: "model", parts } }],
-    };
-    return route.fulfill({
-      status: 200,
-      headers: { ...cors, "content-type": "text/event-stream" },
-      body: `data: ${JSON.stringify(event)}\n\n`,
-    });
-  });
-  return sent;
-}
+/** Where each provider signs people in, gives the key, and has its models. */
+const signIns = {
+  OpenRouter: {
+    hosts: /^https:\/\/openrouter\.ai\//,
+    enter: "/auth",
+    returnTo: "callback_url",
+    give: "/api/v1/auth/keys",
+    given: (key: string) => ({ key }),
+    list: "/api/v1/models/user",
+    model: (name: string) => ({
+      ...{ id: `some/${idOf(name)}`, name, supported_parameters: ["tools"] },
+      architecture: { output_modalities: ["text"] },
+      pricing: { prompt: "0", completion: "0" },
+    }),
+  },
+  "Hugging Face": {
+    hosts: /^https:\/\/(router\.)?huggingface\.co\//,
+    enter: "/oauth/authorize",
+    returnTo: "redirect_uri",
+    give: "/oauth/token",
+    given: (key: string) => ({ access_token: key }),
+    list: "/v1/models",
+    model: (name: string) => ({
+      id: `some/${name}`,
+      providers: [{ status: "live", supports_tools: true }],
+    }),
+  },
+};
+export type SignInName = keyof typeof signIns;
 
 /**
- * OpenRouter, with its page to sign in. It gives its key only to who began the
+ * A provider with its page to sign in. It gives its key only to who began the
  * sign-in, and takes only the headers that it says a page may send.
  */
-export async function playOpenRouter(
+export async function playSignIn(
   context: BrowserContext,
+  provider: SignInName,
   {
     key,
     code,
     answers,
-    agrees = true,
+    models = ["Some model"],
+    returns = "agreed",
   }: {
     key: string;
     code: string;
     answers: ReadonlyArray<Answer>;
-    agrees?: boolean;
+    /** None when the provider does not say which it has. */
+    models?: ReadonlyArray<string>;
+    /** How the person comes back. */
+    returns?: "agreed" | "access_denied" | "server_error";
   },
 ): Promise<ReadonlyArray<Sent>> {
+  const at = signIns[provider];
   const sent: Array<Sent> = [];
   let challenge: string | null = null;
   let said = 0;
@@ -83,28 +73,29 @@ export async function playOpenRouter(
     "access-control-allow-origin": "*",
     "access-control-allow-headers": "authorization, content-type",
   };
-  await context.route("https://openrouter.ai/**", async (route) => {
+  await context.route(at.hosts, async (route) => {
     const request = route.request();
     const url = new URL(request.url());
     if (request.method() === "OPTIONS") {
       return route.fulfill({ status: 204, headers: cors });
     }
-    if (url.pathname === "/auth") {
+    if (url.pathname === at.enter) {
       challenge = url.searchParams.get("code_challenge");
-      const back = new URL(url.searchParams.get("callback_url") ?? "");
-      if (agrees) {
+      const back = new URL(url.searchParams.get(at.returnTo) ?? "");
+      if (returns === "agreed") {
         back.searchParams.set("code", code);
         back.searchParams.set("state", url.searchParams.get("state") ?? "");
+      } else {
+        back.searchParams.set("error", returns);
       }
       return route.fulfill({ status: 302, headers: { location: back.href } });
     }
     const body = request.postData() ?? "";
-    const shown = (await request.headerValue("authorization"))?.replace(
-      "Bearer ",
-      "",
-    );
+    // Not asked of the page, which may be a window that closes just now.
+    const { authorization } = request.headers();
+    const shown = authorization?.replace("Bearer ", "");
     sent.push({ host: url.host, key: shown, body });
-    if (url.pathname === "/api/v1/auth/keys") {
+    if (url.pathname === at.give) {
       const { code: given, code_verifier: verifier } = request.postDataJSON();
       const isRight =
         given === code &&
@@ -112,11 +103,17 @@ export async function playOpenRouter(
           challenge;
       return route.fulfill({
         ...{ status: isRight ? 200 : 403, headers: cors },
-        json: isRight ? { key } : {},
+        json: isRight ? at.given(key) : {},
       });
     }
     if (shown !== key) {
       return route.fulfill({ status: 401, headers: cors, json: {} });
+    }
+    if (url.pathname === at.list) {
+      return route.fulfill({
+        ...{ status: models.length > 0 ? 200 : 503, headers: cors },
+        json: { data: models.map((name) => at.model(name)) },
+      });
     }
     const { calls, say } = answers[said++] ?? { calls: [], say: "" };
     const chunk = {

@@ -18,7 +18,8 @@ you what it would do with them. If you choose so, it can also edit them.
    README](https://github.com/shikanime-studio/websites/tree/main/packages/fade-mcp#install-it)
    describes.
 2. Ask the assistant to look at your photos. It gives you a code.
-3. In Fade, open **Settings**, go to **Assistant**, and enter the code.
+3. In Fade, open **Settings**, go to **AI**, press **Connect Claude or another
+   app**, and enter the code.
 4. Choose **Look only** or **Look and edit**. Each new tab starts with **Look
    only**.
 

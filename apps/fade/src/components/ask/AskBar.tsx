@@ -11,6 +11,7 @@ import { isAskOpenAtom } from "../../lib/ask/ask-atoms";
 import { answererAtom } from "../../lib/ask/ask-model";
 import { AskField } from "./AskField";
 import { GetModel } from "./GetModel";
+import { SignInButton } from "./SignInButton";
 
 /** Under the photo: where to say what to do with it, and what came of that. */
 export function AskBar() {
@@ -43,17 +44,20 @@ function Asking() {
     case "Waiting":
       return <AskField whyNot="" />;
     case "BuiltIn":
-      return <AskField about={t("ask.about")} />;
-    case "OwnKey": {
-      const { company, models } = OwnKey.providers[answerer.own.provider];
-      const model = models.find(({ id }) => id === answerer.own.model);
       return (
-        <AskField
-          about={t("ask.aboutKey", {
-            model: model?.name ?? answerer.own.model,
-            company,
-          })}
-        />
+        <>
+          <AskField about={t("ask.about")} />
+          <OtherModel />
+        </>
+      );
+    case "Provider": {
+      const { company } = OwnKey.providers[answerer.account.provider];
+      const { name: model } = answerer;
+      return (
+        <>
+          <AskField about={t("ask.aboutKey", { model, company })} />
+          <OtherModel />
+        </>
       );
     }
     case "None":
@@ -64,18 +68,31 @@ function Asking() {
           ) : (
             <AskField whyNot={t("ask.missing")} />
           )}
-          <OrKey />
+          <div className="flex flex-wrap items-center gap-2">
+            {OwnKey.ProviderId.literals.map((provider, at) => (
+              <SignInButton
+                key={provider}
+                provider={provider}
+                variant={at === 0 ? "primary" : "secondary"}
+              />
+            ))}
+            <OtherModel />
+          </div>
         </>
       );
   }
 }
 
-/** The way to a model where the browser brings none. */
-function OrKey() {
+/** The way to the list of models, and to more of them. */
+function OtherModel() {
   const t = useWords();
   const search = useWorkspaceSearch();
   return (
-    <Link href={sectionAddress("/settings", search, "ask")} type="supporting">
+    <Link
+      className="inline-flex min-h-10 items-center"
+      href={sectionAddress("/settings", search, "ai")}
+      type="supporting"
+    >
       {t("ask.useKey")}
     </Link>
   );

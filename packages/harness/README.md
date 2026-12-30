@@ -41,8 +41,8 @@ some 65 kB: load it with `import()` once it is needed.
 | `Tool`         | what a model can do in the app, and how it is refused     |
 | `Model`        | what answers: a function from what was said to a reply    |
 | `BuiltInModel` | the model of Chrome: is it there, get it, ask it          |
-| `OwnKey`       | a model at a provider, with a key of the person           |
-| `SignIn`       | getting such a key by signing in, with nothing to copy    |
+| `OwnKey`       | a model at a provider where the person signed in          |
+| `SignIn`       | signing in there, which gives a key with nothing to copy  |
 | `Conversation` | asks one thing after another, and tells what happens      |
 
 ## What holds everywhere
@@ -57,49 +57,50 @@ some 65 kB: load it with `import()` once it is needed.
 `conversation.spec.ts`, `built-in-model.spec.ts` and `own-key.spec.ts` check these
 over generated conversations.
 
-## A key of the person
+## Signing in at a provider
 
 ```ts
-const own = yield* Schema.decodeUnknownEffect(OwnKey.OwnKey)({
-  provider: "anthropic",
-  model: "claude-haiku-5-5",
-  key: typed,
-});
-yield* OwnKey.check(own); // free: it asks about the model only
-const { ask } = yield* Conversation.make({ model: own, instructions, tools });
+const returnTo = "https://app.test/signed-in";
+const begun = yield* SignIn.begin("openrouter", returnTo); // keep it
+const address = yield* SignIn.addressOf(begun);
+// The person goes to `address`, and comes back to /signed-in?code=...
+const access = yield* SignIn.end([begun], location.search); // an Access
 ```
 
-The page talks to the provider itself, through Pi. Anthropic, Google and OpenRouter
-are here, as they answer pages. The library of a provider is loaded with the first
-conversation. An `OwnKey` hides its key when it is printed or logged, but not when
-it is encoded, so take care where that goes.
+OpenRouter and Hugging Face have this, with no app to register and no secret
+of ours. Hugging Face reads who is asking from the app itself, so the app
+serves `SignIn.clientDocument(name, returnTo)` at `SignIn.clientPath`. That
+works only on a site that Hugging Face can reach, and not on `localhost`. The
+subscriptions of ChatGPT, Claude and Gemini can't be used from a page at all.
+There is no way in with a key that was copied: such a key often has no limit,
+and passes through the clipboard.
+
+`end` sends nothing unless the address is of a sign-in that was begun. An app
+takes the code out of the address before anything else reads that.
+
+## Asking its models
+
+```ts
+const [first] = yield* OwnKey.models(access); // those that can use tools
+const model: OwnKey.OwnKey = { ...access, model: first.id };
+const { ask } = yield* Conversation.make({ model, instructions, tools });
+```
+
+The page talks to the provider itself, through Pi, whose list of models is
+loaded with the first conversation. Any model of the provider works, also one
+that Pi does not know yet. `OwnKey.providers` has a few for when there is no
+list. An `Access` is hidden when it is printed or logged, but not when it is
+encoded: encrypt it before it is kept, as `access-store.ts` of Fade does.
 
 These models are told all of a conversation, not the last asks: they check that
 what they said before is unchanged.
-
-## Signing in for a key
-
-```ts
-const begun = yield* SignIn.begin; // keep it in the browser
-const address = yield* SignIn.addressOf(begun, "https://app.test/signed-in");
-// The person goes to `address`, and comes back to /signed-in?code=...
-const own = yield* SignIn.end(begun, location.search); // an OwnKey
-```
-
-OpenRouter has this, with no app to register and no secret of ours. Pi knows the
-same sign-in, but waits for the person with a server on their computer, which a
-page can't. The subscriptions of ChatGPT, Claude and Gemini can't be used from a
-page at all.
-
-`end` sends nothing unless the address is of the sign-in that was begun. An app
-takes the code out of the address before anything else reads that.
 
 ## Another model
 
 A model that runs elsewhere is one function, `reply`. It is given the
 instructions, the tools and all that was said, and remembers nothing itself. A
 service of ours is one more of these. A provider that Pi knows is one more entry
-in `own-key.ts` and `internal/keyed-model.ts`.
+in `own-key.ts`, `internal/keyed-model.ts` and `internal/provider-lists.ts`.
 
 ## What is still a draft
 

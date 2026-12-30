@@ -39,14 +39,17 @@ function Entries({
   addressOf: (section: string) => string;
 }) {
   const id = useId();
-  if (entries.length === 0) return null;
+  const listed = entries.filter(
+    (entry) => !("content" in entry) || entry.within === undefined,
+  );
+  if (listed.length === 0) return null;
   return (
     <div>
       <p className="studio-label studio-settings-list__title" id={id}>
         {title}
       </p>
       <ul aria-labelledby={id} className="studio-settings-rows">
-        {entries.map((entry) => (
+        {listed.map((entry) => (
           <li key={entry.id}>
             <StudioSettingWay
               hint={entry.hint}

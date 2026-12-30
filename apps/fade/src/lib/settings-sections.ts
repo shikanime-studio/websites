@@ -14,6 +14,8 @@ export interface SettingsSection {
   readonly hint: MessageKey;
   /** What there is to know before one sets something, under its title. */
   readonly lede?: MessageKey;
+  /** The section that leads to it, for one that is not in the list. */
+  readonly within?: string;
   readonly icon: LucideIcon;
   /** With Fade's own settings, or with the guide. */
   readonly group: "fade" | "help";
@@ -21,7 +23,8 @@ export interface SettingsSection {
   readonly order: number;
   /** The settings in it, or a page of its own that the list leads to. */
   readonly opens:
-    { readonly page: string } | { readonly render: () => ReactNode };
+    | { readonly page: string }
+    | { readonly render: () => ReactNode };
 }
 
 /** What plugins add their settings to. */
