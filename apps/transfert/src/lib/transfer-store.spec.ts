@@ -5,7 +5,7 @@ import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getPlatformProxy } from "wrangler";
 import { fileId, takeTransfer } from "./transfer-store";
-import { newTransferId, USER_QUOTA_BYTES } from "./transfert";
+import { newTransferId } from "./transfert";
 
 // Each run goes to a real database and bucket, which are Cloudflare's own.
 vi.setConfig({ testTimeout: 30_000 });
@@ -59,6 +59,8 @@ const file = fc.record({
   filename: fc.stringMatching(/^[a-z]{1,8}\.jpg$/),
   size: fc.integer({ min: 1, max: 1000 }),
 });
+/** Room for all of them. */
+const most = 12 * 1000;
 const files = fc.array(file, { minLength: 1, maxLength: 12 });
 
 describe("takeTransfer", () => {
@@ -70,7 +72,9 @@ describe("takeTransfer", () => {
         fc.array(fc.boolean(), { minLength: 12, maxLength: 12 }),
         async (id, files, isThere) => {
           const [store, sender] = [storeOf(), await newPerson()];
-          expect(await takeTransfer(store, sender, { id, files })).toEqual({
+          expect(
+            await takeTransfer(store, sender, { id, files, most }),
+          ).toEqual({
             id,
             arrived: [],
           });
@@ -78,7 +82,9 @@ describe("takeTransfer", () => {
           for (const position of arrived) {
             await store.bucket.put(fileId(id, position), "contents");
           }
-          expect(await takeTransfer(store, sender, { id, files })).toEqual({
+          expect(
+            await takeTransfer(store, sender, { id, files, most }),
+          ).toEqual({
             id,
             arrived,
           });
@@ -99,10 +105,10 @@ describe("takeTransfer", () => {
         async (id, files, others, isSameSender) => {
           fc.pre(JSON.stringify(files) !== JSON.stringify(others));
           const [store, sender] = [storeOf(), await newPerson()];
-          await takeTransfer(store, sender, { id, files });
+          await takeTransfer(store, sender, { id, files, most });
           const asked = isSameSender
-            ? takeTransfer(store, sender, { id, files: others })
-            : takeTransfer(store, await newPerson(), { id, files });
+            ? takeTransfer(store, sender, { id, files: others, most })
+            : takeTransfer(store, await newPerson(), { id, files, most });
           expect(await asked).toBe("taken");
           expect(await rowsOf(sender)).toBe(files.length);
         },
@@ -115,11 +121,13 @@ describe("takeTransfer", () => {
     await fc.assert(
       fc.asyncProperty(
         id,
+        fc.integer({ min: 0, max: 2 ** 40 }),
         fc.integer({ min: -2, max: 2 }),
-        async (id, over) => {
+        async (id, most, over) => {
+          fc.pre(most + over > 0);
           const [store, sender] = [storeOf(), await newPerson()];
-          const files = [{ filename: "a", size: USER_QUOTA_BYTES + over }];
-          const taken = await takeTransfer(store, sender, { id, files });
+          const files = [{ filename: "a", size: most + over }];
+          const taken = await takeTransfer(store, sender, { id, files, most });
           expect(taken).toEqual(over > 0 ? "full" : { id, arrived: [] });
         },
       ),

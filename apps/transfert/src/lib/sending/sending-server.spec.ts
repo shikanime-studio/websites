@@ -9,10 +9,11 @@ import {
   OpenedTransfer,
 } from "@shikanime-studio/app/access/transfer";
 import { drizzle } from "drizzle-orm/d1";
-import { Schema as S } from "effect";
+import { Effect, Schema as S } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getPlatformProxy } from "wrangler";
+import { plenty } from "../drive/drive-fixture";
 import { sendingHttp } from "./sending-server";
 
 // Each request goes to a real database, and there are hundreds.
@@ -81,6 +82,7 @@ function ask(
   return sendingHttp(request, {
     db: drizzle<Schema>(platform.env.DB),
     bucket: platform.env.BUCKET,
+    ...plenty,
     callerOf,
     profileOf: ({ subject }) => Promise.resolve(profileFor(subject)),
     sized: async (body, size) => {
@@ -239,16 +241,56 @@ describe("files that an app sends for someone", () => {
     );
   });
 
-  it("have to fit with the others of this person", async () => {
-    const who = { app: "sorties", person: crypto.randomUUID() };
-    const files = Array.from({ length: 5 }).fill({
-      name: "a.raf",
-      size: MaxFileBytes,
+  it("have to fit with the others in the plan of this person", async () => {
+    const sizes = fc.array(fc.integer({ min: 1, max: 100 }), {
+      minLength: 1,
+      maxLength: 6,
     });
-    const send = () =>
-      ask(who, ["POST", "/api/sending/transfers", { title: "", files }]);
-    expect((await send()).status).toBe(200);
-    expect((await send()).status).toBe(507);
+    await fc.assert(
+      fc.asyncProperty(asking, sizes, fc.nat(300), async (who, sizes, most) => {
+        let used = 0;
+        for (const size of sizes) {
+          const answer = await ask(
+            who,
+            [
+              "POST",
+              "/api/sending/transfers",
+              { title: "", files: [{ name: "a.raf", size }] },
+            ],
+            { mostFor: () => Effect.succeed(most) },
+          );
+          const fits = used + size <= most;
+          expect(answer.status).toBe(fits ? 200 : 507);
+          if (fits) used += size;
+        }
+      }),
+      few,
+    );
+  });
+
+  it("wait when this person sent too many just now, and nothing is kept", async () => {
+    await fc.assert(
+      fc.asyncProperty(asking, file, async (who, { name }) => {
+        const answer = await ask(
+          who,
+          [
+            "POST",
+            "/api/sending/transfers",
+            { title: "", files: [{ name, size: 1 }] },
+          ],
+          { isTooFast: () => Effect.succeed(true) },
+        );
+        expect(answer.status).toBe(429);
+        const sent = await platform.env.DB.prepare(
+          `select count(*) as count from transfer where user_id in
+             (select user_id from account where account_id = ?)`,
+        )
+          .bind(who.person)
+          .first("count");
+        expect(sent).toBe(0);
+      }),
+      few,
+    );
   });
 });
 

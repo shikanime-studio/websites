@@ -38,7 +38,7 @@ flowchart LR
 | `packages/people`   | finds the people in a photo, and what of them is where        | Fade                              |
 | `packages/preview`  | shows files of any kind                                       | Fade, Transfert                   |
 | `packages/plugins`  | starts and stops the parts of an app while it runs            | Fade, soon                        |
-| `packages/flags`    | turns a feature on or off without a new deployment            | Sorties                           |
+| `packages/flags`    | turns a feature on or off without a new deployment, and says what the plan of someone allows | Sorties, Transfert |
 | `packages/vfs`      | one way to files: folders, browser storage, the drive         | Transfert                         |
 | `packages/fade-mcp` | lets an assistant look at the photos open in Fade             | Fade                              |
 

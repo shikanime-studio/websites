@@ -11,6 +11,7 @@
     "./access/projects": "./src/access/projects.ts",
     "./access/scopes": "./src/access/scopes.ts",
     "./access/sending": "./src/access/sending.ts",
+    "./access/too-fast": "./src/access/too-fast.ts",
     "./access/transfer": "./src/access/transfer.ts",
     "./auth-words": "./src/auth-words.ts",
     "./auth/client": "./src/auth/client.ts",

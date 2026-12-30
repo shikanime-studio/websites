@@ -6,8 +6,8 @@ import {
   someoneNew,
   visit,
 } from "@shikanime-studio/config/offline-tests";
+import { limits } from "@shikanime-studio/flags/plans";
 import * as fc from "fast-check";
-import { USER_QUOTA_BYTES } from "../../src/lib/transfert";
 import { run, server } from "./people";
 
 interface Chosen {
@@ -190,7 +190,7 @@ test("files that there is no room for can be sent once there is", async ({
   const now = Math.floor(Date.now() / 1000);
   run(
     `insert into transfer (id, object_key, filename, size, user_id, created_at, expires_at)
-       values ('${id}', '${id}', 'other', ${String(USER_QUOTA_BYTES)}, '${id}', ${String(now)}, ${String(now + 86_400)});`,
+       values ('${id}', '${id}', 'other', ${String(limits.transferBytes.standard)}, '${id}', ${String(now)}, ${String(now + 86_400)});`,
   );
   await context.setOffline(false);
   const refused = page.locator("[data-toast-id]", {

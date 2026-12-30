@@ -1,3 +1,4 @@
+import { TooFast } from "@shikanime-studio/app/access/too-fast";
 import { Schema } from "effect";
 import {
   HttpApi,
@@ -64,7 +65,7 @@ export class CreateTransfer extends HttpApiEndpoint.post(
       /** The positions of the files whose contents are there already. */
       arrived: Schema.Array(Schema.Number),
     }),
-    error: [HttpApiError.InternalServerError, TransferRefused],
+    error: [HttpApiError.InternalServerError, TransferRefused, TooFast],
   },
 ) {}
 
