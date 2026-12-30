@@ -1,4 +1,5 @@
 import type { Version } from "../../lib/edits/edits";
+import type { VersionExport } from "../../lib/edits/exports";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
@@ -12,6 +13,7 @@ import { useVersionActions } from "../../hooks/edits/useVersionActions";
 import { useWords } from "../../i18n/messages";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
 import { menuOf } from "../../lib/menu";
+import { ExportMark } from "./ExportMark";
 import { VersionNote } from "./VersionNote";
 import { VersionPreview } from "./VersionPreview";
 
@@ -32,6 +34,7 @@ interface VersionRowProps {
   /** What it is called, to the reader. */
   readonly label: string;
   readonly note: string;
+  readonly exported: VersionExport | null;
   readonly isShown: boolean;
   readonly isPinned: boolean;
 }
@@ -41,6 +44,7 @@ export function VersionRow({
   version: { id, createdAt },
   label,
   note,
+  exported,
   isShown,
   isPinned,
 }: VersionRowProps) {
@@ -105,6 +109,7 @@ export function VersionRow({
               ))}
             </div>
           </div>
+          {exported && <ExportMark {...exported} />}
           <VersionNote
             {...{ id, label, note, noteState }}
             onEdit={() => setNoteState("open")}

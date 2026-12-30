@@ -98,6 +98,9 @@ fails is counted, and the others go on.
 
 ## Find an export again
 
+In **Versions**, the version you exported [says when](./versions.md#see-which-version-you-exported),
+and whether the photo has changed since.
+
 What you export from a project is also kept as a
 [release](./releases.md), with the edits of that moment. You find it in the
 **Library**, under **Releases**.

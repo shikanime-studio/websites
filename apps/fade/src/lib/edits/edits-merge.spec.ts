@@ -16,7 +16,14 @@ import {
   switchFork,
 } from "./edits";
 import { mergeEdits, sameHistory } from "./edits-merge";
-import { isPinned, noteOn, pinVersion, writeNote } from "./marks";
+import {
+  exportedAt,
+  isPinned,
+  markExported,
+  noteOn,
+  pinVersion,
+  writeNote,
+} from "./marks";
 
 /** Ids of its own for each device, and clocks that do not agree. */
 function device(name: string, skew = 0): Stamp {
@@ -36,6 +43,7 @@ const step = fc.record({
     "pin",
     "unpin",
     "note",
+    "export",
   ),
   pick: fc.nat(20),
   value: fc.integer({ min: -4, max: 4 }),
@@ -69,6 +77,8 @@ function perform(edits: PhotoEdits, action: Step, stamp: Stamp): PhotoEdits {
     }
     case "note":
       return writeNote(edits, at(edits.versions, pick).id, `${value}`, stamp);
+    case "export":
+      return markExported(edits, at(edits.versions, pick).id, stamp.now());
   }
 }
 
@@ -159,6 +169,20 @@ describe("mergeEdits", () => {
         for (const edits of local) {
           expect(isPinned(edits, id)).toBe(last.state === "pinned");
           expect(noteOn(edits, id)).toBe(last.text);
+        }
+      }),
+    );
+  });
+
+  it("knows the latest export of either side", async () => {
+    await fc.assert(
+      fc.property(devices, ([a, b]) => {
+        const merged = merge(a, b);
+        for (const { id } of merged.versions) {
+          const times = [a, b].flatMap((side) => exportedAt(side, id) ?? []);
+          expect(exportedAt(merged, id)).toBe(
+            times.length > 0 ? Math.max(...times) : undefined,
+          );
         }
       }),
     );

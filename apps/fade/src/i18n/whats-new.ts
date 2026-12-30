@@ -24,6 +24,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "See which version you exported",
+        text: "Under Versions, the version you exported now says when, and whether the photo has changed since.",
+      },
+      fr: {
+        title: "Voyez quelle version vous avez exportée",
+        text: "Dans Versions, la version exportée indique maintenant quand elle l'a été, et si la photo a changé depuis.",
+      },
+      ja: {
+        title: "書き出したバージョンがわかる",
+        text: "「バージョン」で、書き出したバージョンにその日時と、その後に写真が変わったかどうかが表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "A hand to move the photo",
         text: "Press the hand under the photo, or the key H, and drag the photo wherever you like, past its edges too. It works while you paint or heal, and holding Space lends it to you for a moment. Fit puts the photo back.",
       },

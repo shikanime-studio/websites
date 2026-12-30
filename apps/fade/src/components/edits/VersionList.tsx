@@ -9,6 +9,7 @@ import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
 import { currentFork, history, shownVersion } from "../../lib/edits/edits";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
+import { exportOf } from "../../lib/edits/exports";
 import { isPinned, noteOn, pinnedVersions } from "../../lib/edits/marks";
 import { shownVersionsAtom } from "../../lib/edits/versions-atoms";
 import { VersionRow } from "./VersionRow";
@@ -101,6 +102,7 @@ function Rows({ name, versions, edits }: RowsProps) {
           version={version}
           label={labelOf(version)}
           note={noteOn(edits, version.id)}
+          exported={exportOf(edits, version)}
           isPinned={isPinned(edits, version.id)}
           isShown={version.id === shown.id}
         />
