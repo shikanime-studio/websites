@@ -265,7 +265,7 @@ sequenceDiagram
   P->>S: the TypeScript
   Note over S: no network, page or storage
   S-->>P: sliders and a shader, as text
-  Note over P: checked against a schema
+  Note over P: checked against the contract
   P->>I: try it on a small picture
   I-->>P: it draws, or why not
   P->>I: draw the photo with it
@@ -274,6 +274,8 @@ sequenceDiagram
 - The code of an effect is never run as JavaScript. The worker reads it and
   follows it step by step, and knows no page, network or storage. Its frame
   allows none either, nor text that becomes code.
+- Page and worker talk in Effect RPC, as with the other workers. The frame between
+  them only passes it on.
 - Only data leaves the sealed worker. The code of an effect is not needed again
   when a photo is drawn.
 - The shader gets the photo, its sliders and a drawing to write to, and nothing
