@@ -73,7 +73,7 @@ import {
 /** Projects: making them, opening them, and what goes in and out. */
 
 // The store is the one of the edit session, since they must take turns.
-const projectRuntime = runtime(EditsStore.layer);
+export const projectRuntime = runtime(EditsStore.layer);
 
 const VisitKey = "fade-visit";
 
@@ -245,7 +245,7 @@ const editsNow = Effect.fnUntraced(function* (
  * The project with these photos, each with a copy of the edits it has. Those
  * are saved first: a project never refers to edits that are not there.
  */
-const withAdditions = Effect.fnUntraced(function* (
+export const withAdditions = Effect.fnUntraced(function* (
   before: Project,
   additions: readonly Addition[],
   registry: AtomRegistry,
@@ -319,7 +319,9 @@ const whereNow = (registry: AtomRegistry) => ({
  * Saves where the user is in the open project before another one takes its
  * place, as `rememberProjectAtom` waits for a moment of rest.
  */
-const leaveOpened = Effect.fnUntraced(function* (registry: AtomRegistry) {
+export const leaveOpened = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+) {
   const opened = registry.get(openedProjectAtom);
   if (!opened) return;
   const { shown, exportOptions } = whereNow(registry);
@@ -344,7 +346,7 @@ const placeOf = (project: Project, registry: AtomRegistry) =>
   );
 
 /** Shows a project as it is now, on the photo that was on screen. */
-const show = Effect.fnUntraced(function* (
+export const show = Effect.fnUntraced(function* (
   before: Project,
   registry: AtomRegistry,
 ) {
@@ -426,7 +428,7 @@ export const createProjectAtom = projectRuntime.fn(
 );
 
 /** Adds to a project as it is by then, which another tab may have changed. */
-const addTo = (
+export const addTo = (
   id: string,
   additions: readonly Addition[],
   registry: AtomRegistry,
@@ -487,6 +489,7 @@ export class NotShared extends Schema.TaggedError<NotShared>()(
 export const openSharedAtom = projectRuntime.fn(
   Effect.fnUntraced(function* (shared: string, { registry }: FnContext) {
     const isOf = (project: Project) =>
+      project.shared === shared ||
       project.sources.some((source) => {
         const kept = keptOf(source);
         return kept && kept !== "browser" && isInDrive(kept)

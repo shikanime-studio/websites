@@ -721,6 +721,14 @@ many photos, who sent it, and until when. Who can add files can do that. The row
 goes with the project, or at the next link after its own has ended. The photos
 and the edits stay where they are.
 
+Another app leads here with `/projects?link=<transfer>`, and `&shared=<project>`
+when the photos are for a shared project. Fade copies them into the browser's
+storage, into the one project that this browser has for that shared one. A link
+that was taken in before is only opened. The page asks Transfert itself at
+`/rpc/links`, with the calls of `packages/sdk/src/links.ts`, and takes the
+files from `/api/t`. Transfert lets Fade's pages read both with its cookies, by
+which it knows who gave the password of a link.
+
 The other apps reach projects with Effect RPC
 at `/rpc/projects`, for someone who allowed it in Accounts:
 
