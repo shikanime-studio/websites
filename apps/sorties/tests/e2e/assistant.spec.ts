@@ -76,13 +76,17 @@ test("an assistant starts a sortie and fills it in, once it may", async ({
 });
 
 test("an assistant hears that nobody is signed in", async ({ page }) => {
+  const isAway = () =>
+    expect
+      .poll(async () => (await assistant.call("list_sorties")).content[0]?.text)
+      .toContain("not connected");
+  // The tab of another test may still be closing.
+  await isAway();
   const away = await assistant.call("list_sorties");
   await connectAssistant(page, codeIn(away), { may: "Look only" });
   const refused = await assistant.call("list_sorties");
   expect(refused.isError).toBe(true);
   expect(refused.content[0]?.text).toContain("not signed in");
   await page.getByRole("button", { name: "Stop" }).click();
-  await expect
-    .poll(async () => (await assistant.call("list_sorties")).content[0]?.text)
-    .toContain("not connected");
+  await isAway();
 });
