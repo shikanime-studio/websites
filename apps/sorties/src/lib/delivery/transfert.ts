@@ -5,13 +5,13 @@ import type {
 import { askApp } from "@shikanime-studio/sdk/ask";
 import { sendingPath, SendingRpcs } from "@shikanime-studio/sdk/sending";
 import { fileUrl } from "@shikanime-studio/sdk/transfer";
-import { Context, Effect, Layer, Schema } from "effect";
 import {
   NotConnected,
   StudioFull,
   TransfertAway,
   TransfertFull,
-} from "../../rpc/contract";
+} from "@shikanime-studio/sorties-sdk/contract";
+import { Context, Effect, Layer, Schema } from "effect";
 
 /** The permission that someone gave Sorties to send with Transfert. */
 export interface Permission {

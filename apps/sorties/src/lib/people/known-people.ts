@@ -1,4 +1,4 @@
-import type { KnownPerson } from "../../rpc/contract";
+import type { KnownPerson } from "@shikanime-studio/sorties-sdk/contract";
 import { and, desc, eq, ne, or } from "drizzle-orm";
 import { Effect } from "effect";
 import * as schema from "../../schema";

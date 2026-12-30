@@ -1,7 +1,6 @@
 import * as Conventions from "@shikanime-studio/reiya-sdk/conventions";
+import { Day } from "@shikanime-studio/std";
 import { Option } from "effect";
-
-const { readDay } = Conventions;
 
 export const readSlug = (text: string): string | null =>
   Option.getOrNull(Conventions.readSlug(text));
@@ -21,10 +20,15 @@ export interface Days {
 
 /** The days a convention is open. One that ends before it starts lasts a day. */
 export function readDays(startsOn: string, endsOn: string): Days | null {
-  const from = readDay(startsOn);
-  if (from === null) return null;
-  const to = readDay(endsOn);
-  return { from, to: to === null || to < from ? from : to };
+  return Option.getOrNull(
+    Option.map(Day.ofMoment(startsOn), (from) => ({
+      from,
+      to: Day.ofMoment(endsOn).pipe(
+        Option.filter((to) => to >= from),
+        Option.getOrElse(() => from),
+      ),
+    })),
+  );
 }
 
 export function daysText(days: Days, language: string): string {

@@ -1,9 +1,9 @@
-import type { Place } from "../../rpc/contract";
+import type { Place } from "@shikanime-studio/sorties-sdk/contract";
 import type { SortieRow } from "../database";
 import type { Interval } from "./planner";
+import { NotAllowed, NotOffered } from "@shikanime-studio/sorties-sdk/contract";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { Clock, Effect } from "effect";
-import { NotAllowed, NotOffered } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { SITE } from "../config";
 import { Database, membersOf, statusOnceDated } from "../database";

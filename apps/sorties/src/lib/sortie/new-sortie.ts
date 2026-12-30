@@ -1,8 +1,11 @@
-import type { CreateSortieInputType } from "../../rpc/contract";
+import type { CreateSortieInputType } from "@shikanime-studio/sorties-sdk/contract";
 import type { SortieRow } from "../database";
+import {
+  NoPhotographer,
+  NotTakingRequests,
+} from "@shikanime-studio/sorties-sdk/contract";
 import { and, eq } from "drizzle-orm";
 import { Clock, Effect } from "effect";
-import { NoPhotographer, NotTakingRequests } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { castOf } from "../cast";
 import { NewSortie, take } from "../inputs";

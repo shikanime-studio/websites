@@ -1,4 +1,5 @@
 import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
+import { Coordinates, Day } from "@shikanime-studio/std";
 import { Context, Effect, Layer, Option, Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 
@@ -6,21 +7,6 @@ import { Rpc, RpcGroup } from "effect/rpc";
  * The conventions that Reiya knows, for the other apps. Reiya owns the days, the
  * booths and the merch: an app keeps the slug, and asks again.
  */
-
-const FOUR_DIGIT_YEAR = /^\d{4}-/;
-
-/** The day of a written moment, or null when it holds none. */
-export function readDay(text: string): string | null {
-  const moment = new Date(text);
-  if (Number.isNaN(moment.getTime())) return null;
-  const written = moment.toISOString();
-  return FOUR_DIGIT_YEAR.test(written) ? written.slice(0, 10) : null;
-}
-
-/** "2027-07-08": a day where the convention is, whatever the reader's zone. */
-export const Day = Schema.String.check(
-  Schema.makeFilter((text) => readDay(text) === text || "Expected a day"),
-);
 
 /** The name of a convention in addresses: "japan-expo-paris-2027". */
 export const ConventionSlug = Schema.String.check(
@@ -45,17 +31,18 @@ const WebAddress = Schema.String.check(
 export const Convention = Schema.Struct({
   slug: ConventionSlug,
   name: Schema.String,
-  /** The first and the last day it is open. Null until they are known. */
-  days: Schema.NullOr(Schema.Struct({ from: Day, to: Day })),
+  /**
+   * The first and the last day it is open, where the convention is. Null until
+   * they are known.
+   */
+  days: Schema.NullOr(Schema.Struct({ from: Day.Text, to: Day.Text })),
   /** Null when it is online. */
   place: Schema.NullOr(Schema.String),
   timezone: Schema.NullOr(Schema.String),
   point: Schema.NullOr(
     Schema.Struct({
-      lat: Schema.Finite.check(Schema.isBetween({ minimum: -90, maximum: 90 })),
-      lng: Schema.Finite.check(
-        Schema.isBetween({ minimum: -180, maximum: 180 }),
-      ),
+      lat: Coordinates.Latitude,
+      lng: Coordinates.Longitude,
     }),
   ),
   booths: Schema.Array(

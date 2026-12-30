@@ -1,5 +1,5 @@
 import type { SearchSource } from "@astryxdesign/core/Typeahead";
-import type { StudioPerson } from "../../rpc/contract";
+import type { StudioPerson } from "@shikanime-studio/sorties-sdk/contract";
 import type { GuestItem } from "./guests";
 import { Effect } from "effect";
 import * as fc from "fast-check";

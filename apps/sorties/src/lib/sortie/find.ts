@@ -1,7 +1,7 @@
 import type { Db, SortieRow } from "../database";
+import { SortieNotFound } from "@shikanime-studio/sorties-sdk/contract";
 import { eq } from "drizzle-orm";
 import { Effect } from "effect";
-import { SortieNotFound } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { Database, withoutAddresses } from "../database";
 import { parseGuests } from "./sharing";

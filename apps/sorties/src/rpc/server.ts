@@ -2,6 +2,7 @@ import * as Handles from "@shikanime-studio/accounts-sdk/handles";
 import * as People from "@shikanime-studio/accounts-sdk/people";
 import * as ReiyaConventions from "@shikanime-studio/reiya-sdk/conventions";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
+import { SortiesRpcs } from "@shikanime-studio/sorties-sdk/contract";
 import { env } from "cloudflare:workers";
 import { Effect, Layer } from "effect";
 import { createAuth, identity } from "../lib/auth";
@@ -19,7 +20,6 @@ import { tell } from "../lib/news/tell";
 import { studioPeople } from "../lib/people/studio-people";
 import { googleCalendar } from "../lib/planner/calendar";
 import { telemetry } from "../lib/telemetry";
-import { group } from "./contract";
 import { handlersLayer } from "./handlers";
 
 /** The access token of a linked account, which better-auth renews when it is old. */
@@ -54,4 +54,8 @@ export const services = Layer.mergeAll(
 
 /** Answers one RPC request, whether it came over the network or from a loader. */
 export const handleRpc = (request: Request): Promise<Response> =>
-  answerRpc(group, handlersLayer.pipe(Layer.provideMerge(services)), request);
+  answerRpc(
+    SortiesRpcs,
+    handlersLayer.pipe(Layer.provideMerge(services)),
+    request,
+  );

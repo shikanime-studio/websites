@@ -36,6 +36,7 @@
     "@shikanime-studio/guide": "workspace:*",
     "@shikanime-studio/reiya-sdk": "workspace:*",
     "@shikanime-studio/sdk": "workspace:*",
+    "@shikanime-studio/sorties-sdk": "workspace:*",
     "@shikanime-studio/std": "workspace:*",
     "@shikanime-studio/telemetry": "workspace:*",
     "@shikanime-studio/vfs": "workspace:*",

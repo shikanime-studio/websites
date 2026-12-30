@@ -1,4 +1,4 @@
-import type { CreateSortieInputType } from "../../rpc/contract";
+import type { CreateSortieInputType } from "@shikanime-studio/sorties-sdk/contract";
 import type { SortieDraft } from "../draft";
 import type { PlaceType } from "../place/place";
 import { Data, Result } from "effect";

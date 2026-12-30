@@ -1,3 +1,4 @@
+import { MAX_WINDOW_DAYS } from "@shikanime-studio/sorties-sdk/contract";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
@@ -8,7 +9,7 @@ import {
   weekOf,
   weeksOf,
 } from "./agenda";
-import { FIRST_HOUR, LAST_HOUR, MAX_WINDOW_DAYS, overlaps } from "./planner";
+import { FIRST_HOUR, LAST_HOUR, overlaps } from "./planner";
 import { dateRange } from "./zone";
 
 const zones = fc.constantFrom("Europe/Paris", "Asia/Tokyo", "America/New_York");

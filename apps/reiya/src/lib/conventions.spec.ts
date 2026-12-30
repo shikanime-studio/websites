@@ -1,4 +1,5 @@
-import { readDay } from "@shikanime-studio/reiya-sdk/conventions";
+import { Day } from "@shikanime-studio/std";
+import { Option } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
@@ -67,7 +68,9 @@ describe("readDays", () => {
     await fc.assert(
       fc.property(moment, fc.oneof(moment, fc.string()), (start, end) => {
         const days = readDays(start, end);
-        expect(days?.from).toBe(readDay(start));
+        expect(Option.fromNullOr(days?.from ?? null)).toEqual(
+          Day.ofMoment(start),
+        );
         expect(days !== null && days.to >= days.from).toBe(true);
       }),
     );

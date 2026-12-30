@@ -1,4 +1,4 @@
-import type { LivePosition } from "./live-calls";
+import type { LivePosition } from "@shikanime-studio/sorties-sdk/live";
 import { Clock, Context, Effect, Stream, SubscriptionRef } from "effect";
 import { LIVE_MS } from "./share";
 

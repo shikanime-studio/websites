@@ -15,7 +15,6 @@ const SLOT_MS = SLOT_MINUTES * 60_000;
 export const FIRST_HOUR = 8;
 export const LAST_HOUR = 23;
 
-export const MAX_WINDOW_DAYS = 28;
 export const DURATIONS = [60, 120, 180, 240, 360, 480] as const;
 
 export interface Interval {

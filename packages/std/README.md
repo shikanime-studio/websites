@@ -15,6 +15,8 @@ const print = Effect.map(Digest.sha256("contents"), Hex.encode);
 
 | Module         | Gives                                                         |
 | -------------- | ------------------------------------------------------------- |
+| `Coordinates`  | schemas of a latitude and a longitude                         |
+| `Day`          | a day of the calendar, `2027-07-08`, and its schema           |
 | `Digest`       | the SHA-256 of text or bytes                                  |
 | `FileSize`     | a size as people read it, in their language                   |
 | `NaturalOrder` | an `Order` of names, with `IMG_2` before `IMG_10`             |

@@ -1,8 +1,12 @@
 import * as Copies from "@shikanime-studio/sdk/copies";
 import { studioRpc } from "@shikanime-studio/sdk/rpc-client";
+import {
+  PublicProfile,
+  SharedSortie,
+  SortiesRpcs,
+} from "@shikanime-studio/sorties-sdk/contract";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { Effect, Layer, Schema } from "effect";
-import { group, PublicProfile, SharedSortie } from "./contract";
 
 /** Written in the app, so that its server stays out of what browsers load. */
 const send = createIsomorphicFn()
@@ -14,7 +18,7 @@ const send = createIsomorphicFn()
 
 export const { call, Client, kept, runKept } = studioRpc(
   "sorties/Rpc",
-  group,
+  SortiesRpcs,
   send,
   Layer.empty,
 );

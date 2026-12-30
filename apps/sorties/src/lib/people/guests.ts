@@ -1,5 +1,8 @@
 import type { SearchableItem } from "@astryxdesign/core/Typeahead";
-import type { KnownPerson, StudioPerson } from "../../rpc/contract";
+import type {
+  KnownPerson,
+  StudioPerson,
+} from "@shikanime-studio/sorties-sdk/contract";
 import type { Guest } from "../sortie/sharing";
 import { SearchText } from "@shikanime-studio/std";
 import { parseGuestInput } from "../sortie/sharing";

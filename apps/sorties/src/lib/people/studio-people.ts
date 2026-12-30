@@ -6,9 +6,12 @@ import type { AppAway } from "@shikanime-studio/sdk/ask";
 import type { Permission } from "../delivery/transfert";
 import type { Guest } from "../sortie/sharing";
 import { People } from "@shikanime-studio/accounts-sdk/people";
+import {
+  AccountsAway,
+  NotConnected,
+} from "@shikanime-studio/sorties-sdk/contract";
 import { and, eq, inArray } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
-import { AccountsAway, NotConnected } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { Database } from "../database";
 import { permissionOf } from "../delivery/rights";

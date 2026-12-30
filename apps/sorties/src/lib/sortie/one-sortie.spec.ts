@@ -1,14 +1,14 @@
 // @vitest-environment node
 import type { SortieStatus } from "../../schema";
-import * as fc from "fast-check";
-import { describe, expect, it } from "vitest";
-import { catalogs } from "../../i18n/messages";
 import {
   AlreadyAnswered,
   SortieNotFound,
   Status,
   Unfit,
-} from "../../rpc/contract";
+} from "@shikanime-studio/sorties-sdk/contract";
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { catalogs } from "../../i18n/messages";
 import { changeStatus, getSortie, setShoot } from "./one-sortie";
 import { planned, refusalIn } from "./sortie-fixture";
 

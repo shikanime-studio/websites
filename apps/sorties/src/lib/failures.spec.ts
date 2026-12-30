@@ -1,8 +1,4 @@
 import { NobodyFound } from "@shikanime-studio/accounts-sdk/people";
-import { Cause } from "effect";
-import * as fc from "fast-check";
-import { describe, expect, it } from "vitest";
-import { catalogs } from "../i18n/messages";
 import {
   AccountsAway,
   AlreadyAnswered,
@@ -19,7 +15,11 @@ import {
   TransfertAway,
   TransfertFull,
   Unfit,
-} from "../rpc/contract";
+} from "@shikanime-studio/sorties-sdk/contract";
+import { Cause } from "effect";
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { catalogs } from "../i18n/messages";
 import { FileNotSent } from "./delivery/send";
 import { failureOf, isRefused } from "./failures";
 

@@ -1,4 +1,7 @@
-import type { LivePerson, LivePosition } from "../lib/live/live-calls";
+import type {
+  LivePerson,
+  LivePosition,
+} from "@shikanime-studio/sorties-sdk/live";
 import { Effect, Fiber, Option, SubscriptionRef } from "effect";
 import { layerWebSocketConstructorGlobal } from "effect/socket/Socket";
 import { useCallback, useEffect, useRef, useState } from "react";

@@ -1,13 +1,13 @@
+import {
+  NoPhotographer,
+  NotTakingRequests,
+  SortieNotFound,
+} from "@shikanime-studio/sorties-sdk/contract";
 // @vitest-environment node
 import { Exit } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { catalogs } from "../../i18n/messages";
-import {
-  NoPhotographer,
-  NotTakingRequests,
-  SortieNotFound,
-} from "../../rpc/contract";
 import * as schema from "../../schema";
 import { createSortie } from "./new-sortie";
 import { changeStatus } from "./one-sortie";

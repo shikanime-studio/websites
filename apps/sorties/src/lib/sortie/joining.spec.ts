@@ -1,7 +1,10 @@
+import {
+  InviteOver,
+  SortieNotFound,
+} from "@shikanime-studio/sorties-sdk/contract";
 // @vitest-environment node
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { InviteOver, SortieNotFound } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { createInviteToken } from "../cast";
 import {

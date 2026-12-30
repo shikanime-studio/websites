@@ -1,10 +1,10 @@
 import type { Convention } from "@shikanime-studio/reiya-sdk/conventions";
+import { MAX_WINDOW_DAYS } from "@shikanime-studio/sorties-sdk/contract";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { EMPTY_SORTIE, SortieDraftSchema } from "../draft";
 import { NewSortie, read } from "../inputs";
-import { MAX_WINDOW_DAYS } from "../planner/planner";
 import { dateRange } from "../planner/zone";
 import { readDraft } from "../sortie/request";
 import { daysLeft, draftFor, isOver } from "./convention";

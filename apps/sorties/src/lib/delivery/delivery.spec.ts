@@ -3,11 +3,14 @@ import type { SentFile } from "@shikanime-studio/sdk/transfer";
 import type { SortieKind, SortieStatus } from "../../schema";
 import type { Permission } from "./transfert";
 import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
+import {
+  NotConnected,
+  TransfertAway,
+} from "@shikanime-studio/sorties-sdk/contract";
 import { Cause, Effect, Exit, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { NotConnected, TransfertAway } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { Database } from "../database";
 import { openDatabase } from "../database-fixture";
