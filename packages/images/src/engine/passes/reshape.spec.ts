@@ -204,6 +204,11 @@ function wayIn(
   return read(d.vec2f(x, y), d.vec2u(width, height));
 }
 
+/** `toEqual` takes seconds for the half a million numbers of a field. */
+const sameWays = (one: Float32Array, other: Float32Array) =>
+  one.length === other.length &&
+  one.every((way, index) => Object.is(way, other[index]));
+
 describe("the field that shaders read", () => {
   it("goes where the moves go", { timeout: 60_000 }, async () => {
     await fc.assert(
@@ -237,13 +242,12 @@ describe("the field that shaders read", () => {
             make(bendsOf(structuredClone(strokes.slice(0, i + 1))), photo),
           );
           const last = drawn.at(-1) ?? make(bendsOf([]), photo);
-          expect(createFieldMaker()(bendsOf(strokes), photo).ways).toEqual(
-            last.ways,
-          );
+          const whole = createFieldMaker()(bendsOf(strokes), photo);
+          expect(sameWays(whole.ways, last.ways)).toBe(true);
           // Undone, back to the first.
           if (strokes.length > 0) {
             const first = make(bendsOf(strokes.slice(0, 1)), photo);
-            expect(first.ways).toEqual(drawn[0]!.ways);
+            expect(sameWays(first.ways, drawn[0]!.ways)).toBe(true);
           }
         }),
         { numRuns: 15 },
