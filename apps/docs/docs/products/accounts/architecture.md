@@ -69,6 +69,8 @@ named after the app and what it lets others do.
 | `accounts.projects.read` | see the projects of a person, and who is in them | Transfert |
 | `accounts.projects.make` | make projects, and see and change those | Sorties |
 | `accounts.people.find` | find people who agreed to it by name, to invite them | Sorties |
+| `fade.projects.read` | see the projects that a person shares in Fade | none yet |
+| `fade.projects.make` | make projects in Fade, and see and change those | none yet |
 
 - It is asked apart from signing in, when someone first needs it.
 - The token names the one app it is for, and is refused by the others. It lasts

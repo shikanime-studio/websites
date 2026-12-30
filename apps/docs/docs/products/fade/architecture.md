@@ -624,6 +624,18 @@ D1 database, as every app does. See [Sign-in](../identity-mesh.md). A sign-in
 that fails, or that is called off, ends on `/sign-in-failed`, in the language of
 the reader. Photos and edits never go there.
 
+It also keeps **shared projects**: their name, who is in them and in which role.
+Nothing in the editor shows them yet. The other apps reach them with Effect RPC
+at `/rpc/projects`, for someone who allowed it in Accounts:
+
+- The calls are in `packages/app/src/access/project-calls.ts`, for both sides.
+- `fade.projects.read` lets an app see every project of the person.
+  `fade.projects.make` lets it make projects, and see and change only those.
+- People are known by their id in Accounts, so someone who never opened Fade can
+  be in a project. They have the name that the app gave, until they sign in.
+- A project has one owner, which the database checks. Making it again with the
+  same id gives the one that is there.
+
 | Route                  | What it does                                   |
 | ---------------------- | ---------------------------------------------- |
 | `/`                    | the editor, with `?workspace=` and `?modal=`   |
@@ -631,6 +643,7 @@ the reader. Photos and edits never go there.
 | `/settings`            | settings; the photos and an assistant go on    |
 | `/plugins`             | the plugins; `?show=marketplace` has those to add, and `&plugin=` one to try |
 | `/api/models/<id>`     | hands on a model that finds people             |
+| `/rpc/projects`        | shared projects, for the other apps            |
 | `/api/auth/*`          | Better Auth: signing in and out, and the session |
 
 ## Why it is like this

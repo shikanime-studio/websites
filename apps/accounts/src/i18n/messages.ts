@@ -159,6 +159,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "See the projects you are in, and who is in them",
     "scope.accounts.projects.make":
       "Make projects for you, and choose who is in them",
+    "scope.fade.projects.read":
+      "See the projects you share in Fade, and who is in them",
+    "scope.fade.projects.make":
+      "Make shared projects in Fade for you, and choose who is in them",
     "scope.accounts.people.find":
       "Find people who agreed to it by their name, to invite them",
     "scope.boites.files": "Keep your files, and open them",
@@ -378,6 +382,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.accounts.projects.read": "Voir vos projets, et qui en fait partie",
     "scope.accounts.projects.make":
       "Créer des projets pour vous, et choisir qui en fait partie",
+    "scope.fade.projects.read":
+      "Voir vos projets partagés dans Fade, et qui en fait partie",
+    "scope.fade.projects.make":
+      "Créer des projets partagés dans Fade pour vous, et choisir qui en fait partie",
     "scope.accounts.people.find":
       "Trouver par leur nom les personnes qui l'ont accepté, pour les inviter",
     "scope.boites.files": "Conserver vos fichiers et les ouvrir",
@@ -591,6 +599,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "参加しているプロジェクトとそのメンバーを見る",
     "scope.accounts.projects.make":
       "あなたの代わりにプロジェクトを作り、メンバーを決める",
+    "scope.fade.projects.read":
+      "Fadeで共有しているプロジェクトとそのメンバーを見る",
+    "scope.fade.projects.make":
+      "あなたの代わりにFadeで共有プロジェクトを作り、メンバーを決める",
     "scope.accounts.people.find": "同意した人を名前で探し、招待する",
     "scope.boites.files": "あなたのファイルを保管し、開く",
     projects: "プロジェクト",

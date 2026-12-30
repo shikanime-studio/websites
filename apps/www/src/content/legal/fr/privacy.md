@@ -101,6 +101,11 @@ dont les membres les voient alors, et quand vous connectez un assistant, dont
 l'éditeur reçoit alors les aperçus qu'il demande. Trouver les visages et
 les personnes dans une photo se fait sur votre appareil, et n'identifie personne.
 
+Pour un projet que vous partagez, Fade garde son nom, ainsi que le nom, la photo
+et le rôle de chaque membre. Tous les membres les voient, de même que les apps du
+studio que vous autorisez. Tout est effacé quand le propriétaire supprime le
+projet.
+
 ### Reiya, le site, Links et Docs
 
 Reiya garde votre compte. Les autres ne gardent rien sur vous, à part
