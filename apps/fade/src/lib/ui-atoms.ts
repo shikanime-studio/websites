@@ -13,13 +13,21 @@ import {
 import { Drives } from "./drive/drives";
 import { drivesAtom } from "./plugins/plugin-atoms";
 import { loadFolder, saveFolder } from "./projects/folder-store";
+import { projectIn } from "./workspace/workspaces";
 
 /** Persisted light/dark preference. */
 
-/** The folder of the last visit, looked up once for each page. */
+/**
+ * The project in the address that the page was loaded with, or what was open
+ * last. Looked up once for each page.
+ */
 export const rememberedFolderAtom = keepAlive(
   make((get) =>
-    Effect.provideService(loadFolder, Drives, get.once(drivesAtom)),
+    Effect.provideService(
+      loadFolder(projectIn(globalThis.location?.pathname ?? "")),
+      Drives,
+      get.once(drivesAtom),
+    ),
   ),
 );
 
@@ -51,6 +59,11 @@ export const waitingFolderAtom = make((get) => {
     ? (remembered.value?.place ?? null)
     : null;
 });
+
+/** What the editor shows, also while the browser wants to ask about it. */
+export const currentPlaceAtom = make(
+  (get): Place | null => get(openPlaceAtom) ?? get(waitingFolderAtom),
+);
 
 /**
  * The name of the selected photo, or null for the first. A name still finds

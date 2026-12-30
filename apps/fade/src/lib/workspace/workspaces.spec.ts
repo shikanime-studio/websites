@@ -3,12 +3,14 @@ import { describe, expect, it } from "vitest";
 import { plugins } from "../plugins/plugins";
 import {
   addressOf,
+  editorAddress,
   hasSteps,
   isWorkspace,
   modulesOf,
   OwnPlaces,
   placeAt,
   placeOf,
+  projectIn,
   searchOf,
   workspaceOf,
   Workspaces,
@@ -77,5 +79,40 @@ describe("placeAt", () => {
         expect([...search]).toEqual([["workspace", address]]);
       }),
     );
+  });
+});
+
+describe("the address of a project", () => {
+  // The browser reads these two as steps, and an id is never one.
+  const id = fc
+    .string({ minLength: 1, unit: "grapheme" })
+    .filter((text) => text !== "." && text !== "..");
+
+  it("leads to that project, in any of its places", async () => {
+    await fc.assert(
+      fc.property(
+        id,
+        fc.option(fc.string(), { nil: undefined }),
+        (id, place) => {
+          const { pathname, searchParams } = new URL(
+            editorAddress(id, place),
+            "https://example.com",
+          );
+          expect(projectIn(pathname)).toBe(id);
+          expect(searchParams.get("workspace")).toBe(place || null);
+        },
+      ),
+    );
+  });
+
+  it("is of no project for any other page", async () => {
+    await fc.assert(
+      fc.property(fc.webPath(), (path) => {
+        fc.pre(!path.startsWith("/project/"));
+        expect(projectIn(path)).toBeUndefined();
+      }),
+    );
+    expect(projectIn(editorAddress(undefined))).toBeUndefined();
+    expect(projectIn("/project/%")).toBeUndefined();
   });
 });

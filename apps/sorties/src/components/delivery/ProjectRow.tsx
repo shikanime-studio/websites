@@ -12,7 +12,7 @@ export function ProjectRow({ project }: { project: string }) {
         <span className="text-secondary text-xs">{t("files.projectHint")}</span>
       </div>
       <Button
-        href={`${FADE_SITE}/projects?shared=${project}`}
+        href={`${FADE_SITE}/?shared=${project}`}
         label={t("files.openProject")}
         size="sm"
         variant="secondary"

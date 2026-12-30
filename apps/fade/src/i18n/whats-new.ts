@@ -214,6 +214,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Fade starts with your projects",
+        text: "Fade's first page is always your projects, and each one has an address of its own. A refresh keeps the same project, photo and filter, and two tabs can each have another project.",
+      },
+      fr: {
+        title: "Fade commence par vos projets",
+        text: "La première page de Fade est toujours celle de vos projets, et chacun a sa propre adresse. Après une actualisation, vous retrouvez le même projet, la même photo et le même filtre, et deux onglets peuvent avoir chacun un autre projet.",
+      },
+      ja: {
+        title: "Fade はプロジェクトから始まります",
+        text: "Fade の最初のページは、いつもプロジェクトの一覧です。プロジェクトごとにアドレスがあるので、再読み込みしても同じプロジェクト、写真、絞り込みのままです。タブごとに別のプロジェクトを開くこともできます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "One page for all modules",
         text: "Settings, then Modules, now lists everything Fade is made of and everything you can add. Turn any of it off right there, narrow the list with tags, and press a module to see it on your photo before and after.",
       },

@@ -1,3 +1,4 @@
+import { orNothing, text } from "@shikanime-studio/foundation/address";
 import { TransferId } from "@shikanime-studio/sdk/transfer";
 import { Effect, Schema } from "effect";
 import { ModuleTags } from "./plugins/module-tags";
@@ -54,9 +55,16 @@ export const modulesSearch = Schema.toStandardSchemaV1(
   }),
 );
 
+/**
+ * What is open in a project: the photo, and with `only` what the Library shows
+ * of them. The photo is an id, never its name: a refresh sends the address to
+ * the server, which has no business knowing names of files.
+ */
 export const editorSearch = Schema.toStandardSchemaV1(
   Schema.Struct({
     workspace,
+    photo: orNothing(text),
+    only: orNothing(text),
     modal: oneOf(["fullscreen", "versions"]),
   }),
 );

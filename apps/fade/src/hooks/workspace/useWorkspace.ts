@@ -14,14 +14,14 @@ import {
  * it. Without one a phone shows only the photos, and any other window has Edit.
  */
 export function useWorkspace() {
-  const { workspace: address } = useSearch({ from: "/" });
+  const { workspace: address } = useSearch({ from: "/project/{-$project}" });
   const places = useAtomValue(placesAtom);
   const navigate = useNavigate();
   const place = placeAt(address, places);
 
   const go = (workspace: string | undefined) => {
     void navigate({
-      to: "/",
+      to: ".",
       search: (prev: Record<string, unknown>) => ({ ...prev, workspace }),
     });
   };
@@ -38,6 +38,6 @@ export function useWorkspace() {
 
 /** The end of a link to a page that leads back to this workspace. */
 export function useWorkspaceSearch(): string {
-  const { workspace } = useSearch({ from: "/" });
+  const { workspace } = useSearch({ from: "/project/{-$project}" });
   return searchOf(workspace);
 }

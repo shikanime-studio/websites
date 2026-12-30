@@ -128,7 +128,7 @@ test("a phone", async ({ page }) => {
     Reflect.deleteProperty(window, "showDirectoryPicker");
   });
   await expect(async () => {
-    await page.goto("/projects?new=true");
+    await page.goto("/?new=true");
     const [chooser] = await Promise.all([
       page.waitForEvent("filechooser", { timeout: 20_000 }),
       button(page, "Choose photos").click(),
@@ -168,7 +168,7 @@ test("a phone", async ({ page }) => {
 });
 
 test("a new project", async ({ page }) => {
-  await page.goto("/projects?new=true");
+  await page.goto("/?new=true");
   const dialog = page.getByRole("dialog", { name: "New project" });
   await dialog.getByRole("textbox", { name: "Name" }).fill("Figures");
   await rest(page);
