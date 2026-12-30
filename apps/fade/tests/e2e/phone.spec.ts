@@ -141,7 +141,14 @@ test("a finger with the hand moves the photo, and turns to no other", async ({
       return Math.hypot(now.x - start.x + 100, now.y - start.y - 40);
     })
     .toBeLessThan(2);
-  await button(page, "Hand").tap();
+  // Chrome takes a tap right after a swipe for the end of it, and not a press.
+  const hand = button(page, "Hand");
+  await expect(async () => {
+    if ((await hand.getAttribute("aria-pressed")) === "true") await hand.tap();
+    await expect(hand).toHaveAttribute("aria-pressed", "false", {
+      timeout: 1000,
+    });
+  }).toPass();
   await button(page, "Fit").tap();
   await expect
     .poll(async () => (await shown.boundingBox())!.x)

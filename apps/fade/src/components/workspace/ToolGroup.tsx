@@ -74,7 +74,7 @@ function PullOut({ group, host }: { group: EditGroup; host: string }) {
   return (
     <div className="absolute top-0 right-9">
       <StudioIconButton
-        icon={<PanelRight className="h-3.5 w-3.5" />}
+        icon={<PanelRight className="h-4 w-4" />}
         label={label}
         onClick={() =>
           change({

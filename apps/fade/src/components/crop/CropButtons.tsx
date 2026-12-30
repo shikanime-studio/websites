@@ -17,11 +17,16 @@ const styles = stylex.create({
   toggle: { flex: "1 1 auto" },
 });
 
+/** What turns the photo, and what mirrors it. */
 const Turns = [
-  [RotateCcw, "left"],
-  [RotateCw, "right"],
-  [FlipHorizontal2, "horizontally"],
-  [FlipVertical2, "vertically"],
+  [
+    [RotateCcw, "left"],
+    [RotateCw, "right"],
+  ],
+  [
+    [FlipHorizontal2, "horizontally"],
+    [FlipVertical2, "vertically"],
+  ],
 ] as const;
 
 /** Opens the crop, and turns the photo with or without it. */
@@ -39,16 +44,20 @@ export function CropButtons() {
         variant={isCropping ? "primary" : "secondary"}
         onClick={() => holdFrameTool(isCropping ? null : "crop")}
       />
-      <div className="flex gap-1">
-        {Turns.map(([Icon, turn]) => (
-          <StudioIconButton
-            key={turn}
-            icon={<Icon className="h-4 w-4" />}
-            label={t(`crop.${turn}`)}
-            size="sm"
-            variant="ghost"
-            onClick={() => turnPhoto(turn)}
-          />
+      <div className="flex gap-3">
+        {Turns.map((pair) => (
+          <div key={pair[0][1]} className="flex gap-1">
+            {pair.map(([Icon, turn]) => (
+              <StudioIconButton
+                key={turn}
+                icon={<Icon className="h-4 w-4" />}
+                label={t(`crop.${turn}`)}
+                size="sm"
+                variant="ghost"
+                onClick={() => turnPhoto(turn)}
+              />
+            ))}
+          </div>
         ))}
       </div>
     </div>
