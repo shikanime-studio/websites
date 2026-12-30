@@ -8,6 +8,7 @@ import { editSessionAtom } from "../../lib/edits/edit-session";
 import { editTogetherAtom } from "../../lib/edits/together-atoms";
 import {
   makeCoverAtom,
+  makeMadeCoverAtom,
   rememberProjectAtom,
 } from "../../lib/projects/project-atoms";
 import { AssistantExport } from "../assistant/AssistantExport";
@@ -26,5 +27,6 @@ export function Background() {
   useAtomMount(sendEffectsAtom);
   useAtomMount(rememberProjectAtom);
   useAtomMount(makeCoverAtom);
+  useAtomMount(makeMadeCoverAtom);
   return <AssistantExport />;
 }

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { createProject, fixture, photo } from "./folder";
+import { fixture, photo, startProject } from "./folder";
 
 /** Browsers that cannot open a folder, as on an iPhone. */
 
@@ -44,7 +44,7 @@ async function start(page: Page, names: readonly string[]) {
   await expect(async () => {
     await page.goto("/projects?new=true");
     await choose(page, "Choose photos", names);
-    await createProject(page, "Figures");
+    await startProject(page, "Figures");
     await expect(photo(page, names[0]!)).toBeVisible();
   }).toPass({ timeout: 120_000 });
 }
