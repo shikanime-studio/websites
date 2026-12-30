@@ -8,6 +8,9 @@ Look up a tool, a scope, a shortcut or a limit.
 
 ## Tools
 
+The **?** beside a tool, a panel or the steps says in a few sentences what it is
+for and how to go about it. On a phone, it is at the end of the row of tools.
+
 | Tool                                  | Group   | What it does                                                                                                                     |
 | ------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | Crop                                  | Frame   | sides, shape, straightening, quarter turns, mirroring                                                                            |

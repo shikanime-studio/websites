@@ -1,3 +1,4 @@
+import type { Tool } from "../../lib/workspace/tools";
 import type { Workspace } from "../../lib/workspace/workspaces";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
@@ -18,6 +19,7 @@ import {
   shownToolAtom,
 } from "../../lib/workspace/workspace-atoms";
 import { hasSteps, isEditGroup } from "../../lib/workspace/workspaces";
+import { Explain } from "../controls/Explain";
 import { StepGraph } from "../edits/StepGraph";
 import { OffNotice } from "./OffNotice";
 
@@ -39,6 +41,8 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
   const wanted = phoneToolOf(workspace, all, taken[workspace])?.id;
   const tool = tools.find(({ id }) => id === wanted) ?? tools[0];
   if (!tool) return null;
+  const nameOf = ({ label }: Tool) =>
+    typeof label === "string" ? t(label) : modules.label(label);
 
   return (
     <section
@@ -48,34 +52,35 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
     >
       {hasSteps(workspace) && <StepGraph />}
       {tools.length > 1 && (
-        <div className="border-border shrink-0 border-b px-2">
-          <TabList
-            aria-label={t("workspace.toolsOf", {
-              workspace: t(`workspace.${workspace}`),
-            })}
-            role="tablist"
-            value={tool.id}
-            onChange={(next) => {
-              take({ workspace, tool: next });
-              if (workspace !== "frame") return;
-              holdFrameTool(isFrameTool(next) ? next : null);
-            }}
-          >
-            {tools.map(({ id, label }) => {
-              const Icon = toolIcon(id);
-              return (
-                <Tab
-                  key={id}
-                  value={id}
-                  label={
-                    typeof label === "string" ? t(label) : modules.label(label)
-                  }
-                  icon={<Icon aria-hidden className="h-4 w-4" />}
-                  panelId="fade-tool"
-                />
-              );
-            })}
-          </TabList>
+        <div className="border-border flex shrink-0 items-center border-b px-2">
+          <div className="min-w-0 flex-1">
+            <TabList
+              aria-label={t("workspace.toolsOf", {
+                workspace: t(`workspace.${workspace}`),
+              })}
+              role="tablist"
+              value={tool.id}
+              onChange={(next) => {
+                take({ workspace, tool: next });
+                if (workspace !== "frame") return;
+                holdFrameTool(isFrameTool(next) ? next : null);
+              }}
+            >
+              {tools.map((one) => {
+                const Icon = toolIcon(one.id);
+                return (
+                  <Tab
+                    key={one.id}
+                    value={one.id}
+                    label={nameOf(one)}
+                    icon={<Icon aria-hidden className="h-4 w-4" />}
+                    panelId="fade-tool"
+                  />
+                );
+              })}
+            </TabList>
+          </div>
+          <Explain id={tool.id} name={nameOf(tool)} />
         </div>
       )}
       <div
