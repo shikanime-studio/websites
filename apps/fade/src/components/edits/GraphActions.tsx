@@ -2,6 +2,7 @@ import type { StepAction } from "../../hooks/edits/useStepActions";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { MoreMenu } from "@astryxdesign/core/MoreMenu";
 import { Plus, ScanFace } from "lucide-react";
+import { memo } from "react";
 import { useStepActions } from "../../hooks/edits/useStepActions";
 import { useIsSmall } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
@@ -14,12 +15,15 @@ const menuOf = (actions: Actions) =>
     icon: <Icon className="h-4 w-4" />,
   }));
 
-/** What can be done with the chosen step, beside or above the graph. */
-export function GraphActions({
-  shape,
-}: {
+interface GraphActionsProps {
   shape: "wide" | "tall" | undefined;
-}) {
+}
+
+/**
+ * What can be done with the chosen step, beside or above the graph. The graph
+ * is drawn anew for each step of a slider, and this long menu is not.
+ */
+export const GraphActions = memo(({ shape }: GraphActionsProps) => {
   const actions = useStepActions();
   const isSmall = useIsSmall();
   return (
@@ -38,7 +42,7 @@ export function GraphActions({
       )}
     </div>
   );
-}
+});
 
 function ActionMenu({ actions }: { actions: Actions }) {
   const t = useWords();

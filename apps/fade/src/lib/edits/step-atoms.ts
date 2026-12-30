@@ -1,6 +1,7 @@
 import type { DraftCommand } from "./edit-commands";
 import type { Branch, Graph, Step } from "./edit-graph";
-import { writable } from "effect/reactivity/Atom";
+import { Equal } from "effect";
+import { make, withEquality, writable } from "effect/reactivity/Atom";
 import { FewestBranches, placeBeside, placesIn } from "./edit-graph";
 import { GlobalLayerId, splitOf, systemStamp } from "./edits";
 import {
@@ -78,7 +79,16 @@ export function commandsFor(
     : commands[action](graph, node, newId);
 }
 
-/** What can be done to the chosen step, by doing it. */
+/** What is chosen in the graph, without its settings. A branch has no name. */
+export const chosenStepAtom = make((get) => {
+  const node = get(selectedNodeAtom);
+  return { id: node.id, name: isBranch(node) ? null : node.name };
+}).pipe(withEquality(Equal.equals));
+
+/**
+ * What can be done to the chosen step, by doing it. The answer stays the same
+ * while a slider moves.
+ */
 export const stepActionAtom = writable(
   (get): Readonly<Record<StepAction["_tag"], boolean>> => {
     const [graph, node] = [get(stackAtom), get(selectedNodeAtom)];
@@ -106,4 +116,4 @@ export const stepActionAtom = writable(
       ctx.set(editActionAtom, { _tag: "select", id: split.branches![1]! });
     }
   },
-);
+).pipe(withEquality(Equal.equals));

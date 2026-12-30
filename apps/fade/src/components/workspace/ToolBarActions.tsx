@@ -10,7 +10,7 @@ import {
   useWorkspace,
 } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
-import { activeEditsAtom } from "../../lib/edits/edits-atoms";
+import { isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
 import { WorkspaceIcons } from "../../lib/icons";
 import { isSearchingAtom } from "../../lib/workspace/sought-atoms";
 import { AssistantButton } from "../assistant/AssistantButton";
@@ -26,7 +26,7 @@ export function ToolBarActions({
 }) {
   const t = useWords();
   const settings = useSettingsAddress();
-  const hasEdits = useAtomValue(activeEditsAtom) !== null;
+  const hasEdits = !useAtomValue(isLoadingEditsAtom);
   const isPhone = useIsPhone();
   const { place } = useWorkspace();
   const { selectedFile } = useGallery();
