@@ -98,7 +98,8 @@ and people in a photo happens on your device, and recognises nobody.
 
 For a project that you share, Fade keeps its name, and the name, picture and role
 of each person in it. They all see that, and so do the apps of the studio that
-you allow. It goes when the owner deletes the project.
+you allow. It goes when the owner deletes the project. When someone is invited,
+Fade keeps their email address until they answer, or for up to 14 days.
 
 ### Reiya, the site, Links and Docs
 

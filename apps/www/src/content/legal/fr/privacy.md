@@ -109,7 +109,8 @@ les personnes dans une photo se fait sur votre appareil, et n'identifie personne
 Pour un projet que vous partagez, Fade garde son nom, ainsi que le nom, la photo
 et le rôle de chaque membre. Tous les membres les voient, de même que les apps du
 studio que vous autorisez. Tout est effacé quand le propriétaire supprime le
-projet.
+projet. Quand quelqu'un est invité, Fade garde son adresse e-mail jusqu'à sa
+réponse, ou 14 jours au plus.
 
 ### Reiya, le site, Links et Docs
 

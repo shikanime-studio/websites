@@ -633,7 +633,13 @@ that fails, or that is called off, ends on `/sign-in-failed`, in the language of
 the reader. Photos and edits never go there.
 
 It also keeps **shared projects**: their name, who is in them and in which role.
-Nothing in the editor shows them yet. The other apps reach them with Effect RPC
+The pages at `/shared` show them, make them and invite people, and ask the server
+at `/rpc`. The calls are in `src/rpc/contract.ts`.
+
+An invitation is for an email address. Only who signs in with it finds it, once
+Accounts has checked it, and an answer removes the row. It ends after 14 days.
+
+The other apps reach projects with Effect RPC
 at `/rpc/projects`, for someone who allowed it in Accounts:
 
 - The calls are in `packages/app/src/access/project-calls.ts`, for both sides.
@@ -651,6 +657,8 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
 | `/settings`            | settings; the photos and an assistant go on    |
 | `/plugins`             | the plugins; `?show=marketplace` has those to add, and `&plugin=` one to try |
 | `/api/models/<id>`     | hands on a model that finds people             |
+| `/shared`, `/shared/<id>` | shared projects, their people and invitations |
+| `/rpc`                 | what these pages ask, for who is signed in     |
 | `/rpc/projects`        | shared projects, for the other apps            |
 | `/api/auth/*`          | Better Auth: signing in and out, and the session |
 
