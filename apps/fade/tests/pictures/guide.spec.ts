@@ -12,6 +12,7 @@ import {
   fixture,
   groupTab,
   openFolder,
+  openPlugins,
   photo,
   picture,
   press,
@@ -369,4 +370,20 @@ test("a group of one's own", async ({ page }) => {
   await rest(page);
   await page.waitForTimeout(400);
   await shoot(Guide, page, "group", [dialog]);
+});
+
+test("the modules", async ({ page }) => {
+  await openFolder(page, [dancer]);
+  await settled(page, dancer.name);
+  await openPlugins(page);
+  const cards = page.getByRole("list", { name: "Modules" });
+  const top = (await cards.boundingBox())!.y;
+  const { height } = (await page.getByRole("banner").boundingBox())!;
+  await page.evaluate((y) => window.scrollTo(0, y), top - height - 16);
+  await expect
+    .poll(() => cards.locator("canvas").count(), { timeout: 60000 })
+    .toBeGreaterThan(23);
+  await rest(page);
+  await page.waitForTimeout(2000);
+  await shoot(Guide, page, "modules");
 });

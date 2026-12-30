@@ -7,7 +7,7 @@ import { StudioMark } from "../icons/StudioMark";
 import { LookKeys } from "../settings/LookKeys";
 import { SettingsKey } from "../settings/SettingsKey";
 import { StudioApps } from "./StudioApps";
-import { StudioHelpLink } from "./StudioHelpLink";
+import { StudioMoreLink } from "./StudioMoreLink";
 
 /** The first page of an app. It is called Home where the app gives no name. */
 export interface StudioHome {
@@ -29,8 +29,8 @@ export interface StudioHeaderLink {
   disabledMessage?: string | undefined;
 }
 
-/** A page about the app, such as its guide, which isn't opened every day. */
-export interface StudioHelpPage extends StudioHeaderLink {
+/** A page that isn't opened every day, such as the guide. */
+export interface StudioMorePage extends StudioHeaderLink {
   /** What it is for, in two or three words. */
   purpose: string;
 }
@@ -60,7 +60,7 @@ export interface StudioHeaderProps {
   /** The app's other pages, after Home. */
   links?: StudioHeaderLink[];
   /** The last pages. Where there are no tabs they are behind the app's name. */
-  help?: readonly StudioHelpPage[];
+  more?: readonly StudioMorePage[];
   /** Sits between the links and the actions: search, status, a picker. */
   center?: ReactNode;
   /** The app's own keys, such as an editor's tools. */
@@ -91,7 +91,7 @@ const IconsOnly = "(max-width: 1239.98px)";
 export function StudioHeader({
   brand,
   links = [],
-  help = [],
+  more = [],
   center,
   actions,
   attention,
@@ -108,7 +108,7 @@ export function StudioHeader({
   const tabs: StudioHeaderLink[] = [
     { ...brand, label: homeLabel, icon: homeIcon },
     ...links,
-    ...help,
+    ...more,
   ];
   return (
     <header className="studio-header">
@@ -123,9 +123,9 @@ export function StudioHeader({
             })}
           </Tooltip>
           <StudioApps current={brand.name}>
-            {help.length > 0
-              ? help.map((page) => (
-                  <StudioHelpLink
+            {more.length > 0
+              ? more.map((page) => (
+                  <StudioMoreLink
                     key={page.href}
                     page={page}
                     renderLink={renderLink}

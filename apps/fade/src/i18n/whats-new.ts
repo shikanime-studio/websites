@@ -5,6 +5,7 @@ import exporting from "../../guide/images/export.webp";
 import gradient from "../../guide/images/gradient.webp";
 import group from "../../guide/images/group.webp";
 import library from "../../guide/images/library.webp";
+import modules from "../../guide/images/modules.webp";
 import newProject from "../../guide/images/new-project.webp";
 import phone from "../../guide/images/phone.webp";
 import presetSliders from "../../guide/images/preset-sliders.webp";
@@ -19,6 +20,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "One page for all modules",
+        text: "Modules, at the top of the window, shows everything Fade is made of and everything you can add, each on your photo before and after. Drag the line to compare, press a module to try it, and turn any of it off right there. On a phone, press Fade at the top, then Modules.",
+      },
+      fr: {
+        title: "Tous les modules sur une page",
+        text: "Modules, en haut de la fenêtre, montre tout ce dont Fade est fait et tout ce que vous pouvez ajouter, chacun sur votre photo, avant et après. Faites glisser la ligne pour comparer, appuyez sur un module pour l'essayer, et désactivez ce que vous voulez sur place. Sur téléphone, appuyez sur Fade en haut, puis sur Modules.",
+      },
+      ja: {
+        title: "すべてのモジュールを1ページに",
+        text: "ウィンドウ上部の「モジュール」に、Fade を作るすべての部品と追加できるものが、あなたの写真での適用前と適用後と一緒に並びます。線を動かすと比べられ、モジュールを押すと試せます。その場でオフにもできます。スマートフォンでは、上部の「Fade」を押してから「モジュール」を押します。",
+      },
+    },
+    picture: {
+      src: modules,
+      alt: {
+        en: "The modules, each on the open photo, without it on the left of a line and with it on the right",
+        fr: "Les modules, chacun sur la photo ouverte, sans lui à gauche d'une ligne et avec lui à droite",
+        ja: "開いている写真で各モジュールを見せる一覧。線の左が適用前、右が適用後",
+      },
+    },
+  },
   {
     doneOn: "2026-12-30",
     words: {
@@ -318,23 +344,6 @@ export const changes: readonly Change[] = [
       ja: {
         title: "Fade はプロジェクトから始まります",
         text: "Fade の最初のページは、いつもプロジェクトの一覧です。プロジェクトごとにアドレスがあるので、再読み込みしても同じプロジェクト、写真、絞り込みのままです。タブごとに別のプロジェクトを開くこともできます。",
-      },
-    },
-  },
-  {
-    doneOn: "2026-12-30",
-    words: {
-      en: {
-        title: "One page for all modules",
-        text: "Settings, then Modules, now lists everything Fade is made of and everything you can add. Turn any of it off right there, narrow the list with tags, and press a module to see it on your photo before and after.",
-      },
-      fr: {
-        title: "Tous les modules sur une page",
-        text: "Dans les réglages, Modules liste maintenant tout ce dont Fade est fait et tout ce que vous pouvez ajouter. Désactivez ce que vous voulez sur place, filtrez avec les étiquettes, et appuyez sur un module pour le voir sur votre photo, avant et après.",
-      },
-      ja: {
-        title: "すべてのモジュールを1ページに",
-        text: "設定の「モジュール」に、Fade を作るすべての部品と追加できるものが並びます。その場でオフにでき、タグで絞り込めます。モジュールを押すと、写真で前後を比べられます。",
       },
     },
   },

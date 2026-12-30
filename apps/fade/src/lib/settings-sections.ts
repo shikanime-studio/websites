@@ -19,10 +19,8 @@ export interface SettingsSection {
   readonly icon: LucideIcon;
   /** Lower ones are above higher ones. */
   readonly order: number;
-  /** The settings in it, or a page of its own that the list leads to. */
-  readonly opens:
-    | { readonly page: string }
-    | { readonly render: () => ReactNode };
+  /** The settings in it. */
+  readonly opens: { readonly render: () => ReactNode };
 }
 
 /** What plugins add their settings to. */

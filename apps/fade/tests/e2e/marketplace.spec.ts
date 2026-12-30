@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import * as fc from "fast-check";
 import { plugins } from "../../src/lib/plugins/plugins";
 import { toolLooks } from "../../src/lib/plugins/tool-looks";
 import {
@@ -169,8 +170,6 @@ test("tags narrow the list, and lead nowhere empty", async ({ page }) => {
     await tag(page, label).click();
   }
   await expect(rows(page)).toHaveCount(every);
-  await way.getByRole("link", { name: "Settings" }).click();
-  await expect(page).toHaveURL(/\/settings/);
 });
 
 test("what Fade comes with is switched off in the list or on its page", async ({
@@ -246,6 +245,57 @@ for (let turn = 0; turn < Turns; turn++) {
     expect([...afters].filter((one) => befores.has(one))).toEqual([]);
   });
 }
+
+test("the list shows modules before and after, and leads to their pages", async ({
+  page,
+}) => {
+  test.slow();
+  await openFolder(page, [camera]);
+  await settled(page, name);
+  await openPlugins(page);
+  const tab = page
+    .getByRole("banner")
+    .getByRole("link", { name: "Modules", exact: true });
+  await expect(tab).toHaveAttribute("aria-current", "page");
+  await expect(page.getByText(`Shown on ${name}`)).toBeVisible();
+  await fc.assert(
+    fc.asyncProperty(
+      fc.constantFrom(...everyModule),
+      fc.double({ min: 0.1, max: 0.9, noNaN: true }),
+      async ({ label }, to) => {
+        const card = listed(page, label);
+        await card.scrollIntoViewIfNeeded();
+        const line = card.getByRole("slider");
+        await expect
+          .poll(async () => new Set(await canvases(card)).size)
+          .toBe(2);
+        const box = (await line.boundingBox())!;
+        const y = box.y + box.height / 2;
+        // Dragged, only the line moves.
+        await page.mouse.move(box.x + box.width / 2, y);
+        await page.mouse.down();
+        await page.mouse.move(box.x + box.width * to, y, { steps: 5 });
+        await page.mouse.move(box.x + box.width * to + 5, y);
+        await page.mouse.move(box.x + box.width * to, y);
+        await page.mouse.up();
+        await expect
+          .poll(async () => Number(await line.inputValue()))
+          .toBeCloseTo(to, 1);
+        await expect(tab).toBeVisible();
+        await expect(page).toHaveURL(/\/modules(\?|$)/);
+        // Pressed, it opens the module, like the rest of its card.
+        await page.mouse.click(box.x + box.width * to, y);
+        const opened = page.getByRole("article", { name: label, exact: true });
+        await expect(opened).toBeVisible();
+        await page.goBack();
+        await expect(card).toBeVisible();
+      },
+    ),
+    { numRuns: 4, endOnFailure: true },
+  );
+  await backToPhotos(page).click();
+  await expect(photo(page, name)).toBeVisible();
+});
 
 const [preset, effect] = [true, false].map((isPreset) =>
   listedPlugins.find((one) => one.isPreset === isPreset)!,
@@ -407,11 +457,42 @@ test("an update comes at a click, and asks before it replaces changes", async ({
   await expect(slider(page, "Turn")).toBeVisible();
 });
 
+/** What the page of a phone has under the thumb. */
+const underThumb = (page: Page) =>
+  page.getByRole("navigation", { name: "Fade on a phone" });
+
 test.describe("on a phone", () => {
   test.use({
     viewport: { width: 320, height: 640 },
     hasTouch: true,
     isMobile: true,
+  });
+
+  test("the modules are behind the name of the app", async ({ page }) => {
+    await page.goto("/");
+    await expect(underThumb(page)).toBeVisible();
+    const modules = page
+      .getByRole("banner")
+      .getByRole("link", { name: /^Modules/ });
+    await expect(async () => {
+      await page.getByRole("button", { name: /: change app$/ }).tap();
+      await modules.tap({ timeout: 2000 });
+      await expect(page).toHaveURL(/\/modules/, { timeout: 2000 });
+    }).toPass();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Modules" }),
+    ).toBeVisible();
+    await expect(
+      underThumb(page).getByRole("link", { name: "Modules" }),
+    ).toHaveCount(0);
+
+    const card = rows(page).filter({ has: page.getByRole("slider") });
+    await expect
+      .poll(async () => new Set(await canvases(card.first())).size)
+      .toBe(2);
+    const label = (await card.first().getByRole("link").textContent())!;
+    await card.first().getByRole("slider").tap();
+    await expect(page.getByRole("article", { name: label })).toBeVisible();
   });
 
   for (const show of ["", "?tags=%5B%22new%22%5D", "/swirl", "/face"]) {

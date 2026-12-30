@@ -329,7 +329,7 @@ const toolNamed = Effect.fnUntraced(function* (
     const module = moduleOfTool(name);
     return yield* cannot(
       module || registry.get(ownAssistantToolsAtom).some(isIt)
-        ? `The user switched ${module?.label ?? name} off. Go on without it, or ask them to switch it on in Fade, in Settings under Modules.`
+        ? `The user switched ${module?.label ?? name} off. Go on without it, or ask them to switch it on in Fade, on the page Modules.`
         : `Fade has no tool named ${name}. Reload Fade.`,
     );
   }
