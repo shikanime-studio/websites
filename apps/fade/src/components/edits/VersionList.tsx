@@ -10,9 +10,9 @@ import * as stylex from "@stylexjs/stylex";
 import { GitFork, Undo2 } from "lucide-react";
 import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
-import { latestRun } from "../../lib/assistant/assistant-runs";
 import { currentFork, history, shownVersion } from "../../lib/edits/edits";
-import { activeEditsAtom, editActionAtom } from "../../lib/edits/edits-atoms";
+import { editActionAtom } from "../../lib/edits/edits-atoms";
+import { shownVersionsAtom } from "../../lib/edits/versions-atoms";
 
 const styles = stylex.create({
   time: { paddingInline: spacingVars["--spacing-3"] },
@@ -27,17 +27,16 @@ export function VersionList() {
     dateStyle: "short",
     timeStyle: "short",
   });
-  const active = useAtomValue(activeEditsAtom);
+  const versions = useAtomValue(shownVersionsAtom);
   const dispatch = useAtomSet(editActionAtom);
-  if (!active) return null;
-  const { edits } = active;
+  if (!versions) return null;
+  const { edits, run } = versions;
   const labelOf = (version: Version) => {
     const label = words.version(edits, version);
     return version.author
       ? t("version.by", { name: version.author.name, version: label })
       : label;
   };
-  const run = latestRun(edits);
   const shown = shownVersion(edits);
 
   return (

@@ -117,7 +117,7 @@ const NamedOnPurpose: ReadonlyMap<string, MessageKey> = new Map([
 function versionName(
   t: Say,
   amount: (value: number) => string,
-  { versions }: PhotoEdits,
+  { versions }: Pick<PhotoEdits, "versions">,
   { label, parent, stack }: Version,
 ): string {
   if (parent === null && label === "Original") return t("version.original");
@@ -151,7 +151,7 @@ export function useEditWords() {
   return {
     step: (name: string) => stepName(t, name),
     fork: (name: string) => forkName(t, name),
-    version: (edits: PhotoEdits, version: Version) =>
+    version: (edits: Pick<PhotoEdits, "versions">, version: Version) =>
       versionName(t, amount, edits, version),
   };
 }
