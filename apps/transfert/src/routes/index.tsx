@@ -17,6 +17,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { getOrElse, isFailure, isInitial } from "effect/reactivity/AsyncResult";
 import { useEffect } from "react";
+import { HandoverNote } from "../components/handover/HandoverNote";
 import { Panel } from "../components/pages/Panel";
 import { AskForFiles } from "../components/requests/AskForFiles";
 import { RequestLists } from "../components/requests/RequestLists";
@@ -27,6 +28,7 @@ import { useAttempt } from "../hooks/useAttempt";
 import { useWaitingFiles } from "../hooks/useWaitingFiles";
 import { useWords, wordIn } from "../i18n/messages";
 import { SITE } from "../lib/config";
+import { handoverAtom } from "../lib/handover/handover-atoms";
 import { homeSearch } from "../lib/links/home-search";
 import { requestsAtom } from "../lib/requests/requests-atoms";
 import { transfersAtom } from "../lib/transfers-atoms";
@@ -37,6 +39,7 @@ const APP_NAME = "Transfert";
 
 export const Route = createFileRoute("/")({
   validateSearch: homeSearch,
+  component: HomePage,
   head: () => {
     const language = currentLanguage();
     return publicHome({
@@ -47,20 +50,21 @@ export const Route = createFileRoute("/")({
       language,
     });
   },
-  component: HomePage,
 });
 
 function HomePage() {
   const t = useWords();
   const user = useStudioUser();
+  const { handover } = Route.useSearch();
 
   return (
     <Panel label={t("home.label")} title={APP_NAME}>
       <Text color="secondary">{t("home.lead")}</Text>
       {user ? (
-        <SignedInArea email={user.email} />
+        <SignedInArea email={user.email} handover={handover} />
       ) : user === null ? (
         <div className="flex flex-col items-start gap-3">
+          {handover ? <HandoverNote id={handover} isSignedIn={false} /> : null}
           <SignInButton size="md" />
           <Text color="secondary" size="sm">
             {t("home.signIn")}
@@ -92,7 +96,27 @@ function NotRead() {
   ) : null;
 }
 
-function SignedInArea({ email }: { email: string }) {
+/** The form, with what an app handed over once that is read. */
+function HandedForm({ id }: { id: string }) {
+  const read = useAtomValue(handoverAtom(id));
+  return (
+    <>
+      <HandoverNote id={id} isSignedIn />
+      <TransfertForm
+        arrived={getOrElse(read, () => null)}
+        maxBytes={MAX_UPLOAD_SIZE}
+      />
+    </>
+  );
+}
+
+function SignedInArea({
+  email,
+  handover,
+}: {
+  email: string;
+  handover: string | undefined;
+}) {
   const t = useWords();
   const attempt = useAttempt();
   const read = useAtomValue(transfersAtom);
@@ -119,7 +143,11 @@ function SignedInArea({ email }: { email: string }) {
 
   return (
     <div className="flex w-full flex-col gap-5">
-      <TransfertForm maxBytes={MAX_UPLOAD_SIZE} />
+      {handover ? (
+        <HandedForm id={handover} />
+      ) : (
+        <TransfertForm arrived={null} maxBytes={MAX_UPLOAD_SIZE} />
+      )}
       <WaitingFiles transfers={waiting} />
       <AskForFiles />
       <RequestLists />

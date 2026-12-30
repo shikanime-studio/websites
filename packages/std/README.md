@@ -35,6 +35,9 @@ const print = Effect.map(Digest.sha256("contents"), Hex.encode);
 `Rpc.make` of Effect, for a call that tells the other side that something broke
 on the server, and never what: that is in the log.
 
+`@shikanime-studio/std/cloned` has `cloned`, the schema of a value that goes to
+a worker or another page as it is, such as a file.
+
 `@shikanime-studio/std/web-socket` has `refusalOfSocket`, for a Worker that opens
 a socket to pages of its own site only.
 

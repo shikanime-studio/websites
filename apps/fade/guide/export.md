@@ -119,15 +119,17 @@ fails is counted, and the others go on.
 
 1. Choose the photos, or leave it at the one on screen.
 2. Press **Export**, then **Send with a link**.
-3. The first time, sign in or press **Allow it**. That opens another tab, and
-   Fade keeps your photos open.
-4. Give the link a name, a message, a password or an end if you want to.
-5. Write addresses to email it to, or leave them out and copy the link.
+   [Transfert](https://transfert.shikanime.studio/guide) opens, with your photos in place.
+3. Sign in there if you have to. Your photos wait.
+4. Change the name, or add a message, a password or an end if you want to.
+5. Write addresses to email it to, or press **Get a link** and copy it.
+6. Press **Back to Fade** to go on where you were.
 
-Anyone with the link can download the photos until it ends. It's a link of
-Transfert, where you can [change or delete it](https://transfert.shikanime.studio/guide/manage-links).
+Anyone with the link can download the photos until it ends. In Transfert you can
+[change or delete it](https://transfert.shikanime.studio/guide/manage-links).
 All the files of one link can be 100 MB together, and at most 50. Photos of a
-project that you send are also kept as a [release](./releases.md), with the link.
+project are also kept as a [release](./releases.md), which gets the link once you
+made it. Photos that you don't send are gone from Transfert after a day.
 
 ## Find an export again
 

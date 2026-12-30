@@ -1,6 +1,7 @@
 import type { Change } from "@shikanime-studio/foundation/whats-new/change";
 import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
 import editing from "../../guide/images/editing.webp";
+import exporting from "../../guide/images/export.webp";
 import gradient from "../../guide/images/gradient.webp";
 import group from "../../guide/images/group.webp";
 import library from "../../guide/images/library.webp";
@@ -37,6 +38,31 @@ export const changes: readonly Change[] = [
         en: "A photo in Export, with the format TIFF and Layers turned on",
         fr: "Une photo dans Exporter, avec le format TIFF et les calques activés",
         ja: "書き出し画面の写真。形式は TIFF で、レイヤーがオン",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Send photos with a link",
+        text: "Choose photos and press Export, then Send with a link. Transfert opens with the photos and their name in place, where you can add a message, a password or emails. Whoever gets the link needs no account, and Fade keeps the link with your photos.",
+      },
+      fr: {
+        title: "Envoyez des photos avec un lien",
+        text: "Choisissez des photos, puis appuyez sur Exporter et Envoyer avec un lien. Transfert s'ouvre avec les photos et leur nom en place, et vous y ajoutez un message, un mot de passe ou des e-mails. Qui reçoit le lien n'a pas besoin de compte, et Fade garde le lien avec vos photos.",
+      },
+      ja: {
+        title: "写真をリンクで送る",
+        text: "写真を選び、書き出しから「リンクで送る」を押してください。写真と名前が入った状態で Transfert が開き、メッセージ、パスワード、メールを設定できます。受け取る人にアカウントは不要で、リンクは Fade の写真と一緒に残ります。",
+      },
+    },
+    picture: {
+      src: exporting,
+      alt: {
+        en: "The Export panel, with the button Send with a link",
+        fr: "Le panneau Exporter, avec le bouton Envoyer avec un lien",
+        ja: "「リンクで送る」ボタンがある書き出しパネル",
       },
     },
   },
@@ -197,23 +223,6 @@ export const changes: readonly Change[] = [
         en: "A new project, with a button to choose photos from another device",
         fr: "Un nouveau projet, avec un bouton pour choisir les photos d'un autre appareil",
         ja: "別の端末から写真を選ぶボタンがある、新しいプロジェクトの画面",
-      },
-    },
-  },
-  {
-    doneOn: "2026-12-30",
-    words: {
-      en: {
-        title: "Send photos with a link",
-        text: "Choose photos and press Export, then Send with a link. Whoever gets the link looks at them and downloads them without an account, and you can email it from the same window.",
-      },
-      fr: {
-        title: "Envoyez des photos avec un lien",
-        text: "Choisissez des photos, puis appuyez sur Exporter et Envoyer avec un lien. Qui reçoit le lien les voit et les télécharge sans compte, et la même fenêtre peut l'envoyer par e-mail.",
-      },
-      ja: {
-        title: "写真をリンクで送る",
-        text: "写真を選び、書き出しから「リンクで送る」を押してください。受け取った人はアカウントなしで写真を見て、ダウンロードできます。同じ画面からメールでも送れます。",
       },
     },
   },

@@ -1,5 +1,6 @@
 import type { WordKey } from "@shikanime-studio/design/i18n";
 import type { useSendingWords } from "./words";
+import { NotKept } from "@shikanime-studio/sdk/handover";
 import {
   LinkGone,
   NoRoom,
@@ -17,19 +18,12 @@ import { Match, Schema } from "effect";
  * type from where it happens to the page, which has its own words for it.
  */
 
-/** The app may not use Transfert for this person, or not any more. */
-export class NotConnected extends Schema.TaggedError<NotConnected>()(
-  "NotConnected",
-  {},
-) {}
-
 /**
- * Transfert does not answer, or not with what can be read. Why is in the logs
- * of the app, and is no matter of the page.
+ * Transfert does not open in this browser, or does not say what can be read.
  */
 export class TransfertAway extends Schema.TaggedError<TransfertAway>()(
   "TransfertAway",
-  {},
+  { cause: Schema.Defect() },
 ) {}
 
 /** The app itself gave no answer, as without a connection. */
@@ -63,9 +57,6 @@ export class FileNotStored extends Schema.TaggedError<FileNotStored>()(
   { name: Schema.String, status: Schema.NullOr(Schema.Int) },
 ) {}
 
-/** The browser refused to open the tab where this is allowed. */
-export class NoTab extends Schema.TaggedError<NoTab>()("NoTab", {}) {}
-
 export const SendFailure = Schema.Union([
   FileEmpty,
   FileNotStored,
@@ -74,9 +65,8 @@ export const SendFailure = Schema.Union([
   LinkGone,
   NoAnswer,
   NoRoom,
-  NotConnected,
+  NotKept,
   NotSignedIn,
-  NoTab,
   OtherFiles,
   StudioFull,
   TooFast,
@@ -115,9 +105,8 @@ export const failureWords = (
     LinkGone: plain,
     NoAnswer: plain,
     NoRoom: plain,
-    NotConnected: plain,
+    NotKept: plain,
     NotSignedIn: plain,
-    NoTab: plain,
     OtherFiles: plain,
     StudioFull: plain,
     TooFast: plain,
