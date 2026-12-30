@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Many more characters",
+        text: "Characters from anime, manga and games now arrive from Wikidata, more every hour. Find one by its name, its Japanese name or its series, and open it to see what it is from.",
+      },
+      fr: {
+        title: "Beaucoup plus de personnages",
+        text: "Des personnages d'anime, de manga et de jeux arrivent de Wikidata, chaque heure un peu plus. Trouvez-les par leur nom, leur nom japonais ou leur série, et ouvrez-les pour voir d'où ils viennent.",
+      },
+      ja: {
+        title: "キャラクターが大幅に増えます",
+        text: "アニメ、マンガ、ゲームのキャラクターが Wikidata から毎時間追加されます。名前、日本語名、作品名で検索でき、開くと登場作品がわかります。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Errors say what helps",
         text: "When something doesn't work, the app tells you why and what you can do, such as sign in again or wait for a connection.",
       },

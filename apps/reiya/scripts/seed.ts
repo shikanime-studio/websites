@@ -4,6 +4,7 @@ import path from "node:path";
 import process from "node:process";
 import { faker } from "@faker-js/faker";
 import Database from "better-sqlite3";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { seed } from "drizzle-seed";
 import * as schema from "../src/schema";
@@ -196,6 +197,8 @@ async function main() {
     series: {
       columns: {
         name: f.valuesFromArray({ values: seriesNames }),
+        japaneseName: f.default({ defaultValue: null }),
+        articleCount: f.int({ minValue: 0, maxValue: 99 }),
         description: f.loremIpsum({ sentencesCount: 3 }),
         imageUrl: f.valuesFromArray({ values: seriesImages }),
         imageWidth: f.int({ minValue: 400, maxValue: 400 }),
@@ -205,6 +208,8 @@ async function main() {
     characters: {
       columns: {
         name: f.fullName(),
+        japaneseName: f.default({ defaultValue: null }),
+        articleCount: f.int({ minValue: 0, maxValue: 99 }),
         description: f.loremIpsum({ sentencesCount: 2 }),
         imageUrl: f.valuesFromArray({ values: characterImages }),
         imageWidth: f.int({ minValue: 300, maxValue: 300 }),
@@ -282,6 +287,34 @@ async function main() {
     }
   }
 
+  // Half of the characters come from a source, which has no pictures of them.
+  await db.insert(schema.sources).values({
+    id: "sample",
+    name: "Sample source",
+    websiteUrl: "https://example.com/",
+    licenseName: "Sample license",
+    licenseUrl: "https://example.com/license",
+  });
+  for (const [index, character] of seededCharacters.entries()) {
+    const from = seededSeries[index];
+    if (index % 2 === 1 || !from) continue;
+    await db
+      .update(schema.characters)
+      .set({ japaneseName: `見本${String(index)}号`, imageUrl: null })
+      .where(eq(schema.characters.id, character.id));
+    await db
+      .insert(schema.characterSeries)
+      .values({ characterId: character.id, seriesId: from.id });
+    await db.insert(schema.sourceEntries).values({
+      sourceId: "sample",
+      externalId: String(index),
+      sourceUrl: `https://example.com/${String(index)}`,
+      characterId: character.id,
+      content: {},
+      changedAt: new Date(0),
+    });
+  }
+
   // Dump to SQL
   const tables = [
     "category",
@@ -295,6 +328,9 @@ async function main() {
     "user_series",
     "user_character",
     "item_series",
+    "source",
+    "source_entry",
+    "character_series",
   ];
 
   let outputSql = "-- Generated seed data\n";

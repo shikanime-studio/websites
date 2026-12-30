@@ -17,6 +17,7 @@ import {
   artistsAtom,
   charactersAtom,
   eventsAtom,
+  foundCharactersAtom,
   merchsAtom,
   showcasesAtom,
 } from "../../rpc/client";
@@ -36,15 +37,18 @@ export function SearchResults({ query }: { query: string }) {
     useCardResult(charactersAtom),
     useCardResult(eventsAtom),
   ];
-  const isSearching = kinds.some(isInitial);
+  const byServer = useCardResult(foundCharactersAtom(query));
+  const answers = [...kinds, byServer];
+  const isSearching = answers.some(isInitial);
   // Nobody knows what is missing, so nothing is counted.
-  const missing = kinds
+  const missing = answers
     .filter(isFailure)
-    .find((kind) => Option.isNone(value(kind)));
+    .find((answer) => Option.isNone(value(answer)));
   const results = searchCards(
     kinds.flatMap((kind) => getOrElse(kind, () => [])),
     query,
     artistName,
+    getOrElse(byServer, () => []),
   );
 
   return (

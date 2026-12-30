@@ -7,6 +7,8 @@ import {
 } from "@shikanime-studio/app/auth/tables";
 import { relations, sql } from "drizzle-orm";
 import {
+  check,
+  index,
   integer,
   primaryKey,
   real,
@@ -74,10 +76,14 @@ export const userMakersRelations = relations(userMakers, ({ one }) => ({
 export const series = sqliteTable("series", {
   id: text("id").primaryKey().$defaultFn(newId),
   name: text("name").notNull(),
-  description: text("description").notNull(),
-  imageUrl: text("image_url").notNull(),
+  /** As it is written in Japan. */
+  japaneseName: text("japanese_name"),
+  description: text("description"),
+  imageUrl: text("image_url"),
   imageWidth: integer("image_width").notNull().default(0),
   imageHeight: integer("image_height").notNull().default(0),
+  /** How many encyclopedias write about it: the best known come first. */
+  articleCount: integer("article_count").notNull().default(0),
 });
 
 export const userSeries = sqliteTable(
@@ -107,14 +113,22 @@ export const userSeriesRelations = relations(userSeries, ({ one }) => ({
   }),
 }));
 
-export const characters = sqliteTable("character", {
-  id: text("id").primaryKey().$defaultFn(newId),
-  name: text("name").notNull(),
-  description: text("description").notNull(),
-  imageUrl: text("image_url").notNull(),
-  imageWidth: integer("image_width").notNull().default(0),
-  imageHeight: integer("image_height").notNull().default(0),
-});
+export const characters = sqliteTable(
+  "character",
+  {
+    id: text("id").primaryKey().$defaultFn(newId),
+    name: text("name").notNull(),
+    /** As it is written in Japan. */
+    japaneseName: text("japanese_name"),
+    description: text("description"),
+    imageUrl: text("image_url"),
+    imageWidth: integer("image_width").notNull().default(0),
+    imageHeight: integer("image_height").notNull().default(0),
+    /** How many encyclopedias write about it: the best known come first. */
+    articleCount: integer("article_count").notNull().default(0),
+  },
+  (t) => [index("character_best_known").on(t.articleCount, t.id)],
+);
 
 export const userCharacters = sqliteTable(
   "user_character",
@@ -284,6 +298,90 @@ export const eventsRelations = relations(events, ({ many }) => ({
   makers: many(eventMakers),
 }));
 
+/** The series that a character is in. */
+export const characterSeries = sqliteTable(
+  "character_series",
+  {
+    characterId: text("character_id")
+      .notNull()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    seriesId: text("series_id")
+      .notNull()
+      .references(() => series.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.characterId, t.seriesId] }),
+    index("character_series_characters").on(t.seriesId),
+  ],
+);
+
+/** Somewhere that series and characters come from: see lib/sources. */
+export const sources = sqliteTable("source", {
+  /** Its name in the code, "wikidata", as there is one of each. */
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  websiteUrl: text("website_url").notNull(),
+  /** What allows its data to be used here. */
+  licenseName: text("license_name").notNull(),
+  licenseUrl: text("license_url").notNull(),
+  /** Where to go on reading. Only the source knows what it says. */
+  cursor: text("cursor"),
+});
+
+/** What a source said of something in Reiya. */
+export const sourceEntries = sqliteTable(
+  "source_entry",
+  {
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "cascade" }),
+    /** Its name at the source: "Q1046742". */
+    externalId: text("external_id").notNull(),
+    /** Its page at the source. */
+    sourceUrl: text("source_url").notNull(),
+    /**
+     * What it became, in one of these. All are null once someone took that out
+     * of Reiya, so that it is not brought back.
+     */
+    seriesId: text("series_id").references(() => series.id, {
+      onDelete: "set null",
+    }),
+    characterId: text("character_id").references(() => characters.id, {
+      onDelete: "set null",
+    }),
+    /** All of it, to tell what the source changed from what someone did. */
+    content: text("content", { mode: "json" }).notNull().$type<unknown>(),
+    changedAt: integer("changed_at", { mode: "timestamp" }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.sourceId, t.externalId] }),
+    index("source_entry_series").on(t.seriesId),
+    index("source_entry_character").on(t.characterId),
+    check(
+      "source_entry_one_thing",
+      sql`${t.seriesId} IS NULL OR ${t.characterId} IS NULL`,
+    ),
+  ],
+);
+
+/** Each time that a source was read, for three months. */
+export const sourceRuns = sqliteTable(
+  "source_run",
+  {
+    id: text("id").primaryKey().$defaultFn(newId),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "cascade" }),
+    startedAt: integer("started_at", { mode: "timestamp" }).notNull(),
+    finishedAt: integer("finished_at", { mode: "timestamp" }),
+    state: text("state", { enum: ["running", "finished", "failed"] }).notNull(),
+    addedCount: integer("added_count").notNull().default(0),
+    changedCount: integer("changed_count").notNull().default(0),
+    errorMessage: text("error_message"),
+  },
+  (t) => [index("source_run_latest").on(t.sourceId, t.startedAt)],
+);
+
 export interface Schema extends Record<string, unknown> {
   categories: typeof categories;
   users: typeof users;
@@ -307,6 +405,10 @@ export interface Schema extends Record<string, unknown> {
   itemSeriesRelations: typeof itemSeriesRelations;
   votes: typeof votes;
   votesRelations: typeof votesRelations;
+  characterSeries: typeof characterSeries;
+  sources: typeof sources;
+  sourceEntries: typeof sourceEntries;
+  sourceRuns: typeof sourceRuns;
   rateLimits: typeof rateLimits;
   makersRelations: typeof makersRelations;
   itemsRelations: typeof itemsRelations;
