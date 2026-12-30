@@ -1,6 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { Minus, Plus } from "lucide-react";
 import { useIsPhone } from "../../hooks/useIsPhone";
 import { useKeymap } from "../../hooks/useKeymap";
@@ -44,7 +44,7 @@ export function ZoomControls({ offBecause }: ZoomControlsProps) {
       className={`bg-surface border-border flex items-center gap-1 border p-1 ${isOff ? "" : "absolute bottom-2 left-1/2 -translate-x-1/2"}`}
     >
       {!isPhone && (
-        <IconButton
+        <StudioIconButton
           icon={<Minus className="h-4 w-4" />}
           label={t("zoom.out")}
           size="sm"
@@ -61,7 +61,7 @@ export function ZoomControls({ offBecause }: ZoomControlsProps) {
         {scale === null ? "–" : `${Math.round(scale * 100)}%`}
       </span>
       {!isPhone && (
-        <IconButton
+        <StudioIconButton
           icon={<Plus className="h-4 w-4" />}
           label={t("zoom.in")}
           size="sm"

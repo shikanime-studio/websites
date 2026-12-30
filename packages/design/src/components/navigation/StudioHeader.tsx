@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
-import { IconButton } from "@astryxdesign/core/IconButton";
-import { Fragment } from "react";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
+import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { useStudioWords } from "../../i18n/words";
 import { HomeIcon } from "../icons/HomeIcon";
 import { Icon } from "../icons/Icon";
+import { StudioIconButton } from "../icons/StudioIconButton";
 import { StudioMark } from "../icons/StudioMark";
 import { StudioApps } from "./StudioApps";
 
@@ -22,7 +23,6 @@ export interface StudioHeaderLink {
 export interface RenderLinkProps {
   href: string;
   className?: string;
-  title?: string;
   children: ReactNode;
   "aria-label"?: string;
   "aria-current"?: "page";
@@ -63,6 +63,9 @@ export interface StudioHeaderProps {
   renderLink?: RenderLink;
 }
 
+/** Where `parts.css` leaves out the words of the tabs that have an icon. */
+const IconsOnly = "(max-width: 1239.98px)";
+
 /**
  * The bar on top of every app, in one order: the logo, which leads to the
  * app's first page, the app's name, which opens the list of apps, Home and the
@@ -81,6 +84,7 @@ export function StudioHeader({
   renderLink = anchor,
 }: StudioHeaderProps) {
   const words = useStudioWords();
+  const isNarrow = useMediaQuery(IconsOnly);
   const tabs: StudioHeaderLink[] = [
     {
       href: brand.href,
@@ -95,18 +99,24 @@ export function StudioHeader({
     <header className="studio-header">
       <div className="studio-shell studio-header__bar">
         <div className="studio-brand">
-          {renderLink({
-            href: brand.href,
-            className: "studio-brand__home",
-            children: <StudioMark size={24} />,
-            "aria-label": brand.name,
-          })}
+          <Tooltip content={words.home}>
+            {renderLink({
+              href: brand.href,
+              className: "studio-brand__home",
+              children: <StudioMark size={24} />,
+              "aria-label": brand.name,
+            })}
+          </Tooltip>
           <StudioApps current={brand.name} />
         </div>
 
         <nav aria-label={brand.name} className="studio-header__links">
           {tabs.map((link) => (
-            <Fragment key={link.href}>
+            <Tooltip
+              content={link.label}
+              isEnabled={isNarrow && Boolean(link.icon)}
+              key={link.href}
+            >
               {renderLink({
                 href: link.href,
                 className: "studio-nav-link",
@@ -116,10 +126,9 @@ export function StudioHeader({
                     <span className="studio-nav-link__label">{link.label}</span>
                   </>
                 ),
-                ...(link.icon ? { title: link.label } : {}),
                 ...(link.active ? { "aria-current": "page" as const } : {}),
               })}
-            </Fragment>
+            </Tooltip>
           ))}
         </nav>
 
@@ -131,7 +140,7 @@ export function StudioHeader({
           {actions}
           {news}
           {settings ? (
-            <IconButton
+            <StudioIconButton
               href={settings}
               icon={
                 <Icon>

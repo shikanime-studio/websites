@@ -22,7 +22,13 @@ const words = studioWords[language]
   What components/settings has in common for every app, for the sites
   made with Astro. They have nothing of their own to set, so it opens over the page.
 -->
-<button type="button" class="studio-settings-key" popovertarget="studio-settings" aria-label={words.settings}>
+<button
+  type="button"
+  class="studio-settings-key"
+  popovertarget="studio-settings"
+  aria-label={words.settings}
+  data-bubble={words.settings}
+>
   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
     <path d="M2 4.5h6M12 4.5h2M2 11.5h2M8 11.5h6"></path>
     <circle cx="10" cy="4.5" r="2"></circle>
@@ -86,11 +92,14 @@ const words = studioWords[language]
 </section>
 
 <script>
+  import { followBubbles } from '../bubbles/bubbles'
   import { languageCookie } from '../i18n/cookie'
   import { languageOf } from '../i18n/languages'
   import { chooseMeasuring, currentMeasuring, followMeasuring } from '../measuring/current-measuring'
   import { measuringOf } from '../measuring/measuring'
   import { showTheme, themeCookie, themeInCookie, themeOf } from '../settings/theme'
+
+  followBubbles()
 
   // The link leads there by itself. This keeps the choice, for every app.
   document.querySelectorAll<HTMLAnchorElement>('[data-language]').forEach((link) => {

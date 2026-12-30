@@ -1,9 +1,9 @@
 import type { OwnEffect } from "../../lib/effects/own-effects";
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { Download, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { useEffectName } from "../../hooks/effects/useEffectName";
@@ -40,18 +40,16 @@ function CodeOf({ effect }: { effect: OwnEffect }) {
     <div className="flex flex-col gap-3 p-4">
       <div className="flex items-center gap-1">
         <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
-        <IconButton
+        <StudioIconButton
           icon={<Download className="h-4 w-4" />}
           label={t("effects.download")}
-          tooltip={t("effects.download")}
           size="sm"
           variant="ghost"
           onClick={() => saveText(`${idIn(source) ?? "effect"}.ts`, source)}
         />
-        <IconButton
+        <StudioIconButton
           icon={<X className="h-4 w-4" />}
           label={t("effects.close")}
-          tooltip={t("effects.close")}
           size="sm"
           variant="ghost"
           onClick={() => open(null)}

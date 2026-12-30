@@ -1,7 +1,7 @@
 import type { Card } from "../../rpc/contract";
 import { Dialog } from "@astryxdesign/core/Dialog";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
-import { IconButton } from "@astryxdesign/core/IconButton";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { X } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { CardActions } from "./CardActions";
@@ -31,7 +31,7 @@ export function CardModal({ card, onClose }: CardModalProps) {
     >
       <div className="bg-body relative flex h-dvh flex-col overflow-hidden md:h-auto md:max-h-[90vh] md:flex-row">
         <div className="absolute top-[max(1rem,env(safe-area-inset-top))] left-4 z-20">
-          <IconButton
+          <StudioIconButton
             icon={<X className="h-5 w-5" />}
             label={t("card.close")}
             onClick={onClose}

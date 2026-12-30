@@ -2,6 +2,7 @@
 import StudioApps from '@shikanime-studio/design/astro/StudioApps.astro'
 import StudioMark from '@shikanime-studio/design/astro/StudioMark.astro'
 import StudioSettings from '@shikanime-studio/design/astro/StudioSettings.astro'
+import { studioWords } from '@shikanime-studio/design/i18n/studio-words'
 import { sections } from '../../data/sections'
 import { addressOf } from '../../lib/addresses'
 
@@ -16,7 +17,7 @@ const { section } = Astro.props
 <header class="studio-header">
   <div class="studio-shell studio-header__bar">
     <div class="studio-brand">
-      <a class="studio-brand__home" href="/" aria-label="Shikanime Studio Docs">
+      <a class="studio-brand__home" href="/" aria-label="Shikanime Studio Docs" data-bubble={studioWords.en.home}>
         <StudioMark />
       </a>
       <StudioApps current="Docs" language="en">
