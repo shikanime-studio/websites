@@ -187,6 +187,13 @@
   font-size: 0.75rem;
 }
 
+/* A finger covers more than a pointer does. */
+@media (pointer: coarse) {
+  .code__copy {
+    min-height: 2.5rem;
+  }
+}
+
 /* A pointer finds it on the code. A finger, or the keyboard, always sees it. */
 @media (hover: hover) {
   .code:not(:hover) .code__copy:not(:focus-visible) {
