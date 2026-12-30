@@ -11,7 +11,7 @@ import {
 } from "@shikanime-studio/app/access/sending";
 import { TooFast } from "@shikanime-studio/app/access/too-fast";
 import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import {
   HttpRouter,
@@ -22,9 +22,12 @@ import {
 } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { transfers } from "../../schema";
-import { ofTransfer } from "../transfer-id";
-import { fileId, reserveTransfer } from "../transfer-store";
-import { expiryDate } from "../transfert";
+import {
+  findTransfer,
+  removeTransfers,
+  reserveTransfer,
+} from "../transfer-store";
+import { expiryDate, usualDetails } from "../transfert";
 import { personOf } from "./person";
 
 export interface SendingOptions extends DriveFiles, SendingRules {
@@ -75,7 +78,7 @@ const SendingHandlers = HttpApiBuilder.group(
               store,
               userId,
               files.map(({ name, size }) => ({ filename: name, size })),
-              { title: title || null, sentWith: app, most },
+              { details: { ...usualDetails, title }, sentWith: app, most },
             ),
           );
           if (id === null) return yield* new NoRoom();
@@ -84,15 +87,11 @@ const SendingHandlers = HttpApiBuilder.group(
       )
       .handle("revoke", ({ params: { id } }) =>
         Effect.gen(function* () {
-          const { db, bucket } = yield* SendingServer;
+          const store = yield* SendingServer;
           const sender = yield* Sender;
-          yield* Effect.promise(async () => {
-            const rows = await db
-              .delete(transfers)
-              .where(and(sentBy(sender), ofTransfer(transfers.id, id)))
-              .returning({ objectKey: transfers.objectKey });
-            await bucket.delete(rows.map(({ objectKey }) => objectKey));
-          });
+          yield* Effect.promise(() =>
+            removeTransfers(store, and(sentBy(sender), eq(transfers.id, id))),
+          );
         }),
       ),
 );
@@ -154,23 +153,18 @@ async function fill(
   const sender = await senderOf(request.headers, options);
   if (!sender) return new Response(null, { status: 401 });
   const { db, bucket, sized } = options;
-  const [row] = await db
-    .select()
-    .from(transfers)
-    .where(
-      and(
-        sentBy(sender),
-        eq(transfers.id, fileId(transfer, position)),
-        gt(transfers.expiresAt, new Date()),
-      ),
-    );
+  const found = await findTransfer(db, transfer);
+  const isTheirs =
+    found?.transfer.userId === sender.userId &&
+    found.transfer.sentWith === sender.app;
+  const row = isTheirs ? found.files[position] : undefined;
   if (!row) return new Response(null, { status: 404 });
   const length = request.headers.get("content-length");
-  if (!request.body || (length !== null && Number(length) !== row.size)) {
+  if (!request.body || (length !== null && Number(length) !== row.sizeBytes)) {
     return new Response(null, { status: 422 });
   }
   try {
-    const contents = await sized(request.body, row.size);
+    const contents = await sized(request.body, row.sizeBytes);
     await bucket.put(row.objectKey, contents, {
       httpMetadata: {
         contentType: mediaTypeOf(row.filename) ?? "application/octet-stream",

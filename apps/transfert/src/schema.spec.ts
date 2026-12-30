@@ -112,7 +112,7 @@ it("keeps everything once times are in seconds and nothing is empty", async () =
           transfers: all("transfer"),
         };
 
-        migrate();
+        migrate("0006");
 
         expect(all("drive_entry")).toEqual(
           before.entries.map((row, at) => ({
@@ -127,7 +127,6 @@ it("keeps everything once times are in seconds and nothing is empty", async () =
                 : seconds(entries[at]!.deletedAt),
             project: orNull(entries[at]!.project),
             added_by: orNull(entries[at]!.addedBy),
-            google_id: null,
           })),
         );
         expect(all("drive_upload")).toEqual(
@@ -136,7 +135,6 @@ it("keeps everything once times are in seconds and nothing is empty", async () =
             created_at: seconds(uploads[at]!.createdAt),
             project: orNull(uploads[at]!.project),
             added_by: orNull(uploads[at]!.addedBy),
-            google_id: null,
           })),
         );
         expect(all("drive_part")).toEqual(before.parts);
@@ -150,5 +148,84 @@ it("keeps everything once times are in seconds and nothing is empty", async () =
         expect(sqlite.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
       },
     ),
+  );
+});
+
+it("keeps every link and its files once a link is a row of its own", async () => {
+  const link = fc.record({
+    id: fc.stringMatching(/^[0-9a-z]{20}$/),
+    title: fc.option(fc.string({ minLength: 1 })),
+    sentWith: fc.option(fc.constantFrom("sorties", "fade")),
+    expiresAt: fc.nat(),
+    files: fc.array(
+      fc.record({
+        filename: fc.string({ minLength: 1 }),
+        size: fc.nat(),
+        downloads: fc.nat(9),
+        seen: fc.nat(9),
+      }),
+      { minLength: 1, maxLength: 12 },
+    ),
+  });
+  const links = fc.uniqueArray(link, {
+    maxLength: 6,
+    selector: ({ id }) => id,
+  });
+  await fc.assert(
+    fc.property(links, (links) => {
+      const { sqlite, migrate } = migrated("0007");
+      sqlite.exec("INSERT INTO user VALUES ('a', 'A', 'a@a', 1, NULL, 0, 0)");
+      const put = sqlite.prepare(
+        `INSERT INTO transfer (id, filename, size, position, object_key,
+           user_id, title, sent_with, downloads, download_seen, created_at,
+           expires_at) VALUES (?, ?, ?, ?, ?, 'a', ?, ?, ?, ?, 1, ?)`,
+      );
+      for (const { id, title, sentWith, expiresAt, files } of links) {
+        for (const [at, file] of files.entries()) {
+          const key = `${id}/${at}`;
+          put.run(
+            ...[key, file.filename, file.size, at, key, title, sentWith],
+            ...[file.downloads, file.seen, expiresAt],
+          );
+        }
+      }
+
+      migrate("0008");
+
+      const all = (query: string) =>
+        sqlite
+          .prepare(query)
+          .all()
+          .map((row) => ({ ...row }));
+      const inOrder = links.toSorted((a, b) => (a.id < b.id ? -1 : 1));
+      const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
+      expect(all("SELECT * FROM transfer ORDER BY id")).toEqual(
+        inOrder.map(({ id, title, sentWith, expiresAt, files }) => ({
+          id,
+          user_id: "a",
+          title,
+          message: null,
+          password_hash: null,
+          sent_with: sentWith,
+          download_count: sum(files.map(({ downloads }) => downloads)),
+          download_seen_count: sum(files.map(({ seen }) => seen)),
+          created_at: 1,
+          expires_at: expiresAt,
+        })),
+      );
+      expect(
+        all("SELECT * FROM transfer_file ORDER BY transfer_id, position"),
+      ).toEqual(
+        inOrder.flatMap(({ id, files }) =>
+          files.map(({ filename, size }, position) => ({
+            transfer_id: id,
+            position,
+            filename,
+            size_bytes: size,
+            object_key: `${id}/${position}`,
+          })),
+        ),
+      );
+    }),
   );
 });

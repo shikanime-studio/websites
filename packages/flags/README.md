@@ -4,13 +4,13 @@ Feature flags, usage plans and limits for the studio apps:
 [OpenFeature](https://openfeature.dev) on Cloudflare Flagship. Non-React, no
 build step — the workspace consumes the TypeScript source directly.
 
-| Entry      | Gives                                                             |
-| ---------- | ----------------------------------------------------------------- |
-| `.`        | the types of a registry of flags                                  |
-| `./plans`  | `limits`: what each plan allows. For pages too                    |
-| `./server` | `resolveFlags`, `planOf`, `limitOf`: what holds for someone       |
-| `./usage`  | `takeUse`, `usedToday`, `usages`: counting a limit by day, in D1  |
-| `./pace`   | `isTooFast`: against bursts, with Cloudflare's rate limiting      |
+| Entry      | Gives                                                            |
+| ---------- | ---------------------------------------------------------------- |
+| `.`        | the types of a registry of flags                                 |
+| `./plans`  | `limits`: what each plan allows. For pages too                   |
+| `./server` | `resolveFlags`, `planOf`, `limitOf`: what holds for someone      |
+| `./usage`  | `takeUse`, `usedToday`, `usages`: counting a limit by day, in D1 |
+| `./pace`   | `isTooFast`: against bursts, with Cloudflare's rate limiting     |
 
 All of it is Effects. Reading a flag or a limit never fails.
 
@@ -33,9 +33,7 @@ export const getFlagsFn = createServerFn().handler(async () => {
     import("@shikanime-studio/flags/server"),
     import("cloudflare:workers"),
   ]);
-  return Effect.runPromise(
-    resolveFlags({ binding: env.FLAGS, flags: FLAGS }),
-  );
+  return Effect.runPromise(resolveFlags({ binding: env.FLAGS, flags: FLAGS }));
 });
 ```
 
@@ -54,11 +52,13 @@ A plan is a name and a number for each limit. It has no price. Everyone is on
 `standard`, unless the flag `plan` says `studio` for them.
 
 ```ts
-const most = yield* limitOf({
-  binding: env.FLAGS,
-  person,
-  limit: "transferBytes",
-});
+const most =
+  yield *
+  limitOf({
+    binding: env.FLAGS,
+    person,
+    limit: "transferBytes",
+  });
 ```
 
 `limitOf` reads the flag of the limit, whose rules can look at `plan` and at
@@ -88,7 +88,7 @@ A limit of so many a day is counted in the database of the app, which exports
 
 ```ts
 // Fails with `UsedUp` when `most` were there today.
-yield* takeUse(db, { person, limit, most });
+yield * takeUse(db, { person, limit, most });
 ```
 
 It is one statement, so requests at the same time don't get past it together. A
@@ -98,16 +98,17 @@ of the days before.
 ### Hold up bursts
 
 ```ts
-if (yield* isTooFast(env.SENDING_PACE, userId)) return yield* new TooFast();
+if (yield * isTooFast(env.SENDING_PACE, userId)) return yield * new TooFast();
 ```
 
 The pace is in `ratelimits` of `wrangler.jsonc`, over 10 or 60 seconds, with a
 `namespace_id` that no other pace of the studio has. Cloudflare counts it in each
 of its places apart, and roughly: use `takeUse` for what a plan allows.
 
-| `namespace_id` | Pace                                                 |
-| -------------- | ---------------------------------------------------- |
-| `1001`         | Transfert's `SENDING_PACE`: links made by one person |
+| `namespace_id` | Pace                                                                       |
+| -------------- | -------------------------------------------------------------------------- |
+| `1001`         | Transfert's `SENDING_PACE`: links made by one person                       |
+| `1002`         | Transfert's `PASSWORD_PACE`: passwords tried for one link from one address |
 
 ## Wiring an app
 

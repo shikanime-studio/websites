@@ -147,7 +147,8 @@ describe("files that an app sends for someone", () => {
             expect(put.status).toBe(204);
           }
           const { results } = await platform.env.DB.prepare(
-            `select filename, size, title, sent_with, email from transfer
+            `select filename, size_bytes, title, sent_with, email from transfer
+             join transfer_file on transfer_id = transfer.id
              join user on user.id = user_id
              where user_id = (select user_id from account where account_id = ?)
              order by position`,
@@ -157,7 +158,7 @@ describe("files that an app sends for someone", () => {
           expect(results).toEqual(
             files.map(({ name, bytes }) => ({
               filename: name,
-              size: bytes.length,
+              size_bytes: bytes.length,
               title: title || null,
               sent_with: who.app,
               email: `${who.person}@example.com`,
@@ -189,7 +190,7 @@ describe("files that an app sends for someone", () => {
 
         expect((await revoke(mine, id)).status).toBe(204);
         expect(await contentsOf(id, 0)).toBeNull();
-        expect(await count("transfer", "id", `${id}/0`)).toBe(0);
+        expect(await count("transfer", "id", id)).toBe(0);
         expect((await ask(mine, put)).status).toBe(404);
       }),
       few,

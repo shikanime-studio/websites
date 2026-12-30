@@ -1,7 +1,7 @@
 ---
 title: Terms of use
 summary: The rules for using our apps. They are short, and written to be read.
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 
 ## What this is about
@@ -45,8 +45,8 @@ means that they agreed to it.
 ## What to know about each app
 
 - **Transfert** is for sending files, not for keeping them. A link stops working
-  after seven days and the files are then deleted. Anyone who has the link can
-  open them.
+  on the day that you choose and the files are then deleted. Anyone who has the
+  link can open them, unless you gave it a password.
 - **Sorties** shows a plan to anyone who has its link. Going out is up to you:
   we don't organise anything, and we don't check who comes.
 - **Fade** keeps your edits in your browser. Clearing the site's data deletes

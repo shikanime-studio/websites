@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { signIn } from "./people";
+import { getLink } from "./sending";
 
 /** Handing over the link, now and another day. */
 
@@ -29,6 +30,7 @@ test("a link can be copied when it is made, and again from the list", async ({
     mimeType: "text/plain",
     buffer: Buffer.from(name),
   });
+  await getLink(page).click();
   await page.getByRole("button", { name: "Copy link" }).click();
   await expect(page.getByRole("button", { name: "Copied!" })).toBeVisible();
   const link = await copied();

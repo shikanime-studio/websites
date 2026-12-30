@@ -1,8 +1,7 @@
 ---
 title: Privacy
-summary:
-  What our apps know about you, who else gets it, and how to have it deleted.
-updated: 2026-12-29
+summary: What our apps know about you, who else gets it, and how to have it deleted.
+updated: 2026-12-30
 ---
 
 ## In short
@@ -69,8 +68,12 @@ you turn it off or sign out there.
 ### Transfert
 
 - The files that you send, their names and sizes, and how often they were
-  downloaded. A link stops working after seven days. The files are erased the
-  next time that someone sends some.
+  downloaded. A link stops working on the day that you choose, 30 days after you
+  last chose it at most. The files are erased the next time that someone sends
+  some.
+- The name and the message that you give a link, until then. Everyone who can
+  open the link sees them.
+- The password of a link, scrambled so that nobody can read it, us included.
 - The files in your drive, if you have one. What you delete stays 30 days in the
   bin.
 - The files in the folder of a project, and who added each. The people in the
@@ -162,6 +165,8 @@ We don't sell or rent your data to anyone.
 These are needed, so we don't ask for them:
 
 - the cookies that keep you signed in, for up to seven days without a visit
+- `link-pass`, for a link with a password: that you gave the right one, until the
+  link ends
 - `studio-theme`, `studio-language` and `studio-measuring`, which keep your
   choices for a year.
 

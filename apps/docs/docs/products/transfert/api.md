@@ -12,20 +12,26 @@ of the first is
 
 ## Transfers
 
-| Request                         | Who       | What it does                       |
-| ------------------------------- | --------- | ---------------------------------- |
-| `GET /api/session`              | anyone    | who is signed in, or `null`        |
-| `POST /api/transfers`           | signed in | reserves the files, answers the link |
-| `GET /api/transfers`            | signed in | your live files                    |
-| `GET /api/transfers/:id/meta`   | the link  | names and sizes                    |
-| `POST /api/transfers/mark-seen` | signed in | clears the "new" marks             |
-| `DELETE /api/transfers/:id`     | its owner | deletes the files                  |
-| `POST /api/t/:id/:n`            | its owner | the content of file `n`            |
-| `GET /api/t/:id/:n`             | the link  | one file. Takes `Range`            |
-| `GET /api/t/:id`                | the link  | all the files, as a zip            |
+| Request                          | Who       | What it does                                                    |
+| -------------------------------- | --------- | --------------------------------------------------------------- |
+| `GET /api/session`               | anyone    | who is signed in, or `null`                                     |
+| `POST /api/transfers`            | signed in | reserves the files, with what is said of them, answers the link |
+| `GET /api/transfers`             | signed in | your live links                                                 |
+| `GET /api/transfers/:id/meta`    | the link  | `open` with its files, `locked` or `gone`                       |
+| `POST /api/transfers/:id/unlock` | the link  | takes the password, answers a cookie                            |
+| `PATCH /api/transfers/:id`       | its owner | changes the name, message, password or end                      |
+| `POST /api/transfers/mark-seen`  | signed in | clears the "new" marks                                          |
+| `DELETE /api/transfers/:id`      | its owner | deletes the files                                               |
+| `POST /api/t/:id/:n`             | its owner | the content of file `n`                                         |
+| `GET /api/t/:id/:n`              | the link  | one file. Takes `Range`                                         |
+| `GET /api/t/:id`                 | the link  | all the files, as a zip                                         |
 
 `?preview` on a file shows it on the page instead of saving it, and is not
 counted as a download.
+
+A link with a password answers 403 to who has no cookie from `unlock`. Its owner
+needs none. `unlock` answers 403 to a wrong password, and 429 after ten tries in
+a minute from one address.
 
 `POST /api/transfers` answers 409 with a reason for what can't be sent, and 429
 when the same person made 30 links in the last minute.
@@ -36,11 +42,11 @@ An app sends in someone's name with an access token of Accounts, meant for
 Transfert and with the scope `transfert.send`. The contract is
 `@shikanime-studio/app/access/sending`.
 
-| Request under `/api/sending/transfers` | What it does                         |
-| -------------------------------------- | ------------------------------------ |
+| Request under `/api/sending/transfers` | What it does                                                                  |
+| -------------------------------------- | ----------------------------------------------------------------------------- |
 | `POST /`                               | takes a title and the files' names and sizes, answers the id and when it ends |
-| `PUT /:id/:n`                          | the content of file `n`              |
-| `DELETE /:id`                          | deletes the files                    |
+| `PUT /:id/:n`                          | the content of file `n`                                                       |
+| `DELETE /:id`                          | deletes the files                                                             |
 
 Opening one answers 507 when the person has no room left, and 429 when 30 were
 made for them in the last minute.
@@ -58,20 +64,20 @@ their own files. Everyone else gets 403, and someone else's file is answered
 like one that does not exist. The page and programs use it through `layerDrive`
 of `@shikanime-studio/vfs/drive`, which holds the contract too.
 
-| Request under `/api/drive`     | What it does                               |
-| ------------------------------ | ------------------------------------------ |
-| `GET /usage`                   | bytes used, the limit or `null`, and whose |
-| `GET /folders/:id`             | what a folder holds. The top one is `root` |
-| `POST /folders/:id`            | makes a folder in it                       |
-| `GET /entries/:id`             | one file or folder                         |
-| `DELETE /entries/:id`          | deletes it, with all it holds              |
-| `GET /entries/:id/content`     | the content, or `offset` and `length` of it |
-| `GET /entries/:id/file`        | the same for a browser. `Range`, `?preview` |
-| `POST /uploads`                | begins a new file, or a new content of one |
-| `PUT /uploads/:id/:part`       | 8 MiB of it, or what is left               |
-| `POST /uploads/:id`            | puts it in place                           |
-| `DELETE /uploads/:id`          | gives it up                                |
-| `POST /links`                  | copies up to 50 files behind a link        |
+| Request under `/api/drive` | What it does                                |
+| -------------------------- | ------------------------------------------- |
+| `GET /usage`               | bytes used, the limit or `null`, and whose  |
+| `GET /folders/:id`         | what a folder holds. The top one is `root`  |
+| `POST /folders/:id`        | makes a folder in it                        |
+| `GET /entries/:id`         | one file or folder                          |
+| `DELETE /entries/:id`      | deletes it, with all it holds               |
+| `GET /entries/:id/content` | the content, or `offset` and `length` of it |
+| `GET /entries/:id/file`    | the same for a browser. `Range`, `?preview` |
+| `POST /uploads`            | begins a new file, or a new content of one  |
+| `PUT /uploads/:id/:part`   | 8 MiB of it, or what is left                |
+| `POST /uploads/:id`        | puts it in place                            |
+| `DELETE /uploads/:id`      | gives it up                                 |
+| `POST /links`              | copies up to 50 files behind a link         |
 
 ## The folders of projects
 
@@ -90,9 +96,9 @@ who may open a folder, read
 
 ## Where files are kept
 
-| Request                      | Who       | What it does                              |
-| ---------------------------- | --------- | ----------------------------------------- |
+| Request                      | Who       | What it does                                                                           |
+| ---------------------------- | --------- | -------------------------------------------------------------------------------------- |
 | `GET /api/storage`           | signed in | `google`: `unavailable`, `none`, `connected` or `lost`, and `studio`: `none` or `room` |
-| `DELETE /api/storage/google` | signed in | forgets the permission of Google          |
+| `DELETE /api/storage/google` | signed in | forgets the permission of Google                                                       |
 
 Better Auth connects a Google Drive, at `/api/auth/link-social`.

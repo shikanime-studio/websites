@@ -9,6 +9,7 @@ import {
 import { answerShareSheet } from "@shikanime-studio/config/share-sheet";
 import * as fc from "fast-check";
 import { DriveOwner, signIn } from "./people";
+import { getLink } from "./sending";
 
 /** Sending files from a phone, where a link goes on through its own sheet. */
 
@@ -40,6 +41,8 @@ test("a new link goes to a friend through the phone's own sheet", async ({
     mimeType: "text/plain",
     buffer: Buffer.from(name),
   });
+  await expectFitForPhone(page);
+  await getLink(page).click();
   const share = page.getByRole("button", { name: "Share", exact: true });
   await share.tap();
   const link = await page.locator("code").textContent();

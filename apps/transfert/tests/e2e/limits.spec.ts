@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { signIn } from "./people";
+import { getLink, openSending, ready } from "./sending";
 
 /** What a link does not hold, and how someone finds out. */
 
@@ -14,24 +15,21 @@ const file = (name: string, size: number) => ({
   buffer: Buffer.alloc(size, 1),
 });
 
-const choose = (page: Page) =>
-  page.getByRole("button", { name: "Choose files" });
 const input = (page: Page) => page.locator('input[type="file"]');
 const live = (page: Page) => page.getByRole("button", { name: /^Revoke / });
 
 test.beforeEach(async ({ page }) => {
   await signIn(page);
-  await expect(async () => {
-    await page.goto("/", { waitUntil: "networkidle" });
-    await expect(choose(page)).toBeVisible({ timeout: 10_000 });
-  }).toPass({ timeout: 60_000 });
+  await openSending(page);
 });
 
 /** After what was refused, something that fits still goes. */
 async function sendsWhatFits(page: Page) {
   await expect(live(page)).toHaveCount(0);
+  await page.reload({ waitUntil: "networkidle" });
   await input(page).setInputFiles(file("fits.bin", 10));
-  await expect(page.getByText("Link ready")).toBeVisible();
+  await getLink(page).click();
+  await expect(ready(page)).toBeVisible();
 }
 
 test("more files than a link holds are refused, with how many it holds", async ({
@@ -42,6 +40,7 @@ test("more files than a link holds are refused, with how many it holds", async (
     Array.from({ length: count }, (_, index) => file(`${index}.bin`, 1)),
   );
   await expect(page.getByText("A link holds up to 50 files.")).toBeVisible();
+  await expect(getLink(page)).toBeDisabled();
   await sendsWhatFits(page);
 });
 
@@ -49,7 +48,8 @@ test("as many files as a link holds are sent", async ({ page }) => {
   await input(page).setInputFiles(
     Array.from({ length: 50 }, (_, index) => file(`${index}.bin`, 1)),
   );
-  await expect(page.getByText("Link ready")).toBeVisible({ timeout: 30_000 });
+  await getLink(page).click();
+  await expect(ready(page)).toBeVisible({ timeout: 30_000 });
 });
 
 test("a file without anything in it is named, and holds up the others", async ({
@@ -64,7 +64,11 @@ test("a file without anything in it is named, and holds up the others", async ({
   );
   await input(page).setInputFiles([file(full!, 5), file(empty!, 0)]);
   await expect(page.getByText(`${empty!} is empty.`)).toBeVisible();
-  await sendsWhatFits(page);
+  await expect(getLink(page)).toBeDisabled();
+  // Without it, the other goes.
+  await page.getByRole("button", { name: `Leave out ${empty!}` }).click();
+  await getLink(page).click();
+  await expect(ready(page)).toBeVisible();
 });
 
 test("files that are too large together are refused, with the limit", async ({

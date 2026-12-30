@@ -3,7 +3,7 @@ title: Confidentialité
 summary:
   Ce que nos apps savent de vous, qui d'autre le reçoit, et comment le faire
   supprimer.
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 ## En bref
@@ -77,8 +77,13 @@ langue, jusqu'à ce que vous les désactiviez ou vous y déconnectiez.
 ### Transfert
 
 - Les fichiers que vous envoyez, leurs noms et tailles, et le nombre de
-  téléchargements. Un lien cesse de fonctionner après sept jours. Les fichiers
-  sont effacés au prochain envoi, par vous ou par quelqu'un d'autre.
+  téléchargements. Un lien cesse de fonctionner le jour que vous choisissez, au
+  plus 30 jours après votre dernier choix. Les fichiers sont effacés au prochain
+  envoi, par vous ou par quelqu'un d'autre.
+- Le nom et le message que vous donnez à un lien, jusque-là. Toute personne qui
+  peut ouvrir le lien les voit.
+- Le mot de passe d'un lien, brouillé pour que personne ne puisse le lire, nous
+  compris.
 - Les fichiers de votre drive, si vous en avez un. Ce que vous supprimez reste
   30 jours dans la corbeille.
 - Les fichiers du dossier d'un projet, et qui a ajouté chacun. Les membres du
@@ -180,6 +185,8 @@ Nous ne vendons ni ne louons vos données à personne.
 Ceux-ci sont nécessaires, donc nous ne demandons pas votre accord :
 
 - les cookies qui vous gardent connecté, jusqu'à sept jours sans visite
+- `link-pass`, pour un lien avec mot de passe : que vous avez donné le bon,
+  jusqu'à l'expiration du lien
 - `studio-theme`, `studio-language` et `studio-measuring`, qui gardent vos choix
   pendant un an.
 

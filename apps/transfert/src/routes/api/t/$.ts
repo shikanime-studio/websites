@@ -1,42 +1,58 @@
+import type { TransferFile } from "../../../lib/transfer-store";
 import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
-import { eq, sql } from "drizzle-orm";
 import { identity } from "../../../lib/auth";
 import { partOf } from "../../../lib/byte-range";
-import { createD1Database, inTransfer } from "../../../lib/db";
+import { createD1Database } from "../../../lib/db";
 import { downloadHeaders, previewHeaders } from "../../../lib/file-headers";
+import { mayOpen } from "../../../lib/links/link-pass";
 import { downloadedNews } from "../../../lib/news";
 import { tell } from "../../../lib/tell";
+import { countDownload, findTransfer } from "../../../lib/transfer-store";
 import { MAX_UPLOAD_SIZE } from "../../../lib/transfert";
 import { zipOf } from "../../../lib/zip";
-import { transfers } from "../../../schema";
 
 async function sendFile(
-  row: typeof transfers.$inferSelect,
+  { filename, objectKey, sizeBytes }: TransferFile,
   part: ReturnType<typeof partOf>,
   isPreview: boolean,
 ): Promise<Response> {
   const headers = new Headers(
-    isPreview ? previewHeaders(row.filename) : downloadHeaders(row.filename),
+    isPreview ? previewHeaders(filename) : downloadHeaders(filename),
   );
   headers.set("accept-ranges", "bytes");
   if (part === "none") {
-    headers.set("content-range", `bytes */${String(row.size)}`);
+    headers.set("content-range", `bytes */${String(sizeBytes)}`);
     return new Response(null, { status: 416, headers });
   }
-  const object = await env.BUCKET.get(
-    row.objectKey,
-    part ? { range: part } : {},
-  );
+  const object = await env.BUCKET.get(objectKey, part ? { range: part } : {});
   if (!object) return new Response("not found", { status: 404 });
   if (!part) return new Response(object.body, { headers });
   const { offset, length } = part;
   headers.set(
     "content-range",
-    `bytes ${String(offset)}-${String(offset + length - 1)}/${String(row.size)}`,
+    `bytes ${String(offset)}-${String(offset + length - 1)}/${String(sizeBytes)}`,
   );
   return new Response(object.body, { status: 206, headers });
+}
+
+const notFound = () => new Response("not found", { status: 404 });
+
+/**
+ * The files that an address is about: `<link>` for all those behind it, and
+ * `<link>/<position>` for one of them. Null when there are none.
+ */
+async function filesAt(splat = "") {
+  const [id = "", position, ...rest] = splat.split("/");
+  if (rest.length > 0) return null;
+  const found = await findTransfer(createD1Database(), id);
+  if (!found) return null;
+  const files = found.files.filter(
+    (file) => position === undefined || position === String(file.position),
+  );
+  const [first] = files;
+  return first ? { transfer: found.transfer, files, first } : null;
 }
 
 /** File-body store endpoint. Metadata rides the RPC; bytes ride this route. */
@@ -44,21 +60,14 @@ export const Route = createFileRoute("/api/t/$")({
   server: {
     handlers: {
       POST: async ({ params, request }) => {
-        const splat = params._splat ?? "";
-        const db = createD1Database();
         const user = await identity.userOf(request.headers);
         if (!user) {
           return new Response("unauthorized", { status: 401 });
         }
-        const [row] = await db
-          .select()
-          .from(transfers)
-          .where(eq(transfers.id, splat))
-          .limit(1);
-        if (!row || row.expiresAt.getTime() < Date.now()) {
-          return new Response("not found", { status: 404 });
-        }
-        if (row.userId !== user.id) {
+        const found = await filesAt(params._splat);
+        if (found?.files.length !== 1) return notFound();
+        const { first: row, transfer } = found;
+        if (transfer.userId !== user.id) {
           return new Response("forbidden", { status: 403 });
         }
         const form = await request.formData();
@@ -66,7 +75,7 @@ export const Route = createFileRoute("/api/t/$")({
         if (!(file instanceof File)) {
           return new Response("missing file", { status: 400 });
         }
-        if (file.size > MAX_UPLOAD_SIZE || file.size !== row.size) {
+        if (file.size > MAX_UPLOAD_SIZE || file.size !== row.sizeBytes) {
           return new Response("payload too large", { status: 413 });
         }
         await env.BUCKET.put(row.objectKey, file, {
@@ -78,59 +87,47 @@ export const Route = createFileRoute("/api/t/$")({
         return new Response("stored", { status: 200 });
       },
       GET: async ({ params, request }) => {
-        const splat = params._splat ?? "";
-        const db = createD1Database();
-        const dbRows = await db
-          .select()
-          .from(transfers)
-          // `/api/t/<batch>` serves the batch zip; `/api/t/<batch>/<pos>`
-          // serves one file. An exact id wins over the batch.
-          .where(inTransfer(splat))
-          .orderBy(transfers.position);
-        const exact = dbRows.find((row) => row.id === splat);
-        const rows = (exact ? [exact] : dbRows).filter(
-          (row) => row.expiresAt.getTime() >= Date.now(),
+        const found = await filesAt(params._splat);
+        if (!found) return notFound();
+        const { files, first, transfer } = found;
+        const isOpen = await mayOpen(
+          env.BETTER_AUTH_SECRET,
+          transfer,
+          request.headers,
+          identity.userOf,
         );
-        const first = rows[0];
-        if (!first) {
-          return new Response("not found", { status: 404 });
-        }
+        if (!isOpen) return new Response("password needed", { status: 403 });
         // A zip is made anew each time, and always sent whole.
         const part =
-          rows.length === 1
-            ? partOf(request.headers.get("range"), first.size)
+          files.length === 1
+            ? partOf(request.headers.get("range"), first.sizeBytes)
             : null;
         // `?preview` is the page showing a file, not someone taking it. The
         // parts of a download that was split are one download.
         const isPreview = new URL(request.url).searchParams.has("preview");
         if (!isPreview && part !== "none" && !part?.offset) {
-          // The list adds up the files of a link, so any of them will do.
-          await db
-            .update(transfers)
-            .set({ downloads: sql`${transfers.downloads} + 1` })
-            .where(eq(transfers.id, first.id));
-          const [link = ""] = first.id.split("/");
+          const before = await countDownload(createD1Database(), transfer.id);
           // Trying one's own link is no news.
           if (
-            first.downloads === 0 &&
-            (await identity.userOf(request.headers))?.id !== first.userId
+            before === 0 &&
+            (await identity.userOf(request.headers))?.id !== transfer.userId
           ) {
-            const name = first.title || first.filename;
-            tell([first.userId], downloadedNews(link, name));
+            const name = transfer.title ?? first.filename;
+            tell([transfer.userId], downloadedNews(transfer.id, name));
           }
         }
-        if (rows.length === 1) {
+        if (files.length === 1) {
           return sendFile(first, part, isPreview);
         }
         const zip = zipOf(
-          rows.map((row) => ({
+          files.map((row) => ({
             name: row.filename,
             open: async () =>
               (await env.BUCKET.get(row.objectKey))?.body ?? null,
           })),
         );
         return new Response(zip, {
-          headers: downloadHeaders(`${splat}.zip`),
+          headers: downloadHeaders(`${transfer.title ?? transfer.id}.zip`),
         });
       },
     },

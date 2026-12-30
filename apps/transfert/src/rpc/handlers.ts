@@ -2,17 +2,32 @@ import type { StudioUser } from "@shikanime-studio/app/auth/session";
 import type { TransferRow } from "./contract";
 import { TooFast } from "@shikanime-studio/app/access/too-fast";
 import { env as cloudflareEnv } from "cloudflare:workers";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { Effect, Option, Schema } from "effect";
-import { HttpServerRequest } from "effect/http";
+import { HttpServerRequest, HttpServerResponse } from "effect/http";
 import { HttpApiBuilder, HttpApiError } from "effect/http-api";
 import { identity } from "../lib/auth";
-import { createD1Database, inTransfer } from "../lib/db";
-import { sendingRules } from "../lib/plan-limits";
-import { liveRows, takeTransfer } from "../lib/transfer-store";
+import { SITE } from "../lib/config";
+import { createD1Database } from "../lib/db";
+import { mayOpen, passFor } from "../lib/links/link-pass";
+import { isGuessing, sendingRules } from "../lib/plan-limits";
+import {
+  changeTransfer,
+  fileId,
+  findTransfer,
+  removeTransfers,
+  seeDownloads,
+  sentTransfers,
+  takeTransfer,
+} from "../lib/transfer-store";
 import { UploadIntentSchema } from "../lib/transfert";
 import { transfers } from "../schema";
-import { TransferRefused, TransfertApi } from "./contract";
+import {
+  NoTransfer,
+  TransferRefused,
+  TransfertApi,
+  WrongPassword,
+} from "./contract";
 
 const readIntent = Schema.decodeUnknownOption(UploadIntentSchema);
 
@@ -72,65 +87,99 @@ export const TransfertHandlers = HttpApiBuilder.group(
         ),
       )
       .handle("getTransferMeta", ({ params }) =>
-        Effect.promise(async () => {
-          const db = createD1Database();
-          const rows = await db
-            .select({
-              id: transfers.id,
-              filename: transfers.filename,
-              size: transfers.size,
-              title: transfers.title,
-              expiresAt: transfers.expiresAt,
-            })
-            .from(transfers)
-            .where(inTransfer(params.id))
-            .orderBy(transfers.position);
-          const live = rows.filter(
-            (row) => row.expiresAt.getTime() >= Date.now(),
-          );
-          if (live.length === 0) {
-            return { files: [], title: "", live: false };
+        Effect.flatMap(requestHeaders, (headers) =>
+          Effect.promise(async () => {
+            const found = await findTransfer(createD1Database(), params.id);
+            if (!found) return { _tag: "gone" as const };
+            const { transfer, files } = found;
+            const isOpen = await mayOpen(
+              cloudflareEnv.BETTER_AUTH_SECRET,
+              transfer,
+              new Headers(Object.entries(headers)),
+              identity.userOf,
+            );
+            if (!isOpen) return { _tag: "locked" as const };
+            return {
+              _tag: "open" as const,
+              title: transfer.title ?? "",
+              message: transfer.message ?? "",
+              expiresAt: transfer.expiresAt.toISOString(),
+              files: files.map(({ position, filename, sizeBytes }) => ({
+                id: fileId(transfer.id, position),
+                filename,
+                size: sizeBytes,
+              })),
+            };
+          }),
+        ),
+      )
+      .handle("unlockTransfer", ({ params: { id }, payload: { password } }) =>
+        Effect.gen(function* () {
+          const headers = yield* requestHeaders;
+          if (yield* isGuessing(id, headers["cf-connecting-ip"])) {
+            return yield* new TooFast();
           }
-          return {
-            live: true,
-            title: live[0]?.title ?? "",
-            files: live.map((row) => ({
-              id: row.id,
-              filename: row.filename,
-              size: row.size,
-            })),
-          };
+          const found = yield* Effect.promise(() =>
+            findTransfer(createD1Database(), id),
+          );
+          if (!found) return yield* new NoTransfer();
+          const pass = yield* Effect.promise(() =>
+            passFor(cloudflareEnv.BETTER_AUTH_SECRET, found.transfer, password),
+          );
+          const answer = HttpServerResponse.empty({ status: 204 });
+          if (!pass) {
+            // Without a password there is nothing to be wrong about.
+            return found.transfer.passwordHash === null
+              ? answer
+              : yield* new WrongPassword();
+          }
+          return HttpServerResponse.setCookieUnsafe(
+            answer,
+            pass.name,
+            pass.value,
+            {
+              path: "/api",
+              expires: found.transfer.expiresAt,
+              httpOnly: true,
+              sameSite: "lax",
+              secure: SITE.startsWith("https:"),
+            },
+          );
+        }),
+      )
+      .handle("changeTransfer", ({ params, payload }) =>
+        Effect.gen(function* () {
+          const headers = yield* requestHeaders;
+          const isThere = yield* Effect.tryPromise({
+            try: async () => {
+              const { id } = await requireUser(headers);
+              return changeTransfer(createD1Database(), id, params.id, payload);
+            },
+            catch: toInternalServerError,
+          });
+          if (!isThere) return yield* new NoTransfer();
         }),
       )
       .handle("listMyTransfers", () =>
         Effect.flatMap(requestHeaders, (headers) =>
           Effect.tryPromise(async () => {
             const user = await requireUser(headers);
-            const db = createD1Database();
-            const rows = await db
-              .select({
-                id: transfers.id,
-                filename: transfers.filename,
-                size: transfers.size,
-                title: transfers.title,
-                sentWith: transfers.sentWith,
-                downloads: transfers.downloads,
-                downloadSeen: transfers.downloadSeen,
-                expiresAt: transfers.expiresAt,
-              })
-              .from(transfers)
-              .where(liveRows(user.id));
-            const mapped: Array<TransferRow> = rows.map((row) => ({
-              id: row.id,
-              filename: row.filename,
-              title: row.title ?? "",
-              sentWith: row.sentWith,
-              size: row.size,
-              downloads: row.downloads,
-              unseen: row.downloads - row.downloadSeen,
-              expiresAt: row.expiresAt.toISOString(),
-            }));
-            return mapped;
+            const rows = await sentTransfers(createD1Database(), user.id);
+            return rows.map(
+              ({ transfer, filename, fileCount, sizeBytes }): TransferRow => ({
+                id: transfer.id,
+                filename,
+                fileCount,
+                title: transfer.title ?? "",
+                message: transfer.message ?? "",
+                access: transfer.passwordHash === null ? "link" : "password",
+                sentWith: transfer.sentWith,
+                size: sizeBytes,
+                downloads: transfer.downloadCount,
+                unseen: transfer.downloadCount - transfer.downloadSeenCount,
+                expiresAt: transfer.expiresAt.toISOString(),
+              }),
+            );
           }),
         ).pipe(Effect.mapError(toInternalServerError)),
       )
@@ -138,11 +187,7 @@ export const TransfertHandlers = HttpApiBuilder.group(
         Effect.flatMap(requestHeaders, (headers) =>
           Effect.tryPromise(async () => {
             const user = await requireUser(headers);
-            const db = createD1Database();
-            await db
-              .update(transfers)
-              .set({ downloadSeen: sql`${transfers.downloads}` })
-              .where(eq(transfers.userId, user.id));
+            await seeDownloads(createD1Database(), user.id);
           }),
         ).pipe(Effect.mapError(toInternalServerError)),
       )
@@ -150,15 +195,10 @@ export const TransfertHandlers = HttpApiBuilder.group(
         Effect.flatMap(requestHeaders, (headers) =>
           Effect.tryPromise(async () => {
             const user = await requireUser(headers);
-            const db = createD1Database();
-            const rows = await db
-              .delete(transfers)
-              .where(and(eq(transfers.userId, user.id), inTransfer(params.id)))
-              .returning({ objectKey: transfers.objectKey });
-            const env = cloudflareEnv;
-            for (const row of rows) {
-              await env.BUCKET.delete(row.objectKey);
-            }
+            await removeTransfers(
+              { db: createD1Database(), bucket: cloudflareEnv.BUCKET },
+              and(eq(transfers.userId, user.id), eq(transfers.id, params.id)),
+            );
           }),
         ).pipe(Effect.mapError(toInternalServerError)),
       ),
