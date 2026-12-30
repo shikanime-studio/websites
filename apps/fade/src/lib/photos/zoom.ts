@@ -1,4 +1,5 @@
 import type { Size, View } from "@shikanime-studio/images";
+import * as Num from "effect/Number";
 
 /**
  * Looking at a photo from closer by. All lengths are pixels of the screen, so
@@ -44,14 +45,11 @@ export const LargestScale = Steps.at(-1)!;
 export const fitScale = ({ size, viewport, ratio }: Stage): number =>
   Math.min(viewport.width / size.width, viewport.height / size.height, ratio);
 
-const clamp = (value: number, low: number, high: number) =>
-  Math.min(Math.max(value, low), high);
-
 /** The middle, moved so that no space is lost beyond an edge. */
 const keepIn = (middle: number, length: number, room: number) => {
   if (length <= room) return 0.5;
   const half = room / 2 / length;
-  return clamp(middle, half, 1 - half);
+  return Num.clamp(middle, { minimum: half, maximum: 1 - half });
 };
 
 function settle({ scale, x, y }: Zoom, { size, viewport }: Stage): Zoom {

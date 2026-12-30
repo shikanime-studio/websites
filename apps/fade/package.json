@@ -34,6 +34,7 @@
     "@shikanime-studio/people": "workspace:*",
     "@shikanime-studio/plugins": "workspace:*",
     "@shikanime-studio/preview": "workspace:*",
+    "@shikanime-studio/std": "workspace:*",
     "@shikanime-studio/vfs": "workspace:*",
     "@stylexjs/stylex": "catalog:",
     "@tanstack/react-hotkeys": "catalog:",

@@ -1,5 +1,6 @@
 import type { PointsControl } from "@shikanime-studio/images";
 import { toneCurveAt } from "@shikanime-studio/images";
+import * as Num from "effect/Number";
 
 /**
  * The points of a tone curve as they are pulled at on its plot, and what to set
@@ -32,8 +33,6 @@ export interface AddedPoint {
 /** Points are kept this far apart, so that each can be taken hold of. */
 export const Apart = 0.02;
 
-const clamp = (value: number, low: number, high: number) =>
-  Math.min(high, Math.max(low, value));
 const toHundredth = (value: number) => Math.round(value * 100) / 100;
 
 /** The points that are there, from left to right, where they are seen. */
@@ -64,11 +63,18 @@ export function movePoint(
   if (index < 0) return {};
   const low = index === 0 ? 0 : points[index - 1]!.x + Apart;
   const high = index === points.length - 1 ? 1 : points[index + 1]!.x - Apart;
-  const at = toHundredth(low > high ? points[index]!.x : clamp(x, low, high));
+  const at = toHundredth(
+    low > high
+      ? points[index]!.x
+      : Num.clamp(x, { minimum: low, maximum: high }),
+  );
   // The sliders move the curve too, and the point is where that ends up.
   const { over } = toneCurveAt(control, values, at);
   const names = control.points[slot]!;
-  return { [names.x]: at, [names.y]: toHundredth(clamp(y - over, 0, 1)) };
+  return {
+    [names.x]: at,
+    [names.y]: toHundredth(Num.clamp(y - over, { minimum: 0, maximum: 1 })),
+  };
 }
 
 /** A new point on the curve, or nothing where there is no room for one. */
@@ -90,7 +96,7 @@ export function addPoint(
   const names = control.points[slot]!;
   const changes = {
     [names.x]: at,
-    [names.y]: toHundredth(clamp(y - over, 0, 1)),
+    [names.y]: toHundredth(Num.clamp(y - over, { minimum: 0, maximum: 1 })),
   };
   return { slot, changes };
 }

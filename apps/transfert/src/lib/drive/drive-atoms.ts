@@ -1,5 +1,6 @@
 import type { Near } from "@shikanime-studio/vfs";
 import * as Copies from "@shikanime-studio/app/copies";
+import { NaturalOrder } from "@shikanime-studio/std";
 import {
   contentsOf,
   Denied,
@@ -15,7 +16,7 @@ import {
   ProjectFolderSchema,
   UsageSchema,
 } from "@shikanime-studio/vfs/drive";
-import { Effect, Layer, Schema } from "effect";
+import { Effect, Layer, Order, Schema } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { session } from "../auth-client";
@@ -58,7 +59,10 @@ const FolderContentsSchema = Schema.Struct({
 export type Folder = typeof FolderContentsSchema.Type;
 
 const runtime = Atom.runtime(Layer.empty);
-const byName = new Intl.Collator(undefined, { numeric: true });
+const byName = Order.mapInput(
+  NaturalOrder.natural,
+  ({ name }: { readonly name: string }) => name,
+);
 
 export interface Adding {
   readonly name: string;
@@ -119,7 +123,7 @@ const readFolder = Effect.fnUntraced(function* (
       : entry;
   });
   return {
-    entries: entries.sort((a, b) => byName.compare(a.name, b.name)),
+    entries: entries.sort(byName),
     path: folders,
   } satisfies Folder;
 });

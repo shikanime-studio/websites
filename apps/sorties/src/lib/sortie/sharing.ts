@@ -1,5 +1,6 @@
 import type { SortieStatus } from "../../schema";
 import { readEach } from "@shikanime-studio/app/read-each";
+import { Token } from "@shikanime-studio/std";
 import { Effect, Schema } from "effect";
 import { dateRange, instantAt, isDate } from "../planner/zone";
 
@@ -25,12 +26,7 @@ const QUOTE = /"/g;
 const ICS_COMMA = /,/g;
 const ICS_SEMICOLON = /;/g;
 
-export function createShareToken(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(12));
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
-    "",
-  );
-}
+export const createShareToken = (): string => Token.make(12);
 
 /**
  * Accepts "Name <email>", a bare email, and comma or newline separated lists.

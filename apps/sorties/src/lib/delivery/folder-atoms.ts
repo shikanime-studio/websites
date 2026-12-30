@@ -1,6 +1,7 @@
 import type { FileEntry } from "@shikanime-studio/vfs";
 import type { FnContext } from "effect/reactivity/Atom";
 import { kindOf, mediaTypeOf } from "@shikanime-studio/preview/media-type";
+import { NaturalOrder } from "@shikanime-studio/std";
 import { contentsOf, freeName, Vfs } from "@shikanime-studio/vfs";
 import {
   FinishedFolder,
@@ -8,7 +9,7 @@ import {
   projectFolders,
   projectPath,
 } from "@shikanime-studio/vfs/drive";
-import { Effect } from "effect";
+import { Effect, Order } from "effect";
 import {
   family,
   keepAlive,
@@ -49,9 +50,11 @@ export const inFadeUrl = (project: string) =>
 export const pictureUrl = (project: string, { id, revision }: FileEntry) =>
   `${folderUrl(project)}/api/drive/entries/${encodeURIComponent(id)}/file?preview&revision=${encodeURIComponent(revision)}`;
 
-const byName = new Intl.Collator(undefined, { numeric: true });
-const sorted = (files: readonly FileEntry[]) =>
-  [...files].sort((a, b) => byName.compare(a.name, b.name));
+const byName = Order.mapInput(
+  NaturalOrder.natural,
+  ({ name }: { readonly name: string }) => name,
+);
+const sorted = (files: readonly FileEntry[]) => [...files].sort(byName);
 const isPicture = ({ name }: FileEntry) =>
   kindOf(mediaTypeOf(name)) === "image";
 

@@ -2,10 +2,11 @@ import type { DropdownMenuItemData } from "@astryxdesign/core/DropdownMenu";
 import type { ShownFile } from "../../lib/drive/drive-atoms";
 import { useAtomSet } from "@effect/atom-react";
 import { useIsOnline } from "@shikanime-studio/design";
+import { Download } from "@shikanime-studio/std/browser";
+import { Effect } from "effect";
 import { useWords } from "../../i18n/messages";
 import { fileAddress, isOnlyHere } from "../../lib/drive/addresses";
 import { useDrivePlace } from "../../lib/drive/drive-place";
-import { saveFile } from "../../lib/save-file";
 import { useReported } from "./useReported";
 
 /** What can be done with a file besides deleting it. */
@@ -25,7 +26,7 @@ export function useFileMenu(
       label: t("drive.download"),
       onClick: () =>
         held
-          ? saveFile(held)
+          ? Effect.runSync(Download.save(held, held.name))
           : window.location.assign(fileAddress(files, file)),
       isDisabled: !held && (isWaiting || !isOnline),
     },

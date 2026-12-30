@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import { SearchText } from "@shikanime-studio/std";
 
 /** Finding what can be done by its name, and setting a slider by typing. */
 
@@ -24,22 +25,13 @@ export interface Found extends SearchEntry {
 
 const MostFound = 50;
 
-const Separators = /[\s:,、]+/;
 const NameAndAmount = /^(.*\S)\s+([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))$/;
-const Accents = /[\u0300-\u036F]/g;
-
-/** Without accents, and with the wide digits of Japanese as plain ones. */
-const folded = (text: string): string =>
-  text.normalize("NFKC").toLowerCase().normalize("NFD").replace(Accents, "");
-
-const wordsOf = (text: string): string[] =>
-  folded(text).split(Separators).filter(Boolean);
 
 /** Lower is better. Null if a word of the query is nowhere in the entry. */
 function distance(words: readonly string[], entry: SearchEntry): number | null {
-  const label = folded(entry.label);
-  const starts = wordsOf(label);
-  const others = wordsOf(`${entry.group} ${entry.detail ?? ""}`);
+  const label = SearchText.fold(entry.label);
+  const starts = SearchText.words(label);
+  const others = SearchText.words(`${entry.group} ${entry.detail ?? ""}`);
   let total = label.startsWith(words.join(" ")) ? 0 : 1;
   for (const word of words) {
     if (starts.some((start) => start.startsWith(word))) total += 0;
@@ -68,7 +60,7 @@ export function search(
   query: string,
   entries: readonly SearchEntry[],
 ): readonly Found[] {
-  const words = wordsOf(query);
+  const words = SearchText.words(query);
   if (words.length === 0) {
     return entries.filter(({ isSearchedOnly }) => !isSearchedOnly);
   }
@@ -76,7 +68,7 @@ export function search(
   const found: Array<{ entry: Found; by: number }> = [];
   for (const entry of entries) {
     if (typed && entry.range) {
-      const by = distance(wordsOf(typed.name), entry);
+      const by = distance(SearchText.words(typed.name), entry);
       const { min, max } = entry.range;
       const amount = Math.min(max, Math.max(min, typed.amount));
       if (by !== null) found.push({ entry: { ...entry, amount }, by });

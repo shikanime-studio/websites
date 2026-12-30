@@ -2,7 +2,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { useAtom } from "@effect/atom-react";
 import { MaxFiles } from "@shikanime-studio/app/access/transfer";
 import { useLanguage } from "@shikanime-studio/design/i18n";
-import { formatBytes } from "@shikanime-studio/preview";
+import { FileSize } from "@shikanime-studio/std";
 import * as Atom from "effect/reactivity/Atom";
 import { useSendFiles } from "../../hooks/useSendFiles";
 import { useWords } from "../../i18n/messages";
@@ -65,7 +65,7 @@ export function TransfertForm({ maxBytes }: { maxBytes: number }) {
     phase._tag === "Error"
       ? t(`send.${phase.reason}`, {
           count: MaxFiles,
-          limit: formatBytes(maxBytes, language),
+          limit: FileSize.format(maxBytes, language),
           name: phase.name ?? "",
         })
       : undefined;

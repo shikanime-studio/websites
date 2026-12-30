@@ -35,6 +35,7 @@ it, and how it is built. This file is the map.
 | [@shikanime-studio/people](packages/people)     | Finds the people in a photo, and their parts, for fade     |
 | [@shikanime-studio/plugins](packages/plugins)   | Starts and stops the parts of an app while it runs         |
 | [@shikanime-studio/preview](packages/preview)   | Shows files of any kind, for fade and transfert            |
+| [@shikanime-studio/std](packages/std)           | General helpers that Effect does not have                  |
 | [@shikanime-studio/vfs](packages/vfs)           | One way to files: folders, browser storage and drives      |
 
 ## Develop

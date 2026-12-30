@@ -1,4 +1,5 @@
 import type { Model } from "../../model";
+import { Digest } from "@shikanime-studio/std";
 import { Context, Effect, Layer, Option } from "effect";
 import { Hex } from "effect/encoding";
 import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/http";
@@ -18,12 +19,6 @@ export class ModelStore extends Context.Service<
     ) => Effect.Effect<Uint8Array<ArrayBuffer>, ModelUnavailable>;
   }
 >()("@shikanime-studio/people/ModelStore") {}
-
-const sha256Of = (bytes: Uint8Array<ArrayBuffer>) =>
-  Effect.map(
-    Effect.promise(() => crypto.subtle.digest("SHA-256", bytes)),
-    (digest) => Hex.encode(new Uint8Array(digest)),
-  );
 
 const unavailable = (reason: ModelUnavailable["reason"]) => () =>
   new ModelUnavailable({ reason });
@@ -55,7 +50,7 @@ export const make = Effect.fnUntraced(function* (options: {
     load: Effect.fn("ModelStore.load")(function* ({ id, sha256 }) {
       const url = options.modelUrl(id);
       const isWhole = (bytes: Uint8Array<ArrayBuffer>) =>
-        Effect.map(sha256Of(bytes), (hash) => hash === sha256);
+        Effect.map(Digest.sha256(bytes), (hash) => Hex.encode(hash) === sha256);
 
       const kept = yield* cache.find(url);
       if (Option.isSome(kept) && (yield* isWhole(kept.value)))

@@ -1,6 +1,6 @@
 import type { PreviewFile } from "../../file-source";
 import { useLocale } from "@astryxdesign/core/i18n";
-import { formatBytes } from "../../format-bytes";
+import { FileSize } from "@shikanime-studio/std";
 import { usePreviewWords } from "../../words";
 import { FileThumbnail } from "../files/FileThumbnail";
 
@@ -39,7 +39,7 @@ export function PreviewGallery({
           >
             <FileThumbnail file={file} />
             <span className="absolute inset-x-0 bottom-0 truncate bg-black/50 px-1.5 py-1 text-left text-xs text-white">
-              {`${file.name} · ${formatBytes(file.size, locale)}`}
+              {`${file.name} · ${FileSize.format(file.size, locale)}`}
             </span>
           </button>
         </li>

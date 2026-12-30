@@ -1,0 +1,38 @@
+# @shikanime-studio/std
+
+General helpers that Effect and the platform don't have. It is under every other
+package, so it knows nothing about our products: no React, no look, no address
+of an app. Only Effect is below it.
+
+```ts
+import { Digest, FileSize } from "@shikanime-studio/std";
+import { Effect } from "effect";
+import { Hex } from "effect/encoding";
+
+FileSize.format(1_258_291, "fr"); // "1,2Mo"
+const print = Effect.map(Digest.sha256("contents"), Hex.encode);
+```
+
+| Module         | Gives                                                              |
+| -------------- | ------------------------------------------------------------------ |
+| `Digest`       | the SHA-256 of text or bytes                                       |
+| `FileSize`     | a size as people read it, in their language                        |
+| `NaturalOrder` | an `Order` of names, with `IMG_2` before `IMG_10`                  |
+| `SearchText`   | text without accents, capitals and wide digits, and its words      |
+| `Token`        | a secret for a link                                                |
+
+`@shikanime-studio/std/browser` has what needs a page:
+
+| Module     | Gives                                  |
+| ---------- | -------------------------------------- |
+| `Download` | saves a file where downloads are kept  |
+
+## What goes in
+
+A helper goes in once two workspaces need it, and not before. Look in Effect
+first: `effect/Number` has `clamp`, `effect/encoding` has `Hex`, `Base64Url` and
+`Csv`, and `@effect/platform-browser` has `Clipboard`. What is there is used from
+there, and is not wrapped here.
+
+What knows a service of ours is in `packages/app`, and what is seen is in
+`packages/design`.

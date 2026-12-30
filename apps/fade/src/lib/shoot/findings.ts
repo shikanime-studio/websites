@@ -1,7 +1,9 @@
 import type { FoundPeople } from "@shikanime-studio/images";
 import type { Blemish } from "@shikanime-studio/people";
 import type { Findings } from "./shoot";
+import { Digest } from "@shikanime-studio/std";
 import { Effect } from "effect";
+import { Hex } from "effect/encoding";
 import { faceAreasOf, openEyesOf } from "./eyes";
 import { lightOf } from "./light";
 import { lookOf } from "./likeness";
@@ -33,12 +35,7 @@ export function findingsOf(
 
 /** Tells whether two files are the same, whatever their names are. */
 export const digestOf = (file: Blob) =>
-  Effect.tryPromise(async () => {
-    const hash = await crypto.subtle.digest(
-      "SHA-256",
-      await file.arrayBuffer(),
-    );
-    return Array.from(new Uint8Array(hash), (byte) =>
-      byte.toString(16).padStart(2, "0"),
-    ).join("");
-  });
+  Effect.tryPromise(() => file.arrayBuffer()).pipe(
+    Effect.flatMap(Digest.sha256),
+    Effect.map(Hex.encode),
+  );
