@@ -81,14 +81,17 @@ const Steps = [
 test("each step colors its own part of both people, and no other", async ({
   page,
 }) => {
+  // The model looks for each of the five, which takes minutes on a slow machine.
+  test.setTimeout(480_000);
   const name = await openDrawn(page);
   let before = await look(page, name);
   for (const { change, place } of Steps) {
     await test.step(change, async () => {
       await add(page, change);
       await expect
-        .poll(async () =>
-          Math.min(...moved(before, await look(page, name), place)),
+        .poll(
+          async () => Math.min(...moved(before, await look(page, name), place)),
+          { timeout: 120_000 },
         )
         .toBeGreaterThan(3);
       const after = await look(page, name);

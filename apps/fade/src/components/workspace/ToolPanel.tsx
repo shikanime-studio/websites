@@ -1,21 +1,19 @@
 import type { FileItem } from "../../lib/photos/fs";
-import type { AtHand } from "../../lib/workspace/tools";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
 import { Suspense } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useAtHand } from "../../hooks/workspace/useAtHand";
-import { usePanels } from "../../hooks/workspace/usePanels";
+import { useToolGroups } from "../../hooks/workspace/useToolGroups";
 import { useTools } from "../../hooks/workspace/useTools";
 import { useWords } from "../../i18n/messages";
 import { isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
 import { placesAtom } from "../../lib/plugins/plugin-atoms";
-import { spaceOf } from "../../lib/workspace/grid";
 import { StepToolId, toolsOf } from "../../lib/workspace/tools";
-import { EditGroups } from "../../lib/workspace/workspaces";
 import { Needing } from "../attention/Needing";
-import { ToolGroup } from "./ToolGroup";
+import { GroupTabs } from "../groups/GroupTabs";
+import { GroupTools } from "../groups/GroupTools";
 import { ToolList } from "./ToolList";
 
 /** Every tool of the place, without the groups that were pulled out. */
@@ -44,6 +42,7 @@ function PlaceTools({ place }: { place: string }) {
       role="group"
       aria-label={t("workspace.tools", { workspace: t(title) })}
       aria-busy={isLoading}
+      className="h-full"
     >
       {place === "library" ? (
         <div className="px-3">
@@ -53,40 +52,30 @@ function PlaceTools({ place }: { place: string }) {
           />
         </div>
       ) : (
-        <EditTools fileItem={selectedFile} atHand={atHand} />
+        <EditTools fileItem={selectedFile} />
       )}
     </div>
   );
 }
 
-/** The step, and under it the groups that have no panel of their own. */
-function EditTools({
-  fileItem,
-  atHand,
-}: {
-  fileItem: FileItem;
-  atHand: AtHand;
-}) {
+/** The groups, and under them the step and the tools of the one that is open. */
+function EditTools({ fileItem }: { fileItem: FileItem }) {
   const all = useTools();
-  const { grid } = usePanels();
+  const { shown } = useToolGroups();
   return (
-    <>
-      <div className="px-3">
-        <Needing of="edits">
-          <ToolList
-            fileItem={fileItem}
-            tools={all.filter(({ id }) => id === StepToolId)}
-          />
-        </Needing>
+    <div className="flex h-full flex-col">
+      <GroupTabs />
+      <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto">
+        <div className="px-3">
+          <Needing of="edits">
+            <ToolList
+              fileItem={fileItem}
+              tools={all.filter(({ id }) => id === StepToolId)}
+            />
+          </Needing>
+        </div>
+        {shown && <GroupTools group={shown} fileItem={fileItem} />}
       </div>
-      {EditGroups.filter((group) => !spaceOf(grid, group)).map((group) => (
-        <ToolGroup
-          key={group}
-          atHand={atHand}
-          fileItem={fileItem}
-          group={group}
-        />
-      ))}
-    </>
+    </div>
   );
 }

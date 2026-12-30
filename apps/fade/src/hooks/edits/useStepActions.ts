@@ -20,6 +20,8 @@ import {
 import { chosenStepAtom } from "../../lib/edits/step-atoms";
 import { LayerIcons } from "../../lib/icons";
 import { shownToolAtom } from "../../lib/workspace/workspace-atoms";
+import { useIsPhone } from "../useIsPhone";
+import { useToolGroups } from "../workspace/useToolGroups";
 import { useStepChanges } from "./useStepChanges";
 
 /** Where the sliders are of what a new step does, unless it does nothing yet. */
@@ -27,7 +29,8 @@ const ToolOf: Partial<Record<NewLayerKind, string>> = {
   ...{ skin: skin.id, undereyes: skin.id },
   ...{ eyes: whiten.id, teeth: whiten.id },
   ...{ lips: makeup.id, blush: makeup.id, eyeshadow: makeup.id },
-  ...{ brows: makeup.id, haircolor: recolor.id, clothescolor: recolor.id },
+  ...{ brows: makeup.id, eyeliner: makeup.id, contour: makeup.id },
+  ...{ haircolor: recolor.id, clothescolor: recolor.id, eyecolor: recolor.id },
   ...{ faceshape: face.id, bodyshape: body.id },
   ...{ backdrop: backdrop.id, blur: backdrop.id },
 };
@@ -40,6 +43,8 @@ function useAdd() {
   const dispatch = useAtomSet(editActionAtom);
   const pick = useAtomSet(pickModeAtom);
   const showTool = useAtomSet(shownToolAtom);
+  const { showTool: showInGroup } = useToolGroups();
+  const isPhone = useIsPhone();
   return (kind: NewLayerKind): MenuAction => ({
     ...{ icon: LayerIcons[kind], isDisabled, label: t(`graph.${kind}`) },
     run: () => {
@@ -47,7 +52,9 @@ function useAdd() {
       if (kind === "range") pick("replace");
       // Where it goes comes before what it does.
       showTool({ workspace: "color", tool: "step" });
-      showTool({ workspace: "effects", tool: ToolOf[kind] ?? "step" });
+      const tool = ToolOf[kind];
+      showTool({ workspace: "effects", tool: tool ?? "step" });
+      if (tool !== undefined && !isPhone) showInGroup(tool);
     },
   });
 }

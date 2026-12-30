@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
   fixture,
+  groupTab,
   openFolder,
   photo,
   press,
@@ -29,7 +30,6 @@ test("a slider is found in any workspace, and set by typing", async ({
 
   // In another workspace, ready for the arrow keys.
   await search(page, "dehaze");
-  await expect(page).toHaveURL(/workspace=effects/);
   await expect(slider(page, "Dehaze")).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect(slider(page, "Dehaze")).not.toHaveAttribute(
@@ -39,7 +39,10 @@ test("a slider is found in any workspace, and set by typing", async ({
 
   // One of a group that is not on screen.
   await search(page, "mixer blue saturation");
-  await expect(page).toHaveURL(/workspace=color/);
+  await expect(groupTab(page, "Color")).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect(page.locator(":focus")).toHaveAttribute("role", "slider");
 });
 

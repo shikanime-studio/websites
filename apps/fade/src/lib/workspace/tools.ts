@@ -3,11 +3,12 @@ import type { OpenList } from "@shikanime-studio/plugins";
 import type { ReactNode } from "react";
 import type { MessageKey } from "../../i18n/messages";
 import type { FileItem } from "../photos/fs";
-import type { EditGroup, Workspace } from "./workspaces";
+import type { Homed, ToolGroup } from "./tool-groups";
+import type { Workspace } from "./workspaces";
 import { Plugin } from "@shikanime-studio/plugins";
 import { Context, Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
-import { hasSteps } from "./workspaces";
+import { EditGroups, hasSteps } from "./workspaces";
 
 /** A tool that stands on its own, wherever it is put. */
 export interface Tool {
@@ -55,7 +56,10 @@ export const toolPlugin = (tool: Tool): Plugin.Plugin =>
     }),
   });
 
-export const compareTools = (a: Tool, b: Tool): number => a.order - b.order;
+export const compareTools = (
+  a: Pick<Tool, "order">,
+  b: Pick<Tool, "order">,
+): number => a.order - b.order;
 
 /** Those that Fade comes with, put here by the page that shows tools. */
 export const ownToolsAtom = keepAlive(make<readonly Tool[]>([]));
@@ -74,14 +78,13 @@ export const allToolsOf = (
 ): readonly Tool[] =>
   tools.filter(({ workspaces }) => workspaces.includes(workspace));
 
-/** The tools of a workspace that have something to show or change now. */
-export const toolsOf = (
-  workspace: Workspace,
+/** Those that have something to show or change now. */
+const useful = (
   tools: readonly Tool[],
   fileItem: FileItem,
   { hasLayer, hasMask, hasDrive, isPhone }: AtHand,
 ): readonly Tool[] =>
-  allToolsOf(workspace, tools).filter(
+  tools.filter(
     ({ isForLayer, isForMask, isForDrive, isForPhone, isFor }) =>
       (hasLayer || !isForLayer) &&
       (hasMask || !isForMask) &&
@@ -90,14 +93,37 @@ export const toolsOf = (
       (isFor?.(fileItem) ?? true),
   );
 
-/** What a group of Edit has to change now. */
+/** The tools of a workspace that have something to show or change now. */
+export const toolsOf = (
+  workspace: Workspace,
+  tools: readonly Tool[],
+  fileItem: FileItem,
+  atHand: AtHand,
+): readonly Tool[] => useful(allToolsOf(workspace, tools), fileItem, atHand);
+
+/** The same of a group, in the order that its tools are in. */
 export const toolsInGroup = (
-  group: EditGroup,
+  { tools: ids }: Pick<ToolGroup, "tools">,
   tools: readonly Tool[],
   fileItem: FileItem,
   atHand: AtHand,
 ): readonly Tool[] =>
-  toolsOf(group, tools, fileItem, atHand).filter(({ id }) => id !== StepToolId);
+  useful(
+    ids.flatMap((id) => tools.find((tool) => tool.id === id) ?? []),
+    fileItem,
+    atHand,
+  );
+
+/** The tools that are in groups, and where each starts. */
+export const homedIn = (
+  tools: readonly Pick<Tool, "id" | "workspaces" | "isForPhone">[],
+): readonly Homed[] =>
+  tools
+    .filter(({ id, isForPhone }) => id !== StepToolId && !isForPhone)
+    .flatMap(({ id, workspaces }) => {
+      const home = EditGroups.find((group) => workspaces.includes(group));
+      return home === undefined ? [] : [{ id, home }];
+    });
 
 /**
  * What a phone shows: the last tool that was taken, or else the first one that

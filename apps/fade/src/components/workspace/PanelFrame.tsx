@@ -6,6 +6,7 @@ import { Minus } from "lucide-react";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import { usePanelsOf } from "../../hooks/workspace/usePanelsOf";
 import { useWords } from "../../i18n/messages";
+import { useTitles } from "../../i18n/titles";
 import { frontOf, holdsPreview } from "../../lib/workspace/grid";
 import { heldPanelsAtom, nameIn } from "../../lib/workspace/panel-atoms";
 import { Explain } from "../controls/Explain";
@@ -14,12 +15,13 @@ import { PanelTabs } from "./PanelTabs";
 /** The panel in front of a space, under its tab and those of the others. */
 export function PanelFrame({ space, box }: { space: Space; box: Box }) {
   const t = useWords();
+  const titleOf = useTitles();
   const { place, panel, change } = usePanels();
   const panels = usePanelsOf(space);
   const held = useAtomValue(heldPanelsAtom);
   const front = panel(frontOf(space) ?? "");
   if (!front) return null;
-  const title = t(nameIn(front, place).title);
+  const title = titleOf(nameIn(front, place).title);
 
   return (
     <section
@@ -32,7 +34,9 @@ export function PanelFrame({ space, box }: { space: Space; box: Box }) {
       <header className="border-border flex h-7 shrink-0 items-stretch border-b">
         <PanelTabs panels={panels} front={front} width={box.width} />
         {/* In a group, each tool explains itself. */}
-        {front.within === undefined && <Explain id={front.id} name={title} />}
+        {(front.within === undefined || front.only) && (
+          <Explain id={front.only ?? front.id} name={title} />
+        )}
         {!holdsPreview(space) && (
           <StudioIconButton
             icon={<Minus className="h-4 w-4" />}
@@ -46,7 +50,11 @@ export function PanelFrame({ space, box }: { space: Space; box: Box }) {
         )}
       </header>
       <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto">
-        <front.Show isWide={box.width > box.height} place={place} />
+        <front.Show
+          isWide={box.width > box.height}
+          place={place}
+          id={front.id}
+        />
       </div>
     </section>
   );

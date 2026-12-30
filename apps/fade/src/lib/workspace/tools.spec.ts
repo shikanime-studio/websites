@@ -17,7 +17,7 @@ import {
   toolsInGroup,
   toolsOf,
 } from "./tools";
-import { EditGroups, hasSteps, Workspaces } from "./workspaces";
+import { hasSteps, Workspaces } from "./workspaces";
 
 afterEach(() => localStorage.clear());
 
@@ -146,23 +146,24 @@ describe("phoneToolOf", () => {
 });
 
 describe("toolsInGroup", () => {
-  it("leaves out the steps, which Edit shows over its groups", async () => {
+  it("has the tools of the group in its order", async () => {
     await fc.assert(
-      fc.property(
-        tools,
-        atHand,
-        fc.constantFrom(...EditGroups),
-        (all, now, group) => {
-          const step: Tool = {
-            ...{ id: StepToolId, label: "step", order: 0 },
-            workspaces: [...EditGroups],
-            render: () => null,
-          };
-          expect(toolsInGroup(group, [step, ...all], file, now)).toEqual(
-            toolsOf(group, all, file, now),
-          );
-        },
-      ),
+      fc.property(tools, atHand, (all, now) => {
+        const known = [...new Map(all.map((tool) => [tool.id, tool])).values()];
+        const ids = known.map(({ id }) => id).reverse();
+        const shown = toolsInGroup({ tools: ids }, known, file, now);
+        expect(shown.map(({ id }) => id)).toEqual(
+          ids.filter((id) =>
+            known.some(
+              (tool) =>
+                tool.id === id &&
+                tool.workspaces.some(
+                  (one) => toolsOf(one, [tool], file, now).length > 0,
+                ),
+            ),
+          ),
+        );
+      }),
     );
   });
 });
