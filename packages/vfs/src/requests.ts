@@ -18,6 +18,9 @@ export const asReadError = (cause: unknown): ReadError =>
 /** Again after 0.5, 1, 2 and 4 seconds, for a network that comes and goes. */
 const Patience = Schedule.exponential("500 millis");
 const Retries = 4;
+/** What the browser knows for sure. No other place says anything. */
+const isOffline = () => globalThis.navigator?.onLine === false;
+
 /** For what does no harm when it is done twice. */
 export const patiently = <A, R>(request: Effect.Effect<A, unknown, R>) =>
   request.pipe(
@@ -27,4 +30,13 @@ export const patiently = <A, R>(request: Effect.Effect<A, unknown, R>) =>
       times: Retries,
       while: ({ _tag }) => _tag === "Unavailable",
     }),
+  );
+
+/**
+ * The same, for what someone waits for, and that is done on their device when
+ * there is no connection. It is tried only once then.
+ */
+export const patientlyOnline = <A, R>(request: Effect.Effect<A, unknown, R>) =>
+  Effect.suspend(() =>
+    isOffline() ? Effect.mapError(request, asWriteError) : patiently(request),
   );

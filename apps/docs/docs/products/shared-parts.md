@@ -34,6 +34,7 @@ flowchart LR
 | `packages/foundation`      | sign-in, the header, settings, the root of the page | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/sdk` | calls between our apps, their addresses and scopes | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/accounts-sdk` | what Accounts answers, and how to ask it | all apps |
+| `packages/sorties-sdk` | what Sorties answers its pages | Sorties |
 | `packages/reiya-sdk` | what Reiya answers, and how to ask it | Reiya, Sorties |
 | `packages/config`   | how a workspace is built, linted and tested                   | every app                         |
 | `packages/devtools` | the devtools of the libraries, in development only | Accounts, Fade, Reiya, Sorties, Transfert |
@@ -79,8 +80,9 @@ Each has a page in [Libraries](./libraries/index.md), and the
 - **Moving between pages** never loads the app again: links go through the
   `RouterLink` of `packages/design/router`. An open item or tab is in the
   address, so it survives a refresh, and going back closes an open item.
-- **Versions** of dependencies are in the catalogs of `pnpm-workspace.yaml`. An
-  app never names a version itself, and the lint refuses it.
+- **Versions** of dependencies are in the catalogs of `pnpm-workspace.yaml`, by
+  what they are for: `catalog:runtime` or `catalog:test`, never a bare
+  `catalog:`. An app never names a version itself. A test refuses both.
 
 The rules for folders, files and tests are in the repository's
 [AGENTS.md](https://github.com/shikanime-studio/websites/blob/main/AGENTS.md).

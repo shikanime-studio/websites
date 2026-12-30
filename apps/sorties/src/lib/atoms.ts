@@ -1,5 +1,14 @@
 import { Convention } from "@shikanime-studio/reiya-sdk/conventions";
 import * as Copies from "@shikanime-studio/sdk/copies";
+import {
+  Deliveries,
+  Flags,
+  KnownPerson,
+  MyProfile,
+  Plan,
+  Sortie,
+  SortieDetail,
+} from "@shikanime-studio/sorties-sdk/contract";
 import { flow, Schema } from "effect";
 import {
   family,
@@ -10,15 +19,6 @@ import {
   withServerValueInitial,
 } from "effect/reactivity/Atom";
 import { Client, kept } from "../rpc/client";
-import {
-  Deliveries,
-  Flags,
-  KnownPerson,
-  MyProfile,
-  Plan,
-  Sortie,
-  SortieDetail,
-} from "../rpc/contract";
 
 /**
  * On the screen at once when its page is opened again, from memory for a while

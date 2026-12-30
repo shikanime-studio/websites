@@ -1,6 +1,6 @@
+import { InviteOver } from "@shikanime-studio/sorties-sdk/contract";
 import { and, eq } from "drizzle-orm";
 import { Clock, Effect } from "effect";
-import { InviteOver } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { createInviteToken, isInviteUsable } from "../cast";
 import { NewInvite, take } from "../inputs";

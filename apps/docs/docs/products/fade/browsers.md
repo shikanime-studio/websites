@@ -43,6 +43,10 @@ learned something.
 - The model of the browser is not in Edge. Chrome has it only on computers with
   enough memory and room.
 
+A folder of [another device](./architecture.md#folders-of-other-devices) needs
+`RTCPeerConnection` and `WebSocket`, which every browser has. Only the device
+that has the folder needs `showDirectoryPicker`.
+
 ## What was found in someone's browser
 
 Ask them for the report: in Fade, **Settings**, **Troubleshooting**, **Copy

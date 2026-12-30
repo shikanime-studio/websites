@@ -28,6 +28,8 @@ What one app answers is in its own SDK, such as
 | `./details` | `DetailsSchema`: what can be said of a link: its name, its end, its password |
 | `./recipients` | `Recipient`, `EmailLink`: whom a link is emailed to, and how that went |
 | `./session` | `SignedIn`, `CurrentUser`: who is asking, in what an app answers its pages |
+| `./usage` | `UsageRpcs`: what someone uses of an app, which Accounts asks |
+| `./usage-server` | `answerUsage`: what an app answers at `/rpc/usage` |
 | `./rpc-server`     | `answerRpc`: answers a call with the app's handlers                             |
 | `./rpc-client`     | `studioRpc`: how the app's pages and loaders make that call                     |
 | `./copies`         | `Copies.device`, `Copies.deviceFirst`: what was read stays on the device        |
@@ -36,5 +38,5 @@ What one app answers is in its own SDK, such as
 | `./accounts-client` | `AccountsClient`: how an app is known to Accounts |
 | `./not-authorized`, `./too-fast` | what any service can refuse with |
 
-`./rpc-server`, `./caller` and `./project-roles` are for servers. Don't import
-them in a page: they would end up in what browsers load.
+`./rpc-server`, `./usage-server`, `./caller` and `./project-roles` are for
+servers. Don't import them in a page: they would end up in what browsers load.

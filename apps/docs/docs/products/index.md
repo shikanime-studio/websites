@@ -24,8 +24,8 @@ repository, [`websites`](https://github.com/shikanime-studio/websites).
 
 ## Behind the apps
 
-[Boites](./boites/index.md) keeps the files of the other apps. It has no page of
-its own, and no app uses it yet.
+[Boites](./boites/index.md) keeps people's files, for its own page and for the
+other apps. It is not live yet.
 
 ## Game
 
@@ -40,9 +40,9 @@ of its own.
   later. Elsewhere, a change needs a connection.
 - **Can be installed.** In the menu of your browser, choose **Install** or **Add
   to Home screen**.
-- **Speaks your language.** Open **Settings**, the key with the two sliders in
-  the header, to choose the language and the theme. The other apps follow. Docs
-  is in English only.
+- **Speaks your language.** Press the globe in the header for the language,
+  and the half-filled circle for the theme. On a phone, both are behind the key
+  with the two sliders. The other apps follow. Docs is in English only.
 - **Keeps its own data.** Signing out erases what an app kept on your device.
 
 ## Build the apps

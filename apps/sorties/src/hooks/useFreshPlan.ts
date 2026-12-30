@@ -1,5 +1,5 @@
+import type { CalendarTroubleType } from "@shikanime-studio/sorties-sdk/contract";
 import type { Plan } from "../lib/types";
-import type { CalendarTroubleType } from "../rpc/contract";
 import { useAtomSet } from "@effect/atom-react";
 import { Exit } from "effect";
 import { useCallback, useEffect, useState } from "react";

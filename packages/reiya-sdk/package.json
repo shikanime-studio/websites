@@ -16,7 +16,8 @@
   },
   "dependencies": {
     "@shikanime-studio/sdk": "workspace:*",
-    "effect": "catalog:"
+    "@shikanime-studio/std": "workspace:*",
+    "effect": "catalog:runtime"
   },
   "devDependencies": {
     "@shikanime-studio/config": "workspace:*",

@@ -1,5 +1,6 @@
 import type { Details, DetailsChange } from "@shikanime-studio/sdk/details";
 import type { Unavailable } from "@shikanime-studio/vfs";
+import type { SQL } from "drizzle-orm";
 import type { Effect } from "effect";
 import type { DriveFiles } from "./drive/drive-store";
 import { usualDetails } from "@shikanime-studio/sdk/details";
@@ -26,7 +27,7 @@ export type Db = DriveFiles["db"];
 const isLive = () => gt(transfers.expiresAt, new Date());
 
 /** The links that someone made, and that still work. */
-export const liveOf = (userId: string) =>
+export const liveOf = (userId: SQL | string) =>
   and(eq(transfers.userId, userId), isLive());
 
 /** Where file `position` of a transfer is, in addresses and in the bucket. */

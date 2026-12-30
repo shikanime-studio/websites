@@ -1,9 +1,12 @@
 import type { SortieStatus } from "../../schema";
 import type { CastEntry } from "../cast";
 import type { SortieRow } from "../database";
+import {
+  AlreadyAnswered,
+  SortieNotFound,
+} from "@shikanime-studio/sorties-sdk/contract";
 import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import { Clock, Effect } from "effect";
-import { AlreadyAnswered, SortieNotFound } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { castOf, charactersLine, normalizeCharacters } from "../cast";
 import { added, standingOf } from "../database";

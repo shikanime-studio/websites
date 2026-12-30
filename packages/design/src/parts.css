@@ -254,6 +254,14 @@
   outline-offset: -1px;
 }
 
+/* A menu that opens out of another one has no line around it in Astryx, and ends
+   after ten rows, which looks like all there is. */
+[popover="manual"] > .astryx-dropdown-menu {
+  max-height: clamp(12rem, 100dvh - 17rem, 33rem);
+  outline: 1px solid var(--studio-hairline);
+  outline-offset: -1px;
+}
+
 /* Choices that don't fit beside each other go on in the next line. */
 .astryx-segmented-control {
   flex-wrap: wrap;
@@ -635,6 +643,31 @@ a.studio-cell:hover {
   margin-left: auto;
 }
 
+/* One size and one line for the icons, wherever they were drawn: those of
+   Lucide are on a square of 24. */
+.studio-header__links svg,
+.studio-header__actions :is(a, button) svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.studio-header :is(.studio-header__links, .studio-header__actions) .lucide {
+  stroke-width: 2.25;
+}
+
+/* The keys that belong together are closer to each other than to the rest. */
+.studio-header__group {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+@media (min-width: 768px) {
+  .studio-header__actions {
+    gap: 0.75rem;
+  }
+}
+
 /* The way in, or who is in, is known a moment after the page. Its place is kept,
    so that the bell and the settings stay where they are. */
 .studio-header__user {
@@ -651,7 +684,8 @@ a.studio-cell:hover {
 
 /* Keys that are easy to touch need all of the narrowest phones. */
 @media (max-width: 359.98px) {
-  .studio-header__actions {
+  .studio-header__actions,
+  .studio-header__group {
     gap: 0;
   }
 }
@@ -1114,6 +1148,8 @@ a.studio-cell:hover {
     1rem auto auto;
   width: 17rem;
   max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - var(--studio-header-height) - 1.5rem);
+  overflow-y: auto;
   margin: 0;
   padding: 0;
   border: 1px solid var(--studio-hairline);
@@ -1130,6 +1166,44 @@ a.studio-cell:hover {
       position-area: bottom span-left;
     }
   }
+}
+
+/* The theme and the language: two keys, and on a phone two parts of the panel
+   that the settings open. */
+.studio-look-keys,
+.studio-settings-way {
+  display: none;
+}
+
+.studio-look-choices,
+.studio-settings-menu {
+  display: contents;
+}
+
+@media (min-width: 768px) {
+  .studio-look-keys,
+  .studio-settings-way {
+    display: contents;
+  }
+
+  .studio-look-choices,
+  .studio-settings-menu {
+    display: none;
+  }
+}
+
+.studio-look-choices + .studio-choices {
+  border-top: 1px solid var(--studio-hairline);
+}
+
+@media (min-width: 768px) {
+  .studio-look-choices + .studio-choices {
+    border-top: 0;
+  }
+}
+
+.studio-choice--all {
+  border-top: 1px solid var(--studio-hairline);
 }
 
 .studio-choices {

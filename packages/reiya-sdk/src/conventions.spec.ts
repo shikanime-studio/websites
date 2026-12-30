@@ -5,13 +5,7 @@ import { Effect, Exit, Option } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import {
-  ConventionRpcs,
-  Conventions,
-  layer,
-  readDay,
-  readSlug,
-} from "./conventions";
+import { ConventionRpcs, Conventions, layer, readSlug } from "./conventions";
 
 const slug = fc
   .array(fc.stringMatching(/^[a-z0-9]{1,8}$/), { minLength: 1, maxLength: 5 })
@@ -66,34 +60,6 @@ describe("readSlug", () => {
       fc.property(fc.anything(), (value) => {
         const name = Option.getOrNull(readSlug(value));
         expect(name === null || encodeURIComponent(name) === value).toBe(true);
-      }),
-    );
-  });
-});
-
-const moment = fc
-  .date({
-    min: new Date("0001-01-01T00:00:00Z"),
-    max: new Date("9999-12-31T23:59:59Z"),
-    noInvalidDate: true,
-  })
-  .map((date) => date.toISOString());
-
-describe("readDay", () => {
-  it("gives a day that reads as itself", async () => {
-    await fc.assert(
-      fc.property(moment, (text) => {
-        const day = readDay(text);
-        expect(day).toBe(text.slice(0, 10));
-        expect(readDay(day ?? "")).toBe(day);
-      }),
-    );
-  });
-
-  it("never throws, whatever the row holds", async () => {
-    await fc.assert(
-      fc.property(fc.string(), (text) => {
-        expect(readDay(text) ?? "0000-00-00").toMatch(/^\d{4}-\d\d-\d\d$/);
       }),
     );
   });

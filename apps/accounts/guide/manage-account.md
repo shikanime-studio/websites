@@ -15,9 +15,9 @@ header, and at the foot of the screen on a phone.
 | choose your handle                                      | [`/settings/profile`](https://accounts.shikanime.studio/settings/profile) |
 | let people find you by your name, or not                | [`/settings/profile`](https://accounts.shikanime.studio/settings/profile) |
 | see where you're signed in, and sign out everywhere else | [`/settings/security`](https://accounts.shikanime.studio/settings/security) |
+| see how much room you have in each app | [`/settings/usage`](https://accounts.shikanime.studio/settings/usage) |
 | see which apps use your account, and remove one         | [`/settings/security`](https://accounts.shikanime.studio/settings/security) |
 | choose which apps notify you                            | [`/preferences`](https://accounts.shikanime.studio/preferences)       |
-| choose the language and the theme, signed in or not     | [`/preferences`](https://accounts.shikanime.studio/preferences)       |
 
 ## Choose your handle
 
@@ -52,6 +52,20 @@ No app looks for people yet. Sorties will be the first.
 In **Security**, find the app, and remove it. This deletes its permission and
 its keys to your account. You may stay signed in to that app until its own
 session ends.
+
+## See what you use
+
+**Your room in every app**, on the first page, opens it. For each app it shows
+what you have, and how much of it is used:
+
+- **Files behind your links**, in Transfert. There is room again when a link
+  expires, or when you revoke it.
+- **Your drive**, for who has one in the studio's storage. What you delete counts
+  until it has left the bin, after 30 days.
+- **Your Google Drive**, for who connected it. Google counts all that you keep
+  there, not only what is from the studio.
+
+An app that doesn't answer says so, and the others still show.
 
 ## Choose your notifications
 
@@ -104,7 +118,7 @@ closed.
 For now we can only write to a few addresses, that the studio confirmed. For any
 other, the switch turns grey and says so.
 
-They go to the address of your account, in the language of these settings, and
+They go to the address of your account, in the language you chose, and
 only from the apps that you left on. You get 20 a day at most, and the same news
 once a day. The rest is in the bell.
 
@@ -114,5 +128,6 @@ You don't have to sign in for that.
 ## Change the language and the theme
 
 Accounts is in English, French and Japanese. It starts in the language your
-browser asks for. Change it in **Settings**, the key with the two sliders in the
-header, where the theme is too: the other apps follow.
+browser asks for. Press the globe in the header for the language, and the
+half-filled circle for the theme. On a phone, both are behind the key with the
+two sliders. The other apps follow.

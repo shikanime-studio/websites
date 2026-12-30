@@ -194,6 +194,46 @@ export const tabsOf = (page: Page) =>
     );
 
 /**
+ * The links of the header and the keys in its corner, each with its place. An
+ * app's own keys between them may be others from page to page.
+ */
+const navbarOf = (page: Page) =>
+  page.getByRole("banner").evaluate((header) => {
+    const places = (selector: string) =>
+      Array.from(header.querySelectorAll(selector))
+        .filter((key) => key.checkVisibility())
+        .map((key) => {
+          // What a key opens is called the same in every language.
+          const name =
+            key.getAttribute("popovertarget") ??
+            key.getAttribute("aria-label") ??
+            key.textContent;
+          return `${name.trim()} at ${key.getBoundingClientRect().x.toFixed(0)}`;
+        });
+    return [
+      ...places(".studio-brand__home, .studio-header__links > *"),
+      ...places(".studio-news__key, .studio-settings-key"),
+      ...places(".studio-settings-way > *"),
+    ];
+  });
+
+/** Checks that the header is the same wherever each of these leads. */
+export async function expectSameNavbar(
+  page: Page,
+  ways: readonly (() => Promise<unknown>)[],
+) {
+  let first: string[] | undefined;
+  for (const go of ways) {
+    await go();
+    await expect(page.getByRole("banner")).toBeVisible();
+    first ??= await navbarOf(page);
+    expect(first.length).toBeGreaterThan(0);
+    // Who is signed in is known a moment after the page.
+    await expect.poll(() => navbarOf(page)).toEqual(first);
+  }
+}
+
+/**
  * What the pages of every app have to do on a phone: stay within its width, be
  * read and pressed without zooming, and keep the same pages under the thumb. In
  * a wide window, where the grid shows, they keep their text off its lines.
@@ -223,6 +263,22 @@ export function testOnPhones(addresses: readonly string[]) {
           timeout: 10_000,
         })
         .toEqual([]);
+    });
+  }
+
+  for (const width of [narrowest, 800, 1280]) {
+    test(`the header is the same on every page: ${String(width)}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      const ways = addresses.map((address) => () => page.goto(address));
+      const guide = page.locator('.studio-header__links a[href="/guide"]');
+      await expectSameNavbar(page, [
+        ...ways,
+        async () => {
+          if (await guide.isVisible()) await page.goto("/guide");
+        },
+      ]);
     });
   }
 

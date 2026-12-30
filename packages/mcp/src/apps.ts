@@ -3,6 +3,7 @@ import type { ToolDefinition } from "./apps/inputs";
 import { siteOf } from "@shikanime-studio/sdk/site";
 import { Struct } from "effect";
 import { tools as accounts } from "./apps/accounts";
+import { tools as boites } from "./apps/boites";
 import { tools as fade } from "./apps/fade";
 import fadeCommands from "./apps/fade-commands.json";
 import { tools as reiya } from "./apps/reiya";
@@ -47,6 +48,13 @@ export const apps: Readonly<Record<ToolApp, App>> = {
     instructions:
       "Transfert sends large files by a link. An assistant can see the links that the user sent and change what they say, and not send files or take a link back.",
     tools: transfert,
+  },
+  boites: {
+    title: "Boites",
+    settings: "/settings",
+    instructions:
+      "Boites keeps the user's files in folders. An assistant can see their names and sort them, and not read, add or delete a file.",
+    tools: boites,
   },
   reiya: {
     title: "Reiya",

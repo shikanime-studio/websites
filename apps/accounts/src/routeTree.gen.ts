@@ -30,6 +30,7 @@ import { Route as SettingsAppsRouteImport } from './routes/settings/apps'
 import { Route as SettingsPeopleRouteImport } from './routes/settings/people'
 import { Route as SettingsProfileRouteImport } from './routes/settings/profile'
 import { Route as SettingsSecurityRouteImport } from './routes/settings/security'
+import { Route as SettingsUsageRouteImport } from './routes/settings/usage'
 import { Route as UnsubscribeTokenRouteImport } from './routes/unsubscribe.$token'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as SettingsProjectsSplatRouteImport } from './routes/settings/projects/$'
@@ -139,6 +140,11 @@ const SettingsSecurityRoute = SettingsSecurityRouteImport.update({
   path: '/security',
   getParentRoute: () => SettingsRoute,
 } as any)
+const SettingsUsageRoute = SettingsUsageRouteImport.update({
+  id: '/usage',
+  path: '/usage',
+  getParentRoute: () => SettingsRoute,
+} as any)
 const UnsubscribeTokenRoute = UnsubscribeTokenRouteImport.update({
   id: '/unsubscribe/$token',
   path: '/unsubscribe/$token',
@@ -175,6 +181,7 @@ export interface FileRoutesByFullPath {
   '/settings/people': typeof SettingsPeopleRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/security': typeof SettingsSecurityRoute
+  '/settings/usage': typeof SettingsUsageRoute
   '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/rpc/': typeof RpcIndexRoute
   '/settings/': typeof SettingsIndexRoute
@@ -200,6 +207,7 @@ export interface FileRoutesByTo {
   '/settings/people': typeof SettingsPeopleRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/security': typeof SettingsSecurityRoute
+  '/settings/usage': typeof SettingsUsageRoute
   '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/rpc': typeof RpcIndexRoute
   '/settings': typeof SettingsIndexRoute
@@ -227,6 +235,7 @@ export interface FileRoutesById {
   '/settings/people': typeof SettingsPeopleRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/security': typeof SettingsSecurityRoute
+  '/settings/usage': typeof SettingsUsageRoute
   '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/rpc/': typeof RpcIndexRoute
   '/settings/': typeof SettingsIndexRoute
@@ -255,6 +264,7 @@ export interface FileRouteTypes {
     | '/settings/people'
     | '/settings/profile'
     | '/settings/security'
+    | '/settings/usage'
     | '/unsubscribe/$token'
     | '/rpc/'
     | '/settings/'
@@ -280,6 +290,7 @@ export interface FileRouteTypes {
     | '/settings/people'
     | '/settings/profile'
     | '/settings/security'
+    | '/settings/usage'
     | '/unsubscribe/$token'
     | '/rpc'
     | '/settings'
@@ -306,6 +317,7 @@ export interface FileRouteTypes {
     | '/settings/people'
     | '/settings/profile'
     | '/settings/security'
+    | '/settings/usage'
     | '/unsubscribe/$token'
     | '/rpc/'
     | '/settings/'
@@ -483,6 +495,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsSecurityRouteImport
       parentRoute: typeof SettingsRoute
     }
+    '/settings/usage': {
+      id: '/settings/usage'
+      path: '/usage'
+      fullPath: '/settings/usage'
+      preLoaderRoute: typeof SettingsUsageRouteImport
+      parentRoute: typeof SettingsRoute
+    }
     '/unsubscribe/$token': {
       id: '/unsubscribe/$token'
       path: '/unsubscribe/$token'
@@ -512,6 +531,7 @@ interface SettingsRouteChildren {
   SettingsPeopleRoute: typeof SettingsPeopleRoute
   SettingsProfileRoute: typeof SettingsProfileRoute
   SettingsSecurityRoute: typeof SettingsSecurityRoute
+  SettingsUsageRoute: typeof SettingsUsageRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
   SettingsProjectsSplatRoute: typeof SettingsProjectsSplatRoute
 }
@@ -521,6 +541,7 @@ const SettingsRouteChildren: SettingsRouteChildren = {
   SettingsPeopleRoute: SettingsPeopleRoute,
   SettingsProfileRoute: SettingsProfileRoute,
   SettingsSecurityRoute: SettingsSecurityRoute,
+  SettingsUsageRoute: SettingsUsageRoute,
   SettingsIndexRoute: SettingsIndexRoute,
   SettingsProjectsSplatRoute: SettingsProjectsSplatRoute,
 }

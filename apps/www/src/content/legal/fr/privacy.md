@@ -35,7 +35,7 @@ de votre nom, de votre adresse et de votre photo.
 Pour chaque appareil connecté, nous gardons son adresse IP, son navigateur et
 l'heure. Vous les voyez dans Accounts, où vous pouvez déconnecter les autres.
 
-Si vous choisissez un identifiant, Accounts le garde, et il est public : il figure
+Si vous choisissez un identifiant, Accounts le garde, et il est public : il figure
 dans l'adresse de vos pages. Les apps du studio peuvent voir à qui il appartient.
 
 Les projets partagés étaient auparavant dans Accounts, et sont maintenant dans
@@ -116,12 +116,18 @@ Fade fonctionne sans compte. Si vous vous connectez, il garde la copie de votre
 nom, de votre adresse e-mail et de votre photo, et les appareils connectés.
 
 Les photos et les retouches restent dans votre navigateur. Elles en sortent dans
-quatre cas, et seulement si vous le lancez : quand vous synchronisez un projet
-avec votre drive, quand vous envoyez des photos terminées à un projet partagé,
+cinq cas, et seulement si vous le lancez : quand vous synchronisez un projet
+avec votre drive, quand vous ouvrez un dossier d'un de vos appareils sur un
+autre, quand vous envoyez des photos terminées à un projet partagé,
 dont les membres les voient alors, quand vous envoyez des photos avec un lien,
 que [Transfert](#transfert) garde alors, et quand vous connectez un assistant,
 dont l'éditeur reçoit alors les aperçus qu'il demande. Trouver les visages et
 les personnes dans une photo se fait sur votre appareil, et n'identifie personne.
+
+Quand vous laissez entrer vos autres appareils, notre serveur sait, tant que Fade
+est ouvert, quel navigateur et quel système a chacun, et transmet les adresses
+réseau qui leur permettent de se trouver. Il n'en garde rien. Les photos vont
+directement d'un appareil à l'autre, chiffrées, et nous ne les recevons jamais.
 
 Pour un projet que vous partagez, Fade garde son nom, ainsi que le nom, la photo
 et le rôle de chaque membre. Tous les membres les voient, de même que les apps du
@@ -210,7 +216,7 @@ l'exige.
 - **Cloudflare** fait tourner nos serveurs et stocke les données. C'est une
   entreprise américaine qui a des serveurs dans le monde entier, certifiée au
   titre du cadre de protection des données UE–États-Unis (Data Privacy
-  Framework). Elle achemine aussi nos e-mails : elle traite donc votre adresse et
+  Framework). Elle achemine aussi nos e-mails : elle traite donc votre adresse et
   leur contenu.
 - **Google** vous connecte, fournit l'agenda et les cartes dans Sorties, et
   conserve les fichiers de votre drive si vous connectez votre Google Drive.
@@ -236,7 +242,7 @@ Nous ne vendons ni ne louons vos données à personne.
 Ceux-ci sont nécessaires, donc nous ne demandons pas votre accord :
 
 - les cookies qui vous gardent connecté, jusqu'à sept jours sans visite
-- `link-pass`, pour un lien avec mot de passe : que vous avez donné le bon,
+- `link-pass`, pour un lien avec mot de passe : que vous avez donné le bon,
   jusqu'à l'expiration du lien
 - `studio-theme`, `studio-language` et `studio-measuring`, qui gardent vos choix
   pendant un an.

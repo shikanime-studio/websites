@@ -193,7 +193,7 @@ describe("who may open a box", () => {
         const { id } = yield* textFile(vfs, "a", "old");
         yield* Effect.promise(() =>
           platform.env.DB.prepare(
-            "update user set storage_since = null where id = ?",
+            "update person set storage_since = null where id = ?",
           )
             .bind(person)
             .run(),

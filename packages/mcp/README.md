@@ -22,12 +22,13 @@ The name of each tool begins with its app, so no two are the same.
 | Fade      | photos, their edits and versions, previews          | edits, as versions that you can undo. It asks to export |
 | Sorties   | your sorties, their notes, people's names, the days | a new sortie, the notes, the place, the days           |
 | Transfert | the links you sent, without their passwords         | what a link says, and when it ends                     |
+| Boites    | the names and sizes of your files and folders       | folders, names, and where things are                   |
 | Reiya     | conventions, merch, characters                      | nothing                                                |
 | Accounts  | notifications, and which apps use your account      | nothing                                                |
 
 What can't be taken back, or reaches other people, stays with you: choosing a
-date and inviting in Sorties, taking back a link in Transfert, signing in. Boites
-has no page yet, so it can't be reached.
+date and inviting in Sorties, taking back a link in Transfert, deleting
+in Boites, signing in.
 
 Fade has the most tools. Once it is connected, each of its modules that is on
 also has one, such as `fade_adjust_light`, with the sliders of the module and

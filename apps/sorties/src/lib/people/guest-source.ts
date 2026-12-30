@@ -1,5 +1,8 @@
 import type { SearchSource } from "@astryxdesign/core/Typeahead";
-import type { KnownPerson, StudioPerson } from "../../rpc/contract";
+import type {
+  KnownPerson,
+  StudioPerson,
+} from "@shikanime-studio/sorties-sdk/contract";
 import type { GuestItem } from "./guests";
 import { NameSearch } from "@shikanime-studio/accounts-sdk/people";
 import { Effect, Exit, Option, Schema } from "effect";

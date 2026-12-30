@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { expectSameNavbar } from "@shikanime-studio/config/phone-page";
 import {
   answerFolder,
   backToPhotos,
@@ -280,7 +281,7 @@ test("a project is renamed, and deleted only after a question", async ({
   await page.keyboard.press("Enter");
   await expect(card(page, "Autumn")).toBeVisible();
 
-  await page.getByRole("link", { name: "Back to photos" }).click();
+  await backToPhotos(page).click();
   await expect(photo(page, first.name)).toBeVisible();
   await toProjects(page);
   await page.getByRole("button", { name: "More for Autumn" }).click();
@@ -383,22 +384,18 @@ test("the navbar is the same on every page, with the places greyed until photos 
   const header = page.getByRole("banner");
   const library = header.getByRole("link", { name: "Library", exact: true });
   await openFolder(page, [first]);
-  const expectSameKeys = async () => {
-    for (const name of ["Projects", "Library", "Edit", "Settings"]) {
-      await expect(
-        header.getByRole("link", { name, exact: true }),
-      ).toBeVisible();
-    }
-    for (const name of ["Notifications", "Sign in"]) {
-      await expect(header.getByRole("button", { name })).toBeVisible();
-    }
-  };
-  await expectSameKeys();
   await expect(library).not.toHaveAttribute("aria-disabled");
-  for (const path of ["/projects", "/settings", "/plugins"]) {
-    await page.goto(path);
-    await expectSameKeys();
-  }
+  const places = ["Library", "Export", "Guide", "Projects", "Edit"];
+  const others = ["/projects", "/settings", "/plugins", "/whats-new"];
+  await expectSameNavbar(page, [
+    async () => undefined,
+    ...places.map((name) => async () => {
+      const link = header.getByRole("link", { name, exact: true });
+      await link.click();
+      await expect(link).toHaveAttribute("aria-current", "page");
+    }),
+    ...others.map((path) => () => page.goto(path)),
+  ]);
 
   const visit = await page.context().browser()!.newPage();
   await visit.goto(new URL("/projects", page.url()).href);

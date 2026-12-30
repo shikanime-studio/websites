@@ -7,8 +7,6 @@ import {
   usePerform,
   useWaiting,
 } from "@shikanime-studio/foundation/outbox-atoms";
-import { Effect, Match, Schema } from "effect";
-import { Client } from "../rpc/client";
 import {
   AlreadyAnswered,
   NoPhotographer,
@@ -16,7 +14,9 @@ import {
   NotTakingRequests,
   SortieNotFound,
   Unfit,
-} from "../rpc/contract";
+} from "@shikanime-studio/sorties-sdk/contract";
+import { Effect, Match, Schema } from "effect";
+import { Client } from "../rpc/client";
 import { session } from "./auth-client";
 import { Change, touchedBy } from "./changes";
 

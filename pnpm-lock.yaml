@@ -18,6 +18,9 @@ catalogs:
     '@cloudflare/vite-plugin':
       specifier: ^1.54.3
       version: 1.54.3
+    '@stylexjs/unplugin':
+      specifier: ^0.19.2
+      version: 0.19.2
     '@tailwindcss/vite':
       specifier: ^4.3.3
       version: 4.3.3
@@ -39,48 +42,20 @@ catalogs:
     unplugin-typegpu:
       specifier: ^0.12.9
       version: 0.12.9
-  default:
-    '@astryxdesign/cli':
-      specifier: 0.5.2
-      version: 0.5.2
-    '@astryxdesign/core':
-      specifier: ^0.5.2
-      version: 0.5.2
-    '@astryxdesign/theme-neutral':
-      specifier: ^0.5.2
-      version: 0.5.2
-    '@better-auth/oauth-provider':
-      specifier: 1.7.16
-      version: 1.7.16
-    '@effect/atom-react':
-      specifier: 4.1.2
-      version: 4.1.2
-    '@effect/platform-browser':
-      specifier: 4.1.2
-      version: 4.1.2
-    '@effect/platform-node':
-      specifier: 4.1.2
-      version: 4.1.2
-    '@stylexjs/stylex':
-      specifier: ^0.19.2
-      version: 0.19.2
-    '@stylexjs/unplugin':
-      specifier: ^0.19.2
-      version: 0.19.2
-    '@tanstack/react-hotkeys':
-      specifier: ^1.1.0
-      version: 1.1.0
-    effect:
-      specifier: 4.1.2
-      version: 4.1.2
-    fflate:
-      specifier: 0.8.3
-      version: 0.8.3
   format:
     prettier-plugin-astro:
       specifier: ^0.14.1
       version: 0.14.1
   infra:
+    '@alchemy.run/cloudflare':
+      specifier: 2.0.0-beta.85
+      version: 2.0.0-beta.85
+    '@effect/platform-node-shared':
+      specifier: 4.1.2
+      version: 4.1.2
+    alchemy:
+      specifier: 2.0.0-beta.85
+      version: 2.0.0-beta.85
     wrangler:
       specifier: ^4.152.0
       version: 4.152.0
@@ -128,10 +103,19 @@ catalogs:
     '@astrojs/sitemap':
       specifier: ^3.7.4
       version: 3.7.4
+    '@astryxdesign/core':
+      specifier: ^0.5.2
+      version: 0.5.2
+    '@astryxdesign/theme-neutral':
+      specifier: ^0.5.2
+      version: 0.5.2
     '@babel/parser':
       specifier: ^7.29.8
       version: 7.29.8
     '@better-auth/i18n':
+      specifier: 1.7.16
+      version: 1.7.16
+    '@better-auth/oauth-provider':
       specifier: 1.7.16
       version: 1.7.16
     '@cloudflare/flagship':
@@ -143,6 +127,15 @@ catalogs:
     '@earendil-works/pi-ai':
       specifier: 1.12.0
       version: 1.12.0
+    '@effect/atom-react':
+      specifier: 4.1.2
+      version: 4.1.2
+    '@effect/platform-browser':
+      specifier: 4.1.2
+      version: 4.1.2
+    '@effect/platform-node':
+      specifier: 4.1.2
+      version: 4.1.2
     '@fontsource-variable/inter':
       specifier: ^5.3.0
       version: 5.3.0
@@ -167,9 +160,15 @@ catalogs:
     '@openfeature/server-sdk':
       specifier: ^1.23.0
       version: 1.23.0
+    '@stylexjs/stylex':
+      specifier: ^0.19.2
+      version: 0.19.2
     '@tanstack/react-devtools':
       specifier: ^0.10.17
       version: 0.10.17
+    '@tanstack/react-hotkeys':
+      specifier: ^1.1.0
+      version: 1.1.0
     '@tanstack/react-hotkeys-devtools':
       specifier: 1.0.2
       version: 1.0.2
@@ -197,6 +196,12 @@ catalogs:
     drizzle-seed:
       specifier: ^0.3.1
       version: 0.3.1
+    effect:
+      specifier: 4.1.2
+      version: 4.1.2
+    fflate:
+      specifier: 0.8.3
+      version: 0.8.3
     file-type:
       specifier: ^21.3.4
       version: 21.3.4
@@ -225,6 +230,9 @@ catalogs:
       specifier: ^0.12.12
       version: 0.12.12
   script:
+    '@astryxdesign/cli':
+      specifier: 0.5.2
+      version: 0.5.2
     '@faker-js/faker':
       specifier: ^10.6.0
       version: 10.6.0
@@ -374,31 +382,31 @@ importers:
   .:
     devDependencies:
       '@alchemy.run/cloudflare':
-        specifier: 2.0.0-beta.85
+        specifier: catalog:infra
         version: 2.0.0-beta.85(@effect/platform-node@4.1.2(effect@4.1.2)(redis@6.3.1(@opentelemetry/api@1.9.0)))(@types/node@26.4.1)(alchemy@2.0.0-beta.85(@effect/platform-node@4.1.2(effect@4.1.2)(redis@6.3.1(@opentelemetry/api@1.9.0)))(@types/react@19.2.18)(effect@4.1.2)(vite@8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(ws@8.23.1))(effect@4.1.2)(typescript@5.9.3)(vite@8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
       '@effect/platform-node':
-        specifier: 4.1.2
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(redis@6.3.1(@opentelemetry/api@1.9.0))
       '@effect/platform-node-shared':
-        specifier: 4.1.2
+        specifier: catalog:infra
         version: 4.1.2(effect@4.1.2)
       alchemy:
-        specifier: 2.0.0-beta.85
+        specifier: catalog:infra
         version: 2.0.0-beta.85(@effect/platform-node@4.1.2(effect@4.1.2)(redis@6.3.1(@opentelemetry/api@1.9.0)))(@types/react@19.2.18)(effect@4.1.2)(vite@8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(ws@8.23.1)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
 
   apps/accounts:
     dependencies:
       '@astryxdesign/core':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@better-auth/oauth-provider':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 1.7.16(@better-auth/core@1.7.16(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.10)(kysely@0.29.5)(nanostores@1.5.3))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.16(@opentelemetry/api@1.9.0)(@tanstack/react-start@1.168.60(esbuild@0.28.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.3.4)(rollup@4.63.1)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(webpack@5.112.0(esbuild@0.28.2)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(solid-js@1.9.11)(vitest@4.1.12))(better-call@1.4.5(zod@4.6.7))
       '@effect/atom-react':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
       '@shikanime-studio/accounts-sdk':
         specifier: workspace:*
@@ -428,7 +436,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/telemetry
       '@stylexjs/stylex':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.19.2
       '@tanstack/react-router':
         specifier: catalog:runtime
@@ -446,7 +454,7 @@ importers:
         specifier: catalog:runtime
         version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       lucide-react:
         specifier: catalog:runtime
@@ -506,34 +514,91 @@ importers:
 
   apps/boites:
     dependencies:
+      '@astryxdesign/core':
+        specifier: catalog:runtime
+        version: 0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@effect/atom-react':
+        specifier: catalog:runtime
+        version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
+      '@shikanime-studio/design':
+        specifier: workspace:*
+        version: link:../../packages/design
       '@shikanime-studio/flags':
         specifier: workspace:*
         version: link:../../packages/flags
       '@shikanime-studio/foundation':
         specifier: workspace:*
         version: link:../../packages/foundation
+      '@shikanime-studio/guide':
+        specifier: workspace:*
+        version: link:../../packages/guide
+      '@shikanime-studio/mcp':
+        specifier: workspace:*
+        version: link:../../packages/mcp
+      '@shikanime-studio/preview':
+        specifier: workspace:*
+        version: link:../../packages/preview
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
+      '@shikanime-studio/std':
+        specifier: workspace:*
+        version: link:../../packages/std
       '@shikanime-studio/telemetry':
         specifier: workspace:*
         version: link:../../packages/telemetry
       '@shikanime-studio/vfs':
         specifier: workspace:*
         version: link:../../packages/vfs
+      '@stylexjs/stylex':
+        specifier: catalog:runtime
+        version: 0.19.2
+      '@tanstack/react-router':
+        specifier: catalog:runtime
+        version: 1.170.41(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@tanstack/react-start':
+        specifier: catalog:runtime
+        version: 1.168.60(esbuild@0.28.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.3.4)(rollup@4.63.1)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(webpack@5.112.0(esbuild@0.28.2))
+      '@tanstack/router-plugin':
+        specifier: catalog:build
+        version: 1.168.35(@tanstack/react-router@1.170.41(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.63.1)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(webpack@5.112.0(esbuild@0.28.2))
+      better-auth:
+        specifier: catalog:runtime
+        version: 1.7.16(@opentelemetry/api@1.9.0)(@tanstack/react-start@1.168.60(esbuild@0.28.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.3.4)(rollup@4.63.1)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(webpack@5.112.0(esbuild@0.28.2)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(solid-js@1.9.11)(vitest@4.1.12)
       drizzle-orm:
         specifier: catalog:runtime
         version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
+      lucide-react:
+        specifier: catalog:runtime
+        version: 0.577.0(react@19.2.8)
+      react:
+        specifier: catalog:runtime
+        version: 19.2.8
+      react-dom:
+        specifier: catalog:runtime
+        version: 19.2.8(react@19.2.8)
+      tailwindcss:
+        specifier: catalog:runtime
+        version: 4.3.3
     devDependencies:
+      '@playwright/test':
+        specifier: catalog:test
+        version: 1.66.1
       '@shikanime-studio/config':
         specifier: workspace:*
         version: link:../../packages/config
       '@types/node':
         specifier: catalog:types
         version: 22.20.1
+      '@types/react':
+        specifier: catalog:types
+        version: 19.2.18
+      '@types/react-dom':
+        specifier: catalog:types
+        version: 19.2.5(@types/react@19.2.18)
       drizzle-kit:
         specifier: catalog:script
         version: 0.31.10
@@ -568,7 +633,7 @@ importers:
         specifier: catalog:build
         version: 7.1.11(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(astro@7.4.14(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vite@8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
       '@astryxdesign/core':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@shikanime-studio/design':
         specifier: workspace:*
@@ -577,7 +642,7 @@ importers:
         specifier: catalog:build
         version: 7.4.14(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       lightningcss:
         specifier: catalog:build
@@ -635,13 +700,13 @@ importers:
   apps/fade:
     dependencies:
       '@astryxdesign/core':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@effect/atom-react':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
       '@effect/platform-browser':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)
       '@fontsource-variable/inter':
         specifier: catalog:runtime
@@ -689,10 +754,10 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vfs
       '@stylexjs/stylex':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.19.2
       '@tanstack/react-hotkeys':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 1.1.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@tanstack/react-router':
         specifier: catalog:runtime
@@ -716,7 +781,7 @@ importers:
         specifier: catalog:runtime
         version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       file-type:
         specifier: catalog:runtime
@@ -853,7 +918,7 @@ importers:
   apps/links:
     dependencies:
       '@astryxdesign/core':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@shikanime-studio/design':
         specifier: workspace:*
@@ -917,10 +982,10 @@ importers:
   apps/reiya:
     dependencies:
       '@astryxdesign/core':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@effect/atom-react':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
       '@shikanime-studio/design':
         specifier: workspace:*
@@ -940,11 +1005,14 @@ importers:
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
+      '@shikanime-studio/std':
+        specifier: workspace:*
+        version: link:../../packages/std
       '@shikanime-studio/telemetry':
         specifier: workspace:*
         version: link:../../packages/telemetry
       '@stylexjs/stylex':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.19.2
       '@tanstack/react-router':
         specifier: catalog:runtime
@@ -968,7 +1036,7 @@ importers:
         specifier: catalog:runtime
         version: 0.3.1(drizzle-orm@0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7))
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       lucide-react:
         specifier: catalog:runtime
@@ -1044,13 +1112,13 @@ importers:
   apps/sorties:
     dependencies:
       '@astryxdesign/core':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@cloudflare/flagship':
         specifier: catalog:runtime
         version: 0.6.0(@openfeature/server-sdk@1.23.0(@openfeature/core@1.12.0))
       '@effect/atom-react':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
       '@googlemaps/js-api-loader':
         specifier: catalog:runtime
@@ -1082,6 +1150,9 @@ importers:
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
+      '@shikanime-studio/sorties-sdk':
+        specifier: workspace:*
+        version: link:../../packages/sorties-sdk
       '@shikanime-studio/std':
         specifier: workspace:*
         version: link:../../packages/std
@@ -1092,7 +1163,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vfs
       '@stylexjs/stylex':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.19.2
       '@tanstack/react-router':
         specifier: catalog:runtime
@@ -1110,7 +1181,7 @@ importers:
         specifier: catalog:runtime
         version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       lucide-react:
         specifier: catalog:runtime
@@ -1174,10 +1245,10 @@ importers:
   apps/transfert:
     dependencies:
       '@astryxdesign/core':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@effect/atom-react':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
       '@shikanime-studio/accounts-sdk':
         specifier: workspace:*
@@ -1216,7 +1287,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vfs
       '@stylexjs/stylex':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.19.2
       '@tanstack/react-router':
         specifier: catalog:runtime
@@ -1234,10 +1305,10 @@ importers:
         specifier: catalog:runtime
         version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       fflate:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.8.3
       lucide-react:
         specifier: catalog:runtime
@@ -1356,7 +1427,7 @@ importers:
         specifier: workspace:*
         version: link:../sdk
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
     devDependencies:
       '@shikanime-studio/config':
@@ -1462,7 +1533,7 @@ importers:
         specifier: catalog:runtime
         version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       eslint-plugin-astro:
         specifier: catalog:lint
@@ -1529,10 +1600,10 @@ importers:
   packages/design:
     dependencies:
       '@astryxdesign/core':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@astryxdesign/theme-neutral':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@astryxdesign/core@0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)
       '@fontsource-variable/inter':
         specifier: catalog:runtime
@@ -1541,7 +1612,7 @@ importers:
         specifier: catalog:runtime
         version: 5.3.1
       '@stylexjs/unplugin':
-        specifier: 'catalog:'
+        specifier: catalog:build
         version: 0.19.2(unplugin@3.3.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.63.1)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(webpack@5.112.0(esbuild@0.28.2)(lightningcss@1.33.0)))
       lightningcss:
         specifier: catalog:build
@@ -1557,7 +1628,7 @@ importers:
         specifier: catalog:lint
         version: 7.7.3(@eslint-react/eslint-plugin@2.13.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@typescript-eslint/typescript-estree@8.69.0(typescript@5.9.3))(@typescript-eslint/utils@8.69.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.30)(astro-eslint-parser@1.4.0)(eslint-plugin-astro@1.7.0(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-format@2.0.1(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-jsx-a11y@6.10.2(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-react-hooks@7.1.1(eslint@9.39.5(jiti@2.7.0)))(eslint-plugin-react-refresh@0.5.6(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))(prettier-plugin-astro@0.14.1)(typescript@5.9.3)(vitest@4.1.12)
       '@astryxdesign/cli':
-        specifier: 'catalog:'
+        specifier: catalog:script
         version: 0.5.2(@astryxdesign/core@0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@astryxdesign/theme-neutral@0.5.2(@astryxdesign/core@0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8))(@babel/preset-env@7.29.7(@babel/core@7.29.7))(gpt-tokenizer@3.4.0)
       '@tanstack/react-router':
         specifier: catalog:runtime
@@ -1605,7 +1676,7 @@ importers:
         specifier: catalog:runtime
         version: 0.10.17(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(csstype@3.2.3)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@tanstack/react-hotkeys':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 1.1.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@tanstack/react-hotkeys-devtools':
         specifier: catalog:runtime
@@ -1617,7 +1688,7 @@ importers:
         specifier: catalog:runtime
         version: 1.167.2(@tanstack/react-router@1.170.41(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@tanstack/router-core@1.171.34)(csstype@3.2.3)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       react:
         specifier: catalog:runtime
@@ -1657,13 +1728,13 @@ importers:
         specifier: catalog:runtime
         version: 7.29.8
       '@effect/platform-browser':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)
       '@shikanime-studio/images':
         specifier: workspace:*
         version: link:../images
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       tinyest-for-wgsl:
         specifier: catalog:runtime
@@ -1715,7 +1786,7 @@ importers:
         specifier: catalog:runtime
         version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
     devDependencies:
       '@shikanime-studio/config':
@@ -1743,7 +1814,7 @@ importers:
         specifier: catalog:runtime
         version: 2.1.1
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
     devDependencies:
       '@shikanime-studio/config':
@@ -1780,7 +1851,7 @@ importers:
         specifier: catalog:runtime
         version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
     devDependencies:
       '@shikanime-studio/config':
@@ -1805,16 +1876,16 @@ importers:
   packages/foundation:
     dependencies:
       '@astryxdesign/core':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@better-auth/i18n':
         specifier: catalog:runtime
         version: 1.7.16(@better-auth/core@1.7.16(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.10)(kysely@0.29.5)(nanostores@1.5.3))(better-auth@1.7.16(@opentelemetry/api@1.9.0)(@tanstack/react-start@1.168.60(esbuild@0.28.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.3.4)(rollup@4.63.1)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(webpack@5.112.0(esbuild@0.28.2)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(solid-js@1.9.11)(vitest@4.1.12))
       '@effect/atom-react':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
       '@effect/platform-browser':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)
       '@shikanime-studio/accounts-sdk':
         specifier: workspace:*
@@ -1859,7 +1930,7 @@ importers:
         specifier: catalog:runtime
         version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       react:
         specifier: catalog:runtime
@@ -1908,7 +1979,7 @@ importers:
         specifier: catalog:build
         version: 0.4.10
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       sharp:
         specifier: ^0.35.5
@@ -1948,7 +2019,7 @@ importers:
         specifier: catalog:runtime
         version: 1.12.0(@smithy/signature-v4@5.8.0)(google-auth-library@10.9.1)(undici@7.30.1)(ws@8.23.1)(zod@4.6.7)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
     devDependencies:
       '@shikanime-studio/config':
@@ -2001,13 +2072,13 @@ importers:
   packages/images:
     dependencies:
       '@effect/platform-browser':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)
       '@shikanime-studio/encoders':
         specifier: workspace:*
         version: link:../encoders
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       typegpu:
         specifier: catalog:runtime
@@ -2047,13 +2118,13 @@ importers:
   packages/mcp:
     dependencies:
       '@effect/platform-node':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(redis@6.3.1(@opentelemetry/api@1.9.0))
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../sdk
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
     devDependencies:
       '@shikanime-studio/config':
@@ -2069,7 +2140,7 @@ importers:
         specifier: catalog:test
         version: 5.0.1
       fflate:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.8.3
       typescript:
         specifier: catalog:types
@@ -2112,7 +2183,7 @@ importers:
   packages/people:
     dependencies:
       '@effect/platform-browser':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)
       '@litertjs/core':
         specifier: catalog:runtime
@@ -2124,7 +2195,7 @@ importers:
         specifier: workspace:*
         version: link:../std
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
     devDependencies:
       '@shikanime-studio/config':
@@ -2152,7 +2223,7 @@ importers:
   packages/plugins:
     dependencies:
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
     devDependencies:
       '@shikanime-studio/config':
@@ -2174,11 +2245,14 @@ importers:
   packages/preview:
     dependencies:
       '@astryxdesign/core':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@effect/atom-react':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
+      '@shikanime-studio/design':
+        specifier: workspace:*
+        version: link:../design
       '@shikanime-studio/images':
         specifier: workspace:*
         version: link:../images
@@ -2186,13 +2260,13 @@ importers:
         specifier: workspace:*
         version: link:../std
       '@stylexjs/stylex':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 0.19.2
       '@tanstack/react-hotkeys':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 1.1.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
       lucide-react:
         specifier: catalog:runtime
@@ -2207,9 +2281,6 @@ importers:
       '@shikanime-studio/config':
         specifier: workspace:*
         version: link:../config
-      '@shikanime-studio/design':
-        specifier: workspace:*
-        version: link:../design
       '@testing-library/react':
         specifier: catalog:test
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -2240,8 +2311,11 @@ importers:
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../sdk
+      '@shikanime-studio/std':
+        specifier: workspace:*
+        version: link:../std
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
     devDependencies:
       '@shikanime-studio/config':
@@ -2269,7 +2343,7 @@ importers:
   packages/sdk:
     dependencies:
       '@effect/platform-browser':
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)
       '@shikanime-studio/design':
         specifier: workspace:*
@@ -2280,6 +2354,9 @@ importers:
       '@shikanime-studio/email':
         specifier: workspace:*
         version: link:../email
+      '@shikanime-studio/flags':
+        specifier: workspace:*
+        version: link:../flags
       '@shikanime-studio/std':
         specifier: workspace:*
         version: link:../std
@@ -2287,7 +2364,7 @@ importers:
         specifier: catalog:runtime
         version: 1.7.16(@opentelemetry/api@1.9.0)(@tanstack/react-start@1.168.60(esbuild@0.28.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.3.4)(rollup@4.63.1)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(webpack@5.112.0(esbuild@0.28.2)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(solid-js@1.9.11)(vitest@4.1.12)
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
     devDependencies:
       '@shikanime-studio/config':
@@ -2315,10 +2392,50 @@ importers:
         specifier: catalog:test
         version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
 
+  packages/sorties-sdk:
+    dependencies:
+      '@shikanime-studio/accounts-sdk':
+        specifier: workspace:*
+        version: link:../accounts-sdk
+      '@shikanime-studio/reiya-sdk':
+        specifier: workspace:*
+        version: link:../reiya-sdk
+      '@shikanime-studio/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+      '@shikanime-studio/std':
+        specifier: workspace:*
+        version: link:../std
+      effect:
+        specifier: catalog:runtime
+        version: 4.1.2
+    devDependencies:
+      '@shikanime-studio/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: catalog:types
+        version: 22.20.1
+      eslint:
+        specifier: catalog:lint
+        version: 9.39.5(jiti@2.7.0)
+      fast-check:
+        specifier: catalog:test
+        version: 5.0.1
+      typescript:
+        specifier: catalog:types
+        version: 5.9.3
+      vite:
+        specifier: 8.3.7
+        version: 8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1)
+      vitest:
+        specifier: catalog:test
+        version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
+
   packages/std:
     dependencies:
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
     devDependencies:
       '@shikanime-studio/config':
@@ -2343,7 +2460,7 @@ importers:
   packages/telemetry:
     dependencies:
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
     devDependencies:
       '@shikanime-studio/config':
@@ -2368,7 +2485,7 @@ importers:
         specifier: workspace:*
         version: link:../std
       effect:
-        specifier: 'catalog:'
+        specifier: catalog:runtime
         version: 4.1.2
     devDependencies:
       '@shikanime-studio/config':

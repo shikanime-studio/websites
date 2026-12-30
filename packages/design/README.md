@@ -144,7 +144,8 @@ import { studioTheme } from "@shikanime-studio/design/theme";
 ```
 
 An app that people sign in to takes `AppHeader` of `packages/foundation`
-instead, which brings the bell, the settings and the user by itself.
+instead, which brings the bell, the settings and the user by itself. The header
+adds the theme and the language.
 
 `renderLink` is how a router participates: the components never import
 TanStack Router, so the same header works in a static page, a
@@ -166,8 +167,10 @@ client-only editor or a server-rendered app.
 ```
 
 - **The header** has one order in every app: the logo, the app's name, **Home**,
-  the app's other pages (`links`), what the app itself needs (`actions`), the
-  bell (`news`), the key to its `settings`, and the `user` in the corner. An app
+  the app's other pages (`links`), and then keys in groups: what the app itself
+  needs (`actions`), the bell (`news`), the theme, the language and the
+  `settings`, and the `user` in the corner. The links are the same on every page
+  of an app: what can't be opened yet is greyed. Every icon is 16 px. An app
   without accounts leaves out the bell and the user. The others never do. The
   logo and Home lead to the app's first page, `brand.href`, and the name opens
   the list of apps. The header adds Home itself: `links` never has the first
@@ -234,7 +237,7 @@ Astro pages write the same classes by hand, as the site does.
 
 The apps speak English, French and Japanese (`src/i18n/languages.ts`). Only the
 docs are in English alone. The first page is in
-the language that the browser asks for. A choice in the settings is kept in one
+the language that the browser asks for. A choice in the header is kept in one
 cookie for all of `shikanime.studio`, so the other apps follow.
 
 An app writes its words once in each language, in `src/i18n/messages.ts`:
@@ -289,7 +292,10 @@ export function Files({ count }: { count: number }) {
 ## One settings page
 
 Every app has the same page behind the key in its header, at `/settings`,
-with the app's own sections after those that all apps share:
+with the app's own sections after those that all apps share. The theme and the
+language are not on it: each has a key in the header of every page, and under
+768 px both are in a panel that the key of the settings opens, over a link to
+the page.
 
 ```tsx
 import {
@@ -341,7 +347,7 @@ import {
   The server writes them on `<html>`, so nothing flashes, and a page that comes
   back into view takes up what was chosen in another app.
 - The Astro sites have nothing of their own to set, so `StudioSettings.astro`
-  opens them over the page. `StudioThemeHead.astro` goes in the head.
+  opens what is left over the page. `StudioThemeHead.astro` goes in the head.
 - Links is the same on TanStack Start: `StudioSettingsPanel` opens over the page,
   and `StudioWrittenHead` goes in the head.
 - `testSharedSettings` of `packages/config/settings-page` checks all of it in an

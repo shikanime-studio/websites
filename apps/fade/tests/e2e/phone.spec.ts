@@ -7,8 +7,8 @@ import {
   testOnPhones,
 } from "@shikanime-studio/config/phone-page";
 import {
-  chooseInSettings,
-  settingsKey,
+  chooseInNavbar,
+  openSettings,
 } from "@shikanime-studio/config/settings-page";
 import * as fc from "fast-check";
 import {
@@ -513,7 +513,7 @@ test("the pages under the thumb stay the same, in the editor and out of it", asy
     await expect(tab(page, "Color")).toHaveCount(0);
     expect(await tabsOf(page)).toEqual(own);
   }
-  await settingsKey(page).tap();
+  await openSettings(page);
   await expect(page).toHaveURL(/\/settings/);
   expect(await tabsOf(page)).toEqual(own);
   // From there it leads right back to the photo.
@@ -531,7 +531,7 @@ for (const [language, projects] of [
   }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await openFolder(page, [camera]);
-    await chooseInSettings(page, language);
+    await chooseInNavbar(page, language);
     const bar = page.locator("nav.studio-tabs");
     const first = bar.locator(":scope > *").first();
     await expect(first).toHaveText(projects);

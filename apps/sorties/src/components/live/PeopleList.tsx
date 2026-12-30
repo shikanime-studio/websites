@@ -1,4 +1,4 @@
-import type { LivePerson } from "../../lib/live/live-calls";
+import type { LivePerson } from "@shikanime-studio/sorties-sdk/live";
 import type { Point } from "../../lib/place/place";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { useWords } from "../../i18n/messages";

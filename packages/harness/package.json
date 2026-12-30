@@ -18,7 +18,7 @@
     "@agentclientprotocol/sdk": "catalog:runtime",
     "@earendil-works/pi-agent-core": "catalog:runtime",
     "@earendil-works/pi-ai": "catalog:runtime",
-    "effect": "catalog:"
+    "effect": "catalog:runtime"
   },
   "devDependencies": {
     "@shikanime-studio/config": "workspace:*",

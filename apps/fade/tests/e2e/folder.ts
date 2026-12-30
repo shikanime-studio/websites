@@ -2,7 +2,10 @@ import type { Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { expect } from "@playwright/test";
-import { openSection } from "@shikanime-studio/config/settings-page";
+import {
+  openSection,
+  openSettings as openSharedSettings,
+} from "@shikanime-studio/config/settings-page";
 
 /** What every test does first: make a project of a folder, and look at it. */
 
@@ -300,13 +303,13 @@ export async function toProjects(page: Page) {
   ).toBeVisible();
 }
 
-/** The key in the header of the pages next to the photos. */
+/** In the header, and on a phone at the foot of every page. */
 export const backToPhotos = (page: Page) =>
-  page.getByRole("banner").getByRole("link", { name: "Back to photos" });
+  page.getByRole("link", { name: "Edit", exact: true });
 
 /** The list of them, or one of the sections by its id. */
 export async function openSettings(page: Page, section?: string) {
-  await page.getByRole("link", { name: "Settings" }).click();
+  await openSharedSettings(page);
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
   if (section !== undefined) await openSection(page, section);
 }

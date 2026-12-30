@@ -4,7 +4,7 @@ import { Denied } from "@shikanime-studio/vfs";
 import { DriveBox } from "@shikanime-studio/vfs/boites";
 import { and, eq, isNotNull, ne, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
-import { boxes, retentions, users } from "../schema";
+import { boxes, people, retentions } from "../schema";
 import { attempt } from "./attempt";
 import { needStorage } from "./storages";
 import { asKept } from "./store";
@@ -13,9 +13,9 @@ type Caller = (typeof BoxCaller)["Service"];
 
 const columns = {
   id: boxes.id,
-  owner: boxes.userId,
-  storageSince: users.storageSince,
-  storage: users.chosenStorage,
+  owner: boxes.personId,
+  storageSince: people.storageSince,
+  storage: people.chosenStorage,
 };
 
 /** A box that was found, as what opens it needs it. */
@@ -37,12 +37,12 @@ const find = ({ db }: Store, { app, person }: Caller, id: string) =>
     const [box] = await db
       .select(columns)
       .from(boxes)
-      .innerJoin(users, eq(users.id, boxes.userId))
+      .innerJoin(people, eq(people.id, boxes.personId))
       .where(
         person === null
           ? and(eq(boxes.id, id), eq(boxes.kind, "app"), isMadeWith)
           : and(
-              eq(boxes.userId, person),
+              eq(boxes.personId, person),
               id === DriveBox
                 ? eq(boxes.kind, "drive")
                 : and(
@@ -62,8 +62,8 @@ const add = (
   {
     id,
     kind,
-    userId,
-  }: Pick<typeof boxes.$inferSelect, "id" | "kind" | "userId">,
+    personId,
+  }: Pick<typeof boxes.$inferSelect, "id" | "kind" | "personId">,
 ) =>
   attempt(() =>
     db
@@ -73,20 +73,20 @@ const add = (
         db
           .select({
             id: sql<string>`${id}`.as("id"),
-            userId: users.id,
+            personId: people.id,
             kind: sql<typeof kind>`${kind}`.as("kind"),
             madeWith: sql<string>`${app}`.as("made_with"),
             lastChange: sql<number>`0`.as("last_change"),
             lastForgottenChange: sql<number>`0`.as("last_forgotten_change"),
             createdAt: sql<Date>`${asKept(Date.now())}`.as("created_at"),
           })
-          .from(users)
+          .from(people)
           .where(
             and(
-              eq(users.id, userId),
+              eq(people.id, personId),
               or(
-                isNotNull(users.storageSince),
-                ne(users.chosenStorage, "studio"),
+                isNotNull(people.storageSince),
+                ne(people.chosenStorage, "studio"),
               ),
             ),
           ),
@@ -108,7 +108,7 @@ export const openBox = Effect.fnUntraced(function* (
     yield* add(store, caller.app, {
       id: crypto.randomUUID(),
       kind: "drive",
-      userId: caller.person,
+      personId: caller.person,
     });
     box = yield* find(store, caller, id);
   }
@@ -128,7 +128,7 @@ export const makeBox = Effect.fnUntraced(function* (
   if (owner === null || (caller.person ?? owner) !== owner) {
     return yield* new Denied();
   }
-  yield* add(store, caller.app, { id, kind: "app", userId: owner });
+  yield* add(store, caller.app, { id, kind: "app", personId: owner });
   const box = yield* openBox(store, caller, id);
   // The id is of a box that it made for someone else.
   return box.owner === owner ? box : yield* new Denied();
@@ -153,7 +153,7 @@ export const openKept = Effect.fnUntraced(function* (
       .select(columns)
       .from(retentions)
       .innerJoin(boxes, eq(boxes.id, retentions.boxId))
-      .innerJoin(users, eq(users.id, boxes.userId))
+      .innerJoin(people, eq(people.id, boxes.personId))
       .where(
         and(
           eq(boxes.id, id),
@@ -172,11 +172,11 @@ export const openKept = Effect.fnUntraced(function* (
 
 /** Bytes that someone has in our storage, with those that are coming. */
 export const usedBy = (owner: string) =>
-  sql<number>`(select used_bytes from user where id = ${owner})`;
+  sql<number>`(select used_bytes from person where id = ${owner})`;
 
 /** The same for everyone together. */
 export const usedByAll = sql<number>`(
-  select coalesce(sum(used_bytes), 0) from user)`;
+  select coalesce(sum(used_bytes), 0) from person)`;
 
 /** What the owner of a box can keep in our storage, in all of theirs. */
 export const quotaFor = ({ quotaOf }: Store, { owner, room }: OpenBox) =>

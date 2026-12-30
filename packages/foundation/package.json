@@ -82,10 +82,10 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@astryxdesign/core": "catalog:",
+    "@astryxdesign/core": "catalog:runtime",
     "@better-auth/i18n": "catalog:runtime",
-    "@effect/atom-react": "catalog:",
-    "@effect/platform-browser": "catalog:",
+    "@effect/atom-react": "catalog:runtime",
+    "@effect/platform-browser": "catalog:runtime",
     "@shikanime-studio/accounts-sdk": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/devtools": "workspace:*",
@@ -100,7 +100,7 @@
     "@tanstack/react-start": "catalog:runtime",
     "better-auth": "catalog:runtime",
     "drizzle-orm": "catalog:runtime",
-    "effect": "catalog:",
+    "effect": "catalog:runtime",
     "react": "catalog:runtime",
     "react-dom": "catalog:runtime"
   },

@@ -1,12 +1,12 @@
 // @vitest-environment node
-import type { CalendarTroubleType } from "../../rpc/contract";
+import type { CalendarTroubleType } from "@shikanime-studio/sorties-sdk/contract";
 import type { LinkedAccount } from "./calendar";
 import type { Interval } from "./planner";
+import { CalendarTrouble } from "@shikanime-studio/sorties-sdk/contract";
 import { Effect, Exit, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { CalendarTrouble } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { Database } from "../database";
 import { openDatabase } from "../database-fixture";

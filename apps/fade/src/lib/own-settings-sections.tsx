@@ -4,11 +4,13 @@ import {
   Bug,
   Cloud,
   Keyboard,
+  MonitorSmartphone,
   Sparkles,
   WandSparkles,
 } from "lucide-react";
 import { AskSettings } from "../components/ask/AskSettings";
 import { OwnAssistantSettings } from "../components/assistant/OwnAssistantSettings";
+import { DeviceSettings } from "../components/devices/DeviceSettings";
 import { DriveSettings } from "../components/drive/DriveSettings";
 import { ShortcutSettings } from "../components/shortcuts/ShortcutSettings";
 import { TroubleshootingSettings } from "../components/troubleshooting/TroubleshootingSettings";
@@ -29,6 +31,12 @@ export const ownSettingsSections: readonly SettingsSection[] = [
     ...{ id: "drive", title: "drive", hint: "drive.hint", icon: Cloud },
     ...{ group: "fade", order: 20 },
     opens: { render: () => <DriveSettings /> },
+  },
+  {
+    ...{ id: "devices", title: "devices", hint: "devices.hint" },
+    ...{ lede: "devices.why", icon: MonitorSmartphone, group: "fade" },
+    order: 22,
+    opens: { render: () => <DeviceSettings /> },
   },
   {
     ...{ id: "ask", title: "ask", hint: "ask.hint", lede: "ask.why" },

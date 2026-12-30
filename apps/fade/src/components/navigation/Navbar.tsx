@@ -3,12 +3,11 @@ import { AppHeader } from "@shikanime-studio/foundation/header";
 import { useProjectsHome } from "../../hooks/projects/useProjectsHome";
 import { usePlaceLinks } from "../../hooks/workspace/usePlaceLinks";
 import { ACCOUNTS_SITE } from "../../lib/config";
-import { BackToPhotos } from "./BackToPhotos";
 
 /** The header of every app, on the editor and every other page of Fade. */
 export function Navbar({
   search = "",
-  actions = <BackToPhotos search={search} />,
+  actions,
   isHome = false,
   place,
 }: {

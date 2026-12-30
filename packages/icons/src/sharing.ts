@@ -17,6 +17,7 @@ type DrawnApp = Exclude<AppName, "hakurei">;
  */
 export const sharingNames = {
   accounts: "Accounts",
+  boites: "Boites",
   docs: "Docs",
   fade: "Fade",
   links: "Links",

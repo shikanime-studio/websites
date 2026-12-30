@@ -7,8 +7,9 @@ export const ACCOUNTS_SITE = siteOf(
   import.meta.env.VITE_ACCOUNTS_SITE,
 );
 
-/** The apps whose pages ask from the browser. */
+/** The pages that ask from the browser: its own, and those of the apps. */
 export const PAGES = [
+  SITE,
   siteOf("fade", import.meta.env.VITE_FADE_SITE),
   siteOf("sorties", import.meta.env.VITE_SORTIES_SITE),
   siteOf("transfert", import.meta.env.VITE_TRANSFERT_SITE),

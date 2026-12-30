@@ -1,8 +1,8 @@
 import type { SortieStatus } from "../../schema";
 import { readEach } from "@shikanime-studio/foundation/read-each";
-import { Token } from "@shikanime-studio/std";
+import { Day, Token } from "@shikanime-studio/std";
 import { Effect, Schema } from "effect";
-import { dateRange, instantAt, isDate } from "../planner/zone";
+import { dateRange, instantAt } from "../planner/zone";
 
 /** A person invited to a shoot. The email is the identity; the name is paint. */
 export interface Guest {
@@ -88,7 +88,7 @@ export function shootingInstant(
     return null;
   }
   const [, date = "", time = "09:00"] = match;
-  if (!isDate(date)) {
+  if (!Day.isDay(date)) {
     return null;
   }
   const instant = instantAt(`${date}T${time}`, timeZone);

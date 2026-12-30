@@ -6,9 +6,9 @@ label: Return to an export
 
 # Return to what you exported
 
-Each export from a project, and each link you send, is kept as a release: the photos you exported, with
-the edits they had then. You can edit on, and still see, export or continue from
-what you sent out before.
+Each export from a project, and each link you send, is kept as a release: the
+photos you exported, with the edits they had then. You can edit on, and still
+see, export or continue from what you sent out before.
 
 ## Make a release
 

@@ -1,11 +1,11 @@
 import type { WebSocketLike } from "effect/socket/Socket";
+import { LiveRpcs } from "@shikanime-studio/sorties-sdk/live";
 import { Clock, Deferred, Effect, Layer, Schedule } from "effect";
 import { unixPathAddress } from "effect/net/NetAddress";
 import { RpcSerialization, RpcServer } from "effect/rpc";
 import { fromWebSocket } from "effect/socket/Socket";
 import { SocketServer } from "effect/socket/SocketServer";
 import { liveAnswers, LiveSeat } from "./live-answers";
-import { liveCalls } from "./live-calls";
 import { LiveRoom } from "./room";
 
 /** The end of a socket that a Worker has. */
@@ -69,7 +69,7 @@ export const answerSocket = Effect.fnUntraced(function* (
         Effect.andThen(Effect.never),
       ),
   });
-  const answering = RpcServer.layer(liveCalls).pipe(
+  const answering = RpcServer.layer(LiveRpcs).pipe(
     Layer.provide(liveAnswers),
     Layer.provide(Layer.succeed(LiveSeat, seat)),
     Layer.provide(RpcServer.layerProtocolSocketServer),

@@ -1,11 +1,14 @@
 import type { TransferFile } from "../../../lib/transfer-store";
+import { partOf } from "@shikanime-studio/preview/byte-range";
+import {
+  downloadHeaders,
+  previewHeaders,
+} from "@shikanime-studio/preview/file-headers";
 import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 import { identity } from "../../../lib/auth";
-import { partOf } from "../../../lib/byte-range";
 import { createD1Database } from "../../../lib/db";
-import { downloadHeaders, previewHeaders } from "../../../lib/file-headers";
 import { mayOpen } from "../../../lib/links/link-pass";
 import { downloadedNews } from "../../../lib/news";
 import { tell } from "../../../lib/tell";

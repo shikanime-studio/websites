@@ -1,7 +1,10 @@
 // @vitest-environment node
 import type { ToldNews } from "@shikanime-studio/accounts-sdk/news";
+import type {
+  LivePerson,
+  LivePosition,
+} from "@shikanime-studio/sorties-sdk/live";
 import type { Seated } from "./live-answers";
-import type { LivePerson, LivePosition } from "./live-calls";
 import { Effect, Fiber, Layer, Option, SubscriptionRef } from "effect";
 import { WebSocketConstructor } from "effect/socket/Socket";
 import * as fc from "fast-check";

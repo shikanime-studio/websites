@@ -4,6 +4,7 @@
 interface __BaseEnv_Env {
   PEOPLE_PACE: RateLimit;
   ADDRESS_PACE: RateLimit;
+  DEVICE_ROOMS: DurableObjectNamespace<import("./server").DeviceRoom>;
 }
 declare namespace Cloudflare {
   interface Env extends __BaseEnv_Env {}

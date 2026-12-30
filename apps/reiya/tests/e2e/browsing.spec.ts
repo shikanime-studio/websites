@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
-import { chooseInSettings } from "@shikanime-studio/config/settings-page";
+import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
 import {
   formattingTag,
   languages,
@@ -121,7 +121,7 @@ test("a piece shows its price in its own currency, as each language writes it", 
   );
   for (const { code, label } of languages) {
     await page.goto("/");
-    await chooseInSettings(page, label);
+    await chooseInNavbar(page, label);
     await page.goto("/following");
     const cards = await shownCards(page.getByRole("tabpanel"));
     const { href } = await generated("The item", fc.constantFrom(...cards));
@@ -253,7 +253,7 @@ for (const language of ["English", "Français", "日本語"]) {
     test.slow();
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto("/");
-    await chooseInSettings(page, language);
+    await chooseInNavbar(page, language);
     for (const address of [
       "/",
       "/explore",

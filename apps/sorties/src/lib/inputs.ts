@@ -1,6 +1,13 @@
 import { HandleSchema } from "@shikanime-studio/accounts-sdk/handle";
 import { readEach } from "@shikanime-studio/foundation/read-each";
 import {
+  CreateSortieInput,
+  ProfileLink,
+  Role,
+  Unfit,
+} from "@shikanime-studio/sorties-sdk/contract";
+import { Coordinates } from "@shikanime-studio/std";
+import {
   DateTime,
   Effect,
   Option,
@@ -8,7 +15,6 @@ import {
   SchemaIssue,
   SchemaTransformation,
 } from "effect";
-import { CreateSortieInput, ProfileLink, Role, Unfit } from "../rpc/contract";
 
 /**
  * What the server takes from outside. The contract says which fields there are;
@@ -35,13 +41,6 @@ const Email = lowered.check(
 
 export const Id = Schema.String.check(
   isPattern(/^[\w-]{1,64}$/, { message: "Expected an id" }),
-);
-
-export const Latitude = Schema.Finite.check(
-  isBetween({ minimum: -90, maximum: 90 }),
-);
-export const Longitude = Schema.Finite.check(
-  isBetween({ minimum: -180, maximum: 180 }),
 );
 
 export const ShareToken = Schema.String.check(
@@ -71,8 +70,8 @@ export const NewSortie = Schema.Struct({
   ),
   locationName: line(200),
   locationAddress: line(300),
-  locationLat: Schema.optional(Latitude),
-  locationLng: Schema.optional(Longitude),
+  locationLat: Schema.optional(Coordinates.Latitude),
+  locationLng: Schema.optional(Coordinates.Longitude),
   timezone: line(64).check(
     makeFilter(
       (zone) =>

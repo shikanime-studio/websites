@@ -118,8 +118,8 @@ const accessOf = ({ callerOf }: BoitesOptions) =>
   );
 
 /**
- * One call of an app, from its server or from its page. Only what Accounts
- * signed counts, and never a cookie, so a page can't ask for more than it has.
+ * One call of an app, from its server or from its page, or of a page of Boites.
+ * `callerOf` says who asks.
  */
 export async function boitesHttp(
   request: Request,

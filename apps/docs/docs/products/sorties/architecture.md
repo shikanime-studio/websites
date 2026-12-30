@@ -164,8 +164,8 @@ sequenceDiagram
 
 - Positions are only in the memory of the object. Nothing writes them down, so
   nothing has to be deleted later.
-- Page and object speak Effect RPC (`src/lib/live/live-calls.ts`). The pages of
-  another site can't open the socket.
+- Page and object speak Effect RPC (`packages/sorties-sdk/src/live.ts`). The
+  pages of another site can't open the socket.
 - Closing the socket takes the position away. A connection that is lost never
   says so: that position goes after five minutes. A page sends its own again
   each minute, so that who stands still stays.

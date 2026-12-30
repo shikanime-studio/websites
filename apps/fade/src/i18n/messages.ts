@@ -37,7 +37,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.gone": "The photos are no longer there.",
     "fade.projects": "Projects",
     "fade.settings": "Settings",
-    "fade.back": "Back to photos",
     "fade.openFirst": "Open a project first",
     "fade.search": "Search",
     "fade.searchKeys": "Search ({keys})",
@@ -311,6 +310,32 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.signIn": "Open Transfert to sign in and choose where to keep files",
     "drive.connectFailed":
       "Fade could not open a drive. You may be signed out of Transfert, or have yet to choose where to keep files there.",
+    devices: "Your devices",
+    "devices.hint": "Open the folders of one on another",
+    "devices.why":
+      "Photos on your computer can be opened on your other devices, while Fade is open on both. They go straight from one to the other, and we never have them.",
+    "devices.letIn": "Let my other devices in",
+    "devices.letInWhy":
+      "While Fade is open here, they can look at the folders of your projects, and change nothing in them.",
+    "devices.signIn": "Sign in with the same account on both devices.",
+    "devices.closed": "Not connected. Fade keeps trying.",
+    "devices.opening": "Connecting",
+    "devices.open":
+      "{count, plural, =0 {No folder can be opened yet. Make a project with one here first.} one {On. # folder can be opened.} other {On. # folders can be opened.}}",
+    "devices.others": "Your devices",
+    "devices.none": "No other device is open",
+    "devices.noneWhy":
+      "On the one that has the photos, open Fade with the same account. In its settings, under “Your devices”, turn on “Let my other devices in”.",
+    "devices.connecting": "Connecting to {name}",
+    "devices.notConnected": "Fade could not open {name}.",
+    "devices.away": "It is not open any more. Open Fade there, then try again.",
+    "devices.unreachable":
+      "No way was found from one network to the other. Put both devices on the same Wi-Fi, then try again.",
+    "devices.nothing":
+      "{name} has no folder that can be opened. Make a project with one there first.",
+    "devices.silent":
+      "The device that has the photos did not answer. Open Fade there, then try again.",
+    "add.device": "Choose from another device",
     "add.shared": "Choose from a shared project",
     "source.shared":
       "The shared project does not answer. You may be signed out of Transfert, or not in it any more. Their edits are safe.",
@@ -1284,7 +1309,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.gone": "Les photos ne sont plus là.",
     "fade.projects": "Projets",
     "fade.settings": "Réglages",
-    "fade.back": "Retour aux photos",
     "fade.openFirst": "Ouvrez d'abord un projet",
     "fade.search": "Rechercher",
     "fade.searchKeys": "Rechercher ({keys})",
@@ -1573,6 +1597,33 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Ouvrir Transfert pour se connecter et choisir où conserver les fichiers",
     "drive.connectFailed":
       "Fade n'a pas pu ouvrir de drive. Vous êtes peut-être déconnecté(e) de Transfert, ou n'y avez pas encore choisi où conserver vos fichiers.",
+    devices: "Vos appareils",
+    "devices.hint": "Ouvrir les dossiers de l'un sur un autre",
+    "devices.why":
+      "Les photos de votre ordinateur peuvent s'ouvrir sur vos autres appareils, tant que Fade est ouvert sur les deux. Elles vont directement de l'un à l'autre, et nous ne les avons jamais.",
+    "devices.letIn": "Laisser entrer mes autres appareils",
+    "devices.letInWhy":
+      "Tant que Fade est ouvert ici, ils peuvent regarder les dossiers de vos projets, sans rien y changer.",
+    "devices.signIn":
+      "Connectez-vous avec le même compte sur les deux appareils.",
+    "devices.closed": "Non connecté. Fade continue d'essayer.",
+    "devices.opening": "Connexion",
+    "devices.open":
+      "{count, plural, =0 {Aucun dossier ne peut encore être ouvert. Créez d'abord un projet avec un dossier ici.} one {Activé. # dossier peut être ouvert.} other {Activé. # dossiers peuvent être ouverts.}}",
+    "devices.others": "Vos appareils",
+    "devices.none": "Aucun autre appareil n'est ouvert",
+    "devices.noneWhy":
+      "Sur celui qui a les photos, ouvrez Fade avec le même compte. Dans ses réglages, sous « Vos appareils », activez « Laisser entrer mes autres appareils ».",
+    "devices.connecting": "Connexion à {name}",
+    "devices.notConnected": "Fade n'a pas pu ouvrir {name}.",
+    "devices.away": "Il n'est plus ouvert. Ouvrez Fade dessus, puis réessayez.",
+    "devices.unreachable":
+      "Aucun chemin n'a été trouvé d'un réseau à l'autre. Mettez les deux appareils sur le même Wi-Fi, puis réessayez.",
+    "devices.nothing":
+      "{name} n'a aucun dossier qui puisse être ouvert. Créez-y d'abord un projet avec un dossier.",
+    "devices.silent":
+      "L'appareil qui a les photos n'a pas répondu. Ouvrez Fade dessus, puis réessayez.",
+    "add.device": "Choisir sur un autre appareil",
     "add.shared": "Choisir dans un projet partagé",
     "source.shared":
       "Le projet partagé ne répond pas. Vous êtes peut-être déconnecté(e) de Transfert, ou n'en faites plus partie. Leurs retouches sont conservées.",
@@ -2574,7 +2625,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.gone": "写真が見つかりません。",
     "fade.projects": "プロジェクト",
     "fade.settings": "設定",
-    "fade.back": "写真に戻る",
     "fade.openFirst": "先にプロジェクトを開いてください",
     "fade.search": "検索",
     "fade.searchKeys": "検索({keys})",
@@ -2848,6 +2898,33 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.signIn": "Transfert を開いてログインし、保存先を選ぶ",
     "drive.connectFailed":
       "ドライブを開けませんでした。Transfert からログアウトしているか、ファイルの保存先をまだ選んでいない可能性があります。",
+    devices: "自分の端末",
+    "devices.hint": "別の端末のフォルダーを開く",
+    "devices.why":
+      "両方の端末で Fade を開いている間、パソコンにある写真を別の端末で開けます。写真は端末から端末へ直接送られ、私たちのサーバーには残りません。",
+    "devices.letIn": "自分の別の端末に許可する",
+    "devices.letInWhy":
+      "ここで Fade を開いている間、別の端末からプロジェクトのフォルダーを見ることができます。変更はできません。",
+    "devices.signIn": "両方の端末で同じアカウントにログインしてください。",
+    "devices.closed": "接続されていません。自動でもう一度試します。",
+    "devices.opening": "接続中",
+    "devices.open":
+      "{count, plural, =0 {開けるフォルダーがまだありません。先にここでフォルダーからプロジェクトを作成してください。} other {オン。フォルダー#件を開けます。}}",
+    "devices.others": "自分の端末",
+    "devices.none": "開いている別の端末がありません",
+    "devices.noneWhy":
+      "写真がある端末で、同じアカウントで Fade を開いてください。設定の「自分の端末」で「自分の別の端末に許可する」をオンにします。",
+    "devices.connecting": "{name} に接続中",
+    "devices.notConnected": "{name} を開けませんでした。",
+    "devices.away":
+      "その端末は開いていません。Fade を開いてから、もう一度お試しください。",
+    "devices.unreachable":
+      "ネットワークの間で接続できませんでした。両方の端末を同じ Wi-Fi につないで、もう一度お試しください。",
+    "devices.nothing":
+      "{name} には開けるフォルダーがありません。先にその端末でフォルダーからプロジェクトを作成してください。",
+    "devices.silent":
+      "写真がある端末が応答しませんでした。その端末で Fade を開いて、もう一度お試しください。",
+    "add.device": "別の端末から選択",
     "add.shared": "共有プロジェクトから選ぶ",
     "source.shared":
       "共有プロジェクトが応答しません。Transfert からログアウトしているか、メンバーではなくなった可能性があります。編集内容は残っています。",

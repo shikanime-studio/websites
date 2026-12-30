@@ -1,6 +1,6 @@
 import type { Convention } from "@shikanime-studio/reiya-sdk/conventions";
 import type { SortieDraft } from "../draft";
-import { MAX_WINDOW_DAYS } from "../planner/planner";
+import { MAX_WINDOW_DAYS } from "@shikanime-studio/sorties-sdk/contract";
 import { dateRange } from "../planner/zone";
 
 /** What a sortie takes from a convention that Reiya knows. */

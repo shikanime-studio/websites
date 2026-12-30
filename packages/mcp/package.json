@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./accounts": "./src/apps/accounts.ts",
     "./answers": "./src/answers.ts",
+    "./boites": "./src/apps/boites.ts",
     "./fade": "./src/apps/fade.ts",
     "./reiya": "./src/apps/reiya.ts",
     "./sorties": "./src/apps/sorties.ts",
@@ -22,16 +23,16 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@effect/platform-node": "catalog:",
+    "@effect/platform-node": "catalog:runtime",
     "@shikanime-studio/sdk": "workspace:*",
-    "effect": "catalog:"
+    "effect": "catalog:runtime"
   },
   "devDependencies": {
     "@shikanime-studio/config": "workspace:*",
     "@types/node": "catalog:types",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
-    "fflate": "catalog:",
+    "fflate": "catalog:runtime",
     "typescript": "catalog:types",
     "vite": "catalog:build",
     "vitest": "catalog:test"

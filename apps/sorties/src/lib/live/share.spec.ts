@@ -1,4 +1,4 @@
-import type { LivePosition } from "./live-calls";
+import type { LivePosition } from "@shikanime-studio/sorties-sdk/live";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {

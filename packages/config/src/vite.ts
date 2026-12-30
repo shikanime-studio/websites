@@ -1,12 +1,12 @@
 import type { PluginConfig } from "@cloudflare/vite-plugin";
-import type { AppName, ServiceName } from "@shikanime-studio/design/ports";
+import type { AppName } from "@shikanime-studio/design/ports";
 import type { Plugin } from "vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import {
   defaultLanguage,
   languages,
 } from "@shikanime-studio/design/i18n/languages";
-import { developmentPorts, servicePorts } from "@shikanime-studio/design/ports";
+import { developmentPorts } from "@shikanime-studio/design/ports";
 import { studioStylex } from "@shikanime-studio/design/vite";
 import offline from "@shikanime-studio/offline/vite";
 import tailwindcss from "@tailwindcss/vite";
@@ -66,10 +66,3 @@ export function studioApp({ app, pages, worker }: StudioAppOptions) {
     offline({ prerender: pages !== undefined }),
   ];
 }
-
-/** How a service is built, which has a Worker and no page. */
-export const studioService = ({
-  service,
-}: {
-  readonly service: ServiceName;
-}) => [onPort(servicePorts[service]), cloudflare()];

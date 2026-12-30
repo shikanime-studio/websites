@@ -4,7 +4,7 @@ import type { Store } from "./store";
 import { Unavailable } from "@shikanime-studio/vfs";
 import { eq } from "drizzle-orm";
 import { Effect } from "effect";
-import { users } from "../schema";
+import { people } from "../schema";
 import { attempt } from "./attempt";
 
 /**
@@ -52,12 +52,12 @@ export const chooseStorage = (
   Effect.asVoid(
     attempt(() =>
       db
-        .insert(users)
+        .insert(people)
         .values({ id: person, chosenStorage })
         .onConflictDoUpdate({
-          target: users.id,
+          target: people.id,
           set: { chosenStorage },
-          setWhere: eq(users.id, person),
+          setWhere: eq(people.id, person),
         }),
     ),
   );

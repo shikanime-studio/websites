@@ -6,7 +6,7 @@ import { PartSize } from "@shikanime-studio/vfs/drive";
 import { GoogleRoot } from "@shikanime-studio/vfs/google";
 import { and, eq, sql } from "drizzle-orm";
 import { Effect, Stream } from "effect";
-import { users } from "../schema";
+import { people } from "../schema";
 import { attempt } from "./attempt";
 import { MostParts } from "./storage";
 
@@ -47,9 +47,9 @@ export function googleStorage(
   > = Effect.gen(function* () {
     const [row] = yield* attempt(() =>
       db
-        .select({ known: users.googleFolderId })
-        .from(users)
-        .where(eq(users.id, person))
+        .select({ known: people.googleFolderId })
+        .from(people)
+        .where(eq(people.id, person))
         .limit(1),
     );
     const known = row?.known ?? null;
@@ -57,10 +57,10 @@ export function googleStorage(
     const made = yield* google.makeFolder(GoogleRoot, HomeName);
     const { meta } = yield* attempt(() =>
       db
-        .update(users)
+        .update(people)
         .set({ googleFolderId: made })
         .where(
-          and(eq(users.id, person), sql`${users.googleFolderId} is ${known}`),
+          and(eq(people.id, person), sql`${people.googleFolderId} is ${known}`),
         ),
     );
     if (meta.changes > 0) return made;

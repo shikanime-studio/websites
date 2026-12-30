@@ -12,6 +12,7 @@ import { leaveGoogleOut } from "../e2e/without-google";
 
 /** The apps that people sign in to with their account. */
 export const signedInApps = [
+  "boites",
   "reiya",
   "fade",
   "transfert",

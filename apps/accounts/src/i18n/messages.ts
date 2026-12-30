@@ -149,6 +149,25 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "profile.findable": "Let people find me by my name",
     "profile.findableHint":
       "In the apps of the studio, someone who wants to invite you sees your name and picture. Whoever invites you gets your email address. When this is off, nobody finds you.",
+    usage: "Usage",
+    "overview.usage": "Your room in every app",
+    "overview.usageHint": "What you have, and how much is used",
+    "usage.lead": "How much you have in each app, and how much of it you use.",
+    "usage.of": "{used} of {most}",
+    "usage.transferBytes": "Files behind your links",
+    "usage.transferBytesHint":
+      "There is room again when a link expires, or when you revoke it.",
+    "usage.driveBytes": "Your drive",
+    "usage.driveBytesHint":
+      "What you delete takes room until it has left the bin, after 30 days.",
+    "usage.boxBytes": "Your boxes in Boites",
+    "usage.boxBytesHint":
+      "What you delete takes room until it has left the bin, after 30 days.",
+    "usage.google": "Your Google Drive",
+    "usage.googleHint":
+      "Your drive is kept there. Google also counts your other files, mail and photos.",
+    "usage.googleAway": "Google Drive did not answer. Try again later.",
+    "usage.away": "{app} did not answer. Try again later.",
     "security.lead": "Review the devices and apps that can reach your account.",
     "security.devices": "Where you're signed in",
     "security.devicesHint": "Devices with an active session on your account.",
@@ -356,6 +375,26 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "profile.findable": "Permettre de me trouver par mon nom",
     "profile.findableHint":
       "Dans les apps du studio, qui veut vous inviter voit votre nom et votre photo. Qui vous invite reçoit votre adresse e-mail. Sinon, personne ne vous trouve.",
+    usage: "Utilisation",
+    "overview.usage": "Votre espace dans chaque app",
+    "overview.usageHint": "Ce que vous avez, et ce qui est utilisé",
+    "usage.lead":
+      "Ce que vous avez dans chaque app, et ce que vous en utilisez.",
+    "usage.of": "{used} sur {most}",
+    "usage.transferBytes": "Fichiers derrière vos liens",
+    "usage.transferBytesHint":
+      "La place se libère quand un lien expire, ou quand vous le révoquez.",
+    "usage.driveBytes": "Votre drive",
+    "usage.driveBytesHint":
+      "Ce que vous supprimez prend de la place jusqu'à sa sortie de la corbeille, après 30 jours.",
+    "usage.boxBytes": "Vos boîtes dans Boites",
+    "usage.boxBytesHint":
+      "Ce que vous supprimez prend de la place jusqu'à sa sortie de la corbeille, après 30 jours.",
+    "usage.google": "Votre Google Drive",
+    "usage.googleHint":
+      "Votre drive y est gardé. Google compte aussi vos autres fichiers, e-mails et photos.",
+    "usage.googleAway": "Google Drive n'a pas répondu. Réessayez plus tard.",
+    "usage.away": "{app} n'a pas répondu. Réessayez plus tard.",
     "security.lead":
       "Vérifiez les appareils et les apps qui ont accès à votre compte.",
     "security.devices": "Où vous êtes connecté(e)",
@@ -558,6 +597,26 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "profile.findable": "名前で見つけてもらう",
     "profile.findableHint":
       "スタジオのアプリで、あなたを招待したい人に名前と写真が表示されます。招待した人にはメールアドレスが伝わります。オフのあいだは、誰にも見つかりません。",
+    usage: "使用量",
+    "overview.usage": "各アプリの容量",
+    "overview.usageHint": "使える容量と使用中の容量",
+    "usage.lead": "アプリごとに使える容量と、使用中の容量を確認できます。",
+    "usage.of": "{most} 中 {used}",
+    "usage.transferBytes": "リンクで送信中のファイル",
+    "usage.transferBytesHint":
+      "リンクの期限が切れるか、無効にすると空きができます。",
+    "usage.driveBytes": "ドライブ",
+    "usage.driveBytesHint":
+      "削除したファイルは、30日後にゴミ箱から消えるまで容量を使います。",
+    "usage.boxBytes": "Boites のボックス",
+    "usage.boxBytesHint":
+      "削除したファイルは、30日後にゴミ箱から消えるまで容量を使います。",
+    "usage.google": "Google ドライブ",
+    "usage.googleHint":
+      "ドライブはここに保存されています。Google の容量には、ほかのファイル、メール、写真も含まれます。",
+    "usage.googleAway":
+      "Google ドライブから応答がありません。後でもう一度お試しください。",
+    "usage.away": "{app} から応答がありません。後でもう一度お試しください。",
     "security.lead": "アカウントにアクセスできる端末とアプリを確認できます。",
     "security.devices": "ログイン中の端末",
     "security.devicesHint": "アカウントに有効なセッションがある端末です。",

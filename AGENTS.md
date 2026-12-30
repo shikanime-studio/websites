@@ -21,7 +21,7 @@ workspace monorepo.
   - `reiya` — Merch/community site (`https://reiya.shikanime.studio`)
   - `sorties` — Going out together, planned on one link
     (`https://sorties.shikanime.studio`)
-  - `boites` — Keeps the files of the other apps, without a page. Not live yet
+  - `boites` — Keeps people's files, for its page and the other apps. Not live yet
     (`https://boites.shikanime.studio`)
   - `transfert` — Sends files with a link that expires
     (`https://transfert.shikanime.studio`)
@@ -46,7 +46,7 @@ workspace monorepo.
   what belongs to someone, or opens with a link, that way ("Found by search
   engines" in `packages/foundation/README.md`)
 - Every workspace has the same scripts for the same things (`dev`, `check`,
-  `lint`, `test`, `test:e2e`, `build`), its versions from the catalog, and a
+  `lint`, `test`, `test:e2e`, `build`), its versions from a named catalog, and a
   `README.md` that says how to run it
 - Each app has its own `wrangler.jsonc` and deploys to Cloudflare via Wrangler
 - Workers talk in Effect RPC, a web worker with its page as one Cloudflare Worker

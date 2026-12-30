@@ -9,7 +9,7 @@ it, and how it is built. This file is the map.
 | App                         | What                                                | Address                    | Documentation                                                                                                                                                                     |
 | --------------------------- | --------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [accounts](apps/accounts)   | One sign-in for every studio app                    | accounts.shikanime.studio  | [use](apps/accounts/guide/index.md), [develop](apps/docs/docs/products/accounts/develop.md), [architecture](apps/docs/docs/products/accounts/architecture.md)    |
-| [boites](apps/boites)       | Keeps the files of the other apps, without a page   | not live yet               | [use](apps/docs/docs/products/boites/index.md), [develop](apps/docs/docs/products/boites/develop.md), [architecture](apps/docs/docs/products/boites/architecture.md) |
+| [boites](apps/boites)       | Keeps your folders and files, on every device       | not live yet               | [use](apps/boites/guide/index.md), [develop](apps/docs/docs/products/boites/develop.md), [architecture](apps/docs/docs/products/boites/architecture.md) |
 | [docs](apps/docs)           | Documentation: products, infrastructure, services   | docs.shikanime.studio      | [use](apps/docs/docs/products/docs/index.md), [develop](apps/docs/docs/products/docs/develop.md), [architecture](apps/docs/docs/products/docs/architecture.md)                |
 | [fade](apps/fade)           | Photo editor for RAW and JPEG, on your own computer | fade.shikanime.studio      | [use](apps/fade/guide/index.md), [develop](apps/docs/docs/products/fade/develop.md), [architecture](apps/docs/docs/products/fade/architecture.md)                |
 | [hakurei](apps/hakurei) | The site of the game | hakurei.shikanime.studio | [use](apps/docs/docs/products/hakurei/index.md), [develop](apps/docs/docs/products/hakurei/develop.md), [architecture](apps/docs/docs/products/hakurei/architecture.md) |
@@ -42,6 +42,7 @@ it, and how it is built. This file is the map.
 | [@shikanime-studio/preview](packages/preview)   | Shows files of any kind, for fade and transfert            |
 | [@shikanime-studio/accounts-sdk](packages/accounts-sdk) | What Accounts answers, for its pages and our other apps |
 | [@shikanime-studio/reiya-sdk](packages/reiya-sdk) | What Reiya answers, for its pages and our other apps |
+| [@shikanime-studio/sorties-sdk](packages/sorties-sdk) | What Sorties answers its pages |
 | [@shikanime-studio/std](packages/std)           | General helpers that Effect does not have                  |
 | [@shikanime-studio/telemetry](packages/telemetry) | Logs, failures and traces of every Worker           |
 | [@shikanime-studio/vfs](packages/vfs)           | One way to files: folders, browser storage and drives      |

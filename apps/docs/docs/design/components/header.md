@@ -4,9 +4,10 @@ sidebar_position: 2
 
 # Header
 
-The bar on top of every app has one order: the logo, the name of the app, its
-pages, its own keys, [the warning sign](./attention.md) while something is wrong,
-the bell, the settings, and who is signed in.
+The bar on top of every app has one order: the logo, the name of the app and its
+pages. Then come the keys, in groups: the app's own, what the studio has to tell
+([the warning sign](./attention.md) while something is wrong, and the bell), how
+it looks and works (theme, language, settings), and who is signed in.
 
 ```example
 StudioHeader
@@ -30,6 +31,10 @@ StudioHeader
 - In a narrower window the links are icons, so each has both an icon and a word.
 - A page that can't be opened yet stays, greyed, with the reason in its
   `disabledMessage`.
+- Give it the same `links` on every page, so that nothing moves or goes away.
+- It adds the theme and the language itself. Under 768 px both are in a panel
+  that the key of the settings opens.
+- Every icon in it is 16 px, whatever size it was given.
 - It adds **Home** itself, so `links` never has the first page.
 - The name of the app opens the list of all apps, from
   `packages/design/src/apps.ts`.

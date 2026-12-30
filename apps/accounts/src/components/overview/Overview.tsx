@@ -1,6 +1,7 @@
 import { Divider } from "@astryxdesign/core/Divider";
 import { useAtomSuspense } from "@effect/atom-react";
 import {
+  ChartNoAxesColumn,
   MonitorSmartphone,
   ShieldCheck,
   SquareArrowOutUpRight,
@@ -79,6 +80,15 @@ export function Overview() {
           label={t("apps")}
           value={t("overview.appsHint")}
           to="/settings/security"
+        />
+      </OverviewSection>
+
+      <OverviewSection title={t("usage")}>
+        <DetailRow
+          icon={ChartNoAxesColumn}
+          label={t("overview.usage")}
+          value={t("overview.usageHint")}
+          to="/settings/usage"
         />
       </OverviewSection>
     </>

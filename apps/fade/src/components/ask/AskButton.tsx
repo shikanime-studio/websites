@@ -21,7 +21,7 @@ export function AskButton() {
   return (
     <StudioIconButton
       aria-expanded={isOpen}
-      icon={<WandSparkles className="h-4.5 w-4.5" />}
+      icon={<WandSparkles />}
       isDisabled={!hasEdits}
       label={t("ask")}
       onClick={() => setIsOpen(!isOpen)}

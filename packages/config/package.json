@@ -63,7 +63,7 @@
     "astro": "catalog:build",
     "drizzle-kit": "catalog:script",
     "drizzle-orm": "catalog:runtime",
-    "effect": "catalog:",
+    "effect": "catalog:runtime",
     "eslint-plugin-astro": "catalog:lint",
     "eslint-plugin-format": "catalog:lint",
     "eslint-plugin-import-lite": "catalog:lint",

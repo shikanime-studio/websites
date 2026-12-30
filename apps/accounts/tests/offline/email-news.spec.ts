@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { visit } from "@shikanime-studio/config/offline-tests";
+import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
 import { unsubscribeLinks } from "../../src/lib/email/unsubscribe-link";
 import { secret } from "./secret";
 import { signedIn } from "./signed-in";
@@ -73,7 +74,7 @@ for (const width of [320, 1280]) {
   });
 }
 
-test("the emails follow the language, which is chosen in another section", async ({
+test("the emails follow the language, which is chosen in the header", async ({
   context,
   page,
 }) => {
@@ -81,11 +82,10 @@ test("the emails follow the language, which is chosen in another section", async
   await visit(page, "/preferences?section=notifications");
   await press(page);
   await expect(emailSwitch(page)).toBeChecked();
-  await page.goto("/preferences?section=general");
   const told = page.waitForRequest((request) =>
     /"setEmailNews".*"language":"fr"/.test(request.postData() ?? ""),
   );
-  await page.getByRole("radio", { name: "Français" }).click();
+  await chooseInNavbar(page, "Français");
   await told;
 });
 

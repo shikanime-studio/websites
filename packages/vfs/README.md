@@ -29,10 +29,12 @@ program.pipe(Effect.provide(layerDirectory(handle))); // or any other place
 | `layerDrive({ url })` | the studio's drive in Transfert, for who is signed in | yes | no | yes |
 | `layerBoites({ url, token })` | a box in Boites, for an app that someone allowed | yes | no | yes |
 | `layerGoogle({ token })` | someone's Google Drive | yes | no | no |
+| `openDevice(dial)` | another device of the person, to look at only | yes | no | yes |
 
 `layerBoites` is in `@shikanime-studio/vfs/boites`, and
 `layerDrive` is in `@shikanime-studio/vfs/drive`, with the contract that
-Transfert answers to. `layerGoogle` is in `@shikanime-studio/vfs/google`.
+Transfert answers to. `layerGoogle` is in `@shikanime-studio/vfs/google`, and
+`openDevice` in `@shikanime-studio/vfs/device`.
 
 `vfs.abilities` holds the last three columns. Guarded means that two writes at
 the same instant can't both win: elsewhere, `over` catches a change that was
@@ -117,6 +119,25 @@ asked. Leave `file` out unless the place can hand out a file without reading it.
 folder gives it by reference, so nothing is read before the decoder asks.
 Editing bytes in place stays in `packages/images`, on its private working copy:
 no drive, and no picked folder, can change part of a file.
+
+## Another device
+
+`@shikanime-studio/vfs/device` lets one browser read a place of another one,
+straight from it. A room on a server only brings them together.
+
+| Part | Where it runs | What it does |
+| --- | --- | --- |
+| `keepDoor({ connect, place, onState })` | the device that has the files | waits at the room, and lets who rings read `place` |
+| `layerRoom({ devices, socketOf })` | the server | tells who is there, and passes on an offer and its answer |
+| `dialDevice(ring)` | the device that asks | connects by WebRTC, after `ring` took its offer across |
+| `openDevice(dial)` | the device that asks | the other one as a `Vfs`, connected when it is needed |
+
+- `roomCalls`, `doorCalls` and `deviceCalls` in `contract.ts` are all that is
+  said, as Effect RPC. The room never learns what is in the files, or their
+  names. Who may enter a room is for the app to say.
+- A data channel takes small messages, and breaks when too much waits in it.
+  `channel.ts` makes a socket of it, that cuts and waits.
+- There is no relay, so some networks can't be crossed: `DeviceUnreachable`.
 
 ## Google Drive
 

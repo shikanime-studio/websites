@@ -9,7 +9,7 @@ import type {
   SharedSortieType,
   SortieDetailType,
   SortieType,
-} from "../rpc/contract";
+} from "@shikanime-studio/sorties-sdk/contract";
 import type { SortieKind, SortieRole, SortieStatus } from "../schema";
 
 export type { SortieKind, SortieRole, SortieStatus };

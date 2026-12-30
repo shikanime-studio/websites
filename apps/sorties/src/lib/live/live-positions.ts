@@ -1,4 +1,5 @@
 import type { Seated } from "./live-answers";
+import { refusalOfSocket } from "@shikanime-studio/std/web-socket";
 import { DurableObject, env } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
 import { Effect, Layer, ManagedRuntime, Option } from "effect";
@@ -10,7 +11,7 @@ import { Teller } from "../news/news";
 import { tell } from "../news/tell";
 import { telemetry } from "../telemetry";
 import { answerSocket } from "./answer-socket";
-import { liveTokenOf, refusalOfSocket } from "./live-door";
+import { liveTokenOf } from "./live-door";
 import { LiveRoom, makeRoom } from "./room";
 
 /** As many as follow one sortie at once. */

@@ -10,6 +10,7 @@ bucket, or in the storage that a person brought.
 
 ```mermaid
 flowchart LR
+  O[Page of Boites] -->|cookie, Effect RPC| B
   P[Page of an app] -->|token, Effect RPC| B[Worker: boites]
   S[Server of an app] -->|token, Effect RPC| B
   B -->|public keys| A[Worker: accounts]
@@ -20,8 +21,17 @@ flowchart LR
 ## Who may ask
 
 Each call carries an access token of Accounts, meant for Boites and with the
-permission `boites.files`. It says which app asks, and for whom. Boites reads no
-cookie, and answers only the pages of Fade, Sorties and Transfert.
+permission `boites.files`. It says which app asks, and for whom. Of other sites,
+Boites answers only the pages of Fade, Sorties and Transfert.
+
+Its own page makes the same calls, with the cookie of its sign-in in place of a
+token. The cookie counts only when the browser says that the call comes from a
+page of Boites. It can open the drive of who is signed in, and nothing that an
+app keeps for itself.
+
+The browser itself asks for a file at `GET /api/files/<id>`, to save it, or with
+`?preview` to show it. That answers a `Range`, so a video can start in the
+middle, and never lets a file run as a page.
 
 A call names a box:
 
@@ -41,7 +51,7 @@ owner, whose room its files take. Boites does not know projects.
 
 | Table          | Holds                                                   |
 | -------------- | ------------------------------------------------------- |
-| `user`         | a person, by their id in Accounts, since when they have room, and how many bytes they use |
+| `person`       | a person, by their id in Accounts, since when they have room, and how many bytes they use |
 | `box`          | a box, and the number of its last change                |
 | `entry`        | a file or a folder, and which change made it so         |
 | `content`      | bytes in the storage, under their id                    |
@@ -49,6 +59,11 @@ owner, whose room its files take. Boites does not know projects.
 | `upload_part`  | a part that has arrived                                 |
 | `retention`    | versions that an app wants kept                         |
 | `retention_content` | which ones                                              |
+
+The tables of the sign-in are those of
+[every app](../databases.md#the-tables-that-every-app-has). `person` is apart
+from them: most people in it only come through another app, and never sign in
+here.
 
 A content is written once and never changed. Its id is the revision of the file
 that has it.
@@ -72,7 +87,7 @@ makes no second file, and gives the same answer.
 
 ## Room
 
-Our own storage has two limits, and `Full` says which one is reached:
+Our own storage has two limits, with an error for each:
 
 - **For each person**, `boxBytes` of the
   [usage plans](https://github.com/shikanime-studio/websites/tree/main/packages/flags),
@@ -111,8 +126,15 @@ person takes the permission back, their files stay in their drive.
 A storage that is away stops nobody else. What is to be erased from it waits for
 another day.
 
-Nobody can bring their Google Drive yet: it takes a page to sign in at Google.
-That page is to ask for the files that Boites makes, and no others.
+Nobody can bring their Google Drive yet: the settings have no way to connect one.
+They are to ask for the files that Boites makes, and no others.
+
+## The page
+
+The page works on the device first, with the parts that `packages/vfs` has for
+every app: it shows how the folders looked, then what Boites says. What is added
+waits on the device until it is sent, also after the page was closed. Renaming,
+moving and the bin go to Boites at once, so they need a connection.
 
 ## Keeping a file for another app
 

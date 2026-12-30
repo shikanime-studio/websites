@@ -8,18 +8,17 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./eslint`     | `appLint`, `packageLint`, `studioLint`, `reactLint`, `failureLint` | `eslint.config.ts`       |
 | `./tsconfig/*` | `app`, `site`, `library`             | `tsconfig.json`                         |
 | `./vite`       | `studioApp`                          | `vite.config.ts` of a TanStack app      |
-| `./vite`       | `studioService`                      | `vite.config.ts` of a Worker without pages |
 | `./astro`      | `studioSite`                         | `astro.config.mjs` of a site            |
 | `./vitest`     | `componentTests`, `moduleTests`      | `vitest.config.ts`                      |
 | `./playwright` | `studioBrowserTests`                 | `playwright.config.ts`                  |
-| `./settings-page` | `testSharedSettings`, `chooseInSettings` | `tests/e2e`                     |
+| `./settings-page` | `testSharedSettings`, `chooseInNavbar`, `openSettings` | `tests/e2e`                     |
 | `./icon-tooltips` | `testIconTooltips`, `expectTooltips` | `tests/e2e`                     |
 | `./own-logo` | `testOwnLogo`                       | `tests/e2e`                             |
 | `./reported-failure` | `testReportedFailure` | `tests/e2e` |
 | `./playwright` | `offlineBrowserTests`                | `playwright.offline.config.ts`          |
 | `./offline-tests` | `opensOffline`, `saysWhenOffline`, `visit`, `goOffline` | tests in `tests/offline`             |
 | `./attention`        | `warningSign`, `trouble`, `troubleWith`                               | tests of what is wrong                     |
-| `./phone-page` | `testOnPhones`, `expectFitForPhone`, `phone` | `tests/e2e/phone.spec.ts`         |
+| `./phone-page` | `testOnPhones`, `expectSameNavbar`, `phone` | `tests/e2e/phone.spec.ts`         |
 | `./share-sheet` | `answerShareSheet`                  | tests that send a link                  |
 | `./drizzle`    | `studioDatabase`                     | `drizzle.config.ts` of a D1 database    |
 | `./tables`     | `faultsOfSchema`                     | `src/schema.spec.ts` of a database      |
@@ -66,8 +65,8 @@ app has a `tests/e2e/phone.spec.ts` with its pages: add a new page to it.
 
 `src/workspaces.ts` lists the scripts that every workspace has and what they
 run, and its test reads all of them. It also refuses a version that is not from
-the catalog in `pnpm-workspace.yaml`. How files are called, by their folder, is
-a rule of ESLint in `src/eslint.ts`.
+a named catalog in `pnpm-workspace.yaml`: `catalog:runtime`, never `catalog:`.
+How files are called, by their folder, is a rule of ESLint in `src/eslint.ts`.
 
 ## Without a connection
 

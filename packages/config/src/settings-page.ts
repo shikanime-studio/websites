@@ -8,11 +8,36 @@ import { testReportedFailure } from "./reported-failure";
 
 const settingsName = /^(?:Settings|Réglages|設定)$/;
 const mismatch = /hydrat/i;
-const inSection = /section=/;
 
-/** The key in the header of every app that leads to its settings. */
+/**
+ * The key in the header of every app for its settings. It leads there, and on a
+ * phone it opens a panel first.
+ */
 export const settingsKey = (page: Page) =>
-  page.getByRole("banner").getByRole("link", { name: settingsName });
+  page
+    .getByRole("banner")
+    .locator("a, button")
+    .and(
+      page
+        .getByRole("link", { name: settingsName })
+        .or(page.getByRole("button", { name: settingsName })),
+    )
+    .filter({ visible: true });
+
+/** What a key of the header has opened. */
+const panel = (page: Page) =>
+  page.locator(".studio-settings-panel:popover-open");
+
+/** Goes to the settings page, as anyone would at this width. */
+export async function openSettings(page: Page) {
+  const key = settingsKey(page);
+  // Without the page's styles, the form for the other width shows too.
+  await expect(key).toHaveCount(1);
+  await page.waitForLoadState();
+  const isPanel = (await key.getAttribute("popovertarget")) !== null;
+  await key.click();
+  if (isPanel) await panel(page).locator(".studio-choice--all").click();
+}
 
 /** An entry in the list of the settings, by its id, in any language. */
 export const settingsSection = (page: Page, id: string) =>
@@ -32,33 +57,43 @@ export async function openSection(page: Page, id: string) {
 }
 
 /**
- * Chooses something that all apps share, such as a language by its own name, on
- * the settings page. Then goes back to where it was.
+ * Opens what the header has for the theme or the language: a key for each, and
+ * on a phone the panel of the settings.
  */
-export async function chooseInSettings(page: Page, name: string) {
-  const before = page.url();
-  // A dev server that just started may load the page again over a press.
-  await expect(async () => {
-    if (page.url() === before) await settingsKey(page).click();
-    await expect(settingsSection(page, "general")).toBeVisible({
-      timeout: 5000,
-    });
-  }).toPass();
-  await openSection(page, "general");
-  const choice = page.getByRole("radio", { name, exact: true });
+export async function openInNavbar(page: Page, what: "theme" | "language") {
+  const key = page
+    .getByRole("banner")
+    .locator(
+      `[popovertarget="studio-${what}"], [popovertarget="studio-settings"]`,
+    )
+    .filter({ visible: true })
+    .first();
+  await key.click();
+  await expect(panel(page)).toBeVisible();
+  return panel(page);
+}
+
+/** Chooses a theme by its English name, or a language by its own. */
+export async function chooseInNavbar(page: Page, name: string) {
+  const language = languages.find(({ label }) => label === name);
+  const opened = await openInNavbar(page, language ? "language" : "theme");
+  const link = opened.getByRole("link", { name, exact: true });
+  const choice = opened.getByRole("radio", { name, exact: true });
+  await expect(link.or(choice)).toBeVisible();
+  // Where each language has an address, it leads there.
+  if (await link.isVisible()) return link.click();
   // A press before the page's scripts run changes nothing.
   await expect(async () => {
-    await choice.click();
+    // The row is what one sees and presses.
+    await choice.check({ force: true, timeout: 1000 });
     await expect(choice).toBeChecked({ timeout: 1000 });
   }).toPass();
-  // Over the list, to where it was.
-  await page.goBack();
-  await expect(page).not.toHaveURL(inSection);
-  await expect(
-    page.getByRole("navigation", { name: settingsName }),
-  ).toBeVisible();
-  await page.goBack();
-  await expect(page).toHaveURL(before);
+  // Pressed before the page's scripts run, it counts once they do.
+  if (language) {
+    await expect(page.locator("html")).toHaveAttribute("lang", language.code);
+  }
+  await page.keyboard.press("Escape");
+  await expect(opened).toHaveCount(0);
 }
 
 const inLanguages = [
@@ -84,10 +119,10 @@ export function testSharedSettings(
       page,
     }) => {
       await page.goto(from);
-      await chooseInSettings(page, language);
+      await chooseInNavbar(page, language);
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
       await page.reload();
-      await settingsKey(page).click();
+      await openSettings(page);
       await expect(
         page.getByRole("heading", { level: 1, name: title }),
       ).toBeVisible();
@@ -113,7 +148,7 @@ export function testSharedSettings(
       await page.goto(from);
       const html = page.locator("html");
       await expect(html).not.toHaveAttribute("data-theme");
-      await chooseInSettings(page, name);
+      await chooseInNavbar(page, name);
       await expect(html).toHaveAttribute("data-theme", theme);
       await page.reload();
       await expect(settingsKey(page)).toBeVisible();
@@ -134,7 +169,7 @@ export function testSharedSettings(
       );
       await still.close();
 
-      await chooseInSettings(page, "System");
+      await chooseInNavbar(page, "System");
       await expect(html).not.toHaveAttribute("data-theme");
     });
   }
@@ -154,9 +189,13 @@ export function testSharedSettings(
       const signIn = banner
         .getByRole("button", { name: "Sign in" })
         .or(banner.getByRole("link", { name: "Sign in" }));
+      const lookKey = (name: string) =>
+        banner.getByRole("button", { name, exact: true });
       await expect(signIn).toBeVisible();
+      // A phone has no room for these two, which are behind the settings.
+      const look = width < 768 ? [] : [lookKey("Theme"), lookKey("Language")];
       let end = 0;
-      for (const key of [bell, settingsKey(page), signIn]) {
+      for (const key of [bell, ...look, settingsKey(page), signIn]) {
         await expect(key).toBeInViewport({ ratio: 1 });
         const { x, width } = (await key.boundingBox())!;
         expect(x).toBeGreaterThanOrEqual(end);
@@ -176,7 +215,7 @@ export function testSharedSettings(
     page,
   }) => {
     await page.goto(from);
-    await settingsKey(page).click();
+    await openSettings(page);
     await expect(
       page.getByRole("heading", { level: 1, name: "Settings" }),
     ).toBeVisible();
@@ -189,8 +228,8 @@ export function testSharedSettings(
   for (const { code, label } of languages) {
     test(`the settings lead to the legal pages: ${code}`, async ({ page }) => {
       await page.goto(from);
-      await chooseInSettings(page, label);
-      await settingsKey(page).click();
+      await chooseInNavbar(page, label);
+      await openSettings(page);
       await openSection(page, "legal");
       for (const name of legalPages) {
         await expect(
@@ -202,7 +241,7 @@ export function testSharedSettings(
 
   test("the settings keep whether visits may be recorded", async ({ page }) => {
     await page.goto(from);
-    await settingsKey(page).click();
+    await openSettings(page);
     await openSection(page, "legal");
     const answer = (name: string) =>
       page
@@ -240,14 +279,14 @@ export function testSharedSettings(
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(from);
     for (const { language } of inLanguages) {
-      await chooseInSettings(page, language);
-      await settingsKey(page).click();
+      await chooseInNavbar(page, language);
+      await openSettings(page);
       const list = page.getByRole("navigation", { name: settingsName });
       const sections = list.locator('a[href*="section="]');
       await expect(sections.first()).toBeVisible();
       expect(await width()).toBe(320);
       const count = await sections.count();
-      expect(count).toBeGreaterThanOrEqual(3);
+      expect(count).toBeGreaterThanOrEqual(2);
       for (let at = 0; at < count; at++) {
         const title = await sections
           .nth(at)
@@ -264,6 +303,7 @@ export function testSharedSettings(
         await expect(list).toBeVisible();
       }
       await page.goBack();
+      await expect(settingsKey(page)).toBeVisible();
     }
   });
 
@@ -271,15 +311,14 @@ export function testSharedSettings(
     page,
   }) => {
     await page.goto(from);
-    await settingsKey(page).click();
+    await openSettings(page);
     const title = (name: string) =>
       page.getByRole("heading", { level: 2, name, exact: true });
     // Beside the list there is room, so the first one is open.
-    await expect(title("General")).toBeVisible();
+    await expect(title("Notifications")).toBeVisible();
     for (const [id, name] of [
-      ["notifications", "Notifications"],
       ["legal", "Legal and privacy"],
-      ["general", "General"],
+      ["notifications", "Notifications"],
     ] as const) {
       await openSection(page, id);
       await expect(title(name)).toBeVisible();
@@ -300,7 +339,7 @@ export function testSharedSettings(
       ["What's new", "/whats-new"],
     ] as const) {
       await page.goto(from);
-      await settingsKey(page).click();
+      await openSettings(page);
       await page
         .getByRole("navigation", { name: settingsName })
         .getByRole("link", { name, exact: true })

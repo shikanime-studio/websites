@@ -1,10 +1,14 @@
-import type { MyProfileType, PlanType, SortieType } from "../rpc/contract";
+import type {
+  MyProfileType,
+  PlanType,
+  SortieType,
+} from "@shikanime-studio/sorties-sdk/contract";
 import type { ChangeType } from "./changes";
 import type { SortieStatus } from "./sortie/sortie";
+import { Status } from "@shikanime-studio/sorties-sdk/contract";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { Status } from "../rpc/contract";
 import {
   Change,
   isAboutSortie,

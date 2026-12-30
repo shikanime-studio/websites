@@ -1,4 +1,5 @@
 import { RegistryContext, useAtomMount } from "@effect/atom-react";
+import { NotConnected } from "@shikanime-studio/sorties-sdk/contract";
 import { Effect } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { getResult } from "effect/reactivity/AtomRegistry";
@@ -6,7 +7,6 @@ import { use, useMemo, useState } from "react";
 import { knownPeopleAtom } from "../lib/atoms";
 import { guestSource } from "../lib/people/guest-source";
 import { findPeople } from "../rpc/client";
-import { NotConnected } from "../rpc/contract";
 
 /**
  * Whom the field offers to invite. `isRefused` once people were looked for in

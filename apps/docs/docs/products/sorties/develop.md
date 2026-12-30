@@ -91,7 +91,7 @@ the map costs too much.
 | `/api/share/$token/calendar`                           | the date as an `.ics` file            |
 | `/api/share/$token/live`                               | a WebSocket with the positions that people share. `src/server.ts` answers it |
 
-Everything else is an RPC, listed in `src/rpc/contract.ts`.
+Everything else is an RPC, listed in `packages/sorties-sdk/src/contract.ts`.
 
 ## Source map
 
@@ -116,7 +116,7 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 | `src/lib/convention/convention.ts` | the sortie that a convention starts. Reiya tells of it through `packages/reiya-sdk` |
 | `src/lib/people/`     | whom someone can invite, and finding them by name          |
 | `src/lib/place/`      | finding a place, and the Google map                        |
-| `src/lib/live/`       | where people are on the day: the object, its calls, and the page's end |
+| `src/lib/live/`       | where people are on the day: the object and the page's end |
 | `src/lib/database.ts` | who takes part in a sortie, and as what                    |
 | `src/lib/news/`       | what people are told, and telling it through Accounts      |
 | `src/lib/draft.ts`    | what was typed and not sent, for one tab                   |

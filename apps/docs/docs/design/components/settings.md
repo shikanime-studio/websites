@@ -23,7 +23,8 @@ StudioSetting
   each. `StudioSettingsGroup` gives several of them titles, with `level={3}`.
 - `StudioSettingWay` for a row that leads to another page.
 - `StudioSettingsPanel` in place of the page, in an app with nothing else to set,
-  such as Links. It opens from its key in the header.
+  such as Links. It goes at the end of the header, and brings the theme and the
+  language too.
 
 ## Options
 
@@ -66,8 +67,9 @@ StudioSettingsPanel
 ## Good to know
 
 - Import them from `@shikanime-studio/design/settings`.
-- The theme and the language count in every app, so never add a second switch
-  for them.
+- The theme and the language count in every app, and are in
+  [the header](./header.md) of every page, so never add a second switch for
+  them.
 - The name is on the left, with a line that says what it changes. What sets it
   is on the right, and goes under the name where there is no room.
 - What needs the whole width, such as a warning, goes in `below`.

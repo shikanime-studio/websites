@@ -21,7 +21,7 @@
     "@cloudflare/flagship": "catalog:runtime",
     "@openfeature/server-sdk": "catalog:runtime",
     "drizzle-orm": "catalog:runtime",
-    "effect": "catalog:"
+    "effect": "catalog:runtime"
   },
   "devDependencies": {
     "@shikanime-studio/config": "workspace:*",

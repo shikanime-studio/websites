@@ -1,3 +1,7 @@
+/** Where something is on the globe. */
+export * as Coordinates from "./coordinates";
+/** A day of the calendar, as people write it: `2027-07-08`. */
+export * as Day from "./day";
 /** Tells contents apart by a short print of them. */
 export * as Digest from "./digest";
 /** Says to people how large a file is. */

@@ -163,6 +163,38 @@ flowchart LR
 - Edits from before projects are still there under the file's name, size and
   date. They are what **Make a project** copies.
 
+## Folders of other devices
+
+A folder on a computer opens on a phone of the same person, while Fade is open on
+both. No photo goes through a server.
+
+```mermaid
+sequenceDiagram
+  participant P as Phone
+  participant R as Room of the person
+  participant C as Computer
+  C->>R: opens a socket, and waits
+  P->>R: which devices are open?
+  P->>R: ring, with an offer
+  R->>C: passes it on
+  C->>P: answer, through the room
+  P->>C: list, stat and read, directly
+```
+
+- **The room** is a Durable Object, one for each person, by their id
+  (`src/lib/devices/device-room.ts`). It keeps nothing. The platform holds the
+  sockets and answers their heartbeat, so the object sleeps while nobody asks.
+  Awake all day, it would use most of the free plan of all apps.
+- **The connection** is a WebRTC data channel, encrypted between the two
+  browsers. All they say is Effect RPC with three calls, `list`, `stat` and
+  `read`. It is `packages/vfs/src/device`, which gives the other device as a `Vfs`.
+- **There is no relay.** Where two networks keep the devices apart, Fade says so.
+  A relay would have a price, as every photo would go through it.
+- **What is shared** is the folders of the projects, those that the browser lets
+  Fade read without a question. It is off until the person turns it on.
+- **For the rest of Fade** a device is a drive that can't be written to, so its
+  photos are kept in memory and in the browser as those of a drive.
+
 ## Workspaces are lists of tools
 
 A tool is a component that stands on its own: it reads and changes the edits
@@ -674,6 +706,9 @@ D1 database, as every app does. See [Sign-in](../identity-mesh.md). A sign-in
 that fails, or that is called off, ends on `/sign-in-failed`, in the language of
 the reader. Photos and edits never go there.
 
+The devices of a person find each other there too, see
+[Folders of other devices](#folders-of-other-devices).
+
 It also keeps **shared projects**: their name, who is in them and in which role.
 The pages at `/shared` show them, make them and invite people, and ask the server
 at `/rpc`. The calls are in `src/rpc/contract.ts`.
@@ -702,6 +737,7 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
 | `/shared`, `/shared/<id>` | shared projects, their people and invitations |
 | `/rpc`                 | what these pages ask, for who is signed in     |
 | `/rpc/projects`        | shared projects, for the other apps            |
+| `/api/devices`         | the room where the devices of a person meet    |
 | `/api/auth/*`          | Better Auth: signing in and out, and the session |
 
 ## Why it is like this

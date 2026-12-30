@@ -2,7 +2,7 @@ import type { AnswersOf } from "@shikanime-studio/mcp/answers";
 import type { Context } from "effect";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { Reactivity } from "effect/reactivity/Reactivity";
-import type { SortieType } from "../../rpc/contract";
+import type { SortieType } from "@shikanime-studio/sorties-sdk/contract";
 import {
   failedIn,
   readNow,

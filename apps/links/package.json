@@ -20,7 +20,7 @@
     "upload": "pnpm run build && wrangler versions upload"
   },
   "dependencies": {
-    "@astryxdesign/core": "catalog:",
+    "@astryxdesign/core": "catalog:runtime",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/foundation": "workspace:*",
     "@shikanime-studio/offline": "workspace:*",

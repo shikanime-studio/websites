@@ -67,7 +67,7 @@ export async function newPerson(
   room: OpenBox["room"] = "some",
 ): Promise<string> {
   const id = `person-${String(people++)}`;
-  await DB.prepare("insert into user (id, storage_since) values (?, ?)")
+  await DB.prepare("insert into person (id, storage_since) values (?, ?)")
     .bind(id, room === "some" ? 1 : null)
     .run();
   return id;
@@ -171,8 +171,8 @@ export async function miscounted({ env: { DB } }: Platform) {
          select box_id, size_bytes from content where storage = 'studio'
          union all select box_id, size_bytes from upload
            where finished_at is null and storage = 'studio')
-       join box on box.id = box_id where box.user_id = user.id) as added
-     from user where used_bytes <> added`,
+       join box on box.id = box_id where box.person_id = person.id) as added
+     from person where used_bytes <> added`,
   ).all();
   return results;
 }

@@ -1,5 +1,9 @@
 import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import {
+  chooseInNavbar,
+  openInNavbar,
+} from "@shikanime-studio/config/settings-page";
 import { studioApps, studioSite } from "@shikanime-studio/design/apps";
 
 /** Whether all of it is in the window. */
@@ -134,24 +138,17 @@ for (const { theme, ground } of [
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });
       await page.goto("/");
-      await page
-        .getByRole("banner")
-        .getByRole("button", { name: "Settings" })
-        .click();
-      const choice = (name: string) => page.getByRole("radio", { name });
-      await choice(theme).check({ force: true });
+      await chooseInNavbar(page, theme);
       expect(await shown()).toBe(ground);
 
       await page.reload();
       expect(await shown()).toBe(ground);
-      await page
-        .getByRole("banner")
-        .getByRole("button", { name: "Settings" })
-        .click();
-      await expect(choice(theme)).toBeChecked();
+      const themes = await openInNavbar(page, "theme");
+      await expect(themes.getByRole("radio", { name: theme })).toBeChecked();
+      await page.keyboard.press("Escape");
 
       // Back to the device's.
-      await choice("System").check({ force: true });
+      await chooseInNavbar(page, "System");
       await expect(page.locator("html")).not.toHaveAttribute("data-theme");
     }
   });
