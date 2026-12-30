@@ -1,6 +1,7 @@
 ---
 import type { Language } from '../i18n/languages'
 import { studioApps, studioSite } from '../apps'
+import StudioMark from './StudioMark.astro'
 import { studioWords } from '../i18n/studio-words'
 
 interface Props {
@@ -30,6 +31,7 @@ const words = studioWords[language]
   {
     [studioSite, ...studioApps].map(({ name, href }) => (
       <a class="studio-apps__link" href={href} aria-current={name === current ? 'true' : undefined}>
+        <StudioMark app={name} size={20} />
         {name}
         <span class="studio-apps__purpose">{words[`purpose.${name}`]}</span>
       </a>

@@ -37,11 +37,11 @@ only, `/api/auth/sign-up/email` makes an account with a password.
 | Name                     | Where                | Purpose                                     |
 | ------------------------ | -------------------- | ------------------------------------------- |
 | `BETTER_AUTH_SECRET`     | secret / `.dev.vars` | signs the sessions                          |
-| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `sorties` client of the Accounts Center |
+| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `sorties` client of Accounts            |
 | `GOOGLE_CLIENT_SECRET`   | secret / `.dev.vars` | connecting a Google Calendar                |
 | `VITE_PUBLIC_GOOGLE_MAPS_KEY` | build, optional | the Google map. Without it, places are found by name only |
 | `VITE_SITE`              | build, optional      | the address of the site                     |
-| `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center          |
+| `VITE_ACCOUNTS_SITE`     | build, optional      | the address of Accounts                     |
 | `VITE_TRANSFERT_SITE`    | build, optional      | the address of Transfert                    |
 | `VITE_FADE_SITE`         | build, optional      | the address of Fade                         |
 | `VITE_REIYA_SITE`        | build, optional      | the address of Reiya                        |
@@ -61,7 +61,7 @@ found by name only, for example when the map costs too much.
 | Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind |
 | API       | Effect RPC at `/rpc`, and plain routes for files              |
 | Data      | D1 through Drizzle, R2 for the photos                         |
-| Sign-in   | better-auth, with the Accounts Center                         |
+| Sign-in   | better-auth, with Accounts                                    |
 | Calendar  | Google Calendar, linked to an account                         |
 | Flags     | Cloudflare Flagship, through `@shikanime-studio/flags`        |
 

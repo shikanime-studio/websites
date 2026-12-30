@@ -1,5 +1,6 @@
 import { studioApps, studioSite } from "../../apps";
 import { useStudioWords } from "../../i18n/words";
+import { StudioMark } from "../icons/StudioMark";
 import { StudioName } from "./StudioName";
 
 /**
@@ -42,6 +43,7 @@ export function StudioApps({ current }: { current: string }) {
             href={href}
             key={name}
           >
+            <StudioMark app={name} size={20} />
             {name}
             <span className="studio-apps__purpose">
               {words[`purpose.${name}`]}

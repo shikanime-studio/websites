@@ -11,7 +11,7 @@ One Worker serves the pages and an API that only reads.
 flowchart LR
   B[Browser] -->|Effect RPC| W[Worker: reiya]
   W --> D1[(D1: reiya)]
-  W -->|sign-in| ACC[Accounts Center]
+  W -->|sign-in| ACC[Accounts]
 ```
 
 ## A card for everything
@@ -66,5 +66,5 @@ writes them yet. `category` stands alone. A drawing of the model is in
 
 ## Sign-in
 
-Reiya keeps no password. The Accounts Center says who someone is, and an account
+Reiya keeps no password. Accounts says who someone is, and an account
 with the same email is reused. Signing out ends Reiya's own session only.

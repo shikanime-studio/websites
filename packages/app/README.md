@@ -5,7 +5,7 @@ and this package puts the rest around it:
 
 - the look comes from Astryx, through [`design`](../design);
 - the words come from Astryx's translations, through `design/i18n`;
-- people come from Better Auth and the Accounts Center, through `./auth`;
+- people come from Better Auth and Accounts, through `./auth`;
 - Effect holds it together: services say who is asking, atoms what is shown.
 
 | Entry              | Gives                                                                           |

@@ -34,7 +34,7 @@ function Sections() {
   return (
     <div className="border-border hidden flex-col gap-1 border-r p-4 sm:flex">
       <div className="mb-3 flex items-center gap-2">
-        <StudioMark size={24} />
+        <StudioMark app={APP_NAME} size={24} />
         <Text size="sm" weight="semibold">
           {APP_NAME}
         </Text>

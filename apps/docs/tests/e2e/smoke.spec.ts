@@ -1,10 +1,13 @@
 import { expect, test } from "@playwright/test";
+import { testOwnLogo } from "@shikanime-studio/config/own-logo";
 import { studioApps, studioSite } from "@shikanime-studio/design/apps";
 import { studioWords } from "@shikanime-studio/design/i18n/studio-words";
 import { sections } from "../../src/data/sections";
 import { addressOf } from "../../src/lib/addresses";
 
 const phone = { width: 320, height: 640 };
+
+testOwnLogo("/");
 
 test("the docs home renders", async ({ page }) => {
   const response = await page.goto("/");
