@@ -43,10 +43,7 @@ function draftAtom<S extends Schema.ConstraintCodec<any, any>>(
 export const SortieDraftSchema = Schema.Struct({
   kind: Schema.Literals(["shoot", "outing"]),
   title: Schema.String,
-  description: Schema.String,
-  knowsDate: Schema.Boolean,
-  date: Schema.NullOr(Schema.String),
-  /** Null until it is changed: the days to start from move with today. */
+  /** Only a convention has days of its own. */
   days: Schema.NullOr(
     Schema.Struct({
       windowStartsOn: Schema.String,
@@ -63,30 +60,33 @@ export const SortieDraftSchema = Schema.Struct({
       timezone: Schema.NullOr(Schema.String),
     }),
   ),
-  guests: Schema.Array(
-    Schema.Struct({ name: Schema.String, email: Schema.String }),
-  ),
-  /** Asked from their page, instead of by their address. */
+  /** Asked from their page. */
   photographer: Schema.NullOr(
     Schema.Struct({ handle: Schema.String, name: Schema.String }),
   ),
-  photographerEmail: Schema.String,
 });
 export type SortieDraft = typeof SortieDraftSchema.Type;
 
 export const EMPTY_SORTIE: SortieDraft = {
   kind: "outing",
   title: "",
-  description: "",
-  knowsDate: false,
-  date: null,
   days: null,
   place: null,
   convention: null,
-  guests: [],
   photographer: null,
-  photographerEmail: "",
 };
+
+/** Its place and its days came with it. */
+export const withoutConvention = {
+  convention: null,
+  place: null,
+  days: null,
+} satisfies Partial<SortieDraft>;
+
+export const withoutShoot = {
+  kind: "outing",
+  photographer: null,
+} satisfies Partial<SortieDraft>;
 
 export const sortieDraftAtom = draftAtom(
   "sortie",

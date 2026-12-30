@@ -1,9 +1,7 @@
 import type { Plan, SharedSortie } from "../../lib/types";
 import { StudioKicker } from "@shikanime-studio/design";
-import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { authorsOf } from "../../lib/sortie/sharing";
-import { PlaceEditor } from "../place/PlaceEditor";
 import { StatusBadge } from "../sortie/StatusBadge";
 import { SharedActions } from "./SharedActions";
 import { SharedFacts } from "./SharedFacts";
@@ -17,7 +15,6 @@ export function SharedHeader({
   plan: Plan | null;
 }) {
   const t = useWords();
-  const [isPlacing, setIsPlacing] = useState(false);
   const { key, names } = authorsOf(sortie);
   return (
     <header className="flex flex-col gap-5">
@@ -30,31 +27,7 @@ export function SharedHeader({
         <p className="text-secondary">{t(key, names)}</p>
       </div>
       <SharedFacts sortie={sortie} />
-      <SharedActions
-        isPlacing={isPlacing}
-        onPlace={() => {
-          setIsPlacing(true);
-        }}
-        plan={plan}
-        sortie={sortie}
-      />
-      {isPlacing ? (
-        <PlaceEditor
-          initial={
-            sortie.locationName
-              ? {
-                  label: sortie.locationName,
-                  lat: sortie.locationLat,
-                  lon: sortie.locationLng,
-                }
-              : null
-          }
-          onDone={() => {
-            setIsPlacing(false);
-          }}
-          token={sortie.shareToken}
-        />
-      ) : null}
+      <SharedActions plan={plan} sortie={sortie} />
     </header>
   );
 }

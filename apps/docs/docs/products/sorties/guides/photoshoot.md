@@ -9,13 +9,11 @@ and the client both run it.
 
 ## Request a shoot
 
-1. On the start page, choose **Photoshoot**, and give it a title.
-2. Under **More details**, add the photographer's email. The photographer needs
-   an account. To run the shoot yourself, leave the email empty.
-3. Press **Get the link**, and send it.
+1. On the photographer's page, press **Request a shoot**. The start page opens
+   with their name.
+2. Give it a title, press **Get the link**, and send it.
 
-On a photographer's page, **Request a shoot** opens this form with their name in
-it, so you don't need their email. **Ask someone else** takes it out.
+To plan an outing instead, press **Remove** next to their name.
 
 ## Say who and what it is of
 

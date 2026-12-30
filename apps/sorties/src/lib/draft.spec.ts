@@ -15,9 +15,6 @@ const degrees = fc.option(fc.integer({ min: -90, max: 90 }));
 const sorties: fc.Arbitrary<SortieDraft> = fc.record({
   kind: fc.constantFrom("shoot", "outing"),
   title: text,
-  description: text,
-  knowsDate: fc.boolean(),
-  date: fc.option(text),
   days: fc.option(
     fc.record({
       windowStartsOn: text,
@@ -33,9 +30,7 @@ const sorties: fc.Arbitrary<SortieDraft> = fc.record({
       timezone: fc.option(fc.string()),
     }),
   ),
-  guests: fc.array(fc.record({ name: text, email: text })),
   photographer: fc.option(fc.record({ handle: text, name: text })),
-  photographerEmail: text,
 });
 
 const profiles: fc.Arbitrary<ProfileDraft> = fc.record({

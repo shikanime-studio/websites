@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
-import { openMore, whenAlive } from "./people";
+import { makeQuickly, openMore, whenAlive } from "./people";
 import { allow, expireTokens, studioPerson } from "./studio-people";
 
 /**
@@ -53,12 +53,7 @@ async function plan(
   { page }: Person,
   kind: "Shoot" | "Outing",
 ): Promise<string> {
-  await page.goto("/new");
-  await whenAlive(page);
-  await page.getByRole("radio", { name: kind }).click();
-  await page.getByLabel("Title").fill(title);
-  await page.getByRole("button", { name: "Create and get the link" }).click();
-  await page.waitForURL(/\/s\/[0-9a-f]{24}$/);
+  await makeQuickly(page, title, kind);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
   return page.url();
 }

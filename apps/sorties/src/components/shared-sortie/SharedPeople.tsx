@@ -3,6 +3,7 @@ import { StudioLoading } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { CallSheet } from "../cast/CallSheet";
 import { Panel } from "../pages/Panel";
+import { InvitePeople } from "../people/InvitePeople";
 import { JoinControls } from "../sortie/JoinControls";
 import { OutingPeople } from "./OutingPeople";
 
@@ -10,19 +11,20 @@ import { OutingPeople } from "./OutingPeople";
 export function SharedPeople({
   sortie,
   invite,
-  standing,
+  plan,
   isKnown,
   isSignedIn,
 }: {
   sortie: SharedSortie;
   invite: string | undefined;
-  /** Who they are to this sortie. */
-  standing: Plan["viewer"];
+  /** With who they are to this sortie. */
+  plan: Plan | null;
   /** Whether that is known yet. */
   isKnown: boolean;
   isSignedIn: boolean;
 }) {
   const t = useWords();
+  const standing = plan?.viewer ?? "visitor";
   const isShoot = sortie.kind === "shoot";
   return (
     <Panel label={isShoot ? t("people.cast") : t("people.title")}>
@@ -41,6 +43,13 @@ export function SharedPeople({
       ) : (
         <StudioLoading />
       )}
+      {plan && standing === "owner" ? (
+        <InvitePeople
+          guests={plan.guests}
+          id={sortie.id}
+          token={sortie.shareToken}
+        />
+      ) : null}
     </Panel>
   );
 }

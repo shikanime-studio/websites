@@ -36,7 +36,8 @@ The button with three dots, beside **Find a date**, has the rest:
 
 Only who runs the sortie can do this.
 
-1. Press **Choose** next to a time, or set one yourself.
+1. Press **Choose** next to a time, or set one yourself, on any day in the next
+   two years.
 2. Optional: let Sorties write it in your Google Calendar. Google then invites
    the guests.
 

@@ -95,9 +95,9 @@ test("a sortie made without a connection is sent once there is one", async ({
   await expect(page.getByRole("button", { name })).toBeVisible();
 
   await goOffline(context);
-  await page.goto("/new");
+  await page.goto("/");
   await page.getByLabel("Title").fill(title);
-  await page.getByRole("button", { name: "Create and get the link" }).click();
+  await page.getByRole("button", { name: "Get the link" }).click();
   await expect(page).toHaveURL("/");
   const inList = (shown: Page) =>
     shown.getByRole("listitem").filter({ hasText: title });

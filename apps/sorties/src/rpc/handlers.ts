@@ -62,6 +62,7 @@ import {
   setPlace,
   setWindow,
 } from "../lib/planner/plan";
+import { setGuests, setNotes } from "../lib/sortie/details";
 import { createShareToken, parseGuests } from "../lib/sortie/sharing";
 import { canTransition } from "../lib/sortie/sortie";
 import * as schema from "../schema";
@@ -953,6 +954,10 @@ export const handlersLayer = group.toLayer({
     Effect.flatMap(CurrentUser, ({ id }) => setWindow(id, payload)),
   setPlace: (payload) =>
     Effect.flatMap(CurrentUser, ({ id }) => setPlace(id, payload)),
+  setNotes: (payload) =>
+    Effect.flatMap(CurrentUser, ({ id }) => setNotes(id, payload)),
+  setGuests: (payload) =>
+    Effect.flatMap(CurrentUser, ({ id }) => setGuests(id, payload)),
   chooseDate: (payload) =>
     Effect.flatMap(CurrentUser, ({ id }) => chooseDate(id, payload)),
   leaveSortie: ({ token }) =>

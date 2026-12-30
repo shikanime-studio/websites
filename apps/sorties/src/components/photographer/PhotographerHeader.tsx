@@ -34,11 +34,7 @@ export function PhotographerHeader({
         </p>
       ) : null}
       {profile.acceptRequests ? (
-        <Link
-          className="mt-1"
-          search={{ kind: "shoot", for: handle }}
-          to="/new"
-        >
+        <Link className="mt-1" search={{ kind: "shoot", for: handle }} to="/">
           <Button label={t("public.request")} size="md" variant="primary" />
         </Link>
       ) : (

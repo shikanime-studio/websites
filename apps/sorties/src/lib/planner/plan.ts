@@ -39,7 +39,10 @@ const asMember = Effect.fnUntraced(function* (token: string, userId: string) {
   return { sortie, members, me };
 });
 
-const asOwner = Effect.fnUntraced(function* (token: string, userId: string) {
+export const asOwner = Effect.fnUntraced(function* (
+  token: string,
+  userId: string,
+) {
   const found = yield* asMember(token, userId);
   return found.me.standing === "owner" ? found : yield* new NotAllowed();
 });
@@ -401,6 +404,12 @@ export const setPlace = Effect.fnUntraced(function* (
   });
 });
 
+/** Two years, so that a slip of the finger in the year is noticed. */
+const FARTHEST_MS = 2 * 366 * 24 * 60 * 60_000;
+
+const isWithinReach = (startsAt: number, now: number): boolean =>
+  startsAt >= now && startsAt < now + FARTHEST_MS;
+
 /**
  * Settles the date. The date is kept even when the event cannot be written,
  * and the answer says so.
@@ -413,9 +422,12 @@ export const chooseDate = Effect.fnUntraced(function* (
   const calendar = yield* Calendar;
   const { sortie, members } = yield* asOwner(input.token, viewerId);
   const now = yield* Clock.currentTimeMillis;
+  if (!sortie.windowStartsOn || !isWithinReach(input.startsAt, now)) {
+    return yield* new NotOffered();
+  }
+  const startsLocal = wallTime(input.startsAt, sortie.timezone);
+  // A date of their own can be on any day: the calendars are read around it.
   if (
-    !sortie.windowStartsOn ||
-    input.startsAt < now ||
     !isInWindow(
       input.startsAt,
       sortie.windowStartsOn,
@@ -423,9 +435,13 @@ export const chooseDate = Effect.fnUntraced(function* (
       sortie.timezone,
     )
   ) {
-    return yield* new NotOffered();
+    yield* setWindow(viewerId, {
+      token: input.token,
+      windowStartsOn: startsLocal.slice(0, 10),
+      windowDays: sortie.windowDays,
+      durationMinutes: sortie.durationMinutes,
+    });
   }
-  const startsLocal = wallTime(input.startsAt, sortie.timezone);
   yield* Effect.promise(async () => {
     await db
       .update(schema.sorties)

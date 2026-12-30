@@ -72,7 +72,7 @@ found by name only, for example when the map costs too much.
 | Route             | What it is                                     |
 | ----------------- | ---------------------------------------------- |
 | `/`               | the landing page, or the question that makes a sortie and your list. The search is in `?q=`, the step in `?status=` |
-| `/new`            | create one with every detail                   |
+| `/new`            | what older links open. It leads to `/`         |
 | `/sorties/$id`    | run one                                        |
 | `/s/$token`       | the shared link                                |
 | `/profile`        | edit your public page                          |
@@ -100,6 +100,7 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 | `src/lib/planner/calendar.ts` | Google Calendar, as a service that tests replace           |
 | `src/lib/planner/zone.ts`     | time on the clock of a place, and instants                 |
 | `src/lib/sortie/sharing.ts`  | tokens, guests, calendar links, `.ics`                     |
+| `src/lib/sortie/details.ts` | the notes and the guests, changed on its page          |
 | `src/lib/planner/plan.ts` | the planner's requests                                     |
 | `src/lib/delivery/`   | the files of a sortie: sent with Transfert, or in a folder |
 | `src/rpc/handlers.ts` | the other requests                                         |
@@ -109,7 +110,7 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 | `src/lib/database.ts` | who takes part in a sortie, and as what                    |
 | `src/lib/news/`       | what people are told, and telling it through Accounts      |
 | `src/lib/draft.ts`    | what was typed and not sent, for one tab                   |
-| `src/hooks/useNewSortie.ts` | making a sortie, for the start page and `/new`       |
+| `src/hooks/useNewSortie.ts` | making a sortie, for the start page                  |
 | `src/i18n/messages.ts` | the texts in English, French and Japanese                |
 
 ## Places
@@ -118,7 +119,7 @@ The map is Google's, and the names are from OpenStreetMap.
 
 - Google bills each map that is opened, after the free ones of the month. So it
   is loaded when someone presses **Choose on the map**, and not before. That
-  also keeps Google from learning of everyone who opens the form.
+  also keeps Google from learning of everyone who adds a place.
 - Names and addresses from Google may not be shown beside a map by a customer in
   the [European Economic Area](https://developers.google.com/maps/comms/eea/places),
   and its positions may not be kept for more than 30 days. A sortie keeps its

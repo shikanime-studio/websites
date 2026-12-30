@@ -9,7 +9,7 @@ test("a sortie is made once, even when the answer to it gets lost", async ({
 }) => {
   const { page } = await person(browser, "Rin");
   const title = `Aquarium ${String(Date.now())}`;
-  await page.goto("/new");
+  await page.goto("/");
   await whenAlive(page);
   await page.getByLabel("Title").fill(title);
 
@@ -21,7 +21,7 @@ test("a sortie is made once, even when the answer to it gets lost", async ({
       await route.abort();
     } else await route.continue();
   });
-  await page.getByRole("button", { name: "Create and get the link" }).click();
+  await page.getByRole("button", { name: "Get the link" }).click();
   const waiting = page.getByText("Waiting to be sent");
   await expect(waiting).toBeVisible();
 
@@ -45,10 +45,10 @@ test("a sortie made before the page knows who is there is theirs", async ({
     await isAnswered;
     await route.continue();
   });
-  await page.goto("/new");
+  await page.goto("/");
   await whenAlive(page);
   await page.getByLabel("Title").fill(title);
-  await page.getByRole("button", { name: "Create and get the link" }).click();
+  await page.getByRole("button", { name: "Get the link" }).click();
   answer();
   await page.waitForURL(/\/s\//);
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
@@ -59,11 +59,11 @@ test("signing out asks before changes that were not sent are lost", async ({
 }) => {
   const { page, name } = await person(browser, "Sora");
   const title = `Museum ${String(Date.now())}`;
-  await page.goto("/new");
+  await page.goto("/");
   await whenAlive(page);
   await page.route(calls, (route) => route.abort());
   await page.getByLabel("Title").fill(title);
-  await page.getByRole("button", { name: "Create and get the link" }).click();
+  await page.getByRole("button", { name: "Get the link" }).click();
   const made = page.getByRole("listitem").filter({ hasText: title });
   await expect(made).toBeVisible();
 

@@ -2,14 +2,12 @@ import type { SortieDraft } from "../draft";
 import { Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { EMPTY_SORTIE } from "../draft";
-import { faultyFields, readDraft } from "./request";
+import { hasTitle, readDraft } from "./request";
 
 const word = fc.stringMatching(/^[a-z]{1,8}$/);
 const blank = fc.constantFrom("", " ", "\t ");
-const email = word.map((name) => `${name}@example.com`);
 const degrees = fc.option(fc.integer({ min: -90, max: 90 }));
-const days = {
+const firstDays = {
   windowStartsOn: "2027-01-01",
   windowDays: 14,
   durationMinutes: 120,
@@ -19,10 +17,13 @@ const days = {
 const ready: fc.Arbitrary<SortieDraft> = fc.record({
   kind: fc.constantFrom("shoot", "outing"),
   title: word,
-  description: fc.string(),
-  knowsDate: fc.boolean(),
-  date: fc.option(fc.constant("2027-01-02T10:30:00")),
-  days: fc.constant(null),
+  days: fc.option(
+    fc.record({
+      windowStartsOn: fc.constantFrom("2027-02-03", "2027-04-05"),
+      windowDays: fc.integer({ min: 1, max: 28 }),
+      durationMinutes: fc.constantFrom(60, 240),
+    }),
+  ),
   place: fc.option(fc.record({ label: word, lat: degrees, lon: degrees })),
   convention: fc.option(
     fc.record({
@@ -31,15 +32,14 @@ const ready: fc.Arbitrary<SortieDraft> = fc.record({
       timezone: fc.option(fc.constantFrom("Asia/Tokyo", "Europe/London")),
     }),
   ),
-  guests: fc.array(fc.record({ name: fc.string(), email }), { maxLength: 4 }),
   photographer: fc.option(fc.record({ handle: word, name: fc.string() })),
-  photographerEmail: fc.oneof(blank, email),
 });
 
-const read = (draft: SortieDraft) => readDraft(draft, days, "Europe/Paris");
+const read = (draft: SortieDraft) =>
+  readDraft(draft, firstDays, "Europe/Paris");
 
 describe("readDraft", () => {
-  it("asks for what was typed", async () => {
+  it("asks for what was typed, and what a link said", async () => {
     await fc.assert(
       fc.property(ready, (draft) => {
         const asked = Result.getOrThrow(read(draft));
@@ -47,67 +47,34 @@ describe("readDraft", () => {
         expect(asked).toMatchObject({
           kind: draft.kind,
           title: draft.title,
-          description: draft.description,
           locationName: place?.label ?? "",
           timezone: draft.convention?.timezone ?? "Europe/Paris",
           convention: draft.convention?.slug,
+          window: draft.days ?? firstDays,
+          guests: [],
         });
         expect(asked.locationLat).toBe(place?.lat ?? undefined);
-        expect(asked.guests).toEqual(draft.guests);
       }),
     );
   });
 
-  it("asks one photographer, whose page goes before an address", async () => {
+  it("asks a photographer for a shoot alone", async () => {
     await fc.assert(
       fc.property(ready, (draft) => {
-        const { photographerHandle: handle, photographerEmail: email } =
-          Result.getOrThrow(read(draft));
-        const named = draft.kind === "shoot" ? draft.photographer : null;
-        const typed = draft.photographerEmail.trim();
-        expect(handle).toBe(named?.handle);
-        expect(email).toBe(
-          draft.kind === "shoot" && !named && typed ? typed : undefined,
+        const asked = Result.getOrThrow(read(draft));
+        expect(asked.photographerHandle).toBe(
+          draft.kind === "shoot" ? draft.photographer?.handle : undefined,
         );
       }),
     );
   });
 
-  it("gives a date or days to choose from, never both", async () => {
-    await fc.assert(
-      fc.property(ready, (draft) => {
-        const { startsLocal, window } = Result.getOrThrow(read(draft));
-        expect(window).toEqual(draft.knowsDate ? undefined : days);
-        expect(startsLocal).toBe(
-          draft.knowsDate && draft.date ? "2027-01-02T10:30" : undefined,
-        );
-      }),
-    );
-  });
-
-  it("asks for nothing while a field is at fault", async () => {
+  it("asks for nothing without a title", async () => {
     await fc.assert(
       fc.property(ready, blank, (draft, title) => {
-        expect(Result.isSuccess(read(draft))).toBe(true);
+        expect(hasTitle(draft)).toBe(true);
         expect(Result.isFailure(read({ ...draft, title }))).toBe(true);
       }),
     );
-  });
-});
-
-describe("faultyFields", () => {
-  it("needs a title, and an address that is one for a shoot alone", async () => {
-    await fc.assert(
-      fc.property(ready, word, (draft, photographerEmail) => {
-        expect(faultyFields({ ...draft, photographerEmail })).toEqual({
-          title: false,
-          photographerEmail: draft.kind === "shoot" && !draft.photographer,
-        });
-      }),
-    );
-    expect(faultyFields(EMPTY_SORTIE)).toEqual({
-      title: true,
-      photographerEmail: false,
-    });
   });
 });

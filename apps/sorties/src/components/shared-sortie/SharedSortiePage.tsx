@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import type { SharedSortie } from "../../lib/types";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { WaitingNote } from "@shikanime-studio/app/waiting-note";
@@ -11,19 +10,18 @@ import { isAboutSortie } from "../../lib/changes";
 import { SITE } from "../../lib/config";
 import { outbox } from "../../lib/outbox";
 import { sharedParts } from "../../lib/sortie/page-parts";
-import { ConventionPanel } from "../convention/ConventionPanel";
 import { FilesPanel } from "../delivery/FilesPanel";
 import { SortiePath } from "../navigation/SortiePath";
 import { Planner } from "../planner/Planner";
-import { Brief } from "../sortie/Brief";
 import { CopyLink } from "../sortie/CopyLink";
 import { LiveLocations } from "../sortie/LiveLocations";
 import { MoreParts } from "../sortie/MoreParts";
+import { NotesPart } from "../sortie/NotesPart";
 import { PagePart } from "../sortie/PagePart";
 import { StatusControls } from "../sortie/StatusControls";
-import { SharedGallery } from "./SharedGallery";
 import { SharedHeader } from "./SharedHeader";
 import { SharedPeople } from "./SharedPeople";
+import { SharedPlans } from "./SharedPlans";
 import { SharedProgress } from "./SharedProgress";
 
 /** The page behind the link of a sortie, for whoever has it. */
@@ -90,6 +88,13 @@ export function SharedSortiePage({
       />
     ),
   };
+  const notes = {
+    spot: spots.notes,
+    label: t("form.fieldNotes"),
+    content: (
+      <NotesPart id={sortie.id} notes={sortie.description} token={token} />
+    ),
+  };
   return (
     <>
       <SortiePath current={sortie.title} />
@@ -103,9 +108,9 @@ export function SharedSortiePage({
         {sortie.kind === "shoot" ? <SharedProgress sortie={sortie} /> : null}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
           <div className="flex flex-col gap-6">
-            <Plans sortie={sortie}>
+            <SharedPlans sortie={sortie}>
               <PagePart part={planner} />
-            </Plans>
+            </SharedPlans>
             <PagePart part={files} />
           </div>
           <div className="flex flex-col gap-6">
@@ -114,35 +119,17 @@ export function SharedSortiePage({
               // No one to it, once they are signed out.
               isKnown={user === null || (user !== undefined && isKnown)}
               isSignedIn={user !== null}
+              plan={plan}
               sortie={sortie}
-              standing={standing}
             />
             {isUnsent ? null : link}
             <PagePart part={nextStep} />
             <PagePart part={positions} />
           </div>
         </div>
-        <MoreParts of={[planner, files, positions, nextStep]} />
+        <MoreParts of={[notes, planner, files, positions, nextStep]} />
         <p className="studio-label">{t("sortie.privateNote")}</p>
       </PageShell>
-    </>
-  );
-}
-
-/** What is going to be done, with when it can be in the middle of it. */
-function Plans({
-  sortie,
-  children,
-}: {
-  sortie: SharedSortie;
-  children: ReactNode;
-}) {
-  return (
-    <>
-      <Brief text={sortie.description} />
-      {children}
-      {sortie.convention ? <ConventionPanel slug={sortie.convention} /> : null}
-      <SharedGallery sortie={sortie} />
     </>
   );
 }

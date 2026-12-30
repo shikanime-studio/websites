@@ -28,7 +28,7 @@ export class NotAllowed extends Schema.TaggedError<NotAllowed>()(
   {},
 ) {}
 
-/** A date that has passed, or outside the days that were asked for. */
+/** A date that has passed or is years away, or of days nobody asked about. */
 export class NotOffered extends Schema.TaggedError<NotOffered>()(
   "NotOffered",
   {},
@@ -454,6 +454,17 @@ const mine = RpcGroup.make(
   Rpc.make("setPlace", {
     payload: Schema.Struct({ token: Schema.String, ...Place.fields }),
     error: Schema.Union([SortieNotFound, NotAllowed]),
+  }),
+  Rpc.make("setNotes", {
+    payload: Schema.Struct({ token: Schema.String, notes: Schema.String }),
+    error: Schema.Union([SortieNotFound, NotAllowed, ApiError]),
+  }),
+  Rpc.make("setGuests", {
+    payload: Schema.Struct({
+      token: Schema.String,
+      guests: Schema.Array(Guest),
+    }),
+    error: Schema.Union([SortieNotFound, NotAllowed, ApiError]),
   }),
   Rpc.make("setShoot", {
     payload: ShootInput,
