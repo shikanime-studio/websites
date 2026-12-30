@@ -59,6 +59,38 @@ export function linkCalendar(
   );
 }
 
+/** Saves the public page of someone. */
+export async function savePage({ page }: Person, headline: string) {
+  await page.goto("/profile");
+  await whenAlive(page);
+  await page.getByLabel("Headline").fill(headline);
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByText("Saved.")).toBeVisible();
+}
+
+/**
+ * Saves a page at a handle, which it returns. These people are not in Accounts,
+ * so theirs is as those from before Accounts kept handles.
+ */
+export async function publish(
+  someone: Person,
+  headline = "Portraits",
+): Promise<string> {
+  await savePage(someone, headline);
+  const handle = randomUUID().slice(0, 13);
+  execFileSync(
+    "pnpm",
+    [
+      ...["exec", "wrangler", "d1", "execute", "sorties", "--local"],
+      "--command",
+      `UPDATE photographer_profile SET handle = '${handle}'
+       WHERE user_id = (SELECT id FROM user WHERE email = '${someone.email}')`,
+    ],
+    { stdio: "pipe" },
+  );
+  return handle;
+}
+
 /** The part that is closed at first, by how its name begins. */
 const MORE = /^More\b/;
 

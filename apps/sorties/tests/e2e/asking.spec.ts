@@ -1,4 +1,3 @@
-import type { Person } from "./people";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
@@ -10,6 +9,7 @@ import {
   openShoot,
   person,
   plan,
+  publish,
   SHARED,
   whenAlive,
 } from "./people";
@@ -73,17 +73,6 @@ test("a photographer hears of a request, and accepts it", async ({
     0,
   );
 });
-
-/** Saves a page of theirs, and returns the end of its address. */
-async function publish({ page }: Person): Promise<string> {
-  const handle = randomUUID().slice(0, 13);
-  await page.goto("/profile");
-  await whenAlive(page);
-  await page.getByRole("textbox", { name: /^Handle/ }).fill(handle);
-  await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(page.getByText("Saved.")).toBeVisible();
-  return handle;
-}
 
 test("a request made on a photographer's page reaches them", async ({
   browser,

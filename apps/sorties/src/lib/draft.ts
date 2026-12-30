@@ -95,7 +95,6 @@ export const sortieDraftAtom = draftAtom(
 );
 
 export const ProfileDraftSchema = Schema.Struct({
-  slug: Schema.String,
   headline: Schema.String,
   bio: Schema.String,
   location: Schema.String,
@@ -108,7 +107,6 @@ export const ProfileDraftSchema = Schema.Struct({
 export type ProfileDraft = typeof ProfileDraftSchema.Type;
 
 export const EMPTY_PROFILE: ProfileDraft = {
-  slug: "",
   headline: "",
   bio: "",
   location: "",

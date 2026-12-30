@@ -1,5 +1,6 @@
 import type { SortieRequest } from "../hooks/useRequestFromAddress";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { HandleSchema } from "@shikanime-studio/app/access/handle";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { PageShell } from "@shikanime-studio/design";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
@@ -9,13 +10,12 @@ import { NewSortieForm } from "../components/new-sortie/NewSortieForm";
 import { SignInButton } from "../components/sign-in/SignInButton";
 import { useRequestFromAddress } from "../hooks/useRequestFromAddress";
 import { useWords } from "../i18n/messages";
-import { Handle } from "../lib/inputs";
 import { isSortieKind } from "../lib/sortie/sortie";
 import { getPublicProfile } from "../rpc/client";
 
 /** The router reads a handle of digits alone as a number. */
 const handleIn = (given: unknown): { for?: string } =>
-  Option.match(Schema.decodeUnknownOption(Handle)(String(given ?? "")), {
+  Option.match(Schema.decodeUnknownOption(HandleSchema)(String(given ?? "")), {
     onNone: () => ({}),
     onSome: (handle) => ({ for: handle }),
   });

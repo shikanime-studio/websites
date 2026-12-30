@@ -40,10 +40,9 @@ export function useMyProfile() {
 
   async function save() {
     setSaving({ state: "saving" });
-    const { slug, headline, bio, location, acceptRequests } = profile;
+    const { headline, bio, location, acceptRequests } = profile;
     const exit = await perform({
       _tag: "saveMyProfile",
-      slug,
       headline,
       bio,
       location,
@@ -68,6 +67,8 @@ export function useMyProfile() {
 
   return {
     profile,
+    /** The one in Accounts. Null until they choose one there. */
+    handle: known?.handle ?? null,
     /** False while an empty form would be saved over what is not read yet. */
     isKnown: draft !== null || !isInitial(read),
     change,
