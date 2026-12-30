@@ -54,7 +54,8 @@ To deploy an app yourself, or to go back, see
 - **`wrangler.jsonc`**, in its folder: its name, address, database and files.
   The address is created when the app is deployed.
 - **`alchemy.run.ts`**, at the root of the repository: the databases themselves,
-  in Western Europe. See [Cloud](../infrastructure/cloud.md).
+  in Western Europe, and the rule that holds back an address that floods the
+  APIs. See [Cloud](../infrastructure/cloud.md).
 - **Secrets** are set with `wrangler secret put`, and are never in Git.
 
 ## Logs and traces

@@ -1,11 +1,15 @@
 import * as Alchemy from "alchemy";
 import * as Cloudflare from "@alchemy.run/cloudflare";
+import { adopt } from "alchemy/AdoptPolicy";
 import * as Effect from "effect/Effect";
 
 // D1 databases consumed by the accounts/boites/fade/reiya/sorties/transfert
 // wrangler configs — migrated from infra/*.tf. Custom domains and DNS records are
 // owned by each app's wrangler.jsonc routes (custom_domain: true creates and
 // manages the records); app deploys stay in wrangler too.
+//
+// The domain is here only so that the rule below can point at it: `adopt` takes
+// it as it is, and Alchemy never deletes a domain.
 export default Alchemy.Stack(
   "websites",
   {
@@ -40,7 +44,38 @@ export default Alchemy.Stack(
       }),
     };
 
+    const domain = yield* Cloudflare.Zone.Zone("domain", {
+      name: "shikanime.studio",
+    }).pipe(adopt(true));
+
+    // Holds back an address that floods the APIs, before it reaches an app. The
+    // free plan has one such rule for the whole domain, with these 10 seconds,
+    // and counts by address in each of Cloudflare's data centers. Its pace is
+    // above that of `limitApi`, which knows people and answers in our words.
+    // These are all the rate limiting rules of the domain: one added by hand is
+    // removed at the next deploy.
+    const apiFlood = yield* Cloudflare.Ruleset.Ruleset("api-flood", {
+      zone: domain,
+      phase: "http_ratelimit",
+      description: "Rate limits of the web apps",
+      rules: [
+        {
+          description: "Hold back an address that floods the APIs",
+          expression:
+            'starts_with(http.request.uri.path, "/api/") or starts_with(http.request.uri.path, "/rpc")',
+          action: "block",
+          ratelimit: {
+            characteristics: ["cf.colo.id", "ip.src"],
+            period: 10,
+            requestsPerPeriod: 150,
+            mitigationTimeout: 10,
+          },
+        },
+      ],
+    });
+
     return {
+      apiFloodId: apiFlood.rulesetId,
       databaseIds: {
         accounts: databases.accounts.databaseId,
         boites: databases.boites.databaseId,

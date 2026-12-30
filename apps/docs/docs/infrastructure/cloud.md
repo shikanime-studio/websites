@@ -24,6 +24,7 @@ The studio rents what it can't, or shouldn't, run itself.
 | Resource                                          | Created by                                     |
 | ------------------------------------------------- | ---------------------------------------------- |
 | the D1 databases of the web apps                  | Alchemy, in `websites`                         |
+| the rate limiting rule of `shikanime.studio`      | Alchemy, in `websites`                         |
 | the buckets for backups                           | Alchemy, in `manifests`                        |
 | rules and secrets of GitHub repositories, the Google Cloud projects | Alchemy, in `machines`       |
 | the name of a web app                             | the app, when it's deployed                    |
