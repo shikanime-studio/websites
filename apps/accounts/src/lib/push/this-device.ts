@@ -1,18 +1,24 @@
 import type { Language } from "@shikanime-studio/design/i18n/languages";
-import type { Device } from "./device-schema";
 import { Effect, Schema } from "effect";
-import { run } from "../../rpc/client";
+import { call } from "../../rpc/client";
 import { DeviceSchema } from "./device-schema";
 
 export type ThisDevice = "blocked" | "missing" | "off" | "on";
 
-const readDevice = Schema.decodeUnknownPromise(DeviceSchema);
+/** The browser would not sign up with the service that brings it the news. */
+export class PushFailed extends Schema.TaggedError<PushFailed>()("PushFailed", {
+  cause: Schema.Defect(),
+}) {}
 
-/** How long a first visit may take to set the worker up. */
-const patience = 10_000;
+/** One thing asked of the browser, which can refuse any of them. */
+const browser = <A>(ask: () => Promise<A>) =>
+  Effect.tryPromise({ try: ask, catch: (cause) => new PushFailed({ cause }) });
 
-/** The worker that shows them. There is none in development. */
-async function worker(): Promise<ServiceWorkerRegistration | undefined> {
+/**
+ * The worker that shows them. There is none in development. A browser that
+ * refuses workers never says so, so a first visit is given some time.
+ */
+const worker = Effect.gen(function* () {
   if (
     !import.meta.env.PROD ||
     !("serviceWorker" in navigator) ||
@@ -20,14 +26,13 @@ async function worker(): Promise<ServiceWorkerRegistration | undefined> {
     !("Notification" in window)
   )
     return undefined;
-  return Promise.race([
-    navigator.serviceWorker.ready,
-    // A browser that refuses workers never says so.
-    new Promise<undefined>((resolve) => {
-      setTimeout(resolve, patience, undefined);
+  return yield* browser(() => navigator.serviceWorker.ready).pipe(
+    Effect.timeoutOrElse({
+      duration: "10 seconds",
+      orElse: () => Effect.succeed(undefined),
     }),
-  ]);
-}
+  );
+});
 
 const base64url = (buffer: ArrayBuffer | null) =>
   btoa(String.fromCharCode(...new Uint8Array(buffer ?? new ArrayBuffer())))
@@ -36,81 +41,86 @@ const base64url = (buffer: ArrayBuffer | null) =>
     .replaceAll("=", "");
 
 /** What the browser gave, or a failure when it is not what Accounts takes. */
-const deviceOf = (
-  subscription: PushSubscription,
-  language: Language,
-): Promise<Device> =>
-  readDevice({
+const deviceOf = (subscription: PushSubscription, language: Language) =>
+  Schema.decodeUnknownEffect(DeviceSchema)({
     endpoint: subscription.endpoint,
     publicKey: base64url(subscription.getKey("p256dh")),
     auth: base64url(subscription.getKey("auth")),
     language,
-  });
+  }).pipe(Effect.mapError((cause) => new PushFailed({ cause })));
 
-const ask = (endpoint: string | null) =>
-  run((client) => client("getDevice", { endpoint }));
+const keep = (subscription: PushSubscription, language: Language) =>
+  Effect.flatMap(deviceOf(subscription, language), (device) =>
+    call((client) => client("keepDevice", device)),
+  );
 
 /** No one's either, once nobody is signed in. A server that is away fails. */
-const isKeptHere = async (endpoint: string) => {
-  const { state } = await run((client) =>
-    client("getDevice", { endpoint }).pipe(
-      Effect.catchTag("NotSignedIn", () =>
-        Effect.succeed({ state: "off" as const }),
-      ),
-    ),
+const isKeptHere = (endpoint: string) =>
+  call((client) => client("getDevice", { endpoint })).pipe(
+    Effect.map(({ state }) => state === "on"),
+    Effect.catchTag("NotSignedIn", () => Effect.succeed(false)),
   );
-  return state === "on";
-};
 
 /**
  * Whether this browser shows news for who is signed in. If it still did so for
  * someone who was here before and never signed out, it stops. The words are sent
  * in one language, so the one of this page is told again each time.
  */
-export async function readThisDevice(language: Language): Promise<ThisDevice> {
-  const registration = await worker();
-  if (!registration) return "missing";
-  if (Notification.permission === "denied") return "blocked";
-  const subscription = await registration.pushManager.getSubscription();
-  if (!subscription || Notification.permission !== "granted") return "off";
+export const readThisDevice = Effect.fn("readThisDevice")(function* (
+  language: Language,
+) {
+  const registration = yield* worker;
+  if (!registration) return "missing" as const;
+  if (Notification.permission === "denied") return "blocked" as const;
+  const read = browser(() => registration.pushManager.getSubscription());
+  const subscription = yield* read;
+  if (!subscription || Notification.permission !== "granted")
+    return "off" as const;
   const { endpoint } = subscription;
-  if (!(await isKeptHere(endpoint))) {
+  if (!(yield* isKeptHere(endpoint))) {
     // Unless someone turned it on in the meantime, which made a new one.
-    const latest = await registration.pushManager.getSubscription();
-    if (latest?.endpoint === endpoint) await latest.unsubscribe();
-    return "off";
+    const latest = yield* read;
+    if (latest?.endpoint === endpoint)
+      yield* browser(() => latest.unsubscribe());
+    return "off" as const;
   }
-  const device = await deviceOf(subscription, language);
-  await run((client) => client("keepDevice", device));
-  return "on";
-}
+  yield* keep(subscription, language);
+  return "on" as const;
+});
 
 /** Asks for the permission, on a press, and starts showing them. */
-export async function turnOn(language: Language): Promise<ThisDevice> {
-  const registration = await worker();
-  if (!registration) return "missing";
+export const turnOn = Effect.fn("turnOn")(function* (language: Language) {
+  const registration = yield* worker;
+  if (!registration) return "missing" as const;
   // First, as a browser only asks right after a press.
-  const permission = await Notification.requestPermission();
-  if (permission === "denied") return "blocked";
-  if (permission !== "granted") return "off";
+  const permission = yield* browser(() => Notification.requestPermission());
+  if (permission === "denied") return "blocked" as const;
+  if (permission !== "granted") return "off" as const;
   // One of an earlier key, or of who was signed in before, is not used again.
-  await (await registration.pushManager.getSubscription())?.unsubscribe();
-  const { senderKey } = await ask(null);
-  const subscription = await registration.pushManager.subscribe({
-    userVisibleOnly: true,
-    applicationServerKey: senderKey,
-  });
-  const device = await deviceOf(subscription, language);
-  await run((client) => client("keepDevice", device));
-  return "on";
-}
+  const { pushManager } = registration;
+  const earlier = yield* browser(() => pushManager.getSubscription());
+  if (earlier) yield* browser(() => earlier.unsubscribe());
+  const { senderKey } = yield* call((client) =>
+    client("getDevice", { endpoint: null }),
+  );
+  const subscription = yield* browser(() =>
+    pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: senderKey,
+    }),
+  );
+  yield* keep(subscription, language);
+  return "on" as const;
+});
 
-export async function turnOff(): Promise<ThisDevice> {
-  const registration = await worker();
-  const subscription = await registration?.pushManager.getSubscription();
-  if (!subscription) return "off";
+export const turnOff = Effect.fn("turnOff")(function* () {
+  const registration = yield* worker;
+  const subscription = registration
+    ? yield* browser(() => registration.pushManager.getSubscription())
+    : null;
+  if (!subscription) return "off" as const;
   const { endpoint } = subscription;
-  await run((client) => client("forgetDevice", { endpoint }));
-  await subscription.unsubscribe();
-  return "off";
-}
+  yield* call((client) => client("forgetDevice", { endpoint }));
+  yield* browser(() => subscription.unsubscribe());
+  return "off" as const;
+});

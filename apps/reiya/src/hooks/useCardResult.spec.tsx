@@ -11,7 +11,7 @@ const waiting = make(initial<ReadonlyArray<string>, never>(true));
 const answered = make(success<ReadonlyArray<string>, never>(["Silk"]));
 
 function Cards({ atom }: { atom: typeof waiting | typeof answered }) {
-  const result = useCardResult<string, never>(atom);
+  const result = useCardResult<string>(atom);
   return <p>{isInitial(result) ? "Loading" : "Cards"}</p>;
 }
 

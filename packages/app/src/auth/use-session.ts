@@ -3,6 +3,7 @@ import type { StudioUser } from "./session";
 import type { SessionFailure, StudioSession } from "./studio-session";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomValue } from "@effect/atom-react";
+import { useIsOnline } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { Effect } from "effect";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
@@ -40,14 +41,16 @@ export function useStudioUser(): StudioUser | null | undefined {
 export function useDoors() {
   const session = useSession();
   const words = useStudioWords();
+  const isOnline = useIsOnline();
   const toast = useToast();
+  const away = isOnline ? words.failedNoAnswer : words.failedOffline;
   const attempt = async (
     step: Effect.Effect<void, SessionFailure>,
     own: string,
   ) => {
     const failure = await Effect.runPromise(
       Effect.match(step, {
-        onFailure: ({ answer }) => (answer ? refusalOf(answer, own) : own),
+        onFailure: ({ answer }) => (answer ? refusalOf(answer, own) : away),
         onSuccess: () => null,
       }),
     );

@@ -1,6 +1,7 @@
+import { AuthAway, AuthRefused } from "@shikanime-studio/app/failure";
 import { Effect, Schema } from "effect";
 
-/** The person's answer did not reach Accounts, or what came back is wrong. */
+/** There is no request to answer, or what came back leads nowhere. */
 export class ConsentFailed extends Schema.TaggedError<ConsentFailed>()(
   "ConsentFailed",
   { reason: Schema.String },
@@ -39,10 +40,14 @@ export const decide = Effect.fn("decide")(function* (
         credentials: "include",
         body: JSON.stringify({ accept, oauth_query }),
       }),
-    catch: failed("Consent request failed"),
+    catch: (cause) => new AuthAway({ cause }),
   });
   if (!answer.ok) {
-    return yield* Effect.fail(failed(`Consent failed (${answer.status})`)());
+    return yield* new AuthRefused({
+      status: answer.status,
+      code: null,
+      words: null,
+    });
   }
   const body = yield* Effect.tryPromise({
     try: (): Promise<unknown> => answer.json(),

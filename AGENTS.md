@@ -101,6 +101,28 @@ that was learned. From there on nobody checks it again. See
   a boolean and forgets what it saw
 - **No way around** — No `as`, no `any`, no `!` on what came in
 
+### What goes wrong
+
+Whoever is in front of the page learns what went wrong and what helps. So an
+error keeps its type from where it happens to the words on the screen.
+
+- **Typed** — An error is a `Schema.TaggedError`, one for each thing that went
+  wrong in its own way, in the type of the effect and in the `error` of its call.
+  What can't happen unless the code is wrong is a defect: `Effect.orDie`
+- **Words for each** — A feature has one `Match.typeTags<Refusal, string>()` with
+  the words for all its errors, so a new one without words does not compile. What
+  every call can meet (no connection, no answer, signed out, too fast) has its
+  words in `packages/app`. `useFailure` and `FailureText` take both
+- **What helps** — The words say what to do next: wait, sign in, choose another
+  name. Only a defect is just "something went wrong", and it is logged with its
+  cause
+- **Nothing dropped** — No `catch(() => {})`, and no `[]` or `null` in place of
+  an error. What may fail without anyone minding is
+  `Effect.ignore({ log: true })`
+
+`useChange` of Accounts is the example. `failureLint` refuses a failure that is
+caught and not looked at. A workspace adds it once it follows.
+
 ### Packages
 
 A package feels native where it is used, as if the makers of that tool had
