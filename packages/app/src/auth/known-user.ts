@@ -1,5 +1,5 @@
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
-import type { Copies } from "../kept";
+import type * as Copies from "../copies";
 import type { StudioUser } from "./session";
 import { Effect, Option } from "effect";
 import {
@@ -26,7 +26,7 @@ export function knownUser<Session, E>({
   ask,
   userOf,
 }: {
-  copies: Copies;
+  copies: Copies.Copies;
   /** The session, or null without one. It fails when the server can't tell. */
   ask: Effect.Effect<Session | null, E>;
   userOf: (session: Session) => StudioUser;

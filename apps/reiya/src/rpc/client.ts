@@ -1,4 +1,4 @@
-import { copies } from "@shikanime-studio/app/kept";
+import * as Copies from "@shikanime-studio/app/copies";
 import { studioRpc } from "@shikanime-studio/app/rpc-client";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { flow, Layer, Schema } from "effect";
@@ -15,9 +15,13 @@ const send = createIsomorphicFn()
 
 const { kept, runKept } = studioRpc("reiya/Rpc", group, send, Layer.empty);
 
-const cards = (name: string) => copies.of([name], Schema.Array(CardData));
+const cards = (name: string) =>
+  Copies.device.of([name], Schema.Array(CardData));
 /** What the loaders below read. */
-export const categories = copies.of(["getCategories"], Schema.Array(Category));
+export const categories = Copies.device.of(
+  ["getCategories"],
+  Schema.Array(Category),
+);
 
 /**
  * On the screen at once when its page is opened again, from memory for a while
@@ -52,6 +56,6 @@ export const getCategories = () =>
   runKept(categories, (client) => client("getCategories", undefined));
 
 export const conventionCopy = (slug: string) =>
-  copies.of(["getConvention", slug], Schema.NullOr(Convention));
+  Copies.device.of(["getConvention", slug], Schema.NullOr(Convention));
 export const getConvention = (slug: string) =>
   runKept(conventionCopy(slug), (client) => client("getConvention", { slug }));

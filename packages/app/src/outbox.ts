@@ -2,15 +2,7 @@ import type { Duration } from "effect";
 import type { KeyValueStoreError } from "effect/persistence/KeyValueStore";
 import { layerIndexedDb } from "@effect/platform-browser/BrowserKeyValueStore";
 import { layerWindow } from "@effect/platform-browser/IndexedDb";
-import {
-  Clock,
-  Data,
-  Effect,
-  Layer,
-  ManagedRuntime,
-  Option,
-  Schema,
-} from "effect";
+import { Clock, Effect, Layer, ManagedRuntime, Option, Schema } from "effect";
 import { KeyValueStore, toSchemaStore } from "effect/persistence/KeyValueStore";
 
 /** A change that someone made and the server has not taken yet. */
@@ -22,9 +14,10 @@ export interface Waiting<C> {
 }
 
 /** The server answered, and will not have the change. */
-export class ChangeRefused extends Data.TaggedError("ChangeRefused")<{
-  readonly reason: string;
-}> {}
+export class ChangeRefused extends Schema.TaggedError<ChangeRefused>()(
+  "ChangeRefused",
+  { reason: Schema.String },
+) {}
 
 /** The changes that wait on a device. Each belongs to who made it. */
 export interface Outbox<C> {
@@ -88,31 +81,57 @@ const newId = Effect.map(Clock.currentTimeMillis, (now) => {
   ].join("-");
 });
 
+/** Waits for the lock of all pages, and gives what lets go of it. */
+const hold = Effect.callback<() => void>((resume) => {
+  const waiting = new AbortController();
+  let letGo = () => {};
+  navigator.locks
+    .request(
+      "studio-changes",
+      { signal: waiting.signal },
+      () =>
+        new Promise<void>((resolve) => {
+          letGo = resolve;
+          resume(Effect.succeed(resolve));
+        }),
+    )
+    // Called off while it waited for its turn.
+    .catch(() => {});
+  return Effect.sync(() => {
+    waiting.abort();
+    letGo();
+  });
+});
+
 /** Every page of the app on this device, where the browser can tell. */
 const oneByOne: Turns = (step) =>
   typeof navigator === "undefined" || !("locks" in navigator)
     ? step
-    : Effect.callback((resume, signal) => {
-        navigator.locks
-          .request("studio-changes", { signal }, async () => {
-            resume(await Effect.runPromiseExit(step, { signal }));
-          })
-          // Called off while it waited for its turn.
-          .catch(() => {});
-      });
+    : Effect.acquireUseRelease(
+        Effect.interruptible(hold),
+        () => step,
+        (letGo) => Effect.sync(letGo),
+      );
 
-export function outboxIn<C, I, E>(
-  store: Store,
-  schema: Schema.Codec<C, I>,
-  {
-    deliver,
-    refusalOf,
-    whoAsks,
-    release = () => Effect.void,
-    patience = "15 seconds",
-  }: Delivery<C, E>,
-  inTurn: Turns = oneByOne,
-): Outbox<C> {
+export interface Options<C, I, E> extends Delivery<C, E> {
+  /** Where the changes wait. */
+  readonly store: Store;
+  /** A change is read with it later on, maybe by a newer build of the app. */
+  readonly schema: Schema.Codec<C, I>;
+  /** One page at a time of this app on this device, unless said otherwise. */
+  readonly inTurn?: Turns;
+}
+
+export function make<C, I, E>({
+  store,
+  schema,
+  deliver,
+  refusalOf,
+  whoAsks,
+  release = () => Effect.void,
+  patience = "15 seconds",
+  inTurn = oneByOne,
+}: Options<C, I, E>): Outbox<C> {
   const entry = entryOf(schema);
   const entries = Effect.map(store, (kvs) => toSchemaStore(kvs, entry));
   const noEntry = Option.none<(typeof entry)["Type"]>();
@@ -232,17 +251,19 @@ const layer = layerIndexedDb({ database: "studio-changes" }).pipe(
 const runtime = ManagedRuntime.make(layer);
 
 /** Where the changes of this device wait. The server has none. */
-export const changesStore: Store =
+export const deviceStore: Store =
   typeof indexedDB === "undefined"
     ? Effect.die("There is nothing to keep changes in.")
-    : Effect.promise(() => runtime.runPromise(KeyValueStore));
+    : Effect.flatMap(runtime.contextEffect, (context) =>
+        Effect.provideContext(KeyValueStore, context),
+      );
 
 const Owned = Schema.Struct({ owner: Schema.String });
 
 /** What waits of someone's, whatever the changes are. For signing out. */
-export function changesOf(
+export function ownedBy(
   owner: string,
-  store: Store = changesStore,
+  store: Store = deviceStore,
 ): {
   readonly count: Effect.Effect<number>;
   readonly forget: Effect.Effect<void>;

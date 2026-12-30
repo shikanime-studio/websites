@@ -4,7 +4,7 @@ import { KeyValueStore, layerMemory } from "effect/persistence/KeyValueStore";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { copiesIn } from "../kept";
+import * as Copies from "../copies";
 import { knownUser } from "./known-user";
 
 class Away extends Data.TaggedError("Away") {}
@@ -38,7 +38,7 @@ it("goes by the server, else by who was there last, and keeps nothing for anothe
         KeyValueStore.pipe(Effect.provide(layerMemory)),
       );
       // What the device has takes a moment too, maybe longer than the server.
-      const copies = copiesIn(Effect.delay(Effect.succeed(store), 1));
+      const copies = Copies.make(Effect.delay(Effect.succeed(store), 1));
       const note = copies.of(["note"], Schema.String);
       let last: StudioUser | null = null;
       for (const answer of visits) {
