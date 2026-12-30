@@ -32,7 +32,7 @@ export function ReleaseActions({ release }: { release: Release }) {
     if (Exit.isSuccess(exit)) {
       const { saved, failed } = exit.value ?? { saved: [], failed: 0 };
       if (saved.length > 0) {
-        toast({ body: t("export.savedMany", { count: saved.length }) });
+        toast({ body: t("export.saved", { count: saved.length }) });
       }
       if (failed > 0) {
         toast({ body: t("export.notSaved", { count: failed }), type: "error" });

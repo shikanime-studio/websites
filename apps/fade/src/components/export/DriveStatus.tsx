@@ -27,10 +27,7 @@ export function DriveStatus() {
       value && (
         <ExportedText
           exported={value}
-          one={value.isWaiting ? "export.keptDrive" : "export.savedDrive"}
-          many={
-            value.isWaiting ? "export.keptDriveMany" : "export.savedDriveMany"
-          }
+          words={value.isWaiting ? "export.keptDrive" : "export.savedDrive"}
         />
       ),
     onFailure: ({ cause }) =>

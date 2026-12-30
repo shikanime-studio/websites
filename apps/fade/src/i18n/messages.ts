@@ -457,9 +457,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.photo": "Export photo",
     "export.photos": "Export {count, plural, one {# photo} other {# photos}}",
     "export.exporting": "Exporting {at} of {of}",
-    "export.savedMany":
+    "export.saved":
       "{count, plural, one {Saved # photo.} other {Saved # photos.}}",
-    "export.savedDriveMany":
+    "export.savedDrive":
       "{count, plural, one {Saved # photo in the drive, under Exports.} other {Saved # photos in the drive, under Exports.}}",
     "export.notSaved":
       "{count, plural, one {# could not be exported.} other {# could not be exported.}}",
@@ -467,11 +467,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.drive": "Save to drive",
     "export.result": "Export result",
     "export.driveResult": "Drive result",
-    "export.saved": "Saved as {name}",
-    "export.savedDrive": "Saved in the drive as {name}, under Exports",
     "export.keptDrive":
-      "Kept in this browser. It goes to the drive as {name}, under Exports, when the drive answers.",
-    "export.keptDriveMany":
       "{count, plural, one {Kept # photo in this browser. It goes to the drive, under Exports, when the drive answers.} other {Kept # photos in this browser. They go to the drive, under Exports, when the drive answers.}}",
     "export.TooManyPixels":
       "This format has no room for a photo of this size. Try a smaller size, or JPEG XL.",
@@ -911,6 +907,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "version.by": "{name}: {version}",
     "version.undo": "Undo {name}'s edits",
     "version.undoLater": "Undo {name}'s edits and {count} after them",
+    "version.exported.current": "Exported {when}",
+    "version.exported.changed": "Exported {when}, changed since",
     "version.old":
       "Your next edit starts a fork here. The newer versions stay.",
     "version.shownNow": "Shown now",
@@ -1731,9 +1729,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.photo": "Exporter la photo",
     "export.photos": "Exporter {count, plural, one {# photo} other {# photos}}",
     "export.exporting": "Export de {at} sur {of}",
-    "export.savedMany":
+    "export.saved":
       "{count, plural, one {# photo enregistrée.} other {# photos enregistrées.}}",
-    "export.savedDriveMany":
+    "export.savedDrive":
       "{count, plural, one {# photo enregistrée dans le drive, dans Exports.} other {# photos enregistrées dans le drive, dans Exports.}}",
     "export.notSaved":
       "{count, plural, one {# n'a pas pu être exportée.} other {# n'ont pas pu être exportées.}}",
@@ -1741,12 +1739,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.drive": "Enregistrer dans le drive",
     "export.result": "Résultat de l'export",
     "export.driveResult": "Résultat du drive",
-    "export.saved": "Enregistré sous le nom {name}",
-    "export.savedDrive":
-      "Enregistré dans le drive sous le nom {name}, dans Exports",
     "export.keptDrive":
-      "Conservé dans ce navigateur. Le fichier ira dans le drive sous le nom {name}, dans Exports, dès que le drive répondra.",
-    "export.keptDriveMany":
       "{count, plural, one {# photo conservée dans ce navigateur. Elle ira dans le drive, dans Exports, dès que le drive répondra.} other {# photos conservées dans ce navigateur. Elles iront dans le drive, dans Exports, dès que le drive répondra.}}",
     "export.TooManyPixels":
       "Ce format n'a pas de place pour une photo de cette taille. Essayez une taille plus petite, ou JPEG XL.",
@@ -2196,6 +2189,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "version.undo": "Annuler les retouches de {name}",
     "version.undoLater":
       "Annuler les retouches de {name} et les {count} suivantes",
+    "version.exported.current": "Exportée le {when}",
+    "version.exported.changed": "Exportée le {when}, modifiée depuis",
     "version.old":
       "Votre prochaine retouche commence une variante ici. Les versions plus récentes restent.",
     "version.shownNow": "Affichée",
@@ -3010,19 +3005,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.photo": "写真を書き出す",
     "export.photos": "写真{count}枚を書き出す",
     "export.exporting": "{of}枚中{at}枚目を書き出し中",
-    "export.savedMany": "写真{count}枚を保存しました。",
-    "export.savedDriveMany":
-      "ドライブの Exports に写真{count}枚を保存しました。",
+    "export.saved": "写真{count}枚を保存しました。",
+    "export.savedDrive": "ドライブの Exports に写真{count}枚を保存しました。",
     "export.notSaved": "{count}枚は書き出せませんでした。",
     "export.noGpu": "写真を書き出せません。",
     "export.drive": "ドライブに保存",
     "export.result": "書き出しの結果",
     "export.driveResult": "ドライブの結果",
-    "export.saved": "{name}として保存しました",
-    "export.savedDrive": "ドライブの Exports に{name}として保存しました",
     "export.keptDrive":
-      "このブラウザーに保存しました。ドライブが応答したら、Exports に{name}として送ります。",
-    "export.keptDriveMany":
       "写真{count}枚をこのブラウザーに保存しました。ドライブが応答したら、Exports に送ります。",
     "export.TooManyPixels":
       "この形式には写真が大きすぎます。サイズを小さくするか、JPEG XLを試してください。",
@@ -3453,6 +3443,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "version.by": "{name}: {version}",
     "version.undo": "{name}の編集を取り消す",
     "version.undoLater": "{name}の編集と、その後の{count}件を取り消す",
+    "version.exported.current": "{when}に書き出し",
+    "version.exported.changed": "{when}に書き出し、その後に変更",
     "version.old":
       "次の編集から、ここで新しいバリエーションが始まります。新しいバージョンは残ります。",
     "version.shownNow": "表示中",

@@ -16,7 +16,8 @@ All paths are in
 | Path                       | What it holds                                       |
 | -------------------------- | --------------------------------------------------- |
 | `src/lib/edits/edits.ts`         | the edit model: overlays, versions, forks. Pure     |
-| `src/lib/edits/marks.ts`         | pins and notes on versions, and merging them. Pure  |
+| `src/lib/edits/marks.ts`         | pins, notes and exports on versions, and merging them. Pure |
+| `src/lib/edits/exports.ts` | which version was exported, and whether it changed since. Pure |
 | `src/lib/edits/edit-graph.ts`    | overlays, splits and branches, and moving them      |
 | `src/lib/edits/transactions.ts`  | which step an edit goes to, or starts. Pure         |
 | `src/lib/edits/photo-parts.ts`   | what a photo has once: crop, lens, spots, bends. Pure |

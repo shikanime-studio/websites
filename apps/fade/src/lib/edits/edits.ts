@@ -32,7 +32,7 @@ import {
   mapSteps,
   stepsIn,
 } from "./edit-graph";
-import { hasMarks, NoteSchema, PinSchema } from "./marks";
+import { ExportMarkSchema, hasMarks, NoteSchema, PinSchema } from "./marks";
 
 /**
  * How a photo is edited, as data. Nothing here touches pixels, storage or
@@ -78,15 +78,19 @@ export const PhotoEditsSchema = Schema.Struct({
   pins: Schema.optionalKey(Schema.Array(PinSchema)),
   /** What is written on versions, or was. */
   notes: Schema.optionalKey(Schema.Array(NoteSchema)),
+  /** Which versions were exported, and when they last were. */
+  exports: Schema.optionalKey(Schema.Array(ExportMarkSchema)),
 }).check(
   Schema.makeFilter(
-    ({ versions, forks, fork, shown, pins = [], notes = [] }) => {
+    ({ versions, forks, fork, shown, pins = [], notes = [], exports = [] }) => {
       const ids = new Set(versions.map(({ id }) => id));
       return (
         (forks.some(({ id }) => id === fork) &&
           forks.every(({ head }) => ids.has(head)) &&
           (shown === undefined || ids.has(shown)) &&
-          [...pins, ...notes].every(({ version }) => ids.has(version)) &&
+          [...pins, ...notes, ...exports].every(({ version }) =>
+            ids.has(version),
+          ) &&
           versions.every(({ parent }) => parent === null || ids.has(parent))) ||
         "The history refers to something it does not contain"
       );
@@ -918,12 +922,16 @@ const hasOwnPart = ({ id, modules, spots, reshape }: Layer): boolean =>
  * those that know of pictures, 5 for those that know of removed objects, 6 for
  * those that can bend a photo, 7 for those that know of ellipses, 8 for those
  * that know of pins and notes, 9 for those that look for the crop, the lens and
- * what is healed or bent in steps of their own. Others must leave them alone.
+ * what is healed or bent in steps of their own, 10 for those that know of what
+ * was exported. Others must leave them alone.
  */
-export function formatOf(edits: PhotoEdits): 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 {
+export function formatOf(
+  edits: PhotoEdits,
+): 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 {
   const { versions, draft } = edits;
   const graphs = [draft, ...versions.map(({ stack }) => stack)];
   const layers = graphs.flatMap(layersIn);
+  if (edits.exports) return 10;
   if (layers.some(hasOwnPart)) return 9;
   if (hasMarks(edits)) return 8;
   if (layers.some(({ mask }) => isEllipse(mask))) return 7;
