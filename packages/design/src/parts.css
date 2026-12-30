@@ -1076,13 +1076,32 @@ a.studio-cell:hover {
   background: var(--studio-surface);
 }
 
-/* The guide is a tab where the header has room for tabs. */
-.studio-apps__guide {
-  border-bottom: 1px solid var(--studio-hairline);
+/* The app's own pages, apart from the other apps. */
+.studio-apps__group + .studio-apps__group {
+  border-top: 1px solid var(--studio-hairline);
 }
 
+.studio-apps__label {
+  display: none;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--studio-hairline);
+  background: var(--studio-surface);
+  color: var(--studio-muted);
+  font-family: var(--studio-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.studio-apps:has(.studio-apps__group--phone) .studio-apps__label {
+  display: block;
+}
+
+/* Where the header has room for tabs, they are there, and one part is left. */
 @media (min-width: 768px) {
-  .studio-apps__guide {
+  .studio-apps__group--phone,
+  .studio-apps:has(.studio-apps__group--phone) .studio-apps__label {
     display: none;
   }
 }

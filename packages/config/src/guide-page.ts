@@ -168,6 +168,12 @@ export function testGuide(from: string, folder: URL) {
         const way = page
           .getByRole("banner")
           .getByRole("link", { name: guideLink });
+        // It is apart from the way to the other apps.
+        const others = page.getByRole("group", { name: "Studio apps" });
+        await expect(others).toBeVisible({ timeout: 2000 });
+        await expect(others.getByRole("link", { name: guideLink })).toHaveCount(
+          0,
+        );
         await way.tap({ timeout: 2000 });
         await expect(page).toHaveURL(guide, { timeout: 2000 });
         await expect(way).toBeHidden();

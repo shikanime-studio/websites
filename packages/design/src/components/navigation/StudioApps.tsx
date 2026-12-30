@@ -14,7 +14,7 @@ export function StudioApps({
   children,
 }: {
   current: string;
-  /** What comes before the apps, such as the guide of this one. */
+  /** Pages of this app, such as its guide, for a phone: it has no tabs. */
   children?: ReactNode;
 }) {
   const words = useStudioWords();
@@ -44,22 +44,56 @@ export function StudioApps({
         id="studio-apps"
         popover="auto"
       >
-        {children}
-        {[studioSite, ...studioApps].map(({ name, href }) => (
-          <a
-            aria-current={name === current ? "true" : undefined}
-            className="studio-apps__link"
-            href={href}
-            key={name}
-          >
-            <StudioMark app={name} size={20} />
-            {name}
-            <span className="studio-apps__purpose">
-              {words[`purpose.${name}`]}
-            </span>
-          </a>
-        ))}
+        {children ? (
+          <AppsGroup isForPhone label={current}>
+            {children}
+          </AppsGroup>
+        ) : null}
+        <AppsGroup label={words.studioApps}>
+          {[studioSite, ...studioApps].map(({ name, href }) => (
+            <a
+              aria-current={name === current ? "true" : undefined}
+              className="studio-apps__link"
+              href={href}
+              key={name}
+            >
+              <StudioMark app={name} size={20} />
+              {name}
+              <span className="studio-apps__purpose">
+                {words[`purpose.${name}`]}
+              </span>
+            </a>
+          ))}
+        </AppsGroup>
       </nav>
     </>
+  );
+}
+
+/** A part of the list. Its name shows where the list has two of them. */
+function AppsGroup({
+  label,
+  isForPhone = false,
+  children,
+}: {
+  label: string;
+  isForPhone?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      aria-label={label}
+      className={
+        isForPhone
+          ? "studio-apps__group studio-apps__group--phone"
+          : "studio-apps__group"
+      }
+      role="group"
+    >
+      <p aria-hidden="true" className="studio-apps__label">
+        {label}
+      </p>
+      {children}
+    </div>
   );
 }

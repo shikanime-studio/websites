@@ -173,7 +173,8 @@ client-only editor or a server-rendered app.
   of an app: what can't be opened yet is greyed. Every icon is 16 px. An app
   without accounts leaves out the bell and the user. The others never do. The
   logo and Home lead to the app's first page, `brand.href`, and the name opens
-  the list of apps. The header adds Home itself: `links` never has the first
+  the list of apps. On a phone the guide is in that list, in a part of its own
+  above the apps. The header adds Home itself: `links` never has the first
   page. An app whose first page has a better name gives `brand` its `label` and
   `icon`, as Fade does with Projects.
 - **Words in a wide window, icons in a narrow one.** Every link has both, and

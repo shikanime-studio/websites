@@ -1,6 +1,7 @@
 import * as fc from "fast-check";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { studioApps } from "../../apps";
 import { StudioHeader } from "./StudioHeader";
 import { StudioTabBar } from "./StudioTabBar";
 
@@ -146,6 +147,14 @@ describe("home", () => {
           /<a[^>]*class="studio-apps__link"[^>]*>/g,
         );
         expect(first?.[0]).toContain(`href="${address}"`);
+
+        // The app's own page is in a part of its own, before all the apps.
+        const [own, apps, ...rest] = html.split('role="group"').slice(1);
+        expect(rest).toEqual([]);
+        const links = (part = "") =>
+          part.match(/class="studio-apps__link"/g)?.length;
+        expect(links(own)).toBe(1);
+        expect(links(apps)).toBe(studioApps.length + 1);
       }),
     );
   });
