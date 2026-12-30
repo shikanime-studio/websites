@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./access/ask": "./src/access/ask.ts",
     "./access/caller": "./src/access/caller.ts",
     "./access/not-authorized": "./src/access/not-authorized.ts",
     "./access/people": "./src/access/people.ts",

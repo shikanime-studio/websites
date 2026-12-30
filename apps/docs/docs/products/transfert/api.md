@@ -42,14 +42,19 @@ An app sends in someone's name with an access token of Accounts, meant for
 Transfert and with the scope `transfert.send`. The contract is
 `@shikanime-studio/app/access/sending`.
 
-| Request under `/api/sending/transfers` | What it does                                                                  |
-| -------------------------------------- | ----------------------------------------------------------------------------- |
-| `POST /`                               | takes a title and the files' names and sizes, answers the id and when it ends |
-| `PUT /:id/:n`                          | the content of file `n`                                                       |
-| `DELETE /:id`                          | deletes the files                                                             |
+The calls are Effect RPC at `/rpc/sending`:
 
-Opening one answers 507 when the person has no room left, and 429 when 30 were
-made for them in the last minute.
+| Call     | What it does                                                                  |
+| -------- | ----------------------------------------------------------------------------- |
+| `open`   | takes a title and the files' names and sizes, answers the id and when it ends |
+| `revoke` | deletes the files                                                             |
+
+The content of file `n` goes to `PUT /api/sending/transfers/:id/:n`, as a plain
+stream: a call is read whole before it is answered, and a file may not fit in
+memory.
+
+`open` fails with `NoRoom` when the person has no room left, and with `TooFast`
+when 30 were made for them in the last minute.
 
 An app reaches only the transfers that it opened, for the person who allowed it.
 Any other one is answered like one that does not exist.
