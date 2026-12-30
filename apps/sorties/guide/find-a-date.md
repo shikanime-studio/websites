@@ -21,13 +21,17 @@ several Google accounts, the last one is read.
 
 ## Read the planner
 
-The planner shows, by half hours between 8:00 and 23:00, when everyone whose
-calendar was read is free. Someone whose calendar wasn't read is shown as such,
+The planner shows, hour by hour between 8:00 and 23:00, when everyone whose
+calendar was read is free. Days
+with stripes were not read. Someone whose calendar wasn't read is shown as such,
 never as free.
 
 The button with three dots, beside the days, has the rest:
 
-- To look at other days, press **Change the days**.
+- To compare the calendars on other days, or to change how long the sortie lasts,
+  press **Change the days**.
+- To set a time that is not on the agenda, such as 14:30 or 6:00, press **Type a
+  day and a time**.
 - To update the times, press **Read the calendars again**.
 - To put the date in your Google Calendar, press **Let Sorties write the
   event**.
@@ -36,10 +40,13 @@ The button with three dots, beside the days, has the rest:
 
 Only who runs the sortie can do this.
 
-1. Press **Choose** next to a time, or set one yourself, on any day in the next
-   two years.
-2. Optional: let Sorties write it in your Google Calendar. Google then invites
-   the guests.
+1. Optional: tick the box to let Sorties write the date in your Google Calendar.
+   Google then invites the guests.
+2. Press a time on the agenda. The lighter it is, the more people are free. That
+   sets the date, and tells who joined.
+
+The arrows lead to other weeks. You can set any day in the next two years, also
+one that no calendar was read for.
 
 Anyone with the link can then press **Add to calendar**.
 

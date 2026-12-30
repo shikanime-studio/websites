@@ -134,27 +134,16 @@ test("planning a sortie", async ({ browser }) => {
   await pressUntil(join, () => expect(join).toHaveCount(0));
 
   await page.reload();
-  const day = page.getByRole("combobox", {
-    name: "Or set a time yourself",
-    exact: true,
+  const agenda = page.getByRole("grid", { name: /Agenda/ });
+  const time = agenda.getByRole("button", { name: /, 14:00$/ }).nth(2);
+  await page.getByText("Press a time to set the date.").evaluate((line) => {
+    line.scrollIntoView({ block: "start", behavior: "instant" });
+    window.scrollBy({ top: -90, behavior: "instant" });
   });
-  await day.fill("4 January 2027");
-  await day.press("Enter");
-  const time = page.getByRole("textbox", {
-    name: "Or set a time yourself time",
-  });
-  await time.fill("14:30");
-  await time.press("Enter");
-  await page
-    .getByRole("button", { name: "Set this time" })
-    .scrollIntoViewIfNeeded();
-  // With some room under it, and the whole step in view.
-  await page.evaluate(() => {
-    window.scrollBy({ top: 40, behavior: "instant" });
-  });
+  await time.hover();
   await take(sorties, page, "choose-date");
-  await page.getByRole("button", { name: "Set this time" }).click();
-  await expect(page.getByText(/at 14:30/).first()).toBeVisible();
+  await time.click();
+  await expect(page.getByText(/at 14:00/).first()).toBeVisible();
   await expect(page.getByText("The date is set").first()).toBeVisible();
   await page.evaluate(() => {
     window.scrollTo({ top: 0, behavior: "instant" });

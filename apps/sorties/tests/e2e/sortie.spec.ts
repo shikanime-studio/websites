@@ -7,11 +7,13 @@ import * as fc from "fast-check";
 import { startGoogle } from "./google";
 import {
   dayFromNow,
+  freeSlots,
   keepFromBefore,
   letItPass,
   linkCalendar,
   makeQuickly,
   openMore,
+  openOption,
   openShoot,
   person,
   plan,
@@ -196,9 +198,9 @@ test("friends find a date that suits their calendars", async ({ browser }) => {
     guests: "hana@example.com",
   });
 
-  // Nobody shared a calendar: no time may be offered.
-  await expect(host.page.getByText("Free times show here once")).toBeVisible();
-  await expect(host.page.getByRole("button", { name: "Choose" })).toHaveCount(
+  // Nobody shared a calendar: no time may be said to be free.
+  await expect(host.page.getByText("Press a time to set")).toBeVisible();
+  await expect(host.page.getByRole("button", { name: /\d free$/ })).toHaveCount(
     0,
   );
 
@@ -228,16 +230,12 @@ test("friends find a date that suits their calendars", async ({ browser }) => {
   linkCalendar(guest, "13-22");
   await host.page.reload();
   await expect(host.page.getByText("2 of 3 calendars read")).toBeVisible();
-  const openings = host.page.getByRole("listitem").filter({
-    has: host.page.getByRole("button", { name: "Choose" }),
-  });
-  await expect(openings.first()).toBeVisible();
-  const offered = await openings.first().textContent();
+  const free = freeSlots(host.page, 2);
   // 11 to 13 in UTC, as Paris has it in winter or in summer.
-  expect(offered).toMatch(/12:00.*14:00|13:00.*15:00/s);
+  await expect(free.first()).toHaveAccessibleName(/, 1[23]:00,/);
 
   await host.page.getByLabel(/Write it in my Google Calendar/).click();
-  await openings.first().getByRole("button", { name: "Choose" }).click();
+  await free.first().click();
   await expect(
     host.page.getByText("Google has sent the invitations").first(),
   ).toBeVisible();
@@ -245,7 +243,9 @@ test("friends find a date that suits their calendars", async ({ browser }) => {
   // The planner gives way to the date, and is a press away.
   await expect(host.page.getByText("2 of 3 calendars read")).toHaveCount(0);
   await host.page.getByRole("button", { name: "Change the date" }).click();
-  await expect(host.page.getByText("Chosen", { exact: true })).toBeVisible();
+  await expect(
+    host.page.getByRole("button", { pressed: true }).first(),
+  ).toBeVisible();
 
   // The guest sees the date, and cannot change it.
   await guest.page.reload();
@@ -253,9 +253,10 @@ test("friends find a date that suits their calendars", async ({ browser }) => {
   await whenAlive(guest.page);
   await guest.page.getByRole("button", { name: "See who is free" }).click();
   await expect(guest.page.getByText("2 of 3 calendars read")).toBeVisible();
-  await expect(guest.page.getByRole("button", { name: "Choose" })).toHaveCount(
-    0,
-  );
+  await expect(guest.page.getByRole("table")).toBeVisible();
+  await expect(
+    guest.page.getByRole("button", { name: /\d free$/ }),
+  ).toHaveCount(0);
 
   // Both find it on their own list.
   for (const { page } of [host, guest]) {
@@ -329,12 +330,13 @@ test("a photographer runs a shoot until it is over", async ({ browser }) => {
   ).toBeVisible();
 
   // A time of one's own needs no calendar.
+  await openOption(photographer.page, "Type a day and a time");
   await photographer.page
-    .getByRole("combobox", { name: "Or set a time yourself", exact: true })
+    .getByRole("combobox", { name: "Day and time", exact: true })
     .fill(dayFromNow(3));
   await photographer.page.keyboard.press("Enter");
   await photographer.page
-    .getByRole("textbox", { name: "Or set a time yourself time" })
+    .getByRole("textbox", { name: "Day and time time" })
     .fill("14:30");
   await photographer.page.keyboard.press("Enter");
   await photographer.page
@@ -503,7 +505,7 @@ for (const scheme of ["light", "dark"] as const) {
     await host.page.setViewportSize({ width: 390, height: 844 });
     await plan(host, { kind: "Outing", title: "Museum and ramen" });
     await expect(
-      host.page.getByRole("button", { name: "Choose" }).first(),
+      host.page.getByRole("button", { name: /\d free$/ }).first(),
     ).toBeVisible();
     for (const path of ["", "/", "/profile"]) {
       if (path) await host.page.goto(path);

@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Press a time on the agenda",
+        text: "The agenda is there as soon as you make a sortie. Go to any week, and press a time: that sets the date. To type one instead, open the menu with three dots.",
+      },
+      fr: {
+        title: "Appuyez sur une heure dans l'agenda",
+        text: "L'agenda s'affiche dès que vous créez une sortie. Allez à la semaine voulue et appuyez sur une heure\u00A0: la date est fixée. Pour la saisir vous-même, ouvrez le menu à trois points.",
+      },
+      ja: {
+        title: "予定表で時間を押すだけ",
+        text: "予定を作るとすぐに予定表が表示されます。好きな週に移動して時間を押すと、日程が決まります。自分で入力するには、三点メニューを開いてください。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Know why something did not work",
         text: "When Sorties can't do what you ask, it now says why and what helps: a handle that is taken, a request that was answered already, an invitation that has ended, or a field to correct.",
       },

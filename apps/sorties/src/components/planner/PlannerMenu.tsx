@@ -9,12 +9,13 @@ import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../../lib/scopes";
 export function PlannerMenu({
   isReading,
   plan,
-  onChangeWindow,
+  onAsk,
   onReadAgain,
 }: {
   isReading: boolean;
   plan: Plan;
-  onChangeWindow: () => void;
+  /** The days to look in, or a time to type. */
+  onAsk: (form: "days" | "time") => void;
   onReadAgain: () => void;
 }) {
   const t = useWords();
@@ -31,7 +32,20 @@ export function PlannerMenu({
           onClick: onReadAgain,
         },
         ...(isOwner
-          ? [{ label: t("plan.changeWindow"), onClick: onChangeWindow }]
+          ? [
+              {
+                label: t("plan.changeWindow"),
+                onClick: () => {
+                  onAsk("days");
+                },
+              },
+              {
+                label: t("plan.type"),
+                onClick: () => {
+                  onAsk("time");
+                },
+              },
+            ]
           : []),
         ...(isOwner && !plan.canWriteEvent
           ? [

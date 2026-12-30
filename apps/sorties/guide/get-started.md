@@ -42,10 +42,10 @@ coming, they sign in and press **Join**.
 
 On the page of the outing, under **When and where**:
 
-1. Under **Or set a time yourself**, choose a day and a time.
-2. Press **Set this time**.
+1. Go to the week you want with the arrows of the agenda.
+2. Press the time at which you meet. That sets the date.
 
-![The day and the time, with the button to set them.](./images/choose-date.webp)
+![The agenda of a week, where each hour can be pressed.](./images/choose-date.webp)
 
 Everyone who opens the link now sees the date. To choose another, press **Change
 the date**. Once the day has passed, the outing is over by itself.
