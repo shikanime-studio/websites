@@ -1,7 +1,7 @@
-import type { OpenList, Plugin } from "@shikanime-studio/plugins";
+import type { OpenList } from "@shikanime-studio/plugins";
 import type { Near, ReadError } from "@shikanime-studio/vfs";
 import type { MessageKey } from "../../i18n/messages";
-import { definePlugin } from "@shikanime-studio/plugins";
+import { Plugin } from "@shikanime-studio/plugins";
 import {
   makeTiers,
   memoryTier,
@@ -132,12 +132,13 @@ export const ownDrives: readonly Drive[] = HAS_GOOGLE_DRIVE
 export const compareDrives = (a: Drive, b: Drive): number => a.order - b.order;
 
 /** What plugins add drives to. */
-export class DriveList extends Context.Service<DriveList, OpenList<Drive>>()(
-  "fade/DriveList",
-) {}
+export class DriveList extends Context.Service<
+  DriveList,
+  OpenList.OpenList<Drive>
+>()("fade/DriveList") {}
 
-export const drivePlugin = (drive: Drive): Plugin =>
-  definePlugin({
+export const drivePlugin = (drive: Drive): Plugin.Plugin =>
+  Plugin.make({
     id: `fade.drive.${drive.id}`,
     needs: [DriveList],
     start: Effect.gen(function* () {

@@ -1,3 +1,3 @@
-import { studioLint } from "@shikanime-studio/config/eslint";
+import { packageLint } from "@shikanime-studio/config/eslint";
 
-export default studioLint();
+export default packageLint();
