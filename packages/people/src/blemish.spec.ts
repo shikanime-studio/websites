@@ -1,9 +1,9 @@
 import type { FoundPeople } from "@shikanime-studio/images/people";
-import type { Picture } from "./blemishes";
+import type { Picture } from "./blemish";
 import { Full, PhotoParts } from "@shikanime-studio/images/people";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { findBlemishes } from "./blemishes";
+import * as Blemish from "./blemish";
 
 const Side = 160;
 /** The face is a square in the middle of the photo. */
@@ -61,7 +61,7 @@ const spots = fc.uniqueArray(
 
 const lit = ([r, g, b]: Rgb, by: number): Rgb => [r * by, g * by, b * by];
 
-describe("findBlemishes", () => {
+describe("blemish.find", () => {
   it("finds every spot on any skin, and nothing else", async () => {
     await fc.assert(
       fc.property(skin, slope, spots, (tone, by, list) => {
@@ -75,7 +75,10 @@ describe("findBlemishes", () => {
             ? [here[0], here[1] * 0.7, here[2] * 0.75]
             : lit(here, 0.7);
         });
-        const found = findBlemishes(picture, someone, 0.5);
+        const found = Blemish.find(picture, {
+          people: someone,
+          sensitivity: 0.5,
+        });
         expect(found).toHaveLength(list.length);
         for (const spot of list) {
           const [near] = found.filter(
@@ -103,7 +106,9 @@ describe("findBlemishes", () => {
           const inside = Math.min(across + 0.5, width - across + 0.5, 1);
           return lit(tone, 1 - 0.4 * Math.max(0, inside));
         });
-        expect(findBlemishes(picture, someone, how)).toEqual([]);
+        expect(
+          Blemish.find(picture, { people: someone, sensitivity: how }),
+        ).toEqual([]);
       }),
       { numRuns: 40 },
     );
@@ -117,7 +122,12 @@ describe("findBlemishes", () => {
             ? lit(tone, 0.7)
             : tone,
         );
-        expect(findBlemishes(picture, peopleWith("hair"), how)).toEqual([]);
+        expect(
+          Blemish.find(picture, {
+            people: peopleWith("hair"),
+            sensitivity: how,
+          }),
+        ).toEqual([]);
       }),
       { numRuns: 20 },
     );
@@ -137,7 +147,7 @@ describe("findBlemishes", () => {
           ),
         );
         const [less, more] = [Math.min(a, b), Math.max(a, b)].map((how) =>
-          findBlemishes(picture, someone, how),
+          Blemish.find(picture, { people: someone, sensitivity: how }),
         );
         if (more!.length === 0) expect(less).toEqual([]);
         for (const { x, y } of more!) {

@@ -11,10 +11,12 @@ export class FindFailed extends Schema.TaggedError<FindFailed>()("FindFailed", {
   message: Schema.String,
 }) {}
 
-export const FindErrorSchema = Schema.Union([ModelUnavailable, FindFailed]);
-export type FindError = typeof FindErrorSchema.Type;
+/** All that can go wrong when people are looked for. */
+export const PeopleError = Schema.Union([ModelUnavailable, FindFailed]);
+export type PeopleError = typeof PeopleError.Type;
 
-export const failedWith = (cause: unknown) =>
+/** Whatever else goes wrong, as a failure to find people. */
+export const fromUnknown = (cause: unknown): FindFailed =>
   new FindFailed({
     message: cause instanceof Error ? cause.message : String(cause),
   });

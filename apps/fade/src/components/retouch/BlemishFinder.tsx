@@ -1,7 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomValue } from "@effect/atom-react";
-import { ModelUnavailable } from "@shikanime-studio/people";
+import { PeopleError } from "@shikanime-studio/people";
 import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useId } from "react";
@@ -29,7 +29,7 @@ export function BlemishFinder() {
     if (hasNoGpu) return t("people.noGpu");
     if (result.waiting) return t("people.finding");
     if (AsyncResult.isFailure(result)) {
-      return Cause.squash(result.cause) instanceof ModelUnavailable
+      return Cause.squash(result.cause) instanceof PeopleError.ModelUnavailable
         ? t("people.noModel")
         : t("people.failed");
     }

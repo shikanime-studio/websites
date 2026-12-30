@@ -107,7 +107,8 @@ knows all. `packages/plugins` is the example.
 - **Names** — A name does not repeat its module: `Runner.State`, not
   `RunnerState`. The usual ones are `make`, `layer` or `layerMemory` for one of
   several, `isRunner`, and `fromX` and `toX`
-- **Private** — What other packages must not use is in `src/internal`
+- **Private** — A module that others may use has nothing else in it. The rest of
+  the package is in `src/internal`, in a folder per subject
 - **Services** — `class Vfs extends Context.Service<Vfs, {…}>()(id)`, with the
   path as its id: `@shikanime-studio/vfs/Vfs`. `make` and `layer` stand beside the
   class, not on it. What a service needs is in its layer, not in arguments that
