@@ -1,9 +1,9 @@
 import { callersOf } from "@shikanime-studio/app/access/caller";
 import { createFileRoute } from "@tanstack/react-router";
-import { createAuth } from "../../../lib/auth";
-import { SITE } from "../../../lib/config";
-import { createD1Database } from "../../../lib/db";
-import { peopleHttp } from "../../../lib/people/people-server";
+import { createAuth } from "../../lib/auth";
+import { SITE } from "../../lib/config";
+import { createD1Database } from "../../lib/db";
+import { answerPeople } from "../../lib/people/people-server";
 
 const caller = callersOf({
   accountsSite: SITE,
@@ -14,11 +14,11 @@ const caller = callersOf({
 });
 
 /** What the other apps of the studio ask, for someone who allowed them to. */
-export const Route = createFileRoute("/api/people/$")({
+export const Route = createFileRoute("/rpc/people")({
   server: {
     handlers: {
-      GET: ({ request }) =>
-        peopleHttp(request, { db: createD1Database(), caller }),
+      POST: ({ request }) =>
+        answerPeople(request, { db: createD1Database(), caller }),
     },
   },
 });
