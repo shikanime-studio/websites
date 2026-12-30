@@ -7,7 +7,6 @@ import {
   fixture,
   openFolder,
   openSettings,
-  photo,
   picture,
   press,
   search,
@@ -21,6 +20,12 @@ const name = "_DSC0385.JPG";
 
 const part = (page: Page, title: string) =>
   page.getByRole("region", { name: title, exact: true });
+
+const isFine = (page: Page) => part(page, "Nothing is wrong");
+const isWrong = (page: Page) => part(page, "1 thing needs attention");
+/** What Fade noted, for who wants to know more. */
+const openDetails = (page: Page) =>
+  page.getByRole("button", { name: "Technical details" }).click();
 
 /** Something that nobody in Fade catches. */
 const fail = (page: Page, message: string) =>
@@ -46,9 +51,9 @@ test("a panel follows what Fade does while a photo is edited", async ({
 }) => {
   await openFolder(page, [fixture(name)]);
   await search(page, "troubleshooting");
-  await expect(
-    part(page, "What went wrong").getByText("Nothing went wrong"),
-  ).toBeVisible();
+  await expect(isFine(page)).toBeVisible();
+  await expect(part(page, "How long things take")).toBeHidden();
+  await openDetails(page);
   await expect(part(page, "How long things take")).toContainText("render");
   await expect(part(page, "While you drag")).toContainText("Drag a slider");
 
@@ -96,11 +101,17 @@ test("the report says what went wrong, and not what photos are called", async ({
     .poll(() => errors.filter((error) => error.includes(said)))
     .toHaveLength(2);
 
-  // What went wrong is still there after a reload.
-  await page.reload();
-  await expect(photo(page, name)).toBeVisible();
+  // What it means comes first, with what helps.
   await openSettings(page, "troubleshooting");
-  const wrong = part(page, "What went wrong");
+  await expect(isWrong(page)).toContainText("Something unexpected happened");
+  await expect(isWrong(page)).toContainText("2 times, last at");
+  await expect(isWrong(page)).not.toContainText("RangeError");
+  await isWrong(page).getByRole("button", { name: "Reload the page" }).click();
+
+  // That helped, and the error is still there for who asks.
+  await expect(isFine(page)).toBeVisible();
+  await openDetails(page);
+  const wrong = part(page, "Errors");
   await expect(wrong.getByRole("listitem")).toHaveCount(1);
   await expect(wrong).toContainText("(2 times)");
   await expect(wrong).toContainText(`RangeError: ${word} in ${name}`);
@@ -118,7 +129,7 @@ test("the report says what went wrong, and not what photos are called", async ({
   );
 
   await wrong.getByRole("button", { name: "Clear the list" }).click();
-  await expect(wrong).toContainText("Nothing went wrong");
+  await expect(wrong).toContainText("There are none.");
 });
 
 test("the report leaves out the names of photos that the filter hides", async ({
@@ -142,7 +153,8 @@ test("the report leaves out the names of photos that the filter hides", async ({
 
   await fail(page, `${word} in ${name}`);
   await openSettings(page, "troubleshooting");
-  await expect(part(page, "What went wrong")).toContainText(word);
+  await openDetails(page);
+  await expect(part(page, "Errors")).toContainText(word);
   await page
     .getByRole("region", { name: "Troubleshooting" })
     .getByRole("button", { name: "Copy report" })
@@ -150,6 +162,14 @@ test("the report leaves out the names of photos that the filter hides", async ({
   const report = await page.evaluate(() => navigator.clipboard.readText());
   expect(report).toContain(`RangeError: ${word}`);
   expect(report).not.toContain(name);
+});
+
+test("what is wrong can be put away", async ({ page }) => {
+  await openFolder(page, [fixture(name)]);
+  await search(page, "troubleshooting");
+  await fail(page, "gone");
+  await isWrong(page).getByRole("button", { name: "Dismiss" }).click();
+  await expect(isFine(page)).toBeVisible();
 });
 
 test.describe("on a phone", () => {
@@ -165,6 +185,8 @@ test.describe("on a phone", () => {
     await expect(
       page.getByRole("switch", { name: "Show in the editor" }),
     ).toBeDisabled();
+    await expect(isFine(page)).toBeInViewport();
+    await openDetails(page);
     await expect(part(page, "How long things take")).toContainText("render");
     const width = await page.evaluate(
       () => document.documentElement.scrollWidth,

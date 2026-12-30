@@ -18,11 +18,17 @@ describe("encodeTiff", () => {
         anyRows([8, 16, 32]),
         bytes,
         fc.stringMatching(/^[a-z]{1,20}$/),
-        async ({ parts, ...size }, profile, model) => {
+        fc.record(
+          // Fewer than five bytes would stand in the directory itself.
+          { layers: bytes.filter(({ length }) => length > 4), notes: bytes },
+          { requiredKeys: [] },
+        ),
+        async ({ parts, ...size }, profile, model, { layers, notes }) => {
           const file = await Effect.runPromise(
             encodeTiff({
               ...{ ...size, rows: Stream.fromIterable(parts), profile },
               tags: [{ tagId: ModelTagId, value: model }],
+              ...{ layers: layers && new Blob([layers]), notes },
             }),
           );
           const read = await readTiff(file);
@@ -31,6 +37,13 @@ describe("encodeTiff", () => {
           expect(read.bytesOf(34675)).toEqual(profile);
           const camera = String.fromCharCode(...read.bytesOf(ModelTagId));
           expect(camera).toBe(`${model}\0`);
+          for (const [tag, added] of [
+            [37724, layers],
+            [700, notes],
+          ] as const) {
+            expect(read.has(tag)).toBe(added !== undefined);
+            if (added) expect(read.bytesOf(tag)).toEqual(added);
+          }
           // Fractions, or whole numbers.
           expect(read.numbers(339)[0]).toBe(size.depth === 32 ? 3 : 1);
         },

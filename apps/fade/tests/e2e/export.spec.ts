@@ -1,9 +1,11 @@
 import type { Locator, Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+import { readLayers } from "../../../../packages/images/src/output/photoshop-fixture";
 import { readTiff } from "../../../../packages/images/src/output/tiff-fixture";
 import { bitmapFile } from "./chart";
 import {
+  addStep,
   choose,
   colorsAt,
   enter,
@@ -299,6 +301,78 @@ test("HDR keeps what edits make brighter than white", async ({ page }) => {
   expect(depth).toBe(32);
   expect(most).toBeGreaterThan(4);
   expect(most).toBeLessThanOrEqual(8);
+});
+
+test("a TIFF has each step as a layer, and they make up the photo", async ({
+  page,
+}) => {
+  test.slow();
+  await press(page, "Exposure", "ArrowRight", 4);
+  await addStep(page, "Radial gradient");
+  await press(page, "Exposure", "ArrowRight", 10);
+  await press(page, "Opacity", "ArrowLeft", 5);
+  await enter(page, "Effects");
+  await press(page, "Clarity", "End");
+  await enter(page, "Frame");
+  await page.getByRole("button", { name: "Turn right", exact: true }).click();
+
+  await forgetPicker(page);
+  const tools = await openExport(page);
+  const layers = tools.getByRole("switch", { name: "Layers" });
+  await expect(layers).toBeDisabled();
+  await choose(page, "Format", "TIFF");
+  await tools.getByRole("switch", { name: "HDR" }).click();
+  await expect(layers).toBeDisabled();
+  await tools.getByRole("switch", { name: "HDR" }).click();
+  const flat = await download(page, "tif");
+  await layers.click();
+  const layered = await download(page, "tif");
+  expect(layered.length).toBeGreaterThan(flat.length * 2);
+
+  const file = await readTiff(new Blob([new Uint8Array(layered)]));
+  expect(file.bytes).toEqual(
+    (await readTiff(new Blob([new Uint8Array(flat)]))).bytes,
+  );
+  const [original, ...steps] = (await readLayers(file.bytesOf(37724))).layers;
+  expect(original!.name).toBe("Original");
+  expect(steps.map(({ name }) => name)).toEqual(["Exposure", "Radial 1"]);
+  // It is as large as the photo, although it was turned after.
+  expect([original!.width, original!.height]).toEqual([876, 584]);
+  const [, radial] = steps;
+  expect(radial!.opacity).toBeLessThan(255);
+  const covered = radial!.planes.get(-2)!;
+  expect(covered[0]).toBe(0);
+  expect(Math.max(...covered.slice(0, 60_000), covered[292 * 876 + 438]!)).toBe(
+    0xffff,
+  );
+
+  // Laid on each other as any program does it, they are the finished photo.
+  const whole = new DataView(file.bytes.buffer);
+  let [furthest, compared] = [0, 0];
+  for (let i = 0; i < covered.length; i++) {
+    for (const channel of [0, 1, 2]) {
+      const made = steps.reduce((below, { planes, opacity }) => {
+        const share = ((planes.get(-2)?.[i] ?? 0xffff) / 0xffff) * opacity;
+        return below + ((planes.get(channel)![i]! - below) * share) / 0xff;
+      }, original!.planes.get(channel)![i]!);
+      const all = [original!, ...steps].map(
+        (one) => one.planes.get(channel)![i]!,
+      );
+      // Fade goes on with what is brighter than white, which a layer can't.
+      if (all.some((value) => value === 0 || value === 0xffff)) continue;
+      compared++;
+      const wanted = whole.getUint16((i * 3 + channel) * 2);
+      furthest = Math.max(furthest, Math.abs(made - wanted));
+    }
+  }
+  expect(compared).toBeGreaterThan(covered.length);
+  // Less than one of the 256 levels that a screen has.
+  expect(furthest).toBeLessThan(257);
+
+  // For Fade there are the steps themselves.
+  const packet = String.fromCharCode(...file.bytesOf(700));
+  expect(packet).toContain('"photo":"_DSC0385.JPG"');
+  expect(packet).toContain('"name":"Radial 1"');
 });
 
 test("a photo is made smaller by its sides, its pixels or its share", async ({

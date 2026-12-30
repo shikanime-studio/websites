@@ -7,7 +7,10 @@ export const troubles: fc.Arbitrary<Trouble> = fc.record(
   {
     // What a Date can hold.
     at: fc.integer({ min: 0, max: 8.64e15 }),
-    text: fc.constantFrom("Could not draw", "Could not save"),
+    text: fc.constantFrom(
+      ...["Could not draw the photo", "Could not save the edits"],
+      "Fade did not expect this",
+    ),
     name: fc.constantFrom("DrawFailed", "TypeError", "StorageFailed"),
     said: text,
     where: fc.constantFrom("a.js:1:2", "b.js:3:4"),

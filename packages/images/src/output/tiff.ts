@@ -11,6 +11,7 @@ import {
   ShortExifType,
 } from "../codec/exif/exif";
 import { layOut, splitTags } from "../codec/exif/exif-write";
+import { TooManyPixels } from "../errors";
 import { concat, deflate, latin, u16, u32 } from "./bytes";
 
 /**
@@ -18,6 +19,7 @@ import { concat, deflate, latin, u16, u32 } from "./bytes";
  * fractions of 32, which have room above white.
  */
 
+const ByteType = 1;
 const UndefinedType = 7;
 /** In bytes, for the header. */
 const Header = 8;
@@ -27,7 +29,7 @@ const Tag = {
   ...{ width: 256, height: 257, depth: 258, compression: 259, colors: 262 },
   ...{ places: 273, channels: 277, rowsEach: 278, sizes: 279, planes: 284 },
   ...{ predictor: 317, opacity: 338, numbers: 339, profile: 34675 },
-  software: 305,
+  ...{ software: 305, notes: 700, layers: 37724 },
 } as const;
 
 const shorts = (tagId: number, ...values: readonly number[]): Entry => ({
@@ -43,7 +45,7 @@ const longs = (tagId: number, ...values: readonly number[]): Entry => ({
 export function subtractLeft(
   bytes: Uint8Array,
   rowBytes: number,
-  channels: Channels,
+  channels: number,
   size: 1 | 2,
 ): Bytes {
   const differences = new Uint8Array(bytes);
@@ -97,12 +99,20 @@ export interface TiffPicture<E> {
   readonly rows: Stream.Stream<Bytes, E>;
   readonly profile: Bytes;
   readonly tags: readonly ExifTagEntry[];
+  /** What `encodeLayers` made, for programs that know layers. */
+  readonly layers?: Blob | undefined;
+  /** A packet of XMP. */
+  readonly notes?: Bytes | undefined;
 }
+
+/** Places in a file are numbers of 32 bits. */
+const MostBytes = 2 ** 32 - 1;
 
 export const encodeTiff = Effect.fnUntraced(function* <E>(
   picture: TiffPicture<E>,
-): Effect.fn.Return<Blob, E> {
+): Effect.fn.Return<Blob, E | TooManyPixels> {
   const { width, height, depth, channels, rows, profile, tags } = picture;
+  const { layers, notes } = picture;
   const rowBytes = (width * channels * depth) / 8;
   let rowsEach = height;
   const strips = yield* rows.pipe(
@@ -126,6 +136,8 @@ export const encodeTiff = Effect.fnUntraced(function* <E>(
     next += length;
     return at;
   });
+  const layersAt = next;
+  next += layers ? layers.size + (layers.size % 2) : 0;
   const each = Array.from({ length: channels }, () => depth);
   const software = latin("Fade\0");
   const { main, details } = splitTags(tags);
@@ -154,19 +166,40 @@ export const encodeTiff = Effect.fnUntraced(function* <E>(
     },
     // The colors are not made darker where the photo can be seen through.
     ...(channels === 4 ? [shorts(Tag.opacity, 2)] : []),
+    ...(notes
+      ? [
+          {
+            tagId: Tag.notes,
+            type: ByteType,
+            bytes: notes,
+            count: notes.length,
+          },
+        ]
+      : []),
+    ...(layers
+      ? [
+          {
+            ...{ tagId: Tag.layers, type: UndefinedType, at: layersAt },
+            ...{ bytes: new Uint8Array(), count: layers.size },
+          },
+        ]
+      : []),
   ];
   const exifAt =
     next + layOut([...entries, longs(ExifOffsetTagId, 0)], next).length;
   const first =
     details.length > 0 ? [...entries, longs(ExifOffsetTagId, exifAt)] : entries;
+  const directories = concat(
+    layOut(first, next),
+    details.length > 0 ? layOut(details, exifAt) : new Uint8Array(),
+  );
+  if (next + directories.length > MostBytes) return yield* new TooManyPixels();
   return new Blob(
     [
       concat(latin("MM"), u16(42), u32(next)),
       ...padded,
-      concat(
-        layOut(first, next),
-        details.length > 0 ? layOut(details, exifAt) : new Uint8Array(),
-      ),
+      ...(layers ? [layers, new Uint8Array(layers.size % 2)] : []),
+      directories,
     ],
     { type: "image/tiff" },
   );

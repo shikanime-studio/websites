@@ -140,7 +140,7 @@ export const ownPanels: readonly Panel[] = [
     width: 280,
     height: 116,
     startsIn: "medium",
-    Show: ({ isWide }) => <StepGraph shape={isWide ? "wide" : "tall"} />,
+    Show: () => <StepGraph isPanel />,
   },
   scopePanel("histogram", { order: 30, height: 140 }),
   scopePanel("waveform", { order: 31, height: 140, tabOf: "histogram" }),

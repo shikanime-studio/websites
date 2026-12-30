@@ -16,6 +16,7 @@ import {
   answerFolder,
   changeStep,
   createProject,
+  EmptyBranch,
   expectPlace,
   fixture,
   openDetails,
@@ -190,11 +191,11 @@ test("edits branch with a thumb, and go back in the versions", async ({
   // Where it goes comes first.
   await expect(slider(page, "Center X")).toBeVisible();
   await changeStep(page, "Split");
-  await expect(button(page, "Empty branch")).toHaveAttribute(
+  await expect(button(page, EmptyBranch)).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await addStep(page, "Linear gradient");
+  await addStep(page, "Linear gradient", EmptyBranch);
   await expect(button(page, "Linear 1")).toBeInViewport();
   await button(page, "Split 1: Add").tap();
   await expect(page.getByRole("combobox", { name: "Blend" })).toBeVisible();

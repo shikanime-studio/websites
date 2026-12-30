@@ -117,7 +117,7 @@ a project, a version, a release, a preset or a layout to open its menu.
 | Fujifilm RAW shown by the JPEG inside | cameras with a SuperCCD sensor |
 | Any RAW shown by the JPEG inside | damaged files, and files too large for the graphics card |
 | Files to look at   | videos, sounds, PDF files, texts                                  |
-| Export             | JPEG, JPEG XL, AVIF, TIFF, PNG, WebP, at full size or smaller |
+| Export             | JPEG, JPEG XL, AVIF, TIFF, PNG, WebP, at full size or smaller; a TIFF also with layers |
 | Largest AVIF       | about 40 million pixels; from about 30 its colors are less sharp  |
 | People in a photo  | up to 8                                                           |
 | Photos of a drive kept in the browser | about 4 GB                                     |

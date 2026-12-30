@@ -6,6 +6,7 @@ import {
   addStep,
   changeStep,
   colorsAt,
+  EmptyBranch,
   enter,
   fixture,
   goToPlace,
@@ -697,13 +698,13 @@ test("edits split in branches, blend, move, and join again", async ({
         "Photo without edits",
         "Global",
         "Radial 1",
-        "Empty branch",
+        EmptyBranch,
         "Split 1: Add",
       ],
     ]);
   // Nothing is chosen that these could change.
   await expect(slider(page, "Exposure")).toHaveCount(0);
-  await addStep(page, "Radial gradient");
+  await addStep(page, "Radial gradient", EmptyBranch);
   await press(page, "Exposure", "ArrowRight", 10);
   await expect.poll(seen).not.toEqual(alone);
 
@@ -728,12 +729,12 @@ test("edits split in branches, blend, move, and join again", async ({
         "Photo without edits",
         "Global",
         "Radial 1",
-        "Empty branch",
+        EmptyBranch,
         "Split 1: Lighten",
       ],
       "Radial 2",
     ]);
-  await button(page, "Empty branch").click();
+  await button(page, EmptyBranch).click();
   await changeStep(page, "Remove branch");
   await expect
     .poll(() => steps(page))
@@ -806,8 +807,8 @@ test("the graph is dragged by its background, and its steps to other places", as
   // Into a branch, and with its split.
   await button(page, "Radial 1").click();
   await changeStep(page, "Split");
-  await order("Linear 1", "Radial 1", "Empty branch", "Split 1: Add");
-  const empty = await boxOfStep("Empty branch");
+  await order("Linear 1", "Radial 1", EmptyBranch, "Split 1: Add");
+  const empty = await boxOfStep(EmptyBranch);
   await drag(page, button(page, "Linear 1"), {
     x: empty.x + empty.width / 2,
     y: empty.y + empty.height / 2,

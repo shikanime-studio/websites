@@ -365,11 +365,14 @@ export async function openRetouches(page: Page, name: string) {
   }).toPass();
 }
 
+/** A branch without a step has a place for one, as the end of the graph has. */
+export const EmptyBranch = "Empty branch: Add step";
+
 /** A step for a part of the photo, or a retouch, which is one press further. */
-export async function addStep(page: Page, name: string) {
+export async function addStep(page: Page, name: string, place = "Add step") {
   const item = (label: string) =>
     page.getByRole("menuitem", { name: label, exact: true });
-  await page.getByRole("button", { name: "Add step", exact: true }).click();
+  await page.getByRole("button", { name: place, exact: true }).click();
   if (!Parts.includes(name)) {
     await openRetouches(page, name);
   }

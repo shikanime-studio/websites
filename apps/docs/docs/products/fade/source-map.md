@@ -140,6 +140,7 @@ All paths are in
 | `src/lib/troubleshooting/recorder.ts` | keeping that for a tab, also over a reload |
 | `src/lib/troubleshooting/watch.ts` | noting each request to a worker, and what is logged as an error |
 | `src/lib/troubleshooting/watch-page.ts` | noting how smooth a drag is, and errors nobody caught |
+| `src/lib/troubleshooting/signs.ts` | what is wrong, from those notes, and what helps. A new `logError` text needs a kind there. Pure |
 | `src/lib/troubleshooting/report.ts` | the report to copy, and what it leaves out. Pure |
 | `src/lib/auth.ts`          | signing in on the server, with Better Auth          |
 | `src/lib/sharing/shared-projects.ts` | shared projects in the database, and who may do what |

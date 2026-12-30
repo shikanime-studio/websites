@@ -15,6 +15,7 @@ import { DriveStatus } from "./DriveStatus";
 import { ExportStatus } from "./ExportStatus";
 import { FormatChoice } from "./FormatChoice";
 import { KeptRelease } from "./KeptRelease";
+import { LayersChoice } from "./LayersChoice";
 import { LightChoice } from "./LightChoice";
 import { MoreChoices } from "./MoreChoices";
 import { QualityChoice } from "./QualityChoice";
@@ -40,6 +41,7 @@ export function ExportSection() {
       <QualityChoice />
       <ColorChoice />
       <LightChoice />
+      <LayersChoice />
       <SizeChoice />
       {final && isAlone && (
         <Text type="label">
