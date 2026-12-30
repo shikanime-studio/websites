@@ -14,6 +14,7 @@ import { LiveLocations } from "../sortie/LiveLocations";
 import { NotesPart } from "../sortie/NotesPart";
 import { PageParts } from "../sortie/PageParts";
 import { WhenWhere } from "../when-where/WhenWhere";
+import { Invitation } from "./Invitation";
 import { SharedGallery } from "./SharedGallery";
 import { SharedPeople } from "./SharedPeople";
 
@@ -37,7 +38,14 @@ export function SharedParts({
   const standing = plan?.viewer ?? "visitor";
   const moment = useMoment(sortie);
   const hasFiles = useHasFiles(token, standing !== "visitor");
-  const spots = sharedParts({ moment, hasFiles, standing });
+  const spots = sharedParts({
+    moment,
+    hasFiles,
+    standing,
+    isInvited: invite !== undefined,
+  });
+  // No one to it, once they are signed out.
+  const isViewerKnown = user === null || (user !== undefined && isKnown);
   // Until someone joins, sending the link is what there is to do.
   const isOver = moment === "after";
   const isUnsent =
@@ -57,6 +65,19 @@ export function SharedParts({
               ),
             }
           : {}),
+        answer: {
+          spot: spots.answer,
+          label: t("people.title"),
+          content: (
+            <Invitation
+              invite={invite}
+              isKnown={isViewerKnown}
+              isSignedIn={user !== null}
+              sortie={sortie}
+              standing={standing}
+            />
+          ),
+        },
         whenWhere: onPage(
           <WhenWhere isOver={isOver} plan={plan} sortie={sortie} />,
         ),
@@ -65,8 +86,7 @@ export function SharedParts({
           <SharedPeople
             invite={invite}
             isOver={isOver}
-            // No one to it, once they are signed out.
-            isKnown={user === null || (user !== undefined && isKnown)}
+            isAnswered={isViewerKnown && spots.answer === "nowhere"}
             isSignedIn={user !== null}
             plan={plan}
             sortie={sortie}

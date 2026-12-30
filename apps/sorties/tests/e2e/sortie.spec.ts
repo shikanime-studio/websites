@@ -96,7 +96,7 @@ test("a place can be added after the link is made, by who runs it", async ({
     route.fulfill({ json: { places: [{ label, lat: 48.85, lon: 2.35 }] } }),
   );
   await makeQuickly(page, "Tea in the garden");
-  await expect(page.getByText("Location TBD")).toBeVisible();
+  await expect(page.getByText("No place yet")).toBeVisible();
   await page.getByRole("button", { name: "Add a place" }).click();
   const field = page.getByRole("combobox", { name: "Location" });
   await field.fill("Garden");
@@ -179,15 +179,24 @@ test("friends find a date that suits their calendars", async ({ browser }) => {
 
   // Someone with the link sees the plan, and nobody's address or calendar.
   await guest.page.goto(link);
-  await expect(guest.page.getByText("Organised by Aiko")).toBeVisible();
+  // Who invites them comes first, and what is asked of them with it.
+  const invitation = guest.page.getByRole("region", {
+    name: "Aiko invites you",
+  });
+  await expect(invitation).toContainText("Join, and help find a date.");
   await expect(
     guest.page.getByRole("button", { name: "Connect my Google Calendar" }),
   ).toHaveCount(0);
-  expect(await guest.page.content()).not.toContain("@example.com");
+  // Their own address is in the menu of their account, and nowhere else.
+  expect(await guest.page.content()).not.toContain("hana@example.com");
+  expect(await guest.page.getByRole("main").innerHTML()).not.toContain(
+    "@example.com",
+  );
 
   await whenAlive(guest.page);
-  await guest.page.getByRole("button", { name: "Join", exact: true }).click();
+  await invitation.getByRole("button", { name: "Join", exact: true }).click();
   await expect(guest.page.getByText("You are coming.")).toBeVisible();
+  await expect(invitation).toHaveCount(0);
 
   // Busy from 4 to 11 and from 13 to 22, in UTC: free together over lunch only.
   linkCalendar(host, "4-11", { canWrite: true });

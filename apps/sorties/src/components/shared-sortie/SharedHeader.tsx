@@ -6,7 +6,7 @@ import { authorsOf } from "../../lib/sortie/sharing";
 import { StatusBadge } from "../sortie/StatusBadge";
 import { SharedProgress } from "./SharedProgress";
 
-/** What the sortie is, who it is from, and how far it is. */
+/** What the sortie is, who a shoot is by, and how far it is. */
 export function SharedHeader({
   sortie,
   isOnIt,
@@ -15,8 +15,8 @@ export function SharedHeader({
   isOnIt: boolean;
 }) {
   const t = useWords();
-  const { key, names } = authorsOf(sortie);
   const isShoot = sortie.kind === "shoot";
+  const { key, names } = authorsOf(sortie);
   return (
     <header className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -25,7 +25,7 @@ export function SharedHeader({
       </div>
       <div className="flex flex-col gap-2">
         <h1 className="studio-title">{sortie.title}</h1>
-        <p className="text-secondary">{t(key, names)}</p>
+        {isShoot ? <p className="text-secondary">{t(key, names)}</p> : null}
       </div>
       {isShoot && isOnIt ? (
         <div>

@@ -1,3 +1,4 @@
+import type { SharedSortie } from "../../lib/types";
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
@@ -13,14 +14,16 @@ import { SignInButton } from "../sign-in/SignInButton";
 /** Joining a sortie by its link, or taking the role that an invitation gives. */
 export function JoinControls({
   invite,
+  isOver,
   isSignedIn,
+  sortie: { shareToken: token, startsLocal },
   standing,
-  token,
 }: {
   invite: string | undefined;
+  isOver: boolean;
   isSignedIn: boolean;
+  sortie: Pick<SharedSortie, "shareToken" | "startsLocal">;
   standing: "visitor" | "member" | "owner";
-  token: string;
 }) {
   const t = useWords();
   const toast = useToast();
@@ -32,13 +35,20 @@ export function JoinControls({
   });
   const perform = useChange();
   const onlineOnly = useOnlineOnly();
+  const hint = t(
+    invite
+      ? "join.inviteHint"
+      : isOver
+        ? "join.overHint"
+        : startsLocal
+          ? "join.datedHint"
+          : "join.hint",
+  );
 
   if (!isSignedIn) {
     return (
       <div className="flex flex-col items-start gap-2">
-        <p className="text-secondary text-sm">
-          {invite ? t("join.inviteHint") : t("join.hint")}
-        </p>
+        <p className="text-sm">{hint}</p>
         <SignInButton
           callbackURL={invite ? `/s/${token}?invite=${invite}` : `/s/${token}`}
           label={invite ? t("join.signInInvite") : t("join.signIn")}
@@ -70,7 +80,7 @@ export function JoinControls({
   if (invite) {
     return (
       <div className="flex flex-col items-start gap-2">
-        <p className="text-secondary text-sm">{t("join.inviteHint")}</p>
+        <p className="text-sm">{hint}</p>
         <Button
           isLoading={isBusy}
           label={t("join.accept")}
@@ -93,7 +103,7 @@ export function JoinControls({
   if (standing === "member") {
     return (
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm">{t("join.in")}</p>
+        <p className="text-sm">{t(isOver ? "join.was" : "join.in")}</p>
         <Button
           isLoading={isBusy}
           label={t("join.leave")}
@@ -111,7 +121,7 @@ export function JoinControls({
   }
   return (
     <div className="flex flex-col items-start gap-2">
-      <p className="text-secondary text-sm">{t("join.hint")}</p>
+      <p className="text-sm">{hint}</p>
       <Button
         isLoading={isBusy}
         label={t("join.cta")}

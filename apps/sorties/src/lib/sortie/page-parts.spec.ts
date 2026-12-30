@@ -17,6 +17,7 @@ const shoot = fc.record({
 const shared = fc.record({
   ...given,
   standing: viewer,
+  isInvited: fc.boolean(),
 });
 
 describe("shootParts", () => {
@@ -54,15 +55,30 @@ describe("shootParts", () => {
 });
 
 describe("sharedParts", () => {
-  it("gives a visitor nothing but where everyone is, on the day", async () => {
+  it("asks a guest whether they come, until it is over", async () => {
     await fc.assert(
       fc.property(shared, (of) => {
         expect(sharedParts({ ...of, standing: "visitor" })).toEqual({
+          answer: of.moment === "after" ? "nowhere" : "page",
           files: "nowhere",
           notes: "nowhere",
           positions: of.moment === "day" ? "page" : "nowhere",
         });
       }),
+    );
+  });
+
+  it("asks nothing of who is on it, but to take a role", async () => {
+    await fc.assert(
+      fc.property(
+        shared,
+        fc.constantFrom("member", "owner"),
+        (of, standing) => {
+          expect(sharedParts({ ...of, standing }).answer).toBe(
+            of.isInvited && of.moment !== "after" ? "page" : "nowhere",
+          );
+        },
+      ),
     );
   });
 
@@ -97,7 +113,7 @@ describe("where everyone is", () => {
 });
 
 /** All there are, without the answer that a request waits for. */
-const PARTS = 10;
+const PARTS = 11;
 
 describe("pageOrder", () => {
   const asked = fc.record({
@@ -132,7 +148,10 @@ describe("pageOrder", () => {
   it("begins with what there is to do now", async () => {
     await fc.assert(
       fc.property(asked, (of) => {
-        const first = pageOrder(of)[0];
+        const order = pageOrder(of);
+        // A guest is asked before anything else, once it is accepted.
+        expect(order.indexOf("answer")).toBe(of.isAsked ? 1 : 0);
+        const first = order.filter((name) => name !== "answer")[0];
         if (of.isAsked) expect(first).toBe("nextStep");
         else if (of.moment === "day") expect(first).toBe("positions");
         else if (of.moment === "after") expect(first).toBe("photos");

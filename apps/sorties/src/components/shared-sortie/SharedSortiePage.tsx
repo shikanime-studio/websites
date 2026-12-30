@@ -3,7 +3,6 @@ import { WaitingNote } from "@shikanime-studio/app/waiting-note";
 import { PageShell } from "@shikanime-studio/design";
 import { useAsOfNow } from "../../hooks/useMoment";
 import { usePlan } from "../../hooks/usePlan";
-import { useWords } from "../../i18n/messages";
 import { isAboutSortie } from "../../lib/changes";
 import { outbox } from "../../lib/outbox";
 import { SortiePath } from "../navigation/SortiePath";
@@ -18,7 +17,6 @@ export function SharedSortiePage({
   sortie: SharedSortie;
   invite: string | undefined;
 }) {
-  const t = useWords();
   const { plan, isKnown } = usePlan(read.shareToken);
   // Choosing the date in the planner changes the plan before this sortie.
   const sortie = useAsOfNow({
@@ -43,7 +41,6 @@ export function SharedSortiePage({
           plan={plan}
           sortie={sortie}
         />
-        <p className="studio-label">{t("sortie.privateNote")}</p>
       </PageShell>
     </>
   );

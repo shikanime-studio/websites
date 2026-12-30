@@ -74,19 +74,16 @@ const en = {
   "sortie.where": "Where",
   "sortie.character": "Character",
   "sortie.lasts": "Lasts",
-  "sortie.byOuting": "Organised by {name}",
   "sortie.byShoot": "Photographed by {photographer} for {client}",
   "sortie.bySelf": "Photographed by {photographer}",
   "sortie.open": "Open the shoot",
-  "sortie.ics": "Download .ics",
+  "sortie.ics": "Another calendar",
   "sortie.google": "Google Calendar",
   "sortie.copyLink": "Copy link",
   "sortie.copied": "Copied",
   "sortie.shareTitle": "The link",
   "sortie.shareBody":
     "Anyone with this link can read the date and the place, and join. Send it to the people who are coming.",
-  "sortie.privateNote":
-    "Shared by private link. No account is needed to read it.",
 
   "status.requested": "Requested",
   "status.accepted": "Accepted",
@@ -108,20 +105,26 @@ const en = {
 
   "people.title": "Who is coming",
   "people.cast": "Call sheet",
-  "people.joined": "Joined by link",
+  "people.joined": "Coming",
   "people.guests": "Invited by email",
   "people.organiser": "Organiser",
 
   "join.signIn": "Sign in to join",
   "join.signInInvite": "Sign in to accept",
-  "join.hint": "Join to say you are coming, and to help find a date.",
-  "join.inviteHint": "This link puts you on the call sheet.",
+  "join.by": "{name} invites you",
+  "join.byNobody": "You are invited",
+  "join.hint": "Are you coming? Join, and help find a date.",
+  "join.datedHint": "Are you coming? Join, so that they can count on you.",
+  "join.overHint": "Were you there? Join, to share photos and files.",
+  "join.inviteHint":
+    "There is a role for you on this shoot. Accept it to be on the call sheet.",
   "join.cta": "Join",
   "join.accept": "Accept the invitation",
   "join.failed": "Joining did not work. Try again in a moment.",
   "join.inviteFailed":
     "This invitation is no longer valid. Ask for a new link.",
   "join.in": "You are coming.",
+  "join.was": "You were there.",
   "join.leave": "Leave",
   "join.leaveFailed": "Leaving did not work. Try again in a moment.",
 
@@ -226,7 +229,7 @@ const en = {
 
   "detail.brief": "Brief",
   "detail.location": "Location",
-  "detail.locationTbd": "Location TBD",
+  "detail.locationTbd": "No place yet",
   "detail.openMaps": "Open in Google Maps",
   "detail.addToCalendar": "Add to calendar",
   "detail.characterTbd": "Character TBD",
@@ -479,19 +482,16 @@ const fr: Record<keyof typeof en, string> = {
   "sortie.where": "Où",
   "sortie.character": "Personnage",
   "sortie.lasts": "Durée",
-  "sortie.byOuting": "Organisée par {name}",
   "sortie.byShoot": "Photographié par {photographer} pour {client}",
   "sortie.bySelf": "Photographié par {photographer}",
   "sortie.open": "Ouvrir le shooting",
-  "sortie.ics": "Télécharger le .ics",
+  "sortie.ics": "Un autre agenda",
   "sortie.google": "Google Calendar",
   "sortie.copyLink": "Copier le lien",
   "sortie.copied": "Copié",
   "sortie.shareTitle": "Le lien",
   "sortie.shareBody":
     "Toute personne ayant ce lien peut voir la date et le lieu, et rejoindre la sortie. Envoyez-le à ceux qui viennent.",
-  "sortie.privateNote":
-    "Partagé par lien privé. Aucun compte n'est nécessaire pour le lire.",
 
   "status.requested": "Demandé",
   "status.accepted": "Accepté",
@@ -513,21 +513,28 @@ const fr: Record<keyof typeof en, string> = {
 
   "people.title": "Qui vient",
   "people.cast": "Équipe",
-  "people.joined": "Arrivés par le lien",
+  "people.joined": "Vient",
   "people.guests": "Invités par e-mail",
   "people.organiser": "Organisateur",
 
   "join.signIn": "Se connecter pour rejoindre",
   "join.signInInvite": "Se connecter pour accepter",
-  "join.hint":
-    "Rejoignez pour dire que vous venez et aider à trouver une date.",
-  "join.inviteHint": "Ce lien vous ajoute à l'équipe.",
+  "join.by": "{name} vous invite",
+  "join.byNobody": "Vous êtes invité·e",
+  "join.hint": "Vous venez ? Rejoignez la sortie et aidez à trouver une date.",
+  "join.datedHint":
+    "Vous venez ? Rejoignez la sortie pour qu'on compte sur vous.",
+  "join.overHint":
+    "Vous y étiez ? Rejoignez la sortie pour partager photos et fichiers.",
+  "join.inviteHint":
+    "Un rôle vous attend sur ce shooting. Acceptez-le pour rejoindre l'équipe.",
   "join.cta": "Rejoindre",
   "join.accept": "Accepter l'invitation",
   "join.failed": "Impossible de rejoindre. Réessayez dans un instant.",
   "join.inviteFailed":
     "Cette invitation n'est plus valable. Demandez un nouveau lien.",
   "join.in": "Vous venez.",
+  "join.was": "Vous y étiez.",
   "join.leave": "Quitter",
   "join.leaveFailed":
     "Impossible de quitter la sortie. Réessayez dans un instant.",
@@ -891,19 +898,16 @@ const ja: Record<keyof typeof en, string> = {
   "sortie.where": "場所",
   "sortie.character": "キャラクター",
   "sortie.lasts": "長さ",
-  "sortie.byOuting": "主催：{name}",
   "sortie.byShoot": "撮影：{photographer} ／ 依頼：{client}",
   "sortie.bySelf": "撮影：{photographer}",
   "sortie.open": "撮影ページを開く",
-  "sortie.ics": ".ics をダウンロード",
+  "sortie.ics": "ほかのカレンダー",
   "sortie.google": "Google カレンダー",
   "sortie.copyLink": "リンクをコピー",
   "sortie.copied": "コピーしました",
   "sortie.shareTitle": "リンク",
   "sortie.shareBody":
     "このリンクがあれば、誰でも日時と場所を見て参加できます。来る人に送ってください。",
-  "sortie.privateNote":
-    "非公開リンクで共有中。見るだけならアカウントは不要です。",
 
   "status.requested": "依頼中",
   "status.accepted": "受諾済み",
@@ -925,19 +929,25 @@ const ja: Record<keyof typeof en, string> = {
 
   "people.title": "参加者",
   "people.cast": "参加者一覧",
-  "people.joined": "リンクから参加",
+  "people.joined": "参加",
   "people.guests": "メールで招待",
   "people.organiser": "主催",
 
   "join.signIn": "ログインして参加",
   "join.signInInvite": "ログインして承諾",
-  "join.hint": "参加すると、来ることを伝え、日程調整にも加われます。",
-  "join.inviteHint": "このリンクで参加者一覧に加わります。",
+  "join.by": "{name}さんからの招待",
+  "join.byNobody": "招待が届いています",
+  "join.hint": "行けそうですか？参加して、一緒に日程を決めましょう。",
+  "join.datedHint": "行けそうですか？参加して、来ることを伝えましょう。",
+  "join.overHint": "参加していましたか？写真やファイルを共有できます。",
+  "join.inviteHint":
+    "この撮影での役割が用意されています。承諾すると参加者一覧に載ります。",
   "join.cta": "参加する",
   "join.accept": "招待を承諾",
   "join.failed": "参加できませんでした。少し後でもう一度お試しください。",
   "join.inviteFailed": "この招待は無効です。新しいリンクを依頼してください。",
   "join.in": "参加しています。",
+  "join.was": "参加しました。",
   "join.leave": "参加をやめる",
   "join.leaveFailed":
     "参加をやめられませんでした。少し後でもう一度お試しください。",
