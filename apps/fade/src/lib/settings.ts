@@ -1,5 +1,6 @@
 import { Option, Schema } from "effect";
 import { make, writable } from "effect/reactivity/Atom";
+import { attempt } from "./attempt";
 import { OrderSchema } from "./library/order";
 import { PartSchema } from "./workspace/grid";
 
@@ -142,11 +143,8 @@ export function takeOldTheme(): "light" | "dark" | undefined {
 export function persist(key: string, value: unknown): void {
   const store = storage();
   if (!store) return;
-  try {
-    store.setItem(key, JSON.stringify(value));
-  } catch {
-    // Storage can be full or blocked; losing a preference is not worth a crash.
-  }
+  // Storage can be full or blocked; losing a preference is not worth a crash.
+  attempt(() => store.setItem(key, JSON.stringify(value)), undefined);
 }
 
 export const settingsAtom = make<Settings>(readSettings());

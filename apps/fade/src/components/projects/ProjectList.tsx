@@ -6,6 +6,7 @@ import { GuideOffer } from "@shikanime-studio/app/guide/offer";
 import { StudioWaiting } from "@shikanime-studio/design";
 import * as stylex from "@stylexjs/stylex";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { toolIcon } from "../../lib/icons";
 import { projectsAtom } from "../../lib/projects/project-atoms";
@@ -20,9 +21,16 @@ const styles = stylex.create({
 /** The projects there are, the last one changed first. */
 export function ProjectList({ focused }: { focused: string | undefined }) {
   const t = useWords();
+  const why = useWhy();
   const result = useAtomValue(projectsAtom);
   if (AsyncResult.isFailure(result)) {
-    return <Banner status="error" title={t("project.listFailed")} />;
+    return (
+      <Banner
+        status="error"
+        title={t("project.listFailed")}
+        description={why(result.cause)}
+      />
+    );
   }
   if (!AsyncResult.isSuccess(result)) {
     return <ProjectsLoading />;

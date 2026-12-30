@@ -18,6 +18,7 @@ import {
   wholePlace,
 } from "../../lib/projects/project-atoms";
 import { countPhotos } from "../../lib/projects/projects";
+import { useWhy } from "../useWhy";
 
 /** A folder, once it is known that there is something in it. */
 const pickedPlace = (place: Place) =>
@@ -31,6 +32,7 @@ const pickedPlace = (place: Place) =>
 /** Asks for photos, and hands on what was picked. Says so when it can't. */
 export function usePhotoPicker(onPick: (picked: Picked) => void) {
   const t = useWords();
+  const why = useWhy();
   const toast = useToast();
   const drives = useAtomValue(drivesAtom);
 
@@ -51,7 +53,7 @@ export function usePhotoPicker(onPick: (picked: Picked) => void) {
         PickCancelled: () => Effect.void,
         PickerMissing: () => Effect.void,
       }),
-      Effect.catch(() => fail(t("add.folderFailed"))),
+      Effect.catchCause((cause) => fail(why(cause))),
       Effect.runPromise,
     );
 
@@ -76,7 +78,7 @@ export function usePhotoPicker(onPick: (picked: Picked) => void) {
           ? Effect.flatMap(pickedPlace(place), hand)
           : fail(t("drive.noAnswer")),
       ),
-      Effect.catch(() => fail(t("drive.noAnswer"))),
+      Effect.catchCause((cause) => fail(why(cause))),
       Effect.provideService(Drives, drives),
       Effect.runPromise,
     );

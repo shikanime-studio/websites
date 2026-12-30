@@ -48,7 +48,9 @@ const previewsOf = (item: FileItem) =>
         yield* Effect.sleep(Rest);
         if (usesPeople(overlays)) {
           // Finding them takes long, and the other steps don't wait for it.
-          yield* Effect.ignore(getResult(get.registry, knownPeopleAtom(item)));
+          yield* Effect.ignore(getResult(get.registry, knownPeopleAtom(item)), {
+            log: true,
+          });
         }
         const { bitmap } = yield* Semaphore.withPermit(
           oneAtATime,

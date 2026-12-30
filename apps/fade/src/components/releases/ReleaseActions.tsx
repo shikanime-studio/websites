@@ -4,8 +4,8 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { Cause, Exit } from "effect";
 import { useReleaseWords } from "../../hooks/releases/useReleaseWords";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
-import { failureOf } from "../../lib/export/failures";
 import {
   exportReleaseAtom,
   releasableAtom,
@@ -16,6 +16,7 @@ import { ExportingStatus } from "../export/ExportingStatus";
 /** Exports a release again, and brings back its edits. */
 export function ReleaseActions({ release }: { release: Release }) {
   const t = useWords();
+  const why = useWhy();
   const words = useReleaseWords();
   const [exporting, exportAgain] = useAtom(exportReleaseAtom, {
     mode: "promiseExit",
@@ -37,7 +38,7 @@ export function ReleaseActions({ release }: { release: Release }) {
         toast({ body: t("export.notSaved", { count: failed }), type: "error" });
       }
     } else if (!Cause.hasInterruptsOnly(exit.cause)) {
-      toast({ body: t(failureOf(exit.cause)), type: "error" });
+      toast({ body: why(exit.cause), type: "error" });
     }
   };
   const onTakeBack = async () => {
@@ -46,7 +47,10 @@ export function ReleaseActions({ release }: { release: Release }) {
       const name = words.title(release);
       toast({ body: t("release.takenBack", { count: exit.value, name }) });
     } else if (!Cause.hasInterruptsOnly(exit.cause)) {
-      toast({ body: t("release.takeBackFailed"), type: "error" });
+      toast({
+        body: why(exit.cause, t("release.takeBackFailed")),
+        type: "error",
+      });
     }
   };
 

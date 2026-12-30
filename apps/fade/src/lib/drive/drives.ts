@@ -110,7 +110,7 @@ const google: Drive = {
   page: "https://drive.google.com",
   order: 10,
   files: Effect.provide(Vfs, layerGoogle({ token: googleToken })),
-  prepare: Effect.ignore(loadGoogle),
+  prepare: Effect.ignore(loadGoogle, { log: true }),
   connect: Effect.mapError(
     connectGoogle,
     (cause) => new ConnectFailed({ cause }),

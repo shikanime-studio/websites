@@ -1,5 +1,6 @@
 import type { Note, RecordOfFade } from "./record";
 import { Option, Schema } from "effect";
+import { attempt } from "../attempt";
 import { emptyRecord, note } from "./record";
 import { decodeTroubles, encodeTroubles } from "./trouble";
 
@@ -22,15 +23,6 @@ export const RunningKey = "fade-running";
 
 const Names = Schema.fromJsonString(Schema.Array(Schema.String));
 const encodeNames = Schema.encodeSync(Names);
-
-/** Storage can be full or blocked. Then a reload only forgets. */
-function attempt<A>(run: () => A, otherwise: A): A {
-  try {
-    return run();
-  } catch {
-    return otherwise;
-  }
-}
 
 /** What was running when the last page here ended, if it did not say so. */
 function takeRunning(storage: Storage): readonly string[] {

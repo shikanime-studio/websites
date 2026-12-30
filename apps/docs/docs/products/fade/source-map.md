@@ -59,6 +59,9 @@ All paths are in
 | `src/lib/export/exporters.ts` | what an export format is, and those that Fade writes. Pure |
 | `src/lib/export/file-name.ts` | what an exported file is called, by a pattern. Pure |
 | `src/lib/export/export-each.ts`  | one photo after the other, and which failed. Pure   |
+| `src/lib/failures.ts` | the words for each thing that can fail. One without words does not compile |
+| `src/hooks/useWhy.ts` | why something failed, in the language of the reader. Mistakes of ours are logged |
+| `src/lib/attempt.ts` | browser storage that may be full or blocked, where Fade goes on without |
 | `src/lib/export/draw-photo.ts`   | a photo with its edits as a file, on screen or not  |
 | `src/lib/releases/releases.ts`   | what a release is, and how two of them differ. Pure |
 | `src/lib/releases/releases-store.ts` | keeping releases, and giving them their numbers |

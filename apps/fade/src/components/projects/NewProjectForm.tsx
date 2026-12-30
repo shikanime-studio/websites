@@ -64,9 +64,7 @@ export function NewProjectForm({ onClose, ...asked }: NewProjectFormProps) {
                 />
                 <Text type="supporting">{t("add.copies")}</Text>
               </div>
-              {project.error && (
-                <Banner status="error" title={t(project.error)} />
-              )}
+              {project.error && <Banner status="error" title={project.error} />}
             </div>
           </LayoutContent>
         }

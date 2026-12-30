@@ -11,6 +11,31 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "guide.back": "Back to the page before",
     "guide.apart": "Open in a tab of its own",
     "app.description": "A photo editor that keeps your photos on your device",
+    "failed.badName":
+      "This place can't keep a file of this name. Rename it, then try again.",
+    "failed.changed": "The file changed in the meantime. Try again.",
+    "failed.browser":
+      "This browser could not read or save it. It may be full, or in a private window.",
+    "failed.denied":
+      "Fade may not open the photos any more. Allow it again, or sign in to the drive.",
+    "failed.draw":
+      "The photo could not be drawn with these edits. Undo the last one, then try again.",
+    "failed.slow": "An effect took too long. Switch it off, then try again.",
+    "failed.full": "There is no room left. Make some, then try again.",
+    "failed.noneFound":
+      "None of its photos are in that folder. Choose another one.",
+    "failed.notFound":
+      "The file is not there any more. It may have been moved or deleted.",
+    "failed.engine":
+      "What draws the photos stopped. Reload the page: your edits are kept.",
+    "failed.projectGone":
+      "This project is not here any more, or it is from a newer Fade. Reload the page.",
+    "failed.releaseEmpty": "None of its photos are in the project any more.",
+    "failed.away":
+      "The place where the photos are did not answer. Check your connection, then try again.",
+    "failed.unreadable":
+      "Fade can't read this photo. The file may be damaged, or of a kind it doesn't know.",
+    "failed.defect": "Something went wrong in Fade. It is not your doing.",
     "project.gone": "The photos are no longer there.",
     "fade.projects": "Projects",
     "fade.settings": "Settings",
@@ -182,9 +207,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "From a folder, your photos stay where they are. Of single photos, Fade keeps copies in this browser.",
     "add.empty": "There are no photos in “{name}”.",
     "add.folderFailed": "Failed to open that directory. Try a different one.",
-    "add.full":
-      "This browser has no more room for copies of photos. Remove some first.",
-    "add.failed": "The photos could not be added. Try again.",
+    "add.failed": "The photos could not be added.",
     "reopen.title": "Pick up where you left off in “{name}”",
     "reopen.why": "Your browser asks before Fade reads the photos again.",
     reopen: "Reopen",
@@ -219,9 +242,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.nameHint": "Name of the shoot",
     "project.leaveOut": "Leave out {name}",
     "project.create": "Create project",
-    "project.full":
-      "This browser has no more room for copies of photos. Choose fewer.",
-    "project.failed": "The project could not be made. Try again.",
+    "project.failed": "The project could not be made.",
     releases: "Releases",
     "releases.none":
       "Each export of this project is kept here, with the edits its photos have then.",
@@ -430,7 +451,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.OutOfGpuMemory":
       "This size does not fit in the memory of your GPU. Try a smaller one.",
     "export.ExportFailed": "The file could not be written.",
-    "export.failed": "The photo could not be exported.",
     info: "Info",
     "info.name": "Filename",
     "info.dimensions": "Dimensions",
@@ -1103,6 +1123,33 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "guide.apart": "Ouvrir dans un onglet à part",
     "app.description":
       "Un éditeur de photos qui garde vos photos sur votre appareil",
+    "failed.badName":
+      "Cet endroit ne peut pas garder un fichier de ce nom. Renommez-le, puis réessayez.",
+    "failed.changed": "Le fichier a changé entre-temps. Réessayez.",
+    "failed.browser":
+      "Ce navigateur n'a pas pu le lire ou l'enregistrer. Il est peut-être plein, ou en navigation privée.",
+    "failed.denied":
+      "Fade n'a plus accès aux photos. Autorisez-le à nouveau, ou connectez-vous au drive.",
+    "failed.draw":
+      "La photo n'a pas pu être dessinée avec ces retouches. Annulez la dernière, puis réessayez.",
+    "failed.slow":
+      "Un effet a pris trop de temps. Désactivez-le, puis réessayez.",
+    "failed.full": "Il n'y a plus de place. Libérez-en, puis réessayez.",
+    "failed.noneFound":
+      "Aucune de ses photos n'est dans ce dossier. Choisissez-en un autre.",
+    "failed.notFound":
+      "Le fichier n'est plus là. Il a peut-être été déplacé ou supprimé.",
+    "failed.engine":
+      "Ce qui dessine les photos s'est arrêté. Rechargez la page : vos retouches sont gardées.",
+    "failed.projectGone":
+      "Ce projet n'est plus là, ou vient d'un Fade plus récent. Rechargez la page.",
+    "failed.releaseEmpty": "Aucune de ses photos n'est encore dans le projet.",
+    "failed.away":
+      "L'endroit où sont les photos n'a pas répondu. Vérifiez votre connexion, puis réessayez.",
+    "failed.unreadable":
+      "Fade ne peut pas lire cette photo. Le fichier est peut-être abîmé, ou d'un type inconnu.",
+    "failed.defect":
+      "Un problème est survenu dans Fade. Vous n'y êtes pour rien.",
     "project.gone": "Les photos ne sont plus là.",
     "fade.projects": "Projets",
     "fade.settings": "Réglages",
@@ -1283,9 +1330,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Les photos d'un dossier restent où elles sont. Des photos choisies une à une, Fade garde des copies dans ce navigateur.",
     "add.empty": "Il n'y a aucune photo dans « {name} ».",
     "add.folderFailed": "Impossible d'ouvrir ce dossier. Essayez-en un autre.",
-    "add.full":
-      "Ce navigateur n'a plus de place pour des copies de photos. Retirez-en d'abord.",
-    "add.failed": "Les photos n'ont pas pu être ajoutées. Réessayez.",
+    "add.failed": "Les photos n'ont pas pu être ajoutées.",
     "reopen.title": "Reprenez où vous en étiez dans « {name} »",
     "reopen.why":
       "Votre navigateur demande votre accord avant que Fade ne relise les photos.",
@@ -1322,9 +1367,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.nameHint": "Nom de la séance",
     "project.leaveOut": "Ne pas inclure {name}",
     "project.create": "Créer le projet",
-    "project.full":
-      "Ce navigateur n'a plus de place pour des copies de photos. Choisissez-en moins.",
-    "project.failed": "Le projet n'a pas pu être créé. Réessayez.",
+    "project.failed": "Le projet n'a pas pu être créé.",
     releases: "Livraisons",
     "releases.none":
       "Chaque export de ce projet est gardé ici, avec les retouches que ses photos ont à ce moment.",
@@ -1544,7 +1587,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.OutOfGpuMemory":
       "Cette taille dépasse la mémoire de votre GPU. Essayez-en une plus petite.",
     "export.ExportFailed": "Le fichier n'a pas pu être écrit.",
-    "export.failed": "La photo n'a pas pu être exportée.",
     info: "Infos",
     "info.name": "Nom du fichier",
     "info.dimensions": "Dimensions",
@@ -2236,6 +2278,36 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "guide.apart": "別のタブで開く",
     "app.description":
       "写真をお使いの端末に残したまま編集できる、写真エディター",
+    "failed.badName":
+      "この名前のファイルはここに保存できません。名前を変えて、もう一度お試しください。",
+    "failed.changed":
+      "途中でファイルが変更されました。もう一度お試しください。",
+    "failed.browser":
+      "このブラウザーでは読み込みや保存ができませんでした。空き容量がないか、プライベートウィンドウの可能性があります。",
+    "failed.denied":
+      "Fade が写真を開く許可がなくなりました。もう一度許可するか、ドライブにログインしてください。",
+    "failed.draw":
+      "この編集では写真を描画できませんでした。最後の編集を取り消して、もう一度お試しください。",
+    "failed.slow":
+      "エフェクトの処理に時間がかかりすぎました。オフにして、もう一度お試しください。",
+    "failed.full":
+      "空き容量がありません。空きを作って、もう一度お試しください。",
+    "failed.noneFound":
+      "そのフォルダーに写真が見つかりません。別のフォルダーを選んでください。",
+    "failed.notFound":
+      "ファイルが見つかりません。移動または削除された可能性があります。",
+    "failed.engine":
+      "写真を描画する機能が停止しました。ページを再読み込みしてください。編集は保存されています。",
+    "failed.projectGone":
+      "このプロジェクトはもうないか、新しい Fade で作られています。ページを再読み込みしてください。",
+    "failed.releaseEmpty":
+      "この書き出しの写真は、もうプロジェクトにありません。",
+    "failed.away":
+      "写真の保存先から応答がありません。接続を確認して、もう一度お試しください。",
+    "failed.unreadable":
+      "この写真を読み込めません。ファイルが壊れているか、対応していない形式の可能性があります。",
+    "failed.defect":
+      "Fade で問題が発生しました。お客さまの操作が原因ではありません。",
     "project.gone": "写真が見つかりません。",
     "fade.projects": "プロジェクト",
     "fade.settings": "設定",
@@ -2410,9 +2482,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "add.empty": "「{name}」に写真がありません。",
     "add.folderFailed":
       "このフォルダーを開けませんでした。別のフォルダーをお試しください。",
-    "add.full":
-      "このブラウザーには写真をコピーする空きがありません。先にいくつか削除してください。",
-    "add.failed": "写真を追加できませんでした。もう一度お試しください。",
+    "add.failed": "写真を追加できませんでした。",
     "reopen.title": "「{name}」の続きから始めましょう",
     "reopen.why": "Fade が写真をもう一度読み込む前に、ブラウザーが確認します。",
     reopen: "開き直す",
@@ -2445,8 +2515,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.nameHint": "撮影の名前",
     "project.leaveOut": "{name}を外す",
     "project.create": "プロジェクトを作成",
-    "project.full":
-      "このブラウザーには写真をコピーする空きがありません。枚数を減らしてください。",
     "project.failed":
       "プロジェクトを作成できませんでした。もう一度お試しください。",
     releases: "リリース",
@@ -2657,7 +2725,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.OutOfGpuMemory":
       "このサイズは GPU のメモリーに収まりません。小さいサイズをお試しください。",
     "export.ExportFailed": "ファイルを書き込めませんでした。",
-    "export.failed": "写真を書き出せませんでした。",
     info: "情報",
     "info.name": "ファイル名",
     "info.dimensions": "サイズ",

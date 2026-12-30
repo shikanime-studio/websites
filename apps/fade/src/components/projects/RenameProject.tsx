@@ -7,6 +7,7 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom } from "@effect/atom-react";
 import { Cause, Exit } from "effect";
 import { useState } from "react";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { renameProjectAtom } from "../../lib/projects/project-atoms";
 
@@ -36,6 +37,7 @@ function RenameForm({
   project: { id, name: before },
 }: Omit<AskProps, "isOpen">) {
   const t = useWords();
+  const why = useWhy();
   const [name, setName] = useState(before);
   const [renaming, rename] = useAtom(renameProjectAtom, {
     mode: "promiseExit",
@@ -47,7 +49,10 @@ function RenameForm({
         event.preventDefault();
         const exit = await rename({ id, name });
         if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause)) {
-          toast({ body: t("project.renameFailed"), type: "error" });
+          toast({
+            body: why(exit.cause, t("project.renameFailed")),
+            type: "error",
+          });
         }
         onClose();
       }}

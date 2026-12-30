@@ -86,7 +86,13 @@ export class EditsStore extends Context.Service<
             const text = Schema.encodeSync(EditsJson)(edits);
             yield* pending.set(key, text).pipe(
               // Full or blocked. Only a page that closes now loses the edit.
-              Effect.catch(() =>
+              Effect.tapError((error) =>
+                Effect.logWarning(
+                  "An edit went to the database at once",
+                  error,
+                ),
+              ),
+              Effect.catch((_full) =>
                 Semaphore.withPermit(
                   oneAtATime,
                   Effect.andThen(pending.remove(key), database.set(key, text)),

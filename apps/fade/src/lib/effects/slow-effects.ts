@@ -1,6 +1,7 @@
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import { Option, Schema } from "effect";
 import { writable } from "effect/reactivity/Atom";
+import { attempt } from "../attempt";
 import { settingActionAtom, settingsAtom } from "../settings";
 
 /**
@@ -43,12 +44,11 @@ const notes = (): Storage | null =>
 
 /** Before a drawing with these, and with none once it is done. */
 export function noteDrawing(ids: readonly string[]): void {
-  try {
+  // Storage can be full or blocked. Then a crash is only not remembered.
+  attempt(() => {
     if (ids.length === 0) notes()?.removeItem(NoteKey);
     else notes()?.setItem(NoteKey, Schema.encodeSync(NoteSchema)(ids));
-  } catch {
-    // Storage can be full or blocked. Then a crash is only not remembered.
-  }
+  }, undefined);
 }
 
 /** What was being drawn when the tab ended without a goodbye. */

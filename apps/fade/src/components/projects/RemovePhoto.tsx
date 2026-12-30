@@ -1,3 +1,4 @@
+import type { Failure } from "../../lib/failures";
 import type { FileItem } from "../../lib/photos/fs";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { Button } from "@astryxdesign/core/Button";
@@ -5,6 +6,7 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { Cause, Exit } from "effect";
 import { useState } from "react";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { chosenFilesAtom } from "../../lib/photos/chosen-atoms";
 import { removePhotoAtom } from "../../lib/photos/gallery-atoms";
@@ -73,9 +75,10 @@ function Remove({
   readonly title: string;
   readonly description: string;
   readonly isLoading: boolean;
-  readonly onRemove: () => Promise<Exit.Exit<unknown, unknown>>;
+  readonly onRemove: () => Promise<Exit.Exit<unknown, Failure>>;
 }) {
   const t = useWords();
+  const why = useWhy();
   const [isAsking, setIsAsking] = useState(false);
   const toast = useToast();
   return (
@@ -96,7 +99,7 @@ function Remove({
           const exit = await onRemove();
           setIsAsking(false);
           if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause)) {
-            toast({ body: t("remove.failed"), type: "error" });
+            toast({ body: why(exit.cause, t("remove.failed")), type: "error" });
           }
         }}
         onOpenChange={setIsAsking}

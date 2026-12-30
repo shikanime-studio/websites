@@ -116,7 +116,9 @@ export const checkShootAtom = keepAlive(
           result.checked++;
           result.lacksModel ||= checked.lacksModel;
           found.set(item.key, checked.findings);
-          yield* Effect.ignore(saveFindings(item.key, checked.findings));
+          yield* Effect.ignore(saveFindings(item.key, checked.findings), {
+            log: true,
+          });
         }
       }).pipe(
         Effect.ensuring(

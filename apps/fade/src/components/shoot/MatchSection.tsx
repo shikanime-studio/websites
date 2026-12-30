@@ -5,6 +5,7 @@ import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Interrupt } from "effect/reactivity/Atom";
 import { useId } from "react";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { toolIcon } from "../../lib/icons";
 import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
@@ -19,6 +20,7 @@ import { CollapsibleSection } from "../controls/CollapsibleSection";
 /** Gives the chosen photos the light and colors of the one on screen. */
 export function MatchSection() {
   const t = useWords();
+  const why = useWhy();
   const status = useId();
   const [result, match] = useAtom(matchAtom);
   const progress = useAtomValue(matchProgressAtom);
@@ -75,7 +77,7 @@ export function MatchSection() {
               // Who stopped it knows.
               onFailure: ({ cause }) =>
                 Cause.hasInterruptsOnly(cause) ? null : (
-                  <Text type="supporting">{t("match.failed")}</Text>
+                  <Text type="supporting">{why(cause, t("match.failed"))}</Text>
                 ),
               onSuccess: ({ value: { matched, failed } }) => (
                 <Text type="supporting">
