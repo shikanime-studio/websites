@@ -5,7 +5,8 @@ sidebar_label: Architecture
 
 # Boites architecture
 
-Boites is one Worker, with names in a D1 database and contents in an R2 bucket.
+Boites is one Worker, with names in a D1 database and contents in an R2
+bucket, or in the storage that a person brought.
 
 ```mermaid
 flowchart LR
@@ -71,7 +72,7 @@ makes no second file, and gives the same answer.
 
 ## Room
 
-There are two limits, and `Full` says which one is reached:
+Our own storage has two limits, and `Full` says which one is reached:
 
 - **For each person**, `boxBytes` of the
   [usage plans](https://github.com/shikanime-studio/websites/tree/main/packages/flags),
@@ -88,12 +89,30 @@ erased. So files in the bin count, and versions that are kept too.
 Adding up all contents for each new file would read more rows than D1 gives for
 free.
 
-## The storage
+## The storages
 
 Contents are in a `Storage`: something that takes a file in parts, gives some of
-its bytes, and erases. It knows no names, people or boxes. The bucket of the
-studio is the only one so far, and people's own storage is to come. The tests in
+its bytes, and erases. It knows no folders, people or boxes. The tests in
 `storage.spec.ts` hold for each of them, and for one in memory.
+
+| Storage  | Whose            | Parts at once | Who counts the room |
+| -------- | ---------------- | ------------- | ------------------- |
+| `studio` | ours, in R2      | 3             | Boites              |
+| `google` | someone's own    | 1, in order   | Google              |
+
+Each person has one for their new files, in `chosen_storage`. Each content
+remembers where it is, so what is in another storage stays there and is still
+read. Apps don't see the difference.
+
+In Google Drive, all files are in one folder, Boites, under the names that they
+were added with. Google gives the ids there, which are in `storage_name`. If a
+person takes the permission back, their files stay in their drive.
+
+A storage that is away stops nobody else. What is to be erased from it waits for
+another day.
+
+Nobody can bring their Google Drive yet: it takes a page to sign in at Google.
+That page is to ask for the files that Boites makes, and no others.
 
 ## Keeping a file for another app
 

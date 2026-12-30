@@ -37,12 +37,18 @@ const Person = Schema.String.check(Schema.isPattern(/^[\w-]{1,64}$/));
 const App = Person;
 const NewId = Schema.String.check(Schema.isUUID());
 
+/** Where contents can be: the storage of the studio, or someone's own. */
+export const StorageSchema = Schema.Literals(["studio", "google"]);
+export type StorageKind = typeof StorageSchema.Type;
+
 export const BoxSchema = Schema.Struct({
   id: BoxId,
-  /** Bytes in all boxes of its owner. */
+  /** Where new files go: our storage, or the one of its owner. */
+  storage: StorageSchema,
+  /** Bytes in all boxes of its owner, or in all of their own storage. */
   used: Count,
-  /** What they can hold together. */
-  quota: Count,
+  /** What it can hold together. Null when there is no end to it. */
+  quota: Schema.NullOr(Count),
 });
 export type Box = typeof BoxSchema.Type;
 
@@ -52,6 +58,8 @@ export const BegunSchema = Schema.Union([
     kind: Schema.Literal("open"),
     /** The parts that are here already. */
     arrived: Schema.Array(Count),
+    /** How many can be sent at once. With 1, they go in order. */
+    together: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)),
   }),
   Schema.Struct({ kind: Schema.Literal("done"), file: FileSchema }),
 ]);

@@ -2,10 +2,11 @@ import type { BoxCaller } from "@shikanime-studio/vfs/boites";
 import type { OpenBox, Store } from "./store";
 import { Denied } from "@shikanime-studio/vfs";
 import { DriveBox } from "@shikanime-studio/vfs/boites";
-import { and, eq, isNotNull, or, sql } from "drizzle-orm";
+import { and, eq, isNotNull, ne, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { boxes, retentions, users } from "../schema";
 import { attempt } from "./attempt";
+import { needStorage } from "./storages";
 import { asKept } from "./store";
 
 type Caller = (typeof BoxCaller)["Service"];
@@ -14,15 +15,16 @@ const columns = {
   id: boxes.id,
   owner: boxes.userId,
   storageSince: users.storageSince,
+  storage: users.chosenStorage,
 };
 
 /** A box that was found, as what opens it needs it. */
 const opened = ({
   storageSince,
   ...box
-}: Pick<OpenBox, "id" | "owner"> & { storageSince: Date | null }): OpenBox => ({
+}: Omit<OpenBox, "room"> & { storageSince: Date | null }): OpenBox => ({
   ...box,
-  room: storageSince === null ? "none" : "some",
+  room: box.storage === "studio" && storageSince === null ? "none" : "some",
 });
 
 /**
@@ -79,7 +81,15 @@ const add = (
             createdAt: sql<Date>`${asKept(Date.now())}`.as("created_at"),
           })
           .from(users)
-          .where(and(eq(users.id, userId), isNotNull(users.storageSince))),
+          .where(
+            and(
+              eq(users.id, userId),
+              or(
+                isNotNull(users.storageSince),
+                ne(users.chosenStorage, "studio"),
+              ),
+            ),
+          ),
       )
       .onConflictDoNothing(),
   );
@@ -160,7 +170,7 @@ export const openKept = Effect.fnUntraced(function* (
   return box ? opened(box) : yield* new Denied();
 });
 
-/** Bytes in all boxes of someone, with those that are coming. */
+/** Bytes that someone has in our storage, with those that are coming. */
 export const usedBy = (owner: string) =>
   sql<number>`(select used_bytes from user where id = ${owner})`;
 
@@ -168,7 +178,7 @@ export const usedBy = (owner: string) =>
 export const usedByAll = sql<number>`(
   select coalesce(sum(used_bytes), 0) from user)`;
 
-/** What the owner of a box can keep in all of theirs. */
+/** What the owner of a box can keep in our storage, in all of theirs. */
 export const quotaFor = ({ quotaOf }: Store, { owner, room }: OpenBox) =>
   room === "none" ? Effect.succeed(0) : quotaOf(owner);
 
@@ -177,8 +187,11 @@ export const describeBox = Effect.fnUntraced(function* (
   store: Store,
   box: OpenBox,
 ) {
+  const { id, storage } = box;
+  const { room } = yield* needStorage(store, box);
+  if (room) return { id, storage, ...(yield* room) };
   const { used } = yield* attempt(() =>
     store.db.get<{ used: number }>(sql`select ${usedBy(box.owner)} as used`),
   );
-  return { id: box.id, used, quota: yield* quotaFor(store, box) };
+  return { id, storage, used, quota: yield* quotaFor(store, box) };
 });

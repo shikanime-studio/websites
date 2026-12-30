@@ -274,11 +274,7 @@ export const remove = Effect.fnUntraced(function* (
 export const read = (store: Store, box: OpenBox, id: string, part: Asked) =>
   findFile(store, box, id).pipe(
     Effect.flatMap((file) =>
-      readContent(
-        store,
-        { id, revision: file.contentId, size: file.sizeBytes },
-        part,
-      ),
+      readContent(store, box, { id, revision: file.contentId }, part),
     ),
     // It may have been replaced between the two questions.
     Effect.retry({ times: 1, while: ({ _tag }) => _tag === "NotFound" }),

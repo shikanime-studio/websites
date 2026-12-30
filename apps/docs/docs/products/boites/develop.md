@@ -42,6 +42,8 @@ same laws as for every other place for files are in
 | `src/lib/contents.ts`     | what is still needed, reading and erasing it   |
 | `src/lib/storage.ts`      | what a storage has to do                       |
 | `src/lib/r2-storage.ts`   | the studio's own storage, in R2                |
+| `src/lib/google-storage.ts` | someone's own Google Drive                   |
+| `src/lib/storages.ts`     | which storage a person or a content has        |
 | `src/lib/studio-room.ts`  | the room for everyone together                 |
 | `src/lib/changes.ts`      | what changed since                             |
 | `src/lib/keeps.ts`        | versions that are kept                         |
