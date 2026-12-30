@@ -1,6 +1,7 @@
 import { publicHome } from "@shikanime-studio/app/public-page";
 import { useKeep } from "@shikanime-studio/app/use-keep";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { studioWords } from "@shikanime-studio/design/i18n/studio-words";
 import { createFileRoute } from "@tanstack/react-router";
 import { HomePage } from "../components/home/HomePage";
 import { wordIn } from "../i18n/messages";
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/")({
     return publicHome({
       site: SITE,
       name: APP_NAME,
-      title: APP_NAME,
+      title: `${APP_NAME} — ${studioWords[language]["purpose.Reiya"]}`,
       description: wordIn(language, "home.lead"),
       language,
     });

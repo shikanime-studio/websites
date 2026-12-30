@@ -9,6 +9,7 @@ import {
 import { publicHome } from "@shikanime-studio/app/public-page";
 import { StudioLoading } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { studioWords } from "@shikanime-studio/design/i18n/studio-words";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, use, useEffect } from "react";
@@ -60,7 +61,7 @@ export const Route = createFileRoute("/")({
     return publicHome({
       site: SITE,
       name: APP_NAME,
-      title: APP_NAME,
+      title: `${APP_NAME} — ${studioWords[language]["purpose.Fade"]}`,
       description: wordIn(language, "app.description"),
       language,
     });

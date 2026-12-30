@@ -29,7 +29,7 @@ and this package puts the rest around it:
 | `./rpc-server`     | `answerRpc`: answers a call with the app's handlers                             |
 | `./rpc-client`     | `studioRpc`: how the app's pages and loaders make that call                     |
 | `./head`           | `studioHead`: title, description and styles of every page                       |
-| `./public-page`  | `publicPage`, `publicHome`: the head of a page that search engines may show     |
+| `./public-page`  | `publicPage`, `publicHome`, `hiddenPages`: what search engines may show         |
 | `./sitemap`      | `sitemap`: the list of those pages, for an app whose pages change               |
 | `./header`         | `AppHeader`: the header, with the bell, the settings and the user in it         |
 | `./root`           | `StudioDocument`, `StudioRoot`: the page, its look, words, links and session    |
@@ -79,10 +79,10 @@ window, and on a phone below the header, away from the tabs. An app adds no
 
 ## Found by search engines
 
-Every page is hidden until its route says otherwise. The root of an app puts
-`hiddenPage` of `design/search/page-tags` in its `meta`, so a page behind a
-sign-in, a link that is the key to something, or a page that nobody thought
-about stays out of search results. A page that people may find says so:
+Every page is hidden until its route says otherwise. The root of an app has
+`hiddenPages` as its `meta`, so a page behind a sign-in, a link that is the key
+to something, or a page that nobody thought about stays out of search results. A
+page that people may find says so:
 
 ```tsx
 export const Route = createFileRoute("/events/$slug")({
@@ -102,6 +102,8 @@ export const Route = createFileRoute("/events/$slug")({
 });
 ```
 
+- A link to any page, hidden or not, shows `share.png` of the app when it is
+  shared. `pnpm draw` in `packages/icons` makes it.
 - The front page of an app uses `publicHome`, which also names the app.
 - `path` is the one address of the page. A filter or an open window in the
   address makes no other page of it.

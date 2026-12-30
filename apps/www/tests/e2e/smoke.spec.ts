@@ -15,7 +15,7 @@ test("the studio home renders", async ({ page }) => {
   const response = await page.goto("/");
 
   expect(response?.status()).toBe(200);
-  await expect(page).toHaveTitle("Shikanime Studio");
+  await expect(page).toHaveTitle(/^Shikanime Studio — /);
   await expect(
     page.getByRole("banner").getByRole("link", { name: /^Shikanime/ }),
   ).toBeInViewport();
@@ -229,7 +229,7 @@ test("a page that does not exist leads home", async ({ page }) => {
 
   expect(response?.status()).toBe(404);
   await page.getByRole("link", { name: "Go home" }).click();
-  await expect(page).toHaveTitle("Shikanime Studio");
+  await expect(page).toHaveTitle(/^Shikanime Studio — /);
 });
 
 test("the studio's name in the header leads to its apps, from the keyboard too", async ({

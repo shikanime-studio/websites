@@ -6,6 +6,7 @@ import { GuideOffer } from "@shikanime-studio/app/guide/offer";
 import { publicHome } from "@shikanime-studio/app/public-page";
 import { StudioLoading } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { studioWords } from "@shikanime-studio/design/i18n/studio-words";
 import { createFileRoute } from "@tanstack/react-router";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { useEffect } from "react";
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/")({
     return publicHome({
       site: SITE,
       name: APP_NAME,
-      title: APP_NAME,
+      title: `${APP_NAME} — ${studioWords[language]["purpose.Transfert"]}`,
       description: wordIn(language, "app.description"),
       language,
     });

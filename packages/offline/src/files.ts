@@ -13,7 +13,7 @@ const folderPage = /(^|\/)index\.html$/;
  * The worker itself, at the top, pages for when there is none, and what only
  * other machines read.
  */
-const unneeded = /^sw\.js$|(?:^|\/)(?:404\.html$|\.)/;
+const unneeded = /^(?:sw\.js|share\.png)$|(?:^|\/)(?:404\.html$|\.)/;
 
 /**
  * The address of a file that a browser needs without a connection, or nothing.
