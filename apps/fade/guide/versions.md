@@ -14,7 +14,11 @@ have.
 
 ## See an earlier version
 
-In **Versions**, choose one. The small picture on each is the photo as it was in
+**Versions** is on the left of the photo, in Edit and in Export. If it's folded,
+press the clock at the top. On a phone, the clock shows the versions from the
+foot of the screen.
+
+Choose a version. The small picture on each is the photo as it was in
 that version. Rest your mouse on it to see that version on the large photo. The
 one you choose is highlighted and shown, and nothing is added.
 
@@ -32,7 +36,8 @@ versions stay.
 ## Keep the versions that matter in view
 
 1. In **Versions**, choose the pin of a version. It's then listed first, under
-   **Pinned versions**, whichever fork you are on.
+   **Pinned versions**, whichever fork you are on. In the history below, a pin on
+   its picture marks it.
 2. Choose the note beside the pin to write why it matters. What you type is
    saved as you go, and shows under the version.
 
