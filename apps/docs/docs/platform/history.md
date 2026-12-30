@@ -4,24 +4,83 @@ sidebar_position: 4
 
 # History
 
-The clusters look the way they do because of what failed before. Each step below
-removed one kind of problem.
+Shikanime Studio began as a name in 2011, long before it had apps or machines.
+This page tells how it got here, and why its clusters look the way they do.
 
-```mermaid
-timeline
-  2022 : Kubernetes on a Raspberry Pi
-  2024 : Machines in Nix, replicated storage
-  2025 : More services, first local AI model
-  2026 : Gateways, AI gateway, more clusters
+```drawing
+HistoryTimeline
 ```
+
+## 2011: a name
+
+Shikanime Studio first appeared in November 2011. The idea behind it still
+holds: people don't give themselves a name. They get it from what they do for
+others.
 
 ## 2022: one Raspberry Pi
 
-Nishir began as k3s on a Raspberry Pi, with files applied by hand. What was in
-Git and what was running soon differed. That is where the first rule comes from:
-**Git is the only way in.**
+Nishir began as k3s, a small Kubernetes, on a Raspberry Pi, with files applied
+by hand. What was in Git and what was running soon differed. That is where the
+first rule comes from: **Git is the only way in.**
 
-## 2024: machines in Nix
+## 2023: Infinity Horizons
+
+Infinity Horizons was a second venture, for people who love anime, comics and
+games. After six months of work on it alone, two things were missing: other
+people, and a manifesto that says why before what. Its motto stayed with the
+studio:
+
+> Where ideas collide and imagination soars, we are proud dreamers on a mission
+> to make them a reality.
+
+Japan Expo that year, the second visit in almost ten years, showed how much that
+community had grown. The first plan was clothes for every day, made with
+independent illustrators.
+
+Read more in
+[Between Where We Are and Where We Aspire To Be](https://shikanime.medium.com/between-where-we-are-and-where-we-aspire-to-be-829d10b45507).
+
+## 2024: from one machine to a cluster
+
+### Backups in layers
+
+It began with a loss: an old disk was wiped, with memories still on it. In the
+setup that followed, each layer covers what the one before could not.
+
+```drawing
+BackupLayers
+```
+
+- **Syncthing** kept the files the same on every device.
+- **Tailscale** connected the devices on any network.
+- **The Raspberry Pi** was always on, so a device could catch up while the
+  others were off.
+- **Longhorn** sent a copy to cloud storage every day. The copies at home were
+  lost twice.
+
+Read more in
+[The Data Hoarder's Guide to Backup Bliss](https://shikanime.medium.com/the-data-hoarders-guide-to-backup-bliss-52dae106c6a1).
+
+### A second machine
+
+One small computer was no longer enough. Adding a second one taught more than
+running the first:
+
+- **The SD card was too slow.** etcd, the cluster's database, could not keep up,
+  and took the whole cluster down. Moving it to a hard drive fixed that.
+- **Two machines are not safer than one.** The cluster needs more than half of
+  its machines to agree.
+- **Storage bills by the request.** Longhorn's calls were about 80% of the cloud
+  bill, so the backups moved to Scaleway.
+
+```drawing
+ClusterMajority
+```
+
+Read more in
+[From Single to a Kubernetes Cluster](https://shikanime.medium.com/from-single-to-a-kubernetes-cluster-b592178d545a).
+
+### Machines in Nix
 
 - Every machine became a NixOS configuration, and RKE2 replaced k3s. A machine
   that drifts puts itself back.
@@ -29,12 +88,44 @@ Git and what was running soon differed. That is where the first rule comes from:
   restored. The lesson that stayed: a volume can grow but not shrink, so start
   small.
 
-## 2025: more services
+## 2025: people first
+
+By March 2025, Shikanime Studio was a company that gave advice on technology,
+with AI and data as its strengths. What led there was a change of question: from
+how to build something, to what to build, to who it is for.
+
+```drawing
+PeopleFirst
+```
+
+Cosplay and photography were a large part of that change: 62 photoshoots, almost
+10,000 photos, and the people met along the way.
+
+Read more in
+[The Dream That Won't Die](https://shikanime.medium.com/3-the-dream-that-wont-die-5d2bc6d72955).
+
+### More services
 
 Media, sign-in, the forge and messages moved in. One machine served an AI model
 with Ollama, without sign-in or a fallback.
 
-## 2026: gateways and inference
+In June, the first KubeCon in Japan was about the same problems at a larger
+scale: asking for devices such as graphics cards, and placing work on the right
+machine.
+
+Read more in
+[KubeCon Japan 2025](https://shikanime.medium.com/kubecon-japan-2025-ai-hpc-autoscaling-scheduling-37b4b580c667).
+
+## 2026: the apps
+
+- **Fade** began in January, to edit photos in the browser.
+- **Accounts** came in October: one sign-in for every app.
+- **Transfert** and **Sorties** followed in December, to send the photos and to
+  plan the day they are taken.
+
+[Products](../products/index.md) lists them all.
+
+### Gateways and inference
 
 - **One gateway per app.** Each app has its own Envoy gateway and its own
   address on the private network. A bad change breaks one app, not all.

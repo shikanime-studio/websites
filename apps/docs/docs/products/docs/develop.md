@@ -49,6 +49,7 @@ An example is a React component without options, the default export of a file in
 | `src/lib/written-addresses.ts` | every page that the build writes               |
 | `src/lib/reference/`        | what is read from the code of the packages        |
 | `src/components/examples/`  | the live examples of the design system            |
+| `src/components/drawings/`  | the drawings of the pages                         |
 | `src/components/reference/` | tables of options, libraries, and example frames  |
 | `src/routes/`               | the pages, the examples and the sitemap           |
 | `src/hooks/`                | diagrams, copying code, the part on show          |
