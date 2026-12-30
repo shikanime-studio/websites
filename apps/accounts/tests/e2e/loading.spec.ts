@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect } from "@playwright/test";
+import { expectSteady } from "@shikanime-studio/config/steady-page";
+import { signIn } from "./people";
 import { test } from "./without-google";
 
 /** What is on the screen while the server takes its time. */
@@ -37,4 +39,17 @@ test("a settings page keeps its title while its content is read", async ({
   letGo();
   await expect(page.getByText("This device")).toBeVisible();
   await expect(loading).toHaveCount(0);
+});
+
+test("the pages of an account stay where they are while they load", async ({
+  page,
+}) => {
+  await signIn(page);
+  await expectSteady(page, [
+    "/",
+    "/settings",
+    "/settings/profile",
+    "/settings/security",
+    "/preferences",
+  ]);
 });

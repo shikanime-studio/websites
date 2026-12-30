@@ -1,11 +1,14 @@
 import type { Language } from "@shikanime-studio/design/i18n/languages";
-import type { EmailOutcome, Recipient } from "@shikanime-studio/sdk/recipients";
+import type {
+  EmailOutcome,
+  Recipient,
+} from "@shikanime-studio/transfert-sdk/recipients";
 import type { DriveFiles } from "../drive/drive-store";
 import type { OpenedTransfer } from "../transfer-store";
 import { formattingTag } from "@shikanime-studio/design/i18n/languages";
 import { Email, Letter, Mailer, Outgoing } from "@shikanime-studio/email";
-import { transferUrl } from "@shikanime-studio/sdk/transfer";
 import { FileSize } from "@shikanime-studio/std";
+import { transferUrl } from "@shikanime-studio/transfert-sdk/transfer";
 import { Effect, Option, Schema } from "effect";
 import { filledIn } from "../../i18n/messages";
 import { transferRecipients } from "../../schema";

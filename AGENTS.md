@@ -165,6 +165,28 @@ Lint refuses `import.meta.env.VITE_…`, `env.…_SECRET` and `process.env`
 elsewhere. The pages of Links and of shikanime.studio have no Effect, and leave
 it out to stay small.
 
+### Nothing jumps
+
+What is on the screen keeps its place, while a page loads and when something is
+pressed. A person may be reading it, or have a finger over it.
+
+- **Room beforehand** — What comes later has its room from the start: a picture
+  its `width` and `height`, a list an outline as tall as its rows, a name in the
+  header a fixed width
+- **From the top** — A page hangs from the top, not in the middle of the screen,
+  where its title would move with all that comes in below
+- **Together** — Parts below each other that come from several answers appear at
+  once. What stands under a list of unknown length waits for it
+- **Below, or over** — What a press brings appears below what was pressed, as an
+  error does with `intoView` of `packages/foundation`, or lies over the page. A
+  bar for what is chosen has its place before anything is
+- **The same twice** — A copy on the device and the answer of the server show
+  alike, so nothing that is shown is made up anew for each answer
+
+`testOnPhones` checks each page that it is given, on a phone and a computer, with
+late answers. `expectSteady` of `packages/config/src/steady-page.ts` does so for
+pages behind a sign-in.
+
 ### What goes wrong
 
 Whoever is in front of the page learns what went wrong and what helps. So an
@@ -198,14 +220,14 @@ A package feels native where it is used, as if the makers of that tool had
 written it. One that is used in several places has an entry for each, named after
 the tool, and nothing of one tool is in the entry of another.
 
-| Used in             | Looks like                                                                               | Entry                |
-| ------------------- | ---------------------------------------------------------------------------------------- | -------------------- |
-| our own code        | the packages of Effect, as below. `packages/plugins` is the example                      | `.`, or one by name  |
-| `vite.config.ts`    | a Vite plugin: a function with one object of options, whose plugins have a `name`        | `./vite`             |
-| `eslint.config.ts`  | flat config: an object, or a function that takes more of them                            | `./eslint`           |
-| `vitest.config.ts`, `playwright.config.ts` | what `defineConfig` of that tool takes                            | `./vitest`, `./playwright` |
-| a page              | React and Astryx: components, `use…` hooks, props with their names, `ReactNode` children | `.`, or one by name  |
-| a service worker    | the platform: events, `Request` and `Response`, and no library to download               | what registers it    |
+| Used in                                    | Looks like                                                                               | Entry                      |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------- | -------------------------- |
+| our own code                               | the packages of Effect, as below. `packages/plugins` is the example                      | `.`, or one by name        |
+| `vite.config.ts`                           | a Vite plugin: a function with one object of options, whose plugins have a `name`        | `./vite`                   |
+| `eslint.config.ts`                         | flat config: an object, or a function that takes more of them                            | `./eslint`                 |
+| `vitest.config.ts`, `playwright.config.ts` | what `defineConfig` of that tool takes                                                   | `./vitest`, `./playwright` |
+| a page                                     | React and Astryx: components, `use…` hooks, props with their names, `ReactNode` children | `.`, or one by name        |
+| a service worker                           | the platform: events, `Request` and `Response`, and no library to download               | what registers it          |
 
 What only computes behind such an entry still follows the rules for our own
 code. Those are:
@@ -255,8 +277,9 @@ a second time, or imports an app to call it. All have the same shape:
 - **Less for others** — Another app is published on another day. Its entry has
   the fields that others need, and the page's contract spreads them and adds its
   own
-- **Below the apps** — An SDK imports Effect, `packages/std`, `packages/sdk`, and
-  the lists of languages and ports of `packages/design`.
+- **Below the apps** — An SDK imports Effect, `packages/std`, `packages/sdk`,
+  the SDK of another app, `packages/email` for what an address is, and the lists
+  of languages and ports of `packages/design`.
   It has no React, no database, no words for people, and nothing of an app or of
   `packages/foundation`
 - **How it is answered** — Stays in the app, in `src/rpc`

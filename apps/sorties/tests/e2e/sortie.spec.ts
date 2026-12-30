@@ -56,10 +56,14 @@ test("one question makes a sortie, and its link is the next thing to send", asyn
   await page.goto("/");
   await whenAlive(page);
   // Without a name there is nothing to send.
-  await page.getByRole("button", { name: "Get the link" }).click();
+  const send = page.getByRole("button", { name: "Get the link" });
+  const place = await send.boundingBox();
+  await send.click();
   await expect(
     page.getByRole("main").getByText("This field is required."),
   ).toBeVisible();
+  // The button stays where it was pressed.
+  expect(await send.boundingBox()).toEqual(place);
   await makeQuickly(page, title);
 
   const link = page.getByRole("button", { name: "Copy link" });

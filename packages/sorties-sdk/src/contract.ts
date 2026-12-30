@@ -3,7 +3,7 @@ import {
   NameSearch,
   NobodyFound,
 } from "@shikanime-studio/accounts-sdk/people";
-import { ProjectId } from "@shikanime-studio/sdk/projects";
+import { ProjectId } from "@shikanime-studio/fade-sdk/project";
 import { SignedIn, Visited } from "@shikanime-studio/sdk/session";
 import {
   SubjectAppSchema,
@@ -11,8 +11,8 @@ import {
   SubjectKey,
   SubjectSchema,
 } from "@shikanime-studio/sdk/subjects";
-import { NewTransfer } from "@shikanime-studio/sdk/transfer";
 import { Coordinates, Day } from "@shikanime-studio/std";
+import { NewTransfer } from "@shikanime-studio/transfert-sdk/transfer";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 

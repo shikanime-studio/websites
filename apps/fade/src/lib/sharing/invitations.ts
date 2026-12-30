@@ -1,9 +1,13 @@
 import type {
   GivenRole,
   ProjectAction,
-} from "@shikanime-studio/sdk/project-roles";
+} from "@shikanime-studio/fade-sdk/roles";
 import type { Asker, Database } from "./shared-projects";
-import { TooMany } from "@shikanime-studio/sdk/projects";
+import {
+  AlreadyInProject,
+  InvitationNotFound,
+} from "@shikanime-studio/fade-sdk/contract";
+import { TooMany } from "@shikanime-studio/fade-sdk/project";
 import { and, asc, desc, eq, exists, gt, lt, lte, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import {
@@ -13,7 +17,6 @@ import {
   projects,
   users,
 } from "../../schema";
-import { AlreadyInProject, InvitationNotFound } from "./refusals";
 import { allowed, MostPeople, MostProjects, refusal } from "./shared-projects";
 
 /**

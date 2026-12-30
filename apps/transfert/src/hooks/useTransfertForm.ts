@@ -2,7 +2,7 @@ import type { Draft } from "@shikanime-studio/foundation/sending/draft";
 import type { Handed } from "../lib/handover/handovers";
 import { useAtom } from "@effect/atom-react";
 import { detailsOf, noDraft } from "@shikanime-studio/foundation/sending/draft";
-import { addressesIn } from "@shikanime-studio/sdk/recipients";
+import { addressesIn } from "@shikanime-studio/transfert-sdk/recipients";
 import { useNavigate } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";

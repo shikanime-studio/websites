@@ -3,7 +3,7 @@ import {
   addressesIn,
   areRecipientsWrong,
   MaxRecipients,
-} from "@shikanime-studio/sdk/recipients";
+} from "@shikanime-studio/transfert-sdk/recipients";
 import { useSendingWords } from "../../sending/words";
 
 interface RecipientsFieldProps {

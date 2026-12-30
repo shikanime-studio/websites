@@ -2,10 +2,10 @@ import type {
   HandingApp,
   Handover,
   Outcome,
-} from "@shikanime-studio/sdk/handover";
+} from "@shikanime-studio/transfert-sdk/handover";
 import type { FileToSend, SendStep } from "../sending/files";
-import { MAX_TITLE_LENGTH } from "@shikanime-studio/sdk/details";
-import { handoverUrl } from "@shikanime-studio/sdk/handover";
+import { MAX_TITLE_LENGTH } from "@shikanime-studio/transfert-sdk/details";
+import { handoverUrl } from "@shikanime-studio/transfert-sdk/handover";
 import { Effect } from "effect";
 import { TransfertAway } from "../sending/failures";
 import { readFiles } from "../sending/files";
@@ -14,7 +14,7 @@ import { openTransfert } from "./open-page";
 /**
  * How an app sends files with a link: it hands them over to Transfert, in this
  * browser, and the person goes there with everything in place. See
- * `packages/sdk/src/handover.ts`.
+ * `packages/transfert-sdk/src/handover.ts`.
  */
 
 export interface HandingOver extends Pick<Handover, "title" | "back"> {

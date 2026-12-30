@@ -1,4 +1,4 @@
-import type { AskedFor } from "../../rpc/requests";
+import type { AskedFor } from "@shikanime-studio/transfert-sdk/requests";
 import type { Said } from "./AnswerFields";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";

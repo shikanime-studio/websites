@@ -2,7 +2,7 @@ import type { MessageKey } from "../../i18n/messages";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { StudioLeavingLink } from "@shikanime-studio/design";
-import { transferUrl } from "@shikanime-studio/sdk/transfer";
+import { transferUrl } from "@shikanime-studio/transfert-sdk/transfer";
 import { Cause, Predicate } from "effect";
 import { useWords } from "../../i18n/messages";
 import { TRANSFERT_SITE } from "../../lib/config";

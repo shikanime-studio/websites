@@ -4,6 +4,7 @@ import { truncateSync, writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
+import { refuseCalls } from "./calls";
 import { signIn } from "./people";
 import { getLink, openSending, ready } from "./sending";
 
@@ -91,14 +92,10 @@ test("when Transfert itself is full, that is what it says", async ({
   page,
 }) => {
   // The other tests need room, so only the answer is made up.
-  await page.route("**/transfers", (route) =>
-    route.request().method() === "POST"
-      ? route.fulfill({
-          status: 409,
-          json: { _tag: "TransferRefused", reason: "studioFull" },
-        })
-      : route.fallback(),
-  );
+  await refuseCalls(page, "createTransfer", {
+    _tag: "TransferRefused",
+    reason: "studioFull",
+  });
   await input(page).setInputFiles(file("a.bin", 10));
   await getLink(page).click();
   await expect(

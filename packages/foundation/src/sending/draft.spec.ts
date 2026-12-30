@@ -4,7 +4,7 @@ import {
   MAX_MESSAGE_LENGTH,
   MAX_PASSWORD_LENGTH,
   MAX_TITLE_LENGTH,
-} from "@shikanime-studio/sdk/details";
+} from "@shikanime-studio/transfert-sdk/details";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";

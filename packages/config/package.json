@@ -27,6 +27,7 @@
     "./settings-page": "./src/settings-page.ts",
     "./share-sheet": "./src/share-sheet.ts",
     "./stand-in": "./src/stand-in.ts",
+    "./steady-page": "./src/steady-page.ts",
     "./tables": "./src/tables.ts",
     "./tsconfig/*": "./tsconfig/*",
     "./vite": "./src/vite.ts",

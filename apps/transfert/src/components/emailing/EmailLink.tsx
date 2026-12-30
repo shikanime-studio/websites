@@ -1,4 +1,4 @@
-import type { TransferRow } from "../../rpc/contract";
+import type { TransferRow } from "@shikanime-studio/transfert-sdk/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
@@ -7,7 +7,7 @@ import { RecipientsField } from "@shikanime-studio/foundation/sending/recipients
 import {
   addressesIn,
   areRecipientsWrong,
-} from "@shikanime-studio/sdk/recipients";
+} from "@shikanime-studio/transfert-sdk/recipients";
 import { useState } from "react";
 import { useEmailLink } from "../../hooks/useEmailLink";
 import { useWords } from "../../i18n/messages";

@@ -1,7 +1,7 @@
 import type { Delivery, Making } from "../../lib/types";
 import { StudioLeavingButton } from "@shikanime-studio/design";
+import { takeLinkUrl } from "@shikanime-studio/fade-sdk/take-link";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
-import { takeLinkUrl } from "@shikanime-studio/sdk/links";
 import { useConnect } from "../../hooks/delivery/useConnect";
 import { useMakeProject } from "../../hooks/delivery/useMakeProject";
 import { useWords } from "../../i18n/messages";

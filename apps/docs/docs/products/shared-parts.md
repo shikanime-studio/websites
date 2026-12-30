@@ -33,6 +33,8 @@ flowchart LR
 | `packages/foundation`      | sign-in, the header, settings, the root of the page | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/sdk` | calls between our apps, their addresses and scopes | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/accounts-sdk` | what Accounts answers, and how to ask it | all apps |
+| `packages/fade-sdk` | what Fade answers its pages and other apps | Fade, Sorties, Transfert |
+| `packages/transfert-sdk` | what Transfert answers its pages and other apps | Transfert, Fade, Sorties, `packages/foundation` |
 | `packages/sorties-sdk` | what Sorties answers its pages | Sorties |
 | `packages/reiya-sdk` | what Reiya answers, and how to ask it | Reiya |
 | `packages/config`   | how a workspace is built, linted and tested                   | every app                         |
