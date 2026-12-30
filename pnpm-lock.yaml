@@ -1261,6 +1261,9 @@ importers:
       '@shikanime-studio/offline':
         specifier: workspace:*
         version: link:../offline
+      '@shikanime-studio/telemetry':
+        specifier: workspace:*
+        version: link:../telemetry
       '@tanstack/react-router':
         specifier: catalog:runtime
         version: 1.170.41(react-dom@19.2.8(react@19.2.8))(react@19.2.8)

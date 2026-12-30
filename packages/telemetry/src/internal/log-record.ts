@@ -1,8 +1,10 @@
 import type { Logger } from "effect";
 import type { Plain } from "./scrub";
 import { References } from "effect";
-import { failuresOf, kindOf } from "./failure";
-import { placesOf, plainOf, scrub } from "./scrub";
+import { causesOf, firstPlacesOf } from "./causes";
+import { failuresOf } from "./failure";
+import { kindOf } from "./kind";
+import { plainOf, scrub } from "./scrub";
 
 /**
  * One line of the log. Its fields have the names that OpenTelemetry gives them,
@@ -10,23 +12,10 @@ import { placesOf, plainOf, scrub } from "./scrub";
  */
 export type LogRecord = Readonly<Record<string, Plain>>;
 
-/** How far to follow what caused what caused an error. */
-const MostCauses = 5;
-
 const textOf = (part: unknown): string => {
   const plain = plainOf(part);
   return typeof plain === "string" ? plain : JSON.stringify(plain);
 };
-
-function causesOf(error: unknown): unknown[] {
-  const causes: unknown[] = [];
-  let next = error;
-  while (next !== undefined && next !== null && causes.length < MostCauses) {
-    causes.push(next);
-    next = next instanceof Error ? next.cause : undefined;
-  }
-  return causes;
-}
 
 /** Its kind, and what it says, which for many of ours is nothing. */
 function sayingOf(error: unknown): string {
@@ -37,17 +26,12 @@ function sayingOf(error: unknown): string {
 function exceptionOf(errors: readonly unknown[]): LogRecord {
   if (errors.length === 0) return {};
   const all = errors.flatMap(causesOf);
-  // The first cause is nearest to what broke. What is around it often says only
-  // where it was caught.
-  const places = all.map((error) =>
-    error instanceof Error ? placesOf(error.stack ?? "") : "",
-  );
   return {
     "exception.type": kindOf(all[0]),
     "exception.message": all
       .map((error) => scrub(sayingOf(error)))
       .join("; caused by "),
-    "exception.stacktrace": places.filter((place) => place !== "").at(-1) ?? "",
+    "exception.stacktrace": firstPlacesOf(all),
   };
 }
 

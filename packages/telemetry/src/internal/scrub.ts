@@ -27,23 +27,60 @@ export const scrub = (text: string): string =>
     .reduce((left, [secret, instead]) => left.replace(secret, instead), text)
     .slice(0, MostText);
 
-const FramePlace = /([\w.-]+\.[cm]?[jt]sx?)(?:\?[^:\s]*)?:(\d+):(\d+)\)?$/;
-const FrameName = /^at (?:async )?([\w.$<>]+) \(/;
+const Position = /:(\d{1,10}):(\d{1,10})\)?$/;
+const CodeFile = /^[\w.-]{1,150}$/;
+const CodeEnding = /\.[cm]?[jt]sx?$/;
+const BeforeFile = /[/(@]/;
+
+/**
+ * The file and position that a frame ends with. Taken apart in steps, as one
+ * pattern for all of it takes very long on a text made to be slow.
+ */
+function placeOf(frame: string): string | null {
+  const position = Position.exec(frame);
+  if (!position) return null;
+  const [, row, column] = position;
+  const address = frame.slice(0, position.index).split(" ").at(-1) ?? "";
+  // The dev server puts a version after the name.
+  const [file = ""] = (address.split(BeforeFile).at(-1) ?? "").split("?");
+  return CodeFile.test(file) && CodeEnding.test(file)
+    ? `${file}:${row}:${column}`
+    : null;
+}
+
+/** `at name (place)` in Chrome and Workers, `name@place` in Firefox and Safari. */
+const FrameName = /^(?:at (?:async )?([\w.$<>]+) \(|([\w.$<>/]+)@)/;
 
 /** Enough to find the place. */
-const MostFrames = 10;
+export const MostFrames = 10;
+
+/** Names that a build makes up can be long. */
+export const MostName = 100;
+
+/** Without a name, a frame of Firefox still has the sign before its address. */
+const FirefoxFrame = /^[^\s@]*@[a-z-]+:\/\//;
+
+/**
+ * Chrome has the message above the stack, and it can look like a frame of
+ * another browser. Those have no message there.
+ */
+function framesOf(stack: string): readonly string[] {
+  const lines = stack.split("\n").map((line) => line.trim());
+  const chrome = lines.filter((line) => line.startsWith("at "));
+  return chrome.length > 0
+    ? chrome
+    : lines.filter((line) => FirefoxFrame.test(line));
+}
 
 /** Where in the code an error was: each file and line, without its message. */
 export const placesOf = (stack: string): string =>
-  stack
-    .split("\n")
-    .flatMap((line) => {
-      const frame = line.trim();
-      const place = frame.startsWith("at ") ? FramePlace.exec(frame) : null;
-      if (!place) return [];
-      const [, file, row, column] = place;
-      const name = FrameName.exec(frame)?.[1] ?? "?";
-      return [`${name} ${file}:${row}:${column}`];
+  framesOf(stack)
+    .flatMap((frame) => {
+      const place = placeOf(frame);
+      if (place === null) return [];
+      const [, chrome, firefox] = FrameName.exec(frame) ?? [];
+      const name = (chrome ?? firefox ?? "?").slice(0, MostName);
+      return [`${name} ${place}`];
     })
     .slice(0, MostFrames)
     .join("\n");

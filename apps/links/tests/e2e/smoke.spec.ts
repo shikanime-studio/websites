@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { testOwnLogo } from "@shikanime-studio/config/own-logo";
+import { testReportedFailure } from "@shikanime-studio/config/reported-failure";
 
 testOwnLogo("/shikanime");
+testReportedFailure("/shikanime");
 
 test("the root redirects to the studio site", async ({ request }) => {
   const response = await request.get("/", { maxRedirects: 0 });

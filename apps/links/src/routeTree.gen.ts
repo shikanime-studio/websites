@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SitemapIndexDotxmlRouteImport } from './routes/sitemap-index[.]xml'
+import { Route as ApiFailuresRouteImport } from './routes/api/failures'
 import { Route as Char123LanguageChar125HandleRouteImport } from './routes/{-$language}/$handle'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const SitemapIndexDotxmlRoute = SitemapIndexDotxmlRouteImport.update({
   path: '/sitemap-index.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiFailuresRoute = ApiFailuresRouteImport.update({
+  id: '/api/failures',
+  path: '/api/failures',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Char123LanguageChar125HandleRoute =
   Char123LanguageChar125HandleRouteImport.update({
     id: '/{-$language}/$handle',
@@ -33,30 +39,40 @@ const Char123LanguageChar125HandleRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/sitemap-index.xml': typeof SitemapIndexDotxmlRoute
+  '/api/failures': typeof ApiFailuresRoute
   '/{-$language}/$handle': typeof Char123LanguageChar125HandleRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/sitemap-index.xml': typeof SitemapIndexDotxmlRoute
+  '/api/failures': typeof ApiFailuresRoute
   '/{-$language}/$handle': typeof Char123LanguageChar125HandleRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/sitemap-index.xml': typeof SitemapIndexDotxmlRoute
+  '/api/failures': typeof ApiFailuresRoute
   '/{-$language}/$handle': typeof Char123LanguageChar125HandleRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/sitemap-index.xml' | '/{-$language}/$handle'
+  fullPaths:
+    '/' | '/sitemap-index.xml' | '/api/failures' | '/{-$language}/$handle'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/sitemap-index.xml' | '/{-$language}/$handle'
-  id: '__root__' | '/' | '/sitemap-index.xml' | '/{-$language}/$handle'
+  to: '/' | '/sitemap-index.xml' | '/api/failures' | '/{-$language}/$handle'
+  id:
+    | '__root__'
+    | '/'
+    | '/sitemap-index.xml'
+    | '/api/failures'
+    | '/{-$language}/$handle'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SitemapIndexDotxmlRoute: typeof SitemapIndexDotxmlRoute
+  ApiFailuresRoute: typeof ApiFailuresRoute
   Char123LanguageChar125HandleRoute: typeof Char123LanguageChar125HandleRoute
 }
 
@@ -76,6 +92,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapIndexDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/failures': {
+      id: '/api/failures'
+      path: '/api/failures'
+      fullPath: '/api/failures'
+      preLoaderRoute: typeof ApiFailuresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/{-$language}/$handle': {
       id: '/{-$language}/$handle'
       path: '/{-$language}/$handle'
@@ -89,6 +112,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SitemapIndexDotxmlRoute: SitemapIndexDotxmlRoute,
+  ApiFailuresRoute: ApiFailuresRoute,
   Char123LanguageChar125HandleRoute: Char123LanguageChar125HandleRoute,
 }
 export const routeTree = rootRouteImport
