@@ -1,43 +1,37 @@
 {
   inputs = {
     devenv = {
-      url = "github:cachix/devenv";
       inputs = {
         flake-parts.follows = "flake-parts";
         git-hooks.follows = "git-hooks";
         nixpkgs.follows = "nixpkgs";
       };
+      url = "github:cachix/devenv";
     };
-
     devlib = {
-      url = "github:shikanime-labs/devlib";
       inputs = {
         devenv.follows = "devenv";
-        nixpkgs.follows = "nixpkgs";
         flake-parts.follows = "flake-parts";
         git-hooks.follows = "git-hooks";
+        nixpkgs.follows = "nixpkgs";
         treefmt-nix.follows = "treefmt-nix";
       };
+      url = "github:shikanime-labs/devlib";
     };
-
     flake-parts = {
-      url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
+      url = "github:hercules-ci/flake-parts";
     };
-
     git-hooks = {
+      inputs.nixpkgs.follows = "nixpkgs";
       url = "github:cachix/git-hooks.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
-
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-
     treefmt-nix = {
-      url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:numtide/treefmt-nix";
     };
   };
-
   nixConfig = {
     extra-substituters = [
       "https://cachix.cachix.org"
@@ -52,7 +46,6 @@
       "shikanime-studio.cachix.org-1:KxV6aDFU81wzoR9u6pF1uq0dQbUuKbodOSP8/EJHXO0="
     ];
   };
-
   outputs =
     inputs@{
       devenv,
@@ -93,8 +86,8 @@
           treefmt.config = {
             programs = {
               sqlfluff = {
-                enable = true;
                 dialect = "sqlite";
+                enable = true;
               };
               sqlfluff-lint.enable = true;
               typos.configFile =
@@ -125,12 +118,15 @@
                   "*.tsx"
                   "apps/www/src/content/*"
                 ];
-                # Drizzle reads its own files again, in the order it wrote them.
-                dyff-json.excludes = [ "apps/*/migrations/*" ];
+                # Drizzle reads its own files again, in the order it wrote them,
+                # and a mark between two statements must stay where it is.
                 oxfmt.excludes = [ "apps/*/migrations/*" ];
+                sqlfluff.excludes = [ "apps/*/migrations/*" ];
+                sqlfluff-lint.excludes = [ "apps/*/migrations/*" ];
               };
               global.excludes = [
                 "*.gen.ts"
+                "*.svg"
                 ".github/workflows/*"
                 "apps/*/node_modules/*"
                 "packages/*/dist/*"

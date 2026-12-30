@@ -4,7 +4,10 @@ import type {
   SendStep,
 } from "@shikanime-studio/foundation/sending/files";
 import type { StoreFile } from "@shikanime-studio/foundation/sending/store-file";
-import type { Answer, RequestGone } from "@shikanime-studio/transfert-sdk/requests";
+import type {
+  Answer,
+  RequestGone,
+} from "@shikanime-studio/transfert-sdk/requests";
 import type { requestsClient } from "./requests-client";
 import { putFiles } from "@shikanime-studio/foundation/sending/files";
 import { Effect, Match } from "effect";

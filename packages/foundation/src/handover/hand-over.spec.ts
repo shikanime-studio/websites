@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
-import type { Handover, Outcome } from "@shikanime-studio/transfert-sdk/handover";
+import type {
+  Handover,
+  Outcome,
+} from "@shikanime-studio/transfert-sdk/handover";
 import type { FileToSend } from "../sending/files";
 import { Blob as CloneableBlob } from "node:buffer";
 import {
