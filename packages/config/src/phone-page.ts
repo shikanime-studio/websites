@@ -239,11 +239,7 @@ export async function expectSameNavbar(
  * read and pressed without zooming, stay where it is while it loads, and keep the
  * same pages under the thumb. In a wide window, where the grid shows, they keep their text off its lines.
  */
-export function testOnPhones(
-  addresses: readonly string[],
-  /** Pages that move while they load, for a reason that is written down. */
-  { moving = [] }: { readonly moving?: readonly string[] } = {},
-) {
+export function testOnPhones(addresses: readonly string[]) {
   for (const address of addresses) {
     test(`${address} fits a phone of any width`, async ({ page }) => {
       const between = await generated(
@@ -258,11 +254,9 @@ export function testOnPhones(
       }
     });
 
-    if (!moving.includes(address)) {
-      test(`${address} stays where it is while it loads`, async ({ page }) => {
-        await expectSteady(page, [address]);
-      });
-    }
+    test(`${address} stays where it is while it loads`, async ({ page }) => {
+      await expectSteady(page, [address]);
+    });
 
     test(`${address} keeps its text off the grid`, async ({ page }) => {
       const width = await generated("The width of the window", wide);

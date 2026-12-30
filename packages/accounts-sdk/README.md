@@ -15,22 +15,23 @@ const found = (token: string) =>
   );
 ```
 
-| Entry | Gives |
-| --- | --- |
-| `./people` | `People`: finds who agreed to it by their name, and invites them |
-| `./handles` | `Handles`: who has a handle, and the handle of someone |
-| `./handle` | what a handle looks like, and which ones nobody can take |
-| `./news` | `NewsRpcs`: the news of every app, for the bell and the settings |
-| `./newsroom` | `Newsroom`: how the server of an app tells people something |
-| `./one-tap` | what the prompt of Accounts and the app around it tell each other |
-| `./scopes` | what an app's own token must allow. Scripts of Node.js read it too |
-| `./contract` | `AccountsRpcs`: what the pages of Accounts ask its server |
-| `./devices`, `./email-news` | the parts of it on news by push and by email |
-| `./usage` | `AppUsage`: what someone uses of an app, as Accounts shows it |
+| Entry                       | Gives                                                                  |
+| --------------------------- | ---------------------------------------------------------------------- |
+| `./people`                  | `People`: finds who agreed to it by their name, and invites them       |
+| `./handles`                 | `Handles`: who has a handle, and the handle of someone                 |
+| `./roles`                   | `Roles`: what someone is in the studio, for pages that only admins see |
+| `./handle`                  | what a handle looks like, and which ones nobody can take               |
+| `./news`                    | `NewsRpcs`: the news of every app, for the bell and the settings       |
+| `./newsroom`                | `Newsroom`: how the server of an app tells people something            |
+| `./one-tap`                 | what the prompt of Accounts and the app around it tell each other      |
+| `./scopes`                  | what an app's own token must allow. Scripts of Node.js read it too     |
+| `./contract`                | `AccountsRpcs`: what the pages of Accounts ask its server              |
+| `./devices`, `./email-news` | the parts of it on news by push and by email                           |
+| `./usage`                   | `AppUsage`: what someone uses of an app, as Accounts shows it          |
 
-Other apps use `./people`, `./handles` and `./newsroom` on their servers only.
-`People` takes the token that someone allowed. The other two speak in the name of
-the app, with a token that they get and keep.
+Other apps use `./people`, `./handles`, `./roles` and `./newsroom` on their
+servers only. `People` takes the token that someone allowed. The others speak in
+the name of the app, with a token that they get and keep.
 
 Someone who can't be found is a `NobodyFound`, and a handle that nobody has is an
 `Option.none()`. When Accounts does not answer, that is an `AppAway`. Telling

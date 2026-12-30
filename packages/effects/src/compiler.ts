@@ -5,13 +5,11 @@ import type { RpcClientError } from "effect/rpc";
 import type { WorkerError } from "effect/workers";
 import { Cause, Duration, Effect, Schema } from "effect";
 import { RpcClient } from "effect/rpc";
+import { MostSource } from "./limits";
 import { sealedProtocol } from "./seal";
 import { EffectProblem, SealedRpcs } from "./sealed/contract";
 
 export { EffectProblem } from "./sealed/contract";
-
-/** Longer than anyone writes, and short enough to be read in a moment. */
-export const MostSource = 100_000;
 
 /** The worker takes this long to start on a slow phone, and then some. */
 const Patience = Duration.seconds(20);

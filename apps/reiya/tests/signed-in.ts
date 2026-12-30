@@ -16,18 +16,22 @@ const RpcAddress = /\/rpc\/?$/;
 export async function signInWithSorties(
   page: Page,
   sorties: readonly SortieLine[],
+  /** Keeps both answers back until this is done. */
+  until: Promise<void> = Promise.resolve(),
 ) {
-  await page.route("**/api/auth/get-session*", (route) =>
-    route.fulfill({
+  await page.route("**/api/auth/get-session*", async (route) => {
+    await until;
+    await route.fulfill({
       json: {
         session: { id: "s", userId: "a" },
         user: { id: "a", name: "Aki", email: "aki@example.com", image: null },
       },
-    }),
-  );
+    });
+  });
   await page.route(RpcAddress, async (route) => {
     const asked = readAsk(route.request().postDataJSON());
     if (Option.isNone(asked)) return route.fallback();
+    await until;
     await route.fulfill({
       json: [
         {

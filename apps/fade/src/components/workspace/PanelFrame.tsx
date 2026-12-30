@@ -22,6 +22,9 @@ export function PanelFrame({ space, box }: { space: Space; box: Box }) {
   const front = panel(frontOf(space) ?? "");
   if (!front) return null;
   const title = titleOf(nameIn(front, place).title);
+  // The page is about them, and says so already.
+  const isWholePage =
+    place === "library" && holdsPreview(space) && panels.length === 1;
 
   return (
     <section
@@ -31,24 +34,26 @@ export function PanelFrame({ space, box }: { space: Space; box: Box }) {
         held?.ids.includes(front.id) ? "opacity-50" : ""
       }`}
     >
-      <header className="border-border flex h-7 shrink-0 items-stretch border-b">
-        <PanelTabs panels={panels} front={front} width={box.width} />
-        {/* In a group, each tool explains itself. */}
-        {(front.within === undefined || front.only) && (
-          <Explain id={front.only ?? front.id} name={title} />
-        )}
-        {!holdsPreview(space) && (
-          <StudioIconButton
-            icon={<Minus className="h-4 w-4" />}
-            label={t("panel.hide", { panel: title })}
-            size="sm"
-            variant="ghost"
-            onClick={() =>
-              change({ _tag: "fold", place, ids: [front.id], isFolded: true })
-            }
-          />
-        )}
-      </header>
+      {!isWholePage && (
+        <header className="border-border flex h-7 shrink-0 items-stretch border-b">
+          <PanelTabs panels={panels} front={front} width={box.width} />
+          {/* In a group, each tool explains itself. */}
+          {(front.within === undefined || front.only) && (
+            <Explain id={front.only ?? front.id} name={title} />
+          )}
+          {!holdsPreview(space) && (
+            <StudioIconButton
+              icon={<Minus className="h-4 w-4" />}
+              label={t("panel.hide", { panel: title })}
+              size="sm"
+              variant="ghost"
+              onClick={() =>
+                change({ _tag: "fold", place, ids: [front.id], isFolded: true })
+              }
+            />
+          )}
+        </header>
+      )}
       <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto">
         <front.Show
           isWide={box.width > box.height}

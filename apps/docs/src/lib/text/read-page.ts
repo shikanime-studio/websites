@@ -4,6 +4,7 @@ import { Highlight, Markdown } from "@shikanime-studio/markdown";
 import { Effect, Schema } from "effect";
 import { blocksOf } from "../reference/blocks";
 import { propsOf, referenceOf } from "../reference/reference";
+import { diagrams } from "./diagrams";
 import { docsLinks } from "./docs-links";
 import { DocsFront, LibraryFront } from "./front";
 
@@ -14,8 +15,8 @@ const example = (name: string) =>
 const drawing = (name: string) =>
   new URL(`../../components/drawings/${name}.tsx`, import.meta.url);
 
-/** The first is drawn in the browser, and the others by the page. */
-const special = ["mermaid", "example", "props", "drawing"];
+/** What the page makes something of. */
+const special = ["example", "props", "drawing"];
 
 const partOf = Effect.fnUntraced(function* (
   block: ReturnType<typeof blocksOf>[number],
@@ -53,7 +54,7 @@ export const readPage = Effect.fnUntraced(function* (
   }).pipe(Effect.mapError(unreadable));
   const { html, headings, summary } = yield* Markdown.render(file, source, {
     mdast: [docsLinks],
-    hast: [Highlight.plugin(special)],
+    hast: [diagrams, Highlight.plugin(special)],
   });
   const blocks = yield* Effect.try({
     try: () => blocksOf(html),

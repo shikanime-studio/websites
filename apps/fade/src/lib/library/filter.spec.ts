@@ -4,11 +4,17 @@ import { describe, expect, it } from "vitest";
 import { StarCounts } from "../ratings/ratings";
 import {
   countAsked,
+  countBesides,
   FacetNames,
   Facets,
   isShown,
   NoFilter,
+  Undone,
+  viewOf,
+  Views,
   withTrait,
+  withUndone,
+  withView,
 } from "./filter";
 
 const allTraits: readonly Trait[] = FacetNames.flatMap((facet) => [
@@ -103,6 +109,35 @@ describe("a filter", () => {
         expect(withTrait(withTrait(wanted, trait), trait).traits).toEqual(
           wanted.traits,
         );
+      }),
+    );
+  });
+
+  it("is in the view it was put in, and keeps what else it asks for", async () => {
+    await fc.assert(
+      fc.property(filter, fc.constantFrom(...Views), (wanted, view) => {
+        const seen = withView(wanted, view);
+        expect(viewOf(seen)).toBe(view);
+        expect({ ...seen, traits: null }).toEqual({ ...wanted, traits: null });
+        for (const facet of ["found", "types"] as const) {
+          for (const trait of Facets[facet]) {
+            expect(seen.traits.has(trait)).toBe(wanted.traits.has(trait));
+          }
+        }
+        expect(countBesides(seen)).toBe(countBesides(withView(wanted, "all")));
+        expect(countBesides(withView(NoFilter, view))).toBe(0);
+      }),
+    );
+  });
+
+  it("asks for what is still to do in no view, until asked twice", async () => {
+    await fc.assert(
+      fc.property(filter, fc.constantFrom(...Undone), (wanted, undone) => {
+        const started = withView(wanted, "all");
+        const left = withUndone(started, undone);
+        expect(viewOf(withUndone(wanted, undone))).toBe("all");
+        expect(left.traits.has(undone)).toBe(true);
+        expect(withUndone(left, undone)).toEqual(started);
       }),
     );
   });

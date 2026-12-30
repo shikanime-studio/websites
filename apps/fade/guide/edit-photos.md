@@ -12,8 +12,9 @@ and hide. This guide covers the whole photo first, then a part of it.
 
 The window has two places, named at its top:
 
-- **Library** has all photos of the project. It says what the chosen photo is,
-  copies its edits to others, and syncs. Double-click a photo to edit it.
+- **Library** has all photos of the project. Press one to edit it, or its
+  circle to choose it. **Details** says what a photo is, copies its edits to
+  others, and syncs.
 - **Edit** has one photo, its steps, and every tool on the right.
 
 The tools are in three groups, which are tabs on top of them. Press the name of
@@ -229,7 +230,7 @@ bright it is.
 on every page. In Edit there is a row above them: Frame, Color and Effects. One
 opens under the photo, and shows one tool at a time. A second tap on it leaves
 only the photo. Swipe across the photo to go to the next or the previous
-one, or choose one in **Library**.
+one, or press one in **Library**.
 
 In Color and Effects, **+** at the end of the graph adds a step. The three dots
 on the chosen step split, move, rename, hide or remove it, and show the photo up

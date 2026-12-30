@@ -9,6 +9,7 @@
     "./projects": "./src/projects.ts",
     "./releases": "./src/releases.ts",
     "./roles": "./src/roles.ts",
+    "./shared-module": "./src/shared-module.ts",
     "./take-link": "./src/take-link.ts"
   },
   "scripts": {
@@ -19,6 +20,8 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@shikanime-studio/effects": "workspace:*",
+    "@shikanime-studio/images": "workspace:*",
     "@shikanime-studio/sdk": "workspace:*",
     "@shikanime-studio/transfert-sdk": "workspace:*",
     "better-auth": "catalog:runtime",

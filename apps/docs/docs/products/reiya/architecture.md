@@ -115,8 +115,8 @@ A drawing of the model is in
 
 The front page, Explore and the page of each convention may be shown by search
 engines, and `/sitemap.xml` lists them. A convention also says its days and its
-place in a form that they read as an event. The ratings on the cards are not
-real yet, so they are never part of it. All other pages are hidden, the results
+place in a form that they read as an event. It never
+claims a rating, as Reiya has none. All other pages are hidden, the results
 of a search too.
 
 ## Sign-in

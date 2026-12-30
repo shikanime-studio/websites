@@ -1,7 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
-import { expectSteady } from "@shikanime-studio/config/steady-page";
 import { askApp } from "@shikanime-studio/sdk/ask";
 import {
   readSubject,
@@ -240,18 +239,47 @@ const line = fc.record({
   peopleCount: fc.integer({ min: 1, max: 40 }),
 });
 
-test("someone's own sorties move nothing as they come in", async ({ page }) => {
-  const conventions = await listed(page);
-  const sorties = await generated(
-    "The sorties",
-    fc.uniqueArray(line, { maxLength: 10, selector: ({ path }) => path }),
-  );
-  await signInWithSorties(page, sorties);
-  const addresses = conventions.map(({ address }) => address);
-  await expectSteady(page, addresses);
-  await expect(
-    page
-      .getByRole("region", { name: "Your sorties there" })
-      .getByRole("listitem"),
-  ).toHaveCount(sorties.length);
-});
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+]) {
+  test(`someone's own sorties leave the convention where it is: ${String(viewport.width)}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    const conventions = await listed(page);
+    const sorties = await generated(
+      "The sorties",
+      fc.uniqueArray(line, { maxLength: 10, selector: ({ path }) => path }),
+    );
+    const { address } = await generated(
+      "The convention",
+      fc.constantFrom(...conventions),
+    );
+    let letGo = () => {};
+    await signInWithSorties(
+      page,
+      sorties,
+      new Promise((resolve) => {
+        letGo = resolve;
+      }),
+    );
+    await page.goto(address);
+    const parts = [
+      page.locator("dl").first(),
+      // Not a link any more once the convention is over.
+      page.locator("main").getByText("Plan a sortie", { exact: true }),
+      page.getByRole("region", { name: "Booths", exact: true }),
+    ];
+    const places = () => Promise.all(parts.map((part) => part.boundingBox()));
+    await page.evaluate(() => document.fonts.ready);
+    const before = await places();
+    expect(before).not.toContain(null);
+
+    letGo();
+    const yours = page.getByRole("region", { name: "Your sorties there" });
+    await expect(yours.getByText("Only you see them here.")).toBeVisible();
+    await expect(yours.getByRole("listitem")).toHaveCount(sorties.length);
+    expect(await places()).toEqual(before);
+  });
+}

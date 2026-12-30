@@ -9,7 +9,8 @@ of yours, or let an assistant see them.
 
 - Projects: photos from one or several folders, the browser or a drive, with
   edits of their own in each.
-- Two places: a Library of all photos, and Edit with every tool in groups that
+- Two places: a Library that is all photos, where a press opens one and a tick
+  chooses it, and Edit with every tool in groups that
   fold. On a phone the groups are a row over the pages under the
   thumb.
 - Panels as tabs that are dragged anywhere, and layouts to choose by their
@@ -40,7 +41,7 @@ of yours, or let an assistant see them.
   are nearly the same are found, each photo gets a quality, and the best are
   suggested to edit first. Photos can take the light and colors of one of them.
 - Photos get stars and marks with one key or tap. The library is filtered,
-  ordered and chosen from by those, by name, by edits and by what was found.
+  and ordered by those, by name, by edits and by what was found.
   They are kept in the photo itself, or in an `.xmp` file beside a RAW, where
   Lightroom and other apps read and write them too.
 - Color wheels, an RGB mixer, and curves over tones, hues and saturation.

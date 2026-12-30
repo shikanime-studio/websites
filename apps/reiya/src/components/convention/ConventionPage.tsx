@@ -32,7 +32,7 @@ export function ConventionPage({ convention }: { convention: ConventionType }) {
             <PlanSortie convention={convention} />
             <Booths booths={convention.booths} />
           </div>
-          {/* They come after the page, so nothing on the screen is under them. */}
+          {/* They come after the page, so they stand beside or below the rest. */}
           <YourSorties slug={convention.slug} />
         </div>
         <BoothMerch merch={convention.merch} />

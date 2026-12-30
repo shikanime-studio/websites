@@ -1,5 +1,7 @@
+import type { Role as RoleName } from "@shikanime-studio/accounts-sdk/roles";
+import { RoleSchema as Role } from "@shikanime-studio/accounts-sdk/roles";
 import { createAccessControl } from "better-auth/plugins/access";
-import { Schema, Struct } from "effect";
+import { Schema } from "effect";
 
 /** Everything in Accounts that only some people may do. */
 const rights = {
@@ -23,10 +25,10 @@ export const roles = {
     user: [...rights.user],
     app: [...ownApps, "oversee"],
   }),
-};
+} satisfies Record<RoleName, unknown>;
 
-export const Role = Schema.Literals(Struct.keys(roles));
-export type RoleName = (typeof Role)["Type"];
+export { Role };
+export type { RoleName };
 
 const isRole = Schema.is(Role);
 
