@@ -1,4 +1,5 @@
 import type { EncodeFailed } from "@shikanime-studio/encoders/errors";
+import type { Scope } from "effect";
 import type { ExifTagEntry } from "../codec/exif/exif";
 import type { ImageSource } from "../codec/source";
 import type { Look, Pixels } from "../engine/passes/deliver";
@@ -22,7 +23,9 @@ import { withGainMap } from "./gain-map";
 import { iccProfile } from "./icc";
 import { exifSegment, profileSegment, withSegments } from "./jpeg";
 import { pickChannels, toBytes, toDepth, toFileBytes } from "./pixels";
+import { encodeLayers } from "./photoshop";
 import { encodePng } from "./png";
+import { stepsPacket } from "./steps-packet";
 import { encodeTiff } from "./tiff";
 
 /** What of the camera's data goes in the file, and what the file adds. */
@@ -46,6 +49,21 @@ export interface Taken {
   readonly tags: readonly ExifTagEntry[];
   /** Whether one can see through some of it. */
   readonly hasOpacity: boolean;
+  /** For a file with layers, from the lowest. */
+  readonly layers?: readonly TakenLayer[] | undefined;
+  /** The steps as JSON, for whoever can open them again. */
+  readonly steps?: string | undefined;
+}
+
+export interface TakenLayer {
+  readonly name: string;
+  /** From 0 to 1. */
+  readonly opacity: number;
+  readonly draw: Effect.Effect<
+    { readonly picture: Drawing; readonly mask: Drawing | null },
+    Failure,
+    Scope.Scope
+  >;
 }
 
 /** A camera never writes a photo that one can see through, and a JPEG can't be. */
@@ -228,19 +246,36 @@ const png: Encode = (drawing, options, taken) => {
   });
 };
 
-const tiff: Encode = (drawing, options, taken) => {
+const tiff: Encode = Effect.fnUntraced(function* (drawing, options, taken) {
   const { width, height } = drawing;
   const { depth, space, range } = options;
+  const look = lookOf(options, "linear");
+  const { layers = [], steps } = taken;
   const channels = channelsOf(taken);
   const isHigh = range === "high";
   const whole = depth === 8 ? 8 : 16;
-  return encodeTiff({
+  const drawn =
+    options.layers === "steps" && layers.length > 0
+      ? yield* encodeLayers(
+          { width, height, depth: whole },
+          layers.map(({ name, opacity, draw }) => ({
+            ...{ name, opacity },
+            draw: Effect.map(draw, ({ picture, mask }) => ({
+              picture: picture.read(look),
+              mask: mask && mask.read(look),
+            })),
+          })),
+        )
+      : undefined;
+  return yield* encodeTiff({
     ...{ width, height, channels, depth: isHigh ? 32 : whole },
-    rows: fileRows(drawing, lookOf(options, "linear"), channels, options),
+    rows: fileRows(drawing, look, channels, options),
     profile: iccProfile(colorSpaces[space], isHigh),
     tags: taken.tags,
+    layers: drawn,
+    notes: drawn && steps !== undefined ? stepsPacket(steps) : undefined,
   });
-};
+});
 
 /** From the quality of a JPEG to how far a JPEG XL is, as libjxl does it. */
 export const distanceOf = (quality: number): number => {

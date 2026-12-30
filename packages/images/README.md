@@ -316,6 +316,17 @@ encodes them. White is 203 nits where a file counts in nits.
 fetched for the first such export. PNG, TIFF, color profiles and gain maps are
 written here.
 
+With `layers: "steps"` a TIFF also has every step of the graph as a layer, for
+other programs. The standard has no layers, so they are where Photoshop keeps
+them (tag 37724, `output/photoshop.ts`), as its specification says. `layersOf`
+decides what the layers are: a step with a mask is drawn at full strength and has
+that mask, and any other is the photo with all steps up to there. Laid on each
+other they are the finished photo, but for what is brighter than white: the
+engine goes on with that, and a layer can't hold it. That is also why a file in
+HDR has none. `named` gives the names, and the steps as JSON, which go in the
+file as XMP (`output/steps-packet.ts`). Each layer is drawn, read and let go
+before the next, and a file ends at 4 GB.
+
 Every format but WebP gets the camera, lens and exposure of the original, or as
 much of them as `notes` says, and how many pixels go to an inch. The
 rest of its EXIF is left out: its thumbnail would show what a crop removed, and
