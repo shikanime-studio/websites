@@ -101,6 +101,8 @@ Writing:
   announced, leave the place as it was.
 - `replace` with `over` refuses, with `Changed`, when the file has another
   revision by now.
+- `patch` changes a part of a file, and only over a revision that is still the
+  latest.
 - A name is unique in its folder, and only names that every system can keep are
   taken.
 - Every failure is a typed error of `errors.ts`.
@@ -113,12 +115,18 @@ Write a `Backend` (`src/vfs.ts`), pass it to `Vfs.from`, and give it to
 `describeLaws` in its spec. Names and sizes are checked before a backend is
 asked. Leave `file` out unless the place can hand out a file without reading it.
 
+`patch` is for a place that needs not be given the whole file for a small change.
+A folder has the browser copy the rest from file to file. Without it, `Vfs.from`
+reads the file and gives it to `replace` with the change in it, so a drive needs
+nothing for it.
+
 ## With the photo engine
 
 `packages/images` reads photos as a `File`, which is what `vfs.file` gives. A
 folder gives it by reference, so nothing is read before the decoder asks.
-Editing bytes in place stays in `packages/images`, on its private working copy:
-no drive, and no picked folder, can change part of a file.
+Which bytes to change is up to `packages/images`, and `patch` writes them. In a
+picked folder the browser makes a copy first and puts it in the file's place:
+no page can change such a file where it is.
 
 ## Another device
 

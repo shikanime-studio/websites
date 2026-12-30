@@ -44,6 +44,13 @@ async function filter(
   await expect(dialog).toBeHidden();
 }
 
+/** Rate one photo with keys, and leave none chosen. */
+async function rate(page: Page, name: string, ...keys: string[]) {
+  await tick(page, name);
+  for (const key of keys) await page.keyboard.press(key);
+  await tick(page, name);
+}
+
 const order = async (page: Page, name: string) => {
   await bar(page).getByRole("button", { name: "Order" }).click();
   await page.getByRole("menuitemradio", { name }).click();
@@ -275,5 +282,158 @@ test.describe("on a phone", () => {
       () => document.documentElement,
     );
     expect(scrollWidth).toBe(clientWidth);
+  });
+});
+
+test.describe("rated in another app", () => {
+  const encode = (text: string) => new TextEncoder().encode(text);
+
+  /** As Lightroom Classic writes it. */
+  const packet = (
+    stars: number,
+    pick: number,
+  ) => `<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:xmp="http://ns.adobe.com/xap/1.0/"
+    xmlns:xmpDM="http://ns.adobe.com/xmp/1.0/DynamicMedia/"
+   xmp:Rating="${stars}"
+   xmpDM:pick="${pick}"/>
+ </rdf:RDF>
+</x:xmpmeta>`;
+
+  /** The camera wrote zero stars, in as many bytes as any other number. */
+  const withStars = (name: string, stars: number) => {
+    const { bytes } = fixture(name);
+    const text = new TextDecoder("latin1").decode(bytes);
+    const at = text.indexOf("<xmp:Rating>0<") + "<xmp:Rating>".length;
+    const changed = new Uint8Array(bytes);
+    changed.set(encode(`${stars}`), at);
+    return { name, bytes: changed };
+  };
+
+  test("photos show the stars and flags of their files, until Fade rates them", async ({
+    page,
+  }) => {
+    const stars = await generated("stars", fc.integer({ min: 2, max: 5 }));
+    const beside = await generated("beside", fc.integer({ min: 2, max: 5 }));
+    await openFolder(page, [
+      withStars(names[0], stars),
+      fixture(names[1]),
+      { name: "_DSC0455.xmp", bytes: encode(packet(beside, -1)) },
+      fixture(names[2]),
+      { name: "_DSC0466.xmp", bytes: encode(packet(5, 1).slice(0, -3)) },
+    ]);
+    await enter(page, "Library");
+    await expect(thumbnail(page, names[0])).toHaveAccessibleDescription(
+      `${stars} stars`,
+    );
+    await expect(thumbnail(page, names[1])).toHaveAccessibleDescription(
+      new RegExp(`Rejected.*${beside} stars`),
+    );
+    // A damaged file is not believed.
+    await expect(thumbnail(page, names[2])).toHaveAccessibleDescription("");
+
+    await rate(page, names[1], "p");
+    // What Fade did not change stays as the file has it.
+    const picked = new RegExp(`Picked.*${beside} stars`);
+    await expect(thumbnail(page, names[1])).toHaveAccessibleDescription(picked);
+    await page.reload();
+    await expect(thumbnail(page, names[1])).toHaveAccessibleDescription(picked);
+    await expect(thumbnail(page, names[0])).toHaveAccessibleDescription(
+      `${stars} stars`,
+    );
+  });
+
+  /** The bytes of a file of the folder, as another app would read them. */
+  const onDisk = async (page: Page, name: string) => {
+    const bytes = await page.evaluate(async (name) => {
+      const root = await navigator.storage.getDirectory();
+      const folder = await root.getDirectoryHandle("shoot");
+      const handle = await folder.getFileHandle(name).catch(() => null);
+      return handle && [...(await (await handle.getFile()).bytes())];
+    }, name);
+    return new Uint8Array(bytes ?? []);
+  };
+  const textOnDisk = async (page: Page, name: string) =>
+    new TextDecoder("latin1").decode(await onDisk(page, name));
+
+  test("what is rated in Fade is in the files, for every other app", async ({
+    page,
+  }) => {
+    const stars = await generated("stars", fc.integer({ min: 1, max: 5 }));
+    const raw = { name: "RAW1.arw", bytes: encode("a RAW that nobody reads") };
+    await openFolder(page, [fixture(names[0]), fixture(names[1]), raw]);
+    await enter(page, "Library");
+    const said = new RegExp(`Picked.*${stars} star`);
+    for (const name of [names[0], raw.name]) {
+      await rate(page, name, `${stars}`, "p");
+      await expect(thumbnail(page, name)).toHaveAccessibleDescription(said);
+    }
+    await expect
+      .poll(() => textOnDisk(page, names[0]))
+      .toContain(`<xmp:Rating>${stars}</xmp:Rating>`);
+    await expect
+      .poll(() => textOnDisk(page, "RAW1.xmp"))
+      .toContain(`xmp:Rating="${stars}"`);
+    // Not a byte of the picture moved, and the others were left alone.
+    const before = fixture(names[0]).bytes;
+    const after = await onDisk(page, names[0]);
+    expect(after).toHaveLength(before.length);
+    const half = Math.floor(before.length / 2);
+    expect(after.slice(half)).toEqual(new Uint8Array(before.slice(half)));
+    expect(await onDisk(page, names[1])).toEqual(
+      new Uint8Array(fixture(names[1]).bytes),
+    );
+    expect(await onDisk(page, raw.name)).toEqual(new Uint8Array(raw.bytes));
+
+    // The file is what tells it from now on, also without what Fade kept.
+    await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const request = indexedDB.deleteDatabase("fade-ratings");
+          request.onsuccess = resolve;
+          request.onblocked = resolve;
+        }),
+    );
+    await page.reload();
+    for (const name of [names[0], raw.name]) {
+      await expect(thumbnail(page, name)).toHaveAccessibleDescription(said);
+    }
+    // And the photo can still be opened.
+    await thumbnail(page, names[0]).click();
+    await expect(photo(page, names[0])).toBeVisible();
+  });
+
+  test("a folder that may not be changed keeps its photos, and Fade the ratings", async ({
+    page,
+  }) => {
+    await openFolder(page, [fixture(names[0])]);
+    await enter(page, "Library");
+    await page.evaluate(() => {
+      let isAllowed = false;
+      const state = async () => (isAllowed ? "granted" : "prompt");
+      Object.assign(FileSystemHandle.prototype, {
+        queryPermission: state,
+        requestPermission: state,
+      });
+      Object.assign(window, { allow: () => (isAllowed = true) });
+    });
+    await rate(page, names[0], "4");
+    await page
+      .getByRole("banner")
+      .getByRole("button", { name: /attention|wrong/i })
+      .click();
+    const trouble = page.getByRole("dialog", { name: "Needs attention" });
+    await expect(trouble).toContainText("is only in Fade");
+    expect(await onDisk(page, names[0])).toEqual(
+      new Uint8Array(fixture(names[0]).bytes),
+    );
+    await page.evaluate("window.allow()");
+    await trouble.getByRole("button", { name: "Allow changes" }).click();
+    await expect
+      .poll(() => textOnDisk(page, names[0]))
+      .toContain("<xmp:Rating>4</xmp:Rating>");
+    await expect(trouble).toBeHidden();
   });
 });

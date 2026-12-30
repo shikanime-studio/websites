@@ -113,7 +113,7 @@ Everything else is an RPC, listed in `packages/sorties-sdk/src/contract.ts`.
 | `src/lib/profile/save-profile.ts` | the page of a photographer |
 | `src/lib/failures.ts` | the words for each error that the server can give |
 | `src/rpc/handlers.ts` | the other requests                                         |
-| `src/lib/convention/convention.ts` | the sortie that a convention starts. Reiya tells of it through `packages/reiya-sdk` |
+| `src/lib/subject/`    | what a sortie is about: kept, and the sortie that its card starts |
 | `src/lib/people/`     | whom someone can invite, and finding them by name          |
 | `src/lib/place/`      | finding a place, and the Google map                        |
 | `src/lib/live/`       | where people are on the day: the object and the page's end |

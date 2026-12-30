@@ -1,4 +1,5 @@
 import type { Entry, FileEntry } from "./entry";
+import type { WriteError } from "./errors";
 import type { NewFile } from "./vfs";
 import { Effect, Stream } from "effect";
 import * as fc from "fast-check";
@@ -176,6 +177,49 @@ export function describeLaws(
       );
     });
 
+    it("changes a part of a file, and nothing around it", async () => {
+      const change = fc.record({ from: fc.nat(), taken: fc.nat(), put: bytes });
+      const changes = fc.array(change, { minLength: 1, maxLength: 4 });
+      await fc.assert(
+        fc.property(bytes, changes, (all, todo) =>
+          run(
+            Effect.gen(function* () {
+              const vfs = yield* Vfs;
+              let entry = yield* vfs.create({
+                ...{ folder: vfs.root, name: "a" },
+                ...contents(all),
+              });
+              const model = [...all];
+              for (const { from, taken, put } of todo) {
+                const offset = from % (model.length + 1);
+                const length = taken % (model.length - offset + 1);
+                const { id, revision: over } = entry;
+                const part = { offset, length, bytes: put };
+                const next: FileEntry = yield* vfs.patch(id, { ...part, over });
+                entry = next;
+                model.splice(offset, length, ...put);
+                expect(entry.size).toBe(model.length);
+                expect(yield* collect(vfs.read(id))).toEqual(model);
+                const none = { offset: 0, length: 0, bytes: put };
+                const late = yield* Effect.flip(
+                  vfs.patch(id, { ...none, over: `not ${over}` }),
+                );
+                expect(late).toMatchObject({ _tag: "Changed" });
+                const tooFar = { ...part, offset: model.length + 1 };
+                const { revision } = entry;
+                const beyond = yield* Effect.flip(
+                  vfs.patch(id, { ...tooFar, over: revision }),
+                );
+                expect(beyond).toMatchObject({ _tag: "WrongSize" });
+              }
+              expect(yield* snapshot).toEqual([`/a=${model.join()}`]);
+            }),
+          ),
+        ),
+        { numRuns },
+      );
+    });
+
     it("leaves everything as it was when contents fail or are not as long as announced", async () => {
       const broken = fc.oneof(
         fc.record({ size: fc.nat(100), fails: fc.constant(false) }),
@@ -295,7 +339,7 @@ export function describeLaws(
           const isFolder = yield* Effect.flip(vfs.file(id));
           expect(isFolder._tag).toBe("NotFound");
           yield* vfs.remove(id);
-          for (const gone of [
+          const all: ReadonlyArray<Effect.Effect<unknown, WriteError>> = [
             vfs.stat(id),
             vfs.list(id),
             vfs.remove(id),
@@ -306,7 +350,8 @@ export function describeLaws(
               name: "b",
               ...contents(new Uint8Array()),
             }),
-          ]) {
+          ];
+          for (const gone of all) {
             expect(yield* Effect.flip(gone)).toMatchObject({
               _tag: "NotFound",
             });

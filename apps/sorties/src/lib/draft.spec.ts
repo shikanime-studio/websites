@@ -24,10 +24,11 @@ const sorties: fc.Arbitrary<SortieDraft> = fc.record({
     }),
   ),
   place: fc.option(fc.record({ label: text, lat: degrees, lon: degrees })),
-  convention: fc.option(
+  about: fc.option(
     fc.record({
-      slug: fc.string(),
-      name: fc.string(),
+      app: fc.constant("reiya"),
+      key: fc.uuid(),
+      title: fc.string(),
       timezone: fc.option(fc.string()),
     }),
   ),

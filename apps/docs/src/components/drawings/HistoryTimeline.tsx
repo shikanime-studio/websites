@@ -42,13 +42,13 @@ const milestones: readonly Milestone[] = [
     date: "2024",
     when: "2024",
     name: "From one machine to a cluster",
-    what: "Backups in layers, a second machine, and machines written in Nix.",
+    what: "The studio becomes a company, and gets a second machine.",
   },
   {
     date: "2025",
     when: "2025",
     name: "People first",
-    what: "The studio is now a company that starts from people. KubeCon comes to Tokyo.",
+    what: "The studio starts from people, not products. KubeCon comes to Tokyo.",
   },
   {
     date: "2026",

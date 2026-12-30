@@ -1,9 +1,10 @@
 // @vitest-environment node
 import type { NewPhoto } from "./projects";
+import { contentsOf } from "@shikanime-studio/vfs";
 import { Effect, Option } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { scanPlace } from "../photos/fs";
+import { baseName, scanPlace } from "../photos/fs";
 import { memoryPlace } from "./place-fixture";
 import { makeProjectPlace } from "./project-place";
 import { addPhotos, createProject, projectKey, sourceOf } from "./projects";
@@ -89,11 +90,41 @@ describe("the place of a project", () => {
     );
   });
 
+  it("also has the .xmp files that came later, beside their photos", async () => {
+    await fc.assert(
+      fc.property(folders, fc.nat(), fc.string(), async (given, pick, text) => {
+        const { place, project, files } = await setUp(given);
+        const photo = project.photos[pick % project.photos.length]!;
+        const from = files.get(photo.source);
+        fc.pre(from !== undefined);
+        const contents = contentsOf(new Blob([text]));
+        for (const name of [`${baseName(photo.fileName)}.xmp`, "other.xmp"]) {
+          await runPromise(
+            from.create({ folder: from.root, name, ...contents }),
+          );
+        }
+        const items = await runPromise(scanPlace(place.vfs, place));
+        const all = items.flatMap((item) => [item, ...item.sidecars]);
+        const late = all.filter(({ name }) => name.endsWith(".xmp"));
+        expect(late.map(({ name }) => name)).toEqual([
+          `${baseName(photo.name)}.xmp`,
+        ]);
+        expect(await (await runPromise(late[0]!.read)).text()).toBe(text);
+        expect(all).toHaveLength(
+          project.photos.filter(({ source }) => files.has(source)).length + 1,
+        );
+        for (const { reach, missing } of place.sources()) {
+          expect(reach === "here" ? missing : 0).toBe(0);
+        }
+      }),
+    );
+  });
+
   it("keeps the edits under the project, not under the file", async () => {
     await fc.assert(
       fc.asyncProperty(folders, async (given) => {
         const { place, project } = await setUp(given);
-        const items = await runPromise(scanPlace(place.vfs, place.keyOf));
+        const items = await runPromise(scanPlace(place.vfs, place));
         for (const { id, key } of items) {
           expect(key).toBe(projectKey(project.id, id));
         }

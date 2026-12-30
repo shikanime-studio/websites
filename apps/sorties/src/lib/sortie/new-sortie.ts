@@ -11,6 +11,7 @@ import { castOf } from "../cast";
 import { NewSortie, take } from "../inputs";
 import { sortieNews, Teller } from "../news/news";
 import { pageOwner } from "../people/handles";
+import { addSubjects } from "../subject/sortie-subjects";
 import { query, shownTo } from "./find";
 import { insertCast } from "./on-set";
 import { createShareToken } from "./sharing";
@@ -123,6 +124,7 @@ export const createSortie = Effect.fnUntraced(function* (
     window,
     guests,
     shareToken = createShareToken(),
+    subjects = [],
     ...input
   } = yield* take(NewSortie, asked);
   const isShoot = input.kind === "shoot";
@@ -149,7 +151,13 @@ export const createSortie = Effect.fnUntraced(function* (
       .onConflictDoNothing({ target: schema.sorties.shareToken })
       .returning(),
   );
-  if (!sortie) return shownTo(user.id, yield* sentBefore(user.id, shareToken));
+  if (!sortie) {
+    const before = yield* sentBefore(user.id, shareToken);
+    // The first one may have been cut short before it got here.
+    yield* addSubjects(before.id, subjects);
+    return shownTo(user.id, before);
+  }
+  yield* addSubjects(sortie.id, subjects);
   if (isShoot) yield* beginShoot(sortie, user, lead);
   return shownTo(user.id, sortie);
 });

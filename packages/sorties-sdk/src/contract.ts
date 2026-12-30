@@ -3,12 +3,14 @@ import {
   NameSearch,
   NobodyFound,
 } from "@shikanime-studio/accounts-sdk/people";
-import {
-  Convention,
-  ConventionSlug,
-} from "@shikanime-studio/reiya-sdk/conventions";
 import { ProjectId } from "@shikanime-studio/sdk/projects";
 import { SignedIn, Visited } from "@shikanime-studio/sdk/session";
+import {
+  SubjectAppSchema,
+  SubjectCardSchema,
+  SubjectKey,
+  SubjectSchema,
+} from "@shikanime-studio/sdk/subjects";
 import { NewTransfer } from "@shikanime-studio/sdk/transfer";
 import { Coordinates, Day } from "@shikanime-studio/std";
 import { Schema } from "effect";
@@ -56,10 +58,10 @@ export class AlreadyAnswered extends Schema.TaggedError<AlreadyAnswered>()(
   {},
 ) {}
 
-/** Reiya did not answer, or not with a convention. */
-export class ReiyaAway extends Schema.TaggedError<ReiyaAway>()(
-  "ReiyaAway",
-  {},
+/** The app with what a sortie is about did not answer, or not with a card. */
+export class SubjectAway extends Schema.TaggedError<SubjectAway>()(
+  "SubjectAway",
+  { app: SubjectAppSchema },
 ) {}
 
 /** No sortie has this link. */
@@ -146,7 +148,6 @@ export const Sortie = Schema.Struct({
   locationAddress: Schema.NullOr(Schema.String),
   locationLat: Schema.NullOr(Schema.Number),
   locationLng: Schema.NullOr(Schema.Number),
-  convention: Schema.NullOr(Schema.String),
   deliveryReadyAt: Schema.NullOr(Schema.Date),
   createdAt: Schema.Date,
   updatedAt: Schema.Date,
@@ -197,6 +198,7 @@ export const SortieDetail = Schema.Struct({
   isOwner: Schema.Boolean,
   photos: Schema.Array(PhotoItem),
   /** The names of who joined by the link. */
+  subjects: Schema.Array(SubjectSchema),
   attendees: Schema.Array(Schema.String),
   characters: Schema.Array(CharacterRef),
   /** Whoever joined with an account is there by their own choice. */
@@ -235,7 +237,7 @@ export const SharedSortie = Schema.Struct({
   locationLat: Schema.NullOr(Schema.Number),
   locationLng: Schema.NullOr(Schema.Number),
   shareToken: Schema.String,
-  convention: Schema.NullOr(Schema.String),
+  subjects: Schema.Array(SubjectSchema),
   windowStartsOn: Schema.NullOr(Schema.String),
   durationMinutes: Schema.Number,
   attendees: Schema.Array(Schema.String),
@@ -419,6 +421,9 @@ export const Place = Schema.Struct({
   locationLng: Schema.optional(Coordinates.Longitude),
 });
 
+/** More than anyone goes for at once. */
+const MostSubjects = 5;
+
 export const CreateSortieInput = Schema.Struct({
   /**
    * The end of its link, which is made on the device: a sortie that is sent
@@ -439,7 +444,10 @@ export const CreateSortieInput = Schema.Struct({
   locationLng: Schema.optional(Schema.Number),
   timezone: Schema.String,
   guests: Schema.Array(Guest),
-  convention: Schema.optional(ConventionSlug),
+  /** What it is about, in other apps. */
+  subjects: Schema.optional(
+    Schema.Array(SubjectSchema).check(Schema.isMaxLength(MostSubjects)),
+  ),
 });
 export type CreateSortieInputType = (typeof CreateSortieInput)["Type"];
 
@@ -649,11 +657,15 @@ export class SortiesRpcs extends mine.add(
     payload: Schema.Struct({ token: Schema.String }),
     success: Schema.NullOr(SharedSortie),
   }),
-  /** What Reiya knows of a convention. Null when it knows none by this name. */
-  Rpc.make("getConvention", {
-    payload: Schema.Struct({ slug: ConventionSlug }),
-    success: Schema.NullOr(Convention),
-    error: ReiyaAway,
+  /** What the other app says of it. Null when it has none by this key. */
+  Rpc.make("getSubject", {
+    payload: Schema.Struct({
+      app: SubjectAppSchema,
+      key: SubjectKey,
+      language: Schema.String.check(Schema.isMaxLength(35)),
+    }),
+    success: Schema.NullOr(SubjectCardSchema),
+    error: SubjectAway,
   }),
   Rpc.make("getPublicProfile", {
     payload: Schema.Struct({ handle: Schema.String }),

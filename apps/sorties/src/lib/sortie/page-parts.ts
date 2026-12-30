@@ -48,7 +48,6 @@ export const sharedParts = ({
 export type PartName =
   | "answer"
   | "brief"
-  | "convention"
   | "files"
   | "invites"
   | "link"
@@ -57,6 +56,7 @@ export type PartName =
   | "people"
   | "photos"
   | "positions"
+  | "subjects"
   | "whenWhere";
 
 /**
@@ -87,7 +87,7 @@ export function pageOrder({
     "brief",
     "people",
     "notes",
-    "convention",
+    "subjects",
     ...(moment === "after" ? [] : files),
     ...(isLinkNext ? [] : (["link"] as const)),
     "invites",

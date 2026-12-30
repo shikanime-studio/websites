@@ -69,6 +69,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "convention.noMerch": "Nothing to show yet",
     "convention.noMerchHint":
       "What the booths bring shows here once it is known.",
+    /** What a booth brings, on the card of a convention in another app. */
+    "subject.one": "{count} item",
+    "subject.other": "{count} items",
     "explore.findings": "Merch Findings",
     "region.usa": "USA",
     "region.europe": "Europe",
@@ -230,6 +233,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "convention.noMerch": "Rien à montrer pour le moment",
     "convention.noMerchHint":
       "Ce que les stands apportent s'affichera ici dès que ce sera connu.",
+    "subject.one": "{count} article",
+    "subject.other": "{count} articles",
     "explore.findings": "Trouvailles",
     "region.usa": "États-Unis",
     "region.europe": "Europe",
@@ -390,6 +395,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "convention.merch": "会場のグッズ",
     "convention.noMerch": "まだ表示できるものがありません",
     "convention.noMerchHint": "ブースの出品が分かり次第、ここに表示します。",
+    "subject.one": "{count}点",
+    "subject.other": "{count}点",
     "explore.findings": "グッズの発見",
     "region.usa": "アメリカ",
     "region.europe": "ヨーロッパ",

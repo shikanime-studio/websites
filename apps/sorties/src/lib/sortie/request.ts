@@ -29,7 +29,7 @@ export function readDraft(
   timezone: string,
 ): Result.Result<CreateSortieInputType, DraftFaulty> {
   if (!hasTitle(draft)) return Result.fail(new DraftFaulty());
-  const { kind, title, photographer, convention, place, days } = draft;
+  const { kind, title, photographer, about, place, days } = draft;
   return Result.succeed({
     kind,
     title,
@@ -39,8 +39,8 @@ export function readDraft(
       : {}),
     window: days ?? firstDays,
     ...placeOf(place),
-    timezone: convention?.timezone ?? timezone,
+    timezone: about?.timezone ?? timezone,
     guests: [],
-    convention: convention?.slug,
+    subjects: about ? [{ app: about.app, key: about.key }] : [],
   });
 }

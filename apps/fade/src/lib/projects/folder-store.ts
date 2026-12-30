@@ -29,7 +29,8 @@ interface WithPermission {
   readonly queryPermission?: Ask;
   readonly requestPermission?: Ask;
 }
-type Ask = (how: { readonly mode: "read" }) => Promise<PermissionState>;
+type Mode = "read" | "readwrite";
+type Ask = (how: { readonly mode: Mode }) => Promise<PermissionState>;
 
 declare global {
   interface FileSystemHandle extends WithPermission {}
@@ -49,9 +50,10 @@ const isKeptPlace = Schema.is(KeptPlaceSchema);
 export const permissionOf = (
   handle: FileSystemDirectoryHandle,
   how: keyof WithPermission,
+  mode: Mode = "read",
 ): Effect.Effect<boolean> =>
   Effect.tryPromise(
-    async () => (await handle[how]?.({ mode: "read" })) ?? "granted",
+    async () => (await handle[how]?.({ mode })) ?? "granted",
   ).pipe(
     Effect.map((state) => state === "granted"),
     Effect.orElseSucceed(() => false),

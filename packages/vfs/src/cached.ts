@@ -34,6 +34,7 @@ export const makeCached = (far: Place, tiers: Tiers): Place => {
     create: <E>(file: NewFile<E>) => Effect.map(far.create(file), know),
     replace: <E>(id: string, contents: NewContents<E>) =>
       Effect.map(far.replace(id, contents), know),
+    patch: (id, change) => Effect.map(far.patch(id, change), know),
     remove: (id) =>
       Effect.tap(far.remove(id), () => Effect.sync(() => listed.delete(id))),
     read: (id: string, part?: Part) =>

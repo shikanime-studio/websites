@@ -34,7 +34,7 @@ flowchart LR
 | `packages/sdk` | calls between our apps, their addresses and scopes | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/accounts-sdk` | what Accounts answers, and how to ask it | all apps |
 | `packages/sorties-sdk` | what Sorties answers its pages | Sorties |
-| `packages/reiya-sdk` | what Reiya answers, and how to ask it | Reiya, Sorties |
+| `packages/reiya-sdk` | what Reiya answers, and how to ask it | Reiya |
 | `packages/config`   | how a workspace is built, linted and tested                   | every app                         |
 | `packages/devtools` | the devtools of the libraries, in development only | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/offline`  | opens an app without a connection, and lets it be installed   | every app                         |

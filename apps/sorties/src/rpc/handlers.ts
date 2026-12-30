@@ -2,9 +2,12 @@ import type { BooleanFlags } from "@shikanime-studio/flags";
 import type { StudioUser } from "@shikanime-studio/sdk/session";
 import type { SortieStatus } from "../lib/sortie/sortie";
 import { HandleSchema } from "@shikanime-studio/accounts-sdk/handle";
-import { Conventions } from "@shikanime-studio/reiya-sdk/conventions";
 import { CurrentUser, Visitor } from "@shikanime-studio/sdk/session";
-import { ReiyaAway, SortiesRpcs } from "@shikanime-studio/sorties-sdk/contract";
+import { Subjects } from "@shikanime-studio/sdk/subjects";
+import {
+  SortiesRpcs,
+  SubjectAway,
+} from "@shikanime-studio/sorties-sdk/contract";
 import { and, asc, desc, eq, inArray, ne, or, sql } from "drizzle-orm";
 import { Effect, Option, Schema } from "effect";
 import { added, membersOf } from "../lib/database";
@@ -41,6 +44,7 @@ import { asOf, statusAt } from "../lib/sortie/moment";
 import { createSortie } from "../lib/sortie/new-sortie";
 import { listCast, listCharacters } from "../lib/sortie/on-set";
 import { changeStatus, getSortie, setShoot } from "../lib/sortie/one-sortie";
+import { subjectsOf } from "../lib/subject/sortie-subjects";
 import * as schema from "../schema";
 
 async function implListSorties(user: StudioUser) {
@@ -124,7 +128,6 @@ async function implGetSharedSortie(tokenRaw: string) {
     locationLat: sortie.locationLat,
     locationLng: sortie.locationLng,
     shareToken: sortie.shareToken,
-    convention: sortie.convention,
     windowStartsOn: sortie.windowStartsOn,
     durationMinutes: sortie.durationMinutes,
     attendees: members
@@ -310,14 +313,19 @@ export const handlersLayer = SortiesRpcs.toLayer({
     Effect.flatMap(CurrentUser, (user) => createSortie(user, payload)),
   setShoot: (payload) =>
     Effect.flatMap(CurrentUser, ({ id }) => setShoot(id, payload)),
-  getSharedSortie: ({ token }) => call(() => implGetSharedSortie(token)),
-  getConvention: ({ slug }) =>
-    Effect.flatMap(Conventions, ({ find }) => find(slug)).pipe(
+  getSharedSortie: Effect.fnUntraced(function* ({ token }) {
+    const sortie = yield* call(() => implGetSharedSortie(token));
+    return sortie === null
+      ? null
+      : { ...sortie, subjects: yield* subjectsOf(sortie.id) };
+  }),
+  getSubject: ({ language, ...subject }) =>
+    Effect.flatMap(Subjects, ({ card }) => card(subject, language)).pipe(
       Effect.map(Option.getOrNull),
       Effect.tapError(({ cause }) =>
-        Effect.logWarning("Reiya did not answer", cause),
+        Effect.logWarning(`${subject.app} did not answer`, cause),
       ),
-      Effect.mapError(() => new ReiyaAway()),
+      Effect.mapError(() => new SubjectAway({ app: subject.app })),
     ),
   getPublicProfile: ({ handle }) => pageAt(handle),
   saveMyProfile: (payload) =>

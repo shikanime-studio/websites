@@ -88,6 +88,40 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Your ratings are in your photos",
+        text: "Stars and flags you give in Fade now go into the photo itself, or into an .xmp file beside a RAW, so Lightroom and other apps show them too. Your browser asks you first. Fade writes only the rating, checks the whole photo after it, and never changes a RAW.",
+      },
+      fr: {
+        title: "Vos notes sont dans vos photos",
+        text: "Les étoiles et les marques que vous donnez dans Fade vont maintenant dans la photo, ou dans un fichier .xmp à côté d'un RAW : Lightroom et les autres applications les montrent aussi. Votre navigateur vous le demande d'abord. Fade n'écrit que la note, vérifie ensuite toute la photo et ne modifie jamais un RAW.",
+      },
+      ja: {
+        title: "評価が写真の中に入ります",
+        text: "Fade で付けた星と印が、写真そのもの、または RAW の横の .xmp ファイルに書き込まれ、Lightroom などでも表示されます。最初にブラウザーが確認します。Fade は評価だけを書き込み、その後写真全体を確かめます。RAW は変更しません。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "See the stars from your camera and Lightroom",
+        text: "The library now shows the stars that your photos already have, and which ones you picked or rejected in Lightroom. Fade reads them in the photo, or in the .xmp file beside a RAW.",
+      },
+      fr: {
+        title: "Retrouvez les étoiles de votre appareil et de Lightroom",
+        text: "La bibliothèque montre maintenant les étoiles que vos photos ont déjà, et celles que vous avez retenues ou rejetées dans Lightroom. Fade les lit dans la photo, ou dans le fichier .xmp à côté d'un RAW.",
+      },
+      ja: {
+        title: "カメラや Lightroom の星をそのまま表示",
+        text: "写真にすでに付いている星と、Lightroom で採用・除外した印がライブラリに表示されます。写真の中、または RAW の横にある .xmp ファイルから読み取ります。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Take your steps to another editor",
         text: "A TIFF can now have each of your steps as a layer, with its name and mask, for editors that read Photoshop's layers. Choose TIFF in Export and turn on Layers. The file gets much larger, and whoever opens it can also see the photo without your edits.",
       },
