@@ -25,6 +25,7 @@ of the first is
 | `DELETE /api/transfers/:id`      | its owner | deletes the files                                               |
 | `POST /api/t/:id/:n`             | its owner | the content of file `n`                                         |
 | `GET /api/t/:id/:n`              | the link  | one file. Takes `Range`                                         |
+| `POST /rpc/links`                | the link  | its name and files, for the pages of Fade                       |
 | `GET /api/t/:id`                 | the link  | all the files, as a zip                                         |
 
 `?preview` on a file shows it on the page instead of saving it, and is not

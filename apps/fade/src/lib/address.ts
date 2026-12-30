@@ -1,3 +1,4 @@
+import { TransferId } from "@shikanime-studio/sdk/transfer";
 import { Effect, Schema } from "effect";
 
 /** An address of another version of Fade, or a mistyped one, still opens. */
@@ -57,12 +58,18 @@ export const editorSearch = Schema.toStandardSchemaV1(
 
 /**
  * `new` asks for a name and photos at once. `shared` opens the photos of a
- * shared project, for the apps that lead here.
+ * shared project, for the apps that lead here. `link` takes in the photos behind
+ * a link of Transfert, for the shared project when there is one.
  */
 export const projectsSearch = Schema.toStandardSchemaV1(
   Schema.Struct({
     new: Schema.optional(
       Schema.UndefinedOr(Schema.Literal(true)).pipe(
+        Schema.catchDecoding(() => Effect.succeedSome(undefined)),
+      ),
+    ),
+    link: Schema.optional(
+      Schema.UndefinedOr(TransferId).pipe(
         Schema.catchDecoding(() => Effect.succeedSome(undefined)),
       ),
     ),

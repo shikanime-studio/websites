@@ -8,8 +8,10 @@ import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 import { identity } from "../../../lib/auth";
+import { FADE_SITE } from "../../../lib/config";
 import { createD1Database } from "../../../lib/db";
 import { mayOpen } from "../../../lib/links/link-pass";
+import { readableFrom } from "../../../lib/links/linked-files";
 import { downloadedNews } from "../../../lib/news";
 import { tell } from "../../../lib/tell";
 import { countDownload, findTransfer } from "../../../lib/transfer-store";
@@ -63,6 +65,54 @@ async function filesAt(splat = "") {
     : null;
 }
 
+/** One file, or all of them in a zip, for who may open the link. */
+async function readFiles(
+  splat: string | undefined,
+  request: Request,
+): Promise<Response> {
+  const found = await filesAt(splat);
+  if (!found) return notFound();
+  const { files, first, transfer } = found;
+  const isOpen = await mayOpen(
+    env.BETTER_AUTH_SECRET,
+    transfer,
+    request.headers,
+    identity.userOf,
+  );
+  if (!isOpen) return new Response("not for you", { status: 403 });
+  // A zip is made anew each time, and always sent whole.
+  const part =
+    files.length === 1
+      ? partOf(request.headers.get("range"), first.sizeBytes)
+      : null;
+  // `?preview` is the page showing a file, not someone taking it. The
+  // parts of a download that was split are one download.
+  const isPreview = new URL(request.url).searchParams.has("preview");
+  if (!isPreview && part !== "none" && !part?.offset) {
+    const before = await countDownload(createD1Database(), transfer.id);
+    // Trying one's own link is no news.
+    if (
+      before === 0 &&
+      (await identity.userOf(request.headers))?.id !== transfer.userId
+    ) {
+      const name = transfer.title ?? first.filename;
+      tell([transfer.userId], downloadedNews(transfer.id, name));
+    }
+  }
+  if (files.length === 1) {
+    return sendFile(first, part, isPreview);
+  }
+  const zip = zipOf(
+    files.map((row) => ({
+      name: row.filename,
+      open: async () => (await env.BUCKET.get(row.objectKey))?.body ?? null,
+    })),
+  );
+  return new Response(zip, {
+    headers: downloadHeaders(`${transfer.title ?? transfer.id}.zip`),
+  });
+}
+
 /** File-body store endpoint. Metadata rides the RPC; bytes ride this route. */
 export const Route = createFileRoute("/api/t/$")({
   server: {
@@ -94,50 +144,10 @@ export const Route = createFileRoute("/api/t/$")({
         });
         return new Response("stored", { status: 200 });
       },
-      GET: async ({ params, request }) => {
-        const found = await filesAt(params._splat);
-        if (!found) return notFound();
-        const { files, first, transfer } = found;
-        const isOpen = await mayOpen(
-          env.BETTER_AUTH_SECRET,
-          transfer,
-          request.headers,
-          identity.userOf,
-        );
-        if (!isOpen) return new Response("not for you", { status: 403 });
-        // A zip is made anew each time, and always sent whole.
-        const part =
-          files.length === 1
-            ? partOf(request.headers.get("range"), first.sizeBytes)
-            : null;
-        // `?preview` is the page showing a file, not someone taking it. The
-        // parts of a download that was split are one download.
-        const isPreview = new URL(request.url).searchParams.has("preview");
-        if (!isPreview && part !== "none" && !part?.offset) {
-          const before = await countDownload(createD1Database(), transfer.id);
-          // Trying one's own link is no news.
-          if (
-            before === 0 &&
-            (await identity.userOf(request.headers))?.id !== transfer.userId
-          ) {
-            const name = transfer.title ?? first.filename;
-            tell([transfer.userId], downloadedNews(transfer.id, name));
-          }
-        }
-        if (files.length === 1) {
-          return sendFile(first, part, isPreview);
-        }
-        const zip = zipOf(
-          files.map((row) => ({
-            name: row.filename,
-            open: async () =>
-              (await env.BUCKET.get(row.objectKey))?.body ?? null,
-          })),
-        );
-        return new Response(zip, {
-          headers: downloadHeaders(`${transfer.title ?? transfer.id}.zip`),
-        });
-      },
+      GET: async ({ params, request }) =>
+        readableFrom(request, await readFiles(params._splat, request), [
+          FADE_SITE,
+        ]),
     },
   },
 });

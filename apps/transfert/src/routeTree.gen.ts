@@ -22,6 +22,7 @@ import { Route as GuideSplatRouteImport } from './routes/guide/$'
 import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
 import { Route as ProjectsSplatRouteImport } from './routes/projects/$'
 import { Route as RIdRouteImport } from './routes/r/$id'
+import { Route as RpcLinksRouteImport } from './routes/rpc/links'
 import { Route as RpcRequestsRouteImport } from './routes/rpc/requests'
 import { Route as RpcSendingRouteImport } from './routes/rpc/sending'
 import { Route as RpcUsageRouteImport } from './routes/rpc/usage'
@@ -99,6 +100,11 @@ const RIdRoute = RIdRouteImport.update({
   path: '/r/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RpcLinksRoute = RpcLinksRouteImport.update({
+  id: '/rpc/links',
+  path: '/rpc/links',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RpcRequestsRoute = RpcRequestsRouteImport.update({
   id: '/rpc/requests',
   path: '/rpc/requests',
@@ -169,6 +175,7 @@ export interface FileRoutesByFullPath {
   '/guide/$': typeof GuideSplatRoute
   '/projects/$': typeof ProjectsSplatRoute
   '/r/$id': typeof RIdRoute
+  '/rpc/links': typeof RpcLinksRoute
   '/rpc/requests': typeof RpcRequestsRoute
   '/rpc/sending': typeof RpcSendingRoute
   '/rpc/usage': typeof RpcUsageRoute
@@ -195,6 +202,7 @@ export interface FileRoutesByTo {
   '/guide/$': typeof GuideSplatRoute
   '/projects/$': typeof ProjectsSplatRoute
   '/r/$id': typeof RIdRoute
+  '/rpc/links': typeof RpcLinksRoute
   '/rpc/requests': typeof RpcRequestsRoute
   '/rpc/sending': typeof RpcSendingRoute
   '/rpc/usage': typeof RpcUsageRoute
@@ -222,6 +230,7 @@ export interface FileRoutesById {
   '/guide/$': typeof GuideSplatRoute
   '/projects/$': typeof ProjectsSplatRoute
   '/r/$id': typeof RIdRoute
+  '/rpc/links': typeof RpcLinksRoute
   '/rpc/requests': typeof RpcRequestsRoute
   '/rpc/sending': typeof RpcSendingRoute
   '/rpc/usage': typeof RpcUsageRoute
@@ -250,6 +259,7 @@ export interface FileRouteTypes {
     | '/guide/$'
     | '/projects/$'
     | '/r/$id'
+    | '/rpc/links'
     | '/rpc/requests'
     | '/rpc/sending'
     | '/rpc/usage'
@@ -276,6 +286,7 @@ export interface FileRouteTypes {
     | '/guide/$'
     | '/projects/$'
     | '/r/$id'
+    | '/rpc/links'
     | '/rpc/requests'
     | '/rpc/sending'
     | '/rpc/usage'
@@ -302,6 +313,7 @@ export interface FileRouteTypes {
     | '/guide/$'
     | '/projects/$'
     | '/r/$id'
+    | '/rpc/links'
     | '/rpc/requests'
     | '/rpc/sending'
     | '/rpc/usage'
@@ -329,6 +341,7 @@ export interface RootRouteChildren {
   GuideSplatRoute: typeof GuideSplatRoute
   ProjectsSplatRoute: typeof ProjectsSplatRoute
   RIdRoute: typeof RIdRoute
+  RpcLinksRoute: typeof RpcLinksRoute
   RpcRequestsRoute: typeof RpcRequestsRoute
   RpcSendingRoute: typeof RpcSendingRoute
   RpcUsageRoute: typeof RpcUsageRoute
@@ -436,6 +449,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rpc/links': {
+      id: '/rpc/links'
+      path: '/rpc/links'
+      fullPath: '/rpc/links'
+      preLoaderRoute: typeof RpcLinksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rpc/requests': {
       id: '/rpc/requests'
       path: '/rpc/requests'
@@ -529,6 +549,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuideSplatRoute: GuideSplatRoute,
   ProjectsSplatRoute: ProjectsSplatRoute,
   RIdRoute: RIdRoute,
+  RpcLinksRoute: RpcLinksRoute,
   RpcRequestsRoute: RpcRequestsRoute,
   RpcSendingRoute: RpcSendingRoute,
   RpcUsageRoute: RpcUsageRoute,

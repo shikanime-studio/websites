@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Bring in photos from a Transfert link",
+        text: "Another app can now lead you here with the photos of a link. Fade copies them into a project on this device, so they are still there when the link has ended.",
+      },
+      fr: {
+        title: "Importez les photos d'un lien Transfert",
+        text: "Une autre app peut maintenant vous amener ici avec les photos d'un lien. Fade les copie dans un projet sur cet appareil : elles y restent après la fin du lien.",
+      },
+      ja: {
+        title: "Transfert のリンクから写真を取り込む",
+        text: "ほかのアプリから、リンクの写真を持って Fade に来られるようになりました。写真はこの端末のプロジェクトにコピーされるので、リンクの期限が過ぎても残ります。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Send a release with a link",
         text: "Open a release in the Library and press Send with a link. The photos go as they looked then. The release keeps the link until it ends, and so does the page of a shared project.",
       },
