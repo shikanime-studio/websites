@@ -70,7 +70,11 @@ test("an item says what it is, who makes it and shows its pictures", async ({
     fc.constantFrom(...cards),
   );
   await page.waitForLoadState("networkidle");
-  const pictures = await panel.locator(`a[href="${href}"] img`).count();
+  // The name stands in where there is none.
+  const pictures = await panel
+    .locator(`a[href="${href}"]`)
+    .getByRole("img")
+    .count();
   await panel.locator(`h3 a[href="${href}"]`).click();
 
   const window = page.getByRole("dialog", { name: title });

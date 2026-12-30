@@ -5,6 +5,7 @@ the conventions where they sell it.
 
 **Live:** <https://reiya.shikanime.studio>
 
+- Series and characters fed from Wikidata, every hour.
 - Explore by kind, and search titles and makers.
 - Sign-in with a Shikanime Studio account.
 - In English, French and Japanese.

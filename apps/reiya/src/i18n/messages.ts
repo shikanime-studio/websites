@@ -97,6 +97,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "category.prints": "Prints",
     "category.stickers": "Stickers",
     "artist.online": "Online",
+    "artist.series": "Series not known",
     "artist.original": "Original Character",
     "artist.unknown": "Unknown Artist",
     "card.next": "Next image",
@@ -115,6 +116,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "card.commercial": "Commercial merchandising",
     "card.note":
       "Thanks for considering me for your commission! Please only start a request if you find the service details and my Terms of Service acceptable.",
+    "card.source": "From",
     "card.description": "Description",
     "card.reviews": "Reviews ({count})",
     "card.quality": "High quality resolution (300dpi)",
@@ -250,6 +252,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "category.prints": "Tirages",
     "category.stickers": "Stickers",
     "artist.online": "En ligne",
+    "artist.series": "Série inconnue",
     "artist.original": "Personnage original",
     "artist.unknown": "Artiste inconnu",
     "card.next": "Image suivante",
@@ -268,6 +271,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "card.commercial": "Produits dérivés commerciaux",
     "card.note":
       "Merci de penser à moi pour votre commande ! N'envoyez une demande que si les détails du service et mes conditions vous conviennent.",
+    "card.source": "Source :",
     "card.description": "Description",
     "card.reviews": "Avis ({count})",
     "card.quality": "Haute résolution (300 ppp)",
@@ -402,6 +406,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "category.prints": "プリント",
     "category.stickers": "ステッカー",
     "artist.online": "オンライン",
+    "artist.series": "作品不明",
     "artist.original": "オリジナルキャラクター",
     "artist.unknown": "作者不明",
     "card.next": "次の画像",
@@ -419,6 +424,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "card.commercial": "商用グッズ",
     "card.note":
       "ご依頼を検討いただきありがとうございます。サービス内容と利用規約に同意いただける場合のみ、依頼を始めてください。",
+    "card.source": "出典:",
     "card.description": "説明",
     "card.reviews": "レビュー ({count})",
     "card.quality": "高解像度 (300dpi)",

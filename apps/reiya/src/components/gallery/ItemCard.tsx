@@ -1,5 +1,6 @@
 import type { MouseEvent } from "react";
 import type { Card as CardData } from "../../rpc/contract";
+import { isOffered } from "../../lib/card";
 import { Card } from "../cards/Card";
 import { CardBookmark } from "../cards/CardBookmark";
 import { CardCarousel } from "../cards/CardCarousel";
@@ -17,7 +18,7 @@ export function ItemCard({ card, onOpen }: OpenableCardProps) {
   return (
     <Card>
       <CardCarousel card={card} onOpen={onOpen}>
-        <CardStatus status={card.status} />
+        {isOffered(card) && <CardStatus status={card.status} />}
         <CardBookmark />
       </CardCarousel>
       <CardInfo card={card} onOpen={onOpen} />

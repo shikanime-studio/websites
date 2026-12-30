@@ -4,6 +4,8 @@
   "compatibility_date": "2026-09-07",
   "compatibility_flags": ["nodejs_compat"],
   "main": "src/server.ts",
+  // Reads what feeds Reiya: see src/lib/sources.
+  "triggers": { "crons": ["17 * * * *"] },
   "routes": [
     {
       "pattern": "reiya.shikanime.studio",

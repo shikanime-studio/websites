@@ -223,6 +223,12 @@ gone. See [Boites architecture](./boites/architecture.md#the-data).
 | `user_maker`     | who follows an artist          | `user`, `maker`     |
 | `user_series`    | who follows a work             | `user`, `series`    |
 | `user_character` | who follows a character        | `user`, `character` |
+| `character_series`   | which character is in what     | `character`, `series` |
+| `character_name`     | words of the names, for the search | `character`       |
+| `series_name`        | words of the names, for the search | `series`          |
+| `source`             | where series and characters come from |                |
+| `source_entry`       | what a source said of one thing | `source`, `series` or `character` |
+| `source_run`         | each time a source was read    | `source`             |
 | `vote`               | a vote for merch, or against   | `user`, `item`      |
 
 `item.price` names its currency first: `JPY 1500`, or `JPY 1500-3000`.
