@@ -23,7 +23,7 @@ export async function isKept(
     .from(pushDevices)
     .where(
       and(
-        eq(pushDevices.endpoint, endpoint),
+        eq(pushDevices.endpointUrl, endpoint),
         eq(pushDevices.sessionId, sessionId),
       ),
     );
@@ -34,15 +34,22 @@ export async function isKept(
 export async function keepDevice(
   db: Db,
   owner: SignIn,
-  device: Device,
+  { endpoint, auth, ...device }: Device,
   now: Date,
 ): Promise<void> {
+  const kept = {
+    ...owner,
+    ...device,
+    endpointUrl: endpoint,
+    authSecret: auth,
+    createdAt: now,
+  };
   await db
     .insert(pushDevices)
-    .values({ id: crypto.randomUUID(), ...owner, ...device, createdAt: now })
+    .values({ id: crypto.randomUUID(), ...kept })
     .onConflictDoUpdate({
-      target: pushDevices.endpoint,
-      set: { ...owner, ...device, createdAt: now },
+      target: pushDevices.endpointUrl,
+      set: kept,
     });
 }
 
@@ -54,7 +61,10 @@ export async function forgetDevice(
   await db
     .delete(pushDevices)
     .where(
-      and(eq(pushDevices.endpoint, endpoint), eq(pushDevices.userId, userId)),
+      and(
+        eq(pushDevices.endpointUrl, endpoint),
+        eq(pushDevices.userId, userId),
+      ),
     );
 }
 
@@ -103,17 +113,17 @@ export const showOnDevices = Effect.fnUntraced(
     );
     yield* Effect.forEach(
       devices.flat(),
-      ({ id, userId, endpoint, publicKey, auth, language }) =>
+      ({ id, userId, endpointUrl, publicKey, authSecret, language }) =>
         Effect.gen(function* () {
           const one = news.get(userId);
           if (!one) return;
           const answer = yield* Effect.tryPromise(async (signal) =>
-            send(endpoint, {
+            send(endpointUrl, {
               method: "POST",
               signal,
               redirect: "manual",
               headers: {
-                authorization: await sender.authorize(endpoint, now),
+                authorization: await sender.authorize(endpointUrl, now),
                 "content-encoding": "aes128gcm",
                 "content-type": "application/octet-stream",
                 ttl: String(waitsFor),
@@ -124,7 +134,7 @@ export const showOnDevices = Effect.fnUntraced(
                   tag: one.id,
                   url: `${site}/news/${one.id}`,
                 }),
-                { publicKey, auth },
+                { publicKey, auth: authSecret },
               ),
             }),
           ).pipe(Effect.timeout("10 seconds"));
