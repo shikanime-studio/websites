@@ -1,5 +1,5 @@
 import { oauthProvider } from "@better-auth/oauth-provider";
-import { studioScopes } from "@shikanime-studio/app/access/scopes";
+import { ownScopes, studioScopes } from "@shikanime-studio/app/access/scopes";
 import { studioAuth, studioIdentity } from "@shikanime-studio/app/auth/server";
 import { newsScope } from "@shikanime-studio/app/news/scope";
 import { betterAuth } from "better-auth";
@@ -58,7 +58,7 @@ export function createAuth() {
         oauthProvider({
           loginPage: "/login",
           consentPage: "/consent",
-          scopes: [...studioScopes, newsScope],
+          scopes: [...studioScopes, newsScope, ...Object.values(ownScopes)],
           // The last is for an app that speaks in its own name.
           grantTypes: [
             "authorization_code",

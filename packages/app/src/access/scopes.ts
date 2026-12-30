@@ -33,6 +33,25 @@ export const accessApps = {
 export const isAccess = (name: string): name is Access =>
   Object.hasOwn(accessScopes, name);
 
+/**
+ * What an app can do in another one in its own name, with nobody signed in. No
+ * person is asked for these: the studio gives them when it registers the app.
+ */
+export const ownScopes = {
+  /** Open the boxes that it made, for whoever they are. */
+  boxes: "boites.own",
+} as const;
+
+export type OwnAccess = keyof typeof ownScopes;
+
+/** The app or the service where each of them counts. */
+export const ownAccessApps = {
+  boxes: "boites",
+} as const satisfies Record<OwnAccess, SiteName | ServiceName>;
+
+export const isOwnAccess = (name: string): name is OwnAccess =>
+  Object.hasOwn(ownScopes, name);
+
 /** What an app asks Accounts for, to know someone and stay connected. */
 export const signInScopes = [
   "openid",
@@ -41,7 +60,7 @@ export const signInScopes = [
   "offline_access",
 ] as const;
 
-/** Everything that Accounts can allow. */
+/** Everything that a person can allow in Accounts. */
 export const studioScopes: readonly string[] = [
   ...signInScopes,
   ...Object.values(accessScopes),

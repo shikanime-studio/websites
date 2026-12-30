@@ -27,6 +27,10 @@ export const MostKept = 5000;
 const Count = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0));
 
 export const BoxId = Schema.String.check(Schema.isPattern(/^[\w-]{1,64}$/));
+/** An id in Accounts. */
+const Person = Schema.String.check(Schema.isPattern(/^[\w-]{1,64}$/));
+/** An app, as Accounts knows it. */
+const App = Person;
 const NewId = Schema.String.check(Schema.isUUID());
 
 export const BoxSchema = Schema.Struct({
@@ -68,10 +72,13 @@ export const ChangesSchema = Schema.Union([
 ]);
 export type Changes = typeof ChangesSchema.Type;
 
-/** The app that asks, and the person it asks for, as Accounts knows them. */
+/**
+ * The app that asks, and the person it asks for, as Accounts knows them. Null
+ * for an app that asks in its own name, with nobody signed in.
+ */
 export class BoxCaller extends Context.Service<
   BoxCaller,
-  { readonly app: string; readonly person: string }
+  { readonly app: string; readonly person: string | null }
 >()("@shikanime-studio/vfs/BoxCaller") {}
 
 /** Refuses an app that nobody allowed to keep files. */
@@ -103,9 +110,12 @@ const some = {
 
 export const boxGroup = RpcGroup.make(
   Rpc.make("box", { payload: inBox, success: BoxSchema, error: ReadError }),
-  /** A box that only the app that made it opens, for this person. */
+  /**
+   * A box that only the app that made it opens, for this person or in its own
+   * name. In its own name it says whose room the files take.
+   */
   Rpc.make("makeBox", {
-    payload: { box: NewId },
+    payload: { box: NewId, owner: Schema.optional(Person) },
     success: BoxSchema,
     error: ReadError,
   }),
@@ -150,7 +160,8 @@ export const boxGroup = RpcGroup.make(
   Rpc.make("cancel", { payload: byNewId, error: ReadError }),
   /**
    * Keeps these revisions of files, even once the files have another one or
-   * are gone, until `letGo`. All of them, or none and `NotFound`.
+   * are gone, until `letGo`. All of them, or none and `NotFound`. The app that
+   * is the `reader` can then `readRevision` them and `letGo`, in its own name.
    */
   Rpc.make("keep", {
     payload: {
@@ -159,6 +170,7 @@ export const boxGroup = RpcGroup.make(
         Schema.isMinLength(1),
         Schema.isMaxLength(MostKept),
       ),
+      reader: Schema.optional(App),
     },
     error: Schema.Union([...ReadErrors, Changed]),
   }),

@@ -25,6 +25,9 @@ const files = layerBoites({
 });
 ```
 
+To ask with nobody signed in, take the token from `ownToken` of
+`packages/app/src/access/own-token.ts`, and register the app with `--own boxes`.
+
 For the rest, `boitesApi({ url, token })` has every call below. Register the app
 in Accounts with `--uses files` first: see
 [Using another app for someone](../accounts/architecture.md#using-another-app-for-someone).
@@ -36,7 +39,7 @@ Each one takes `box`, which is `drive` or the id of a box.
 | Call           | Takes                     | What it does                        |
 | -------------- | ------------------------- | ----------------------------------- |
 | `box`          |                           | bytes used, and the limit           |
-| `makeBox`      |                           | makes a box for this app            |
+| `makeBox`      | `owner`                   | makes a box for this app. In its own name, it says whose room it takes |
 | `changes`      | `since`                   | what changed, 500 at a time         |
 | `list`         | `id`                      | what a folder holds. The top is `root` |
 | `stat`         | `id`                      | one file or folder                  |
@@ -47,7 +50,7 @@ Each one takes `box`, which is `drive` or the id of a box.
 | `fill`         | `id`, `part`, `bytes`     | a part, of at most 8 MiB            |
 | `finish`       | `id`                      | puts the file in its place          |
 | `cancel`       | `id`                      | gives it up                         |
-| `keep`         | `id`, `revisions`         | keeps up to 5,000 versions          |
+| `keep`         | `id`, `revisions`, `reader` | keeps up to 5,000 versions, also for the app `reader` |
 | `letGo`        | `id`                      | stops keeping them                  |
 | `readRevision` | `id`, `offset`, `length`  | the bytes of a version              |
 

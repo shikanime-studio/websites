@@ -149,6 +149,8 @@ export const retentions = sqliteTable(
     boxId: text("box_id")
       .notNull()
       .references(() => boxes.id, { onDelete: "no action" }),
+    /** Another app that may read them and let them go, in its own name. */
+    readWith: text("read_with"),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   },
   (table) => [index("retention_box").on(table.boxId)],

@@ -15,6 +15,13 @@
       "when": 1798604851303,
       "tag": "0001_room",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798605505082,
+      "tag": "0002_kept_for",
+      "breakpoints": true
     }
   ]
 }
