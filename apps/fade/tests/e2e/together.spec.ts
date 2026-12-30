@@ -33,6 +33,7 @@ test.describe("with a mouse and keys", () => {
     await expect(bar(page)).toHaveCount(0);
     await page.keyboard.press("Control+a");
     await expect(bar(page)).toContainText("3 photos chosen");
+    await expect(bar(page)).toContainText("Edits go to all of them");
     await expect(undo(page)).toBeDisabled();
 
     await press(page, "Exposure", "ArrowRight", 4);
@@ -88,12 +89,12 @@ test.describe("with a mouse and keys", () => {
     await expect(button(page, "Hide Linear 1")).toHaveCount(0);
   });
 
-  test("editing together can be switched off", async ({ page }) => {
+  test("once the choice ends, an edit is for one photo", async ({ page }) => {
     await openFolder(page, names.map(fixture));
     await page.keyboard.press("Control+a");
-    await page.getByRole("switch", { name: "Edit together" }).click();
+    await page.keyboard.press("Escape");
+    await expect(bar(page)).toHaveCount(0);
     await press(page, "Exposure", "ArrowRight", 4);
-    // The arrows go from one chosen photo to the next.
     await thumbnail(page, names[0]).focus();
     await page.keyboard.press("ArrowRight");
     await expect(photo(page, names[1])).toBeVisible();
@@ -101,8 +102,6 @@ test.describe("with a mouse and keys", () => {
       "aria-valuenow",
       "0",
     );
-    await page.keyboard.press("Escape");
-    await expect(bar(page)).toHaveCount(0);
   });
 });
 

@@ -26,11 +26,12 @@ A bar says how many are chosen. The arrow keys go from one to the next.
 
 ## Edit them together
 
-1. In the bar, turn on **Edit together**.
-2. Edit the photo on screen. Sliders, presets and steps with their masks go to
+While several photos are chosen, each edit goes to all of them:
+
+1. Edit the photo on screen. Sliders, presets and steps with their masks go to
    all chosen photos. A slider sets the same value on each, in a step of the same
    name.
-3. Press **Done** or `Escape` to go back to one photo.
+2. Press **Done** or `Escape` to go back to one photo.
 
 The crop, healed spots, shaping and versions stay with their own photo.
 

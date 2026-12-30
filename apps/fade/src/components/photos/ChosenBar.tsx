@@ -1,5 +1,4 @@
 import { Button } from "@astryxdesign/core/Button";
-import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
@@ -14,11 +13,11 @@ import {
   undoAllAtom,
 } from "../../lib/edits/together-atoms";
 import { chooseAtom, isChoosingAtom } from "../../lib/photos/chosen-atoms";
-import { chosenAtom, isEditingTogetherAtom } from "../../lib/ui-atoms";
+import { chosenAtom } from "../../lib/ui-atoms";
 import { RateControls } from "../ratings/RateControls";
 
 /**
- * How many photos are chosen, and whether edits go to all of them. Among all
+ * How many photos are chosen, which all get what is edited then. Among all
  * photos it is also where choosing starts, for who has no keys to hold.
  */
 export function ChosenBar({ isBrowsing }: { isBrowsing: boolean }) {
@@ -60,7 +59,6 @@ export function ChosenBar({ isBrowsing }: { isBrowsing: boolean }) {
 function Choice({ count, hasSeveral }: { count: number; hasSeveral: boolean }) {
   const t = useWords();
   const choose = useAtomSet(chooseAtom);
-  const [isTogether, setIsTogether] = useAtom(isEditingTogetherAtom);
   const undo = useAtomSet(undoAllAtom);
   const canUndo = useAtomValue(lastSharedChangeAtom) !== null;
   const isChanging = useAtomValue(isChangingAllAtom);
@@ -72,6 +70,9 @@ function Choice({ count, hasSeveral }: { count: number; hasSeveral: boolean }) {
     <>
       <div className="flex min-w-0 flex-col">
         <Text>{t("chosen.count", { count })}</Text>
+        {hasSeveral && !isChanging && !result && (
+          <Text type="supporting">{t("chosen.forAll")}</Text>
+        )}
         <div role="status" aria-label={t("chosen.result")}>
           {isChanging ? (
             <Text type="supporting">{t("chosen.changing")}</Text>
@@ -111,14 +112,8 @@ function Choice({ count, hasSeveral }: { count: number; hasSeveral: boolean }) {
           variant="secondary"
         />
       </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 md:ml-auto">
+      <div className="md:ml-auto">
         <RateControls />
-        <Switch
-          label={t("chosen.together")}
-          isDisabled={!hasSeveral}
-          value={isTogether}
-          onChange={setIsTogether}
-        />
       </div>
     </>
   );
