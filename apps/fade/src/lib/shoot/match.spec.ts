@@ -18,7 +18,7 @@ import {
   placesIn,
   withPlaces,
 } from "./match";
-import { anyTiles, drawPicture } from "./picture-fixture";
+import { anyTiles, drawPicture, fullTiles } from "./picture-fixture";
 
 const Side = 8;
 type Tiles = (x: number, y: number) => readonly [number, number, number];
@@ -66,6 +66,20 @@ describe("matchLight", () => {
         expect(left).toBeLessThanOrEqual(Math.max(0.02, before * 0.25));
       }),
       { numRuns: 20 },
+    );
+  });
+
+  it("does so with full colors too, which hide what a slider does", async () => {
+    await fc.assert(
+      fc.asyncProperty(fullTiles, places, async (tiles, moved) => {
+        const wanted = drawn(tiles, moved);
+        const look = (at: Places) => Effect.sync(() => drawn(tiles, at));
+        const found = await Effect.runPromise(matchLight(start, wanted, look));
+        const before = farFrom(drawn(tiles, start), wanted);
+        const left = farFrom(drawn(tiles, found), wanted);
+        expect(left).toBeLessThanOrEqual(Math.max(0.03, before * 0.3));
+      }),
+      { numRuns: 60 },
     );
   });
 
