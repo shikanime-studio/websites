@@ -1,5 +1,6 @@
 ---
 position: 1
+group: Begin
 label: Get started
 ---
 

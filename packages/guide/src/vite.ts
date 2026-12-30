@@ -82,8 +82,8 @@ const checkLinks = Effect.fnUntraced(function* (options: Options) {
 const listCode = Effect.fnUntraced(function* (options: Options) {
   const pages = yield* readAll(options);
   const entries = pages.map(
-    ({ path, title, label, file }) =>
-      `{ path: ${literal(path)}, title: ${literal(title)}, label: ${literal(label)}, load: () => import(${literal(Page + file)}) }`,
+    ({ path, title, label, group, file }) =>
+      `{ path: ${literal(path)}, title: ${literal(title)}, label: ${literal(label)}, group: ${group === undefined ? "undefined" : literal(group)}, load: () => import(${literal(Page + file)}) }`,
   );
   return `export default [${entries.join(",\n")}];`;
 });

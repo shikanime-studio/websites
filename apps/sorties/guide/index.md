@@ -1,6 +1,6 @@
 ---
 position: 0
-label: Sorties
+label: Overview
 ---
 
 # Sorties

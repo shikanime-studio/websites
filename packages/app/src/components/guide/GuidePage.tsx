@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { GuideAddress } from "../../guide/guide";
 import { GuideFrame } from "./GuideFrame";
 import { GuideLanguage } from "./GuideLanguage";
+import { GuideNext } from "./GuideNext";
 import { GuideText } from "./GuideText";
 
 /** The guide of an app on a page of its own. */
@@ -28,6 +29,7 @@ export function GuidePage({
     <GuideFrame path={path}>
       <GuideLanguage />
       <GuideText html={html} spot={spot} onOpen={open} />
+      <GuideNext path={path} onOpen={open} />
     </GuideFrame>
   );
 }

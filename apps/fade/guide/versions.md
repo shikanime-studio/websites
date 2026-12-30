@@ -1,5 +1,6 @@
 ---
 position: 16
+group: Make a photo better
 label: Go back to a version
 ---
 

@@ -1,5 +1,6 @@
 ---
-position: 20
+position: 41
+group: Make Fade yours
 ---
 
 # Customize Fade

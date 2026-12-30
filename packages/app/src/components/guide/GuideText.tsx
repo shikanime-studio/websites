@@ -7,11 +7,7 @@ import { Spot } from "@shikanime-studio/guide";
 import { Option } from "effect";
 import { useEffect, useRef, useState } from "react";
 import { GuideAddress } from "../../guide/guide";
-
-/** With one of these, a link opens as the browser would have it. */
-const isPlain = (event: MouseEvent) =>
-  event.button === 0 &&
-  !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+import { isPlain } from "../../guide/press";
 
 interface GuideTextProps {
   /** Null when there is no such page. */

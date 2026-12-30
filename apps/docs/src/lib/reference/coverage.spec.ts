@@ -13,6 +13,7 @@ const without = [
   "StudioApps",
   "BellIcon",
   "GuideIcon",
+  "ListIcon",
   "WarningIcon",
 ];
 

@@ -1,5 +1,6 @@
 ---
-position: 17
+position: 25
+group: Work through a shoot
 ---
 
 # Export photos
