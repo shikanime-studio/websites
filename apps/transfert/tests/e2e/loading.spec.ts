@@ -10,7 +10,7 @@ test("a link shows its outline until its files are known", async ({ page }) => {
   const isLetGo = new Promise<void>((resolve) => {
     letGo = resolve;
   });
-  await page.route("**/api/**", async (route) => {
+  await page.route("**/rpc/", async (route) => {
     await isLetGo;
     await route.continue();
   });
