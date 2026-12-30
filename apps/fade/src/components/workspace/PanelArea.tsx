@@ -91,7 +91,9 @@ function Edge({ edge, seen }: { edge: PlacedEdge; seen: readonly string[] }) {
     change({ _tag: "resize", place, ids, axis, size: next, seen });
   const region = useResizable({
     defaultSize: wanted,
-    minSizePx: LeastSize[axis],
+    // Less in a small window, where all give way. Raised to the least, it would
+    // ask for what there is no room for, again and again.
+    minSizePx: isFolded ? LeastSize[axis] : Math.min(LeastSize[axis], wanted),
     collapsible: true,
     collapsedSize: FoldsBelow,
     isCollapsed: isFolded,
