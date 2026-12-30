@@ -23,8 +23,9 @@ see your files in the apps, and each app asks Boites for them.
 
 ## Who can keep files
 
-The studio keeps files for a few people that it lists, up to 100 GB each. An app
-reaches your files only once you allowed it, in [Accounts](../accounts/index.md)
+The studio keeps files for a few people that it lists, up to 1 GB each, and as
+long as its own storage has room. When it is full, new files are refused, and
+nothing is deleted. An app reaches your files only once you allowed it, in [Accounts](../accounts/index.md)
 under **Apps and websites**.
 
 ## What's next

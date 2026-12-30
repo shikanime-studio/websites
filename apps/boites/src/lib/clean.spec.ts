@@ -5,6 +5,7 @@ import * as fc from "fast-check";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import {
   collect,
+  miscounted,
   needed,
   newBox,
   objects,
@@ -194,6 +195,8 @@ it("tells every device the truth, and has what is needed and no more", async () 
         await Effect.runPromise(
           Effect.gen(function* () {
             for (const step of commands) yield* perform(step);
+            const wrong = Effect.promise(() => miscounted(platform));
+            expect(yield* wrong).toEqual([]);
             // Whatever happened, what is kept can be read.
             for (const { revision, bytes } of kept.values()) {
               const held = yield* Effect.flatMap(
@@ -215,6 +218,7 @@ it("tells every device the truth, and has what is needed and no more", async () 
               yield* Effect.promise(() => needed(platform)),
             );
             expect((yield* all).found).toEqual(found);
+            expect(yield* wrong).toEqual([]);
           }),
         );
         const { results } = await platform.env.DB.prepare(

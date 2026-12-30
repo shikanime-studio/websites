@@ -33,6 +33,18 @@
       "bucket_name": "boites",
     },
   ],
+  // What everyone can keep together, 1 GiB. R2 is free up to 10 GB for all apps,
+  // so it grows to 8 GiB once the buckets of Transfert and Sorties are empty.
+  "vars": {
+    "STUDIO_ROOM_BYTES": 1073741824,
+  },
+  "flagship": [
+    {
+      "binding": "FLAGS",
+      "app_id": "022a4cc6-d6d3-4e4a-b8e6-0271836f3c64",
+      "remote": false,
+    },
+  ],
   // The daily clean-up, at the quietest hour in Europe.
   "triggers": {
     "crons": ["17 3 * * *"],

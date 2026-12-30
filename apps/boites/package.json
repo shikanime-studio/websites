@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@shikanime-studio/app": "workspace:*",
+    "@shikanime-studio/flags": "workspace:*",
     "@shikanime-studio/vfs": "workspace:*",
     "drizzle-orm": "catalog:runtime",
     "effect": "catalog:"

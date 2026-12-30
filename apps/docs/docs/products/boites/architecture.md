@@ -36,10 +36,10 @@ owner, whose room its files take. Boites does not know projects.
 
 | Table          | Holds                                                   |
 | -------------- | ------------------------------------------------------- |
-| `user`         | a person, by their id in Accounts, and since when they have room |
+| `user`         | a person, by their id in Accounts, since when they have room, and how many bytes they use |
 | `box`          | a box, and the number of its last change                |
 | `entry`        | a file or a folder, and which change made it so         |
-| `content`      | bytes in R2, under `contents/` and their id             |
+| `content`      | bytes in the storage, under their id                    |
 | `upload`       | a file on its way, or that arrived                      |
 | `upload_part`  | a part that has arrived                                 |
 | `retention`    | versions that an app wants kept                         |
@@ -62,9 +62,34 @@ sequenceDiagram
 ```
 
 The app chose the id, so each call can be sent again when no answer came: it
-makes no second file, and gives the same answer. `begin` reserves the room, in
-the statement that checks the quota, so several files at once can't go over it.
+makes no second file, and gives the same answer.
 `finish` puts the file in its place in one batch.
+
+## Room
+
+There are two limits, and `Full` says which one is reached:
+
+- **For each person**, `boxBytes` of the
+  [usage plans](https://github.com/shikanime-studio/websites/tree/main/packages/flags),
+  which is 1 GiB.
+- **For everyone together**, `STUDIO_ROOM_BYTES` in `wrangler.jsonc`, which is
+  1 GiB until the old buckets are empty. Without it, nothing new is taken. R2
+  is free up to 10 GB for all apps, and bills the rest without a limit.
+
+`begin` takes the room in the statement that checks both, so several files at
+once can't share the last of it. The room is given back once the bytes are
+erased. So files in the bin count, and versions that are kept too.
+
+`used_bytes` of a person is counted along, in the same batch as what changes it.
+Adding up all contents for each new file would read more rows than D1 gives for
+free.
+
+## The storage
+
+Contents are in a `Storage`: something that takes a file in parts, gives some of
+its bytes, and erases. It knows no names, people or boxes. The bucket of the
+studio is the only one so far, and people's own storage is to come. The tests in
+`storage.spec.ts` hold for each of them, and for one in memory.
 
 ## What changed
 
@@ -76,7 +101,7 @@ longer is told to start again.
 ## Erasing
 
 A content goes when no file has it, not even a deleted one, and no app keeps it.
-It is marked first, then erased from R2, and then from the database. Whatever
+It is marked first, then erased from the storage, and then from the database. Whatever
 breaks in between, the next day goes on from there.
 
 Once a day, at 3:17 UTC, Boites also:

@@ -38,7 +38,10 @@ same laws as for every other place for files are in
 | `src/lib/boxes.ts`        | opening a box, and the room of its owner       |
 | `src/lib/entries.ts`      | files and folders                              |
 | `src/lib/uploads.ts`      | files on their way                             |
-| `src/lib/contents.ts`     | the bytes in R2, and erasing them              |
+| `src/lib/contents.ts`     | what is still needed, reading and erasing it   |
+| `src/lib/storage.ts`      | what a storage has to do                       |
+| `src/lib/r2-storage.ts`   | the studio's own storage, in R2                |
+| `src/lib/studio-room.ts`  | the room for everyone together                 |
 | `src/lib/changes.ts`      | what changed since                             |
 | `src/lib/keeps.ts`        | versions that are kept                         |
 | `src/lib/clean.ts`        | what is done once a day                        |
@@ -52,6 +55,8 @@ The contract and the client are in `packages/vfs/src/boites`.
   so: ids come from the app.
 - What changes an entry is a batch that begins with `countChange`. Without it,
   devices don't hear of the change.
+- What adds or erases bytes changes `used_bytes` of the person in the same batch.
+  `miscounted` of the tests finds what was forgotten.
 - An `insert` from a `select` gives every column, in the order of the schema.
 - D1 takes 100 values in a statement. Longer lists go in as one JSON text, for
   `json_each`.
@@ -71,6 +76,9 @@ Then, and after each merge, in `apps/boites`:
 pnpm db:migrate:remote         # only when there is a new migration
 pnpm build && pnpm run deploy
 ```
+
+To change the room for everyone, change `STUDIO_ROOM_BYTES` in `wrangler.jsonc`.
+Keep all buckets of the studio within 10 GB.
 
 To give someone room, run the command above with `--remote` in place of
 `--local`.
