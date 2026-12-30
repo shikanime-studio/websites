@@ -1,7 +1,8 @@
-import type { Marks } from "@shikanime-studio/images";
+import type { Marks, MarksFailure, Noted } from "@shikanime-studio/images";
+import type { ReadError } from "@shikanime-studio/vfs";
 import type { FileItem } from "../photos/fs";
 import type { RatingChange, RatingChanges } from "./ratings";
-import { readMarks, readSidecarMarks } from "@shikanime-studio/images";
+import { readNoted, readSidecarMarks } from "@shikanime-studio/images";
 import { Effect } from "effect";
 import { isSidecar } from "../photos/fs";
 
@@ -25,36 +26,54 @@ export function ratingOf(
 }
 
 /** One that is damaged says nothing, and is left alone. */
-const orNone = <E>(name: string, marks: Effect.Effect<Marks, E>) =>
-  marks.pipe(
+const orElse = <A, E>(name: string, read: Effect.Effect<A, E>, none: A) =>
+  read.pipe(
     Effect.tapError((error) =>
       Effect.logWarning(`Could not read how ${name} was rated:`, error),
     ),
-    Effect.orElseSucceed((): Marks => ({})),
+    Effect.orElseSucceed(() => none),
   );
 
 /** Photos looked at once, each with the files beside it. */
 const Concurrency = 8;
 
-const ratingIn = Effect.fnUntraced(function* (photo: FileItem) {
-  const { mimeType, read, sidecars } = photo;
-  const inside = yield* orNone(
-    photo.name,
-    Effect.flatMap(read, (file) => readMarks({ file, mimeType })),
+const notedIn = Effect.fnUntraced(function* (photo: FileItem) {
+  const { mimeType, name, read, sidecars } = photo;
+  const { marks, takenAt } = yield* orElse<Noted, MarksFailure | ReadError>(
+    name,
+    Effect.flatMap(read, (file) => readNoted({ file, mimeType })),
+    { marks: {} },
   );
   const sidecar = sidecars.find(isSidecar);
-  if (!sidecar) return inside;
-  const beside = Effect.flatMap(sidecar.read, readSidecarMarks);
-  return ratingOf(mimeType, inside, yield* orNone(sidecar.name, beside));
+  if (!sidecar) return { rating: marks, takenAt };
+  const beside = yield* orElse<Marks, MarksFailure | ReadError>(
+    sidecar.name,
+    Effect.flatMap(sidecar.read, readSidecarMarks),
+    {},
+  );
+  return { rating: ratingOf(mimeType, marks, beside), takenAt };
 });
 
-/** What the files say, by the keys of the photos. */
-export const findRatings = (
-  photos: readonly FileItem[],
-): Effect.Effect<RatingChanges> =>
+/** What the files of photos say, by the keys of those. */
+export interface Found {
+  readonly ratings: RatingChanges;
+  /** When they were taken, in milliseconds, for those that say it. */
+  readonly times: ReadonlyMap<string, number>;
+}
+
+export const findNoted = (photos: readonly FileItem[]): Effect.Effect<Found> =>
   Effect.forEach(
     photos,
     (photo) =>
-      Effect.map(ratingIn(photo), (rating) => [photo.key, rating] as const),
+      Effect.map(notedIn(photo), (noted) => [photo.key, noted] as const),
     { concurrency: Concurrency },
-  ).pipe(Effect.map((found) => new Map(found)));
+  ).pipe(
+    Effect.map((all) => ({
+      ratings: new Map(all.map(([key, { rating }]) => [key, rating])),
+      times: new Map(
+        all.flatMap(([key, { takenAt }]) =>
+          takenAt === undefined ? [] : [[key, takenAt] as const],
+        ),
+      ),
+    })),
+  );

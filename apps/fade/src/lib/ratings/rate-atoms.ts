@@ -4,7 +4,8 @@ import { settleShownAtom, shownFilesAtom } from "../library/shown-atoms";
 import { chosenFilesAtom } from "../photos/chosen-atoms";
 import { selectedItemAtom } from "../photos/gallery-atoms";
 import { NotRated } from "./ratings";
-import { changeRatingsAtom, ratingAtom } from "./ratings-atoms";
+import { ratingAtom } from "./ratings-atoms";
+import { changeRatingsAtom } from "./writing-atoms";
 
 /** The photos that a rating goes to: those chosen, or the one on screen. */
 const ratedItemsAtom = make((get) => {

@@ -103,7 +103,7 @@ describe("the place of a project", () => {
             from.create({ folder: from.root, name, ...contents }),
           );
         }
-        const items = await runPromise(scanPlace(place.vfs, place.keyOf));
+        const items = await runPromise(scanPlace(place.vfs, place));
         const all = items.flatMap((item) => [item, ...item.sidecars]);
         const late = all.filter(({ name }) => name.endsWith(".xmp"));
         expect(late.map(({ name }) => name)).toEqual([
@@ -124,7 +124,7 @@ describe("the place of a project", () => {
     await fc.assert(
       fc.asyncProperty(folders, async (given) => {
         const { place, project } = await setUp(given);
-        const items = await runPromise(scanPlace(place.vfs, place.keyOf));
+        const items = await runPromise(scanPlace(place.vfs, place));
         for (const { id, key } of items) {
           expect(key).toBe(projectKey(project.id, id));
         }

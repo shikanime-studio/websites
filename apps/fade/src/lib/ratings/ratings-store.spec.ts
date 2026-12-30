@@ -9,6 +9,7 @@ const kept = fc.record(
     key: fc.string(),
     stars: fc.constantFrom(...StarCounts),
     flag: fc.constantFrom(...Flags),
+    goesTo: fc.constant("file"),
   },
   { requiredKeys: ["key"] },
 );
@@ -29,11 +30,15 @@ describe("ratings that were kept", () => {
         const expected = new Map(
           all.flatMap(({ known }) => {
             if (!known) return [];
-            const { key, ...rating } = known;
+            const { key, goesTo: _, ...rating } = known;
             return [[key, rating] as const];
           }),
         );
-        expect(read).toEqual(expected);
+        expect(read.ratings).toEqual(expected);
+        const waiting = all.flatMap(({ known }) =>
+          known?.goesTo ? [known.key] : [],
+        );
+        expect(read.waiting).toEqual(new Set(waiting));
       }),
     );
   });
@@ -43,7 +48,7 @@ describe("ratings that were kept", () => {
       fc.property(
         fc.anything().filter((value) => !Array.isArray(value)),
         (value) => {
-          expect(readRatings(value).size).toBe(0);
+          expect(readRatings(value).ratings.size).toBe(0);
         },
       ),
     );

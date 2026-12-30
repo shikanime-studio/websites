@@ -9,7 +9,7 @@ import { mergeChanges, RatingSchema } from "./ratings";
  * kept under. The rest of a rating is what the file says.
  */
 
-const { ask, change } = makeDatabase("fade-ratings", ["ratings"]);
+const { ask, change, drop } = makeDatabase("fade-ratings", ["ratings"]);
 
 const isKept = typeof indexedDB !== "undefined";
 
@@ -17,20 +17,31 @@ const KeptSchema = Schema.Struct({
   key: Schema.String,
   stars: Schema.optionalKey(RatingSchema.fields.stars),
   flag: Schema.optionalKey(RatingSchema.fields.flag),
+  /** Until it is written in the file of the photo. */
+  goesTo: Schema.optionalKey(Schema.Literal("file")),
 });
+type Kept = typeof KeptSchema.Type;
 const decode = Schema.decodeUnknownOption(KeptSchema);
 
+const ratingOf = ({ key: _, goesTo: __, ...rating }: Kept): RatingChange =>
+  rating;
+
+export interface KeptRatings {
+  readonly ratings: RatingChanges;
+  /** The keys of those that are still to be written in a file. */
+  readonly waiting: ReadonlySet<string>;
+}
+
 /** What of a list can be read. Another Fade may have written the rest. */
-export const readRatings = (kept: unknown): RatingChanges => {
-  const ratings = new Map<string, RatingChange>();
-  if (!Array.isArray(kept)) return ratings;
-  for (const one of kept) {
-    const read = decode(one);
-    if (Option.isNone(read)) continue;
-    const { key, ...rating } = read.value;
-    ratings.set(key, rating);
-  }
-  return ratings;
+export const readRatings = (kept: unknown): KeptRatings => {
+  const all = (Array.isArray(kept) ? kept : []).flatMap((one) =>
+    Option.toArray(decode(one)),
+  );
+  const waiting = all.filter(({ goesTo }) => goesTo !== undefined);
+  return {
+    ratings: new Map(all.map((one) => [one.key, ratingOf(one)])),
+    waiting: new Set(waiting.map(({ key }) => key)),
+  };
 };
 
 /**
@@ -45,33 +56,28 @@ const writeNote = Schema.encodeSync(NoteSchema);
 const noteOf = (key: string): string | null =>
   attempt(() => localStorage.getItem(`${Noted}${key}`), null);
 
-const ratingIn = (note: string | null): RatingChange =>
-  Option.match(readNote(note), {
-    onNone: () => ({}),
-    onSome: ({ key: _, ...rating }) => rating,
-  });
+const keptIn = (note: string | null): Partial<Kept> =>
+  Option.getOrElse(readNote(note), () => ({}));
 
 /** What a page that closed did not get into the database. */
-const readNotes = (): RatingChanges =>
+const readNotes = (): readonly Kept[] =>
   attempt(
     () =>
-      new Map(
-        Object.keys(localStorage).flatMap((name) => {
-          if (!name.startsWith(Noted)) return [];
-          const key = name.slice(Noted.length);
-          return [[key, ratingIn(noteOf(key))] as const];
-        }),
-      ),
-    new Map(),
+      Object.keys(localStorage).flatMap((name) => {
+        if (!name.startsWith(Noted)) return [];
+        const key = name.slice(Noted.length);
+        return [{ ...keptIn(noteOf(key)), key }];
+      }),
+    [],
   );
 
 /** Changes what is kept now, which another tab may have changed as well. */
-export const saveRating = Effect.fnUntraced(function* (
-  key: string,
-  changed: RatingChange,
-) {
+export const saveRating = Effect.fnUntraced(function* ({
+  key,
+  ...changed
+}: Kept) {
   if (!isKept) return;
-  const note = writeNote({ ...ratingIn(noteOf(key)), ...changed, key });
+  const note = writeNote({ ...keptIn(noteOf(key)), ...changed, key });
   attempt(() => localStorage.setItem(`${Noted}${key}`, note), undefined);
   yield* change("ratings", key, (before) => ({
     ...Option.getOrElse(decode(before), () => ({})),
@@ -86,11 +92,43 @@ export const saveRating = Effect.fnUntraced(function* (
 
 /** All at once: few photos are rated, and asking for each takes long. */
 export const loadRatings = Effect.gen(function* () {
-  if (!isKept) return new Map<string, RatingChange>();
+  if (!isKept) return readRatings([]);
   const notes = readNotes();
-  yield* Effect.forEach(notes, ([key, rating]) => saveRating(key, rating), {
-    discard: true,
-  });
-  const kept = yield* ask("ratings", "readonly", (store) => store.getAll());
-  return mergeChanges(readRatings(kept), notes);
+  yield* Effect.forEach(notes, saveRating, { discard: true });
+  const kept = readRatings(
+    yield* ask("ratings", "readonly", (store) => store.getAll()),
+  );
+  const noted = readRatings(notes);
+  return {
+    ratings: mergeChanges(kept.ratings, noted.ratings),
+    waiting: new Set([...kept.waiting, ...noted.waiting]),
+  };
 });
+
+/** What is kept of one photo now, also from another tab. */
+export const loadRating = (key: string) =>
+  Effect.map(
+    ask("ratings", "readonly", (store) => store.get(key)),
+    (kept) => Option.map(decode(kept), ratingOf),
+  );
+
+/**
+ * Forgets what is in the file by now, so that the file is asked from then on. A
+ * change since then stays, and the answer is that there is one.
+ */
+export const dropRating = (key: string, { stars, flag }: RatingChange) =>
+  drop("ratings", key, (kept) =>
+    Option.match(decode(kept), {
+      onNone: () => true,
+      onSome: (now) => now.stars === stars && now.flag === flag,
+    }),
+  );
+
+/** Leaves it in Fade, for a photo that can't be written to. */
+export const keepInFade = (key: string) =>
+  change("ratings", key, (kept) =>
+    Option.match(decode(kept), {
+      onNone: () => undefined,
+      onSome: ({ goesTo: _, ...rating }) => rating,
+    }),
+  );

@@ -32,6 +32,10 @@ export const makeDatabase = (() => {
         if (after !== undefined) put(name, after, key);
         return after;
       }),
+    drop: (name: string, key: string, isIt: (kept: unknown) => boolean) =>
+      Effect.sync(
+        () => isIt(storeOf(name).get(key)) && storeOf(name).delete(key),
+      ),
   };
 }) as unknown as typeof real;
 

@@ -35,9 +35,20 @@ export interface SourceState {
   readonly missing: number;
 }
 
+/** A file where it is from. The project itself never changes one. */
+export interface Origin {
+  readonly vfs: Files;
+  readonly source: Source;
+  /** What the source calls it, and the name it has there. */
+  readonly file: string;
+  readonly fileName: string;
+}
+
 export interface ProjectPlace extends Place {
   readonly kept: KeptProject;
   readonly project: Project;
+  /** Where a file of it is for real. Nothing for one that can't be reached. */
+  readonly originOf: (id: string) => Origin | null;
   /** How the sources were when the photos were last listed. */
   readonly sources: () => readonly SourceState[];
 }
@@ -94,9 +105,10 @@ export function makeProjectPlace(
    */
   let latecomers: ReadonlyMap<string, ProjectPhoto> = new Map();
 
+  const photoOf = (id: string) => photos.get(id) ?? latecomers.get(id);
   const find = (id: string) =>
     Effect.suspend(() => {
-      const photo = photos.get(id) ?? latecomers.get(id);
+      const photo = photoOf(id);
       const vfs = photo && files.get(photo.source);
       return vfs
         ? Effect.succeed({ photo, vfs })
@@ -183,6 +195,14 @@ export function makeProjectPlace(
     ...{ name: project.name, vfs, isOwn: false, project },
     kept: { project: project.id },
     keyOf: (id) => projectKey(project.id, id),
+    addedSizeOf: (id) => photos.get(id)?.size,
+    originOf: (id) => {
+      const photo = photoOf(id);
+      const vfs = photo && files.get(photo.source);
+      const source = project.sources.find(({ id }) => id === photo?.source);
+      if (!vfs || !source) return null;
+      return { vfs, source, file: photo.file, fileName: photo.fileName };
+    },
     sources: () => states,
   };
 }

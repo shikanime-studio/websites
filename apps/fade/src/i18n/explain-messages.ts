@@ -12,7 +12,7 @@ export const explainMessages = {
     "explain.copy":
       "Puts the edits of this photo on others.\nPress Copy, choose the other photos, then Paste. The switches say what goes along, such as the crop.",
     "explain.project":
-      "A project is the photos of one shoot, together with their edits.\nYour own files are never changed. Fade writes a new file when you export.",
+      "A project is the photos of one shoot, together with their edits.\nYour pictures are never changed: only the stars and flags you give go into your files. Fade writes a new file when you export.",
     "explain.drive":
       "Keeps the project's photos and edits in your drive, so that you find them on your other devices.",
     "explain.crop":
@@ -94,7 +94,7 @@ export const explainMessages = {
     "explain.copy":
       "Applique les retouches de cette photo à d'autres.\nAppuyez sur Copier, choisissez les autres photos, puis Coller. Les interrupteurs disent ce qui suit, comme le recadrage.",
     "explain.project":
-      "Un projet réunit les photos d'une séance et leurs retouches.\nVos fichiers ne sont jamais modifiés. Fade écrit un nouveau fichier quand vous exportez.",
+      "Un projet réunit les photos d'une séance et leurs retouches.\nVos images ne sont jamais modifiées : seules les étoiles et les marques que vous donnez vont dans vos fichiers. Fade écrit un nouveau fichier quand vous exportez.",
     "explain.drive":
       "Garde les photos et les retouches du projet dans votre espace de stockage, pour les retrouver sur vos autres appareils.",
     "explain.crop":
@@ -176,7 +176,7 @@ export const explainMessages = {
     "explain.copy":
       "この写真の編集を、ほかの写真にも使います。\nコピーを押し、ほかの写真を選んでから貼り付けます。切り抜きなど、何を含めるかはスイッチで選べます。",
     "explain.project":
-      "プロジェクトは、ひとつの撮影の写真とその編集をまとめたものです。\n元のファイルは変更されません。書き出すと新しいファイルができます。",
+      "プロジェクトは、ひとつの撮影の写真とその編集をまとめたものです。\n画像そのものは変更されません。ファイルに書き込まれるのは、付けた星と印だけです。書き出すと新しいファイルができます。",
     "explain.drive":
       "プロジェクトの写真と編集をドライブに保存し、ほかの端末でも使えるようにします。",
     "explain.crop":

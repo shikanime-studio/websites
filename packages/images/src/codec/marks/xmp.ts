@@ -23,16 +23,45 @@ const KnownNames: Names = new Map([
   ["xmlns", Xmlns],
 ]);
 
-interface Tag {
-  readonly kind: "open" | "close" | "empty";
-  readonly name: string;
-  readonly attributes: ReadonlyMap<string, string>;
-  /** Where it starts and ends in the text. */
+/** A part of the text. */
+export interface Span {
   readonly start: number;
   readonly end: number;
 }
 
-const damaged = (reason: string) => new XmpDamaged({ reason });
+interface Attribute extends Span {
+  readonly value: string;
+  /** What is between the quotes, as it is written. */
+  readonly raw: Span;
+}
+
+interface Tag extends Span {
+  readonly kind: "open" | "close" | "empty";
+  readonly name: string;
+  readonly attributes: ReadonlyMap<string, Attribute>;
+}
+
+/** Where a value is written: all of it, and what may be written over. */
+export interface Written {
+  readonly whole: Span;
+  /** None for a list, a structure, or an element with nothing in it. */
+  readonly raw: Span | null;
+  readonly kind: "attribute" | "element";
+  readonly value: string;
+}
+
+export interface XmpPacket {
+  /** By their full names. */
+  readonly written: ReadonlyMap<string, Written>;
+  /** Behind the name of the first tag that can hold a value as an attribute. */
+  readonly opening: number | null;
+  /** The prefixes that hold there. */
+  readonly names: ReadonlyMap<string, string>;
+  /** Behind the last tag. */
+  readonly end: number;
+}
+
+export const damaged = (reason: string) => new XmpDamaged({ reason });
 
 const Entities: ReadonlyMap<string, string> = new Map([
   ["amp", "&"],
@@ -43,7 +72,7 @@ const Entities: ReadonlyMap<string, string> = new Map([
 ]);
 
 /** What XML can hold, which is not every character. */
-const isCharacter = (code: number): boolean =>
+export const isCharacter = (code: number): boolean =>
   code === 0x9 ||
   code === 0xa ||
   code === 0xd ||
@@ -104,8 +133,12 @@ const nameAt = (text: string): string => {
   return name;
 };
 
-function attributesOf(text: string): ReadonlyMap<string, string> {
-  const attributes = new Map<string, string>();
+/** `from` is where the text starts in the packet. */
+function attributesOf(
+  text: string,
+  from: number,
+): ReadonlyMap<string, Attribute> {
+  const attributes = new Map<string, Attribute>();
   AttributePattern.lastIndex = 0;
   let end = 0;
   for (
@@ -116,8 +149,14 @@ function attributesOf(text: string): ReadonlyMap<string, string> {
     const [, name = "", double, single] = found;
     if (nameAt(name) !== name) throw damaged(`"${name}" is no name`);
     if (attributes.has(name)) throw damaged(`"${name}" is said twice`);
-    attributes.set(name, unescape(double ?? single ?? ""));
+    const raw = double ?? single ?? "";
     end = AttributePattern.lastIndex;
+    const quote = from + end - 1;
+    attributes.set(name, {
+      value: unescape(raw),
+      raw: { start: quote - raw.length, end: quote },
+      ...{ start: from + found.index, end: from + end },
+    });
   }
   if (text.slice(end).trim() !== "") throw damaged("A tag can't be read");
   return attributes;
@@ -127,9 +166,13 @@ function tagAt(xml: string, start: number): Tag {
   const end = endOfTag(xml, start);
   const isClose = xml[start + 1] === "/";
   const isEmpty = !isClose && xml[end - 2] === "/";
-  const inside = xml.slice(start + (isClose ? 2 : 1), end - (isEmpty ? 2 : 1));
+  const first = start + (isClose ? 2 : 1);
+  const inside = xml.slice(first, end - (isEmpty ? 2 : 1));
   const name = nameAt(inside);
-  const attributes = attributesOf(inside.slice(name.length));
+  const attributes = attributesOf(
+    inside.slice(name.length),
+    first + name.length,
+  );
   if (isClose && attributes.size > 0) throw damaged("A tag can't be read");
   const kind = isClose ? "close" : isEmpty ? "empty" : "open";
   return { kind, name, attributes, start, end };
@@ -157,7 +200,7 @@ function* tagsOf(xml: string): Generator<Tag> {
 /** The prefixes that hold inside of a tag. */
 function namesIn(outer: Names, { attributes }: Tag): Names {
   const names = new Map(outer);
-  for (const [key, uri] of attributes) {
+  for (const [key, { value: uri }] of attributes) {
     if (key.startsWith("xmlns:")) names.set(key.slice("xmlns:".length), uri);
     if (key === "xmlns") names.set("", uri);
   }
@@ -173,12 +216,15 @@ function fullName(names: Names, name: string): string {
   return `${uri}${name.slice(colon + 1)}`;
 }
 
-const Room = /^[\s\0]*$/;
-const SkippedPattern = /<!--.*?-->|<\?.*?\?>/gs;
+const AroundPattern = /<!--.*?-->|<\?.*?\?>|[^\s\0]/gs;
 
 /** Around the one tag that holds all others there is room, and what is skipped. */
-const isRoom = (text: string): boolean =>
-  Room.test(text.replace(SkippedPattern, ""));
+function isRoom(text: string): boolean {
+  for (const [found] of text.matchAll(AroundPattern)) {
+    if (found.length === 1) return false;
+  }
+  return true;
+}
 
 interface Around {
   readonly tag: Tag;
@@ -186,14 +232,16 @@ interface Around {
   readonly names: Names;
 }
 
-function read(xml: string): ReadonlyMap<string, string> {
+function read(xml: string): XmpPacket {
   if (xml.length > Longest) throw damaged("It is too long");
-  const values = new Map<string, string>();
-  const say = (name: string, value: string) => {
+  const written = new Map<string, Written>();
+  const say = (name: string, value: Written) => {
     // Two apps would each go by another one.
-    if (values.has(name)) throw damaged(`"${name}" is said twice`);
-    values.set(name, value);
+    if (written.has(name)) throw damaged(`"${name}" is said twice`);
+    written.set(name, value);
   };
+  let opening: XmpPacket["opening"] = null;
+  let openingNames = KnownNames;
   /** The tags around, from the outside. */
   const around: Around[] = [];
   let hasRoot = false;
@@ -210,10 +258,16 @@ function read(xml: string): ReadonlyMap<string, string> {
       const isValue =
         around.at(-1)?.name === `${Rdf}Description` &&
         around.at(-2)?.name === `${Rdf}RDF`;
-      const text = xml.slice(opened.tag.end, tag.start);
       if (isValue) {
+        const raw = { start: opened.tag.end, end: tag.start };
+        const text = xml.slice(raw.start, raw.end);
         // With a tag inside it is a list or a structure.
-        say(opened.name, text.includes("<") ? "" : unescape(text).trim());
+        const isPlain = !text.includes("<");
+        say(opened.name, {
+          ...{ kind: "element", raw: isPlain ? raw : null },
+          whole: { start: opened.tag.start, end: tag.end },
+          value: isPlain ? unescape(text.trim()) : "",
+        });
       }
       continue;
     }
@@ -224,21 +278,30 @@ function read(xml: string): ReadonlyMap<string, string> {
     const name = fullName(names, tag.name);
     const attributes = Array.from(
       tag.attributes,
-      ([key, value]) =>
+      ([key, attribute]) =>
         // Without a prefix it belongs to its tag, and to no namespace.
-        [key.includes(":") ? fullName(names, key) : key, value] as const,
+        [key.includes(":") ? fullName(names, key) : key, attribute] as const,
     );
     if (name === `${Rdf}Description` && outer?.name === `${Rdf}RDF`) {
-      for (const [key, value] of attributes) {
+      if (opening === null) {
+        opening = tag.start + 1 + tag.name.length;
+        openingNames = names;
+      }
+      for (const [key, { value, raw, start, end }] of attributes) {
         const isProperty = !key.startsWith(Rdf) && !key.startsWith(Xmlns);
-        if (isProperty && key.includes(":")) say(key, value);
+        if (!isProperty || !key.includes(":")) continue;
+        say(key, { kind: "attribute", value, raw, whole: { start, end } });
       }
     }
     if (tag.kind === "empty") {
       const isValue =
         outer?.name === `${Rdf}Description` &&
         around.at(-2)?.name === `${Rdf}RDF`;
-      if (isValue) say(name, "");
+      if (isValue) {
+        const { start, end } = tag;
+        const whole = { start, end };
+        say(name, { kind: "element", raw: null, whole, value: "" });
+      }
       continue;
     }
     if (around.length === Deepest) throw damaged("It is too deep");
@@ -248,8 +311,16 @@ function read(xml: string): ReadonlyMap<string, string> {
   if (!hasRoot) throw damaged("There is nothing in it");
   const outside = xml.slice(0, first) + xml.slice(last);
   if (!isRoom(outside)) throw damaged("There is text around it");
-  return values;
+  return { written, opening, names: openingNames, end: last };
 }
+
+/** All that is needed to change a packet without writing it anew. */
+export const parseXmp = (xml: string): Result.Result<XmpPacket, XmpDamaged> =>
+  Result.try({
+    try: () => read(xml),
+    catch: (cause) =>
+      cause instanceof XmpDamaged ? cause : damaged(String(cause)),
+  });
 
 /**
  * The values about the file itself, by their full names. An app writes one as an
@@ -259,17 +330,21 @@ function read(xml: string): ReadonlyMap<string, string> {
 export const readXmp = (
   xml: string,
 ): Result.Result<ReadonlyMap<string, string>, XmpDamaged> =>
-  Result.try({
-    try: () => read(xml),
-    catch: (cause) =>
-      cause instanceof XmpDamaged ? cause : damaged(String(cause)),
-  });
+  Result.map(
+    parseXmp(xml),
+    ({ written }) =>
+      new Map(Array.from(written, ([name, { value }]) => [name, value])),
+  );
 
-/** The text of a packet, which can only be UTF-8 in a photo. */
+/**
+ * The text of a packet, which can only be UTF-8 in a photo. A mark at its start
+ * stays, so that it is there again when the text is written.
+ */
 export const decodeXmp = (
   bytes: Uint8Array,
 ): Result.Result<string, XmpDamaged> =>
   Result.try({
-    try: () => new TextDecoder("utf-8", { fatal: true }).decode(bytes),
+    try: () =>
+      new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes),
     catch: () => damaged("It is no text"),
   });

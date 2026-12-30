@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { buildTiff } from "../exif/exif-fixture";
 import { RatingTagId, StarCounts } from "./marks";
 import { anyMarks, buildJpeg, buildXmp, xmpStyle } from "./marks-fixture";
-import { readMarks, readSidecarMarks } from "./read-marks";
+import { readMarks, readNoted, readSidecarMarks } from "./read-marks";
 
 const { runPromise } = Effect;
 const reading = (bytes: Uint8Array<ArrayBuffer>) =>
@@ -94,6 +94,35 @@ describe("readMarks", () => {
           expect((await tryRead(bytes))._tag).toBe("Failure");
         },
       ),
+    );
+  });
+});
+
+describe("readNoted", () => {
+  it("says when a photo was taken, by a clock that was set", async () => {
+    const date = fc.date({
+      ...{ min: new Date(1990, 0), max: new Date(2090, 0) },
+      noInvalidDate: true,
+    });
+    const two = (value: number) => `${value}`.padStart(2, "0");
+    await fc.assert(
+      fc.asyncProperty(date, fc.boolean(), async (date, isSet) => {
+        const day = [date.getFullYear(), date.getMonth() + 1, date.getDate()];
+        const time = [date.getHours(), date.getMinutes(), date.getSeconds()];
+        const value = isSet
+          ? `${day.map(two).join(":")} ${time.map(two).join(":")}`
+          : "0000:00:00 00:00:00";
+        const exif = buildTiff({
+          ...{ littleEndian: true, entries: [] },
+          nested: [{ tag: 0x9003, value }],
+        });
+        const file = new Blob([buildJpeg({ exif })]);
+        const noted = await runPromise(
+          readNoted({ file, mimeType: "image/jpeg" }),
+        );
+        const seconds = Math.floor(date.getTime() / 1000) * 1000;
+        expect(noted.takenAt).toBe(isSet ? seconds : undefined);
+      }),
     );
   });
 });

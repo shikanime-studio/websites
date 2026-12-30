@@ -4,7 +4,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { scanPlace } from "../photos/fs";
 import { memoryPlace } from "../projects/place-fixture";
-import { findRatings, ratingOf } from "./found";
+import { findNoted, ratingOf } from "./found";
 import { Flags, StarCounts } from "./ratings";
 
 const marks = fc.record(
@@ -40,7 +40,7 @@ const sidecar = (stars: number) =>
     <rdf:Description xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmp:Rating="${stars}"/>
   </rdf:RDF>`;
 
-describe("findRatings", () => {
+describe("findNoted", () => {
   it("reads the .xmp files of a folder, and is stopped by no damage", async () => {
     const one = fc.record({
       stars: fc.constantFrom(...StarCounts),
@@ -55,7 +55,7 @@ describe("findRatings", () => {
           ]),
         );
         const photos = await Effect.runPromise(scanPlace(vfs));
-        const found = await Effect.runPromise(findRatings(photos));
+        const { ratings: found } = await Effect.runPromise(findNoted(photos));
         for (const { name, key } of photos) {
           const { stars, isWhole } = all[Number.parseInt(name)]!;
           expect(found.get(key)).toEqual(isWhole ? { stars } : {});

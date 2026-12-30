@@ -34,6 +34,24 @@ describe("readXmp", () => {
     );
   });
 
+  it("takes only room, comments and instructions around a packet", async () => {
+    const skipped = fc
+      .array(
+        fc.constantFrom(" ", "\n", "\0", "<!---->", "<!-- a -->", "<?a b?>"),
+      )
+      .map((parts) => parts.join(""));
+    const char = fc.constantFrom("a", "!", "-", "?", "é");
+    await fc.assert(
+      fc.property(skipped, skipped, char, (before, after, more) => {
+        const whole = within("", ` a:b="1"`);
+        const isRead = (xml: string) => Result.isSuccess(readXmp(xml));
+        expect(isRead(before + whole + after)).toBe(true);
+        expect(isRead(before + whole + more + after)).toBe(false);
+        expect(isRead(before + more + whole + after)).toBe(false);
+      }),
+    );
+  });
+
   it("believes nothing of a packet that is cut", async () => {
     await fc.assert(
       fc.property(packet, fc.nat(), (whole, cut) => {
@@ -86,8 +104,7 @@ describe("decodeXmp", () => {
         const read = decodeXmp(bytes);
         if (Result.isFailure(read)) return;
         const back = new Uint8Array(new TextEncoder().encode(read.success));
-        const hasMark = bytes[0] === 0xef && bytes[1] === 0xbb;
-        if (!hasMark) expect(back).toEqual(new Uint8Array(bytes));
+        expect(back).toEqual(new Uint8Array(bytes));
       }),
     );
   });

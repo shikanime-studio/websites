@@ -1,11 +1,13 @@
 import type { UnreadablePhoto, XmpDamaged } from "../../errors";
 import type { ImageSource } from "../source";
+import type { JpegNotes } from "./jpeg-notes";
 import type { Marks } from "./marks";
 import { Effect, Result } from "effect";
 import { NotesDamaged } from "../../errors";
-import { ExifDataView } from "../exif/exif";
+import { DateTimeOriginalTagId, ExifDataView } from "../exif/exif";
 import { readPreview } from "../preview";
 import { readBytes } from "../source";
+import { notesOfJpeg } from "./jpeg-notes";
 import { eitherMarks, marksOfExif, marksOfXmp } from "./marks";
 import { decodeXmp } from "./xmp";
 
@@ -14,73 +16,39 @@ import { decodeXmp } from "./xmp";
  * photo whose notes don't fit together says nothing.
  */
 
-const StartOfImage = 0xffd8;
-const [StartOfScan, App1, Filler] = [0xda, 0xe1, 0xff] as const;
-/** From here on, markers have a length and data. */
-const [FirstWithData, LastWithData] = [0xc0, 0xfe] as const;
-/** Those that have none: restarts, and the start and end of a picture. */
-const hasNoData = (marker: number): boolean => marker >= 0xd0 && marker <= 0xd9;
-
-const XmpHeader = "http://ns.adobe.com/xap/1.0/\0";
-const ExifHeader = "Exif\0\0";
-
 /** Notes come before the picture, most often within this many bytes. */
 const FirstRead = 128 * 1024;
 /** Some cameras put a second small picture among the notes. */
 const MostRead = 32 * 1024 * 1024;
 
-const startsWith = (bytes: Uint8Array, header: string): boolean =>
-  bytes.length >= header.length &&
-  Array.from(header).every((char, i) => bytes[i] === char.charCodeAt(0));
+const TakenPattern = /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)$/;
 
-const damaged = (reason: string) => Result.fail(new NotesDamaged({ reason }));
-
-export interface JpegNotes {
-  readonly xmp: Uint8Array | null;
-  readonly exif: Uint8Array | null;
+/** Cameras say it without a time zone, so it is taken for the one of here. */
+function timeOf(text: string): number | undefined {
+  const parts = TakenPattern.exec(text)?.slice(1).map(Number);
+  if (!parts) return undefined;
+  const [year = 0, month = 0, day = 0, hour = 0, minute = 0, second = 0] =
+    parts;
+  // A clock that was never set says zeros.
+  if (year === 0 || month === 0 || day === 0) return undefined;
+  return new Date(year, month - 1, day, hour, minute, second).getTime();
 }
 
-/**
- * The XMP and EXIF of a JPEG, of which these are the first bytes. Nothing when
- * the bytes end before the notes do.
- */
-export function notesOfJpeg(
-  bytes: Uint8Array,
-): Result.Result<JpegNotes | null, NotesDamaged> {
-  let xmp: Uint8Array | null = null;
-  let exif: Uint8Array | null = null;
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  if (bytes.length < 2 || view.getUint16(0) !== StartOfImage) {
-    return damaged("It does not start like a JPEG");
-  }
-  let at = 2;
-  while (at + 4 <= bytes.length) {
-    const marker = view.getUint8(at + 1);
-    if (view.getUint8(at) !== Filler) return damaged("A note is missing");
-    // Any number of these may stand before a marker.
-    if (marker === Filler) {
-      at++;
-      continue;
-    }
-    if (marker === StartOfScan) return Result.succeed({ xmp, exif });
-    const isNote =
-      marker >= FirstWithData && marker <= LastWithData && !hasNoData(marker);
-    const length = view.getUint16(at + 2);
-    if (!isNote || length < 2) return damaged("A note is not one");
-    const next = at + 2 + length;
-    if (next > bytes.length) return Result.succeed(null);
-    const body = bytes.subarray(at + 4, next);
-    if (marker === App1 && startsWith(body, XmpHeader)) {
-      // Two apps would each go by another one.
-      if (xmp) return damaged("It has XMP twice");
-      xmp = body.subarray(XmpHeader.length);
-    } else if (marker === App1 && startsWith(body, ExifHeader)) {
-      if (exif) return damaged("It has EXIF twice");
-      exif = body.subarray(ExifHeader.length);
-    }
-    at = next;
-  }
-  return Result.succeed(null);
+const tagsOf = (exif: JpegNotes["exif"]): ReadonlyMap<number, unknown> =>
+  new Map(
+    // A copy, as an EXIF of its own starts at zero.
+    (exif
+      ? new ExifDataView(exif.body.slice().buffer).getTagEntries()
+      : []
+    ).map(({ tagId, value }) => [tagId, value]),
+  );
+
+/** When a photo was taken, in milliseconds, if the camera says so. */
+export function takenAtOf({
+  exif,
+}: Pick<JpegNotes, "exif">): number | undefined {
+  const text = tagsOf(exif).get(DateTimeOriginalTagId);
+  return typeof text === "string" ? timeOf(text) : undefined;
 }
 
 /**
@@ -90,25 +58,25 @@ export function notesOfJpeg(
 export function marksOfJpeg({
   xmp,
   exif,
-}: JpegNotes): Result.Result<Marks, XmpDamaged> {
-  // A copy, as an EXIF of its own starts at zero.
-  const tags = exif
-    ? new ExifDataView(exif.slice().buffer).getTagEntries()
-    : [];
-  const inExif = marksOfExif(
-    new Map(tags.map(({ tagId, value }) => [tagId, value])),
-  );
+}: Pick<JpegNotes, "exif" | "xmp">): Result.Result<Marks, XmpDamaged> {
+  const inExif = marksOfExif(tagsOf(exif));
   if (!xmp) return Result.succeed(inExif);
-  return Result.map(Result.flatMap(decodeXmp(xmp), marksOfXmp), (inXmp) =>
+  return Result.map(Result.flatMap(decodeXmp(xmp.body), marksOfXmp), (inXmp) =>
     eitherMarks(inXmp, inExif),
   );
 }
 
-const inJpeg = Effect.fnUntraced(function* (file: Blob) {
+const inJpeg = Effect.fnUntraced(function* (
+  file: Blob,
+): Effect.fn.Return<Noted, MarksFailure> {
   for (let size = FirstRead; ; size *= 4) {
     const bytes = yield* readBytes(file.slice(0, size));
     const notes = yield* Effect.fromResult(notesOfJpeg(new Uint8Array(bytes)));
-    if (notes) return yield* Effect.fromResult(marksOfJpeg(notes));
+    if (notes) {
+      const marks = yield* Effect.fromResult(marksOfJpeg(notes));
+      const takenAt = takenAtOf(notes);
+      return { marks, ...(takenAt !== undefined && { takenAt }) };
+    }
     if (size >= file.size || size >= MostRead) {
       return yield* new NotesDamaged({ reason: "Its notes don't end" });
     }
@@ -119,14 +87,25 @@ const Fuji = "image/x-fujifilm-raf";
 
 export type MarksFailure = UnreadablePhoto | NotesDamaged | XmpDamaged;
 
-/** The marks inside of a photo. None for a format that Fade can't look into. */
-export const readMarks = (
+/** What is read in one go, as opening each file of a large folder takes long. */
+export interface Noted {
+  readonly marks: Marks;
+  readonly takenAt?: number;
+}
+
+/** What is noted inside of a photo. Nothing where Fade can't look into it. */
+export const readNoted = (
   source: ImageSource,
-): Effect.Effect<Marks, MarksFailure> =>
+): Effect.Effect<Noted, MarksFailure> =>
   source.mimeType === "image/jpeg" || source.mimeType === Fuji
     ? // A camera writes the stars it was given into the JPEG of its RAW.
       Effect.flatMap(readPreview(source), inJpeg)
-    : Effect.succeed({});
+    : Effect.succeed({ marks: {} });
+
+export const readMarks = (
+  source: ImageSource,
+): Effect.Effect<Marks, MarksFailure> =>
+  Effect.map(readNoted(source), ({ marks }) => marks);
 
 /** The marks in an `.xmp` file. */
 export const readSidecarMarks = (

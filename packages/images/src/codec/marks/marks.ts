@@ -1,4 +1,5 @@
 import type { XmpDamaged } from "../../errors";
+import type { XmpValue } from "./write-xmp";
 import { Result, Schema } from "effect";
 import { readXmp } from "./xmp";
 
@@ -27,6 +28,9 @@ const DynamicMedia = "http://ns.adobe.com/xmp/1.0/DynamicMedia/";
 export const RatingName = `${Xmp}Rating`;
 export const PickName = `${DynamicMedia}pick`;
 export const GoodName = `${DynamicMedia}good`;
+/** What Windows shows in place of stars, where it wrote that before. */
+const Microsoft = "http://ns.microsoft.com/photo/1.0/";
+export const PercentName = `${Microsoft}Rating`;
 
 const isStarCount = Schema.is(Schema.Literals(StarCounts));
 /** Apps write whole stars, but the field may hold a part of one. */
@@ -83,6 +87,41 @@ export function marksOfExif(tags: ReadonlyMap<number, unknown>): Marks {
   if (typeof percent !== "number" || percent > 100) return {};
   const stars = Percents.filter((least) => percent >= least).length;
   return marks(wholeStars(stars), undefined);
+}
+
+/** As Windows writes it. */
+export const percentOf = (stars: StarCount): number => Percents[stars - 1] ?? 0;
+
+const Picks = { picked: "1", unmarked: "0", rejected: "-1" } as const;
+const Goods = { picked: "True", unmarked: null, rejected: "False" } as const;
+
+/** What to write in XMP for marks to change, where these values are now. */
+export function valuesOfMarks(
+  values: ReadonlyMap<string, string>,
+  change: Marks,
+): readonly XmpValue[] {
+  // It takes the place of stars, so neither can change alone.
+  const isRejected = Number(values.get(RatingName) || Number.NaN) === Rejected;
+  const stars = change.stars ?? (isRejected && change.flag ? 0 : undefined);
+  const flag = change.flag ?? (isRejected ? "rejected" : undefined);
+  const xmp = { namespace: Xmp, prefix: "xmp" };
+  const media = { namespace: DynamicMedia, prefix: "xmpDM" };
+  const windows = { namespace: Microsoft, prefix: "MicrosoftPhoto" };
+  const hasPercent = values.has(PercentName);
+  return [
+    ...(stars === undefined
+      ? []
+      : [{ ...xmp, name: "Rating", value: `${stars}` }]),
+    ...(stars === undefined || !hasPercent
+      ? []
+      : [{ ...windows, name: "Rating", value: `${percentOf(stars)}` }]),
+    ...(flag === undefined
+      ? []
+      : [
+          { ...media, name: "pick", value: Picks[flag] },
+          { ...media, name: "good", value: Goods[flag] },
+        ]),
+  ];
 }
 
 /** What the first says, and the second where the first says nothing. */

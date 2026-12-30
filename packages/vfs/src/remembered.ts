@@ -78,6 +78,10 @@ export const makeRemembered = (far: Place, near: Place): Place => {
     );
   const has = (id: string) => (_: string, entries: readonly Entry[]) =>
     entries.some((entry) => entry.id === id);
+  const changed = (next: Entry) =>
+    update(has(next.id), (entries) =>
+      entries.map((entry) => (entry.id === next.id ? next : entry)),
+    );
 
   return Vfs.from({
     ...far,
@@ -105,11 +109,8 @@ export const makeRemembered = (far: Place, near: Place): Place => {
     makeFolder: (folder, name) =>
       Effect.tap(far.makeFolder(folder, name), added(folder)),
     replace: <E>(id: string, contents: NewContents<E>) =>
-      Effect.tap(far.replace(id, contents), (next) =>
-        update(has(id), (entries) =>
-          entries.map((entry) => (entry.id === id ? next : entry)),
-        ),
-      ),
+      Effect.tap(far.replace(id, contents), changed),
+    patch: (id, change) => Effect.tap(far.patch(id, change), changed),
     remove: (id) =>
       Effect.tap(far.remove(id), () =>
         update(has(id), (entries) => entries.filter((one) => one.id !== id)),

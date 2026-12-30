@@ -242,4 +242,99 @@ test.describe("rated in another app", () => {
       `${stars} stars`,
     );
   });
+
+  /** The bytes of a file of the folder, as another app would read them. */
+  const onDisk = async (page: Page, name: string) => {
+    const bytes = await page.evaluate(async (name) => {
+      const root = await navigator.storage.getDirectory();
+      const folder = await root.getDirectoryHandle("shoot");
+      const handle = await folder.getFileHandle(name).catch(() => null);
+      return handle && [...(await (await handle.getFile()).bytes())];
+    }, name);
+    return new Uint8Array(bytes ?? []);
+  };
+  const textOnDisk = async (page: Page, name: string) =>
+    new TextDecoder("latin1").decode(await onDisk(page, name));
+
+  test("what is rated in Fade is in the files, for every other app", async ({
+    page,
+  }) => {
+    const stars = await generated("stars", fc.integer({ min: 1, max: 5 }));
+    const raw = { name: "RAW1.arw", bytes: encode("a RAW that nobody reads") };
+    await openFolder(page, [fixture(names[0]), fixture(names[1]), raw]);
+    await enter(page, "Library");
+    const said = new RegExp(`Picked.*${stars} star`);
+    for (const name of [names[0], raw.name]) {
+      await thumbnail(page, name).click();
+      await page.keyboard.press(`${stars}`);
+      await page.keyboard.press("p");
+      await expect(thumbnail(page, name)).toHaveAccessibleDescription(said);
+    }
+    await expect
+      .poll(() => textOnDisk(page, names[0]))
+      .toContain(`<xmp:Rating>${stars}</xmp:Rating>`);
+    await expect
+      .poll(() => textOnDisk(page, "RAW1.xmp"))
+      .toContain(`xmp:Rating="${stars}"`);
+    // Not a byte of the picture moved, and the others were left alone.
+    const before = fixture(names[0]).bytes;
+    const after = await onDisk(page, names[0]);
+    expect(after).toHaveLength(before.length);
+    const half = Math.floor(before.length / 2);
+    expect(after.slice(half)).toEqual(new Uint8Array(before.slice(half)));
+    expect(await onDisk(page, names[1])).toEqual(
+      new Uint8Array(fixture(names[1]).bytes),
+    );
+    expect(await onDisk(page, raw.name)).toEqual(new Uint8Array(raw.bytes));
+
+    // The file is what tells it from now on, also without what Fade kept.
+    await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const request = indexedDB.deleteDatabase("fade-ratings");
+          request.onsuccess = resolve;
+          request.onblocked = resolve;
+        }),
+    );
+    await page.reload();
+    for (const name of [names[0], raw.name]) {
+      await expect(thumbnail(page, name)).toHaveAccessibleDescription(said);
+    }
+    // And the photo can still be opened.
+    await thumbnail(page, names[0]).dblclick();
+    await expect(photo(page, names[0])).toBeVisible();
+  });
+
+  test("a folder that may not be changed keeps its photos, and Fade the ratings", async ({
+    page,
+  }) => {
+    await openFolder(page, [fixture(names[0])]);
+    await enter(page, "Library");
+    await page.evaluate(() => {
+      let isAllowed = false;
+      const state = async () => (isAllowed ? "granted" : "prompt");
+      Object.assign(FileSystemHandle.prototype, {
+        queryPermission: state,
+        requestPermission: state,
+      });
+      Object.assign(window, { allow: () => (isAllowed = true) });
+    });
+    await thumbnail(page, names[0]).click();
+    await page.keyboard.press("4");
+    await page
+      .getByRole("banner")
+      .getByRole("button", { name: /attention|wrong/i })
+      .click();
+    const trouble = page.getByRole("dialog", { name: "Needs attention" });
+    await expect(trouble).toContainText("is only in Fade");
+    expect(await onDisk(page, names[0])).toEqual(
+      new Uint8Array(fixture(names[0]).bytes),
+    );
+    await page.evaluate("window.allow()");
+    await trouble.getByRole("button", { name: "Allow changes" }).click();
+    await expect
+      .poll(() => textOnDisk(page, names[0]))
+      .toContain("<xmp:Rating>4</xmp:Rating>");
+    await expect(trouble).toBeHidden();
+  });
 });

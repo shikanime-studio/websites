@@ -103,6 +103,8 @@ All paths are in
 | `src/lib/shoot/findings-atoms.ts` | what was found in the photos of a place            |
 | `src/lib/ratings/ratings.ts`     | stars and marks. Pure                               |
 | `src/lib/ratings/found.ts`       | the stars and marks that other apps wrote in files  |
+| `src/lib/ratings/write-files.ts` | writing ratings into photos and `.xmp` files        |
+| `src/lib/ratings/writing-atoms.ts` | which ratings wait to be written, and asking      |
 | `src/lib/library/filter.ts`      | which photos a filter shows. Pure                   |
 | `src/lib/library/shown-atoms.ts` | the photos that are shown, and their order          |
 | `src/lib/shoot/shoot-atoms.ts`   | looking at each photo once, and choosing a kind     |
@@ -193,7 +195,7 @@ All paths are in
 | `fade-handed-over`       | IndexedDB      | which releases wait for their link from Transfert |
 | `fade-edits`             | IndexedDB      | versions and forks of each photo, for each project |
 | `fade-edits:<photo>`     | `localStorage` | an edit on its way to IndexedDB    |
-| `fade-ratings`           | IndexedDB      | stars and marks given in Fade, for each project    |
+| `fade-ratings`           | IndexedDB      | stars and marks that are not in the files yet      |
 | `fade-rating:<photo>`    | `localStorage` | a rating on its way to IndexedDB   |
 | `fade-shoot`             | IndexedDB      | what sorting found in each photo                   |
 | `fade-folder`            | IndexedDB      | what was open last, and what is synced with the drive |

@@ -22,15 +22,24 @@ class FakeFile {
 
   getFile = async () => this.#file;
 
-  createWritable = async () => {
-    const chunks: BlobPart[] = [];
+  createWritable = async (options?: FileSystemCreateWritableOptions) => {
+    let copy = new Blob(options?.keepExistingData ? [this.#file] : []);
+    let at = 0;
     return {
-      write: async (chunk: Uint8Array<ArrayBuffer>) => {
-        chunks.push(chunk.slice());
+      write: async (given: Uint8Array<ArrayBuffer> | WriteParams) => {
+        const isPlaced = "type" in given;
+        const data = new Blob([(isPlaced ? given.data : given) ?? ""]);
+        if (isPlaced) at = given.position ?? at;
+        const end = at + data.size;
+        copy = new Blob([copy.slice(0, at), data, copy.slice(end)]);
+        at = end;
+      },
+      truncate: async (size: number) => {
+        copy = copy.slice(0, size);
       },
       close: async () => {
         const lastModified = this.#clock();
-        this.#file = new File(chunks, this.name, { lastModified });
+        this.#file = new File([copy], this.name, { lastModified });
       },
       abort: async () => {},
     };
