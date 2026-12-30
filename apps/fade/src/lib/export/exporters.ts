@@ -15,25 +15,26 @@ export interface Exporter {
   readonly order: number;
   /** Fade always has one that every browser can write. */
   readonly isAlwaysOn: boolean;
-  /** Whether a smaller file can be had for less quality. */
-  readonly hasQuality: boolean;
   /** What a browser has to be able to do for it. */
   readonly needs?: Feature;
 }
 
 /** By their formats, so that none that the engine writes is forgotten. */
 const exporters: Readonly<Record<ExportFormat, Omit<Exporter, "id">>> = {
-  "image/jpeg": {
-    ...{ name: "JPEG", extension: "jpg", order: 10 },
-    ...{ isAlwaysOn: true, hasQuality: true },
+  "image/jpeg": { name: "JPEG", extension: "jpg", order: 10, isAlwaysOn: true },
+  "image/jxl": {
+    ...{ name: "JPEG XL", extension: "jxl", order: 20, isAlwaysOn: false },
   },
+  "image/avif": {
+    ...{ name: "AVIF", extension: "avif", order: 30, isAlwaysOn: false },
+  },
+  "image/tiff": {
+    ...{ name: "TIFF", extension: "tif", order: 40, isAlwaysOn: false },
+  },
+  "image/png": { name: "PNG", extension: "png", order: 50, isAlwaysOn: false },
   "image/webp": {
-    ...{ name: "WebP", extension: "webp", order: 20 },
-    ...{ isAlwaysOn: false, hasQuality: true, needs: "webp" },
-  },
-  "image/png": {
-    ...{ name: "PNG", extension: "png", order: 30 },
-    ...{ isAlwaysOn: false, hasQuality: false },
+    ...{ name: "WebP", extension: "webp", order: 60, isAlwaysOn: false },
+    needs: "webp",
   },
 };
 

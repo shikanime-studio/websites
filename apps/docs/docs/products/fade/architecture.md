@@ -540,6 +540,10 @@ called off, ends on `/sign-in-failed`, in the language of the reader.
   a browser must be able to do. JPEG can't be switched off, so that there is
   always one to fall back to. A format that was chosen and then switched off is
   still remembered.
+- **An export has more than the screen shows.** The GPU gives its numbers with
+  up to 32 bits, in the colors of the file, and not through a canvas, which has
+  8 bits and stops at white. What was chosen for one format stays as it was, and
+  each format takes of it what it can do.
 - **Each drive is a plugin.** It says how to reach its files, how to connect it
   and what to tell when that fails, and the settings, the sync, the exports and
   the projects go by that. A project keeps the id of the drive that its photos

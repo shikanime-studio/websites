@@ -1,10 +1,7 @@
 import { Selector } from "@astryxdesign/core/Selector";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useAtom } from "@effect/atom-react";
 import { useWords } from "../../i18n/messages";
-import {
-  exportOptionsAtom,
-  usedOptionsAtom,
-} from "../../lib/export/export-atoms";
+import { settledOptionsAtom } from "../../lib/export/export-atoms";
 
 const FullSize = "full";
 const Sizes = [FullSize, "4096", "2048", "1080"];
@@ -12,8 +9,7 @@ const Sizes = [FullSize, "4096", "2048", "1080"];
 /** How long the longest side is, or as it was taken. */
 export function SizeChoice() {
   const t = useWords();
-  const { type, quality, longEdge } = useAtomValue(usedOptionsAtom);
-  const setOptions = useAtomSet(exportOptionsAtom);
+  const [{ longEdge }, change] = useAtom(settledOptionsAtom);
   return (
     <Selector
       label={t("export.longest")}
@@ -24,12 +20,9 @@ export function SizeChoice() {
             ? t("export.full")
             : t("export.pixels", { size: value }),
       }))}
-      value={longEdge ? String(longEdge) : FullSize}
+      value={Number.isFinite(longEdge) ? String(longEdge) : FullSize}
       onChange={(value) =>
-        setOptions({
-          ...{ type, quality },
-          ...(value && value !== FullSize && { longEdge: Number(value) }),
-        })
+        change({ longEdge: value === FullSize ? undefined : Number(value) })
       }
     />
   );

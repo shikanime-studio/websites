@@ -1,0 +1,268 @@
+import type { Vector } from "./color-space";
+import type { EditedAt } from "./drawing-fixture";
+import type { ExportOptions, SettledOptions } from "./formats";
+import { Effect } from "effect";
+import * as fc from "fast-check";
+import { initSync, JxlImage } from "jxl-oxide-wasm";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { readPng } from "../../../encoders/src/png-fixture";
+import { programAt } from "../../../encoders/src/programs-fixture";
+import { ModelTagId } from "../codec/exif/exif";
+import { wrapJpeg } from "../codec/exif/exif-fixture";
+import { readExif } from "../codec/exif/exif-read";
+import { colorSpaces, fromSrgb, transform } from "./color-space";
+import { drawingOf } from "./drawing-fixture";
+import { canHaveOpacity, distanceOf, encodeDrawing } from "./encode";
+import { settleOptions } from "./formats";
+import { anyOptions } from "./formats-fixture";
+import { fetchFromDisk } from "./programs-fixture";
+import { readTiff } from "./tiff-fixture";
+
+beforeAll(async () => {
+  initSync({ module: await programAt("jxl-oxide-wasm/module.wasm") });
+});
+beforeEach(() => void vi.stubGlobal("fetch", fetchFromDisk));
+afterEach(() => void vi.unstubAllGlobals());
+
+const tags = [{ tagId: ModelTagId, value: "X-T4" }];
+const level = fc.double({ min: 0, max: 1, noNaN: true });
+/** As edits leave it: also brighter than white. */
+const edited = fc.double({ min: 0, max: 2, noNaN: true });
+
+/** A small photo, with a few colors one after the other. */
+const photo = fc
+  .record({
+    width: fc.integer({ min: 1, max: 7 }),
+    height: fc.integer({ min: 1, max: 7 }),
+    colors: fc.array(fc.tuple(edited, edited, edited, level), {
+      ...{ minLength: 1, maxLength: 6 },
+    }),
+  })
+  .map(({ width, height, colors }) => {
+    const colorAt: EditedAt = (x, y) =>
+      colors[(y * width + x) % colors.length]!;
+    return { width, height, colorAt };
+  });
+
+const bytesOf = async (file: Blob) => new Uint8Array(await file.arrayBuffer());
+
+const decodeSrgb = (v: number) =>
+  v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+
+/** The standard's way from a number of PQ to nits. */
+const nitsOf = (n: number) => {
+  const p = n ** (1 / 78.84375);
+  const top = Math.max(p - 0.8359375, 0);
+  return 10_000 * (top / (18.8515625 - 18.6875 * p)) ** (1 / 0.1593017578125);
+};
+
+/** What the numbers of a file stand for, where white is 1. */
+const lightOf = (options: SettledOptions, value: number): number => {
+  if (options.range === "high") {
+    return options.type === "image/tiff" ? value : nitsOf(value) / 203;
+  }
+  const { curve } = colorSpaces[options.space];
+  return curve === "srgb" ? decodeSrgb(value) : value ** curve.gamma;
+};
+
+const encode = (
+  {
+    width,
+    height,
+    colorAt,
+  }: { width: number; height: number; colorAt: EditedAt },
+  options: SettledOptions,
+  hasOpacity: boolean,
+) =>
+  encodeDrawing(drawingOf(width, height, colorAt), options, {
+    ...{ tags, hasOpacity },
+  });
+
+/** The numbers of a file from 0 to 1, or more in one of fractions. */
+async function read(file: Blob) {
+  const bytes = await bytesOf(file);
+  if (file.type === "image/tiff") {
+    const tiff = await readTiff(file);
+    const view = new DataView(tiff.bytes.buffer);
+    const size = tiff.depth / 8;
+    const values = Array.from({ length: tiff.bytes.length / size }, (_, i) => {
+      if (size === 1) return tiff.bytes[i]! / 0xff;
+      return size === 2
+        ? view.getUint16(i * 2) / 0xffff
+        : view.getFloat32(i * 4);
+    });
+    return { ...tiff, values };
+  }
+  let picture = bytes;
+  if (file.type === "image/jxl") {
+    const image = new JxlImage();
+    image.feedBytes(bytes);
+    image.tryInit();
+    picture = new Uint8Array(image.render().encodeToPng());
+  }
+  const png = readPng(picture);
+  return { ...png, values: png.values.map((value) => value / 0xffff) };
+}
+
+describe("encodeDrawing", () => {
+  it("has the light of the drawing, in the colors of the file", async () => {
+    const lossless = anyOptions
+      .filter(({ type }) => /tiff|png|jxl/.test(type))
+      .map((options): ExportOptions => ({ ...options, loss: "none" }));
+    await fc.assert(
+      fc.property(
+        lossless,
+        photo,
+        fc.boolean(),
+        async (asked, it, hasOpacity) => {
+          const options = settleOptions(asked);
+          const file = await Effect.runPromise(encode(it, options, hasOpacity));
+          expect(file.type).toBe(options.type);
+          const { width, height, channels, values } = await read(file);
+          expect([width, height]).toEqual([it.width, it.height]);
+          expect(channels).toBe(hasOpacity ? 4 : 3);
+
+          const most = options.range === "high" ? 2 ** options.headroom : 1;
+          const step = 1 / (2 ** Math.min(options.depth, 16) - 1);
+          for (let i = 0; i < width * height; i++) {
+            const [r, g, b, opacity] = it.colorAt(
+              ...([i % width, Math.floor(i / width)] as const),
+            );
+            const source: Vector = [
+              decodeSrgb(r),
+              decodeSrgb(g),
+              decodeSrgb(b),
+            ];
+            const light = transform(fromSrgb(options.space), source);
+            light.forEach((value, channel) => {
+              const found = values[i * channels + channel]!;
+              const wanted = Math.min(most, Math.max(0, value));
+              // The two closest numbers that the file could have.
+              const low = lightOf(options, Math.max(0, found - step));
+              const high = lightOf(options, found + step);
+              expect(wanted).toBeGreaterThanOrEqual(low * 0.999 - 1e-5);
+              expect(wanted).toBeLessThanOrEqual(high * 1.001 + 1e-5);
+            });
+            if (hasOpacity) {
+              const found = values[i * channels + 3]!;
+              expect(Math.abs(found - opacity)).toBeLessThanOrEqual(step);
+            }
+          }
+        },
+      ),
+      { numRuns: 60 },
+    );
+  });
+
+  it("says how a photo was taken, in every format but WebP", async () => {
+    stubCanvas(["image/jpeg", "image/webp"]);
+    await fc.assert(
+      fc.property(anyOptions, photo, async (asked, it) => {
+        const options = settleOptions(asked);
+        const file = await Effect.runPromise(encode(it, options, false));
+        expect(file.type).toBe(options.type);
+        const text = String.fromCharCode(...(await bytesOf(file)));
+        expect(text.includes("X-T4\0")).toBe(options.type !== "image/webp");
+      }),
+      { numRuns: 40 },
+    );
+  });
+});
+
+/** A browser that writes some formats, and a PNG in place of the others. */
+function stubCanvas(known: readonly string[]) {
+  const asked: unknown[] = [];
+  vi.stubGlobal(
+    "ImageData",
+    class {
+      height: number;
+      constructor(bytes: Uint8ClampedArray, width: number) {
+        this.height = bytes.length / 4 / width;
+      }
+    },
+  );
+  vi.stubGlobal(
+    "OffscreenCanvas",
+    class {
+      getContext = () => ({ putImageData: () => {} });
+      convertToBlob = async (options: { type: string }) => {
+        asked.push(options);
+        const type = known.includes(options.type) ? options.type : "image/png";
+        return new Blob([new Uint8Array(wrapJpeg(new Uint8Array(0)))], {
+          type,
+        });
+      };
+    },
+  );
+  return asked;
+}
+
+describe("what the browser encodes", () => {
+  const throughCanvas = ["image/jpeg", "image/webp"] as const;
+
+  it("is the format asked for, or fails", async () => {
+    await fc.assert(
+      fc.property(
+        fc.constantFrom(...throughCanvas),
+        fc.subarray([...throughCanvas]),
+        level,
+        photo,
+        async (type, known, quality, it) => {
+          const asked = stubCanvas(known);
+          const options = settleOptions({ type, quality });
+          const result = await Effect.runPromise(
+            Effect.result(encode(it, options, false)),
+          );
+          expect(asked).toHaveLength(1);
+          expect(asked[0]).toMatchObject({ type, quality });
+          if (result._tag === "Failure") {
+            expect(known).not.toContain(type);
+            expect(result.failure._tag).toBe("DrawFailed");
+            return;
+          }
+          expect(known).toContain(type);
+          expect(result.success.type).toBe(type);
+          if (type !== "image/jpeg") return;
+          const source = { file: result.success, mimeType: type };
+          const found = await Effect.runPromise(readExif(source));
+          expect(found).toEqual(expect.arrayContaining(tags));
+        },
+      ),
+    );
+  });
+});
+
+describe("distanceOf", () => {
+  it("is closer to the original for a higher quality", async () => {
+    await fc.assert(
+      fc.property(level, level, (a, b) => {
+        const [low, high] = [Math.min(a, b), Math.max(a, b)];
+        expect(distanceOf(high)).toBeLessThanOrEqual(distanceOf(low) + 1e-9);
+        expect(distanceOf(high)).toBeGreaterThan(0);
+        expect(distanceOf(low)).toBeLessThanOrEqual(25);
+      }),
+    );
+  });
+});
+
+describe("canHaveOpacity", () => {
+  it("is so for all but what cameras write", () => {
+    const types = [
+      "image/jpeg",
+      "image/x-fujifilm-raf",
+      "image/png",
+      undefined,
+    ];
+    expect(types.map((mimeType) => canHaveOpacity({ mimeType }))).toEqual([
+      ...[false, false, true, true],
+    ]);
+  });
+});

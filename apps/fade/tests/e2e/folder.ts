@@ -217,6 +217,19 @@ export async function press(
   return thumb;
 }
 
+/** A list that is opened to choose from, such as the format of an export. */
+export const list = (page: Page, name: string) =>
+  page.getByRole("combobox", { name, exact: true });
+
+/** Chooses one from a list, by its name without what is said of it below. */
+export async function choose(page: Page, name: string, option: string) {
+  await list(page, name).click();
+  await page
+    .getByRole("option")
+    .filter({ has: page.getByText(option, { exact: true }) })
+    .click();
+}
+
 export const versions = (page: Page) =>
   page.getByRole("list", { name: "Versions" }).getByRole("listitem");
 
