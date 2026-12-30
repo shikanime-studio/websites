@@ -19,7 +19,8 @@ In this guide, you send files to someone with a link.
    sign in.
 2. Press **Choose files**. The upload starts at once, and you can look at the
    files while it runs.
-3. Press **Copy link**, and send it.
+3. Press **Copy link**, and send it. On a phone, press **Share** and choose the
+   app to send it with.
 
 The link works for seven days, and needs no account to open.
 

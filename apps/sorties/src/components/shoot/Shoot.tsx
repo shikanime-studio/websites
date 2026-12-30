@@ -99,7 +99,7 @@ export function Shoot({ sortie }: { sortie: SortieDetail }) {
           <div className="flex flex-col gap-6">
             <PagePart part={nextStep} />
             <ShootPeople sortie={sortie} />
-            <CopyLink url={`${SITE}/s/${token}`} />
+            <CopyLink title={sortie.title} url={`${SITE}/s/${token}`} />
             <ShootMap query={sortie.locationQuery ?? ""} />
           </div>
         </div>

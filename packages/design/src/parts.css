@@ -84,6 +84,17 @@
   gap: 0.75rem;
 }
 
+/* Several of them fill the width of a phone, where a thumb finds them. */
+@media (max-width: 639.98px) {
+  .studio-page__actions:has(> :nth-child(2)) {
+    width: 100%;
+  }
+
+  .studio-page__actions:has(> :nth-child(2)) > * {
+    flex-grow: 1;
+  }
+}
+
 .studio-page__lede {
   max-width: 40rem;
   margin: 0;
@@ -1305,6 +1316,40 @@ a.studio-cell:hover {
 }
 
 /* ---------------------------------------------------------------------------
+ * Signing in with one tap
+ * ------------------------------------------------------------------------- */
+
+/* A phone has it at its foot, above the tabs: the title of the page stays in
+   sight, and the thumb is there. */
+.studio-one-tap {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(env(safe-area-inset-bottom) + var(--studio-tabs-height) + 1rem);
+  left: 1rem;
+  z-index: 1000;
+  width: calc(100% - 2rem);
+  border: 0;
+  /* It lies over the page, which has the same colors. */
+  box-shadow: 0 8px 32px rgb(0 0 0 / 20%);
+}
+
+/* Under the header, where Google and the browsers show theirs. That is also
+   its place on a phone while the question about visits is at the foot. */
+:root:has(.studio-measuring--app) .studio-one-tap {
+  top: calc(env(safe-area-inset-top) + var(--studio-header-height) + 1.5rem);
+  bottom: auto;
+}
+
+@media (min-width: 768px) {
+  .studio-one-tap {
+    top: 72px;
+    bottom: auto;
+    left: auto;
+    width: 400px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
  * Tabs under the thumb
  * ------------------------------------------------------------------------- */
 
@@ -1342,11 +1387,16 @@ a.studio-cell:hover {
   color: var(--studio-muted);
   cursor: pointer;
   font-family: var(--studio-font-mono);
-  /* Eight letters still fit a sixth of the narrowest phone. */
-  font-size: min(0.75rem, 3.4vw);
+  /* Eight letters still fit a fifth of the narrowest phone, */
+  font-size: 0.75rem;
   text-decoration: none;
   text-transform: uppercase;
   user-select: none;
+}
+
+/* and a sixth, where only an admin of the studio has that many. */
+.studio-tabs:has(> :nth-child(6)) > .studio-tab {
+  font-size: min(0.75rem, 3.4vw);
 }
 
 .studio-tab svg {

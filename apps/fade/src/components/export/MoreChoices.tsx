@@ -17,7 +17,14 @@ export function MoreChoices() {
   const [{ resolution, sharpening, notes }, change] =
     useAtom(settledOptionsAtom);
   return (
-    <Collapsible defaultIsOpen={false} trigger={t("export.more")}>
+    <Collapsible
+      defaultIsOpen={false}
+      trigger={
+        <span className="flex items-center pointer-coarse:min-h-10">
+          {t("export.more")}
+        </span>
+      }
+    >
       <div className="flex flex-col gap-4 pt-3">
         <NameChoice />
         <div className="grid grid-cols-2 gap-3">
