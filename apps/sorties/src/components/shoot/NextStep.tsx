@@ -9,7 +9,7 @@ export function NextStep({ sortie }: { sortie: SortieDetail }) {
   return sortie.isPhotographer ? (
     <StatusControls
       id={sortie.id}
-      isDated={sortie.shootingDate !== null}
+      isDated={sortie.startsLocal !== null}
       kind="shoot"
       status={sortie.status}
     />

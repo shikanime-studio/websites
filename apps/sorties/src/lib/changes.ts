@@ -148,7 +148,7 @@ export function planWith(
   return {
     ...plan,
     ...(window && {
-      windowStart: window.windowStart,
+      windowStartsOn: window.windowStartsOn,
       windowDays: window.windowDays,
       durationMinutes: window.durationMinutes,
     }),

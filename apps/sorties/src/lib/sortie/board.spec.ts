@@ -12,7 +12,7 @@ const statuses = fc.constantFrom(...SORTIE_STATUSES);
 const sorties = fc.array(
   fc.record({
     title: fc.string(),
-    characterName: fc.string(),
+    characterNames: fc.string(),
     locationName: fc.string(),
     status: statuses,
   }),
@@ -33,7 +33,7 @@ describe("findSorties", () => {
       fc.property(
         sorties.filter((all) => all.length > 0),
         fc.nat(),
-        fc.constantFrom("title", "characterName", "locationName"),
+        fc.constantFrom("title", "characterNames", "locationName"),
         fc.nat(),
         fc.nat(),
         (all, pick, field, from, length) => {

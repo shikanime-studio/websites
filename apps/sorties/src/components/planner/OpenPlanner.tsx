@@ -19,11 +19,11 @@ import { WindowLine } from "./WindowLine";
 export function OpenPlanner({
   plan,
   token,
-  windowStart,
+  windowStartsOn,
 }: {
   plan: Plan;
   token: string;
-  windowStart: string;
+  windowStartsOn: string;
 }) {
   const t = useWords();
   const isOwner = plan.viewer === "owner";
@@ -35,7 +35,7 @@ export function OpenPlanner({
   const [isChanging, setIsChanging] = useState(false);
   const [writeEvent, setWriteEvent] = useState(false);
   const { windowDays, durationMinutes } = plan;
-  const days = { windowStart, windowDays, durationMinutes };
+  const days = { windowStartsOn, windowDays, durationMinutes };
   const onChoose = (startsAt: number) => {
     void choose(startsAt, plan.canWriteEvent && writeEvent);
   };
@@ -75,7 +75,7 @@ export function OpenPlanner({
         isBusy={isBusy}
         onChoose={onChoose}
         plan={plan}
-        windowStart={windowStart}
+        windowStartsOn={windowStartsOn}
       />
       {isOwner ? (
         <OwnDate isBusy={isBusy} onChoose={onChoose} timeZone={plan.timezone} />
@@ -87,7 +87,7 @@ export function OpenPlanner({
           value={writeEvent}
         />
       ) : null}
-      <EventLink href={plan.eventLink} />
+      <EventLink href={plan.googleEventUrl} />
     </Panel>
   );
 }

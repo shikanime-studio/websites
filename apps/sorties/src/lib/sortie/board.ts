@@ -15,7 +15,7 @@ export interface BoardSearch {
 
 interface Listed {
   readonly title: string;
-  readonly characterName: string | null;
+  readonly characterNames: string | null;
   readonly locationName: string | null;
   readonly status: SortieStatus;
 }
@@ -44,7 +44,7 @@ export function findSorties<T extends Listed>(
   return sorties.filter(
     (sortie) =>
       (status === undefined || sortie.status === status) &&
-      [sortie.title, sortie.characterName, sortie.locationName].some((text) =>
+      [sortie.title, sortie.characterNames, sortie.locationName].some((text) =>
         (text ?? "").toLowerCase().includes(words),
       ),
   );

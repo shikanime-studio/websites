@@ -95,7 +95,7 @@ describe("whereabouts", () => {
       fc.property(words, words, degrees, degrees, (name, query, lat, lng) => {
         const found = whereabouts({
           locationName: name,
-          locationQuery: query,
+          locationAddress: query,
           locationLat: lat,
           locationLng: lng,
         });

@@ -82,7 +82,7 @@ describe("daysLeft", () => {
         const left = daysLeft({ days: open }, today);
         expect(left === null).toBe(isOver({ days: open }, today));
         if (left === null) return;
-        const asked = dateRange(left.windowStart, left.windowDays);
+        const asked = dateRange(left.windowStartsOn, left.windowDays);
         expect(left.windowDays).toBeGreaterThan(0);
         expect(left.windowDays).toBeLessThanOrEqual(MAX_WINDOW_DAYS);
         for (const date of asked) {
@@ -97,7 +97,7 @@ describe("daysLeft", () => {
 
 describe("draftFor", () => {
   const fallback = {
-    windowStart: "2027-01-01",
+    windowStartsOn: "2027-01-01",
     windowDays: 14,
     durationMinutes: 120,
   };

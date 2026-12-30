@@ -80,7 +80,7 @@ describe("the migration that names the tables after the app", () => {
           });
         }
 
-        migrate();
+        migrate("0015");
 
         expect(
           all(`SELECT sortie_id, object_key FROM sortie_photo
@@ -238,7 +238,7 @@ describe("the migration that stores things as the other apps do", () => {
           updated_at: date,
         });
 
-        migrate();
+        migrate("0015");
 
         const told = text || null;
         const inOrder = [...ids].sort((a, b) => a - b).map(String);
@@ -340,6 +340,163 @@ describe("the migration that stores things as the other apps do", () => {
             updated_at: at,
           },
         ]);
+        expect(all("PRAGMA foreign_key_check")).toEqual([]);
+      }),
+      { numRuns: 60 },
+    );
+  });
+});
+
+const optional = fc.option(fc.string(), { nil: null });
+const shoot = fc.record({
+  character_name: optional,
+  shooting_date: optional,
+  location_query: optional,
+  invitees: fc.json(),
+  window_start: optional,
+  event_id: optional,
+  event_link: optional,
+  size: fc.nat(),
+  accuracy: fc.option(fc.nat(), { nil: null }),
+  busy: fc.array(fc.tuple(seconds, seconds), { maxLength: 3 }),
+  hasFolder: fc.boolean(),
+  requests: fc.constantFrom("open", "closed"),
+  instagram: optional,
+});
+
+describe("the migration that names columns after what they hold", () => {
+  it("keeps every value, under its new name", async () => {
+    await fc.assert(
+      fc.property(fc.array(shoot, { maxLength: 4 }), (shoots) => {
+        const { add, all, migrate } = before("0015");
+        const times = { created_at: 1, updated_at: 2 };
+        for (const [at, given] of shoots.entries()) {
+          const id = `${at}`;
+          const of = { id, sortie_id: id };
+          const { size, accuracy, busy, hasFolder, requests, ...rest } = given;
+          const { instagram, ...columns } = rest;
+          add("user", {
+            id: `client${id}`,
+            name: id,
+            email: `${id}@example.com`,
+            email_verified: 1,
+            ...times,
+          });
+          add("sortie", {
+            ...columns,
+            ...times,
+            id,
+            title: id,
+            photographer_id: "a",
+            client_id: `client${id}`,
+            share_token: id,
+          });
+          add("sortie_location", {
+            ...of,
+            user_id: "a",
+            lat: 1.5,
+            lng: 2.5,
+            accuracy,
+          });
+          add("sortie_photo", {
+            ...of,
+            object_key: id,
+            content_type: "image/webp",
+            size,
+            uploaded_by: "a",
+            created_at: 1,
+          });
+          add("sortie_delivery", {
+            ...of,
+            transfer_id: id,
+            sent_by: "a",
+            file_count: 1,
+            size,
+            created_at: 1,
+            expires_at: 2,
+          });
+          add("sortie_calendar", { ...of, user_id: "a" });
+          for (const [index, [starts_at, ends_at]] of busy.entries()) {
+            add("sortie_busy", {
+              id: `${id}-${index}`,
+              calendar_id: id,
+              starts_at,
+              ends_at,
+              first_seen_at: 1,
+            });
+          }
+          if (hasFolder) {
+            add("sortie_folder", {
+              sortie_id: id,
+              project_id: id,
+              made_by: "a",
+              seats: JSON.stringify([[id, "editor"]]),
+              created_at: 1,
+            });
+          }
+          add("photographer_profile", {
+            user_id: `client${id}`,
+            slug: id,
+            instagram,
+            requests,
+          });
+        }
+
+        migrate("0016");
+
+        expect(
+          all(`SELECT led_by, requested_by, character_names, starts_local,
+                 location_address, guests, window_starts_on, google_event_id,
+                 google_event_url, accuracy_meters,
+                 photo.size_bytes AS photo_bytes,
+                 delivery.size_bytes AS delivery_bytes,
+                 instagram_handle, request_policy,
+                 project.created_by AS project_of, members
+               FROM sortie
+               INNER JOIN sortie_location AS location
+                 ON location.sortie_id = sortie.id
+               INNER JOIN sortie_photo AS photo ON photo.sortie_id = sortie.id
+               INNER JOIN sortie_delivery AS delivery
+                 ON delivery.sortie_id = sortie.id
+               INNER JOIN photographer_profile AS profile
+                 ON profile.user_id = requested_by
+               LEFT JOIN sortie_project AS project
+                 ON project.sortie_id = sortie.id
+               ORDER BY sortie.rowid`),
+        ).toEqual(
+          shoots.map((given, at) => ({
+            led_by: "a",
+            requested_by: `client${at}`,
+            character_names: given.character_name,
+            starts_local: given.shooting_date,
+            location_address: given.location_query,
+            guests: given.invitees,
+            window_starts_on: given.window_start,
+            google_event_id: given.event_id,
+            google_event_url: given.event_link,
+            accuracy_meters: given.accuracy,
+            photo_bytes: given.size,
+            delivery_bytes: given.size,
+            instagram_handle: given.instagram,
+            request_policy: given.requests,
+            project_of: given.hasFolder ? "a" : null,
+            members: given.hasFolder
+              ? JSON.stringify([[`${at}`, "editor"]])
+              : null,
+          })),
+        );
+        expect(
+          all(`SELECT calendar_id, starts_at, ends_at
+               FROM sortie_busy_time ORDER BY rowid`),
+        ).toEqual(
+          shoots.flatMap(({ busy }, at) =>
+            busy.map(([starts_at, ends_at]) => ({
+              calendar_id: `${at}`,
+              starts_at,
+              ends_at,
+            })),
+          ),
+        );
         expect(all("PRAGMA foreign_key_check")).toEqual([]);
       }),
       { numRuns: 60 },

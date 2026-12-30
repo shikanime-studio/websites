@@ -62,7 +62,7 @@ export const Status = Schema.Literals([
   "delivered",
 ]);
 
-export const Invitee = Schema.Struct({
+export const Guest = Schema.Struct({
   name: Schema.String,
   email: Schema.String,
 });
@@ -73,17 +73,17 @@ export const Sortie = Schema.Struct({
   title: Schema.String,
   description: Schema.NullOr(Schema.String),
   status: Status,
-  photographerId: Schema.String,
-  clientId: Schema.String,
-  characterName: Schema.NullOr(Schema.String),
-  shootingDate: Schema.NullOr(Schema.String),
+  ledBy: Schema.String,
+  requestedBy: Schema.String,
+  characterNames: Schema.NullOr(Schema.String),
+  startsLocal: Schema.NullOr(Schema.String),
   timezone: Schema.String,
   shareToken: Schema.String,
-  windowStart: Schema.NullOr(Schema.String),
+  windowStartsOn: Schema.NullOr(Schema.String),
   durationMinutes: Schema.Number,
-  invitees: Schema.Array(Invitee),
+  guests: Schema.Array(Guest),
   locationName: Schema.NullOr(Schema.String),
-  locationQuery: Schema.NullOr(Schema.String),
+  locationAddress: Schema.NullOr(Schema.String),
   locationLat: Schema.NullOr(Schema.Number),
   locationLng: Schema.NullOr(Schema.Number),
   convention: Schema.NullOr(Schema.String),
@@ -149,7 +149,7 @@ export type SortieDetailType = (typeof SortieDetail)["Type"];
 
 /** Someone whom who asks can invite again, by the address that they gave. */
 export const KnownPerson = Schema.Struct({
-  ...Invitee.fields,
+  ...Guest.fields,
   hasAccount: Schema.Boolean,
 });
 
@@ -167,16 +167,16 @@ export const SharedSortie = Schema.Struct({
   title: Schema.String,
   description: Schema.NullOr(Schema.String),
   status: Status,
-  characterName: Schema.NullOr(Schema.String),
-  shootingDate: Schema.NullOr(Schema.String),
+  characterNames: Schema.NullOr(Schema.String),
+  startsLocal: Schema.NullOr(Schema.String),
   timezone: Schema.String,
   locationName: Schema.NullOr(Schema.String),
-  locationQuery: Schema.NullOr(Schema.String),
+  locationAddress: Schema.NullOr(Schema.String),
   locationLat: Schema.NullOr(Schema.Number),
   locationLng: Schema.NullOr(Schema.Number),
   shareToken: Schema.String,
   convention: Schema.NullOr(Schema.String),
-  windowStart: Schema.NullOr(Schema.String),
+  windowStartsOn: Schema.NullOr(Schema.String),
   durationMinutes: Schema.Number,
   attendees: Schema.Array(Schema.String),
   characters: Schema.Array(CharacterRef),
@@ -206,8 +206,8 @@ export const PublicProfile = Schema.Struct({
     Schema.Struct({
       id: Schema.String,
       title: Schema.String,
-      characterName: Schema.NullOr(Schema.String),
-      shootingDate: Schema.NullOr(Schema.String),
+      characterNames: Schema.NullOr(Schema.String),
+      startsLocal: Schema.NullOr(Schema.String),
       timezone: Schema.String,
       locationName: Schema.NullOr(Schema.String),
       status: Schema.String,
@@ -217,8 +217,8 @@ export const PublicProfile = Schema.Struct({
     Schema.Struct({
       id: Schema.String,
       title: Schema.String,
-      characterName: Schema.NullOr(Schema.String),
-      shootingDate: Schema.NullOr(Schema.String),
+      characterNames: Schema.NullOr(Schema.String),
+      startsLocal: Schema.NullOr(Schema.String),
       locationName: Schema.NullOr(Schema.String),
       photoCount: Schema.Number,
     }),
@@ -274,15 +274,15 @@ export type CalendarTroubleType = (typeof CalendarTrouble)["Type"];
 /** Finding a date. `people` and `guests` are empty for a visitor. */
 export const Plan = Schema.Struct({
   viewer: Schema.Literals(["visitor", "member", "owner"]),
-  windowStart: Schema.NullOr(Schema.String),
+  windowStartsOn: Schema.NullOr(Schema.String),
   windowDays: Schema.Number,
   durationMinutes: Schema.Number,
   timezone: Schema.String,
-  shootingDate: Schema.NullOr(Schema.String),
+  startsLocal: Schema.NullOr(Schema.String),
   canWriteEvent: Schema.Boolean,
-  eventLink: Schema.NullOr(Schema.String),
+  googleEventUrl: Schema.NullOr(Schema.String),
   people: Schema.Array(PlanPerson),
-  guests: Schema.Array(Invitee),
+  guests: Schema.Array(Guest),
 });
 export type PlanType = (typeof Plan)["Type"];
 
@@ -331,7 +331,7 @@ const DayText = Schema.String.check(
 
 /** The days to look for a date in, and how long the sortie lasts. */
 export const Window = Schema.Struct({
-  windowStart: DayText,
+  windowStartsOn: DayText,
   windowDays: Schema.Int.check(
     Schema.isBetween({ minimum: 1, maximum: MAX_WINDOW_DAYS }),
   ),
@@ -348,7 +348,7 @@ const degrees = (most: number) =>
 /** Where a sortie is. Without a name, it has no place yet. */
 export const Place = Schema.Struct({
   locationName: Schema.String.check(Schema.isMaxLength(500)),
-  locationQuery: Schema.String.check(Schema.isMaxLength(500)),
+  locationAddress: Schema.String.check(Schema.isMaxLength(500)),
   locationLat: degrees(90),
   locationLng: degrees(180),
 });
@@ -366,13 +366,13 @@ export const CreateSortieInput = Schema.Struct({
   photographerEmail: Schema.optional(Schema.String),
   /** The end of the address of their page. It goes before an email. */
   photographerHandle: Schema.optional(Schema.String),
-  shootingDate: Schema.optional(Schema.String),
+  startsLocal: Schema.optional(Schema.String),
   locationName: Schema.String,
-  locationQuery: Schema.String,
+  locationAddress: Schema.String,
   locationLat: Schema.optional(Schema.Number),
   locationLng: Schema.optional(Schema.Number),
   timezone: Schema.String,
-  invitees: Schema.Array(Invitee),
+  guests: Schema.Array(Guest),
   convention: Schema.optional(ConventionSlug),
 });
 export type CreateSortieInputType = (typeof CreateSortieInput)["Type"];
@@ -511,7 +511,7 @@ const mine = RpcGroup.make(
   /** The address of someone who was found, once they are picked. */
   Rpc.make("invitePerson", {
     payload: Schema.Struct({ person: FoundPersonSchema.fields.id }),
-    success: Invitee,
+    success: Guest,
     error: Schema.Union([NotConnected, AccountsAway, NobodyFound]),
   }),
   Rpc.make("searchCharacters", {

@@ -96,13 +96,13 @@ async function outing(linked: Record<string, ReadonlyArray<"read" | "write">>) {
     title: "Picnic",
     kind: "outing",
     status: "accepted",
-    photographerId: "owner",
-    clientId: "owner",
+    ledBy: "owner",
+    requestedBy: "owner",
     timezone: ZONE,
     shareToken: TOKEN,
-    windowStart: "2026-06-02",
+    windowStartsOn: "2026-06-02",
     windowDays: 3,
-    invitees: [
+    guests: [
       { name: "Aiko", email: "aiko@example.com" },
       { name: "", email: "guest@example.com" },
     ],
@@ -197,7 +197,7 @@ describe("who sees what", () => {
       ask: (who: string) =>
         setWindow(who, {
           token: TOKEN,
-          windowStart: "2026-06-05",
+          windowStartsOn: "2026-06-05",
           windowDays: 2,
           durationMinutes: 60,
         }),
@@ -236,7 +236,6 @@ describe("who sees what", () => {
         await db.select().from(schema.sorties),
         await db.select().from(schema.sortieAttendees),
         await db.select().from(schema.sortieCalendars),
-        await db.select().from(schema.notifications),
         world,
       ]);
     const before = await state();
@@ -260,14 +259,14 @@ describe("the place", () => {
     fc.option(fc.integer({ min: -most, max: most }), { nil: undefined });
   const place = fc.record({
     locationName: fc.string(),
-    locationQuery: fc.string(),
+    locationAddress: fc.string(),
     locationLat: degrees(90),
     locationLng: degrees(180),
   });
   const kept = async ({ db }: Awaited<ReturnType<typeof outing>>) => {
     const [sortie] = await db.select().from(schema.sorties);
-    const { locationName, locationQuery, locationLat, locationLng } = sortie!;
-    return { locationName, locationQuery, locationLat, locationLng };
+    const { locationName, locationAddress, locationLat, locationLng } = sortie!;
+    return { locationName, locationAddress, locationLat, locationLng };
   };
 
   it("is the last one the owner gave, with nothing of the one before", async () => {
@@ -277,7 +276,7 @@ describe("the place", () => {
         valueOf(await world.run(setPlace("owner", { token: TOKEN, ...next })));
         expect(await kept(world)).toEqual({
           locationName: next.locationName || null,
-          locationQuery: next.locationQuery || null,
+          locationAddress: next.locationAddress || null,
           locationLat: next.locationLat ?? null,
           locationLng: next.locationLng ?? null,
         });
@@ -446,9 +445,9 @@ describe("choosing the date", () => {
     ).toEqual({ event: "written", leftEvent: false });
     const [sortie] = await db.select().from(schema.sorties);
     expect(sortie).toMatchObject({
-      shootingDate: "2026-06-03T14:30",
+      startsLocal: "2026-06-03T14:30",
       status: "scheduled",
-      eventId: "event",
+      googleEventId: "event",
     });
     expect(world.told).toEqual([{ to: ["guest"], key: "status/1" }]);
     // Everyone once, the owner not at all: the event is in their calendar.
@@ -470,8 +469,8 @@ describe("choosing the date", () => {
     ).toBe("failed");
     const [sortie] = await db.select().from(schema.sorties);
     expect(sortie).toMatchObject({
-      shootingDate: "2026-06-03T14:30",
-      eventId: null,
+      startsLocal: "2026-06-03T14:30",
+      googleEventId: null,
     });
   });
 
@@ -492,7 +491,7 @@ describe("choosing the date", () => {
           when >= now && day >= "2026-06-02" && day <= "2026-06-04";
         expect(Exit.isSuccess(exit)).toBe(isOffered);
         const [sortie] = await db.select().from(schema.sorties);
-        expect(sortie?.shootingDate).toBe(
+        expect(sortie?.startsLocal).toBe(
           isOffered ? wallTime(when, ZONE) : null,
         );
       }),
@@ -546,7 +545,7 @@ describe("leaving", () => {
     expect(Exit.isSuccess(await run(leaveSortie("guest", TOKEN)))).toBe(true);
     // The first answer may get lost, and the call is then made again.
     expect(Exit.isSuccess(await run(leaveSortie("guest", TOKEN)))).toBe(true);
-    expect(await db.select().from(schema.sortieBusy)).toEqual([]);
+    expect(await db.select().from(schema.sortieBusyTimes)).toEqual([]);
     expect(valueOf(await run(getPlan(TOKEN, "guest"))).viewer).toBe("visitor");
   });
 });

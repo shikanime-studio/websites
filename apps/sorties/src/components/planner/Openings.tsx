@@ -12,12 +12,12 @@ import { OpeningList } from "./OpeningList";
 /** When everyone whose calendar was read is free: as a picture and a list. */
 export function Openings({
   plan,
-  windowStart,
+  windowStartsOn,
   isBusy,
   onChoose,
 }: {
   plan: Plan;
-  windowStart: string;
+  windowStartsOn: string;
   isBusy: boolean;
   onChoose: (startsAt: number) => void;
 }) {
@@ -33,7 +33,7 @@ export function Openings({
     );
   }
   const days = buildDays({
-    start: windowStart,
+    start: windowStartsOn,
     days: plan.windowDays,
     timeZone: plan.timezone,
     people,

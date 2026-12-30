@@ -108,8 +108,8 @@ async function sortieOf({
     title: "Shrine",
     kind,
     status,
-    photographerId: "photographer",
-    clientId: "client",
+    ledBy: "photographer",
+    requestedBy: "client",
     shareToken: TOKEN,
     ...dates,
   });

@@ -15,7 +15,7 @@ export function PlaceLink({ sortie }: { sortie: PlaceShown }) {
       target="_blank"
       title={t("detail.openMaps")}
     >
-      {sortie.locationName || sortie.locationQuery || found}
+      {sortie.locationName || sortie.locationAddress || found}
     </a>
   );
 }

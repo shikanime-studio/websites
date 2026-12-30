@@ -1,6 +1,6 @@
 import type { FoundPerson } from "@shikanime-studio/app/access/people";
 import type { Permission } from "../delivery/transfert";
-import type { Invitee } from "../sortie/sharing";
+import type { Guest } from "../sortie/sharing";
 import { askApp } from "@shikanime-studio/app/access/ask";
 import {
   NobodyFound,
@@ -30,7 +30,7 @@ export class StudioPeople extends Context.Service<
     readonly invite: (
       permission: Permission,
       person: string,
-    ) => Effect.Effect<Invitee, Refusal | NobodyFound>;
+    ) => Effect.Effect<Guest, Refusal | NobodyFound>;
   }
 >()("@shikanime-studio/sorties/StudioPeople") {}
 
