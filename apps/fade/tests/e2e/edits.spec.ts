@@ -96,6 +96,14 @@ test("a pinned version stays in view with its note, from any fork", async ({
   await page.getByRole("button", { name: "Pin Exposure 0.20" }).click();
   await expect(pinned).toHaveCount(1);
   await expect(versions(page)).toHaveCount(2);
+  // The history below has its own title, and marks which of them it is.
+  const tile = page.getByRole("region", { name: "Versions", exact: true });
+  await expect(tile.getByText("History", { exact: true })).toBeVisible();
+  const marked = versions(page).filter({
+    has: page.locator("[data-pin-mark]"),
+  });
+  await expect(marked).toHaveCount(1);
+  await expect(marked).toContainText("Exposure 0.20");
 
   await pinned.getByRole("button", { name: "Note on Exposure 0.20" }).click();
   await page

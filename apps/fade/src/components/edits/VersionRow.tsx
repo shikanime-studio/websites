@@ -83,7 +83,7 @@ export function VersionRow({
             onClick={show}
           >
             <span className="flex min-w-0 items-center gap-2">
-              <VersionPreview version={version} />
+              <VersionPreview version={version} isPinned={isPinned} />
               <span className="line-clamp-2 min-w-0 pe-1 [overflow-wrap:anywhere]">
                 {label}
               </span>

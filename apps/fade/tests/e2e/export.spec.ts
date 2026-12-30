@@ -2,6 +2,8 @@ import type { Locator, Page } from "@playwright/test";
 import type { Buffer } from "node:buffer";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+import { generated } from "@shikanime-studio/config/generated";
+import * as fc from "fast-check";
 import { readLayers } from "../../../../packages/images/src/output/photoshop-fixture";
 import { readTiff } from "../../../../packages/images/src/output/tiff-fixture";
 import { bitmapFile } from "./chart";
@@ -163,6 +165,48 @@ test("the version that was exported says so, until the photo changes", async ({
   await expect(versions(page)).toHaveCount(3);
   await expect(marked).toHaveCount(1);
   await expect(changed).toContainText("Exposure 0.20");
+});
+
+test("the version chosen in Export is the one that is exported", async ({
+  page,
+}) => {
+  const times = await generated(
+    "how far the light goes, twice",
+    fc.tuple(fc.integer({ min: 8, max: 14 }), fc.integer({ min: 8, max: 14 })),
+  );
+  const before = await colorsAt(page, name, middle);
+  for (const [i, presses] of times.entries()) {
+    await press(page, "Exposure", "ArrowRight", presses);
+    await expect(versions(page)).toHaveCount(i + 2);
+  }
+
+  const tools = await openExport(page);
+  const list = page.getByRole("region", { name: "Versions", exact: true });
+  await expect(list).toBeVisible();
+  // On the left, as in Edit.
+  expect((await list.boundingBox())!.x).toBe(0);
+  const oldest = versions(page).last();
+  await oldest.getByRole("button").first().click();
+  await expect(oldest).toHaveAttribute("aria-current", "true");
+  await expect
+    .poll(async () => {
+      const now = await colorsAt(page, name, middle);
+      return Math.max(
+        ...now.flat().map((v, i) => Math.abs(v - before.flat()[i]!)),
+      );
+    })
+    .toBeLessThan(3);
+
+  await tools.getByRole("button", { name: "Export photo" }).click();
+  await expect(resultOf(tools)).toHaveText("Saved 1 photo.");
+  const file = await readExport(page, "_DSC0385.jpg");
+  file.colors.forEach((color, i) => {
+    color.forEach((value, channel) => {
+      expect(Math.abs(value - before[i]![channel]!)).toBeLessThan(25);
+    });
+  });
+  await expect(oldest).toContainText(/Exported \d/);
+  await expect(versions(page)).toHaveCount(times.length + 1);
 });
 
 test("a photo is exported in another format and size, which are remembered", async ({

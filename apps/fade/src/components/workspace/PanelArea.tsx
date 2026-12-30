@@ -22,6 +22,12 @@ import { PanelFrame } from "./PanelFrame";
 /** Dragged to less than this, a panel folds. */
 const FoldsBelow = 60;
 
+/**
+ * An edge between rows is taken hold of from its mark on. All that Astryx keeps
+ * for it is 16 high, and would cover half of the titles of a folded space.
+ */
+const rowEdge: CSSProperties = { clipPath: "inset(-7px 0 -3px)" };
+
 const styleOf = ({ left, top, width, height }: Box): CSSProperties => ({
   ...{ left, top, width, height },
 });
@@ -117,7 +123,7 @@ function Edge({ edge, seen }: { edge: PlacedEdge; seen: readonly string[] }) {
   return (
     <div
       className="absolute z-10 flex"
-      style={styleOf(box)}
+      style={{ ...styleOf(box), ...(axis === "column" && rowEdge) }}
       onPointerDownCapture={() => {
         beforeRef.current = isFolded ? null : wanted;
       }}
