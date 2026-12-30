@@ -41,7 +41,7 @@ catalogs:
     eslint-plugin-react-hooks: ^7.1.1
     eslint-plugin-react-refresh: ^0.5.6
   runtime:
-    "@babel/standalone": ^7.29.9
+    "@babel/parser": ^7.29.8
     "@astrojs/sitemap": ^3.7.4
     "@better-auth/i18n": 1.7.16
     "@cloudflare/flagship": ^0.6.0
@@ -79,6 +79,7 @@ catalogs:
     drizzle-kit: ^0.31.10
     tsx: ^4.23.13
   test:
+    "@babel/standalone": ^7.29.9
     "@mdn/browser-compat-data": ^8.1.14
     "@playwright/test": ^1.66.1
     "@testing-library/dom": ^10.4.2
