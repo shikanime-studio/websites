@@ -1356,6 +1356,9 @@ importers:
       '@babel/standalone':
         specifier: catalog:runtime
         version: 7.29.21
+      '@effect/platform-browser':
+        specifier: 'catalog:'
+        version: 4.1.2(effect@4.1.2)
       '@shikanime-studio/images':
         specifier: workspace:*
         version: link:../images

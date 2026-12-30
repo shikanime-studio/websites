@@ -34,6 +34,9 @@ workspace monorepo.
   `lint`, `test`, `test:e2e`, `build`), its versions from the catalog, and a
   `README.md` that says how to run it
 - Each app has its own `wrangler.jsonc` and deploys to Cloudflare via Wrangler
+- Workers talk in Effect RPC, a web worker with its page as one Cloudflare Worker
+  with another: a contract of schemas (`RpcGroup`) that both sides take their
+  types from, never a `postMessage` of its own
 
 ### Inside an app
 

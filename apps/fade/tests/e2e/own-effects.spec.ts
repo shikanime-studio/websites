@@ -2,6 +2,8 @@ import type { Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { generated } from "@shikanime-studio/config/generated";
+import * as fc from "fast-check";
 import {
   colorsAt,
   enter,
@@ -201,6 +203,24 @@ test("the seal keeps a script from addresses, storage and text as code", async (
   // The last one shows that the script ran.
   expect(open).toEqual(["nothing is wrong with this list"]);
   expect(asked).toEqual([]);
+});
+
+test("a script that stops in the seal is heard of at once", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const message = await generated(
+    "what the script says",
+    fc.stringMatching(/^[a-z]{5,20}$/),
+  );
+  const heard = await page.evaluate(
+    async ([path, message]) => {
+      const { stopInSeal }: typeof import("./seal-probe") = await import(path);
+      return stopInSeal(message);
+    },
+    ["/tests/e2e/seal-probe.ts", message] as const,
+  );
+  expect(heard).toContain(message);
 });
 
 test("code that never ends holds up nothing, and is told to be too slow", async ({

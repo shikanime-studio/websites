@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@babel/standalone": "catalog:runtime",
+    "@effect/platform-browser": "catalog:",
     "@shikanime-studio/images": "workspace:*",
     "effect": "catalog:",
     "tinyest-for-wgsl": "catalog:runtime",
