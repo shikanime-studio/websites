@@ -33,6 +33,8 @@ test("a link that can't be one says what can", async ({ browser }) => {
   await page.goto("/profile");
   await whenAlive(page);
   await page.getByRole("button", { name: "Add link" }).click();
+  // One without a name is left out, so this has both.
+  await page.getByRole("textbox", { name: "Label" }).fill(name!);
   await page.getByRole("textbox", { name: "URL" }).fill(name!);
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(
