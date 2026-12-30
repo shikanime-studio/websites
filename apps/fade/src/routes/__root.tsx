@@ -6,6 +6,7 @@ import { chooseTheme, themeInCookie } from "@shikanime-studio/design/settings";
 import { ClientOnly, createRootRoute, Outlet } from "@tanstack/react-router";
 import { useEffect } from "react";
 import appCss from "../assets/global.css?url";
+import { ShortcutsProvider } from "../components/shortcuts/ShortcutsProvider";
 import { Background } from "../components/workspace/Background";
 import { catalogs } from "../i18n/messages";
 import { ACCOUNTS_SITE } from "../lib/config";
@@ -51,8 +52,10 @@ function Surface() {
       oneTap={{ accountsSite: ACCOUNTS_SITE, app: "fade" }}
       session={session}
     >
-      <Outlet />
-      <Background />
+      <ShortcutsProvider>
+        <Outlet />
+        <Background />
+      </ShortcutsProvider>
       <StudioMeasuringPrompt
         host={import.meta.env.VITE_MIXPANEL_API_HOST}
         token={import.meta.env.VITE_MIXPANEL_TOKEN}

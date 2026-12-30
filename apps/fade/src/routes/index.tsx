@@ -7,6 +7,7 @@ import {
   useAtomValue,
 } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, use, useEffect } from "react";
 import { LibraryBar } from "../components/library/LibraryBar";
@@ -24,7 +25,6 @@ import { useChoiceKeys } from "../hooks/photos/useChoiceKeys";
 import { useGallery } from "../hooks/photos/useGallery";
 import { useRatingKeys } from "../hooks/ratings/useRatingKeys";
 import { useIsPhone } from "../hooks/useIsPhone";
-import { useKeymap } from "../hooks/useKeymap";
 import { useExportAddress } from "../hooks/workspace/useExportAddress";
 import { useWorkspace } from "../hooks/workspace/useWorkspace";
 import { editorSearch } from "../lib/address";
@@ -35,6 +35,7 @@ import {
   choosesFirstAtom,
   isArrivingAtom,
 } from "../lib/projects/project-atoms";
+import { shortcuts } from "../lib/shortcuts/shortcuts";
 import { openPlaceAtom, waitingFolderAtom } from "../lib/ui-atoms";
 import { ownPanels } from "../lib/workspace/own-panels";
 import { ownPlaces } from "../lib/workspace/own-places";
@@ -62,19 +63,19 @@ function GalleryContainer() {
   useEffect(() => enter(current), [enter, current]);
   const isLeaving = useGoesToProjects();
 
-  useKeymap("navigateNext", () => {
+  useHotkey(shortcuts.navigateNext, () => {
     if (gallery.files.length === 0) return;
     gallery.navigateNext();
   });
-  useKeymap("navigatePrevious", () => {
+  useHotkey(shortcuts.navigatePrevious, () => {
     if (gallery.files.length === 0) return;
     gallery.navigatePrevious();
   });
-  useKeymap("selectFirst", () => {
+  useHotkey(shortcuts.selectFirst, () => {
     if (gallery.files.length === 0) return;
     gallery.selectFile(0);
   });
-  useKeymap("selectLast", () => {
+  useHotkey(shortcuts.selectLast, () => {
     if (gallery.files.length === 0) return;
     gallery.selectFile(gallery.files.length - 1);
   });

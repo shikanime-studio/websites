@@ -41,7 +41,7 @@ test("each part of Fade has its section, and the way on keeps the place", async 
   await enter(page, "Library");
   await openSettings(page);
   await expect(page.getByRole("heading", { level: 2 })).toContainText([
-    ...["Plugins", "Drive", "Assistant", "Compatibility"],
+    ...["Plugins", "Keyboard shortcuts", "Drive", "Assistant", "Compatibility"],
   ]);
   await page.getByRole("link", { name: "Manage plugins" }).click();
   await expect(page).toHaveURL(/\/plugins.*workspace=library/);

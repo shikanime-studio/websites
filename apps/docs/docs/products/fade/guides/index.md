@@ -22,6 +22,6 @@ Each guide covers one task. If you're new to Fade,
 | [Sync with a drive](./sync-drive.md)            | continue on another device                         |
 | [Work on a shared project](./shared-projects.md) | edit photos that others share, and send them back  |
 | [Connect an assistant](./assistant.md)          | let an AI assistant look at photos or edit them    |
-| [Customize Fade](./customize.md)                | move panels, change the language and the theme     |
+| [Customize Fade](./customize.md)                | move panels, change shortcuts, language and theme  |
 | [Add your own effects](./add-effects.md)        | write an effect, or add one that someone gave you  |
 | [Add and manage plugins](./plugins.md)          | add effects from the marketplace, switch tools off |

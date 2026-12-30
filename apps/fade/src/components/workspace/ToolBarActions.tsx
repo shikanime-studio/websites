@@ -1,5 +1,6 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
+import { useAppHotkeys, useFormatForDisplay } from "@tanstack/react-hotkeys";
 import { History, Search } from "lucide-react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useIsPhone, useIsWide } from "../../hooks/useIsPhone";
@@ -35,6 +36,8 @@ export function ToolBarActions({
     (panel) => panel.id === "versions" && isShown(panel),
   );
   const openSearch = useAtomSet(isSearchingAtom);
+  const { hotkey } = useAppHotkeys().search;
+  const format = useFormatForDisplay();
 
   return (
     <div className="flex items-center gap-1 sm:gap-2">
@@ -42,7 +45,11 @@ export function ToolBarActions({
         <StudioIconButton
           icon={<Search className="h-4.5 w-4.5" />}
           label={t("fade.search")}
-          tooltip={t("fade.searchKeys")}
+          tooltip={
+            hotkey
+              ? t("fade.searchKeys", { keys: format(hotkey) })
+              : t("fade.search")
+          }
           onClick={() => openSearch(true)}
           size="sm"
           variant="ghost"
