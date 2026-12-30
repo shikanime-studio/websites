@@ -3,7 +3,7 @@ title: Confidentialité
 summary:
   Ce que nos apps savent de vous, qui d'autre le reçoit, et comment le faire
   supprimer.
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 ## En bref
@@ -34,6 +34,9 @@ de votre nom, de votre adresse et de votre photo.
 
 Pour chaque appareil connecté, nous gardons son adresse IP, son navigateur et
 l'heure. Vous les voyez dans Accounts, où vous pouvez déconnecter les autres.
+
+Si vous choisissez un identifiant, Accounts le garde, et il est public : il figure
+dans l'adresse de vos pages. Les apps du studio peuvent voir à qui il appartient.
 
 Si vous partagez un projet, Accounts garde son nom, qui en fait partie et ce que
 chacun peut y faire, et les adresses e-mail que vous avez invitées, jusqu'à ce
@@ -67,7 +70,8 @@ langue, jusqu'à ce que vous les désactiviez ou vous y déconnectiez.
 - Si vous gardez les fichiers d'une sortie dans un dossier partagé : de quel
   projet il s'agit, et qui Sorties y a mis, c'est-à-dire les participants qui ont
   un compte. Les fichiers sont dans Transfert.
-- La page du photographe, si vous en créez une. Elle est publique.
+- La page du photographe, si vous en créez une, avec une copie de votre
+  identifiant. Elle est publique.
 - Quand vous êtes occupé, si vous connectez votre Google Agenda. Voir
   [Google](#google-agenda-et-drive).
 - Où vous êtes, seulement pendant que vous partagez votre position. Toute

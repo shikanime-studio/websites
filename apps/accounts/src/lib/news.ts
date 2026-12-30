@@ -6,32 +6,14 @@ import type {
 } from "@shikanime-studio/app/news";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import type { Schema as Tables } from "../schema";
-import { Buffer } from "node:buffer";
 import { accessScopes } from "@shikanime-studio/app/access/scopes";
 import { NewsAppSchema, NewsWordsSchema } from "@shikanime-studio/app/news";
 import { newsScope } from "@shikanime-studio/app/news/scope";
 import { siteOf } from "@shikanime-studio/app/site";
-import {
-  and,
-  desc,
-  eq,
-  gt,
-  gte,
-  inArray,
-  isNull,
-  lt,
-  or,
-  sql,
-} from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
 import { Option, Schema } from "effect";
-import {
-  mutedApps,
-  news,
-  oauthAccessTokens,
-  oauthClients,
-  oauthConsents,
-  users,
-} from "../schema";
+import { mutedApps, news, oauthConsents, users } from "../schema";
+import { speakingApp } from "./own-name";
 
 /** D1, or the database of the tests. */
 export type Db = BaseSQLiteDatabase<"async", unknown, Tables>;
@@ -45,15 +27,6 @@ const oldestAt = (now: Date) => new Date(now.getTime() - keptFor);
 
 const isWords = Schema.is(NewsWordsSchema);
 const isApp = Schema.is(NewsAppSchema);
-
-/** What the provider keeps of a token. */
-async function storedToken(token: string): Promise<string> {
-  const hash = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(token),
-  );
-  return Buffer.from(hash).toString("base64url");
-}
 
 /** The provider writes its lists as text, which the database then quotes. */
 const decodeScopes = Schema.decodeUnknownOption(
@@ -77,38 +50,14 @@ const opens = (app: NewsApp, scopes: unknown): boolean => {
   return scope !== undefined && readScopes(scopes).includes(scope);
 };
 
-const bearer = /^Bearer (\S+)$/i;
-
 /** The app that an `Authorization` header stands for, if it may tell news. */
 export async function appOf(
   db: Db,
   authorization: string | undefined,
   now: Date,
 ): Promise<NewsApp | null> {
-  const token = bearer.exec(authorization ?? "")?.[1];
-  if (token === undefined) return null;
-  const [row] = await db
-    .select({
-      app: oauthAccessTokens.clientId,
-      scopes: oauthAccessTokens.scopes,
-    })
-    .from(oauthAccessTokens)
-    .innerJoin(
-      oauthClients,
-      eq(oauthClients.clientId, oauthAccessTokens.clientId),
-    )
-    .where(
-      and(
-        eq(oauthAccessTokens.token, await storedToken(token)),
-        gt(oauthAccessTokens.expiresAt, now),
-        isNull(oauthAccessTokens.revoked),
-        // A token that someone gave the app speaks for them, not for the app.
-        isNull(oauthAccessTokens.userId),
-        or(isNull(oauthClients.disabled), eq(oauthClients.disabled, false)),
-      ),
-    );
-  if (!row || !isApp(row.app)) return null;
-  return readScopes(row.scopes).includes(newsScope) ? row.app : null;
+  const app = await speakingApp(db, authorization, newsScope, now);
+  return isApp(app) ? app : null;
 }
 
 /** One thing that someone was told, which may be again. */

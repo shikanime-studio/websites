@@ -195,7 +195,7 @@ export const ProfileLink = Schema.Struct({
 export const PublicProfile = Schema.Struct({
   name: Schema.String,
   image: Schema.NullOr(Schema.String),
-  slug: Schema.String,
+  handle: Schema.String,
   headline: Schema.NullOr(Schema.String),
   bio: Schema.NullOr(Schema.String),
   location: Schema.NullOr(Schema.String),
@@ -227,7 +227,8 @@ export const PublicProfile = Schema.Struct({
 export type PublicProfileType = (typeof PublicProfile)["Type"];
 
 export const MyProfile = Schema.Struct({
-  slug: Schema.String,
+  /** The one in Accounts, or null until they choose one there. */
+  handle: Schema.NullOr(Schema.String),
   headline: Schema.String,
   bio: Schema.String,
   location: Schema.String,
@@ -387,7 +388,6 @@ export const ShootInput = Schema.Struct({
 });
 
 export const SaveProfileInput = Schema.Struct({
-  slug: Schema.String,
   headline: Schema.String,
   bio: Schema.String,
   location: Schema.String,
@@ -429,7 +429,7 @@ const mine = RpcGroup.make(
   }),
   Rpc.make("saveMyProfile", {
     payload: SaveProfileInput,
-    success: Schema.Struct({ slug: Schema.String }),
+    success: Schema.Void,
     error: ApiError,
   }),
   Rpc.make("getMyProfile", {
@@ -600,7 +600,7 @@ export const group = mine.add(
     error: ApiError,
   }),
   Rpc.make("getPublicProfile", {
-    payload: Schema.Struct({ slug: Schema.String }),
+    payload: Schema.Struct({ handle: Schema.String }),
     success: Schema.NullOr(PublicProfile),
     error: ApiError,
   }),

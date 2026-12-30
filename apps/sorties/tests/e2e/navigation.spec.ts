@@ -166,10 +166,8 @@ test("the profile keeps what was typed, and then what was saved", async ({
   browser,
 }) => {
   const { page } = await person(browser, "Hina");
-  const handle = `hina-${String(Date.now())}`;
   await page.goto("/profile");
   await whenAlive(page);
-  await page.getByRole("textbox", { name: /^Handle/ }).fill(handle);
   await page.getByLabel("Headline").fill("Portraits");
   await page.reload();
   await expect(page.getByLabel("Headline")).toHaveValue("Portraits");
