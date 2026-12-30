@@ -6,12 +6,11 @@ build, and it is what lets a browser install the app.
 | Entry        | Gives                                                             |
 | ------------ | ----------------------------------------------------------------- |
 | `./vite`     | `offline()`, a Vite plugin for an app on TanStack Start           |
-| `./astro`    | `offline()`, an Astro integration for a site                     |
 | `./register` | `registerWorker`: starts the worker, in a build only              |
 | `./shell`    | how the worker asks a server for the page that fits every address |
 
-An app has nothing to do: `studioApp` and `studioSite` of
-[`config`](../config) add the plugin, and `StudioRoot` of
+An app has nothing to do: `studioApp` of
+[`config`](../config) adds the plugin, and `StudioRoot` of
 [`foundation`](../foundation) starts the worker.
 
 ## What the worker does

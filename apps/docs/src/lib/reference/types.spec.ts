@@ -98,7 +98,7 @@ describe("what is read from the code", () => {
   }, 60_000);
 
   it("leaves out what is not one file of code", () => {
-    expect(["a.css", "a.astro", "a/*.ts", "a/*"].some(isCode)).toBe(false);
+    expect(["a.css", "a.md", "a/*.ts", "a/*"].some(isCode)).toBe(false);
     expect(["a.ts", "b/a.tsx"].every(isCode)).toBe(true);
   });
 });

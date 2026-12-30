@@ -91,7 +91,7 @@ test("on a phone, tabs and the list of pages lead everywhere", async ({
 
 test("on a phone, the parts of a page open and close", async ({ page }) => {
   await page.setViewportSize(phone);
-  await page.goto("/products/fade/");
+  await page.goto("/products/fade/", { waitUntil: "networkidle" });
   const parts = page.getByRole("navigation", { name: "On this page" });
   await page.getByRole("button", { name: "On this page" }).click();
   const part = parts.getByRole("link").last();

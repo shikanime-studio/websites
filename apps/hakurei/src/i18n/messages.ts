@@ -1,4 +1,9 @@
 import type { Catalogs } from "@shikanime-studio/design/i18n/catalogs";
+import { useLocale } from "@astryxdesign/core/i18n";
+import {
+  defaultLanguage,
+  languageOf,
+} from "@shikanime-studio/design/i18n/languages";
 
 const en = {
   title: "Hakurei, a tactical online RPG in Gensokyo",
@@ -465,3 +470,7 @@ export const messages: Catalogs<Word> = {
     "lost.home": "神社に戻る",
   },
 };
+
+/** The words in the language of the page. */
+export const useWords = () =>
+  messages[languageOf(useLocale()) ?? defaultLanguage];

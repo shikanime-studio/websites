@@ -1,0 +1,119 @@
+.board {
+  position: relative;
+  overflow: clip;
+  height: min(56.25vw, 100svh - var(--beam) - 7rem);
+  min-height: min(100vw, 34rem);
+  background: #2b1220;
+
+  .hall,
+  svg,
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+  }
+
+  .hall {
+    object-fit: cover;
+  }
+
+  canvas {
+    pointer-events: none;
+  }
+
+  svg {
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  svg:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .ground {
+    fill: #ffffff0a;
+    stroke: #ffffff52;
+    stroke-width: 1.5;
+    transition: fill 0.2s;
+  }
+
+  [data-marked] .ground {
+    fill: #d3127f9e;
+    stroke: #ffa6da;
+    stroke-width: 3;
+  }
+
+  .hatch {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  /* Where Reimu can still walk. */
+  [data-near] {
+    cursor: pointer;
+  }
+
+  [data-near] .ground {
+    fill: #58a8ff70;
+  }
+
+  [data-near][data-marked] .ground {
+    fill: #a3489fb8;
+  }
+
+  [data-near]:hover .ground {
+    fill: #ffffffb0;
+  }
+
+  /* The card has gone off, or come apart. */
+  [data-over] [data-marked] .ground {
+    fill: #ffffff14;
+    stroke: #ffffff52;
+    stroke-width: 1.5;
+  }
+
+  [data-over] .hatch {
+    opacity: 0;
+  }
+
+  .person {
+    pointer-events: none;
+    transition: transform 0.45s var(--out);
+  }
+
+  .person ellipse {
+    fill: #0c081994;
+  }
+
+  [data-person="reimu"] ellipse {
+    stroke: var(--gold);
+    stroke-width: 4;
+  }
+
+  image[data-struck] {
+    animation: struck 0.45s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .person {
+      transition: none;
+    }
+
+    image[data-struck] {
+      animation: none;
+    }
+  }
+}
+
+@keyframes struck {
+  20% {
+    opacity: 0.35;
+    transform: translateX(-10px);
+  }
+
+  60% {
+    transform: translateX(9px);
+  }
+}

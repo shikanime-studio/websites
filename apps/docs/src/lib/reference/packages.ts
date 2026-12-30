@@ -1,9 +1,9 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import * as Schema from "effect/Schema";
 
-/** Astro is always run in the folder of the site. */
+/** Vite is always run in the folder of the site. */
 const packages = path.resolve(process.cwd(), "../../packages");
 
 const Manifest = Schema.fromJsonString(
@@ -53,4 +53,6 @@ export const libraries: readonly string[] = readdirSync(packages, {
   withFileTypes: true,
 })
   .filter((entry) => entry.isDirectory())
-  .map(({ name }) => name);
+  .map(({ name }) => name)
+  // The folder of a package that is gone can still hold its `node_modules`.
+  .filter((name) => existsSync(path.join(packages, name, "package.json")));

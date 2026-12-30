@@ -1,0 +1,115 @@
+import type {
+  HastPluginDefinition,
+  HastPluginInput,
+  MdastPluginInput,
+} from "satteri";
+import { pathToFileURL } from "node:url";
+import { Effect, Schema } from "effect";
+import Slugger from "github-slugger";
+import { markdownToHtml } from "satteri";
+import { parse } from "yaml";
+
+/** A file that can't be brought into a page as it is. */
+export class Unreadable extends Schema.TaggedError<Unreadable>()("Unreadable", {
+  file: Schema.String,
+  cause: Schema.Defect(),
+}) {}
+
+/** A title in a text, which a link can lead to. */
+export interface Heading {
+  readonly depth: number;
+  readonly id: string;
+  readonly text: string;
+}
+
+/** A text as a page shows it. */
+export interface Page {
+  readonly html: string;
+  readonly headings: readonly Heading[];
+  /** Its first paragraph, without its marks. */
+  readonly summary: string | undefined;
+}
+
+/** What is done to a text on the way, as plugins of Sätteri. */
+export interface Options {
+  /** To what is written, such as where a link leads. */
+  readonly mdast?: readonly MdastPluginInput[];
+  /** To the elements that are made of it. */
+  readonly hast?: readonly HastPluginInput[];
+}
+
+const front = /^---\n([\s\S]*?)\n---\n/;
+const heading = /^# (.+)$/m;
+const blanks = /\s+/g;
+const levels = ["h1", "h2", "h3", "h4", "h5", "h6"];
+
+/** What a file says of itself above its text, not looked at yet. */
+export const frontOf = Effect.fnUntraced(function* (
+  file: string,
+  source: string,
+) {
+  const written = front.exec(source)?.[1];
+  if (written === undefined) return {};
+  return yield* Effect.try({
+    try: (): unknown => parse(written),
+    catch: (cause) => new Unreadable({ file, cause }),
+  });
+});
+
+/** The title that a text begins with. */
+export const titleOf = (source: string): string | undefined =>
+  heading.exec(source.replace(front, ""))?.[1];
+
+/** Gives each heading an id of its own, and remembers it. */
+function headingIds() {
+  const slugger = new Slugger();
+  const headings: Heading[] = [];
+  const plugin: HastPluginDefinition = {
+    name: "heading-ids",
+    element: {
+      filter: levels,
+      visit(node, context) {
+        const text = context.textContent(node);
+        const id = slugger.slug(text);
+        headings.push({ depth: levels.indexOf(node.tagName) + 1, id, text });
+        context.setProperty(node, "id", id);
+      },
+    },
+  };
+  return { headings, plugin };
+}
+
+function firstParagraph() {
+  const found: string[] = [];
+  const plugin: MdastPluginInput = {
+    name: "first-paragraph",
+    paragraph(node, context) {
+      if (found.length > 0) return;
+      found.push(context.textContent(node).replaceAll(blanks, " "));
+    },
+  };
+  return { found, plugin };
+}
+
+/** Makes a page of the text in a file, whose path its plugins are told. */
+export const render = Effect.fn("Markdown.render")(function* (
+  file: string,
+  source: string,
+  { mdast = [], hast = [] }: Options = {},
+) {
+  const { headings, plugin: ids } = headingIds();
+  const { found, plugin: first } = firstParagraph();
+  const { html } = yield* Effect.tryPromise({
+    // It gives a promise only when one of the plugins does.
+    try: () =>
+      Promise.resolve(
+        markdownToHtml(source, {
+          mdastPlugins: [...mdast, first],
+          hastPlugins: [...hast, ids],
+          fileURL: pathToFileURL(file),
+        }),
+      ),
+    catch: (cause) => new Unreadable({ file, cause }),
+  });
+  return { html, headings, summary: found[0] } satisfies Page;
+});

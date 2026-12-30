@@ -1,0 +1,36 @@
+{
+  "name": "@shikanime-studio/markdown",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#markdown/*": "./src/*.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./vite": "./src/vite.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "effect": "catalog:runtime",
+    "github-slugger": "catalog:build",
+    "satteri": "catalog:build",
+    "shiki": "catalog:build",
+    "yaml": "catalog:build"
+  },
+  "devDependencies": {
+    "@shikanime-studio/config": "workspace:*",
+    "@types/node": "catalog:types",
+    "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
+    "typescript": "catalog:types",
+    "vite": "catalog:build",
+    "vitest": "catalog:test"
+  }
+}

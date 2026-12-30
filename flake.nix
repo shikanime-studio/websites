@@ -83,10 +83,7 @@
               "apps/fade/playwright-report"
               "apps/fade/test-results"
             ];
-            templates = [
-              "repo:shikanime-labs/gitignore/refs/heads/main/Astro.gitignore"
-              "repo:shikanime-labs/gitignore/refs/heads/main/Wrangler.gitignore"
-            ];
+            templates = [ "repo:shikanime-labs/gitignore/refs/heads/main/Wrangler.gitignore" ];
           };
           packages = with pkgs; [
             google-cloud-sdk

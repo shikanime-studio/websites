@@ -29,9 +29,25 @@ if (typeof window !== "undefined") {
   );
 }
 
+/**
+ * Whether the router may move the page to where it belongs. The first page is
+ * there before the router: whoever has begun to read it by then stays where
+ * they are.
+ */
+export const placesPage = (isFirst: boolean, scrolled: number): boolean =>
+  !isFirst || scrolled === 0;
+
+let isFirstPage = true;
+function scrollRestoration(): boolean {
+  if (typeof window === "undefined") return true;
+  const isFirst = isFirstPage;
+  isFirstPage = false;
+  return placesPage(isFirst, window.scrollY);
+}
+
 /** The options every app's router starts from. */
 export const studioRouterOptions = {
-  scrollRestoration: true,
+  scrollRestoration,
   defaultPreloadStaleTime: 0,
   // A page that takes longer than this gives way to its outline, which then
   // stays long enough to be seen.

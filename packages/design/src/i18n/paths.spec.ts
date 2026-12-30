@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { defaultLanguage, languages } from "./languages";
-import { languageOfPath, languagePages, pathIn } from "./paths";
+import { languageOfPath, pathIn } from "./paths";
 
 const language = fc.constantFrom(...languages.map(({ code }) => code));
 const page = fc
@@ -34,12 +34,5 @@ describe("paths", () => {
         expect(pathIn(to, pathIn(from, path))).toBe(pathIn(to, path));
       }),
     );
-  });
-
-  it("makes one page for each language, at the address it is linked by", () => {
-    const made = languagePages().map(({ params }) =>
-      params.language === undefined ? "/" : `/${params.language}/`,
-    );
-    expect(made).toEqual(languages.map(({ code }) => pathIn(code, "/")));
   });
 });

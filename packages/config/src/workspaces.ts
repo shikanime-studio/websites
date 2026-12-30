@@ -4,7 +4,7 @@ export interface Manifest {
   devDependencies?: Record<string, string>;
 }
 
-export type Kind = "app" | "package" | "site";
+export type Kind = "app" | "package";
 
 /** A catalog is always named: a bare `catalog:` says nothing of its use. */
 const shared = /^(?:catalog:.|workspace:)/;
@@ -39,14 +39,6 @@ const onVite = {
  */
 export const scripts: Record<Kind, Record<string, string>> = {
   app: { ...online, ...onVite },
-  site: {
-    ...online,
-    build: "astro build",
-    check: "astro check",
-    dev: "astro dev",
-    preview: "astro preview",
-    start: "astro dev",
-  },
   package: everywhere,
 };
 

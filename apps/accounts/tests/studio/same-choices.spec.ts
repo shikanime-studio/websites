@@ -43,7 +43,7 @@ async function choose(page: Page, language: string, theme: "dark" | "light") {
   // A press before the page's scripts run changes nothing.
   await expect(async () => {
     if (!(await themeChoice.isVisible())) await key.or(overKey).click();
-    // In the sites made with Astro its own label lies over it.
+    // In the sites that open them over the page, its own label lies over it.
     await themeChoice.check({ force: true, timeout: 2000 });
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme, {
       timeout: 1000,

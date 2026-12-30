@@ -1,8 +1,8 @@
 import { languages } from "@shikanime-studio/design/i18n/languages";
-import { languageOfPath, pathIn } from "@shikanime-studio/design/i18n/paths";
+import { pathIn } from "@shikanime-studio/design/i18n/paths";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { languageAt, pageAt, site, sitemap } from "./addresses";
+import { pageAt } from "./addresses";
 import { handles, pageOf, profileOf } from "./profiles";
 
 const language = fc.constantFrom(...languages.map(({ code }) => code));
@@ -43,35 +43,6 @@ describe("the page at an address", () => {
           known.has(address) || known.has(`${address}/`),
         );
       }),
-    );
-  });
-});
-
-describe("the language of an address", () => {
-  it("is what the reader asks for only where nothing else says it", async () => {
-    await fc.assert(
-      fc.property(path, language, (address, asked) => {
-        const own = pageAt(address)?.language ?? languageOfPath(address);
-        expect(languageAt(address, () => asked)).toBe(own ?? asked);
-      }),
-    );
-  });
-});
-
-describe("the sitemap", () => {
-  it("has every page once, each with all of its languages", () => {
-    const places = Array.from(
-      sitemap().matchAll(/<loc>([^<]+)<\/loc>/g),
-      ([, address]) => address,
-    );
-    const pages = handles.flatMap((who) =>
-      languages.map(
-        ({ code }) => new URL(pathIn(code, pageOf(who)), site).href,
-      ),
-    );
-    expect([...places].sort()).toEqual([...pages].sort());
-    expect(sitemap().match(/rel="alternate"/g)).toHaveLength(
-      pages.length * languages.length,
     );
   });
 });

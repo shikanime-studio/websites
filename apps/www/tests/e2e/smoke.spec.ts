@@ -109,6 +109,24 @@ for (const [width, height] of [
   });
 }
 
+test("one who reads before the scripts are there stays in place", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() === "script") await held;
+    await route.continue();
+  });
+  await page.goto("/legal/terms/", { waitUntil: "commit" });
+  await expect(page.getByRole("article")).toBeVisible();
+  await page.evaluate(() => scrollTo(0, 400));
+  release();
+  await page.waitForLoadState("networkidle");
+  expect(await page.evaluate(() => scrollY)).toBe(400);
+});
+
 test("a section taller than the window can be read to its end", async ({
   page,
 }) => {
@@ -137,11 +155,11 @@ for (const { theme, ground } of [
       );
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });
-      await page.goto("/");
+      await page.goto("/", { waitUntil: "networkidle" });
       await chooseInNavbar(page, theme);
       expect(await shown()).toBe(ground);
 
-      await page.reload();
+      await page.reload({ waitUntil: "networkidle" });
       expect(await shown()).toBe(ground);
       const themes = await openInNavbar(page, "theme");
       await expect(themes.getByRole("radio", { name: theme })).toBeChecked();

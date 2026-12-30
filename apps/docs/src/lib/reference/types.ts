@@ -73,8 +73,13 @@ export interface Described {
   kind: Kind;
   /** What the comment above it says. */
   summary: string;
-  /** Where it is written. */
-  file: string;
+}
+
+/** What can be imported from one of the entries of a package. */
+export interface DescribedEntry {
+  /** As it is written after `from`. */
+  specifier: string;
+  exports: readonly Described[];
 }
 
 /** With what is in the modules that a file exports under a name of their own. */
@@ -100,7 +105,6 @@ export function describeExports(
       name,
       kind: kindOf(checker, symbol),
       summary: summaryOf(checker, symbol),
-      file: symbol.declarations?.[0]?.getSourceFile().fileName ?? file,
     }))
     .toSorted((a, b) => a.name.localeCompare(b.name, "en"));
 }

@@ -41,8 +41,10 @@ test("the card has four answers, one after the other", async ({ page }) => {
 
 test("a turn can be played with the keyboard alone", async ({ page }) => {
   await page.goto("/");
-  const { said, board, again } = duelOn(page);
+  const { said, board, end, again } = duelOn(page);
 
+  // The keys are there once the page can be played.
+  await expect(end).toBeVisible();
   await board.focus();
   for (let step = 0; step < 3; step++) await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("Enter");

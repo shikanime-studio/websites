@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://shikanime.studio/sitemap-index.xml

@@ -5,7 +5,6 @@
   "type": "module",
   "exports": {
     "./answered": "./src/answered.ts",
-    "./astro": "./src/astro.ts",
     "./attention": "./src/attention.ts",
     "./drizzle": "./src/drizzle.ts",
     "./eslint": "./src/eslint.ts",
@@ -37,8 +36,6 @@
   },
   "dependencies": {
     "@antfu/eslint-config": "catalog:lint",
-    "@astrojs/cloudflare": "catalog:build",
-    "@astrojs/sitemap": "catalog:runtime",
     "@cloudflare/vite-plugin": "catalog:build",
     "@e18e/eslint-plugin": "catalog:lint",
     "@eslint-react/eslint-plugin": "catalog:lint",
@@ -59,18 +56,15 @@
     "@types/eslint-plugin-jsx-a11y": "catalog:types",
     "@typescript-eslint/eslint-plugin": "catalog:lint",
     "@vitejs/plugin-react": "catalog:build",
-    "astro": "catalog:build",
     "drizzle-kit": "catalog:script",
     "drizzle-orm": "catalog:runtime",
     "effect": "catalog:runtime",
-    "eslint-plugin-astro": "catalog:lint",
     "eslint-plugin-format": "catalog:lint",
     "eslint-plugin-import-lite": "catalog:lint",
     "eslint-plugin-jsx-a11y": "catalog:lint",
     "eslint-plugin-react-hooks": "catalog:lint",
     "eslint-plugin-react-refresh": "catalog:lint",
     "fast-check": "catalog:test",
-    "prettier-plugin-astro": "catalog:format",
     "sharp": "catalog:build"
   },
   "devDependencies": {

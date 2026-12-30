@@ -10,7 +10,6 @@ type Lint = ReturnType<typeof antfu>;
 const ignored = [
   "node_modules/**",
   "dist/**",
-  ".astro/**",
   ".output/**",
   ".tanstack/**",
   ".wrangler/**",
@@ -32,7 +31,7 @@ const named: TypedFlatConfigItem[] = [
     kebabCase: true,
   }),
   // Each is called after the component it holds. What is not one is elsewhere.
-  nameOf(["src/components/**/*.{ts,tsx,astro}", "src/layouts/**/*"], {
+  nameOf(["src/components/**/*.{ts,tsx}"], {
     pascalCase: true,
   }),
   nameOf(["src/hooks/**/*.{ts,tsx}"], { camelCase: true }),

@@ -3,12 +3,8 @@
   "name": "hakurei",
   "compatibility_date": "2026-09-07",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@astrojs/cloudflare/entrypoints/server",
   // For `pnpm dev` and the build. `alchemy.run.ts` deploys it, with its address.
-  "assets": {
-    "binding": "ASSETS",
-    "directory": "./dist",
-  },
+  "main": "@tanstack/react-start/server-entry",
   "observability": {
     "logs": {
       "enabled": true,
