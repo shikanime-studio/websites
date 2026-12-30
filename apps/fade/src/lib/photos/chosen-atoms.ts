@@ -50,20 +50,21 @@ const pressOf = (now: {
   readonly isShown: boolean;
   readonly isChosen: boolean;
 }): "start" | "leave" | "show" | "one" | "all" => {
+  const isLast = now.isChoosing && !now.hasSeveral && now.isShown;
+  const oneMoreOrLess = isLast ? "leave" : "one";
   switch (now.more) {
     case "one":
+      return oneMoreOrLess;
     case "all":
-      return now.more;
+      return "all";
     case "hold":
       return now.isChoosing ? "all" : "start";
     case "tick":
-      if (now.hasSeveral) return "one";
-      if (!now.isChoosing) return "start";
-      return now.isShown ? "leave" : "one";
+      return now.hasSeveral || now.isChoosing ? oneMoreOrLess : "start";
     case "visit":
       return now.isChoosing && !now.isChosen && !now.isShown ? "one" : "show";
     case undefined:
-      return now.isChoosing ? "one" : "show";
+      return now.isChoosing ? oneMoreOrLess : "show";
   }
 };
 
