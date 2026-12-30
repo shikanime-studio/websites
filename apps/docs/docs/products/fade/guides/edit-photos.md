@@ -46,6 +46,8 @@ the first result.
   way. The two ends move too. The buttons under the curve add a point, or take
   away the one you chose. With the keyboard, the arrow keys move a point, `Shift`
   makes the steps larger, and `Delete` takes it away.
+- **Colors behind a curve:** they show where a point leads. For red, the photo
+  gets redder above the diagonal and more cyan below it.
 - **Other curves:** drag the points up and down. While you point at the photo, a
   dashed line shows where its color is on the curve, and so which point changes
   it.

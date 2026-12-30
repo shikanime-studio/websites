@@ -7,6 +7,12 @@ import { hueRgb } from "./color-math";
  */
 export type Track = readonly Rgb[];
 
+/**
+ * The color behind each place of a plot, across and up from 0 to 1: what a
+ * curve that goes through there makes of what is at that place across.
+ */
+export type Ground = (x: number, y: number) => Rgb;
+
 export const White: Rgb = [1, 1, 1];
 export const Black: Rgb = [0, 0, 0];
 export const Gray: Rgb = [0.5, 0.5, 0.5];
@@ -44,3 +50,9 @@ export const toneTrack = (from: number, to: number): Track => [
   [from, from, from],
   [to, to, to],
 ];
+
+/** A color at a brightness: black at 0, itself in the middle, white at 1. */
+export const shadeRgb = (color: Rgb, light: number): Rgb =>
+  light < 0.5
+    ? mixRgb(Black, color, light * 2)
+    : mixRgb(color, White, light * 2 - 1);

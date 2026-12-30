@@ -1,5 +1,5 @@
 import type { CurveControl, PointsControl } from "../plugin";
-import type { Track } from "../tracks";
+import type { Ground, Track } from "../tracks";
 import { d, std } from "typegpu";
 import { defineColorPlugin, paramTable } from "../plugin";
 import { inOrder, withSlopes } from "./curve-points";
@@ -120,6 +120,15 @@ const trackOf = (
     return [of("red"), of("green"), of("blue")];
   });
 
+/** A gray of one brightness, with its channel at another. */
+const groundOf =
+  (channel: (typeof CurveChannels)[number]): Ground =>
+  (x, y) => {
+    const of = (own: (typeof CurveChannels)[number]) =>
+      channel === "all" || channel === own ? y : x;
+    return [of("red"), of("green"), of("blue")];
+  };
+
 const Unit = { max: 1, step: 0.01 } as const;
 
 const params = paramTable(
@@ -165,7 +174,7 @@ const params = paramTable(
 const controls = CurveChannels.map((channel): PointsControl => {
   const named = { label: "Tone curve", group: groupOf(channel) };
   return {
-    ...{ kind: "points", ...named },
+    ...{ kind: "points", ...named, ground: groundOf(channel) },
     points: Points.map(({ id }) => ({
       ...{ x: `${channel}${id}In`, y: `${channel}${id}Out` },
     })),
