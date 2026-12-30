@@ -36,7 +36,10 @@ engine of Safari. Playwright's builds of those have no WebGPU on Linux. Install
 all three once with `pnpm exec playwright install`, or run
 `pnpm test:e2e --project=chromium`.
 
-GitHub runs all of them on every pull request, two at a time in six parts. They
+On a pull request, GitHub runs only the main stories, in Chromium and in Firefox
+at the size of a phone. They are listed in `playwright.short.config.ts`. Run the
+tests of what you change yourself. All of them run every night on `main`, two at
+a time in six parts, and when you start `browser.yaml` by hand on a branch. They
 start with `tests/e2e/warm-up.setup.ts`, since a new dev server is slow and
 reloads pages while it compiles.
 
