@@ -331,20 +331,20 @@ export function testSharedSettings(
     }
   });
 
-  test("the settings lead to the guide and to what is new", async ({
+  test("the settings leave the guide and what is new to the header", async ({
     page,
   }) => {
+    await page.goto(from);
+    await openSettings(page);
+    const list = page.getByRole("navigation", { name: settingsName });
+    await expect(list.getByRole("link").first()).toBeVisible();
     for (const [name, path] of [
       ["Guide", "/guide"],
       ["What's new", "/whats-new"],
     ] as const) {
-      await page.goto(from);
-      await openSettings(page);
-      await page
-        .getByRole("navigation", { name: settingsName })
-        .getByRole("link", { name, exact: true })
-        .click();
-      await expect(page).toHaveURL((url) => url.pathname === path);
+      await expect(list.getByRole("link", { name })).toHaveCount(0);
+      const way = page.getByRole("banner").getByRole("link", { name });
+      await expect(way).toHaveAttribute("href", path);
     }
   });
 }

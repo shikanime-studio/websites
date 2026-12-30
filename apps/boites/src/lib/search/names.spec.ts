@@ -1,5 +1,5 @@
+import type { Changes, Placed } from "@shikanime-studio/boites-sdk/boxes";
 import type { Entry } from "@shikanime-studio/vfs";
-import type { Changes, Placed } from "@shikanime-studio/vfs/boites";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";

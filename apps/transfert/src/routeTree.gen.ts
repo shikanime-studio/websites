@@ -15,7 +15,6 @@ import { Route as HandoverRouteImport } from './routes/handover'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as WhatsNewRouteImport } from './routes/whats-new'
-import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as ApiFailuresRouteImport } from './routes/api/failures'
 import { Route as ApiProjectsRouteImport } from './routes/api/projects'
 import { Route as DriveSplatRouteImport } from './routes/drive/$'
@@ -24,6 +23,7 @@ import { Route as LegalPageRouteImport } from './routes/legal/$page'
 import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
 import { Route as ProjectsSplatRouteImport } from './routes/projects/$'
 import { Route as RIdRouteImport } from './routes/r/$id'
+import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as RpcLinksRouteImport } from './routes/rpc/links'
 import { Route as RpcRequestsRouteImport } from './routes/rpc/requests'
 import { Route as RpcSendingRouteImport } from './routes/rpc/sending'
@@ -67,11 +67,6 @@ const WhatsNewRoute = WhatsNewRouteImport.update({
   path: '/whats-new',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiSplatRoute = ApiSplatRouteImport.update({
-  id: '/api/$',
-  path: '/api/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiFailuresRoute = ApiFailuresRouteImport.update({
   id: '/api/failures',
   path: '/api/failures',
@@ -110,6 +105,11 @@ const ProjectsSplatRoute = ProjectsSplatRouteImport.update({
 const RIdRoute = RIdRouteImport.update({
   id: '/r/$id',
   path: '/r/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RpcIndexRoute = RpcIndexRouteImport.update({
+  id: '/rpc/',
+  path: '/rpc/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RpcLinksRoute = RpcLinksRouteImport.update({
@@ -181,7 +181,6 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
-  '/api/$': typeof ApiSplatRoute
   '/api/failures': typeof ApiFailuresRoute
   '/api/projects': typeof ApiProjectsRoute
   '/drive/$': typeof DriveSplatRoute
@@ -195,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/rpc/usage': typeof RpcUsageRoute
   '/t/$id': typeof TIdRoute
   '/projects/': typeof ProjectsIndexRoute
+  '/rpc/': typeof RpcIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/drive/$': typeof ApiDriveSplatRoute
   '/api/sending/$': typeof ApiSendingSplatRoute
@@ -210,7 +210,6 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
-  '/api/$': typeof ApiSplatRoute
   '/api/failures': typeof ApiFailuresRoute
   '/api/projects': typeof ApiProjectsRoute
   '/drive/$': typeof DriveSplatRoute
@@ -224,6 +223,7 @@ export interface FileRoutesByTo {
   '/rpc/usage': typeof RpcUsageRoute
   '/t/$id': typeof TIdRoute
   '/projects': typeof ProjectsIndexRoute
+  '/rpc': typeof RpcIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/drive/$': typeof ApiDriveSplatRoute
   '/api/sending/$': typeof ApiSendingSplatRoute
@@ -240,7 +240,6 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
-  '/api/$': typeof ApiSplatRoute
   '/api/failures': typeof ApiFailuresRoute
   '/api/projects': typeof ApiProjectsRoute
   '/drive/$': typeof DriveSplatRoute
@@ -254,6 +253,7 @@ export interface FileRoutesById {
   '/rpc/usage': typeof RpcUsageRoute
   '/t/$id': typeof TIdRoute
   '/projects/': typeof ProjectsIndexRoute
+  '/rpc/': typeof RpcIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/drive/$': typeof ApiDriveSplatRoute
   '/api/sending/$': typeof ApiSendingSplatRoute
@@ -271,7 +271,6 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/whats-new'
-    | '/api/$'
     | '/api/failures'
     | '/api/projects'
     | '/drive/$'
@@ -285,6 +284,7 @@ export interface FileRouteTypes {
     | '/rpc/usage'
     | '/t/$id'
     | '/projects/'
+    | '/rpc/'
     | '/api/auth/$'
     | '/api/drive/$'
     | '/api/sending/$'
@@ -300,7 +300,6 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/whats-new'
-    | '/api/$'
     | '/api/failures'
     | '/api/projects'
     | '/drive/$'
@@ -314,6 +313,7 @@ export interface FileRouteTypes {
     | '/rpc/usage'
     | '/t/$id'
     | '/projects'
+    | '/rpc'
     | '/api/auth/$'
     | '/api/drive/$'
     | '/api/sending/$'
@@ -329,7 +329,6 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/whats-new'
-    | '/api/$'
     | '/api/failures'
     | '/api/projects'
     | '/drive/$'
@@ -343,6 +342,7 @@ export interface FileRouteTypes {
     | '/rpc/usage'
     | '/t/$id'
     | '/projects/'
+    | '/rpc/'
     | '/api/auth/$'
     | '/api/drive/$'
     | '/api/sending/$'
@@ -359,7 +359,6 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
   WhatsNewRoute: typeof WhatsNewRoute
-  ApiSplatRoute: typeof ApiSplatRoute
   ApiFailuresRoute: typeof ApiFailuresRoute
   ApiProjectsRoute: typeof ApiProjectsRoute
   DriveSplatRoute: typeof DriveSplatRoute
@@ -373,6 +372,7 @@ export interface RootRouteChildren {
   RpcUsageRoute: typeof RpcUsageRoute
   TIdRoute: typeof TIdRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
+  RpcIndexRoute: typeof RpcIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiDriveSplatRoute: typeof ApiDriveSplatRoute
   ApiSendingSplatRoute: typeof ApiSendingSplatRoute
@@ -424,13 +424,6 @@ declare module '@tanstack/react-router' {
       path: '/whats-new'
       fullPath: '/whats-new'
       preLoaderRoute: typeof WhatsNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/$': {
-      id: '/api/$'
-      path: '/api/$'
-      fullPath: '/api/$'
-      preLoaderRoute: typeof ApiSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/failures': {
@@ -487,6 +480,13 @@ declare module '@tanstack/react-router' {
       path: '/r/$id'
       fullPath: '/r/$id'
       preLoaderRoute: typeof RIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rpc/': {
+      id: '/rpc/'
+      path: '/rpc'
+      fullPath: '/rpc/'
+      preLoaderRoute: typeof RpcIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rpc/links': {
@@ -583,7 +583,6 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
   WhatsNewRoute: WhatsNewRoute,
-  ApiSplatRoute: ApiSplatRoute,
   ApiFailuresRoute: ApiFailuresRoute,
   ApiProjectsRoute: ApiProjectsRoute,
   DriveSplatRoute: DriveSplatRoute,
@@ -597,6 +596,7 @@ const rootRouteChildren: RootRouteChildren = {
   RpcUsageRoute: RpcUsageRoute,
   TIdRoute: TIdRoute,
   ProjectsIndexRoute: ProjectsIndexRoute,
+  RpcIndexRoute: RpcIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiDriveSplatRoute: ApiDriveSplatRoute,
   ApiSendingSplatRoute: ApiSendingSplatRoute,

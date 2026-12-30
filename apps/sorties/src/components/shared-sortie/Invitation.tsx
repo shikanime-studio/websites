@@ -1,5 +1,5 @@
 import type { Plan, SharedSortie } from "../../lib/types";
-import { StudioLoading, StudioPanel } from "@shikanime-studio/design";
+import { StudioPanel } from "@shikanime-studio/design";
 import { MailOpen } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { JoinControls } from "../sortie/JoinControls";
@@ -8,19 +8,15 @@ import { JoinControls } from "../sortie/JoinControls";
 export function Invitation({
   sortie,
   invite,
-  isKnown,
   isSignedIn,
   standing,
 }: {
   sortie: SharedSortie;
   invite: string | undefined;
-  /** Whether it is known yet who looks at the page. */
-  isKnown: boolean;
   isSignedIn: boolean;
   standing: Plan["viewer"];
 }) {
   const t = useWords();
-  if (!isKnown) return <StudioLoading />;
   return (
     <StudioPanel
       icon={<MailOpen />}

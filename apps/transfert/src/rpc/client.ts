@@ -1,72 +1,58 @@
-import type { Details, DetailsChange } from "@shikanime-studio/sdk/details";
-import type { EmailLink } from "@shikanime-studio/sdk/recipients";
-import type { ForApi } from "effect/http-api/HttpApiClient";
-import type { TransferRow } from "./contract";
+import type {
+  Details,
+  DetailsChange,
+} from "@shikanime-studio/transfert-sdk/details";
+import type { EmailLink } from "@shikanime-studio/transfert-sdk/recipients";
+import type { RpcGroup } from "effect/rpc";
 import { NoAnswer } from "@shikanime-studio/foundation/sending/failures";
-import { Effect, Schema } from "effect";
-import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
-import { HttpApiClient } from "effect/http-api";
-import { Refused, TransfertApi } from "./contract";
+import { askApp } from "@shikanime-studio/sdk/ask";
+import { TransfertRpcs } from "@shikanime-studio/transfert-sdk/contract";
+import { Effect } from "effect";
 
-export type { TransferRow };
+type Calls = RpcGroup.Rpcs<typeof TransfertRpcs>;
 
-type RawApi = ForApi<typeof TransfertApi>;
+const ask = <A, E>(use: Parameters<typeof askApp<Calls, A, E>>[2]) =>
+  askApp(TransfertRpcs, { url: "/rpc", within: "30 seconds" }, use);
 
-let rpcPromise: Promise<RawApi> | null = null;
+const silence = {
+  AppAway: (cause: unknown) => new NoAnswer({ cause }),
+  RpcClientError: (cause: unknown) => new NoAnswer({ cause }),
+};
 
-const rpc = (): Promise<RawApi> =>
-  (rpcPromise ??= Effect.runPromise(
-    Effect.provide(
-      HttpApiClient.make(TransfertApi, {
-        baseUrl: "",
-        transformClient: HttpClient.mapRequest((request) =>
-          request.url.startsWith("http")
-            ? request
-            : HttpClientRequest.setUrl(
-                new URL(
-                  `/api${request.url}`,
-                  window.location.origin,
-                ).toString(),
-              )(request),
-        ),
-      }),
-      FetchHttpClient.layer,
-    ),
-  ));
-
-type Refusal = (typeof Refused)["Type"];
-const isRefused = Schema.is(Refused);
-const isRefusal = <E>(error: E): error is Extract<E, Refusal> =>
-  isRefused(error);
-
-/** What the server refused keeps its type. The rest is that it gave no answer. */
-const ask = <A, E>(
-  use: (api: RawApi) => Effect.Effect<A, E>,
-): Effect.Effect<A, Extract<E, Refusal> | NoAnswer> =>
-  Effect.flatMap(Effect.promise(rpc), use).pipe(
-    Effect.mapError((error) =>
-      isRefusal(error) ? error : new NoAnswer({ cause: error }),
-    ),
-  );
-
+/** What the pages ask of the server about links. */
 export const client = {
   createTransfer: (input: {
     id: string;
     files: ReadonlyArray<{ readonly filename: string; readonly size: number }>;
     details?: Details | undefined;
     recipients?: readonly string[] | undefined;
-  }) => ask((rpc) => rpc.createTransfer({ payload: input })),
+  }) =>
+    ask((server) => server.createTransfer(input)).pipe(
+      Effect.catchTags(silence),
+    ),
   getTransferMeta: (id: string) =>
-    ask((rpc) => rpc.getTransferMeta({ params: { id } })),
+    ask((server) => server.getTransferMeta({ id })).pipe(
+      Effect.catchTags(silence),
+    ),
   unlockTransfer: (id: string, password: string) =>
-    ask((rpc) => rpc.unlockTransfer({ params: { id }, payload: { password } })),
+    ask((server) => server.unlockTransfer({ id, password })).pipe(
+      Effect.catchTags(silence),
+    ),
   emailTransfer: (id: string, email: (typeof EmailLink)["Type"]) =>
-    ask((rpc) => rpc.emailTransfer({ params: { id }, payload: email })),
+    ask((server) => server.emailTransfer({ id, ...email })).pipe(
+      Effect.catchTags(silence),
+    ),
   changeTransfer: (id: string, change: DetailsChange) =>
-    ask((rpc) => rpc.changeTransfer({ params: { id }, payload: change })),
-  listMyTransfers: ask((rpc) => rpc.listMyTransfers()),
-  markSeen: ask((rpc) => rpc.markSeen()),
+    ask((server) => server.changeTransfer({ id, change })).pipe(
+      Effect.catchTags(silence),
+    ),
+  listMyTransfers: ask((server) => server.listMyTransfers()).pipe(
+    Effect.catchTags(silence),
+  ),
+  markSeen: ask((server) => server.markSeen()).pipe(Effect.catchTags(silence)),
   /** Deletes a link of who is signed in, with its files. */
   revokeTransfer: (id: string) =>
-    ask((rpc) => rpc.revokeTransfer({ params: { id } })),
+    ask((server) => server.revokeTransfer({ id })).pipe(
+      Effect.catchTags(silence),
+    ),
 };

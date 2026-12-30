@@ -7,19 +7,19 @@ label: API
 
 Boites answers calls of [Effect RPC](https://effect.website) at `POST /rpc`. The
 contract is
-[`packages/vfs/src/boites/contract.ts`](https://github.com/shikanime-studio/websites/blob/main/packages/vfs/src/boites/contract.ts).
+in [`packages/boites-sdk`](../../../../../packages/boites-sdk/README.md).
 Both sides write calls as bytes, with `layerBoxSerialization`, since most of
 what they carry is files.
 
 ## Use it from an app
 
-For files, use `layerBoites`. It is a `Vfs`, like every other place for files:
+For files, use `Files.layer`. It is a `Vfs`, like every other place for files:
 
 ```ts
-import { layerBoites } from "@shikanime-studio/vfs/boites";
+import * as Files from "@shikanime-studio/boites-sdk/files";
 
-const files = layerBoites({
-  url: "https://boites.shikanime.studio",
+const files = Files.layer({
+  site: "https://boites.shikanime.studio",
   token, // an Effect that gives the access token, before each call
   box, // left out for the drive
 });
@@ -28,15 +28,16 @@ const files = layerBoites({
 To ask with nobody signed in, take the token from `ownToken` of
 `packages/sdk/src/own-token.ts`, and register the app with `--own boxes`.
 
-For the rest, `boitesApi({ url, token })` has every call below. Register the app
-in Accounts with `--uses files` first: see
+For the rest, `Boxes` of `@shikanime-studio/boites-sdk/boxes` has the calls
+below, and its `layer` takes the same `site` and `token`. Register the app in
+Accounts with `--uses files` first: see
 [Using another app for someone](../accounts/architecture.md#using-another-app-for-someone).
 
 ## Calls
 
 Each one takes `box`, which is `drive` or the id of a box, but for `apps`,
 `places`, `choosePlace` and `forgetGoogle`. Those four are for the page of Boites
-only.
+only, and are in `./contract` of the package.
 
 | Call           | Takes                     | What it does                        |
 | -------------- | ------------------------- | ----------------------------------- |

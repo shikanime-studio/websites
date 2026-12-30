@@ -10,7 +10,7 @@ import { leaveGoogleOut } from "../e2e/without-google";
 const pages: Partial<Record<AppName, readonly string[]>> = {
   accounts: ["/login", "/settings", "/consent"],
   boites: ["/bin", "/settings"],
-  fade: ["/projects", "/shared"],
+  fade: ["/shared"],
   reiya: ["/explore"],
   transfert: ["/projects", "/drive"],
 };

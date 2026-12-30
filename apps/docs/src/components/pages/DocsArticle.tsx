@@ -3,7 +3,7 @@ import type { DocsPage } from "../../lib/pages";
 import { StudioReading } from "@shikanime-studio/design";
 import { use } from "react";
 import { addressOf } from "../../lib/addresses";
-import { above, around, sectionPages } from "../../lib/reading";
+import { around, sectionPages } from "../../lib/reading";
 import { loadPageText, pageTextNow } from "../../lib/text/page-texts";
 import { LibraryReference } from "../reference/LibraryReference";
 import { PageProse } from "../reference/PageProse";
@@ -19,7 +19,6 @@ export function DocsArticle({ page: { file, path } }: { page: DocsPage }) {
   return (
     <StudioReading
       {...around(path)}
-      above={above(path)}
       current={addressOf(path)}
       groups={sectionPages(path)}
       label="Pages of this section"

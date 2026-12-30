@@ -38,6 +38,7 @@ flowchart TB
 - [Storage and backups](./storage.md): where data is, and how to get it back
 - [Observability](./observability.md): metrics, logs and alerts
 - [Cloud](./cloud.md): what's rented, and from whom
+- [Continuity and recovery](./continuity.md): what happens when something breaks
 
 ## Common tasks
 
@@ -46,3 +47,4 @@ flowchart TB
 - [Change a secret](./guides/change-a-secret.md)
 - [Roll back a change](./guides/roll-back.md)
 - [Restore data](./guides/restore-data.md)
+- [Recover from an outage](./guides/recover-from-an-outage.md)

@@ -1,6 +1,36 @@
-import { Stream } from "effect";
+import { Schema, Stream } from "effect";
+
+/** How a file goes to a server that keeps files. */
 
 type Bytes = Uint8Array<ArrayBuffer>;
+
+/** Bytes in every part but the last. R2 wants at least 5 MiB. */
+export const PartSize = 8 * 1024 * 1024;
+
+export const partCount = (size: number): number => Math.ceil(size / PartSize);
+
+/** How long this part of a file of `size` bytes has to be. */
+export const partLength = (size: number, part: number): number =>
+  Math.max(0, Math.min(PartSize, size - part * PartSize));
+
+const Size = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0));
+
+/** What the parts become: a new file, or other contents of one. */
+export const UploadSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("create"),
+    folder: Schema.String,
+    name: Schema.String,
+    size: Size,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("replace"),
+    id: Schema.String,
+    over: Schema.optional(Schema.String),
+    size: Size,
+  }),
+]);
+export type Upload = typeof UploadSchema.Type;
 
 /** The same bytes, copied only when their memory is shared with a worker. */
 export const ownBytes = ({

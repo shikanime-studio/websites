@@ -6,7 +6,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useCallback, useEffect } from "react";
 import { useWords } from "../../i18n/messages";
 import { openSharedAtom } from "../../lib/projects/project-atoms";
-import { FirstPlace } from "../../lib/workspace/workspaces";
+import { firstPageOf } from "../../lib/workspace/workspaces";
 import { SharedProblem } from "../drive/SharedProblem";
 
 /** Opens the photos of a shared project, for who came here for them. */
@@ -17,8 +17,7 @@ export function OpenShared({ id }: { id: string }) {
   const start = useCallback(async () => {
     const exit = await open(id);
     if (Exit.isFailure(exit)) return;
-    const search = { workspace: FirstPlace };
-    void navigate({ to: "/", search, replace: true });
+    void navigate({ ...firstPageOf(exit.value.id), replace: true });
   }, [id, navigate, open]);
   useEffect(() => void start(), [start]);
   if (AsyncResult.isFailure(opening) && !opening.waiting) {

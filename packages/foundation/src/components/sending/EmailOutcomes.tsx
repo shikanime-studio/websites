@@ -1,6 +1,6 @@
-import type { Recipient } from "@shikanime-studio/sdk/recipients";
+import type { Recipient } from "@shikanime-studio/transfert-sdk/recipients";
 import { Button } from "@astryxdesign/core/Button";
-import { missedOf } from "@shikanime-studio/sdk/recipients";
+import { missedOf } from "@shikanime-studio/transfert-sdk/recipients";
 import { useSendingWords } from "../../sending/words";
 
 interface EmailOutcomesProps {

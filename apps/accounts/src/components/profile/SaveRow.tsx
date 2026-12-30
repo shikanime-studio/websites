@@ -21,11 +21,6 @@ export function SaveRow({
   const isSaving = saving._tag === "saving";
   return (
     <>
-      {saving._tag === "failed" && (
-        <Text color="accent" size="sm" weight="semibold" role="alert">
-          {saving.why}
-        </Text>
-      )}
       <div className="flex items-center justify-end gap-3">
         {saving._tag === "saved" && (
           <Text size="sm" color="secondary">
@@ -39,6 +34,12 @@ export function SaveRow({
           onClick={onSave}
         />
       </div>
+      {/* Below the button, which would move away from the finger otherwise. */}
+      {saving._tag === "failed" && (
+        <Text color="accent" size="sm" weight="semibold" role="alert">
+          {saving.why}
+        </Text>
+      )}
     </>
   );
 }

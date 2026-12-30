@@ -32,6 +32,9 @@ Look up the names and the words that these pages use.
 | **Envoy Gateway**    | receives requests for an app and applies its rules                               |
 | **Longhorn**         | storage that keeps copies of a volume on several machines                        |
 | **CloudNativePG**    | runs PostgreSQL databases on Kubernetes                                          |
+| **PCA**, **PRA**     | French for the plan that keeps things going, and the one that brings them back   |
+| **RTO**              | how long a service may be gone                                                   |
+| **RPO**              | how much of the latest work may be lost                                          |
 | **sops**             | encrypts secrets so that they can be kept in Git                                 |
 | **Alchemy**          | describes cloud resources in TypeScript                                          |
 

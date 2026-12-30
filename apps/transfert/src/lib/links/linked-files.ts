@@ -1,7 +1,11 @@
 import type { Transfer, TransferFile } from "../transfer-store";
-import { LinkLocked, LinkPrivate, LinkRpcs } from "@shikanime-studio/sdk/links";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
-import { LinkGone } from "@shikanime-studio/sdk/sending";
+import {
+  LinkLocked,
+  LinkPrivate,
+  LinkRpcs,
+} from "@shikanime-studio/transfert-sdk/links";
+import { LinkGone } from "@shikanime-studio/transfert-sdk/sending";
 import { Effect } from "effect";
 
 /** What is behind a link, for the pages of the other apps. */

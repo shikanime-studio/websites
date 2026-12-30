@@ -1,12 +1,13 @@
 import type { Mailer } from "@shikanime-studio/email";
-import type { Caller } from "@shikanime-studio/sdk/caller";
+import type { Caller, FindCaller } from "@shikanime-studio/sdk/caller";
 import type { Redacted } from "effect";
 import type { DriveFiles } from "../drive/drive-store";
 import type { OpenedTransfer, SendingRules } from "../transfer-store";
 import type { ProfileType } from "./person";
 import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
-import { usualDetails } from "@shikanime-studio/sdk/details";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
+import { TooFast } from "@shikanime-studio/sdk/too-fast";
+import { usualDetails } from "@shikanime-studio/transfert-sdk/details";
 import {
   LinkGone,
   NoRoom,
@@ -16,8 +17,7 @@ import {
   SendingAccess,
   SendingRpcs,
   StudioFull,
-} from "@shikanime-studio/sdk/sending";
-import { TooFast } from "@shikanime-studio/sdk/too-fast";
+} from "@shikanime-studio/transfert-sdk/sending";
 import { and, eq } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { transfers, users } from "../../schema";
@@ -29,7 +29,7 @@ import { personOf } from "./person";
 
 export interface SendingOptions extends DriveFiles, SendingRules {
   /** Which app asks and for whom, from the headers of a request. */
-  readonly callerOf: (headers: Headers) => Promise<Caller | null>;
+  readonly callerOf: FindCaller;
   /** What Accounts says of that person. */
   readonly profileOf: (caller: Caller) => Promise<ProfileType | null>;
   /** Where its logs and traces go. */
@@ -52,17 +52,19 @@ class SendingServer extends Context.Service<SendingServer, SendingOptions>()(
 ) {}
 
 /** The app that asks, and who it asks for. */
-async function senderOf(
+const senderOf = Effect.fnUntraced(function* (
   headers: Headers,
   { db, callerOf, profileOf }: SendingOptions,
-): Promise<(typeof Sender)["Service"] | null> {
-  const caller = await callerOf(headers);
+) {
+  const caller = yield* Effect.orDie(callerOf(headers));
   if (!caller) return null;
-  const userId = await personOf(db, caller.subject, () => profileOf(caller));
+  const userId = yield* Effect.promise(() =>
+    personOf(db, caller.subject, () => profileOf(caller)),
+  );
   return userId === null
     ? null
     : { userId, subject: caller.subject, app: caller.app };
-}
+});
 
 /** The files that this app sent for this person, and no others. */
 const sentBy = ({ userId, app }: (typeof Sender)["Service"]) =>
@@ -144,9 +146,7 @@ const Access = Layer.effect(
     (options) =>
       (answer, { headers }) =>
         Effect.gen(function* () {
-          const sender = yield* Effect.promise(() =>
-            senderOf(new Headers(headers), options),
-          );
+          const sender = yield* senderOf(new Headers(headers), options);
           if (!sender) return yield* new NotAuthorized();
           return yield* Effect.provideService(answer, Sender, sender);
         }),
@@ -185,7 +185,9 @@ async function fillable(
   const { db, secret } = options;
   const [, key] = Bearer.exec(headers.get("authorization") ?? "") ?? [];
   const hasKey = await isSigned(secret, keyTo(id), key);
-  const sender = hasKey ? null : await senderOf(headers, options);
+  const sender = hasKey
+    ? null
+    : await Effect.runPromise(senderOf(headers, options));
   if (!hasKey && !sender) return 401;
   const found = await findTransfer(db, id);
   // What was handed over stays as it was.

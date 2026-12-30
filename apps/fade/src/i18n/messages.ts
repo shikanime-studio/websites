@@ -172,7 +172,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "trouble.reload": "Reload the page",
     "trouble.dismiss": "Dismiss",
     "trouble.help": "If it goes on",
-    "trouble.guide": "What to do about common problems",
     "trouble.details": "Technical details",
     "trouble.errors": "Errors",
     "trouble.errorsNone": "There are none.",
@@ -1035,6 +1034,17 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "version.note": "Note on {version}",
     "version.noteDone": "Close the note on {version}",
     "version.notePlaceholder": "What makes it matter?",
+    "version.fromFile": "Take steps from a TIFF",
+    "version.fromFileName": "Steps from a file",
+    "version.fromFileDone": "The steps are on this photo, as a new version.",
+    "version.fromFileOther":
+      "These steps were made for {photo}, and are on this photo now, as a new version.",
+    "version.fromFileNone":
+      "There are no steps of Fade in this file. It must be a TIFF that Fade exported with layers.",
+    "version.fromFileDamaged":
+      "The steps in this file are damaged, so none were taken.",
+    "version.fromFileTooNew":
+      "A newer Fade wrote this file. Reload the page to update Fade, and try again.",
     "backdrop.choose": "Choose a photo",
     "backdrop.other": "Choose another",
     "backdrop.remove": "Remove the photo",
@@ -1542,7 +1552,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "trouble.reload": "Recharger la page",
     "trouble.dismiss": "Ignorer",
     "trouble.help": "Si cela continue",
-    "trouble.guide": "Que faire face aux problèmes courants",
     "trouble.details": "Détails techniques",
     "trouble.errors": "Erreurs",
     "trouble.errorsNone": "Il n'y en a pas.",
@@ -2433,6 +2442,18 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "version.note": "Note sur {version}",
     "version.noteDone": "Fermer la note sur {version}",
     "version.notePlaceholder": "Pourquoi compte-t-elle ?",
+    "version.fromFile": "Reprendre les étapes d'un TIFF",
+    "version.fromFileName": "Étapes d'un fichier",
+    "version.fromFileDone":
+      "Les étapes sont sur cette photo, dans une nouvelle version.",
+    "version.fromFileOther":
+      "Ces étapes ont été faites pour {photo}. Elles sont maintenant sur cette photo, dans une nouvelle version.",
+    "version.fromFileNone":
+      "Ce fichier ne contient pas d'étapes de Fade. Il faut un TIFF exporté par Fade avec ses calques.",
+    "version.fromFileDamaged":
+      "Les étapes de ce fichier sont endommagées : aucune n'a été reprise.",
+    "version.fromFileTooNew":
+      "Une version plus récente de Fade a écrit ce fichier. Rechargez la page pour mettre Fade à jour, puis réessayez.",
     "backdrop.choose": "Choisir une photo",
     "backdrop.other": "En choisir une autre",
     "backdrop.remove": "Retirer la photo",
@@ -2948,7 +2969,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "trouble.reload": "ページを再読み込み",
     "trouble.dismiss": "閉じる",
     "trouble.help": "問題が続くとき",
-    "trouble.guide": "よくある問題の対処方法",
     "trouble.details": "技術的な詳細",
     "trouble.errors": "エラー",
     "trouble.errorsNone": "エラーはありません。",
@@ -3803,6 +3823,18 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "version.note": "{version}のメモ",
     "version.noteDone": "{version}のメモを閉じる",
     "version.notePlaceholder": "このバージョンのポイントは？",
+    "version.fromFile": "TIFF からステップを取り込む",
+    "version.fromFileName": "ファイルのステップ",
+    "version.fromFileDone":
+      "この写真に、新しいバージョンとしてステップを取り込みました。",
+    "version.fromFileOther":
+      "これは {photo} 用のステップです。この写真に、新しいバージョンとして取り込みました。",
+    "version.fromFileNone":
+      "このファイルに Fade のステップはありません。Fade がレイヤー付きで書き出した TIFF を選んでください。",
+    "version.fromFileDamaged":
+      "このファイルのステップは壊れているため、取り込みませんでした。",
+    "version.fromFileTooNew":
+      "このファイルは新しい Fade で作られています。ページを再読み込みして Fade を更新し、もう一度お試しください。",
     "backdrop.choose": "写真を選ぶ",
     "backdrop.other": "別の写真を選ぶ",
     "backdrop.remove": "写真を外す",

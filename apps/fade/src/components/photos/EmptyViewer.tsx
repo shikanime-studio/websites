@@ -35,11 +35,7 @@ export function EmptyViewer() {
           title={t("photos.none")}
           icon={<ImageOff className="h-16 w-16 opacity-30" />}
           actions={
-            <Button
-              label={t("fade.projects")}
-              href="/projects"
-              variant="primary"
-            />
+            <Button label={t("fade.projects")} href="/" variant="primary" />
           }
         />
       )}

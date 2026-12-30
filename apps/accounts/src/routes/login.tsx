@@ -37,12 +37,12 @@ function LoginPage() {
             </Heading>
             <Text color="secondary">{t("login.body")}</Text>
           </div>
+          <GoogleButton onError={setError} />
           {error ? (
             <Text color="accent" size="sm" weight="semibold" role="alert">
               {error}
             </Text>
           ) : null}
-          <GoogleButton onError={setError} />
           <Agreement />
         </div>
       </Card>

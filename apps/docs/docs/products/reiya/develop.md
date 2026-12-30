@@ -78,6 +78,7 @@ of their reader. What it holds is in `packages/sdk/src/subjects.ts`. See
 | `src/lib/sources/feed.ts`          | puts what a source found in the database                  |
 | `src/lib/conventions.ts`           | checks what a convention's row holds                      |
 | `src/lib/subject-card.ts` | the card that other apps show of a convention |
+| `src/lib/sorties.ts` | asks Sorties for someone's sorties to a convention |
 | `src/rpc/subjects.ts` | answers the other apps |
 | `src/lib/price.ts`                 | reads a price, and writes it in a language                |
 | `src/hooks/useCardResult.ts`       | says once that a list could not be loaded                 |

@@ -46,6 +46,7 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 | `--uses fade-projects` | the same for seeing the projects that people share in Fade. Its `--redirect` ends in `accounts-fade-projects`. `--uses` can be repeated |
 | `--uses fade-project-making` | the same for making those. Its `--redirect` ends in `accounts-fade-project-making` |
 | `--uses people`    | the same for finding people who agreed to it. Its `--redirect` ends in `accounts-people` |
+| `--uses sorties` | the same for seeing people's sorties about a thing of the app. Its `--redirect` ends in `accounts-sorties` |
 | `--own boxes`      | lets the app open the boxes that it made in Boites in its own name, with nobody signed in. No person is asked, so give it only to an app that needs it. Without it, the permission is taken away |
 | `--local`          | changes the local database                                           |
 

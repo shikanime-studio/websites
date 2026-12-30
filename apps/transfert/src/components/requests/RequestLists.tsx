@@ -1,4 +1,7 @@
-import type { MyRequest, ReceivedRow } from "../../rpc/requests";
+import type {
+  MyRequest,
+  ReceivedRow,
+} from "@shikanime-studio/transfert-sdk/requests";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";

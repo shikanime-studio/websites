@@ -65,7 +65,7 @@ const Retouches = [
 test("each retouch changes its own part of both faces, and no other", async ({
   page,
 }) => {
-  await openFolder(page, [two], "/?workspace=effects");
+  await openFolder(page, [two], "effects");
   let before = await look(page);
   for (const { retouch, place } of Retouches) {
     await test.step(retouch, async () => {
@@ -88,7 +88,7 @@ test("each retouch changes its own part of both faces, and no other", async ({
 });
 
 test("parts of a face can be chosen for any step", async ({ page }) => {
-  await openFolder(page, [two], "/?workspace=effects");
+  await openFolder(page, [two], "effects");
   const before = await look(page);
   await add(page, "Add lip color");
   const people = page.getByRole("group", { name: "People", exact: true });
@@ -119,7 +119,7 @@ test.describe("on a phone", () => {
   });
 
   test("a face can be retouched with a thumb", async ({ page }) => {
-    await openFolder(page, [two], "/?workspace=effects");
+    await openFolder(page, [two], "effects");
     const plain = await settled(page, name);
     await addStep(page, "Add lip color");
     await expect(slider(page, "Makeup")).toBeVisible();

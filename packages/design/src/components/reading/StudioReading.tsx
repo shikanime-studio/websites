@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
-import type { StudioPathLevel } from "../navigation/StudioPath";
 import type { ReadingGroup, ReadingPage, ReadingPart } from "./reading";
 import { LinkProvider } from "@astryxdesign/core/Link";
 import { useMemo } from "react";
 import { RouterLink } from "../../router/RouterLink";
-import { StudioPath } from "../navigation/StudioPath";
 import { labelAt, listedParts } from "./reading";
 import { ReadingAround } from "./ReadingAround";
 import { ReadingBar } from "./ReadingBar";
@@ -20,11 +18,6 @@ export interface StudioReadingProps {
   current: string;
   /** The titles in the text, of which the list has the second and third rank. */
   parts?: readonly ReadingPart[] | undefined;
-  /**
-   * The pages above this one, where they go deeper than the list shows. They
-   * stand on a line under the header, in a wide window.
-   */
-  above?: readonly StudioPathLevel[];
   /** The page to read before this one. */
   before?: ReadingPage | undefined;
   /** The page to read after this one. */
@@ -43,26 +36,20 @@ export function StudioReading({
   groups,
   current,
   parts: titles = [],
-  above,
   before,
   after,
   children,
 }: StudioReadingProps) {
   // The same list for as long as it is the same page.
   const parts = useMemo(() => listedParts(titles), [titles]);
-  const name = labelAt(groups, current);
   return (
     <LinkProvider component={RouterLink}>
-      {above ? (
-        <div className="studio-reading__above">
-          <StudioPath current={name} levels={above} />
-        </div>
-      ) : null}
-      <ReadingBar hasParts={parts.length > 0} label={label} name={name} />
-      <div
-        className="studio-shell studio-reading"
-        data-above={above ? "" : undefined}
-      >
+      <ReadingBar
+        hasParts={parts.length > 0}
+        label={label}
+        name={labelAt(groups, current)}
+      />
+      <div className="studio-shell studio-reading">
         <ReadingPages current={current} groups={groups} label={label} />
         <div className="studio-reading__text">
           {children}

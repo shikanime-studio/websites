@@ -19,6 +19,8 @@ export const accessScopes = {
   people: "accounts.people.find",
   /** Keep files in someone's boxes, and read them. */
   files: "boites.files",
+  /** See someone's sorties about a thing of the app that asks. */
+  sorties: "sorties.about.read",
 } as const;
 
 /** What an app can be allowed to do in another one. */
@@ -33,6 +35,7 @@ export const accessApps = {
   "fade-project-making": "fade",
   people: "accounts",
   files: "boites",
+  sorties: "sorties",
 } as const satisfies Record<Access, SiteName>;
 
 export const isAccess = (name: string): name is Access =>

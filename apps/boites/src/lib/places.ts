@@ -1,5 +1,6 @@
+import type { StorageKind } from "@shikanime-studio/boites-sdk/boxes";
+import type { Places } from "@shikanime-studio/boites-sdk/contract";
 import type { Unavailable } from "@shikanime-studio/vfs";
-import type { Places, StorageKind } from "@shikanime-studio/vfs/boites";
 import type { Store } from "./store";
 import { Denied } from "@shikanime-studio/vfs";
 import { eq } from "drizzle-orm";

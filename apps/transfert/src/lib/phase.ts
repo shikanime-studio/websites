@@ -1,10 +1,15 @@
-import type { Access } from "../rpc/contract";
-import { MaxFiles } from "@shikanime-studio/sdk/transfer";
+import type { Access } from "@shikanime-studio/transfert-sdk/contract";
+import { MaxFiles } from "@shikanime-studio/transfert-sdk/transfer";
 import { Data } from "effect";
 
 /** Why files were not sent. */
 export type Problem =
-  "tooMany" | "empty" | "tooLarge" | "full" | "studioFull" | "failed";
+  | "tooMany"
+  | "empty"
+  | "tooLarge"
+  | "full"
+  | "studioFull"
+  | "failed";
 
 /** What is known of a file before it is sent. */
 type Picked = Pick<File, "name" | "size">;

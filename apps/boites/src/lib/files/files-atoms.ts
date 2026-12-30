@@ -1,11 +1,11 @@
 import type { FileEntry } from "@shikanime-studio/vfs";
 import type { ShownFile } from "./folder";
+import { BoxSchema, DriveBox } from "@shikanime-studio/boites-sdk/boxes";
 import * as Copies from "@shikanime-studio/sdk/copies";
 import { contentsOf, freeName } from "@shikanime-studio/vfs";
-import { BoxSchema, DriveBox } from "@shikanime-studio/vfs/boites";
 import { Effect, Layer, Schema } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { askBoites } from "./ask-boites";
+import { askBoites } from "../../rpc/client";
 import { FilesKey, filesOutbox, forgetProblem, WaitsKey } from "./files-outbox";
 import { FolderContentsSchema, readFolder } from "./folder";
 import { forgetFiles, nearFiles } from "./near-files";
@@ -42,7 +42,7 @@ export const roomAtom = runtime
       copy: Copies.device.of(["room"], BoxSchema),
       ask: Effect.andThen(
         ownerOf(get),
-        askBoites((api) => api.box({ box: DriveBox })),
+        askBoites((server) => server.box({ box: DriveBox })),
       ),
       away: isUnavailable,
     }),
@@ -159,8 +159,8 @@ export const moveIn = Effect.fnUntraced(function* (
   const id = real(asked.id);
   const folder = real(asked.folder ?? vfs.root);
   const { name } = asked;
-  return yield* askBoites((api) =>
-    api.move({ box: DriveBox, id, folder, name }),
+  return yield* askBoites((server) =>
+    server.move({ box: DriveBox, id, folder, name }),
   );
 });
 

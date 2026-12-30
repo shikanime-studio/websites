@@ -10,7 +10,7 @@ import { ownSettingsSectionsAtom } from "./settings-sections";
 const sections = fc.uniqueArray(
   fc.nat(100).map((order): SettingsSection => ({
     ...{ id: `section${String(order)}`, title: "plugins", order },
-    ...{ hint: "plugins.hint", icon: Blocks, group: "fade" },
+    ...{ hint: "plugins.hint", icon: Blocks },
     opens: { render: () => null },
   })),
   { selector: ({ order }) => order, maxLength: 8 },

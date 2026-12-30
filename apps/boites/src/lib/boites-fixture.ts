@@ -1,18 +1,19 @@
 import type { Vfs } from "@shikanime-studio/vfs";
+import type { BoitesOptions } from "../rpc/server";
 import type { Schema } from "../schema";
-import type { BoitesOptions } from "./server";
 import type { Storages } from "./storages";
 import type { OpenBox, Store } from "./store";
 import { readdirSync, readFileSync } from "node:fs";
+import { clientOf } from "@shikanime-studio/boites-sdk/boxes";
+import { BoitesRpcs } from "@shikanime-studio/boites-sdk/contract";
 import { contentsOf } from "@shikanime-studio/vfs";
-import { boitesApi } from "@shikanime-studio/vfs/boites";
 import { drizzle } from "drizzle-orm/d1";
 import { Effect, Scope, Stream } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { getPlatformProxy } from "wrangler";
+import { handleRpc } from "../rpc/server";
 import { openBox } from "./boxes";
 import { r2Storage } from "./r2-storage";
-import { boitesHttp } from "./server";
 
 /** What the tests share: Cloudflare's own database and bucket, run here. */
 
@@ -92,13 +93,13 @@ export const ask = (
   request: Request,
   options: Partial<BoitesOptions> = {},
 ): Promise<Response> =>
-  boitesHttp(request, {
+  handleRpc(request, {
     ...storeOf(platform),
     pages: [Fade],
     callerOf: (headers) => {
       const [, app, person] =
         Bearer.exec(headers.get("authorization") ?? "") ?? [];
-      return Promise.resolve(app ? { app, person: person || null } : null);
+      return Effect.succeed(app ? { app, person: person || null } : null);
     },
     ...options,
   });
@@ -125,7 +126,7 @@ export const lasting = Effect.provideService(Scope.Scope, Scope.makeUnsafe());
 
 /** The service, as an app asks it for someone, or for no one with "". */
 export const apiOf = (person: string, app?: string) =>
-  boitesApi({ url: Site, token: tokenOf(person, app) }).pipe(
+  clientOf(BoitesRpcs, { site: Site, token: tokenOf(person, app) }).pipe(
     Effect.provide(FetchHttpClient.layer),
     lasting,
   );

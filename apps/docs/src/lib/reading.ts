@@ -1,8 +1,4 @@
-import type {
-  ReadingGroup,
-  ReadingPage,
-  StudioPathLevel,
-} from "@shikanime-studio/design";
+import type { ReadingGroup, ReadingPage } from "@shikanime-studio/design";
 import type { DocsPage } from "./pages";
 import {
   besides,
@@ -12,7 +8,6 @@ import {
 } from "@shikanime-studio/guide/order";
 import { addressOf } from "./addresses";
 import { docsPages } from "./pages";
-import { namedTrailOf } from "./trail";
 
 const sectionOf = (path: string): string => path.split("/", 1)[0] ?? path;
 
@@ -38,12 +33,6 @@ export function sectionPages(current: string): ReadingGroup[] {
     },
   ];
 }
-
-/** The pages that lead to one, its section first. */
-export const above = (current: string): StudioPathLevel[] =>
-  namedTrailOf(docsPages, current)
-    .slice(0, -1)
-    .map(({ path, label }) => ({ href: addressOf(path), label }));
 
 /** The pages to read before and after one, in its section. */
 export function around(current: string) {

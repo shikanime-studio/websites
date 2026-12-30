@@ -1,4 +1,4 @@
-import { LifetimesInDays } from "@shikanime-studio/sdk/details";
+import { LifetimesInDays } from "@shikanime-studio/transfert-sdk/details";
 import { Option, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";

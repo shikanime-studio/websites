@@ -16,7 +16,7 @@ Open Reiya at [reiya.shikanime.studio](https://reiya.shikanime.studio).
 | ------------ | ---------------------------------------------------------------- |
 | Home         | what Reiya is, and the categories                                |
 | Explore      | merch, artists, characters and conventions, in tabs              |
-| A convention | its days, place, booths and merch, and **Plan a sortie**         |
+| A convention | its days, place, booths and merch, **Plan a sortie**, and your sorties there |
 | Following    | the same content, once you're signed in                          |
 
 On a phone, the pages are tabs at the foot of the screen, and an item fills the
@@ -27,6 +27,13 @@ A character without a picture shows its name instead.
 
 **View all** on Explore shows everything of that kind. That list has an address
 of its own, so you can share it.
+
+## Your sorties to a convention
+
+Signed in, press **Show my sorties** on the page of a convention. Accounts asks
+once if Reiya may see them. After that, the page lists the sorties to this
+convention that you are on, with their day, their place and how many are going.
+Press one to open it in Sorties. Only you see them there.
 
 ## Search and share
 

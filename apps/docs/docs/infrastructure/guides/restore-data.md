@@ -17,3 +17,9 @@ kept is in [Storage and backups](../storage.md).
 
 > **Caution:** Restoring replaces what's there now. Stop the app first, and keep
 > the damaged volume or database until the restored one works.
+
+## What's next
+
+- [Recover from an outage](./recover-from-an-outage.md), when more than one
+  thing is gone
+- [Test a recovery](./test-a-recovery.md)

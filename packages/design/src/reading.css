@@ -26,11 +26,6 @@
   margin-inline: auto;
 }
 
-/* The path has no room on a phone, where the bar says which page it is. */
-.studio-reading__above {
-  display: none;
-}
-
 .studio-reading__bar {
   position: sticky;
   top: calc(env(safe-area-inset-top) + var(--studio-header-height) + 1px);
@@ -195,19 +190,8 @@
 
 /* Beside the text, a list is a part of the page. */
 @media (min-width: 1024px) {
-  .studio-reading__above {
-    display: contents;
-  }
-
   .studio-reading__key--pages {
     display: none;
-  }
-
-  .studio-reading__above + .studio-reading__bar {
-    top: calc(
-      env(safe-area-inset-top) + var(--studio-header-height) +
-        var(--studio-path-height) + 2px
-    );
   }
 
   .studio-reading__bar:not(:has(.studio-reading__key--parts)) {
@@ -218,13 +202,6 @@
     display: grid;
     grid-template-columns: 15rem minmax(0, 1fr);
     gap: 3rem;
-  }
-
-  .studio-reading[data-above] {
-    --studio-reading-top: calc(
-      env(safe-area-inset-top) + var(--studio-header-height) +
-        var(--studio-path-height) + 2px
-    );
   }
 
   .studio-reading__side--pages {

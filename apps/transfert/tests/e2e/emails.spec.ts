@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { expectFitForPhone, phone } from "@shikanime-studio/config/phone-page";
 import * as fc from "fast-check";
+import { answerCalls, loseCalls } from "./calls";
 import { signIn } from "./people";
 import {
   choose,
@@ -82,20 +83,19 @@ test("who can't be reached is told, and tried again", async ({ page }) => {
     }));
   let asked: string[] = [];
   // A service that takes the first email, and all of them later.
-  await page.route("**/api/transfers/*/emails", async (route) => {
-    ({ addresses: asked } = route.request().postDataJSON());
-    for (const one of got.size === 0 ? asked.slice(0, 1) : asked) got.add(one);
-    await route.fulfill({ json: outcomes() });
-  });
-  await page.route("**/api/transfers", async (route) => {
-    const answer = await route.fetch();
-    const rows: object[] = await answer.json();
-    await route.fulfill({
-      json: rows.map((row) => ({
-        ...row,
-        recipients: got.size === 0 ? [] : outcomes(),
-      })),
-    });
+  await answerCalls(page, {
+    emailTransfer: ({ addresses }: { addresses: string[] }) => {
+      asked = addresses;
+      for (const one of got.size === 0 ? asked.slice(0, 1) : asked) {
+        got.add(one);
+      }
+      return outcomes();
+    },
+    listMyTransfers: async (_, real) => {
+      const rows: object[] = await real();
+      const recipients = got.size === 0 ? [] : outcomes();
+      return rows.map((row) => ({ ...row, recipients }));
+    },
   });
   await page.goto("/", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: /^Email the link to / }).click();
@@ -123,7 +123,7 @@ test("without a connection nothing is lost, and the page says why", async ({
   await page.goto("/", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: /^Email the link to / }).click();
   await to(page).fill(someone!);
-  await page.route("**/api/transfers/*/emails", (route) => route.abort());
+  await loseCalls(page, "emailTransfer");
   await page.getByRole("button", { name: "Send email" }).click();
   await expect(
     page.locator("[data-toast-id]", { hasText: "Check your connection" }),

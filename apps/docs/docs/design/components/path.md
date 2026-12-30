@@ -14,6 +14,7 @@ StudioPath
 ## When to use it
 
 - On every page below those that the header leads to, before its `PageShell`.
+- Not on a page that is [read among others](./reading.md): its list leads back.
 - Not in Fade, where the photo needs the room.
 
 ## Options

@@ -9,14 +9,14 @@ import {
   LinkLocked,
   LinkRpcs,
   linksPath,
-} from "@shikanime-studio/sdk/links";
-import { LinkGone } from "@shikanime-studio/sdk/sending";
+} from "@shikanime-studio/transfert-sdk/links";
+import { LinkGone } from "@shikanime-studio/transfert-sdk/sending";
 import { Effect, Layer } from "effect";
 import { toWebHandler } from "effect/http/HttpEffect";
 import { RpcSerialization, RpcServer } from "effect/rpc";
 import * as fc from "fast-check";
 import { bitmapFile } from "./chart";
-import { photo } from "./folder";
+import { expectPlace, photo } from "./folder";
 
 /** Photos that someone sent with a link of Transfert, taken in by Fade. */
 
@@ -111,7 +111,7 @@ const pictures = (names: readonly string[]) =>
 
 /** Goes where another app leads, once a new dev server is done compiling. */
 const arrive = (page: Page, search: Record<string, string>) =>
-  page.goto(`/projects?${new URLSearchParams(search).toString()}`);
+  page.goto(`/?${new URLSearchParams(search).toString()}`);
 const cards = (page: Page) => page.getByRole("article");
 const tile = (page: Page, name: string) =>
   page.getByRole("button", { name: `Select ${name}.bmp` });
@@ -141,8 +141,8 @@ test("photos of a link become a project, and those of the next one join it", asy
   expect(downloads).toHaveLength(2);
 
   await arrive(page, { link: other, shared: project });
-  await expect(page).toHaveURL((url) => url.pathname === "/");
-  await page.goto("/projects");
+  await expectPlace(page, "library");
+  await page.goto("/");
   await expect(cards(page)).toHaveCount(1);
   await expect(cards(page)).toContainText(title);
   await expect(cards(page)).toContainText("3 photos");

@@ -1,13 +1,18 @@
-import type { ModuleSettings } from "@shikanime-studio/images";
+import type { PointedPreset } from "../../lib/edits/edits-atoms";
 import { useAtomSet } from "@effect/atom-react";
 import { pointedPresetAtom } from "../../lib/edits/edits-atoms";
 import { useRest } from "../useRest";
 
-/** Shows a preset on the photo while a mouse rests on it. */
-export function usePointing(pointed: { modules: ModuleSettings } | "none") {
+/** Shows a preset on the photo and its sliders while something rests on it. */
+export function usePointing(pointed: PointedPreset) {
   const point = useAtomSet(pointedPresetAtom);
-  return useRest(
+  const { settle, handlers, focusHandlers } = useRest(
     () => point(pointed),
     () => point(null),
   );
+  return {
+    /** From now on it is the one that the photo has, whatever that is. */
+    given: () => settle(() => point("given")),
+    handlers: { ...handlers, ...focusHandlers },
+  };
 }

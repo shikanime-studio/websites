@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import * as fc from "fast-check";
 import { generated } from "./generated";
+import { expectSteady } from "./steady-page";
 
 /** The narrowest phone that is still around, and the widest. */
 const narrowest = 320;
@@ -235,10 +236,14 @@ export async function expectSameNavbar(
 
 /**
  * What the pages of every app have to do on a phone: stay within its width, be
- * read and pressed without zooming, and keep the same pages under the thumb. In
- * a wide window, where the grid shows, they keep their text off its lines.
+ * read and pressed without zooming, stay where it is while it loads, and keep the
+ * same pages under the thumb. In a wide window, where the grid shows, they keep their text off its lines.
  */
-export function testOnPhones(addresses: readonly string[]) {
+export function testOnPhones(
+  addresses: readonly string[],
+  /** Pages that move while they load, for a reason that is written down. */
+  { moving = [] }: { readonly moving?: readonly string[] } = {},
+) {
   for (const address of addresses) {
     test(`${address} fits a phone of any width`, async ({ page }) => {
       const between = await generated(
@@ -252,6 +257,12 @@ export function testOnPhones(addresses: readonly string[]) {
         await expectFitForPhone(page);
       }
     });
+
+    if (!moving.includes(address)) {
+      test(`${address} stays where it is while it loads`, async ({ page }) => {
+        await expectSteady(page, [address]);
+      });
+    }
 
     test(`${address} keeps its text off the grid`, async ({ page }) => {
       const width = await generated("The width of the window", wide);
@@ -292,7 +303,7 @@ export function testOnPhones(addresses: readonly string[]) {
       tabs.push(await tabsOf(page));
     }
     for (const each of tabs) expect(each).toEqual(tabs[0]);
-    // Only what people open often: the guide is in the settings.
+    // Only what people open often: the guide is behind the app's name.
     await expect(page.locator('nav.studio-tabs a[href="/guide"]')).toHaveCount(
       0,
     );

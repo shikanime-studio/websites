@@ -4,7 +4,7 @@ import { fixture, openFolder } from "./folder";
 
 /** The pages next to the photos, each longer than a window this low. */
 const pages = [
-  "/projects",
+  "/",
   "/settings",
   "/settings?section=shortcuts",
   "/modules",

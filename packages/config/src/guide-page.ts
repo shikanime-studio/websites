@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import * as fc from "fast-check";
 import { generated } from "./generated";
 import { expectFitForPhone, phone } from "./phone-page";
-import { chooseInNavbar, openSettings } from "./settings-page";
+import { chooseInNavbar } from "./settings-page";
 
 /** Addresses of all pages in the folder `guide` of an app. */
 const pagesIn = (folder: URL) =>
@@ -231,31 +231,12 @@ export function testGuide(from: string, folder: URL) {
       await expectFitForPhone(page);
     });
 
-    test("the settings lead to the guide and what is new, and it fits", async ({
-      page,
-    }) => {
+    test("any page of the guide fits any phone", async ({ page }) => {
       const width = await generated(
         "the width of a phone",
         fc.integer({ min: 320, max: 430 }),
       );
       await page.setViewportSize({ width, height: 760 });
-      await page.goto(from);
-      for (const [name, address] of [
-        [toGuide, guide],
-        [toChanges, changesPage],
-      ] as const) {
-        await expect(async () => {
-          await openSettings(page);
-          await page
-            .getByRole("main")
-            .getByRole("link", { name })
-            .tap({ timeout: 2000 });
-          await expect(page).toHaveURL(address, { timeout: 2000 });
-        }).toPass();
-        await expect(
-          page.getByRole("heading", { level: 1 }).first(),
-        ).toBeVisible();
-      }
       await page.goto(await generated("a page", fc.constantFrom(...addresses)));
       await expectFitForPhone(page);
     });

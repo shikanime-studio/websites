@@ -150,7 +150,7 @@ Photos that are to last go in a project of Fade. `sortie_project` says which one
 - Whoever sent files can make it, from those files. Sorties notes the project
   first, then asks Fade to `make` it with that id, in their name. When Fade
   doesn't, the note is taken back, and it can be tried again.
-- The page then leads to Fade, to `/projects?link=…&shared=…`, and Fade copies
+- The page then leads to Fade, to `/?link=…&shared=…`, and Fade copies
   the photos from Transfert itself. Fade knows nothing of sorties.
 - Nobody else on the sortie is put in the project. Sorties asks Fade for its
   `releases` in the name of its owner, and shows their links to everyone on the
@@ -228,6 +228,12 @@ sortie still opens when the other app does not answer, or has the thing no more.
 
 An address with `?about=reiya:japan-expo-paris-2027` only fills in the start page
 from the card. Nothing is made until someone presses the button.
+
+The other way, an app shows someone's sorties beside the thing they are about.
+Reiya does so on a convention. It asks `SortiesRpcs` at `/rpc/sorties` of
+Sorties, with the permission `sorties.about.read` that the person gives once.
+Sorties answers only with those that the person is on, and only about things of
+the app that asks. `src/lib/subject/sorties-server.ts` has it.
 
 To let another app join:
 

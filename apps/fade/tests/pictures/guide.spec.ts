@@ -101,6 +101,21 @@ test("presets under the photo", async ({ page }) => {
   await shoot(Guide, page, "presets", [panel(page, "Presets")]);
 });
 
+test("a preset that is pointed at, on the sliders", async ({ page }) => {
+  await openFolder(page, shootOfThree);
+  await page.getByRole("tab", { name: "Presets", exact: true }).click();
+  await rest(page);
+  // Each is drawn once nothing else is.
+  await page.waitForTimeout(12_000);
+  await button(page, "Punchy").hover();
+  await expect(slider(page, "Highlights")).toHaveAttribute(
+    "aria-valuenow",
+    "-0.3",
+  );
+  await page.waitForTimeout(3000);
+  await shoot(Guide, page, "preset-sliders");
+});
+
 test("the library", async ({ page }) => {
   await openFolder(page, shootOfThree);
   await enter(page, "Library");
@@ -128,7 +143,7 @@ test("a phone", async ({ page }) => {
     Reflect.deleteProperty(window, "showDirectoryPicker");
   });
   await expect(async () => {
-    await page.goto("/projects?new=true");
+    await page.goto("/?new=true");
     const [chooser] = await Promise.all([
       page.waitForEvent("filechooser", { timeout: 20_000 }),
       button(page, "Choose photos").click(),
@@ -168,7 +183,7 @@ test("a phone", async ({ page }) => {
 });
 
 test("a new project", async ({ page }) => {
-  await page.goto("/projects?new=true");
+  await page.goto("/?new=true");
   const dialog = page.getByRole("dialog", { name: "New project" });
   await dialog.getByRole("textbox", { name: "Name" }).fill("Figures");
   await rest(page);

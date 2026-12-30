@@ -1,5 +1,5 @@
-import type { OpenedTransfer } from "@shikanime-studio/sdk/transfer";
-import { fileUrl } from "@shikanime-studio/sdk/transfer";
+import type { OpenedTransfer } from "@shikanime-studio/transfert-sdk/transfer";
+import { fileUrl } from "@shikanime-studio/transfert-sdk/transfer";
 import { Effect } from "effect";
 import { FileNotStored } from "./failures";
 import { upload } from "./upload";

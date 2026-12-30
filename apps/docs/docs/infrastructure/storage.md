@@ -48,3 +48,4 @@ database can go back to any moment of the last 30 days.
 ## What's next
 
 - [Restore data](./guides/restore-data.md)
+- [Continuity and recovery](./continuity.md)

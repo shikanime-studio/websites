@@ -1,4 +1,4 @@
-import type { ProjectPage } from "../../rpc/contract";
+import type { ProjectPage } from "@shikanime-studio/fade-sdk/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Text } from "@astryxdesign/core/Text";
@@ -35,7 +35,7 @@ export function SharedProjectParts({ project }: { project: ProjectPage }) {
               </Text>
             </div>
             <Button
-              href={`/projects?shared=${project.id}`}
+              href={`/?shared=${project.id}`}
               label={t("sharing.openPhotos")}
               variant="primary"
             />

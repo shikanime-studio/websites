@@ -7,10 +7,8 @@ import type { Place, SourceKept } from "./place";
 import type { ProjectPlace, SourceState } from "./project-place";
 import type { NewPhoto, Project, ProjectPhoto, Source } from "./projects";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
-import {
-  projectFolders,
-  Root as SharedRoot,
-} from "@shikanime-studio/vfs/drive";
+import { projectFolders } from "@shikanime-studio/vfs/drive";
+import { Root as SharedRoot } from "@shikanime-studio/vfs/server";
 import { Effect, Equal, Option, Schema, Stream } from "effect";
 import {
   batch,
@@ -74,31 +72,6 @@ import {
 
 // The store is the one of the edit session, since they must take turns.
 export const projectRuntime = runtime(EditsStore.layer);
-
-const VisitKey = "fade-visit";
-
-/**
- * Whether someone who comes back should first choose a project. A refresh goes
- * on where it was.
- */
-export const choosesFirstAtom = keepAlive(
-  make(
-    Effect.gen(function* () {
-      const isRefresh = sessionStorage.getItem(VisitKey) !== null;
-      sessionStorage.setItem(VisitKey, "");
-      return !isRefresh && (yield* listProjects).length > 0;
-    }).pipe(
-      Effect.catchCause((cause) =>
-        Effect.as(
-          Effect.logWarning("Could not look for projects", cause),
-          false,
-        ),
-      ),
-    ),
-  ),
-);
-/** Until the first page is shown. */
-export const isArrivingAtom = keepAlive(make(true));
 
 /** All projects, the one that was worked on last first. */
 export const projectsAtom = make(listProjects);

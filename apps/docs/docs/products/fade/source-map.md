@@ -63,6 +63,8 @@ All paths are in
 | `src/lib/database.ts`      | IndexedDB, for what is not text                     |
 | `src/lib/projects/place.ts`         | where the open photos are, and adding copies        |
 | `src/lib/photos/fs.ts`            | the pickers, and listing and grouping the files     |
+| `src/lib/address.ts`                | what an address of Fade may say, checked            |
+| `src/lib/following.ts`              | keeping the address and the screen the same. Pure   |
 | `src/lib/projects/folder-store.ts`  | what was open last, asking to read it again, and what is synced |
 | `src/lib/export/export-atoms.ts` | which photos are exported, and how far that is      |
 | `src/lib/export/exporters.ts` | what an export format is, and those that Fade writes. Pure |
@@ -208,7 +210,6 @@ All paths are in
 | `fade-google`            | `sessionStorage` | access to Google Drive, for an hour |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
 | `fade-drawing-effects` | `sessionStorage` | the added effects that are being drawn, to know which one ended a tab |
-| `fade-visit`             | `sessionStorage` | that this tab has been here, so a refresh does not go to the projects |
 | `fade-troubles` | `sessionStorage` | the last errors, for troubleshooting |
 | `fade-running` | `sessionStorage` | what the workers are doing, to know that a tab ended in the middle of it |
 | `fade-settings`        | `localStorage`       | where the panels are, the layouts saved under a name, which sections are open, which plugins are off, which of them were too slow, and the order of the photos |

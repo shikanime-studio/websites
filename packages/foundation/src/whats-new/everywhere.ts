@@ -52,6 +52,23 @@ export const everywhere: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Pages stay still while they load",
+        text: "What you read or are about to press no longer moves when a picture, a list or your name arrives a moment later. When something goes wrong, you read why below the button you pressed.",
+      },
+      fr: {
+        title: "Les pages ne bougent plus pendant qu'elles chargent",
+        text: "Ce que vous lisez ou allez toucher reste à sa place quand une image, une liste ou votre nom arrive un instant plus tard. En cas de problème, l'explication s'affiche sous le bouton que vous avez touché.",
+      },
+      ja: {
+        title: "読み込み中もページが動きません",
+        text: "画像や一覧、お名前が少し遅れて表示されても、読んでいる文章や押そうとしているボタンの位置は変わりません。うまくいかなかったときは、押したボタンの下に理由が表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "One assistant for every app",
         text: "An assistant such as Claude can now use every app that is open on your computer, and not only Fade. Connect it in Settings, under Assistant. You choose in each app whether it may only look.",
       },
@@ -154,15 +171,15 @@ export const everywhere: readonly Change[] = [
     words: {
       en: {
         title: "Settings you can find your way in",
-        text: "Settings are now a list of sections, the same in every app. Open one, and only that is on screen. The guide and what's new are in the list too.",
+        text: "Settings are now a list of sections, the same in every app. Open one, and only that is on screen.",
       },
       fr: {
         title: "Des réglages où l'on se retrouve",
-        text: "Les réglages sont maintenant une liste de rubriques, la même dans toutes les apps. Ouvrez-en une, et elle seule s'affiche. Le guide et les nouveautés y sont aussi.",
+        text: "Les réglages sont maintenant une liste de rubriques, la même dans toutes les apps. Ouvrez-en une, et elle seule s'affiche.",
       },
       ja: {
         title: "見つけやすくなった設定",
-        text: "設定が項目ごとの一覧になり、どのアプリでも同じ並びになりました。開いた項目だけが表示されます。ガイドと新着情報も一覧から開けます。",
+        text: "設定が項目ごとの一覧になり、どのアプリでも同じ並びになりました。開いた項目だけが表示されます。",
       },
     },
     picture: {

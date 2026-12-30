@@ -30,6 +30,7 @@ StudioReading
   header. The bar names the page that is open.
 - The list of parts takes the titles of the second and third rank. The ids are
   those that `packages/markdown` gives them.
-- Give `above` only where pages go deeper than the list shows, as here.
+- It has no [path](./path.md): the header and the list say where one is, and the
+  list also has the pages above the open one.
 - The order of the pages, and which come before and after one, are worked out by
   `@shikanime-studio/guide/order`.
