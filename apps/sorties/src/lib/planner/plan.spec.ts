@@ -1,10 +1,12 @@
 // @vitest-environment node
+import type { CalendarTroubleType } from "../../rpc/contract";
 import type { LinkedAccount } from "./calendar";
 import type { Interval } from "./planner";
 import { Effect, Exit, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { CalendarTrouble } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { Database } from "../database";
 import { openDatabase } from "../database-fixture";
@@ -30,23 +32,32 @@ const at = (wall: string) => instantAt(wall, ZONE);
 interface World {
   /** What Google answers for someone, or null when it refuses. */
   busy: Map<string, readonly Interval[] | null>;
+  /** Why it refuses. */
+  trouble: CalendarTroubleType;
   reads: string[];
+  /** The linked accounts that were read. */
+  accounts: string[];
   told: Array<{ to: readonly string[]; key: string }>;
   events: Array<{ guests: readonly string[] } & Interval>;
 }
 
 const fakeCalendar = (world: World) =>
   Layer.succeed(Calendar, {
-    busy: ({ userId }: LinkedAccount) => {
+    busy: ({ id, userId }: LinkedAccount) => {
       world.reads.push(userId);
+      world.accounts.push(id);
       const busy = world.busy.get(userId);
       return busy
         ? Effect.succeed(busy)
-        : Effect.fail(new CalendarUnavailable({ cause: "refused" }));
+        : Effect.fail(
+            new CalendarUnavailable({ trouble: world.trouble, cause: "test" }),
+          );
     },
     create: ({ userId }: LinkedAccount, event) => {
       if (world.busy.get(userId) === null) {
-        return Effect.fail(new CalendarUnavailable({ cause: "refused" }));
+        return Effect.fail(
+          new CalendarUnavailable({ trouble: world.trouble, cause: "test" }),
+        );
       }
       world.events.push(event);
       return Effect.succeed({ id: "event", link: "https://calendar.test/1" });
@@ -101,7 +112,14 @@ async function outing(linked: Record<string, ReadonlyArray<"read" | "write">>) {
   await db
     .insert(schema.sortieAttendees)
     .values({ sortieId: "1", userId: "guest", createdAt: now });
-  const world: World = { busy: new Map(), reads: [], events: [], told: [] };
+  const world: World = {
+    busy: new Map(),
+    trouble: "unreachable",
+    reads: [],
+    accounts: [],
+    events: [],
+    told: [],
+  };
   const run = <A, E>(
     effect: Effect.Effect<A, E, Calendar | Database | Teller>,
     when = NOW,
@@ -297,6 +315,58 @@ describe("reading the calendars", () => {
       ["guest", "unshared"],
     ]);
     expect(world.reads).toEqual(["owner"]);
+  });
+
+  it("tells everyone what is wrong with their own calendar only", async () => {
+    const { run, world } = await outing(both);
+    await fc.assert(
+      fc.asyncProperty(
+        fc.constantFrom(...CalendarTrouble.literals),
+        fc.boolean(),
+        fc.boolean(),
+        async (trouble, ownerReads, guestReads) => {
+          world.trouble = trouble;
+          world.busy.set("owner", ownerReads ? [] : null);
+          world.busy.set("guest", guestReads ? [] : null);
+          const asks = [
+            ["owner", ownerReads],
+            ["guest", guestReads],
+          ] as const;
+          for (const [who, reads] of asks) {
+            expect(valueOf(await run(refreshPlan(TOKEN, who, true)))).toEqual({
+              trouble: reads ? null : trouble,
+            });
+          }
+        },
+      ),
+      someRuns,
+    );
+  });
+
+  it("reads the account that was connected last, of several", async () => {
+    const ages = fc.uniqueArray(fc.integer({ min: 1, max: 1000 }), {
+      minLength: 1,
+      maxLength: 5,
+    });
+    await fc.assert(
+      fc.asyncProperty(ages, async (all) => {
+        const { db, run, world } = await outing({ owner: ["read"] });
+        for (const age of all) {
+          await db.insert(schema.accounts).values({
+            id: `other-${String(age)}`,
+            accountId: `other-${String(age)}`,
+            providerId: "google",
+            userId: "owner",
+            scope: FREE_BUSY_SCOPE,
+            createdAt: new Date(NOW),
+            updatedAt: new Date(NOW + age * 1000),
+          });
+        }
+        await run(refreshPlan(TOKEN, "owner", true));
+        expect(world.accounts).toEqual([`other-${String(Math.max(...all))}`]);
+      }),
+      someRuns,
+    );
   });
 
   it("reads again only once what it knows is old, or when asked", async () => {

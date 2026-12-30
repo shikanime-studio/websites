@@ -18,7 +18,7 @@ import {
   placesIn,
   withPlaces,
 } from "./match";
-import { anyTiles, drawPicture, fullTiles } from "./picture-fixture";
+import { anyTiles, drawPicture, fullTiles, tiled } from "./picture-fixture";
 
 const Side = 8;
 type Tiles = (x: number, y: number) => readonly [number, number, number];
@@ -54,6 +54,17 @@ const places = fc.tuple(
 );
 const start = [0, 0, 0, 0, 0];
 
+/** Dark with tint alone looks almost right here, and is not. */
+const stuck = tiled(
+  [
+    ...["000", "001", "111", "011", "110", "101", "000", "101"],
+    ...["110", "001", "001", "010", "010", "011", "111", "110"],
+  ].map((color) => {
+    const [r, g, b] = Array.from(color, (full) => Number(full) * 255);
+    return [r!, g!, b!];
+  }),
+);
+
 describe("matchLight", () => {
   it("makes a photo look like itself in another light", async () => {
     await fc.assert(
@@ -79,7 +90,7 @@ describe("matchLight", () => {
         const left = farFrom(drawn(tiles, found), wanted);
         expect(left).toBeLessThanOrEqual(Math.max(0.03, before * 0.3));
       }),
-      { numRuns: 60 },
+      { numRuns: 60, examples: [[stuck, [-0.6, 0, 0, 0, 0]]] },
     );
   });
 

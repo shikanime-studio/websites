@@ -1,5 +1,6 @@
 import type { LinkedAccount } from "./calendar";
 import type { Interval } from "./planner";
+import { inspect } from "node:util";
 import { Effect, Exit, Fiber, Layer } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { TestClock } from "effect/testing";
@@ -92,6 +93,56 @@ describe("googleCalendar", () => {
     expect(Exit.isFailure(exit)).toBe(true);
   });
 
+  /** Every way that Google says no, and what it comes down to. */
+  it.each([
+    ["insufficientPermissions", "refused"],
+    ["ACCESS_TOKEN_SCOPE_INSUFFICIENT", "refused"],
+    ["notACalendarUser", "absent"],
+    ["accessNotConfigured", "closed"],
+    ["SERVICE_DISABLED", "closed"],
+    ["rateLimitExceeded", "unreachable"],
+  ])("knows what %s comes down to, wherever it stands", (reason, trouble) =>
+    fc.assert(
+      fc.asyncProperty(
+        fc.constantFrom("errors", "details"),
+        fc.nat(3),
+        async (place, before) => {
+          const reasons = [
+            ...Array.from({ length: before }).fill({}),
+            { reason },
+          ];
+          const layer = google(() =>
+            Response.json({ error: { [place]: reasons } }, { status: 403 }),
+          );
+          const error = await Effect.runPromise(
+            busy.pipe(Effect.provide(layer), Effect.flip),
+          );
+          expect(error.trouble).toBe(trouble);
+        },
+      ),
+    ),
+  );
+
+  it("asks to connect again for a refused token only, whatever Google says", () =>
+    fc.assert(
+      fc.asyncProperty(
+        fc.integer({ min: 400, max: 599 }),
+        fc.string(),
+        async (status, body) => {
+          const error = await Effect.runPromise(
+            busy.pipe(
+              Effect.provide(google(() => new Response(body, { status }))),
+              Effect.flip,
+            ),
+          );
+          expect(error.trouble).toBe(
+            status === 401 ? "expired" : "unreachable",
+          );
+          expect(inspect(error, { depth: null })).not.toContain("Bearer token");
+        },
+      ),
+    ));
+
   it("fails when the link has expired", async () => {
     const layer = google(
       () => Response.json({}),
@@ -100,14 +151,14 @@ describe("googleCalendar", () => {
     const error = await Effect.runPromise(
       busy.pipe(Effect.provide(layer), Effect.flip),
     );
-    expect(error._tag).toBe("CalendarUnavailable");
+    expect(error.trouble).toBe("expired");
   });
 
   it("stops waiting for Google after ten seconds", () =>
     Effect.gen(function* () {
       const fiber = yield* Effect.forkChild(Effect.flip(busy));
       yield* TestClock.adjust("10 seconds");
-      expect((yield* Fiber.join(fiber))._tag).toBe("CalendarUnavailable");
+      expect((yield* Fiber.join(fiber)).trouble).toBe("unreachable");
     }).pipe(
       Effect.provide(google(() => new Promise<Response>(() => undefined))),
       Effect.provide(TestClock.layer()),

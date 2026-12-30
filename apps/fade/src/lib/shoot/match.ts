@@ -121,18 +121,33 @@ const kept = (value: number, from: number, i: number): number => {
 };
 
 /**
- * Where the sliders make a photo look most like `wanted`. `drawn` tells what it
- * looks like with them somewhere. Never worse than where they started.
+ * Which of those it looks with first. Where brighter shows nothing, it would
+ * darken a photo with tint alone, and be stuck there. So if it is not good
+ * enough, it starts again with a look the other way.
  */
-export const matchLight = Effect.fnUntraced(function* <E, R>(
-  start: Places,
+const FirstLooks = [0, 1];
+/** What may be left of the difference without another start. */
+const GoodEnough = 0.15;
+
+/** Where the sliders are, what the photo looks like, and how far off that is. */
+interface Try {
+  readonly places: Places;
+  readonly now: Light;
+  readonly far: number;
+}
+
+type Drawn<E, R> = (places: Places) => Effect.Effect<Light, E, R>;
+
+/** Goes on from the start until nothing helps, with this one of `Looks` first. */
+const tryFrom = Effect.fnUntraced(function* <E, R>(
+  first: number,
+  { places: start, ...from }: Try,
   wanted: Light,
-  drawn: (places: Places) => Effect.Effect<Light, E, R>,
-) {
+  drawn: Drawn<E, R>,
+): Effect.fn.Return<Try, E, R> {
   let places = start;
-  let now = yield* drawn(places);
-  let far = farFrom(now, wanted);
-  let look = 0;
+  let { now, far } = from;
+  let look = first;
   let stalls = 0;
   for (let round = 0; round < MostRounds && far > NearEnough; round++) {
     const nudges = Sliders.map(({ nudge }) => nudge * Looks[look]!);
@@ -175,7 +190,27 @@ export const matchLight = Effect.fnUntraced(function* <E, R>(
     if (++stalls === Looks.length) break;
     look = (look + 1) % Looks.length;
   }
-  return places;
+  return { places, now, far };
+});
+
+/**
+ * Where the sliders make a photo look most like `wanted`. `drawn` tells what it
+ * looks like with them somewhere. Never worse than where they started.
+ */
+export const matchLight = Effect.fnUntraced(function* <E, R>(
+  start: Places,
+  wanted: Light,
+  drawn: Drawn<E, R>,
+) {
+  const now = yield* drawn(start);
+  const from: Try = { places: start, now, far: farFrom(now, wanted) };
+  let best = from;
+  for (const first of FirstLooks) {
+    const next = yield* tryFrom(first, from, wanted, drawn);
+    if (next.far < best.far) best = next;
+    if (best.far <= Math.max(NearEnough, from.far * GoodEnough)) break;
+  }
+  return best.places;
 });
 
 /** What a version that came of it is called. */

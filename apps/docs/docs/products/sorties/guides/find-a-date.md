@@ -15,6 +15,10 @@ joined can do this.
 Google only tells Sorties _when_ you're busy, not why. Leaving a sortie deletes
 what was read for it.
 
+If your calendar can't be read, the planner says why, and shows a button when
+there is something you can do: connect again, or read again. If you connected
+several Google accounts, the last one is read.
+
 ## Read the planner
 
 The planner shows, by half hours between 8:00 and 23:00, when everyone whose
