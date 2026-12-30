@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as HandedOverRouteImport } from './routes/handed-over'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
@@ -22,7 +23,6 @@ import { Route as ModulesIndexRouteImport } from './routes/modules/index'
 import { Route as ModulesModuleRouteImport } from './routes/modules/$module'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as RpcProjectsRouteImport } from './routes/rpc/projects'
-import { Route as RpcSendRouteImport } from './routes/rpc/send'
 import { Route as SharedIndexRouteImport } from './routes/shared/index'
 import { Route as SharedProjectRouteImport } from './routes/shared/$project'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -31,6 +31,11 @@ import { Route as ApiModelsIdRouteImport } from './routes/api/models/$id'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HandedOverRoute = HandedOverRouteImport.update({
+  id: '/handed-over',
+  path: '/handed-over',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsRoute = ProjectsRouteImport.update({
@@ -93,11 +98,6 @@ const RpcProjectsRoute = RpcProjectsRouteImport.update({
   path: '/rpc/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RpcSendRoute = RpcSendRouteImport.update({
-  id: '/rpc/send',
-  path: '/rpc/send',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SharedIndexRoute = SharedIndexRouteImport.update({
   id: '/shared/',
   path: '/shared/',
@@ -121,6 +121,7 @@ const ApiModelsIdRoute = ApiModelsIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/handed-over': typeof HandedOverRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
@@ -131,7 +132,6 @@ export interface FileRoutesByFullPath {
   '/guide/$': typeof GuideSplatRoute
   '/modules/$module': typeof ModulesModuleRoute
   '/rpc/projects': typeof RpcProjectsRoute
-  '/rpc/send': typeof RpcSendRoute
   '/shared/$project': typeof SharedProjectRoute
   '/modules/': typeof ModulesIndexRoute
   '/rpc/': typeof RpcIndexRoute
@@ -141,6 +141,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/handed-over': typeof HandedOverRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
@@ -151,7 +152,6 @@ export interface FileRoutesByTo {
   '/guide/$': typeof GuideSplatRoute
   '/modules/$module': typeof ModulesModuleRoute
   '/rpc/projects': typeof RpcProjectsRoute
-  '/rpc/send': typeof RpcSendRoute
   '/shared/$project': typeof SharedProjectRoute
   '/modules': typeof ModulesIndexRoute
   '/rpc': typeof RpcIndexRoute
@@ -162,6 +162,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/handed-over': typeof HandedOverRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
@@ -172,7 +173,6 @@ export interface FileRoutesById {
   '/guide/$': typeof GuideSplatRoute
   '/modules/$module': typeof ModulesModuleRoute
   '/rpc/projects': typeof RpcProjectsRoute
-  '/rpc/send': typeof RpcSendRoute
   '/shared/$project': typeof SharedProjectRoute
   '/modules/': typeof ModulesIndexRoute
   '/rpc/': typeof RpcIndexRoute
@@ -184,6 +184,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/handed-over'
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
@@ -194,7 +195,6 @@ export interface FileRouteTypes {
     | '/guide/$'
     | '/modules/$module'
     | '/rpc/projects'
-    | '/rpc/send'
     | '/shared/$project'
     | '/modules/'
     | '/rpc/'
@@ -204,6 +204,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/handed-over'
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
@@ -214,7 +215,6 @@ export interface FileRouteTypes {
     | '/guide/$'
     | '/modules/$module'
     | '/rpc/projects'
-    | '/rpc/send'
     | '/shared/$project'
     | '/modules'
     | '/rpc'
@@ -224,6 +224,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/handed-over'
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
@@ -234,7 +235,6 @@ export interface FileRouteTypes {
     | '/guide/$'
     | '/modules/$module'
     | '/rpc/projects'
-    | '/rpc/send'
     | '/shared/$project'
     | '/modules/'
     | '/rpc/'
@@ -245,6 +245,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  HandedOverRoute: typeof HandedOverRoute
   ProjectsRoute: typeof ProjectsRoute
   SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
@@ -255,7 +256,6 @@ export interface RootRouteChildren {
   GuideSplatRoute: typeof GuideSplatRoute
   ModulesModuleRoute: typeof ModulesModuleRoute
   RpcProjectsRoute: typeof RpcProjectsRoute
-  RpcSendRoute: typeof RpcSendRoute
   SharedProjectRoute: typeof SharedProjectRoute
   ModulesIndexRoute: typeof ModulesIndexRoute
   RpcIndexRoute: typeof RpcIndexRoute
@@ -271,6 +271,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/handed-over': {
+      id: '/handed-over'
+      path: '/handed-over'
+      fullPath: '/handed-over'
+      preLoaderRoute: typeof HandedOverRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects': {
@@ -357,13 +364,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RpcProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/rpc/send': {
-      id: '/rpc/send'
-      path: '/rpc/send'
-      fullPath: '/rpc/send'
-      preLoaderRoute: typeof RpcSendRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/shared/': {
       id: '/shared/'
       path: '/shared'
@@ -397,6 +397,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  HandedOverRoute: HandedOverRoute,
   ProjectsRoute: ProjectsRoute,
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
@@ -407,7 +408,6 @@ const rootRouteChildren: RootRouteChildren = {
   GuideSplatRoute: GuideSplatRoute,
   ModulesModuleRoute: ModulesModuleRoute,
   RpcProjectsRoute: RpcProjectsRoute,
-  RpcSendRoute: RpcSendRoute,
   SharedProjectRoute: SharedProjectRoute,
   ModulesIndexRoute: ModulesIndexRoute,
   RpcIndexRoute: RpcIndexRoute,

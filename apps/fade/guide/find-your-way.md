@@ -21,7 +21,8 @@ other guides use.
    **Fit** puts it back.
 3. **Photos** has the others. Press one to go to it.
 4. **Steps** shows what you did to the photo, from left to right.
-5. **The tools**, in the groups Frame, Color and Effects.
+5. **The tools**, with **Frame**, **Color** and **Effects** as tabs on top. Press
+   one to see its tools.
 6. **Guide** is what you are reading. Press **Edit** to go back to your photo.
 7. **Search** finds any tool, photo or page of this guide by its name. `Ctrl`+`K`,
    or `⌘`+`K` on a Mac, opens it too.

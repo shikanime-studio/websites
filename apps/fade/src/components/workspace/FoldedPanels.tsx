@@ -6,6 +6,7 @@ import { gripClass, usePanelDrag } from "../../hooks/workspace/usePanelDrag";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import { usePanelsOf } from "../../hooks/workspace/usePanelsOf";
 import { useWords } from "../../i18n/messages";
+import { useTitles } from "../../i18n/titles";
 import { nameIn } from "../../lib/workspace/panel-atoms";
 
 /** A folded space: a title in a column, and in a row an icon for each panel. */
@@ -38,10 +39,11 @@ function FoldedPanel({
   look: Exclude<Look, "open">;
 }) {
   const t = useWords();
+  const titleOf = useTitles();
   const { place, change } = usePanels();
   const { handlers } = usePanelDrag([panel.id]);
   const { title, icon: Icon } = nameIn(panel, place);
-  const label = t("panel.show", { panel: t(title) });
+  const label = t("panel.show", { panel: titleOf(title) });
   const open = () => change({ _tag: "reveal", place, id: panel.id });
   if (look === "strip") {
     return (
@@ -64,7 +66,7 @@ function FoldedPanel({
       onClick={open}
     >
       <Icon aria-hidden className="h-3.5 w-3.5 shrink-0" />
-      <span className="truncate">{t(title)}</span>
+      <span className="truncate">{titleOf(title)}</span>
     </button>
   );
 }

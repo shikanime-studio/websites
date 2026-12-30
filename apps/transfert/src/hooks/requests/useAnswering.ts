@@ -1,6 +1,6 @@
 import type { AnswerFailure } from "../../lib/requests/answer-files";
 import { SendStep } from "@shikanime-studio/foundation/sending/files";
-import { sendServer } from "@shikanime-studio/foundation/sending/send-server";
+import { storeFile } from "@shikanime-studio/foundation/sending/store-file";
 import { Data, Effect, Fiber } from "effect";
 import { useEffect, useRef, useState } from "react";
 import { answerFiles } from "../../lib/requests/answer-files";
@@ -16,7 +16,7 @@ export type Stage = Data.TaggedEnum<{
 // eslint-disable-next-line ts/no-redeclare
 export const Stage = Data.taggedEnum<Stage>();
 
-const server = { ...requestsClient, store: sendServer.store };
+const server = { ...requestsClient, store: storeFile };
 
 /** Sends files for a request, once or as often as someone has more. */
 export function useAnswering(request: string) {

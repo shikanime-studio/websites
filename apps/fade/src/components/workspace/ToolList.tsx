@@ -5,10 +5,11 @@ import { useRef } from "react";
 import { useSought } from "../../hooks/workspace/useSought";
 import { ToolContext } from "../../lib/workspace/tool-context";
 
-/**
- * Tools under each other, each with what it changes in the photo. In a wide
- * panel they go on in further columns.
- */
+/** In a wide panel, tools under each other go on in further columns. */
+export const toolColumns = "columns-[17rem] gap-6 pb-2";
+export const toolItem = "group/tool break-inside-avoid";
+
+/** Tools under each other, each with what it changes in the photo. */
 export function ToolList({
   tools,
   fileItem,
@@ -17,7 +18,7 @@ export function ToolList({
   fileItem: FileItem;
 }) {
   return (
-    <div className="columns-[17rem] gap-6 pb-2">
+    <div className={toolColumns}>
       {tools.map(({ id, render }) => (
         <ToolItem key={id} id={id}>
           {render(fileItem)}
@@ -32,7 +33,7 @@ function ToolItem({ id, children }: { id: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useSought(ref, id);
   return (
-    <div ref={ref} className="group/tool break-inside-avoid">
+    <div ref={ref} className={toolItem}>
       <ToolContext value={id}>{children}</ToolContext>
     </div>
   );

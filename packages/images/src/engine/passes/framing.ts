@@ -1,4 +1,4 @@
-import type { LensProfile } from "../../codec/raf/raf-lens";
+import type { LensProfile } from "../../codec/sensor/lens-profile";
 import type { Graph } from "../graph/graph";
 import type { FoundPeople } from "../graph/people";
 import type { FramePlugin, Point, RenderPlugin } from "../plugin";

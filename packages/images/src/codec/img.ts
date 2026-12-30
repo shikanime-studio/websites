@@ -1,9 +1,8 @@
 import type { UnreadablePhoto } from "../errors";
-import type { RafDataView } from "./raf/raf";
 import type { ImageSource } from "./source";
 import { Effect } from "effect";
 import { ExifDataView } from "./exif/exif";
-import { createRawImageDataView } from "./raw";
+import { openRawImage } from "./raw";
 import { readBytes } from "./source";
 
 const JpegMarker = {
@@ -164,12 +163,9 @@ const Containers: Readonly<
 /** `null` for a format that is not known. */
 export function createImageDataView(
   source: ImageSource,
-): Effect.Effect<
-  ImageDataView | RafDataView<ArrayBuffer> | null,
-  UnreadablePhoto
-> {
+): Effect.Effect<ImageDataView | null, UnreadablePhoto> {
   const Container = Containers[source.mimeType ?? ""];
   return Container
     ? Effect.map(readBytes(source.file), (bytes) => new Container(bytes))
-    : createRawImageDataView(source);
+    : Effect.map(openRawImage(source), (raw) => raw?.view ?? null);
 }

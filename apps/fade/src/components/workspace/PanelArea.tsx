@@ -1,23 +1,21 @@
 import type { CSSProperties } from "react";
 import type { Box, PlacedEdge } from "../../lib/workspace/grid-boxes";
 import { ResizeHandle, useResizable } from "@astryxdesign/core/Resizable";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useAtomSet } from "@effect/atom-react";
 import { useEffect, useRef } from "react";
 import { useElementSize } from "../../hooks/useElementSize";
-import { AreaAttribute } from "../../hooks/workspace/usePanelDrag";
 import { usePanels } from "../../hooks/workspace/usePanels";
+import { AreaAttribute } from "../../hooks/workspace/usePointerDrag";
 import { useWords } from "../../i18n/messages";
+import { useTitles } from "../../i18n/titles";
 import { frontOf, panelsIn } from "../../lib/workspace/grid";
 import {
   inPageOrder,
   LeastSize,
   placeIn,
 } from "../../lib/workspace/grid-boxes";
-import {
-  heldPanelsAtom,
-  nameIn,
-  placedAtom,
-} from "../../lib/workspace/panel-atoms";
+import { nameIn, placedAtom } from "../../lib/workspace/panel-atoms";
+import { DropMark } from "./DropMark";
 import { FoldedPanels } from "./FoldedPanels";
 import { PanelFrame } from "./PanelFrame";
 
@@ -82,6 +80,7 @@ export function PanelArea() {
 /** The line next to a part, which resizes it, or folds it all the way. */
 function Edge({ edge, seen }: { edge: PlacedEdge; seen: readonly string[] }) {
   const t = useWords();
+  const titleOf = useTitles();
   const { place, panel, change } = usePanels();
   const { axis, box, ids, isReversed, isFolded, size: wanted } = edge;
   const first = panel(ids[0] ?? "");
@@ -114,7 +113,7 @@ function Edge({ edge, seen }: { edge: PlacedEdge; seen: readonly string[] }) {
   }, [isFolded, known, resize, wanted]);
   if (!first) return null;
 
-  const name = t(nameIn(first, place).title);
+  const name = titleOf(nameIn(first, place).title);
   return (
     <div
       className="absolute z-10 flex"
@@ -139,17 +138,5 @@ function Edge({ edge, seen }: { edge: PlacedEdge; seen: readonly string[] }) {
         resizable={region.props}
       />
     </div>
-  );
-}
-
-/** Where held panels go when they are let go. */
-function DropMark() {
-  const to = useAtomValue(heldPanelsAtom)?.to;
-  if (!to) return null;
-  return (
-    <div
-      className="border-accent-bg bg-accent-bg/10 pointer-events-none absolute z-20 border-2 border-dashed"
-      style={styleOf(to.mark)}
-    />
   );
 }

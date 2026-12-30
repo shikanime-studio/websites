@@ -8,7 +8,12 @@ import {
   StudioDocument,
   StudioSurface,
 } from "@shikanime-studio/foundation/root";
-import { ClientOnly, createRootRoute, Outlet } from "@tanstack/react-router";
+import {
+  ClientOnly,
+  createRootRoute,
+  Outlet,
+  useRouterState,
+} from "@tanstack/react-router";
 import { Effect } from "effect";
 import { useEffect } from "react";
 import appCss from "../assets/global.css?url";
@@ -47,6 +52,11 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  // Transfert opens it, and nobody sees it.
+  const isOutOfSight = useRouterState({
+    select: ({ location }) => location.pathname === "/handed-over",
+  });
+  if (isOutOfSight) return <Outlet />;
   return (
     <ClientOnly>
       <Surface />

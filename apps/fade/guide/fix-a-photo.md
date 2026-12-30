@@ -50,8 +50,8 @@ should be about the same.
 
 ![A figure in front of a gray wall, and the same photo with the wall darker around the figure.](./images/one-part.webp)
 
-1. Beside the steps, press **Add step**. Choose **Radial gradient** for a round
-   part, or **Linear gradient** for a side, such as a sky.
+1. After the last step, press **Add step**. Choose **Radial gradient** for a
+   round part, or **Linear gradient** for a side, such as a sky.
 2. Drag its shape on the photo to where you want it.
 3. Change the light. Only that part follows.
 4. To change everything around it instead, turn on **Invert mask**.

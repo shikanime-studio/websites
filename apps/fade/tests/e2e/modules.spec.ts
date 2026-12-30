@@ -373,9 +373,11 @@ test("a lens is corrected for the whole photo only", async ({ page }) => {
   await enter(page, "Color");
   await addStep(page, "Linear gradient");
   // Its name says it is not of the step, as that of the others does.
+  await enter(page, "Frame");
   await expect(
     page.getByRole("button", { name: "Lens", exact: true, expanded: true }),
   ).toBeVisible();
+  await enter(page, "Color");
   await expect(
     page.getByRole("button", { name: "Light: Linear 1", exact: true }),
   ).toBeVisible();

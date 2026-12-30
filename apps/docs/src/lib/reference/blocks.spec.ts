@@ -11,6 +11,7 @@ const block: fc.Arbitrary<Block> = fc.oneof(
   text.map((html) => ({ kind: "text" as const, html })),
   fc.record({ kind: fc.constant("example" as const), name, frame }),
   fc.record({ kind: fc.constant("props" as const), name }),
+  fc.record({ kind: fc.constant("drawing" as const), name }),
 );
 
 const code = (language: string, words: string) =>
@@ -27,6 +28,7 @@ const written = (one: Block): string => {
         one.frame === "fit" ? one.name : `${one.name} ${one.frame}`,
       );
     case "props":
+    case "drawing":
       return code(one.kind, one.name);
   }
 };
@@ -50,7 +52,13 @@ describe("the parts of a page", () => {
   });
 
   it("leave other code in the text", async () => {
-    const other = fc.constantFrom("ts", "mermaid", "examples", "prop");
+    const other = fc.constantFrom(
+      "ts",
+      "mermaid",
+      "examples",
+      "prop",
+      "drawings",
+    );
     await fc.assert(
       fc.property(other, name, (language, words) => {
         const html = code(language, words);

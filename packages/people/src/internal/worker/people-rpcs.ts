@@ -1,6 +1,6 @@
 import type { FoundPeople } from "@shikanime-studio/images/people";
-import { cloned, isObjectWith } from "@shikanime-studio/images/cloned";
 import { BodySchema, FoundPeopleSchema } from "@shikanime-studio/images/people";
+import { cloned, isObjectWith } from "@shikanime-studio/std/cloned";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { Transferable } from "effect/workers";

@@ -6,7 +6,7 @@ import {
   usePanelDrag,
 } from "../../hooks/workspace/usePanelDrag";
 import { usePanels } from "../../hooks/workspace/usePanels";
-import { useWords } from "../../i18n/messages";
+import { useTitles } from "../../i18n/titles";
 import { nameIn } from "../../lib/workspace/panel-atoms";
 
 /** Its panel starts anew when it comes to the front, and the tab with it. */
@@ -26,11 +26,11 @@ export function PanelTab({
   panel: Panel;
   look: "front" | "named" | "icon";
 }) {
-  const t = useWords();
+  const titleOf = useTitles();
   const { place, change } = usePanels();
   const { handlers } = usePanelDrag([panel.id]);
   const { title, icon: Icon } = nameIn(panel, place);
-  const name = t(title);
+  const name = titleOf(title);
   const isFront = look === "front";
   const show = () => {
     if (isFront) return;

@@ -1,6 +1,9 @@
+import type { ArwFixture } from "../codec/arw/arw-fixture";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ArwTag } from "../codec/arw/arw";
+import { buildArw } from "../codec/arw/arw-fixture";
 import { buildTiff, wrapJpeg } from "../codec/exif/exif-fixture";
 import { buildRaf, XTrans } from "../codec/raf/raf-fixture";
 import { readPhoto } from "./photo-source";
@@ -53,6 +56,37 @@ describe("readPhoto", () => {
         expect(new Uint8Array(bytes)).toEqual(jpeg);
       }),
     );
+  });
+
+  it("says why a RAW photo is shown with less than its file holds", async () => {
+    const jpeg = jpegTurned(1);
+    const size = { width: 32, height: 6, data: new Uint16Array(32 * 6) };
+    const arw = (change: Partial<ArwFixture>) => {
+      const bytes = buildArw({
+        ...{ ...size, storage: "uncompressed", jpegs: [jpeg], ...change },
+      });
+      return { bytes, type: "image/x-sony-arw" };
+    };
+    const lens = [[ArwTag.light, [2, 32_767, 32_767]]] as const;
+    const whole = arw({});
+    const cut = { ...whole, bytes: whole.bytes.slice(0, -100) };
+    for (const [file, largest, kind, shortfall] of [
+      [whole, 32, "sensor", undefined],
+      [whole, 31, "bitmap", "large"],
+      [cut, 32, "bitmap", "damaged"],
+      [arw({ lens }), 32, "sensor", "lens"],
+      // Fewer bytes than any way to store them that is known here.
+      [
+        arw({ storage: "short", data: size.data.slice(80) }),
+        32,
+        "bitmap",
+        "unknown",
+      ],
+    ] as const) {
+      const source = await read(new Blob([file.bytes]), file.type, largest);
+      expect(source).toMatchObject({ kind });
+      expect(source.shortfall).toBe(shortfall);
+    }
   });
 
   it("turns the sensor data as the camera says its JPEG is turned", async () => {

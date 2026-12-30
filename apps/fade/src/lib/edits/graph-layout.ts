@@ -8,6 +8,8 @@ export interface Metrics {
   readonly node: { readonly width: number; readonly height: number };
   /** The start of the graph, and where branches are blended. */
   readonly joint: { readonly width: number; readonly height: number };
+  /** After the last step, where another one can go. */
+  readonly next: { readonly width: number; readonly height: number };
   /** Between steps, and between branches. */
   readonly gap: { readonly x: number; readonly y: number };
 }
@@ -50,6 +52,8 @@ export interface GraphLayout {
   readonly nodes: readonly PlacedNode[];
   readonly wires: readonly Wire[];
   readonly slots: readonly Slot[];
+  /** Where the next step can go, after the last one. */
+  readonly next: Place;
 }
 
 const sum = (values: readonly number[]) =>
@@ -90,7 +94,7 @@ export function layoutGraph(graph: Graph, metrics: Metrics): GraphLayout {
   const wires: Wire[] = [];
   const slots: Slot[] = [];
   const size = sizeOf(graph, metrics);
-  const height = Math.max(size.height, joint.height);
+  const height = Math.max(size.height, joint.height, metrics.next.height);
 
   /** A box around a line, which wires from the left lead to. */
   const box = (
@@ -174,5 +178,6 @@ export function layoutGraph(graph: Graph, metrics: Metrics): GraphLayout {
   nodes.push({ ...box([], 0, middle, joint), kind: "photo", id: "photo" });
   const start = { x: joint.width, y: middle };
   const end = place(graph, joint.width + gap.x, middle, start);
-  return { width: end.x, height, nodes, wires, slots };
+  const next = box([end], end.x + gap.x, middle, metrics.next);
+  return { width: next.x + next.width, height, nodes, wires, slots, next };
 }

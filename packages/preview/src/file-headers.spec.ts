@@ -29,7 +29,19 @@ describe("downloadHeaders", () => {
 describe("previewHeaders", () => {
   it("never lets a file run as a page of this site", async () => {
     const extension = fc.constantFrom(
-      ...["html", "svg", "xml", "js", "txt", "png", "mp4", "zip", "raf", ""],
+      ...[
+        "html",
+        "svg",
+        "xml",
+        "js",
+        "txt",
+        "png",
+        "mp4",
+        "zip",
+        "raf",
+        "arw",
+        "",
+      ],
     );
     await fc.assert(
       fc.property(filename, extension, (name, end) => {

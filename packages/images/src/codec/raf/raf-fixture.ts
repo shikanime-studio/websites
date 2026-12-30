@@ -26,6 +26,8 @@ export interface RafFixture {
   readonly bits?: number;
   /** Share bytes between pixels, from the high or the low bit of each word. */
   readonly packed?: "high" | "low";
+  /** The pixels as a camera compressed them, in place of `data`. */
+  readonly compressed?: Uint8Array;
   /** Which color each pixel of a 2 by 2 cell measures, as cameras store it. */
   readonly layout?: readonly [number, number, number, number];
   /** Numbers about the lens, by tag, in ten thousandths. */
@@ -61,9 +63,9 @@ function spread(data: Uint16Array): Uint8Array {
 export function buildRaf(fixture: RafFixture): Uint8Array<ArrayBuffer> {
   const { width, height, crop, jpeg = new Uint8Array() } = fixture;
   const { bits = 14, pattern, layout, packed } = fixture;
-  const pixels = packed
-    ? pack(fixture.data, bits, packed)
-    : spread(fixture.data);
+  const pixels =
+    fixture.compressed ??
+    (packed ? pack(fixture.data, bits, packed) : spread(fixture.data));
   const JpegAt = 148;
   const headerAt = (JpegAt + jpeg.length + 3) & ~3;
   const headerLength =

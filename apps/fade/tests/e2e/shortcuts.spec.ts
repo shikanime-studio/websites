@@ -16,7 +16,7 @@ import {
 const names = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
 
 /** Letters that do nothing before. */
-const free = [..."bcdefghijklmnqrstvwy"];
+const free = [..."bcdefgijklmnqrstvwy"];
 
 /** The keys of a shortcut, which a press changes. */
 const keysOf = (page: Page, name: string) =>
