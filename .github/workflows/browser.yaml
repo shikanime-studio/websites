@@ -1,7 +1,9 @@
 %YAML 1.1
 ---
 jobs:
+  # Every test in every browser: once a day, and when started by hand.
   fade:
+    if: ${{ github.event_name != 'pull_request' }}
     name: Fade (${{ matrix.shard }}/6)
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -42,18 +44,73 @@ jobs:
         - 4
         - 5
         - 6
+  # The check that a merge needs. On a pull request it runs the main stories by
+  # itself, so that only one machine is asked for.
   result:
     name: Result
-    if: ${{ always() }}
+    # Also after a failure, but not when the whole run was cancelled: it would wait
+    # for a machine only to fail, and hold up the run that takes its place.
+    if: ${{ !cancelled() }}
     needs:
     - fade
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-    - if: ${{ needs.fade.result != 'success' }}
+    - if: ${{ github.event_name != 'pull_request' && needs.fade.result != 'success' }}
       run: exit 1
       shell: bash
+    - if: ${{ github.event_name == 'pull_request' }}
+      uses: actions/checkout@v7
+      with:
+        # The commit that is tested, and main, which it is compared with.
+        fetch-depth: 2
+    - if: ${{ github.event_name == 'pull_request' }}
+      run: corepack enable pnpm
+      shell: bash
+    - id: touched
+      if: ${{ github.event_name == 'pull_request' }}
+      name: See whether Fade, or a package in it, changes
+      run: |
+        projects=$(pnpm --filter '...[HEAD^1]' list --depth -1 --parseable)
+        shared=$(git diff --name-only HEAD^1 -- pnpm-lock.yaml pnpm-workspace.yaml package.json .github/workflows/browser.yaml)
+        if [ -n "$shared" ] || grep -q '/apps/fade$' <<< "$projects"; then
+          echo "fade=yes" >> "$GITHUB_OUTPUT"
+        else
+          echo "Nothing in Fade changes, so there is nothing to test."
+        fi
+      shell: bash
+    - if: ${{ steps.touched.outputs.fade == 'yes' }}
+      uses: actions/setup-node@v7
+      with:
+        cache: pnpm
+        node-version: 24
+    - if: ${{ steps.touched.outputs.fade == 'yes' }}
+      run: pnpm install --frozen-lockfile
+      shell: bash
+    - if: ${{ steps.touched.outputs.fade == 'yes' }}
+      run: pnpm exec playwright install --with-deps chromium firefox
+      shell: bash
+      working-directory: apps/fade
+    - if: ${{ steps.touched.outputs.fade == 'yes' }}
+      run: pnpm test:e2e -c playwright.short.config.ts
+      shell: bash
+      working-directory: apps/fade
+    - if: ${{ failure() && steps.touched.outputs.fade == 'yes' }}
+      name: Show the pages of failed tests
+      run: tail -n +1 test-results/*/*.md
+      shell: bash
+      working-directory: apps/fade
+    - if: ${{ !cancelled() && steps.touched.outputs.fade == 'yes' }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: fade-browser-tests
+        path: apps/fade/playwright-report
+        retention-days: 7
 name: Browser
 'on':
+  # At night in Paris, on main.
+  schedule:
+  - cron: 17 2 * * *
   workflow_call: {}
   workflow_dispatch: {}
 permissions:
