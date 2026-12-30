@@ -110,6 +110,9 @@ All paths are in
 | `src/workers/filler.worker.ts` | another, which finds what covers a removed object |
 | `src/workers/people.worker.ts` | another, which serves `packages/people`         |
 | `src/lib/workspace/tools.ts` | what a tool is, the list that plugins add them to, and which are shown now |
+| `src/lib/shortcuts/shortcuts.ts` | every shortcut and its own keys, for TanStack Hotkeys |
+| `src/lib/shortcuts/saved-shortcuts.ts` | the shortcuts that were changed, read and saved |
+| `src/hooks/shortcuts/useShortcut.ts` | changing one shortcut, and what happens to keys that are taken |
 | `src/lib/settings-sections.ts` | what a section of the settings is, and the list that plugins add them to |
 | `src/lib/own-settings-sections.tsx` | the sections that Fade comes with |
 | `src/lib/workspace/own-tools.tsx` | the tools that Fade comes with |
@@ -156,12 +159,10 @@ All paths are in
 | `fade-troubles` | `sessionStorage` | the last errors, for troubleshooting |
 | `fade-running` | `sessionStorage` | what the workers are doing, to know that a tab ended in the middle of it |
 | `fade-settings`          | `localStorage` | where the panels are, the layouts saved under a name, which sections are open, which plugins are off, which of them were too slow, which warnings were closed, and the order of the photos |
-| `fade-keymaps`           | `localStorage` | keys that differ from the defaults |
+| `fade-keymaps`           | `localStorage` | shortcuts that differ from Fade's own |
 | `fade-presets`           | `localStorage` | your presets                       |
 | `fade-export`            | `localStorage` | the last export options            |
 | `fade-export-name`       | `localStorage` | how exported files are named       |
 | `fade-assistant-code`    | `localStorage` | the code of the assistant's program |
 | `fade-assistant`         | `sessionStorage` | whether it may connect, in this tab |
 | `fade-assistant-edits`   | `sessionStorage` | whether it may edit, in this tab |
-
-There is no screen to change keys yet: `fade-keymaps` is only read.

@@ -4,8 +4,9 @@ sidebar_position: 10
 
 # Customize Fade
 
-You can arrange the panels, and change the language and the theme. To switch off
-the tools you don't need, see [Add and manage plugins](./plugins.md).
+You can arrange the panels, and change the keyboard shortcuts, the language and
+the theme. To switch off the tools you don't need, see
+[Add and manage plugins](./plugins.md).
 
 ## Arrange the panels
 
@@ -36,6 +37,22 @@ arrange them, in the Library and in Edit each by itself.
 Without a mouse, use the [search](../reference.md#keyboard-shortcuts), which has
 all the moves: "move levels to the left". Go to an edge with Tab: the arrows
 resize, and Enter folds or unfolds.
+
+## Change the keyboard shortcuts
+
+Open **Settings** and go to **Keyboard shortcuts**, or search for it.
+
+1. Press the keys beside what they do.
+2. Press the new keys. **Escape** keeps the old ones, and **Backspace** leaves
+   the shortcut without keys.
+3. If something else has these keys, choose **Use it here instead** to move
+   them, or **Keep as it was**.
+
+The round arrow brings back Fade's own keys for one shortcut, and **Reset all
+shortcuts** for all of them. Your shortcuts are kept in this browser. Some keys
+belong to the browser, such as `Ctrl`+`W`, and never reach Fade.
+
+The [reference](../reference.md#keyboard-shortcuts) lists Fade's own shortcuts.
 
 ## Change the language and the theme
 

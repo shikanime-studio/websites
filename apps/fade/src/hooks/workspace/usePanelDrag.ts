@@ -1,10 +1,10 @@
 import type { MouseEvent, PointerEvent } from "react";
 import type { Point, Target } from "../../lib/workspace/grid-boxes";
 import { useAtom, useAtomValue } from "@effect/atom-react";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useRef } from "react";
 import { targetAt, targetAtTab } from "../../lib/workspace/grid-boxes";
 import { heldPanelsAtom, placedAtom } from "../../lib/workspace/panel-atoms";
-import { useKeydown } from "../useKeydown";
 import { usePanels } from "./usePanels";
 
 /** The look of what can be dragged. */
@@ -66,11 +66,11 @@ export function usePanelDrag(
   const startRef = useRef<Point | null>(null);
   const wasDraggedRef = useRef(false);
 
-  useKeydown(({ key }) => {
-    if (!isHeld || key !== "Escape") return;
+  const giveUp = () => {
     startRef.current = null;
     hold(null);
-  });
+  };
+  useHotkey("Escape", giveUp, { enabled: isHeld, conflictBehavior: "allow" });
 
   const start = (event: PointerEvent<HTMLElement>) => {
     wasDraggedRef.current = false;
