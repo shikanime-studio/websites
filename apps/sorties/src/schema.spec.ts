@@ -346,3 +346,48 @@ describe("the migration that stores things as the other apps do", () => {
     );
   });
 });
+
+describe("the migration that leaves handles to Accounts", () => {
+  it("keeps every page, with its handle as a copy", async () => {
+    const page = fc.record({
+      handle: fc.stringMatching(/^[a-z0-9-]{2,48}$/),
+      headline: fc.option(fc.string({ minLength: 1 })),
+      links: fc.array(fc.record({ label: words, url: words })),
+      requests: fc.constantFrom("open", "closed"),
+      updated_at: seconds,
+    });
+    const pages = fc.uniqueArray(page, {
+      maxLength: 5,
+      selector: ({ handle }) => handle,
+    });
+    await fc.assert(
+      fc.property(pages, (pages) => {
+        const { add, all, migrate } = before("0016");
+        const kept = pages.map(({ links, ...page }, at) => ({
+          user_id: `user-${String(at)}`,
+          ...page,
+          links: JSON.stringify(links),
+        }));
+        for (const { handle, ...page } of kept) {
+          add("user", {
+            id: page.user_id,
+            name: "",
+            email: page.user_id,
+            email_verified: 1,
+            created_at: 0,
+            updated_at: 0,
+          });
+          add("photographer_profile", { ...page, slug: handle });
+        }
+
+        migrate();
+
+        expect(
+          all(`SELECT user_id, handle, headline, links, requests, updated_at
+               FROM photographer_profile ORDER BY user_id`),
+        ).toEqual(kept);
+      }),
+      { numRuns: 40 },
+    );
+  });
+});

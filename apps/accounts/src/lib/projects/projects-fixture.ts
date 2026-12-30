@@ -6,6 +6,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { drizzle } from "drizzle-orm/d1";
 import { getPlatformProxy } from "wrangler";
 import * as schema from "../../schema";
+import { closedHandlePaths, handlePlugin } from "../handles/handle-plugin";
 import { closedPaths, projectPlugin } from "./project-plugin";
 
 /**
@@ -46,8 +47,8 @@ export async function openAccounts() {
     }),
     emailAndPassword: { enabled: true },
     rateLimit: { enabled: false },
-    disabledPaths: closedPaths,
-    plugins: [projectPlugin()],
+    disabledPaths: [...closedPaths, ...closedHandlePaths],
+    plugins: [projectPlugin(), handlePlugin()],
   });
   const auth: ProjectAuth = server;
   const store: ProjectStore = { db, auth };

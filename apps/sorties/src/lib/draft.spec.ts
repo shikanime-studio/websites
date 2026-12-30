@@ -39,7 +39,6 @@ const sorties: fc.Arbitrary<SortieDraft> = fc.record({
 });
 
 const profiles: fc.Arbitrary<ProfileDraft> = fc.record({
-  slug: text,
   headline: text,
   bio: text,
   location: text,
