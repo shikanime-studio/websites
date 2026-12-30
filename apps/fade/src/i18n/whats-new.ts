@@ -211,16 +211,16 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
-        title: "A hand to move the photo",
-        text: "Press the hand under the photo, or the key H, and drag the photo wherever you like, past its edges too. It works while you paint or heal, and holding Space lends it to you for a moment. Fit puts the photo back.",
+        title: "Drag the photo wherever you like",
+        text: "Drag the photo with the mouse to move it, past its edges too. On a phone, zoom in first. While you paint or heal, hold Space and drag, or use two fingers. Fit puts the photo back.",
       },
       fr: {
-        title: "Une main pour déplacer la photo",
-        text: "Appuyez sur la main sous la photo, ou sur la touche H, et faites glisser la photo où vous voulez, même au-delà de ses bords. Elle marche aussi pendant que vous peignez ou corrigez, et la barre d'espace vous la prête un instant. Ajuster remet la photo en place.",
+        title: "Déplacez la photo où vous voulez",
+        text: "Faites glisser la photo avec la souris, même au-delà de ses bords. Sur un téléphone, zoomez d'abord. Pendant que vous peignez ou corrigez, maintenez la barre d'espace, ou utilisez deux doigts. Ajuster remet la photo en place.",
       },
       ja: {
-        title: "写真を動かす「手のひら」",
-        text: "写真の下の「手のひら」か H キーを押すと、写真を端の外まで好きな位置に動かせます。ブラシや修正の途中でも使え、スペースキーを押している間だけ使うこともできます。「全体を表示」で元の位置に戻ります。",
+        title: "写真を好きな位置へドラッグ",
+        text: "写真をマウスでドラッグすると、端の外まで動かせます。スマートフォンでは先に拡大してください。ブラシや修正の途中では、スペースキーを押しながらドラッグするか、2本の指で動かします。「全体を表示」で元の位置に戻ります。",
       },
     },
   },

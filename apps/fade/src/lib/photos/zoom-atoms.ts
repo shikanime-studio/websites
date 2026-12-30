@@ -8,7 +8,7 @@ import { editedSizeAtom } from "../crop/crop-atoms";
 import { shownEditsAtom } from "../edits/edits-atoms";
 import { readDrawnPeople } from "../people/people-atoms";
 import { drawnWithAtom } from "../plugins/plugin-atoms";
-import { selectedDrawingAtom } from "./gallery-atoms";
+import { selectedDrawingAtom, selectedItemAtom } from "./gallery-atoms";
 import { leaveOutSlow, openPhotoAtom, windowLongEdge } from "./photo-atoms";
 import { engineRuntime } from "./photo-engine";
 import {
@@ -32,15 +32,33 @@ const stageAtom = make((get): Stage | null => {
   return { size, viewport, ratio: viewport.ratio };
 });
 
-/** Kept from photo to photo, to compare the same spot in each. */
-const chosenZoomAtom = keepAlive(make<Zoom | null>(null));
+const keptZoomAtom = keepAlive(
+  make<{
+    readonly zoom: Zoom | null;
+    /** The photo that was only moved, and not enlarged. */
+    readonly movedOf: string | null;
+  }>({ zoom: null, movedOf: null }),
+);
+
+/**
+ * Kept from photo to photo, to compare the same spot in each. One that was only
+ * moved leaves the others in the middle.
+ */
+const chosenZoomAtom = make((get): Zoom | null => {
+  const { zoom, movedOf } = get(keptZoomAtom);
+  if (movedOf === null || movedOf === get(selectedItemAtom)?.name) return zoom;
+  return null;
+});
 
 export const zoomActionAtom = writable(
   () => null,
   (ctx, action: ZoomAction) => {
     const stage = ctx.get(stageAtom);
     if (!stage) return;
-    ctx.set(chosenZoomAtom, reduceZoom(ctx.get(chosenZoomAtom), action, stage));
+    const zoom = reduceZoom(ctx.get(chosenZoomAtom), action, stage);
+    const isMoved = zoom?.scale === fitScale(stage);
+    const movedOf = isMoved ? (ctx.get(selectedItemAtom)?.name ?? null) : null;
+    ctx.set(keptZoomAtom, { zoom, movedOf });
   },
 );
 
@@ -48,6 +66,12 @@ export const zoomActionAtom = writable(
 export const shownScaleAtom = make((get) => {
   const stage = get(stageAtom);
   return stage && (get(chosenZoomAtom)?.scale ?? fitScale(stage));
+});
+
+/** Whether the photo is larger than when all of it shows. */
+export const isEnlargedAtom = make((get) => {
+  const stage = get(stageAtom);
+  return stage !== null && (get(shownScaleAtom) ?? 0) > fitScale(stage);
 });
 
 /** The height of the whole photo on screen, also of what is cut off. */

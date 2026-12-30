@@ -121,36 +121,36 @@ test("a workspace opens under the photo, and a second tap closes it", async ({
   await expect(slider(page, "Curve midtones")).toBeVisible();
 });
 
-test("a finger with the hand moves the photo, and turns to no other", async ({
+test("a finger moves a photo up close, and turns to no other", async ({
   page,
 }) => {
   await openFolder(page, [camera, other]);
   const shown = photo(page, camera.name);
-  const start = (await shown.boundingBox())!;
+  const whole = (await shown.boundingBox())!;
   const from = {
-    x: start.x + start.width / 2,
-    y: start.y + start.height / 2,
+    x: whole.x + whole.width / 2,
+    y: whole.y + whole.height / 2,
   };
-  await button(page, "Hand").tap();
-  await swipe(page, from, { x: -100, y: 40 });
+  await button(page, "Full size").tap();
+  await expect(button(page, "Fit")).toBeVisible();
+  const close = (await shown.boundingBox())!;
+  // Further than its edge goes, which would turn a photo that shows whole.
+  await swipe(page, from, { x: -150, y: 40 });
   await expect
     .poll(async () => {
       const now = (await shown.boundingBox())!;
-      return Math.hypot(now.x - start.x + 100, now.y - start.y - 40);
+      return Math.hypot(now.x - close.x + 150, now.y - close.y - 40);
     })
     .toBeLessThan(2);
   // Chrome takes a tap right after a swipe for the end of it, and not a press.
-  const hand = button(page, "Hand");
   await expect(async () => {
-    if ((await hand.getAttribute("aria-pressed")) === "true") await hand.tap();
-    await expect(hand).toHaveAttribute("aria-pressed", "false", {
-      timeout: 1000,
-    });
+    const fit = button(page, "Fit");
+    if (await fit.isVisible()) await fit.tap();
+    await expect(fit).toHaveCount(0, { timeout: 1000 });
   }).toPass();
-  await button(page, "Fit").tap();
   await expect
     .poll(async () => (await shown.boundingBox())!.x)
-    .toBeCloseTo(start.x, 0);
+    .toBeCloseTo(whole.x, 0);
   await swipe(page, from, { x: -100, y: 0 });
   await expect(photo(page, other.name)).toBeVisible();
 });

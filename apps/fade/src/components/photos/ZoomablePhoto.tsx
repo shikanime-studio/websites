@@ -11,7 +11,11 @@ import { useStage } from "../../hooks/photos/useStage";
 import { useWords } from "../../i18n/messages";
 import { keyOf } from "../../lib/photos/gestures";
 import { photoToolAtom } from "../../lib/photos/tool-atom";
-import { closeUpAtom, zoomActionAtom } from "../../lib/photos/zoom-atoms";
+import {
+  closeUpAtom,
+  isEnlargedAtom,
+  zoomActionAtom,
+} from "../../lib/photos/zoom-atoms";
 import { CloseUp } from "./CloseUp";
 import { PartialEditsNotice } from "./PartialEditsNotice";
 import { PhotoCanvas } from "./PhotoCanvas";
@@ -47,10 +51,10 @@ export function ZoomablePhoto({
   const isClose = useAtomValue(closeUpAtom) !== null;
   const pointers = usePhotoPointers(usePhotoTool(isClose));
   const tool = useAtomValue(photoToolAtom);
-  const cursor = tool ? cursors[tool] : isClose ? cursors.hand : "";
+  const isEnlarged = useAtomValue(isEnlargedAtom);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const move = isClose && keyOf(event.key, event.currentTarget);
+    const move = isEnlarged && keyOf(event.key, event.currentTarget);
     if (!move) return;
     // Otherwise it would also go to another photo.
     event.preventDefault();
@@ -62,9 +66,9 @@ export function ZoomablePhoto({
       <div
         ref={stageRef}
         role="group"
-        aria-label={t(isClose ? "photos.viewClose" : "photos.view")}
-        tabIndex={isClose ? 0 : -1}
-        className={`relative flex h-full w-full touch-none items-center justify-center ${isClose ? "overflow-hidden" : ""} ${cursor}`}
+        aria-label={t(isEnlarged ? "photos.viewClose" : "photos.view")}
+        tabIndex={isEnlarged ? 0 : -1}
+        className={`relative flex h-full w-full touch-none items-center justify-center ${isClose ? "overflow-hidden" : ""} ${cursors[tool ?? "hand"]}`}
         {...pointers}
         onKeyDown={onKeyDown}
         onDoubleClick={tool ? undefined : onDoubleClick}

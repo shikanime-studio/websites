@@ -17,7 +17,7 @@ const onPage: fc.Arbitrary<OnPage> = fc.record({
   clientX: length,
   clientY: length,
 });
-const drags = fc.constantFrom("pan" as const, "move" as const);
+const drags = fc.boolean();
 const moved = ({ x, y }: Point, by: Point) => ({ x: x + by.x, y: y + by.y });
 
 describe("dragging", () => {
@@ -31,7 +31,10 @@ describe("dragging", () => {
             ...([drag, before] as const),
             before.map((one) => moved(one, by)),
           );
-          expect(pan).toEqual({ _tag: drag, ...moved({ x: 0, y: 0 }, by) });
+          expect(pan).toEqual({
+            ...{ _tag: "move", isWholeFree: drag },
+            ...moved({ x: 0, y: 0 }, by),
+          });
           if (pinch) expect(pinch).toMatchObject({ factor: 1 });
         },
       ),

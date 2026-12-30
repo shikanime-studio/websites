@@ -1,12 +1,10 @@
 import { Button } from "@astryxdesign/core/Button";
-import { ToggleButton } from "@astryxdesign/core/ToggleButton";
-import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { useHotkey } from "@tanstack/react-hotkeys";
-import { Hand, Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
-import { isHandTakenAtom } from "../../lib/photos/tool-atom";
 import {
   closeUpAtom,
   shownScaleAtom,
@@ -18,7 +16,7 @@ import { workspaceAtom } from "../../lib/workspace/workspace-atoms";
 const percentOf = (scale: number | null) =>
   scale === null ? "–" : `${Math.round(scale * 100)}%`;
 
-/** Between what moves the photo, what zooms it, and what does so at once. */
+/** Between what zooms the photo in steps, and what does so at once. */
 const Line = () => (
   <span aria-hidden className="border-border -my-1 self-stretch border-l" />
 );
@@ -34,7 +32,6 @@ export function ZoomControls({ offBecause }: ZoomControlsProps) {
   const zoom = useAtomSet(zoomActionAtom);
   const scale = useAtomValue(shownScaleAtom);
   const isClose = useAtomValue(closeUpAtom) !== null;
-  const isHandTaken = useAtomValue(isHandTakenAtom);
   // There, two fingers do what these buttons do.
   const isPhone = useIsPhone();
   const closer = () => zoom({ _tag: "in" });
@@ -46,7 +43,7 @@ export function ZoomControls({ offBecause }: ZoomControlsProps) {
   const hasTool = useAtomValue(workspaceAtom) !== undefined;
   const isOff = offBecause !== undefined;
   if (scale === null && !isOff) return null;
-  if (isPhone && hasTool && !isClose && !isHandTaken) return null;
+  if (isPhone && hasTool && !isClose) return null;
 
   return (
     <div
@@ -55,8 +52,6 @@ export function ZoomControls({ offBecause }: ZoomControlsProps) {
       aria-describedby={offBecause}
       className={`bg-surface border-border flex items-center gap-1 border p-1 ${isOff ? "" : "absolute bottom-2 left-1/2 -translate-x-1/2"}`}
     >
-      <HandButton isOff={isOff} />
-      <Line />
       {!isPhone && (
         <StudioIconButton
           icon={<Minus className="h-4 w-4" />}
@@ -93,23 +88,5 @@ export function ZoomControls({ offBecause }: ZoomControlsProps) {
         onClick={toggle}
       />
     </div>
-  );
-}
-
-/** Takes the hand, to drag the photo with, or puts it away. */
-function HandButton({ isOff }: { isOff: boolean }) {
-  const t = useWords();
-  const [isTaken, take] = useAtom(isHandTakenAtom);
-  return (
-    <ToggleButton
-      icon={<Hand className="h-4 w-4" />}
-      isDisabled={isOff}
-      isIconOnly
-      isPressed={isTaken}
-      label={t("zoom.hand")}
-      onPressedChange={take}
-      size="sm"
-      tooltip={t("zoom.handTip")}
-    />
   );
 }
