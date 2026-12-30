@@ -36,6 +36,7 @@ export function messageOf(error: unknown, language: Language): Message {
       NameTaken: ({ name }): Message => ["problem.nameTaken", { name }],
       NoRoomHere: (): Message => ["problem.noRoomHere"],
       NotFound: (): Message => ["problem.notFound"],
+      StudioFull: (): Message => ["problem.studioFull"],
       Unavailable: (): Message => ["problem.unavailable"],
       WrongSize: (): Message => ["problem.wrongSize"],
     }),

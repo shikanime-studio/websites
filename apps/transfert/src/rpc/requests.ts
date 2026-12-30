@@ -4,7 +4,12 @@ import {
   MAX_MESSAGE_LENGTH,
   MAX_TITLE_LENGTH,
 } from "@shikanime-studio/sdk/details";
-import { LinkGone, NoRoom, OtherFiles } from "@shikanime-studio/sdk/sending";
+import {
+  LinkGone,
+  NoRoom,
+  OtherFiles,
+  StudioFull,
+} from "@shikanime-studio/sdk/sending";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import {
   NewTransfer,
@@ -119,7 +124,13 @@ export class RequestRpcs extends RpcGroup.make(
     Rpc.make("answer", {
       payload: Answer,
       success: OpenedTransfer,
-      error: Schema.Union([RequestGone, NoRoom, TooFast, OtherFiles]),
+      error: Schema.Union([
+        RequestGone,
+        NoRoom,
+        StudioFull,
+        TooFast,
+        OtherFiles,
+      ]),
     }),
     /** All of them are there: who asked is told, and can open them. */
     Rpc.make("finish", {

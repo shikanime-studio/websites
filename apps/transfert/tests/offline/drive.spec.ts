@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { troubleWith } from "@shikanime-studio/config/attention";
 import { generated } from "@shikanime-studio/config/generated";
 import { goOffline, visit } from "@shikanime-studio/config/offline-tests";
+import { limits } from "@shikanime-studio/flags/plans";
 import * as fc from "fast-check";
 import { driveOwner, run } from "./people";
 
@@ -232,7 +233,7 @@ test("what the drive has no room for can be given up", async ({
   // They filled it from another device.
   run(
     `insert into drive_entry (id, user_id, folder, kind, name, size, revision, modified_at)
-       values ('${id}', '${id}', 'root', 'file', 'large', ${String(10 ** 12)}, '${id}', 0);`,
+       values ('${id}', '${id}', 'root', 'file', 'large', ${String(limits.driveBytes.studio)}, '${id}', 0);`,
   );
   await context.setOffline(false);
   const refused = await troubleWith(page, "The server refused this change.");
@@ -240,4 +241,6 @@ test("what the drive has no room for can be given up", async ({
   await refused.getByRole("button", { name: "Discard" }).click();
   await expect(waitingIn(page)).toHaveCount(0);
   await expect(filesIn(page).getByText(file.name)).toHaveCount(0);
+  // It takes room from everyone.
+  run(`delete from drive_entry where id = '${id}';`);
 });

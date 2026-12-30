@@ -59,6 +59,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.tooLarge": "These files are too large. A link holds up to {limit}.",
     "send.full":
       "Your links hold as much as they can. Revoke one, or wait for one to expire.",
+    "send.studioFull":
+      "Transfert is full at the moment. Try again in a few days, when older links have expired.",
     "send.failed": "The files could not be sent. Try again.",
     "waiting.title": "Not sent yet",
     "waiting.files": "{name} · {count, plural, one {# file} other {# files}}",
@@ -216,6 +218,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "problem.changed": "The file changed in the meantime. Look at it again.",
     "problem.denied": "You are signed out, or have no drive.",
     "problem.full": "There is not enough room left in the drive.",
+    "problem.studioFull":
+      "Transfert is full at the moment. Try again in a few days, when older links have expired.",
     "problem.noRoomHere": "There is not enough room on this device.",
     "problem.linksFull":
       "Your links hold as much as they can. Revoke one, or wait for one to expire.",
@@ -290,6 +294,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Ces fichiers sont trop lourds. Un lien contient jusqu'à {limit}.",
     "send.full":
       "Vos liens sont pleins. Révoquez-en un, ou attendez qu'il expire.",
+    "send.studioFull":
+      "Transfert est plein pour le moment. Réessayez dans quelques jours, quand d'anciens liens auront expiré.",
     "send.failed": "Les fichiers n'ont pas pu être envoyés. Réessayez.",
     "waiting.title": "Pas encore envoyés",
     "waiting.files":
@@ -455,6 +461,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Le fichier a changé entre-temps. Regardez-le à nouveau.",
     "problem.denied": "Vous êtes déconnecté(e), ou n'avez pas de drive.",
     "problem.full": "Il n'y a plus assez de place dans le drive.",
+    "problem.studioFull":
+      "Transfert est plein pour le moment. Réessayez dans quelques jours, quand d'anciens liens auront expiré.",
     "problem.noRoomHere": "Il n'y a pas assez de place sur cet appareil.",
     "problem.linksFull":
       "Vos liens sont pleins. Révoquez-en un, ou attendez qu'il expire.",
@@ -523,6 +531,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "ファイルが大きすぎます。1つのリンクで送れるのは {limit} までです。",
     "send.full":
       "リンクの容量がいっぱいです。どれかを無効にするか、期限が切れるまでお待ちください。",
+    "send.studioFull":
+      "現在、Transfert の容量がいっぱいです。古いリンクの期限が切れる数日後にもう一度お試しください。",
     "send.failed": "ファイルを送信できませんでした。もう一度お試しください。",
     "waiting.title": "未送信",
     "waiting.files": "{name}・{count}ファイル",
@@ -682,6 +692,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "その間にファイルが変更されました。もう一度確認してください。",
     "problem.denied": "ログアウトしているか、ドライブがありません。",
     "problem.full": "ドライブの空き容量が足りません。",
+    "problem.studioFull":
+      "現在、Transfert の容量がいっぱいです。古いリンクの期限が切れる数日後にもう一度お試しください。",
     "problem.noRoomHere": "この端末の空き容量が足りません。",
     "problem.linksFull":
       "リンクの容量がいっぱいです。どれかを無効にするか、期限が切れるまでお待ちください。",

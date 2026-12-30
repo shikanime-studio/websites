@@ -45,6 +45,7 @@ export const answerFailureWords = (
     NoRoom: own,
     OtherFiles: shared,
     RequestGone: own,
+    StudioFull: shared,
     TooFast: own,
     TooManyFiles: shared,
   })(failure);

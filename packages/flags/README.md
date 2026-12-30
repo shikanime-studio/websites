@@ -75,11 +75,31 @@ APP=022a4cc6-d6d3-4e4a-b8e6-0271836f3c64
 wrangler flagship flags create $APP plan \
   -V standard=standard -V studio=studio --default standard \
   --rule "serve=studio; when=targetingKey in [<ID_IN_ACCOUNTS>]"
-# 20 GiB behind links for that plan.
+# 3 GiB behind links for that plan.
 wrangler flagship flags create $APP limit-transfer-bytes \
-  -V usual=536870912 -V more=21474836480 --default usual \
+  -V usual=536870912 -V more=3221225472 --default usual \
   --rule "serve=more; when=plan equals studio"
 ```
+
+### What everyone uses together
+
+Some limits hold for the whole studio, whatever the plans, so that a service
+stays within what it has for free. They are `studioLimits` in the same file:
+
+```ts
+const mostOfAll = yield* studioLimitOf({
+  binding: env.FLAGS,
+  limit: "transfertBytes",
+});
+```
+
+A flag with the key of the limit changes it, as for the others. Whoever is
+refused by one is told so with an error of its own, `StudioFull`, since deleting
+their own files may not help.
+
+| Limit            | Most  | What is free                 |
+| ---------------- | ----- | ---------------------------- |
+| `transfertBytes` | 5 GiB | R2 has 10 GB, for all apps   |
 
 ### Count by day
 

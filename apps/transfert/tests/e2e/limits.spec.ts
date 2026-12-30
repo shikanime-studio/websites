@@ -86,3 +86,24 @@ test("files that are too large together are refused, with the limit", async ({
   await expect(page.getByText(/up to 100\s?MB/)).toBeVisible();
   await sendsWhatFits(page);
 });
+
+test("when Transfert itself is full, that is what it says", async ({
+  page,
+}) => {
+  // The other tests need room, so only the answer is made up.
+  await page.route("**/transfers", (route) =>
+    route.request().method() === "POST"
+      ? route.fulfill({
+          status: 409,
+          json: { _tag: "TransferRefused", reason: "studioFull" },
+        })
+      : route.fallback(),
+  );
+  await input(page).setInputFiles(file("a.bin", 10));
+  await getLink(page).click();
+  await expect(
+    page.getByText("Transfert is full at the moment."),
+  ).toBeVisible();
+  await page.unrouteAll();
+  await sendsWhatFits(page);
+});

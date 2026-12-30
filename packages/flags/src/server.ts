@@ -1,11 +1,11 @@
 import type { FlagshipBinding } from "@cloudflare/flagship/server";
 import type { Client, EvaluationContext } from "@openfeature/server-sdk";
 import type { BooleanFlags, ResolvedFlags } from "./index";
-import type { LimitName, PlanName } from "./plans";
+import type { LimitName, PlanName, StudioLimitName } from "./plans";
 import { FlagshipServerProvider } from "@cloudflare/flagship/server";
 import { OpenFeature } from "@openfeature/server-sdk";
 import { Effect, Record, Schema } from "effect";
-import { defaultPlan, limits, Plan } from "./plans";
+import { defaultPlan, limits, Plan, studioLimits } from "./plans";
 
 interface Asked {
   /** `env.FLAGS`; absent in tests and in Workers without the binding. */
@@ -75,6 +75,17 @@ const contextOf = (
     ...(asked.person && { targetingKey: asked.person }),
   }));
 
+/** What the flag `key` says, when it is an amount, and else `usual`. */
+const amountOf = (
+  binding: FlagshipBinding,
+  key: string,
+  usual: number,
+  context?: EvaluationContext,
+): Effect.Effect<number> =>
+  answerOf<number>(binding, usual, (client) =>
+    client.getNumberValue(key, usual, context),
+  ).pipe(Effect.map((amount) => (isAmount(amount) ? amount : usual)));
+
 /**
  * How much of something a person may use, by their plan. A flag with the key
  * of the limit changes it without a deployment, for a plan or for one person.
@@ -87,11 +98,22 @@ export const limitOf = Effect.fnUntraced(function* ({
   const context = yield* contextOf(asked);
   const { key, [context.plan]: usual } = limits[limit];
   if (!asked.binding) return usual;
-  const amount = yield* answerOf<number>(asked.binding, usual, (client) =>
-    client.getNumberValue(key, usual, context),
-  );
-  return isAmount(amount) ? amount : usual;
+  return yield* amountOf(asked.binding, key, usual, context);
 });
+
+/**
+ * How much of something all people together may use. A flag changes it as it
+ * does the limit of a plan, but nobody is named to it.
+ */
+export const studioLimitOf = ({
+  binding,
+  limit,
+}: Pick<Asked, "binding"> & {
+  limit: StudioLimitName;
+}): Effect.Effect<number> => {
+  const { key, most } = studioLimits[limit];
+  return binding ? amountOf(binding, key, most) : Effect.succeed(most);
+};
 
 /**
  * Resolve every flag once, server-side.

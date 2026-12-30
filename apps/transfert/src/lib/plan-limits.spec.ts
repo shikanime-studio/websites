@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { limits } from "@shikanime-studio/flags/plans";
+import { limits, studioLimits } from "@shikanime-studio/flags/plans";
 import { Effect, Struct } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -82,6 +82,13 @@ describe("what the plan of someone allows", () => {
     // This one has no flag.
     expect(await run(limitFor(lucky, "driveBytes"))).toBe(
       limits.driveBytes.studio,
+    );
+  });
+
+  it("has a limit for everyone together too", async () => {
+    // It has no flag.
+    expect(await run(sendingRules.mostOfAll)).toBe(
+      studioLimits.transfertBytes.most,
     );
   });
 

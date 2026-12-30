@@ -103,6 +103,7 @@ of the studio:
 | `src/lib/projects/`               | who may open the folder of a project                 |
 | `src/lib/plan-limits.ts`          | what the plan of someone allows                      |
 | `src/lib/transfer-store.ts`       | links and their files, in D1 and R2                  |
+| `src/lib/studio-room.ts`          | room for everyone together, in links and drives      |
 | `src/lib/drive/drive-atoms.ts`    | what the drive page shows, through the `Vfs`         |
 | `src/lib/requests/`               | asking others for files, and answering               |
 | `src/lib/sending/`                | what the studio's other apps may ask                 |

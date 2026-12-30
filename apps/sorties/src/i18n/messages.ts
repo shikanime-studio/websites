@@ -388,6 +388,8 @@ const en = {
   "failed.transfertAway": "Transfert did not answer. Try again in a moment.",
   "failed.transfertFull":
     "Your transfers hold as much as they can. Remove some, or wait for some to expire.",
+  "failed.studioFull":
+    "Transfert is full at the moment. Try again in a few days, when older links have expired.",
   "failed.unfit.email": "This is not an email address. Check it for a mistake.",
   "failed.unfit.guests":
     "Invite at most 20 people, each with a full email address.",
@@ -800,6 +802,8 @@ const fr: Record<keyof typeof en, string> = {
     "Transfert n'a pas répondu. Réessayez dans un instant.",
   "failed.transfertFull":
     "Vos envois ont atteint leur limite. Retirez-en, ou attendez qu'ils expirent.",
+  "failed.studioFull":
+    "Transfert est plein pour le moment. Réessayez dans quelques jours, quand d'anciens liens auront expiré.",
   "failed.unfit.email":
     "Ceci n'est pas une adresse e-mail. Cherchez une faute de frappe.",
   "failed.unfit.guests":
@@ -1205,6 +1209,8 @@ const ja: Record<keyof typeof en, string> = {
     "Transfertから応答がありません。しばらくしてからもう一度お試しください。",
   "failed.transfertFull":
     "送信中のファイルが上限に達しています。取り消すか、期限切れをお待ちください。",
+  "failed.studioFull":
+    "現在、Transfert の容量がいっぱいです。古いリンクの期限が切れる数日後にもう一度お試しください。",
   "failed.unfit.email":
     "メールアドレスとして正しくありません。入力をご確認ください。",
   "failed.unfit.guests":

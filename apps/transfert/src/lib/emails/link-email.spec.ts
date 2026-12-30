@@ -71,10 +71,11 @@ async function newLink(sender: LinkSender, said?: Details) {
   const files = [{ filename: "a.jpg", size: 1 }];
   const store = { db, bucket: platform.env.BUCKET };
   const made = await reserveTransfer(store, sender.person, files, {
-    most: 1000,
+    ...{ most: 1000, mostOfAll: 1000 ** 4 },
     details: said,
   });
-  const link = await findTransfer(db, made?.id ?? "");
+  const link =
+    typeof made === "string" ? null : await findTransfer(db, made.id);
   if (!link) throw new Error("There is no link");
   return { db, link };
 }

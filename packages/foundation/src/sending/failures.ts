@@ -1,6 +1,11 @@
 import type { WordKey } from "@shikanime-studio/design/i18n";
 import type { useSendingWords } from "./words";
-import { LinkGone, NoRoom, OtherFiles } from "@shikanime-studio/sdk/sending";
+import {
+  LinkGone,
+  NoRoom,
+  OtherFiles,
+  StudioFull,
+} from "@shikanime-studio/sdk/sending";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { MaxFileBytes, MaxFiles } from "@shikanime-studio/sdk/transfer";
 import { FileSize } from "@shikanime-studio/std";
@@ -73,6 +78,7 @@ export const SendFailure = Schema.Union([
   NotSignedIn,
   NoTab,
   OtherFiles,
+  StudioFull,
   TooFast,
   TooManyFiles,
   TransfertAway,
@@ -113,6 +119,7 @@ export const failureWords = (
     NotSignedIn: plain,
     NoTab: plain,
     OtherFiles: plain,
+    StudioFull: plain,
     TooFast: plain,
     TooManyFiles: ({ _tag, count }) =>
       say(`failure.${_tag}`, { count, most: MaxFiles }),

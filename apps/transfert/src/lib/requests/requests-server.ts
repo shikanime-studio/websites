@@ -3,7 +3,12 @@ import type { DriveFiles } from "../drive/drive-store";
 import type { SendingRules } from "../transfer-store";
 import { CurrentUser } from "@shikanime-studio/foundation/auth/session";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
-import { LinkGone, NoRoom, OtherFiles } from "@shikanime-studio/sdk/sending";
+import {
+  LinkGone,
+  NoRoom,
+  OtherFiles,
+  StudioFull,
+} from "@shikanime-studio/sdk/sending";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { Context, Effect, Layer } from "effect";
 import { RequestGone, RequestRpcs } from "../../rpc/requests";
@@ -101,6 +106,7 @@ const Handlers = RequestRpcs.toLayer({
       if (!found) return yield* new RequestGone();
       const { userId, title } = found.request;
       const most = yield* Effect.orDie(store.mostFor(userId));
+      const mostOfAll = yield* store.mostOfAll;
       const taken = yield* Effect.promise(() =>
         takeTransfer(store, userId, {
           id,
@@ -108,9 +114,11 @@ const Handlers = RequestRpcs.toLayer({
           details: { title, message, password: null, days: UnfinishedInDays },
           answers: { fileRequestId: request, senderName: from },
           most,
+          mostOfAll,
         }),
       );
       if (taken === "full") return yield* new NoRoom();
+      if (taken === "studioFull") return yield* new StudioFull();
       if (taken === "taken") return yield* new OtherFiles();
       return {
         id: taken.id,

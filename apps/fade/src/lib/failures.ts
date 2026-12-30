@@ -80,6 +80,7 @@ const wordsOf = Match.typeTags<Failure, MessageKey>()({
   ReleaseEmpty: () => "failed.releaseEmpty",
   // Both are of the workers of this page, and not of a server.
   RpcClientError: () => "failed.engine",
+  StudioFull: () => "sync.StudioFull",
   TooManyPixels: () => "export.TooManyPixels",
   Unavailable: () => "failed.away",
   UnreadablePhoto: () => "failed.unreadable",

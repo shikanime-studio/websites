@@ -38,8 +38,13 @@ Download one file, or all of them as a zip.
 | Files in a transfer                                                                    | 50                                        |
 | Lifetime of a link                                                                     | 1, 3, 7 or 30 days. 7 if you don't choose |
 | All your live files                                                                    | 512 MiB, or more with your plan           |
+| Your drive, in the storage of the studio | 1 GiB |
+| Everyone's files together, links and drives | 5 GiB |
 | Links made in a minute                                                                 | 30                                        |
 | Passwords tried on a link in a minute                                                  | 10                                        |
+
+When Transfert itself is full, it refuses new files from everyone and deletes
+nothing. Drives in Google Drive don't count for it.
 
 > **Caution:** Anyone who has the link can download the files. Send it only to
 > the people they're for, or give it a password and send that another way.

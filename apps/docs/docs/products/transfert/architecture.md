@@ -38,6 +38,10 @@ sequenceDiagram
   P->>P: erase them from the device
 ```
 
+Everyone together has a limit too, for links and drives in one: the bucket is
+free up to 10 GB, and nothing at Cloudflare stops it there. It is read before
+the row is written, so requests at the same moment can go a little past it.
+
 The rows are written first, so the quota holds before anything is uploaded, and
 the size of each file must be the one that was announced.
 

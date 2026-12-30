@@ -33,7 +33,10 @@ import { hasDrive } from "./drive-owner";
 import { makeDriveStore } from "./drive-store";
 
 export interface DriveServerOptions
-  extends DriveFiles, SendingRules, Pick<Hosting, "owners" | "quota"> {
+  extends
+    DriveFiles,
+    SendingRules,
+    Pick<Hosting, "owners" | "quota" | "mostOfAll"> {
   readonly google?: Hosting["google"];
   /** Who is signed in, from the headers of a request. */
   readonly whoIs: (headers: Headers) => Promise<DriveUser | null>;
@@ -67,8 +70,8 @@ const requestOf = Effect.fnUntraced(function* (
   options: DriveServerOptions,
   project: string | undefined,
 ) {
-  const { owners, google, quota } = options;
-  const hosting: Hosting = { owners, google, quota };
+  const { owners, google, quota, mostOfAll } = options;
+  const hosting: Hosting = { owners, google, quota, mostOfAll };
   // Asked at the door and again behind it, but found once.
   const user = yield* Effect.cached(
     Effect.flatMap(

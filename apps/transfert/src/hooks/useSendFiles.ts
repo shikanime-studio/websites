@@ -49,8 +49,10 @@ export function useSendFiles() {
     }
     await Effect.runPromise(eraseFiles(id));
     const error = Cause.squash(exit.cause);
-    return error instanceof FilesRefused && error.reason === "full"
-      ? { _tag: "fail", reason: "full" }
+    if (!(error instanceof FilesRefused)) return failed;
+    const { reason } = error;
+    return reason === "full" || reason === "studioFull"
+      ? { _tag: "fail", reason }
       : failed;
   };
 }

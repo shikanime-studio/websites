@@ -8,12 +8,12 @@ import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getPlatformProxy } from "wrangler";
 import { transfers } from "../schema";
+import { removeTransfers } from "./remove-transfers";
 import {
   changeTransfer,
   countDownload,
   fileId,
   findTransfer,
-  removeTransfers,
   seeDownloads,
   sentTransfers,
   takeTransfer,
@@ -75,6 +75,8 @@ const file = fc.record({
 });
 /** Room for all of them. */
 const most = 12 * 1000;
+/** The files of all the tests are in one place. */
+const mostOfAll = Number.MAX_SAFE_INTEGER;
 const files = fc.array(file, { minLength: 1, maxLength: 12 });
 
 describe("takeTransfer", () => {
@@ -86,7 +88,7 @@ describe("takeTransfer", () => {
         fc.array(fc.boolean(), { minLength: 12, maxLength: 12 }),
         async (id, files, isThere) => {
           const [store, sender] = [storeOf(), await newPerson()];
-          const ask = { id, files, most };
+          const ask = { id, files, most, mostOfAll };
           const first = await takeTransfer(store, sender, ask);
           expect(first).toMatchObject({ id, arrived: [] });
           const arrived = [...files.keys()].filter((at) => isThere[at]);
@@ -114,10 +116,20 @@ describe("takeTransfer", () => {
         async (id, files, others, isSameSender) => {
           fc.pre(JSON.stringify(files) !== JSON.stringify(others));
           const [store, sender] = [storeOf(), await newPerson()];
-          await takeTransfer(store, sender, { id, files, most });
+          await takeTransfer(store, sender, { id, files, most, mostOfAll });
           const asked = isSameSender
-            ? takeTransfer(store, sender, { id, files: others, most })
-            : takeTransfer(store, await newPerson(), { id, files, most });
+            ? takeTransfer(store, sender, {
+                id,
+                files: others,
+                most,
+                mostOfAll,
+              })
+            : takeTransfer(store, await newPerson(), {
+                id,
+                files,
+                most,
+                mostOfAll,
+              });
           expect(await asked).toBe("taken");
           expect(await rowsOf(sender)).toBe(files.length);
         },
@@ -136,7 +148,9 @@ describe("takeTransfer", () => {
           fc.pre(most + over > 0);
           const [store, sender] = [storeOf(), await newPerson()];
           const files = [{ filename: "a", size: most + over }];
-          const taken = await takeTransfer(store, sender, { id, files, most });
+          const taken = await takeTransfer(store, sender, {
+            ...{ id, files, most, mostOfAll },
+          });
           expect(taken).toEqual(
             over > 0
               ? "full"
@@ -165,7 +179,13 @@ async function newLink(
   said?: Details,
 ) {
   const [store, sender] = [storeOf(), await newPerson()];
-  await takeTransfer(store, sender, { id, files, details: said, most: 1e9 });
+  await takeTransfer(store, sender, {
+    id,
+    files,
+    details: said,
+    most: 1e9,
+    mostOfAll,
+  });
   return { store, sender };
 }
 
@@ -256,7 +276,12 @@ describe("a link", () => {
         expect(await changeTransfer(store.db, sender, id, { days: 7 })).toBe(
           false,
         );
-        await takeTransfer(store, sender, { id: next, files, most: 1e9 });
+        await takeTransfer(store, sender, {
+          id: next,
+          files,
+          most: 1e9,
+          mostOfAll,
+        });
         expect(await store.bucket.head(fileId(id, 0))).toBeNull();
         expect(await rowsOf(sender)).toBe(files.length);
         await removeTransfers(store, eq(transfers.id, next));

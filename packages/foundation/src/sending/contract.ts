@@ -1,5 +1,10 @@
 import { EmailLink, Recipient } from "@shikanime-studio/sdk/recipients";
-import { LinkGone, NoRoom, OtherFiles } from "@shikanime-studio/sdk/sending";
+import {
+  LinkGone,
+  NoRoom,
+  OtherFiles,
+  StudioFull,
+} from "@shikanime-studio/sdk/sending";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import {
   NewTransfer,
@@ -31,7 +36,13 @@ export class SendRpcs extends RpcGroup.make(
       /** Where Transfert is. */
       site: Schema.String,
     }),
-    error: Schema.Union([NoRoom, TooFast, OtherFiles, ...Silent.members]),
+    error: Schema.Union([
+      NoRoom,
+      StudioFull,
+      TooFast,
+      OtherFiles,
+      ...Silent.members,
+    ]),
   }),
   Rpc.make("email", {
     payload: { id: TransferId, ...EmailLink.fields },

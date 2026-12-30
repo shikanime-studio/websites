@@ -93,6 +93,12 @@ export class TransfertFull extends Schema.TaggedError<TransfertFull>()(
   {},
 ) {}
 
+/** Those of everyone together do, so removing some may not help. */
+export class StudioFull extends Schema.TaggedError<StudioFull>()(
+  "StudioFull",
+  {},
+) {}
+
 /** Transfert did not answer, or not in a way that makes sense. */
 export class TransfertAway extends Schema.TaggedError<TransfertAway>()(
   "TransfertAway",
@@ -537,6 +543,7 @@ const mine = RpcGroup.make(
       NotAllowed,
       NotConnected,
       TransfertFull,
+      StudioFull,
       TransfertAway,
     ]),
   }),

@@ -13,6 +13,7 @@ import {
   OtherFiles,
   sendingPath,
   SendingRpcs,
+  StudioFull,
 } from "@shikanime-studio/sdk/sending";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { fileUrl, MaxFileBytes } from "@shikanime-studio/sdk/transfer";
@@ -289,6 +290,18 @@ describe("files that an app sends for someone", () => {
           else expect(answer).toEqual(Result.fail(new NoRoom()));
           if (fits) used += size;
         }
+      }),
+      few,
+    );
+  });
+
+  it("are refused by name when everyone together has no more room", async () => {
+    await fc.assert(
+      fc.asyncProperty(asking, async (who) => {
+        const answer = await reserve(who, [{ name: "a.raf", size: 1 }], "", {
+          mostOfAll: Effect.succeed(0),
+        });
+        expect(answer).toEqual(Result.fail(new StudioFull()));
       }),
       few,
     );

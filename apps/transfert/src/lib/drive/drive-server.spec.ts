@@ -4,7 +4,7 @@ import type { Platform } from "./drive-fixture";
 import type { DriveUser } from "./drive-owner";
 import type { DriveServerOptions } from "./drive-server";
 import { Buffer } from "node:buffer";
-import { contentsOf, Vfs } from "@shikanime-studio/vfs";
+import { contentsOf, StudioFull, Vfs } from "@shikanime-studio/vfs";
 import {
   layerDrive,
   NotConnected,
@@ -497,6 +497,22 @@ describe("what it keeps", () => {
       }),
     );
     expect(added.filter((result) => result === "kept")).toHaveLength(3);
+  });
+
+  it("says when it is everyone together who has no more room", async () => {
+    const person = await newPerson();
+    await Effect.runPromise(
+      Effect.gen(function* () {
+        const vfs = yield* driveOf(person, { mostOfAll: Effect.succeed(0) });
+        const error = yield* Effect.flip(
+          vfs.create({
+            ...{ folder: vfs.root, name: "a" },
+            ...contentsOf(new Blob(["a"])),
+          }),
+        );
+        expect(error).toBeInstanceOf(StudioFull);
+      }),
+    );
   });
 
   it("keeps the contents of files, and of nothing else", async () => {

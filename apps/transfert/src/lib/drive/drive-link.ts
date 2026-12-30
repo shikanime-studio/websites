@@ -1,7 +1,12 @@
 import type { FileEntry } from "@shikanime-studio/vfs";
 import type { SendingRules } from "../transfer-store";
 import type { DriveFiles, DriveStore } from "./drive-store";
-import { NotFound, ReadErrors, Unavailable } from "@shikanime-studio/vfs";
+import {
+  NotFound,
+  ReadErrors,
+  StudioFull,
+  Unavailable,
+} from "@shikanime-studio/vfs";
 import {
   DriveAccess,
   DriveApi,
@@ -11,7 +16,8 @@ import { eq } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import { HttpApiClient, HttpApiEndpoint, HttpApiGroup } from "effect/http-api";
 import { transfers } from "../../schema";
-import { fileId, removeTransfers, reserveTransfer } from "../transfer-store";
+import { removeTransfers } from "../remove-transfers";
+import { fileId, reserveTransfer } from "../transfer-store";
 import { MAX_UPLOAD_SIZE } from "../transfert";
 
 /**
@@ -45,7 +51,7 @@ class LinkGroup extends HttpApiGroup.make("links", { topLevel: true })
         ),
       }),
       success: Schema.Struct({ url: Schema.String }),
-      error: [...ReadErrors, LinkTooLarge, LinksFull],
+      error: [...ReadErrors, LinkTooLarge, LinksFull, StudioFull],
     }),
   )
   .middleware(DriveAccess)
@@ -86,15 +92,17 @@ export const makeLink = Effect.fnUntraced(function* (
     return yield* new Unavailable({ message: "Too many links at once." });
   }
   const most = yield* store.mostFor(userId);
+  const mostOfAll = yield* store.mostOfAll;
   const made = yield* attempt(() =>
     reserveTransfer(
       store,
       userId,
       files.map(({ name, size }) => ({ filename: name, size })),
-      { most },
+      { most, mostOfAll },
     ),
   );
-  if (made === null) return yield* new LinksFull();
+  if (made === "full") return yield* new LinksFull();
+  if (made === "studioFull") return yield* new StudioFull();
   const { id: transfer } = made;
 
   yield* Effect.forEach(files, (file, position) =>
