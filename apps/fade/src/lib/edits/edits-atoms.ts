@@ -15,7 +15,7 @@ import {
 import { withoutCut } from "../crop/crop";
 import { findPlugin } from "../plugins/plugins";
 import { watched } from "../troubleshooting/watch";
-import { chosenAtom, isEditingTogetherAtom } from "../ui-atoms";
+import { chosenAtom } from "../ui-atoms";
 import { run } from "./edit-commands";
 import {
   drawnGraph,
@@ -412,7 +412,7 @@ const runCommandAtom = writable(
       ctx.get(waitingEditsAtom),
       active,
       command,
-      chosen.size > 1 && ctx.get(isEditingTogetherAtom) ? chosen : null,
+      chosen.size > 1 ? chosen : null,
     );
     const result = run(base, command, systemStamp);
     if (Result.isFailure(result)) {

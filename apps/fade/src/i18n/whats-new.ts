@@ -24,6 +24,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Edits reach every chosen photo",
+        text: "With several photos chosen, each edit goes to all of them. There is no switch to look for any more. Press Done to edit one photo again.",
+      },
+      fr: {
+        title: "Vos retouches touchent toutes les photos choisies",
+        text: "Quand vous choisissez plusieurs photos, chaque retouche s'applique à toutes. Il n'y a plus d'interrupteur à chercher. Appuyez sur Terminé pour revenir à une seule photo.",
+      },
+      ja: {
+        title: "選んだすべての写真に編集が反映",
+        text: "複数の写真を選ぶと、編集は常にすべてに反映されます。切り替えスイッチはなくなりました。1枚だけの編集に戻るには「完了」を押します。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Buttons in a clearer order",
         text: "With several photos chosen, what is chosen comes first, and then what you do with it. On a phone that leaves more room for the photo. The buttons for zoom and crop stand in groups.",
       },

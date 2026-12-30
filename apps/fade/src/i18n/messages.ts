@@ -492,7 +492,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "chosen.start": "Choose several",
     "chosen.count":
       "{count, plural, one {# photo chosen} other {# photos chosen}}",
-    "chosen.together": "Edit together",
+    "chosen.forAll": "Edits go to all of them",
     "chosen.all": "Choose all photos",
     "chosen.undoAll": "Undo the last change to several photos",
     "chosen.changing": "Changing the photos",
@@ -1764,7 +1764,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "chosen.start": "En choisir plusieurs",
     "chosen.count":
       "{count, plural, one {# photo choisie} other {# photos choisies}}",
-    "chosen.together": "Retoucher ensemble",
+    "chosen.forAll": "Retouches sur toutes",
     "chosen.all": "Choisir toutes les photos",
     "chosen.undoAll": "Annuler le dernier changement sur plusieurs photos",
     "chosen.changing": "Modification des photos",
@@ -3036,7 +3036,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     chosen: "選んだ写真",
     "chosen.start": "複数選択",
     "chosen.count": "写真{count}枚を選択中",
-    "chosen.together": "まとめて編集",
+    "chosen.forAll": "編集はすべてに反映",
     "chosen.all": "すべての写真を選択",
     "chosen.undoAll": "複数の写真への最後の変更を元に戻す",
     "chosen.changing": "写真を変更中",
