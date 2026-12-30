@@ -1,9 +1,9 @@
 # @shikanime-studio/telemetry
 
-What a Worker says about itself, so that we can find out what went wrong: its
-logs, its failures and its traces. They have the fields of
-[OpenTelemetry](https://opentelemetry.io/docs/specs/semconv/), and Cloudflare
-keeps them for up to seven days.
+What a Worker says about itself and what its pages tell it, so that we can find
+out what went wrong: its logs, its failures and its traces. They have the
+fields of [OpenTelemetry](https://opentelemetry.io/docs/specs/semconv/), and
+Cloudflare keeps them for up to seven days.
 
 ```ts
 // src/lib/telemetry.ts of an app
@@ -32,6 +32,28 @@ After that, an app logs as Effect does: `Effect.logWarning("…", error)`.
 
 A defect that is turned into an answer before the server sees it is reported with
 `Effect.tapCause(ErrorReporter.report)`.
+
+## What breaks in a browser
+
+An app tells its own Worker of the errors on its pages:
+
+```ts
+// src/router.tsx
+watchFailures(); // what nothing caught
+createRouter({ defaultOnCatch: reportFailure }); // what a page was replaced for
+
+// src/routes/api/failures.ts
+createFileRoute("/api/failures")({
+  server: { handlers: failureHandlers(telemetry) },
+});
+```
+
+`./browser` has nothing of Effect in it, as every page loads it. It sends the
+kind of the error and the places in the code, once for each and five times at
+most for a page. **What the error says is never sent**: it can name a person or
+a file. The Worker takes nothing that has another shape, only from its own
+pages, and adds the name and version of the browser and its system. When this
+changes, the privacy page in `apps/www/src/content/legal` changes with it.
 
 ## What never gets in
 

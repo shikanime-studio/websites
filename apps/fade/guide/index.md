@@ -102,6 +102,8 @@ yours, see
 - **Visits are recorded only when you say yes**, with Mixpanel. Fade asks once,
   and you can change your answer in **Settings**. Your photos, and all texts on
   the page, are left out.
+- **When a page breaks, we are told.** The kind of the error, where in our code
+  and your browser are sent, and nothing about your photos.
 
 ## Learn more
 
