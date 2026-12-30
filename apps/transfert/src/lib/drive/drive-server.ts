@@ -15,9 +15,9 @@ import {
   DriveApi,
   DriveOwner,
   FoldersAccess,
-  PartSize,
   ProjectFoldersApi,
 } from "@shikanime-studio/vfs/drive";
+import { PartSize } from "@shikanime-studio/vfs/server";
 import { Context, Effect, ErrorReporter, Layer, Stream } from "effect";
 import {
   HttpRouter,

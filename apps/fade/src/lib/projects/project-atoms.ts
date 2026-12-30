@@ -7,10 +7,8 @@ import type { Place, SourceKept } from "./place";
 import type { ProjectPlace, SourceState } from "./project-place";
 import type { NewPhoto, Project, ProjectPhoto, Source } from "./projects";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
-import {
-  projectFolders,
-  Root as SharedRoot,
-} from "@shikanime-studio/vfs/drive";
+import { projectFolders } from "@shikanime-studio/vfs/drive";
+import { Root as SharedRoot } from "@shikanime-studio/vfs/server";
 import { Effect, Equal, Option, Schema, Stream } from "effect";
 import {
   batch,

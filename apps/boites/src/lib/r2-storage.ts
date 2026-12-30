@@ -1,6 +1,6 @@
 import type { Storage } from "./storage";
 import { Unavailable } from "@shikanime-studio/vfs";
-import { PartSize } from "@shikanime-studio/vfs/drive";
+import { PartSize } from "@shikanime-studio/vfs/server";
 import { Effect, Stream } from "effect";
 import { attempt } from "./attempt";
 import { MostParts } from "./storage";

@@ -1,7 +1,7 @@
+import type { Changes, Placed } from "@shikanime-studio/boites-sdk/boxes";
 import type { Entry, FolderEntry } from "@shikanime-studio/vfs";
-import type { Changes, Placed } from "@shikanime-studio/vfs/boites";
+import { PlacedSchema } from "@shikanime-studio/boites-sdk/boxes";
 import { NaturalOrder, SearchText } from "@shikanime-studio/std";
-import { PlacedSchema } from "@shikanime-studio/vfs/boites";
 import { Effect, Order, Schema } from "effect";
 
 /** The names of all that someone has, which this device keeps to search. */
