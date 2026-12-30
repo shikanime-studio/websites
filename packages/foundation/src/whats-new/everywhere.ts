@@ -7,15 +7,15 @@ export const everywhere: readonly Change[] = [
     words: {
       en: {
         title: "Theme and language at the top",
-        text: "Change them on any page, without opening the settings: the half-filled circle is the theme, and the globe is the language. On a phone, both are behind the key of the settings. The links at the top are now the same on every page.",
+        text: "Change them on any page, without opening the settings: the half-filled circle is the theme, and the globe is the language. On a phone, both are behind the key of the settings. The links at the top are now the same on every page. On a phone, the list behind the app's name keeps the guide apart from the other apps.",
       },
       fr: {
         title: "Thème et langue en haut de la page",
-        text: "Changez-les sur n'importe quelle page, sans ouvrir les réglages : le cercle à moitié plein pour le thème, le globe pour la langue. Sur téléphone, les deux sont derrière la touche des réglages. Les liens du haut sont maintenant les mêmes sur chaque page.",
+        text: "Changez-les sur n'importe quelle page, sans ouvrir les réglages : le cercle à moitié plein pour le thème, le globe pour la langue. Sur téléphone, les deux sont derrière la touche des réglages. Les liens du haut sont maintenant les mêmes sur chaque page. Sur téléphone, la liste derrière le nom de l'app sépare le guide des autres apps.",
       },
       ja: {
         title: "テーマと言語が画面の上に",
-        text: "設定を開かなくても、どのページからでも変更できます。半分塗られた丸がテーマ、地球のマークが言語です。スマートフォンでは、どちらも設定のキーの中にあります。上のリンクは、どのページでも同じになりました。",
+        text: "設定を開かなくても、どのページからでも変更できます。半分塗られた丸がテーマ、地球のマークが言語です。スマートフォンでは、どちらも設定のキーの中にあります。上のリンクは、どのページでも同じになりました。スマートフォンでは、アプリ名から開く一覧で、ガイドとほかのアプリが分かれています。",
       },
     },
   },
