@@ -4,6 +4,7 @@ import type { Asker } from "./api-limit";
 import { tokensOf } from "@shikanime-studio/sdk/caller";
 import { getSessionCookie } from "better-auth/cookies";
 import { constantTimeEqual, makeSignature } from "better-auth/crypto";
+import { Effect } from "effect";
 import { cookiePrefixOf } from "../auth/cookie-prefix";
 import { revealed } from "../auth/server";
 
@@ -37,8 +38,11 @@ export function byToken(options: {
   keys?: TokenKeys;
 }): Asker {
   const read = tokensOf(options);
-  return async (headers) => {
-    const shown = await read(headers);
-    return shown && `app ${shown.app} ${shown.subject}`;
-  };
+  return (headers) =>
+    Effect.runPromise(
+      Effect.map(
+        read(headers),
+        (shown) => shown && `app ${shown.app} ${shown.subject}`,
+      ),
+    );
 }

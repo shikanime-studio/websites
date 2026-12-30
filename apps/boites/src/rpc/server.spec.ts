@@ -3,7 +3,7 @@ import { Buffer } from "node:buffer";
 import { clientOf } from "@shikanime-studio/boites-sdk/boxes";
 import { BoitesRpcs } from "@shikanime-studio/boites-sdk/contract";
 import * as Files from "@shikanime-studio/boites-sdk/files";
-import { contentsOf, Vfs } from "@shikanime-studio/vfs";
+import { contentsOf, Unavailable, Vfs } from "@shikanime-studio/vfs";
 import { describeLaws } from "@shikanime-studio/vfs/laws-fixture";
 import { PartSize } from "@shikanime-studio/vfs/server";
 import { Context, Effect, Layer, Stream } from "effect";
@@ -381,7 +381,7 @@ describe("who may ask", () => {
   });
 
   it("does not take a silent Accounts for a refusal", async () => {
-    const callerOf = () => Promise.reject(new Error("down"));
+    const callerOf = () => new Unavailable({ message: "down" });
     const error = await send({}, { callerOf });
     expect(error).toMatchObject({ _tag: "Unavailable" });
   });

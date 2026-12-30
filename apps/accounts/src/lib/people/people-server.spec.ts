@@ -55,7 +55,7 @@ const ask = <A, E>(
       answerPeople(new Request(input, init), {
         db: accounts.db,
         caller: () =>
-          Promise.resolve(
+          Effect.succeed(
             person ? { app: "sorties", subject: person, token: "token" } : null,
           ),
       }),
