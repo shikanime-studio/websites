@@ -13,8 +13,6 @@ export const explainMessages = {
       "Puts the edits of this photo on others.\nPress Copy, choose the other photos, then Paste. The switches say what goes along, such as the crop.",
     "explain.project":
       "A project is the photos of one shoot, together with their edits.\nYour own files are never changed. Fade writes a new file when you export.",
-    "explain.releases":
-      "Each export of a project is kept as a release, with the edits its photos had then.\nOpen one to see its photos, to export them again, or to take those edits back.",
     "explain.drive":
       "Keeps the project's photos and edits in your drive, so that you find them on your other devices.",
     "explain.crop":
@@ -32,9 +30,19 @@ export const explainMessages = {
     "explain.steps":
       "The edit as a row of steps, from the photo on the left to the result on the right. The tools change only the step that you choose.\nAdd a step with a mask to change one part of the photo. A split makes two versions side by side and blends them.",
     "explain.versions":
-      "Fade keeps every change. Press a version to go back to it. Nothing is lost.\nA fork starts a second edit from a version, so that you can try another idea and keep the first.",
+      "Fade keeps every change. Press a version to go back to it. Nothing is lost.\nPin the ones that matter, and write a note on them.\nA fork starts a second edit from a version, so that you can try another idea and keep the first.",
     "explain.scopes":
       "Scopes measure the colors of the photo, so that you don't have to trust your screen.\nLevels: dark on the left, bright on the right. A pile at either end means lost detail.\nWaveform: the brightness at each place, from left to right in the photo.\nParade: the same for red, green and blue. Whites and grays should be as high in all three.\nVectorscope: which colors there are. Gray is in the middle, strong colors are far out, and skin lies along the line.",
+    "explain.releases":
+      "Each export of a project is kept as a release, with the edits its photos had then.\nOpen one to see its photos, to export them again, or to take those edits back.",
+    "explain.histogram":
+      "Shows how much of the photo is dark or bright. Dark is on the left, bright on the right.\nA pile at either end means lost detail.",
+    "explain.waveform":
+      "Shows the brightness at each place, from left to right in the photo.\nWhat touches the top has lost its detail to white, and what touches the bottom to black.",
+    "explain.parade":
+      "Shows how much red, green and blue there is at each place, from left to right in the photo.\nWhites and grays should be as high in all three. If one is higher, the photo has a tint.",
+    "explain.vectorscope":
+      "Shows which colors there are. Gray is in the middle, and strong colors are far out.\nSkin lies along the line, whoever it is.",
     "explain.light":
       "How bright the photo is, and its dark and bright parts apart.\nSet Exposure first. Then bring back a pale sky with Highlights, and dark corners with Shadows.",
     "explain.color":
@@ -44,7 +52,7 @@ export const explainMessages = {
     "explain.mixer":
       "Changes one color and leaves the others: a deeper blue sky, or greener leaves.\nChoose Hue, Saturation or Brightness, then drag the point of the color.",
     "explain.curve":
-      "Says how bright each level becomes. Dark is on the left, bright on the right.\nLift a point to brighten those tones, and lower it to darken them. A soft S adds contrast. Red, green and blue have curves of their own.",
+      "Says how bright each level becomes. Dark is on the left, bright on the right.\nPress the curve to add a point. Lift it to brighten those tones, and lower it to darken them. A soft S adds contrast. Red, green and blue have curves of their own.",
     "explain.wheels":
       "Four wheels that tint and brighten the photo by how bright it is. Colorists use them for films.\nLift is for the darkest parts, Gamma for the middle, Gain for the brightest, and Offset for all of it. Drag a dot only a little.",
     "explain.channels":
@@ -85,8 +93,6 @@ export const explainMessages = {
       "Applique les retouches de cette photo à d'autres.\nAppuyez sur Copier, choisissez les autres photos, puis Coller. Les interrupteurs disent ce qui suit, comme le recadrage.",
     "explain.project":
       "Un projet réunit les photos d'une séance et leurs retouches.\nVos fichiers ne sont jamais modifiés. Fade écrit un nouveau fichier quand vous exportez.",
-    "explain.releases":
-      "Chaque export d'un projet est gardé comme livraison, avec les retouches que ses photos avaient alors.\nOuvrez-en une pour voir ses photos, les exporter de nouveau ou reprendre ces retouches.",
     "explain.drive":
       "Garde les photos et les retouches du projet dans votre espace de stockage, pour les retrouver sur vos autres appareils.",
     "explain.crop":
@@ -104,9 +110,19 @@ export const explainMessages = {
     "explain.steps":
       "La retouche en une suite d'étapes, de la photo à gauche au résultat à droite. Les outils ne changent que l'étape choisie.\nAjoutez une étape avec un masque pour changer une partie de la photo. Une division fait deux versions côte à côte et les fusionne.",
     "explain.versions":
-      "Fade garde chaque changement. Appuyez sur une version pour y revenir. Rien n'est perdu.\nVariante commence une seconde retouche à partir d'une version, pour essayer une autre idée en gardant la première.",
+      "Fade garde chaque changement. Appuyez sur une version pour y revenir. Rien n'est perdu.\nÉpinglez celles qui comptent et ajoutez-y une note.\nVariante commence une seconde retouche à partir d'une version, pour essayer une autre idée en gardant la première.",
     "explain.scopes":
       "Ces mesures montrent les couleurs de la photo, sans dépendre de votre écran.\nNiveaux : le sombre à gauche, le clair à droite. Un amas à un bout signale des détails perdus.\nForme d'onde : la luminosité à chaque endroit, de gauche à droite dans la photo.\nParade : la même chose pour le rouge, le vert et le bleu. Les blancs et les gris doivent y être à la même hauteur.\nVecteurscope : quelles couleurs sont là. Le gris est au milieu, les couleurs vives sont loin du centre, et la peau suit la ligne.",
+    "explain.releases":
+      "Chaque export d'un projet est gardé comme livraison, avec les retouches que ses photos avaient alors.\nOuvrez-en une pour voir ses photos, les exporter de nouveau ou reprendre ces retouches.",
+    "explain.histogram":
+      "Montre la part sombre et la part claire de la photo. Le sombre est à gauche, le clair à droite.\nUn amas à un bout signale des détails perdus.",
+    "explain.waveform":
+      "Montre la luminosité à chaque endroit, de gauche à droite dans la photo.\nCe qui touche le haut n'est plus que du blanc, et ce qui touche le bas n'est plus que du noir.",
+    "explain.parade":
+      "Montre le rouge, le vert et le bleu à chaque endroit, de gauche à droite dans la photo.\nLes blancs et les gris doivent être à la même hauteur dans les trois. Si l'une est plus haute, la photo a une dominante.",
+    "explain.vectorscope":
+      "Montre quelles couleurs sont là. Le gris est au milieu, les couleurs vives sont loin du centre.\nLa peau suit la ligne, quelle que soit la personne.",
     "explain.light":
       "La luminosité de la photo, avec ses parties sombres et claires à part.\nCommencez par l'exposition. Rattrapez ensuite un ciel pâle avec les hautes lumières, et des coins sombres avec les ombres.",
     "explain.color":
@@ -116,7 +132,7 @@ export const explainMessages = {
     "explain.mixer":
       "Change une couleur et laisse les autres : un ciel plus bleu, des feuilles plus vertes.\nChoisissez la teinte, la saturation ou la luminosité, puis déplacez le point de la couleur.",
     "explain.curve":
-      "Dit quelle luminosité prend chaque niveau. Le sombre est à gauche, le clair à droite.\nMontez un point pour éclaircir ces tons, descendez-le pour les assombrir. Un léger S ajoute du contraste. Le rouge, le vert et le bleu ont leurs propres courbes.",
+      "Dit quelle luminosité prend chaque niveau. Le sombre est à gauche, le clair à droite.\nAppuyez sur la courbe pour ajouter un point. Montez-le pour éclaircir ces tons, descendez-le pour les assombrir. Un léger S ajoute du contraste. Le rouge, le vert et le bleu ont leurs propres courbes.",
     "explain.wheels":
       "Quatre roues qui teintent et éclaircissent la photo selon sa luminosité. Les étalonneurs s'en servent au cinéma.\nLift agit sur les parties les plus sombres, Gamma sur le milieu, Gain sur les plus claires, et Offset sur tout. Ne déplacez un point que de très peu.",
     "explain.channels":
@@ -157,8 +173,6 @@ export const explainMessages = {
       "この写真の編集を、ほかの写真にも使います。\nコピーを押し、ほかの写真を選んでから貼り付けます。切り抜きなど、何を含めるかはスイッチで選べます。",
     "explain.project":
       "プロジェクトは、ひとつの撮影の写真とその編集をまとめたものです。\n元のファイルは変更されません。書き出すと新しいファイルができます。",
-    "explain.releases":
-      "プロジェクトの書き出しは、そのときの編集とともにリリースとして残ります。\n開くと、写真を見たり、もう一度書き出したり、そのときの編集に戻したりできます。",
     "explain.drive":
       "プロジェクトの写真と編集をドライブに保存し、ほかの端末でも使えるようにします。",
     "explain.crop":
@@ -176,9 +190,19 @@ export const explainMessages = {
     "explain.steps":
       "左の写真から右の仕上がりまで、編集をステップの並びで表します。ツールは、選んだステップだけを変えます。\n写真の一部だけを変えるには、マスク付きのステップを追加します。分岐は2つの編集を並べて合成します。",
     "explain.versions":
-      "すべての変更が残ります。バージョンを押すと、その時点に戻ります。何も失われません。\n「バリエーション」を使うと、あるバージョンから別の編集を始められます。最初の編集はそのまま残ります。",
+      "すべての変更が残ります。バージョンを押すと、その時点に戻ります。何も失われません。\n大切なバージョンはピン留めして、メモを付けられます。\n「バリエーション」を使うと、あるバージョンから別の編集を始められます。最初の編集はそのまま残ります。",
     "explain.scopes":
       "画面の見え方に頼らず、写真の色を測ります。\nレベル：左が暗く、右が明るい部分です。端に山が寄っていると、細部が失われています。\n波形：写真の左から右へ、場所ごとの明るさです。\nパレード：赤、緑、青に分けた波形です。白やグレーは3つとも同じ高さになります。\nベクトルスコープ：どんな色があるかです。中心がグレー、外側ほど鮮やかで、肌の色は線の上に並びます。",
+    "explain.releases":
+      "プロジェクトの書き出しは、そのときの編集とともにリリースとして残ります。\n開くと、写真を見たり、もう一度書き出したり、そのときの編集に戻したりできます。",
+    "explain.histogram":
+      "写真に暗い部分と明るい部分がどれだけあるかを示します。左が暗く、右が明るい部分です。\n端に山が寄っていると、細部が失われています。",
+    "explain.waveform":
+      "写真の左から右へ、場所ごとの明るさを示します。\n上端に届いた部分は白く飛び、下端に届いた部分は黒くつぶれています。",
+    "explain.parade":
+      "写真の左から右へ、赤、緑、青の量を場所ごとに示します。\n白やグレーは3つとも同じ高さになります。1つだけ高いときは、その色に偏っています。",
+    "explain.vectorscope":
+      "どんな色があるかを示します。中心がグレーで、外側ほど鮮やかです。\n肌の色は、誰でも線の上に並びます。",
     "explain.light":
       "写真全体の明るさと、暗い部分や明るい部分を別々に調整します。\nまず露出を決めます。白くなった空はハイライトで、暗い隅はシャドウで戻せます。",
     "explain.color":
@@ -188,7 +212,7 @@ export const explainMessages = {
     "explain.mixer":
       "ほかの色はそのままに、1つの色だけを変えます。空をもっと青く、葉をもっと緑にできます。\n色相、彩度、明るさのどれかを選び、その色の点を動かしてください。",
     "explain.curve":
-      "それぞれの明るさをどう変えるかを決めます。左が暗く、右が明るい部分です。\n点を上げるとその部分が明るくなり、下げると暗くなります。ゆるいS字にするとコントラストが上がります。赤、緑、青にもそれぞれのカーブがあります。",
+      "それぞれの明るさをどう変えるかを決めます。左が暗く、右が明るい部分です。\nカーブを押すと点が増えます。点を上げるとその部分が明るくなり、下げると暗くなります。ゆるいS字にするとコントラストが上がります。赤、緑、青にもそれぞれのカーブがあります。",
     "explain.wheels":
       "明るさごとに色と明るさを変える4つのホイールです。映画の色づくりで使われます。\nリフトは最も暗い部分、ガンマは中間、ゲインは最も明るい部分、オフセットは全体に効きます。点は少しだけ動かしてください。",
     "explain.channels":

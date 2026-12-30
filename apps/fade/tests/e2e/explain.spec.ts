@@ -51,7 +51,7 @@ test("every tool and panel that needs it can be asked what it is for", async ({
       expect(wrong).toEqual([]);
     }).toPass({ timeout: 20_000 });
   }
-  for (const panel of ["Steps", "Levels", "Versions"]) {
+  for (const panel of ["Steps", "Levels", "Vectorscope", "Versions"]) {
     await expect(about(page, panel)).toBeVisible();
   }
 });
