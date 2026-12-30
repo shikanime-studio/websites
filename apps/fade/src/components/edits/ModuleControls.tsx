@@ -32,7 +32,7 @@ export function ModuleControls({
   picture,
 }: {
   plugin: RenderPlugin;
-  /** The chosen overlay. What is moved can also start one after it. */
+  /** The overlay that is edited. */
   id: string;
   settings: ModuleParams;
   /** Where its sliders are, which can be those of a preset that is tried. */

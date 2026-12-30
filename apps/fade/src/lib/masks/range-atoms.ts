@@ -4,7 +4,6 @@ import type { Graph } from "../edits/edit-graph";
 import type { Point } from "../photos/zoom";
 import {
   inputOf,
-  paramsOf,
   paramValues,
   rangeOf,
 } from "@shikanime-studio/images";
@@ -12,7 +11,6 @@ import { Effect } from "effect";
 import { make } from "effect/reactivity/Atom";
 import {
   curveOf,
-  graphAfter,
   graphBefore,
   guardsOf,
   meanColor,
@@ -24,12 +22,12 @@ import { drawnGraph, filterSteps, layersIn } from "../edits/edit-graph";
 import {
   chosenPointAtom,
   editActionAtom,
+  editedLayerAtom,
   isFramingAtom,
   pickModeAtom,
   selectedLayerAtom,
   stackAtom,
 } from "../edits/edits-atoms";
-import { staysIn } from "../edits/transactions";
 import { selectedItemAtom } from "../photos/gallery-atoms";
 import { openPhotoAtom } from "../photos/photo-atoms";
 import { engineRuntime } from "../photos/photo-engine";
@@ -111,7 +109,7 @@ const pickForCurve = Effect.fnUntraced(function* (
   { places }: Pick,
   curve: CurveId,
 ) {
-  const layer = get(selectedLayerAtom);
+  const layer = get(editedLayerAtom);
   const plugins = get(pluginsAtom);
   const at = plugins.findIndex(({ id }) => id === curve.module);
   const plugin = plugins[at];
@@ -120,17 +118,12 @@ const pickForCurve = Effect.fnUntraced(function* (
   const { id } = layer;
   const earlier = new Set(plugins.slice(0, at).map((one) => one.id));
   const visible = visibleSteps(get(stackAtom));
-  const [param] = paramsOf(control);
-  // What is done to the whole photo gets a step of its own, after this one.
-  const before =
-    param !== undefined && staysIn(layer, plugin, param)
-      ? graphBefore(visible, id, (module) => earlier.has(module))
-      : graphAfter(visible, id);
+  const before = graphBefore(visible, id, (module) => earlier.has(module));
   const color = meanColor(
     yield* colorsBefore(get, before.graph, before.place, places),
   );
   const x = color && placeOnCurve(control, color);
-  const now = get(selectedLayerAtom);
+  const now = get(editedLayerAtom);
   if (now?.id !== id) return;
   // A gray has no hue. The words under the curve ask for a color again.
   if (x === null) return get.set(chosenPointAtom, null);
@@ -147,8 +140,6 @@ const pickForCurve = Effect.fnUntraced(function* (
     });
   }
   get.set(chosenPointAtom, { curve, slot: picked.slot });
-  // A new step is chosen now, which put the pipette down.
-  get.set(pickModeAtom, curve);
 });
 
 /**

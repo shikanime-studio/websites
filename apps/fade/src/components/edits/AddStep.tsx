@@ -17,13 +17,13 @@ interface AddStepProps {
 
 /**
  * The next node of the graph, or of a branch: a place without a step, to put
- * one. A slider for the whole photo makes its step by itself. The graph is drawn
- * anew for each move of a slider, and the long menu in here is not.
+ * one. The tools change the chosen step, and only this adds another. The graph
+ * is drawn anew for each move of a slider, and the long menu in here is not.
  */
 export const AddStep = memo(({ branch }: AddStepProps) => {
   const t = useWords();
   const isSquare = useIsSmall() && !branch;
-  const { parts, retouches } = useAddedSteps(branch?.id);
+  const { places, retouches } = useAddedSteps(branch?.id);
   return (
     <DropdownMenu
       button={{
@@ -44,8 +44,8 @@ export const AddStep = memo(({ branch }: AddStepProps) => {
       {...(branch && { onClick: branch.onChoose })}
       items={[
         {
-          ...{ type: "section", id: "parts", title: t("graph.parts") },
-          items: menuOf(parts),
+          ...{ type: "section", id: "places", title: t("graph.places") },
+          items: menuOf(places),
         },
         { type: "divider" },
         {

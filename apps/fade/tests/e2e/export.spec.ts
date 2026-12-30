@@ -380,7 +380,7 @@ test("a TIFF has each step as a layer, and they make up the photo", async ({
   );
   const [original, ...steps] = (await readLayers(file.bytesOf(37724))).layers;
   expect(original!.name).toBe("Original");
-  expect(steps.map(({ name }) => name)).toEqual(["Exposure", "Radial 1"]);
+  expect(steps.map(({ name }) => name)).toEqual(["Global", "Radial 1"]);
   // It is as large as the photo, although it was turned after.
   expect([original!.width, original!.height]).toEqual([876, 584]);
   const [, radial] = steps;
@@ -424,7 +424,8 @@ test("the steps in a TIFF go on where they were, and a broken one says so", asyn
   page,
 }) => {
   test.slow();
-  await press(page, "Exposure", "ArrowRight", 4);
+  const exposure = await press(page, "Exposure", "ArrowRight", 4);
+  const value = await exposure.getAttribute("aria-valuenow");
   await addStep(page, "Radial gradient");
   await forgetPicker(page);
   const tools = await openExport(page);
@@ -454,7 +455,8 @@ test("the steps in a TIFF go on where they were, and a broken one says so", asyn
   await open(layered);
   await expect(said).toContainText("The steps are on this photo");
   await expect(graph.getByText("Radial 1")).toBeVisible();
-  await expect(graph.getByText("Exposure")).toBeVisible();
+  await graph.getByRole("button", { name: "Global", exact: true }).click();
+  await expect(exposure).toHaveAttribute("aria-valuenow", `${value}`);
 });
 
 test("a photo is made smaller by its sides, its pixels or its share", async ({

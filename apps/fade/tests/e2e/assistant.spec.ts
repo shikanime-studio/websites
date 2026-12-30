@@ -99,8 +99,7 @@ test("an assistant looks at photos once the user lets it, until stopped", async 
   expect(details).toMatchObject({
     camera: { make: "SONY" },
     steps: [
-      { id: "global", modules: {} },
-      { name: "Exposure", modules: { light: { exposure: 0.2 } } },
+      { id: "global", modules: { light: { exposure: 0.2 } } },
     ],
     versions: [{ label: "Exposure 0.20" }, { label: "Original" }],
   });
@@ -190,10 +189,10 @@ test("an assistant edits, and the user undoes it or saves the result", async ({
   await expect(
     page.getByRole("button", { name: `Claude: ${label}`, exact: true }),
   ).toBeVisible();
-  // It asked for the same thing as the user, which is one step.
+  // It asked for the same thing as the user, which is in the same step.
   const step = (name: string) =>
     page.getByRole("button", { name, exact: true });
-  await step("Exposure").click();
+  await step("Global").click();
   await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "1");
   const after = await call("view_photo", small);
   expect(after.content[0]!.data).not.toBe(plain.content[0]!.data);

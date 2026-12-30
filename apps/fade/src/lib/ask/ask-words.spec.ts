@@ -54,9 +54,7 @@ describe("what a model is told of the photo", () => {
           runAll(
             start,
             [command],
-            {
-              onSteps: (graph, one) => onItsStep(graph, one, systemStamp.id),
-            },
+            { onSteps: onItsStep },
             systemStamp,
           ),
         );

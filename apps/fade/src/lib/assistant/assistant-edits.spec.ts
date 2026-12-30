@@ -94,10 +94,9 @@ describe("edit_photo", () => {
           base = version.id;
         }
         const edits = editsOf("a.jpg")!;
-        // Asked for again and again, it is still one step.
-        expect(edits.draft).toHaveLength(2);
-        expect(edits.draft[1]).toMatchObject({
-          name: "Exposure",
+        // Asked for again and again, it is in the one step that is there.
+        expect(edits.draft).toHaveLength(1);
+        expect(edits.draft[0]).toMatchObject({
           modules: { light: { exposure: values.at(-1) } },
         });
         const authors = history(edits).map(({ author }) => author?.name);
@@ -236,7 +235,7 @@ describe("the other tools that edit", () => {
     });
     for (const name of ["b.jpg", "c.jpg"]) {
       const edits = editsOf(name)!;
-      expect(edits.draft[1]).toMatchObject({
+      expect(edits.draft[0]).toMatchObject({
         modules: { light: { exposure: 0.4 } },
       });
       expect(history(edits)[0]?.author?.name).toBe("Claude");

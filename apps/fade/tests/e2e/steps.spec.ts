@@ -66,35 +66,49 @@ const picturesIn = (place: Locator) =>
       }),
   );
 
-test("each finished edit adds a step, and the same slider goes on in its own", async ({
+test("a step holds all that is moved while it is chosen, until another is added", async ({
   page,
 }) => {
-  await openFolder(page, [camera]);
-  await hasSteps(page);
-  // This is a drag of many movements.
-  const box = (await slider(page, "Exposure").boundingBox())!;
-  const middle = [box.x + box.width / 2, box.y + box.height / 2] as const;
-  await page.mouse.move(...middle);
-  await page.mouse.down();
-  await page.mouse.move(middle[0] + 40, middle[1], { steps: 8 });
-  await page.mouse.up();
-  await hasSteps(page, "Exposure");
-  await press(page, "Exposure", "ArrowRight", 3);
-  await hasSteps(page, "Exposure");
-  await expect(step(page, "Exposure")).toHaveAttribute("aria-pressed", "true");
-
-  await press(page, "Contrast", "ArrowRight", 4);
-  await hasSteps(page, "Exposure", "Contrast");
-  await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "0");
-
-  // Back where it was, there is nothing left to be a step.
-  await slider(page, "Contrast").focus();
-  await press(page, "Contrast", "ArrowLeft", 4);
-  await hasSteps(page, "Exposure");
-  await expect(slider(page, "Exposure")).not.toHaveAttribute(
-    "aria-valuenow",
-    "0",
+  const moves = await generated(
+    "sliders to move",
+    fc.record({
+      first: fc.shuffledSubarray(
+        ["Exposure", "Contrast", "Highlights", "Temperature", "Saturation"],
+        { minLength: 2, maxLength: 4 },
+      ),
+      by: fc.integer({ min: 2, max: 6 }),
+    }),
   );
+  await openFolder(page, [camera]);
+  const set = new Map<string, string>();
+  for (const label of moves.first) {
+    await press(page, label, "ArrowRight", moves.by);
+    set.set(label, (await slider(page, label).getAttribute("aria-valuenow"))!);
+    expect(set.get(label)).not.toBe("0");
+  }
+  const hasAll = async () => {
+    for (const [label, value] of set) {
+      await expect(slider(page, label)).toHaveAttribute("aria-valuenow", value);
+    }
+  };
+  await hasAll();
+  await hasSteps(page);
+  await expect(step(page, "Global")).toHaveAttribute("aria-pressed", "true");
+
+  // Another set of edits for the whole photo, apart from the first.
+  await addStep(page, "Whole photo");
+  await hasSteps(page, "Whole photo 1");
+  for (const label of moves.first) {
+    await expect(slider(page, label)).toHaveAttribute("aria-valuenow", "0");
+    await press(page, label, "ArrowLeft", moves.by);
+  }
+  await hasSteps(page, "Whole photo 1");
+  await step(page, "Global").click();
+  await hasAll();
+  await step(page, "Whole photo 1").click();
+  await changeStep(page, "Remove Whole photo 1");
+  await hasSteps(page);
+  await hasAll();
 });
 
 test("the crop is a step of its own, wherever one is in the graph", async ({
@@ -104,7 +118,9 @@ test("the crop is a step of its own, wherever one is in the graph", async ({
   await press(page, "Exposure", "ArrowRight", 4);
   await enter(page, "Frame");
   await button(page, "Turn right").click();
-  await hasSteps(page, "Exposure", "Crop");
+  await hasSteps(page, "Crop");
+  // What was chosen stays so, for the edits after it.
+  await expect(step(page, "Global")).toHaveAttribute("aria-pressed", "true");
   await expect(versions(page).first()).toContainText("Crop");
   const isTall = async () => {
     const { width, height } = (await photo(page, camera.name).boundingBox())!;
@@ -112,6 +128,7 @@ test("the crop is a step of its own, wherever one is in the graph", async ({
   };
   await expect.poll(isTall).toBe(false);
   // It covers all of the photo, so it has no mask and no opacity.
+  await step(page, "Crop").click();
   await expect(
     page.getByText("This step is for the whole photo."),
   ).toBeVisible();
@@ -123,13 +140,24 @@ test("the crop is a step of its own, wherever one is in the graph", async ({
   await expect.poll(isTall).toBe(false);
 
   // From another step, it is still the same crop that turns.
-  await step(page, "Exposure").click();
+  await step(page, "Global").click();
   await button(page, "Turn right").click();
-  await hasSteps(page, "Exposure", "Crop");
+  await hasSteps(page, "Crop");
   await expect.poll(isTall).toBe(true);
+
+  // Edits don't go into it, but on in the last step that is for them.
+  await step(page, "Crop").click();
+  await enter(page, "Color");
+  await expect(slider(page, "Exposure")).toHaveAttribute(
+    "aria-valuenow",
+    "0.2",
+  );
+  await press(page, "Exposure", "ArrowRight", 2);
+  await hasSteps(page, "Crop");
+  await expect(step(page, "Global")).toHaveAttribute("aria-pressed", "true");
   await step(page, "Crop").click();
   await changeStep(page, "Remove Crop");
-  await hasSteps(page, "Exposure");
+  await hasSteps(page);
 });
 
 test("a step is given another name by mouse and by keys", async ({ page }) => {
@@ -138,16 +166,16 @@ test("a step is given another name by mouse and by keys", async ({ page }) => {
     fc.uniqueArray(names, { minLength: 3, maxLength: 3 }),
   );
   await openFolder(page, [camera]);
+  await addStep(page, "Whole photo");
   await press(page, "Exposure", "ArrowRight", 4);
-  await expect(versions(page)).toHaveCount(2);
 
-  await step(page, "Exposure").dblclick();
+  await step(page, "Whole photo 1").dblclick();
   await expect(nameField(page)).toBeFocused();
-  await expect(nameField(page)).toHaveValue("Exposure");
+  await expect(nameField(page)).toHaveValue("Whole photo 1");
   await nameField(page).fill(first!);
   await page.keyboard.press("Enter");
   await hasSteps(page, first!);
-  // Its slider still goes on in it.
+  // Its sliders still go on in it.
   await press(page, "Exposure", "ArrowRight", 1);
   await hasSteps(page, first!);
 
@@ -162,27 +190,32 @@ test("a step is given another name by mouse and by keys", async ({ page }) => {
   await hasSteps(page, third!);
 
   // In a graph that is wider than its panel, it is the one that was clicked.
-  for (const label of ["Contrast", "Highlights", "Shadows", "Whites"]) {
-    await press(page, label, "ArrowRight", 2);
-  }
-  await step(page, "Contrast").dblclick();
-  await expect(nameField(page)).toHaveValue("Contrast");
+  const more = [
+    "Whole photo 1",
+    "Whole photo 2",
+    "Whole photo 3",
+    "Whole photo 4",
+  ] as const;
+  for (const _ of more) await addStep(page, "Whole photo");
+  await hasSteps(page, third!, ...more);
+  await step(page, more[0]).dblclick();
+  await expect(nameField(page)).toHaveValue(more[0]);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(700);
   await page.reload();
-  await hasSteps(
-    ...([page, third!, "Contrast", "Highlights", "Shadows", "Whites"] as const),
-  );
+  await hasSteps(page, third!, ...more);
 });
 
 test("each step shows the photo with all before it", async ({ page }) => {
   await openFolder(page, [camera]);
+  await addStep(page, "Whole photo");
   await press(page, "Exposure", "ArrowRight", 20);
   await enter(page, "Frame");
   await button(page, "Turn right").click();
   await enter(page, "Effects");
+  await addStep(page, "Whole photo");
   await press(page, "Vignette", "Home");
-  await hasSteps(page, "Exposure", "Crop", "Vignette");
+  await hasSteps(page, "Whole photo 1", "Crop", "Whole photo 2");
   // The photo, the global step, and the three that were added.
   const seen = async () => {
     const list = await picturesIn(graph(page));
@@ -205,7 +238,7 @@ test("each step shows the photo with all before it", async ({ page }) => {
   await settled(page, camera.name);
 
   // Hidden, it is in none of those after it either.
-  await step(page, "Hide Exposure").click();
+  await step(page, "Hide Whole photo 1").click();
   await expect
     .poll(async () => {
       const [start, , lit, turned] = (await seen())!;
@@ -245,14 +278,14 @@ test("the first node shows the photo without edits, until something is done", as
   await notice.click();
   await expect.poll(() => picture(page, camera.name)).toBe(edited);
   // Looking changed nothing.
-  await hasSteps(page, "Exposure");
+  await hasSteps(page);
   await expect(versions(page)).toHaveCount(count);
 
   await first.click();
   await expect.poll(() => picture(page, camera.name)).toBe(raw);
   await press(page, "Exposure", "ArrowRight", more);
   await expect(notice).toHaveCount(0);
-  await expect(step(page, "Exposure")).toHaveAttribute("aria-pressed", "true");
+  await expect(step(page, "Global")).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => picture(page, camera.name)).not.toBe(raw);
 });
 
@@ -299,8 +332,8 @@ test("the next node of the graph is a step to add, of a part or as a retouch", a
   const menu = page.getByRole("menuitem");
   await button(page, "Add step").click();
   await expect(menu).toHaveText([
-    ...["Linear gradient", "Radial gradient", "Brush", "People"],
-    ...["Color range", "Retouch people"],
+    ...["Whole photo", "Linear gradient", "Radial gradient", "Brush"],
+    ...["People", "Color range", "Retouch people"],
   ]);
   // All of them are seen at once, or the end of the list would look like the last.
   await openRetouches(page, "Add skin retouch");
@@ -344,25 +377,27 @@ test("a mouse that rests on a small picture shows it on the photo", async ({
   await press(page, "Exposure", "ArrowRight", lit);
   await expect(versions(page)).toHaveCount(2);
   const bright = await changed(raw);
-  await press(page, "Contrast", "ArrowRight", lit);
+  await addStep(page, "Whole photo");
   await expect(versions(page)).toHaveCount(3);
+  await press(page, "Contrast", "ArrowRight", lit);
+  await expect(versions(page)).toHaveCount(4);
   const edited = await changed(bright);
   const shows = (what: string) =>
     expect.poll(() => picture(page, camera.name)).toBe(what);
 
-  await step(page, "Exposure").locator("[data-step-preview]").hover();
+  await step(page, "Global").locator("[data-step-preview]").hover();
   await shows(bright);
   await step(page, "Photo without edits").locator("canvas").hover();
   await shows(raw);
   await versions(page).last().locator("canvas").hover();
   await shows(raw);
-  await versions(page).nth(1).locator("canvas").hover();
+  await versions(page).nth(2).locator("canvas").hover();
   await shows(bright);
   // Looking changed nothing.
   await photo(page, camera.name).hover();
   await shows(edited);
-  await hasSteps(page, "Exposure", "Contrast");
-  await expect(versions(page)).toHaveCount(3);
+  await hasSteps(page, "Whole photo 1");
+  await expect(versions(page)).toHaveCount(4);
 });
 
 test("each version shows the photo as it was in it", async ({ page }) => {
@@ -407,6 +442,7 @@ test.describe("on a phone", () => {
     await openFolder(page, [camera]);
     const tabs = page.getByRole("navigation", { name: "Workspaces" });
     await tabs.getByRole("button", { name: "Color" }).tap();
+    await addStep(page, "Whole photo");
     await press(page, "Exposure", "ArrowRight", 4);
     await changeStep(page, "Rename");
     await expect(nameField(page)).toBeFocused();
@@ -454,19 +490,20 @@ test.describe("on a phone", () => {
     await tabs.getByRole("button", { name: "Color" }).tap();
     await press(page, "Exposure", "ArrowRight", lit);
     const bright = await changed(raw);
+    await addStep(page, "Whole photo");
     await press(page, "Contrast", "ArrowRight", lit);
     const edited = await changed(bright);
 
-    await step(page, "Exposure").tap();
+    await step(page, "Global").tap();
     await changeStep(page, "See the photo up to here");
-    await expect(page.getByText("Photo up to Exposure")).toBeVisible();
+    await expect(page.getByText("Photo up to Global")).toBeVisible();
     await expect.poll(() => picture(page, camera.name)).toBe(bright);
     await button(page, "Show edits").tap();
     await expect.poll(() => picture(page, camera.name)).toBe(edited);
     // Its eye is in the menu here, where a finger has room for it.
-    await changeStep(page, "Hide Exposure");
+    await changeStep(page, "Hide Global");
     await expect.poll(() => picture(page, camera.name)).not.toBe(edited);
-    await hasSteps(page, "Exposure", "Contrast");
+    await hasSteps(page, "Whole photo 1");
   });
 
   test("the crop is seen among the steps as it is made", async ({ page }) => {

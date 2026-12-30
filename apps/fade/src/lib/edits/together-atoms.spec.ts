@@ -106,6 +106,7 @@ describe("editing together", () => {
         const { registry, names, editsOf, exposureOf, adjust, store } = open(3);
         const chosen = registry.get(chosenAtom);
         registry.set(chosenAtom, new Map());
+        registry.set(editActionAtom, { _tag: "addLayer", kind: "whole" });
         adjust(0.1);
         registry.set(chosenAtom, chosen);
         for (const now of [1, value]) adjust(now / 10);

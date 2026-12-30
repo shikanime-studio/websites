@@ -65,7 +65,7 @@ test("edits are versioned per photo, forked, and survive a reload", async ({
   await expect(
     page.getByRole("button", { name: "Hide Radial 1" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Exposure", exact: true }).click();
+  await page.getByRole("button", { name: "Global", exact: true }).click();
 
   // A fork leaves the first line of edits as it was.
   await page.getByRole("button", { name: "Fork from Exposure 0.20" }).click();

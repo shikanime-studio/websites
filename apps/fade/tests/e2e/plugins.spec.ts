@@ -61,12 +61,8 @@ test("an effect that is off is not drawn, and is back with its settings", async 
   // The search does not lead to what is not there.
   await page.keyboard.press("Control+k");
   await page.keyboard.type("exposure");
-  // Only the step and its version are found, by their names.
-  await expect(page.getByRole("option")).toHaveText([
-    "Exposure",
-    /Shown now/,
-    "Remove Exposure",
-  ]);
+  // Only the version is found, by its name.
+  await expect(page.getByRole("option")).toHaveText([/Shown now/]);
   await page.keyboard.press("Escape");
 
   // It is remembered, and the photo says what it is without.

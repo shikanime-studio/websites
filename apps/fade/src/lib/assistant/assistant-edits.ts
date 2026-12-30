@@ -104,7 +104,7 @@ const runCommands = (
     {
       author,
       ...(label !== undefined && { label }),
-      onSteps: (graph, command) => onItsStep(graph, command, systemStamp.id),
+      onSteps: onItsStep,
     },
     systemStamp,
   ).pipe(
