@@ -4,20 +4,25 @@ import { StudioUserMenu } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { Effect } from "effect";
 import { useState } from "react";
-import { useDoors, useSession, useStudioUser } from "../../auth/use-session";
+import {
+  useDoors,
+  useSession,
+  useStudioUser,
+  useWayIn,
+} from "../../auth/use-session";
 
 /** `StudioUserMenu`, for who is signed in to this app. */
 export function SessionMenu({
   signInPage,
   ...menu
 }: {
-  /** Where they sign in, when the app has a page for it. */
-  signInPage?: string;
+  /** Where they sign in, when the app has a page for it. Null when on it. */
+  signInPage?: string | null | undefined;
   onAccount?: () => void;
   items?: DropdownMenuItemData[];
 }) {
   const user = useStudioUser();
-  const { signIn, signOut } = useDoors();
+  const { signOut } = useDoors();
   const { unsent } = useSession();
   const words = useStudioWords();
   const [isAsking, setIsAsking] = useState(false);
@@ -28,7 +33,7 @@ export function SessionMenu({
           if ((await Effect.runPromise(unsent)) > 0) setIsAsking(true);
           else await signOut();
         }}
-        signIn={signInPage ?? (() => signIn())}
+        signIn={useWayIn(signInPage)}
         user={user}
         {...menu}
       />

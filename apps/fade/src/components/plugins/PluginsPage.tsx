@@ -5,16 +5,12 @@ import {
 import {
   PageShell,
   StudioFrame,
-  StudioHeader,
   StudioPageHeader,
 } from "@shikanime-studio/design";
-import { RouterLink } from "@shikanime-studio/design/router";
 import { useNavigate } from "@tanstack/react-router";
-import { usePlaceLinks } from "../../hooks/workspace/usePlaceLinks";
 import { useWords } from "../../i18n/messages";
 import { searchOf } from "../../lib/workspace/workspaces";
-import { AccountMenu } from "../navigation/AccountMenu";
-import { BackToPhotos } from "../navigation/BackToPhotos";
+import { Navbar } from "../navigation/Navbar";
 import { InstalledPlugins } from "./InstalledPlugins";
 import { Marketplace } from "./Marketplace";
 
@@ -27,22 +23,10 @@ interface PluginsPageProps {
 /** All that Fade is made of, and what there is to add to it. */
 export function PluginsPage({ show, workspace }: PluginsPageProps) {
   const t = useWords();
-  const links = usePlaceLinks();
   const navigate = useNavigate();
   const search = searchOf(workspace);
   return (
-    <StudioFrame
-      header={
-        <StudioHeader
-          actions={<BackToPhotos search={search} />}
-          brand={{ name: "Fade", href: "/projects", active: false }}
-          links={links}
-          renderLink={(props) => <RouterLink {...props} />}
-          settings={`/settings${search}`}
-          user={<AccountMenu />}
-        />
-      }
-    >
+    <StudioFrame header={<Navbar search={search} />}>
       <PageShell>
         <StudioPageHeader
           title={t("plugins")}

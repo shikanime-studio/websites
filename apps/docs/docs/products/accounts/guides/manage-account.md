@@ -42,8 +42,9 @@ session ends.
 
 ## Choose your notifications
 
-The bell in the header shows what the studio's apps have told you. It's the same
-list in every app. Press an item to open what it's about, or **Mark all read**.
+The bell in the header shows what the studio's apps have told you. Once you sign
+in, it's the same list in every app. Press an item to open what it's about, or
+**Mark all read**.
 
 - Sorties tells you about requests, dates, photos and files.
 - Transfert tells you when someone first downloads what you sent.

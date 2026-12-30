@@ -106,6 +106,35 @@ export function testSharedSettings(
     });
   }
 
+  for (const width of [1280, 800, 320]) {
+    test(`the bell, the settings and the way in are in the corner: ${width}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 640 });
+      await page.goto(from);
+      const banner = page.getByRole("banner");
+      const bell = banner.getByRole("button", { name: "Notifications" });
+      const signIn = banner
+        .getByRole("button", { name: "Sign in" })
+        .or(banner.getByRole("link", { name: "Sign in" }));
+      await expect(signIn).toBeVisible();
+      let end = 0;
+      for (const key of [bell, settingsKey(page), signIn]) {
+        await expect(key).toBeInViewport({ ratio: 1 });
+        const { x, width } = (await key.boundingBox())!;
+        expect(x).toBeGreaterThanOrEqual(end);
+        end = x + width;
+      }
+
+      const news = page.getByRole("dialog", { name: "Notifications" });
+      await expect(async () => {
+        await bell.click();
+        await expect(news).toBeVisible({ timeout: 1000 });
+      }).toPass();
+      await expect(news).toContainText("Sign in to see the news of every app");
+    });
+  }
+
   test("the navbar or the line under it leads out of the settings", async ({
     page,
   }) => {
