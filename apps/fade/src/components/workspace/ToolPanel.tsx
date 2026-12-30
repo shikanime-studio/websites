@@ -14,7 +14,7 @@ import { placesAtom } from "../../lib/plugins/plugin-atoms";
 import { spaceOf } from "../../lib/workspace/grid";
 import { StepToolId, toolsOf } from "../../lib/workspace/tools";
 import { EditGroups } from "../../lib/workspace/workspaces";
-import { OffNotice } from "./OffNotice";
+import { Needing } from "../attention/Needing";
 import { ToolGroup } from "./ToolGroup";
 import { ToolList } from "./ToolList";
 
@@ -71,12 +71,13 @@ function EditTools({
   const { grid } = usePanels();
   return (
     <>
-      <OffNotice className="px-3 pt-3" />
       <div className="px-3">
-        <ToolList
-          fileItem={fileItem}
-          tools={all.filter(({ id }) => id === StepToolId)}
-        />
+        <Needing of="edits">
+          <ToolList
+            fileItem={fileItem}
+            tools={all.filter(({ id }) => id === StepToolId)}
+          />
+        </Needing>
       </div>
       {EditGroups.filter((group) => !spaceOf(grid, group)).map((group) => (
         <ToolGroup

@@ -9,7 +9,7 @@ working, and what they do is sent later.
 
 | Situation                          | What the app does                                               |
 | ---------------------------------- | --------------------------------------------------------------- |
-| the connection goes                | says it once, in a toast. `StudioRoot` does it                  |
+| the connection goes           | says it behind the warning sign. `AppHeader` does it           |
 | a page that was read before        | shows the copy on the device                                    |
 | a page that was never read         | says that this device has no copy yet                           |
 | a change that can wait             | keeps it, shows it, and says that it waits, with `WaitingNote`  |

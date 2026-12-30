@@ -1,12 +1,13 @@
-import type { BrowserContext, Page } from "@playwright/test";
+import type { BrowserContext, Locator, Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test as base, expect } from "@playwright/test";
 import { answeredNo } from "@shikanime-studio/config/answered";
+import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
 import { FakeDrive } from "./drive";
-import { fixture, slider, startProject, toProjects } from "./folder";
+import { fixture, slider, startProject } from "./folder";
 
 /**
  * What Fade does in every browser, also one that opens no folder and has no
@@ -103,14 +104,16 @@ test.beforeEach(async ({ page }) => {
   }).toPass({ timeout: 150_000 });
 });
 
+/** What Fade says of edits in these browsers. */
+const broken = "Photos open, but their edits can't be shown or exported.";
+
 test(
   "photos are chosen, looked at, and there after a refresh",
   { tag: "@phone" },
   async ({ page }) => {
     await isDrawn(page, first);
-    await expect(
-      page.getByText("Edits can't be shown, and zoom is off."),
-    ).toBeVisible();
+    await expect(await troubleWith(page, broken)).toContainText("no WebGPU");
+    await page.keyboard.press("Escape");
     await page.keyboard.press("ArrowRight");
     await isDrawn(page, second);
 
@@ -119,12 +122,10 @@ test(
   },
 );
 
-/** The one warning sign says more with a press: what, why and what helps. */
-async function opensSign(page: Page, what: string, help: RegExp) {
-  await page
-    .getByRole("button", { name: "Doesn't work here" })
-    .and(page.getByRole("button", { description: what }))
-    .click();
+/** The label of what is greyed says more with a press: what, and what helps. */
+async function opensLabel(within: Locator, what: string, help: RegExp) {
+  await within.getByRole("button", { name: "Not in this browser" }).click();
+  const page = within.page();
   const words = page.getByRole("dialog", { name: what });
   await expect(words.getByText(what)).toBeVisible();
   await expect(words.getByText(help)).toBeVisible();
@@ -151,32 +152,39 @@ test("what this browser can't do is there, but off, with the reason", async ({
   const save = page.getByRole("button", { name: "Export photo" });
   await expect(save).toBeDisabled();
   await expect(save).toHaveAccessibleDescription(/no WebGPU/);
-  await opensSign(page, "Photos can't be exported.", /use Chrome/);
+  await opensLabel(
+    page.getByRole("group", { name: "Export tools" }),
+    broken,
+    /use Chrome/,
+  );
 
   await page.goto("/projects?new=true");
   const folder = page.getByRole("button", { name: "Choose a folder" });
   await expect(folder).toBeDisabled();
   await expect(folder).toHaveAccessibleDescription(/can't be opened/);
-  await opensSign(page, "Folders can't be opened.", /use “Choose photos”/);
+  await opensLabel(
+    page.getByRole("dialog", { name: "New project" }),
+    "Folders can't be opened.",
+    /use “Choose photos”/,
+  );
 });
 
-test("what won't work is said at the start, with what to do", async ({
+test("what won't work is said by one sign, with what to do", async ({
   page,
 }) => {
-  const notice = page.getByText("Fade does not fully work in this browser");
   await page.goto("/projects");
-  await expect(notice).toBeVisible();
-  // All there is to know is here, and leads nowhere else.
-  const words = page.getByText(
-    "Photos open, but their edits can't be shown or exported.",
-  );
-  await expect(words).toContainText(/has no WebGPU.*use Chrome/);
+  const told = await troubleWith(page, broken);
+  await expect(told).toContainText(/has no WebGPU.*use Chrome/);
+  // What works is not in the list, and nor is what has another way.
+  await expect(warningSign(page)).toHaveAccessibleName("Needs attention: 1");
+  await page.keyboard.press("Escape");
+  await expect(told).toBeHidden();
 
-  // Once waved away, it stays away.
-  await page.getByRole("button", { name: /dismiss/i }).click();
-  await expect(notice).toBeHidden();
-  await page.reload();
-  await expect(page.getByRole("heading", { name: "Figures" })).toBeVisible();
+  // It goes on for as long as it is so, once for all that is greyed.
+  await page.goto("/");
+  await isDrawn(page, first);
+  await expect(page.getByText("Not in this browser").first()).toBeVisible();
+  await expect(warningSign(page)).toHaveAccessibleName("Needs attention: 1");
 
   // For who helps, the report says it for every feature.
   await page.goto("/settings?section=troubleshooting");
@@ -187,14 +195,6 @@ test("what won't work is said at the start, with what to do", async ({
       { timeout: 1000 },
     );
   }).toPass();
-  await toProjects(page);
-  await expect(page.getByRole("heading", { name: "Figures" })).toBeVisible();
-  await expect(notice).toHaveCount(0);
-
-  // Next to the photo it is said again.
-  await page.goto("/");
-  await isDrawn(page, first);
-  await expect(page.getByRole("figure")).toContainText(/has no WebGPU/);
 });
 
 test("the workspaces open, and the library knows the camera", async ({
@@ -211,23 +211,12 @@ test("the workspaces open, and the library knows the camera", async ({
     .getByRole("group", { name: "Effects" })
     .getByRole("button", { name: "Effects", exact: true })
     .click();
-  await expect(slider(page, "Dehaze")).toBeVisible();
-  await expect(slider(page, "Exposure")).toBeVisible();
-
-  // An edit is kept, for a browser that can show it.
-  await slider(page, "Exposure").focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(slider(page, "Exposure")).toHaveAttribute(
-    "aria-valuenow",
-    "0.05",
-  );
-  const version = page.getByRole("button", {
-    name: "Exposure 0.05",
-    exact: true,
-  });
-  await expect(version).toBeVisible();
-  await page.reload();
-  await expect(version).toBeVisible();
+  // They are seen, and can't be moved, as nothing would show what they do.
+  for (const name of ["Dehaze", "Exposure"]) {
+    await expect(slider(page, name)).toBeVisible();
+    await slider(page, name).focus();
+    await expect(slider(page, name)).not.toBeFocused();
+  }
 });
 
 test(

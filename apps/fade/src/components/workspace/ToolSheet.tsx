@@ -23,9 +23,9 @@ import {
   shownToolAtom,
 } from "../../lib/workspace/workspace-atoms";
 import { isEditGroup } from "../../lib/workspace/workspaces";
+import { Needing } from "../attention/Needing";
 import { Explain } from "../controls/Explain";
 import { StepGraph } from "../edits/StepGraph";
-import { OffNotice } from "./OffNotice";
 
 /** The tools of a workspace on a phone: one at a time, under the photo. */
 export function ToolSheet({ workspace }: { workspace: Workspace }) {
@@ -99,8 +99,13 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
         className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain p-4"
       >
         <Suspense fallback={<StudioLoading />}>
-          {isEditGroup(workspace) && <OffNotice />}
-          <AloneContext value>{tool.render(selectedFile)}</AloneContext>
+          <AloneContext value>
+            {isEditGroup(workspace) ? (
+              <Needing of="edits">{tool.render(selectedFile)}</Needing>
+            ) : (
+              tool.render(selectedFile)
+            )}
+          </AloneContext>
         </Suspense>
       </div>
     </section>

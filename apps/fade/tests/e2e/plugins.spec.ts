@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
 import {
   choose,
   enter,
@@ -26,8 +27,6 @@ const { name } = camera;
 
 const plugin = (page: Page, label: string) =>
   page.getByRole("switch", { name: label, exact: true });
-const notice = (page: Page, text: string) =>
-  page.getByRole("status").filter({ hasText: text });
 
 async function turn(page: Page, label: string, isOn: boolean) {
   await openPlugins(page);
@@ -72,10 +71,10 @@ test("an effect that is off is not drawn, and is back with its settings", async 
   await page.reload();
   await expect(photo(page, name)).toBeVisible();
   await expect.poll(() => picture(page, name)).toBe(original);
-  await expect(notice(page, "This photo uses Light")).toBeVisible();
-  await page.getByRole("button", { name: "Switch on" }).click();
+  const told = await troubleWith(page, "This photo uses Light");
+  await told.getByRole("button", { name: "Switch on" }).click();
   await expect.poll(() => picture(page, name)).toBe(bright);
-  await expect(notice(page, "This photo uses Light")).toHaveCount(0);
+  await expect(warningSign(page)).toHaveCount(0);
   await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "1");
 });
 
@@ -114,8 +113,8 @@ test("without the crop, a photo is shown and exported whole", async ({
   await expect(page.getByRole("button", { name: "Crop photo" })).toHaveCount(0);
   await enter(page, "Export");
   await expect(exportedSize(page)).toHaveText("584 × 876 pixels");
-  const tools = page.getByRole("group", { name: "Export tools" });
-  await expect(tools.getByText("This photo uses Crop")).toBeVisible();
+  await troubleWith(page, "This photo uses Crop");
+  await page.keyboard.press("Escape");
 
   await page.evaluate(() => {
     Reflect.deleteProperty(window, "showSaveFilePicker");
@@ -123,7 +122,10 @@ test("without the crop, a photo is shown and exported whole", async ({
   });
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    tools.getByRole("button", { name: "Export photo" }).click(),
+    page
+      .getByRole("group", { name: "Export tools" })
+      .getByRole("button", { name: "Export photo" })
+      .click(),
   ]);
   const base64 = await readFile(await download.path(), "base64");
   const size = await page.evaluate(async (data) => {

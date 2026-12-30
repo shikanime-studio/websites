@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
 import { giveModel } from "./browser-model";
 import { toProjects } from "./folder";
 
@@ -24,7 +25,7 @@ test("nothing is said where everything works, and the report has it", async ({
 
   // It was all tried by now, so a warning would be there.
   await toProjects(page);
-  await expect(page.getByText("Fade does not fully work")).toHaveCount(0);
+  await expect(warningSign(page)).toHaveCount(0);
 });
 
 test("a graphics card that is refused is told from no WebGPU", async ({
@@ -39,7 +40,7 @@ test("a graphics card that is refused is told from no WebGPU", async ({
     });
   });
   await page.goto("/projects");
-  await expect(
-    page.getByText("This browser has WebGPU, but not for this graphics card."),
-  ).toBeVisible();
+  await expect(await troubleWith(page, "edits can't be shown")).toContainText(
+    "This browser has WebGPU, but not for this graphics card.",
+  );
 });

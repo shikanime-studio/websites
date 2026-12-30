@@ -5,17 +5,21 @@ group: Look things up
 
 # Troubleshoot Fade
 
-Most problems come from something that your browser can't do. Fade says so,
-right where it matters.
+Most problems come from something that your browser can't do. Fade says so
+itself.
 
-## A button is greyed
+## See what needs attention
 
-Press the yellow triangle beside it, **Doesn't work here**. It says what your
-browser can't do there, and what helps, such as another browser.
+A yellow triangle shows beside the bell while something is wrong, and only then.
+Press it to read what it is, and what helps. It tells of:
 
-When something that all your photos need is missing, the page of your projects
-says so too. A warning that you close stays closed, until something else stops
-working.
+- what your browser can't do;
+- effects that your photo uses and that are switched off, with **Switch on**;
+- a drive that you're signed out of, with **Connect again**;
+- a lost connection.
+
+What can't be used is greyed where it is, with a label such as **Not in this
+browser**. Press the label to read why.
 
 ## See what is slow or went wrong
 
@@ -71,8 +75,8 @@ the project](./sync-drive.md).
 ## A tool is missing
 
 It may be switched off. Look under **Installed** on the page of your
-[plugins](./plugins.md#switch-tools-off), or switch it on again from the
-message above the tools.
+[plugins](./plugins.md#switch-tools-off), or press the yellow triangle beside the
+bell and then **Switch on**.
 
 ## A RAW file looks like the camera's JPEG
 

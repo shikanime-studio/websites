@@ -1,6 +1,7 @@
 import type { BrowserContext, Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
+import { troubleWith } from "@shikanime-studio/config/attention";
 import {
   goOffline,
   someoneNew,
@@ -197,9 +198,7 @@ test("files that there is no room for can be sent once there is", async ({
        values ('${id}', 0, 'other', ${String(limits.transferBytes.standard)}, '${id}');`,
   );
   await context.setOffline(false);
-  const refused = page.locator("[data-toast-id]", {
-    hasText: "The server refused this change.",
-  });
+  const refused = await troubleWith(page, "The server refused this change.");
   await expect(refused).toContainText(first);
 
   run(`delete from transfer where id = '${id}';`);

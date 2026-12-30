@@ -10,7 +10,7 @@ import { Plus, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { isArrivingAtom } from "../../lib/projects/project-atoms";
-import { CompatibilityNotice } from "../compatibility/CompatibilityNotice";
+import { BrokenHere } from "../attention/BrokenHere";
 import { Navbar } from "../navigation/Navbar";
 import { TabBar } from "../navigation/TabBar";
 import { NewProject } from "./NewProject";
@@ -55,7 +55,7 @@ export function ProjectsPage() {
             </div>
           }
         />
-        <CompatibilityNotice />
+        <BrokenHere />
         {shared !== undefined && <OpenShared key={shared} id={shared} />}
         {/* Before the list: as it closes, it gives the focus back first. */}
         <NewProject

@@ -36,7 +36,9 @@ const en = {
   signOutUnsent: "Sign out and lose your changes?",
   signOutUnsentBody:
     "Some changes were not sent yet. Signing out erases them from this device.",
-  connectionLost: "No connection. You see what this device kept.",
+  connectionLost: "No connection.",
+  connectionLostHelp: "You see what this device kept.",
+  attention: "Needs attention",
   account: "Your account",
   language: "Language",
   share: "Share",
@@ -95,7 +97,7 @@ const en = {
   newsDevice: "On this device",
   newsDeviceHint: "Also while no app is open",
   newsDeviceElsewhere: "Choose in Accounts",
-  unsupported: "Doesn't work here",
+  unsupported: "Not in this browser",
   newsDeviceMissing: "This browser can't show notifications.",
   newsDeviceMissingHelp:
     "On an iPhone, add the app to the Home Screen first. Elsewhere, try another browser.",
@@ -165,7 +167,9 @@ export const studioWords = {
     signOutUnsent: "Se déconnecter et perdre vos modifications ?",
     signOutUnsentBody:
       "Des modifications n'ont pas encore été envoyées. La déconnexion les efface de cet appareil.",
-    connectionLost: "Pas de connexion. Vous voyez ce que cet appareil a gardé.",
+    connectionLost: "Pas de connexion.",
+    connectionLostHelp: "Vous voyez ce que cet appareil a gardé.",
+    attention: "À vérifier",
     account: "Votre compte",
     language: "Langue",
     share: "Partager",
@@ -228,7 +232,7 @@ export const studioWords = {
     newsDevice: "Sur cet appareil",
     newsDeviceHint: "Même sans app ouverte",
     newsDeviceElsewhere: "Choisir dans Accounts",
-    unsupported: "Ne marche pas ici",
+    unsupported: "Pas dans ce navigateur",
     newsDeviceMissing: "Ce navigateur ne peut pas afficher de notifications.",
     newsDeviceMissingHelp:
       "Sur iPhone, ajoutez d'abord l'app à l'écran d'accueil. Ailleurs, essayez un autre navigateur.",
@@ -291,8 +295,9 @@ export const studioWords = {
     signOutUnsent: "変更を破棄してログアウトしますか？",
     signOutUnsentBody:
       "まだ送信していない変更があります。ログアウトすると、この端末から消えます。",
-    connectionLost:
-      "接続がありません。この端末に残っている内容を表示しています。",
+    connectionLost: "接続がありません。",
+    connectionLostHelp: "この端末に残っている内容を表示しています。",
+    attention: "確認が必要なこと",
     account: "アカウント",
     language: "言語",
     share: "共有",
@@ -351,7 +356,7 @@ export const studioWords = {
     newsDevice: "この端末",
     newsDeviceHint: "アプリを閉じていても表示します",
     newsDeviceElsewhere: "Accounts で設定",
-    unsupported: "ここでは使えません",
+    unsupported: "このブラウザーでは使えません",
     newsDeviceMissing: "このブラウザーでは通知を表示できません。",
     newsDeviceMissingHelp:
       "iPhone では、先にアプリをホーム画面に追加してください。ほかの端末では、別のブラウザーを試してください。",

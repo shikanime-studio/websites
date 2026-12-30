@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./attention": "./src/attention/use-attention.ts",
+    "./attention/needing": "./src/attention/needing.ts",
+    "./attention/off": "./src/components/attention/Off.tsx",
     "./auth-words": "./src/auth-words.ts",
     "./auth/client": "./src/auth/client.ts",
     "./auth/server": "./src/auth/server.ts",

@@ -6,6 +6,7 @@
   "exports": {
     "./answered": "./src/answered.ts",
     "./astro": "./src/astro.ts",
+    "./attention": "./src/attention.ts",
     "./drizzle": "./src/drizzle.ts",
     "./eslint": "./src/eslint.ts",
     "./generated": "./src/generated.ts",

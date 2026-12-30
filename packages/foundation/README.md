@@ -11,6 +11,9 @@ and this package puts the rest around it:
 
 | Entry              | Gives                                                                           |
 | ------------------ | ------------------------------------------------------------------------------- |
+| `./attention`         | `useAttention`: puts something wrong behind the warning sign of the header      |
+| `./attention/needing` | `needing`: what the tools of an app can need, and greys those that lack it      |
+| `./attention/off`     | `Off`: greys what lacks something, with a label, and tells the sign             |
 | `./auth/server`    | `studioAuth`: what Better Auth is told. `studioIdentity`: who is asking         |
 | `./auth/session`   | `SignedIn`, `Visited`: what a call needs. `CurrentUser`, `Visitor`: who made it |
 | `./auth/tables`    | The tables of Better Auth, for `src/schema.ts` of an app                        |
@@ -146,8 +149,40 @@ export const getSortie = (token: string) =>
   else, is signed in.
 - Don't keep what would be dangerous when it is old, such as the list of
   sessions in Accounts, nor what is large, such as photos.
-- `StudioRoot` says in a toast that the connection is gone.
+- The warning sign of `AppHeader` says that the connection is gone.
 - What someone changed is on top of the copy: see below.
+
+## What is wrong
+
+What stays wrong is told in one place: the warning sign in `AppHeader`. It shows
+only while there is something in it. A toast is for what was just pressed, and
+the bell for what others did.
+
+An app lists once what its tools can need, each with a hook that says why it is
+missing:
+
+```tsx
+export const Needing = needing({
+  location: function useLocationNeed() {
+    const t = useWords();
+    return useHasLocation()
+      ? undefined
+      : { label: t("off"), what: t("noLocation"), help: t("noLocation.help") };
+  },
+});
+```
+
+A tool names its need, and nothing else. While it lacks it, the tool is greyed
+with the label, and the sign tells of it once for all tools on the page:
+
+```tsx
+<Needing of="location">
+  {(off) => <Button {...off} label={t("locate")} onClick={locate} />}
+</Needing>
+```
+
+What no tool lacks, such as a change that was refused, goes there with
+`useAttention({ id, what, help, actions })`.
 
 ## Changes without a connection
 
@@ -178,7 +213,7 @@ function useLeave(token: string) {
 - **What needs an answer does not wait**: a date that may be taken, an
   invitation, a photo. Its button takes `useOnlineOnly()`.
 - **In order.** One that gets no answer holds up the ones after it. One that is
-  refused does not: `SendChanges` says so in a toast, on any page, to try again
+  refused does not: `SendChanges` puts it behind the warning sign, to try again
   or to discard.
 - **A page shows a change at once.** The app puts what `useWaiting` gives on top
   of what it read. That must change nothing once the server has it: see

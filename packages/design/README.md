@@ -505,26 +505,21 @@ Say first what the thing does, then how to go about it, each as a line of the
 text. Leave it out where the name says enough. A reason why something can't be
 used now is not for it: that stands beside the key.
 
-## What a browser can't do
+## What can't be used now
 
-`StudioUnsupported` is the warning beside a greyed key that this browser or
-device can't do: a yellow triangle and "Doesn't work here". It opens what
-doesn't work, why, and what helps. The same words describe the key:
+`StudioOff` greys what can't be used, in its place, with a short label that says
+why and opens what helps. Without a `reason` it only shows what is in it:
 
 ```tsx
-<>
-  <Button aria-describedby={reason} isDisabled label={t("add.folder")} />
-  <StudioUnsupported
-    id={reason}
-    what={t("noFolders")}
-    help={t("noFolders.help")}
-  />
-</>
+<StudioOff reason={reason}>
+  {(off) => <Button {...off} label={t("add.folder")} />}
+</StudioOff>
 ```
 
-`StudioUnsupportedNotice` shows all its words at once, on top of a page or under
-what shows less than it should. Use it once in a view. Test
-for the feature before the press, never for the name of the browser.
+Many things that lack the same go in one `StudioOff`, without a function.
+`StudioAttention` is the warning sign of the header, with the list of what is
+wrong. Apps have both from `packages/foundation`, as `needing`, `Off` and `AppHeader`.
+Test for a feature before the press, never for the name of the browser.
 
 ## Rules
 

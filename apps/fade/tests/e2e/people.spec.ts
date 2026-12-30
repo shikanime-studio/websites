@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+import { troubleWith } from "@shikanime-studio/config/attention";
 import { Record } from "effect";
 import {
   colorsAt,
@@ -205,7 +206,8 @@ test("it can be switched off, and says so where it is missed", async ({
   await expect(
     people(page).getByRole("checkbox", { name: "Hair" }),
   ).toBeDisabled();
-  await page.getByRole("button", { name: "Switch on" }).click();
+  const told = await troubleWith(page, "This photo uses");
+  await told.getByRole("button", { name: "Switch on" }).click();
   await expect.poll(() => picture(page, name)).toBe(dark);
 });
 

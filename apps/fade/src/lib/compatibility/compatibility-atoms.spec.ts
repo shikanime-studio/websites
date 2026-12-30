@@ -3,22 +3,14 @@ import type { Feature } from "./features";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
-import { beforeEach, expect, it } from "vitest";
-import { settingsAtom } from "../settings";
-import {
-  findingAtom,
-  warningsAtom,
-  warningWordsAtom,
-} from "./compatibility-atoms";
+import { expect, it } from "vitest";
+import { adviceAtom, brokenAtom, findingAtom } from "./compatibility-atoms";
 import { Features, VitalFeatures } from "./features";
 
-beforeEach(() => localStorage.clear());
-
 /** A page in a browser that lacks these features. */
-const pageWithout = (lacking: readonly Feature[], warningsSeen?: string[]) =>
+const pageWithout = (lacking: readonly Feature[]) =>
   makeRegistry({
     initialValues: [
-      [settingsAtom, { warningsSeen }],
       ...Features.map((feature) => {
         const finding: Finding = lacking.includes(feature)
           ? { isWorking: false, advice: "compat.noAnswer" }
@@ -28,28 +20,17 @@ const pageWithout = (lacking: readonly Feature[], warningsSeen?: string[]) =>
     ],
   });
 
-it("warns of what matters and does not work, until it is waved away", async () => {
-  const some = fc.subarray([...Features]);
+it("tells of what matters and does not work, and what helps", async () => {
   await fc.assert(
-    fc.property(some, some, (lacking, later) => {
+    fc.property(fc.subarray([...Features]), (lacking) => {
       const page = pageWithout(lacking);
-      const vital = VitalFeatures.filter((one) => lacking.includes(one));
-      expect(page.get(warningsAtom)).toEqual(vital);
-      expect(page.get(warningWordsAtom)).toEqual(
-        vital.flatMap((one) => [`compat.${one}.broken`, "compat.noAnswer"]),
+      expect(page.get(brokenAtom)).toEqual(
+        VitalFeatures.filter((one) => lacking.includes(one)),
       );
-
-      page.set(warningsAtom, undefined);
-      expect(page.get(warningsAtom)).toEqual([]);
-
-      // What breaks after that is news.
-      const seen = page.get(settingsAtom).warningsSeen;
-      const next = pageWithout(later, [...(seen ?? [])]);
-      expect(next.get(warningsAtom)).toEqual(
-        VitalFeatures.filter(
-          (one) => later.includes(one) && !vital.includes(one),
-        ),
-      );
+      for (const feature of Features)
+        expect(page.get(adviceAtom(feature))).toBe(
+          lacking.includes(feature) ? "compat.noAnswer" : null,
+        );
     }),
   );
 });

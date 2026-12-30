@@ -1,7 +1,6 @@
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
 import { fitSize, longEdgeOf } from "@shikanime-studio/images";
-import { useId } from "react";
 import { useWords } from "../../i18n/messages";
 import { editedSizeAtom } from "../../lib/crop/crop-atoms";
 import { isDriveConnectedAtom } from "../../lib/drive/drive-atoms";
@@ -10,9 +9,7 @@ import {
   exportedItemsAtom,
   settledOptionsAtom,
 } from "../../lib/export/export-atoms";
-import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
-import { Lacking } from "../compatibility/Lacking";
-import { OffNotice } from "../workspace/OffNotice";
+import { Needing } from "../attention/Needing";
 import { ColorChoice } from "./ColorChoice";
 import { DriveStatus } from "./DriveStatus";
 import { ExportStatus } from "./ExportStatus";
@@ -35,17 +32,10 @@ export function ExportSection() {
   const final =
     size && fitSize(size.width, size.height, longEdgeOf(size, resize));
   const isAlone = useAtomValue(exportedItemsAtom).length === 1;
-  const hasNoGpu = useAtomValue(hasNoGpuAtom);
   const hasDestination = useAtomValue(hasDestinationAtom);
   const isDriveConnected = useAtomValue(isDriveConnectedAtom);
-  const noGpu = useId();
-  const save = {
-    describedBy: hasNoGpu ? noGpu : undefined,
-    isReady: Boolean(final),
-  };
   return (
     <div className="flex flex-col gap-4">
-      <OffNotice />
       <FormatChoice />
       <QualityChoice />
       <ColorChoice />
@@ -57,13 +47,22 @@ export function ExportSection() {
         </Text>
       )}
       <MoreChoices />
-      {hasDestination && <SendBack {...save} />}
-      <SaveHere {...save} variant={hasDestination ? "secondary" : "primary"} />
-      {isDriveConnected && <SaveToDrive {...save} />}
-      <SendLink {...save} />
-      {hasNoGpu && (
-        <Lacking feature="edits" id={noGpu} what={t("export.noGpu")} />
-      )}
+      <Needing of="edits">
+        {({ isDisabled, "aria-describedby": describedBy }) => {
+          const save = { describedBy, isReady: !isDisabled && Boolean(final) };
+          return (
+            <>
+              {hasDestination && <SendBack {...save} />}
+              <SaveHere
+                {...save}
+                variant={hasDestination ? "secondary" : "primary"}
+              />
+              {isDriveConnected && <SaveToDrive {...save} />}
+              <SendLink {...save} />
+            </>
+          );
+        }}
+      </Needing>
       <div role="status" aria-label={t("releases")}>
         <KeptRelease />
       </div>
