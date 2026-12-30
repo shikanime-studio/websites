@@ -10,6 +10,7 @@ import {
   fixture,
   goToPlace,
   groupButton,
+  openDetails,
   openFolder,
   photo,
   press,
@@ -113,10 +114,13 @@ test("the Library has all photos, and one opens in Edit", async ({ page }) => {
   await enter(page, "Library");
   const photos = page.getByRole("group", { name: "All photos" });
   await expect(photos.getByRole("button")).toHaveCount(2);
+  // It is all photos, until more is asked for.
+  await expect(page.getByText("584 × 876")).toHaveCount(0);
+  await openDetails(page);
   await expect(page.getByText("584 × 876")).toBeVisible();
   await expect(page.getByRole("region", { name: "Steps" })).toHaveCount(0);
 
-  await button(page, `Select ${other.name}`).dblclick();
+  await button(page, `Select ${other.name}`).click();
   await expect(photo(page, other.name)).toBeVisible();
   await expect(slider(page, "Exposure")).toBeVisible();
   await page.goBack();
@@ -434,15 +438,6 @@ test("panels stay where an earlier Fade had them, for each place", async ({
     localStorage.getItem("fade-settings"),
   );
   expect(stored).toMatch(/"future".*"histogram".*"versions".*"photos"/);
-
-  // The Library has a grid of its own.
-  await enter(page, "Library");
-  await dragPanel(page, "Library", { x: 5, y: 300 });
-  await expect.poll(async () => (await boxOf(page, "Library")).x).toBe(0);
-  await enter(page, "Color");
-  await expect
-    .poll(async () => (await boxOf(page, "Edit")).x)
-    .toBeGreaterThan(steps.x);
 });
 
 /** The window to choose a layout, once it is open. */

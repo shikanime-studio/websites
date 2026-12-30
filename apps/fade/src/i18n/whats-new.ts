@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "The library is all photos",
+        text: "Your photos now fill the library. Press one to edit it, or tick it to choose it: stars, marks and the rest come up in one bar. All, Picked, Rejected and Edited are one press away, and Details opens when you ask for it.",
+      },
+      fr: {
+        title: "La bibliothèque n'est que photos",
+        text: "Vos photos remplissent maintenant la bibliothèque. Appuyez sur l'une d'elles pour la retoucher, ou cochez-la pour la choisir : étoiles, marques et le reste apparaissent dans une seule barre. Toutes, Retenues, Rejetées et Retouchées sont à portée de main, et les détails s'ouvrent à la demande.",
+      },
+      ja: {
+        title: "ライブラリを写真だけに",
+        text: "ライブラリいっぱいに写真が並びます。写真を押すと編集、丸にチェックを付けると選択です。選ぶと、星や採用などの操作が1つのバーに出ます。「すべて」「採用」「不採用」「編集済み」はすぐに切り替えられ、詳細は必要なときだけ開きます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Fade starts with your projects",
         text: "Fade's first page is always your projects, and each one has an address of its own. A refresh keeps the same project, photo and filter, and two tabs can each have another project.",
       },

@@ -37,8 +37,8 @@ Fade always starts there. A refresh stays where you are, with the same project,
 photo and filter. Two tabs can each have a project of their own.
 
 A project always opens in the **Library**, with all its photos. The one you
-worked on last is marked. Double-click a photo to go on in **Edit**, or on a
-phone, tap the marked one. **Export** comes last.
+worked on last is in view. Press a photo to go on in **Edit**.
+**Export** comes last.
 
 To switch projects, press Fade's logo, or **Projects**: it is the first link in
 the header, and the first tab at the foot of a phone. To return to the open one
@@ -47,24 +47,25 @@ open.
 
 ## Add photos
 
-In the **Library**, under **Project**, add photos the same way as at the start.
-Choosing a folder again adds what's new in it.
+In the **Library**, press **Add photos**, and choose them the same way as at the
+start. Choosing a folder again adds what's new in it.
 
 Files with the same name and another extension, such as `DSC1.RAF` and
-`DSC1.JPG`, are grouped: the filmstrip shows one of them, and the panel lists
+`DSC1.JPG`, are grouped: the filmstrip shows one of them, and the details list
 the others under **Grouped Files**. When two folders have a photo of the same
 name, the second is called `DSC1 (2).JPG` in the project.
 
 ## Remove photos
 
-Under the details of a photo, press **Remove from project**. This deletes the
-edits it has in this project. The file stays where it is.
+In the **Library**, choose the photos, press the three dots in the bar, and then
+**Remove from project**. This deletes the edits they have in this project. The
+files stay where they are.
 
 ## Make a project from some photos
 
-1. In the filmstrip, choose photos with `Ctrl` or `Shift` held.
-2. Under **Project**, press **New project of 5 photos**. The number is that of
-   the photos you chose.
+1. In the **Library**, choose the photos.
+2. Press the three dots in the bar, and then **New project of 5 photos**. The
+   number is that of the photos you chose.
 
 The new project starts with a copy of their edits. You stay in the project
 you're in, and **Open** in the message takes you to the new one.

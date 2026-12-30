@@ -16,7 +16,7 @@ export function GridPhoto({
   fileItem,
   isSelected,
   isChosen,
-  onOpen,
+  showsCurrent,
   isAlone,
   onPick,
   onSelect,
@@ -25,7 +25,8 @@ export function GridPhoto({
   isSelected: boolean;
   /** Whether it is one of those chosen together. */
   isChosen: boolean;
-  onOpen: (() => void) | undefined;
+  /** Whether the one on screen is marked, also when it is not ticked. */
+  showsCurrent: boolean;
   /** Whether there is no other photo to choose with it. */
   isAlone: boolean;
   onPick: (more: PickAction["more"]) => void;
@@ -48,14 +49,11 @@ export function GridPhoto({
         aria-pressed={isChosen}
         aria-describedby={`${rating} ${faults}`}
         className={`bg-card relative h-full w-full touch-manipulation select-none overflow-hidden border-2 p-0 ${
-          isSelected
+          isChosen || (isSelected && showsCurrent)
             ? "border-accent-bg"
-            : isChosen
-              ? "border-border-strong"
-              : "border-transparent"
+            : "border-transparent"
         }`}
         onClick={onSelect}
-        onDoubleClick={onOpen}
       >
         <Suspense fallback={<StudioLoading />}>
           <Thumbnail fileItem={fileItem} />

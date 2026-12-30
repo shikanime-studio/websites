@@ -30,8 +30,7 @@ the **Library**, with all your photos.
 
 ## Edit a photo
 
-1. In the **Library**, double-click a photo. It opens in **Edit**. On a phone,
-   tap the photo, then tap it again.
+1. In the **Library**, press a photo. It opens in **Edit**.
 2. In the tools, open **Color**, then **Light**.
 3. Drag **Exposure** until the photo is as bright as you like.
 

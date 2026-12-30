@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 import { makeGoogleServer } from "@shikanime-studio/vfs/google-fixture";
 import {
   enter,
+  enterDetails,
   fixture,
   leaveSettings,
   openFolder,
@@ -81,7 +82,7 @@ test("a folder is synced with Google Drive, and opens from there", async ({
   await page.getByRole("button", { name: "Connect Google Drive" }).click();
   await expect(page.getByText("Google Drive is connected")).toBeVisible();
   await leaveSettings(page);
-  await enter(page, "Library");
+  await enterDetails(page);
   await page.getByRole("switch", { name: "Sync this project" }).click();
   await expect(page.getByText("Everything is synced")).toBeVisible();
   expect(server.names()).toEqual(["Fade", camera.name, "shoot"]);
@@ -92,7 +93,7 @@ test("a folder is synced with Google Drive, and opens from there", async ({
 
   // The access of Google is lost, as it is after an hour.
   server.refuse = { status: 401, reason: "authError" };
-  await enter(page, "Library");
+  await enterDetails(page);
   const again = page.getByRole("button", { name: "Connect again" });
   await expect(again).toBeVisible({ timeout: 60_000 });
   server.refuse = undefined;

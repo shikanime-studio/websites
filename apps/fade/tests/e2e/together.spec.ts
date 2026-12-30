@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import {
   addStep,
   enter,
+  enterDetails,
   fixture,
   openFolder,
   openOnPhone,
@@ -111,7 +112,7 @@ test.describe("with a mouse and keys", () => {
       "aria-valuenow",
       "1",
     );
-    await enter(page, "Library");
+    await enterDetails(page);
     await expect(page.getByText("584 × 876")).toBeVisible();
 
     // The third was not chosen, and going to it leaves the others.
@@ -174,7 +175,6 @@ test.describe("on a phone", () => {
       "aria-valuenow",
       "0",
     );
-    await expect(button(page, "Done")).toHaveCount(0);
     await button(page, "Unselect all").tap();
     await expect(bar(page)).toHaveCount(0);
 

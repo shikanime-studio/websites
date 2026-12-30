@@ -13,13 +13,14 @@ others.
 Choose photos in the **Library** or in the row of photos:
 
 - **With ticks:** press the circle in the corner of each photo. Press it again to
-  take the photo out. In the row of photos it shows when you point at a photo.
+  take the photo out. Once one is chosen, a press on any other photo chooses it
+  too. In the row of photos it shows when you point at a photo.
 - **By touch:** you can also hold a finger on a photo, and tap the others. Hold
   a finger on another one to take all between them.
 - **With keys:** click with `Ctrl` (`Cmd` on a Mac) held for one more or less, or
   with `Shift` held for all between. `Ctrl`+`A` chooses all.
 
-To choose by stars, marks or edits, use **Choose** over the photos. See
+To choose by stars, marks or edits, show only those first. See
 [Rate and filter photos](./choose-photos.md#choose-many-at-once).
 
 ![Two of three photos are chosen, and a bar says so.](./images/several.webp)
@@ -38,8 +39,8 @@ While several photos are chosen, each edit goes to all of them:
 
 The crop, healed spots, shaping and versions stay with their own photo.
 
-To undo the last change on all of them at once, press the arrow in the bar. A
-photo that you edited since is left as it is. Each photo also has the change as
+To undo the last change on all of them at once, press the arrow in the bar. In
+the Library it is behind the three dots. A photo that you edited since is left as it is. Each photo also has the change as
 a version of its own, so you can go back on one of them later.
 
 ## Copy edits from one photo
@@ -54,8 +55,8 @@ The crop, the healed spots and the shaping go along only when you ask for them.
 Photos of one shoot can differ in light and colors, because the sun moved or the
 camera chose for itself. Fade can make them look like one of them:
 
-1. Choose the photos, and open the one that looks right.
-2. In the **Library**, open **Match colors** and press **Match other photos**.
+1. In the **Library**, choose the photo that looks right, and then the others.
+2. Press **Details**, and under **Match colors** press **Match other photos**.
 
 Each of the others gets a step **Match colors**, with an exposure, contrast,
 temperature, tint and saturation of its own. Their other edits stay as they are.

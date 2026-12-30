@@ -31,11 +31,13 @@ export function useGoToTool(): (workspace: Workspace, sought: Sought) => void {
     if (isEditGroup(workspace)) setOpen(workspace, true);
     // The step is with the tools, also when all groups are pulled out.
     const isInGroup = isEditGroup(workspace) && sought.tool !== "step";
-    change({
-      _tag: "reveal",
-      place: placeOf(workspace),
-      id: isInGroup ? workspace : "tools",
-    });
+    if (workspace !== "library") {
+      change({
+        _tag: "reveal",
+        place: placeOf(workspace),
+        id: isInGroup ? workspace : "tools",
+      });
+    }
     showTool({ workspace, tool: sought.tool });
     // A phone shows one tool at a time, so it is on screen already.
     if (!isPhone || sought.param !== undefined) seek(sought);

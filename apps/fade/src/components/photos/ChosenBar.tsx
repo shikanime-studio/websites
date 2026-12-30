@@ -1,8 +1,7 @@
 import { Text } from "@astryxdesign/core/Text";
-import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { CheckCheck, Undo2, X } from "lucide-react";
-import { useEffect } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useWords } from "../../i18n/messages";
 import {
@@ -14,19 +13,17 @@ import {
 import { chooseAtom, isChoosingAtom } from "../../lib/photos/chosen-atoms";
 import { chosenAtom } from "../../lib/ui-atoms";
 import { RateControls } from "../ratings/RateControls";
+import { ChosenResult } from "./ChosenResult";
 
-/**
- * How many photos are chosen, which all get what is edited then. Among all
- * photos it also rates the one that is marked.
- */
-export function ChosenBar({ isBrowsing }: { isBrowsing: boolean }) {
+/** How many photos are chosen, which all get what is edited then. */
+export function ChosenBar() {
   const t = useWords();
   const { files } = useGallery();
   const chosen = useAtomValue(chosenAtom);
   const isChoosing = useAtomValue(isChoosingAtom);
   const hasSeveral = chosen.size > 1;
   if (files.length === 0) return null;
-  if (!hasSeveral && !isChoosing && !isBrowsing) return null;
+  if (!hasSeveral && !isChoosing) return null;
 
   return (
     <div
@@ -34,11 +31,7 @@ export function ChosenBar({ isBrowsing }: { isBrowsing: boolean }) {
       aria-label={t("chosen")}
       className="bg-surface border-border flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-t px-3 py-1"
     >
-      {hasSeveral || isChoosing ? (
-        <Choice count={Math.max(1, chosen.size)} hasSeveral={hasSeveral} />
-      ) : (
-        <RateControls />
-      )}
+      <Choice count={Math.max(1, chosen.size)} hasSeveral={hasSeveral} />
     </div>
   );
 }
@@ -49,9 +42,7 @@ function Choice({ count, hasSeveral }: { count: number; hasSeveral: boolean }) {
   const undo = useAtomSet(undoAllAtom);
   const canUndo = useAtomValue(lastSharedChangeAtom) !== null;
   const isChanging = useAtomValue(isChangingAllAtom);
-  const [result, setResult] = useAtom(sharedResultAtom);
-  // It says nothing of the photos that are chosen next.
-  useEffect(() => () => setResult(null), [setResult]);
+  const result = useAtomValue(sharedResultAtom);
 
   return (
     <>
@@ -68,20 +59,7 @@ function Choice({ count, hasSeveral }: { count: number; hasSeveral: boolean }) {
           {hasSeveral && !isChanging && !result && (
             <Text type="supporting">{t("chosen.forAll")}</Text>
           )}
-          <div role="status" aria-label={t("chosen.result")}>
-            {isChanging ? (
-              <Text type="supporting">{t("chosen.changing")}</Text>
-            ) : (
-              result && (
-                <Text type="supporting">
-                  {t(`chosen.${result.kind}`, {
-                    count: result.count,
-                    of: result.of,
-                  })}
-                </Text>
-              )
-            )}
-          </div>
+          <ChosenResult />
         </div>
       </div>
       {/* First what is chosen, and then what is done with it. */}

@@ -4,15 +4,18 @@ import {
   choose,
   colorsAt,
   enter,
+  enterDetails,
   fixture,
+  openDetails,
   openFolder,
   openOnPhone,
   photo,
   press,
-  select,
   settled,
   slider,
+  tick,
   versions,
+  withChosen,
 } from "./folder";
 
 /** What was exported from a project, kept with the edits of that moment. */
@@ -89,7 +92,7 @@ test("each export with other edits is a release of its own", async ({
   await press(page, "Exposure", "ArrowRight", 4);
   expect(await exportBoth(page)).toContain("release 2.");
 
-  await enter(page, "Library");
+  await enterDetails(page);
   await expect(releases(page)).toHaveCount(2);
   await expect(releases(page).nth(0)).toContainText("1 edited again");
   await expect(releases(page).nth(1)).toContainText("2 photos, JPEG, PNG");
@@ -110,7 +113,7 @@ test("a release is looked at, named, exported and taken back", async ({
   const colors = () => colorsAt(page, names[0], middle);
   await expect.poll(colors).not.toEqual(before);
 
-  await enter(page, "Library");
+  await enterDetails(page);
   await releases(page).getByRole("button", { name: "Open Release 1" }).click();
   const pictures = opened(page)
     .getByRole("list", { name: "Photos of the release" })
@@ -148,7 +151,7 @@ test("an export that waits says so, and moves only for who wants that", async ({
   page,
 }) => {
   await exportBoth(page);
-  await enter(page, "Library");
+  await enterDetails(page);
   await releases(page).getByRole("button", { name: "Open Release 1" }).click();
   // Nobody chooses a folder.
   await page.evaluate(() => {
@@ -169,10 +172,10 @@ test("a release stays, also when its photos leave the project", async ({
   await exportBoth(page);
   await page.reload();
   await expect(photo(page, names[0])).toBeVisible();
-  await enter(page, "Library");
+  await enterDetails(page);
   await expect(releases(page)).toHaveCount(1);
-  await select(page, names[0]);
-  await page.getByRole("button", { name: "Remove from project" }).click();
+  await tick(page, names[0]);
+  await withChosen(page, "Remove 1 photo from project");
   await page
     .getByRole("alertdialog")
     .getByRole("button", { name: "Remove" })
@@ -202,6 +205,7 @@ test.describe("on a phone", () => {
     await tools.getByRole("button", { name: "Export 2 photos" }).tap();
     await expect(tools.getByText(/Kept as release 1/)).toBeVisible();
     await openOnPhone(page, "Library");
+    await openDetails(page);
     await page.getByRole("tab", { name: "Releases", exact: true }).tap();
     await releases(page).getByRole("button", { name: "Open Release 1" }).tap();
     const again = opened(page).getByRole("button", { name: "Export again" });

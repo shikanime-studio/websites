@@ -211,6 +211,17 @@ The workspace is in the address, so a refresh and the back button keep to it. A
 wide window reads the same addresses: `?workspace=effects` is Edit, with that
 group open unless it was folded by hand.
 
+## The Library is all photos
+
+A press opens a photo in Edit, a tick chooses it. What comes up for the photos
+lies over the grid and takes no room from it, so no photo moves from under a
+finger. The tools of the Library are its details, which open on request and are
+in the address as `details=open`, so back closes them.
+
+There, as nowhere else, one ticked photo is already a choice: `tickedFilesAtom`
+is what the bar is about. The first that was ticked is the one on screen, which
+copying edits and matching colors start from.
+
 ## What is open is in the address
 
 `/` is always the projects. An open one is at `/project/<id>`, with the
@@ -238,7 +249,7 @@ flowchart LR
 The Library, Edit and Export are plugins. A place has a name, an icon and what its
 preview shows, which is the chosen photo unless it says something else. It gets
 a link in the header, an entry in the search, panels where people put them and
-saved layouts of its own. A panel says in which places it is, by their ids.
+saved layouts of its own. The Library has no panels. A panel says in which places it is, by their ids.
 
 - The id of a place is also its address, as in `?workspace=library`. One that is
   not there now opens Edit.

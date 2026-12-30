@@ -8,7 +8,7 @@ export function OnePhoto() {
     <>
       <MainViewer />
       <AskBar />
-      <ChosenBar isBrowsing={false} />
+      <ChosenBar />
     </>
   );
 }

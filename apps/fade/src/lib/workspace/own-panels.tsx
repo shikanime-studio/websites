@@ -66,7 +66,8 @@ const scopePanel = (
 
 /**
  * The panels that Fade comes with. In the Library the photos have the middle,
- * and there is nothing to edit.
+ * and
+ * what is known of them comes over it.
  */
 export const ownPanels: readonly Panel[] = [
   {
@@ -178,12 +179,9 @@ export const ownPanels: readonly Panel[] = [
     id: "tools",
     title: "panel.tools",
     icon: Wrench,
-    names: {
-      library: { title: "place.library", icon: PlaceIcons.library },
-      edit: { title: "place.edit", icon: PlaceIcons.edit },
-    },
+    names: { edit: { title: "place.edit", icon: PlaceIcons.edit } },
     side: "right",
-    places: ["library", "edit"],
+    places: ["edit"],
     order: 50,
     stretch: 50,
     width: 280,
