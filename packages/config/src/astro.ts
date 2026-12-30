@@ -7,11 +7,17 @@ import {
   languages,
 } from "@shikanime-studio/design/i18n/languages";
 import { developmentPorts } from "@shikanime-studio/design/ports";
-import { offlineSite } from "@shikanime-studio/offline/build";
+import offline from "@shikanime-studio/offline/astro";
 import tailwindcss from "@tailwindcss/vite";
 
+export interface StudioSiteOptions {
+  readonly app: AppName;
+  /** Where people find it. */
+  readonly site: string;
+}
+
 /** How a site made of Astro pages is built for Cloudflare. */
-export function studioSite(name: AppName, site: string): AstroUserConfig {
+export function studioSite({ app, site }: StudioSiteOptions): AstroUserConfig {
   return {
     integrations: [
       sitemap({
@@ -22,7 +28,7 @@ export function studioSite(name: AppName, site: string): AstroUserConfig {
           ),
         },
       }),
-      offlineSite(),
+      offline(),
     ],
     output: "server",
     adapter: cloudflare({
@@ -33,7 +39,7 @@ export function studioSite(name: AppName, site: string): AstroUserConfig {
     // Wrangler makes again, and fails, once a version was uploaded without one.
     session: false,
     site,
-    server: { port: developmentPorts[name] },
+    server: { port: developmentPorts[app] },
     vite: {
       plugins: [tailwindcss()],
       css: {

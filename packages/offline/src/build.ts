@@ -1,17 +1,13 @@
-import type { AstroIntegration } from "astro";
-import type { Plugin } from "vite";
 import type { Build } from "./worker";
 import { createHash } from "node:crypto";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-// By name, as Node reads this file itself, and wants endings on paths.
-import { addressOf } from "@shikanime-studio/offline/files";
 import { build } from "vite";
+// By name, as Node reads this file itself, and wants endings on paths.
+import { addressOf } from "#files";
 
 const source = fileURLToPath(new URL("service-worker.ts", import.meta.url));
-
-const register = fileURLToPath(new URL("register.ts", import.meta.url));
 
 /** What a browser needs of the files in `directory`, and which build it is. */
 export async function readBuild(
@@ -45,7 +41,7 @@ export async function readBuild(
 }
 
 /** Writes `sw.js` next to the files that it keeps. */
-async function writeWorker(directory: string, hasShell: boolean) {
+export async function writeWorker(directory: string, hasShell: boolean) {
   const known = await readBuild(directory, hasShell);
   const result = await build({
     configFile: false,
@@ -66,32 +62,3 @@ async function writeWorker(directory: string, hasShell: boolean) {
   if (!worker) throw new Error("The service worker was not built.");
   await writeFile(path.join(directory, "sw.js"), worker.code);
 }
-
-/** Opens an app on TanStack Start without a connection. */
-export const offlineApp = (): Plugin => ({
-  name: "studio-offline",
-  apply: "build",
-  applyToEnvironment: ({ name }) => name === "client",
-  writeBundle: {
-    order: "post",
-    sequential: true,
-    handler: async ({ dir }) => {
-      if (dir !== undefined) await writeWorker(dir, true);
-    },
-  },
-});
-
-/** Opens a site made of Astro pages without a connection. */
-export const offlineSite = (): AstroIntegration => ({
-  name: "studio-offline",
-  hooks: {
-    "astro:config:setup": ({ injectScript }) => {
-      injectScript(
-        "page",
-        `import { registerWorker } from ${JSON.stringify(register)};
-        registerWorker();`,
-      );
-    },
-    "astro:build:done": ({ dir }) => writeWorker(fileURLToPath(dir), false),
-  },
-});

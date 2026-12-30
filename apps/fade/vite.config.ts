@@ -5,7 +5,7 @@ import typegpu from "unplugin-typegpu/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [devtools(), studioApp("fade"), typegpu(), sealedEffects()],
+  plugins: [devtools(), studioApp({ app: "fade" }), typegpu(), sealedEffects()],
   // Found up front: the dev server reloads the page for one that it finds later.
   optimizeDeps: {
     include: [
