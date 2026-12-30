@@ -1,8 +1,9 @@
+import type { BoxCaller } from "@shikanime-studio/boites-sdk/boxes";
+import type { Apps } from "@shikanime-studio/boites-sdk/contract";
 import type { Unavailable } from "@shikanime-studio/vfs";
-import type { Apps, BoxCaller } from "@shikanime-studio/vfs/boites";
 import type { OpenBox, Store } from "./store";
+import { DriveBox } from "@shikanime-studio/boites-sdk/boxes";
 import { Denied } from "@shikanime-studio/vfs";
-import { DriveBox } from "@shikanime-studio/vfs/boites";
 import { and, eq, isNotNull, ne, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { boxes, contents, people, retentions } from "../schema";
@@ -11,6 +12,14 @@ import { needStorage } from "./storages";
 import { asKept } from "./store";
 
 type Caller = (typeof BoxCaller)["Service"];
+
+/**
+ * Which app asks, and for whom if anyone, from the headers of a request. Null
+ * for what Accounts did not sign.
+ */
+export type FindCaller = (
+  headers: Headers,
+) => Effect.Effect<Caller | null, Unavailable>;
 
 /** What Boites is called where it says which app made something. */
 export const Self = "boites";

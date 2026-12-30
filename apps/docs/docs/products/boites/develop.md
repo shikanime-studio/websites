@@ -52,7 +52,7 @@ local database, so Accounts doesn't have to run.
 | `src/lib/bin/`            | what the page of the bin shows                 |
 | `src/lib/callers.ts`      | who asks: an app by its token, or the page by its cookie |
 | `src/lib/file-answer.ts`  | a file as the browser saves or shows it        |
-| `src/lib/server.ts`       | who may ask, and what answers each call        |
+| `src/rpc/`                | who may ask, what answers each call, and how the page asks |
 | `src/lib/boxes.ts`        | opening a box, and the room of its owner       |
 | `src/lib/entries.ts`      | files and folders                              |
 | `src/lib/bin.ts`          | what was deleted, putting it back, erasing it  |
@@ -70,7 +70,7 @@ local database, so Accounts doesn't have to run.
 | `src/lib/clean.ts`        | what is done once a day                        |
 | `src/schema.ts`           | the tables                                     |
 
-The contract and the client are in `packages/vfs/src/boites`.
+The contract and the client are in `packages/boites-sdk`.
 
 ## Known pitfalls
 

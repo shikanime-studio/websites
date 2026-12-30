@@ -1,0 +1,39 @@
+{
+  "name": "@shikanime-studio/transfert-sdk",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contract": "./src/contract.ts",
+    "./details": "./src/details.ts",
+    "./handover": "./src/handover.ts",
+    "./links": "./src/links.ts",
+    "./recipients": "./src/recipients.ts",
+    "./requests": "./src/requests.ts",
+    "./sending": "./src/sending.ts",
+    "./transfer": "./src/transfer.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@shikanime-studio/design": "workspace:*",
+    "@shikanime-studio/email": "workspace:*",
+    "@shikanime-studio/sdk": "workspace:*",
+    "@shikanime-studio/std": "workspace:*",
+    "effect": "catalog:runtime"
+  },
+  "devDependencies": {
+    "@shikanime-studio/config": "workspace:*",
+    "@types/node": "catalog:types",
+    "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
+    "typescript": "catalog:types",
+    "vite": "catalog:build",
+    "vitest": "catalog:test"
+  }
+}

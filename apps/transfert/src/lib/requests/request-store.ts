@@ -1,4 +1,4 @@
-import type { Lifetime } from "@shikanime-studio/sdk/details";
+import type { Lifetime } from "@shikanime-studio/transfert-sdk/details";
 import type { DriveFiles } from "../drive/drive-store";
 import type { Db } from "../transfer-store";
 import {

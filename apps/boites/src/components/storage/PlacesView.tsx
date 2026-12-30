@@ -1,4 +1,4 @@
-import type { Places } from "@shikanime-studio/vfs/boites";
+import type { Places } from "@shikanime-studio/boites-sdk/contract";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Text } from "@astryxdesign/core/Text";
 import { useWords } from "../../i18n/messages";

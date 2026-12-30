@@ -52,9 +52,19 @@ async function received(context: BrowserContext, page: Page, first: string) {
   const read = () => page.evaluate(() => navigator.clipboard.readText());
   await expect.poll(read).toContain("/t/");
   const id = new URL(await read()).pathname.split("/").pop() ?? "";
-  const meta = await context.request.get(`/api/transfers/${id}/meta`);
-  const { files }: { files: { id: string; filename: string }[] } =
-    await meta.json();
+  const meta = await context.request.post("/rpc/", {
+    data: [
+      {
+        _tag: "Request",
+        id: "1",
+        tag: "getTransferMeta",
+        payload: { id },
+        headers: [],
+      },
+    ],
+  });
+  const [{ exit }] = await meta.json();
+  const { files }: { files: { id: string; filename: string }[] } = exit.value;
   return Promise.all(
     files.map(async ({ id, filename }) => ({
       name: filename,
@@ -217,7 +227,7 @@ test("signing out asks first, and takes the files off the device", async ({
   await choose(page, await newFiles());
   await expect(waitingIn(page)).toBeVisible();
   // Nothing is sent, but signing out works.
-  await context.route("**/api/transfers", (route) => route.abort());
+  await context.route("**/rpc/", (route) => route.abort());
   await context.setOffline(false);
   await page.getByRole("button", { name }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();

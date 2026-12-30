@@ -1,8 +1,8 @@
-import type { Upload } from "@shikanime-studio/vfs/drive";
+import type { Upload } from "@shikanime-studio/vfs/server";
 import type { Platform } from "./boites-fixture";
 import type { OpenBox, Store } from "./store";
 import { Buffer } from "node:buffer";
-import { partLength, PartSize } from "@shikanime-studio/vfs/drive";
+import { partLength, PartSize } from "@shikanime-studio/vfs/server";
 import { Effect, Stream } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";

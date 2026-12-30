@@ -1,10 +1,10 @@
 import type { Known } from "./project-folders";
-import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import {
   ProjectAccess,
   ProjectCaller,
   ProjectRpcs,
-} from "@shikanime-studio/sdk/project-calls";
+} from "@shikanime-studio/fade-sdk/projects";
+import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { Clock, Effect, Layer } from "effect";
 import { FetchHttpClient } from "effect/http";

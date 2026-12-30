@@ -1,4 +1,4 @@
-import type { NotKept } from "@shikanime-studio/sdk/handover";
+import type { NotKept } from "@shikanime-studio/transfert-sdk/handover";
 import * as Outbox from "@shikanime-studio/foundation/outbox";
 import { Effect, Schema } from "effect";
 import { deviceStore } from "../device-store";

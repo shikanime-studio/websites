@@ -1,4 +1,4 @@
-import { DetailsSchema } from "@shikanime-studio/sdk/details";
+import { DetailsSchema } from "@shikanime-studio/transfert-sdk/details";
 import { Data, Effect, Schema } from "effect";
 import { TransferIdSchema } from "../transfert";
 

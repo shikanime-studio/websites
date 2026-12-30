@@ -1,6 +1,6 @@
-import type { GivenRole } from "@shikanime-studio/sdk/project-roles";
+import type { GivenRole } from "@shikanime-studio/fade-sdk/roles";
 import { Selector } from "@astryxdesign/core/Selector";
-import { GivenRoleSchema } from "@shikanime-studio/sdk/project-roles";
+import { GivenRoleSchema } from "@shikanime-studio/fade-sdk/roles";
 import { Schema } from "effect";
 import { useWords } from "../../i18n/messages";
 
