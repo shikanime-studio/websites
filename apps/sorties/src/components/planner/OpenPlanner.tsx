@@ -1,6 +1,7 @@
 import type { Plan } from "../../lib/types";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { useState } from "react";
+import { useFreshPlan } from "../../hooks/useFreshPlan";
 import { usePlanCalls } from "../../hooks/usePlanCalls";
 import { useWords } from "../../i18n/messages";
 import { Panel } from "../pages/Panel";
@@ -27,6 +28,10 @@ export function OpenPlanner({
   const t = useWords();
   const isOwner = plan.viewer === "owner";
   const { isBusy, choose } = usePlanCalls(token);
+  const { isReading, readAgain, trouble } = useFreshPlan(token, plan);
+  const onReadAgain = () => {
+    void readAgain();
+  };
   const [isChanging, setIsChanging] = useState(false);
   const [writeEvent, setWriteEvent] = useState(false);
   const { windowDays, durationMinutes } = plan;
@@ -38,11 +43,12 @@ export function OpenPlanner({
     <Panel
       aside={
         <PlannerMenu
+          isReading={isReading}
           onChangeWindow={() => {
             setIsChanging((current) => !current);
           }}
+          onReadAgain={onReadAgain}
           plan={plan}
-          token={token}
         />
       }
       label={t("plan.title")}
@@ -59,7 +65,12 @@ export function OpenPlanner({
       ) : null}
       <ClashBanner plan={plan} />
       <CalendarsRead plan={plan} />
-      <ConnectCalendar plan={plan} />
+      <ConnectCalendar
+        isReading={isReading}
+        onReadAgain={onReadAgain}
+        plan={plan}
+        trouble={trouble}
+      />
       <Openings
         isBusy={isBusy}
         onChoose={onChoose}

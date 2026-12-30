@@ -1,7 +1,7 @@
 import type { Place } from "../../rpc/contract";
 import type { SortieRow } from "../database";
 import type { Interval } from "./planner";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import { NotAllowed, NotOffered, SortieNotFound } from "../../rpc/contract";
 import * as schema from "../../schema";
@@ -63,7 +63,9 @@ const accountsWith = Effect.fnUntraced(function* (
           eq(schema.accounts.providerId, "google"),
           inArray(schema.accounts.userId, [...userIds]),
         ),
-      ),
+      )
+      // Of several, the one connected last is kept: the others may be old.
+      .orderBy(asc(schema.accounts.updatedAt)),
   );
   return new Map(
     rows
@@ -280,7 +282,8 @@ const markFailed = Effect.fnUntraced(function* (
 
 /**
  * Reads the calendars that were linked, unless they were just read. One that
- * cannot be read is marked, and does not keep the others from being read.
+ * cannot be read is marked, and does not keep the others from being read. The
+ * answer says what is wrong with the calendar of who asks, if anything is.
  */
 export const refreshPlan = Effect.fnUntraced(function* (
   token: string,
@@ -291,7 +294,7 @@ export const refreshPlan = Effect.fnUntraced(function* (
   const calendar = yield* Calendar;
   const { sortie, members } = yield* asMember(token, viewerId);
   const span = spanOf(sortie);
-  if (!span) return;
+  if (!span) return { trouble: null };
   const now = yield* Clock.currentTimeMillis;
   const linked = yield* accountsWith(
     FREE_BUSY_SCOPE,
@@ -313,7 +316,7 @@ export const refreshPlan = Effect.fnUntraced(function* (
       )
       .map((each) => each.userId),
   );
-  yield* Effect.forEach(
+  const found = yield* Effect.forEach(
     [...linked.values()].filter(
       (account) => force || !fresh.has(account.userId),
     ),
@@ -322,12 +325,23 @@ export const refreshPlan = Effect.fnUntraced(function* (
         Effect.flatMap((busy) =>
           saveBusy(sortie.id, account.userId, busy, new Date(now)),
         ),
-        Effect.catchTag("CalendarUnavailable", () =>
-          markFailed(sortie.id, account.userId, new Date(now)),
+        Effect.as(null),
+        Effect.catchTag("CalendarUnavailable", ({ trouble, cause }) =>
+          Effect.logWarning(
+            "A calendar could not be read",
+            trouble,
+            cause,
+          ).pipe(
+            Effect.andThen(
+              markFailed(sortie.id, account.userId, new Date(now)),
+            ),
+            Effect.as(account.userId === viewerId ? trouble : null),
+          ),
         ),
       ),
-    { concurrency: 4, discard: true },
+    { concurrency: 4 },
   );
+  return { trouble: found.find((trouble) => trouble !== null) ?? null };
 });
 
 /** Starts looking for a date, or looks in other days. */

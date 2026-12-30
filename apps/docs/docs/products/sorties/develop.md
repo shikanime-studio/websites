@@ -47,6 +47,10 @@ only, `/api/auth/sign-up/email` makes an account with a password.
 | `VITE_REIYA_SITE`        | build, optional      | the address of Reiya                        |
 | `VITE_GOOGLE_API`        | development only     | a stand-in for Google                       |
 
+The Google Cloud project of the client needs the **Google Calendar API** turned
+on. Without it people can connect, but every read fails, and the log says
+`closed`.
+
 One flag: `place-pin`, the Google map to choose a place on. Off, places are
 found by name only, for example when the map costs too much.
 
