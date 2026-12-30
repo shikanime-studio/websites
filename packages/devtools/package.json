@@ -16,7 +16,6 @@
   },
   "dependencies": {
     "@tanstack/react-devtools": "catalog:runtime",
-    "@tanstack/react-hotkeys": "catalog:runtime",
     "@tanstack/react-hotkeys-devtools": "catalog:runtime",
     "@tanstack/react-router": "catalog:runtime",
     "@tanstack/react-router-devtools": "catalog:runtime",

@@ -118,7 +118,6 @@
     "@types/node": "catalog:types",
     "@types/react": "catalog:types",
     "@types/react-dom": "catalog:types",
-    "drizzle-kit": "catalog:script",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
     "jsdom": "catalog:test",

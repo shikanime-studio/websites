@@ -1,5 +1,4 @@
 import type { Point } from "./place";
-import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
 import { GOOGLE_MAPS_KEY } from "../config";
 
 /** Paris, where the studio is, until there is a place. */
@@ -16,16 +15,35 @@ const themeOf = ({ dataset }: HTMLElement): string =>
   // eslint-disable-next-line dot-notation -- index signature access required by TS4111
   dataset["theme"]?.toUpperCase() ?? "FOLLOW_SYSTEM";
 
-let isSetUp = false;
+/** What Google calls once it is there. */
+const Ready = "onGoogleMaps";
+
+let loading: Promise<void> | undefined;
+
+/** Brings Google Maps into the page, once, in the language of the page. */
+function loadMaps(language: string): Promise<void> {
+  loading ??= new Promise<void>((resolve, reject) => {
+    const script = document.createElement("script");
+    const asked = { key: GOOGLE_MAPS_KEY, language, loading: "async" };
+    const query = new URLSearchParams({ ...asked, callback: Ready });
+    Object.assign(globalThis, { [Ready]: resolve });
+    script.src = `https://maps.googleapis.com/maps/api/js?${query.toString()}`;
+    script.addEventListener("error", () => {
+      // The next map that is opened tries again.
+      loading = undefined;
+      script.remove();
+      reject(new Error("Google Maps could not be loaded"));
+    });
+    document.head.appendChild(script);
+  });
+  return loading;
+}
 
 /** A Google map in `host`. Each one that is made is billed. */
 export async function newMap(host: HTMLElement): Promise<google.maps.Map> {
   const page = document.documentElement;
-  if (!isSetUp) {
-    setOptions({ key: GOOGLE_MAPS_KEY, language: page.lang });
-    isSetUp = true;
-  }
-  const { Map: GoogleMap } = await importLibrary("maps");
+  await loadMaps(page.lang);
+  const { Map: GoogleMap } = await google.maps.importLibrary("maps");
   return new GoogleMap(host, {
     ...START,
     colorScheme: themeOf(page),

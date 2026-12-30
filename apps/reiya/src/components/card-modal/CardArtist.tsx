@@ -1,5 +1,4 @@
 import type { Card } from "@shikanime-studio/reiya-sdk/contract";
-import { Image } from "@unpic/react";
 import { useArtistName } from "../../hooks/useArtistName";
 
 const RE_WHITESPACE = /\s/g;
@@ -9,12 +8,11 @@ export function CardArtist({ artist }: Pick<Card, "artist">) {
   const name = useArtistName()(artist);
   return (
     <div className="flex items-center gap-3 border border-border bg-surface p-4">
-      <Image
+      <img
         src={artist.avatar.src}
         width={48}
         height={48}
         alt={name}
-        layout="constrained"
         className="h-12 w-12 rounded-full ring-2 ring-body"
       />
       <div className="min-w-0 flex-1">
