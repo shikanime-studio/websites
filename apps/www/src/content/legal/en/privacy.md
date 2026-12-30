@@ -30,10 +30,9 @@ that you sign in to gets a copy of your name, email address and picture.
 For each device that you are signed in on, we keep its IP address, its browser
 and the time. You see them in Accounts, where you can sign the others out.
 
-If you share a project, Accounts keeps its name, who is in it and what each of
-them may do, and the email addresses that you invited, until you delete it.
-People in it see each other's name and picture. Transfert, and an app that you
-allow to make projects, see the same once you allow it.
+Shared projects were in Accounts before, and are in Fade now. Accounts still has
+the old copy: their names, who was in them, and the email addresses that were
+invited. We erase it once we know that everything arrived.
 
 Accounts also keeps your notifications: which app told you what, when, and
 whether you read it, with the apps that you turned off. The names of people,

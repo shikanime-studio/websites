@@ -40,7 +40,7 @@ vi.setConfig({ testTimeout: 120_000 });
 /**
  * The folders of projects, from the client that Fade uses to a database and a
  * bucket that are Cloudflare's own, run here. Who is in a project is what
- * Accounts says, which is made up here, as is the sign-in.
+ * Fade says, which is made up here, as is the sign-in.
  */
 
 const Site = "https://transfert.test";
@@ -62,7 +62,7 @@ let count = 0;
 
 const newPerson = () => somebody(platform);
 
-/** What Accounts knows: the owner and the roles of the others. */
+/** What Fade knows: the owner and the roles of the others. */
 interface Shared {
   readonly id: string;
   readonly owner: string;
@@ -369,7 +369,7 @@ describe("who reaches the files of a project", () => {
     );
   });
 
-  it("is nobody while Accounts does not answer, or who is not signed in", async () => {
+  it("is nobody while Fade does not answer, or who is not signed in", async () => {
     const owner = await newOwner();
     const { id } = newProject(owner);
     const signedOut = await run(open(null, id));

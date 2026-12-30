@@ -48,4 +48,4 @@ one:
 ## What's next
 
 - [Manage your account](./manage-account.md)
-- [Share a project](./share-projects.md)
+- [Share a project](https://fade.shikanime.studio/guide/share-projects)

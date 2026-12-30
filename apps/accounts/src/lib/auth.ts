@@ -13,7 +13,6 @@ import { env } from "cloudflare:workers";
 import * as schema from "../schema";
 import { GOOGLE_CLIENT_ID, SITE } from "./config";
 import { createD1Database } from "./db";
-import { closedPaths, projectPlugin } from "./projects/project-plugin";
 import { access, may, roleOf, roles, STUDIO } from "./roles";
 
 const roleOfUser = (user: Record<string, unknown> | undefined) => {
@@ -75,11 +74,9 @@ export function createAuth() {
           accessTokenExpiresIn: 3600,
           refreshTokenExpiresIn: 2_592_000,
         }),
-        projectPlugin(),
       ],
     }),
     hooks: { before: keepOwnRole },
-    disabledPaths: closedPaths,
     // Local Playwright runs sign up from the same origin as baseURL.
     ...(import.meta.env.DEV
       ? { trustedOrigins: ["http://localhost:3101"] }

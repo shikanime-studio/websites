@@ -1,20 +1,17 @@
-import type { ProjectAuth } from "./project-auth";
-import type { ProjectStore } from "./projects";
 import { readdirSync, readFileSync } from "node:fs";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { drizzle } from "drizzle-orm/d1";
 import { getPlatformProxy } from "wrangler";
-import * as schema from "../../schema";
-import { closedPaths, projectPlugin } from "./project-plugin";
+import * as schema from "../schema";
 
 /**
- * Accounts' projects on a database that is Cloudflare's own, run here, made by
+ * Accounts on a database that is Cloudflare's own, run here, made by
  * the migrations of the app. People have a password, to sign in without Google.
  */
 
 const Site = "https://accounts.test";
-const migrations = new URL("../../../migrations/", import.meta.url);
+const migrations = new URL("../../migrations/", import.meta.url);
 
 export interface TestPerson {
   readonly id: string;
@@ -46,17 +43,10 @@ export async function openAccounts() {
     }),
     emailAndPassword: { enabled: true },
     rateLimit: { enabled: false },
-    disabledPaths: closedPaths,
-    plugins: [projectPlugin()],
   });
-  const auth: ProjectAuth = server;
-  const store: ProjectStore = { db, auth };
 
   return {
-    store,
-    /** What a browser asks Better Auth. */
-    handler: (path: string, init: RequestInit) =>
-      server.handler(new Request(`${Site}/api/auth${path}`, init)),
+    db,
     dispose: () => platform.dispose(),
     query: (sql: string, ...values: unknown[]) =>
       DB.prepare(sql)

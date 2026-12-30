@@ -4,8 +4,8 @@ position: 13
 
 # Open the folder of a project
 
-A [project](https://accounts.shikanime.studio/guide/share-projects) has a folder in Transfert,
-open to its people and to nobody else.
+A [shared project](https://fade.shikanime.studio/guide/share-projects) of Fade has a folder in
+Transfert, open to its people and to nobody else.
 
 ## Before you begin
 
@@ -17,7 +17,7 @@ open to its people and to nobody else.
 ## Open the folder
 
 1. Open **Drive** in Transfert, or press **Open in Transfert** on the page of the
-   project.
+   project in Fade.
 2. The first time, press **Show my projects**, and allow Transfert to see them.
 3. Open the folder.
 
@@ -42,5 +42,5 @@ someone sends back are in the folder **Finished**.
 
 ## What's next
 
-- [Share a project](https://accounts.shikanime.studio/guide/share-projects)
+- [Share a project](https://fade.shikanime.studio/guide/share-projects)
 - [Work on a shared project in Fade](https://fade.shikanime.studio/guide/shared-projects)

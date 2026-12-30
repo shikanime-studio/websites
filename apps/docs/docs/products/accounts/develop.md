@@ -62,7 +62,6 @@ in your local database.
 | `src/rpc/`                    | who is signed in, and the apps with access          |
 | `src/lib/roles.ts`            | the roles, and what each may do                     |
 | `src/lib/people/`             | who can be found by name, and the API for it        |
-| `src/lib/projects/`           | the rules of projects, invitations, and their API   |
 | `src/lib/news.ts`             | what the apps told people, and who muted what       |
 | `src/lib/push/`               | the devices that show news with no app open         |
 | `src/lib/origins.ts`          | which pages of other apps may ask for it            |
@@ -87,7 +86,7 @@ in your local database.
   of their guides. The people in them are made up. Look at them before you
   commit them.
 - `pnpm test:studio` tests what happens between the apps: one account for all of
-  them, a convention that becomes a sortie, a project's photos edited in Fade.
+  them, a convention that becomes a sortie, a project that is shared and used.
   `scripts/start-studio.mjs` makes each app known to the local Accounts, and
   starts all eight, which takes up to 14 GB of memory. The stories are in
   `tests/studio`. Pull requests don't run them.

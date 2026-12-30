@@ -50,11 +50,14 @@ export const sessions = sqliteTable("session", {
     .notNull()
     .references(() => users.id),
   impersonatedBy: text("impersonated_by"),
-  /** Better Auth's organization plugin writes it. Nothing here reads it. */
+  /** Of the projects that were here. Nothing writes it any more. */
   activeOrganizationId: text("active_organization_id"),
 });
 
-/** What the apps share: Better Auth's organizations, under another name. */
+/**
+ * Projects moved to Fade. This table and the two below only hold what was
+ * copied from here, until someone checked that everything arrived.
+ */
 export const projects = sqliteTable("project", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),

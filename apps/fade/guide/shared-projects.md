@@ -6,7 +6,7 @@ label: Work on a shared project
 
 # Work on a shared project
 
-People who [share a project](https://accounts.shikanime.studio/guide/share-projects) have a
+People who [share a project](./share-projects.md) have a
 folder for it in Transfert. Edit its photos in Fade, and send the finished ones
 back to everyone.
 
@@ -47,4 +47,4 @@ put there.
 ## What's next
 
 - [Export photos](./export.md)
-- [Share a project](https://accounts.shikanime.studio/guide/share-projects)
+- [Share a project](./share-projects.md)

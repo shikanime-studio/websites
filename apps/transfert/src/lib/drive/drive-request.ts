@@ -7,16 +7,10 @@ import { and, desc, eq } from "drizzle-orm";
 import { Effect } from "effect";
 import { accounts } from "../../schema";
 import { createAuth, hasGoogle } from "../auth";
-import {
-  ACCOUNTS_SITE,
-  FADE_SITE,
-  GOOGLE_API,
-  SITE,
-  SORTIES_SITE,
-} from "../config";
+import { FADE_SITE, GOOGLE_API, SITE, SORTIES_SITE } from "../config";
 import { createD1Database } from "../db";
 import { limitFor, sendingRules } from "../plan-limits";
-import { projectsFrom } from "../projects/accounts-projects";
+import { projectsFrom } from "../projects/fade-projects";
 import { telemetry } from "../telemetry";
 import { GoogleProvider } from "./drive-host";
 import { driveHttp } from "./drive-server";
@@ -75,8 +69,8 @@ function answer({ request }: { request: Request }): Promise<Response> {
     whoIs: async (headers) =>
       (await createAuth().api.getSession({ headers }))?.user ?? null,
     projectsOf: projectsFrom({
-      accountsSite: ACCOUNTS_SITE,
-      tokenOf: (userId) => tokenOf(accessProviderOf("projects"), userId),
+      fadeSite: FADE_SITE,
+      tokenOf: (userId) => tokenOf(accessProviderOf("fade-projects"), userId),
       kept,
     }),
     telemetry,

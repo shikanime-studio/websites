@@ -33,31 +33,6 @@ export const findableAtom = revalidated(
   }),
 );
 
-/** What changes with everything that is done to a project. */
-export const Projects = ["projects"];
-
-export const projectsAtom = revalidated(
-  Client.query("listProjects", undefined, {
-    timeToLive: KEPT,
-    reactivityKeys: Projects,
-  }),
-);
-export const invitationsAtom = revalidated(
-  Client.query("listInvitations", undefined, {
-    timeToLive: KEPT,
-    reactivityKeys: Projects,
-  }),
-);
-export const projectAtom = family((project: string) =>
-  revalidated(
-    Client.query(
-      "getProject",
-      { project },
-      { timeToLive: KEPT, reactivityKeys: Projects },
-    ),
-  ),
-);
-
 const LinkedAccount = Schema.Struct({
   id: Schema.String,
   providerId: Schema.String,

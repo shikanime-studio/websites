@@ -4,7 +4,6 @@ import { useRouterState } from "@tanstack/react-router";
 import {
   AppWindow,
   CircleUserRound,
-  FolderClosed,
   ShieldCheck,
   UsersRound,
 } from "lucide-react";
@@ -48,12 +47,6 @@ export function usePages() {
       label: t("nav.profile"),
       icon: <CircleUserRound aria-hidden />,
       active: isAt("/settings/profile"),
-    },
-    {
-      href: "/settings/projects",
-      label: t("projects"),
-      icon: <FolderClosed aria-hidden />,
-      active: isAt("/settings/projects"),
     },
     {
       href: "/settings/security",

@@ -1,72 +1,37 @@
-import type { Browser, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
-import { ownBrowser } from "@shikanime-studio/config/own-browser";
+import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
-import { checkAddress, DRIVE_OWNER, NAME, signIn } from "./people";
+import { DriveOwners } from "./drive-owner";
+import { person } from "./people";
+import {
+  files,
+  invite,
+  joinProject,
+  makeProject,
+  openFolder,
+  openProjects,
+  showProjects,
+} from "./projects";
 
 /**
- * A project from its first day to its last, in Accounts and in Transfert, for
- * its owner and for who is invited. Everything is real but Google.
+ * A project from its first day to its last, in Fade and in Transfert, for its
+ * owner and for who is invited. Everything is real but Google.
  */
 
-const transfert = "http://localhost:5173";
+const transfert = developmentSite("transfert");
+const fade = developmentSite("fade");
 const phone = { width: 390, height: 844 };
 
-/** Another story each time: who is in it, and what they send. */
+/** Another story each time: what it is called, and what they send. */
 const story = fc.record({
-  words: fc.uniqueArray(fc.stringMatching(/^[A-Z][a-z]{3,10}$/), {
-    minLength: 3,
-    maxLength: 3,
+  titles: fc.uniqueArray(fc.stringMatching(/^[A-Z][a-z]{5,10}$/), {
+    minLength: 2,
+    maxLength: 2,
   }),
   contents: fc.string({ minLength: 1 }),
 });
-
-test.describe.configure({ mode: "serial" });
-test.setTimeout(180_000);
-
-/** Someone in a browser of their own, who is signed in to Accounts. */
-async function person(
-  browser: Browser,
-  who: { name?: string; email?: string },
-  viewport?: { width: number; height: number },
-) {
-  const context = await ownBrowser(browser, viewport ? { viewport } : {});
-  // The tests are not to depend on Google, nor to ask it anything.
-  await context.route("https://accounts.google.com/**", (route) =>
-    route.abort(),
-  );
-  const page = await context.newPage();
-  const { email } = await signIn(page, who);
-  await checkAddress(email);
-  return { page, email };
-}
-
-/** Signs in to Transfert with the prompt that knows who it is. */
-async function enter(page: Page, name: string) {
-  const prompt = page.frameLocator("iframe[title='Sign in']");
-  await prompt
-    .getByRole("button", { name: `Continue as ${name}` })
-    .click({ timeout: 30_000 });
-  await expect(
-    page.getByRole("banner").getByRole("button", { name }),
-  ).toBeVisible();
-}
-
-/** Lets Transfert see the projects, on the page of Accounts that asks. */
-async function connect(page: Page) {
-  await page.getByRole("button", { name: "Show my projects" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Allow access?" }),
-  ).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText("See the projects you are in")).toBeVisible();
-  await expect(async () => {
-    await page
-      .getByRole("button", { name: "Allow", exact: true })
-      .click({ timeout: 2000 });
-  }).toPass();
-  await page.waitForURL(`${transfert}/**`);
-}
 
 const fitsThePhone = async (page: Page) =>
   expect(
@@ -82,43 +47,29 @@ test("a project is made, shared, used in Transfert, and ended", async ({
   browser,
 }) => {
   const [drawn] = await fc.sample(story, { numRuns: 1 });
-  const { words = [], contents = "" } = drawn ?? {};
-  const [title = "", renamed = "", guestName = ""] = words;
-  const owner = await person(browser, { email: DRIVE_OWNER });
-  const guest = await person(browser, { name: guestName }, phone);
-  const files = (page: Page) =>
-    page.getByRole("list", { name: "Files" }).getByRole("listitem");
+  test.setTimeout(600_000);
+  const { titles = [], contents = "" } = drawn ?? {};
+  const [title = "", renamed = ""] = titles;
+  const email = `guest-${crypto.randomUUID()}@example.com`;
+  const owner = await person(browser, { email: DriveOwners.projects });
+  const guest = await person(browser, { email, viewport: phone });
 
   await test.step("the owner makes it and invites someone", async () => {
     const { page } = owner;
-    await page.goto("/settings/projects", { waitUntil: "networkidle" });
-    await page.getByLabel("Name of the project").fill(title);
-    await page.getByRole("button", { name: "Make a project" }).click();
-    await expect(page.getByRole("heading", { name: title })).toBeVisible();
-    const email = page.getByLabel("Email address");
-    await email.fill("nobody");
-    await page.getByRole("button", { name: "Invite", exact: true }).click();
+    await makeProject(owner, title);
+    await invite(owner, "nobody");
     await expect(page.getByRole("alert")).toHaveText(
       "This is not an email address.",
     );
-    await email.fill(guest.email.toUpperCase());
-    await page.getByRole("button", { name: "Invite", exact: true }).click();
+    await invite(owner, email.toUpperCase());
     await expect(
-      page.getByRole("list", { name: "Invited" }).getByText(guest.email),
+      page.getByRole("list", { name: "Invited" }).getByText(email),
     ).toBeVisible();
   });
 
   await test.step("the guest finds the invitation and joins", async () => {
     const { page } = guest;
-    await page.goto("/settings/projects", { waitUntil: "networkidle" });
-    await expect(page.getByText(`invites you to ${title}`)).toBeVisible();
-    await fitsThePhone(page);
-    await page.getByRole("button", { name: "Join" }).click();
-    await page
-      .getByRole("list", { name: "Projects" })
-      .getByRole("link", { name: title })
-      .click();
-    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    await joinProject(guest, title);
     await expect(page.getByLabel("Email address")).toBeDisabled();
     await expect(page.getByLabel("Name of the project")).toBeDisabled();
     await fitsThePhone(page);
@@ -126,29 +77,15 @@ test("a project is made, shared, used in Transfert, and ended", async ({
 
   await test.step("the owner opens Transfert, where it has a folder", async () => {
     const { page } = owner;
-    await page.goto(transfert);
-    await enter(page, NAME);
-    await page.goto(`${transfert}/drive`);
-    await expect(
-      page.getByRole("heading", { name: "Your files" }),
-    ).toBeVisible();
-    const projects = page.getByRole("list", { name: "Projects" });
-    const ask = page.getByRole("button", { name: "Show my projects" });
-    await expect(projects.or(ask)).toBeVisible();
-    // The owner is the same each time, and may have allowed it before.
-    if (await ask.isVisible()) await connect(page);
-    await projects.getByRole("link", { name: title }).click();
+    await showProjects(owner);
+    await openFolder(owner, title);
     await expect(page.getByText("Nothing here yet")).toBeVisible();
   });
 
   await test.step("the guest opens its folder and adds a file", async () => {
     const { page } = guest;
-    await page.getByRole("link", { name: "Open in Transfert" }).click();
-    await page.waitForURL(`${transfert}/projects/**`);
-    await enter(page, guestName);
-    await page.reload();
-    await connect(page);
-    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    await showProjects(guest);
+    await openFolder(guest, title);
     await expect(page.getByText("Nothing here yet")).toBeVisible();
     await page.getByLabel("Files to add").setInputFiles({
       name: "guest.txt",
@@ -164,10 +101,10 @@ test("a project is made, shared, used in Transfert, and ended", async ({
     const shared = page
       .getByRole("list", { name: "Projects" })
       .getByRole("link", { name: title });
-    const fade = "http://localhost:3000/projects";
-    await page.goto(`${transfert}/projects?from=${encodeURIComponent(fade)}`);
+    const from = `${fade}/projects`;
+    await page.goto(`${transfert}/projects?from=${encodeURIComponent(from)}`);
     await expect(shared).toBeVisible();
-    await expect(back).toHaveAttribute("href", fade);
+    await expect(back).toHaveAttribute("href", from);
     await fitsThePhone(page);
     await page.goto(`${transfert}/projects?from=https://example.com/`);
     await expect(shared).toBeVisible();
@@ -219,10 +156,10 @@ test("a project is made, shared, used in Transfert, and ended", async ({
   });
 
   await test.step("someone who may only look can't add files", async () => {
-    await owner.page.goto("/settings/projects", { waitUntil: "networkidle" });
+    await openProjects(owner);
     await owner.page.getByRole("link", { name: title }).click();
     await owner.page
-      .getByRole("combobox", { name: `What ${guestName} may do` })
+      .getByRole("combobox", { name: `What ${guest.name} may do` })
       .click();
     await owner.page.getByRole("option", { name: "Can look" }).click();
     const name = owner.page.getByLabel("Name of the project");
@@ -244,7 +181,7 @@ test("a project is made, shared, used in Transfert, and ended", async ({
 
   await test.step("someone who is removed loses the files", async () => {
     await owner.page
-      .getByRole("button", { name: `Remove ${guestName}` })
+      .getByRole("button", { name: `Remove ${guest.name}` })
       .click();
     await owner.page
       .getByRole("button", { name: "Remove", exact: true })
@@ -270,7 +207,7 @@ test("a project is made, shared, used in Transfert, and ended", async ({
       .or(page.getByRole("alertdialog"))
       .getByRole("button", { name: "Delete the project" })
       .click();
-    await expect(page).toHaveURL(/\/settings\/projects$/);
+    await expect(page).toHaveURL(`${fade}/shared`);
     await expect(page.getByRole("link", { name: renamed })).toHaveCount(0);
   });
 });

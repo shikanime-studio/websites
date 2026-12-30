@@ -20,9 +20,6 @@ run("node", [
   "scripts/register-client.mjs",
   ...["--id", "transfert", "--name", "Transfert", "--local", "--out", out],
   ...["--redirect", `${app}/api/auth/callback/accounts`],
-  // It has the folders of projects, which Accounts tells it about.
-  ...["--redirect", `${app}/api/auth/callback/accounts-projects`],
-  ...["--uses", "projects"],
 ]);
 const { secret } = JSON.parse(readFileSync(out, "utf8"));
 rmSync(folder, { recursive: true });
@@ -39,8 +36,6 @@ const server = spawn("pnpm", ["dev"], {
     ACCOUNTS_CLIENT_SECRET: secret,
     VITE_SITE: app,
     VITE_ACCOUNTS_SITE: "http://localhost:3101",
-    // Whose projects have a folder. The same as in the browser tests.
-    DRIVE_OWNERS: "project-owner@example.test",
   },
 });
 for (const signal of ["SIGINT", "SIGTERM"]) {

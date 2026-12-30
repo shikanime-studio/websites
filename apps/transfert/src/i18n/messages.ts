@@ -150,7 +150,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "projects.connectFailed": "Accounts did not answer. Try again.",
     "projects.back": "Go back to {app}",
     "projects.none":
-      "No project has a folder yet. Projects are made in your account, and one has a folder when its owner has a drive.",
+      "No project has a folder yet. Projects are made in Fade, and one has a folder when its owner has a drive.",
     "projects.manage": "Manage projects",
     "projects.openInFade": "Open in Fade",
     "projects.mine": "Yours",
@@ -333,7 +333,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "projects.connectFailed": "Accounts n'a pas répondu. Réessayez.",
     "projects.back": "Retour à {app}",
     "projects.none":
-      "Aucun projet n'a encore de dossier. Les projets se créent dans votre compte, et un projet a un dossier quand son propriétaire a un drive.",
+      "Aucun projet n'a encore de dossier. Les projets se créent dans Fade, et un projet a un dossier quand son propriétaire a un drive.",
     "projects.manage": "Gérer les projets",
     "projects.openInFade": "Ouvrir dans Fade",
     "projects.mine": "Le vôtre",
@@ -512,7 +512,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Accountsから応答がありません。もう一度お試しください。",
     "projects.back": "{app}に戻る",
     "projects.none":
-      "フォルダーのあるプロジェクトはまだありません。プロジェクトはアカウントで作成でき、オーナーがドライブを持っているとフォルダーができます。",
+      "フォルダーのあるプロジェクトはまだありません。プロジェクトはFadeで作成でき、オーナーがドライブを持っているとフォルダーができます。",
     "projects.manage": "プロジェクトを管理",
     "projects.openInFade": "Fade で開く",
     "projects.mine": "自分のプロジェクト",

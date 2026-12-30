@@ -56,6 +56,8 @@ always there: press the tab **Guide** beside your photo.
 ### Work with others and on other devices
 
 - [Sync with a drive](./sync-drive.md) to continue elsewhere
+- [Share a project](./share-projects.md): invite people, and choose what they
+  may do
 - [Work on a shared project](./shared-projects.md) with others
 - [Connect an assistant](./assistant.md) such as Claude, to look at your
   photos or edit them
