@@ -12,6 +12,7 @@ import {
 } from "effect/reactivity/Atom";
 import { withoutCut } from "../crop/crop";
 import { findPlugin } from "../plugins/plugins";
+import { watched } from "../troubleshooting/watch";
 import { chosenAtom, isEditingTogetherAtom } from "../ui-atoms";
 import { run } from "./edit-commands";
 import {
@@ -107,17 +108,35 @@ export const pickModeAtom = keepAlive(make<PickMode | null>(null));
 /** Whether the photo shows what the selected overlay covers. */
 export const isMaskShownAtom = keepAlive(make(false));
 
+/** The step that the pointer rests on, to show what it covers. */
+export const pointedStepAtom = make<string | null>(null);
+
+/** The step that was changed since it was chosen, also if to nothing again. */
+const triedStepAtom = keepAlive(make<string | null>(null));
+
+/** Whether a step is for a part of the photo, and not for all of it. */
+const isLimited = ({ mask, range }: Layer) =>
+  mask.kind !== "all" || range !== undefined;
+
+/** The overlay whose mask is asked for. The one that is pointed at goes first. */
+const revealedLayerAtom = make((get): Layer | null => {
+  const pointed = get(pointedStepAtom);
+  const step = pointed === null ? undefined : nodeOf(get(stackAtom), pointed);
+  if (step && "modules" in step && isLimited(step)) return step;
+  const layer = get(selectedLayerAtom);
+  if (!layer || !isLimited(layer)) return null;
+  // Until it changes the photo, there would be nothing to see of it. A slider
+  // that only passes its middle is no reason to show it again.
+  const isBlank =
+    Object.keys(layer.modules).length === 0 && get(triedStepAtom) !== layer.id;
+  return isBlank || get(isMaskShownAtom) ? layer : null;
+});
+
 /** Which of the overlays that are drawn to show the mask of. */
 const shownMaskAtom = make((get): number | undefined => {
-  const layer = get(selectedLayerAtom);
-  if (!layer) return undefined;
-  const { id, mask, modules, range } = layer;
-  // Until it changes the photo, painting or picking would show nothing.
-  const isChosen = mask.kind === "brush" || mask.kind === "people";
-  const isBlank =
-    (isChosen || range !== undefined) && Object.keys(modules).length === 0;
-  if ((mask.kind === "all" && !range) || get(isFramingAtom)) return undefined;
-  if (!isBlank && !get(isMaskShownAtom)) return undefined;
+  const revealed = get(revealedLayerAtom);
+  if (!revealed || get(isFramingAtom)) return undefined;
+  const { id } = revealed;
   const visible = filterSteps(get(stackAtom), (step) => step.visible);
   const drawn = layersIn(visible);
   const index = drawn.findIndex((layer) => layer.id === id);
@@ -240,6 +259,7 @@ export const editActionAtom = writable(
   (ctx, action: EditAction) => {
     if (action._tag === "select") {
       ctx.set(selectedIdAtom, action.id);
+      ctx.set(triedStepAtom, null);
       ctx.set(pickModeAtom, null);
       return;
     }
@@ -257,7 +277,9 @@ export const editActionAtom = writable(
     const result = run(base, command, systemStamp);
     if (Result.isFailure(result)) {
       // The panel only offers what can be done, so this is a mistake in it.
-      Effect.runFork(Effect.logError("An edit was refused:", result.failure));
+      Effect.runFork(
+        watched(Effect.logError("An edit was refused:", result.failure)),
+      );
       return;
     }
     const edits = result.success;
@@ -265,6 +287,7 @@ export const editActionAtom = writable(
     ctx.set(waitingEditsAtom, waiting);
     const { id } = ctx.get(selectedNodeAtom);
     ctx.set(activeEditsAtom, { ...active, edits });
+    if (command._tag === "adjust") ctx.set(triedStepAtom, command.layer);
     if (ChangesGraph.has(action._tag)) {
       const { draft } = active.edits;
       ctx.set(selectedIdAtom, chosenAfter(draft, edits.draft, id));

@@ -13,12 +13,11 @@ import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
 import { NewLayerKinds, RetouchKinds } from "../../lib/edits/edits";
 import {
-  activeEditsAtom,
   editActionAtom,
+  isLoadingEditsAtom,
   pickModeAtom,
-  selectedNodeAtom,
 } from "../../lib/edits/edits-atoms";
-import { stepActionAtom } from "../../lib/edits/step-atoms";
+import { chosenStepAtom, stepActionAtom } from "../../lib/edits/step-atoms";
 import { LayerIcons } from "../../lib/icons";
 import { shownToolAtom } from "../../lib/workspace/workspace-atoms";
 
@@ -46,8 +45,8 @@ const isRetouch = Schema.is(Schema.Literals(RetouchKinds));
 export function useStepActions(): readonly StepAction[] {
   const t = useWords();
   const words = useEditWords();
-  const isLoading = useAtomValue(activeEditsAtom) === null;
-  const node = useAtomValue(selectedNodeAtom);
+  const isLoading = useAtomValue(isLoadingEditsAtom);
+  const { id: chosen, name } = useAtomValue(chosenStepAtom);
   const [can, act] = useAtom(stepActionAtom);
   const dispatch = useAtomSet(editActionAtom);
   const pick = useAtomSet(pickModeAtom);
@@ -58,7 +57,7 @@ export function useStepActions(): readonly StepAction[] {
       ...{ icon: LayerIcons[kind], isDisabled: isLoading },
       ...{ label: t(`graph.${kind}`), isRetouch: isRetouch(kind) },
       run: () => {
-        dispatch({ _tag: "addLayer", kind, after: node.id });
+        dispatch({ _tag: "addLayer", kind, after: chosen });
         if (kind === "range") pick("replace");
         // Where it goes comes before what it does.
         showTool({ workspace: "color", tool: "step" });
@@ -83,9 +82,9 @@ export function useStepActions(): readonly StepAction[] {
     },
     {
       label:
-        "steps" in node
+        name === null
           ? t("graph.removeBranch")
-          : t("graph.remove", { name: words.step(node.name) }),
+          : t("graph.remove", { name: words.step(name) }),
       ...{ icon: Trash2, isDisabled: !can.remove },
       run: () => act({ _tag: "remove" }),
     },

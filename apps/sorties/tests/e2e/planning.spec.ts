@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import * as fc from "fast-check";
-import { startGoogle, tokenBusy } from "./google";
+import { startGoogle, tokenBusy, tokenNo } from "./google";
 import {
   linkCalendar,
   makeQuickly,
@@ -33,13 +33,18 @@ const word = fc.stringMatching(/^[A-Z][a-zéàü]{2,9}$/);
 const pair = fc.uniqueArray(word, { minLength: 2, maxLength: 2 });
 
 /** Someone gets busy at other hours, in UTC, than when they were read. */
-function fillCalendar({ email }: Person, hours: string) {
+const fillCalendar = (who: Person, hours: string) => {
+  setToken(who, tokenBusy(hours));
+};
+
+/** What Google goes by when it answers for someone. */
+function setToken({ email }: Person, token: string) {
   execFileSync(
     "pnpm",
     [
       ...["exec", "wrangler", "d1", "execute", "sorties", "--local"],
       "--command",
-      `update account set access_token = '${tokenBusy(hours)}' where provider_id = 'google' and user_id = (select id from user where email = '${email}')`,
+      `update account set access_token = '${token}' where provider_id = 'google' and user_id = (select id from user where email = '${email}')`,
     ],
     { stdio: "pipe" },
   );
@@ -90,6 +95,41 @@ test("who gets busy after the date was chosen is named to everyone", async ({
   fillCalendar(guest, "13-22");
   await options(host, "Read the calendars again");
   await expect(host.page.getByText(clash)).toHaveCount(0);
+});
+
+/** What each kind of no asks of the person, if there is anything to do. */
+const noes = [
+  { reason: "insufficientPermissions", says: "tick the box", again: true },
+  { reason: "notACalendarUser", says: "no Google Calendar", again: true },
+  { reason: "accessNotConfigured", says: "on our side", again: false },
+];
+
+test("whose calendar cannot be read is told why, and what helps", async ({
+  browser,
+}) => {
+  const host = await person(browser, await generated("Who", word));
+  await plan(host, { kind: "Outing", title: "Picnic" });
+  linkCalendar(host, "4-11");
+  const main = host.page.getByRole("main");
+  const connect = main.getByRole("button", {
+    name: "Connect Google Calendar again",
+  });
+  for (const { reason, says, again } of noes) {
+    setToken(host, tokenNo(reason));
+    await host.page.reload();
+    await expect(main.getByText(says)).toBeVisible();
+    await expect(connect).toHaveCount(again ? 1 : 0);
+  }
+
+  // Google does not answer, and then it does.
+  setToken(host, tokenNo("backendError"));
+  await host.page.reload();
+  await whenAlive(host.page);
+  await expect(main.getByText("Google did not answer")).toBeVisible();
+  fillCalendar(host, "4-11");
+  await main.getByRole("button", { name: "Read the calendars again" }).click();
+  await expect(main.getByText("Calendar read", { exact: true })).toBeVisible();
+  await expect(main.getByText("Google did not answer")).toHaveCount(0);
 });
 
 test("the days and the length can be changed, and the times follow", async ({

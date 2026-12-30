@@ -1,5 +1,5 @@
 import type { ModuleSettings } from "@shikanime-studio/images";
-import type { Picture } from "@shikanime-studio/people";
+import type { Blemish } from "@shikanime-studio/people";
 import type { Graph } from "../edits/edit-graph";
 import type { PhotoEdits, Stamp } from "../edits/edits";
 import { color, light, paramValues } from "@shikanime-studio/images";
@@ -48,7 +48,7 @@ export const withPlaces = (graph: Graph, places: Places): Graph =>
  */
 export type Light = readonly number[];
 
-export function lightOf({ data }: Pick<Picture, "data">): Light {
+export function lightOf({ data }: Pick<Blemish.Picture, "data">): Light {
   const count = data.length / 4;
   let [sum, squares, reds, blues, strength] = [0, 0, 0, 0, 0];
   for (let at = 0; at < data.length; at += 4) {
@@ -93,11 +93,19 @@ function solve(rows: readonly (readonly number[])[]): number[] {
 }
 
 /** Rounds of looking at what each slider does. Mostly fewer are needed. */
-const MostRounds = 6;
+const MostRounds = 10;
 /** A difference that no one sees. */
 const NearEnough = 0.004;
-/** A round that brings less, as a part of the difference, was the last. */
+/** A round that brings less, as a part of the difference, has stalled. */
 const LeastGain = 0.03;
+/** Steps from bold to careful, for where a bold one misses. */
+const Care = [1e-5, 1e-3, 1e-2, 1e-1];
+/**
+ * How far to move each slider to see what it does, in nudges. A color that is
+ * full already doesn't show what more of a slider does. So where it stalls, it
+ * looks the other way and further, before it gives up.
+ */
+const Looks = [1, -8, 8, -1];
 
 /** What a slider can do. */
 const specOf = (plugin: (typeof Sliders)[number]["plugin"], param: string) =>
@@ -113,28 +121,45 @@ const kept = (value: number, from: number, i: number): number => {
 };
 
 /**
- * Where the sliders make a photo look most like `wanted`. `drawn` tells what it
- * looks like with them somewhere. Never worse than where they started.
+ * Which of those it looks with first. Where brighter shows nothing, it would
+ * darken a photo with tint alone, and be stuck there. So if it is not good
+ * enough, it starts again with a look the other way.
  */
-export const matchLight = Effect.fnUntraced(function* <E, R>(
-  start: Places,
+const FirstLooks = [0, 1];
+/** What may be left of the difference without another start. */
+const GoodEnough = 0.15;
+
+/** Where the sliders are, what the photo looks like, and how far off that is. */
+interface Try {
+  readonly places: Places;
+  readonly now: Light;
+  readonly far: number;
+}
+
+type Drawn<E, R> = (places: Places) => Effect.Effect<Light, E, R>;
+
+/** Goes on from the start until nothing helps, with this one of `Looks` first. */
+const tryFrom = Effect.fnUntraced(function* <E, R>(
+  first: number,
+  { places: start, ...from }: Try,
   wanted: Light,
-  drawn: (places: Places) => Effect.Effect<Light, E, R>,
-) {
+  drawn: Drawn<E, R>,
+): Effect.fn.Return<Try, E, R> {
   let places = start;
-  let now = yield* drawn(places);
-  let far = farFrom(now, wanted);
+  let { now, far } = from;
+  let look = first;
+  let stalls = 0;
   for (let round = 0; round < MostRounds && far > NearEnough; round++) {
+    const nudges = Sliders.map(({ nudge }) => nudge * Looks[look]!);
     // What each slider does to the picture from here, for a move of its own.
     const effects: Light[] = [];
-    for (const [i, { nudge }] of Sliders.entries()) {
+    for (const [i, nudge] of nudges.entries()) {
       const moved = places.map((place, j) => (j === i ? place + nudge : place));
       const then = yield* drawn(moved);
       effects.push(then.map((value, k) => value - now[k]!));
     }
     const before = far;
-    // A careful step where a bold one misses.
-    for (const care of [1e-5, 1e-3, 1e-1]) {
+    for (const care of Care) {
       const moves = solve(
         effects.map((effect, i) => [
           ...effects.map(
@@ -149,7 +174,7 @@ export const matchLight = Effect.fnUntraced(function* <E, R>(
         ]),
       );
       const next = places.map((place, i) =>
-        kept(place + moves[i]! * Sliders[i]!.nudge, start[i]!, i),
+        kept(place + moves[i]! * nudges[i]!, start[i]!, i),
       );
       const then = yield* drawn(next);
       const left = farFrom(then, wanted);
@@ -158,9 +183,34 @@ export const matchLight = Effect.fnUntraced(function* <E, R>(
         break;
       }
     }
-    if (before - far < before * LeastGain) break;
+    if (before - far >= before * LeastGain) {
+      stalls = 0;
+      continue;
+    }
+    if (++stalls === Looks.length) break;
+    look = (look + 1) % Looks.length;
   }
-  return places;
+  return { places, now, far };
+});
+
+/**
+ * Where the sliders make a photo look most like `wanted`. `drawn` tells what it
+ * looks like with them somewhere. Never worse than where they started.
+ */
+export const matchLight = Effect.fnUntraced(function* <E, R>(
+  start: Places,
+  wanted: Light,
+  drawn: Drawn<E, R>,
+) {
+  const now = yield* drawn(start);
+  const from: Try = { places: start, now, far: farFrom(now, wanted) };
+  let best = from;
+  for (const first of FirstLooks) {
+    const next = yield* tryFrom(first, from, wanted, drawn);
+    if (next.far < best.far) best = next;
+    if (best.far <= Math.max(NearEnough, from.far * GoodEnough)) break;
+  }
+  return best.places;
 });
 
 /** What a version that came of it is called. */

@@ -19,6 +19,7 @@ export const isWorkspace = Schema.is(Schema.Literals(Workspaces));
 /** The places that Fade comes with. Plugins can add more, see `places.ts`. */
 export const OwnPlaces = ["library", "edit"] as const;
 export type OwnPlace = (typeof OwnPlaces)[number];
+export const isOwnPlace = Schema.is(Schema.Literals(OwnPlaces));
 
 /** What Edit holds, as groups of tools under each other. */
 export const EditGroups = [

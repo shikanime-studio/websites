@@ -256,6 +256,21 @@ export const PlanPerson = Schema.Struct({
 });
 export type PlanPersonType = (typeof PlanPerson)["Type"];
 
+/** Why someone's own calendar could not be read, by what helps against it. */
+export const CalendarTrouble = Schema.Literals([
+  // Google ended the permission, or it was taken back: connect again.
+  "expired",
+  // The calendar was left out when Google asked: connect again, and tick it.
+  "refused",
+  // This Google account has no calendar: connect another one.
+  "absent",
+  // Google does not let the studio in: nothing that a person can do.
+  "closed",
+  // No answer, or not one that can be read: try again.
+  "unreachable",
+]);
+export type CalendarTroubleType = (typeof CalendarTrouble)["Type"];
+
 /** Finding a date. `people` and `guests` are empty for a visitor. */
 export const Plan = Schema.Struct({
   viewer: Schema.Literals(["visitor", "member", "owner"]),
@@ -428,6 +443,8 @@ const mine = RpcGroup.make(
   }),
   Rpc.make("refreshPlan", {
     payload: Schema.Struct({ token: Schema.String, force: Schema.Boolean }),
+    /** Only about the calendar of who asks. */
+    success: Schema.Struct({ trouble: Schema.NullOr(CalendarTrouble) }),
     error: Schema.Union([SortieNotFound, NotAllowed]),
   }),
   Rpc.make("setWindow", {

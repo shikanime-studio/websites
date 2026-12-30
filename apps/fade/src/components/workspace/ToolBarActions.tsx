@@ -1,16 +1,16 @@
-import { Button } from "@astryxdesign/core/Button";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
+import { useAppHotkeys, useFormatForDisplay } from "@tanstack/react-hotkeys";
 import { History, Search } from "lucide-react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useIsPhone, useIsWide } from "../../hooks/useIsPhone";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import {
-  useSettingsAddress,
   useWorkspace,
+  useWorkspaceSearch,
 } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
-import { activeEditsAtom } from "../../lib/edits/edits-atoms";
+import { isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
 import { WorkspaceIcons } from "../../lib/icons";
 import { isSearchingAtom } from "../../lib/workspace/sought-atoms";
 import { AssistantButton } from "../assistant/AssistantButton";
@@ -25,8 +25,8 @@ export function ToolBarActions({
   onVersionsClick: () => void;
 }) {
   const t = useWords();
-  const settings = useSettingsAddress();
-  const hasEdits = useAtomValue(activeEditsAtom) !== null;
+  const search = useWorkspaceSearch();
+  const hasEdits = !useAtomValue(isLoadingEditsAtom);
   const isPhone = useIsPhone();
   const { place } = useWorkspace();
   const { selectedFile } = useGallery();
@@ -36,23 +36,29 @@ export function ToolBarActions({
     (panel) => panel.id === "versions" && isShown(panel),
   );
   const openSearch = useAtomSet(isSearchingAtom);
+  const { hotkey } = useAppHotkeys().search;
+  const format = useFormatForDisplay();
 
   return (
     <div className="flex items-center gap-1 sm:gap-2">
       {!isPhone && (
-        <IconButton
+        <StudioIconButton
           icon={<Search className="h-4.5 w-4.5" />}
           label={t("fade.search")}
-          tooltip={t("fade.searchKeys")}
+          tooltip={
+            hotkey
+              ? t("fade.searchKeys", { keys: format(hotkey) })
+              : t("fade.search")
+          }
           onClick={() => openSearch(true)}
           size="sm"
           variant="ghost"
         />
       )}
       {!isPhone && <LayoutsMenu />}
-      <AssistantButton href={settings} />
+      <AssistantButton href={`/settings${search}`} />
       {(isPhone || place === "library" || !hasVersions) && (
-        <IconButton
+        <StudioIconButton
           icon={<History className="h-4.5 w-4.5" />}
           label={t("panel.versions")}
           isDisabled={!hasEdits}
@@ -62,7 +68,7 @@ export function ToolBarActions({
         />
       )}
       {!isPhone && (
-        <Button
+        <StudioIconButton
           icon={<WorkspaceIcons.export aria-hidden className="h-4 w-4" />}
           isDisabled={!selectedFile}
           isIconOnly={!isWide}

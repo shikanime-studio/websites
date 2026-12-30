@@ -9,6 +9,7 @@ it, and how it is built. This file is the map.
 | App                         | What                                                | Address                    | Documentation                                                                                                                                                                     |
 | --------------------------- | --------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [accounts](apps/accounts)   | One sign-in for every studio app                    | accounts.shikanime.studio  | [use](apps/docs/docs/products/accounts/index.md), [develop](apps/docs/docs/products/accounts/develop.md), [architecture](apps/docs/docs/products/accounts/architecture.md)    |
+| [boites](apps/boites)       | Keeps the files of the other apps, without a page   | not live yet               | [use](apps/docs/docs/products/boites/index.md), [develop](apps/docs/docs/products/boites/develop.md), [architecture](apps/docs/docs/products/boites/architecture.md) |
 | [docs](apps/docs)           | Documentation: products, infrastructure, services   | docs.shikanime.studio      | [use](apps/docs/docs/products/docs/index.md), [develop](apps/docs/docs/products/docs/develop.md), [architecture](apps/docs/docs/products/docs/architecture.md)                |
 | [fade](apps/fade)           | Photo editor for RAW and JPEG, on your own computer | fade.shikanime.studio      | [use](apps/docs/docs/products/fade/index.md), [develop](apps/docs/docs/products/fade/develop.md), [architecture](apps/docs/docs/products/fade/architecture.md)                |
 | [hakurei](apps/hakurei) | The site of the game | hakurei.shikanime.studio | [use](apps/docs/docs/products/hakurei/index.md), [develop](apps/docs/docs/products/hakurei/develop.md), [architecture](apps/docs/docs/products/hakurei/architecture.md) |
@@ -27,8 +28,9 @@ it, and how it is built. This file is the map.
 | [@shikanime-studio/design](packages/design)     | Shared design layer for the product apps                   |
 | [@shikanime-studio/effects](packages/effects) | Turns effects that people write into shaders, sealed off |
 | [@shikanime-studio/fade-mcp](packages/fade-mcp) | Lets an assistant look at the photos open in fade          |
-| [@shikanime-studio/flags](packages/flags)       | Shared feature-flag layer                                  |
+| [@shikanime-studio/flags](packages/flags)       | Feature flags, usage plans and limits                      |
 | [@shikanime-studio/icons](packages/icons)       | Draws the icons of every app from its mark                 |
+| [@shikanime-studio/encoders](packages/encoders) | JPEG XL and AVIF encoders for exports                      |
 | [@shikanime-studio/images](packages/images)     | Photo codec, byte-level editing and GPU rendering for fade |
 | [@shikanime-studio/people](packages/people)     | Finds the people in a photo, and their parts, for fade     |
 | [@shikanime-studio/plugins](packages/plugins)   | Starts and stops the parts of an app while it runs         |

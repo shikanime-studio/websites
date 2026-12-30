@@ -1,7 +1,7 @@
 import type { ColorPlugin, RenderPlugin } from "./plugin";
 import * as fc from "fast-check";
 import { d } from "typegpu";
-import { paramValues } from "./plugin";
+import { shaderValues } from "./plugin";
 
 /** Runs color plugins on single colors, as the shader would. */
 
@@ -16,12 +16,13 @@ export function applyPlugin(
   params: Readonly<Record<string, number>>,
   color: readonly [number, number, number],
 ): [number, number, number] {
-  const { apply, id } = plugin as ColorPlugin;
+  const colored = plugin as ColorPlugin;
+  const { apply, id } = colored;
   const at = {
     uv: d.vec2f(0.5),
     inFrame: d.vec2f(0.5),
     size: d.vec2f(300, 200),
   };
-  const values = paramValues(plugin, { [id]: params });
+  const values = shaderValues(colored, { [id]: params });
   return [...apply(d.vec3f(...color), values, at)] as [number, number, number];
 }

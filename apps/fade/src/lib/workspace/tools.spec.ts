@@ -22,7 +22,7 @@ import { EditGroups, hasSteps, Workspaces } from "./workspaces";
 afterEach(() => localStorage.clear());
 
 const file: FileItem = {
-  ...{ id: "a", key: "a", isKeyFixed: true, name: "a", size: 1 },
+  ...{ id: "a", key: "a", isKeyFixed: true, name: "a", size: 1, modifiedAt: 0 },
   ...{ read: Effect.succeed(new File([], "a")), sidecars: [] },
   mimeType: undefined,
 };

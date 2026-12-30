@@ -4,6 +4,7 @@ import { StudioLoading } from "@shikanime-studio/design";
 import { Suspense, useId } from "react";
 import { useHold } from "../../hooks/photos/useHold";
 import { useWords } from "../../i18n/messages";
+import { RatingMarks } from "../ratings/RatingMarks";
 import { FaultMarks } from "../shoot/FaultMarks";
 import { ChosenMark } from "./ChosenMark";
 import { Thumbnail } from "./Thumbnail";
@@ -28,6 +29,7 @@ export function GridPhoto({
   const t = useWords();
   const hold = useHold(onHold);
   const faults = useId();
+  const rating = useId();
   return (
     <button
       {...hold}
@@ -35,7 +37,7 @@ export function GridPhoto({
       aria-label={t("photos.select", { name: fileItem.name })}
       aria-current={isSelected}
       aria-pressed={isChosen}
-      aria-describedby={faults}
+      aria-describedby={`${rating} ${faults}`}
       className={`bg-card relative aspect-square touch-manipulation select-none overflow-hidden border-2 p-0 ${
         isSelected
           ? "border-accent-bg"
@@ -49,6 +51,7 @@ export function GridPhoto({
       <Suspense fallback={<StudioLoading />}>
         <Thumbnail fileItem={fileItem} />
       </Suspense>
+      <RatingMarks fileItem={fileItem} id={rating} />
       <FaultMarks fileItem={fileItem} id={faults} />
       <ChosenMark isSelected={isSelected} isChosen={isChosen} />
     </button>

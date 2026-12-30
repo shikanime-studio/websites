@@ -29,25 +29,47 @@ const drawn = (html: string, name: string) =>
   );
 
 describe("home", () => {
-  it("comes first in the header, with an icon if the others have one", async () => {
+  it("comes first in the header, and each page has its icon", async () => {
     await fc.assert(
-      fc.property(app, fc.boolean(), ({ home, others }, hasIcons) => {
+      fc.property(app, ({ home, others }) => {
         const html = renderToStaticMarkup(
           <StudioHeader
             brand={{ name: "Fade", href: home.href, active: home.active }}
             links={others.map((page) => ({
               ...page,
-              ...(hasIcons ? { icon: <svg /> } : {}),
+              icon: <svg />,
             }))}
           />,
         );
-        const hasIcon = hasIcons && others.length > 0;
         expect(drawn(html, "studio-nav-link")).toEqual(
           [{ ...home, label: "Home" }, ...others].map((page) => ({
             ...page,
-            hasIcon,
+            hasIcon: true,
           })),
         );
+      }),
+    );
+  });
+
+  it("leaves out the address of what leads nowhere", async () => {
+    await fc.assert(
+      fc.property(app, fc.stringMatching(/^\w{1,20}$/), (pages, reason) => {
+        const html = renderToStaticMarkup(
+          <StudioHeader
+            brand={{ name: "Fade", ...pages.home }}
+            links={pages.others.map((page) => ({
+              ...page,
+              icon: <svg />,
+              disabledMessage: reason,
+            }))}
+          />,
+        );
+        const greyed = Array.from(
+          html.matchAll(/<span aria-disabled="true"[^>]*>/g),
+          ([link]) => link,
+        );
+        expect(greyed).toHaveLength(pages.others.length);
+        for (const link of greyed) expect(link).not.toContain("href");
       }),
     );
   });

@@ -4,6 +4,7 @@ import { Cause, Predicate } from "effect";
 /** What went wrong, by what to tell someone. */
 export const Failures = [
   ["OutOfGpuMemory", "export.OutOfGpuMemory"],
+  ["TooManyPixels", "export.TooManyPixels"],
   ["ExportFailed", "export.ExportFailed"],
   ["ModelUnavailable", "people.noModel"],
   ["FindFailed", "people.failed"],

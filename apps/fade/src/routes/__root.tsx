@@ -6,13 +6,20 @@ import { chooseTheme, themeInCookie } from "@shikanime-studio/design/settings";
 import { ClientOnly, createRootRoute, Outlet } from "@tanstack/react-router";
 import { useEffect } from "react";
 import appCss from "../assets/global.css?url";
+import { ShortcutsProvider } from "../components/shortcuts/ShortcutsProvider";
 import { Background } from "../components/workspace/Background";
 import { catalogs } from "../i18n/messages";
 import { ACCOUNTS_SITE } from "../lib/config";
 import { takeOldTheme } from "../lib/settings";
 import { session } from "../lib/studio";
+import { recorder } from "../lib/troubleshooting/recorder";
+import { watchServices } from "../lib/troubleshooting/watch";
+import { watchPage } from "../lib/troubleshooting/watch-page";
 
 const AppName = "Fade";
+
+// Before the first atom starts a service.
+watchServices();
 
 export const Route = createRootRoute({
   head: () =>
@@ -34,6 +41,7 @@ function RootComponent() {
 
 /** Not `StudioRoot`: Fade's state is read outside of its pages too. */
 function Surface() {
+  useEffect(() => watchPage(recorder()), []);
   useEffect(() => {
     const old = takeOldTheme();
     if (old && !themeInCookie(document.cookie)) chooseTheme(old);
@@ -44,8 +52,10 @@ function Surface() {
       oneTap={{ accountsSite: ACCOUNTS_SITE, app: "fade" }}
       session={session}
     >
-      <Outlet />
-      <Background />
+      <ShortcutsProvider>
+        <Outlet />
+        <Background />
+      </ShortcutsProvider>
       <StudioMeasuringPrompt
         host={import.meta.env.VITE_MIXPANEL_API_HOST}
         token={import.meta.env.VITE_MIXPANEL_TOKEN}

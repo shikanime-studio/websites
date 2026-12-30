@@ -1,6 +1,6 @@
-import { Button } from "@astryxdesign/core/Button";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { useAtomValue } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { Bot } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { assistantStateAtom } from "../../lib/assistant/assistant-atoms";
@@ -17,7 +17,7 @@ export function AssistantButton({ href }: AssistantButtonProps) {
   const isSmall = useMediaQuery("(max-width: 639px)");
   if (connected.size === 0) return null;
   return (
-    <Button
+    <StudioIconButton
       icon={<Bot className="h-4 w-4" />}
       isIconOnly={isSmall}
       label={t("assistant.connected")}

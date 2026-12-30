@@ -1,29 +1,7 @@
 import { Option, Schema } from "effect";
 import { make, writable } from "effect/reactivity/Atom";
+import { OrderSchema } from "./library/order";
 import { PartSchema } from "./workspace/grid";
-
-/** What fade remembers between sessions. */
-export const CommandSchema = Schema.Literals([
-  "navigateNext",
-  "navigatePrevious",
-  "selectFirst",
-  "selectLast",
-  "zoomIn",
-  "zoomOut",
-  "toggleZoom",
-]);
-export type Command = typeof CommandSchema.Type;
-
-/** Bindings before the user changes anything. */
-export const DEFAULT_KEYMAP: Readonly<Record<Command, string>> = {
-  navigateNext: "ArrowRight",
-  navigatePrevious: "ArrowLeft",
-  selectFirst: "Home",
-  selectLast: "End",
-  zoomIn: "+",
-  zoomOut: "-",
-  toggleZoom: "z",
-};
 
 const Flag = Schema.optional(Schema.Boolean);
 const Stack = Schema.Array(Schema.String);
@@ -37,6 +15,7 @@ const SavedLayoutSchema = Schema.Struct({
 });
 export type SavedLayout = typeof SavedLayoutSchema.Type;
 
+/** What fade remembers between sessions. */
 export const SettingsSchema = Schema.Struct({
   /** For each place, where its panels are around the photo. */
   layouts: Schema.optional(Schema.Record(Schema.String, PartSchema)),
@@ -47,10 +26,13 @@ export const SettingsSchema = Schema.Struct({
   /** The same for all places, from before there was a grid. Only read. */
   panels: Schema.optional(Shown),
   arrangement: Schema.optional(Arranged),
+  /** In which order the photos of every place are. */
+  libraryOrder: Schema.optional(OrderSchema),
   /** Ids of the scopes that are shown. Another Fade may know others. */
   scopes: Schema.optional(Schema.Array(Schema.String)),
   sidebarSectionCollapsedInfo: Flag,
   sidebarSectionCollapsedProject: Flag,
+  sidebarSectionCollapsedReleases: Flag,
   sidebarSectionCollapsedCrop: Flag,
   sidebarSectionCollapsedRetouch: Flag,
   sidebarSectionCollapsedReshape: Flag,
@@ -71,6 +53,8 @@ export const SettingsSchema = Schema.Struct({
   warningsSeen: Schema.optional(Schema.Array(Schema.String)),
   /** Ids of the rendering modules that are switched off. */
   pluginsOff: Schema.optional(Schema.Array(Schema.String)),
+  /** Whether the editor has a panel that says how Fade is doing. */
+  troubleshooting: Flag,
   /** Whether the effects that were added are sent to the drive. */
   effectsInDrive: Flag,
   /** Of those, the effects of people that took too long to draw. */
@@ -85,19 +69,7 @@ export type BooleanSettingId = {
   [K in SettingId]: Settings[K] extends boolean | undefined ? K : never;
 }[SettingId];
 
-const Key = Schema.optionalKey(Schema.String);
-const KeymapSchema = Schema.Struct({
-  navigateNext: Key,
-  navigatePrevious: Key,
-  selectFirst: Key,
-  selectLast: Key,
-  zoomIn: Key,
-  zoomOut: Key,
-  toggleZoom: Key,
-});
-
 const SETTINGS_KEY = "fade-settings";
-const KEYMAPS_KEY = "fade-keymaps";
 
 const storage = (): Storage | null =>
   typeof window === "undefined" ? null : window.localStorage;
@@ -121,7 +93,11 @@ const readFields = Schema.decodeUnknownOption(
 );
 
 /** What is stored under a key, or an empty object for what cannot be read. */
-function readStored(key: string, idName: string, valueName: string): Fields {
+export function readStored(
+  key: string,
+  idName: string,
+  valueName: string,
+): Fields {
   const stored = Option.getOrElse(
     readFields(storage()?.getItem(key)),
     (): Fields => ({}),
@@ -163,17 +139,7 @@ export function takeOldTheme(): "light" | "dark" | undefined {
   );
 }
 
-export const readKeymaps = (): Record<Command, string> => ({
-  ...DEFAULT_KEYMAP,
-  ...Option.getOrElse(
-    Schema.decodeUnknownOption(KeymapSchema)(
-      readStored(KEYMAPS_KEY, "command", "key"),
-    ),
-    () => ({}),
-  ),
-});
-
-function persist(key: string, value: unknown): void {
+export function persist(key: string, value: unknown): void {
   const store = storage();
   if (!store) return;
   try {
@@ -209,11 +175,3 @@ export const settingActionAtom = writable(
     ctx.set(settingsAtom, { ...ctx.get(settingsAtom), ...change });
   },
 );
-
-export const keymapsAtom = make<Record<Command, string>>(readKeymaps());
-
-/** The binding for a command, falling back to the shipped default. */
-export const keyFor = (
-  keymaps: Record<Command, string>,
-  command: Command,
-): string => keymaps[command] ?? DEFAULT_KEYMAP[command];

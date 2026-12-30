@@ -4,7 +4,6 @@ import {
   backToPhotos,
   fixture,
   openFolder,
-  openSettings,
   photo,
   search,
   toProjects,
@@ -24,12 +23,12 @@ const isInside = async (inner: Locator, width: number) => {
   return box.x >= 0 && box.x + box.width <= width;
 };
 
-test("nothing is said where everything works, and the page shows it", async ({
+test("nothing is said where everything works, and the settings show it", async ({
   context,
   page,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/compatibility");
+  await page.goto("/settings");
   await expect(features(page)).toHaveCount(6);
   await expect(features(page).getByText("Works", { exact: true })).toHaveCount(
     6,
@@ -38,7 +37,10 @@ test("nothing is said where everything works, and the page shows it", async ({
     page.getByText(/^Photos keep up to [\d,]+ pixels/),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Copy report" }).click();
+  await page
+    .getByRole("region", { name: "Compatibility" })
+    .getByRole("button", { name: "Copy report" })
+    .click();
   await expect(
     page.getByRole("region", { name: "Notifications" }).getByText("Copied"),
   ).toBeVisible();
@@ -51,24 +53,23 @@ test("nothing is said where everything works, and the page shows it", async ({
   await expect(page.getByText("Fade does not fully work")).toHaveCount(0);
 });
 
-test("the settings and the search lead there, and back to the photo", async ({
-  page,
-}) => {
+const title = (page: Page) =>
+  page.getByRole("heading", { name: "Compatibility", level: 2 });
+
+test("the search leads there, and back to the photo", async ({ page }) => {
   const name = "_DSC0385.JPG";
   await openFolder(page, [fixture(name)]);
-  const heading = page.getByRole("heading", {
-    name: "Compatibility",
-    level: 1,
-  });
-  await openSettings(page);
-  await page.getByRole("link", { name: "See what works" }).click();
-  await expect(heading).toBeVisible();
-  await backToPhotos(page).click();
-  // Only the editor listens for the keys of the search.
-  await expect(photo(page, name)).toBeVisible();
-
   await search(page, "compatibility");
-  await expect(heading).toBeVisible();
+  await expect(title(page)).toBeInViewport();
+  await expect(page).toHaveURL(/\/settings.*#compatibility$/);
+  await backToPhotos(page).click();
+  await expect(photo(page, name)).toBeVisible();
+});
+
+test("the address of its old page still leads there", async ({ page }) => {
+  await page.goto("/compatibility");
+  await expect(page).toHaveURL(/\/settings#compatibility$/);
+  await expect(title(page)).toBeInViewport();
 });
 
 test("a graphics card that is refused is told from no WebGPU", async ({
@@ -82,7 +83,7 @@ test("a graphics card that is refused is told from no WebGPU", async ({
       body: `navigator.gpu.requestAdapter = async () => null;\n${await response.text()}`,
     });
   });
-  await page.goto("/compatibility");
+  await page.goto("/settings");
   await expect(
     page.getByText("This browser has WebGPU, but not for this graphics card."),
   ).toBeVisible();
@@ -98,7 +99,7 @@ test.describe("on a phone", () => {
   test("the page fits, and the other browsers scroll by themselves", async ({
     page,
   }) => {
-    await page.goto("/compatibility");
+    await page.goto("/settings");
     await expect(features(page)).toHaveCount(6);
     const table = page.getByRole("region", { name: "Other browsers" });
     const last = table.getByRole("columnheader", { name: "iPhone, iPad" });

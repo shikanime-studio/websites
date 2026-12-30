@@ -2,6 +2,7 @@
 import type { Language } from '@shikanime-studio/design/i18n/languages'
 import StudioSettings from '@shikanime-studio/design/astro/StudioSettings.astro'
 import { pathIn } from '@shikanime-studio/design/i18n/paths'
+import { studioWords } from '@shikanime-studio/design/i18n/studio-words'
 import { messages } from '../../i18n/messages'
 
 interface Props {
@@ -15,7 +16,7 @@ const home = pathIn(language, '/')
 
 <!-- The black upper beam of the torii. It stays when one has gone through. -->
 <header>
-  <a class="name written" href={home}>Hakurei</a>
+  <a class="name written" href={home} data-bubble={studioWords[language].home}>Hakurei</a>
   <nav class="sections" aria-label={words.sections}>
     <a href={`${home}#cards`}>{words['nav.cards']}</a>
     <a href={`${home}#duel`}>{words['nav.duel']}</a>

@@ -22,11 +22,14 @@ and this package puts the rest around it:
 | `./one-tap-prompt` | `OneTapPrompt`: signs in with one tap. `StudioRoot` shows it                    |
 | `./access/scopes`  | What an app can let the others do for someone, and the names of it              |
 | `./access/caller`  | `callersOf`: who allowed the app that calls, from its token                     |
-| `./access/sending` | `SendingApi`: sending files with Transfert                                      |
+| `./access/ask`     | `askApp`: how the server of one app calls another, in Effect RPC                |
+| `./access/people`  | `PeopleRpcs`: finding people, in Accounts                                       |
+| `./access/sending` | `SendingRpcs`: sending files with Transfert                                     |
 | `./access/transfer` | What a transfer is, and its limits. For pages too                               |
 | `./rpc-server`     | `answerRpc`: answers a call with the app's handlers                             |
 | `./rpc-client`     | `studioRpc`: how the app's pages and loaders make that call                     |
 | `./head`           | `studioHead`: title, description and styles of every page                       |
+| `./header`         | `AppHeader`: the header, with the bell, the settings and the user in it         |
 | `./root`           | `StudioDocument`, `StudioRoot`: the page, its look, words, links and session    |
 | `./kept`           | `copies`, `deviceFirst`, `isAway`: what was read stays on the device            |
 | `./use-keep`       | `useKeep`: keeps what a loader read on the server                               |
@@ -220,8 +223,8 @@ export const session = studioSession(authClient);
 ```
 
 `StudioRoot` takes that `session`. Any page then has `useStudioUser()`, which is
-`undefined` until it is known and always on the server, `<SessionMenu />` for
-the header and `<SignInButton />`. They say so when signing in or out fails.
+`undefined` until it is known and always on the server, and `<SignInButton />`,
+which says so when signing in fails.
 
 For other calls, Better Auth's client never throws when it is refused: look at
 the `error` it gives back, and show `refusalOf(error, "the app's own words")`. A
@@ -245,17 +248,27 @@ export const handlersLayer = group.toLayer({
 `SignedIn` refuses with `NotSignedIn`, also when the session can't be read.
 `Visited` lets anyone through, with `null` for who is not signed in.
 
-## Telling people something
-
-One bell shows the news of every app. Accounts keeps it.
+## One header
 
 ```tsx
-<StudioHeader
-  brand={brand}
-  news={<NewsBell accountsSite={ACCOUNTS_SITE} app="reiya" />}
-/>;
-<AppSettings accountsSite={ACCOUNTS_SITE} />;
+<AppHeader
+  accountsSite={ACCOUNTS_SITE}
+  app="reiya"
+  home={{ href: "/", active: pathname === "/" }}
+  links={pages}
+/>
 ```
+
+`AppHeader` puts the bell, the settings and the user in the corner, in the same
+place in every app and on every page. They are there for who is not signed in
+too: the bell then says what it is for. An app gives only its pages, each with
+an icon, and its own keys (`center`, `actions`). A page never draws a header of
+its own.
+
+## Telling people something
+
+One bell shows the news of every app. Accounts keeps it. `AppHeader` has the
+bell, and `<AppSettings accountsSite={ACCOUNTS_SITE} />` a switch for each app.
 
 An app that has something to tell adds itself to `newsApps` in
 `src/news/news.ts`, which gives it a switch in the settings of every app. Its

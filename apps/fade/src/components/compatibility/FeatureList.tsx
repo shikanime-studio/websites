@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
 import type { Finding } from "../../lib/compatibility/checks";
 import type { Feature } from "../../lib/compatibility/features";
+import { Badge } from "@astryxdesign/core/Badge";
 import { useAtomValue } from "@effect/atom-react";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -33,12 +33,12 @@ function FeatureRow({ feature }: { feature: Feature }) {
   return (
     <li
       aria-labelledby={name}
-      className="grid gap-x-8 gap-y-2 py-4 sm:grid-cols-[1fr_10rem]"
+      className="flex items-start justify-between gap-4 py-3"
     >
       <div>
-        <h3 id={name} className="m-0 text-base font-medium">
+        <h4 id={name} className="m-0 text-base font-medium">
           {t(`compat.${feature}`)}
-        </h3>
+        </h4>
         <p className="text-secondary m-0 mt-1 text-sm">
           {t(`compat.${feature}.for`)}
         </p>
@@ -63,27 +63,27 @@ function Remark({ finding }: { finding: Finding }) {
   );
 }
 
+const States = {
+  checking: { icon: Ellipsis, variant: "neutral", words: "compat.checking" },
+  works: { icon: Check, variant: "success", words: "compat.works" },
+  lacking: { icon: X, variant: "error", words: "compat.lacking" },
+} as const;
+
+const stateOf = (finding: Finding | null): keyof typeof States => {
+  if (finding === null) return "checking";
+  return finding.isWorking ? "works" : "lacking";
+};
+
+/** Green or red, and in words for those who can't tell them apart. */
 function Status({ finding }: { finding: Finding | null }) {
   const t = useWords();
-  const [icon, words]: [ReactNode, string] =
-    finding === null
-      ? [
-          <Ellipsis key="icon" aria-hidden className="h-4 w-4" />,
-          t("compat.checking"),
-        ]
-      : finding.isWorking
-        ? [
-            <Check key="icon" aria-hidden className="h-4 w-4" />,
-            t("compat.works"),
-          ]
-        : [
-            <X key="icon" aria-hidden className="h-4 w-4" />,
-            t("compat.lacking"),
-          ];
+  const { icon: Icon, variant, words } = States[stateOf(finding)];
   return (
-    <p className="m-0 flex items-center gap-2 text-sm font-medium max-sm:-order-1 sm:self-start">
-      {icon}
-      {words}
-    </p>
+    <Badge
+      className="shrink-0"
+      icon={<Icon aria-hidden className="h-3.5 w-3.5" />}
+      label={t(words)}
+      variant={variant}
+    />
   );
 }

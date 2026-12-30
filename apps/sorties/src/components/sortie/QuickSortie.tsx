@@ -23,10 +23,10 @@ export function QuickSortie() {
 
   return (
     <section className="border-border bg-body mx-auto flex w-full max-w-lg flex-col border">
-      <p className="studio-label border-border border-b px-6 py-3">
+      <p className="studio-label border-border border-b px-4 py-3 sm:px-6">
         {t("form.title")}
       </p>
-      <form className="flex flex-col gap-5 p-6 sm:p-8" onSubmit={submit}>
+      <form className="flex flex-col gap-5 p-4 sm:p-8" onSubmit={submit}>
         <h1 className="studio-title">{t("start.title")}</h1>
         <SegmentedControl
           label={t("form.kind")}

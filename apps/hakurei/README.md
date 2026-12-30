@@ -10,7 +10,7 @@ other apps.
 
 ```sh
 pnpm install             # once, at the root of the repository
-pnpm dev                 # http://localhost:3108
+pnpm dev                 # http://localhost:3109
 pnpm check && pnpm lint
 pnpm test                # Vitest
 pnpm test:e2e            # Playwright

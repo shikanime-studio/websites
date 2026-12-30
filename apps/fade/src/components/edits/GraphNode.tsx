@@ -3,6 +3,7 @@ import type { PlacedNode } from "../../lib/edits/graph-layout";
 import type { Choice, StepChoice } from "./StepNode";
 import { useAtomSet } from "@effect/atom-react";
 import { Image, Split } from "lucide-react";
+import { useScopeHint } from "../../hooks/masks/useScopeHint";
 import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
@@ -82,8 +83,15 @@ function BranchNode({ isSelected, onChoose }: Choice) {
 function LayerNode({ layer, ...choice }: StepChoice & { layer: Layer }) {
   const { step } = useEditWords();
   const name = step(layer.name);
+  const hint = useScopeHint(layer.id);
   return (
-    <StepNode {...choice} label={name} name={name} visible={layer.visible}>
+    <StepNode
+      {...choice}
+      label={name}
+      name={name}
+      visible={layer.visible}
+      hint={hint}
+    >
       <MaskThumb mask={layer.mask} range={layer.range} />
       <span className="truncate">{name}</span>
     </StepNode>

@@ -154,6 +154,42 @@ describe("coverageAt", () => {
     );
   });
 
+  it("is as wide, and turned, as a radial mask says", async () => {
+    const stretch = fc.double({ min: 0.1, max: 10, noNaN: true });
+    const degrees = fc.integer({ min: -180, max: 180 });
+    await fc.assert(
+      fc.property(
+        radial,
+        point,
+        stretch,
+        degrees,
+        fraction,
+        fraction,
+        (...given) => {
+          const [mask, { size }, stretch, angle, turn, r] = given;
+          const round = { ...mask, inverted: false, softness: 1 };
+          const on = (x: number, y: number) => ({
+            size,
+            uv: d.vec2f(mask.x + (x * size.y) / size.x, mask.y + y),
+          });
+          const [x, y] = [Math.cos(turn * 7), Math.sin(turn * 7)].map(
+            (part) => part * mask.size * r,
+          );
+          const [cos, sin] = [Math.cos, Math.sin].map((of) =>
+            of((angle * Math.PI) / 180),
+          );
+          // The same place of the circle, once it is stretched and then turned.
+          const wide = x! * stretch;
+          const there = on(wide * cos! - y! * sin!, wide * sin! + y! * cos!);
+          expect(amount({ ...round, stretch, angle }, there)).toBeCloseTo(
+            amount(round, on(x!, y!)),
+            2,
+          );
+        },
+      ),
+    );
+  });
+
   it("takes only the colors of a range, of what the mask covers", async () => {
     const channel = fraction;
     await fc.assert(

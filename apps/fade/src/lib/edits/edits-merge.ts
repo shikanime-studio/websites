@@ -1,5 +1,6 @@
 import type { PhotoEdits, Stamp, Version } from "./edits";
 import { commit, currentFork, open } from "./edits";
+import { hasMarks, mergeMarks, sameMarks } from "./marks";
 
 /**
  * Puts together what was done to one photo in two places, such as this device
@@ -95,8 +96,8 @@ function settleForks(versions: Versions, forks: readonly Fork[]): Fork[] {
 }
 
 /** Someone who only looked at a photo has nothing to add to its history. */
-export const isUntouched = ({ versions, forks }: PhotoEdits): boolean =>
-  versions.length === 1 && forks.length === 1;
+export const isUntouched = (edits: PhotoEdits): boolean =>
+  edits.versions.length === 1 && edits.forks.length === 1 && !hasMarks(edits);
 
 /**
  * My edits, with theirs. I stay on my own line, which moves forward when they
@@ -130,12 +131,16 @@ export function mergeEdits(
     settled.find((fork) => fork.id === id && continues(fork)) ??
     settled.find((fork) => fork.id.startsWith(`${id}~`) && continues(fork)) ??
     settled.find(continues)!;
-  const merged = open({ ...saved, versions, forks: settled }, line.id);
+  const marks = mergeMarks(saved, theirs);
+  const merged = open(
+    { ...saved, ...marks, versions, forks: settled },
+    line.id,
+  );
   const { shown, draft } = saved;
   return shown === undefined ? merged : { ...merged, shown, draft };
 }
 
-/** Whether both hold the same versions and forks, whichever is on screen. */
+/** Whether both hold the same but for which version is on screen. */
 export function sameHistory(a: PhotoEdits, b: PhotoEdits): boolean {
   const heads = new Map(b.forks.map((fork) => [fork.id, fork]));
   const versions = new Set(b.versions.map(({ id }) => id));
@@ -146,6 +151,7 @@ export function sameHistory(a: PhotoEdits, b: PhotoEdits): boolean {
     a.forks.every(({ id, name, head }) => {
       const other = heads.get(id);
       return other?.head === head && other.name === name;
-    })
+    }) &&
+    sameMarks(a, b)
   );
 }

@@ -1,8 +1,10 @@
+import type { Unavailable } from "@shikanime-studio/vfs";
+import type { Effect } from "effect";
 import type { DriveFiles } from "./drive/drive-store";
 import { and, eq, gt, lt, sql } from "drizzle-orm";
 import { transfers } from "../schema";
 import { ofTransfer } from "./transfer-id";
-import { expiryDate, randomTransferId, USER_QUOTA_BYTES } from "./transfert";
+import { expiryDate, randomTransferId } from "./transfert";
 
 /** The files that someone sent, and that did not expire. */
 export const liveRows = (userId: string) =>
@@ -11,6 +13,14 @@ export const liveRows = (userId: string) =>
 /** Where file `position` of a transfer is, as a row and in the bucket. */
 export const fileId = (transfer: string, position: number): string =>
   `${transfer}/${String(position)}`;
+
+/** What holds for all the links of a person, by their id in this app. */
+export interface SendingRules {
+  /** The bytes that those that still work may hold. */
+  readonly mostFor: (userId: string) => Effect.Effect<number, Unavailable>;
+  /** Whether they made so many just now that the next has to wait. */
+  readonly isTooFast: (userId: string) => Effect.Effect<boolean>;
+}
 
 interface Named {
   readonly filename: string;
@@ -26,14 +36,17 @@ export async function reserveTransfer(
   userId: string,
   files: readonly Named[],
   {
+    most,
     id = randomTransferId(),
     title = null,
     sentWith = null,
   }: {
+    /** The bytes that all their live links may hold. */
+    readonly most: number;
     readonly id?: string;
     readonly title?: string | null;
     readonly sentWith?: string | null;
-  } = {},
+  },
 ): Promise<string | null> {
   // Expired rows would still count against the quota sum below.
   // Delete their blobs too, or the bucket grows forever.
@@ -49,7 +62,7 @@ export async function reserveTransfer(
     .from(transfers)
     .where(liveRows(userId));
   const requested = files.reduce((sum, { size }) => sum + size, 0);
-  if ((used?.total ?? 0) + requested > USER_QUOTA_BYTES) return null;
+  if ((used?.total ?? 0) + requested > most) return null;
   const now = new Date();
   const rows = files.map(({ filename, size }, position) => ({
     id: fileId(id, position),
@@ -82,7 +95,12 @@ export async function takeTransfer(
   {
     id = randomTransferId(),
     files,
-  }: { readonly id?: string | undefined; readonly files: readonly Named[] },
+    most,
+  }: {
+    readonly id?: string | undefined;
+    readonly files: readonly Named[];
+    readonly most: number;
+  },
 ): Promise<
   "full" | "taken" | { readonly id: string; readonly arrived: number[] }
 > {
@@ -95,7 +113,7 @@ export async function takeTransfer(
     )
     .orderBy(transfers.position);
   if (before.length === 0) {
-    const made = await reserveTransfer(store, userId, files, { id });
+    const made = await reserveTransfer(store, userId, files, { id, most });
     return made === null ? "full" : { id, arrived: [] };
   }
   const isSame =

@@ -22,6 +22,11 @@ repository, [`websites`](https://github.com/shikanime-studio/websites).
 | [Links](./links/index.md)         | pages of links                           | [Find a page](./links/index.md#find-a-page)               |
 | [Docs](./docs/index.md)           | this site                                | [Find your way](./docs/index.md#find-your-way)            |
 
+## Behind the apps
+
+[Boites](./boites/index.md) keeps the files of the other apps. It has no page of
+its own, and no app uses it yet.
+
 ## Game
 
 [Hakurei](./hakurei/index.md) is an online tactical game in the world of Touhou.

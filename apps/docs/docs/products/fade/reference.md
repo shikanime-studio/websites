@@ -8,6 +8,9 @@ Look up a tool, a scope, a shortcut or a limit.
 
 ## Tools
 
+The **?** beside a tool, a panel or the steps says in a few sentences what it is
+for and how to go about it. On a phone, it is at the end of the row of tools.
+
 | Tool                                  | Group   | What it does                                                                                                                     |
 | ------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | Crop                                  | Frame   | sides, shape, straightening, quarter turns, mirroring                                                                            |
@@ -17,7 +20,7 @@ Look up a tool, a scope, a shortcut or a limit.
 | Light                                 | Color   | exposure, contrast, highlights, shadows, whites, blacks                                                                          |
 | Color wheels                          | Color   | lift, gamma, gain and offset: a hue and a brightness for the blacks, what's between, the whites, and everything                  |
 | RGB mixer                             | Color   | what red, green and blue are made of, also to swap them                                                                          |
-| Curve                                 | Color   | tone curve, for all channels or one                                                                                              |
+| Curve                                 | Color   | tone curve through points that you add, for all channels or one                                                                  |
 | Color                                 | Color   | temperature, tint, vibrance, saturation, hue                                                                                     |
 | Color mixer                           | Color   | curves over the hues: another hue, saturation or brightness for eight of them                                                    |
 | Saturation curves                     | Color   | saturation by brightness and by saturation, brightness by saturation                                                             |
@@ -38,8 +41,11 @@ strongly. These tools in the **Library** are for many photos at once:
 - **Copy to other photos** takes the edits of one photo to the photos you chose.
 - **Match colors** gives them its [light and
   colors](./guides/edit-several-photos.md#match-the-colors-of-photos).
-- **Sort** finds [blur, closed eyes and similar
-  photos](./guides/sort-a-shoot.md).
+- **Sort** finds [blur, closed eyes, copies and similar
+  photos](./guides/sort-a-shoot.md), and suggests which to edit first.
+
+Over the photos of the Library are **Filter**, **Order** and **Choose**, and under
+them [stars and marks](./guides/choose-photos.md).
 
 ## Scopes
 
@@ -62,11 +68,18 @@ looks closer.
 | `Home` / `End`             | first, last photo                   |
 | `+` / `-`                  | zoom in, zoom out                   |
 | `z`                        | whole photo or 100%                 |
-| `Ctrl`+`K`, `⌘`+`K`        | search                              |
+| `o`                        | show what the chosen step covers    |
+| `1` to `5`, `0`            | give stars, take them away          |
+| `p` / `x` / `u`            | pick, reject, take the mark away    |
+| `Ctrl`+`K`                 | search                              |
 | `Ctrl`+`A`                 | choose all photos                   |
 | `Ctrl`+`Shift`+`C`         | copy the edits of the photo         |
 | `Ctrl`+`Shift`+`V`         | paste them on the chosen photos     |
 | `Escape`                   | go back to one photo                |
+
+On a Mac, press `⌘` where it says `Ctrl`. You can
+[change every shortcut](./guides/customize.md#change-the-keyboard-shortcuts)
+but `Escape`.
 
 Double-click a photo in Edit to see it alone on the screen.
 
@@ -77,7 +90,8 @@ Double-click a photo in Edit to see it alone on the screen.
 | Photos to edit     | JPEG, Fujifilm RAW (`.RAF`)                                       |
 | RAW shown by the JPEG inside | compressed files, SuperCCD sensors, and files too large for the graphics card |
 | Files to look at   | videos, sounds, PDF files, texts                                  |
-| Export             | JPEG, WebP, PNG, at full size, 4096, 2048 or 1080 pixels          |
+| Export             | JPEG, JPEG XL, AVIF, TIFF, PNG, WebP, at full size or smaller |
+| Largest AVIF       | about 40 million pixels; from about 30 its colors are less sharp  |
 | People in a photo  | up to 8                                                           |
 | Photos of a drive kept in the browser | about 4 GB                                     |
 | Languages          | English, French, Japanese                                         |

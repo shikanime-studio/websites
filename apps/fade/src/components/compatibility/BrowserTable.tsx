@@ -58,15 +58,20 @@ export function BrowserTable() {
   );
 }
 
+const Tints = {
+  yes: "bg-green-subtle text-green-vivid",
+  some: "bg-yellow-subtle text-yellow-vivid",
+  no: "bg-red-subtle text-red-vivid",
+} as const;
+
 function SupportCell({ support }: { support: Support }) {
   const t = useWords();
-  if (support.works === "no") {
-    return <td className="text-secondary p-2">{t("compat.no")}</td>;
-  }
   return (
-    <td className="p-2">
-      <span className="font-medium">{t(`compat.${support.works}`)}</span>{" "}
-      <span className="text-secondary tabular-nums">{support.since}+</span>
+    <td className={`border-border border-l p-2 ${Tints[support.works]}`}>
+      <span className="font-medium">{t(`compat.${support.works}`)}</span>
+      {support.works !== "no" && (
+        <span className="tabular-nums"> {support.since}+</span>
+      )}
     </td>
   );
 }

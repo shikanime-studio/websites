@@ -1,7 +1,7 @@
-import type { OpenList, Plugin } from "@shikanime-studio/plugins";
+import type { OpenList } from "@shikanime-studio/plugins";
 import type { ReactNode } from "react";
 import type { MessageKey } from "../i18n/messages";
-import { definePlugin } from "@shikanime-studio/plugins";
+import { Plugin } from "@shikanime-studio/plugins";
 import { Context, Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 
@@ -18,11 +18,13 @@ export interface SettingsSection {
 /** What plugins add their settings to. */
 export class SettingsSectionList extends Context.Service<
   SettingsSectionList,
-  OpenList<SettingsSection>
+  OpenList.OpenList<SettingsSection>
 >()("fade/SettingsSectionList") {}
 
-export const settingsSectionPlugin = (section: SettingsSection): Plugin =>
-  definePlugin({
+export const settingsSectionPlugin = (
+  section: SettingsSection,
+): Plugin.Plugin =>
+  Plugin.make({
     id: `fade.settings.${section.id}`,
     needs: [SettingsSectionList],
     start: Effect.gen(function* () {

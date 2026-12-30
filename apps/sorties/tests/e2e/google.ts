@@ -5,9 +5,11 @@ import { createServer } from "node:http";
 /**
  * A stand-in for Google Calendar, which no test can sign in to. A token is
  * "busy:" and the hours of the day, in UTC, at which its owner is busy on
- * every day: "busy:8-12,14-16".
+ * every day: "busy:8-12,14-16". With "no:" it is what Google says no with.
  */
 export const googlePort = 3108;
+
+export const tokenNo = (reason: string): string => `no:${reason}`;
 
 export const tokenBusy = (hours: string): string => `busy:${hours}`;
 
@@ -55,6 +57,10 @@ export function startGoogle(): Promise<Server> {
           Date.parse(body.timeMax),
         );
         response.end(JSON.stringify({ calendars: { primary: { busy } } }));
+      } else if (token.startsWith("no:")) {
+        const reason = token.replace("no:", "");
+        response.statusCode = 403;
+        response.end(JSON.stringify({ error: { errors: [{ reason }] } }));
       } else if (
         request.url?.startsWith("/calendar/v3/calendars/primary/events")
       ) {

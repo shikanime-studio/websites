@@ -74,3 +74,22 @@ test("nothing happens when the search is closed", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Search" })).toHaveCount(0);
   await expect(versions(page)).toHaveCount(1);
 });
+
+test("every letter of a long search counts, however fast it is typed", async ({
+  page,
+}) => {
+  const panel = page.getByRole("region", { name: "Vectorscope", exact: true });
+  const field = page
+    .getByRole("dialog", { name: "Search" })
+    .getByRole("combobox");
+  for (const side of ["left", "right", "left"]) {
+    await page.keyboard.press("Control+k");
+    await expect(field).toBeFocused();
+    // Enter comes before anything was found, and takes what is found then.
+    await page.keyboard.type(`Move Vectorscope to the ${side}`);
+    await page.keyboard.press("Enter");
+    await expect(field).toHaveCount(0);
+    const isLeft = async () => (await panel.boundingBox())?.x === 0;
+    await expect.poll(isLeft).toBe(side === "left");
+  }
+});

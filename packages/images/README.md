@@ -86,7 +86,7 @@ const overlay = {
 | `light` | exposure, contrast, highlights, shadows, whites, blacks |
 | `wheels` | lift, gamma, gain and offset, each with a hue and a brightness |
 | `channels` | red, green and blue as mixes of all three |
-| `curve` | tone curve through five points, for all channels or one |
+| `curve` | tone curve through points put anywhere, for all channels or one |
 | `color` | temperature, tint, vibrance, saturation, hue |
 | `mixer` | hue, saturation and brightness of eight ranges of color |
 | `saturation` | curves by brightness and by saturation |
@@ -156,9 +156,16 @@ image alone, and a module this build does not know is skipped, not an error.
 
 `workspace` says whether it is among the tools for color or, by default, the
 effects. `controls` gives it something to drag, as data that names its
-parameters: a `wheel` for a hue and an amount, or a `curve` through points. A
-control only sets those parameters, so sliders, search and assistants know
-nothing of it. `controlCurveAt` is what a curve does at a place, to plot it.
+parameters: a `wheel` for a hue and an amount, a `curve` through points at fixed
+places, or `points` that go anywhere. A control only sets those parameters, so
+sliders, search and assistants know nothing of it. `controlCurveAt` and
+`toneCurveAt` are what a curve does at a place, to plot it. The places of
+`points` make no sense as sliders, and `slidersOf` leaves them out.
+
+A parameter can have a `track`: the colors that it leads to, from its lowest
+value to its highest, for its slider to show. A color plugin that would work out
+the same for every pixel does it once in `prepared`, and its shader is given
+that in place of the parameters.
 
 `stage` says when it runs: `frame`, `lens`, `shape`, `tone`, `color`, `detail`,
 `effect` or `finish`, in this order (`compareStages`). Without it, a color plugin
@@ -198,10 +205,11 @@ branch can split again. A plain list of overlays is a graph too.
 
 ### Masks
 
-A mask is a gradient (`linear`, `radial`) or painted by hand (`brush`): strokes
-that paint or erase, kept as points and drawn on a texture as large as the
-photo, up to 4096 pixels. A stroke that grows is added to what is there. With
-`maskOf`, a frame shows the mask of one overlay as a red veil.
+A mask is a gradient (`linear`, `radial`) or painted by hand (`brush`). A radial
+one is a circle, unless `stretch` and `angle` make it an ellipse. A brush has
+strokes that paint or erase, kept as points and drawn on a texture as large as
+the photo, up to 4096 pixels. A stroke that grows is added to what is there.
+With `maskOf`, a frame shows the mask of one overlay as a red veil.
 
 A mask of `people` covers what the photo shows there: `parts` of one `person`, or
 of everyone with `null`. The engine does not look for them. Tell it who was
@@ -279,10 +287,34 @@ color on the vectorscope.
 
 ### Exporting
 
-`photo.export(overlays, { type, quality, longEdge })` draws at full size, or as
-large as asked, and answers with a JPEG, WebP or PNG. A JPEG gets the camera,
-lens and exposure of the original. The rest of its EXIF is left out: its
-thumbnail would show what a crop removed, and its location is private.
+`photo.export(overlays, options)` draws at full size, or as large as `resize`
+says, and answers with a file, sharpened if asked. What each format can hold is
+in `output/formats.ts`, and `settleOptions` makes of any options what the format
+can do:
+
+| Format  | Bits                          | Colors                                             | Above white                        |
+| ------- | ----------------------------- | -------------------------------------------------- | ---------------------------------- |
+| JPEG    | 8                             | sRGB, Display P3, Adobe RGB                        | a gain map beside a usual photo    |
+| JPEG XL | 8 to 16, also without loss    | those, Rec. 2020 and ProPhoto RGB                  | PQ, 10 to 16 bits                  |
+| AVIF    | 8, 10, 12                     | sRGB, Display P3, Rec. 2020                        | PQ, 10 or 12 bits                  |
+| TIFF    | 8, 16, without loss           | sRGB, Display P3, Adobe RGB, Rec. 2020, ProPhoto RGB | linear light, 32 bits            |
+| PNG     | 8, 16, without loss           | the same                                           | PQ, 16 bits                        |
+| WebP    | 8                             | sRGB                                               | none                               |
+
+The picture is edited as fractions, which don't end at white or at the colors of
+sRGB. `engine/passes/deliver.ts` turns them into the numbers of the file on the
+GPU, and they are read back some rows at a time (`Drawing`), so nothing goes
+through a canvas and its 8 bits. JPEG and WebP are the exception: the browser
+encodes them. White is 203 nits where a file counts in nits.
+
+[`encoders`](../encoders) has the programs for JPEG XL and AVIF, which are only
+fetched for the first such export. PNG, TIFF, color profiles and gain maps are
+written here.
+
+Every format but WebP gets the camera, lens and exposure of the original, or as
+much of them as `notes` says, and how many pixels go to an inch. The
+rest of its EXIF is left out: its thumbnail would show what a crop removed, and
+its location is private.
 
 ### Demosaic
 

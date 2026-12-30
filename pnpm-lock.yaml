@@ -65,8 +65,8 @@ catalogs:
       specifier: ^0.19.2
       version: 0.19.2
     '@tanstack/react-hotkeys':
-      specifier: ^0.35.0
-      version: 0.35.0
+      specifier: ^1.1.0
+      version: 1.1.0
     effect:
       specifier: 4.1.2
       version: 4.1.2
@@ -146,6 +146,9 @@ catalogs:
     '@googlemaps/js-api-loader':
       specifier: ^2.1.3
       version: 2.1.3
+    '@jsquash/avif':
+      specifier: ^2.1.1
+      version: 2.1.1
     '@litertjs/core':
       specifier: ^2.6.0
       version: 2.6.0
@@ -244,6 +247,9 @@ catalogs:
     jsdom:
       specifier: ^30.1.3
       version: 30.1.3
+    jxl-oxide-wasm:
+      specifier: ^0.12.6
+      version: 0.12.6
     vitest:
       specifier: ^4.1.12
       version: 4.1.12
@@ -456,6 +462,49 @@ importers:
         specifier: catalog:infra
         version: 4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@22.20.1)
 
+  apps/boites:
+    dependencies:
+      '@shikanime-studio/app':
+        specifier: workspace:*
+        version: link:../../packages/app
+      '@shikanime-studio/vfs':
+        specifier: workspace:*
+        version: link:../../packages/vfs
+      drizzle-orm:
+        specifier: catalog:runtime
+        version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7)
+      effect:
+        specifier: 'catalog:'
+        version: 4.1.2
+    devDependencies:
+      '@shikanime-studio/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@types/node':
+        specifier: catalog:types
+        version: 22.20.1
+      drizzle-kit:
+        specifier: catalog:script
+        version: 0.31.10
+      eslint:
+        specifier: catalog:lint
+        version: 9.39.5(jiti@2.7.0)
+      fast-check:
+        specifier: catalog:test
+        version: 5.0.1
+      typescript:
+        specifier: catalog:types
+        version: 5.9.3
+      vite:
+        specifier: 8.3.7
+        version: 8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1)
+      vitest:
+        specifier: catalog:test
+        version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
+      wrangler:
+        specifier: catalog:infra
+        version: 4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@22.20.1)
+
   apps/docs:
     dependencies:
       '@astrojs/check':
@@ -555,6 +604,9 @@ importers:
       '@stylexjs/stylex':
         specifier: 'catalog:'
         version: 0.19.2
+      '@tanstack/react-hotkeys':
+        specifier: 'catalog:'
+        version: 1.1.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@tanstack/react-router':
         specifier: catalog:runtime
         version: 1.170.41(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -995,6 +1047,9 @@ importers:
       '@shikanime-studio/design':
         specifier: workspace:*
         version: link:../../packages/design
+      '@shikanime-studio/flags':
+        specifier: workspace:*
+        version: link:../../packages/flags
       '@shikanime-studio/preview':
         specifier: workspace:*
         version: link:../../packages/preview
@@ -1420,6 +1475,9 @@ importers:
       '@babel/standalone':
         specifier: catalog:runtime
         version: 7.29.21
+      '@effect/platform-browser':
+        specifier: 'catalog:'
+        version: 4.1.2(effect@4.1.2)
       '@shikanime-studio/images':
         specifier: workspace:*
         version: link:../images
@@ -1464,6 +1522,37 @@ importers:
         specifier: catalog:test
         version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@26.4.1)(@vitest/coverage-v8@4.1.12)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
 
+  packages/encoders:
+    dependencies:
+      '@jsquash/avif':
+        specifier: catalog:runtime
+        version: 2.1.1
+      effect:
+        specifier: 'catalog:'
+        version: 4.1.2
+    devDependencies:
+      '@shikanime-studio/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: catalog:types
+        version: 22.20.1
+      eslint:
+        specifier: catalog:lint
+        version: 9.39.5(jiti@2.7.0)
+      fast-check:
+        specifier: catalog:test
+        version: 5.0.1
+      jxl-oxide-wasm:
+        specifier: catalog:test
+        version: 0.12.6
+      typescript:
+        specifier: catalog:types
+        version: 5.9.3
+      vitest:
+        specifier: catalog:test
+        version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
+
   packages/fade-mcp:
     dependencies:
       '@effect/platform-node':
@@ -1506,6 +1595,9 @@ importers:
       '@openfeature/server-sdk':
         specifier: catalog:runtime
         version: 1.23.0(@openfeature/core@1.12.0)
+      drizzle-orm:
+        specifier: catalog:runtime
+        version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7)
       effect:
         specifier: 'catalog:'
         version: 4.1.2
@@ -1513,6 +1605,9 @@ importers:
       '@shikanime-studio/config':
         specifier: workspace:*
         version: link:../config
+      '@types/node':
+        specifier: catalog:types
+        version: 22.20.1
       eslint:
         specifier: catalog:lint
         version: 9.39.5(jiti@2.7.0)
@@ -1524,7 +1619,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: catalog:test
-        version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@26.4.1)(@vitest/coverage-v8@4.1.12)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
+        version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
 
   packages/icons:
     dependencies:
@@ -1559,6 +1654,9 @@ importers:
       '@effect/platform-browser':
         specifier: 'catalog:'
         version: 4.1.2(effect@4.1.2)
+      '@shikanime-studio/encoders':
+        specifier: workspace:*
+        version: link:../encoders
       effect:
         specifier: 'catalog:'
         version: 4.1.2
@@ -1584,6 +1682,9 @@ importers:
       fast-check:
         specifier: catalog:test
         version: 5.0.1
+      jxl-oxide-wasm:
+        specifier: catalog:test
+        version: 0.12.6
       typescript:
         specifier: catalog:types
         version: 5.9.3
@@ -1697,7 +1798,7 @@ importers:
         version: 0.19.2
       '@tanstack/react-hotkeys':
         specifier: 'catalog:'
-        version: 0.35.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        version: 1.1.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       effect:
         specifier: 'catalog:'
         version: 4.1.2
@@ -4014,6 +4115,9 @@ packages:
   '@jridgewell/trace-mapping@0.3.9':
     resolution: {integrity: sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ==}
 
+  '@jsquash/avif@2.1.1':
+    resolution: {integrity: sha512-LMRxd0fMgfCLtobDh0/sFYJMMiRJTNYSEEWvRDKXlAeZ08t3gI5V+1thIT0XjXJ+SVG7Zug9B0XPyx0Ti5VRNA==}
+
   '@libsql/client@0.17.4':
     resolution: {integrity: sha512-lYayFWasDV78A+TjlEhr6ubb3odBV6OHjb+wdp8VQcyWWAEIjuwbCHaraEUS4m4yWoo0BvZo96It4VdzZRmRWw==}
 
@@ -5017,12 +5121,12 @@ packages:
     resolution: {integrity: sha512-utTS5L2OkeYUzXGohL1Z8sefu1GLNOJcxe8Hd6iIdc/Xo1K1nDB2JEp4iSFhvYh33xKC9V91TxrS8qfrpoKobQ==}
     engines: {node: '>=20.19'}
 
-  '@tanstack/hotkeys@0.47.0':
-    resolution: {integrity: sha512-sDJDDtwrO2ezL/1uGr7F9eAunopEELdzztG7E2NIRqnLPN8q1/sgTZdakwzufKxELh/yrtkl2CxAst2R6xhC7w==}
+  '@tanstack/hotkeys@1.1.0':
+    resolution: {integrity: sha512-p3/D+XIgHS3x3JVD6zD14z13INQsBoPAzIMkB8byrp1uLKxg5PIy2dLthC2foq6ZXTWHv3gRI6TTfVewJQA9Gw==}
     engines: {node: '>=20'}
 
-  '@tanstack/react-hotkeys@0.35.0':
-    resolution: {integrity: sha512-ephOz+COfh+KGCMSjQDr3Nbv3Aq2dhfGmWv95OLPEvWuNVDCpI/se0sMqtA+GAOhrkmeXiesB+FPqQAtOnwqgw==}
+  '@tanstack/react-hotkeys@1.1.0':
+    resolution: {integrity: sha512-jG1hB+4OCkh/um9PKasiJH2YxCX/nSSKeN7LXISSNzcLQ/D2dFzcDsKaUGhZdSBRAxOUrAbTKiMXRlN4lcBUvQ==}
     engines: {node: '>=20'}
     peerDependencies:
       react: '>=18.0.0'
@@ -7661,6 +7765,9 @@ packages:
     resolution: {integrity: sha512-ZZow9HBI5O6EPgSJLUb8n2NKgmVWTwCvHGwFuJlMjvLFqlGG6pjirPhtdsseaLZjSibD8eegzmYpUZwoIlj2cQ==}
     engines: {node: '>=4.0'}
 
+  jxl-oxide-wasm@0.12.6:
+    resolution: {integrity: sha512-nZlPNSJidFAjkTqNcxxqdac/DxY0oNqr/Q98xOb3UutQyvopHjyubnW7KCjvwFuAr3Lew6xRe+7/zZ8tkbFxug==}
+
   katex@0.18.10:
     resolution: {integrity: sha512-/B6p9eY9DX7aHBfpkHdpirDTZ5QH9xTwL9y837PWuzuv41O5jFdqNQwVQEQsimY0/iVNkwBY4+4hMfhQ7d4Dbw==}
     hasBin: true
@@ -9573,6 +9680,9 @@ packages:
   w3c-xmlserializer@6.0.0:
     resolution: {integrity: sha512-4Nsy8K5Tr6SPDH9jhKJOHf7ChDrc1zufZTVSF7x72hwuEXBqxqk9G6cK+K2NRUtB3iELRJqjXb4JPDMBjMTl2Q==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
+
+  wasm-feature-detect@1.10.1:
+    resolution: {integrity: sha512-+wz9+WpMKgQ7H1tm41nJbFwAvwX4DqY0jNY8Blw5Qe6hHg1yhCJ+AqU0R4lgX7p3pyo8irYIl1+mMNoBwSj2Zg==}
 
   watchpack@2.6.3:
     resolution: {integrity: sha512-s3NZy0QpTY9qGqzc0wtz4qI28z3+5qKbbAec4MV4G9N3CfgZ9wgvQRr0cl2jh/tqkWG1NWHkmVMHZpCamev5Wg==}
@@ -12034,6 +12144,10 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
+  '@jsquash/avif@2.1.1':
+    dependencies:
+      wasm-feature-detect: 1.10.1
+
   '@libsql/client@0.17.4':
     dependencies:
       '@libsql/core': 0.17.4
@@ -12744,11 +12858,11 @@ snapshots:
 
   '@tanstack/history@1.162.4': {}
 
-  '@tanstack/hotkeys@0.47.0': {}
+  '@tanstack/hotkeys@1.1.0': {}
 
-  '@tanstack/react-hotkeys@0.35.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@tanstack/react-hotkeys@1.1.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
-      '@tanstack/hotkeys': 0.47.0
+      '@tanstack/hotkeys': 1.1.0
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
@@ -16156,6 +16270,8 @@ snapshots:
       object.assign: 4.1.7
       object.values: 1.2.1
 
+  jxl-oxide-wasm@0.12.6: {}
+
   katex@0.18.10:
     dependencies:
       commander: 15.0.0
@@ -18449,6 +18565,8 @@ snapshots:
   w3c-xmlserializer@6.0.0:
     dependencies:
       xml-name-validator: 5.0.0
+
+  wasm-feature-detect@1.10.1: {}
 
   watchpack@2.6.3:
     dependencies:

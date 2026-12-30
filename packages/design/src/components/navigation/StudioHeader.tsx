@@ -1,28 +1,27 @@
 import type { ReactNode } from "react";
-import { IconButton } from "@astryxdesign/core/IconButton";
-import { Fragment } from "react";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
+import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { useStudioWords } from "../../i18n/words";
 import { HomeIcon } from "../icons/HomeIcon";
 import { Icon } from "../icons/Icon";
+import { StudioIconButton } from "../icons/StudioIconButton";
 import { StudioMark } from "../icons/StudioMark";
 import { StudioApps } from "./StudioApps";
 
 export interface StudioHeaderLink {
   href: string;
   label: string;
-  /**
-   * Before the label, and hidden from screen readers. Where the bar is too
-   * narrow for the words, it is all that shows.
-   */
-  icon?: ReactNode;
+  /** Stands in for the label where the bar is too narrow for words. */
+  icon: ReactNode;
   active?: boolean;
+  /** Why it leads nowhere for now, which greys it. */
+  disabledMessage?: string | undefined;
 }
 
 /** Lets each app keep its own router for internal navigation. */
 export interface RenderLinkProps {
   href: string;
   className?: string;
-  title?: string;
   children: ReactNode;
   "aria-label"?: string;
   "aria-current"?: "page";
@@ -63,6 +62,9 @@ export interface StudioHeaderProps {
   renderLink?: RenderLink;
 }
 
+/** Where `parts.css` leaves out the words of the tabs that have an icon. */
+const IconsOnly = "(max-width: 1239.98px)";
+
 /**
  * The bar on top of every app, in one order: the logo, which leads to the
  * app's first page, the app's name, which opens the list of apps, Home and the
@@ -81,45 +83,34 @@ export function StudioHeader({
   renderLink = anchor,
 }: StudioHeaderProps) {
   const words = useStudioWords();
+  const isNarrow = useMediaQuery(IconsOnly);
   const tabs: StudioHeaderLink[] = [
-    {
-      href: brand.href,
-      label: words.home,
-      active: brand.active,
-      // Icons for all of them or for none.
-      ...(links.some(({ icon }) => icon) ? { icon: <HomeIcon /> } : {}),
-    },
+    { ...brand, label: words.home, icon: <HomeIcon /> },
     ...links,
   ];
   return (
     <header className="studio-header">
       <div className="studio-shell studio-header__bar">
         <div className="studio-brand">
-          {renderLink({
-            href: brand.href,
-            className: "studio-brand__home",
-            children: <StudioMark size={24} />,
-            "aria-label": brand.name,
-          })}
+          <Tooltip content={words.home}>
+            {renderLink({
+              href: brand.href,
+              className: "studio-brand__home",
+              children: <StudioMark size={24} />,
+              "aria-label": brand.name,
+            })}
+          </Tooltip>
           <StudioApps current={brand.name} />
         </div>
 
         <nav aria-label={brand.name} className="studio-header__links">
           {tabs.map((link) => (
-            <Fragment key={link.href}>
-              {renderLink({
-                href: link.href,
-                className: "studio-nav-link",
-                children: (
-                  <>
-                    {link.icon}
-                    <span className="studio-nav-link__label">{link.label}</span>
-                  </>
-                ),
-                ...(link.icon ? { title: link.label } : {}),
-                ...(link.active ? { "aria-current": "page" as const } : {}),
-              })}
-            </Fragment>
+            <HeaderLink
+              isNarrow={isNarrow}
+              key={link.href}
+              link={link}
+              renderLink={renderLink}
+            />
           ))}
         </nav>
 
@@ -131,7 +122,7 @@ export function StudioHeader({
           {actions}
           {news}
           {settings ? (
-            <IconButton
+            <StudioIconButton
               href={settings}
               icon={
                 <Icon>
@@ -145,9 +136,47 @@ export function StudioHeader({
               variant="ghost"
             />
           ) : null}
-          {user}
+          {user ? <div className="studio-header__user">{user}</div> : null}
         </div>
       </div>
     </header>
+  );
+}
+
+function HeaderLink({
+  isNarrow,
+  link: { href, label, icon, active, disabledMessage },
+  renderLink,
+}: {
+  isNarrow: boolean;
+  link: StudioHeaderLink;
+  renderLink: RenderLink;
+}) {
+  const children = (
+    <>
+      {icon}
+      <span className="studio-nav-link__label">{label}</span>
+    </>
+  );
+  return disabledMessage === undefined ? (
+    <Tooltip content={label} isEnabled={isNarrow}>
+      {renderLink({
+        href,
+        className: "studio-nav-link",
+        children,
+        ...(active ? { "aria-current": "page" as const } : {}),
+      })}
+    </Tooltip>
+  ) : (
+    <Tooltip content={`${label}: ${disabledMessage}`}>
+      <span
+        aria-disabled="true"
+        className="studio-nav-link"
+        role="link"
+        tabIndex={0}
+      >
+        {children}
+      </span>
+    </Tooltip>
   );
 }

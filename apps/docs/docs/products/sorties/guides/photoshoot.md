@@ -38,4 +38,8 @@ From the day of the shoot on, its page has **Photos**. The photographer uploads
 them there: JPEG, PNG, WebP or AVIF files of up to 25 MiB each. The client is
 told about them in the app. Before that day, **Photos** is under **More**.
 
-For other files, such as RAW, see [Share files](./share-files.md).
+Sorties keeps up to 1 GB of photos for each person, and 3 GB for everyone
+together. When one of the two is full, it says so and keeps what is there.
+
+For the rest, and for other files such as RAW, see
+[Share files](./share-files.md).

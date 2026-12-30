@@ -3,7 +3,9 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   complete,
+  fromStored,
   frontOf,
+  holdsPreview,
   mend,
   only,
   panelsIn,
@@ -11,8 +13,17 @@ import {
   spaceOf,
   spacesIn,
 } from "./grid";
-import { BarHeight, halfOf, placeIn, StripWidth, targetAt } from "./grid-boxes";
-import { grids, panelLists } from "./grid.arbitrary";
+import {
+  BarHeight,
+  halfOf,
+  inPageOrder,
+  placeIn,
+  StripWidth,
+  targetAt,
+  targetAtTab,
+} from "./grid-boxes";
+import { grids, ids, panelLists } from "./grid.arbitrary";
+import { PreviewId } from "./panels";
 
 /** Not smaller than a window with panels is. */
 const areas: fc.Arbitrary<Box> = fc.record({
@@ -25,7 +36,7 @@ const screens = fc
   .tuple(grids, panelLists, areas, fc.boolean())
   .map(([stored, panels, area, isFoldedAtFirst]) => {
     const seen = new Set(panels.map(({ id }) => id));
-    const grid = only(complete(mend(stored), panels), seen);
+    const grid = only(complete(mend(fromStored(stored)), panels), seen);
     const measures: Measures = {
       panel: (id) => panels.find((one) => one.id === id),
       isFolded: ({ isFolded }) => isFolded ?? isFoldedAtFirst,
@@ -33,8 +44,7 @@ const screens = fc
     return { grid, area, measures, placed: placeIn(grid, area, measures) };
   });
 
-const boxesOf = ({ photo, spaces, edges }: Placed): readonly Box[] => [
-  photo,
+const boxesOf = ({ spaces, edges }: Placed): readonly Box[] => [
   ...spaces.map(({ box }) => box),
   ...edges.map(({ box }) => box),
 ];
@@ -63,7 +73,7 @@ describe("placeIn", () => {
     );
   });
 
-  it("has a place for every space, and never without the photo", async () => {
+  it("has a place for every space, and never without the preview", async () => {
     await fc.assert(
       fc.property(screens, ({ grid, placed }) => {
         expect(placed.spaces.map(({ space }) => space)).toEqual(spacesIn(grid));
@@ -79,12 +89,31 @@ describe("placeIn", () => {
     await fc.assert(
       fc.property(screens, ({ measures, placed }) => {
         for (const { space, box, look } of placed.spaces) {
-          expect(look !== "open").toBe(measures.isFolded(space));
+          expect(look !== "open").toBe(
+            !holdsPreview(space) && measures.isFolded(space),
+          );
           if (look === "bar")
             expect(box.height).toBeLessThanOrEqual(BarHeight + 1e-6);
           if (look === "strip")
             expect(box.width).toBeLessThanOrEqual(StripWidth + 1e-6);
         }
+      }),
+    );
+  });
+});
+
+describe("inPageOrder", () => {
+  it("has the preview first, and the others as they were", async () => {
+    await fc.assert(
+      fc.property(screens, ({ placed: { spaces } }) => {
+        const isPreview = ({ space }: Placed["spaces"][number]) =>
+          frontOf(space) === PreviewId;
+        const first = spaces.filter(isPreview);
+        const ordered = inPageOrder(spaces);
+        expect(ordered.slice(0, first.length)).toEqual(first);
+        expect(ordered.slice(first.length)).toEqual(
+          spaces.filter((one) => !isPreview(one)),
+        );
       }),
     );
   });
@@ -106,21 +135,64 @@ describe("targetAt", () => {
         const target = targetAt(point, area, placed);
         if (!target) return;
         const { spot, mark } = target;
+        // Only for one that is a part of another.
+        if (spot._tag === "within") throw new Error("it has no host");
         expect(overlap(mark, area)).toBeCloseTo(sizeOf(mark), 3);
-        if (spot._tag !== "along" && spot.panel !== null)
-          expect(panelsIn(grid)).toContain(spot.panel);
+        if (spot._tag !== "along") expect(panelsIn(grid)).toContain(spot.panel);
         const added = "new";
-        expect(panelsIn(put(grid, added, spot))).toContain(added);
+        expect(panelsIn(put(grid, [added], spot))).toContain(added);
       }),
     );
   });
 
-  it("is nowhere over the middle of the photo or outside", async () => {
+  it("is back in its host in the middle of that, and nowhere else", async () => {
+    await fc.assert(
+      fc.property(screens, points, ({ area, placed }, at) => {
+        const point = {
+          x: area.left + at.x * area.width,
+          y: area.top + at.y * area.height,
+        };
+        const plain = targetAt(point, area, placed);
+        for (const { space, box } of placed.spaces) {
+          const host = frontOf(space);
+          const target = targetAt(point, area, placed, host);
+          if (target?.spot._tag !== "within") {
+            expect(target).toEqual(plain);
+            continue;
+          }
+          expect(target.mark).toBe(box);
+          expect(plain?.spot).toEqual({ _tag: "with", panel: host });
+          expect(point.y).toBeGreaterThanOrEqual(box.top + BarHeight);
+        }
+      }),
+    );
+  });
+
+  it("is on the nearer side of a tab", async () => {
+    await fc.assert(
+      fc.property(areas, points, ids, (tab, at, panel) => {
+        const point = { x: tab.left + at.x * tab.width, y: tab.top };
+        const { spot, mark } = targetAtTab(point, panel, tab);
+        const isBefore = at.x < 0.5;
+        expect(spot).toEqual({
+          ...{ _tag: "with", panel, at: isBefore ? "before" : "after" },
+        });
+        expect(overlap(mark, tab)).toBeCloseTo(sizeOf(mark), 3);
+        const middle = mark.left + mark.width / 2;
+        expect(middle < tab.left + tab.width / 2).toBe(isBefore);
+      }),
+    );
+  });
+
+  it("is nowhere over the middle of the preview or outside", async () => {
     const outside = fc.integer({ min: 1, max: 500 });
     await fc.assert(
       fc.property(screens, outside, ({ area, placed }, far) => {
-        const { photo } = placed;
-        const middle = halfOf(halfOf(photo, "left"), "top");
+        const preview = placed.spaces.find(
+          ({ space }) => frontOf(space) === PreviewId,
+        );
+        fc.pre(preview !== undefined);
+        const middle = halfOf(halfOf(preview.box, "left"), "top");
         const at = {
           x: middle.left + middle.width,
           y: middle.top + middle.height,

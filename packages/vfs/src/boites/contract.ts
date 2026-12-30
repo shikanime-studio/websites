@@ -1,0 +1,182 @@
+import { Context, Schema } from "effect";
+import { Rpc, RpcGroup, RpcMiddleware, RpcSerialization } from "effect/rpc";
+import { PartSize, UploadSchema } from "../drive/contract";
+import { EntrySchema, FileSchema, FolderSchema } from "../entry";
+import {
+  Changed,
+  Denied,
+  ReadErrors,
+  Unavailable,
+  WriteErrors,
+} from "../errors";
+
+/**
+ * What Boites can be asked. It keeps the files of every app, in boxes.
+ *
+ * Whatever makes something is asked with an id that the device chose. Asked
+ * again with the same id, it makes nothing new and gives the same answer, so an
+ * app that heard no answer asks again.
+ */
+
+/** The box that everyone has, for the files of their drive. */
+export const DriveBox = "drive";
+
+/** The most revisions that are kept under one id. */
+export const MostKept = 5000;
+
+const Count = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0));
+
+export const BoxId = Schema.String.check(Schema.isPattern(/^[\w-]{1,64}$/));
+const NewId = Schema.String.check(Schema.isUUID());
+
+export const BoxSchema = Schema.Struct({
+  id: BoxId,
+  /** Bytes in all boxes of its owner. */
+  used: Count,
+  /** What they can hold together. */
+  quota: Count,
+});
+export type Box = typeof BoxSchema.Type;
+
+/** An upload that waits for parts, or the file that it became. */
+export const BegunSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("open"),
+    /** The parts that are here already. */
+    arrived: Schema.Array(Count),
+  }),
+  Schema.Struct({ kind: Schema.Literal("done"), file: FileSchema }),
+]);
+export type Begun = typeof BegunSchema.Type;
+
+/** What happened in a box since someone last asked. */
+export const ChangesSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("changes"),
+    /** What is new or different, and the folder that it is in. */
+    changed: Schema.Array(
+      Schema.Struct({ folder: Schema.String, entry: EntrySchema }),
+    ),
+    removed: Schema.Array(Schema.String),
+    /** To ask from here the next time. */
+    next: Schema.String,
+    /** There is more, to ask for at once. */
+    more: Schema.Literals(["yes", "no"]),
+  }),
+  /** Too long ago to tell. Forget everything, and ask from the start. */
+  Schema.Struct({ kind: Schema.Literal("reset") }),
+]);
+export type Changes = typeof ChangesSchema.Type;
+
+/** The app that asks, and the person it asks for, as Accounts knows them. */
+export class BoxCaller extends Context.Service<
+  BoxCaller,
+  { readonly app: string; readonly person: string }
+>()("@shikanime-studio/vfs/BoxCaller") {}
+
+/** Refuses an app that nobody allowed to keep files. */
+export class BoxAccess extends RpcMiddleware.Service<
+  BoxAccess,
+  { provides: BoxCaller }
+>()("@shikanime-studio/vfs/BoxAccess", {
+  error: Schema.Union([Denied, Unavailable]),
+}) {}
+
+const ReadError = Schema.Union(ReadErrors);
+const WriteError = Schema.Union(WriteErrors);
+
+/** A call is held in memory as a whole, so a file comes in parts. */
+const PartSchema = Schema.Uint8Array.check(
+  Schema.makeFilter(({ length }) => length <= PartSize, {
+    expected: `at most ${String(PartSize)} bytes`,
+  }),
+);
+
+const inBox = { box: BoxId };
+const byId = { ...inBox, id: Schema.String };
+const byNewId = { ...inBox, id: NewId };
+/** Some of the bytes, or all of them when nothing is said. */
+const some = {
+  offset: Schema.optional(Count),
+  length: Schema.optional(Count),
+};
+
+export const boxGroup = RpcGroup.make(
+  Rpc.make("box", { payload: inBox, success: BoxSchema, error: ReadError }),
+  /** A box that only the app that made it opens, for this person. */
+  Rpc.make("makeBox", {
+    payload: { box: NewId },
+    success: BoxSchema,
+    error: ReadError,
+  }),
+  Rpc.make("changes", {
+    payload: { ...inBox, since: Schema.optional(Schema.String) },
+    success: ChangesSchema,
+    error: ReadError,
+  }),
+  Rpc.make("list", {
+    payload: byId,
+    success: Schema.Array(EntrySchema),
+    error: ReadError,
+  }),
+  Rpc.make("makeFolder", {
+    payload: { ...byNewId, folder: Schema.String, name: Schema.String },
+    success: FolderSchema,
+    error: WriteError,
+  }),
+  Rpc.make("stat", { payload: byId, success: EntrySchema, error: ReadError }),
+  Rpc.make("remove", { payload: byId, error: ReadError }),
+  Rpc.make("read", {
+    payload: { ...byId, ...some },
+    success: Schema.Uint8Array,
+    error: ReadError,
+    stream: true,
+  }),
+  /** `Changed` when this id is of something else already. */
+  Rpc.make("begin", {
+    payload: { ...byNewId, what: UploadSchema },
+    success: BegunSchema,
+    error: WriteError,
+  }),
+  Rpc.make("fill", {
+    payload: { ...byNewId, part: Count, bytes: PartSchema },
+    error: WriteError,
+  }),
+  Rpc.make("finish", {
+    payload: byNewId,
+    success: FileSchema,
+    error: WriteError,
+  }),
+  Rpc.make("cancel", { payload: byNewId, error: ReadError }),
+  /**
+   * Keeps these revisions of files, even once the files have another one or
+   * are gone, until `letGo`. All of them, or none and `NotFound`.
+   */
+  Rpc.make("keep", {
+    payload: {
+      ...byNewId,
+      revisions: Schema.Array(Schema.String).check(
+        Schema.isMinLength(1),
+        Schema.isMaxLength(MostKept),
+      ),
+    },
+    error: Schema.Union([...ReadErrors, Changed]),
+  }),
+  Rpc.make("letGo", { payload: byNewId, error: ReadError }),
+  /**
+   * The bytes of a revision that a file has, or that is kept. A file that was
+   * deleted has its last one for as long as it can be had back.
+   */
+  Rpc.make("readRevision", {
+    payload: { ...byId, ...some },
+    success: Schema.Uint8Array,
+    error: ReadError,
+    stream: true,
+  }),
+).middleware(BoxAccess);
+
+/** Where Boites answers. */
+export const RpcPath = "/rpc";
+
+/** How both sides write a call: as bytes, since most of it is bytes. */
+export const layerBoxSerialization = RpcSerialization.layerSchemaBinary();

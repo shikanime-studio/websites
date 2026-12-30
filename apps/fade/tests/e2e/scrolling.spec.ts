@@ -8,7 +8,6 @@ const pages = [
   "/settings",
   "/plugins",
   "/plugins?show=marketplace",
-  "/compatibility",
 ] as const;
 
 /** Turned over the page, as only that tells what a person can reach. */

@@ -11,6 +11,7 @@ import {
   emailOf,
   makeGoogles,
   newPerson,
+  plenty,
   startPlatform,
 } from "../drive/drive-fixture";
 import { driveHttp } from "../drive/drive-server";
@@ -42,6 +43,7 @@ const as =
       const request = new Request(input, init);
       request.headers.set("origin", origin);
       return driveHttp(request, {
+        ...plenty,
         db: drizzle<Schema>(platform.env.DB),
         bucket: platform.env.BUCKET,
         whoIs: () =>

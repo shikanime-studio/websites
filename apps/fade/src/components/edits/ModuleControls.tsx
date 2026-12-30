@@ -9,17 +9,19 @@ import {
   isActive,
   paramValues,
   pictureControlOf,
+  slidersOf,
 } from "@shikanime-studio/images";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
+import { trackGradient } from "../../lib/edits/track-gradient";
 import { hasPeopleAtom } from "../../lib/plugins/plugin-atoms";
 import { soughtAtom } from "../../lib/workspace/sought-atoms";
 import { PictureControl } from "../backdrops/PictureControl";
-import { Slider } from "../controls/Slider";
 import { FaceStatus } from "../people/FaceStatus";
 import { ModuleControl } from "./ModuleControl";
+import { ParamSlider } from "./ParamSlider";
 
 type ModuleParams = ModuleSettings[string];
 
@@ -41,7 +43,7 @@ export function ModuleControls({
   const modules = useModuleWords();
   const dispatch = useAtomSet(editActionAtom);
   const values = paramValues(plugin, { [plugin.id]: settings });
-  const params = Object.entries(plugin.params);
+  const params = slidersOf(plugin);
   const { groups, group, setGroup } = useParamGroups(plugin);
   const shown = params.filter(([, spec]) => (spec.group ?? "") === group);
   const pictured = pictureControlOf(plugin);
@@ -79,18 +81,16 @@ export function ModuleControls({
         <PictureControl plugin={plugin} layer={id} picture={picture} />
       )}
       {shown.map(([param, spec]) => (
-        <Slider
+        <ParamSlider
           key={param}
           label={modules.param(plugin, param)}
-          tool={plugin.id}
+          layer={id}
+          module={plugin.id}
           param={param}
-          whyNot={whyNot}
-          min={spec.min}
-          max={spec.max}
-          step={spec.step}
+          spec={spec}
           value={values[param]!}
-          onChange={(value) => set(param, value)}
-          onDoubleClick={() => set(param, spec.default)}
+          track={spec.track && trackGradient(spec.track(values))}
+          whyNot={whyNot}
         />
       ))}
       {isForFaces && isActive(plugin, { [plugin.id]: settings }) && (

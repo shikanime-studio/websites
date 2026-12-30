@@ -1,6 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { Trash2 } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { activeEditsAtom, isRetouchingAtom } from "../../lib/edits/edits-atoms";
@@ -71,7 +71,7 @@ export function RetouchSection() {
                     aria-pressed={index === selected}
                     onClick={() => retouch({ _tag: "select", index })}
                   />
-                  <IconButton
+                  <StudioIconButton
                     icon={<Trash2 className="h-4 w-4" />}
                     label={t("retouch.remove", { number: index + 1 })}
                     size="sm"

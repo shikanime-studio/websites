@@ -342,6 +342,27 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
     photographer.page.getByRole("img", { name: /^Shoot \d+/ }),
   ).toBeVisible();
 
+  // Whose room is full decides what the photographer reads.
+  for (const [room, words] of [
+    ["person", /take up all of your 1 GB/],
+    ["everyone", /has no room for more photos/],
+  ] as const) {
+    await photographer.page.route("**/api/sorties/*/photos", (route) =>
+      route.fulfill({ status: 507, json: { room } }),
+    );
+    await photographer.page.locator('input[type="file"]').setInputFiles({
+      name: "one-more.png",
+      mimeType: "image/png",
+      buffer: Buffer.from("one more"),
+    });
+    await expect(
+      photographer.page
+        .getByRole("region", { name: "Notifications" })
+        .getByText(words),
+    ).toBeVisible();
+    await photographer.page.unroute("**/api/sorties/*/photos");
+  }
+
   // The cast sees the shoot and its photos, and cannot run it.
   await cosplayer.page.goto(photographer.page.url());
   const photo = cosplayer.page.getByRole("img", { name: /^Shoot \d+/ });

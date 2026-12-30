@@ -2,6 +2,7 @@ import type { SortieRole } from "../../schema";
 import { Button } from "@astryxdesign/core/Button";
 import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { Plus, X } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { isSortieRole, SORTIE_ROLES } from "../../lib/cast";
@@ -54,9 +55,8 @@ export function CastEditor({
               value={row.name}
             />
           </div>
-          <Button
+          <StudioIconButton
             icon={<X size={20} />}
-            isIconOnly
             label={t("cast.removePerson")}
             onClick={() => {
               onChange(value.filter((_, i) => i !== index));

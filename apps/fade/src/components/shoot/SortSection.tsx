@@ -5,15 +5,16 @@ import { useAtomMount, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useWords } from "../../i18n/messages";
 import { toolIcon } from "../../lib/icons";
 import { faultsOf } from "../../lib/shoot/faults";
-import { Kinds } from "../../lib/shoot/shoot";
 import {
-  chooseKindAtom,
   rememberShootAtom,
-  shownFindingsAtom,
   sortedShootAtom,
-} from "../../lib/shoot/shoot-atoms";
+} from "../../lib/shoot/findings-atoms";
+import { outOfHundred } from "../../lib/shoot/quality";
+import { Kinds } from "../../lib/shoot/shoot";
+import { chooseKindAtom, shownFindingsAtom } from "../../lib/shoot/shoot-atoms";
 import { CollapsibleSection } from "../controls/CollapsibleSection";
 import { ShootCheck } from "./ShootCheck";
+import { Suggestions } from "./Suggestions";
 
 /** Finds what spoils photos, and chooses those that are worth keeping. */
 export function SortSection() {
@@ -27,6 +28,7 @@ export function SortSection() {
     >
       <div className="flex flex-col gap-3 max-md:portrait:gap-4">
         <ShootCheck />
+        <Suggestions />
         <KindList />
         <ShownVerdict />
       </div>
@@ -70,7 +72,7 @@ function ShownVerdict() {
   const t = useWords();
   const shown = useAtomValue(shownFindingsAtom);
   if (!shown) return null;
-  const { findings, others } = shown;
+  const { findings, others, quality } = shown;
   const said = [
     ...faultsOf(findings).map(({ words }) => t(words)),
     ...(others > 0 ? [t("sort.isLike", { count: others })] : []),
@@ -87,6 +89,11 @@ function ShownVerdict() {
           {line}
         </Text>
       ))}
+      {quality !== undefined && (
+        <Text as="p">
+          {t("sort.quality", { quality: outOfHundred(quality) })}
+        </Text>
+      )}
     </div>
   );
 }

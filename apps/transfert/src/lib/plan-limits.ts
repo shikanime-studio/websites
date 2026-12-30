@@ -1,0 +1,22 @@
+import type { LimitName } from "@shikanime-studio/flags/plans";
+import type { SendingRules } from "./transfer-store";
+import { accountsIdsOf } from "@shikanime-studio/app/news/teller";
+import { isTooFast } from "@shikanime-studio/flags/pace";
+import { limitOf } from "@shikanime-studio/flags/server";
+import { env } from "cloudflare:workers";
+import { Effect } from "effect";
+import { accounts } from "../schema";
+import { createD1Database } from "./db";
+import { attempt } from "./drive/attempt";
+
+/** What the plan of someone allows, by their id in this app. */
+export const limitFor = (userId: string, limit: LimitName) =>
+  Effect.flatMap(
+    attempt(() => accountsIdsOf(createD1Database(), accounts, [userId])),
+    ([person = null]) => limitOf({ binding: env.FLAGS, person, limit }),
+  );
+
+export const sendingRules: SendingRules = {
+  mostFor: (userId) => limitFor(userId, "transferBytes"),
+  isTooFast: (userId) => isTooFast(env.SENDING_PACE, userId),
+};

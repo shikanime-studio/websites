@@ -7,6 +7,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  addLayer,
   addSplit,
   commit,
   createEdits,
@@ -82,6 +83,12 @@ async function device(files: ReadonlyArray<readonly [string, Blob]>) {
       runPromise(sendPhotos({ drive, folder, photos }, () => Effect.void)),
   };
 }
+
+const ellipse = {
+  kind: "radial",
+  ...{ x: 0.5, y: 0.5, size: 0.3, stretch: 2 },
+  ...{ softness: 0.5, inverted: false },
+} as const;
 
 const names = ["a.jpg", "b.jpg"] as const;
 const both = names.map((name) => [name, photo(name)] as const);
@@ -297,6 +304,7 @@ describe("the file of edits", () => {
       [plain, 1],
       [split, 2],
       [patchLayer(plain, GlobalLayerId, { picture: "0".repeat(32) }), 4],
+      [addLayer(plain, "radial", systemStamp, { mask: ellipse }), 7],
     ] as const) {
       const text = writeEdits(edits);
       expect(JSON.parse(text)).toMatchObject({ format });

@@ -1,7 +1,7 @@
 import type { Space } from "../../lib/workspace/grid";
 import type { Look } from "../../lib/workspace/grid-boxes";
 import type { Panel } from "../../lib/workspace/panel-atoms";
-import { IconButton } from "@astryxdesign/core/IconButton";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { gripClass, usePanelDrag } from "../../hooks/workspace/usePanelDrag";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import { usePanelsOf } from "../../hooks/workspace/usePanelsOf";
@@ -39,17 +39,16 @@ function FoldedPanel({
 }) {
   const t = useWords();
   const { place, change } = usePanels();
-  const { handlers } = usePanelDrag(panel.id);
+  const { handlers } = usePanelDrag([panel.id]);
   const { title, icon: Icon } = nameIn(panel, place);
   const label = t("panel.show", { panel: t(title) });
   const open = () => change({ _tag: "reveal", place, id: panel.id });
   if (look === "strip") {
     return (
       <div {...handlers}>
-        <IconButton
+        <StudioIconButton
           icon={<Icon className="h-4 w-4" />}
           label={label}
-          tooltip={label}
           variant="ghost"
           onClick={open}
         />

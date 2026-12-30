@@ -12,6 +12,7 @@ import type {
   NotOpen,
   PhotoChanged,
   StorageFailed,
+  TooManyPixels,
   UnreadablePhoto,
 } from "../errors";
 import type { DrawError, DrawnExport, DrawnOptions, GpuInfo } from "./darkroom";
@@ -54,7 +55,7 @@ export interface OpenPhoto {
   readonly export: (
     overlays: Graph,
     options: DrawnExport,
-  ) => Effect.Effect<Blob, DrawError | WorkerGone>;
+  ) => Effect.Effect<Blob, DrawError | TooManyPixels | WorkerGone>;
   /**
    * Draw each drawing in turn. When they come faster than frames, only the
    * newest is drawn, and those before it are skipped. Losing the GPU costs a

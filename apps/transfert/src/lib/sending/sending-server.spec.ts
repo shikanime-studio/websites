@@ -1,19 +1,26 @@
 import type { Caller } from "@shikanime-studio/app/access/caller";
+import type { RpcGroup } from "effect/rpc";
 import type { Schema } from "../../schema";
 import type { ProfileType } from "./person";
 import type { SendingOptions } from "./sending-server";
 import { readdirSync, readFileSync } from "node:fs";
+import { AppAway, askApp } from "@shikanime-studio/app/access/ask";
+import { NotAuthorized } from "@shikanime-studio/app/access/not-authorized";
 import {
-  fileUrl,
-  MaxFileBytes,
-  OpenedTransfer,
-} from "@shikanime-studio/app/access/transfer";
+  NoRoom,
+  sendingPath,
+  SendingRpcs,
+} from "@shikanime-studio/app/access/sending";
+import { TooFast } from "@shikanime-studio/app/access/too-fast";
+import { fileUrl, MaxFileBytes } from "@shikanime-studio/app/access/transfer";
 import { drizzle } from "drizzle-orm/d1";
-import { Schema as S } from "effect";
+import { Effect, Result } from "effect";
+import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getPlatformProxy } from "wrangler";
-import { sendingHttp } from "./sending-server";
+import { plenty } from "../drive/drive-fixture";
+import { answerSending, receiveFile } from "./sending-server";
 
 // Each request goes to a real database, and there are hundreds.
 vi.setConfig({ testTimeout: 60_000 });
@@ -43,7 +50,7 @@ afterAll(() => platform.dispose());
 
 const callerOf = (headers: Headers): Promise<Caller | null> => {
   const token = headers.get("authorization") ?? "";
-  const [app = "", subject = ""] = token.split(" ");
+  const [app = "", subject = ""] = token.replace("Bearer ", "").split("/");
   return Promise.resolve(app && subject ? { app, subject, token } : null);
 };
 
@@ -59,54 +66,79 @@ interface Asking {
   readonly person: string;
 }
 
-function ask(
-  { app, person }: Asking,
-  [method, path, body]: [string, string, (BodyInit | object)?],
-  options: Partial<SendingOptions> = {},
-): Promise<Response> {
-  const isJson = method === "POST";
-  const request = new Request(new URL(path, Site), {
-    method,
-    headers: {
-      authorization: `${app} ${person}`,
-      ...(isJson ? { "content-type": "application/json" } : {}),
-    },
-    body:
-      body instanceof Uint8Array
-        ? new Uint8Array(body)
-        : body
-          ? JSON.stringify(body)
-          : null,
-  });
-  return sendingHttp(request, {
-    db: drizzle<Schema>(platform.env.DB),
-    bucket: platform.env.BUCKET,
-    callerOf,
-    profileOf: ({ subject }) => Promise.resolve(profileFor(subject)),
-    sized: async (body, size) => {
-      const bytes = new Uint8Array(await new Response(body).arrayBuffer());
-      if (bytes.length !== size) throw new Error("Not that many bytes");
-      return bytes;
-    },
-    ...options,
-  });
-}
+const tokenOf = ({ app, person }: Asking) => `${app}/${person}`;
 
-const readOpened = S.decodeUnknownSync(OpenedTransfer);
-const open = async (who: Asking, files: Sent[], title = "") => {
-  const answer = await ask(who, [
-    "POST",
-    "/api/sending/transfers",
-    {
+const optionsWith = (options: Partial<SendingOptions>): SendingOptions => ({
+  db: drizzle<Schema>(platform.env.DB),
+  bucket: platform.env.BUCKET,
+  ...plenty,
+  callerOf,
+  profileOf: ({ subject }) => Promise.resolve(profileFor(subject)),
+  sized: async (body, size) => {
+    const bytes = new Uint8Array(await new Response(body).arrayBuffer());
+    if (bytes.length !== size) throw new Error("Not that many bytes");
+    return bytes;
+  },
+  ...options,
+});
+
+type Calls = RpcGroup.Rpcs<typeof SendingRpcs>;
+
+/** Another app, whose requests go straight to the server that is tested. */
+const ask = <A, E>(
+  who: Asking,
+  use: Parameters<typeof askApp<Calls, A, E>>[2],
+  options: Partial<SendingOptions> = {},
+) =>
+  askApp(
+    SendingRpcs,
+    { url: `${Site}${sendingPath}`, token: tokenOf(who), within: 9000 },
+    use,
+  ).pipe(
+    Effect.provideService(FetchHttpClient.Fetch, (input, init) =>
+      answerSending(new Request(input, init), optionsWith(options)),
+    ),
+    Effect.result,
+    Effect.runPromise,
+  );
+
+const put = (
+  who: Asking,
+  id: string,
+  position: number,
+  bytes: Uint8Array,
+): Promise<Response> =>
+  receiveFile(
+    new Request(fileUrl(Site, id, position), {
+      method: "PUT",
+      headers: { authorization: `Bearer ${tokenOf(who)}` },
+      body: new Uint8Array(bytes),
+    }),
+    optionsWith({}),
+  );
+
+interface NewFile {
+  readonly name: string;
+  readonly size: number;
+}
+const reserve = (
+  who: Asking,
+  files: readonly NewFile[],
+  title = "",
+  options?: Partial<SendingOptions>,
+) => ask(who, (transfert) => transfert.open({ title, files }), options);
+const open = async (who: Asking, files: Sent[], title = "") =>
+  Result.getOrThrow(
+    await reserve(
+      who,
+      files.map(({ name, bytes }) => ({ name, size: bytes.length })),
       title,
-      files: files.map(({ name, bytes }) => ({ name, size: bytes.length })),
-    },
-  ]);
-  expect(answer.status).toBe(200);
-  return readOpened(await answer.json());
-};
+    ),
+  );
 const revoke = (who: Asking, id: string) =>
-  ask(who, ["DELETE", `/api/sending/transfers/${id}`]);
+  ask(who, (transfert) => transfert.revoke({ id }));
+const done = Result.succeed(undefined);
+const refused = Result.fail(new NotAuthorized());
 
 const contentsOf = async (id: string, position: number) => {
   const object = await platform.env.BUCKET.get(`${id}/${String(position)}`);
@@ -141,8 +173,7 @@ describe("files that an app sends for someone", () => {
           const { id, expiresAt } = await open(who, files, title);
           expect(expiresAt).toBeGreaterThan(Date.now());
           for (const [at, { bytes }] of files.entries()) {
-            const put = await ask(who, ["PUT", fileUrl(Site, id, at), bytes]);
-            expect(put.status).toBe(204);
+            expect((await put(who, id, at, bytes)).status).toBe(204);
           }
           const { results } = await platform.env.DB.prepare(
             `select filename, size, title, sent_with, email from transfer
@@ -175,20 +206,16 @@ describe("files that an app sends for someone", () => {
       fc.asyncProperty(asking, asking, file, async (mine, other, sent) => {
         fc.pre(mine.app !== other.app || mine.person !== other.person);
         const { id } = await open(mine, [sent]);
-        const put: [string, string, Uint8Array<ArrayBuffer>] = [
-          "PUT",
-          fileUrl(Site, id, 0),
-          new Uint8Array(sent.bytes),
-        ];
-        expect((await ask(other, put)).status).toBe(404);
+        const { bytes } = sent;
+        expect((await put(other, id, 0, bytes)).status).toBe(404);
         // It is told nothing about what others have.
-        expect((await revoke(other, id)).status).toBe(204);
-        expect((await ask(mine, put)).status).toBe(204);
+        expect(await revoke(other, id)).toEqual(done);
+        expect((await put(mine, id, 0, bytes)).status).toBe(204);
 
-        expect((await revoke(mine, id)).status).toBe(204);
+        expect(await revoke(mine, id)).toEqual(done);
         expect(await contentsOf(id, 0)).toBeNull();
         expect(await count("transfer", "id", `${id}/0`)).toBe(0);
-        expect((await ask(mine, put)).status).toBe(404);
+        expect((await put(mine, id, 0, bytes)).status).toBe(404);
       }),
       few,
     );
@@ -204,11 +231,10 @@ describe("files that an app sends for someone", () => {
         async (who, sent, bytes, position) => {
           fc.pre(bytes.length !== sent.bytes.length);
           const { id } = await open(who, [sent]);
-          const wrong = await ask(who, ["PUT", fileUrl(Site, id, 0), bytes]);
-          expect(wrong.status).toBe(422);
+          expect((await put(who, id, 0, bytes)).status).toBe(422);
           expect(await contentsOf(id, 0)).toBeNull();
-          const past = fileUrl(Site, id, position);
-          expect((await ask(who, ["PUT", past, sent.bytes])).status).toBe(404);
+          const past = await put(who, id, position, sent.bytes);
+          expect(past.status).toBe(404);
         },
       ),
       few,
@@ -216,11 +242,13 @@ describe("files that an app sends for someone", () => {
   });
 
   it("are refused when there are none, too many or too large", async () => {
-    const wrong = fc.oneof(
+    const wrong: fc.Arbitrary<readonly NewFile[]> = fc.oneof(
       fc.constant([]),
       fc
         .integer({ min: 51, max: 60 })
-        .map((length) => Array.from({ length }).fill({ name: "a", size: 1 })),
+        .map((length) =>
+          Array.from<NewFile>({ length }).fill({ name: "a", size: 1 }),
+        ),
       fc
         .constantFrom(0, -1, 1.5, MaxFileBytes + 1)
         .map((size) => [{ name: "a", size }]),
@@ -228,27 +256,56 @@ describe("files that an app sends for someone", () => {
     );
     await fc.assert(
       fc.asyncProperty(asking, wrong, async (who, files) => {
-        const answer = await ask(who, [
-          "POST",
-          "/api/sending/transfers",
-          { title: "", files },
-        ]);
-        expect(answer.status).toBe(400);
+        const answer = await reserve(who, files);
+        expect(Result.isFailure(answer) && answer.failure).toBeInstanceOf(
+          AppAway,
+        );
       }),
       few,
     );
   });
 
-  it("have to fit with the others of this person", async () => {
-    const who = { app: "sorties", person: crypto.randomUUID() };
-    const files = Array.from({ length: 5 }).fill({
-      name: "a.raf",
-      size: MaxFileBytes,
+  it("have to fit with the others in the plan of this person", async () => {
+    const sizes = fc.array(fc.integer({ min: 1, max: 100 }), {
+      minLength: 1,
+      maxLength: 6,
     });
-    const send = () =>
-      ask(who, ["POST", "/api/sending/transfers", { title: "", files }]);
-    expect((await send()).status).toBe(200);
-    expect((await send()).status).toBe(507);
+    await fc.assert(
+      fc.asyncProperty(asking, sizes, fc.nat(300), async (who, sizes, most) => {
+        let used = 0;
+        for (const size of sizes) {
+          const answer = await reserve(who, [{ name: "a.raf", size }], "", {
+            mostFor: () => Effect.succeed(most),
+          });
+          if (used + size <= most) {
+            expect(Result.isSuccess(answer)).toBe(true);
+            used += size;
+          } else {
+            expect(answer).toEqual(Result.fail(new NoRoom()));
+          }
+        }
+      }),
+      few,
+    );
+  });
+
+  it("wait when this person sent too many just now, and nothing is kept", async () => {
+    await fc.assert(
+      fc.asyncProperty(asking, file, async (who, { name }) => {
+        const answer = await reserve(who, [{ name, size: 1 }], "", {
+          isTooFast: () => Effect.succeed(true),
+        });
+        expect(answer).toEqual(Result.fail(new TooFast()));
+        const sent = await platform.env.DB.prepare(
+          `select count(*) as count from transfer where user_id in
+             (select user_id from account where account_id = ?)`,
+        )
+          .bind(who.person)
+          .first("count");
+        expect(sent).toBe(0);
+      }),
+      few,
+    );
   });
 });
 
@@ -288,16 +345,10 @@ describe("the person that an app sends for", () => {
     );
     await fc.assert(
       fc.asyncProperty(asking, profile, async (who, says) => {
-        const answer = await ask(
-          who,
-          [
-            "POST",
-            "/api/sending/transfers",
-            { title: "", files: [{ name: "a", size: 1 }] },
-          ],
-          { profileOf: ({ subject }) => Promise.resolve(says(subject)) },
-        );
-        expect(answer.status).toBe(401);
+        const answer = await reserve(who, [{ name: "a", size: 1 }], "", {
+          profileOf: ({ subject }) => Promise.resolve(says(subject)),
+        });
+        expect(answer).toEqual(refused);
         const email = `${who.person}@example.com`;
         expect(await count("user", "email", email)).toBe(0);
       }),
@@ -307,21 +358,9 @@ describe("the person that an app sends for", () => {
 
   it("is nobody without a token, whatever is asked", async () => {
     const id = "a".repeat(20);
-    const requests: Array<[string, string, object?]> = [
-      ["POST", "/api/sending/transfers", { title: "", files: [] }],
-      ["DELETE", `/api/sending/transfers/${id}`],
-      ["PUT", fileUrl(Site, id, 0), new Uint8Array(1)],
-    ];
-    for (const request of requests) {
-      const answer = await ask({ app: "", person: "" }, request);
-      expect([400, 401]).toContain(answer.status);
-    }
-    const good = { title: "", files: [{ name: "a", size: 1 }] };
-    const answer = await ask({ app: "", person: "" }, [
-      "POST",
-      "/api/sending/transfers",
-      good,
-    ]);
-    expect(answer.status).toBe(401);
+    const nobody = { app: "", person: "" };
+    expect(await reserve(nobody, [{ name: "a", size: 1 }])).toEqual(refused);
+    expect(await revoke(nobody, id)).toEqual(refused);
+    expect((await put(nobody, id, 0, new Uint8Array(1))).status).toBe(401);
   });
 });

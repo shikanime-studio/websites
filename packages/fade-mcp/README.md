@@ -31,11 +31,17 @@ saved, so the assistant sees what it is about to do.
 | `fork_photo`      | starts another line of versions, or changes to one      |
 | `export_photos`   | asks the user to save photos as files                   |
 
-These need **Look and edit** in Fade's settings. A photo file is never changed.
-Each edit is a version that carries the assistant's name, and one button in Fade
-undoes them. When the user changed a photo that the assistant has not looked at
-since, `edit_photo` is refused until it does. Fade asks the user before each
-export.
+Once Fade is connected, each of its modules that is on also has a tool, such as
+`adjust_light`, with the sliders of the module and their ranges. Fade makes it
+from the module itself, so an effect that someone wrote has one too. It does what
+`edit_photo` does with `adjust`. A module that is switched off takes its tool
+along.
+
+All tools that edit need **Look and edit** in Fade's settings. A photo file is
+never changed. Each edit is a version that carries the assistant's name, and one
+button in Fade undoes them. When the user changed a photo that the assistant has
+not looked at since, `edit_photo` is refused until it does. Fade asks the user
+before each export.
 
 A photo is named by the id that
 `list_photos` gives. Only Fade knows what the id stands for, so a tool must not
@@ -81,8 +87,9 @@ asks once whether Fade may reach programs on this computer.
 | `bundle/`          | what an assistant app installs the extension by       |
 
 What Fade answers is in `apps/fade/src/lib/assistant/assistant.ts`. A new tool
-goes in `tools.ts` first, and the types then ask for its answer there. After a
-change to Fade's edit commands, run `pnpm vitest run assistant-edits -u` in
+goes in `tools.ts` first, and the types then ask for its answer there. One that
+a plugin of Fade adds describes itself, and Fade tells the program of it. After
+a change to Fade's edit commands, run `pnpm vitest run assistant-edits -u` in
 `apps/fade`, which writes `commands.json` anew; its test fails until then. Raise
 `WireVersion` in `messages.ts` when an older program can't talk to a newer Fade.
 

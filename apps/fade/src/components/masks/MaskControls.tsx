@@ -1,6 +1,7 @@
 import type { Mask } from "@shikanime-studio/images";
 import { Switch } from "@astryxdesign/core/Switch";
 import { useWords } from "../../i18n/messages";
+import { PositionLimits, StretchLimits } from "../../lib/masks/shapes";
 import { Slider } from "../controls/Slider";
 import { PeopleControls } from "../people/PeopleControls";
 import { BrushControls } from "./BrushControls";
@@ -56,7 +57,8 @@ function LinearControls({ mask, onChange }: MaskControlsProps<"linear">) {
         onChange={(angle) => onChange({ ...mask, angle })}
       />
       <Slider
-        {...unit}
+        {...PositionLimits}
+        step={0.01}
         label={t("step.position")}
         value={mask.position}
         onChange={(position) => onChange({ ...mask, position })}
@@ -90,6 +92,21 @@ function RadialControls({ mask, onChange }: MaskControlsProps<"radial">) {
         label={t("step.size")}
         value={mask.size}
         onChange={(size) => onChange({ ...mask, size })}
+      />
+      <Slider
+        {...StretchLimits}
+        step={0.1}
+        label={t("step.stretch")}
+        value={mask.stretch ?? 1}
+        onChange={(stretch) => onChange({ ...mask, stretch })}
+      />
+      <Slider
+        label={t("step.angle")}
+        min={-180}
+        max={180}
+        step={1}
+        value={mask.angle ?? 0}
+        onChange={(angle) => onChange({ ...mask, angle })}
       />
       <SoftnessSlider
         value={mask.softness}

@@ -1,6 +1,6 @@
 import type { TransferRow } from "../../rpc/contract";
 import { Badge } from "@astryxdesign/core/Badge";
-import { IconButton } from "@astryxdesign/core/IconButton";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { Check, Link2, Trash2 } from "lucide-react";
 import { useCopy } from "../../hooks/useCopy";
 import { useWords } from "../../i18n/messages";
@@ -41,7 +41,7 @@ export function TransferRowItem({
             {t("home.downloads", { count: row.downloads })}
           </span>
         )}
-        <IconButton
+        <StudioIconButton
           icon={<Icon className="h-4 w-4" />}
           label={t("home.copy", { name })}
           onClick={copy}
@@ -49,7 +49,7 @@ export function TransferRowItem({
           tooltip={t(copied ? "link.copied" : "link.copy")}
           variant="ghost"
         />
-        <IconButton
+        <StudioIconButton
           icon={<Trash2 className="h-4 w-4" />}
           label={t("home.revoke", { name })}
           onClick={onRevoke}

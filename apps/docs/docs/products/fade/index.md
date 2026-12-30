@@ -19,6 +19,7 @@ Open Fade at [fade.shikanime.studio](https://fade.shikanime.studio).
 | Edit and export a first photo                              | [Get started](./get-started.md)                        |
 | Keep the photos of a shoot together                        | [Organize photos in projects](./guides/projects.md)    |
 | Change light and color, in the whole photo or a part of it | [Edit a photo](./guides/edit-photos.md)                |
+| Give photos stars, and show only some of them              | [Rate and filter photos](./guides/choose-photos.md)    |
 | Find the best photos of a shoot                            | [Sort a shoot](./guides/sort-a-shoot.md)               |
 | Smooth skin, brighten eyes, add makeup                     | [Retouch people](./guides/retouch-people.md)           |
 | Remove a stand, a cable or a passer-by                     | [Remove an object](./guides/edit-photos.md#remove-an-object) |
@@ -27,6 +28,7 @@ Open Fade at [fade.shikanime.studio](https://fade.shikanime.studio).
 | Change or blur the backdrop                                | [Change the backdrop](./guides/retouch-people.md#change-the-backdrop) |
 | Give several photos the same edits                         | [Edit several photos](./guides/edit-several-photos.md) |
 | Return to an earlier edit, or try another one              | [Go back to a version](./guides/versions.md)           |
+| See or continue from what you exported                     | [Return to an export](./guides/releases.md)            |
 | Save the result as a file                                  | [Export photos](./guides/export.md)                    |
 | Work on two devices                                        | [Sync with a drive](./guides/sync-drive.md)            |
 | Edit photos that others share with you                     | [Work on a shared project](./guides/shared-projects.md) |

@@ -42,10 +42,17 @@ the first result.
 
 - **Wheels:** drag the dot towards a hue, and the photo goes the same way. The
   bar under it makes that part brighter or darker.
-- **Curves:** drag the points up and down. While you point at the photo, a
+- **Tone curve:** press the curve to add a point, up to eight, and drag it any
+  way. The two ends move too. The buttons under the curve add a point, or take
+  away the one you chose. With the keyboard, the arrow keys move a point, `Shift`
+  makes the steps larger, and `Delete` takes it away.
+- **Other curves:** drag the points up and down. While you point at the photo, a
   dashed line shows where its color is on the curve, and so which point changes
   it.
-- **To reset** a wheel, a point or a slider, double-click it.
+- **Sliders in color:** the track shows the color or the brightness that the
+  slider leads to, such as blue to yellow for the temperature.
+- **To reset** a wheel, a point or a slider, double-click it. A point that you
+  added to the tone curve goes away.
 
 ## Edit a part of the photo
 
@@ -56,10 +63,38 @@ step that you chose.
    mask that you paint by hand, the
    [people](./retouch-people.md) in the photo, or a
    [color range](#edit-only-some-colors).
-2. Place or paint it on the photo.
+2. Paint it on the photo, or [pull at its shape](#place-a-gradient). Until the
+   step changes something, a red veil shows what it covers.
 3. Use any tool. It changes that part, and nothing else.
 
-To arrange steps:
+### Place a gradient
+
+The shape of the chosen step lies over the photo. Drag it with the mouse or a
+finger. The sliders of the step do the same.
+
+| Shape  | Drag                     | To                                    |
+| ------ | ------------------------ | ------------------------------------- |
+| Radial | the dot in the middle    | move it                               |
+|        | the dots on the edge     | make it wider or higher               |
+|        | the edge between them    | make all of it larger or smaller      |
+|        | the dashed line          | set where it starts to fade           |
+|        | the dot on the stem      | turn it                               |
+| Linear | the line in the middle   | move it                               |
+|        | the dashed lines         | set how softly it fades               |
+|        | a dot beside the middle  | turn it                               |
+
+The other gradients show as a dot in a ring. Click one to choose its step.
+
+### See what a step covers
+
+- Rest the mouse on a step in the graph, or on its dot on the photo.
+- To keep the red veil on for the chosen step, press `o`, or switch on **Show
+  mask** in its settings.
+
+A step for [some colors](#edit-only-some-colors) shows them in color, and the
+rest in gray. A step without a mask covers all of the photo, and shows nothing.
+
+### Arrange steps
 
 - Drag a step to another place, also into a branch or out of it. A line shows
   where it goes. Let go away from the graph, or press `Escape`, and it
@@ -131,8 +166,10 @@ Press **Pick** again to drag the photo as before.
 ## Judge colors with scopes
 
 Scopes measure the colors of the photo with its edits, so you don't need to
-trust your eyes or your screen. Open **Scopes**, and switch on as many as you
-like. To choose one, see the [list of scopes](../reference.md#scopes).
+trust your eyes or your screen. Each scope is a panel: press the tab **Levels**,
+**Waveform** or **Parade** beside the photo, with **Vectorscope** under them. To
+see several at once, [drag their tabs apart](./customize.md#arrange-the-panels).
+To choose one, see the [list of scopes](../reference.md#scopes).
 
 Point at the photo with the mouse to read a color in numbers and to see where it
 is on every scope. H is its hue in degrees, S how far it is from gray, and L how
@@ -152,7 +189,8 @@ moment first. The versions are behind the clock at the top.
 Chrome on Android can open folders. On the iPhone you
 [choose photos](./projects.md#work-without-folders) instead.
 
-On a phone, **Scopes** is a tool of the Color workspace.
+On a phone, **Scopes** is a tool of the Color workspace, where you switch on as
+many as you like.
 
 ## What's next
 

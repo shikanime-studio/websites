@@ -1,18 +1,26 @@
+import type { ToldTool } from "./messages";
 import type { Request } from "./page";
 import type { ToolName } from "./tools";
-import { Effect, Layer } from "effect";
+import { Effect, Layer, SubscriptionRef } from "effect";
 import { McpTest } from "effect/ai";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { Bridge, PageAway, PageFailed } from "./bridge";
 import { protocols, registrations } from "./server";
+import { toldTools } from "./told-fixture";
 import { tools as definitions, toolNames } from "./tools";
 
 const code = "0123456789ABCDEF";
 
-const connect = (ask: Bridge["Service"]["ask"]) =>
+const connect = (
+  ask: Bridge["Service"]["ask"],
+  told = Effect.runSync(SubscriptionRef.make<readonly ToldTool[]>([])),
+) =>
   McpTest.makeClient(
     registrations(code).pipe(
-      Layer.provide(Layer.succeed(Bridge, { ask, attach: () => Effect.void })),
+      Layer.provide(
+        Layer.succeed(Bridge, { ask, told, attach: () => Effect.void }),
+      ),
     ),
     { protocols, clientInfo: { name: "test", title: "Tester", version: "1" } },
   );
@@ -54,6 +62,47 @@ describe("the MCP server", () => {
     );
     const edit = tools.find(({ name }) => name === "edit_photo");
     expect(JSON.stringify(edit?.inputSchema)).toContain('"adjust"');
+  });
+
+  it("offers what the tab adds, and only that, after each change", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.array(toldTools, { minLength: 1, maxLength: 3 }),
+        (lists) =>
+          Effect.gen(function* () {
+            const told = yield* SubscriptionRef.make<readonly ToldTool[]>([]);
+            const asked: string[] = [];
+            const client = yield* connect(({ tool }) => {
+              asked.push(tool);
+              return Effect.succeed({ _tag: "answer", id: 1, value: {} });
+            }, told);
+            for (const list of lists) {
+              // One that takes the name of a tool of the program is left out.
+              const taken = { ...list[0], name: "edit_photo", title: "Mine" };
+              yield* SubscriptionRef.set(told, [
+                ...list,
+                ...(list[0] ? [{ ...list[0], ...taken }] : []),
+              ]);
+              yield* Effect.sleep("5 millis");
+              const { tools } = yield* client.listTools();
+              const names = [...toolNames, ...list.map(({ name }) => name)];
+              expect(tools.map(({ name }) => name).sort()).toEqual(
+                names.sort(),
+              );
+              const edit = tools.find(({ name }) => name === "edit_photo");
+              expect(edit?.title).toBe(definitions.edit_photo.title);
+              for (const { name, inputSchema, edits } of list) {
+                const tool = tools.find((one) => one.name === name);
+                expect(tool?.inputSchema).toMatchObject(inputSchema);
+                expect(tool?.annotations?.readOnlyHint).toBe(!edits);
+                yield* client.callTool({ name, arguments: {} });
+              }
+              expect(asked.splice(0)).toEqual(list.map(({ name }) => name));
+            }
+          }).pipe(Effect.scoped, Effect.runPromise),
+      ),
+      { numRuns: 25 },
+    );
   });
 
   it("asks Fade in the name of the assistant, and answers with the picture first", async () => {

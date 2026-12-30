@@ -20,10 +20,8 @@ const bands = bitmapFile(
 
 const scope = (page: Page, name: string) =>
   page.getByRole("img", { name, exact: true });
-const toggle = (page: Page, name: string) =>
-  page
-    .getByRole("group", { name: "Scopes" })
-    .getByRole("button", { name, exact: true });
+const tab = (page: Page, name: string) =>
+  page.getByRole("tab", { name, exact: true });
 
 /** The cells of a scope that are lit, from 0 to 1 and from the top left. */
 const lit = (page: Page, name: string) =>
@@ -59,7 +57,7 @@ test("the scopes show the levels and the hues of the photo", async ({
   expect(hues.some(({ x, y }) => y < 0.25 && x < 0.5)).toBe(true);
   expect(hues.some(({ x, y }) => x > 0.75 && y > 0.5)).toBe(true);
 
-  await toggle(page, "Waveform").click();
+  await tab(page, "Waveform").click();
   await expect
     .poll(async () => (await lit(page, "Waveform")).length)
     .toBeGreaterThan(200);
@@ -73,7 +71,7 @@ test("the scopes show the levels and the hues of the photo", async ({
     });
   }
 
-  await toggle(page, "Parade").click();
+  await tab(page, "Parade").click();
   // Red is by itself in the first third: high, middle, low.
   await expect
     .poll(async () => {
@@ -85,7 +83,7 @@ test("the scopes show the levels and the hues of the photo", async ({
 
 test("the scopes follow the edit", async ({ page }) => {
   await openFolder(page, [grayRamp]);
-  await toggle(page, "Waveform").click();
+  await tab(page, "Waveform").click();
   const brightestAt = async (at: number) => {
     const cells = await lit(page, "Waveform");
     const column = cells.filter(({ x }) => Math.abs(x - at) < 0.005);
@@ -101,28 +99,34 @@ test("the color under the pointer is told, and marked on the scopes", async ({
 }) => {
   await openFolder(page, [bands]);
   const box = (await photo(page, bands.name).boundingBox())!;
-  const readout = page.getByLabel("Color under the pointer");
-  const marks = page
-    .getByRole("region", { name: "Scopes" })
-    .locator("[data-mark]");
+  const panel = (name: string) => page.getByRole("region", { name });
+  const readout = (name: string) =>
+    panel(name).getByLabel("Color under the pointer");
+  const marks = panel("Levels").or(panel("Vectorscope")).locator("[data-mark]");
   await expect(marks).toHaveCount(0);
 
   await page.mouse.move(box.x + box.width * 0.15, box.y + box.height / 2);
-  await expect(readout).toHaveText(/R200G40B40H0S63/);
+  await expect(readout("Levels")).toHaveText("R200G40B40");
+  await expect(readout("Vectorscope")).toHaveText(/H0S63/);
   // One line for each level, and one ring for the hue.
   await expect(marks).toHaveCount(4);
   await page.mouse.move(box.x + box.width * 0.85, box.y + box.height / 2);
-  await expect(readout).toHaveText(/R40G60B220H233S71/);
+  await expect(readout("Levels")).toHaveText("R40G60B220");
+  await expect(readout("Vectorscope")).toHaveText(/H233S71/);
   await page.mouse.move(2, 2);
   await expect(marks).toHaveCount(0);
 });
 
-test("the chosen scopes are shown again after a refresh", async ({ page }) => {
+test("each scope is a panel, and the chosen one is there after a refresh", async ({
+  page,
+}) => {
   await openFolder(page, [bands]);
-  await toggle(page, "Levels").click();
-  await toggle(page, "Parade").click();
+  await expect(scope(page, "Histogram")).toBeVisible();
+  await expect(scope(page, "Vectorscope")).toBeVisible();
+  await tab(page, "Parade").click();
   await expect(scope(page, "Histogram")).toHaveCount(0);
   await expect(scope(page, "RGB parade")).toBeVisible();
+  await expect(scope(page, "Vectorscope")).toBeVisible();
   await openFolder(page, [bands]);
   await expect(scope(page, "RGB parade")).toBeVisible();
   await expect(scope(page, "Histogram")).toHaveCount(0);

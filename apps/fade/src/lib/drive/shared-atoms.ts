@@ -1,6 +1,7 @@
 import type { ExportOptions } from "@shikanime-studio/images";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { FileItem } from "../photos/fs";
+import type { Draw } from "../releases/release-export";
 import { projectFolders } from "@shikanime-studio/vfs/drive";
 import { Effect, Equal, Option } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";
@@ -10,13 +11,14 @@ import { drawnGraph } from "../edits/edit-graph";
 import { editsRuntime } from "../edits/edit-session";
 import { globalLayer } from "../edits/edits";
 import { settleEdits } from "../edits/together-atoms";
-import { drawPhoto, editsOfPhoto } from "../export/draw-photo";
+import { editsOfPhoto } from "../export/draw-photo";
 import { exportName } from "../export/export";
 import { exportedItemsAtom, showingProgress } from "../export/export-atoms";
 import { exportEach } from "../export/export-each";
 import { openedProjectAtom } from "../projects/project-atoms";
 import { destinationsOf, markSent } from "../projects/projects";
 import { changeProject, loadProject } from "../projects/projects-store";
+import { releasing } from "../releases/release-export";
 import { editsSavedAtom } from "../ui-atoms";
 import { stopsAll } from "./drive-export";
 import { sharedDrive } from "./drives";
@@ -126,14 +128,14 @@ export const sendBackAtom = editsRuntime.fn((options: ExportOptions, get) =>
     const { items } = get(sendingAtom);
     if (!opened || items.length === 0) return null;
     yield* settleEdits(registry);
-    const sendOne = Effect.fnUntraced(function* (item: FileItem) {
+    const sendOne = Effect.fnUntraced(function* (item: FileItem, draw: Draw) {
       const { shared: to } = destinations.get(item.id)!;
       const { type } = options;
       const project = Option.getOrNull(yield* loadProject(opened.id));
       const sent = project?.photos.find(({ id }) => id === item.id)?.sent;
       const before = sent?.to === to ? sent.files[type] : undefined;
       const drawn = yield* drawnNow(registry, item.key);
-      const file = yield* drawPhoto(registry, item, options);
+      const file = yield* draw(options);
       const drive = yield* sharedDrive(to).files;
       const { id, name } = yield* sendFinished(
         drive,
@@ -149,8 +151,14 @@ export const sendBackAtom = editsRuntime.fn((options: ExportOptions, get) =>
       );
       return name;
     });
-    return yield* showingProgress(registry, (onProgress) =>
-      exportEach(items, sendOne, { onProgress, stops: stopsAll }),
+    return yield* releasing(registry, (exportOne) =>
+      showingProgress(registry, (onProgress) =>
+        exportEach(
+          items,
+          (item) => exportOne(item, (draw) => sendOne(item, draw)),
+          { onProgress, stops: stopsAll },
+        ),
+      ),
     ).pipe(
       Effect.ensuring(
         Effect.sync(() => registry.update(sentCountAtom, (count) => count + 1)),

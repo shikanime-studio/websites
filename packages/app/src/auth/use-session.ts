@@ -1,3 +1,4 @@
+import type { SignIn } from "@shikanime-studio/design";
 import type { StudioUser } from "./session";
 import type { SessionFailure, StudioSession } from "./studio-session";
 import { useToast } from "@astryxdesign/core/Toast";
@@ -60,6 +61,12 @@ export function useDoors() {
       ),
     signOut: () => attempt(session.signOut, words.signOutFailed),
   };
+}
+
+/** Where someone signs in: the page of the app for it, or the usual way. */
+export function useWayIn(page: string | null | undefined): SignIn {
+  const { signIn } = useDoors();
+  return page === undefined ? () => signIn() : page;
 }
 
 /** The way out, for a page that has a button of its own for it. */

@@ -19,7 +19,7 @@ own.
 ## Run it
 
 ```sh
-pnpm dev                     # http://localhost:3108
+pnpm dev                     # http://localhost:3109
 pnpm check && pnpm lint && pnpm test
 pnpm test:e2e
 pnpm test:offline

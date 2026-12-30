@@ -1,7 +1,12 @@
-import type { Answer } from "./messages";
-import { Effect, Schema } from "effect";
+import type { Answer, ToldTool } from "./messages";
+import { Effect, Schema, Stream } from "effect";
 import { makeWebSocket } from "effect/socket/Socket";
-import { ToBridgeSchema, ToPageSchema, WireVersion } from "./messages";
+import {
+  ToBridgeSchema,
+  ToldVersion,
+  ToPageSchema,
+  WireVersion,
+} from "./messages";
 import { isProven, makeNonce, prove } from "./pairing";
 import { talk } from "./talk";
 
@@ -27,6 +32,8 @@ export interface PageOptions<R> {
   /** Called once the bridge has proven that it knows the code. */
   readonly onOpen: Effect.Effect<void>;
   readonly answer: (request: Request) => Effect.Effect<Reply, never, R>;
+  /** What it answers besides the tools that every bridge knows. */
+  readonly tools: Stream.Stream<readonly ToldTool[]>;
 }
 
 /** Answer what one bridge asks, for as long as it is there. */
@@ -35,12 +42,13 @@ export const servePage = Effect.fnUntraced(function* <R>({
   code,
   onOpen,
   answer,
+  tools,
 }: PageOptions<R>) {
   const socket = yield* makeWebSocket(`ws://127.0.0.1:${port}`);
   const { receive, send } = yield* talk(socket, ToPageSchema, ToBridgeSchema);
 
   const hello = yield* receive;
-  if (hello._tag !== "hello" || hello.version !== WireVersion) {
+  if (hello._tag !== "hello" || hello.version > WireVersion) {
     return yield* new TurnedAway({ reason: "otherVersion" });
   }
   const nonces = { bridge: hello.nonce, page: yield* makeNonce };
@@ -54,6 +62,14 @@ export const servePage = Effect.fnUntraced(function* <R>({
     return yield* new TurnedAway({ reason: "wrongCode" });
   }
   yield* onOpen;
+  // An older bridge would not understand, and goes on with what it knows.
+  if (hello.version >= ToldVersion) {
+    yield* tools.pipe(
+      Stream.runForEach((all) => send({ _tag: "tools", tools: all })),
+      Effect.ignore,
+      Effect.forkScoped,
+    );
+  }
 
   while (true) {
     const message = yield* receive;

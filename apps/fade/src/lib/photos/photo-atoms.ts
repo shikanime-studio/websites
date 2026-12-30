@@ -18,6 +18,7 @@ import { drawnPeopleAtom, knownPeopleAtom } from "../people/people-atoms";
 import { drawnWithAtom } from "../plugins/plugin-atoms";
 import { shownScopesAtom } from "../scopes/scope-atoms";
 import { kindsFor } from "../scopes/scopes";
+import { watched } from "../troubleshooting/watch";
 import { scanPlace } from "./fs";
 import { loadedPhotoAtom } from "./loaded-photo-atom";
 import { inTurn } from "./nearby-atoms";
@@ -249,6 +250,7 @@ export const listingAtom = family((place: Place) =>
       Effect.tapError((error) =>
         Effect.logError("Could not list the folder:", error),
       ),
+      watched,
     ),
   ),
 );

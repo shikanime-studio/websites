@@ -1,26 +1,38 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { wayIn } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
-import { useDoors } from "../../auth/use-session";
+import { useWayIn } from "../../auth/use-session";
+
+const reasons = {
+  failed: "newsFailed",
+  signedOut: "newsSignedOut",
+} as const;
 
 /** In place of the list, until it is read or when it can't be. */
-export function NewsMissing({ isFailed }: { isFailed: boolean }) {
+export function NewsMissing({
+  signInPage,
+  state,
+}: {
+  signInPage: string | null | undefined;
+  state: "reading" | keyof typeof reasons;
+}) {
   const words = useStudioWords();
-  const { signIn } = useDoors();
+  const signIn = useWayIn(signInPage);
   return (
     <div className="studio-news__empty">
-      {isFailed ? (
+      {state === "reading" ? (
+        <Skeleton height={48} />
+      ) : (
         <>
-          <p>{words.newsFailed}</p>
+          <p>{words[reasons[state]]}</p>
           <Button
-            clickAction={() => signIn()}
+            {...wayIn(signIn)}
             label={words.signIn}
             size="sm"
             variant="secondary"
           />
         </>
-      ) : (
-        <Skeleton height={48} />
       )}
     </div>
   );

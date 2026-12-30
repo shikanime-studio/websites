@@ -1,12 +1,15 @@
 import type { Scope } from "effect";
 import type { TgpuRoot, TgpuTextureView } from "typegpu";
 import type { LensProfile } from "../codec/raf/raf-lens";
+import type { Drawing } from "../output/drawing";
+import type { Resize } from "../output/resize";
 import type { AddedEffect } from "./added/added-effect";
 import type { Chosen } from "./chosen-plugins";
 import type { Graph } from "./graph/graph";
 import type { FoundPeople } from "./graph/people";
 import type { Step } from "./graph/plan";
 import type { Area, View } from "./part";
+import type { Look } from "./passes/deliver";
 import type { Framing, Size } from "./passes/framing";
 import type { PhotoSource } from "./photo-source";
 import type {
@@ -17,7 +20,7 @@ import type {
 } from "./plugin";
 import type { Histogram } from "./scopes/histogram";
 import type { ScopeKind, Scopes } from "./scopes/scopes";
-import { Effect } from "effect";
+import { Effect, Stream } from "effect";
 import tgpu, { common, d, std } from "typegpu";
 import {
   DrawFailed,
@@ -26,12 +29,14 @@ import {
   NoGpu,
   OutOfGpuMemory,
 } from "../errors";
+import { longEdgeOf } from "../output/resize";
 import { addedIn, toRenderPlugin, trialsOf } from "./added/added-effect";
 import { choosePlugins } from "./chosen-plugins";
 import { inputOf, overlaysOf } from "./graph/graph";
 import { fitSize, planSteps } from "./graph/plan";
 import { clampArea, growArea, partOf, reachOf, scaleSize } from "./part";
 import { blendAt, createBlendStage } from "./passes/blend";
+import { createDeliverStage } from "./passes/deliver";
 import { createDemosaicStage } from "./passes/demosaic";
 import { createDevelopStage } from "./passes/develop";
 import {
@@ -72,6 +77,15 @@ export interface RenderEngine {
     options: RenderOptions,
   ) => Effect.Effect<Frame, DrawFailed | OutOfGpuMemory>;
   /**
+   * Draw a photo at the size it is exported in, to read as many bits of it as a
+   * file can hold. It stays on the GPU until the scope closes.
+   */
+  deliver: (
+    photo: LoadedPhoto,
+    graph: Graph,
+    options: DeliverOptions,
+  ) => Effect.Effect<Drawing, DrawFailed | OutOfGpuMemory, Scope.Scope>;
+  /**
    * Draw a small picture with an effect, at both ends of its sliders. It takes
    * for ever when the effect does: the caller decides how long to wait.
    */
@@ -99,7 +113,20 @@ interface HeldPhoto extends LoadedPhoto {
   readonly destroy: () => void;
 }
 
-export interface RenderOptions {
+/** What a photo is drawn with. */
+export interface DrawnWith {
+  /** Ids of the plugins to draw with. Without it, all that there are. */
+  readonly plugins?: readonly string[] | undefined;
+  /** Effects to draw with besides those that the engine was made with. */
+  readonly added?: readonly AddedEffect[] | undefined;
+}
+
+/** How a photo is drawn for a file. */
+export interface DeliverOptions extends DrawnWith {
+  readonly resize: Resize;
+}
+
+export interface RenderOptions extends DrawnWith {
   /** The most pixels the whole frame may have along its longest side. */
   readonly longEdge: number;
   /** Draw only this, at its own scale, instead of the whole frame. */
@@ -108,10 +135,6 @@ export interface RenderOptions {
   readonly scopes?: readonly ScopeKind[] | undefined;
   /** Show what an overlay covers, by its place in `overlaysOf`. */
   readonly maskOf?: number | undefined;
-  /** Ids of the plugins to draw with. Without it, all that there are. */
-  readonly plugins?: readonly string[] | undefined;
-  /** Effects to draw with besides those that the engine was made with. */
-  readonly added?: readonly AddedEffect[] | undefined;
   /** Nothing is drawn at this size again: do not keep textures for it. */
   readonly once?: boolean | undefined;
 }
@@ -266,6 +289,7 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
   const countHistogram = createHistogramStage(root);
   let countScopes: ReturnType<typeof createScopesStage> | undefined;
   let demosaic: ReturnType<typeof createDemosaicStage> | undefined;
+  let readDrawing: ReturnType<typeof createDeliverStage> | undefined;
   const retouch = createRetouchStage(root, reshape);
   const pool = createTexturePool(root);
   const canvas = new OffscreenCanvas(1, 1);
@@ -515,12 +539,14 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     return drawn;
   }
 
-  async function render(
+  /** What to draw a graph with, and where in the photo that is. */
+  function plan(
     photo: LoadedPhoto,
     asked: Graph,
-    options: RenderOptions,
-  ): Promise<Frame> {
-    const { longEdge, view, histogram, scopes = [], maskOf, once } = options;
+    options: DrawnWith & Pick<RenderOptions, "view">,
+    longEdgeFor: (size: Size) => number,
+  ) {
+    const { view } = options;
     const added = (options.added ?? [])
       .filter((effect) => !isInstalled(effect))
       .map(pluginOf);
@@ -533,10 +559,9 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
       : fitSize(
           frame.size.width,
           frame.size.height,
-          Math.min(longEdge, largestSide),
+          Math.min(longEdgeFor(frame.size), largestSide),
         );
     const area = clampArea(view ?? { left: 0, top: 0, ...whole }, whole);
-    const { width, height } = area;
     const scale = whole.width / frame.size.width;
     const drawnPhoto = {
       width: photo.width * scale,
@@ -545,11 +570,32 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     // What is around the view changes what is in it.
     const reach = reachOf(graph, plugins, { photo: drawnPhoto, scale });
     const drawn = growArea(area, reach, whole);
-    pool.resize(drawn.width, drawn.height);
-    const placement = {
+    const placement: Placement = {
       ...{ frame, whole, scale, drawnPhoto },
       area: drawn,
     };
+    return { chosen, area, placement };
+  }
+
+  /** Only then is it known that an effect of others does end. */
+  const othersDone = async (graph: Graph, { added = [] }: DrawnWith) => {
+    if (addedIn(graph, added).length > 0) await finished();
+  };
+
+  async function render(
+    photo: LoadedPhoto,
+    asked: Graph,
+    options: RenderOptions,
+  ): Promise<Frame> {
+    const { longEdge, histogram, scopes = [], maskOf } = options;
+    const { chosen, area, placement } = plan(
+      ...([photo, asked, options] as const),
+      () => longEdge,
+    );
+    const { graph, plugins } = chosen;
+    const { whole, area: drawn } = placement;
+    const { width, height } = area;
+    pool.resize(drawn.width, drawn.height);
     const overlayShown =
       maskOf === undefined ? undefined : overlaysOf(graph)[maskOf];
     // Before the rest: the masks go by the overlays that were drawn last.
@@ -589,13 +635,34 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
       .draw(3);
     const bitmap = canvas.transferToImageBitmap();
     pool.release(image);
-    if (once) pool.clear();
+    if (options.once) pool.clear();
     const [counted, seen] = await Promise.all([counting, looking]);
-    // Only then is it known that an effect of others does end.
-    if (addedIn(graph, options.added ?? []).length > 0) {
-      await finished();
-    }
+    await othersDone(graph, options);
     return { bitmap, area, whole, histogram: counted, scopes: seen };
+  }
+
+  /** A drawing that is kept, until it is destroyed. */
+  async function drawKept(
+    photo: LoadedPhoto,
+    asked: Graph,
+    { resize, ...options }: DeliverOptions,
+  ) {
+    const { chosen, placement } = plan(photo, asked, options, (size) =>
+      longEdgeOf(size, resize),
+    );
+    pool.resize(placement.whole.width, placement.whole.height);
+    const image = draw(photo, chosen, placement);
+    // Nothing is drawn at this size again, and it is a large one.
+    pool.clear();
+    await othersDone(chosen.graph, options);
+    return {
+      size: placement.whole,
+      read: (look: Look, size: Size) => {
+        readDrawing ??= createDeliverStage(root);
+        return readDrawing(image, look, size);
+      },
+      destroy: () => image.destroy(),
+    };
   }
 
   function tryEffect(effect: AddedEffect): void {
@@ -621,6 +688,7 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     largestSide,
     upload,
     render,
+    drawKept,
     tryEffect,
     finished,
     destroy() {
@@ -639,14 +707,14 @@ export const makeRenderEngine = Effect.fnUntraced(function* (
   plugins: readonly RenderPlugin[],
 ): Effect.fn.Return<RenderEngine, DrawFailed, Scope.Scope> {
   checkPlugins(plugins);
-  const { largestSide, upload, render, tryEffect, finished } =
-    yield* Effect.acquireRelease(
-      Effect.try({
-        try: () => buildEngine(device, plugins),
-        catch: drawFailed,
-      }),
-      ({ destroy }) => Effect.sync(destroy),
-    );
+  const engine = yield* Effect.acquireRelease(
+    Effect.try({
+      try: () => buildEngine(device, plugins),
+      catch: drawFailed,
+    }),
+    ({ destroy }) => Effect.sync(destroy),
+  );
+  const { largestSide, upload, render, drawKept, tryEffect, finished } = engine;
 
   /**
    * Without this, a texture that did not fit in memory would draw black. `run`
@@ -675,16 +743,40 @@ export const makeRenderEngine = Effect.fnUntraced(function* (
       }),
     );
 
+  /** The same for what is held on the GPU, until the scope closes. */
+  const held = <A extends { readonly destroy: () => void }>(
+    run: () => A | Promise<A>,
+  ) =>
+    Effect.acquireRelease(
+      checked(run, ({ destroy }) => destroy()),
+      ({ destroy }) => Effect.sync(destroy),
+    );
+
   return {
     largestSide,
-    load: (source) =>
-      Effect.acquireRelease(
-        checked(
-          () => upload(source),
-          ({ destroy }) => destroy(),
-        ),
-        ({ destroy }) => Effect.sync(destroy),
-      ),
+    load: (source) => held(() => upload(source)),
+    deliver: Effect.fnUntraced(function* (photo, graph, options) {
+      const { size: own, read } = yield* held(() =>
+        drawKept(photo, graph, options),
+      );
+      return {
+        ...own,
+        read: (look, size = own) =>
+          Stream.unwrap(
+            Effect.map(
+              held(() => read(look, size)),
+              ({ next }) =>
+                Stream.unfold(null, () =>
+                  Effect.tryPromise({ try: next, catch: drawFailed }).pipe(
+                    Effect.map((pixels) =>
+                      pixels ? ([pixels, null] as const) : undefined,
+                    ),
+                  ),
+                ),
+            ),
+          ),
+      };
+    }),
     render: (photo, graph, options) =>
       checked(
         () => render(photo, graph, options),

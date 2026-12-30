@@ -1,0 +1,29 @@
+import type { ToldTool } from "@shikanime-studio/fade-mcp";
+import type { Ability } from "./assistant-tools";
+import { ToldToolSchema } from "@shikanime-studio/fade-mcp";
+import { Schema } from "effect";
+import { make } from "effect/reactivity/Atom";
+import { assistantToolsAtom, pluginsAtom } from "../plugins/plugin-atoms";
+import { moduleTool } from "./module-tools";
+
+/** All that an assistant can ask for now, whoever it is. */
+
+const moduleToolsAtom = make((get) => get(pluginsAtom).map(moduleTool));
+
+export const abilitiesAtom = make((get): readonly Ability[] => [
+  ...get(assistantToolsAtom),
+  ...get(moduleToolsAtom),
+]);
+
+const isTold = Schema.is(ToldToolSchema);
+
+/**
+ * What an assistant outside of Fade has to be told. One that MCP has no way to
+ * name, such as that of an effect with a very long id, is left out.
+ */
+export const toldToolsAtom = make((get): readonly ToldTool[] =>
+  get(abilitiesAtom).flatMap(({ id, edits, told }) => {
+    const tool = told && { ...told, name: id, edits };
+    return isTold(tool) ? [tool] : [];
+  }),
+);

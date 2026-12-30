@@ -64,6 +64,7 @@ own. A permission is named after the app and what it lets others do.
 | Permission       | Lets an app                      | Used by |
 | ---------------- | -------------------------------- | ------- |
 | `transfert.send` | send files, and revoke those     | Sorties |
+| `boites.files`   | keep files, and open those       | no app yet |
 | `accounts.projects.read` | see the projects of a person, and who is in them | Transfert |
 | `accounts.projects.make` | make projects, and see and change those | Sorties |
 | `accounts.people.find` | find people who agreed to it by name, to invite them | Sorties |

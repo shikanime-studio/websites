@@ -109,6 +109,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "card.next": "Next image",
     "card.previous": "Previous image",
     "card.open": "Open",
+    "card.pictures": "{count, plural, one {# image} other {# images}}",
+    "card.rated":
+      "Rated {rating} out of 5, {count, plural, one {# review} other {# reviews}}",
     "card.save": "Save",
     "card.close": "Close",
     "card.more": "More",
@@ -266,6 +269,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "card.next": "Image suivante",
     "card.previous": "Image précédente",
     "card.open": "Ouvert",
+    "card.pictures": "{count, plural, one {# image} other {# images}}",
+    "card.rated":
+      "Noté {rating} sur 5, {count, plural, one {# avis} other {# avis}}",
     "card.save": "Enregistrer",
     "card.close": "Fermer",
     "card.more": "Plus",
@@ -422,6 +428,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "card.next": "次の画像",
     "card.previous": "前の画像",
     "card.open": "受付中",
+    "card.pictures": "画像{count}枚",
+    "card.rated": "5点中{rating}点、レビュー{count}件",
     "card.save": "保存",
     "card.close": "閉じる",
     "card.more": "その他",

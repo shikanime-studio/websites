@@ -1,9 +1,9 @@
 import type { ProjectPage } from "../../rpc/contract";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { Avatar } from "@astryxdesign/core/Avatar";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { X } from "lucide-react";
 import { useState } from "react";
@@ -70,7 +70,7 @@ export function ProjectPeople({ project }: { project: ProjectPage }) {
                     )
                   }
                 />
-                <IconButton
+                <StudioIconButton
                   icon={<X size={16} />}
                   label={t("project.removePerson", { name: person.name })}
                   size="sm"
@@ -101,7 +101,7 @@ export function ProjectPeople({ project }: { project: ProjectPage }) {
                   {t("project.invitedAs", { role: t(`project.${role}`) })}
                 </Text>
               </div>
-              <IconButton
+              <StudioIconButton
                 icon={<X size={16} />}
                 label={t("project.cancel", { email })}
                 size="sm"

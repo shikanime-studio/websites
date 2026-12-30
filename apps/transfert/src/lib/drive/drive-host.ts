@@ -1,3 +1,4 @@
+import type { Unavailable } from "@shikanime-studio/vfs";
 import type { GoogleContents } from "@shikanime-studio/vfs/google";
 import type { SQL } from "drizzle-orm";
 import type { DriveUser } from "./drive-owner";
@@ -13,7 +14,7 @@ export interface Hosting {
   /** The addresses of who has room in our storage. */
   readonly owners: string | undefined;
   /** What they can keep there. */
-  readonly quota: number;
+  readonly quota: (userId: string) => Effect.Effect<number, Unavailable>;
   /** Someone's Google Drive. Undefined where nobody can connect one. */
   readonly google: ((userId: string) => GoogleContents) | undefined;
 }
@@ -48,6 +49,8 @@ export function hostedBy(
   hasGoogle: boolean,
 ): DriveSpace | null {
   const { id } = user;
-  if (google && hasGoogle) return { id, quota, google: google(id) };
-  return hasDrive(user, owners) ? { id, quota } : null;
+  if (google && hasGoogle) {
+    return { id, quota: quota(id), google: google(id) };
+  }
+  return hasDrive(user, owners) ? { id, quota: quota(id) } : null;
 }

@@ -2,6 +2,7 @@ import type { RenderPlugin } from "@shikanime-studio/images";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ImagePlus, X } from "lucide-react";
@@ -46,9 +47,8 @@ export function PictureControl({
           variant="secondary"
         />
         {picture !== undefined && (
-          <Button
+          <StudioIconButton
             icon={<X className="h-4 w-4" />}
-            isIconOnly
             label={t("backdrop.remove")}
             onClick={() =>
               dispatch({

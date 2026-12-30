@@ -1,9 +1,14 @@
 import type { Plan } from "../lib/types";
+import type { CalendarTroubleType } from "../rpc/contract";
 import { useAtomSet } from "@effect/atom-react";
+import { Exit } from "effect";
 import { useCallback, useEffect, useState } from "react";
 import { Client } from "../rpc/client";
 
-/** Has the calendars read when the days change, and again when asked. */
+/**
+ * Has the calendars read when the days change, and again when asked. Says what
+ * is wrong with the calendar of who is looking, if anything is.
+ */
 export function useFreshPlan(
   token: string,
   {
@@ -16,11 +21,14 @@ export function useFreshPlan(
     mode: "promiseExit",
   });
   const [isReading, setIsReading] = useState(false);
+  const [trouble, setTrouble] = useState<CalendarTroubleType | null>(null);
   const load = useCallback(
     (force: boolean) =>
       refreshPlan({
         payload: { token, force },
         reactivityKeys: [{ plan: [token] }],
+      }).then((exit) => {
+        if (Exit.isSuccess(exit)) setTrouble(exit.value.trouble);
       }),
     [refreshPlan, token],
   );
@@ -29,6 +37,7 @@ export function useFreshPlan(
   }, [load, windowStart, windowDays, durationMinutes]);
   return {
     isReading,
+    trouble,
     readAgain: async () => {
       setIsReading(true);
       await load(true);

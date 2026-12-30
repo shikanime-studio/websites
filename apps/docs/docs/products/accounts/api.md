@@ -33,10 +33,12 @@ or that another app made, is answered like one that doesn't exist.
 The contract is `@shikanime-studio/app/access/people`, and the scope is
 `accounts.people.find`.
 
-| Request under `/api/people` | What it does                                     |
-| --------------------------- | ------------------------------------------------ |
-| `GET /?name=`               | finds up to 8 people: their id, name and picture |
-| `GET /:person`              | gives the name and email address of one          |
+The calls are Effect RPC at `/rpc/people`:
+
+| Call     | What it does                                                   |
+| -------- | -------------------------------------------------------------- |
+| `find`   | takes a `name`, finds up to 8 people: their id, name and picture |
+| `invite` | takes a `person`, gives the name and email address of one      |
 
 Only people who agreed in their profile are in an answer. A banned person, or
 one whose address isn't verified, never is. Anyone else is answered like someone

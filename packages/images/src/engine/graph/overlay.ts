@@ -40,6 +40,12 @@ export const MaskSchema = Schema.Union([
     y: Schema.Finite,
     /** Radius, as a fraction of the image height. */
     size: Schema.Finite,
+    /** How many times as wide as high it is. Without it, a circle. */
+    stretch: Schema.optionalKey(
+      Schema.Finite.check(Schema.isBetween({ minimum: 0.1, maximum: 10 })),
+    ),
+    /** Degrees that it is turned by, clockwise. */
+    angle: Schema.optionalKey(Schema.Finite),
     ...shape,
   }),
   Schema.Struct({
@@ -137,6 +143,9 @@ export const CoverageSchema = d.struct({
   anchor: d.vec2f,
   /** Linear: the position along that direction. Radial: the radius. */
   extent: d.f32,
+  /** Radial: what takes a way from the center to one in a circle. */
+  across: d.vec2f,
+  down: d.vec2f,
   /** Brush and people: the layer of the masks it is drawn on. */
   layer: d.u32,
   range: RangeSchema,
@@ -152,6 +161,7 @@ export function toCoverage(
   const base = {
     ...{ kind: MaskKind[mask.kind], opacity, layer: layer ?? 0 },
     range: toShaderRange(range),
+    ...{ across: d.vec2f(), down: d.vec2f() },
   };
   if (mask.kind !== "linear" && mask.kind !== "radial") {
     const inverted = Number(mask.kind !== "all" && mask.inverted);
@@ -162,11 +172,17 @@ export function toCoverage(
     inverted: Number(mask.inverted),
     softness: mask.softness,
   };
+  const radians = ((mask.angle ?? 0) * Math.PI) / 180;
+  const [cos, sin] = [Math.cos(radians), Math.sin(radians)];
   if (mask.kind === "radial") {
-    return { ...shape, anchor: d.vec2f(mask.x, mask.y), extent: mask.size };
+    const { x, y, size, stretch = 1 } = mask;
+    return {
+      ...{ ...shape, anchor: d.vec2f(x, y), extent: size },
+      across: d.vec2f(cos / stretch, sin / stretch),
+      down: d.vec2f(-sin, cos),
+    };
   }
-  const radians = (mask.angle * Math.PI) / 180;
-  const anchor = d.vec2f(-Math.sin(radians), Math.cos(radians));
+  const anchor = d.vec2f(-sin, cos);
   return { ...shape, anchor, extent: mask.position };
 }
 
@@ -189,9 +205,12 @@ export const coverageAt = (
     const edge = (along - coverage.extent) / softness;
     amount = 1 - std.smoothstep(-0.5, 0.5, edge);
   } else if (coverage.kind === MaskKind.radial) {
-    // Measured in image heights, so the mask is a circle in any frame
+    // Measured in image heights, so the mask keeps its shape in any frame
     const aspect = d.vec2f(at.size.x / at.size.y, 1);
-    const away = std.length(at.uv.sub(coverage.anchor).mul(aspect));
+    const from = at.uv.sub(coverage.anchor).mul(aspect);
+    const away = std.length(
+      d.vec2f(std.dot(from, coverage.across), std.dot(from, coverage.down)),
+    );
     const radius = std.max(coverage.extent, 0.0001);
     amount = 1 - std.smoothstep(1 - softness, 1, away / radius);
   } else if (coverage.kind >= MaskKind.brush) {

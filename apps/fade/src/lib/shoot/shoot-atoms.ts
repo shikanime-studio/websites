@@ -1,53 +1,28 @@
 import type { FnContext, Type } from "effect/reactivity/Atom";
 import type { ExportProgress } from "../export/export-each";
 import type { FileItem } from "../photos/fs";
-import type { Findings, Kind, Sorted } from "./shoot";
+import type { Findings, Kind } from "./shoot";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
-import { ModelUnavailable } from "@shikanime-studio/people";
+import { PeopleError } from "@shikanime-studio/people";
 import { Effect } from "effect";
-import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
-import { chooseFilesAtom, isPhoto } from "../photos/chosen-atoms";
-import { galleryFilesAtom, selectedItemAtom } from "../photos/gallery-atoms";
+import { keepAlive, make, writable } from "effect/reactivity/Atom";
+import { chooseFilesAtom } from "../photos/chosen-atoms";
+import { selectedItemAtom } from "../photos/gallery-atoms";
 import { engineRuntime } from "../photos/photo-engine";
 import { peopleFinderAtom } from "../plugins/plugin-atoms";
 import { pictureOf } from "../retouch/picture";
 import { openPlaceAtom } from "../ui-atoms";
-import { findingsOf } from "./findings";
-import { sortShoot } from "./shoot";
-import { loadFindings, saveFindings } from "./shoot-store";
+import { digestOf, findingsOf } from "./findings";
+import {
+  findingsAtom,
+  knownAtom,
+  shootAtom,
+  sortedShootAtom,
+} from "./findings-atoms";
+import { saveFindings } from "./shoot-store";
 
 /** Enough to see whether eyes in a group are open. */
 const CheckLongEdge = 2048;
-
-type Known = ReadonlyMap<string, Findings>;
-
-/** What was found on this page, or read from an earlier visit, by photo. */
-const knownAtom = keepAlive(make<Known>(new Map()));
-
-const shootAtom = make((get) => get(galleryFilesAtom).filter(isPhoto));
-
-/** Reads what an earlier visit found. Mount it where that is shown. */
-export const rememberShootAtom = make((get) =>
-  Effect.gen(function* () {
-    const shoot = get(shootAtom);
-    const known = get.registry.get(knownAtom);
-    const loaded = yield* Effect.forEach(
-      shoot.filter(({ key }) => !known.has(key)),
-      ({ key }) =>
-        Effect.map(loadFindings(key), (findings) =>
-          findings ? ([[key, findings]] as const) : [],
-        ),
-      { concurrency: 16 },
-    );
-    const found = loaded.flat();
-    if (found.length === 0) return;
-    get.registry.update(knownAtom, (now) => new Map([...found, ...now]));
-  }).pipe(
-    Effect.catch((error) =>
-      Effect.logWarning("Could not read what was found in photos:", error),
-    ),
-  ),
-);
 
 /** Whether someone looked for people in it, if there is something that can. */
 const isChecked = (findings: Findings | undefined, canFind: boolean) =>
@@ -89,7 +64,7 @@ const checkPhoto = Effect.fnUntraced(function* (
     ? yield* finder.find(bitmap).pipe(
         Effect.map((people) => ({ people, lacksModel: false })),
         Effect.catch((error) => {
-          const lacksModel = error instanceof ModelUnavailable;
+          const lacksModel = error instanceof PeopleError.ModelUnavailable;
           // Trying the same photo again would only fail again.
           const people = lacksModel ? null : { outlines: [] };
           return Effect.as(Effect.logWarning("Could not find people:", error), {
@@ -101,7 +76,7 @@ const checkPhoto = Effect.fnUntraced(function* (
     : { people: null, lacksModel: false };
   if (!finder) bitmap.close();
   return {
-    findings: findingsOf(picture, looked.people),
+    findings: findingsOf(picture, looked.people, yield* digestOf(file)),
     lacksModel: looked.lacksModel,
   };
 });
@@ -159,25 +134,6 @@ export const checkShootAtom = keepAlive(
   ),
 );
 
-/** The shoot by what was found in it, or nothing before anyone looked. */
-export const sortedShootAtom = make(
-  (
-    get,
-  ): { readonly files: readonly FileItem[]; readonly by: Sorted } | null => {
-    const known = get(knownAtom);
-    const files = get(shootAtom);
-    const findings = files.map(({ key }) => known.get(key));
-    return findings.some((one) => one !== undefined)
-      ? { files, by: sortShoot(findings) }
-      : null;
-  },
-);
-
-/** What was found in one photo, for wherever it is shown. */
-export const findingsAtom = family((key: string) =>
-  make((get) => get(knownAtom).get(key) ?? null),
-);
-
 /** Which photo is on screen, among those that are sorted. */
 export const shownFindingsAtom = make((get) => {
   const item = get(selectedItemAtom);
@@ -186,7 +142,10 @@ export const shownFindingsAtom = make((get) => {
   if (!findings || !sorted) return null;
   const index = sorted.files.findIndex(({ key }) => key === item.key);
   const set = sorted.by.sets.find((places) => places.includes(index)) ?? [];
-  return { findings, others: Math.max(0, set.length - 1) };
+  return {
+    ...{ findings, others: Math.max(0, set.length - 1) },
+    quality: sorted.by.quality[index],
+  };
 });
 
 /** Chooses all photos of a kind. */

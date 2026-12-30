@@ -1,8 +1,8 @@
 import type { Preset } from "../../lib/edits/presets";
 import { Button } from "@astryxdesign/core/Button";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
@@ -54,7 +54,7 @@ export function PresetsSection() {
         {presets.map((preset) => (
           <li key={preset.id} className="flex items-center gap-1">
             {button(preset, preset.name)}
-            <IconButton
+            <StudioIconButton
               icon={<Trash2 className="h-4 w-4" />}
               label={t("presets.delete", { name: preset.name })}
               size="sm"
@@ -84,7 +84,7 @@ export function PresetsSection() {
           value={name}
           onChange={setName}
         />
-        <IconButton
+        <StudioIconButton
           icon={<Plus className="h-4 w-4" />}
           label={t("presets.save")}
           size="sm"
