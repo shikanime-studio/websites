@@ -31,6 +31,7 @@ flowchart LR
     FA[account]
     FP[project]
     FM[project_member]
+    FR[project_release]
   end
   subgraph R["reiya"]
     RA[account]
@@ -49,6 +50,7 @@ flowchart LR
   RA -->|account_id| AU
   FA -->|account_id| AU
   FM -->|person_id| AU
+  FR -->|transfer_id| TT
   SF -->|project_id| FP
   TE -->|project| FP
   TT -->|sent_with| AC
@@ -96,6 +98,8 @@ which may be gone, so the code that reads it handles that.
 | `sortie_project.members` in Sorties       | `user.id` of Accounts, in JSON | not read anymore |
 | `drive_entry.project`, `drive_upload.project`, `drive_home.project` in Transfert | `project.id` of Fade | the files are deleted when the owner next lists their projects, and kept 30 days |
 | `project_member.person_id` in Fade | `user.id` of Accounts | the row stays, with the name that it was given |
+| `project_release.sender_id` in Fade | `user.id` of Accounts | the row stays, with the name that it was given |
+| `project_release.transfer_id` in Fade | `transfer.id` of Transfert | the row stays until the link would have ended, as Transfert doesn't tell |
 | `project.made_with` in Fade | `oauth_client.client_id` of Accounts | the project stays |
 | `transfer.sent_with` in Transfert          | `oauth_client.client_id` of Accounts | the transfer stays |
 | `news.client_id`, `muted_app.client_id` in Accounts | `oauth_client.client_id`, in the same database but without a foreign key | news goes after three months, the choice stays |
@@ -211,6 +215,15 @@ When a session ends, its tokens stay, and their `session_id` becomes empty. See
 `folder_id`, `entry_id` and `replaced_content_id` hold ids without a foreign key,
 and so does `content_id` of `entry`: what they name may be `root`, on its way or
 gone. See [Boites architecture](./boites/architecture.md#the-data).
+
+### Fade
+
+| Table                | Holds                                             | Goes away                 |
+| -------------------- | ------------------------------------------------- | ------------------------- |
+| `project`            | a shared project: its name, and the app it is from | when its owner deletes it |
+| `project_member`     | who is in it, and what they may do                | with `project`            |
+| `project_invitation` | an address that is invited                        | with `project`, or in 14 days |
+| `project_release`    | a link with finished photos that were sent from it | with `project`, or after the link ended |
 
 ### Reiya
 

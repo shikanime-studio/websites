@@ -131,21 +131,22 @@ export const keepDrawn = Effect.fnUntraced(function* (
   link?: ReleaseLink,
 ) {
   const last = arrived.at(-1);
-  if (!last) return;
+  if (!last) return null;
   const photos = arrived.map(({ photo }) => photo);
   const batch = { photos, options: last.options };
-  yield* source.keep(project, batch).pipe(
+  const kept = yield* source.keep(project, batch).pipe(
     Effect.tap((release) =>
       release && link
         ? changeRelease(release, (now) => withLink(now, link))
         : Effect.void,
     ),
-    Effect.map((release) => registry.set(keptReleaseAtom, release)),
     Effect.catch((error) =>
-      Effect.logWarning("Could not keep the release:", error),
+      Effect.as(Effect.logWarning("Could not keep the release:", error), null),
     ),
   );
+  registry.set(keptReleaseAtom, kept);
   registry.update(releasesChangedAtom, (count) => count + 1);
+  return kept;
 });
 
 /** Exports one photo, by way of what it is drawn with. */

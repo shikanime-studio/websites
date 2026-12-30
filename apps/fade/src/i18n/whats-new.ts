@@ -8,15 +8,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Send a release with a link",
-        text: "Open a release in the Library and press Send with a link. The photos go as they looked then. The release keeps the link until it ends, so you can copy it again.",
+        text: "Open a release in the Library and press Send with a link. The photos go as they looked then. The release keeps the link until it ends, and so does the page of a shared project.",
       },
       fr: {
         title: "Envoyez une livraison avec un lien",
-        text: "Ouvrez une livraison dans la Galerie et appuyez sur Envoyer avec un lien. Les photos partent telles qu'elles étaient. La livraison garde le lien jusqu'à sa fin, pour le copier à nouveau.",
+        text: "Ouvrez une livraison dans la Galerie et appuyez sur Envoyer avec un lien. Les photos partent telles qu'elles étaient. La livraison garde le lien jusqu'à sa fin, tout comme la page d'un projet partagé.",
       },
       ja: {
         title: "リリースをリンクで送る",
-        text: "ライブラリでリリースを開き、「リンクで送る」を押してください。写真はその時の見た目のまま送られます。リンクは期限までリリースに残り、もう一度コピーできます。",
+        text: "ライブラリでリリースを開き、「リンクで送る」を押してください。写真はその時の見た目のまま送られます。リンクは期限までリリースに残り、共有プロジェクトのページにも表示されます。",
       },
     },
   },

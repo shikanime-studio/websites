@@ -715,12 +715,20 @@ at `/rpc`. The calls are in `src/rpc/contract.ts`.
 An invitation is for an email address. Only who signs in with it finds it, once
 Accounts has checked it, and an answer removes the row. It ends after 14 days.
 
+When every photo that goes out with a link is of one shared project, Fade also
+keeps which release that was: its number and name, the id of the transfer, how
+many photos, who sent it, and until when. Who can add files can do that. The row
+goes with the project, or at the next link after its own has ended. The photos
+and the edits stay where they are.
+
 The other apps reach projects with Effect RPC
 at `/rpc/projects`, for someone who allowed it in Accounts:
 
 - The calls are in `packages/sdk/src/project-calls.ts`, for both sides.
 - `fade.projects.read` lets an app see every project of the person.
   `fade.projects.make` lets it make projects, and see and change only those.
+- `releases` gives what was sent of a project and can still be had. `transferUrl`
+  in `packages/sdk/src/transfer.ts` makes the address of one.
 - People are known by their id in Accounts, so someone who never opened Fade can
   be in a project. They have the name that the app gave, until they sign in.
 - A project has one owner, which the database checks. Making it again with the

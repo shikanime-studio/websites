@@ -49,7 +49,7 @@ function setUp() {
           },
         ]),
       ...{ get: unasked, make: unasked, rename: unasked, remove: unasked },
-      ...{ putPerson: unasked, removePerson: unasked },
+      ...{ putPerson: unasked, removePerson: unasked, releases: unasked },
     });
     const access = Layer.succeed(ProjectAccess, (answer) =>
       state.status === 401

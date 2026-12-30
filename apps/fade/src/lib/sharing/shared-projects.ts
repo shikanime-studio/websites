@@ -71,7 +71,7 @@ const owner = alias(projectMembers, "owner");
 type PersonColumns = Record<"personId" | "name" | "image", SQLiteColumn>;
 
 /** What Fade knows of someone goes before what an app said of them. */
-const known = (column: SQLiteColumn, person: SQLiteColumn) =>
+export const known = (column: SQLiteColumn, person: SQLiteColumn) =>
   sql`(select ${column} from ${users}
     inner join ${accounts} on ${accounts.userId} = ${users.id}
     where ${accounts.providerId} = 'accounts'
@@ -129,7 +129,7 @@ export const allowed = (
       ),
   );
 
-const find = Effect.fnUntraced(function* (
+export const findProject = Effect.fnUntraced(function* (
   db: Database,
   asker: Asker,
   project: string,
@@ -147,7 +147,7 @@ export const refusal = Effect.fnUntraced(function* (
   project: string,
   action: ProjectAction,
 ) {
-  const { role } = yield* find(db, asker, project);
+  const { role } = yield* findProject(db, asker, project);
   if (!mayInProject(role, action)) return yield* new NotAllowedInProject();
 });
 
@@ -164,7 +164,7 @@ export const getProject = Effect.fnUntraced(function* (
   asker: Asker,
   project: string,
 ) {
-  const found = yield* find(db, asker, project);
+  const found = yield* findProject(db, asker, project);
   const people = yield* Effect.promise(() =>
     db
       .select({
@@ -218,7 +218,7 @@ export const makeProject = Effect.fnUntraced(function* (
       ]),
     );
   }
-  const made = yield* find(db, asker, id).pipe(
+  const made = yield* findProject(db, asker, id).pipe(
     // Of someone else, who is not to be told about it.
     Effect.mapError(() =>
       (inside?.projects ?? 0) < MostProjects

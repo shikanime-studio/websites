@@ -383,6 +383,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.deleteBody":
       "Everyone loses access to it and to its files. This can't be undone.",
     "sharing.ownerOnly": "Only the owner of the project can do this.",
+    "sharing.releases": "Sent photos",
+    "sharing.noReleases":
+      "Photos of this project that someone sends from Fade with a link are here until the link ends.",
+    "sharing.releaseOf": "{count, plural, one {# photo} other {# photos}}, from {name}",
+    "release.notShared":
+      "The people in the shared project don't see this link. Send it to them yourself.",
     "sharing.files": "Its files",
     "sharing.filesHint":
       "They are in Transfert, once the owner has a drive there.",
@@ -1689,6 +1695,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.deleteBody":
       "Tout le monde perd l'accès au projet et à ses fichiers. C'est définitif.",
     "sharing.ownerOnly": "Seul le propriétaire du projet peut le faire.",
+    "sharing.releases": "Photos envoyées",
+    "sharing.noReleases":
+      "Les photos de ce projet que quelqu'un envoie de Fade avec un lien sont ici jusqu'à la fin du lien.",
+    "sharing.releaseOf": "{count, plural, one {# photo} other {# photos}}, de {name}",
+    "release.notShared":
+      "Les personnes du projet partagé ne voient pas ce lien. Envoyez-le-leur vous-même.",
     "sharing.files": "Ses fichiers",
     "sharing.filesHint":
       "Ils sont dans Transfert, dès que son propriétaire y a un drive.",
@@ -3006,6 +3018,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.deleteBody":
       "全員がプロジェクトとそのファイルを使えなくなります。元に戻せません。",
     "sharing.ownerOnly": "プロジェクトのオーナーだけができます。",
+    "sharing.releases": "送った写真",
+    "sharing.noReleases":
+      "このプロジェクトの写真を Fade からリンクで送ると、期限までここに表示されます。",
+    "sharing.releaseOf": "写真{count}枚、{name}さんから",
+    "release.notShared":
+      "共有プロジェクトの人にはこのリンクが見えません。ご自分で送ってください。",
     "sharing.files": "ファイル",
     "sharing.filesHint":
       "オーナーがTransfertにドライブを持っていれば、そこにあります。",
