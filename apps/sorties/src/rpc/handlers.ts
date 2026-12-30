@@ -6,7 +6,7 @@ import type { SortieStatus } from "../lib/sortie/sortie";
 import type { CreateSortieInputType } from "./contract";
 import { CurrentUser, Visitor } from "@shikanime-studio/app/auth/session";
 import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
-import { Effect } from "effect";
+import { Effect, Option, Schema } from "effect";
 import {
   castOf,
   charactersLine,
@@ -475,13 +475,17 @@ async function implSetShoot(user: StudioUser, rawInput: unknown) {
  * Public recap: anyone holding the token sees the shoot, never the account.
  * The token is the capability; no session is involved.
  */
+const isShareToken = Schema.is(ShareToken);
+const handleIn = Schema.decodeUnknownOption(HandleText);
+
 async function implGetSharedSortie(tokenRaw: string) {
-  const token = read(ShareToken, tokenRaw);
+  // One that was cut off while copying belongs to nothing.
+  if (!isShareToken(tokenRaw)) return null;
   const db = createD1Database();
   const rows = await db
     .select()
     .from(schema.sorties)
-    .where(eq(schema.sorties.shareToken, token))
+    .where(eq(schema.sorties.shareToken, tokenRaw))
     .limit(1);
   const sortie = rows[0];
   if (!sortie) {
@@ -541,7 +545,8 @@ async function implGetSharedSortie(tokenRaw: string) {
 
 /** Public linktree-style profile for a photographer slug. */
 async function implGetPublicProfile(slugRaw: string) {
-  const slug = read(HandleText, slugRaw);
+  const slug = Option.getOrNull(handleIn(slugRaw));
+  if (slug === null) return null;
   const db = createD1Database();
   const rows = await db
     .select({

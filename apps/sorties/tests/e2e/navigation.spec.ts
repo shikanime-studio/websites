@@ -239,3 +239,15 @@ test("a sortie leads back to the list, and the tabs to the profile", async ({
   await tabs.getByRole("link", { name: "Home" }).click();
   await expect(page).toHaveURL("/");
 });
+
+test("a link that was cut off says that there is nothing, not an error", async ({
+  page,
+}) => {
+  // Any end of a link, and a name of one letter, can't be of anything.
+  const cut = randomUUID().slice(0, 1 + Math.floor(Math.random() * 20));
+  for (const address of [`/s/${cut}`, `/${cut.slice(0, 1)}`]) {
+    const answer = await page.goto(address);
+    expect(answer?.status(), address).toBe(404);
+    await expect(page.getByText("This page does not exist.")).toBeVisible();
+  }
+});
