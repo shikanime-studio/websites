@@ -24,7 +24,7 @@ const link = Effect.flatMap(Sending, ({ open }) =>
 | `./details` | what can be said of a link: its name, its end, its password |
 | `./recipients` | whom a link is emailed to, and how that went |
 | `./requests` | `RequestRpcs`: asking others for files, on the pages of Transfert |
-| `./contract` | what else the pages of Transfert ask its server |
+| `./contract` | `TransfertRpcs`: what else the pages of Transfert ask its server |
 
 Other apps leave `./requests` and `./contract` alone. Transfert can change them
 on any day. Both ends of a hand-over are in `packages/foundation`.

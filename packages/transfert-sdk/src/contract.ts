@@ -1,12 +1,7 @@
-import { NotSignedIn } from "@shikanime-studio/sdk/session";
+import { SignedIn } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { Schema } from "effect";
-import {
-  HttpApi,
-  HttpApiEndpoint,
-  HttpApiGroup,
-  HttpApiSchema,
-} from "effect/http-api";
+import { Rpc, RpcGroup } from "effect/rpc";
 import {
   DetailsChangeSchema,
   DetailsSchema,
@@ -14,6 +9,7 @@ import {
 } from "./details";
 import { EmailLink, Recipient } from "./recipients";
 import { LinkGone } from "./sending";
+import { TransferId } from "./transfer";
 
 /** What it takes to get the files: the link alone, or a password as well. */
 const AccessSchema = Schema.Literals(["link", "password"]);
@@ -69,7 +65,6 @@ export type TransferMeta = (typeof TransferMetaSchema)["Type"];
 export class WrongPassword extends Schema.TaggedError<WrongPassword>()(
   "WrongPassword",
   {},
-  { httpApiStatus: 403 },
 ) {}
 
 /** The files can't go behind a link, however often it is asked. */
@@ -82,126 +77,54 @@ export class TransferRefused extends Schema.TaggedError<TransferRefused>()(
      */
     reason: Schema.Literals(["invalid", "full", "studioFull", "taken"]),
   },
-  { httpApiStatus: 409 },
 ) {}
 
-/** What the server refuses, each with a type of its own. */
-export const Refused = Schema.Union([
-  LinkGone,
-  NotSignedIn,
-  TooFast,
-  TransferRefused,
-  WrongPassword,
-]);
+const link = { id: TransferId };
+const Password = Schema.String.check(Schema.isMaxLength(MAX_PASSWORD_LENGTH));
 
-export class CreateTransfer extends HttpApiEndpoint.post(
-  "createTransfer",
-  "/transfers",
-  {
-    payload: Schema.Struct({
+/** What the pages of Transfert ask its server about links. */
+export class TransfertRpcs extends RpcGroup.make(
+  /** Reserves the files. Their contents go to `/api/t`. */
+  Rpc.make("createTransfer", {
+    payload: {
       id: Schema.optional(Schema.String),
       files: Schema.Array(
-        Schema.Struct({
-          filename: Schema.String,
-          size: Schema.Number,
-        }),
+        Schema.Struct({ filename: Schema.String, size: Schema.Number }),
       ),
       details: Schema.optional(DetailsSchema),
       recipients: Schema.optional(Schema.Array(Schema.String)),
-    }),
+    },
     success: Schema.Struct({
       url: Schema.String,
       /** The positions of the files whose contents are there already. */
       arrived: Schema.Array(Schema.Number),
     }),
-    error: [NotSignedIn, TransferRefused, TooFast],
-  },
-) {}
-
-export class GetTransferMeta extends HttpApiEndpoint.get(
-  "getTransferMeta",
-  "/transfers/:id/meta",
-  {
-    params: Schema.Struct({ id: Schema.String }),
-    success: TransferMetaSchema,
-  },
-) {}
-
-/** Gives the password of a link. The answer has a cookie that opens it. */
-export class UnlockTransfer extends HttpApiEndpoint.post(
-  "unlockTransfer",
-  "/transfers/:id/unlock",
-  {
-    params: Schema.Struct({ id: Schema.String }),
-    payload: Schema.Struct({
-      password: Schema.String.check(Schema.isMaxLength(MAX_PASSWORD_LENGTH)),
-    }),
-    success: HttpApiSchema.NoContent,
-    error: [WrongPassword, LinkGone, TooFast],
-  },
-) {}
-
-export class ChangeTransfer extends HttpApiEndpoint.patch(
-  "changeTransfer",
-  "/transfers/:id",
-  {
-    params: Schema.Struct({ id: Schema.String }),
-    payload: DetailsChangeSchema,
-    success: Schema.Void,
-    error: [NotSignedIn, LinkGone],
-  },
-) {}
-
-/** Emails a link, and says how it went for each address. */
-export class EmailTransfer extends HttpApiEndpoint.post(
-  "emailTransfer",
-  "/transfers/:id/emails",
-  {
-    params: Schema.Struct({ id: Schema.String }),
-    payload: EmailLink,
+    error: Schema.Union([TransferRefused, TooFast]),
+  }),
+  Rpc.make("changeTransfer", {
+    payload: { ...link, change: DetailsChangeSchema },
+    error: LinkGone,
+  }),
+  /** Emails a link, and says how it went for each address. */
+  Rpc.make("emailTransfer", {
+    payload: { ...link, ...EmailLink.fields },
     success: Schema.Array(Recipient),
-    error: [NotSignedIn, LinkGone],
-  },
-) {}
-
-export class ListMyTransfers extends HttpApiEndpoint.get(
-  "listMyTransfers",
-  "/transfers",
-  {
-    error: NotSignedIn,
-    success: Schema.Array(TransferRowSchema),
-  },
-) {}
-
-export class MarkSeen extends HttpApiEndpoint.post(
-  "markSeen",
-  "/transfers/mark-seen",
-  { error: NotSignedIn },
-) {}
-
-export class RevokeTransfer extends HttpApiEndpoint.delete(
-  "revokeTransfer",
-  "/transfers/:id",
-  {
-    params: Schema.Struct({ id: Schema.String }),
-    error: NotSignedIn,
-    success: Schema.Void,
-  },
-) {}
-
-export class TransfertGroup extends HttpApiGroup.make("transfert", {
-  topLevel: true,
-}).add(
-  CreateTransfer,
-  ChangeTransfer,
-  EmailTransfer,
-  GetTransferMeta,
-  UnlockTransfer,
-  ListMyTransfers,
-  MarkSeen,
-  RevokeTransfer,
-) {}
-
-export class TransfertApi extends HttpApi.make("transfert").add(
-  TransfertGroup,
-) {}
+    error: LinkGone,
+  }),
+  Rpc.make("listMyTransfers", { success: Schema.Array(TransferRowSchema) }),
+  Rpc.make("markSeen"),
+  /** Deletes a link of who is signed in, with its files. */
+  Rpc.make("revokeTransfer", { payload: link }),
+)
+  .middleware(SignedIn)
+  .add(
+    Rpc.make("getTransferMeta", {
+      payload: { id: Schema.String },
+      success: TransferMetaSchema,
+    }),
+    /** Gives the password of a link. The answer has a cookie that opens it. */
+    Rpc.make("unlockTransfer", {
+      payload: { ...link, password: Password },
+      error: Schema.Union([WrongPassword, LinkGone, TooFast]),
+    }),
+  ) {}
