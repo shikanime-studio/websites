@@ -121,6 +121,19 @@ A device asks for what came after the number that it knows. Deleted files are
 told too, until they are forgotten after 30 days. A device that was away for
 longer is told to start again.
 
+## The bin
+
+All that is deleted at once has the number of the same change. So a folder comes
+back with what it held then, and what was deleted from it before stays in the
+bin. If its name is taken, it gets another one, such as `a (2).jpg`. If its
+folder is gone, it goes to the top.
+
+What is in the bin takes room. Erasing it early forgets it before all devices
+heard that it was deleted, so those that did not are told to start again.
+
+There is no call to search. A device knows all names from `changes`, so it can
+search them itself, also without a connection.
+
 ## Erasing
 
 A content goes when no file has it, not even a deleted one, and no app keeps it.

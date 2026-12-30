@@ -95,6 +95,8 @@ const requests = (
     create: api.begin({ ...fresh(), what: create }),
     replace: api.begin({ ...fresh(), what: replace }),
     keep: api.keep({ ...fresh(), revisions: [file] }),
+    move: api.move({ box, id: file, ...make }),
+    putBack: api.putBack({ box, id: file }),
     remove: api.remove({ box, id: file }),
   };
 };

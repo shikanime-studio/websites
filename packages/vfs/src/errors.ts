@@ -78,6 +78,13 @@ export class Unavailable extends Schema.TaggedError<Unavailable>()(
   { httpApiStatus: 503 },
 ) {}
 
+/** A folder can't go into itself, or into one that it holds. */
+export class InsideItself extends Schema.TaggedError<InsideItself>()(
+  "InsideItself",
+  { id: Schema.String },
+  { httpApiStatus: 409 },
+) {}
+
 export const ReadErrors = [Denied, NotFound, Unavailable] as const;
 export const WriteErrors = [
   ...ReadErrors,
