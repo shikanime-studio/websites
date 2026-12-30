@@ -287,9 +287,9 @@ color on the vectorscope.
 
 ### Exporting
 
-`photo.export(overlays, options)` draws at full size, or as large as
-`longEdge`, and answers with a file. What each format can hold is in
-`output/formats.ts`, and `settleOptions` makes of any options what the format
+`photo.export(overlays, options)` draws at full size, or as large as `resize`
+says, and answers with a file, sharpened if asked. What each format can hold is
+in `output/formats.ts`, and `settleOptions` makes of any options what the format
 can do:
 
 | Format  | Bits                          | Colors                                             | Above white                        |
@@ -311,7 +311,8 @@ encodes them. White is 203 nits where a file counts in nits.
 fetched for the first such export. PNG, TIFF, color profiles and gain maps are
 written here.
 
-Every format but WebP gets the camera, lens and exposure of the original. The
+Every format but WebP gets the camera, lens and exposure of the original, or as
+much of them as `notes` says, and how many pixels go to an inch. The
 rest of its EXIF is left out: its thumbnail would show what a crop removed, and
 its location is private.
 

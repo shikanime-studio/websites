@@ -89,6 +89,8 @@ export interface PngPicture<E> {
    */
   readonly codes: readonly [primaries: number, curve: number] | null;
   readonly exif: Uint8Array | null;
+  /** Pixels to an inch. */
+  readonly resolution: number;
 }
 
 const Signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -99,6 +101,7 @@ export const encodePng = Effect.fnUntraced(function* <E>(
 ): Effect.fn.Return<Blob, DrawFailed | E> {
   const { width, height, depth, channels, rows, profile, codes, exif } =
     picture;
+  const perMeter = Math.round(picture.resolution / 0.0254);
   const pixelBytes = (channels * depth) / 8;
   const rowBytes = width * pixelBytes;
   const data = yield* deflating(
@@ -122,6 +125,7 @@ export const encodePng = Effect.fnUntraced(function* <E>(
     const packed = yield* Effect.promise(() => deflate(profile.bytes));
     parts.push(chunk("iCCP", latin(`${profile.name}\0\0`), packed));
   }
+  parts.push(chunk("pHYs", u32(perMeter, perMeter), Uint8Array.of(1)));
   if (exif) parts.push(chunk("eXIf", exif));
   const image = yield* Effect.promise(() => chunkOf("IDAT", data));
   parts.push(...image, chunk("IEND"));

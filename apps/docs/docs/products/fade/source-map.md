@@ -49,6 +49,7 @@ All paths are in
 | `src/lib/projects/folder-store.ts`  | what was open last, asking to read it again, and what is synced |
 | `src/lib/export/export-atoms.ts` | which photos are exported, and how far that is      |
 | `src/lib/export/exporters.ts` | what an export format is, and those that Fade writes. Pure |
+| `src/lib/export/file-name.ts` | what an exported file is called, by a pattern. Pure |
 | `src/lib/export/export-each.ts`  | one photo after the other, and which failed. Pure   |
 | `src/lib/export/draw-photo.ts`   | a photo with its edits as a file, on screen or not  |
 | `src/lib/releases/releases.ts`   | what a release is, and how two of them differ. Pure |
@@ -139,6 +140,7 @@ All paths are in
 | `fade-keymaps`           | `localStorage` | keys that differ from the defaults |
 | `fade-presets`           | `localStorage` | your presets                       |
 | `fade-export`            | `localStorage` | the last export options            |
+| `fade-export-name`       | `localStorage` | how exported files are named       |
 | `fade-assistant-code`    | `localStorage` | the code of the assistant's program |
 | `fade-assistant`         | `sessionStorage` | whether it may connect, in this tab |
 | `fade-assistant-edits`   | `sessionStorage` | whether it may edit, in this tab |

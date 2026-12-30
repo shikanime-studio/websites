@@ -235,7 +235,7 @@ export class Darkroom extends Context.Service<
           const settled = settleOptions(options);
           const { engine, photo } = yield* prepare(id, pictures);
           const drawing = yield* engine.deliver(photo, graph, {
-            ...{ longEdge: settled.longEdge, plugins, added },
+            ...{ resize: settled.resize, plugins, added },
           });
           return yield* encodeDrawing(drawing, settled, {
             tags,

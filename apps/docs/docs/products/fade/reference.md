@@ -78,7 +78,7 @@ Double-click a photo in Edit to see it alone on the screen.
 | Photos to edit     | JPEG, Fujifilm RAW (`.RAF`)                                       |
 | RAW shown by the JPEG inside | compressed files, SuperCCD sensors, and files too large for the graphics card |
 | Files to look at   | videos, sounds, PDF files, texts                                  |
-| Export             | JPEG, JPEG XL, AVIF, TIFF, PNG, WebP, at full size, 4096, 2048 or 1080 pixels |
+| Export             | JPEG, JPEG XL, AVIF, TIFF, PNG, WebP, at full size or smaller |
 | Largest AVIF       | about 40 million pixels; from about 30 its colors are less sharp  |
 | People in a photo  | up to 8                                                           |
 | Photos of a drive kept in the browser | about 4 GB                                     |

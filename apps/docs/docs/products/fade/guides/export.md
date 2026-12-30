@@ -12,7 +12,7 @@ changed.
 1. Press the tab **Export**, beside the tools, or **Export** at the top of the
    window. The tab **Edit** or **Library** brings the tools back.
 2. Choose the [format](#choose-a-format).
-3. Choose the size: full, or 4096, 2048 or 1080 pixels on the longest side.
+3. Choose the [size](#choose-the-size), or leave it full.
 4. Export the photo.
 
 The file keeps the camera, the lens and the exposure, except in a WebP. It leaves
@@ -34,6 +34,12 @@ AVIF, Fade says so.
 
 What a format can't do is greyed out. Your choice comes back with a format that
 can do it.
+
+## Choose the size
+
+A photo can be made smaller by its longest or shortest side, by megapixels, or to
+a percentage. It is never made larger than it is. The panel says how many pixels
+it will have.
 
 ## Choose the colors
 
@@ -61,6 +67,22 @@ preview stops at white, so look at the file on an HDR screen.
 
 A JPEG in HDR is a usual photo with a second one inside, which says how bright
 each place is. A program that doesn't know of it shows the usual photo.
+
+## More options
+
+- **File name:** write what you like. `{name}` is the name of the photo,
+  `{number}` counts the photos of one export, and `{date}` is today. The panel
+  shows what the first file will be called. Several photos are numbered if
+  nothing else tells them apart. Photos sent to a shared project keep their own
+  name.
+- **Sharpening** makes edges clearer in the file. Use **Low** or **Standard** for
+  screens, and **High** for print. The preview doesn't show it.
+- **Resolution** tells a print program how large the photo is on paper. It
+  changes no pixel.
+- **Camera data** can be kept, cut down to the photographer and the copyright, or
+  left out.
+
+Fade remembers all of it for the next export.
 
 ## Export several photos
 

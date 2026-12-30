@@ -4,7 +4,7 @@ import type { WorkingTexture } from "../plugin";
 import type { Size } from "./framing";
 import tgpu, { common, d, std } from "typegpu";
 import { colorSpaces, fromSrgb } from "../../output/color-space";
-import { decodeSrgb, encodeSrgb } from "../color-math";
+import { decodeSrgb, encodeSrgb, luma } from "../color-math";
 
 /**
  * The last step of an export: from the picture as it is edited to the numbers
@@ -29,6 +29,8 @@ export interface Look {
   readonly encoding: Encoding;
   /** Stops above white after which light is cut off. */
   readonly headroom: number;
+  /** How much of what a pixel differs from those around it is added to it. */
+  readonly sharpness: number;
 }
 
 /** How bright white is when light is kept as it is in nature (BT.2408). */
@@ -109,11 +111,25 @@ export const lookOf = (
   return std.saturate(encodeSrgb(shown));
 };
 
+/** The most that a pixel is made brighter or darker, so that edges get no halo. */
+const MostSharpening = 0.1;
+
+/** A color that differs more from `around`, in brightness and not in hue. */
+export const sharpen = (
+  color: d.v3f,
+  around: d.v3f,
+  sharpness: number,
+): d.v3f => {
+  "use gpu";
+  const added = luma(color.sub(around)) * sharpness;
+  return color.add(std.clamp(added, -MostSharpening, MostSharpening));
+};
+
 /** Pixels of a file, from the top left: red, green, blue and opacity. */
 export type Pixels = Uint16Array<ArrayBuffer> | Float32Array<ArrayBuffer>;
 
 /** Rows of a drawing that are read together, and what they are part of. */
-const Part = d.struct({ size: d.vec2f, top: d.f32 });
+const Part = d.struct({ size: d.vec2f, top: d.f32, sharpness: d.f32 });
 
 const layout = tgpu.bindGroupLayout({
   look: { uniform: LookSchema },
@@ -122,12 +138,25 @@ const layout = tgpu.bindGroupLayout({
   linear: { sampler: "filtering" },
 });
 
+const sampleAt = (at: d.v2f): d.v4f => {
+  "use gpu";
+  return std.textureSampleLevel(layout.$.image, layout.$.linear, at, 0);
+};
+
 const colorAt = (position: d.v2f): d.v4f => {
   "use gpu";
   const part = layout.$.part;
   const at = position.add(d.vec2f(0, part.top)).div(part.size);
-  const color = std.textureSampleLevel(layout.$.image, layout.$.linear, at, 0);
-  return d.vec4f(lookOf(layout.$.look, color.xyz), std.saturate(color.w));
+  const color = sampleAt(at);
+  const x = d.vec2f(1 / part.size.x, 0);
+  const y = d.vec2f(0, 1 / part.size.y);
+  const around = sampleAt(at.sub(x))
+    .add(sampleAt(at.add(x)))
+    .add(sampleAt(at.sub(y)))
+    .add(sampleAt(at.add(y)))
+    .div(4);
+  const sharp = sharpen(color.xyz, around.xyz, part.sharpness);
+  return d.vec4f(lookOf(layout.$.look, sharp), std.saturate(color.w));
 };
 
 export const deliverWhole = tgpu.fragmentFn({
@@ -219,7 +248,10 @@ export function createDeliverStage(root: TgpuRoot) {
     const next = async () => {
       if (top >= height) return null;
       const count = Math.min(rows, height - top);
-      part.write({ size: d.vec2f(width, height), top });
+      part.write({
+        ...{ size: d.vec2f(width, height), top },
+        sharpness: look.sharpness,
+      });
       pipeline.withColorAttachment({ view: target.createView() }).draw(3);
       const encoder = device.createCommandEncoder();
       encoder.copyTextureToBuffer(

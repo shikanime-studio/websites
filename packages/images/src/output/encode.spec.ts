@@ -32,7 +32,17 @@ beforeAll(async () => {
 beforeEach(() => void vi.stubGlobal("fetch", fetchFromDisk));
 afterEach(() => void vi.unstubAllGlobals());
 
-const tags = [{ tagId: ModelTagId, value: "X-T4" }];
+const Artist = 0x013b;
+const tags = [
+  { tagId: ModelTagId, value: "X-T4" },
+  { tagId: Artist, value: "Someone" },
+];
+const Resolution = new Set([282, 283, 296]);
+const resolutionTagsOf = (value: number) => [
+  { tagId: 282, value },
+  { tagId: 283, value },
+  { tagId: 296, value: 2 },
+];
 const level = fc.double({ min: 0, max: 1, noNaN: true });
 /** As edits leave it: also brighter than white. */
 const edited = fc.double({ min: 0, max: 2, noNaN: true });
@@ -83,7 +93,8 @@ const encode = (
   hasOpacity: boolean,
 ) =>
   encodeDrawing(drawingOf(width, height, colorAt), options, {
-    ...{ tags, hasOpacity },
+    // The original's own resolution stays behind.
+    ...{ tags: [...resolutionTagsOf(71), ...tags], hasOpacity },
   });
 
 /** The numbers of a file from 0 to 1, or more in one of fractions. */
@@ -162,7 +173,7 @@ describe("encodeDrawing", () => {
     );
   });
 
-  it("says how a photo was taken, in every format but WebP", async () => {
+  it("says as much of the camera as was asked for, in every format but WebP", async () => {
     stubCanvas(["image/jpeg", "image/webp"]);
     await fc.assert(
       fc.property(anyOptions, photo, async (asked, it) => {
@@ -170,7 +181,16 @@ describe("encodeDrawing", () => {
         const file = await Effect.runPromise(encode(it, options, false));
         expect(file.type).toBe(options.type);
         const text = String.fromCharCode(...(await bytesOf(file)));
-        expect(text.includes("X-T4\0")).toBe(options.type !== "image/webp");
+        const isWebp = options.type === "image/webp";
+        const { notes } = options;
+        expect(text.includes("X-T4\0")).toBe(!isWebp && notes === "all");
+        expect(text.includes("Someone\0")).toBe(!isWebp && notes !== "none");
+        if (options.type !== "image/tiff") return;
+        const found = await Effect.runPromise(
+          readExif({ file, mimeType: options.type }),
+        );
+        const written = found.filter(({ tagId }) => Resolution.has(tagId));
+        expect(written).toEqual(resolutionTagsOf(options.resolution));
       }),
       { numRuns: 40 },
     );
@@ -215,9 +235,10 @@ describe("what the browser encodes", () => {
         fc.subarray([...throughCanvas]),
         level,
         photo,
-        async (type, known, quality, it) => {
+        fc.integer({ min: 1, max: 9999 }),
+        async (type, known, quality, it, resolution) => {
           const asked = stubCanvas(known);
-          const options = settleOptions({ type, quality });
+          const options = settleOptions({ type, quality, resolution });
           const result = await Effect.runPromise(
             Effect.result(encode(it, options, false)),
           );
@@ -234,6 +255,9 @@ describe("what the browser encodes", () => {
           const source = { file: result.success, mimeType: type };
           const found = await Effect.runPromise(readExif(source));
           expect(found).toEqual(expect.arrayContaining(tags));
+          expect(found.filter(({ tagId }) => Resolution.has(tagId))).toEqual(
+            resolutionTagsOf(resolution),
+          );
         },
       ),
     );
