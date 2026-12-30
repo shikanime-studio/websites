@@ -85,8 +85,6 @@ of the studio:
 | `src/rpc/contract.ts`             | the API as schemas, for the page and the server      |
 | `src/rpc/handlers.ts`             | what each request does                               |
 | `src/routes/api/t/$.ts`           | sending and receiving file contents                  |
-| `src/lib/file-headers.ts`         | the headers a file is sent with                      |
-| `src/lib/byte-range.ts`           | reading a `Range` header                             |
 | `src/lib/emails/`                 | emailing a link, and how that went for each address  |
 | `src/lib/links/`                  | what is said of a link, and who may open it          |
 | `src/lib/waiting/`                | files that wait on the device, and sending them      |
@@ -119,7 +117,8 @@ of the studio:
   has a time that goes by its size: see `src/lib/waiting/outbox.ts`.
 - Every way to the contents of a link has to ask `mayOpen` first.
 - The page and the previews come from the same address as other people's files.
-  Send files only with the headers of `file-headers.ts`.
+  Send files only with the headers of
+  `packages/preview/src/file-headers.ts`.
 - The limit of 100 MiB for a whole transfer is checked by the page. The server
   checks 100 MiB for each file, 50 files, and the quota.
 - Every statement of `drive-store.ts` names the owner. Keep it so: ids come from

@@ -10,8 +10,7 @@ const root = fileURLToPath(new URL("../../..", import.meta.url));
 
 const kindOf = (path: string): Kind => {
   if (path.startsWith("packages/")) return "package";
-  if (existsSync(join(root, path, "astro.config.mjs"))) return "site";
-  return existsSync(join(root, path, "src/routes")) ? "app" : "service";
+  return existsSync(join(root, path, "astro.config.mjs")) ? "site" : "app";
 };
 
 const workspaces = ["apps", "packages"]

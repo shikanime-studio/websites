@@ -5,14 +5,18 @@ sidebar_label: Overview
 
 # Boites
 
-Boites keeps the files of the studio's apps in one place. It has no page: you
-see your files in the apps, and each app asks Boites for them.
+Boites keeps your folders and files, and the files of the studio's apps, in one
+place. It has a page of its own, and each app asks it for the files that you
+allowed. To use it, read its
+[guide](https://boites.shikanime.studio/guide).
 
-> **Note:** No app uses Boites yet. Transfert's drive and Fade are moved to it
-> one after the other.
+> **Note:** Boites is not live, and no other app uses it yet. Transfert's drive
+> and Fade are moved to it one after the other.
 
 ## What it does
 
+- **A page for your files.** Folders, previews of any file, and a bin. It opens
+  without a connection, and sends what you added later.
 - **One drive in every app.** The files of your drive are the same in each app
   that you allow.
 - **Boxes of an app.** An app can keep files that only it opens, for you.

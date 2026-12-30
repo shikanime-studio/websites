@@ -24,8 +24,8 @@ repository, [`websites`](https://github.com/shikanime-studio/websites).
 
 ## Behind the apps
 
-[Boites](./boites/index.md) keeps the files of the other apps. It has no page of
-its own, and no app uses it yet.
+[Boites](./boites/index.md) keeps people's files, for its own page and for the
+other apps. It is not live yet.
 
 ## Game
 

@@ -8,7 +8,6 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./eslint`     | `appLint`, `packageLint`, `studioLint`, `reactLint`, `failureLint` | `eslint.config.ts`       |
 | `./tsconfig/*` | `app`, `site`, `library`             | `tsconfig.json`                         |
 | `./vite`       | `studioApp`                          | `vite.config.ts` of a TanStack app      |
-| `./vite`       | `studioService`                      | `vite.config.ts` of a Worker without pages |
 | `./astro`      | `studioSite`                         | `astro.config.mjs` of a site            |
 | `./vitest`     | `componentTests`, `moduleTests`      | `vitest.config.ts`                      |
 | `./playwright` | `studioBrowserTests`                 | `playwright.config.ts`                  |

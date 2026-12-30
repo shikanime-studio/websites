@@ -5,7 +5,12 @@ import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { RpcClient } from "effect/rpc";
 import { PartSize, Root } from "../drive/contract";
 import { inParts, ownBytes } from "../parts";
-import { asReadError, patiently, unavailable } from "../requests";
+import {
+  asReadError,
+  patiently,
+  patientlyOnline,
+  unavailable,
+} from "../requests";
 import { Vfs } from "../vfs";
 import { boxGroup, DriveBox, layerBoxSerialization, RpcPath } from "./contract";
 
@@ -107,7 +112,9 @@ const make = Effect.fnUntraced(function* (options: BoitesOptions) {
       ),
     makeFolder: (folder, name) =>
       Effect.suspend(() =>
-        again(api.makeFolder({ box, id: crypto.randomUUID(), folder, name })),
+        patientlyOnline(
+          heard(api.makeFolder({ box, id: crypto.randomUUID(), folder, name })),
+        ),
       ),
     remove: (id) => once(api.remove({ box, id })),
   });

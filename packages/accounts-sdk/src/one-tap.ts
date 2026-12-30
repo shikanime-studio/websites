@@ -4,6 +4,7 @@ import { Option, Schema } from "effect";
 /** The apps that people can sign in to with one tap, by their client's id. */
 export const oneTapApps = {
   accounts: "Accounts",
+  boites: "Boites",
   fade: "Fade",
   reiya: "Reiya",
   sorties: "Sorties",

@@ -17,6 +17,7 @@ const wanted = (app) => named.length === 0 || named.includes(app);
  * the others, and what its server is told.
  */
 const known = {
+  boites: {},
   transfert: { uses: ["fade-projects"] },
   sorties: {
     uses: ["transfert", "people"],
@@ -37,7 +38,7 @@ const secret = "only-for-the-browser-tests-0123456789";
 const { AI_AGENT: _agent, CLAUDECODE: _claude, ...own } = process.env;
 // Wrangler asks before it migrates, unless nobody is there to answer.
 const env = { ...own, CI: "true" };
-// Eight servers share one machine: each has to clean up before it grows.
+// Nine servers share one machine: each has to clean up before it grows.
 const { NODE_OPTIONS = "" } = process.env;
 const small = `${NODE_OPTIONS} --max-old-space-size=1024`.trim();
 

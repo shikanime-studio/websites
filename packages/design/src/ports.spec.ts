@@ -1,13 +1,10 @@
-import type { AppName, ServiceName } from "./ports";
+import type { AppName } from "./ports";
 import { expect, it } from "vitest";
-import { developmentPorts, developmentSite, servicePorts } from "./ports";
+import { developmentPorts, developmentSite } from "./ports";
 
-const names = [
-  ...(Object.keys(developmentPorts) as AppName[]),
-  ...(Object.keys(servicePorts) as ServiceName[]),
-];
+const names = Object.keys(developmentPorts) as AppName[];
 
-it("gives every app and service a port that no other has", () => {
+it("gives every app a port that no other has", () => {
   expect(new Set(names.map(developmentSite)).size).toBe(names.length);
 });
 

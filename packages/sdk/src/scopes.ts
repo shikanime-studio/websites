@@ -1,4 +1,3 @@
-import type { ServiceName } from "@shikanime-studio/design/ports";
 import type { SiteName } from "./site";
 
 /**
@@ -25,7 +24,7 @@ export const accessScopes = {
 /** What an app can be allowed to do in another one. */
 export type Access = keyof typeof accessScopes;
 
-/** The app or the service where each of them counts. */
+/** The app where each of them counts. */
 export const accessApps = {
   transfert: "transfert",
   projects: "accounts",
@@ -34,7 +33,7 @@ export const accessApps = {
   "fade-project-making": "fade",
   people: "accounts",
   files: "boites",
-} as const satisfies Record<Access, SiteName | ServiceName>;
+} as const satisfies Record<Access, SiteName>;
 
 export const isAccess = (name: string): name is Access =>
   Object.hasOwn(accessScopes, name);
@@ -50,10 +49,10 @@ export const ownScopes = {
 
 export type OwnAccess = keyof typeof ownScopes;
 
-/** The app or the service where each of them counts. */
+/** The app where each of them counts. */
 export const ownAccessApps = {
   boxes: "boites",
-} as const satisfies Record<OwnAccess, SiteName | ServiceName>;
+} as const satisfies Record<OwnAccess, SiteName>;
 
 export const isOwnAccess = (name: string): name is OwnAccess =>
   Object.hasOwn(ownScopes, name);

@@ -1,10 +1,11 @@
 # Boites
 
-Keeps the files of the studio's other apps, in boxes. It has no page of its own:
-the apps ask it for the people who allowed them.
+Keeps people's folders and files. It has a page for them, and the studio's other
+apps ask it for the people who allowed them.
 
 **Live:** not yet. It will be <https://boites.shikanime.studio>.
 
+- A page with folders, previews and a bin, which also works without a connection.
 - A box for the drive of each person, and boxes that an app makes for itself.
 - Files as large as the room that is left, sent in parts that can be sent again.
 - What changed since a device last asked.
@@ -20,12 +21,15 @@ pnpm db:migrate:local
 pnpm dev                 # http://localhost:3108
 pnpm check && pnpm lint
 pnpm test                # Vitest, on a local D1 and R2
+pnpm test:e2e            # the page, in a browser
+pnpm test:offline        # a build of it, without a connection
 ```
 
 Merging to `main` does not deploy it: see the technical page.
 
 ## Documentation
 
+- [Guide](./guide/index.md)
 - [What Boites is for](../docs/docs/products/boites/index.md)
 - [Developing it](../docs/docs/products/boites/develop.md): settings, structure,
   pitfalls, deployment

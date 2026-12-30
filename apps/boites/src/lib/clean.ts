@@ -4,12 +4,11 @@ import { and, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { boxes, entries, uploads } from "../schema";
 import { attempt } from "./attempt";
+import { DaysInBin } from "./bin/days-left";
 import { dropUnneeded, eraseDropped } from "./contents";
 import { asKept, Day } from "./store";
 import { eraseGivenUp } from "./uploads";
 
-/** How long a deleted file can still be had back. */
-export const TRASH_DAYS = 30;
 /** After this an upload was given up. */
 export const UPLOAD_DAYS = 2;
 /** How long an upload that arrived is remembered, to be asked for again. */
@@ -35,7 +34,7 @@ export const clean = Effect.fnUntraced(function* (store: Store) {
   const { db } = store;
   const now = Date.now();
   const ago = (days: number) => new Date(now - days * Day);
-  const old = sql`deleted_at < ${asKept(now - TRASH_DAYS * Day)}`;
+  const old = sql`deleted_at < ${asKept(now - DaysInBin * Day)}`;
   yield* attempt(() =>
     db.batch([
       db

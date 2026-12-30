@@ -78,7 +78,7 @@ it("keeps files where their owner chose, and reads them wherever they are", asyn
     fc.asyncProperty(files, async (files) => {
       const { server, person, store, open } = await newOwner();
       await platform.env.DB.prepare(
-        "update user set storage_since = 1 where id = ?",
+        "update person set storage_since = 1 where id = ?",
       )
         .bind(person)
         .run();

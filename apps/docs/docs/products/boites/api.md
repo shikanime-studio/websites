@@ -70,7 +70,8 @@ same one, they do nothing twice.
 | `NameTaken`   | the folder has something with this name                   |
 | `BadName`     | not every place can keep this name                        |
 | `Changed`     | someone else wrote the file first, or the id was used for something else |
-| `Full`        | no room left, for this person or for everyone: see `room` |
+| `Full`        | no room left for this person |
+| `StudioFull`  | no room left for anyone |
 | `InsideItself` | a folder can't go into itself, or into one that it holds |
 | `WrongSize`   | a part is not as long as it has to be, or some are missing |
 | `Unavailable` | try again                                                 |

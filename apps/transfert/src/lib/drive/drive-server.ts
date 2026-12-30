@@ -4,6 +4,11 @@ import type { SendingRules } from "../transfer-store";
 import type { Hosting } from "./drive-host";
 import type { DriveUser } from "./drive-owner";
 import type { DriveFiles, DriveSpace, DriveStore } from "./drive-store";
+import { partOf } from "@shikanime-studio/preview/byte-range";
+import {
+  downloadHeaders,
+  previewHeaders,
+} from "@shikanime-studio/preview/file-headers";
 import { Denied } from "@shikanime-studio/vfs";
 import {
   DriveAccess,
@@ -22,8 +27,6 @@ import {
   HttpServerResponse,
 } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
-import { partOf } from "../byte-range";
-import { downloadHeaders, previewHeaders } from "../file-headers";
 import { foldersOf, spaceIn } from "../projects/project-folders";
 import { forgetGoogleOf } from "../storage/google-account";
 import { StorageApi } from "../storage/storage-api";
