@@ -52,9 +52,10 @@ export function formatDay(
 export function formatDays(
   { from, to }: { from: string; to: string },
   locale: string,
+  dateStyle: "long" | "medium" = "long",
 ): string {
   return new Intl.DateTimeFormat(intlLocale(locale), {
-    dateStyle: "long",
+    dateStyle,
     timeZone: "UTC",
   }).formatRange(new Date(`${from}T00:00:00Z`), new Date(`${to}T00:00:00Z`));
 }

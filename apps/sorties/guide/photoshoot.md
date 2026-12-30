@@ -20,8 +20,8 @@ To plan an outing instead, press **Remove** next to their name.
 Once the shoot exists, press **Open the shoot**, then **Edit characters and call
 sheet**. Names on the call sheet don't need an account.
 
-To let someone take a place on it themselves, open **More**, and create an
-invitation link.
+To let someone take a place on it themselves, create a link under **Invitation
+links**.
 
 ## Follow it
 
@@ -32,7 +32,6 @@ invitation link.
 
 ## Deliver the photos
 
-From the day of the shoot on, its page has **Files**. The photographer sends the
+The page of the shoot has **Files**. The photographer sends the
 photos there, of any kind, RAW too, with [Transfert](https://transfert.shikanime.studio/guide).
-The others are told about them in the app. Before that day, **Files** is under
-**More**. See [Share files](./share-files.md).
+The others are told about them in the app. See [Share files](./share-files.md).

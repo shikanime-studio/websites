@@ -1,6 +1,7 @@
 import type { SortieDetail } from "../../lib/types";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { StudioPanel } from "@shikanime-studio/design";
+import { Images } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { formatTimestamp } from "../../lib/format";
 
@@ -11,6 +12,7 @@ export function ShootPhotos({ sortie }: { sortie: SortieDetail }) {
   const { photos } = sortie;
   return (
     <StudioPanel
+      icon={<Images />}
       aside={<span className="studio-label">{photos.length}</span>}
       label={t("detail.photos")}
     >

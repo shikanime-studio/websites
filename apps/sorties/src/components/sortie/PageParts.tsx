@@ -1,26 +1,19 @@
+import type { ReactNode } from "react";
 import type { PartName } from "../../lib/sortie/page-parts";
-import type { SortiePart } from "../../lib/sortie/sortie-part";
 import { Fragment } from "react";
-import { MoreParts } from "./MoreParts";
 
-/** The parts of a sortie one below the other, and what can wait at the end. */
+/** The parts that a sortie has, one below the other. */
 export function PageParts({
   order,
+  has,
   parts,
 }: {
   order: readonly PartName[];
-  parts: Readonly<Partial<Record<PartName, SortiePart>>>;
+  /** Which of them are there. One that is not named always is. */
+  has: Readonly<Partial<Record<PartName, boolean>>>;
+  parts: Readonly<Partial<Record<PartName, ReactNode>>>;
 }) {
-  const inOrder = order.flatMap((name) => {
-    const part = parts[name];
-    return part ? [{ name, ...part }] : [];
-  });
-  return (
-    <>
-      {inOrder.map(({ name, spot, content }) =>
-        spot === "page" ? <Fragment key={name}>{content}</Fragment> : null,
-      )}
-      <MoreParts of={inOrder.filter(({ spot }) => spot === "more")} />
-    </>
+  return order.map((name) =>
+    has[name] === false ? null : <Fragment key={name}>{parts[name]}</Fragment>,
   );
 }

@@ -1,65 +1,47 @@
 import type { Plan, SortieStatus } from "../types";
 import type { Moment } from "./moment";
 
-/**
- * Where a part of a sortie stands: on its page, with what nobody needs yet, or
- * not at all.
- */
-export type Spot = "more" | "nowhere" | "page";
-
-const placed = (isThere: boolean, isForNow: boolean): Spot =>
-  isThere ? (isForNow ? "page" : "more") : "nowhere";
-
-interface Given {
-  readonly moment: Moment;
-  /** Whether there are files to open. */
-  readonly hasFiles: boolean;
-}
-
-/** The parts of a shoot, for who is on it. */
+/** Which parts a shoot has, for who is on it. */
 export const shootParts = ({
   moment,
-  hasFiles,
   status,
   photoCount,
   isOwner,
-}: Given & {
+}: {
+  readonly moment: Moment;
   readonly status: SortieStatus;
   readonly photoCount: number;
   readonly isOwner: boolean;
-}) => {
-  const hasCome = moment !== "before";
-  return {
-    photos: placed(photoCount > 0, true),
-    files: placed(true, hasCome || hasFiles),
-    // The rest comes by itself, with the date and with the photos.
-    nextStep: placed(status === "requested", true),
-    positions: placed(moment !== "after", moment === "day"),
-    invites: placed(isOwner, false),
-  };
-};
+}) => ({
+  photos: photoCount > 0,
+  // The rest comes by itself, with the date and with the files.
+  nextStep: status === "requested",
+  positions: moment !== "after",
+  invites: isOwner,
+});
 
-/** The parts of the page behind a link, for whoever has it. */
+/** Which parts the page behind a link has, for whoever has it. */
 export const sharedParts = ({
   moment,
-  hasFiles,
   standing,
   isInvited = false,
-}: Given & {
+}: {
+  readonly moment: Moment;
   readonly standing: Plan["viewer"];
   /** Whether a role waits for who came by this link. */
   readonly isInvited?: boolean;
 }) => {
   const isOnIt = standing !== "visitor";
-  const hasCome = moment !== "before";
-  const isDay = moment === "day";
   return {
     // Whether they come is all that is asked of a guest.
-    answer: placed(moment !== "after" && (isInvited || !isOnIt), true),
-    files: placed(isOnIt, hasCome || hasFiles),
+    answer: moment !== "after" && (isInvited || !isOnIt),
+    files: isOnIt,
     // Whoever has the link can find the others, on the day alone.
-    positions: placed((isOnIt && moment === "before") || isDay, isDay),
-    notes: placed(standing === "owner", false),
+    positions: moment === "day" || (isOnIt && moment === "before"),
+    link: standing === "owner",
+    // Who writes the notes reads them where they are written.
+    notes: standing === "owner",
+    brief: standing !== "owner",
   };
 };
 
@@ -104,10 +86,10 @@ export function pageOrder({
     "whenWhere",
     "brief",
     "people",
+    "notes",
     "convention",
     ...(moment === "after" ? [] : files),
     ...(isLinkNext ? [] : (["link"] as const)),
-    "notes",
     "invites",
     ...(moment === "day" ? [] : (["positions"] as const)),
   ];

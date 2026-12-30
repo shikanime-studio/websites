@@ -1920,6 +1920,19 @@ a.studio-cell:hover {
   gap: 0.75rem;
 }
 
+.studio-panel__label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.studio-panel__label > svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--studio-ink);
+}
+
 /* A light, and the word for it. */
 .studio-status {
   display: inline-flex;

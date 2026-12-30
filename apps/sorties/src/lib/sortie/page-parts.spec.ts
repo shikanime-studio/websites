@@ -6,49 +6,28 @@ import { SORTIE_STATUSES } from "./sortie";
 
 const viewer = fc.constantFrom("visitor", "member", "owner");
 const moment = fc.constantFrom("before", "day", "after");
-const come = fc.constantFrom("day", "after");
-const given = { moment, hasFiles: fc.boolean() };
 const shoot = fc.record({
-  ...given,
+  moment,
   status: fc.constantFrom<SortieStatus>(...SORTIE_STATUSES),
   photoCount: fc.nat({ max: 3 }),
   isOwner: fc.boolean(),
 });
 const shared = fc.record({
-  ...given,
+  moment,
   standing: viewer,
   isInvited: fc.boolean(),
 });
 
 describe("shootParts", () => {
-  it("has files on the page from the day on", async () => {
+  it("has photos when there are some, and a step when it was asked for", async () => {
     await fc.assert(
-      fc.property(shoot, come, (of, now) => {
-        expect(shootParts({ ...of, moment: now })).toMatchObject({
-          files: "page",
+      fc.property(shoot, (of) => {
+        expect(shootParts(of)).toEqual({
+          photos: of.photoCount > 0,
+          nextStep: of.status === "requested",
+          positions: of.moment !== "after",
+          invites: of.isOwner,
         });
-      }),
-    );
-  });
-
-  it("never hides photos or files that are there, nor a request", async () => {
-    await fc.assert(
-      fc.property(shoot, (of) => {
-        const { photos, files, nextStep } = shootParts(of);
-        // Sorties takes no photos itself: it has them, or it never will.
-        expect(photos).toBe(of.photoCount > 0 ? "page" : "nowhere");
-        if (of.hasFiles) expect(files).toBe("page");
-        // Only a request waits for someone.
-        expect(nextStep).toBe(of.status === "requested" ? "page" : "nowhere");
-        expect(files).not.toBe("nowhere");
-      }),
-    );
-  });
-
-  it("gives the invites to who runs it alone", async () => {
-    await fc.assert(
-      fc.property(shoot, (of) => {
-        expect(shootParts(of).invites !== "nowhere").toBe(of.isOwner);
       }),
     );
   });
@@ -59,10 +38,12 @@ describe("sharedParts", () => {
     await fc.assert(
       fc.property(shared, (of) => {
         expect(sharedParts({ ...of, standing: "visitor" })).toEqual({
-          answer: of.moment === "after" ? "nowhere" : "page",
-          files: "nowhere",
-          notes: "nowhere",
-          positions: of.moment === "day" ? "page" : "nowhere",
+          answer: of.moment !== "after",
+          files: false,
+          positions: of.moment === "day",
+          link: false,
+          notes: false,
+          brief: true,
         });
       }),
     );
@@ -74,39 +55,20 @@ describe("sharedParts", () => {
         shared,
         fc.constantFrom("member", "owner"),
         (of, standing) => {
-          expect(sharedParts({ ...of, standing }).answer).toBe(
-            of.isInvited && of.moment !== "after" ? "page" : "nowhere",
-          );
+          const has = sharedParts({ ...of, standing });
+          expect(has.answer).toBe(of.isInvited && of.moment !== "after");
+          expect(has.files).toBe(true);
         },
       ),
     );
   });
 
-  it("puts nothing away on the day that someone may use", async () => {
+  it("shows the notes once, to write or to read", async () => {
     await fc.assert(
       fc.property(shared, (of) => {
-        const { files, positions } = sharedParts({
-          ...of,
-          moment: "day",
-        });
-        expect([files, positions]).not.toContain("more");
-      }),
-    );
-  });
-});
-
-describe("where everyone is", () => {
-  it("is on the page on the day, and nowhere once it is over", async () => {
-    await fc.assert(
-      fc.property(shoot, shared, (one, other) => {
-        expect(shootParts({ ...one, moment: "day" }).positions).toBe("page");
-        expect(sharedParts({ ...other, moment: "day" }).positions).toBe("page");
-        for (const { positions } of [
-          shootParts({ ...one, moment: "after" }),
-          sharedParts({ ...other, moment: "after" }),
-        ]) {
-          expect(positions).toBe("nowhere");
-        }
+        const { notes, brief } = sharedParts(of);
+        expect(notes).toBe(!brief);
+        expect(notes).toBe(of.standing === "owner");
       }),
     );
   });

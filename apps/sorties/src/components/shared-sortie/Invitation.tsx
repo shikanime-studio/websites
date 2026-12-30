@@ -1,5 +1,6 @@
 import type { Plan, SharedSortie } from "../../lib/types";
 import { StudioLoading, StudioPanel } from "@shikanime-studio/design";
+import { MailOpen } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { JoinControls } from "../sortie/JoinControls";
 
@@ -22,6 +23,7 @@ export function Invitation({
   if (!isKnown) return <StudioLoading />;
   return (
     <StudioPanel
+      icon={<MailOpen />}
       label={
         // The link of a shoot may come from its client as well.
         sortie.kind === "outing"

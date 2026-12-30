@@ -217,8 +217,8 @@ export function buildIcs(input: CalendarInput, uid: string): string {
   return `${lines.map(foldIcs).join("\r\n")}\r\n`;
 }
 
-/** Where who leaves a sortie from what it keeps aside comes back to. */
-export const MORE_HASH = "#more";
+/** Where who leaves a sortie from its files comes back to. */
+export const FILES_HASH = "#files";
 /** Opens the field to invite people, on the way back from Accounts. */
 export const GUESTS_HASH = "#guests";
 
@@ -244,12 +244,7 @@ export function authorsOf({
 export type StageState = "done" | "current" | "upcoming";
 
 export type StageKey =
-  | "booked"
-  | "scheduled"
-  | "shoot"
-  | "processing"
-  | "preview"
-  | "delivered";
+  "booked" | "scheduled" | "shoot" | "processing" | "preview" | "delivered";
 
 export interface ProgressStage {
   key: StageKey;

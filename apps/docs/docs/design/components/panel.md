@@ -25,5 +25,7 @@ StudioPanel
 ## Good to know
 
 - `label` also names the part for screen readers.
+- `icon` takes a Lucide icon. Give one to every panel of a page, or to none. It
+  only helps to find a part, so screen readers skip it.
 - `aside` has room for [a status](./status.md) or one small key.
 - It has less room at its edges on a phone.

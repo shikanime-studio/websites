@@ -8,7 +8,7 @@ position: 13
 who shares where they are. It moves as they do.
 
 **On the day** comes first on the page on the day of the sortie, and goes once
-that day is over. Before it, open **More** at the end of the page.
+that day is over. Before it, it is at the end of the page.
 
 ## Share where you are
 

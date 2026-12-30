@@ -6,13 +6,13 @@ import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 import { Effect, Exit } from "effect";
 import { useState } from "react";
 import { authClient } from "../../lib/auth-client";
-import { MORE_HASH } from "../../lib/sortie/sharing";
+import { FILES_HASH } from "../../lib/sortie/sharing";
 
 /**
  * Asks Accounts to let Sorties do this in someone's name. They come back to
  * `section` of the page they are on.
  */
-export function useConnect(access: Access, section: string = MORE_HASH) {
+export function useConnect(access: Access, section: string = FILES_HASH) {
   const failure = useFailure();
   const toast = useToast();
   const [isBusy, setIsBusy] = useState(false);

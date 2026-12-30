@@ -3,6 +3,7 @@ import type { Dated } from "../sortie/AddToCalendar";
 import type { FactsShown } from "./Facts";
 import { Button } from "@astryxdesign/core/Button";
 import { StudioPanel } from "@shikanime-studio/design";
+import { CalendarDays } from "lucide-react";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { canPlan } from "../../lib/planner/planner";
@@ -30,7 +31,7 @@ export function WhenWhere({
   const [isAsked, setIsAsked] = useState(false);
   const isOpen = isAsked || sortie.startsLocal === null;
   return (
-    <StudioPanel label={t("sortie.whenWhere")}>
+    <StudioPanel icon={<CalendarDays />} label={t("sortie.whenWhere")}>
       <Facts sortie={sortie} />
       {plan ? <ClashBanner plan={plan} /> : null}
       <div className="flex flex-wrap gap-2 empty:hidden">
