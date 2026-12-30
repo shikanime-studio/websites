@@ -117,7 +117,7 @@ export const ownPanels: readonly Panel[] = [
     title: "panel.versions",
     icon: History,
     side: "left",
-    places: ["edit"],
+    places: ["edit", "export"],
     order: 10,
     stretch: 40,
     width: 240,

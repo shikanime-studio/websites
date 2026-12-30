@@ -1019,11 +1019,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "version.undoLater": "Undo {name}'s edits and {count} after them",
     "version.exported.current": "Exported {when}",
     "version.exported.changed": "Exported {when}, changed since",
-    "version.old":
-      "Your next edit starts a fork here. The newer versions stay.",
     "version.shownNow": "Shown now",
     "version.original": "Original",
     "version.pinned": "Pinned versions",
+    "version.history": "History",
     "version.show": "Show",
     "version.more": "More for {version}",
     "version.pin": "Pin {version}",
@@ -1106,7 +1105,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "layout.simple": "Simple",
     "layout.simpleHint": "A large photo with the tools beside it.",
     "layout.color": "Color",
-    "layout.colorHint": "Scopes and steps around the photo, color below it.",
+    "layout.colorHint":
+      "Versions, scopes and steps around the photo, color below it.",
     "layout.retouch": "Retouching",
     "layout.retouchHint":
       "Healing and shaping at hand, with the versions to compare.",
@@ -2410,11 +2410,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Annuler les retouches de {name} et les {count} suivantes",
     "version.exported.current": "Exportée le {when}",
     "version.exported.changed": "Exportée le {when}, modifiée depuis",
-    "version.old":
-      "Votre prochaine retouche commence une variante ici. Les versions plus récentes restent.",
     "version.shownNow": "Affichée",
     "version.original": "Original",
     "version.pinned": "Versions épinglées",
+    "version.history": "Historique",
     "version.show": "Afficher",
     "version.more": "Actions pour {version}",
     "version.pin": "Épingler {version}",
@@ -2498,7 +2497,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "layout.simpleHint": "Une grande photo, les outils à côté.",
     "layout.color": "Couleur",
     "layout.colorHint":
-      "Les scopes et les étapes autour de la photo, la couleur en dessous.",
+      "Versions, scopes et étapes autour de la photo, la couleur en dessous.",
     "layout.retouch": "Retouche",
     "layout.retouchHint":
       "Correction et remodelage à portée de main, avec les versions pour comparer.",
@@ -3775,11 +3774,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "version.undoLater": "{name}の編集と、その後の{count}件を取り消す",
     "version.exported.current": "{when}に書き出し",
     "version.exported.changed": "{when}に書き出し、その後に変更",
-    "version.old":
-      "次の編集から、ここで新しいバリエーションが始まります。新しいバージョンは残ります。",
     "version.shownNow": "表示中",
     "version.original": "オリジナル",
     "version.pinned": "ピン留めしたバージョン",
+    "version.history": "履歴",
     "version.show": "表示",
     "version.more": "「{version}」の操作",
     "version.pin": "{version}をピン留め",
@@ -3862,7 +3860,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "layout.simple": "シンプル",
     "layout.simpleHint": "大きな写真と、その横にツール。",
     "layout.color": "カラー",
-    "layout.colorHint": "写真のまわりにスコープとステップ、下にカラー。",
+    "layout.colorHint":
+      "写真のまわりにバージョン、スコープ、ステップ、下にカラー。",
     "layout.retouch": "レタッチ",
     "layout.retouchHint": "修復と変形を手元に、比較用のバージョンも表示。",
     "layout.sort": "選別",

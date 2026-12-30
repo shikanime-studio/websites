@@ -15,7 +15,7 @@ const Panels = {
     ...["histogram", "waveform", "parade", "vectorscope"],
     ...["frame", "color", "effects"],
   ],
-  Export: ["export"],
+  Export: ["export", "versions"],
 };
 const cases = fc.oneof(
   ...(["Edit", "Export"] as const).map((place) =>

@@ -4,7 +4,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { Undo2 } from "lucide-react";
+import { Pin, Undo2 } from "lucide-react";
 import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
 import { currentFork, history, shownVersion } from "../../lib/edits/edits";
@@ -55,21 +55,30 @@ export function VersionList() {
         />
       )}
       {pinned.length > 0 && (
-        <div>
-          <Text type="label" color="secondary">
-            {t("version.pinned")}
-          </Text>
+        <div className="border-s-accent-bg bg-muted border-s-4 p-1">
+          <div className="flex items-center gap-1.5 px-1.5 pb-1">
+            <Pin aria-hidden className="h-4 w-4 shrink-0 fill-current" />
+            <Text type="label" weight="semibold">
+              {t("version.pinned")}
+            </Text>
+          </div>
           <Rows name={t("version.pinned")} versions={pinned} edits={edits} />
         </div>
       )}
-      <Rows
-        name={t("panel.versions")}
-        versions={history(edits)}
-        edits={edits}
-      />
-      {edits.shown !== undefined && (
-        <Text type="supporting">{t("version.old")}</Text>
-      )}
+      <div>
+        {pinned.length > 0 && (
+          <div className="px-1.5 pb-1">
+            <Text type="label" weight="semibold">
+              {t("version.history")}
+            </Text>
+          </div>
+        )}
+        <Rows
+          name={t("panel.versions")}
+          versions={history(edits)}
+          edits={edits}
+        />
+      </div>
     </div>
   );
 }
