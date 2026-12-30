@@ -22,6 +22,8 @@ them, in the Library, in Edit and in Export each by itself.
   Press a tab to see its panel. Drag a tab along the others to change their
   order, or out of them to have it by itself. Drag the empty part of the bar to
   move all of them.
+- **Find a tab:** if a space is too narrow for all its tabs, scroll over them, or
+  swipe along them. Folded spaces scroll as well.
 - **Resize:** drag the edge between two panels.
 - **Fold:** press the **−** beside its tab, press the tab twice, or drag its
   edge all the way. Press what stays, its title or its icon, to unfold it.

@@ -58,13 +58,14 @@ const editing: readonly Omit<ReadyLayout, "place">[] = [
     startsIn: "wide",
     grid: line("column", [
       line("row", [
+        open(["versions"], 200),
         line(
           "column",
           [open(["vectorscope"]), open(["waveform", "parade", "histogram"])],
-          260,
+          240,
         ),
         previewPart,
-        open(["steps", "versions"], 280),
+        open(["steps"], 240),
       ]),
       open(["color", "effects", "tools"], 320),
       folded(["photos"]),

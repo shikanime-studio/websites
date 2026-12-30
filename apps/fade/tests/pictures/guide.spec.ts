@@ -317,7 +317,10 @@ test("the export", async ({ page }) => {
   await expect(slider(page, "Exposure")).toHaveCount(0);
   await rest(page);
   await page.waitForTimeout(800);
-  await shoot(Guide, page, "export", [panel(page, "Export")]);
+  await shoot(Guide, page, "export", [
+    panel(page, "Export"),
+    panel(page, "Versions"),
+  ]);
 });
 
 test("the search", async ({ page }) => {

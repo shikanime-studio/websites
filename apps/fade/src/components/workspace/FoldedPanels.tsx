@@ -2,9 +2,17 @@ import type { Space } from "../../lib/workspace/grid";
 import type { Look } from "../../lib/workspace/grid-boxes";
 import type { Panel } from "../../lib/workspace/panel-atoms";
 import { StudioIconButton } from "@shikanime-studio/design";
-import { gripClass, usePanelDrag } from "../../hooks/workspace/usePanelDrag";
+import {
+  gripClass,
+  scrolledGripClass,
+  usePanelDrag,
+} from "../../hooks/workspace/usePanelDrag";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import { usePanelsOf } from "../../hooks/workspace/usePanelsOf";
+import {
+  tabScrollClass,
+  useTabScroll,
+} from "../../hooks/workspace/useTabScroll";
 import { useWords } from "../../i18n/messages";
 import { useTitles } from "../../i18n/titles";
 import { nameIn } from "../../lib/workspace/panel-atoms";
@@ -18,14 +26,23 @@ export function FoldedPanels({
   look: Exclude<Look, "open">;
 }) {
   const panels = usePanelsOf(space);
+  const { isOver, row } = useTabScroll();
   return (
     <div
       className={`flex h-full ${
-        look === "strip" ? "flex-col items-center pt-1" : "items-stretch"
+        look === "strip"
+          ? "flex-col items-center overflow-y-auto overscroll-y-contain pt-1 [scrollbar-width:none]"
+          : `items-stretch ${tabScrollClass}`
       }`}
+      {...(look === "bar" && row)}
     >
       {panels.map((panel) => (
-        <FoldedPanel key={panel.id} panel={panel} look={look} />
+        <FoldedPanel
+          key={panel.id}
+          panel={panel}
+          look={look}
+          isInScroll={isOver}
+        />
       ))}
     </div>
   );
@@ -34,9 +51,11 @@ export function FoldedPanels({
 function FoldedPanel({
   panel,
   look,
+  isInScroll,
 }: {
   panel: Panel;
   look: Exclude<Look, "open">;
+  isInScroll: boolean;
 }) {
   const t = useWords();
   const titleOf = useTitles();
@@ -47,7 +66,7 @@ function FoldedPanel({
   const open = () => change({ _tag: "reveal", place, id: panel.id });
   if (look === "strip") {
     return (
-      <div {...handlers}>
+      <div className="shrink-0" {...handlers}>
         <StudioIconButton
           icon={<Icon className="h-4 w-4" />}
           label={label}
@@ -61,7 +80,7 @@ function FoldedPanel({
     <button
       type="button"
       aria-label={label}
-      className={`${gripClass} studio-label flex-1 px-3`}
+      className={`${isInScroll ? scrolledGripClass : gripClass} studio-label max-w-full shrink-0 grow px-3`}
       {...handlers}
       onClick={open}
     >
