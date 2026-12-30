@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { ModelUnavailable } from "@shikanime-studio/people";
+import { PeopleError } from "@shikanime-studio/people";
 import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
@@ -22,7 +22,7 @@ export function usePeopleStatus(person: number | null): string | null {
   if (!isOn) return t("people.off");
   if (hasNoGpu) return t("people.noGpu");
   if (AsyncResult.isFailure(result) && !result.waiting) {
-    return Cause.squash(result.cause) instanceof ModelUnavailable
+    return Cause.squash(result.cause) instanceof PeopleError.ModelUnavailable
       ? t("people.noModel")
       : t("people.failed");
   }

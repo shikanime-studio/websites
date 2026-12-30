@@ -1,4 +1,4 @@
-import type { Picture } from "@shikanime-studio/people";
+import type { Blemish } from "@shikanime-studio/people";
 
 /** Telling whether two photos show nearly the same. */
 
@@ -11,7 +11,7 @@ export const LookLength = Cells * Cells * Channels;
  * A photo as very few colors: red, green and blue of each cell, in bytes. It is
  * stretched to a square, so it says nothing of the shape of the photo.
  */
-export function lookOf({ width, height, data }: Picture): Uint8Array {
+export function lookOf({ width, height, data }: Blemish.Picture): Uint8Array {
   const look = new Uint8Array(LookLength);
   const edge = (cell: number, length: number) =>
     Math.floor((cell * length) / Cells);

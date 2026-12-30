@@ -1,4 +1,4 @@
-import type { Picture } from "@shikanime-studio/people";
+import type { Blemish } from "@shikanime-studio/people";
 
 /**
  * How sharp a picture is, by how steep its edges are. A steep edge goes from
@@ -23,12 +23,12 @@ const FewestEdges = 12;
 /** So much is blurred on purpose, or crosses the stretch at a slant. */
 const Sharpest = 0.9;
 
-export const wholeOf = ({ width, height }: Picture): Area => ({
+export const wholeOf = ({ width, height }: Blemish.Picture): Area => ({
   ...{ left: 0, top: 0 },
   ...{ right: width, bottom: height },
 });
 
-const brightnessAt = ({ data }: Picture, pixel: number): number =>
+const brightnessAt = ({ data }: Blemish.Picture, pixel: number): number =>
   (0.299 * data[pixel * 4]! +
     0.587 * data[pixel * 4 + 1]! +
     0.114 * data[pixel * 4 + 2]!) /
@@ -36,7 +36,7 @@ const brightnessAt = ({ data }: Picture, pixel: number): number =>
 
 /** The steepest step of a stretch, as a part of all that it differs by. */
 function steepnessOf(
-  picture: Picture,
+  picture: Blemish.Picture,
   start: number,
   step: number,
 ): number | null {
@@ -64,7 +64,7 @@ function sharpestOf(edges: number[]): number | null {
  * camera that moved blurs in one direction only, so both have to be sharp.
  */
 export function sharpnessOf(
-  picture: Picture,
+  picture: Blemish.Picture,
   { left, top, right, bottom }: Area = wholeOf(picture),
 ): number | null {
   const { width } = picture;
