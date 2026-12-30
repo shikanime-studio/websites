@@ -5,10 +5,10 @@ import {
   CurrentUser,
   Visitor,
 } from "@shikanime-studio/foundation/auth/session";
+import { Conventions } from "@shikanime-studio/reiya-sdk/conventions";
 import { HandleSchema } from "@shikanime-studio/sdk/handle";
 import { and, asc, desc, eq, inArray, ne, or, sql } from "drizzle-orm";
 import { Effect, Option, Schema } from "effect";
-import { Conventions } from "../lib/convention/convention";
 import { added, membersOf } from "../lib/database";
 import { createD1Database } from "../lib/db";
 import {
@@ -315,6 +315,7 @@ export const handlersLayer = group.toLayer({
   getSharedSortie: ({ token }) => call(() => implGetSharedSortie(token)),
   getConvention: ({ slug }) =>
     Effect.flatMap(Conventions, ({ find }) => find(slug)).pipe(
+      Effect.map(Option.getOrNull),
       Effect.tapError(({ cause }) =>
         Effect.logWarning("Reiya did not answer", cause),
       ),

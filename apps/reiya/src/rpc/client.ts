@@ -1,15 +1,15 @@
+import {
+  CardData,
+  Category,
+  Convention,
+  LONGEST_WORDS,
+  ReiyaRpcs,
+} from "@shikanime-studio/reiya-sdk/contract";
 import * as Copies from "@shikanime-studio/sdk/copies";
 import { studioRpc } from "@shikanime-studio/sdk/rpc-client";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { flow, Layer, Schema } from "effect";
 import { family, setIdleTTL, swr } from "effect/reactivity/Atom";
-import {
-  CardData,
-  Category,
-  Convention,
-  group,
-  LONGEST_WORDS,
-} from "./contract";
 
 /** Written in the app, so that its server stays out of what browsers load. */
 const send = createIsomorphicFn()
@@ -21,7 +21,7 @@ const send = createIsomorphicFn()
 
 const { Client, kept, runKept } = studioRpc(
   "reiya/Rpc",
-  group,
+  ReiyaRpcs,
   send,
   Layer.empty,
 );

@@ -1,4 +1,4 @@
-import type { ConventionType } from "../../rpc/contract";
+import type { ConventionType } from "@shikanime-studio/reiya-sdk/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { useWords } from "../../i18n/messages";
 import { SORTIES_SITE } from "../../lib/config";

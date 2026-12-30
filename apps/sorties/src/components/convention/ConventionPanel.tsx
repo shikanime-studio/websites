@@ -1,4 +1,4 @@
-import type { ConventionType } from "../../lib/convention/convention";
+import type { Convention } from "@shikanime-studio/reiya-sdk/conventions";
 import { Button } from "@astryxdesign/core/Button";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
@@ -52,7 +52,7 @@ export function ConventionPanel({ slug }: { slug: string }) {
   );
 }
 
-function Known({ convention }: { convention: ConventionType }) {
+function Known({ convention }: { convention: Convention }) {
   const t = useWords();
   const lang = useLocale();
   const { slug, name, days, booths, merch } = convention;

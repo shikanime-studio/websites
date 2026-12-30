@@ -1,20 +1,10 @@
-import { Option, Schema } from "effect";
+import * as Conventions from "@shikanime-studio/reiya-sdk/conventions";
+import { Option } from "effect";
 
-/** "2027-07-08": a day where the convention is, whatever the reader's zone. */
-export const Day = Schema.String.check(
-  Schema.makeFilter((text) => readDay(text) === text || "Expected a day"),
-);
-
-/** The name of a convention in addresses: "japan-expo-paris-2027". */
-export const ConventionSlug = Schema.String.check(
-  Schema.isPattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  Schema.isMaxLength(100),
-);
-
-const decodeSlug = Schema.decodeUnknownOption(ConventionSlug);
+const { readDay } = Conventions;
 
 export const readSlug = (text: string): string | null =>
-  Option.getOrNull(decodeSlug(text));
+  Option.getOrNull(Conventions.readSlug(text));
 
 const PAGES = "/events/";
 
@@ -23,16 +13,6 @@ export const conventionAddress = (slug: string): string => `${PAGES}${slug}`;
 
 export const isConventionAddress = (address: string): boolean =>
   address.startsWith(PAGES) && readSlug(address.slice(PAGES.length)) !== null;
-
-const FOUR_DIGIT_YEAR = /^\d{4}-/;
-
-/** The day of a stored moment, or null when it holds none. */
-export function readDay(text: string): string | null {
-  const moment = new Date(text);
-  if (Number.isNaN(moment.getTime())) return null;
-  const written = moment.toISOString();
-  return FOUR_DIGIT_YEAR.test(written) ? written.slice(0, 10) : null;
-}
 
 export interface Days {
   readonly from: string;

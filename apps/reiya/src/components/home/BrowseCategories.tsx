@@ -1,4 +1,4 @@
-import type { Category as CategorySchema } from "../../rpc/contract";
+import type { Category as CategorySchema } from "@shikanime-studio/reiya-sdk/contract";
 import { Link } from "@tanstack/react-router";
 import { useCategoryName } from "../../hooks/useCategoryName";
 import { useWords } from "../../i18n/messages";

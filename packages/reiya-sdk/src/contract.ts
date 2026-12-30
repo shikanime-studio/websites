@@ -1,7 +1,25 @@
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
-import { ConventionSlug, Day } from "../lib/conventions";
-import { Price } from "../lib/price";
+import * as Conventions from "./conventions";
+
+const Amount = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0));
+
+/** What something costs, in the currency its maker asks for. */
+export const Price = Schema.Struct({
+  /**
+   * "JPY". Any code goes: which ones a browser has a sign for depends on its
+   * age, and the others are written as they are.
+   */
+  currency: Schema.String.check(Schema.isPattern(/^[A-Z]{3}$/)),
+  from: Amount,
+  /** The same as `from` when there is one price. */
+  to: Amount,
+}).check(
+  Schema.makeFilter(
+    ({ from, to }) => from <= to || "Expected the lowest price first",
+  ),
+);
+export type PriceType = (typeof Price)["Type"];
 
 export const ImageRef = Schema.Struct({
   src: Schema.String,
@@ -54,17 +72,8 @@ export const Category = Schema.Struct({
 
 /** A convention, with who has a booth there and what they make. */
 export const Convention = Schema.Struct({
-  slug: ConventionSlug,
-  name: Schema.String,
+  ...Conventions.Convention.fields,
   description: Schema.String,
-  /** Null until they are known. Both days are open. */
-  days: Schema.NullOr(Schema.Struct({ from: Day, to: Day })),
-  /** Null when it is online. */
-  place: Schema.NullOr(Schema.String),
-  timezone: Schema.NullOr(Schema.String),
-  point: Schema.NullOr(
-    Schema.Struct({ lat: Schema.Number, lng: Schema.Number }),
-  ),
   website: Schema.NullOr(Schema.String),
   booths: Schema.Array(
     Schema.Struct({
@@ -87,14 +96,15 @@ const SearchWords = Schema.NonEmptyString.check(
   Schema.isMaxLength(LONGEST_WORDS),
 );
 
-export const group = RpcGroup.make(
+/** What the pages of Reiya ask its server. It is public. */
+export class ReiyaRpcs extends RpcGroup.make(
   Rpc.make("getCategories", { success: Schema.Array(Category) }),
   Rpc.make("getMerchs", { success: Schema.Array(CardData) }),
   Rpc.make("getArtists", { success: Schema.Array(CardData) }),
   Rpc.make("getEvents", { success: Schema.Array(CardData) }),
   /** Null when there is none with this name. */
   Rpc.make("getConvention", {
-    payload: Schema.Struct({ slug: ConventionSlug }),
+    payload: Schema.Struct({ slug: Conventions.ConventionSlug }),
     success: Schema.NullOr(Convention),
   }),
   /** The best known ones. The others are found by name. */
@@ -104,4 +114,4 @@ export const group = RpcGroup.make(
     success: Schema.Array(CardData),
   }),
   Rpc.make("getShowcases", { success: Schema.Array(CardData) }),
-);
+) {}

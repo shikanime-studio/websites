@@ -1,5 +1,5 @@
+import type { Convention } from "@shikanime-studio/reiya-sdk/conventions";
 import type { Server } from "node:http";
-import type { ConventionType } from "../../src/lib/convention/convention";
 import { Buffer } from "node:buffer";
 import { createServer } from "node:http";
 
@@ -7,7 +7,7 @@ import { createServer } from "node:http";
 export const reiyaPort = 3109;
 
 export function startReiya(
-  known: ReadonlyMap<string, ConventionType>,
+  known: ReadonlyMap<string, Convention>,
 ): Promise<Server> {
   const server = createServer((request, response) => {
     const chunks: Buffer[] = [];

@@ -1,4 +1,4 @@
-import type { ConventionType } from "../rpc/contract";
+import type { ConventionType } from "@shikanime-studio/reiya-sdk/contract";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { conventionData, conventionSummary } from "./convention-data";

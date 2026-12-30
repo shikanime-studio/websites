@@ -1,12 +1,12 @@
+import type { Convention } from "@shikanime-studio/reiya-sdk/conventions";
 import type { Server } from "node:http";
-import type { ConventionType } from "../../src/lib/convention/convention";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import { dayFromNow, person, whenAlive } from "./people";
 import { reiyaPort, startReiya } from "./reiya";
 
-const known = new Map<string, ConventionType>();
+const known = new Map<string, Convention>();
 let reiya: Server;
 test.beforeAll(async () => {
   reiya = await startReiya(known);
@@ -19,17 +19,17 @@ test.use({ viewport: { width: 390, height: 844 } });
 const SHARED = /\/s\/[0-9a-f]{24}$/;
 
 /** A convention nobody has heard of before, open on these days from now. */
-function announce(from: number, to: number): ConventionType {
+function announce(from: number, to: number): Convention {
   const id = randomUUID().slice(0, 8);
-  const convention: ConventionType = {
+  const convention: Convention = {
     slug: `fair-${id}`,
     name: `Fair ${id}`,
     days: { from: dayFromNow(from), to: dayFromNow(to) },
     place: `Hall ${id}`,
     timezone: "Europe/Paris",
     point: { lat: 48.97, lng: 2.52 },
-    booths: [{ id: 1, name: `Circle ${id}`, itemCount: 1 }],
-    merch: [{ id: 1, title: `Print ${id}`, images: [] }],
+    booths: [{ id: `${id}-booth`, name: `Circle ${id}`, itemCount: 1 }],
+    merch: [{ id: `${id}-print`, title: `Print ${id}`, images: [] }],
   };
   known.set(convention.slug, convention);
   return convention;

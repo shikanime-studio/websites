@@ -1,3 +1,4 @@
+import * as ReiyaConventions from "@shikanime-studio/reiya-sdk/conventions";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { env } from "cloudflare:workers";
 import { Effect, Layer } from "effect";
@@ -8,7 +9,6 @@ import {
   REIYA_SITE,
   TRANSFERT_SITE,
 } from "../lib/config";
-import { reiyaConventions } from "../lib/convention/convention";
 import { Database } from "../lib/database";
 import { createD1Database } from "../lib/db";
 import { transfertAt } from "../lib/delivery/transfert";
@@ -41,7 +41,7 @@ export const services = Layer.mergeAll(
     clientSecret: env.ACCOUNTS_CLIENT_SECRET,
   }),
   Layer.sync(Database, () => createD1Database()),
-  reiyaConventions(REIYA_SITE),
+  ReiyaConventions.layer({ site: REIYA_SITE }),
   Layer.succeed(Teller, (userIds, news) =>
     Effect.sync(() => tell(userIds, news)),
   ),

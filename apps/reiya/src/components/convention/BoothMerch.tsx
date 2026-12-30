@@ -1,4 +1,4 @@
-import type { ConventionType } from "../../rpc/contract";
+import type { ConventionType } from "@shikanime-studio/reiya-sdk/contract";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useWords } from "../../i18n/messages";
 import { GalleryColumns } from "../gallery/GalleryColumns";

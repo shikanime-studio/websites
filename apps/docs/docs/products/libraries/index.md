@@ -17,6 +17,7 @@ published: an app in it lists one as `workspace:*`.
 | [config](../../../../../packages/config/README.md)    | build, check and test a workspace like the others         |
 | [foundation](../../../../../packages/foundation/README.md) | sign people in, keep data on the device, start a page |
 | [sdk](../../../../../packages/sdk/README.md) | call our own services |
+| [reiya-sdk](../../../../../packages/reiya-sdk/README.md) | ask Reiya about conventions |
 | [design](../../../../../packages/design/README.md)    | give it the studio's look, words and settings             |
 | [offline](../../../../../packages/offline/README.md)  | open it without a connection                              |
 | [flags](../../../../../packages/flags/README.md)      | turn a feature on without a new deployment                |

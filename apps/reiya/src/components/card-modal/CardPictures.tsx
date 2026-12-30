@@ -1,4 +1,4 @@
-import type { Card } from "../../rpc/contract";
+import type { Card } from "@shikanime-studio/reiya-sdk/contract";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { Image } from "@unpic/react";
 import { ArrowUp } from "lucide-react";

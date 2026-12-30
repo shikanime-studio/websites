@@ -1,4 +1,4 @@
-import type { Category } from "../../rpc/contract";
+import type { Category } from "@shikanime-studio/reiya-sdk/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { useCategoryName } from "../../hooks/useCategoryName";
 import { useWords } from "../../i18n/messages";

@@ -34,8 +34,9 @@ workspace monorepo.
   told
 - `packages/*` — What apps share. Set up a new app from `packages/config`
   (build, lint, types, tests) and `packages/foundation` (sign-in, header,
-  settings, page root), and change it there, not in one app. How to call our own
-  services is in `packages/sdk`
+  settings, page root), and change it there, not in one app. How apps call each
+  other is in `packages/sdk`, and what each of them answers is in an SDK of its
+  own, `packages/<app>-sdk`
 - Every app is local first: it installs, opens without a connection, and shows
   what is on the device before it asks the server (`packages/offline`, and "The
   device first" in `packages/foundation/README.md`)
@@ -60,7 +61,8 @@ workspace monorepo.
 - `src/hooks` — Hooks, `useName.ts`
 - `src/lib` — Everything without a page, `kebab-case.ts`. That includes what
   `src/rpc` calls
-- `src/rpc` — `contract.ts`, `client.ts`, `handlers.ts` and `server.ts`
+- `src/rpc` — How the app answers its SDK: `handlers.ts` does the work,
+  `server.ts` answers a request, and `client.ts` is how its own pages ask
 - `src/i18n` — The words of the app
 - `tests/e2e` — Playwright tests, with their helpers
 - `scripts` — What is run by hand
@@ -192,6 +194,26 @@ code. Those are:
 A general helper is Effect's or the platform's. One that neither has goes in
 `packages/std` once two workspaces need it, and stays where it is used until
 then.
+
+### The SDK of an app
+
+What an app answers is in `packages/<app>-sdk`, so that nobody writes a contract
+a second time, or imports an app to call it. All have the same shape:
+
+- **`./contract`** — What the pages of the app ask its server, as one group with
+  the name of the app: `ReiyaRpcs`
+- **`./<subject>`** — What other apps may ask, one entry for each subject. It has
+  the schemas, the errors, the calls (`ConventionRpcs`), and a service with a
+  `layer` that takes the `site` to ask: `Conventions`
+- **Less for others** — Another app is published on another day. Its entry has
+  the fields that others need, and the page's contract spreads them and adds its
+  own
+- **Below the apps** — An SDK imports Effect, `packages/std` and `packages/sdk`.
+  It has no React, no database, no words for people, and nothing of an app or of
+  `packages/foundation`
+- **How it is answered** — Stays in the app, in `src/rpc`
+
+`packages/reiya-sdk` is the example.
 
 ### Databases
 

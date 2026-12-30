@@ -1,3 +1,4 @@
+import { readDay } from "@shikanime-studio/reiya-sdk/conventions";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
@@ -5,7 +6,6 @@ import {
   daysText,
   isConventionAddress,
   isOver,
-  readDay,
   readDays,
   readPoint,
   readSlug,
@@ -57,26 +57,6 @@ describe("readSlug", () => {
       fc.property(fc.string(), (text) => {
         const slug = readSlug(text);
         expect(slug === null || encodeURIComponent(slug) === text).toBe(true);
-      }),
-    );
-  });
-});
-
-describe("readDay", () => {
-  it("gives a day that reads as itself", async () => {
-    await fc.assert(
-      fc.property(moment, (text) => {
-        const day = readDay(text);
-        expect(day).toBe(text.slice(0, 10));
-        expect(readDay(day ?? "")).toBe(day);
-      }),
-    );
-  });
-
-  it("never throws, whatever the row holds", async () => {
-    await fc.assert(
-      fc.property(fc.string(), (text) => {
-        expect(readDay(text) ?? "0000-00-00").toMatch(/^\d{4}-\d\d-\d\d$/);
       }),
     );
   });

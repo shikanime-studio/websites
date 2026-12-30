@@ -1,7 +1,7 @@
 import type { SortieKind, SortieStatus } from "./sortie";
+import { readSlug } from "@shikanime-studio/reiya-sdk/conventions";
 import { HandleSchema } from "@shikanime-studio/sdk/handle";
 import { Option, Schema } from "effect";
-import { readSlug } from "../convention/convention";
 import { isSortieKind, isSortieStatus, SORTIE_STATUSES } from "./sortie";
 
 /** As many as can be looked over without a search. */
@@ -57,9 +57,10 @@ export const readBoardSearch = (search: {
   status?: unknown;
 }): BoardSearch => ({
   ...readRequest(search),
-  ...(readSlug(search.convention) === null
-    ? {}
-    : { convention: String(search.convention) }),
+  ...Option.match(readSlug(search.convention), {
+    onNone: () => ({}),
+    onSome: (convention) => ({ convention }),
+  }),
   // An address keeps what was typed, so a number comes back as one.
   ...(typeof search.q === "string" || typeof search.q === "number"
     ? { q: String(search.q) }

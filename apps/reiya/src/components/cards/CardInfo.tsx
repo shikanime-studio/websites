@@ -1,5 +1,5 @@
+import type { Card } from "@shikanime-studio/reiya-sdk/contract";
 import type { MouseEvent } from "react";
-import type { Card } from "../../rpc/contract";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { CardMaker } from "./CardMaker";
 import { CardRating } from "./CardRating";

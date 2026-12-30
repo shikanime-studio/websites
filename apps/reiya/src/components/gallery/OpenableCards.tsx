@@ -1,5 +1,5 @@
+import type { CardList } from "@shikanime-studio/reiya-sdk/contract";
 import type { ComponentType } from "react";
-import type { CardList } from "../../rpc/contract";
 import type { OpenableCardProps } from "./ItemCard";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useWindowInAddress } from "@shikanime-studio/design/router";

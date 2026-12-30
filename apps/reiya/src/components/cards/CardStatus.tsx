@@ -1,4 +1,4 @@
-import type { Card } from "../../rpc/contract";
+import type { Card } from "@shikanime-studio/reiya-sdk/contract";
 import { StudioStatus } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 
