@@ -49,14 +49,13 @@ export {
 export { cropValues, frameCrop, SmallestCrop } from "./crop";
 export type { CropParams } from "./crop";
 export {
-  controlCurveAt,
   curveAt,
   CurveChannels,
   CurveKnots,
-  curveThrough,
   toneCurveAt,
   toneCurveOf,
 } from "./curve";
+export { levelCurveOf } from "./level-curve";
 
 /** In the order they run: the frame and the lens first. Whole-image passes follow the color plugins. */
 export const builtinPlugins: readonly RenderPlugin[] = [

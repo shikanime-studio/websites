@@ -155,6 +155,7 @@ test("a tone curve is bent by points put anywhere on it", async ({ page }) => {
 test("a tone curve is bent with the keyboard alone", async ({ page }) => {
   const { points } = await toneCurve(page);
   await page
+    .getByRole("group", { name: "Points: Tone curve", exact: true })
     .getByRole("button", { name: "Add a point", exact: true })
     .press("Enter");
   await expect(points).toHaveCount(3);

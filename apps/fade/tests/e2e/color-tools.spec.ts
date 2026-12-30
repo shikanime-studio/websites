@@ -114,8 +114,11 @@ test("a point of the curve over hues changes that hue only", async ({
     .getByRole("radiogroup", { name: "Color mixer group" })
     .getByRole("radio", { name: "Saturation", exact: true })
     .click();
-  const plot = page.getByRole("img", { name: "Hue vs Saturation" });
-  const point = plot.locator("[data-knot=greenSaturation]");
+  const plot = page.getByRole("group", {
+    name: "Hue vs Saturation",
+    exact: true,
+  });
+  const point = plot.locator("[data-knot=greenSaturation] circle").last();
   await point.scrollIntoViewIfNeeded();
   const [from, box] = [
     (await point.boundingBox())!,
@@ -142,7 +145,7 @@ test("the color under the pointer is marked on the curves", async ({
   page,
 }) => {
   await openFolder(page, [bands]);
-  const plot = page.getByRole("img", { name: "Hue vs Hue" });
+  const plot = page.getByRole("group", { name: "Hue vs Hue", exact: true });
   const mark = plot.locator("[data-mark]");
   const box = (await page
     .locator(`canvas[aria-label="${bands.name}"]`)
@@ -156,6 +159,46 @@ test("the color under the pointer is marked on the curves", async ({
   await expect(
     page.getByRole("group", { name: "Tone curve" }).locator("[data-mark]"),
   ).toHaveAttribute("d", /^M47\.0/);
+});
+
+test("a curve over hues bends at a point put between its colors", async ({
+  page,
+}) => {
+  await openFolder(page, [bands]);
+  const places = Bands.map((_, i) => [(i + 0.5) / 4, 0.5] as const);
+  const plain = await picture(page, bands.name);
+  await page
+    .getByRole("radiogroup", { name: "Color mixer group" })
+    .getByRole("radio", { name: "Saturation", exact: true })
+    .click();
+  const plot = page.getByRole("group", {
+    name: "Hue vs Saturation",
+    exact: true,
+  });
+  const points = plot.getByRole("slider");
+  await expect(points).toHaveCount(8);
+  await plot.scrollIntoViewIfNeeded();
+  const box = (await plot.boundingBox())!;
+  const at = (hue: number) => box.x + (box.width * (hue / 3.6 + 4)) / 108;
+  // Between green and aqua, towards green, and down to gray.
+  const pressed = await generated("hue", fc.integer({ min: 140, max: 160 }));
+  await page.mouse.move(at(pressed), box.y + box.height / 2);
+  await page.mouse.down();
+  await expect(points).toHaveCount(9);
+  await page.mouse.move(at(pressed), box.y + box.height, { steps: 4 });
+  await page.mouse.up();
+  const point = page.getByRole("slider", { name: "Point 5 of 9" });
+  await expect(point).toHaveAttribute("aria-valuenow", "-1");
+  await expect(point).toHaveAttribute("aria-valuetext", /^At 1\d\d°, -1\.00$/);
+  // No band has that hue, and it is kept from those that are there.
+  expect(await colorsAt(page, bands.name, places)).toEqual(Bands);
+
+  // With the keyboard it goes no further than the point of green.
+  for (let i = 0; i < 2; i++) await point.press("Shift+ArrowLeft");
+  await expect(point).toHaveAttribute("aria-valuetext", /^At 12[5-8]°/);
+  await point.press("Delete");
+  await expect(points).toHaveCount(8);
+  await expect.poll(() => picture(page, bands.name)).toBe(plain);
 });
 
 /** The color behind a plot, at a place from 0 to 1 across and up. */
@@ -198,7 +241,7 @@ test("curves show the colors that their points lead to", async ({ page }) => {
   expect(cyan[0]).toBeLessThan(cyan[1]!);
 
   // On the line that does nothing, each hue is itself: green is a third across.
-  const hues = page.getByRole("img", { name: "Hue vs Hue" });
+  const hues = page.getByRole("group", { name: "Hue vs Hue", exact: true });
   const [r, g, b] = await groundAt(hues, 1 / 3, 0.5);
   expect(g).toBeGreaterThan(Math.max(r!, b!) + 150);
 });

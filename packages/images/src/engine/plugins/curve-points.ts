@@ -87,3 +87,14 @@ export function withSlopes(points: readonly CurvePoint[]): SlopedPoint[] {
     return { ...point, slope };
   });
 }
+
+/** The curve from each point to the next, and level before and after them. */
+export function heightAt(points: readonly SlopedPoint[], x: number): number {
+  const next = points.findIndex((point) => point.x >= x);
+  if (next <= 0) return (next === 0 ? points[0] : points.at(-1))?.y ?? 0;
+  const [from, to] = [points[next - 1]!, points[next]!];
+  const width = to.x - from.x;
+  const t = (x - from.x) / width;
+  const straight = from.y + (to.y - from.y) * t * t * (3 - 2 * t);
+  return straight + width * t * (1 - t) * (from.slope * (1 - t) - to.slope * t);
+}

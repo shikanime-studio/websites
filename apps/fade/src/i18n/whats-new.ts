@@ -41,6 +41,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Bend a color curve anywhere",
+        text: "Press a hue or saturation curve where you like to put a point there, and drag it. Each point can also be removed.",
+      },
+      fr: {
+        title: "Courbez une couleur où vous voulez",
+        text: "Appuyez où vous voulez sur une courbe de teinte ou de saturation pour y mettre un point, puis faites-le glisser. Chaque point peut aussi être supprimé.",
+      },
+      ja: {
+        title: "色のカーブを好きな場所で曲げる",
+        text: "色相や彩度のカーブの好きな場所を押すとポイントが付き、ドラッグして動かせます。ポイントは削除もできます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Say how a photo should change",
         text: "Press Ask for an edit and write what you want, such as warmer, with softer shadows. A model on your own device moves the sliders. For now it needs Chrome on a computer.",
       },

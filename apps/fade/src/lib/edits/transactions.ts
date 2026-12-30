@@ -21,7 +21,11 @@ import { GlobalLayerId, lookOf } from "./edits";
 /** All that moves the same line, wheel or picture, also by a slider. */
 const heldBy = (control: Control): readonly string[] =>
   control.kind === "points"
-    ? [...paramsOf(control), ...paramsOf(control.over), control.strength]
+    ? [
+        ...paramsOf(control),
+        ...control.over.points.map(({ param }) => param),
+        control.strength,
+      ]
     : paramsOf(control);
 
 /** What is moved as one: the parameters, and what a step with them is called. */
