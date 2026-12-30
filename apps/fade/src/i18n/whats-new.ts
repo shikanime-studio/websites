@@ -92,6 +92,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Color hair, clothes and eyes",
+        text: "Give hair, clothes or eyes another color, and bleach dark hair first if you need to. You can also fill in eyebrows, and add eyeliner and contour. Press Retouch people.",
+      },
+      fr: {
+        title: "Colorez cheveux, vêtements et yeux",
+        text: "Donnez une autre couleur aux cheveux, aux vêtements ou aux yeux, et décolorez d'abord les cheveux foncés s'il le faut. Vous pouvez aussi remplir les sourcils, et ajouter un trait d'eye-liner ou un contouring. Appuyez sur Retoucher les personnes.",
+      },
+      ja: {
+        title: "髪、服、目の色を変える",
+        text: "髪、服、目を別の色にできます。暗い髪は先に脱色することもできます。眉を描き足したり、アイラインやシェーディングを加えることもできます。「人物をレタッチ」を押してください。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Say how a photo should change",
         text: "Press Ask for an edit and write what you want, such as warmer, with softer shadows. A model on your own device moves the sliders. For now it needs Chrome on a computer.",
       },

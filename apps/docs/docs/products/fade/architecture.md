@@ -393,11 +393,11 @@ sequenceDiagram
   with it.
 - It is a plugin, `fade.people`, that can be switched off in Settings.
 
-A mask that ends at the backdrop is drawn finer than what the models say. Near
-its edge, the colors of both sides are averaged, and a pixel is as much of the
-person as there is of their color in it. That finds single hairs on a plain
-backdrop without a larger model. A new backdrop then takes the old color out of
-those pixels, so that no rim of it is left.
+A mask of hair, or one that ends at the backdrop, is drawn finer than what the
+models say. Near its edge, the colors of both sides are averaged, and a pixel is
+as much of the person as there is of their color in it. That finds single hairs
+on a plain backdrop without a larger model. A new backdrop then takes the old
+color out of those pixels, so that no rim of it is left.
 
 A photo as the backdrop isn't in the edits. A step has a `picture`, which is the
 start of the SHA-256 of the kept file, and the file is in IndexedDB under that

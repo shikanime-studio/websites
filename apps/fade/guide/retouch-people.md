@@ -20,8 +20,9 @@ backdrop behind them. The photo doesn't leave your device for this.
 1. Press **Add people** beside the graph.
 2. Under **Who**, choose everyone, or one person, counted from the left.
 3. Under **What of them**, choose the face, body skin, hair, clothes, belongings
-   or the backdrop. **Of the face, more finely** has eyes, eyebrows, eyelids,
-   the skin under the eyes, cheeks, lips, and teeth.
+   or the backdrop. **Of the face, more finely** has eyes, irises,
+   eyebrows, eyelids, the lash line, the skin under the eyes, cheeks, what is
+   below the cheekbones, lips, and teeth.
 4. Use any tool. It changes that part, and nothing else.
 
 A red veil shows the part until the step changes something. The same step on
@@ -67,16 +68,44 @@ all spots in one step.
    | Add lip color         | a color on the lips, with their light and shade           |
    | Add blush             | the same on the cheeks, softly                            |
    | Add eye shadow        | the same on the eyelids                                   |
+   | Fill in eyebrows      | a darker color where the eyebrows are                     |
+   | Add eyeliner          | a dark line along the upper lashes                        |
+   | Add contour           | a little shade below the cheekbones                       |
+   | Change eye color      | another color for the irises, as colored lenses do        |
 
 2. Optional: choose one person in the step.
 
-3. Adjust the sliders of **Whiten**, **Skin** or **Makeup** in **Effects**. For
+3. Adjust the sliders of **Whiten**, **Skin**, **Makeup** or **Recolor** in
+   **Effects**. For
    makeup, the wheel chooses the color, **Depth** makes it darker, and
    **Makeup** is how much of it there is.
 
 These tools work on any mask, also one that you paint. Finding a part of a face
 needs one that shows both eyes, more or less, and leaves hair over it alone. In
 a face that's far away, eyes are only a few pixels, so look up close.
+
+## Change the color of hair and clothes
+
+1. Press **Retouch people** beside the graph, then **Change hair color** or
+   **Change the color of clothes**.
+
+2. Optional: choose one person in the step.
+
+3. Under **Recolor** in **Effects**, choose the color on the wheel, and adjust
+   the sliders:
+
+   | Slider               | What it does                                           |
+   | -------------------- | ------------------------------------------------------ |
+   | **Recolor**          | how much of the new color covers the old one           |
+   | **Bleach or darken** | makes dark hair light enough for a color to show, or light clothes dark |
+
+Strands and folds stay. To change one garment and leave the others, limit the
+step to [a range of colors](./edit-photos.md#edit-only-some-colors). For gray hair among dark
+hair, choose the color of the dark hair.
+
+Wigs, long hair and figurines are the hardest to find, and sometimes only a part
+of the hair changes. Then paint over it instead: press **Add brush** beside the
+graph, and use **Recolor** there.
 
 ## Change the shape of faces
 

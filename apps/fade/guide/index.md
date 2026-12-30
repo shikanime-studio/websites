@@ -32,7 +32,7 @@ always there: press the tab **Guide** beside your photo.
 - [Edit a photo](./edit-photos.md): every way to change light and color,
   in all of it or a part
 - [Ask for an edit](./ask.md): say what you want, and have the sliders moved
-- [Retouch people](./retouch-people.md): skin, eyes, teeth, makeup, faces,
+- [Retouch people](./retouch-people.md): skin, eyes, teeth, makeup, hair, faces,
   the shape of bodies, and what is behind them
 - [Remove an object](./edit-photos.md#remove-an-object), such as a cable
   or a passer-by

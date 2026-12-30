@@ -93,7 +93,8 @@ const overlay = {
 | `colorTone` | tints for shadows, midtones and highlights |
 | `vignette` | darker or lighter corners, following the crop |
 | `whiten` | whiter eyes and teeth, for a mask of people |
-| `makeup` | a color laid over lips, cheeks or eyelids, for a mask of people |
+| `recolor` | another color for hair, clothes or irises, also a much lighter one, for a mask of people |
+| `makeup` | a color laid over lips, cheeks, eyelids or eyebrows, for a mask of people |
 | `face` | the shape of faces, for everyone or for the person of a mask |
 | `body` | the shape of bodies, in the same way |
 | `backdrop` | a color, a picture or a blur behind people      |
@@ -227,7 +228,7 @@ Until then such an overlay does nothing, inverted or not. The maps are much
 smaller than a photo, so the mask follows the edges that the photo itself has
 (`passes/people.ts`): each place takes after those around it with its color.
 
-A mask of the backdrop, or of all of someone, is finer still
+A mask of the backdrop, of hair, or of all of someone, is finer still
 (`passes/cut-out.ts`). Near its edge, a place is as much of the person as there
 is of their color in it, which finds single hairs. Where the person and the
 backdrop have the same color, it stays with the map.

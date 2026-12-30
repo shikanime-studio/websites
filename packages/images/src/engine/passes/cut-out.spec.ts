@@ -114,16 +114,15 @@ describe("surenessOf", () => {
 });
 
 describe("isCutOut", () => {
-  it("is so for a backdrop alone, and for all but the backdrop", async () => {
+  it("is so for all but the backdrop, for it or hair alone, and no other", async () => {
     await fc.assert(
       fc.property(fc.subarray([...PeopleParts]), (parts) => {
         const shown = PhotoParts.filter((part) => parts.includes(part));
-        const others = shown.filter((part) => part !== "backdrop");
-        const isBackdrop = shown.length > others.length;
-        const isEither =
-          (isBackdrop && others.length === 0) ||
-          (!isBackdrop && others.length === PhotoParts.length - 1);
-        expect(isCutOut(parts)).toBe(isEither);
+        const isAlone =
+          shown.length === 1 && /backdrop|hair/.test(shown.join());
+        const isEveryone =
+          shown.length === PhotoParts.length - 1 && !shown.includes("backdrop");
+        expect(isCutOut(parts)).toBe(isAlone || isEveryone);
       }),
     );
   });

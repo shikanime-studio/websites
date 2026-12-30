@@ -20,10 +20,13 @@ export type PhotoPart = typeof PhotoPartSchema.Type;
 /** What of a face can be told from its outlines. It lies over the parts above. */
 export const FaceParts = [
   "eyes",
+  "irises",
   "brows",
   "lids",
+  "lashLine",
   "underEyes",
   "cheeks",
+  "hollows",
   "lips",
   "teeth",
 ] as const;

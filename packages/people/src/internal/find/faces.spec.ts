@@ -1,8 +1,10 @@
+import type { FacePart } from "@shikanime-studio/images/people";
 import type { FaceArea, Place } from "./faces";
 import { FaceParts } from "@shikanime-studio/images/people";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { areaOf } from "./clip";
 import { areaOfFace, findFaces, placeIn } from "./faces";
 import { findPeople } from "./find-people";
 import { featuresOfFace, outlinesOfFace } from "./outlines";
@@ -74,6 +76,55 @@ describe("outlinesOfFace", () => {
             expect(toY).toBeCloseTo(y, 9);
           });
         });
+      }),
+    );
+  });
+});
+
+describe("the outlines of an eye", () => {
+  const outlineOf = (places: readonly Place[], part: FacePart) =>
+    outlinesOfFace(places, 0, 1).filter((outline) => outline.part === part);
+
+  it("show less of the iris, the more it closes, and then none", async () => {
+    await fc.assert(
+      fc.property(figure, turn, number(0, 0.9), (one, turn, open) => {
+        const closedTo = (share: number) =>
+          outlineOf(
+            facePlaces(one, 0).map(([x, y], index): Place => {
+              const isIris = index >= 468;
+              const lid = one.y - 0.1 * one.head;
+              const place: Place = [x, isIris ? y : lid + (y - lid) * share];
+              return placeIn({ x: 0, y: 0, side: 1, turn }, [
+                place[0] + 0.5,
+                place[1] + 0.5,
+              ]);
+            }),
+            "irises",
+          );
+        const shown = (outlines: ReturnType<typeof closedTo>) =>
+          outlines
+            .flatMap(({ loops }) => loops)
+            .reduce((sum, loop) => sum + Math.abs(areaOf(loop)), 0);
+        expect(shown(closedTo(open))).toBeLessThan(shown(closedTo(1)));
+        expect(shown(closedTo(0))).toBeCloseTo(0, 9);
+      }),
+    );
+  });
+
+  it("have a line along the upper lashes, away from the lower ones", async () => {
+    await fc.assert(
+      fc.property(figure, turn, (one, turn) => {
+        const places = facePlaces(one, turn);
+        const lines = outlineOf(places, "lashLine");
+        expect(lines).toHaveLength(2);
+        const [first] = lines.flatMap(({ loops }) => loops);
+        const middle = (sum: Place, [x, y]: Place): Place => [
+          sum[0] + x / first!.length,
+          sum[1] + y / first!.length,
+        ];
+        const at = first!.reduce(middle, [0, 0]);
+        const [upper, lower] = [places[159]!, places[145]!];
+        expect(distance(at, upper)).toBeLessThan(distance(at, lower));
       }),
     );
   });

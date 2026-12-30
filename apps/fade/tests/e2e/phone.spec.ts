@@ -242,6 +242,7 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       Vignette: "Vignette size",
       Skin: "Softer lines",
       Whiten: "Brighten",
+      Recolor: "New hue",
       Makeup: "Makeup hue",
       "Face shape": "Jaw width",
       "Body shape": "Hip width",

@@ -28,7 +28,8 @@ for and how to go about it. On a phone, it is at the end of the row of tools.
 | Presets                               | Color   | four built-in looks, and those you save                                                                                          |
 | Skin                                  | Effects | [smooths skin](./retouch-people.md#smooth-skin) and keeps its texture, evens out its tone, takes off shine, softens lines |
 | Whiten                                | Effects | [whiter eyes and teeth](./retouch-people.md#change-eyes-teeth-and-makeup)                                                 |
-| Makeup                                | Effects | [a color on lips, cheeks or eyelids](./retouch-people.md#change-eyes-teeth-and-makeup)                                    |
+| Recolor                               | Effects | [another color for hair or clothes](./retouch-people.md#change-the-color-of-hair-and-clothes)                             |
+| Makeup                                | Effects | [a color on lips, cheeks, eyelids or eyebrows](./retouch-people.md#change-eyes-teeth-and-makeup)                          |
 | Face shape                            | Effects | [the width of faces, and how large eyes, nose and mouth are](./retouch-people.md#change-the-shape-of-faces)               |
 | Body shape                            | Effects | [the width of shoulders, waist, hips, arms and legs](./retouch-people.md#change-the-shape-of-bodies)                      |
 | Backdrop                              | Effects | [a color, a photo or a blur](./retouch-people.md#change-the-backdrop) behind people                                       |

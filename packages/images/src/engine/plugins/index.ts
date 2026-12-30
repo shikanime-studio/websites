@@ -15,6 +15,7 @@ import { mixer } from "./mixer";
 import { noise } from "./noise";
 import { pixelSort } from "./pixel-sort";
 import { presence } from "./presence";
+import { recolor } from "./recolor";
 import { saturation } from "./saturation";
 import { sharpen } from "./sharpen";
 import { skin } from "./skin";
@@ -39,6 +40,7 @@ export {
   noise,
   pixelSort,
   presence,
+  recolor,
   saturation,
   sharpen,
   skin,
@@ -73,6 +75,7 @@ export const builtinPlugins: readonly RenderPlugin[] = [
   colorTone,
   vignette,
   whiten,
+  recolor,
   makeup,
   skin,
   noise,

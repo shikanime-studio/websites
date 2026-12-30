@@ -46,6 +46,8 @@ const Needs: Readonly<Record<string, string>> = {
   Vertical: "Length",
   "Blotch size": "Smoothing",
   "Makeup hue": "Makeup",
+  "New hue": "Recolor",
+  "New richness": "Recolor",
   Richness: "Makeup",
   Depth: "Makeup",
   "Backdrop hue": "New backdrop",
