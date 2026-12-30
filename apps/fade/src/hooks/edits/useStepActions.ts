@@ -6,6 +6,7 @@ import {
   body,
   face,
   makeup,
+  recolor,
   skin,
   whiten,
 } from "@shikanime-studio/images";
@@ -47,6 +48,7 @@ const ToolOf: Partial<Record<NewLayerKind, string>> = {
   ...{ skin: skin.id, undereyes: skin.id },
   ...{ eyes: whiten.id, teeth: whiten.id },
   ...{ lips: makeup.id, blush: makeup.id, eyeshadow: makeup.id },
+  ...{ brows: makeup.id, haircolor: recolor.id, clothescolor: recolor.id },
   ...{ faceshape: face.id, bodyshape: body.id },
   ...{ backdrop: backdrop.id, blur: backdrop.id },
 };

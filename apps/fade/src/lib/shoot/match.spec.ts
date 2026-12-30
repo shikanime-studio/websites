@@ -8,7 +8,8 @@ import { createEdits, history, systemStamp } from "../edits/edits";
 import { farFrom, lightOf, matchLight, moveTo, placesOf } from "./match";
 import { anyTiles, drawPicture, fullTiles, tiled } from "./picture-fixture";
 
-const Side = 8;
+/** A pixel for each tile. More of the same change nothing but the time. */
+const Side = 4;
 type Tiles = (x: number, y: number) => readonly [number, number, number];
 
 /** What Fade's own plugins make of a picture, on the processor. */

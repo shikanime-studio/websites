@@ -28,7 +28,9 @@ them.
 - The shape of faces with sliders, for everyone or one person: width, jaw, chin,
   eyes, nose, mouth and smile.
 - The shape of bodies in the same way: shoulders, waist, hips, arms and legs.
-- Whiter eyes and teeth, and makeup for lips, cheeks and eyelids.
+- Whiter eyes and teeth, and makeup from lips to
+  eyeliner.
+- Another color for hair, clothes and eyes, also a much lighter one.
 - Several photos chosen by touch, mouse or keys are edited together, and one
   press undoes it on all of them.
 - A shoot is sorted on your own device: blur, closed eyes, copies and photos that
