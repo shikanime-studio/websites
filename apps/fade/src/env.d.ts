@@ -3,8 +3,9 @@
 
 declare namespace Cloudflare {
   interface Env {
+    DB: D1Database;
+    BETTER_AUTH_SECRET: string;
     ACCOUNTS_CLIENT_SECRET: string;
-    STUDIO_SESSION_SECRET: string;
   }
 }
 

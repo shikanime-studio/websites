@@ -20,7 +20,7 @@ flowchart LR
 
 | App                               | Built with     | Database    | Files       | On a merge to `main` |
 | --------------------------------- | -------------- | ----------- | ----------- | -------------------- |
-| [Fade](./fade/index.md)           | TanStack Start | none        | none        | deployed             |
+| [Fade](./fade/index.md)           | TanStack Start | `fade`      | none        | deployed             |
 | [Transfert](./transfert/index.md) | TanStack Start | `transfert` | `transfert` | by hand              |
 | [Sorties](./sorties/index.md)     | TanStack Start | `sorties`   | `sorties`   | by hand              |
 | [Reiya](./reiya/index.md)         | TanStack Start | `reiya`     | none        | deployed             |

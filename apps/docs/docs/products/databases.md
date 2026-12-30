@@ -5,10 +5,10 @@ sidebar_label: Databases
 
 # Databases
 
-No two apps share a database. Accounts, Boites, Reiya, Sorties and Transfert
-each have one, a D1 database that only their own Worker can open. What apps
-share is a few ids: one app owns the row, and the others keep its id and ask the
-owner for the rest.
+No two apps share a database. Accounts, Boites, Fade, Reiya, Sorties and
+Transfert each have one, a D1 database that only their own Worker can open. What
+apps share is a few ids: one app owns the row, and the others keep its id and
+ask the owner for the rest.
 
 ```mermaid
 flowchart LR
@@ -28,6 +28,9 @@ flowchart LR
     TE[drive_entry]
     TT[transfer]
   end
+  subgraph F["fade"]
+    FA[account]
+  end
   subgraph R["reiya"]
     RA[account]
     RE[event]
@@ -41,6 +44,7 @@ flowchart LR
   SA -->|account_id| AU
   TA -->|account_id| AU
   RA -->|account_id| AU
+  FA -->|account_id| AU
   SF -->|project_id| AP
   TE -->|project| AP
   TT -->|sent_with| AC
@@ -48,9 +52,8 @@ flowchart LR
   SS -->|convention_slug| RE
 ```
 
-Fade, the studio site, Links and Docs have no database. Fade knows people by
-their id in Accounts, which is in its session cookie, and keeps photos on the
-device or in the drive of Transfert.
+The studio site, Links and Docs have no database. Fade's only knows who is
+signed in: it keeps photos and edits on the device or in the drive of Transfert.
 
 ## Who owns what
 
@@ -76,7 +79,7 @@ which may be gone, so the code that reads it handles that.
 
 | Column                                     | Points at                      | When the other row is gone |
 | ------------------------------------------ | ------------------------------ | -------------------------- |
-| `account.account_id` in Reiya, Sorties and Transfert, where `provider_id` is `accounts` | `user.id` of Accounts | the app keeps its own row of the person |
+| `account.account_id` in Fade, Reiya, Sorties and Transfert, where `provider_id` is `accounts` | `user.id` of Accounts | the app keeps its own row of the person |
 | `user.id` in Boites                        | `user.id` of Accounts          | the row and the files stay |
 | `box.made_with` in Boites                  | `oauth_client.client_id` of Accounts | the box stays, and no other app opens it |
 | `sortie_project.project_id` in Sorties    | `project.id` of Accounts       | the row stays, and the link leads nowhere |

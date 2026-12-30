@@ -4,7 +4,6 @@ import { AppHeader } from "@shikanime-studio/app/header";
 import { useProjectsHome } from "../../hooks/projects/useProjectsHome";
 import { usePlaceLinks } from "../../hooks/workspace/usePlaceLinks";
 import { ACCOUNTS_SITE } from "../../lib/config";
-import { signInPage } from "../../lib/studio";
 import { BackToPhotos } from "./BackToPhotos";
 
 /** The header of every app, on the editor and every other page of Fade. */
@@ -33,7 +32,6 @@ export function Navbar({
       // The editor has the guide as a panel, beside the photo.
       links={place === undefined ? [...places, guide] : places}
       settings={`/settings${search}`}
-      signInPage={signInPage}
     />
   );
 }
