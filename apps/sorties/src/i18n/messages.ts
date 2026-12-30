@@ -154,13 +154,15 @@ const en = {
   "plan.state.invited": "Invited, has not joined",
   "plan.readCount": "{read} of {total} calendars read",
   "plan.noneRead": "Free times show here once someone connects a calendar.",
-  "plan.openings": "Free for everyone whose calendar was read",
   "plan.noOpening":
     "No time in these days suits everyone. Try other days, or a shorter sortie.",
-  "plan.freeUntil": "free until {time}",
-  "plan.choose": "Choose",
-  "plan.chosen": "Chosen",
-  "plan.own": "Or set a time yourself",
+  "plan.press": "Press a time to set the date.",
+  "plan.agenda": "The agenda",
+  "plan.weekBefore": "The week before",
+  "plan.weekAfter": "The week after",
+  "plan.slot": "{when}, {free} of {total} free",
+  "plan.type": "Type a day and a time",
+  "plan.own": "Day and time",
   "plan.setOwn": "Set this time",
   "plan.writeEvent":
     "Write it in my Google Calendar, and invite everyone by email",
@@ -176,9 +178,9 @@ const en = {
   "plan.openEvent": "Open the event",
   "plan.legendFree": "Everyone free",
   "plan.legendBusy": "Nobody free",
+  "plan.legendUnread": "Not read",
   "plan.legendChosen": "The date",
-  "plan.gridLabel":
-    "Free times by day and hour. The list below has the times that suit everyone.",
+  "plan.gridLabel": "Agenda by day and hour",
 
   "live.title": "On the day",
   "live.hint":
@@ -558,13 +560,15 @@ const fr: Record<keyof typeof en, string> = {
   "plan.readCount": "{read} agendas lus sur {total}",
   "plan.noneRead":
     "Les moments libres s'affichent ici dès qu'un agenda est connecté.",
-  "plan.openings": "Libre pour tous ceux dont l'agenda a été lu",
   "plan.noOpening":
     "Aucun moment ne convient à tous. Essayez d'autres jours ou une sortie plus courte.",
-  "plan.freeUntil": "libre jusqu'à {time}",
-  "plan.choose": "Choisir",
-  "plan.chosen": "Choisi",
-  "plan.own": "Ou fixez l'heure vous-même",
+  "plan.press": "Appuyez sur une heure pour fixer la date.",
+  "plan.agenda": "L'agenda",
+  "plan.weekBefore": "La semaine précédente",
+  "plan.weekAfter": "La semaine suivante",
+  "plan.slot": "{when}, {free} libres sur {total}",
+  "plan.type": "Saisir un jour et une heure",
+  "plan.own": "Jour et heure",
   "plan.setOwn": "Fixer cette heure",
   "plan.writeEvent":
     "L'écrire dans mon agenda Google et inviter tout le monde par e-mail",
@@ -580,9 +584,9 @@ const fr: Record<keyof typeof en, string> = {
   "plan.openEvent": "Ouvrir l'événement",
   "plan.legendFree": "Tout le monde libre",
   "plan.legendBusy": "Personne de libre",
+  "plan.legendUnread": "Pas lu",
   "plan.legendChosen": "La date",
-  "plan.gridLabel":
-    "Moments libres par jour et par heure. La liste ci-dessous donne ceux qui conviennent à tous.",
+  "plan.gridLabel": "Agenda par jour et par heure",
 
   "live.title": "Le jour J",
   "live.hint":
@@ -967,13 +971,15 @@ const ja: Record<keyof typeof en, string> = {
   "plan.state.invited": "招待済み・未参加",
   "plan.readCount": "{total} 人中 {read} 人のカレンダーを読み取り済み",
   "plan.noneRead": "誰かがカレンダーをつなぐと、空き時間がここに表示されます。",
-  "plan.openings": "読み取った全員が空いている時間",
   "plan.noOpening":
     "全員に合う時間がありません。別の日や短い時間でお試しください。",
-  "plan.freeUntil": "{time} まで空き",
-  "plan.choose": "選ぶ",
-  "plan.chosen": "決定",
-  "plan.own": "または自分で日時を決める",
+  "plan.press": "時間を押すと、日程が決まります。",
+  "plan.agenda": "予定表",
+  "plan.weekBefore": "前の週",
+  "plan.weekAfter": "次の週",
+  "plan.slot": "{when}、{total} 人中 {free} 人が空き",
+  "plan.type": "日時を入力する",
+  "plan.own": "日時",
   "plan.setOwn": "この日時にする",
   "plan.writeEvent": "自分の Google カレンダーに登録し、全員をメールで招待する",
   "plan.allowEvent": "カレンダーへの登録を許可する",
@@ -987,8 +993,9 @@ const ja: Record<keyof typeof en, string> = {
   "plan.openEvent": "カレンダーの予定を開く",
   "plan.legendFree": "全員空き",
   "plan.legendBusy": "空きなし",
+  "plan.legendUnread": "未読み取り",
   "plan.legendChosen": "決定した日時",
-  "plan.gridLabel": "日と時間ごとの空き。全員に合う時間は下の一覧にあります。",
+  "plan.gridLabel": "日と 1 時間ごとの予定表",
 
   "live.title": "当日",
   "live.hint":

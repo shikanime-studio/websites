@@ -166,9 +166,22 @@ export function keepFromBefore(title: string, project: string) {
   );
 }
 
-/** Settles on a date, whatever the calendars say. */
+/** Opens what is in the menu of the planner, by its name. */
+export async function openOption(page: Page, name: string) {
+  await page.getByRole("button", { name: "Options for the date" }).click();
+  await page.getByRole("menuitem", { name }).click();
+}
+
+/** The hours that everyone whose calendar was read is free in. */
+export const freeSlots = (page: Page, people: number) =>
+  page.getByRole("button", {
+    name: new RegExp(`, ${String(people)} of ${String(people)} free$`),
+  });
+
+/** Types a date instead of pressing it, which can be at any minute. */
 export async function setOwnDate(page: Page, day: string, time: string) {
-  const name = "Or set a time yourself";
+  const name = "Day and time";
+  await openOption(page, "Type a day and a time");
   await page.getByRole("combobox", { name, exact: true }).fill(day);
   await page.keyboard.press("Tab");
   await page.getByRole("textbox", { name: `${name} time` }).fill(time);
