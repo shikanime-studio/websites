@@ -1,5 +1,10 @@
 %YAML 1.1
 ---
+# A new push to a pull request ends the run of the one before, so that outdated
+# runs don't hold the machines that others wait for. Any other run is left alone.
+concurrency:
+  cancel-in-progress: true
+  group: integration-${{ github.event.pull_request.number || github.run_id }}
 jobs:
   browser:
     if: ${{ github.event_name == 'workflow_call' || github.event_name == 
