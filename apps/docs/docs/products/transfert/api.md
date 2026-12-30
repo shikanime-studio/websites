@@ -19,6 +19,7 @@ of the first is
 | `GET /api/transfers`             | signed in | your live links                                                 |
 | `GET /api/transfers/:id/meta`    | the link  | `open` with its files, `locked` or `gone`                       |
 | `POST /api/transfers/:id/unlock` | the link  | takes the password, answers a cookie                            |
+| `POST /api/transfers/:id/emails` | its owner | emails the link to 20 addresses at most, answers how each went  |
 | `PATCH /api/transfers/:id`       | its owner | changes the name, message, password or end                      |
 | `POST /api/transfers/mark-seen`  | signed in | clears the "new" marks                                          |
 | `DELETE /api/transfers/:id`      | its owner | deletes the files                                               |

@@ -29,6 +29,42 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.more": "Add files",
     "send.send": "Get a link",
     "send.progress": "{done} of {total}",
+    "send.email": "Send",
+    "emails.to": "Email it to",
+    "emails.toHint":
+      "Leave it empty for only a link. Put a space or a comma between addresses.",
+    "emails.wrong": "{address} is not an email address.",
+    "emails.tooMany": "A link goes to up to {count} addresses at a time.",
+    "emails.title": "Email link",
+    "emails.open": "Email the link to {name}",
+    "emails.send": "Send email",
+    "emails.list": "Emails",
+    "emails.again": "Try again",
+    "emails.otherWay":
+      "The link works all the same: copy it and send it another way.",
+    "emails.noAnswer":
+      "No email was sent. Check your connection and try again.",
+    "emails.noLink": "This link has ended, so no email was sent.",
+    "emails.emailed":
+      "{count, plural, one {Emailed to # person} other {Emailed to # people}}",
+    "emails.missed":
+      "{count, plural, one {# email not sent} other {# emails not sent}}",
+    "emails.outcome.waiting": "Not sent yet.",
+    "emails.outcome.sent": "Sent.",
+    "emails.outcome.refused":
+      "Not sent: this address takes no email from us. Check how it is written.",
+    "emails.outcome.tooMany":
+      "Not sent: you reached the emails of a day. Try again tomorrow.",
+    "emails.outcome.noService": "Not sent: Transfert can't send emails yet.",
+    "emails.outcome.unavailable":
+      "Not sent: the email service did not answer. Try again.",
+    "email.title": "{name} sent you files",
+    "email.about": "Files: {count} · {size} · until {date}",
+    "email.password": "They are protected with a password. Ask {name} for it.",
+    "email.open": "See the files",
+    "email.why":
+      "{name} ({email}) had Transfert send you this. Answer to write to them.",
+    "email.careful": "If you don't know them, leave the link alone.",
     "details.title": "Name",
     "details.message": "Message",
     "details.end": "The link ends after",
@@ -211,6 +247,45 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.more": "Ajouter des fichiers",
     "send.send": "Obtenir un lien",
     "send.progress": "{done} sur {total}",
+    "send.email": "Envoyer",
+    "emails.to": "Envoyer par e-mail à",
+    "emails.toHint":
+      "Laissez vide pour n'avoir qu'un lien. Séparez les adresses par un espace ou une virgule.",
+    "emails.wrong": "{address} n'est pas une adresse e-mail.",
+    "emails.tooMany": "Un lien s'envoie à {count} adresses au plus à la fois.",
+    "emails.title": "Envoyer le lien par e-mail",
+    "emails.open": "Envoyer par e-mail le lien vers {name}",
+    "emails.send": "Envoyer l'e-mail",
+    "emails.list": "E-mails",
+    "emails.again": "Réessayer",
+    "emails.otherWay":
+      "Le lien fonctionne quand même : copiez-le et envoyez-le autrement.",
+    "emails.noAnswer":
+      "Aucun e-mail n'a été envoyé. Vérifiez votre connexion et réessayez.",
+    "emails.noLink": "Ce lien a expiré, donc aucun e-mail n'a été envoyé.",
+    "emails.emailed":
+      "{count, plural, one {Envoyé à # personne} other {Envoyé à # personnes}}",
+    "emails.missed":
+      "{count, plural, one {# e-mail non envoyé} other {# e-mails non envoyés}}",
+    "emails.outcome.waiting": "Pas encore envoyé.",
+    "emails.outcome.sent": "Envoyé.",
+    "emails.outcome.refused":
+      "Non envoyé : cette adresse n'accepte pas nos e-mails. Vérifiez son écriture.",
+    "emails.outcome.tooMany":
+      "Non envoyé : vous avez atteint le nombre d'e-mails par jour. Réessayez demain.",
+    "emails.outcome.noService":
+      "Non envoyé : Transfert ne peut pas encore envoyer d'e-mails.",
+    "emails.outcome.unavailable":
+      "Non envoyé : le service d'e-mail n'a pas répondu. Réessayez.",
+    "email.title": "{name} vous a envoyé des fichiers",
+    "email.about": "Fichiers : {count} · {size} · jusqu'au {date}",
+    "email.password":
+      "Ils sont protégés par un mot de passe. Demandez-le à {name}.",
+    "email.open": "Voir les fichiers",
+    "email.why":
+      "{name} ({email}) vous envoie ceci avec Transfert. Répondez pour lui écrire.",
+    "email.careful":
+      "Si vous ne connaissez pas cette personne, n'ouvrez pas le lien.",
     "details.title": "Nom",
     "details.message": "Message",
     "details.end": "Le lien expire après",
@@ -398,6 +473,43 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.more": "ファイルを追加",
     "send.send": "リンクを作る",
     "send.progress": "{done} / {total}",
+    "send.email": "送信",
+    "emails.to": "メールの宛先",
+    "emails.toHint":
+      "リンクだけが必要な場合は空のままにしてください。アドレスはスペースかカンマで区切ります。",
+    "emails.wrong": "{address} はメールアドレスではありません。",
+    "emails.tooMany": "一度に送れる宛先は {count} 件までです。",
+    "emails.title": "リンクをメールで送る",
+    "emails.open": "{name} のリンクをメールで送る",
+    "emails.send": "メールを送信",
+    "emails.list": "メール",
+    "emails.again": "もう一度試す",
+    "emails.otherWay":
+      "リンクはそのまま使えます。コピーして別の方法で送ってください。",
+    "emails.noAnswer":
+      "メールは送信されませんでした。接続を確認して、もう一度お試しください。",
+    "emails.noLink":
+      "このリンクは終了しているため、メールは送信されませんでした。",
+    "emails.emailed": "{count}人にメール",
+    "emails.missed": "未送信{count}件",
+    "emails.outcome.waiting": "まだ送信されていません。",
+    "emails.outcome.sent": "送信しました。",
+    "emails.outcome.refused":
+      "送信できません：このアドレスは受け付けられませんでした。入力を確認してください。",
+    "emails.outcome.tooMany":
+      "送信できません：1日の上限に達しました。明日もう一度お試しください。",
+    "emails.outcome.noService":
+      "送信できません：Transfert はまだメールを送信できません。",
+    "emails.outcome.unavailable":
+      "送信できません：メールサービスが応答しませんでした。もう一度お試しください。",
+    "email.title": "{name}さんからファイルが届きました",
+    "email.about": "ファイル：{count}件 · {size} · {date}まで",
+    "email.password":
+      "パスワードで保護されています。{name}さんに確認してください。",
+    "email.open": "ファイルを見る",
+    "email.why":
+      "{name}さん（{email}）が Transfert から送信しました。返信すると本人に届きます。",
+    "email.careful": "心当たりがない場合は、リンクを開かないでください。",
     "details.title": "名前",
     "details.message": "メッセージ",
     "details.end": "リンクの期限",

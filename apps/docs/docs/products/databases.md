@@ -250,6 +250,8 @@ See [Sorties architecture](./sorties/architecture.md#the-data).
 | -------------- | --------------------------------- | ------------------------- |
 | `transfer`     | a link to files                   | `user`                    |
 | `transfer_file` | a file behind it                 | goes with `transfer`      |
+| `transfer_recipient` | who it was emailed to       | goes with `transfer`      |
+| `sent_email`   | that an email went out, for a month | `user.id` of Accounts, without a foreign key |
 | `drive_entry`  | a file or a folder of a drive     | `user`, as owner and as who added it |
 | `drive_upload` | a file on its way into a drive    | `user`, as owner and as who added it |
 | `drive_part`   | a part of it that has arrived     | goes with `drive_upload`  |

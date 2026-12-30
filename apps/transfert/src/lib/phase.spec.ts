@@ -14,7 +14,9 @@ const access = fc.constantFrom("link", "password");
 const phase = fc.oneof(
   fc.constant(Phase.Idle()),
   fc.constant(Phase.Uploading()),
-  fc.record({ url: fc.webPath(), access }).map((link) => Phase.Done(link)),
+  fc
+    .record({ id: fc.stringMatching(/^[a-z0-9]{20}$/), access })
+    .map((link) => Phase.Done(link)),
   fc.constant(Phase.Chosen({ problem: null })),
   problem.map((reason) => Phase.Chosen({ problem: { reason } })),
 );
@@ -89,9 +91,9 @@ describe("reduce", () => {
 
   it("carries the link, and forgets it on reset or while files wait", async () => {
     await fc.assert(
-      fc.property(phase, fc.string(), access, (from, url, access) => {
-        expect(reduce(from, { _tag: "linkReady", url, access })).toEqual(
-          Phase.Done({ url, access }),
+      fc.property(phase, fc.string(), access, (from, id, access) => {
+        expect(reduce(from, { _tag: "linkReady", id, access })).toEqual(
+          Phase.Done({ id, access }),
         );
         expect(reduce(from, { _tag: "wait" })).toEqual(Phase.Idle());
         expect(reduce(from, { _tag: "reset" })).toEqual(Phase.Idle());

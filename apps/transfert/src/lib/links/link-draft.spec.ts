@@ -16,6 +16,7 @@ it("gives details that the server takes, unless the password is short", async ()
     message: fc.string({ maxLength: MAX_MESSAGE_LENGTH }),
     password: fc.string({ maxLength: MAX_PASSWORD_LENGTH }),
     days: fc.option(fc.constantFrom(...LifetimesInDays)),
+    recipients: fc.string(),
   });
   const isTaken = Schema.is(DetailsSchema);
   await fc.assert(

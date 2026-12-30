@@ -1,4 +1,5 @@
 import type { Details, Lifetime } from "../transfert";
+import { areRecipientsWrong } from "../emails/recipients";
 import { MIN_PASSWORD_LENGTH, USUAL_LIFETIME } from "../transfert";
 
 /** What is written of a link, as long as it is not sent or saved. */
@@ -9,6 +10,8 @@ export interface Draft {
   readonly password: string;
   /** Null to leave the end where it is. */
   readonly days: Lifetime | null;
+  /** Who gets it by email, as it was written. */
+  readonly recipients: string;
 }
 
 export const noDraft: Draft = {
@@ -16,11 +19,16 @@ export const noDraft: Draft = {
   message: "",
   password: "",
   days: USUAL_LIFETIME,
+  recipients: "",
 };
 
 /** A password was begun that is not long enough to be one. */
 export const isPasswordShort = ({ password }: Draft): boolean =>
   password.length > 0 && password.length < MIN_PASSWORD_LENGTH;
+
+/** Whether a link can be made of it as it is. */
+export const isReady = (draft: Draft): boolean =>
+  !isPasswordShort(draft) && !areRecipientsWrong(draft.recipients);
 
 /** What is said of a new link. */
 export const detailsOf = ({

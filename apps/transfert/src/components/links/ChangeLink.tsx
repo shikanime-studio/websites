@@ -65,6 +65,7 @@ function ChangeForm({
     message: row.message,
     password: "",
     days: null,
+    recipients: "",
   });
   const [isOpened, setIsOpened] = useState(false);
   const hasPassword = row.access === "password";

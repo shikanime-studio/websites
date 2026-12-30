@@ -1,4 +1,5 @@
 import type { ForApi } from "effect/http-api/HttpApiClient";
+import type { EmailLink, Recipient } from "../lib/emails/recipients";
 import type { Details, DetailsChange } from "../lib/transfert";
 import type { TransferMeta, TransferRow } from "./contract";
 import { Effect } from "effect";
@@ -43,6 +44,7 @@ export const client = {
     id: string;
     files: ReadonlyArray<{ readonly filename: string; readonly size: number }>;
     details?: Details | undefined;
+    recipients?: readonly string[] | undefined;
   }): Promise<{ url: string; arrived: ReadonlyArray<number> }> =>
     withClient((rpc) => rpc.createTransfer({ payload: input })),
   getTransferMeta: (input: { id: string }): Promise<TransferMeta> =>
@@ -51,6 +53,11 @@ export const client = {
     withClient((rpc) =>
       rpc.unlockTransfer({ params: { id }, payload: { password } }),
     ),
+  emailTransfer: (
+    id: string,
+    email: (typeof EmailLink)["Type"],
+  ): Promise<readonly Recipient[]> =>
+    withClient((rpc) => rpc.emailTransfer({ params: { id }, payload: email })),
   changeTransfer: (id: string, change: DetailsChange): Promise<void> =>
     withClient((rpc) =>
       rpc.changeTransfer({ params: { id }, payload: change }),

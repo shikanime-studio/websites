@@ -5,8 +5,10 @@ import * as Atom from "effect/reactivity/Atom";
 import { useDroppedFiles } from "../../hooks/useDroppedFiles";
 import { useSendFiles } from "../../hooks/useSendFiles";
 import { useWords } from "../../i18n/messages";
+import { addressesIn } from "../../lib/emails/recipients";
 import { detailsOf, noDraft } from "../../lib/links/link-draft";
 import { Phase, reduce } from "../../lib/phase";
+import { LinkEmails } from "../emailing/LinkEmails";
 import { LinkReady } from "../links/LinkReady";
 import { ChosenFiles } from "./ChosenFiles";
 import { FilePicker } from "./FilePicker";
@@ -44,7 +46,11 @@ export function TransfertForm({ maxBytes }: { maxBytes: number }) {
 
   async function upload() {
     setPhase((current) => reduce(current, { _tag: "send" }));
-    const event = await send(picked, detailsOf(draft));
+    const event = await send(
+      picked,
+      detailsOf(draft),
+      addressesIn(draft.recipients).addresses,
+    );
     setPhase((current) => reduce(current, event));
     // They are in the list of what waits.
     if (event._tag === "wait") forget();
@@ -96,8 +102,9 @@ export function TransfertForm({ maxBytes }: { maxBytes: number }) {
               setPhase(Phase.Idle());
               forget();
             }}
-            url={phase.url}
+            url={`/t/${phase.id}`}
           />
+          <LinkEmails id={phase.id} />
           <PickedFiles picked={picked} />
         </div>
       );

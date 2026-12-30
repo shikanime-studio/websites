@@ -6,9 +6,10 @@ import { MaxFiles } from "@shikanime-studio/app/access/transfer";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { formatBytes } from "@shikanime-studio/preview";
 import { useWords } from "../../i18n/messages";
-import { isPasswordShort } from "../../lib/links/link-draft";
+import { isReady } from "../../lib/links/link-draft";
 import { canSend } from "../../lib/phase";
 import { MIN_PASSWORD_LENGTH } from "../../lib/transfert";
+import { RecipientsField } from "../emailing/RecipientsField";
 import { FilePicker } from "./FilePicker";
 import { LinkFields } from "./LinkFields";
 import { PickedFiles } from "./PickedFiles";
@@ -51,6 +52,10 @@ export function ChosenFiles({
       </Text>
       <PickedFiles onRemove={onRemove} picked={files} />
       <FilePicker label={t("send.more")} onPick={onAdd} variant="secondary" />
+      <RecipientsField
+        onChange={(recipients) => onDraft({ ...draft, recipients })}
+        value={draft.recipients}
+      />
       <LinkFields
         draft={draft}
         end={{ label: t("details.end") }}
@@ -72,8 +77,8 @@ export function ChosenFiles({
         </div>
       ) : null}
       <Button
-        isDisabled={!canSend(phase) || isPasswordShort(draft)}
-        label={t("send.send")}
+        isDisabled={!canSend(phase) || !isReady(draft)}
+        label={t(draft.recipients.trim() ? "send.email" : "send.send")}
         onClick={onSend}
         variant="primary"
         width="100%"
