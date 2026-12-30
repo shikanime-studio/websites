@@ -3,8 +3,11 @@ import { Rpc, RpcGroup, RpcMiddleware, RpcSerialization } from "effect/rpc";
 import { PartSize, UploadSchema } from "../drive/contract";
 import { EntrySchema, FileSchema, FolderSchema } from "../entry";
 import {
+  BadName,
   Changed,
   Denied,
+  InsideItself,
+  NameTaken,
   ReadErrors,
   Unavailable,
   WriteErrors,
@@ -53,14 +56,34 @@ export const BegunSchema = Schema.Union([
 ]);
 export type Begun = typeof BegunSchema.Type;
 
+/** Something in a box, and the folder that it is in. */
+export const PlacedSchema = Schema.Struct({
+  folder: Schema.String,
+  entry: EntrySchema,
+});
+export type Placed = typeof PlacedSchema.Type;
+
+/** What was deleted from a box and can be had back, the last one first. */
+export const BinSchema = Schema.Struct({
+  /** A folder stands for all that was deleted with it. */
+  items: Schema.Array(
+    Schema.Struct({
+      ...PlacedSchema.fields,
+      /** In milliseconds. */
+      deletedAt: Schema.Finite,
+    }),
+  ),
+  /** To ask for what was deleted before these. Null when there is no more. */
+  next: Schema.NullOr(Count),
+});
+export type Bin = typeof BinSchema.Type;
+
 /** What happened in a box since someone last asked. */
 export const ChangesSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("changes"),
     /** What is new or different, and the folder that it is in. */
-    changed: Schema.Array(
-      Schema.Struct({ folder: Schema.String, entry: EntrySchema }),
-    ),
+    changed: Schema.Array(PlacedSchema),
     removed: Schema.Array(Schema.String),
     /** To ask from here the next time. */
     next: Schema.String,
@@ -135,7 +158,36 @@ export const boxGroup = RpcGroup.make(
     error: WriteError,
   }),
   Rpc.make("stat", { payload: byId, success: EntrySchema, error: ReadError }),
+  /** Into the bin, with all it holds. */
   Rpc.make("remove", { payload: byId, error: ReadError }),
+  /** Another name, another folder, or both. A folder goes with all it holds. */
+  Rpc.make("move", {
+    payload: { ...byId, folder: Schema.String, name: Schema.String },
+    success: EntrySchema,
+    error: Schema.Union([...ReadErrors, BadName, InsideItself, NameTaken]),
+  }),
+  Rpc.make("bin", {
+    payload: { ...inBox, before: Schema.optional(Count) },
+    success: BinSchema,
+    error: ReadError,
+  }),
+  /**
+   * Out of the bin, with all that was deleted with it. It gets another name if
+   * its own is taken, and goes to the top if its folder is gone.
+   */
+  Rpc.make("putBack", {
+    payload: byId,
+    success: PlacedSchema,
+    error: ReadError,
+  }),
+  /**
+   * Erases something in the bin for good, or all of it when nothing is said.
+   * What an app keeps stays until it lets go.
+   */
+  Rpc.make("erase", {
+    payload: { ...inBox, id: Schema.optional(Schema.String) },
+    error: ReadError,
+  }),
   Rpc.make("read", {
     payload: { ...byId, ...some },
     success: Schema.Uint8Array,
