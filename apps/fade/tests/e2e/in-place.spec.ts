@@ -85,7 +85,7 @@ test("a slider takes a number, and no more than it goes", async ({ page }) => {
     fc.integer({ min: 1, max: 99 }),
   );
   await openFolder(page, [camera]);
-  await press(page, "Exposure", "ArrowRight", 1);
+  await press(page, "Exposure", "ArrowRight");
   const exposure = slider(page, "Exposure");
   const type = async (typed: string) => {
     const shown = await exposure.getAttribute("aria-valuenow");
@@ -167,7 +167,8 @@ test("a note on a version opens again with a double click", async ({
 }) => {
   const [first, second] = await generated("notes", twoWords);
   await openFolder(page, [camera]);
-  await press(page, "Exposure", "ArrowRight", 4);
+  // One press, as more of them can become two versions on a slow machine.
+  await press(page, "Exposure", "ArrowRight");
   await expect(versions(page)).toHaveCount(2);
   const row = versions(page).first();
 
