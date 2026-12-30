@@ -1,9 +1,11 @@
-import type { Platform } from "./boites-fixture";
+import type { Platform } from "../lib/boites-fixture";
 import { Buffer } from "node:buffer";
+import { clientOf } from "@shikanime-studio/boites-sdk/boxes";
+import { BoitesRpcs } from "@shikanime-studio/boites-sdk/contract";
+import * as Files from "@shikanime-studio/boites-sdk/files";
 import { contentsOf, Vfs } from "@shikanime-studio/vfs";
-import { boitesApi, layerBoites } from "@shikanime-studio/vfs/boites";
-import { PartSize } from "@shikanime-studio/vfs/drive";
 import { describeLaws } from "@shikanime-studio/vfs/laws-fixture";
+import { PartSize } from "@shikanime-studio/vfs/server";
 import { Context, Effect, Layer, Stream } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
@@ -20,7 +22,7 @@ import {
   startPlatform,
   textFile,
   tokenOf,
-} from "./boites-fixture";
+} from "../lib/boites-fixture";
 
 // Each request goes to a real database, and the laws make hundreds.
 vi.setConfig({ testTimeout: 120_000 });
@@ -33,8 +35,8 @@ afterAll(() => platform.dispose());
 
 /** Files of this person, as an app sees them through the client. */
 const filesOf = (person: string, box?: string, app?: string) =>
-  layerBoites({
-    url: Site,
+  Files.layer({
+    site: Site,
     token: tokenOf(person, app),
     ...(box !== undefined && { box }),
   }).pipe(
@@ -352,7 +354,10 @@ describe("who may ask", () => {
     options?: Parameters<typeof provideServer>[1],
   ) =>
     Effect.gen(function* () {
-      const api = yield* boitesApi({ url: Site, token: Effect.succeed(null) });
+      const api = yield* clientOf(BoitesRpcs, {
+        site: Site,
+        token: Effect.succeed(null),
+      });
       return yield* Effect.flip(api.box({ box: "drive" }));
     }).pipe(
       Effect.scoped,

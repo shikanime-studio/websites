@@ -8,7 +8,7 @@ import {
   NameTaken,
   NotFound,
 } from "@shikanime-studio/vfs";
-import { Root } from "@shikanime-studio/vfs/drive";
+import { Root } from "@shikanime-studio/vfs/server";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { entries } from "../schema";

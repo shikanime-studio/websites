@@ -1,9 +1,9 @@
-import type { Placed } from "@shikanime-studio/vfs/boites";
+import type { Placed } from "@shikanime-studio/boites-sdk/boxes";
+import { DriveBox } from "@shikanime-studio/boites-sdk/boxes";
 import * as Copies from "@shikanime-studio/sdk/copies";
-import { DriveBox } from "@shikanime-studio/vfs/boites";
 import { Effect, Layer, Option, Stream } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { askBoites } from "../files/ask-boites";
+import { askBoites } from "../../rpc/client";
 import { isUnavailable } from "../files/files-atoms";
 import { FilesKey, WaitsKey } from "../files/files-outbox";
 import { nearFiles } from "../files/near-files";
@@ -19,10 +19,10 @@ const namesOf = (owner: string) => {
   return Copies.deviceFirst({
     copy,
     ask: Effect.flatMap(copy.read, (kept) =>
-      askBoites((api) =>
+      askBoites((server) =>
         catchUp(
           Option.getOrElse(kept, () => NoNames),
-          (since) => api.changes({ box: DriveBox, since }),
+          (since) => server.changes({ box: DriveBox, since }),
         ),
       ),
     ),

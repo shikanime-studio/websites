@@ -36,6 +36,7 @@ flowchart LR
 | `packages/fade-sdk` | what Fade answers its pages and other apps | Fade, Sorties, Transfert |
 | `packages/transfert-sdk` | what Transfert answers its pages and other apps | Transfert, Fade, Sorties, `packages/foundation` |
 | `packages/sorties-sdk` | what Sorties answers its pages | Sorties |
+| `packages/boites-sdk` | what Boites answers its page and other apps | Boites |
 | `packages/reiya-sdk` | what Reiya answers, and how to ask it | Reiya |
 | `packages/config`   | how a workspace is built, linted and tested                   | every app                         |
 | `packages/devtools` | the devtools of the libraries, in development only | Accounts, Fade, Reiya, Sorties, Transfert |

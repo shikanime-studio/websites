@@ -1,57 +1,26 @@
-import type { Upload } from "../drive/contract";
-import type { Contents, NewContents, NewFile } from "../vfs";
-import { Effect, Exit, Layer, Stream } from "effect";
-import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
-import { RpcClient } from "effect/rpc";
-import { PartSize, Root } from "../drive/contract";
-import { inParts, ownBytes } from "../parts";
+import type { Contents, NewContents, NewFile } from "@shikanime-studio/vfs";
+import type { Upload } from "@shikanime-studio/vfs/server";
+import type { BoxesOptions } from "./boxes";
+import { Vfs } from "@shikanime-studio/vfs";
 import {
   asReadError,
+  inParts,
+  ownBytes,
+  PartSize,
   patiently,
   patientlyOnline,
+  Root,
   unavailable,
-} from "../requests";
-import { Vfs } from "../vfs";
-import { boxGroup, DriveBox, layerBoxSerialization, RpcPath } from "./contract";
+} from "@shikanime-studio/vfs/server";
+import { Effect, Exit, Layer, Stream } from "effect";
+import * as Boxes from "./boxes";
 
-export interface BoitesOptions {
-  readonly url: string;
-  /**
-   * What Accounts gave the app to ask Boites for someone. It is run before each
-   * request, so it can renew it. Null when there is none.
-   */
-  readonly token: Effect.Effect<string | null>;
+/** Someone's files in Boites, as a place like every other. */
+
+export interface FilesOptions extends BoxesOptions {
   /** The box that it is about, instead of someone's drive. */
   readonly box?: string;
 }
-
-/** Boites itself, for what a `Vfs` does not have: changes, and what is kept. */
-export const boitesApi = ({ url, token }: Omit<BoitesOptions, "box">) =>
-  RpcClient.make(boxGroup).pipe(
-    Effect.provide(
-      RpcClient.layerProtocolHttp({
-        url: `${url}${RpcPath}`,
-        transformClient: (client) =>
-          client.pipe(
-            HttpClient.mapRequestEffect((request) =>
-              Effect.map(token, (found) =>
-                found === null
-                  ? request
-                  : HttpClientRequest.bearerToken(request, found),
-              ),
-            ),
-            // The headers of a trace would need Boites to allow them.
-            HttpClient.transform((answer) =>
-              Effect.provideService(
-                answer,
-                HttpClient.TracerPropagationEnabled,
-                false,
-              ),
-            ),
-          ),
-      }).pipe(Layer.provide(layerBoxSerialization)),
-    ),
-  );
 
 /** An answer that makes no sense counts as none. */
 const heard = <A, E, R>(request: Effect.Effect<A, E, R>) =>
@@ -61,9 +30,8 @@ const again = <A, R>(request: Effect.Effect<A, unknown, R>) =>
 const once = <A, E, R>(request: Effect.Effect<A, E, R>) =>
   Effect.mapError(heard(request), asReadError);
 
-const make = Effect.fnUntraced(function* (options: BoitesOptions) {
-  const api = yield* boitesApi(options);
-  const { box = DriveBox } = options;
+const make = Effect.fnUntraced(function* (box: string) {
+  const api = yield* Boxes.Boxes;
 
   const upload = <E>(what: Upload, { bytes }: Contents<E>) =>
     Effect.suspend(() => {
@@ -120,6 +88,9 @@ const make = Effect.fnUntraced(function* (options: BoitesOptions) {
   });
 });
 
-/** Someone's files in Boites, for an app that they allowed to keep them. */
-export const layerBoites = (options: BoitesOptions): Layer.Layer<Vfs> =>
-  Layer.effect(Vfs, make(options)).pipe(Layer.provide(FetchHttpClient.layer));
+/** The files of someone who let the app keep them. */
+export const layer = ({
+  box = Boxes.DriveBox,
+  ...options
+}: FilesOptions): Layer.Layer<Vfs> =>
+  Layer.effect(Vfs, make(box)).pipe(Layer.provide(Boxes.layer(options)));

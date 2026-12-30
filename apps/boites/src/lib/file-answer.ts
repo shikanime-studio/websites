@@ -1,13 +1,13 @@
-import type { BoxCaller } from "@shikanime-studio/vfs/boites";
+import type { BoxCaller } from "@shikanime-studio/boites-sdk/boxes";
 import type { Layer } from "effect";
 import type { Store } from "./store";
+import { DriveBox } from "@shikanime-studio/boites-sdk/boxes";
 import { partOf } from "@shikanime-studio/preview/byte-range";
 import {
   downloadHeaders,
   previewHeaders,
 } from "@shikanime-studio/preview/file-headers";
 import { Denied, Unavailable } from "@shikanime-studio/vfs";
-import { DriveBox } from "@shikanime-studio/vfs/boites";
 import { Effect, ErrorReporter, Stream } from "effect";
 import { openBox } from "./boxes";
 import { readContent } from "./contents";

@@ -1,6 +1,6 @@
 import type { Storage } from "./storage";
 import { Buffer } from "node:buffer";
-import { PartSize } from "@shikanime-studio/vfs/drive";
+import { PartSize } from "@shikanime-studio/vfs/server";
 import { Effect, Stream } from "effect";
 
 /** Another storage, to see that nothing outside of R2's needs R2. */

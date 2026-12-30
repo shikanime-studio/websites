@@ -1,4 +1,4 @@
-import type { Places } from "@shikanime-studio/vfs/boites";
+import type { Places } from "@shikanime-studio/boites-sdk/contract";
 import type { Platform } from "./boites-fixture";
 import type { Storage } from "./storage";
 import { Unavailable } from "@shikanime-studio/vfs";

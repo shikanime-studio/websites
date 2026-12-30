@@ -45,6 +45,7 @@ it, and how it is built. This file is the map.
 | [@shikanime-studio/fade-sdk](packages/fade-sdk) | What Fade answers its pages and other apps |
 | [@shikanime-studio/transfert-sdk](packages/transfert-sdk) | What Transfert answers its pages and other apps |
 | [@shikanime-studio/sorties-sdk](packages/sorties-sdk) | What Sorties answers its pages |
+| [@shikanime-studio/boites-sdk](packages/boites-sdk) | What Boites answers its page and other apps |
 | [@shikanime-studio/std](packages/std)           | General helpers that Effect does not have                  |
 | [@shikanime-studio/telemetry](packages/telemetry) | Logs, failures and traces of every Worker           |
 | [@shikanime-studio/vfs](packages/vfs)           | One way to files: folders, browser storage and drives      |
