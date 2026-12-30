@@ -1,6 +1,6 @@
 import type { Picked } from "../../lib/projects/project-atoms";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { List, ListItem } from "@astryxdesign/core/List";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { X } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 
@@ -26,7 +26,7 @@ export function PickedList({
           label={name}
           description={t("photos.count", { count })}
           endContent={
-            <IconButton
+            <StudioIconButton
               icon={<X className="h-4 w-4" />}
               isDisabled={isDisabled}
               label={t("project.leaveOut", { name })}

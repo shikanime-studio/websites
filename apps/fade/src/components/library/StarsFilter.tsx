@@ -37,6 +37,7 @@ export function StarsFilter() {
               isIconOnly
               isPressed={stars === count}
               label={t("filter.atLeast", { count })}
+              tooltip={t("filter.atLeast", { count })}
               onPressedChange={() => ask(count)}
               size="sm"
             />

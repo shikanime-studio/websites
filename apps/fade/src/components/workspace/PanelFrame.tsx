@@ -1,7 +1,7 @@
 import type { Space } from "../../lib/workspace/grid";
 import type { Box } from "../../lib/workspace/grid-boxes";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { useAtomValue } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { Minus } from "lucide-react";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import { usePanelsOf } from "../../hooks/workspace/usePanelsOf";
@@ -31,10 +31,9 @@ export function PanelFrame({ space, box }: { space: Space; box: Box }) {
       <header className="border-border flex h-7 shrink-0 items-stretch border-b">
         <PanelTabs panels={panels} front={front} width={box.width} />
         {!holdsPreview(space) && (
-          <IconButton
+          <StudioIconButton
             icon={<Minus className="h-3.5 w-3.5" />}
             label={t("panel.hide", { panel: title })}
-            tooltip={t("panel.hide", { panel: title })}
             size="sm"
             variant="ghost"
             onClick={() =>

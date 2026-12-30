@@ -1,5 +1,5 @@
 import type { Card } from "../../rpc/contract";
-import { IconButton } from "@astryxdesign/core/IconButton";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { Image } from "@unpic/react";
 import { ArrowUp } from "lucide-react";
 import { useRef, useState } from "react";
@@ -58,7 +58,7 @@ export function CardPictures({
             : "pointer-events-none translate-y-10 opacity-0"
         }`}
       >
-        <IconButton
+        <StudioIconButton
           icon={<ArrowUp className="h-5 w-5" />}
           isDisabled={!isFar}
           label={t("card.top")}

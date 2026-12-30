@@ -1,10 +1,10 @@
 import type { DropdownMenuItemData } from "@astryxdesign/core/DropdownMenu";
 import { Avatar } from "@astryxdesign/core/Avatar";
-import { Button } from "@astryxdesign/core/Button";
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
 import { useSyncExternalStore } from "react";
 import { useStudioWords } from "../../i18n/words";
 import { Icon } from "../icons/Icon";
+import { StudioIconButton } from "../icons/StudioIconButton";
 import { StudioByWidth } from "./StudioByWidth";
 
 /** Where the account that every app shares is kept. */
@@ -58,7 +58,7 @@ export function StudioUserMenu({
     return (
       <StudioByWidth>
         {(isIconOnly) => (
-          <Button
+          <StudioIconButton
             {...(typeof signIn === "string"
               ? { href: signIn }
               : { clickAction: signIn })}
@@ -89,6 +89,7 @@ export function StudioUserMenu({
             variant: "ghost",
             size: "sm",
             isIconOnly,
+            ...(isIconOnly ? { tooltip: name } : {}),
             icon: (
               <Avatar
                 name={user.name || user.email || words.account}

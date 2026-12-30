@@ -1,7 +1,6 @@
 import type { DriveEffect } from "../../lib/drive/drive-effects";
 import type { Drive } from "../../lib/drive/drives";
 import { Button } from "@astryxdesign/core/Button";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { Switch } from "@astryxdesign/core/Switch";
 import {
   useAtom,
@@ -9,6 +8,7 @@ import {
   useAtomSet,
   useAtomValue,
 } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { StudioSettingsGroup } from "@shikanime-studio/design/settings";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Cloud, Trash2 } from "lucide-react";
@@ -97,7 +97,7 @@ function Offer({ offer }: { offer: DriveEffect }) {
           variant="secondary"
           onClick={() => dispatch({ _tag: "bring", theirs: offer })}
         />
-        <IconButton
+        <StudioIconButton
           icon={<Trash2 className="h-4 w-4" />}
           isDisabled={removing.waiting}
           label={t("plugins.removeFromDrive", { name })}

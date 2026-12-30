@@ -1,6 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import * as stylex from "@stylexjs/stylex";
 import {
   FlipHorizontal2,
@@ -40,7 +40,7 @@ export function CropButtons() {
         onClick={() => holdFrameTool(isCropping ? null : "crop")}
       />
       {Turns.map(([Icon, turn]) => (
-        <IconButton
+        <StudioIconButton
           key={turn}
           icon={<Icon className="h-4 w-4" />}
           label={t(`crop.${turn}`)}

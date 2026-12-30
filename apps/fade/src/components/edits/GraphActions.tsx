@@ -1,6 +1,6 @@
 import type { StepAction } from "../../hooks/edits/useStepActions";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { MoreMenu } from "@astryxdesign/core/MoreMenu";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { Plus, ScanFace } from "lucide-react";
 import { memo } from "react";
 import { useStepActions } from "../../hooks/edits/useStepActions";
@@ -83,13 +83,12 @@ function ActionButtons({
       {actions
         .filter(({ isRetouch }) => !isRetouch)
         .map(({ label, icon: Icon, isDisabled, run }) => (
-          <IconButton
+          <StudioIconButton
             key={label}
             icon={<Icon className="h-4 w-4" />}
             isDisabled={isDisabled}
             label={label}
             size="sm"
-            tooltip={label}
             variant="ghost"
             onClick={run}
           />

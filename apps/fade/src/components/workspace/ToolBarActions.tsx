@@ -1,6 +1,5 @@
-import { Button } from "@astryxdesign/core/Button";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { History, Search } from "lucide-react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useIsPhone, useIsWide } from "../../hooks/useIsPhone";
@@ -40,7 +39,7 @@ export function ToolBarActions({
   return (
     <div className="flex items-center gap-1 sm:gap-2">
       {!isPhone && (
-        <IconButton
+        <StudioIconButton
           icon={<Search className="h-4.5 w-4.5" />}
           label={t("fade.search")}
           tooltip={t("fade.searchKeys")}
@@ -52,7 +51,7 @@ export function ToolBarActions({
       {!isPhone && <LayoutsMenu />}
       <AssistantButton href={settings} />
       {(isPhone || place === "library" || !hasVersions) && (
-        <IconButton
+        <StudioIconButton
           icon={<History className="h-4.5 w-4.5" />}
           label={t("panel.versions")}
           isDisabled={!hasEdits}
@@ -62,7 +61,7 @@ export function ToolBarActions({
         />
       )}
       {!isPhone && (
-        <Button
+        <StudioIconButton
           icon={<WorkspaceIcons.export aria-hidden className="h-4 w-4" />}
           isDisabled={!selectedFile}
           isIconOnly={!isWide}
