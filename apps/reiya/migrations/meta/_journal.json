@@ -22,6 +22,13 @@
       "when": 1798481225157,
       "tag": "0002_same_as_other_apps",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798599771593,
+      "tag": "0003_clear_names",
+      "breakpoints": true
     }
   ]
 }

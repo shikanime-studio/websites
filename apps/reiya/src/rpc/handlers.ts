@@ -60,7 +60,7 @@ const named = (
 const merchCard = (item: ItemWithMaker): Card => ({
   id: item.id,
   title: item.name,
-  images: normalizeImages(item.imageUrls),
+  images: normalizeImages(item.images),
   artist: {
     ...named(item.maker?.name, "unknown"),
     avatar: makerAvatar(item.maker),
@@ -68,7 +68,7 @@ const merchCard = (item: ItemWithMaker): Card => ({
   rating: 5,
   reviewCount: 12,
   status: "OPEN",
-  price: readPrice(item.priceRange) ?? undefined,
+  price: readPrice(item.price) ?? undefined,
   href: `/items/${item.id}`,
 });
 
@@ -108,7 +108,7 @@ const eventCard = (event: Event): Card => ({
       ]
     : [],
   artist: {
-    ...named(event.location, "online"),
+    ...named(event.locationName, "online"),
     avatar: {
       src: "https://placehold.co/100x100/e2e8f0/64748b?text=EV",
       width: 100,
@@ -153,7 +153,7 @@ const characterCard = (char: Character): Card => ({
 const showcaseCard = (item: RecentItem): Card => ({
   id: item.id,
   title: item.name,
-  images: normalizeImages(item.imageUrls),
+  images: normalizeImages(item.images),
   artist: {
     ...named(item.maker?.name, "unknown"),
     avatar: makerAvatar(item.maker),
@@ -162,9 +162,8 @@ const showcaseCard = (item: RecentItem): Card => ({
   },
   rating: Number.parseFloat((Math.random() * 2 + 3).toFixed(1)),
   reviewCount: Math.floor(Math.random() * 100),
-  status:
-    item.availabilityStatus?.toUpperCase() === "AVAILABLE" ? "OPEN" : "CLOSED",
-  price: readPrice(item.priceRange) ?? undefined,
+  status: item.availability === "available" ? "OPEN" : "CLOSED",
+  price: readPrice(item.price) ?? undefined,
   href: `/items/${item.id}`,
 });
 
@@ -198,7 +197,7 @@ export const getConvention = async (
     name: event.name,
     description: event.description,
     days: readDays(event.startsOn, event.endsOn),
-    place: event.location || null,
+    place: event.locationName || null,
     timezone: readTimeZone(event.timezone),
     point: readPoint(event.locationLat, event.locationLng),
     website: readWebsite(event.websiteUrl),

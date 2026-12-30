@@ -6,7 +6,7 @@ import { GalleryColumns } from "../gallery/GalleryColumns";
 import { ShowcaseCard } from "../gallery/ShowcaseCard";
 import { FilterBar, FilterButton } from "./FilterBar";
 
-const CHOICES = ["category", "licenses", "service", "price"] as const;
+const CHOICES = ["category", "series", "service", "price"] as const;
 
 const FILTERS = [
   "sale",
