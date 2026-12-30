@@ -1,7 +1,7 @@
 import type { Catalogs } from "@shikanime-studio/design/i18n/catalogs";
 
 const en = {
-  title: "Shikanime Studio",
+  title: "Shikanime Studio — Apps for photographers, cosplayers and fans",
   description:
     "We are proud dreamers. We make apps for photographers, cosplayers and fans, to make life fun again.",
   sections: "Sections",
@@ -68,7 +68,8 @@ const en = {
 export const messages: Catalogs<keyof typeof en> = {
   en,
   fr: {
-    title: "Shikanime Studio",
+    title:
+      "Shikanime Studio — Des apps pour les photographes, cosplayeurs et fans",
     description:
       "Nous sommes de fiers rêveurs. Nous créons des apps pour les photographes, les cosplayeurs et les fans, pour redonner du fun à la vie.",
     sections: "Sections",
@@ -133,7 +134,8 @@ export const messages: Catalogs<keyof typeof en> = {
       "Découvrez comment nos apps sont faites, et comment les utiliser.",
   },
   ja: {
-    title: "Shikanime Studio",
+    title:
+      "Shikanime Studio — フォトグラファー、コスプレイヤー、ファンのためのアプリ",
     description:
       "私たちは誇り高き夢想家です。フォトグラファー、コスプレイヤー、ファンのためのアプリで、人生をもう一度楽しくします。",
     sections: "セクション",

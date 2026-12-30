@@ -53,7 +53,13 @@ describe("the files that an app needs without a connection", () => {
 
   it("leave out what is not for a page", async () => {
     const other = fc.oneof(
-      fc.constantFrom("404.html", "sw.js", "_headers", "robots.txt"),
+      fc.constantFrom(
+        "404.html",
+        "sw.js",
+        "share.png",
+        "_headers",
+        "robots.txt",
+      ),
       word.map((name) => `.${name}`),
       word.map((name) => `.well-known/${name}.html`),
       word.map((name) => `${name}.map`),

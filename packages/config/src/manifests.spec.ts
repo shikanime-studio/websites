@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { sharingPicture } from "@shikanime-studio/design/search/sharing-picture";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -31,6 +32,13 @@ describe("every app on a home screen", () => {
       (src) => pngSize(readFileSync(join(apps, name, "public", src))),
     );
     expect(sizes).toEqual([...icons.map(({ sizes }) => sizes), "180x180"]);
+  });
+
+  it.each(names)("%s has the picture of its shared links", (name) => {
+    const { path, width, height } = sharingPicture;
+    expect(pngSize(readFileSync(join(apps, name, "public", path)))).toBe(
+      `${String(width)}x${String(height)}`,
+    );
   });
 });
 

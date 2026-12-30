@@ -2,11 +2,11 @@ import type { ErrorComponentProps } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { studioHead } from "@shikanime-studio/app/head";
+import { hiddenPages } from "@shikanime-studio/app/public-page";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
 import { SendChanges } from "@shikanime-studio/app/send-changes";
 import { StudioKicker } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
-import { hiddenPage } from "@shikanime-studio/design/search/page-tags";
 import { createRootRoute, Outlet, useParams } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
 import { Navbar } from "../components/navigation/Navbar";
@@ -16,25 +16,23 @@ import { changeName } from "../i18n/change-name";
 import { catalogs, useWords, wordIn } from "../i18n/messages";
 import { planAtom } from "../lib/atoms";
 import { session } from "../lib/auth-client";
-import { ACCOUNTS_SITE } from "../lib/config";
+import { ACCOUNTS_SITE, SITE } from "../lib/config";
 import { outbox } from "../lib/outbox";
+
+const APP_NAME = "Sorties";
 
 export const Route = createRootRoute({
   head: () => {
     const language = currentLanguage();
-    const title = wordIn(language, "app.title");
-    const description = wordIn(language, "app.description");
+    const app = {
+      name: APP_NAME,
+      title: wordIn(language, "app.title"),
+      description: wordIn(language, "app.description"),
+    };
     return studioHead({
       css: appCss,
-      title,
-      description,
-      meta: [
-        hiddenPage,
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary" },
-      ],
+      ...app,
+      meta: hiddenPages({ ...app, site: SITE, language }),
     });
   },
   component: RootComponent,
@@ -107,5 +105,5 @@ function SendWaiting() {
 }
 
 function RootDocument({ children }: { children: ReactNode }) {
-  return <StudioDocument installAs="Sorties">{children}</StudioDocument>;
+  return <StudioDocument installAs={APP_NAME}>{children}</StudioDocument>;
 }

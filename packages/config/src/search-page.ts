@@ -23,6 +23,7 @@ export const readHead = (html: string) => {
   return {
     robots: contentIn.exec(tag("meta", 'name="robots"'))?.[1],
     description: contentIn.exec(tag("meta", 'name="description"'))?.[1],
+    picture: contentIn.exec(tag("meta", 'property="og:image"'))?.[1],
     canonical: hrefIn.exec(tag("link", 'rel="canonical"'))?.[1],
     title: title === undefined ? undefined : textOf(title),
     /** As text, one for each script. */
@@ -66,6 +67,9 @@ export function testSearch({
       expect(head.canonical, path).toBeDefined();
       expect(new URL(head.canonical!, baseURL).pathname).toBe(path);
       expect(new URL(head.canonical!, baseURL).search).toBe("");
+      const picture = new URL(head.picture ?? "", baseURL).pathname;
+      const drawn = await request.get(picture);
+      expect(drawn.headers()["content-type"], picture).toBe("image/png");
       for (const text of head.data) {
         expect(JSON.parse(text)).toHaveProperty(["@type"]);
       }

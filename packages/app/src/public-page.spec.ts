@@ -4,7 +4,7 @@ import {
 } from "@shikanime-studio/design/search/page-tags";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { publicPage } from "./public-page";
+import { hiddenPages, publicPage } from "./public-page";
 
 const page = fc.record({
   language: fc.constantFrom("en", "fr", "ja"),
@@ -37,6 +37,26 @@ describe("the head of a public page", () => {
           property: "og:url",
           content: links[0]?.href,
         });
+      }),
+    );
+  });
+
+  it("replaces all that the root of its app said, and no address was there", async () => {
+    await fc.assert(
+      fc.property(page, page, (root, given) => {
+        const keys = (tags: readonly object[]) =>
+          tags.flatMap((tag) =>
+            "name" in tag
+              ? [tag.name]
+              : "property" in tag
+                ? [tag.property]
+                : [],
+          );
+        const before = keys(hiddenPages(root));
+        expect(keys(publicPage(given).meta)).toEqual(
+          expect.arrayContaining(before),
+        );
+        expect(before).not.toContain("og:url");
       }),
     );
   });
