@@ -86,22 +86,17 @@ describe("takeTransfer", () => {
         fc.array(fc.boolean(), { minLength: 12, maxLength: 12 }),
         async (id, files, isThere) => {
           const [store, sender] = [storeOf(), await newPerson()];
-          expect(
-            await takeTransfer(store, sender, { id, files, most }),
-          ).toEqual({
-            id,
-            arrived: [],
-          });
+          const ask = { id, files, most };
+          const first = await takeTransfer(store, sender, ask);
+          expect(first).toMatchObject({ id, arrived: [] });
           const arrived = [...files.keys()].filter((at) => isThere[at]);
           for (const position of arrived) {
             await store.bucket.put(fileId(id, position), "contents");
           }
-          expect(
-            await takeTransfer(store, sender, { id, files, most }),
-          ).toEqual({
-            id,
-            arrived,
-          });
+          // It is the same link, which ends at the same time.
+          expect(await takeTransfer(store, sender, ask)).toEqual(
+            Object.assign({}, first, { arrived }),
+          );
           expect(await rowsOf(sender)).toBe(files.length);
         },
       ),
@@ -142,7 +137,11 @@ describe("takeTransfer", () => {
           const [store, sender] = [storeOf(), await newPerson()];
           const files = [{ filename: "a", size: most + over }];
           const taken = await takeTransfer(store, sender, { id, files, most });
-          expect(taken).toEqual(over > 0 ? "full" : { id, arrived: [] });
+          expect(taken).toEqual(
+            over > 0
+              ? "full"
+              : { id, arrived: [], expiresAt: expect.any(Date) },
+          );
         },
       ),
       runs,
