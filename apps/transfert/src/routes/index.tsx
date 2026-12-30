@@ -27,6 +27,7 @@ import { useAttempt } from "../hooks/useAttempt";
 import { useWaitingFiles } from "../hooks/useWaitingFiles";
 import { useWords, wordIn } from "../i18n/messages";
 import { SITE } from "../lib/config";
+import { homeSearch } from "../lib/links/home-search";
 import { requestsAtom } from "../lib/requests/requests-atoms";
 import { transfersAtom } from "../lib/transfers-atoms";
 import { MAX_UPLOAD_SIZE } from "../lib/transfert";
@@ -35,6 +36,7 @@ import { client } from "../rpc/client";
 const APP_NAME = "Transfert";
 
 export const Route = createFileRoute("/")({
+  validateSearch: homeSearch,
   head: () => {
     const language = currentLanguage();
     return publicHome({

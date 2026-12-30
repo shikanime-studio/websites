@@ -7,8 +7,3 @@ export const FOLLOWING_TABS = [
 ] as const;
 
 export type FollowingTab = (typeof FOLLOWING_TABS)[number];
-
-const known: ReadonlySet<unknown> = new Set(FOLLOWING_TABS);
-
-export const isFollowingTab = (text: unknown): text is FollowingTab =>
-  known.has(text);

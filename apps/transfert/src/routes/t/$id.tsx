@@ -1,7 +1,9 @@
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
+import * as Address from "@shikanime-studio/foundation/address";
 import { SignInButton } from "@shikanime-studio/foundation/auth/client";
 import { createFileRoute } from "@tanstack/react-router";
+import { Schema } from "effect";
 import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
 import { Panel } from "../../components/pages/Panel";
 import { PasswordForm } from "../../components/receiving/PasswordForm";
@@ -10,8 +12,9 @@ import { useWords } from "../../i18n/messages";
 import { transferAtom } from "../../lib/transfers-atoms";
 
 export const Route = createFileRoute("/t/$id")({
-  validateSearch: (search: { open?: unknown }): { open?: string } =>
-    search.open === undefined ? {} : { open: String(search.open) },
+  validateSearch: Schema.toStandardSchemaV1(
+    Schema.Struct({ open: Address.orNothing(Address.text) }),
+  ),
   component: DownloadPage,
 });
 

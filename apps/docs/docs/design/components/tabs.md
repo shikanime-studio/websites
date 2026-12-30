@@ -26,5 +26,5 @@ StudioTabs
 
 - What is left keeps its state: a list is where it was when one comes back.
 - To keep the tab in the address, so that a refresh and the back button respect
-  it, give `selected` and `onSelect`.
+  it, give `selected` and `onSelect` what `useViewInAddress` returns.
 - `value` is the same in every language, and `label` is what people read.

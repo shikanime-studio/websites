@@ -6,7 +6,7 @@ import {
   languages,
 } from "@shikanime-studio/design/i18n/languages";
 import * as fc from "fast-check";
-import { FOLLOWING_TABS, isFollowingTab } from "../../src/lib/following";
+import { FOLLOWING_TABS } from "../../src/lib/following";
 import { shownCards } from "./cards";
 
 /** A convention has a page of its own: conventions.spec.ts looks at those. */
@@ -47,9 +47,10 @@ test("each kind of thing has its own tab, which can be sent to someone", async (
 });
 
 test("a tab that does not exist opens the first one", async ({ page }) => {
+  const tabs: readonly string[] = FOLLOWING_TABS;
   const tab = await generated(
     "The tab",
-    fc.string({ unit: "grapheme" }).filter((text) => !isFollowingTab(text)),
+    fc.string({ unit: "grapheme" }).filter((text) => !tabs.includes(text)),
   );
   await page.goto(`/following?tab=${encodeURIComponent(tab)}`);
   await expect(

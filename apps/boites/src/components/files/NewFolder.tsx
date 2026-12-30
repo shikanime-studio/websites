@@ -1,7 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomSet } from "@effect/atom-react";
+import { useWindowInAddress } from "@shikanime-studio/design/router";
 import { FolderPlus } from "lucide-react";
-import { useState } from "react";
 import { useReported } from "../../hooks/useReported";
 import { useWords } from "../../i18n/messages";
 import { makeFolderAtom } from "../../lib/files/files-atoms";
@@ -13,17 +13,21 @@ export function NewFolder({ folder }: { folder: string | undefined }) {
   const t = useWords();
   const make = useAtomSet(makeFolderAtom, { mode: "promiseExit" });
   const reported = useReported();
-  const [isOpen, setIsOpen] = useState(false);
-  const close = () => setIsOpen(false);
+  const [made, open] = useWindowInAddress("new");
+  const close = () => open(null);
   return (
     <>
       <Button
         icon={<FolderPlus className="size-4" />}
         label={t("files.newFolder")}
-        onClick={() => setIsOpen(true)}
+        onClick={() => open("folder")}
         variant="secondary"
       />
-      <FilesWindow isOpen={isOpen} onClose={close} title={t("files.newFolder")}>
+      <FilesWindow
+        isOpen={made === "folder"}
+        onClose={close}
+        title={t("files.newFolder")}
+      >
         <NameForm
           action={t("files.create")}
           onDone={close}

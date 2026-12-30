@@ -1,8 +1,7 @@
-import type { Doing } from "../../lib/files/doing";
 import type { Folder } from "../../lib/files/folder";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { useState } from "react";
 import { useAddFiles } from "../../hooks/files/useAddFiles";
+import { useDoing } from "../../hooks/files/useDoing";
 import { useWords } from "../../i18n/messages";
 import { folderAddress } from "../../lib/files/addresses";
 import { AddingProgress } from "./AddingProgress";
@@ -25,7 +24,7 @@ export function FolderView({
   const t = useWords();
   const open = path.at(-1);
   const addFiles = useAddFiles(open?.id);
-  const [doing, setDoing] = useState<Doing | null>(null);
+  const { doing, start, stop } = useDoing(entries);
   const folders = entries.filter((entry) => entry.kind === "folder");
   const way = path.map(({ id }) => id);
   return (
@@ -54,7 +53,7 @@ export function FolderView({
               folder={folder}
               href={folderAddress([...way, folder.id])}
               key={folder.id}
-              onDo={setDoing}
+              onDo={start}
             />
           ))}
         </ul>
@@ -62,7 +61,7 @@ export function FolderView({
       <FolderFiles
         address={address}
         files={entries.filter((entry) => entry.kind === "file")}
-        onDo={setDoing}
+        onDo={start}
       />
       {entries.length === 0 ? (
         <EmptyState
@@ -71,7 +70,7 @@ export function FolderView({
         />
       ) : null}
       <RoomUsed />
-      <EntryWindows doing={doing} onDone={() => setDoing(null)} path={path} />
+      <EntryWindows doing={doing} onDone={stop} path={path} />
     </div>
   );
 }

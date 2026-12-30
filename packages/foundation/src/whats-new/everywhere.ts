@@ -6,6 +6,23 @@ export const everywhere: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "A refresh keeps your place",
+        text: "Refresh a page, and the window or the tab that was open is still there. The back button closes a window before it leaves the page.",
+      },
+      fr: {
+        title: "Actualiser ne vous fait plus perdre votre place",
+        text: "Actualisez une page : la fenêtre ou l'onglet qui était ouvert est toujours là. Le bouton retour ferme d'abord la fenêtre, puis quitte la page.",
+      },
+      ja: {
+        title: "再読み込みしても元の場所のまま",
+        text: "ページを再読み込みしても、開いていたウィンドウやタブはそのままです。戻るボタンは、ページを離れる前にウィンドウを閉じます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Theme and language at the top",
         text: "Change them on any page, without opening the settings: the half-filled circle is the theme, and the globe is the language. On a phone, both are behind the key of the settings. The links at the top are now the same on every page. On a phone, the list behind the app's name keeps the guide apart from the other apps.",
       },
