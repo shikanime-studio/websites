@@ -1,3 +1,4 @@
+import type { Access } from "../../rpc/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useShareSheet } from "@shikanime-studio/design";
@@ -10,11 +11,13 @@ const APP_NAME = "Transfert";
 /** A new link, to share from a phone or to copy. */
 export function LinkReady({
   url,
+  access = "link",
   again,
   onAgain,
 }: {
   /** The path of the link on this site. */
   url: string;
+  access?: Access;
   /** What the other button says. */
   again: string;
   onAgain: () => void;
@@ -50,7 +53,7 @@ export function LinkReady({
         width="100%"
       />
       <Text color="secondary" size="sm">
-        {t("link.hint")}
+        {t(access === "password" ? "link.hintPassword" : "link.hint")}
       </Text>
     </div>
   );

@@ -1,7 +1,7 @@
 ---
 title: Conditions d'utilisation
 summary: Les règles pour utiliser nos apps. Elles sont courtes, et écrites pour être lues.
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 
 ## De quoi il s'agit
@@ -52,8 +52,9 @@ personnes, cela veut dire qu'elles sont d'accord.
 ## À savoir pour chaque app
 
 - **Transfert** sert à envoyer des fichiers, pas à les garder. Un lien cesse de
-  fonctionner après sept jours et les fichiers sont ensuite supprimés. Toute
-  personne qui a le lien peut les ouvrir.
+  fonctionner le jour que vous choisissez et les fichiers sont ensuite supprimés.
+  Toute personne qui a le lien peut les ouvrir, sauf si vous lui avez donné un
+  mot de passe.
 - **Sorties** montre une sortie à toute personne qui a son lien. Sortir dépend
   de vous : nous n'organisons rien et ne vérifions pas qui vient.
 - **Fade** garde vos retouches dans votre navigateur. Effacer les données du

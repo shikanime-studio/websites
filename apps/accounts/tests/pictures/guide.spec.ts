@@ -176,6 +176,13 @@ test("sending files", async ({ browser, page: visitor }) => {
   await take(transfert, page, "choose-files");
 
   await page.locator("input[type=file]").first().setInputFiles(photos);
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill(Title);
+  await page
+    .getByRole("textbox", { name: "Message", exact: true })
+    .fill("Here is what I took. Tell me which one you like!");
+  await expect(page.locator("main img").nth(2)).toBeVisible();
+  await take(transfert, page, "say-more");
+  await page.getByRole("button", { name: "Get a link" }).click();
   await expect(page.getByText("Link ready")).toBeVisible();
   const link = await page.getByText(/\/t\/\w+$/).textContent();
   await expect(page.locator("main img").nth(2)).toBeVisible();

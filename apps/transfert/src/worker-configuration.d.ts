@@ -8,6 +8,7 @@ interface __BaseEnv_Env {
   ADDRESS_PACE: RateLimit;
   FLAGS: Flagship;
   SENDING_PACE: RateLimit;
+  PASSWORD_PACE: RateLimit;
 }
 declare namespace Cloudflare {
   interface Env extends __BaseEnv_Env {}

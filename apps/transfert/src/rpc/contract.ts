@@ -5,13 +5,28 @@ import {
   HttpApiEndpoint,
   HttpApiError,
   HttpApiGroup,
+  HttpApiSchema,
 } from "effect/http-api";
+import {
+  DetailsChangeSchema,
+  DetailsSchema,
+  MAX_PASSWORD_LENGTH,
+} from "../lib/transfert";
 
+/** What it takes to get the files: the link alone, or a password as well. */
+const AccessSchema = Schema.Literals(["link", "password"]);
+export type Access = (typeof AccessSchema)["Type"];
+
+/** A link that someone sent, and that still works. */
 export const TransferRowSchema = Schema.Struct({
   id: Schema.String,
+  /** Of the first file. */
   filename: Schema.String,
-  /** What the files are of, when the app that sent them said it. */
+  fileCount: Schema.Number,
+  /** What the files are of, or empty when nobody said it. */
   title: Schema.String,
+  message: Schema.String,
+  access: AccessSchema,
   /** The app that sent them, or null for this site. */
   sentWith: Schema.NullOr(Schema.String),
   size: Schema.Number,
@@ -21,8 +36,8 @@ export const TransferRowSchema = Schema.Struct({
 });
 export type TransferRow = (typeof TransferRowSchema)["Type"];
 
-/** What is behind a link. Nothing is once it has expired. */
-export const TransferMetaSchema = Schema.Struct({
+/** What is behind a link, for who may see it. */
+const OpenTransferSchema = Schema.TaggedStruct("open", {
   files: Schema.Array(
     Schema.Struct({
       id: Schema.String,
@@ -31,8 +46,32 @@ export const TransferMetaSchema = Schema.Struct({
     }),
   ),
   title: Schema.String,
-  live: Schema.Boolean,
+  message: Schema.String,
+  expiresAt: Schema.String,
 });
+
+export const TransferMetaSchema = Schema.Union([
+  OpenTransferSchema,
+  /** It says nothing of the files until the password is given. */
+  Schema.TaggedStruct("locked", {}),
+  /** It was revoked, its time is over, or it never was. */
+  Schema.TaggedStruct("gone", {}),
+]);
+export type TransferMeta = (typeof TransferMetaSchema)["Type"];
+
+/** This is not the password of the link. */
+export class WrongPassword extends Schema.TaggedError<WrongPassword>()(
+  "WrongPassword",
+  {},
+  { httpApiStatus: 403 },
+) {}
+
+/** There is no such link, or none of who asks. */
+export class NoTransfer extends Schema.TaggedError<NoTransfer>()(
+  "NoTransfer",
+  {},
+  { httpApiStatus: 404 },
+) {}
 
 /** The files can't go behind a link, however often it is asked. */
 export class TransferRefused extends Schema.TaggedError<TransferRefused>()(
@@ -59,6 +98,7 @@ export class CreateTransfer extends HttpApiEndpoint.post(
           size: Schema.Number,
         }),
       ),
+      details: Schema.optional(DetailsSchema),
     }),
     success: Schema.Struct({
       url: Schema.String,
@@ -75,6 +115,31 @@ export class GetTransferMeta extends HttpApiEndpoint.get(
   {
     params: Schema.Struct({ id: Schema.String }),
     success: TransferMetaSchema,
+  },
+) {}
+
+/** Gives the password of a link. The answer has a cookie that opens it. */
+export class UnlockTransfer extends HttpApiEndpoint.post(
+  "unlockTransfer",
+  "/transfers/:id/unlock",
+  {
+    params: Schema.Struct({ id: Schema.String }),
+    payload: Schema.Struct({
+      password: Schema.String.check(Schema.isMaxLength(MAX_PASSWORD_LENGTH)),
+    }),
+    success: HttpApiSchema.NoContent,
+    error: [WrongPassword, NoTransfer, TooFast],
+  },
+) {}
+
+export class ChangeTransfer extends HttpApiEndpoint.patch(
+  "changeTransfer",
+  "/transfers/:id",
+  {
+    params: Schema.Struct({ id: Schema.String }),
+    payload: DetailsChangeSchema,
+    success: Schema.Void,
+    error: [HttpApiError.InternalServerError, NoTransfer],
   },
 ) {}
 
@@ -107,7 +172,9 @@ export class TransfertGroup extends HttpApiGroup.make("transfert", {
   topLevel: true,
 }).add(
   CreateTransfer,
+  ChangeTransfer,
   GetTransferMeta,
+  UnlockTransfer,
   ListMyTransfers,
   MarkSeen,
   RevokeTransfer,

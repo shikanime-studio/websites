@@ -18,21 +18,30 @@ In this guide, you send files to someone with a link.
 
 1. Open [transfert.shikanime.studio](https://transfert.shikanime.studio), and
    sign in.
-2. Press **Choose files**. The upload starts at once.
+2. Press **Choose files**, or drop files and folders anywhere on the page. To
+   change your mind, press **Add files**, or the cross on a file.
+3. If you want, write a **Name** and a **Message** for who gets the link, choose
+   when the link ends, and give it a **Password** of at least six characters.
+4. Press **Get a link**. You can look at the files while they're sent.
 
 ![The first page, with the button to choose files.](./images/choose-files.webp)
+
+![Three photos that were chosen, with a name and a message for the link.](./images/say-more.webp)
 
 ## Send the link
 
 When the files are there, press **Copy link**, and send it. On a phone, press
 **Share** and choose the app to send it with.
 
+If you gave it a password, send that apart from the link: Transfert can't show it
+to you again.
+
 ![The link, with the button to copy it and the three photos under it.](./images/link-ready.webp)
 
 ## See what they get
 
 Whoever opens the link sees the files, and downloads one or all of them. The
-link works for seven days. Then the files are gone.
+link works until the day you chose, or for seven days. Then the files are gone.
 
 ![The page behind the link, with three photos and the button to download them all.](./images/received.webp)
 
@@ -40,8 +49,8 @@ link works for seven days. Then the files are gone.
 
 Without a connection, the files wait on your device, under **Not sent yet**.
 They're sent when the connection is back and Transfert is open, also if you
-closed it in between. The link is then in **Your live transfers**, and the seven
-days begin.
+closed it in between. The link is then in **Your live transfers**, and its days
+begin.
 
 To give up files that wait, press **Discard**. Signing out erases them too, and
 asks you first.
@@ -51,7 +60,7 @@ asks you first.
 
 ## What's next
 
-- [Follow and revoke links](./manage-links.md)
-- [Keep files in the drive](./drive.md), for longer than seven days
+- [Follow and change links](./manage-links.md)
+- [Keep files in the drive](./drive.md), which never ends
 - [Share files with everyone who came](https://sorties.shikanime.studio/guide/share-files),
   from the page of a sortie

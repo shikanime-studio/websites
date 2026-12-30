@@ -56,8 +56,7 @@ const en = {
   "Reiya.description":
     "Browse merch, the artists who make it, and the conventions where they sell it.",
   "Transfert.audience": "Anyone with files to send",
-  "Transfert.description":
-    "Send files with a link. After seven days they are gone.",
+  "Transfert.description": "Send files with a link. You choose when it ends.",
   "Accounts.audience": "Everyone who uses our apps",
   "Accounts.description": "One account for all our apps, so you sign in once.",
   "Docs.audience": "The curious",
@@ -125,7 +124,7 @@ export const messages: Catalogs<keyof typeof en> = {
       "Parcourez le merch, les artistes qui le créent et les conventions où ils le vendent.",
     "Transfert.audience": "Tous ceux qui ont des fichiers à envoyer",
     "Transfert.description":
-      "Envoyez des fichiers avec un lien. Au bout de sept jours, ils disparaissent.",
+      "Envoyez des fichiers avec un lien. Vous choisissez quand il expire.",
     "Accounts.audience": "Tous ceux qui utilisent nos apps",
     "Accounts.description":
       "Un seul compte pour toutes nos apps : vous vous connectez une fois.",
@@ -190,7 +189,8 @@ export const messages: Catalogs<keyof typeof en> = {
     "Reiya.description":
       "グッズと、それを作るアーティスト、販売されるイベントを見て回れます。",
     "Transfert.audience": "ファイルを送りたいすべての人",
-    "Transfert.description": "リンクでファイルを送信。7日後には消えます。",
+    "Transfert.description":
+      "リンクでファイルを送信。いつまで有効かを選べます。",
     "Accounts.audience": "私たちのアプリを使うすべての人",
     "Accounts.description":
       "すべてのアプリで使えるひとつのアカウント。ログインは一度だけ。",
