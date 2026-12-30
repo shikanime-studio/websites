@@ -386,7 +386,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.releases": "Sent photos",
     "sharing.noReleases":
       "Photos of this project that someone sends from Fade with a link are here until the link ends.",
-    "sharing.releaseOf": "{count, plural, one {# photo} other {# photos}}, from {name}",
+    "sharing.releaseOf":
+      "{count, plural, one {# photo} other {# photos}}, from {name}",
     "release.notShared":
       "The people in the shared project don't see this link. Send it to them yourself.",
     "sharing.files": "Its files",
@@ -414,8 +415,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.taking": "Taking in photo {number} of {total}",
     "link.looking": "Looking at the link",
     "link.gone": "This link has ended, or its sender took it back.",
-    "link.locked": "This link has a password. Open it in Transfert and give the password, then try again here.",
-    "link.private": "Only who asked for these photos can take them in. Open the link in Transfert and sign in, then try again here.",
+    "link.locked":
+      "This link has a password. Open it in Transfert and give the password, then try again here.",
+    "link.private":
+      "Only who asked for these photos can take them in. Open the link in Transfert and sign in, then try again here.",
     "link.empty": "There are no photos behind this link.",
     "link.silent": "Transfert did not send all the photos. Try again.",
     "link.failed": "The photos could not be taken in.",
@@ -1690,7 +1693,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.releases": "Photos envoyées",
     "sharing.noReleases":
       "Les photos de ce projet que quelqu'un envoie de Fade avec un lien sont ici jusqu'à la fin du lien.",
-    "sharing.releaseOf": "{count, plural, one {# photo} other {# photos}}, de {name}",
+    "sharing.releaseOf":
+      "{count, plural, one {# photo} other {# photos}}, de {name}",
     "release.notShared":
       "Les personnes du projet partagé ne voient pas ce lien. Envoyez-le-leur vous-même.",
     "sharing.files": "Ses fichiers",
@@ -1721,8 +1725,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.taking": "Import de la photo {number} sur {total}",
     "link.looking": "Lecture du lien",
     "link.gone": "Ce lien a expiré, ou son auteur l'a supprimé.",
-    "link.locked": "Ce lien a un mot de passe. Ouvrez-le dans Transfert et donnez le mot de passe, puis réessayez ici.",
-    "link.private": "Seule la personne qui a demandé ces photos peut les importer. Ouvrez le lien dans Transfert et connectez-vous, puis réessayez ici.",
+    "link.locked":
+      "Ce lien a un mot de passe. Ouvrez-le dans Transfert et donnez le mot de passe, puis réessayez ici.",
+    "link.private":
+      "Seule la personne qui a demandé ces photos peut les importer. Ouvrez le lien dans Transfert et connectez-vous, puis réessayez ici.",
     "link.empty": "Il n'y a pas de photos derrière ce lien.",
     "link.silent": "Transfert n'a pas envoyé toutes les photos. Réessayez.",
     "link.failed": "Impossible d'importer les photos.",
@@ -3035,10 +3041,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.taking": "写真を取り込んでいます（{number}/{total}）",
     "link.looking": "リンクを確認しています",
     "link.gone": "このリンクは期限が切れたか、送った人が取り消しました。",
-    "link.locked": "このリンクにはパスワードがあります。Transfert で開いてパスワードを入力してから、ここでもう一度お試しください。",
-    "link.private": "この写真を取り込めるのは、写真を頼んだ本人だけです。Transfert でリンクを開いてサインインしてから、ここでもう一度お試しください。",
+    "link.locked":
+      "このリンクにはパスワードがあります。Transfert で開いてパスワードを入力してから、ここでもう一度お試しください。",
+    "link.private":
+      "この写真を取り込めるのは、写真を頼んだ本人だけです。Transfert でリンクを開いてサインインしてから、ここでもう一度お試しください。",
     "link.empty": "このリンクには写真がありません。",
-    "link.silent": "Transfert から写真をすべて受け取れませんでした。もう一度お試しください。",
+    "link.silent":
+      "Transfert から写真をすべて受け取れませんでした。もう一度お試しください。",
     "link.failed": "写真を取り込めませんでした。",
     "link.open": "リンクを開く",
     "shared.goTo": "Transfert を開く",
