@@ -22,8 +22,7 @@ back to everyone.
 2. Press **Choose from a shared project**.
 3. Choose the project, and the folder in it.
 
-**Open in Fade**, in Transfert and on the page of a sortie, does the same in one
-step.
+**Open in Fade**, in Transfert, does the same in one step.
 
 ## Send the finished photos
 

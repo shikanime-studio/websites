@@ -6,9 +6,6 @@ import {
   isSortieStatus,
   mapEmbedUrl,
   mapLinkUrl,
-  MAX_PHOTO_BYTES,
-  photoFault,
-  photoObjectKey,
   SORTIE_STATUSES,
   whereabouts,
 } from "./sortie";
@@ -78,35 +75,5 @@ describe("whereabouts", () => {
         if (isPinned) expect(found).toBe(`${String(lat)},${String(lng)}`);
       }),
     );
-  });
-});
-
-describe("photos", () => {
-  it("have a key of their own, that ends in their type", async () => {
-    const ids = fc.uuid();
-    await fc.assert(
-      fc.property(ids, ids, ids, ids, (sortie, photo, other, another) => {
-        const key = photoObjectKey(sortie, photo, "image/webp");
-        expect(key).toMatch(/^sorties\/.*\.webp$/);
-        expect(key === photoObjectKey(other, another, "image/webp")).toBe(
-          sortie === other && photo === another,
-        );
-      }),
-    );
-  });
-
-  it("are taken when browsers show them and they are not too large", async () => {
-    const type = fc.constantFrom("image/jpeg", "image/webp", "image/gif");
-    const size = fc.oneof(
-      fc.nat(2 * MAX_PHOTO_BYTES),
-      fc.constantFrom(MAX_PHOTO_BYTES, MAX_PHOTO_BYTES + 1),
-    );
-    await fc.assert(
-      fc.property(type, size, (type, size) => {
-        const isTaken = type !== "image/gif" && size <= MAX_PHOTO_BYTES;
-        expect(photoFault({ type, size }) === null).toBe(isTaken);
-      }),
-    );
-    expect(photoFault({ type: "image/svg+xml", size: 1 })).not.toBeNull();
   });
 });

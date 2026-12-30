@@ -30,7 +30,7 @@ export const shootParts = ({
 }) => {
   const hasCome = moment !== "before";
   return {
-    photos: placed(true, hasCome || photoCount > 0),
+    photos: placed(photoCount > 0, true),
     files: placed(true, hasCome || hasFiles),
     // The rest comes by itself, with the date and with the photos.
     nextStep: placed(status === "requested", true),

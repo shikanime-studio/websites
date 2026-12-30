@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
-import { makeQuickly, openMore, whenAlive } from "./people";
+import { letItPass, makeQuickly, openMore, whenAlive } from "./people";
 import { allow, expireTokens, studioPerson } from "./studio-people";
 
 /**
@@ -202,8 +202,14 @@ test("access that is taken back in Accounts has to be allowed again", async ({
   test.setTimeout(120_000);
   const { page, ...person } = await studioPerson(browser, photographerName);
   const link = await plan({ page, ...person }, "Shoot");
+  letItPass(title);
+  await page.reload();
+  await whenAlive(page);
   await connect(page);
   await send(page);
+  // The files are what delivers a shoot, not a button.
+  await page.reload();
+  await expect(page.getByText("Photos delivered").first()).toBeVisible();
 
   await page.goto(`${accounts}/settings/security`);
   await whenAlive(page);

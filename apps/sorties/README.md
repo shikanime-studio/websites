@@ -49,9 +49,8 @@ before Sorties is:
 callback=https://sorties.shikanime.studio/api/auth/callback
 node scripts/register-client.mjs --id sorties --name Sorties \
   --redirect "$callback/accounts" --redirect "$callback/accounts-transfert" \
-  --redirect "$callback/accounts-project-making" \
   --redirect "$callback/accounts-people" \
-  --uses transfert --uses project-making --uses people
+  --uses transfert --uses people
 ```
 
 Sorties keeps its secret. Until then, only these two do not work.

@@ -970,9 +970,6 @@ importers:
       '@shikanime-studio/guide':
         specifier: workspace:*
         version: link:../../packages/guide
-      '@shikanime-studio/preview':
-        specifier: workspace:*
-        version: link:../../packages/preview
       '@shikanime-studio/std':
         specifier: workspace:*
         version: link:../../packages/std

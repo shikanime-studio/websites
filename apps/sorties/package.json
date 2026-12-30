@@ -33,7 +33,6 @@
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/flags": "workspace:*",
     "@shikanime-studio/guide": "workspace:*",
-    "@shikanime-studio/preview": "workspace:*",
     "@shikanime-studio/std": "workspace:*",
     "@shikanime-studio/telemetry": "workspace:*",
     "@shikanime-studio/vfs": "workspace:*",

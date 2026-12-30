@@ -1,5 +1,4 @@
 import type { Server } from "node:http";
-import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
@@ -8,6 +7,7 @@ import * as fc from "fast-check";
 import { startGoogle } from "./google";
 import {
   dayFromNow,
+  keepFromBefore,
   letItPass,
   linkCalendar,
   makeQuickly,
@@ -341,7 +341,7 @@ test("a position goes when its owner leaves the page", async ({ browser }) => {
   ).toBe(`/api/share/${link.split("/").at(-1)}/location {"stop":true}`);
 });
 
-test("photos and files wait for the day of a shoot", async ({ browser }) => {
+test("files wait for the day of a shoot", async ({ browser }) => {
   const { page } = await person(browser, "Mika");
   const days = await generated(
     "In how many days",
@@ -353,18 +353,17 @@ test("photos and files wait for the day of a shoot", async ({ browser }) => {
     await openShoot(page);
     const more = page.getByRole("button", { name: /^More/ });
     await expect(more).toBeVisible();
-    for (const name of ["Photos", "Files"]) {
-      const part = page.getByRole("region", { name });
-      if (day === 0) await expect(part).toBeVisible();
-      else {
-        await expect(part).toBeHidden();
-        await expect(more).toContainText(name);
-      }
+
+    const part = page.getByRole("region", { name: "Files" });
+    if (day === 0) await expect(part).toBeVisible();
+    else {
+      await expect(part).toBeHidden();
+      await expect(more).toContainText("Files");
     }
   }
 });
 
-test("a photographer runs a shoot up to its photos", async ({ browser }) => {
+test("a photographer runs a shoot until it is over", async ({ browser }) => {
   const photographer = await person(browser, "Mika");
   const cosplayer = await person(browser, "Sora");
   const title = `Portraits ${randomUUID()}`;
@@ -412,59 +411,39 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
     photographer.page.getByText("Shoot completed").first(),
   ).toBeVisible();
   await whenAlive(photographer.page);
-  await photographer.page.locator('input[type="file"]').setInputFiles({
-    name: "portrait.png",
-    mimeType: "image/png",
-    buffer: Buffer.from(
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
-      "base64",
-    ),
-  });
-  await expect(
-    photographer.page.getByRole("img", { name: /^Shoot [\da-f-]{36}$/ }),
-  ).toBeVisible();
-
-  // Whose room is full decides what the photographer reads.
-  for (const [room, words] of [
-    ["person", /take up all of your 1 GB/],
-    ["everyone", /has no room for more photos/],
-  ] as const) {
-    await photographer.page.route("**/api/sorties/*/photos", (route) =>
-      route.fulfill({ status: 507, json: { room } }),
-    );
-    await photographer.page.locator('input[type="file"]').setInputFiles({
-      name: "one-more.png",
-      mimeType: "image/png",
-      buffer: Buffer.from("one more"),
-    });
-    await expect(
-      photographer.page
-        .getByRole("region", { name: "Notifications" })
-        .getByText(words),
-    ).toBeVisible();
-    await photographer.page.unroute("**/api/sorties/*/photos");
-  }
-
-  // The photos are what delivers a shoot, not a button.
-  await expect(
-    photographer.page.locator("header").getByText("Photos delivered").first(),
-  ).toBeVisible();
-
-  // The cast sees the shoot and its photos, and cannot run it.
+  // The cast sees the shoot, and cannot run it.
   await cosplayer.page.goto(photographer.page.url());
-  const photo = cosplayer.page.getByRole("img", {
-    name: /^Shoot [\da-f-]{36}$/,
-  });
-  await expect(photo).toBeVisible();
-  await expect
-    .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
-    .toBe(1);
   await expect(
     cosplayer.page.getByLabel("Call sheet").getByText("Sora"),
   ).toBeVisible();
   await expect(
     cosplayer.page.getByRole("button", { name: "Edit characters" }),
   ).toHaveCount(0);
+});
+
+test("a shoot keeps the photos and the folder from before", async ({
+  browser,
+}) => {
+  const { page } = await person(browser, "Mika");
+  const title = `Kept ${randomUUID()}`;
+  const project = randomUUID();
+  await makeQuickly(page, title, "Shoot");
+  keepFromBefore(title, project);
+  // What was read a moment ago is not asked for again.
+  await page.reload();
+  await openShoot(page);
+  await expect(
+    page
+      .getByRole("region", { name: "Photos" })
+      .getByRole("img", { name: /^Shoot [\da-f]/ }),
+  ).toBeAttached();
+  // Before the day, as with any file.
+  const files = page.getByRole("region", { name: "Files" });
+  if (!(await files.isVisible())) await openMore(page);
+  await expect(files).toContainText("In a shared folder");
+  await expect(
+    files.getByRole("link", { name: "Open in Transfert" }),
+  ).toHaveAttribute("href", new RegExp(`/projects/${project}$`));
 });
 
 test("a request shows on the photographer's page once it is accepted", async ({
