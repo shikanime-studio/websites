@@ -4,6 +4,7 @@ import { ColorSpaceIdSchema } from "./color-space";
 import {
   DepthSchema,
   ExportFormatSchema,
+  LayersSchema,
   LightRangeSchema,
   LossSchema,
   NotesSchema,
@@ -29,6 +30,7 @@ export const anyOptions: fc.Arbitrary<ExportOptions> = fc.record(
     range: fc.constantFrom(...LightRangeSchema.literals),
     headroom: fc.double({ min: 1, max: 4, noNaN: true }),
     loss: fc.constantFrom(...LossSchema.literals),
+    layers: fc.constantFrom(...LayersSchema.literals),
   },
   { requiredKeys: ["type", "quality"] },
 );

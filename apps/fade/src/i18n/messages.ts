@@ -468,6 +468,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.hdrHint":
       "Keeps what is brighter than white, for screens that can show it. Edits make it, like a higher exposure or brighter whites.",
     "export.noHdr": "{format} has no HDR.",
+    "export.layers": "Layers",
+    "export.layersHint":
+      "Each step as a layer for Photoshop, GIMP and the like, and the steps for Fade. The file gets several times larger.",
+    "export.noLayers": "Only a TIFF has layers.",
+    "export.noLayersHdr": "A TIFF in HDR has no layers. Turn HDR off first.",
     "export.headroom": "Room above white",
     "export.stops": "{count, plural, one {# stop} other {# stops}}",
     "export.about.image/jpeg": "Opens everywhere",
@@ -1797,6 +1802,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.hdrHint":
       "Garde ce qui est plus clair que le blanc, pour les écrans qui savent l'afficher. Ce sont vos retouches qui le créent, comme une exposition plus forte ou des blancs plus clairs.",
     "export.noHdr": "{format} n'a pas de HDR.",
+    "export.layers": "Calques",
+    "export.layersHint":
+      "Chaque étape devient un calque pour Photoshop, GIMP et d'autres, et les étapes restent pour Fade. Le fichier devient plusieurs fois plus gros.",
+    "export.noLayers": "Seul un TIFF a des calques.",
+    "export.noLayersHdr":
+      "Un TIFF en HDR n'a pas de calques. Désactivez d'abord le HDR.",
     "export.headroom": "Marge au-dessus du blanc",
     "export.stops": "{count, plural, one {# diaphragme} other {# diaphragmes}}",
     "export.about.image/jpeg": "S'ouvre partout",
@@ -3133,6 +3144,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.hdrHint":
       "白より明るい部分を、対応する画面のために残します。露光量や白レベルを上げると生まれます。",
     "export.noHdr": "{format}はHDRに対応していません。",
+    "export.layers": "レイヤー",
+    "export.layersHint":
+      "各ステップを Photoshop や GIMP などのレイヤーとして保存し、Fade 用のステップも残します。ファイルは数倍の大きさになります。",
+    "export.noLayers": "レイヤーを保存できるのは TIFF だけです。",
+    "export.noLayersHdr":
+      "HDR の TIFF にはレイヤーを保存できません。先に HDR をオフにしてください。",
     "export.headroom": "白より上の余裕",
     "export.stops": "{count}段",
     "export.about.image/jpeg": "どこでも開けます",

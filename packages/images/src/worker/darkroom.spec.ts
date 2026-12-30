@@ -1,6 +1,7 @@
 import type {
   FoundPeople,
   LoadedPhoto,
+  Overlay,
   PhotoSource,
   RenderEngine,
 } from "../engine";
@@ -14,6 +15,9 @@ import { buildRaf, XTrans } from "../codec/raf/raf-fixture";
 import { anyPeople } from "../engine/graph/people-fixture";
 import { NoGpu, OutOfGpuMemory } from "../errors";
 import { drawingOf } from "../output/drawing-fixture";
+import { LayersSchema } from "../output/formats";
+import { readLayers } from "../output/photoshop-fixture";
+import { readTiff } from "../output/tiff-fixture";
 import { Darkroom, Gpu } from "./darkroom";
 
 const source = {
@@ -99,6 +103,14 @@ function fakeGpu() {
           expect(Array.from(held, ({ view }) => view)).toContain(photo.view);
           return drawingOf(photo.width, photo.height, () => [0, 0, 0, 1]);
         }),
+      layers: (_, graph) =>
+        Array.from({ length: graph.length + 1 }, (_, upTo) => ({
+          ...{ upTo, kind: upTo === 0 ? "whole" : "part", opacity: 1 },
+        })),
+      deliverLayer: ({ width, height }) => {
+        const picture = drawingOf(width, height, () => [0, 0, 0, 1]);
+        return Effect.succeed({ picture, mask: picture });
+      },
     };
     return { engine, lost: Deferred.await(lost) };
   });
@@ -297,6 +309,44 @@ describe("darkroom", () => {
       const error = yield* Effect.flip(darkroom.export(photo, [], jpeg));
       expect(error._tag).toBe("NotOpen");
     }).pipe(Effect.provide(fakeGpu().layer), Effect.runPromise);
+  });
+
+  it("puts each step in a TIFF by its name, and only when asked", async () => {
+    const step: Overlay = { modules: {}, mask: { kind: "all" }, opacity: 1 };
+    const name = fc.string({ minLength: 1, maxLength: 9 });
+    await fc.assert(
+      fc.property(
+        fc.array(name, { maxLength: 3 }),
+        name,
+        fc.constantFrom(...LayersSchema.literals),
+        async (names, original, layers) => {
+          const steps = JSON.stringify(names);
+          const file = await Effect.gen(function* () {
+            const darkroom = yield* Darkroom;
+            const { photo } = yield* darkroom.load(source);
+            return yield* darkroom.export(
+              photo,
+              names.map(() => step),
+              {
+                ...{ type: "image/tiff", quality: 1, layers },
+                named: { original, names, steps },
+              },
+            );
+          }).pipe(Effect.provide(fakeGpu().layer), Effect.runPromise);
+          const tiff = await readTiff(file);
+          const isLayered = layers === "steps";
+          expect([tiff.has(37724), tiff.has(700)]).toEqual([
+            ...[isLayered, isLayered],
+          ]);
+          if (!isLayered) return;
+          const read = await readLayers(tiff.bytesOf(37724));
+          expect(read.layers.map(({ name }) => name)).toEqual([
+            ...[original, ...names],
+          ]);
+        },
+      ),
+      { numRuns: 20 },
+    );
   });
 
   it("says how large a photo can be, on the GPU that then draws", async () => {

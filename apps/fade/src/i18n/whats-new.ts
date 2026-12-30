@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Take your steps to another editor",
+        text: "A TIFF can now have each of your steps as a layer, with its name and mask, for editors that read Photoshop's layers. Choose TIFF in Export and turn on Layers. The file gets much larger, and whoever opens it can also see the photo without your edits.",
+      },
+      fr: {
+        title: "Emportez vos étapes dans un autre éditeur",
+        text: "Un TIFF peut maintenant contenir chacune de vos étapes comme calque, avec son nom et son masque, pour les éditeurs qui lisent les calques de Photoshop. Dans Exporter, choisissez TIFF et activez Calques. Le fichier devient bien plus gros, et la personne qui l'ouvre peut aussi voir la photo sans vos retouches.",
+      },
+      ja: {
+        title: "ステップをほかの編集ソフトへ",
+        text: "TIFF に各ステップを名前とマスク付きのレイヤーとして保存できるようになりました。Photoshop のレイヤーを読めるソフトで開けます。書き出しで TIFF を選び、「レイヤー」をオンにしてください。ファイルはかなり大きくなり、受け取った人は編集前の写真も見られます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Choose the AI model from one list",
         text: "Settings has one place for it now, called AI. The model of your browser and those of your accounts are in the same list, and the one you choose answers. You can sign in with Hugging Face too, right below the photo, and the window closes by itself. Pasted keys for Claude and Gemini are gone: Fade erased them from this browser, and you can delete them at the provider. What a sign-in gives is now encrypted on your device, so please sign in once more.",
       },
