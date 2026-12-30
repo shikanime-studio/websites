@@ -18,6 +18,8 @@ All paths are in
 | `src/lib/edits/edits.ts`         | the edit model: overlays, versions, forks. Pure     |
 | `src/lib/edits/marks.ts`         | pins and notes on versions, and merging them. Pure  |
 | `src/lib/edits/edit-graph.ts`    | overlays, splits and branches, and moving them      |
+| `src/lib/edits/transactions.ts`  | which step an edit goes to, or starts. Pure         |
+| `src/lib/edits/photo-parts.ts`   | what a photo has once: crop, lens, spots, bends. Pure |
 | `src/lib/edits/edit-commands.ts` | everything that can be done to edits, as data       |
 | `src/lib/edits/edits-atoms.ts`   | the edits on screen, changed by `editActionAtom`    |
 | `src/lib/edits/edits-store.ts`   | saving and loading edits                            |
@@ -28,6 +30,7 @@ All paths are in
 | `src/lib/photos/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
 | `src/lib/photos/nearby-atoms.ts`  | which photos are near the screen, and load first    |
 | `src/lib/photos/turns.ts`         | a few pieces of work at once, the nearest first     |
+| `src/lib/photos/step-preview-atoms.ts` | the photo as it is at each step                |
 | `src/lib/edits/step-atoms.ts`    | splitting, moving and removing the chosen step      |
 | `src/lib/edits/graph-layout.ts`  | where the steps and wires of the graph are drawn    |
 | `src/lib/edits/graph-drag.ts`    | where a dragged step goes when it is let go. Pure   |
@@ -38,7 +41,11 @@ All paths are in
 | `src/lib/plugins/switch-atoms.ts`  | switching plugins, and what a photo is shown without |
 | `src/lib/effects/own-effects.ts` | an effect that someone added, and reading it back. Pure |
 | `src/lib/effects/own-effect-atoms.ts` | the added effects, and their modules |
-| `src/lib/effects/write-effects.ts` | adding, writing, trying and deleting effects |
+| `src/lib/effects/write-effects.ts` | adding, writing and deleting effects |
+| `src/lib/effects/try-effect.ts` | making an effect, and whether it draws |
+| `src/lib/plugins/marketplace.ts` | searching the marketplace, and what has an update. Pure |
+| `src/lib/plugins/tried.ts` | a photo with a plugin that nobody added yet. Pure |
+| `src/lib/plugins/tried-atoms.ts` | its picture, and the photo that it is shown on |
 | `src/lib/effects/slow-effects.ts` | switching off what takes too long to draw |
 | `src/lib/projects/projects.ts`      | what a project is: photos, sources, names. Pure     |
 | `src/lib/projects/project-place.ts` | the photos of a project as one `Place`              |

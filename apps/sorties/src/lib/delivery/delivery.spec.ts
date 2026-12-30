@@ -12,6 +12,7 @@ import * as schema from "../../schema";
 import { Database } from "../database";
 import { openDatabase } from "../database-fixture";
 import { Teller } from "../news/news";
+import { wallTime } from "../planner/zone";
 import {
   fillDelivery,
   finishDelivery,
@@ -23,7 +24,8 @@ import { Transfert } from "./transfert";
 
 const TOKEN = "0123456789abcdef01234567";
 const NOW = Date.parse("2026-06-01T08:00:00Z");
-const WEEK = 7 * 24 * 60 * 60 * 1000;
+const DAY = 24 * 60 * 60 * 1000;
+const WEEK = 7 * DAY;
 
 type Files = ReadonlyArray<(typeof SentFile)["Type"]>;
 const files = fc.array(
@@ -81,7 +83,13 @@ async function sortieOf({
   isConnected = true,
   kind = "shoot",
   status = "completed",
-}: { isConnected?: boolean; kind?: SortieKind; status?: SortieStatus } = {}) {
+  startsLocal = null,
+}: {
+  isConnected?: boolean;
+  kind?: SortieKind;
+  status?: SortieStatus;
+  startsLocal?: string | null;
+} = {}) {
   const db = openDatabase();
   const now = new Date(NOW);
   const dates = { createdAt: now, updatedAt: now };
@@ -108,6 +116,8 @@ async function sortieOf({
     title: "Shrine",
     kind,
     status,
+    startsLocal,
+    timezone: "Europe/Paris",
     ledBy: "photographer",
     requestedBy: "client",
     shareToken: TOKEN,
@@ -313,8 +323,16 @@ describe("the others on a sortie", () => {
         ),
         fc.constantFrom<SortieKind>("shoot", "outing"),
         fc.array(files, { minLength: 1, maxLength: 3 }),
-        async (status, kind, sent) => {
-          const { db, ok, send, told } = await sortieOf({ kind, status });
+        fc.integer({ min: -5, max: 5 }),
+        async (status, kind, sent, days) => {
+          const { db, ok, send, told } = await sortieOf({
+            kind,
+            status,
+            startsLocal: wallTime(NOW + days * DAY, "Europe/Paris").slice(
+              0,
+              10,
+            ),
+          });
           for (const each of sent) {
             const id = await send(each);
             await ok(finishDelivery("photographer", id));
@@ -326,7 +344,7 @@ describe("the others on a sortie", () => {
           );
           const [sortie] = await db.select().from(schema.sorties);
           expect(sortie?.deliveryReadyAt !== null).toBe(
-            kind === "shoot" && status === "completed",
+            kind === "shoot" && status !== "requested" && days <= 0,
           );
           expect(sortie?.status).toBe(status);
         },

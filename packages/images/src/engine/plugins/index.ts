@@ -1,5 +1,6 @@
 import type { RenderPlugin } from "../plugin";
 import { backdrop } from "./backdrop";
+import { body } from "./body";
 import { channels } from "./channels";
 import { color } from "./color";
 import { colorTone } from "./color-tone";
@@ -23,6 +24,7 @@ import { whiten } from "./whiten";
 
 export {
   backdrop,
+  body,
   channels,
   color,
   colorTone,
@@ -53,6 +55,7 @@ export {
   CurveKnots,
   curveThrough,
   toneCurveAt,
+  toneCurveOf,
 } from "./curve";
 
 /** In the order they run: the frame and the lens first. Whole-image passes follow the color plugins. */
@@ -60,6 +63,7 @@ export const builtinPlugins: readonly RenderPlugin[] = [
   crop,
   lens,
   face,
+  body,
   light,
   wheels,
   channels,

@@ -1,5 +1,5 @@
 import type { Graph, Layer } from "./edit-graph";
-import { overlaysOf } from "@shikanime-studio/images";
+import { everyColor, overlaysOf } from "@shikanime-studio/images";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -7,7 +7,9 @@ import {
   drawnGraph,
   filterSteps,
   GraphSchema,
+  graphUpTo,
   insertAfter,
+  isMasked,
   isSplit,
   layersIn,
   mapSteps,
@@ -144,6 +146,44 @@ describe("placeBeside", () => {
           expect(move(moved, id, back)).toEqual(steps);
         },
       ),
+    );
+  });
+});
+
+describe("graphUpTo", () => {
+  it("has what is before a node, and the node last", async () => {
+    await fc.assert(
+      fc.property(anyGraph, (steps) => {
+        const seen = (graph: Graph, before: Graph) => {
+          for (const [index, step] of graph.entries()) {
+            const earlier = [...before, ...graph.slice(0, index)];
+            expect(graphUpTo(steps, step.id)).toEqual([...earlier, step]);
+            if (!isSplit(step)) continue;
+            for (const branch of step.branches) {
+              expect(graphUpTo(steps, branch.id)).toEqual(earlier);
+              seen(branch.steps, earlier);
+            }
+          }
+        };
+        seen(steps, []);
+        expect(graphUpTo(steps, "gone")).toBeUndefined();
+      }),
+    );
+  });
+});
+
+describe("isMasked", () => {
+  it("is of a mask that is not all, or of some colors", async () => {
+    const mask = fc.constantFrom<Layer["mask"]>(
+      { kind: "all" },
+      { kind: "brush", strokes: [], inverted: false },
+    );
+    await fc.assert(
+      fc.property(mask, fc.boolean(), (shape, hasRange) => {
+        const range = hasRange ? { range: everyColor } : {};
+        const layer = { ...added, mask: shape, ...range };
+        expect(isMasked(layer)).toBe(hasRange || shape.kind !== "all");
+      }),
     );
   });
 });

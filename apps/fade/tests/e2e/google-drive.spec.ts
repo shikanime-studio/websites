@@ -4,7 +4,6 @@ import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { makeGoogleServer } from "@shikanime-studio/vfs/google-fixture";
 import {
-  createProject,
   enter,
   fixture,
   leaveSettings,
@@ -13,6 +12,7 @@ import {
   photo,
   press,
   slider,
+  startProject,
 } from "./folder";
 
 /** Someone's Google Drive in place of the studio's. */
@@ -111,7 +111,7 @@ test("a folder is synced with Google Drive, and opens from there", async ({
   await dialog.getByRole("button", { name: "Fade" }).click();
   await dialog.getByRole("button", { name: "shoot" }).click();
   await dialog.getByRole("button", { name: "Choose this folder" }).click();
-  await createProject(other);
+  await startProject(other);
   await expect(photo(other, camera.name)).toBeVisible();
   await expect(slider(other, "Exposure")).toHaveAttribute(
     "aria-valuenow",

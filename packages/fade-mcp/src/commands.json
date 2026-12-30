@@ -266,9 +266,11 @@
             "blush",
             "eyeshadow",
             "faceshape",
+            "bodyshape",
             "backdrop",
             "blur",
-            "range"
+            "range",
+            "whole"
           ]
         },
         "mask": {
@@ -541,6 +543,10 @@
         "patch": {
           "type": "object",
           "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
             "visible": {
               "type": "boolean"
             },

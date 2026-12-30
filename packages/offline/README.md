@@ -26,9 +26,10 @@ the worker.
 What a server answers to `/api` and `/rpc` is a person's own data. The worker
 never holds it: [`app`](../app) keeps it, and erases it when they sign out.
 
-A site has its pages in the build. An app makes its pages on the server, so the
-worker keeps its **shell**: the page without anything of a person or an address
-in it, which the browser then fills from the device.
+A site has its pages in the build, and so does an app with
+`offline({ prerender: true })`. Any other app makes its pages on the server, so
+the worker keeps its **shell**: the page without anything of a person or an
+address in it, which the browser then fills from the device.
 
 ## Notices
 

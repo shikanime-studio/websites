@@ -9,6 +9,7 @@ import {
   BlendModeSchema,
   ColorRangeSchema,
   crop,
+  lens,
   MaskSchema,
   ModuleSettingsSchema,
   PictureIdSchema,
@@ -26,6 +27,7 @@ import {
 } from "./edit-graph";
 import {
   addBranch,
+  AddedLayerKinds,
   addLayer,
   addSplit,
   commit,
@@ -35,7 +37,6 @@ import {
   joinSplit,
   maskKindOf,
   moveStep,
-  NewLayerKinds,
   patchLayer,
   patchSplit,
   removeBranch,
@@ -43,13 +44,12 @@ import {
   replaceDraft,
   setModules,
   setParam,
-  setReshape,
-  setSpots,
   showVersion,
   splitOf,
   switchFork,
 } from "./edits";
 import { PinSchema, pinVersion, writeNote } from "./marks";
+import { holderOf, partIn, setPart } from "./photo-parts";
 
 /**
  * Everything that can be done to the edits of a photo, as data. The interface
@@ -80,7 +80,7 @@ export const DraftCommandSchema = Schema.TaggedUnion({
     param: Schema.String,
     value: Schema.Finite,
   },
-  /** A photo has one crop, so this names no overlay. */
+  /** A photo has one crop, in a step of its own, so this names no overlay. */
   crop: {
     patch: Schema.Struct({
       left: Side,
@@ -107,10 +107,12 @@ export const DraftCommandSchema = Schema.TaggedUnion({
    * "eyes", "teeth", "undereyes", "lips", "blush" and "eyeshadow" have a mask of
    * people, and retouch from the start. So do "backdrop", which puts a color
    * behind them, and "blur", which blurs what is there. "faceshape" has one of
-   * faces, and changes nothing until the module "face" is set.
+   * faces, and changes nothing until the module "face" is set. "bodyshape" is the
+   * same for bodies, with the module "body". One of the kind "whole" is for the
+   * whole photo, such as a step for each thing that is done to it.
    */
   addLayer: {
-    kind: Schema.Literals(NewLayerKinds),
+    kind: Schema.Literals(AddedLayerKinds),
     mask: Schema.optionalKey(MaskSchema),
     range: Schema.optionalKey(ColorRangeSchema),
     ...newStep,
@@ -118,6 +120,7 @@ export const DraftCommandSchema = Schema.TaggedUnion({
   patchLayer: {
     id: Schema.String,
     patch: Schema.Struct({
+      name: Schema.optionalKey(Text),
       visible: Schema.optionalKey(Schema.Boolean),
       opacity: Schema.optionalKey(Schema.Finite),
       mask: Schema.optionalKey(MaskSchema),
@@ -318,6 +321,39 @@ const nothingAgainst = (): Refusal | null => null;
 const refuseIf = (isRefused: boolean, message: string): Refusal | null =>
   isRefused ? new NotAllowed({ message }) : null;
 
+const checkName = (
+  draft: Graph,
+  id: string,
+  name: string | undefined,
+): Refusal | null =>
+  refuseIf(
+    stepsIn(draft).some((step) => step.name === name && step.id !== id),
+    `There already is a ${name}`,
+  );
+
+/** The part of a photo that a module is, if the photo has only one of it. */
+function partOf(module: string): "crop" | "lens" | undefined {
+  if (module === crop.id) return "crop";
+  return module === lens.id ? "lens" : undefined;
+}
+
+/** Without a setting that is not a default, there is no step for it. */
+function setInPart(
+  edits: PhotoEdits,
+  part: "crop" | "lens",
+  patch: Readonly<Record<string, number>>,
+  stamp: Stamp,
+): PhotoEdits {
+  const params = part === "crop" ? crop.params : lens.params;
+  const settings = Object.fromEntries(
+    Object.entries({ ...partIn(edits.draft, part), ...patch }).filter(
+      ([param, value]) => value !== params[param]?.default,
+    ),
+  );
+  const isSet = Object.keys(settings).length > 0;
+  return setPart(edits, part, isSet ? settings : undefined, stamp);
+}
+
 /** What is known of a command: what speaks against it, and what it does. */
 interface Rule<C> {
   readonly refuse: (edits: PhotoEdits, command: C) => Refusal | null;
@@ -340,36 +376,44 @@ const splitsIn = (draft: Graph) => stepsIn(draft).filter(isSplit);
 const rules: Rules = {
   adjust: {
     refuse: ({ draft }, { layer, module, param, value }) => {
-      const kind = findPlugin(module)?.kind;
-      const isWhole = kind === "frame" || kind === "lens";
+      const part = partOf(module);
       return (
         checkId("overlay", layersIn(draft), layer) ??
         checkModules({ [module]: { [param]: value } }) ??
         refuseIf(
-          isWhole && layer !== GlobalLayerId,
+          part !== undefined &&
+            layer !== GlobalLayerId &&
+            layer !== holderOf(draft, part)?.id,
           `${module} is for the whole photo: use the overlay "${GlobalLayerId}"`,
         )
       );
     },
-    perform: (edits, { layer, module, param, value }) =>
-      setParam(edits, layer, module, param, value),
+    perform: (edits, { layer, module, param, value }, stamp) => {
+      const part = partOf(module);
+      return part === undefined
+        ? setParam(edits, layer, module, param, value)
+        : setInPart(edits, part, { [param]: value }, stamp);
+    },
   },
   crop: {
     refuse: (_, { patch }) => checkModules({ [crop.id]: patch }),
-    perform: (edits, { patch }) =>
-      Object.entries(patch).reduce(
-        (all, [param, value]) =>
-          setParam(all, GlobalLayerId, crop.id, param, value),
-        edits,
-      ),
+    perform: (edits, { patch }, stamp) =>
+      setInPart(edits, "crop", patch, stamp),
   },
   heal: {
     refuse: nothingAgainst,
-    perform: (edits, { spots }) => setSpots(edits, spots),
+    perform: (edits, { spots }, stamp) =>
+      setPart(edits, "heal", spots.length > 0 ? spots : undefined, stamp),
   },
   reshape: {
     refuse: nothingAgainst,
-    perform: (edits, { strokes }) => setReshape(edits, strokes),
+    perform: (edits, { strokes }, stamp) =>
+      setPart(
+        edits,
+        "reshape",
+        strokes.length > 0 ? strokes : undefined,
+        stamp,
+      ),
   },
   applyModules: {
     refuse: ({ draft }, { layer, modules }) =>
@@ -395,6 +439,7 @@ const rules: Rules = {
         id === GlobalLayerId && Boolean(patch.mask ?? patch.range),
         "The global overlay covers the whole photo",
       ) ??
+      checkName(draft, id, patch.name) ??
       checkOpacity(patch.opacity) ??
       checkColors(patch.range),
     perform: (edits, { id, patch }) => patchLayer(edits, id, patch),
@@ -408,12 +453,7 @@ const rules: Rules = {
     refuse: ({ draft }, { id, patch }) =>
       checkId("split", splitsIn(draft), id) ??
       checkOpacity(patch.opacity) ??
-      refuseIf(
-        stepsIn(draft).some(
-          (step) => step.name === patch.name && step.id !== id,
-        ),
-        `There already is a ${patch.name}`,
-      ),
+      checkName(draft, id, patch.name),
     perform: (edits, { id, patch }) => patchSplit(edits, id, patch),
   },
   joinSplit: {

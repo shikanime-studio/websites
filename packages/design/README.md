@@ -70,8 +70,10 @@ The studio has its cubes (`src/mark.ts`), and each product a mark of its own
   alike. Only an icon on a home screen has a ground, the dark `canvas`.
 - **Faces, not lines.** Its edges are upright or at 30 degrees, and one narrow
   gap parts two faces. It has to be told apart at 16px.
-- **The studio's logo leads.** It stays in the header of every app. A product's
-  mark is for the tab, the home screen, and wherever the product stands alone.
+- **Each app shows its own.** `<StudioMark app="Fade" />` is in the app's header
+  and beside its name in the list of apps, as in its tab and on the home screen.
+  Without `app` it is the studio's, for shikanime.studio and for what speaks for
+  all apps, such as the sign-in.
 
 [`icons`](../icons) draws the icons of the apps from them.
 
@@ -163,7 +165,8 @@ client-only editor or a server-rendered app.
   without accounts leaves out the bell and the user. The others never do. The
   logo and Home lead to the app's first page, `brand.href`, and the name opens
   the list of apps. The header adds Home itself: `links` never has the first
-  page.
+  page. An app whose first page has a better name gives `brand` its `label` and
+  `icon`, as Fade does with Projects.
 - **Words in a wide window, icons in a narrow one.** Every link has both, and
   the header turns from one to the other at the same width in every app. A page
   that can't be opened yet is greyed with the reason (`disabledMessage`), so the
@@ -175,7 +178,8 @@ client-only editor or a server-rendered app.
   apps, and the user's. What stands in for the links goes in `menu`.
 - **On a phone it is an app.** An app with more than one page gives
   `StudioFrame` its `tabs`: a `StudioTabBar`, at the foot of the screen, with
-  `home` first and the places people go most, five at most. It replaces the
+  `home` first and the places people go most, five at most, and six only when
+  their names are short in every language: try 320px. It replaces the
   header's links there. `<StudioHead name="…" />` in the document's head lets
   the app fill the screen and open from the home screen; it needs
   `public/site.webmanifest`, `public/apple-touch-icon.png` and the manifest's
@@ -260,7 +264,9 @@ export function Files({ count }: { count: number }) {
   the title of a page.
 - The Astro sites build their pages once for each language, at `/`, `/fr/` and
   `/ja/`: `languagePages` of `src/i18n/paths.ts` gives the pages, and
-  `StudioLanguageHead.astro` leads a reader from `/` to theirs.
+  `StudioLanguageHead.astro` leads a reader from `/` to theirs. For an app whose
+  pages are written when it is built, the `pages` of `studioApp` in
+  `packages/config` and `StudioWrittenHead` do the same.
 - `StudioApps`, `StudioUserMenu` and Astryx's parts bring their
   own words.
 
@@ -298,13 +304,16 @@ import {
   back into view takes up what was chosen in another app.
 - The Astro sites have nothing of their own to set, so `StudioSettings.astro`
   opens them over the page. `StudioThemeHead.astro` goes in the head.
+- Links is the same on TanStack Start: `StudioSettingsPanel` opens over the page,
+  and `StudioWrittenHead` goes in the head.
 - `testSharedSettings` of `packages/config/settings-page` checks all of it in an
   app's browser tests.
 
 ## Recording visits
 
 Nothing measures or records people before they say yes. Mixpanel is only used
-through `StudioMeasuringPrompt` of `@shikanime-studio/design/measuring`, or
+through `StudioMeasuringPrompt` of `@shikanime-studio/design/measuring`,
+`StudioMeasuringNote` where there are no Astryx buttons, or
 `StudioMeasuring.astro`. It asks once, loads Mixpanel's script after a yes, and
 erases its cookies after a no:
 
@@ -415,8 +424,9 @@ before `react()` in `vite.config.ts`, and in `vitest.config.ts` when its tests
 render components. In development the rules come from `/virtual:stylex.css`,
 which the root route links to.
 
-The site, links and docs are Astro pages. None of them uses Astryx's components,
-so none has StyleX. They take `tokens.css` and `parts.css`.
+The site and the docs are Astro pages, and Links is made of plain elements. None
+of them uses Astryx's components, so none has StyleX. They take `tokens.css` and
+`parts.css`.
 
 ## Keys without words
 

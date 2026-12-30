@@ -12,7 +12,7 @@ flowchart LR
   B[Browser] -->|Effect RPC, photos| W[Worker: sorties]
   W --> D1[(D1: sorties)]
   W --> R2[(R2: sorties)]
-  W -->|sign-in, notifications| ACC[Accounts Center]
+  W -->|sign-in, notifications| ACC[Accounts]
   W -->|busy times, events| G[Google Calendar]
   W -->|files, in someone's name| T[Transfert]
   W -->|projects and people, in someone's name| ACC
@@ -51,13 +51,17 @@ stateDiagram-v2
   [*] --> accepted: run by yourself
   requested --> accepted
   accepted --> scheduled: has a date
-  accepted --> completed
-  scheduled --> completed
-  completed --> delivered: shoots only
+  scheduled --> completed: its date has passed
+  completed --> delivered: photos or files came, shoots only
 ```
 
-The photographer moves a sortie forward. Choosing a date in the planner does it
-too, from accepted to scheduled.
+Only a request waits for someone: its photographer accepts it. Everything after
+that comes by itself, so nobody marks a sortie as done.
+
+`src/lib/sortie/moment.ts` works it out when a sortie is read. Nothing of it is
+stored, so moving the date brings a sortie back. The day of a sortie goes from
+midnight to midnight on the clocks there. One that goes on after midnight has
+the next day too.
 
 ## Finding a date
 
@@ -174,7 +178,7 @@ follow what changes there. They are public: no permission is involved. What
 Reiya answers is checked before it is used, and a sortie still opens when Reiya
 does not answer.
 
-An address with `?convention=` only fills in the form. Nothing is made until
+An address with `?convention=` only fills in the start page. Nothing is made until
 someone presses the button.
 
 ## Rights
@@ -185,7 +189,7 @@ someone presses the button.
 | Take part      | joining by the link, or an invitation with a role    |
 | Run            | being the photographer or the client of the sortie   |
 
-`membersOf` and `standingOf` in `src/lib/database.ts` answer who is what. The
-Accounts Center says who someone is. Google is only linked to that account, and
-never creates one. Reading a calendar and writing an event are two separate
+`membersOf` and `standingOf` in `src/lib/database.ts` answer who is what.
+Accounts says who someone is. Google is only linked to that account, and never
+creates one. Reading a calendar and writing an event are two separate
 permissions.

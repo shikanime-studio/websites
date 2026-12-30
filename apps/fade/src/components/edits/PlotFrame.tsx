@@ -1,8 +1,9 @@
-import type { CurveControl } from "@shikanime-studio/images";
+import type { CurveControl, Ground } from "@shikanime-studio/images";
 import type { ComponentProps } from "react";
 import { useAtomValue } from "@effect/atom-react";
 import { measureColor } from "@shikanime-studio/images";
 import { pointedColorAtom } from "../../lib/scopes/scope-atoms";
+import { PlotGround } from "./PlotGround";
 
 type Axis = CurveControl["axis"];
 
@@ -12,6 +13,8 @@ interface PlotFrameProps extends ComponentProps<"svg"> {
   from: CurveControl["from"];
   /** It is 100 wide. */
   height: number;
+  /** The colors behind it. */
+  ground: Ground | undefined;
 }
 
 /** What the places from left to right stand for, as colors under the plot. */
@@ -26,6 +29,7 @@ export function PlotFrame({
   axis,
   from,
   height,
+  ground,
   children,
   ...svg
 }: PlotFrameProps) {
@@ -34,20 +38,31 @@ export function PlotFrame({
     .join("");
   return (
     <div className="border-border border bg-black">
-      <svg
-        {...svg}
-        viewBox={`-4 -4 108 ${height + 8}`}
-        className="block w-full touch-none overflow-visible"
-      >
-        <path
-          d={`${quarters}${from === "level" ? "" : `M0,${height}L100,0`}`}
-          className="stroke-white/15"
-          strokeWidth={0.5}
-          fill="none"
-        />
-        <PointedLine axis={axis} height={height} />
-        {children}
-      </svg>
+      <div className="relative">
+        {/* As large as the plot in its margin. */}
+        <div
+          className="absolute"
+          style={{
+            inset: `${400 / (height + 8)}% ${400 / 108}%`,
+          }}
+        >
+          {ground && <PlotGround ground={ground} />}
+        </div>
+        <svg
+          {...svg}
+          viewBox={`-4 -4 108 ${height + 8}`}
+          className="relative block w-full touch-none overflow-visible"
+        >
+          <path
+            d={`${quarters}${from === "level" ? "" : `M0,${height}L100,0`}`}
+            className="stroke-white/25"
+            strokeWidth={0.5}
+            fill="none"
+          />
+          <PointedLine axis={axis} height={height} />
+          {children}
+        </svg>
+      </div>
       <div
         className="mx-[3.7%] mb-1 h-1"
         style={{ background: Grounds[axis] }}

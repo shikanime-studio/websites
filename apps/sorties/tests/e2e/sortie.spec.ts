@@ -8,13 +8,15 @@ import * as fc from "fast-check";
 import { startGoogle } from "./google";
 import {
   dayFromNow,
+  letItPass,
   linkCalendar,
   makeQuickly,
   openMore,
   openShoot,
   person,
   plan,
-  SHARED,
+  publish,
+  setOwnDate,
   whenAlive,
 } from "./people";
 
@@ -63,7 +65,15 @@ test("one question makes a sortie, and its link is the next thing to send", asyn
   await expect(link).toBeInViewport();
   const top = async (name: string) =>
     (await page.getByRole("region", { name }).boundingBox())!.y;
-  expect(await top("The link")).toBeLessThan(await top("Find a date"));
+  expect(await top("The link")).toBeLessThan(await top("When and where"));
+
+  // The date and the place are one step, and who comes is after it.
+  const step = page.getByRole("region", { name: "When and where" });
+  await expect(step.getByRole("button", { name: "Add a place" })).toBeVisible();
+  await expect(
+    step.getByRole("button", { name: "Connect my Google Calendar" }),
+  ).toBeVisible();
+  expect(await top("When and where")).toBeLessThan(await top("Who is coming"));
 
   // Once someone has joined, finding the date comes first.
   await guest.page.goto(page.url());
@@ -72,7 +82,7 @@ test("one question makes a sortie, and its link is the next thing to send", asyn
   await expect(guest.page.getByText("You are coming.")).toBeVisible();
   await page.reload();
   await expect(link).toBeVisible();
-  expect(await top("The link")).toBeGreaterThan(await top("Find a date"));
+  expect(await top("The link")).toBeGreaterThan(await top("When and where"));
 });
 
 test("a place can be added after the link is made, by who runs it", async ({
@@ -86,7 +96,7 @@ test("a place can be added after the link is made, by who runs it", async ({
     route.fulfill({ json: { places: [{ label, lat: 48.85, lon: 2.35 }] } }),
   );
   await makeQuickly(page, "Tea in the garden");
-  await expect(page.getByText("Location TBD")).toBeVisible();
+  await expect(page.getByText("No place yet")).toBeVisible();
   await page.getByRole("button", { name: "Add a place" }).click();
   const field = page.getByRole("combobox", { name: "Location" });
   await field.fill("Garden");
@@ -104,33 +114,52 @@ test("a place can be added after the link is made, by who runs it", async ({
   );
 });
 
-test("the form is for an outing, until it is a photoshoot", async ({
+test("the start asks one thing, and a link can say more", async ({
   browser,
 }) => {
   const { page } = await person(browser, "Nami");
-  const outing = page.getByRole("radio", { name: "Outing" });
-  const shoot = page.getByRole("radio", { name: "Photoshoot" });
-  const photographer = page.getByLabel("Photographer's email");
-  await page.goto("/new");
+  const start = page.getByRole("main").locator("form");
+  await page.goto("/");
   await whenAlive(page);
-  await expect(outing).toBeChecked();
-  await expect(photographer).toHaveCount(0);
-  await expect(page.getByLabel("Characters")).toHaveCount(0);
-  await expect(page.getByText("Call sheet")).toHaveCount(0);
-  await shoot.click();
-  await expect(photographer).toBeVisible();
-  // What it is of is said on its own page, once it exists.
-  await expect(page.getByLabel("Characters")).toHaveCount(0);
-  await expect(page.getByText("Call sheet")).toHaveCount(0);
+  await expect(start.getByRole("textbox")).toHaveCount(1);
+  await expect(start.getByRole("button")).toHaveCount(1);
+  await expect(start.getByRole("radio")).toHaveCount(0);
+  await expect(start.getByRole("link")).toHaveCount(0);
 
-  // A link can open the form on a photoshoot, and says so once.
-  await outing.click();
-  await page.goto("/new?kind=shoot");
-  await expect(shoot).toBeChecked();
-  await expect(page).toHaveURL("/new");
-  await outing.click();
+  // Links to the form that was there open the start page, and say it once.
+  // What is no handle asks nobody.
+  await page.goto("/new?kind=shoot&for=!");
+  await expect(start.getByText("Photoshoot")).toBeVisible();
+  await expect(page).toHaveURL("/");
+  await whenAlive(page);
+  await start.getByRole("button", { name: "Remove" }).click();
   await page.reload();
-  await expect(outing).toBeChecked();
+  await expect(start.getByRole("textbox")).toBeVisible();
+  await expect(start.getByText("Photoshoot")).toHaveCount(0);
+});
+
+test("an outing gets its notes on its page", async ({ browser }) => {
+  const host = await person(browser, "Nami");
+  const guest = await person(browser, "Jun");
+  const { page } = host;
+  await page.setViewportSize({ width: 390, height: 844 });
+  const notes = await generated(
+    "The notes",
+    fc.stringMatching(/^[A-Z][a-z]{3,9} [a-z]{3,9}$/),
+  );
+  await makeQuickly(page, "Lanterns");
+  await openMore(page);
+  await page.getByRole("textbox", { name: "Notes" }).fill(notes);
+  await page.getByRole("button", { name: "Save the notes" }).click();
+  await expect(page.getByRole("region", { name: "Brief" })).toContainText(
+    notes,
+  );
+
+  await guest.page.goto(page.url());
+  await expect(guest.page.getByText(notes)).toBeVisible();
+  await expect(
+    guest.page.getByRole("button", { name: "Invite people" }),
+  ).toHaveCount(0);
 });
 
 test("friends find a date that suits their calendars", async ({ browser }) => {
@@ -150,15 +179,24 @@ test("friends find a date that suits their calendars", async ({ browser }) => {
 
   // Someone with the link sees the plan, and nobody's address or calendar.
   await guest.page.goto(link);
-  await expect(guest.page.getByText("Organised by Aiko")).toBeVisible();
+  // Who invites them comes first, and what is asked of them with it.
+  const invitation = guest.page.getByRole("region", {
+    name: "Aiko invites you",
+  });
+  await expect(invitation).toContainText("Join, and help find a date.");
   await expect(
-    guest.page.getByRole("heading", { name: "Find a date" }),
+    guest.page.getByRole("button", { name: "Connect my Google Calendar" }),
   ).toHaveCount(0);
-  expect(await guest.page.content()).not.toContain("@example.com");
+  // Their own address is in the menu of their account, and nowhere else.
+  expect(await guest.page.content()).not.toContain("hana@example.com");
+  expect(await guest.page.getByRole("main").innerHTML()).not.toContain(
+    "@example.com",
+  );
 
   await whenAlive(guest.page);
-  await guest.page.getByRole("button", { name: "Join", exact: true }).click();
+  await invitation.getByRole("button", { name: "Join", exact: true }).click();
   await expect(guest.page.getByText("You are coming.")).toBeVisible();
+  await expect(invitation).toHaveCount(0);
 
   // Busy from 4 to 11 and from 13 to 22, in UTC: free together over lunch only.
   linkCalendar(host, "4-11", { canWrite: true });
@@ -179,11 +217,16 @@ test("friends find a date that suits their calendars", async ({ browser }) => {
     host.page.getByText("Google has sent the invitations").first(),
   ).toBeVisible();
   await expect(host.page.getByText("Date set").first()).toBeVisible();
+  // The planner gives way to the date, and is a press away.
+  await expect(host.page.getByText("2 of 3 calendars read")).toHaveCount(0);
+  await host.page.getByRole("button", { name: "Change the date" }).click();
   await expect(host.page.getByText("Chosen", { exact: true })).toBeVisible();
 
   // The guest sees the date, and cannot change it.
   await guest.page.reload();
   await expect(guest.page.getByText("Date set").first()).toBeVisible();
+  await whenAlive(guest.page);
+  await guest.page.getByRole("button", { name: "See who is free" }).click();
   await expect(guest.page.getByText("2 of 3 calendars read")).toBeVisible();
   await expect(guest.page.getByRole("button", { name: "Choose" })).toHaveCount(
     0,
@@ -245,7 +288,7 @@ test("a position goes when its owner leaves the page", async ({ browser }) => {
     };
   });
   await share(host.page);
-  await host.page.goto("/new");
+  await host.page.goto("/profile");
   expect(
     await host.page.evaluate(() => localStorage.getItem("last-beacon")),
   ).toBe(`/api/share/${link.split("/").at(-1)}/location {"stop":true}`);
@@ -258,17 +301,8 @@ test("photos and files wait for the day of a shoot", async ({ browser }) => {
     fc.integer({ min: 1, max: 300 }),
   );
   for (const day of [days, 0]) {
-    await page.goto("/new?kind=shoot");
-    await whenAlive(page);
-    await page.getByLabel("Title").fill(`Shoot in ${String(day)} days`);
-    await page.getByRole("radio", { name: "Already set" }).click();
-    await page
-      .getByRole("combobox", { name: "Date and time Optional" })
-      .fill(dayFromNow(day));
-    // Enter sends the form, when it comes to that field.
-    await page.keyboard.press("Tab");
-    await page.getByRole("button", { name: "Create and get the link" }).click();
-    await page.waitForURL(SHARED);
+    await makeQuickly(page, `Shoot in ${String(day)} days`, "Shoot");
+    await setOwnDate(page, dayFromNow(day), "23:45");
     await openShoot(page);
     const more = page.getByRole("button", { name: /^More/ });
     await expect(more).toBeVisible();
@@ -286,7 +320,8 @@ test("photos and files wait for the day of a shoot", async ({ browser }) => {
 test("a photographer runs a shoot up to its photos", async ({ browser }) => {
   const photographer = await person(browser, "Mika");
   const cosplayer = await person(browser, "Sora");
-  await plan(photographer, { kind: "Shoot", title: "Autumn portraits" });
+  const title = `Portraits ${randomUUID()}`;
+  await plan(photographer, { kind: "Shoot", title });
   await openShoot(photographer.page);
   await photographer.page.waitForURL(/\/sorties\/[\w-]+$/);
   // The page before it has a planner too, and stays until this one is ready.
@@ -324,12 +359,12 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
     .click();
   await expect(cosplayer.page.getByText("You are coming.")).toBeVisible();
 
-  await photographer.page
-    .getByRole("button", { name: "Move to Shoot completed" })
-    .click();
+  letItPass(title);
+  await photographer.page.reload();
   await expect(
-    photographer.page.getByRole("button", { name: "Move to Photos delivered" }),
+    photographer.page.getByText("Shoot completed").first(),
   ).toBeVisible();
+  await whenAlive(photographer.page);
   await photographer.page.locator('input[type="file"]').setInputFiles({
     name: "portrait.png",
     mimeType: "image/png",
@@ -363,6 +398,11 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
     await photographer.page.unroute("**/api/sorties/*/photos");
   }
 
+  // The photos are what delivers a shoot, not a button.
+  await expect(
+    photographer.page.locator("header").getByText("Photos delivered").first(),
+  ).toBeVisible();
+
   // The cast sees the shoot and its photos, and cannot run it.
   await cosplayer.page.goto(photographer.page.url());
   const photo = cosplayer.page.getByRole("img", {
@@ -376,7 +416,7 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
     cosplayer.page.getByLabel("Call sheet").getByText("Sora"),
   ).toBeVisible();
   await expect(
-    cosplayer.page.getByRole("button", { name: /^Move to/ }),
+    cosplayer.page.getByRole("button", { name: "Edit characters" }),
   ).toHaveCount(0);
 });
 
@@ -397,7 +437,7 @@ test("a request shows on the photographer's page once it is accepted", async ({
   await photographer.page.getByRole("button", { name: "Save profile" }).click();
   await expect(photographer.page.getByText("Saved.")).toBeVisible();
 
-  await plan(client, { kind: "Shoot", title, photographer });
+  await plan(client, { kind: "Shoot", title, asks: handle });
   await visitor.goto(`/${handle}`);
   await expect(visitor.getByText("Portraits")).toBeVisible();
   await expect(visitor.getByText(title)).toHaveCount(0);
@@ -405,10 +445,10 @@ test("a request shows on the photographer's page once it is accepted", async ({
   await photographer.page.goto("/");
   await photographer.page.getByRole("link", { name: title }).click();
   await photographer.page
-    .getByRole("button", { name: "Move to Accepted" })
+    .getByRole("button", { name: "Accept the request" })
     .click();
   await expect(
-    photographer.page.getByRole("button", { name: "Move to Accepted" }),
+    photographer.page.getByRole("button", { name: "Accept the request" }),
   ).toHaveCount(0);
   await visitor.reload();
   await expect(visitor.getByText(title)).toBeVisible();
@@ -418,27 +458,13 @@ test("a cosplayer asks a photographer for a shoot", async ({ browser }) => {
   const cosplayer = await person(browser, "Sora");
   const photographer = await person(browser, "Mika");
   const { page } = cosplayer;
-  const send = page.getByRole("button", { name: "Create and get the link" });
+  const asks = await publish(photographer);
   // Nobody has named these before the first request, someone has by the second.
   const id = randomUUID().slice(0, 8);
   const [hero, extra] = [`Hero ${id}`, `Extra ${id}`];
 
   for (const title of ["First request", "Second request"]) {
-    await page.goto("/new");
-    await whenAlive(page);
-    await page.getByRole("radio", { name: "Shoot" }).click();
-    await page.getByLabel("Title").fill(title);
-    const email = page.getByLabel("Photographer's email");
-    // The browser itself takes this for an address.
-    await email.fill("mika@example");
-    await send.click();
-    await expect(
-      page.getByRole("alert").getByText("This is not an email address."),
-    ).toBeVisible();
-
-    await email.fill(photographer.email);
-    await send.click();
-    await page.waitForURL(SHARED);
+    await plan(cosplayer, { kind: "Shoot", title, asks });
     await openShoot(page);
     await page.getByRole("button", { name: "Edit characters" }).click();
     const characters = page.getByLabel("Characters");
@@ -500,7 +526,7 @@ for (const scheme of ["light", "dark"] as const) {
     await expect(
       host.page.getByRole("button", { name: "Choose" }).first(),
     ).toBeVisible();
-    for (const path of ["", "/", "/new", "/profile"]) {
+    for (const path of ["", "/", "/profile"]) {
       if (path) await host.page.goto(path);
       await whenAlive(host.page);
       const tooWide = await host.page.evaluate(
@@ -523,3 +549,35 @@ for (const scheme of ["light", "dark"] as const) {
     }
   });
 }
+
+test("the page has its parts in the order of the moment", async ({
+  browser,
+}) => {
+  const { page } = await person(browser, "Mei");
+  await page.setViewportSize({ width: 390, height: 844 });
+  /** The parts on the page, as someone who listens to it hears them. */
+  const parts = () =>
+    page.getByRole("main").getByRole("heading", { level: 2 }).allTextContents();
+  await makeQuickly(page, "Lanterns");
+  // The link is there once it is known whose sortie it is.
+  await expect
+    .poll(parts)
+    .toEqual(["The link", "When and where", "Who is coming"]);
+
+  await setOwnDate(page, dayFromNow(0), "23:45");
+  await page.reload();
+  await whenAlive(page);
+  await expect
+    .poll(async () => (await parts()).slice(0, 4))
+    .toEqual(["On the day", "The link", "When and where", "Who is coming"]);
+  // A wide screen has the same one below the other.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const boxes = await Promise.all(
+    ["On the day", "The link", "When and where", "Who is coming"].map((name) =>
+      page.getByRole("region", { name, exact: true }).boundingBox(),
+    ),
+  );
+  const tops = boxes.map((box) => box!.y);
+  expect(tops).toEqual(tops.toSorted((a, b) => a - b));
+  expect(new Set(boxes.map((box) => box!.x)).size).toBe(1);
+});

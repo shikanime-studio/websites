@@ -75,7 +75,14 @@ export function CurveHandle({
             : "opacity-0 group-focus-visible:opacity-100"
         }
       />
-      <circle cx={x * 100} cy={(1 - y) * 100} r={3.5} fill={color} />
+      <circle
+        cx={x * 100}
+        cy={(1 - y) * 100}
+        r={3.5}
+        fill={color}
+        stroke="black"
+        strokeWidth={0.75}
+      />
     </g>
   );
 }

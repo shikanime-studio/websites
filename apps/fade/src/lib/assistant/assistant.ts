@@ -278,7 +278,7 @@ const answers: Answers = {
           .get(pluginsAtom)
           .map(({ id, label, hint, kind, params }) => ({
             ...{ id, label, hint },
-            // These are of the whole photo, and only the first overlay has them.
+            // These are of the whole photo, whichever step says so.
             onlyGlobal: kind === "frame" || kind === "lens",
             settings: Object.entries(params).map(
               ([name, { label, min, max, step, default: normal }]) => ({

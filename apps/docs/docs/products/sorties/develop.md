@@ -37,11 +37,11 @@ only, `/api/auth/sign-up/email` makes an account with a password.
 | Name                     | Where                | Purpose                                     |
 | ------------------------ | -------------------- | ------------------------------------------- |
 | `BETTER_AUTH_SECRET`     | secret / `.dev.vars` | signs the sessions                          |
-| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `sorties` client of the Accounts Center |
+| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `sorties` client of Accounts            |
 | `GOOGLE_CLIENT_SECRET`   | secret / `.dev.vars` | connecting a Google Calendar                |
 | `VITE_PUBLIC_GOOGLE_MAPS_KEY` | build, optional | the Google map. Without it, places are found by name only |
 | `VITE_SITE`              | build, optional      | the address of the site                     |
-| `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center          |
+| `VITE_ACCOUNTS_SITE`     | build, optional      | the address of Accounts                     |
 | `VITE_TRANSFERT_SITE`    | build, optional      | the address of Transfert                    |
 | `VITE_FADE_SITE`         | build, optional      | the address of Fade                         |
 | `VITE_REIYA_SITE`        | build, optional      | the address of Reiya                        |
@@ -61,7 +61,7 @@ found by name only, for example when the map costs too much.
 | Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind |
 | API       | Effect RPC at `/rpc`, and plain routes for files              |
 | Data      | D1 through Drizzle, R2 for the photos                         |
-| Sign-in   | better-auth, with the Accounts Center                         |
+| Sign-in   | better-auth, with Accounts                                    |
 | Calendar  | Google Calendar, linked to an account                         |
 | Flags     | Cloudflare Flagship, through `@shikanime-studio/flags`        |
 
@@ -72,7 +72,7 @@ found by name only, for example when the map costs too much.
 | Route             | What it is                                     |
 | ----------------- | ---------------------------------------------- |
 | `/`               | the landing page, or the question that makes a sortie and your list. The search is in `?q=`, the step in `?status=` |
-| `/new`            | create one with every detail                   |
+| `/new`            | what older links open. It leads to `/`         |
 | `/sorties/$id`    | run one                                        |
 | `/s/$token`       | the shared link                                |
 | `/profile`        | edit your public page                          |
@@ -100,6 +100,9 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 | `src/lib/planner/calendar.ts` | Google Calendar, as a service that tests replace           |
 | `src/lib/planner/zone.ts`     | time on the clock of a place, and instants                 |
 | `src/lib/sortie/sharing.ts`  | tokens, guests, calendar links, `.ics`                     |
+| `src/lib/sortie/moment.ts` | whether a sortie is to come, on its day, or over     |
+| `src/lib/sortie/page-parts.ts` | the order in which a page is read                |
+| `src/lib/sortie/details.ts` | the notes and the guests, changed on its page          |
 | `src/lib/planner/plan.ts` | the planner's requests                                     |
 | `src/lib/delivery/`   | the files of a sortie: sent with Transfert, or in a folder |
 | `src/rpc/handlers.ts` | the other requests                                         |
@@ -109,7 +112,7 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 | `src/lib/database.ts` | who takes part in a sortie, and as what                    |
 | `src/lib/news/`       | what people are told, and telling it through Accounts      |
 | `src/lib/draft.ts`    | what was typed and not sent, for one tab                   |
-| `src/hooks/useNewSortie.ts` | making a sortie, for the start page and `/new`       |
+| `src/hooks/useNewSortie.ts` | making a sortie, for the start page                  |
 | `src/i18n/messages.ts` | the texts in English, French and Japanese                |
 
 ## Places
@@ -118,7 +121,7 @@ The map is Google's, and the names are from OpenStreetMap.
 
 - Google bills each map that is opened, after the free ones of the month. So it
   is loaded when someone presses **Choose on the map**, and not before. That
-  also keeps Google from learning of everyone who opens the form.
+  also keeps Google from learning of everyone who adds a place.
 - Names and addresses from Google may not be shown beside a map by a customer in
   the [European Economic Area](https://developers.google.com/maps/comms/eea/places),
   and its positions may not be kept for more than 30 days. A sortie keeps its

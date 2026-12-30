@@ -56,11 +56,18 @@ export const Handle = lowered.check(
   }),
 );
 
+/** What to know about a sortie. */
+export const Notes = line(2000);
+
+export const Guests = Schema.Array(
+  Schema.Struct({ name: line(80), email: Email }),
+).check(isMaxLength(20));
+
 export const NewSortie = Schema.Struct({
   ...CreateSortieInput.fields,
   shareToken: Schema.optional(ShareToken),
   title: line(120).check(isMinLength(1)),
-  description: line(2000),
+  description: Notes,
   photographerEmail: Schema.optional(Email),
   photographerHandle: Schema.optional(Handle),
   startsLocal: Schema.optional(
@@ -77,9 +84,7 @@ export const NewSortie = Schema.Struct({
   timezone: line(64).check(
     makeFilter((zone) => isTimeZone(zone) || "Unknown timezone"),
   ),
-  guests: Schema.Array(Schema.Struct({ name: line(80), email: Email })).check(
-    isMaxLength(20),
-  ),
+  guests: Guests,
 });
 
 export const Shoot = Schema.Struct({

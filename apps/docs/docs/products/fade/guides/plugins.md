@@ -5,23 +5,32 @@ sidebar_position: 12
 # Add and manage plugins
 
 Fade is made of plugins: its effects and color tools, the crop, the lens, and
-what shows your files. You can add effects that others made, and switch off what
-you don't use.
+what shows your files. You can add looks and effects that others made, and switch
+off what you don't use.
 
 To get to the plugins, open **Settings** and press **Manage plugins**, or search
 for `plugins`.
 
-## Add an effect from the marketplace
+## Add a look or an effect from the marketplace
 
-1. Open **Marketplace**. **Add effect**, under **Effects** next to a photo,
-   leads there too.
-2. Press **Add** next to an effect.
-3. Go back to your photo. The sliders of the effect are under **Effects**.
+1. Open a photo, and then **Marketplace**. **Add effect**, under **Effects** next
+   to a photo, leads there too. Each plugin shows your photo without it on the
+   left, and with it on the right.
+2. Press **Try** to see one larger. Move its sliders, and the line on the photo.
+   Nothing is saved.
+3. Press **Add**, and go back to your photo.
 
-Each effect was looked at before it was listed, and it's kept apart from your
-files like [one of your own](./add-effects.md#what-an-effect-can-do).
+There are two kinds:
 
-## Update or remove an effect
+- An **effect** has sliders of its own, under **Effects**. It's kept apart from
+  your files like [one of your own](./add-effects.md#what-an-effect-can-do).
+- A **look** sets sliders that Fade already has. It has no code in it. Press it
+  in **Presets** to put it on a photo.
+
+Each was looked at before it was listed. Your photo stays on your device. Without
+an open photo, Fade shows them on a picture of its own.
+
+## Update or remove a plugin
 
 **Installed** lists what you added first, with who made it.
 
@@ -30,6 +39,8 @@ files like [one of your own](./add-effects.md#what-an-effect-can-do).
   that.
 - The switch leaves an effect out of all photos, and keeps it for later.
 - The bin deletes it. Photos that use it keep its settings.
+
+A look has no switch, as it does nothing until you press it.
 
 ## Use your effects on another device
 
@@ -69,7 +80,7 @@ offered, and an assistant can't ask for it.
 Under **Assistant** is what an [assistant](./assistant.md) can ask for, such as
 editing a photo.
 
-## List an effect of your own
+## List a plugin of your own
 
 The marketplace is a folder in the code of Fade. The README of
 [`packages/effects`](https://github.com/shikanime-studio/websites/tree/main/packages/effects#the-marketplace)

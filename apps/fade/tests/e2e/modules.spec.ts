@@ -186,6 +186,58 @@ test("a point stays under its slider, which moves the same curve", async ({
   await expect(points.nth(1)).toHaveAttribute("aria-valuenow", /^0\.(79|8)/);
 });
 
+test("a curve is made weaker, and white is held under a limit", async ({
+  page,
+}) => {
+  const { drag } = await toneCurve(page);
+  const plot = page.getByRole("group", { name: "Tone curve", exact: true });
+  await expect(plot.locator("[data-levels]")).toHaveAttribute("d", /^M0,100/);
+  await drag([0.5, 0.5], [0.5, await spotIn("up", 75, 85)]);
+  await shows(page, (now) => brightness(now) > brightness(original) + 20);
+  const out = plot.locator("[data-out]");
+  await expect(out).toHaveCount(0);
+
+  // What few photos need is folded away.
+  await expect(slider(page, "Curve strength")).toBeHidden();
+  await page
+    .getByRole("group", { name: /tools$/ })
+    .getByRole("button", { name: "More settings", exact: true })
+    .click();
+  await press(page, "Curve strength", "Home");
+  await shows(page, (now) => same(now, original));
+  await expect(out).toHaveCount(1);
+  await press(page, "Curve strength", "End");
+  await expect(out).toHaveCount(0);
+
+  await press(page, "White limit", "Home");
+  await shows(page, (now) => Math.max(...now.flat()) <= 129);
+  await expect(out).toHaveCount(1);
+});
+
+test("the curve of a channel stays in sight behind the others", async ({
+  page,
+}) => {
+  const choose = (name: string) =>
+    page
+      .getByRole("radiogroup", { name: "Curve group", exact: true })
+      .getByRole("radio", { name, exact: true })
+      .click();
+  const traces = page
+    .getByRole("group", { name: "Tone curve", exact: true })
+    .locator("[data-trace]");
+  const channel = await generated(
+    "channel",
+    fc.constantFrom("Red", "Green", "Blue"),
+  );
+  await choose(channel);
+  await expect(traces).toHaveCount(0);
+  const { drag } = await toneCurve(page);
+  await drag([0.5, 0.5], [0.5, 0.7]);
+  await expect(traces).toHaveCount(0);
+  await choose("All");
+  await expect(traces).toHaveCount(1);
+});
+
 test("sliders show the colors that they lead to", async ({ page }) => {
   const trackOf = (label: string) =>
     slider(page, label).evaluate((thumb) => {
@@ -296,7 +348,7 @@ test("a lens is corrected for the whole photo only", async ({ page }) => {
   await page.getByRole("button", { name: "Add linear" }).click();
   // Its name says it is not of the step, as that of the others does.
   await expect(
-    page.getByRole("button", { name: "Lens", exact: true }),
+    page.getByRole("button", { name: "Lens", exact: true, expanded: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Light: Linear 1", exact: true }),

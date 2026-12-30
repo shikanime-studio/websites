@@ -63,6 +63,8 @@ export const ProjectSchema = Schema.Struct({
   name: Schema.String,
   createdAt: Schema.Finite,
   editedAt: Schema.Finite,
+  /** When it was last opened. Null until then; an older Fade didn't say. */
+  openedAt: Schema.optionalKey(Schema.NullOr(Schema.Finite)),
   sources: Schema.Array(SourceSchema),
   photos: Schema.Array(ProjectPhotoSchema),
   /** The name of the photo that was on screen. */
@@ -132,9 +134,22 @@ export const createProject = (
   return {
     ...{ format: ProjectFormat, id: stamp.id(), createdAt: now, editedAt: now },
     ...{ name: name.trim() || FirstName, sources: [], photos: [], shown: null },
+    openedAt: null,
     ...(exportOptions && { exportOptions }),
   };
 };
+
+/** Whether it was made, and nobody has looked at it since. */
+export const isUnopened = ({ openedAt }: Pick<Project, "openedAt">): boolean =>
+  openedAt === null;
+
+/**
+ * Where a project opens: a new one among all its photos, to choose from, and
+ * any other in Edit, on the photo that was on screen.
+ */
+export const firstPlaceOf = (
+  project: Pick<Project, "openedAt">,
+): "library" | undefined => (isUnopened(project) ? "library" : undefined);
 
 export const renameProject = (project: Project, name: string): Project => ({
   ...project,

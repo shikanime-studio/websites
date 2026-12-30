@@ -4,7 +4,7 @@ import type { PhotoEdits } from "../edits/edits";
 import { Effect, Layer, Option, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { globalLayerOf } from "../edits/edits";
+import { layersIn } from "../edits/edit-graph";
 import { EditsStore } from "../edits/edits-store";
 import { plugins } from "../plugins/plugins";
 import { switchPluginAtom } from "../plugins/switch-atoms";
@@ -102,9 +102,9 @@ describe("the tools of the modules", () => {
           expect(edits()).toBeUndefined();
         } else if (reply._tag === "answer") {
           // Where it is already, there is nothing to save.
-          const after = edits();
-          const now =
-            after && globalLayerOf(after.draft).modules[module.id]?.[param];
+          const now = layersIn(edits()?.draft ?? [])
+            .map(({ modules }) => modules[module.id]?.[param])
+            .find((set) => set !== undefined);
           expect(now ?? module.params[param]!.default).toBe(value);
         } else {
           // Half a quarter turn, which only the command knows of.

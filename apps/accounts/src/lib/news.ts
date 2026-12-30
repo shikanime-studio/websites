@@ -6,11 +6,11 @@ import type {
 } from "@shikanime-studio/app/news";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import type { Schema as Tables } from "../schema";
-import { Buffer } from "node:buffer";
 import { accessScopes } from "@shikanime-studio/app/access/scopes";
 import { NewsAppSchema, NewsWordsSchema } from "@shikanime-studio/app/news";
 import { newsScope } from "@shikanime-studio/app/news/scope";
 import { siteOf } from "@shikanime-studio/app/site";
+import { Digest } from "@shikanime-studio/std";
 import {
   and,
   desc,
@@ -23,7 +23,8 @@ import {
   or,
   sql,
 } from "drizzle-orm";
-import { Option, Schema } from "effect";
+import { Effect, Option, Schema } from "effect";
+import { Base64Url } from "effect/encoding";
 import {
   mutedNews,
   news,
@@ -47,13 +48,8 @@ const isWords = Schema.is(NewsWordsSchema);
 const isApp = Schema.is(NewsAppSchema);
 
 /** What the provider keeps of a token. */
-async function storedToken(token: string): Promise<string> {
-  const hash = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(token),
-  );
-  return Buffer.from(hash).toString("base64url");
-}
+const storedToken = (token: string) =>
+  Effect.runPromise(Effect.map(Digest.sha256(token), Base64Url.encode));
 
 /** The provider writes its lists as text, which the database then quotes. */
 const decodeScopes = Schema.decodeUnknownOption(

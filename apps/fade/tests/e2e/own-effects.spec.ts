@@ -40,18 +40,18 @@ async function startFrom(page: Page, example: string) {
 
 /** An effect with one slider that paints the photo in what this gives. */
 const painting = (color: string, before = "") => `
-import { d, defineEffect, std } from "fade";
+import { d, PhotoEffect, Slider, std } from "fade";
 ${before}
-export default defineEffect({
+export default PhotoEffect.make({
   id: "paint",
   label: "Paint",
-  params: {
+  sliders: {
     amount: { label: "Paint amount", default: 0, min: 0, max: 1, step: 0.01 },
   },
   reach: 0,
-  pixel: ({ params, read }) => (at) => {
+  pixel: ({ sliders, read }) => (at) => {
     "use gpu";
-    return std.mix(read(at), ${color}, params.amount);
+    return std.mix(read(at), ${color}, sliders.amount);
   },
 });
 `;

@@ -38,9 +38,26 @@ flowchart LR
 
 ## Edits are data
 
-A photo has a graph of **overlays**. The first covers the whole image and holds
-the global settings. The others have a mask, a range of colors, or both. An
-overlay names the modules it uses and their settings, and holds no pixels.
+A photo has a graph of **overlays**. The first covers the whole image, and is where
+edits start from. Others cover it too, or have a mask, a range of colors, or
+both. An overlay names the modules it uses and their settings, and holds no
+pixels.
+
+Each edit is a step of its own. `transactions.ts` decides which one a slider
+changes:
+
+- An overlay with a mask keeps all that is done to its part of the photo.
+- For the whole photo, what is moved as one has one overlay: a slider, a wheel,
+  a curve, or an effect whose sliders do nothing alone. Moving it again changes
+  the chosen overlay if it is for that, and else adds one after it.
+- An overlay made for a slider goes away once that is back at its default,
+  unless someone gave it a name.
+
+The crop, the lens, healed spots and bends exist once in a photo.
+`photo-parts.ts` keeps each in an overlay with nothing else. Edits of an earlier
+Fade hold them in the first overlay, and they leave it when they change. Where
+an overlay has such a part, the edits have a newer format, which an older Fade
+leaves alone.
 
 Overlays follow each other, and a **split** holds branches that start from the
 same picture and are blended again. A branch can split too. There are no loose
@@ -49,15 +66,20 @@ screen they are a graph, laid out by `graph-layout.ts`.
 
 ```mermaid
 flowchart LR
-  P[Photo] --> G[Global]
+  P[Photo] --> G[Global] --> E[Exposure]
   subgraph S["Split 1"]
     L[Linear 1]
     R[Radial 1]
   end
-  G --> L --> B((blend))
-  G --> R --> B
-  B --> C[Brush 1]
+  E --> L --> B((blend))
+  E --> R --> B
+  B --> C[Brush 1] --> K[Crop]
 ```
+
+Each node shows the photo with all that leads to it. `step-preview-atoms.ts`
+draws the part of the graph up to there (`graphUpTo`), 160 pixels long, once the
+edits rest for a moment. It draws one at a time, so that the photo on screen
+goes first, and a node is drawn again only when something before it changed.
 
 A **version** is a whole graph, with the version it came from. A **fork** is a
 named line of versions. Versions are never rewritten:
@@ -80,7 +102,8 @@ assistant made it. The interface has no other way to change edits.
 
 With several photos chosen, the commands for the photo on screen are noted, and
 run on the others once they rest for half a second. New steps get their id
-before that, so each photo knows them by the same one. A command that a photo
+before that, so each photo knows them by the same one. One that the photo on
+screen had from before is added to the others first. A command that a photo
 refuses, such as one for a step that it lacks, is passed over. What each photo
 went from and to is kept until the page closes, and undoing shows the version
 from before.
@@ -315,6 +338,12 @@ without a connection. It is no less sealed. An effect remembers the text that it
 came with. By that Fade knows an update from a change that someone made, and
 nobody has to count versions.
 
+A listed plugin is an effect, or a look: settings for the modules of Fade, with
+no code. A look that someone adds is a preset that remembers where it is from.
+Each is shown on the open photo before anyone adds it. An effect is made and
+tried for that as if it were added, and its picture has a graph of its own, so
+the edits are not touched. Without an open photo there is one that Fade draws.
+
 The sealed worker is in
 [`packages/effects`](https://github.com/shikanime-studio/websites/tree/main/packages/effects).
 
@@ -404,7 +433,7 @@ sequenceDiagram
 
 ## Changing a shape
 
-A stroke that bends the photo belongs to the global overlay, as healed spots do.
+The strokes that bend the photo have an overlay of their own, as healed spots do.
 `packages/images/src/engine/passes/reshape.ts` works out where each place of the
 bent photo is taken from.
 
@@ -422,11 +451,11 @@ bent photo is taken from.
 - While a stroke is made, only that one is worked out again.
 - Edits with a bend have a newer format, which an older Fade leaves alone.
 
-### Faces
+### Faces and bodies
 
-The sliders for faces are a plugin of the kind `shape`. It is given where the
-features of a face are, and answers with moves, so all of the above holds for
-them too.
+The sliders for faces and for bodies are plugins of the kind `shape`. They are
+given where the features of a face are, or both sides of a body at some places of
+it, and answer with moves. So all of the above holds for them too.
 
 - Whoever finds the people also says where the eyes, nose, mouth and jaw of each
   face are. Until then the sliders do nothing, and an export waits.
@@ -436,6 +465,8 @@ them too.
   keeps its place when a slider changes later.
 - What is saved is only where the sliders are. The same step on another photo
   goes by the faces there.
+- Bodies take one more model, which is only downloaded once a slider for them has
+  been moved. Masks and faces don't wait for it, and work without it.
 
 ## Shapes on the photo
 
@@ -532,7 +563,7 @@ and the page checks the range of each slider before anything changes.
 ## The server
 
 The server only sends the page and handles signing in. There is no database. The
-callback exchanges the code with the Accounts Center and keeps the name, email
+callback exchanges the code with Accounts and keeps the name, email
 and picture in a cookie that the Worker signs. A sign-in that fails, or that is
 called off, ends on `/sign-in-failed`, in the language of the reader.
 
@@ -541,9 +572,9 @@ called off, ends on `/sign-in-failed`, in the language of the reader.
 | `/`                    | the editor, with `?workspace=` and `?modal=`   |
 | `/projects`            | the projects; `?new=true` starts one           |
 | `/settings`            | settings; the photos and an assistant go on    |
-| `/plugins`             | the plugins; `?show=marketplace` has those to add |
+| `/plugins`             | the plugins; `?show=marketplace` has those to add, and `&plugin=` one to try |
 | `/api/models/<id>`     | hands on a model that finds people             |
-| `/api/studio/login`    | goes to the Accounts Center, with PKCE         |
+| `/api/studio/login`    | goes to Accounts, with PKCE                    |
 | `/api/studio/callback` | exchanges the code, sets the cookie for 30 days |
 | `/api/studio/session`  | who is signed in, or `null`                    |
 | `/api/studio/logout`   | clears the cookie                              |

@@ -1,5 +1,6 @@
-import type { SortieKind, SortieStatus } from "../../schema";
+import type { SortieStatus } from "../../schema";
 import { readEach } from "@shikanime-studio/app/read-each";
+import { Token } from "@shikanime-studio/std";
 import { Effect, Schema } from "effect";
 import { dateRange, instantAt, isDate } from "../planner/zone";
 
@@ -25,12 +26,7 @@ const QUOTE = /"/g;
 const ICS_COMMA = /,/g;
 const ICS_SEMICOLON = /;/g;
 
-export function createShareToken(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(12));
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
-    "",
-  );
-}
+export const createShareToken = (): string => Token.make(12);
 
 /**
  * Accepts "Name <email>", a bare email, and comma or newline separated lists.
@@ -223,40 +219,17 @@ export function buildIcs(input: CalendarInput, uid: string): string {
 
 /** Where who leaves a sortie from what it keeps aside comes back to. */
 export const MORE_HASH = "#more";
+/** Opens the field to invite people, on the way back from Accounts. */
+export const GUESTS_HASH = "#guests";
 
-/**
- * Whether it is the day of a sortie, or past it, on the clocks there. Photos,
- * files and where everyone is are for then, and not for who still plans it.
- */
-export function hasItsDayCome(
-  {
-    status,
-    startsLocal,
-    timezone,
-  }: { status: SortieStatus; startsLocal: string | null; timezone: string },
-  now: number,
-): boolean {
-  if (status === "completed" || status === "delivered") return true;
-  const day = startsLocal?.slice(0, 10) ?? "";
-  return isDate(day) && instantAt(`${day}T00:00`, timezone) <= now;
-}
-
-/** The words for who a sortie is from, and the names in them. */
+/** The words for who a shoot is by and for, and the names in them. */
 export function authorsOf({
-  kind,
   photographerName,
   clientName,
 }: {
-  kind: SortieKind;
   photographerName: string;
   clientName: string;
 }) {
-  if (kind === "outing") {
-    return {
-      key: "sortie.byOuting",
-      names: { name: photographerName },
-    } as const;
-  }
   return photographerName === clientName
     ? ({
         key: "sortie.bySelf",
@@ -316,7 +289,7 @@ export function progressStages(input: {
     },
     {
       key: "processing",
-      done: completed,
+      done: input.photoCount > 0 || delivered,
     },
     {
       key: "preview",

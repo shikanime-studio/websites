@@ -1,7 +1,9 @@
 import type { PointsControl } from "@shikanime-studio/images";
-import { toneCurveAt } from "@shikanime-studio/images";
+import type { LevelsOf } from "./PlotLevels";
+import { toneCurveOf } from "@shikanime-studio/images";
 import { useState } from "react";
 import { useCurveDrag } from "../../hooks/edits/useCurveDrag";
+import { curvePath } from "../../lib/edits/curve-path";
 import {
   movePoint,
   removePoint,
@@ -9,7 +11,10 @@ import {
 } from "../../lib/edits/tone-points";
 import { CurveHandle } from "./CurveHandle";
 import { CurvePointBar } from "./CurvePointBar";
+import { CurveTrace } from "./CurveTrace";
 import { PlotFrame } from "./PlotFrame";
+import { PlotLevels } from "./PlotLevels";
+import { PlotLine } from "./PlotLine";
 
 interface ToneCurveProps {
   label: string;
@@ -18,10 +23,15 @@ interface ToneCurveProps {
   /** Where each point is when nothing was done to it. */
   defaults: Readonly<Record<string, number>>;
   color: string;
+  /** Whose levels to show behind it. */
+  levels: LevelsOf;
+  /** The curves of the other channels, shown behind it. */
+  others: ReadonlyArray<{
+    readonly control: PointsControl;
+    readonly color: string;
+  }>;
   onChange: (param: string, value: number) => void;
 }
-
-const Samples = Array.from({ length: 129 }, (_, i) => i / 128);
 
 /** A curve that bends through points put anywhere on it. */
 export function ToneCurve({
@@ -30,14 +40,15 @@ export function ToneCurve({
   values,
   defaults,
   color,
+  levels,
+  others,
   onChange,
 }: ToneCurveProps) {
   const [chosen, setChosen] = useState<number | null>(null);
   const points = tonePoints(control, values);
-  const path = Samples.map((x) => {
-    const { y } = toneCurveAt(control, values, x);
-    return `${x * 100},${((1 - y) * 100).toFixed(2)}`;
-  }).join(" L");
+  const at = toneCurveOf(control, values);
+  const line = curvePath((x) => at(x).y);
+  const out = curvePath((x) => at(x).out);
 
   const set = (changes: Readonly<Record<string, number>>) => {
     for (const [param, value] of Object.entries(changes)) {
@@ -61,9 +72,25 @@ export function ToneCurve({
           role="group"
           aria-label={label}
           {...{ axis: "tone", from: "diagonal", height: 100 }}
+          ground={control.ground}
           {...drag}
         >
-          <path d={`M${path}`} stroke={color} strokeWidth={1.5} fill="none" />
+          <PlotLevels of={levels} />
+          {others.map((other) => (
+            <CurveTrace key={other.control.group} {...other} values={values} />
+          ))}
+          <PlotLine path={line.path} color={color} />
+          {/* What comes out, where strength or limits hold it back. */}
+          {out.path !== line.path && (
+            <path
+              data-out
+              d={out.path}
+              stroke="white"
+              strokeWidth={1}
+              strokeDasharray="3 2"
+              fill="none"
+            />
+          )}
           {points.map((point, i) => (
             <CurveHandle
               key={point.slot}

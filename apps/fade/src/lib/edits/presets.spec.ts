@@ -59,6 +59,46 @@ describe("presetsAtom", () => {
   });
 });
 
+describe("a look of the marketplace", () => {
+  const look = fc.record({
+    id: fc.constantFrom("a", "b", "c"),
+    name: fc.constantFrom("Mine", "Punchy", "Soft"),
+    modules,
+  });
+
+  it("is there once, with the settings that came last", async () => {
+    await fc.assert(
+      fc.property(fc.array(look, { maxLength: 8 }), (looks) => {
+        localStorage.clear();
+        const page = visit();
+        page.act({ _tag: "save", name: "Mine", modules: {} });
+        const last = new Map<string, unknown>();
+        for (const look of looks) {
+          const before = page.all();
+          page.act({ _tag: "install", look });
+          last.set(look.id, look.modules);
+          const now = page.all();
+          // An update keeps its place and its name.
+          expect(now.map(({ id }) => id).slice(0, before.length)).toEqual(
+            before.map(({ id }) => id),
+          );
+          expect(now.map(({ name }) => name).slice(0, before.length)).toEqual(
+            before.map(({ name }) => name),
+          );
+          const names = [...builtinPresets, ...now].map(({ name }) => name);
+          expect(new Set(names).size).toBe(names.length);
+        }
+        const [mine, ...added] = page.all();
+        expect(mine).not.toHaveProperty("origin");
+        expect(new Map(added.map((one) => [one.origin, one.modules]))).toEqual(
+          last,
+        );
+        expect(added).toHaveLength(last.size);
+      }),
+    );
+  });
+});
+
 describe("presets that leave the screen", () => {
   afterEach(() => void vi.useRealTimers());
 

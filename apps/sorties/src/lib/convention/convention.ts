@@ -137,9 +137,8 @@ export function draftFor(
   const { slug, name, place, point, timezone } = convention;
   return {
     kind: "outing",
+    photographer: null,
     title: name.slice(0, 120),
-    knowsDate: false,
-    date: null,
     days: daysLeft(convention, today),
     place: place
       ? { label: place, lat: point?.lat ?? null, lon: point?.lng ?? null }

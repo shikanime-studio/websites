@@ -7,11 +7,12 @@ import {
 } from "@shikanime-studio/design";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { isArrivingAtom } from "../../lib/projects/project-atoms";
 import { CompatibilityNotice } from "../compatibility/CompatibilityNotice";
 import { Navbar } from "../navigation/Navbar";
+import { TabBar } from "../navigation/TabBar";
 import { NewProject } from "./NewProject";
 import { OpenShared } from "./OpenShared";
 import { ProjectList } from "./ProjectList";
@@ -30,9 +31,10 @@ export function ProjectsPage() {
       replace: true,
     });
   const create = () => setIsCreating(true);
+  const [made, setMade] = useState<string>();
 
   return (
-    <StudioFrame header={<Navbar isHome />}>
+    <StudioFrame header={<Navbar isHome />} tabs={<TabBar isHome />}>
       <PageShell>
         <StudioPageHeader
           title={t("fade.projects")}
@@ -47,8 +49,13 @@ export function ProjectsPage() {
         />
         <CompatibilityNotice />
         {shared !== undefined && <OpenShared key={shared} id={shared} />}
-        <ProjectList />
-        <NewProject isOpen={isCreating} onClose={() => setIsCreating(false)} />
+        {/* Before the list: as it closes, it gives the focus back first. */}
+        <NewProject
+          isOpen={isCreating}
+          onClose={() => setIsCreating(false)}
+          onMade={({ id }) => setMade(id)}
+        />
+        <ProjectList focused={isCreating ? undefined : made} />
       </PageShell>
     </StudioFrame>
   );

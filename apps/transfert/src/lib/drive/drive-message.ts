@@ -1,6 +1,6 @@
 import type { Language } from "@shikanime-studio/design/i18n";
 import type { MessageKey } from "../../i18n/messages";
-import { formatBytes } from "@shikanime-studio/preview";
+import { FileSize } from "@shikanime-studio/std";
 import { ReadErrors, WriteErrors } from "@shikanime-studio/vfs";
 import { Match, Schema } from "effect";
 import { NoRoomHere } from "./drive-atoms";
@@ -31,7 +31,7 @@ export function messageOf(error: unknown, language: Language): Message {
       LinksFull: (): Message => ["problem.linksFull"],
       LinkTooLarge: ({ limit }): Message => [
         "problem.linkTooLarge",
-        { limit: formatBytes(limit, language) },
+        { limit: FileSize.format(limit, language) },
       ],
       NameTaken: ({ name }): Message => ["problem.nameTaken", { name }],
       NoRoomHere: (): Message => ["problem.noRoomHere"],

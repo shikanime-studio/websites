@@ -23,7 +23,8 @@ Open Sorties at [sorties.shikanime.studio](https://sorties.shikanime.studio).
 
 ## Outings and photoshoots
 
-A photoshoot is an outing with roles, a call sheet and photos on top.
+A photoshoot is an outing with roles, a call sheet and photos on top. Either is
+over once its date has passed. Nobody has to say so.
 
 | Kind       | For                                               | Steps                                               |
 | ---------- | ------------------------------------------------- | --------------------------------------------------- |

@@ -4,28 +4,35 @@ Turns an effect that someone wrote in TypeScript into a shader, without letting
 its code near anything. Fade draws photos with what comes out.
 
 ```ts
-import { d, defineEffect, std } from "fade";
+import { d, PhotoEffect, Slider, std } from "fade";
 
-export default defineEffect({
+export default PhotoEffect.make({
   id: "sepia",
   label: "Sepia",
-  params: {
-    amount: { label: "Amount", default: 0, min: 0, max: 1, step: 0.01 },
+  sliders: {
+    amount: Slider.make({
+      label: "Amount",
+      default: 0,
+      min: 0,
+      max: 1,
+      step: 0.01,
+    }),
   },
   reach: 0,
   pixel:
-    ({ params, read, brightness }) =>
+    ({ sliders, read, brightness }) =>
     (at) => {
       "use gpu";
       const color = read(at);
       const toned = d.vec3f(1.1, 0.95, 0.75).mul(brightness(color));
-      return std.mix(color, toned, params.amount);
+      return std.mix(color, toned, sliders.amount);
     },
 });
 ```
 
 All that an effect can import is `fade`, which is [`src/fade.ts`](src/fade.ts).
-It says what each part is for. There are whole effects in
+It says what each part is for, and is written like a package of Effect: a module
+for each thing, with a `make`. There are whole effects in
 [`examples`](examples).
 
 - At the defaults of its sliders, an effect leaves the photo as it is.
@@ -54,27 +61,32 @@ and so can a program that writes effects.
 ## The marketplace
 
 What Fade offers to add are the folders in [`listed`](listed), each named after
-the id of its effect:
+the id of its plugin. In each is `about.json`: its `name`, its `author`, and what
+it does in one line. English is needed, French and Japanese are welcome. Next to
+it is one of these:
 
-- `effect.ts`: the effect, as above.
-- `about.json`: its `name`, its `author`, and what it does in one line. English
-  is needed, French and Japanese are welcome.
+- `effect.ts`: an effect, as above. Its `about.json` also has `shown`: where its
+  sliders are in the picture that Fade shows of it.
+- `look.json`: a look, which is settings for the tools that Fade comes with, by
+  the id of the tool and then of its slider. There is no code in it.
 
-To send one in, open a pull request with such a folder. The tests draw it, and
-check that it changes nothing at the defaults of its sliders. A person then reads
-it before it is listed. By sending it you agree to the license of this
-repository.
+To send one in, open a pull request with such a folder. The tests draw it, check
+that an effect changes nothing at the defaults of its sliders, and that a look
+only moves sliders there are. A person then reads it before it is listed. By
+sending it you agree to the license of this repository.
 
-To update one, change its `effect.ts`. People who added it are offered the new
-text. Keep its id and the names of its sliders: they are in saved edits.
+To update one, change its `effect.ts` or its `look.json`. People who added it are
+offered the new version. Keep the id of an effect and the names of its sliders:
+they are in saved edits.
 
 `@shikanime-studio/effects/listed` has all of them, for the page that shows them.
 
 ## How it is sealed
 
-1. The code of an effect never becomes code of JavaScript. Babel reads it, and
-   `sealed/interpret.ts` follows it step by step. So it can do what is written
-   there and no more: it knows what `fade` exports, `Math` and a few more
+1. The code of an effect never becomes code of JavaScript. The parser of Babel
+   reads it, `sealed/program.ts` takes the types out, and
+   `sealed/interpret.ts` follows what is left step by step. So it can do what is
+   written there and no more: it knows what `fade` exports, `Math` and a few more
    (`Globals` in `sealed/reach.ts`), and no page, network or storage. The names
    that lead from any value to `Function` are closed. After five million steps
    it is told to be too slow.
@@ -82,9 +94,9 @@ text. Keep its id and the names of its sliders: they are in saved edits.
    reach no address and may turn no text into code (`seal.ts`). So a mistake in
    the first part still opens nothing, and nothing holds up the page. It ends
    after 20 seconds.
-3. In there TypeGPU turns the function into WGSL (`sealed/shader.ts`). With Babel
-   that is a file of its own, about 0.8 MB to download, which the page reads for
-   the first effect. Fade also keeps it for when there is no connection.
+3. In there TypeGPU turns the function into WGSL (`sealed/shader.ts`). All
+   of this is a file of its own, about 0.2 MB to download, which the page reads
+   for the first effect. Fade also keeps it for when there is no connection.
 4. Page and worker talk in Effect RPC, by the contract in `sealed/contract.ts`.
    The frame only passes on what they say. Anyone could have made up what comes
    out, so the page checks it against that contract, and takes nothing else
@@ -93,7 +105,7 @@ text. Keep its id and the names of its sliders: they are in saved edits.
    write the drawing, and that its loops end.
 
 What an effect can't use: classes, `this`, `async`, generators, regular
-expressions and labels. The message says so, with the line.
+expressions, labels and namespaces. The message says so, with the line.
 
 A shader still runs on the graphics card, and nothing can stop a slow one
 halfway. See the README of `packages/images` for what is done about that.

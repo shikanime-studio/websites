@@ -42,6 +42,22 @@ worker starts with the first photo, and goes when it has been idle for a minute.
 of an area (`Look`) and the points of a face (`FaceLook`). Tests give it drawn
 figures, of which it is known who is where.
 
+## Bodies
+
+`findBodies(photo, people)` takes who was found, and says how wide the body of
+each is at the shoulders, waist and hips and along the arms and legs.
+
+1. A third model tells where the joints of someone are. It looks at all of the
+   person once, tried on every side as faces are, and once more with the body
+   upright and in the middle.
+2. From a line between two joints it goes to both sides, until the map of who is
+   where says that the person ends. Where that is much further than usual, such
+   as at an arm held against the body, it takes the usual width instead.
+
+In a portrait from close up, the model takes a face for a whole body. So a body
+counts only if its nose is where the face has it, and if it goes down from there,
+further than the face is long.
+
 ## Blemishes
 
 `Blemish.find(picture, { people, sensitivity })` finds small spots on skin that
@@ -54,7 +70,7 @@ spots away.
 
 - The parts of each place add up to all of it, and each place is one person's.
 - Whatever the models say, there are at most 17 looks at parts, and five at each
-  of at most twelve faces.
+  of at most twelve faces and eight bodies.
 - A face of which it is not sure has no outlines, and can't be bent.
 - A model is used only when it is, byte for byte, the one that was asked for.
   It is downloaded once, and then kept by the browser.
@@ -65,6 +81,7 @@ spots away.
 | --- | --- | --- | --- |
 | [Selfie multiclass](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter) | Google, for MediaPipe | Apache 2.0 | 16 MB |
 | [Face landmarks](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) | Google, for MediaPipe | Apache 2.0 | 4 MB |
+| [Pose landmarks](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) (full) | Google, for MediaPipe | Apache 2.0 | 9 MB, only for bodies |
 
 They run on [LiteRT.js](https://www.npmjs.com/package/@litertjs/core) (Apache
 2.0, 11 MB), on the processor: a mask is then the same on every device, and the

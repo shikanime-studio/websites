@@ -5,6 +5,7 @@ import {
   findSorties,
   needsSearch,
   readBoardSearch,
+  readRequest,
 } from "./board";
 import { SORTIE_STATUSES } from "./sortie";
 
@@ -124,5 +125,32 @@ describe("readBoardSearch", () => {
         },
       ),
     );
+  });
+});
+
+describe("readRequest", () => {
+  it("keeps what a link can ask for, and nothing else", async () => {
+    const handle = fc.stringMatching(/^[a-z0-9-]{2,48}$/);
+    await fc.assert(
+      fc.property(fc.constantFrom("shoot", "outing"), handle, (kind, slug) => {
+        const asked = { kind, for: slug };
+        expect(readRequest(asked)).toEqual(asked);
+        expect(readBoardSearch(asked)).toEqual(asked);
+      }),
+    );
+    await fc.assert(
+      fc.property(fc.anything(), (junk) => {
+        const { kind = "outing", for: slug = "ok" } = readRequest({
+          kind: junk,
+          for: junk,
+        });
+        expect(["shoot", "outing"]).toContain(kind);
+        expect(slug).toMatch(/^[a-z0-9-]{2,48}$/);
+      }),
+    );
+  });
+
+  it("reads a handle of digits alone, which the router makes a number", () => {
+    expect(readRequest({ for: 2027 })).toEqual({ for: "2027" });
   });
 });

@@ -28,22 +28,11 @@ test("a draft survives leaving the page and refreshing it", async ({
   await page.goto("/");
   await whenAlive(page);
   const expectNoReload = await watchReloads(page);
-
-  await page.getByRole("link", { name: "More details" }).click();
-  await expect(page).toHaveURL("/new");
-  // The start page has a title to type too, and stays until this one is there.
-  await expect(
-    page.getByRole("button", { name: "Create and get the link" }),
-  ).toBeVisible();
-  await page.getByRole("radio", { name: "Outing" }).click();
   await page.getByLabel("Title").fill("Ramen after work");
-  await page
-    .getByRole("combobox", { name: "Who to invite" })
-    .fill("ren@example.com");
-
+  const tabs = page.getByRole("navigation", { name: "Sorties on a phone" });
+  await tabs.getByRole("link", { name: "Your page" }).click();
+  await expect(page).toHaveURL("/profile");
   await page.goBack();
-  await expect(page).toHaveURL("/");
-  await page.getByRole("link", { name: "More details" }).click();
   await expect(page.getByLabel("Title")).toHaveValue("Ramen after work");
   await expectNoReload();
 
@@ -53,16 +42,13 @@ test("a draft survives leaving the page and refreshing it", async ({
   });
   await page.reload();
   await expect(page.getByLabel("Title")).toHaveValue("Ramen after work");
-  await expect(
-    page.getByRole("group", { name: "Who to invite" }),
-  ).toContainText("ren@example.com");
-  await expect(page.getByRole("radio", { name: "Outing" })).toBeChecked();
   expect(errors).toEqual([]);
 
   // Sent, so there is nothing left to come back to.
-  await page.getByRole("button", { name: "Create and get the link" }).click();
+  await whenAlive(page);
+  await page.getByRole("button", { name: "Get the link" }).click();
   await page.waitForURL(/\/s\//);
-  await page.goto("/new");
+  await page.goto("/");
   await whenAlive(page);
   await expect(page.getByLabel("Title")).toHaveValue("");
 });
@@ -148,12 +134,11 @@ test("the header holds the logo, the name, the settings and the user, in this or
 
 test("signing out leaves nothing behind", async ({ browser }) => {
   const { page } = await person(browser, "Mio");
-  await page.goto("/new");
+  await page.goto("/");
   await whenAlive(page);
   await page.getByLabel("Title").fill("A secret party");
   await page.getByRole("button", { name: "Mio" }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
-  await expect(page).toHaveURL("/");
   await expect(
     page.getByRole("heading", { level: 1, name: "A date everyone has free." }),
   ).toBeVisible();
@@ -208,12 +193,15 @@ test("pages fade into each other, but not while typing or after a swipe", async 
   });
   const fades = () =>
     page.evaluate(() => (window as unknown as { fades: number }).fades);
-  const form = page.getByRole("combobox", { name: "Who to invite" });
+  const form = page.getByRole("textbox", { name: /^Handle/ });
 
   await page.goto("/");
   await whenAlive(page);
   expect(await fades()).toBe(0);
-  await page.getByRole("link", { name: "More details" }).click();
+  await page
+    .getByRole("navigation", { name: "Sorties on a phone" })
+    .getByRole("link", { name: "Your page" })
+    .click();
   await expect(form).toBeVisible();
   expect(await fades()).toBe(1);
 
@@ -234,13 +222,8 @@ test("a sortie leads back to the list, and the tabs to the profile", async ({
 }) => {
   const { page } = await person(browser, "Nao");
   await page.setViewportSize(PHONE);
-  await page.goto("/new");
-  await whenAlive(page);
   const title = `Outing ${randomUUID()}`;
-  await page.getByRole("radio", { name: "Outing" }).click();
-  await page.getByLabel("Title").fill(title);
-  await page.getByRole("button", { name: "Create and get the link" }).click();
-  await page.waitForURL(/\/s\//);
+  await makeQuickly(page, title);
 
   const way = page.getByRole("navigation", { name: "Where this page is" });
   await expect(way.getByRole("listitem")).toHaveText(["Home", title]);

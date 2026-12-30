@@ -7,6 +7,8 @@ import { connectPorts } from "@shikanime-studio/images/port-fixture";
 import { Effect, Fiber, Layer, Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { findBodies } from "./internal/find/bodies";
+import { anyDoll, foundIn, lookAtBody } from "./internal/find/body-fixture";
 import { findPeople } from "./internal/find/find-people";
 import { lookAt, lookAtFace, scene } from "./internal/find/scene-fixture";
 import { PartsReader } from "./internal/model/parts-reader";
@@ -66,6 +68,7 @@ describe("peopleFinder", () => {
             const one = photos.find((photo) => photo.bitmap === bitmap)!;
             return lookAtFace(one.scene.figures);
           },
+          lookAtBody: () => () => Effect.die("Nobody asked"),
         });
         const server = PeopleServer.layer.pipe(
           Layer.provide(reader),
@@ -99,6 +102,43 @@ describe("peopleFinder", () => {
         await Effect.runPromise(Fiber.interruptAll(workers));
         expect(workers).toHaveLength(1);
         expect(moved).toEqual(photos.map(({ bitmap }) => bitmap));
+      }),
+      { numRuns: 10 },
+    );
+  });
+
+  it("answers with the bodies of people who were found before", async () => {
+    await fc.assert(
+      fc.asyncProperty(anyDoll, async (doll) => {
+        const { page, worker, moved } = connectPorts();
+        const photo = { width: 150, height: 100 };
+        const { bitmap, state } = bitmapOf(photo);
+        const reader = Layer.succeed(PartsReader, {
+          look: () => () => Effect.die("Nobody asked"),
+          lookAtFace: () => () => Effect.die("Nobody asked"),
+          lookAtBody: () => lookAtBody([doll]),
+        });
+        const server = PeopleServer.layer.pipe(
+          Layer.provide(reader),
+          Layer.provide(BrowserWorkerRunner.layerMessagePort(worker)),
+        );
+        const found = foundIn([doll], photo);
+        const running: Array<Fiber.Fiber<never, unknown>> = [];
+        const spawn = () => {
+          running.push(Effect.runFork(Layer.launch(server)));
+          return page;
+        };
+        const bodies = await PeopleFinder.PeopleFinder.pipe(
+          Effect.flatMap((finder) => finder.findBodies(bitmap, found)),
+          Effect.provide(PeopleFinder.layer(spawn)),
+          Effect.runPromise,
+        );
+        await Effect.runPromise(Fiber.interruptAll(running));
+        expect(bodies).toEqual(
+          Effect.runSync(findBodies(found, lookAtBody([doll]))),
+        );
+        expect(state.isOpen).toBe(false);
+        expect(moved).toEqual([bitmap]);
       }),
       { numRuns: 10 },
     );

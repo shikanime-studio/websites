@@ -20,7 +20,7 @@ for and how to go about it. On a phone, it is at the end of the row of tools.
 | Light                                 | Color   | exposure, contrast, highlights, shadows, whites, blacks                                                                          |
 | Color wheels                          | Color   | lift, gamma, gain and offset: a hue and a brightness for the blacks, what's between, the whites, and everything                  |
 | RGB mixer                             | Color   | what red, green and blue are made of, also to swap them                                                                          |
-| Curve                                 | Color   | tone curve through points that you add, for all channels or one                                                                  |
+| Curve                                 | Color   | tone curve through points that you add, for all channels or one, with a strength for each and soft limits for white and black |
 | Color                                 | Color   | temperature, tint, vibrance, saturation, hue                                                                                     |
 | Color mixer                           | Color   | curves over the hues: another hue, saturation or brightness for eight of them                                                    |
 | Saturation curves                     | Color   | saturation by brightness and by saturation, brightness by saturation                                                             |
@@ -30,13 +30,17 @@ for and how to go about it. On a phone, it is at the end of the row of tools.
 | Whiten                                | Effects | [whiter eyes and teeth](./guides/retouch-people.md#change-eyes-teeth-and-makeup)                                                 |
 | Makeup                                | Effects | [a color on lips, cheeks or eyelids](./guides/retouch-people.md#change-eyes-teeth-and-makeup)                                    |
 | Face shape                            | Effects | [the width of faces, and how large eyes, nose and mouth are](./guides/retouch-people.md#change-the-shape-of-faces)               |
+| Body shape                            | Effects | [the width of shoulders, waist, hips, arms and legs](./guides/retouch-people.md#change-the-shape-of-bodies)                      |
 | Backdrop                              | Effects | [a color, a photo or a blur](./guides/retouch-people.md#change-the-backdrop) behind people                                       |
 | Vignette, Grain                       | Effects | effects of a lens and of film                                                                                                    |
 | Noise reduction, Presence, Sharpening | Effects | detail, clarity and dehaze                                                                                                       |
 | Pixel sort                            | Effects | sorts runs of pixels by brightness                                                                                               |
 
 **Step** isn't tied to a group. It says where the chosen step shows and how
-strongly. These tools in the **Library** are for many photos at once:
+strongly. The crop, the lens, retouching and shaping cover the whole photo, so
+their steps have no such settings.
+
+These tools in the **Library** are for many photos at once:
 
 - **Copy to other photos** takes the edits of one photo to the photos you chose.
 - **Match colors** gives them its [light and
@@ -69,6 +73,7 @@ looks closer.
 | `+` / `-`                  | zoom in, zoom out                   |
 | `z`                        | whole photo or 100%                 |
 | `o`                        | show what the chosen step covers    |
+| `F2`                       | rename the chosen step              |
 | `1` to `5`, `0`            | give stars, take them away          |
 | `p` / `x` / `u`            | pick, reject, take the mark away    |
 | `Ctrl`+`K`                 | search                              |

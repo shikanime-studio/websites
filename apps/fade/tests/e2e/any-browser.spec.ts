@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test as base, expect } from "@playwright/test";
 import { FakeDrive } from "./drive";
-import { createProject, fixture, slider, toProjects } from "./folder";
+import { fixture, slider, startProject, toProjects } from "./folder";
 
 /**
  * What Fade does in every browser, also one that opens no folder and has no
@@ -94,7 +94,7 @@ test.beforeEach(async ({ page }) => {
   await expect(async () => {
     await page.goto("/projects?new=true");
     await choose(page, "Choose photos", [first, second]);
-    await createProject(page, "Figures");
+    await startProject(page, "Figures");
     await expect(picture(page, first)).toBeVisible();
   }).toPass({ timeout: 150_000 });
 });
@@ -244,7 +244,7 @@ test(
     await dialog.getByRole("button", { name: "shoot" }).click();
     await dialog.getByRole("button", { name: "Choose this folder" }).click();
     await expect(dialog).toBeHidden();
-    await createProject(page, "From the drive");
+    await startProject(page, "From the drive");
     await isDrawn(page, first);
     await page.keyboard.press("ArrowRight");
     await isDrawn(page, second);

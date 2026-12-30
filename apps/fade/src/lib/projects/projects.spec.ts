@@ -9,6 +9,8 @@ import {
   countPhotos,
   createProject,
   destinationsOf,
+  firstPlaceOf,
+  isUnopened,
   keptOf,
   markSent,
   projectFrom,
@@ -177,6 +179,25 @@ describe("a project", () => {
         expect(renameProject(project, next).name.trim()).not.toBe("");
       }),
     );
+  });
+
+  it("is new until it is opened, and shows all its photos that once", async () => {
+    await fc.assert(
+      fc.property(steps, fc.nat(), (moves, openedAt) => {
+        for (const project of play(moves)) {
+          expect(isUnopened(project)).toBe(true);
+          expect(firstPlaceOf(project)).toBe("library");
+          const opened = { ...project, openedAt };
+          expect(isUnopened(opened)).toBe(false);
+          expect(firstPlaceOf(opened)).toBeUndefined();
+        }
+      }),
+    );
+  });
+
+  it("of an older Fade is not called new", () => {
+    const { openedAt: _, ...old } = createProject("p", counter());
+    expect(isUnopened(Option.getOrThrow(projectFrom(old)))).toBe(false);
   });
 
   it("has edits of its own: no two photos share a key", async () => {

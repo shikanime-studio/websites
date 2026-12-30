@@ -1,0 +1,5 @@
+{
+  "color": { "saturation": -1 },
+  "grain": { "amount": 0.2 },
+  "light": { "blacks": -0.2, "contrast": 0.3, "whites": 0.15 }
+}

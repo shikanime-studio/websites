@@ -22,7 +22,8 @@ an account, and nothing is uploaded.
    Firefox, press **Choose photos** instead.
 4. Press **Create project**.
 
-The project opens in the **Library**, with your photos in a row.
+The project is now the first on the page, marked **New**. Press it to open it in
+the **Library**, with all your photos.
 
 ## Edit a photo
 

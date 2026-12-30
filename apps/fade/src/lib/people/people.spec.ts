@@ -11,7 +11,7 @@ import {
   systemStamp,
 } from "../edits/edits";
 import { plugins } from "../plugins/plugins";
-import { usesPeople } from "./people";
+import { usesBodies, usesPeople } from "./people";
 
 describe("usesPeople", () => {
   it("is so when any overlay is for people, however deep it is", async () => {
@@ -34,16 +34,19 @@ describe("usesPeople", () => {
     );
   });
 
-  it("is so when a face is changed, whatever the mask", async () => {
+  it("is so when a face or a body is changed, whatever the mask", async () => {
     const amounts = fc.double({ min: -1, max: 1, noNaN: true });
     await fc.assert(
       fc.property(fc.constantFrom(...plugins), amounts, (plugin, amount) => {
         const [param] = Object.keys(plugin.params);
         const modules = { [plugin.id]: { [param!]: amount } };
         const isChanged = isActive(plugin, modules);
-        expect(
-          usesPeople([{ modules, mask: { kind: "all" }, opacity: 1 }]),
-        ).toBe(plugin.kind === "shape" && isChanged);
+        const graph: Graph = [{ modules, mask: { kind: "all" }, opacity: 1 }];
+        const isShape = plugin.kind === "shape";
+        expect(usesPeople(graph)).toBe(isShape && isChanged);
+        // Their model is not downloaded for anything else.
+        const isOfBodies = isShape && plugin.of === "bodies";
+        expect(usesBodies(graph)).toBe(isOfBodies && isChanged);
       }),
     );
   });

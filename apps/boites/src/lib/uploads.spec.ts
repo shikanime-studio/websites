@@ -8,6 +8,7 @@ import * as fc from "fast-check";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import {
   collect,
+  miscounted,
   needed,
   newBox,
   objects,
@@ -157,7 +158,7 @@ it("never goes over the quota, however many arrive at once", async () => {
       fc.array(bytes, { minLength: 1, maxLength: 8 }),
       fc.nat({ max: 120 }),
       async (all, quota) => {
-        const { store, box } = await newBox(platform, quota);
+        const { store, box } = await newBox(platform, { quota });
         const answers = await run(
           Effect.forEach(
             all,
@@ -183,6 +184,69 @@ it("never goes over the quota, however many arrive at once", async () => {
         if (kept.length < all.length) {
           expect(used + largest).toBeGreaterThan(quota);
         }
+      },
+    ),
+    { numRuns: 15 },
+  );
+});
+
+it("says whose room is full, and never goes over that of everyone", async () => {
+  const usedByEveryone = async () =>
+    (await platform.env.DB.prepare(
+      "select sum(used_bytes) as used from user",
+    ).first<number>("used")) ?? 0;
+  await fc.assert(
+    fc.asyncProperty(
+      fc.array(fc.record({ who: fc.nat({ max: 2 }), some: bytes }), {
+        minLength: 1,
+        maxLength: 8,
+      }),
+      fc.nat({ max: 60 }),
+      fc.nat({ max: 120 }),
+      async (all, quota, more) => {
+        const before = await usedByEveryone();
+        const room = { quota, mostOfAll: before + more };
+        const people = [
+          await newBox(platform, room),
+          await newBox(platform, room),
+          await newBox(platform, room),
+        ] as const;
+        const used = [0, 0, 0];
+        for (const { who, some } of all) {
+          const { store, box } = people[who] ?? people[0];
+          const own = used[who] ?? 0;
+          const together = used.reduce((sum, size) => sum + size, 0);
+          const full =
+            own + some.length > quota
+              ? "person"
+              : together + some.length > more
+                ? "everyone"
+                : null;
+          const what = create(crypto.randomUUID(), some.length);
+          const answer = await run(
+            send(store, box, what, some).pipe(
+              Effect.as(null),
+              Effect.catchTag("Full", (error) => Effect.succeed(error.room)),
+            ),
+          );
+          expect(answer).toBe(full);
+          if (full === null) used[who] = own + some.length;
+        }
+        const ids = people.map(() => crypto.randomUUID());
+        // The last of it can't be shared by those who ask at the same moment.
+        await run(
+          Effect.forEach(
+            people,
+            ({ store, box }, at) =>
+              Effect.exit(begin(store, box, ids[at] ?? "", create("last", 1))),
+            { concurrency: "unbounded" },
+          ),
+        );
+        expect(await usedByEveryone()).toBeLessThanOrEqual(before + more);
+        for (const [at, { store, box }] of people.entries()) {
+          await run(cancel(store, box, ids[at] ?? ""));
+        }
+        expect(await miscounted(platform)).toEqual([]);
       },
     ),
     { numRuns: 15 },
@@ -255,6 +319,7 @@ it("leaves nothing of an upload that is given up at any moment", async () => {
       ).all();
       expect(results).toEqual([]);
       expect(await objects(platform)).toEqual(await needed(platform));
+      expect(await miscounted(platform)).toEqual([]);
     }),
     { numRuns: 30 },
   );

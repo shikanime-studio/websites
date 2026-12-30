@@ -1,6 +1,7 @@
 import type { SearchableItem } from "@astryxdesign/core/Typeahead";
 import type { KnownPerson, StudioPerson } from "../../rpc/contract";
 import type { Guest } from "../sortie/sharing";
+import { SearchText } from "@shikanime-studio/std";
 import { parseGuestInput } from "../sortie/sharing";
 
 type Known = typeof KnownPerson.Type;
@@ -15,13 +16,6 @@ export type GuestItem = SearchableItem<
   /** Found in Accounts, which tells their address once they are picked. */
   | { readonly kind: "studio"; readonly person: Studio }
 >;
-
-const MARKS = /\p{M}/gu;
-const SPACES = /\s+/;
-
-/** "Léa" is found by "lea". */
-const plain = (text: string) =>
-  text.normalize("NFD").replace(MARKS, "").toLowerCase();
 
 const nameOf = ({ name, email }: Guest) => name || email;
 
@@ -53,9 +47,9 @@ export const everyone = (known: readonly Known[]): GuestItem[] =>
 
 /** Those whose name or address has every word of `text`, or whoever it names. */
 export function findGuests(text: string, known: readonly Known[]): GuestItem[] {
-  const words = plain(text).split(SPACES).filter(Boolean);
+  const words = SearchText.words(text);
   const found = known.filter((person) => {
-    const told = plain(`${person.name} ${person.email}`);
+    const told = SearchText.fold(`${person.name} ${person.email}`);
     return words.every((word) => told.includes(word));
   });
   const { guests, invalid } = parseGuestInput(text);

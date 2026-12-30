@@ -474,7 +474,7 @@ describe("choosing the date", () => {
     });
   });
 
-  it("takes any time to come in the days asked about, and no other", async () => {
+  it("takes any time to come, and moves the days when it is not in them", async () => {
     await fc.assert(
       fc.asyncProperty(minutes, minutes, async (when, now) => {
         const { db, run } = await outing(both);
@@ -487,15 +487,35 @@ describe("choosing the date", () => {
           now,
         );
         const day = wallTime(when, ZONE).slice(0, 10);
-        const isOffered =
-          when >= now && day >= "2026-06-02" && day <= "2026-06-04";
+        const isOffered = when >= now;
+        const isInDays = day >= "2026-06-02" && day <= "2026-06-04";
         expect(Exit.isSuccess(exit)).toBe(isOffered);
         const [sortie] = await db.select().from(schema.sorties);
         expect(sortie?.startsLocal).toBe(
           isOffered ? wallTime(when, ZONE) : null,
         );
+        expect(sortie?.windowStartsOn).toBe(
+          isOffered && !isInDays ? day : "2026-06-02",
+        );
       }),
       { numRuns: 60 },
+    );
+  });
+
+  it("refuses a year that is a slip of the finger", async () => {
+    const { run } = await outing(both);
+    await fc.assert(
+      fc.asyncProperty(fc.integer({ min: 2029, max: 9000 }), async (year) => {
+        const exit = await run(
+          chooseDate("owner", {
+            token: TOKEN,
+            startsAt: at(`${String(year)}-06-03T14:30`),
+            writeEvent: false,
+          }),
+        );
+        expect(Exit.isFailure(exit)).toBe(true);
+      }),
+      { numRuns: 20 },
     );
   });
 

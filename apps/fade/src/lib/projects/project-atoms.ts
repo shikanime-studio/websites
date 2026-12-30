@@ -4,7 +4,7 @@ import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { FileItem } from "../photos/fs";
 import type { SyncedPlace } from "./folder-store";
 import type { Place, SourceKept } from "./place";
-import type { SourceState } from "./project-place";
+import type { ProjectPlace, SourceState } from "./project-place";
 import type { NewPhoto, Project, ProjectPhoto, Source } from "./projects";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
 import {
@@ -29,7 +29,7 @@ import { EditsStore, photoKey } from "../edits/edits-store";
 import { exportOptionsAtom } from "../export/export-atoms";
 import { EditsEnding } from "../photos/fs";
 import { galleryViewAtom } from "../photos/gallery-atoms";
-import { listingAtom } from "../photos/photo-atoms";
+import { galleryAtom, listingAtom } from "../photos/photo-atoms";
 import { engineRuntime } from "../photos/photo-engine";
 import { drivesAtom } from "../plugins/plugin-atoms";
 import { forgetReleases } from "../releases/releases-store";
@@ -327,17 +327,28 @@ const leaveOpened = Effect.fnUntraced(function* (registry: AtomRegistry) {
   );
 });
 
-/** Shows a project as it is now, on the photo that was on screen. */
-const show = Effect.fnUntraced(function* (
-  project: Project,
-  registry: AtomRegistry,
-) {
-  const place = yield* Effect.provideService(
+const placeOf = (project: Project, registry: AtomRegistry) =>
+  Effect.provideService(
     openProjectPlace(project),
     Drives,
     registry.get(drivesAtom),
   );
+
+/** Shows a project as it is now, on the photo that was on screen. */
+const show = Effect.fnUntraced(function* (
+  before: Project,
+  registry: AtomRegistry,
+) {
+  const project = { ...before, openedAt: systemStamp.now() };
+  const place = yield* placeOf(project, registry);
   yield* askForFolder(place);
+  yield* Effect.catch(
+    changeProject(project.id, (now) => ({
+      ...now,
+      openedAt: project.openedAt,
+    })),
+    (error) => Effect.logWarning("Could not remember the project:", error),
+  );
   if (project.exportOptions) {
     registry.set(exportOptionsAtom, project.exportOptions);
   }
@@ -366,10 +377,20 @@ const additionsOf = (picked: readonly Picked[]) =>
     (all) => all.flat(),
   );
 
-/** Makes a project of what was picked, and opens it. */
+export interface ProjectToMake {
+  readonly name: string;
+  readonly picked: readonly Picked[];
+  /** Whether it takes the place of the photos on screen, which it is made of. */
+  readonly isOfOpen: boolean;
+}
+
+/** The project that was made last, until its card has pictures. */
+const madePlaceAtom = keepAlive(make<ProjectPlace | null>(null));
+
+/** Makes a project of what was picked. What is open stays open. */
 export const createProjectAtom = projectRuntime.fn(
   Effect.fnUntraced(function* (
-    { name, picked }: { name: string; picked: readonly Picked[] },
+    { name, picked, isOfOpen }: ProjectToMake,
     { registry }: FnContext,
   ) {
     const additions = yield* additionsOf(picked);
@@ -379,12 +400,19 @@ export const createProjectAtom = projectRuntime.fn(
       additions,
       registry,
     );
-    yield* leaveOpened(registry);
     yield* saveProject(project);
     yield* Effect.catch(inheritSync(project, additions), (error) =>
       Effect.logWarning("The project does not sync yet:", error),
     );
-    yield* show(project, registry);
+    if (isOfOpen) {
+      const shown = registry.get(selectedNameAtom);
+      const isThere = project.photos.some(({ name }) => name === shown);
+      yield* show({ ...project, shown: isThere ? shown : null }, registry);
+    } else {
+      registry.set(madePlaceAtom, yield* placeOf(project, registry));
+      registry.refresh(projectsAtom);
+    }
+    return project;
   }),
 );
 
@@ -433,6 +461,7 @@ export const openProjectAtom = fn(
     const project = yield* loadProject(id);
     if (Option.isNone(project)) return yield* new ProjectGone();
     yield* show(project.value, registry);
+    return project.value;
   }),
 );
 
@@ -444,7 +473,7 @@ export class NotShared extends Schema.TaggedError<NotShared>()(
 
 /**
  * Opens the photos of a shared project: the project that was made of them
- * before, or a new one with its name.
+ * before, or a new one with its name. Answers with the project as it was.
  */
 export const openSharedAtom = projectRuntime.fn(
   Effect.fnUntraced(function* (shared: string, { registry }: FnContext) {
@@ -459,7 +488,7 @@ export const openSharedAtom = projectRuntime.fn(
     if (before) {
       yield* leaveOpened(registry);
       yield* show(before, registry);
-      return;
+      return before;
     }
     const folders = yield* projectFolders({ url: TRANSFERT_SITE });
     const folder = folders.find(({ id }) => id === shared);
@@ -480,6 +509,7 @@ export const openSharedAtom = projectRuntime.fn(
     yield* leaveOpened(registry);
     yield* saveProject(project);
     yield* show(project, registry);
+    return project;
   }),
 );
 
@@ -679,14 +709,15 @@ const CoverLongEdge = 720;
 const coversMadeAtom = keepAlive(make(0));
 
 /**
- * Makes the pictures on the card of the open project. They are kept, since the
- * photos may not be readable when the card is shown.
+ * Makes the pictures on the card of a project. They are kept, since the photos
+ * may not be readable when the card is shown.
  */
-export const makeCoverAtom = engineRuntime.atom((get) =>
-  Effect.gen(function* () {
-    const project = get(openedProjectAtom);
-    const { files } = yield* get.result(galleryViewAtom);
-    if (!project) return;
+const makeCover = Effect.fnUntraced(
+  function* (
+    project: Project,
+    files: readonly FileItem[],
+    registry: AtomRegistry,
+  ) {
     const covers = files
       .filter(({ mimeType }) => mimeType?.startsWith("image/"))
       .slice(0, CoverPhotos);
@@ -703,12 +734,29 @@ export const makeCoverAtom = engineRuntime.atom((get) =>
       photos,
       pictures: pictures.flatMap((picture) => Option.toArray(picture)),
     });
-    get.registry.update(coversMadeAtom, (count) => count + 1);
-  }).pipe(
-    Effect.catch((error) =>
-      Effect.logWarning("Could not make the cover:", error),
-    ),
+    registry.update(coversMadeAtom, (count) => count + 1);
+  },
+  Effect.catch((error) =>
+    Effect.logWarning("Could not make the cover:", error),
   ),
+);
+
+export const makeCoverAtom = engineRuntime.atom((get) =>
+  Effect.gen(function* () {
+    const project = get(openedProjectAtom);
+    const { files } = yield* get.result(galleryViewAtom);
+    if (project) yield* makeCover(project, files, get.registry);
+  }),
+);
+
+/** The same for a project that was made and not opened. */
+export const makeMadeCoverAtom = engineRuntime.atom((get) =>
+  Effect.gen(function* () {
+    const place = get(madePlaceAtom);
+    if (!place) return;
+    const files = yield* get.result(galleryAtom(place));
+    yield* makeCover(place.project, files, get.registry);
+  }),
 );
 
 /** The addresses of the pictures on a card, while it is on screen. */

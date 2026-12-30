@@ -1,7 +1,9 @@
 import type { Workspace } from "../../lib/workspace/workspaces";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioTabBar } from "@shikanime-studio/design";
+import { RouterLink } from "@shikanime-studio/design/router";
 import { useGallery } from "../../hooks/photos/useGallery";
+import { useProjectsHome } from "../../hooks/projects/useProjectsHome";
 import { useIsPhone } from "../../hooks/useIsPhone";
 import { useTools } from "../../hooks/workspace/useTools";
 import { useWorkspace } from "../../hooks/workspace/useWorkspace";
@@ -17,7 +19,7 @@ import {
 import { Workspaces } from "../../lib/workspace/workspaces";
 
 /**
- * The workspaces under the thumb. On a phone held upright, a second tap on the
+ * The projects and the workspaces under the thumb. On a phone held upright, a second tap on the
  * open one leaves only the photo. On its side there are the places instead, as
  * the tools are beside the photo.
  */
@@ -30,6 +32,7 @@ export function WorkspaceTabs() {
   const taken = useAtomValue(shownToolAtom);
   const tools = useTools();
   const places = useAtomValue(placesAtom);
+  const home = useProjectsHome();
 
   const select = (next: Workspace) => {
     const isOpen = next === workspace;
@@ -43,7 +46,9 @@ export function WorkspaceTabs() {
   if (!isPhone) {
     return (
       <StudioTabBar
+        home={home}
         label={t("workspaces")}
+        renderLink={RouterLink}
         tabs={places.map(({ id, title, icon: Icon }) => ({
           label: t(title),
           icon: <Icon aria-hidden />,
@@ -56,7 +61,9 @@ export function WorkspaceTabs() {
   }
   return (
     <StudioTabBar
+      home={home}
       label={t("workspaces")}
+      renderLink={RouterLink}
       tabs={Workspaces.map((id) => {
         const Icon = WorkspaceIcons[id];
         return {

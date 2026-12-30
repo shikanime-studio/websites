@@ -14,8 +14,9 @@ them.
 - Scopes: levels, waveform, RGB parade and vectorscope, with the color under the
   pointer marked on them.
 - Edits as a graph of steps, for the whole photo, behind a mask or for a range
-  of colors, which can split in branches and blend again. With presets, and
-  copying from photo to photo.
+  of colors, which can split in branches and blend again. Every edit is a step,
+  the crop too, with a name to change and a preview of the photo up to there.
+  With presets, and copying from photo to photo.
 - Removing objects, covered with what is around them in the photo.
 - Shaping by hand: a stroke pushes, enlarges or shrinks what is under it.
 - Masks of the people in a photo: one or all of them, by skin, hair, clothes or
@@ -24,6 +25,7 @@ them.
   lines, and blemishes that are found and covered.
 - The shape of faces with sliders, for everyone or one person: width, jaw, chin,
   eyes, nose, mouth and smile.
+- The shape of bodies in the same way: shoulders, waist, hips, arms and legs.
 - Whiter eyes and teeth, and makeup for lips, cheeks and eyelids.
 - Several photos chosen by touch, mouse or keys are edited together, and one
   press undoes it on all of them.

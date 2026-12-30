@@ -16,7 +16,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@babel/standalone": "catalog:runtime",
+    "@babel/parser": "catalog:runtime",
     "@effect/platform-browser": "catalog:",
     "@shikanime-studio/images": "workspace:*",
     "effect": "catalog:",
@@ -25,6 +25,7 @@
     "unplugin-typegpu": "catalog:build"
   },
   "devDependencies": {
+    "@babel/standalone": "catalog:test",
     "@babel/types": "catalog:types",
     "@shikanime-studio/config": "workspace:*",
     "@types/babel__standalone": "catalog:types",

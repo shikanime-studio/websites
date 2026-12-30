@@ -11,7 +11,8 @@ export function studioHead(
   }: {
     /** The address of the app's `global.css`. */
     css: string;
-    title: string;
+    /** Left out by an app whose pages each say their own. */
+    title?: string;
     description?: string;
     meta?: Tags;
     links?: Tags;
@@ -21,7 +22,7 @@ export function studioHead(
   return {
     meta: [
       { charSet: "utf-8" },
-      { title },
+      ...(title === undefined ? [] : [{ title }]),
       ...(description === undefined
         ? []
         : [{ name: "description", content: description }]),

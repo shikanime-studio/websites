@@ -1,0 +1,61 @@
+import type {
+  ListedEffect,
+  ListedLook,
+} from "@shikanime-studio/effects/listed";
+import { overlaysOf } from "@shikanime-studio/images";
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { LookSliders, shownValues, slidersOf, triedGraph } from "./tried";
+
+const about = { name: "A", author: "B", about: { en: "C" } };
+const id = fc.stringMatching(/^[a-z]{1,8}$/).filter((name) => !(name in {}));
+const number = fc.integer({ min: 1, max: 99 });
+const sliders = fc.dictionary(
+  id,
+  number.map((start) => ({
+    ...{ label: "A", default: start, min: 0, max: 100, step: 1 },
+  })),
+);
+
+describe("shownValues", () => {
+  it("is what its picture asks for, and the start of all others", async () => {
+    await fc.assert(
+      fc.property(sliders, fc.dictionary(id, number), (sliders, shown) => {
+        const listed: ListedEffect = {
+          ...{ ...about, _tag: "effect", id: "a", source: "", shown },
+        };
+        const values = shownValues(listed, sliders);
+        expect(Object.keys(values)).toEqual(Object.keys(sliders));
+        for (const [name, slider] of Object.entries(sliders)) {
+          expect(values[name]).toBe(shown[name] ?? slider.default);
+        }
+      }),
+    );
+  });
+});
+
+describe("triedGraph", () => {
+  it("gives an effect its values, and a look its strength", async () => {
+    const values = fc.dictionary(id, number);
+    const strength = fc.double({ min: 0, max: 1, noNaN: true });
+    await fc.assert(
+      fc.property(id, values, strength, (id, values, strength) => {
+        const effect: ListedEffect = {
+          ...{ ...about, _tag: "effect", id, source: "" },
+        };
+        const look: ListedLook = {
+          ...{ ...about, _tag: "look", id, modules: { [id]: values } },
+        };
+        const modules = { [id]: values };
+        expect(overlaysOf(triedGraph(effect, values))).toMatchObject([
+          { modules, opacity: 1 },
+        ]);
+        expect(overlaysOf(triedGraph(look, { strength }))).toMatchObject([
+          { modules, opacity: strength },
+        ]);
+        expect(slidersOf(look, null)).toBe(LookSliders);
+        expect(slidersOf(effect, null)).toEqual({});
+      }),
+    );
+  });
+});

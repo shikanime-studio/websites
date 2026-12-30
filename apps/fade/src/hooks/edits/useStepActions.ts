@@ -1,11 +1,19 @@
 import type { LucideIcon } from "lucide-react";
 import type { NewLayerKind } from "../../lib/edits/edits";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
-import { backdrop, face, makeup, skin, whiten } from "@shikanime-studio/images";
+import {
+  backdrop,
+  body,
+  face,
+  makeup,
+  skin,
+  whiten,
+} from "@shikanime-studio/images";
 import { Schema } from "effect";
 import {
   ArrowLeft,
   ArrowRight,
+  PencilLine,
   Split as SplitIcon,
   Trash2,
 } from "lucide-react";
@@ -17,7 +25,11 @@ import {
   isLoadingEditsAtom,
   pickModeAtom,
 } from "../../lib/edits/edits-atoms";
-import { chosenStepAtom, stepActionAtom } from "../../lib/edits/step-atoms";
+import {
+  chosenStepAtom,
+  renamedStepAtom,
+  stepActionAtom,
+} from "../../lib/edits/step-atoms";
 import { LayerIcons } from "../../lib/icons";
 import { shownToolAtom } from "../../lib/workspace/workspace-atoms";
 
@@ -35,7 +47,7 @@ const ToolOf: Partial<Record<NewLayerKind, string>> = {
   ...{ skin: skin.id, undereyes: skin.id },
   ...{ eyes: whiten.id, teeth: whiten.id },
   ...{ lips: makeup.id, blush: makeup.id, eyeshadow: makeup.id },
-  faceshape: face.id,
+  ...{ faceshape: face.id, bodyshape: body.id },
   ...{ backdrop: backdrop.id, blur: backdrop.id },
 };
 
@@ -50,6 +62,7 @@ export function useStepActions(): readonly StepAction[] {
   const [can, act] = useAtom(stepActionAtom);
   const dispatch = useAtomSet(editActionAtom);
   const pick = useAtomSet(pickModeAtom);
+  const rename = useAtomSet(renamedStepAtom);
   const showTool = useAtomSet(shownToolAtom);
 
   return [
@@ -79,6 +92,11 @@ export function useStepActions(): readonly StepAction[] {
     {
       ...{ label: t("graph.later"), icon: ArrowRight, isDisabled: !can.later },
       run: () => act({ _tag: "later" }),
+    },
+    {
+      ...{ label: t("graph.rename"), icon: PencilLine },
+      isDisabled: isLoading || name === null,
+      run: () => rename(chosen),
     },
     {
       label:

@@ -1,4 +1,4 @@
-import type { FoundPeople } from "@shikanime-studio/images/people";
+import type { Body, FoundPeople } from "@shikanime-studio/images/people";
 import type { PeopleError } from "./people-error";
 import { BrowserWorker } from "@effect/platform-browser";
 import { Context, Effect, Layer, RcRef } from "effect";
@@ -17,6 +17,11 @@ export class PeopleFinder extends Context.Service<
     readonly find: (
       photo: ImageBitmap,
     ) => Effect.Effect<FoundPeople, PeopleError>;
+    /** Their bodies, which takes one more model. The bitmap is moved as well. */
+    readonly findBodies: (
+      photo: ImageBitmap,
+      people: FoundPeople,
+    ) => Effect.Effect<readonly Body[], PeopleError>;
   }
 >()("@shikanime-studio/people/PeopleFinder") {}
 
@@ -44,6 +49,14 @@ export const make = Effect.fnUntraced(function* (
       function* (photo) {
         const worker = yield* RcRef.get(workers);
         return yield* worker.find({ photo });
+      },
+      Effect.catchTags({ WorkerError: isLost, RpcClientError: isLost }),
+      Effect.scoped,
+    ),
+    findBodies: Effect.fn("PeopleFinder.findBodies")(
+      function* (photo, people) {
+        const worker = yield* RcRef.get(workers);
+        return yield* worker.findBodies({ photo, people });
       },
       Effect.catchTags({ WorkerError: isLost, RpcClientError: isLost }),
       Effect.scoped,

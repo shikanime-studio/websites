@@ -1,4 +1,4 @@
-import type { Slider } from "../fade";
+import type { Slider } from "../slider";
 import type { Answer } from "./answer";
 import { EffectDeclarationSchema, ParamName } from "@shikanime-studio/images";
 import { Schema } from "effect";
@@ -12,16 +12,16 @@ const slider: Slider = { label: "A", default: 0, min: 0, max: 1, step: 0.1 };
 /** An effect with these sliders, and this for its pixel function. */
 const written = (
   names: readonly string[],
-  pixel = `({ params, read }) => (at: d.v2f): d.v3f => {
+  pixel = `({ sliders, read }) => (at: d.v2f): d.v3f => {
     "use gpu";
-    return read(at).mul(${names.map((name) => `params.${name}`).join(" + ")});
+    return read(at).mul(${names.map((name) => `sliders.${name}`).join(" + ")});
   }`,
-) => `import { d, defineEffect, std } from "fade";
+) => `import { d, PhotoEffect, std } from "fade";
 interface Unused { readonly one: number }
-export default defineEffect({
+export default PhotoEffect.make({
   id: "mine",
   label: "Mine",
-  params: ${JSON.stringify(Object.fromEntries(names.map((name) => [name, slider])))},
+  sliders: ${JSON.stringify(Object.fromEntries(names.map((name) => [name, slider])))},
   pixel: ${pixel},
 });
 `;

@@ -14,6 +14,7 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./playwright` | `studioBrowserTests`                 | `playwright.config.ts`                  |
 | `./settings-page` | `testSharedSettings`, `chooseInSettings` | `tests/e2e`                     |
 | `./icon-tooltips` | `testIconTooltips`, `expectTooltips` | `tests/e2e`                     |
+| `./own-logo` | `testOwnLogo`                       | `tests/e2e`                             |
 | `./playwright` | `offlineBrowserTests`                | `playwright.offline.config.ts`          |
 | `./offline-tests` | `opensOffline`, `saysWhenOffline`, `visit`, `goOffline` | tests in `tests/offline`             |
 | `./phone-page` | `testOnPhones`, `expectFitForPhone`, `phone` | `tests/e2e/phone.spec.ts`         |
@@ -34,7 +35,7 @@ export default appLint(studioWordsLint);
 
 // vite.config.ts: its own plugins go before or after
 export default defineConfig({
-  plugins: [devtools(), studioApp({ app: "reiya" })],
+  plugins: [studioApp({ app: "reiya" })],
 });
 
 // vitest.config.ts

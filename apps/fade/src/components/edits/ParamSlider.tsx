@@ -6,8 +6,6 @@ import { Slider } from "../controls/Slider";
 
 interface ParamSliderProps {
   label: string;
-  /** The overlay that it changes. */
-  layer: string;
   module: string;
   param: string;
   spec: ParamSpec;
@@ -23,19 +21,10 @@ interface ParamSliderProps {
  * not for each step of the one beside it.
  */
 export const ParamSlider = memo(
-  ({
-    label,
-    layer,
-    module,
-    param,
-    spec,
-    value,
-    track,
-    whyNot,
-  }: ParamSliderProps) => {
+  ({ label, module, param, spec, value, track, whyNot }: ParamSliderProps) => {
     const dispatch = useAtomSet(editActionAtom);
     const set = (next: number) =>
-      dispatch({ _tag: "adjust", layer, module, param, value: next });
+      dispatch({ _tag: "adjust", module, param, value: next });
     return (
       <Slider
         label={label}

@@ -51,12 +51,12 @@ does nothing until another is moved has to be named in `Needs`.
 
 | Name                     | Where                | Purpose                                  |
 | ------------------------ | -------------------- | ---------------------------------------- |
-| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `fade` client of the Accounts Center |
+| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `fade` client of Accounts            |
 | `STUDIO_SESSION_SECRET`  | secret / `.dev.vars` | signs the cookie of who is signed in     |
 | `VITE_MIXPANEL_TOKEN`    | build                | Mixpanel project. Without it, nobody is asked or recorded |
 | `VITE_MIXPANEL_API_HOST` | build                | Mixpanel address                         |
 | `VITE_SITE`              | build, optional      | the address of the site                  |
-| `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center       |
+| `VITE_ACCOUNTS_SITE`     | build, optional      | the address of Accounts                  |
 | `VITE_TRANSFERT_SITE`    | build, optional      | the address of Transfert and its drive   |
 | `VITE_GOOGLE_DRIVE`      | build, optional      | `true` offers Google Drive. Off for now  |
 | `VITE_PUBLIC_GOOGLE_CLIENT_ID` | build, optional | the client of Google, as in Accounts    |
@@ -90,12 +90,14 @@ Fade among the JavaScript origins of the client.
   to know. Its names in each language go in `src/i18n/module-messages.ts`;
   without them it shows its own, and a test fails. What it is for goes in
   `src/i18n/explain-messages.ts`, for the **?** beside its name.
-- **A new effect in the marketplace:** a folder in `packages/effects/listed`, as
-  the README there says. Its folder is its id for good.
+- **A new look or effect in the marketplace:** a folder in
+  `packages/effects/listed`, as the README there says. Its folder is its id for
+  good.
 - **More for effects that people write:** add it to `Tools` in
-  `packages/effects/src/fade.ts` and to `sealed/shader.ts`. What is there stays,
-  since effects that others wrote use it. A change of what their shaders are
-  given needs another `EffectFormat`, and then all have to be made again.
+  `packages/effects/src/photo-effect.ts` and to `sealed/shader.ts`. What is
+  there stays, since effects that others wrote use it. A change of what their
+  shaders are given needs another `EffectFormat`, and then all have to be made
+  again.
 - **Something that draws or measures a photo:** take the modules from
   `pluginsAtom`, which has those that are on. Code that reads or changes edits
   takes them from `plugins.ts`, since edits keep the settings of what is off.

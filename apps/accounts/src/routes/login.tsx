@@ -78,7 +78,7 @@ function SignedInNotice() {
           <Text color="secondary">{t("login.doneBody")}</Text>
           <Button
             href="/settings"
-            label={t("login.openCenter")}
+            label={t("login.openAccounts")}
             variant="secondary"
           />
         </div>

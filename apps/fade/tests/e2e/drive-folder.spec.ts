@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { FakeDrive } from "./drive";
-import { createProject, fixture, photo, slider } from "./folder";
+import { fixture, photo, slider, startProject } from "./folder";
 
 /** Working on photos of the drive on a phone, which has no folder of its own. */
 
@@ -44,7 +44,7 @@ async function openShoot(page: Page) {
   await expect(dialog.getByText("2 files")).toBeVisible();
   await open.click();
   await expect(dialog).toBeHidden();
-  await createProject(page);
+  await startProject(page);
   await expect(photo(page, first)).toBeVisible();
 }
 

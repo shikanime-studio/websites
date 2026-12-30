@@ -5,11 +5,11 @@ import type {
   TgpuTextureView,
 } from "typegpu";
 import type { LensProfile } from "../codec/raf/raf-lens";
-import type { Face } from "./graph/people";
+import type { Body, Face } from "./graph/people";
 import type { Framing, Size } from "./passes/framing";
 import type { LensModel } from "./passes/lens";
 import type { Move } from "./passes/reshape";
-import type { Track } from "./tracks";
+import type { Ground, Track } from "./tracks";
 import { Record, Schema } from "effect";
 import { d } from "typegpu";
 
@@ -30,6 +30,8 @@ export interface ParamSpec {
   readonly step: number;
   /** Parameters of one group are shown together, one group at a time. */
   readonly group?: string;
+  /** `folded` ones are for few photos, and shown once they are asked for. */
+  readonly place?: "folded";
   /**
    * The colors that it leads to, from its lowest value to its highest, for the
    * slider to show. It is given how all parameters are set.
@@ -116,6 +118,8 @@ export interface CurveControl {
    * a straight line from each point to the next.
    */
   readonly through: "smooth" | "linear";
+  /** What to show behind it. */
+  readonly ground?: Ground;
   /** From left to right, with the place of each from 0 to 1. */
   readonly points: ReadonlyArray<{
     readonly param: string;
@@ -136,8 +140,12 @@ export interface PointsControl {
    * `x` is below 0 is not there. One that is there by default always is.
    */
   readonly points: ReadonlyArray<{ readonly x: string; readonly y: string }>;
+  /** What to show behind it. */
+  readonly ground?: Ground;
   /** What sliders do to the same tones, which is added to it. */
   readonly over: CurveControl;
+  /** Of how much it does, from nothing at 0 to all that is drawn at 1. */
+  readonly strength: string;
 }
 
 /** The parameters that a control sets. */
@@ -188,6 +196,11 @@ interface PluginBase<P extends Params> {
   /** Among the effects unless it says. */
   readonly workspace?: PluginWorkspace;
   readonly controls?: readonly Control[];
+  /**
+   * Whether each control, and each parameter without one, changes a photo by
+   * itself, so that each can be an edit of its own. Otherwise they are one.
+   */
+  readonly apart?: true;
   /** That of its kind unless it says: see `stageOf`. */
   readonly stage?: Stage;
   readonly params: P;
@@ -289,23 +302,32 @@ export interface LensPlugin<P extends Params = Params> extends PluginBase<P> {
   ) => LensModel;
 }
 
-/**
- * Bends the photo around the faces in it, once they are found. If the mask of its
- * overlay is for one person, only theirs is. Masks do nothing else to it, and
- * with less opacity it does as much less.
- */
-export interface ShapePlugin<P extends Params = Params> extends PluginBase<P> {
+interface ShapeBase<
+  P extends Params,
+  Of extends string,
+  Shaped,
+> extends PluginBase<P> {
   readonly kind: "shape";
+  readonly of: Of;
   /**
-   * What to do to a face, one move after the other. The face is where the moves
-   * before these have put it. `aspect` is the width of the photo for its height.
+   * What to do to one of them, one move after the other. They are where the moves
+   * before these have put them. `aspect` is the width of the photo for its height.
    */
   readonly shape: (
-    face: Face,
+    one: Shaped,
     params: ParamValues<P>,
     aspect: number,
   ) => readonly Move[];
 }
+
+/**
+ * Bends the photo around the faces or the bodies in it, once they are found. If
+ * the mask of its overlay is for one person, only theirs is. Masks do nothing
+ * else to it, and with less opacity it does as much less.
+ */
+export type ShapePlugin<P extends Params = Params> =
+  | ShapeBase<P, "faces", Face>
+  | ShapeBase<P, "bodies", Body>;
 
 export type RenderPlugin =
   | ColorPlugin
@@ -370,13 +392,22 @@ export function defineLensPlugin(plugin: Omit<LensPlugin, "kind">): LensPlugin {
   return { ...plugin, kind: "lens" };
 }
 
-export function defineShapePlugin<const P extends Params>(
-  plugin: Omit<ShapePlugin<P>, "kind">,
+export function defineFacePlugin<const P extends Params>(
+  plugin: Omit<ShapeBase<P, "faces", Face>, "kind" | "of">,
 ): ShapePlugin;
-export function defineShapePlugin(
-  plugin: Omit<ShapePlugin, "kind">,
+export function defineFacePlugin(
+  plugin: Omit<ShapeBase<Params, "faces", Face>, "kind" | "of">,
 ): ShapePlugin {
-  return { ...plugin, kind: "shape" };
+  return { ...plugin, kind: "shape", of: "faces" };
+}
+
+export function defineBodyPlugin<const P extends Params>(
+  plugin: Omit<ShapeBase<P, "bodies", Body>, "kind" | "of">,
+): ShapePlugin;
+export function defineBodyPlugin(
+  plugin: Omit<ShapeBase<Params, "bodies", Body>, "kind" | "of">,
+): ShapePlugin {
+  return { ...plugin, kind: "shape", of: "bodies" };
 }
 
 /** Parameters made in a loop, which keep the names that the loop gives. */
@@ -453,7 +484,10 @@ export function checkPlugins(plugins: readonly RenderPlugin[]): void {
       if (!ParamName.test(name)) throw new Error(`${name} is not a valid name`);
     }
     for (const control of controls) {
-      const own = control.kind === "points" ? paramsOf(control.over) : [];
+      const own =
+        control.kind === "points"
+          ? [...paramsOf(control.over), control.strength]
+          : [];
       const unknown = [...paramsOf(control), ...own].find(
         (name) => !names.includes(name),
       );

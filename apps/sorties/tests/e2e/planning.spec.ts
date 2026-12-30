@@ -8,11 +8,14 @@ import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import * as fc from "fast-check";
 import { startGoogle, tokenBusy, tokenNo } from "./google";
 import {
+  dayFromNow,
+  letItPass,
   linkCalendar,
   makeQuickly,
   openMore,
   person,
   plan,
+  setOwnDate,
   whenAlive,
 } from "./people";
 
@@ -79,6 +82,7 @@ test("who gets busy after the date was chosen is named to everyone", async ({
   await host.page.reload();
   await whenAlive(host.page);
   await openings(host).first().getByRole("button", { name: "Choose" }).click();
+  await host.page.getByRole("button", { name: "Change the date" }).click();
   await expect(host.page.getByText("Chosen", { exact: true })).toBeVisible();
   const clash = "Someone is no longer free";
   await expect(host.page.getByText(clash)).toHaveCount(0);
@@ -250,31 +254,42 @@ test("an outing is never on the page of who runs it", async ({ browser }) => {
   await expect(visitor.getByText(title)).toHaveCount(0);
 });
 
-test("an outing is done once its host says so", async ({ browser }) => {
+test("an outing is over once its day has passed, and nobody says so", async ({
+  browser,
+}) => {
   const [hostName, guestName] = await generated("Who", pair);
   const host = await person(browser, hostName!);
   const guest = await person(browser, guestName!);
   const title = `Outing ${randomUUID()}`;
   const link = await plan(host, { kind: "Outing", title });
   await join(guest, link);
-  await openMore(guest.page);
+  await setOwnDate(host.page, dayFromNow(1), "14:30");
+  await openMore(host.page);
   await expect(
-    guest.page.getByRole("button", { name: /^Move to/ }),
+    host.page.getByRole("button", { name: /done|move to/i }),
   ).toHaveCount(0);
 
-  linkCalendar(host, "4-11");
-  await host.page.reload();
-  await whenAlive(host.page);
-  await openings(host).first().getByRole("button", { name: "Choose" }).click();
-  await expect(host.page.getByText("Chosen", { exact: true })).toBeVisible();
-  await openMore(host.page);
-  await host.page.getByRole("button", { name: "Move to Done" }).click();
-  await expect(host.page.getByRole("button", { name: /^Move to/ })).toHaveCount(
-    0,
-  );
+  letItPass(title);
+  for (const { page } of [host, guest]) {
+    await page.goto("/");
+    await expect(
+      page.getByRole("link").filter({ hasText: title }),
+    ).toContainText("Done");
+    await page.goto(link);
+    await expect(page.getByText("Done", { exact: true })).toBeVisible();
+    await whenAlive(page);
+    // Its files come first now, and nobody has to find each other any more.
+    await expect(page.getByRole("region", { name: "Files" })).toBeVisible();
+    await expect(page.getByText("On the day")).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: /Invite people|Add to calendar/ }),
+    ).toHaveCount(0);
+  }
 
-  await guest.page.goto("/");
-  await expect(
-    guest.page.getByRole("link").filter({ hasText: title }),
-  ).toContainText("Done");
+  // Another date brings it back.
+  await host.page.goto(link);
+  await whenAlive(host.page);
+  await host.page.getByRole("button", { name: "Change the date" }).click();
+  await setOwnDate(host.page, dayFromNow(3), "14:30");
+  await expect(host.page.getByText("Done", { exact: true })).toHaveCount(0);
 });

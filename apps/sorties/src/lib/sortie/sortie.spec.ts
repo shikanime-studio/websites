@@ -1,13 +1,12 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
-  canTransition,
+  canAccept,
   isFinal,
   isSortieStatus,
   mapEmbedUrl,
   mapLinkUrl,
   MAX_PHOTO_BYTES,
-  nextStatuses,
   photoFault,
   photoObjectKey,
   SORTIE_STATUSES,
@@ -16,47 +15,22 @@ import {
 
 const kinds = fc.constantFrom("shoot", "outing");
 const statuses = fc.constantFrom(...SORTIE_STATUSES);
-const rank = (status: (typeof SORTIE_STATUSES)[number]) =>
-  SORTIE_STATUSES.indexOf(status);
 
 describe("the stages of a sortie", () => {
-  it("only ever move forward, and end where nothing follows", async () => {
+  it("wait for someone only while it is a request", async () => {
     await fc.assert(
-      fc.property(
-        kinds,
-        statuses,
-        fc.boolean(),
-        fc.array(fc.nat(), { minLength: 5, maxLength: 5 }),
-        (kind, start, isDated, picks) => {
-          let status = start;
-          for (const pick of picks) {
-            const next = nextStatuses(kind, status, isDated);
-            const to = next[pick % next.length];
-            if (!to) break;
-            expect(rank(to)).toBeGreaterThan(rank(status));
-            status = to;
-          }
-          expect(isFinal(kind, status)).toBe(true);
-        },
-      ),
-    );
-  });
-
-  it("say that the date is set only when there is one", async () => {
-    await fc.assert(
-      fc.property(kinds, statuses, (kind, from) => {
-        expect(canTransition(kind, from, "scheduled", false)).toBe(false);
+      fc.property(statuses, (status) => {
+        expect(canAccept(status)).toBe(status === "requested");
       }),
     );
-    expect(canTransition("shoot", "accepted", "scheduled", true)).toBe(true);
   });
 
-  it("deliver photos of a shoot, never of an outing", async () => {
+  it("end with the photos of a shoot, and with the day of an outing", async () => {
     await fc.assert(
-      fc.property(statuses, fc.boolean(), (from, isDated) => {
-        expect(canTransition("outing", from, "delivered", isDated)).toBe(false);
-        expect(canTransition("shoot", from, "delivered", isDated)).toBe(
-          from === "completed",
+      fc.property(kinds, statuses, (kind, status) => {
+        expect(isFinal(kind, status)).toBe(
+          status === "delivered" ||
+            (kind === "outing" && status === "completed"),
         );
       }),
     );

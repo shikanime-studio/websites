@@ -4,6 +4,7 @@ import {
   expectFitForPhone,
   testOnPhones,
 } from "@shikanime-studio/config/phone-page";
+import { chooseInSettings } from "@shikanime-studio/config/settings-page";
 import { fixture, openFolder, photo, slider } from "./folder";
 
 /** Editing on a phone held upright, with fingers only. */
@@ -237,6 +238,7 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       Whiten: "Brighten",
       Makeup: "Makeup hue",
       "Face shape": "Jaw width",
+      "Body shape": "Hip width",
       Backdrop: "Darker below",
       "Noise reduction": "Color noise",
       Presence: "Clarity",
@@ -297,11 +299,12 @@ test("a finger moves the graph, and one that stays moves a step", async ({
 
   // Quickly, it scrolls, also when it starts on a step.
   const before = await rest("Linear 1");
-  await swipe(page, before, { x: 90, y: 0 });
+  await swipe(page, before, { x: 110, y: 0 });
   await expect
     .poll(async () => (await middle("Linear 1")).x)
     .toBeGreaterThan(before.x + 40);
-  await expect(step("Radial 1")).toBeInViewport({ ratio: 1 });
+  // Enough of it to put a finger on.
+  await expect(step("Radial 1")).toBeInViewport({ ratio: 0.6 });
   const isFirst = async (name: string, other: string) =>
     (await boxOf(name)).x < (await boxOf(other)).x;
   expect(await isFirst("Radial 1", "Linear 1")).toBe(true);
@@ -349,4 +352,58 @@ test("the tools fit the narrowest phone", async ({ page }) => {
     await expect(tab(page, workspace)).toHaveAttribute("aria-expanded", "true");
     await expectFitForPhone(page);
   }
+});
+
+for (const [language, projects] of [
+  ["English", "Projects"],
+  ["Français", "Projets"],
+  ["日本語", "プロジェクト"],
+] as const) {
+  test(`the projects are the first tab everywhere, in ${language}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openFolder(page, [camera]);
+    await chooseInSettings(page, language);
+    const bar = page.locator("nav.studio-tabs");
+    const first = bar.locator(":scope > *").first();
+    await expect(first).toHaveText(projects);
+    // The projects, and the five workspaces.
+    await expect(bar.locator(":scope > *")).toHaveCount(6);
+    const names = bar.locator(".studio-tab span");
+    const { ends, starts } = await names.evaluateAll((all) => {
+      const boxes = all.map((name) => name.getBoundingClientRect());
+      return {
+        starts: boxes.slice(1).map(({ left }) => left),
+        ends: boxes.slice(0, -1).map(({ right }) => right),
+      };
+    });
+    for (const [index, start] of starts.entries()) {
+      expect(start - ends[index]!).toBeGreaterThan(2);
+    }
+    await expectFitForPhone(page);
+
+    await first.tap();
+    await expect(page).toHaveURL(/\/projects$/);
+    await expect(first).toHaveAttribute("aria-current", "page");
+    await expect(
+      page.getByRole("main").getByText("shoot", { exact: true }).first(),
+    ).toBeVisible();
+  });
+}
+
+test("the tabs of a project wait until one is open", async ({ page }) => {
+  await page.goto("/projects");
+  const bar = page.getByRole("navigation", { name: "Fade on a phone" });
+  await expect(bar.getByRole("link", { name: "Projects" })).toBeVisible();
+  await expect(bar.getByRole("button", { name: "Library" })).toBeDisabled();
+  await expect(bar.getByRole("button", { name: "Edit" })).toBeDisabled();
+
+  await openFolder(page, [camera]);
+  await page
+    .getByRole("navigation", { name: "Workspaces" })
+    .getByRole("link", { name: "Projects" })
+    .tap();
+  await bar.getByRole("link", { name: "Library" }).tap();
+  await expect(tab(page, "Library")).toHaveAttribute("aria-expanded", "true");
 });

@@ -4,7 +4,9 @@ import {
   paramValues,
   pictureControlOf,
 } from "@shikanime-studio/images";
+import { Digest } from "@shikanime-studio/std";
 import { Effect, Schema } from "effect";
+import { Hex } from "effect/encoding";
 
 /** Pictures that edits draw with, such as a backdrop. Edits only name them. */
 
@@ -19,13 +21,10 @@ const IdBytes = 16;
 
 /** The same for the same picture, on every device. */
 export const pictureIdOf = (picture: Blob): Effect.Effect<string> =>
-  Effect.promise(async () => {
-    const bytes = await picture.arrayBuffer();
-    const hash = await crypto.subtle.digest("SHA-256", bytes);
-    return Array.from(new Uint8Array(hash, 0, IdBytes), (byte) =>
-      byte.toString(16).padStart(2, "0"),
-    ).join("");
-  });
+  Effect.promise(() => picture.arrayBuffer()).pipe(
+    Effect.flatMap(Digest.sha256),
+    Effect.map((hash) => Hex.encode(hash.subarray(0, IdBytes))),
+  );
 
 /** The pictures that show when these plugins draw a graph, each once. */
 export function picturesIn(

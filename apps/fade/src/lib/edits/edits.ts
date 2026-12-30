@@ -3,13 +3,13 @@ import type {
   Mask,
   ModuleSettings,
   PeoplePart,
-  ReshapeStroke,
-  Spot,
 } from "@shikanime-studio/images";
 import type { Branch, Graph, Layer, Split, Step } from "./edit-graph";
 import {
   backdrop,
+  crop,
   everyColor,
+  lens,
   makeup,
   paramValues,
   PhotoParts,
@@ -25,6 +25,7 @@ import {
   filterSteps,
   GraphSchema,
   insertAfter,
+  isMasked,
   isSplit,
   layersIn,
   mapSteps,
@@ -98,7 +99,7 @@ export type SplitPatch = Partial<
   Pick<Split, "name" | "visible" | "opacity" | "blend">
 >;
 export type LayerPatch = Partial<
-  Pick<Layer, "visible" | "opacity" | "mask">
+  Pick<Layer, "name" | "visible" | "opacity" | "mask">
 > & {
   /** Without one, it is for every color. */
   readonly range?: ColorRange | null;
@@ -248,7 +249,7 @@ function changedParams(before: ModuleSettings, after: ModuleSettings) {
   });
 }
 
-/** Said with a change to an overlay, unless it is the one of the whole photo. */
+/** Said with a change to an overlay, unless it is for the whole photo. */
 interface Place {
   readonly in?: string;
 }
@@ -274,9 +275,20 @@ const changesOfSplit = (old: Split, now: Split, place: Place) => {
   ];
 };
 
+const isForPhoto = (step: Step): boolean => !isSplit(step) && !isMasked(step);
+
+/** What a step brings that was added: what it does to the whole photo. */
+function changesOfNew(step: Step): readonly Change[] {
+  const { id, name } = step;
+  const made = isForPhoto(step)
+    ? changesOf({ ...globalLayer, id, name }, step)
+    : [];
+  return made.length > 0 ? made : [{ kind: "add", name }];
+}
+
 /** What changed in an overlay, or in a split itself. */
 function changesOf(old: Step, now: Step): readonly Change[] {
-  const place = now.id === GlobalLayerId ? {} : { in: now.name };
+  const place = isForPhoto(now) ? {} : { in: now.name };
   const { name } = now;
   const layers = isSplit(old) || isSplit(now) ? null : { old, now };
   const splits = isSplit(old) && isSplit(now) ? { old, now } : null;
@@ -309,9 +321,7 @@ export function changesBetween(before: Graph, after: Graph): readonly Change[] {
   const lacks = (steps: readonly Step[]) => (step: Step) =>
     !steps.some(({ id }) => id === step.id);
   return [
-    ...now
-      .filter(lacks(old))
-      .map(({ name }) => ({ kind: "add", name }) as const),
+    ...now.filter(lacks(old)).flatMap(changesOfNew),
     ...old
       .filter(lacks(now))
       .map(({ name }) => ({ kind: "remove", name }) as const),
@@ -605,24 +615,6 @@ export const patchLayer = (
     return { ...patched, mask, ...(range && { range }) };
   });
 
-/** Heal these spots of the photo, and no others. */
-export const setSpots = (
-  edits: PhotoEdits,
-  spots: readonly Spot[],
-): PhotoEdits =>
-  updateLayer(edits, GlobalLayerId, ({ spots: _, ...layer }) =>
-    spots.length > 0 ? { ...layer, spots } : layer,
-  );
-
-/** Bend the photo with these strokes, and no others. */
-export const setReshape = (
-  edits: PhotoEdits,
-  strokes: readonly ReshapeStroke[],
-): PhotoEdits =>
-  updateLayer(edits, GlobalLayerId, ({ reshape: _, ...layer }) =>
-    strokes.length > 0 ? { ...layer, reshape: strokes } : layer,
-  );
-
 /** Steps that retouch what a mask of people finds. */
 export const RetouchKinds = [
   "skin",
@@ -633,6 +625,7 @@ export const RetouchKinds = [
   "blush",
   "eyeshadow",
   "faceshape",
+  "bodyshape",
   "backdrop",
   "blur",
 ] as const;
@@ -646,6 +639,10 @@ export const NewLayerKinds = [
   "range",
 ] as const;
 export type NewLayerKind = (typeof NewLayerKinds)[number];
+
+/** One for the whole photo is made by using a tool, not by asking for it. */
+export const AddedLayerKinds = [...NewLayerKinds, "whole"] as const;
+export type AddedLayerKind = (typeof AddedLayerKinds)[number];
 
 /** These parts of everyone. */
 const everyones = (...parts: PeoplePart[]): Mask => ({
@@ -680,17 +677,19 @@ const newMasks = {
   blush: everyones("cheeks"),
   eyeshadow: everyones("lids"),
   faceshape: everyones("face"),
+  bodyshape: everyones("body", "clothes"),
   backdrop: everyones("backdrop"),
   blur: everyones("backdrop"),
   range: { kind: "all" },
-} satisfies Record<NewLayerKind, Mask>;
+  whole: { kind: "all" },
+} satisfies Record<AddedLayerKind, Mask>;
 
 /** The kind of mask that a kind of step has. */
-export const maskKindOf = (kind: NewLayerKind): Mask["kind"] =>
+export const maskKindOf = (kind: AddedLayerKind): Mask["kind"] =>
   newMasks[kind].kind;
 
 /** What a new step does from the start. Most do nothing yet. */
-const newModules: Partial<Record<NewLayerKind, ModuleSettings>> = {
+const newModules: Partial<Record<AddedLayerKind, ModuleSettings>> = {
   skin: { [skin.id]: { smooth: 0.5, even: 0.3 } },
   eyes: {
     [whiten.id]: { whiten: 0.3, brighten: 0.4 },
@@ -709,19 +708,28 @@ const newModules: Partial<Record<NewLayerKind, ModuleSettings>> = {
   blur: { [backdrop.id]: { blur: 0.5 } },
 };
 
-/** A name that no step has: this one, or with the first number that is free. */
-function freeName(
-  edits: PhotoEdits,
-  kind: string,
-  wanted: string | undefined,
-): string {
-  const names = new Set(stepsIn(edits.draft).map(({ name }) => name));
-  if (wanted !== undefined && !names.has(wanted)) return wanted;
-  const base = wanted ?? title(kind);
-  let number = wanted === undefined ? 1 : 2;
+function numbered(graph: Graph, base: string, first: number): string {
+  const names = new Set(stepsIn(graph).map(({ name }) => name));
+  let number = first;
   while (names.has(`${base} ${number}`)) number++;
   return `${base} ${number}`;
 }
+
+/** A name that no step has: this one, or with the first number that is free. */
+export const freeName = (graph: Graph, wanted: string): string =>
+  stepsIn(graph).some(({ name }) => name === wanted)
+    ? numbered(graph, wanted, 2)
+    : wanted;
+
+/** The one that was asked for, or one after its kind. */
+const nameOfNew = (
+  { draft }: PhotoEdits,
+  kind: string,
+  wanted: string | undefined,
+): string =>
+  wanted === undefined
+    ? numbered(draft, title(kind), 1)
+    : freeName(draft, wanted);
 
 /** What a new step can be told to be, instead of the usual. */
 interface NewStep {
@@ -731,7 +739,7 @@ interface NewStep {
   readonly after?: string;
 }
 
-const addStep = (
+export const addStep = (
   edits: PhotoEdits,
   step: Step,
   after?: string,
@@ -748,7 +756,7 @@ export interface NewLayer extends NewStep {
 /** Add an overlay, neutral but for one that retouches. Its name is numbered if it is taken. */
 export function addLayer(
   edits: PhotoEdits,
-  kind: NewLayerKind,
+  kind: AddedLayerKind,
   stamp: Stamp,
   own: NewLayer = {},
 ): PhotoEdits {
@@ -756,7 +764,7 @@ export function addLayer(
   const layer: Layer = {
     ...globalLayer,
     id: own.id ?? stamp.id(),
-    name: freeName(edits, kind, own.name),
+    name: nameOfNew(edits, kind, own.name),
     mask: own.mask ?? newMasks[kind],
     modules: withoutDefaults(newModules[kind] ?? {}),
     ...(range && { range }),
@@ -780,7 +788,7 @@ export function addSplit(
   const ids = own.branches ?? [stamp.id(), stamp.id()];
   const split: Split = {
     id: own.id ?? stamp.id(),
-    name: freeName(edits, "split", own.name),
+    name: nameOfNew(edits, "split", own.name),
     visible: true,
     opacity: 1,
     blend: own.blend ?? "add",
@@ -874,18 +882,25 @@ const isEllipse = (mask: Mask) =>
   mask.kind === "radial" &&
   (mask.stretch !== undefined || mask.angle !== undefined);
 
+/** Whether something that a photo has one of is not in the global overlay. */
+const hasOwnPart = ({ id, modules, spots, reshape }: Layer): boolean =>
+  id !== GlobalLayerId &&
+  Boolean(modules[crop.id] ?? modules[lens.id] ?? spots ?? reshape);
+
 /**
  * Which builds of Fade can read these edits: 1 for all that have versions, 2
  * for those that know of splits, 3 for those that know of color ranges, 4 for
  * those that know of pictures, 5 for those that know of removed objects, 6 for
  * those that can bend a photo, 7 for those that know of ellipses, 8 for those
- * that know of pins and notes. Others must leave them alone.
+ * that know of pins and notes, 9 for those that look for the crop, the lens and
+ * what is healed or bent in steps of their own. Others must leave them alone.
  */
-export function formatOf(edits: PhotoEdits): 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 {
-  if (hasMarks(edits)) return 8;
+export function formatOf(edits: PhotoEdits): 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 {
   const { versions, draft } = edits;
   const graphs = [draft, ...versions.map(({ stack }) => stack)];
   const layers = graphs.flatMap(layersIn);
+  if (layers.some(hasOwnPart)) return 9;
+  if (hasMarks(edits)) return 8;
   if (layers.some(({ mask }) => isEllipse(mask))) return 7;
   if (layers.some(({ reshape }) => reshape)) return 6;
   if (layers.some(({ spots }) => spots?.some(({ fill }) => fill))) return 5;

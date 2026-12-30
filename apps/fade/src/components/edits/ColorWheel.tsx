@@ -101,7 +101,9 @@ export function ColorWheel({
       {level !== undefined && (
         <LevelBar level={level} onChange={onLevel} onTake={onTake} />
       )}
-      <span className="text-secondary studio-label truncate">{label}</span>
+      <span className="text-secondary studio-label max-w-full text-center wrap-anywhere">
+        {label}
+      </span>
     </div>
   );
 }

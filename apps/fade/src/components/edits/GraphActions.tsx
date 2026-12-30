@@ -16,6 +16,12 @@ const menuOf = (actions: Actions) =>
     icon: <Icon className="h-4 w-4" />,
   }));
 
+/** As many in a row as there is room for. */
+const AboveClass = "grid flex-1 grid-cols-[repeat(auto-fill,1.75rem)]";
+/** In two rows, or one in a low panel. */
+const BesideClass =
+  "hidden grid-cols-6 @sm/steps:grid [@container_steps_(max-height:4.25rem)]:grid-cols-11";
+
 interface GraphActionsProps {
   shape: "wide" | "tall" | undefined;
 }
@@ -36,11 +42,16 @@ export const GraphActions = memo(({ shape }: GraphActionsProps) => {
     >
       {isSmall ? (
         <ActionMenu actions={actions} />
+      ) : shape === "wide" ? (
+        <>
+          {/* Beside the graph they may not take the room that it needs. */}
+          <div className="@sm/steps:hidden">
+            <ActionMenu actions={actions} />
+          </div>
+          <ActionButtons actions={actions} className={BesideClass} />
+        </>
       ) : (
-        <ActionButtons
-          actions={actions}
-          columns={shape === "wide" ? "grid-cols-5" : "grid-cols-9"}
-        />
+        <ActionButtons actions={actions} className={AboveClass} />
       )}
       {/* A panel has it beside its title. */}
       {!shape && <Explain id="steps" name={t("panel.steps")} />}
@@ -64,17 +75,17 @@ function ActionMenu({ actions }: { actions: Actions }) {
 /** A button for each, but for the retouches, which share one. */
 function ActionButtons({
   actions,
-  columns,
+  className,
 }: {
   actions: Actions;
-  columns: string;
+  className: string;
 }) {
   const t = useWords();
   return (
     <div
       role="group"
       aria-label={t("graph.change")}
-      className={`grid gap-1 ${columns}`}
+      className={`gap-1 ${className}`}
     >
       <MoreMenu
         label={t("graph.retouch")}

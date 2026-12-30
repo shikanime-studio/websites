@@ -2,9 +2,10 @@ import type { StudioUser } from "@shikanime-studio/app/auth/session";
 import type { BooleanFlags } from "@shikanime-studio/flags";
 import type { CastEntry, CharacterEntry } from "../lib/cast";
 import type { SortieRow } from "../lib/database";
+import type { SortieStatus } from "../lib/sortie/sortie";
 import type { CreateSortieInputType } from "./contract";
 import { CurrentUser, Visitor } from "@shikanime-studio/app/auth/session";
-import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import {
   castOf,
@@ -62,8 +63,10 @@ import {
   setPlace,
   setWindow,
 } from "../lib/planner/plan";
+import { setGuests, setNotes } from "../lib/sortie/details";
+import { asOf, statusAt } from "../lib/sortie/moment";
 import { createShareToken, parseGuests } from "../lib/sortie/sharing";
-import { canTransition } from "../lib/sortie/sortie";
+import { canAccept } from "../lib/sortie/sortie";
 import * as schema from "../schema";
 import { ApiError, group } from "./contract";
 
@@ -509,7 +512,7 @@ async function implGetSharedSortie(tokenRaw: string) {
     kind: sortie.kind,
     title: sortie.title,
     description: sortie.description,
-    status: sortie.status,
+    status: statusAt(sortie, Date.now()),
     characterNames: sortie.characterNames,
     startsLocal: sortie.startsLocal,
     timezone: sortie.timezone,
@@ -563,35 +566,18 @@ async function implGetPublicProfile(slugRaw: string) {
   if (!profile) {
     return null;
   }
-  const base = db
+  const accepted = await db
     .select({
       id: schema.sorties.id,
+      kind: schema.sorties.kind,
       title: schema.sorties.title,
       characterNames: schema.sorties.characterNames,
       startsLocal: schema.sorties.startsLocal,
       timezone: schema.sorties.timezone,
+      durationMinutes: schema.sorties.durationMinutes,
       locationName: schema.sorties.locationName,
       status: schema.sorties.status,
-    })
-    .from(schema.sorties)
-    .where(
-      and(
-        eq(schema.sorties.ledBy, profile.userId),
-        eq(schema.sorties.kind, "shoot"),
-        // A request is between two people until the photographer accepts it.
-        inArray(schema.sorties.status, ["accepted", "scheduled"]),
-      ),
-    )
-    .orderBy(desc(schema.sorties.startsLocal));
-  const upcoming = await base.limit(8);
-  const pastRows = await db
-    .select({
-      id: schema.sorties.id,
-      title: schema.sorties.title,
-      characterNames: schema.sorties.characterNames,
-      startsLocal: schema.sorties.startsLocal,
-      locationName: schema.sorties.locationName,
-      status: schema.sorties.status,
+      deliveryReadyAt: schema.sorties.deliveryReadyAt,
       photoCount: sql<number>`(
           select count(*) from ${schema.sortiePhotos}
           where ${schema.sortiePhotos.sortieId} = ${schema.sorties.id}
@@ -602,11 +588,16 @@ async function implGetPublicProfile(slugRaw: string) {
       and(
         eq(schema.sorties.ledBy, profile.userId),
         eq(schema.sorties.kind, "shoot"),
-        inArray(schema.sorties.status, ["completed", "delivered"]),
+        // A request is between two people until the photographer accepts it.
+        ne(schema.sorties.status, "requested"),
       ),
     )
-    .orderBy(desc(schema.sorties.startsLocal))
-    .limit(12);
+    .orderBy(desc(schema.sorties.startsLocal));
+  // Which of them are over depends on the clocks of each.
+  const now = Date.now();
+  const shoots = accepted.map((shoot) => asOf(shoot, now));
+  const isPast = ({ status }: { status: SortieStatus }) =>
+    status === "completed" || status === "delivered";
   return {
     name: profile.name,
     image: profile.image,
@@ -617,8 +608,8 @@ async function implGetPublicProfile(slugRaw: string) {
     instagram: profile.instagram,
     links: parseLinks(profile.links),
     acceptRequests: profile.requests === "open",
-    plans: upcoming,
-    past: pastRows.map((row) => ({ ...row, photoCount: row.photoCount ?? 0 })),
+    plans: shoots.filter((shoot) => !isPast(shoot)).slice(0, 8),
+    past: shoots.filter(isPast).slice(0, 12),
   };
 }
 
@@ -859,21 +850,14 @@ async function implChangeSortieStatus(user: StudioUser, rawInput: unknown) {
     .where(eq(schema.sorties.id, data.id))
     .limit(1);
   const sortie = rows[0];
-  // The client follows the shoot; the photographer moves it forward.
+  // The photographer answers a request. All else comes by itself.
   if (sortie?.ledBy !== user.id) {
     throw new Error("Not found");
   }
   const next = data.status;
   // Sent again, as the first answer got lost.
   if (sortie.status === next) return sortieFor(user, sortie);
-  if (
-    !canTransition(
-      sortie.kind,
-      sortie.status,
-      next,
-      sortie.startsLocal !== null,
-    )
-  ) {
+  if (next !== "accepted" || !canAccept(sortie.status)) {
     throw new Error(`Invalid transition ${sortie.status} → ${next}`);
   }
   const now = new Date();
@@ -883,7 +867,7 @@ async function implChangeSortieStatus(user: StudioUser, rawInput: unknown) {
     .where(eq(schema.sorties.id, data.id))
     .returning();
   if (sortie.requestedBy !== user.id) {
-    tell([sortie.requestedBy], sortieNews(`sortie_${next}`, sortie));
+    tell([sortie.requestedBy], sortieNews("sortie_accepted", sortie));
   }
   const row = updated[0];
   if (!row) {
@@ -953,6 +937,10 @@ export const handlersLayer = group.toLayer({
     Effect.flatMap(CurrentUser, ({ id }) => setWindow(id, payload)),
   setPlace: (payload) =>
     Effect.flatMap(CurrentUser, ({ id }) => setPlace(id, payload)),
+  setNotes: (payload) =>
+    Effect.flatMap(CurrentUser, ({ id }) => setNotes(id, payload)),
+  setGuests: (payload) =>
+    Effect.flatMap(CurrentUser, ({ id }) => setGuests(id, payload)),
   chooseDate: (payload) =>
     Effect.flatMap(CurrentUser, ({ id }) => chooseDate(id, payload)),
   leaveSortie: ({ token }) =>

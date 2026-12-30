@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { checkPlugins, compareStages, paramsOf, slidersOf } from "../plugin";
-import { anyColor, applyPlugin } from "../plugin-fixture";
+import { anyColor, anyLevel, applyPlugin } from "../plugin-fixture";
 import { builtinPlugins } from "./index";
 
 /** The rules every module follows, whatever it does. */
@@ -65,6 +65,26 @@ describe("builtinPlugins", () => {
               expect(value).toBeGreaterThanOrEqual(-1e-6);
               expect(value).toBeLessThanOrEqual(1 + 1e-6);
             }
+          }
+        }),
+      );
+    },
+  );
+
+  const grounds = builtinPlugins.flatMap(({ controls = [] }) =>
+    controls.flatMap((control) =>
+      control.kind === "curve" || control.kind === "points" ? control : [],
+    ),
+  );
+
+  it.each(grounds)(
+    "$label of $group has colors behind it that a screen can show",
+    async ({ ground }) => {
+      await fc.assert(
+        fc.property(anyLevel, anyLevel, (x, y) => {
+          for (const value of ground!(x, y)) {
+            expect(value).toBeGreaterThanOrEqual(-1e-6);
+            expect(value).toBeLessThanOrEqual(1 + 1e-6);
           }
         }),
       );

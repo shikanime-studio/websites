@@ -1,4 +1,5 @@
 import type { Control, RenderPlugin } from "@shikanime-studio/images";
+import type { LevelsOf } from "./PlotLevels";
 import { valuesOf } from "@shikanime-studio/images";
 import { useModuleWords } from "../../i18n/module-words";
 import { ColorWheel } from "./ColorWheel";
@@ -11,6 +12,12 @@ const CurveColors: Readonly<Record<string, string>> = {
   Blue: "#60a5fa",
 };
 
+const LevelsOfGroup: Readonly<Record<string, LevelsOf>> = {
+  Red: "r",
+  Green: "g",
+  Blue: "b",
+};
+
 interface ModuleControlsProps {
   plugin: RenderPlugin;
   values: Readonly<Record<string, number>>;
@@ -19,6 +26,12 @@ interface ModuleControlsProps {
   onGroup: (group: string) => void;
   onChange: (param: string, value: number) => void;
 }
+
+/** No wheel has a row that it doesn't fill. */
+const wheelColumns = (count: number) => {
+  if (count === 1) return "grid-cols-1";
+  return count % 3 === 0 ? "grid-cols-3" : "grid-cols-2";
+};
 
 /** Everything that a plugin has to drag: its wheels, and the curve of a group. */
 export function ModuleControl({
@@ -37,13 +50,12 @@ export function ModuleControl({
   const shown = controls.filter(
     (control) => (control.group ?? group) === group,
   );
-  const color = CurveColors[group] ?? "white";
+  const colorOf = (of: string) => CurveColors[of] ?? "white";
+  const color = colorOf(group);
   return (
     <>
       {wheels.length > 0 && (
-        <div
-          className={`grid gap-4 ${wheels.length % 3 === 0 ? "grid-cols-3" : "grid-cols-2"}`}
-        >
+        <div className={`grid gap-4 ${wheelColumns(wheels.length)}`}>
           {wheels.map((wheel) => {
             const { label, group: own, hue, amount, level } = wheel;
             return (
@@ -75,6 +87,12 @@ export function ModuleControl({
               key={`${label} ${group}`}
               label={words.control(control)}
               defaults={valuesOf(plugin.params)}
+              levels={LevelsOfGroup[group] ?? "all"}
+              others={controls.flatMap((other) =>
+                other.kind === "points" && other !== control
+                  ? { control: other, color: colorOf(other.group) }
+                  : [],
+              )}
               {...{ control, values, color, onChange }}
             />
           );

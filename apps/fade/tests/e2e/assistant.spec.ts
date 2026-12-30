@@ -136,7 +136,10 @@ test("an assistant looks at photos once the user lets it, until stopped", async 
   });
   expect(details).toMatchObject({
     camera: { make: "SONY" },
-    steps: [{ id: "global", modules: { light: { exposure: 0.2 } } }],
+    steps: [
+      { id: "global", modules: {} },
+      { name: "Exposure", modules: { light: { exposure: 0.2 } } },
+    ],
     versions: [{ label: "Exposure 0.20" }, { label: "Original" }],
   });
   const original = details!.versions![1]!.id;
@@ -227,6 +230,14 @@ test("an assistant edits, and the user undoes it or saves the result", async ({
   await expect(
     page.getByRole("button", { name: `Claude: ${label}`, exact: true }),
   ).toBeVisible();
+  // What it did to the whole photo is not mixed with what the user did.
+  const step = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await expect(slider(page, "Exposure")).toHaveAttribute(
+    "aria-valuenow",
+    "0.2",
+  );
+  await step("Global").click();
   await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "1");
   const after = await call("view_photo", small);
   expect(after.content[0]!.data).not.toBe(plain.content[0]!.data);
@@ -235,6 +246,8 @@ test("an assistant edits, and the user undoes it or saves the result", async ({
   await page.getByRole("button", { name: "Undo Claude's edits" }).click();
   await expect(versions(page)).toHaveCount(3);
   await expect(versions(page).nth(1)).toHaveAttribute("aria-current", "true");
+  await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "0");
+  await step("Exposure").click();
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",
     "0.2",

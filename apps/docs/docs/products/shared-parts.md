@@ -6,8 +6,9 @@ sidebar_label: How apps are built
 # How the apps are built
 
 The web apps are one workspace, with a folder for each app and shared packages.
-The apps with a server are put together the same way, with TanStack Start. The
-studio site, Links and Docs are static Astro sites.
+The apps are put together the same way, with TanStack Start. Links is one of
+them, with its pages written when it's built. The studio site and Docs are static
+Astro sites.
 
 ```mermaid
 flowchart LR
@@ -32,6 +33,7 @@ flowchart LR
 | `packages/design`   | colors, header, the list of apps, links between pages | every app; Links and Docs in part |
 | `packages/app`      | sign-in, calls to the server, addresses, the root of the page | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/config`   | how a workspace is built, linted and tested                   | every app                         |
+| `packages/devtools` | the devtools of the libraries, in development only | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/offline`  | opens an app without a connection, and lets it be installed   | every app                         |
 | `packages/encoders` | writes photos as JPEG XL and AVIF                             | Fade                              |
 | `packages/images`   | reads, edits and draws photos                                 | Fade                              |
@@ -41,6 +43,7 @@ flowchart LR
 | `packages/plugins`  | starts and stops the parts of an app while it runs            | Fade, soon                        |
 | `packages/flags`    | turns a feature on or off without a new deployment, and says what the plan of someone allows | Sorties, Transfert |
 | `packages/vfs`      | one way to files: folders, browser storage, the drive         | Transfert                         |
+| `packages/std`      | general helpers that Effect does not have: prints of files, sizes, names in order | Accounts, Fade, Sorties, Transfert |
 | `packages/fade-mcp` | lets an assistant look at the photos open in Fade             | Fade                              |
 
 Each package has a README in

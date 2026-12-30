@@ -172,6 +172,10 @@ code. Those are:
 
 `packageLint` checks what it can of this, in packages for our own code.
 
+A general helper is Effect's or the platform's. One that neither has goes in
+`packages/std` once two workspaces need it, and stays where it is used until
+then.
+
 ### Databases
 
 Every app names and stores things the same way in its database. The tables of

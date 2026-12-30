@@ -5,9 +5,10 @@ import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { editPhoto } from "./edit-session";
-import { globalLayerOf, history } from "./edits";
+import { history } from "./edits";
 import { activeEditsAtom, editActionAtom } from "./edits-atoms";
 import { EditsStore, photoKey } from "./edits-store";
+import { lookOfPhoto } from "./transactions";
 
 const Delay = 500;
 const files = {
@@ -33,8 +34,7 @@ function fakeStore() {
 }
 
 function exposureOf({ draft }: PhotoEdits): number {
-  const { light } = globalLayerOf(draft).modules;
-  const { exposure = 0 } = light ?? {};
+  const { light: { exposure = 0 } = {} } = lookOfPhoto(draft);
   return exposure;
 }
 

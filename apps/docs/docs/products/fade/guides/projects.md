@@ -25,10 +25,15 @@ starts with the edits it had.
      [share one with you](./shared-projects.md)
 4. Press **Create project**.
 
-To switch projects, press Fade's logo, or **Home** in the header of a wide
-window. A project opens on the photo you left it on. To return to the open one
-from there, press **Back to photos**, the arrow in the header. **Library** and
-**Edit** are greyed there until a project is open.
+You stay on the page of your projects. The new one comes first, marked **New**
+until you open it. The first time, it opens in the **Library** with all its
+photos.
+
+To switch projects, press Fade's logo, or **Projects**: it is the first link in
+the header, and the first tab at the foot of a phone. A project you opened
+before opens on the photo you left it on. To return to the open one from there,
+press **Back to photos**, the arrow in the header. **Library** and **Edit** are
+greyed there until a project is open.
 
 ## Add photos
 
@@ -51,7 +56,8 @@ edits it has in this project. The file stays where it is.
 2. Under **Project**, press **New project of 5 photos**. The number is that of
    the photos you chose.
 
-The new project starts with a copy of their edits.
+The new project starts with a copy of their edits. You stay in the project
+you're in, and **Open** in the message takes you to the new one.
 
 ## Rename or delete a project
 

@@ -1,5 +1,6 @@
 import type { Rpc, RpcGroup } from "effect/rpc";
 import type { RpcClientError } from "effect/rpc/RpcClientError";
+import { effectTracing } from "@shikanime-studio/devtools/effect";
 import { Effect, Layer } from "effect";
 import {
   Fetch,
@@ -45,6 +46,7 @@ export function studioRpc<const Id extends string, Rpcs extends Rpc.Any>(
     Layer.provideMerge(Layer.sync(Fetch, send)),
     Layer.provideMerge(RpcSerialization.layerJson),
     Layer.merge(needs),
+    Layer.merge(effectTracing),
   );
 
   const Client = AtomRpcService()<Id, Rpcs, never, Protocol>(id, {

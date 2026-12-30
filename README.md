@@ -26,6 +26,7 @@ it, and how it is built. This file is the map.
 | [@shikanime-studio/app](packages/app)           | How an app is wired: sign-in, calls, addresses, page root  |
 | [@shikanime-studio/config](packages/config)     | How every workspace is built, checked and tested           |
 | [@shikanime-studio/design](packages/design)     | Shared design layer for the product apps                   |
+| [@shikanime-studio/devtools](packages/devtools) | The devtools of the libraries, in development only |
 | [@shikanime-studio/effects](packages/effects) | Turns effects that people write into shaders, sealed off |
 | [@shikanime-studio/fade-mcp](packages/fade-mcp) | Lets an assistant look at the photos open in fade          |
 | [@shikanime-studio/flags](packages/flags)       | Feature flags, usage plans and limits                      |
@@ -35,6 +36,7 @@ it, and how it is built. This file is the map.
 | [@shikanime-studio/people](packages/people)     | Finds the people in a photo, and their parts, for fade     |
 | [@shikanime-studio/plugins](packages/plugins)   | Starts and stops the parts of an app while it runs         |
 | [@shikanime-studio/preview](packages/preview)   | Shows files of any kind, for fade and transfert            |
+| [@shikanime-studio/std](packages/std)           | General helpers that Effect does not have                  |
 | [@shikanime-studio/vfs](packages/vfs)           | One way to files: folders, browser storage and drives      |
 
 ## Develop

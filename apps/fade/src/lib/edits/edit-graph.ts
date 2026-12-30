@@ -63,6 +63,10 @@ export const GraphSchema = Schema.Array(StepSchema).check(
 
 export const isSplit = (step: Step): step is Split => "branches" in step;
 
+/** Whether an overlay is for a part of the photo, or for some of its colors. */
+export const isMasked = ({ mask, range }: Layer): boolean =>
+  mask.kind !== "all" || range !== undefined;
+
 /** Every step, in the order they are drawn, a split before what is in it. */
 export const stepsIn = (graph: Graph): readonly Step[] =>
   graph.flatMap((step) =>
@@ -142,6 +146,24 @@ export function nodeOf(graph: Graph, id: string): Step | Branch | undefined {
     steps.find((step) => step.id === id) ??
     branches.find((branch) => branch.id === id && branch.steps.length === 0)
   );
+}
+
+/**
+ * All that leads to a node, and itself: what is drawn up to there. In a branch
+ * that is what comes before the split, and then the branch alone.
+ */
+export function graphUpTo(graph: Graph, id: string): Graph | undefined {
+  for (const [index, step] of graph.entries()) {
+    if (step.id === id) return graph.slice(0, index + 1);
+    if (!isSplit(step)) continue;
+    const before = graph.slice(0, index);
+    for (const branch of step.branches) {
+      if (branch.id === id) return before;
+      const inside = graphUpTo(branch.steps, id);
+      if (inside) return [...before, ...inside];
+    }
+  }
+  return undefined;
 }
 
 /** The places in a step, which go where it goes. Its own is the last. */

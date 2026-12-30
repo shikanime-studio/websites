@@ -29,3 +29,7 @@ export const marks = {
 
 /** The side of the square that every mark is drawn in. */
 export const markSize = 64;
+
+/** The mark of the app with this name, such as "Fade". The studio has none. */
+export const markOf = (name: string): string | undefined =>
+  Object.entries(marks).find(([app]) => app === name.toLowerCase())?.[1];

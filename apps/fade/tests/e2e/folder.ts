@@ -33,7 +33,7 @@ export const answerFolder = (
     })),
   });
 
-/** Give what was picked a name, and look at the project. */
+/** Give what was picked a name. The page under the question stays. */
 export async function createProject(page: Page, name?: string) {
   const dialog = page.getByRole("dialog", { name: "New project" });
   if (name !== undefined) {
@@ -43,6 +43,33 @@ export async function createProject(page: Page, name?: string) {
     .getByRole("button", { name: "Create project" })
     .click({ timeout: 20000 });
   await expect(dialog).toBeHidden();
+}
+
+const openAny = /^Open /;
+/** The projects that were made and not opened yet. */
+export const unopened = (page: Page) =>
+  page.getByRole("button", { name: openAny, description: "New" });
+
+/** Open the project that was just made, which shows all its photos. */
+export async function openMade(page: Page) {
+  await unopened(page).first().click();
+  await expect(page.getByRole("group", { name: "All photos" })).toBeVisible();
+}
+
+/** Make a project of what was picked, and look at its first photo in Edit. */
+export async function startProject(page: Page, name?: string) {
+  await createProject(page, name);
+  await openMade(page);
+  const tabs = page.getByRole("navigation", { name: "Workspaces" });
+  if (await tabs.isVisible()) {
+    // A second tap leaves only the photo.
+    const library = tabs.getByRole("button", { name: "Library" });
+    const edit = tabs.getByRole("button", { name: "Edit", exact: true });
+    await library.or(edit).last().click();
+    return;
+  }
+  const header = page.getByRole("banner");
+  await header.getByRole("link", { name: "Edit", exact: true }).click();
 }
 
 /**
@@ -64,7 +91,7 @@ export async function openFolder(
     await page
       .getByRole("button", { name: "Choose a folder" })
       .click({ timeout: 20000 });
-    await createProject(page);
+    await startProject(page);
     if (address !== "/") await page.goto(address);
     await expect(photo(page, files[0]!.name)).toBeVisible({ timeout: 60000 });
   }).toPass({ timeout: 120000 });

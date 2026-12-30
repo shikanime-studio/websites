@@ -2,6 +2,7 @@ import type { Graph, Histogram, Scopes } from "@shikanime-studio/images";
 import type { OpenPhoto } from "@shikanime-studio/images/worker";
 import type { Failure } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
+import type { knownPeopleAtom } from "../people/people-atoms";
 import type { Place } from "../projects/place";
 import type { FileItem } from "./fs";
 import { addedIn, EffectTooSlow } from "@shikanime-studio/images";
@@ -13,8 +14,7 @@ import { getResult } from "effect/reactivity/AtomRegistry";
 import { awaitPictures, readPictures } from "../backdrops/picture-atoms";
 import { shownEditsAtom } from "../edits/edits-atoms";
 import { noteDrawing, slowEffectsAtom } from "../effects/slow-effects";
-import { usesPeople } from "../people/people";
-import { drawnPeopleAtom, knownPeopleAtom } from "../people/people-atoms";
+import { neededPeopleAtom, readDrawnPeople } from "../people/people-atoms";
 import { drawnWithAtom } from "../plugins/plugin-atoms";
 import { shownScopesAtom } from "../scopes/scope-atoms";
 import { kindsFor } from "../scopes/scopes";
@@ -93,10 +93,10 @@ export const openPhotoAtom = family((item: FileItem) =>
     Effect.gen(function* () {
       const { photo: loaded, key } = yield* get.result(loadedPhotoAtom(item));
       const drawnWith = Effect.sync(() => get.registry.get(drawnWithAtom));
-      const knowing = (overlays: Graph) =>
-        usesPeople(overlays)
-          ? getResult(get.registry, knownPeopleAtom(item))
-          : Effect.void;
+      const knowing = (overlays: Graph) => {
+        const needed = neededPeopleAtom(item, overlays);
+        return needed ? getResult(get.registry, needed) : Effect.void;
+      };
       const photo: ShownPhoto = {
         ...loaded,
         render: Effect.fnUntraced(function* ({ overlays, options }) {
@@ -144,9 +144,7 @@ const drawnAtom = family((item: FileItem) =>
         const { overlays, maskOf } = shown;
         const scopes = kindsFor(read(shownScopesAtom));
         // Once they are found, it is drawn again.
-        const people = usesPeople(overlays)
-          ? read(drawnPeopleAtom(item))
-          : null;
+        const people = readDrawnPeople(read, item, overlays);
         const pictures = readPictures(read, overlays);
         const options = { maskOf, scopes, pictures, ...read(drawnWithAtom) };
         return { overlays, people, options };

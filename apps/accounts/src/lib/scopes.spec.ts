@@ -5,7 +5,7 @@ import { catalogs } from "../i18n/messages";
 import { scopeWords } from "./scopes";
 
 describe("the words for a scope", () => {
-  it("are there for the ones the Accounts Center gives", () => {
+  it("are there for the ones that Accounts gives", () => {
     for (const scope of studioScopes) {
       for (const words of Object.values(catalogs)) {
         expect(words).toHaveProperty([scopeWords(scope) ?? "none"]);

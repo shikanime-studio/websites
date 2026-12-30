@@ -1,8 +1,15 @@
-import type { Track } from "../tracks";
+import type { Ground, Track } from "../tracks";
 import { d, std } from "typegpu";
 import { hueOf, hueRgb, luma, rotateHue } from "../color-math";
 import { defineColorPlugin, paramTable } from "../plugin";
-import { hueTrack, purityTrack, shadeTrack } from "../tracks";
+import {
+  Gray,
+  hueTrack,
+  mixRgb,
+  purityTrack,
+  shadeRgb,
+  shadeTrack,
+} from "../tracks";
 
 const Ranges = [
   "red",
@@ -24,6 +31,12 @@ const trackOf: Record<(typeof Properties)[number], (hue: number) => Track> = {
   Hue: (hue) => hueTrack(hue - 1 / 12, hue + 1 / 12),
   Saturation: purityTrack,
   Brightness: (hue) => shadeTrack(hueRgb(hue)),
+};
+
+const Grounds: Record<(typeof Properties)[number], Ground> = {
+  Hue: (x, y) => hueRgb(x + (y * 2 - 1) / 12),
+  Saturation: (x, y) => mixRgb(Gray, hueRgb(x), y),
+  Brightness: (x, y) => shadeRgb(hueRgb(x), y),
 };
 
 const params = paramTable(
@@ -61,10 +74,12 @@ export const mixer = defineColorPlugin({
   id: "mixer",
   label: "Color mixer",
   icon: "swatch-book",
+  apart: true,
   workspace: "color",
   controls: Properties.map((property) => ({
     ...{ kind: "curve", label: `Hue vs ${property}`, group: property },
     ...{ axis: "hue", from: "level", through: "linear" },
+    ground: Grounds[property],
     points: Ranges.map((range, i) => ({
       param: `${range}${property}`,
       at: Centers[i]!,

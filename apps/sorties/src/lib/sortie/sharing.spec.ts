@@ -2,11 +2,10 @@ import type { SortieStatus } from "../../schema";
 import type { CalendarInput, Guest } from "./sharing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { instantAt, wallTime } from "../planner/zone";
+import { wallTime } from "../planner/zone";
 import {
   authorsOf,
   buildIcs,
-  hasItsDayCome,
   parseGuestInput,
   parseGuests,
   progressStages,
@@ -386,60 +385,17 @@ const doneIn = (recap: (typeof recaps)[number]) =>
       .map(({ key }) => key),
   );
 
-describe("who a sortie is from", () => {
+describe("who a shoot is by and for", () => {
   const names = fc.string({ minLength: 1, maxLength: 20 });
 
-  it("names each person once, and the client of a shoot alone", async () => {
+  it("names each person once", async () => {
     await fc.assert(
-      fc.property(
-        fc.constantFrom("shoot", "outing"),
-        names,
-        names,
-        (kind, photographerName, clientName) => {
-          const by = authorsOf({ kind, photographerName, clientName });
-          const named =
-            kind === "outing"
-              ? [photographerName]
-              : [...new Set([photographerName, clientName])];
-          expect(Object.values(by.names)).toEqual(named);
-        },
-      ),
-    );
-  });
-});
-
-describe("the day of a sortie", () => {
-  const planned = fc.constantFrom<SortieStatus>(
-    "requested",
-    "accepted",
-    "scheduled",
-  );
-
-  it("comes at midnight there, whatever the hour of the sortie", async () => {
-    await fc.assert(
-      fc.property(moments, planned, ({ wall, timeZone }, status) => {
-        const sortie = { status, startsLocal: wall, timezone: timeZone };
-        const starts = instantAt(`${wall.slice(0, 10)}T00:00`, timeZone);
-        expect(hasItsDayCome(sortie, starts)).toBe(true);
-        expect(hasItsDayCome(sortie, starts - 1)).toBe(false);
-        expect(hasItsDayCome(sortie, instantAt(wall, timeZone))).toBe(true);
+      fc.property(names, names, (photographerName, clientName) => {
+        const by = authorsOf({ photographerName, clientName });
+        expect(Object.values(by.names)).toEqual([
+          ...new Set([photographerName, clientName]),
+        ]);
       }),
-    );
-  });
-
-  it("has come once it is over, and never without a date", async () => {
-    await fc.assert(
-      fc.property(
-        fc.constantFrom(...SORTIE_STATUSES),
-        zones,
-        instants,
-        (status, timezone, now) => {
-          const isOver = status === "completed" || status === "delivered";
-          expect(
-            hasItsDayCome({ status, startsLocal: null, timezone }, now),
-          ).toBe(isOver);
-        },
-      ),
     );
   });
 });
@@ -463,7 +419,7 @@ describe("progress, in every state there is", () => {
       expect(done.has("booked")).toBe(true);
       expect(done.has("scheduled")).toBe(away !== null);
       expect(done.has("shoot")).toBe(isCompleted || (away ?? 0) < 0);
-      expect(done.has("processing")).toBe(isCompleted);
+      expect(done.has("processing")).toBe(isDelivered || photoCount > 0);
       expect(done.has("preview")).toBe(isDelivered || photoCount > 0);
       expect(done.has("delivered")).toBe(isDelivered);
     }

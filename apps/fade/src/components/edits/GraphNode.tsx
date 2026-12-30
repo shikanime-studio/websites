@@ -2,22 +2,52 @@ import type { Layer, Split as SplitStep } from "../../lib/edits/edit-graph";
 import type { PlacedNode } from "../../lib/edits/graph-layout";
 import type { Choice, StepChoice } from "./StepNode";
 import { useAtomSet } from "@effect/atom-react";
-import { Image, Split } from "lucide-react";
+import { Split } from "lucide-react";
+import { memo } from "react";
 import { useScopeHint } from "../../hooks/masks/useScopeHint";
 import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
+import { isMasked } from "../../lib/edits/edit-graph";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
 import { MaskThumb } from "../masks/MaskThumb";
 import { StepNode } from "./StepNode";
+import { StepPreview } from "./StepPreview";
 
-/** One place in the graph. All but the photo itself can be chosen. */
-export function GraphNode({
-  node,
-  isSelected,
-}: {
-  node: PlacedNode;
-  isSelected: boolean;
-}) {
+interface GraphNodeProps {
+  readonly node: PlacedNode;
+  readonly isSelected: boolean;
+}
+
+/** All that a node says of its step, which is not what the step does. */
+function saidOf(node: PlacedNode): readonly unknown[] {
+  const { kind, id } = node;
+  switch (node.kind) {
+    case "layer": {
+      const { name, visible, mask, range } = node.layer;
+      return [kind, id, name, visible, mask, range];
+    }
+    case "split": {
+      const { name, visible, blend } = node.split;
+      return [kind, id, name, visible, blend];
+    }
+    default:
+      return [kind, id];
+  }
+}
+
+function isSame(before: GraphNodeProps, after: GraphNodeProps): boolean {
+  const now = saidOf(after.node);
+  return (
+    before.isSelected === after.isSelected &&
+    saidOf(before.node).every((said, index) => said === now[index])
+  );
+}
+
+/**
+ * One place in the graph. All but the photo itself can be chosen. A slider that
+ * is dragged changes the graph many times, and draws none of them anew.
+ */
+export const GraphNode = memo(({ node, isSelected }: GraphNodeProps) => {
   const dispatch = useAtomSet(editActionAtom);
   const { id } = node;
   const choice = {
@@ -26,7 +56,7 @@ export function GraphNode({
   };
   switch (node.kind) {
     case "photo":
-      return <PhotoNode />;
+      return <PhotoNode id={id} />;
     case "branch":
       return <BranchNode {...choice} />;
     case "layer":
@@ -50,13 +80,13 @@ export function GraphNode({
         />
       );
   }
-}
+}, isSame);
 
-function PhotoNode() {
+function PhotoNode({ id }: { id: string }) {
   const t = useWords();
   return (
-    <div className="border-border studio-label flex h-full items-center justify-center gap-2 border">
-      <Image aria-hidden className="h-4 w-4" />
+    <div className="border-border studio-label flex h-full items-center gap-2 border">
+      <StepPreview id={id} />
       {t("photos.view")}
     </div>
   );
@@ -87,12 +117,15 @@ function LayerNode({ layer, ...choice }: StepChoice & { layer: Layer }) {
   return (
     <StepNode
       {...choice}
+      id={layer.id}
       label={name}
+      mark={
+        isMasked(layer) && <MaskThumb mask={layer.mask} range={layer.range} />
+      }
       name={name}
       visible={layer.visible}
       hint={hint}
     >
-      <MaskThumb mask={layer.mask} range={layer.range} />
       <span className="truncate">{name}</span>
     </StepNode>
   );
@@ -106,11 +139,12 @@ function SplitNode({ split, ...choice }: StepChoice & { split: SplitStep }) {
   return (
     <StepNode
       {...choice}
+      id={split.id}
       label={t("change.at", { step: name, change: blend })}
       name={name}
+      mark={<Split aria-hidden className="h-6 w-6 bg-black" />}
       visible={split.visible}
     >
-      <Split aria-hidden className="h-4 w-4 shrink-0" />
       <span className="studio-label truncate">{blend}</span>
     </StepNode>
   );

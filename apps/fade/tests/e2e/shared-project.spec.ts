@@ -3,7 +3,7 @@ import type { FakeProject } from "./drive";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { FakeDrive, serveProjects } from "./drive";
-import { createProject, fixture, photo, slider } from "./folder";
+import { fixture, photo, slider, startProject } from "./folder";
 
 /** Photos that people share in a project, on a phone. */
 
@@ -29,11 +29,14 @@ function shared() {
   return drive;
 }
 
-/** A new dev server may reload the page in the middle of the first load. */
+/** All its photos the first time, and later the one that was on screen. */
 const open = (page: Page) =>
+  // A new dev server may reload the page in the middle of the first load.
   expect(async () => {
     await page.goto(`/projects?shared=${outing.id}`);
-    await expect(photo(page, first)).toBeVisible({ timeout: 30_000 });
+    await expect(
+      photo(page, first).or(page.getByRole("group", { name: "All photos" })),
+    ).toBeVisible({ timeout: 30_000 });
   }).toPass({ timeout: 120_000 });
 
 const send = (page: Page) =>
@@ -115,7 +118,7 @@ test("a shared project is chosen from a list, and some only to look at", async (
   await expect(dialog.getByText("2 files")).toBeVisible();
   await dialog.getByRole("button", { name: "Choose this folder" }).click();
   await expect(dialog).toBeHidden();
-  await createProject(page);
+  await startProject(page);
   await expect(photo(page, first)).toBeVisible();
 
   await page.getByRole("button", { name: "Export", exact: true }).click();

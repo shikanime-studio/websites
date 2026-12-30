@@ -33,12 +33,12 @@ database, and answer for the API when they send some.
 | Name                     | Where                | Purpose                                       |
 | ------------------------ | -------------------- | --------------------------------------------- |
 | `BETTER_AUTH_SECRET`     | secret / `.dev.vars` | signs the sessions                            |
-| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `transfert` client of the Accounts Center |
+| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `transfert` client of Accounts            |
 | `DRIVE_OWNERS`           | secret / `.dev.vars`, optional | who has room in R2: addresses, apart by commas |
 | `GOOGLE_CLIENT_ID`       | `wrangler.jsonc`      | the client of Google that keeps files in people's Google Drive |
 | `GOOGLE_CLIENT_SECRET`   | secret / `.dev.vars`, optional | its secret                                    |
 | `VITE_SITE`              | build, optional      | the address of the site                       |
-| `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center            |
+| `VITE_ACCOUNTS_SITE`     | build, optional      | the address of Accounts                       |
 | `VITE_FADE_SITE`         | build, optional      | the address of Fade, which may use the drive  |
 | `VITE_SORTIES_SITE`      | build, optional      | the address of Sorties, which may use the folders of projects |
 
@@ -74,7 +74,7 @@ of the studio:
 | Previews  | `@shikanime-studio/preview`, shared with Fade                 |
 | API       | Effect `HttpApi`, and plain routes for file contents          |
 | Data      | D1 through Drizzle, R2 for the files                          |
-| Sign-in   | better-auth, with the Accounts Center                         |
+| Sign-in   | better-auth, with Accounts                                    |
 | Limits    | Cloudflare Flagship and rate limiting, through `@shikanime-studio/flags` |
 
 ## Source map

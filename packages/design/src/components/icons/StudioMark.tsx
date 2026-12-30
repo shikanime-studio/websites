@@ -1,20 +1,39 @@
 import { cubes, cubesTransform, cubesViewBox } from "../../mark";
+import { markOf, markSize } from "../../marks";
 
-/** The studio's logo, in its orange, at the size of the text around it. */
-export function StudioMark({ size = 32 }: { size?: number }) {
+/**
+ * The logo of an app, or the studio's own without one, in the studio's orange,
+ * at the size of the text around it.
+ */
+export function StudioMark({
+  app,
+  size = 32,
+}: {
+  app?: string;
+  size?: number;
+}) {
+  const mark = app === undefined ? undefined : markOf(app);
   return (
     <svg
       aria-hidden="true"
       className="studio-mark"
       height={size}
-      viewBox={cubesViewBox}
+      viewBox={
+        mark === undefined
+          ? cubesViewBox
+          : `0 0 ${String(markSize)} ${String(markSize)}`
+      }
       width={size}
     >
-      <g transform={cubesTransform}>
-        {cubes.map((cube) => (
-          <path key={cube} d={cube} />
-        ))}
-      </g>
+      {mark === undefined ? (
+        <g transform={cubesTransform}>
+          {cubes.map((cube) => (
+            <path key={cube} d={cube} />
+          ))}
+        </g>
+      ) : (
+        <path d={mark} fillRule="evenodd" />
+      )}
     </svg>
   );
 }

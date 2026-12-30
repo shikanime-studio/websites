@@ -7,6 +7,7 @@ import {
   hueTrack,
   mixRgb,
   purityTrack,
+  shadeRgb,
   shadeTrack,
   toneTrack,
   vividTrack,
@@ -58,6 +59,24 @@ describe("vividTrack and purityTrack", () => {
             expect(now).toBeGreaterThanOrEqual(strength[i]! - 1e-6);
           });
         }
+      }),
+    );
+  });
+});
+
+describe("shadeRgb", () => {
+  it("goes from black through the color to white", async () => {
+    await fc.assert(
+      fc.property(anyColor, level, level, (color, a, b) => {
+        expect(shadeRgb(color, 0)).toEqual([0, 0, 0]);
+        expect(shadeRgb(color, 0.5)).toEqual(color);
+        expect(shadeRgb(color, 1)).toEqual([1, 1, 1]);
+        const [dark, light] = [Math.min(a, b), Math.max(a, b)];
+        shadeRgb(color, light).forEach((value, i) => {
+          expect(value).toBeGreaterThanOrEqual(
+            shadeRgb(color, dark)[i]! - 1e-9,
+          );
+        });
       }),
     );
   });

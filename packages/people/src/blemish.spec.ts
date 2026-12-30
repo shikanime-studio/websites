@@ -26,6 +26,7 @@ function peopleWith(part: "face" | "hair"): FoundPeople {
     parts,
     outlines: [],
     faces: [],
+    bodies: [],
   };
 }
 const someone = peopleWith("face");

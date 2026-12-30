@@ -4,7 +4,6 @@ import { defineCatalogs } from "@shikanime-studio/design/i18n";
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
     "app.description": "One account for all of Shikanime Studio",
-    center: "Accounts Center",
     backHome: "Go home",
     "notFound.title": "This page doesn't exist",
     "notFound.body":
@@ -19,7 +18,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "login.doneTitle": "You're signed in",
     "login.doneBody":
       "You can close this tab and return to the application you came from.",
-    "login.openCenter": "Open Accounts Center",
+    "login.openAccounts": "Open Accounts",
     "oneTap.title": "Sign in to {app}",
     "oneTap.continue": "Continue as {name}",
     "oneTap.body":
@@ -97,7 +96,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     apps: "Apps and websites",
     yourAccount: "Your account",
     "overview.lead":
-      "Review the profiles and personal details you have added to this Accounts Center.",
+      "Your profile, your contact info, and how you sign in to every app.",
     "overview.editProfile": "Edit profile",
     "overview.contact": "Contact info",
     "overview.addEmail": "Add your email",
@@ -223,7 +222,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
   },
   fr: {
     "app.description": "Un seul compte pour tout Shikanime Studio",
-    center: "Espace compte",
     backHome: "Retour à l'accueil",
     "notFound.title": "Cette page n'existe pas",
     "notFound.body":
@@ -238,7 +236,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "login.doneTitle": "Vous êtes connecté(e)",
     "login.doneBody":
       "Vous pouvez fermer cet onglet et retourner à l'application d'où vous venez.",
-    "login.openCenter": "Ouvrir l'espace compte",
+    "login.openAccounts": "Ouvrir Accounts",
     "oneTap.title": "Se connecter à {app}",
     "oneTap.continue": "Continuer en tant que {name}",
     "oneTap.body":
@@ -316,7 +314,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     apps: "Apps et sites web",
     yourAccount: "Votre compte",
     "overview.lead":
-      "Vérifiez les profils et les informations personnelles ajoutés à cet espace compte.",
+      "Votre profil, vos coordonnées et votre façon de vous connecter à toutes les apps.",
     "overview.editProfile": "Modifier le profil",
     "overview.contact": "Coordonnées",
     "overview.addEmail": "Ajoutez votre e-mail",
@@ -448,7 +446,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
   },
   ja: {
     "app.description": "Shikanime Studio のすべてで使えるひとつのアカウント",
-    center: "アカウントセンター",
     backHome: "ホームへ戻る",
     "notFound.title": "このページは存在しません",
     "notFound.body":
@@ -462,7 +459,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "login.privacy": "プライバシー",
     "login.doneTitle": "ログインしています",
     "login.doneBody": "このタブを閉じて、元のアプリに戻れます。",
-    "login.openCenter": "アカウントセンターを開く",
+    "login.openAccounts": "Accountsを開く",
     "oneTap.title": "{app} にログイン",
     "oneTap.continue": "{name} として続ける",
     "oneTap.body":
@@ -539,7 +536,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     apps: "アプリとウェブサイト",
     yourAccount: "アカウント",
     "overview.lead":
-      "このアカウントセンターに追加したプロフィールと個人情報を確認できます。",
+      "プロフィール、連絡先、すべてのアプリへのログイン方法をここで確認できます。",
     "overview.editProfile": "プロフィールを編集",
     "overview.contact": "連絡先",
     "overview.addEmail": "メールアドレスを追加",

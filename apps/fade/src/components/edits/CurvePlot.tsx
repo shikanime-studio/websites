@@ -1,8 +1,10 @@
 import type { CurveControl } from "@shikanime-studio/images";
 import type { PointerEvent } from "react";
 import { controlCurveAt } from "@shikanime-studio/images";
+import * as Num from "effect/Number";
 import { useRef } from "react";
 import { PlotFrame } from "./PlotFrame";
+import { PlotLine } from "./PlotLine";
 
 interface CurvePlotProps {
   label: string;
@@ -16,9 +18,6 @@ interface CurvePlotProps {
 }
 
 const Samples = Array.from({ length: 97 }, (_, i) => i / 96);
-const clamp = (value: number, low: number, high: number) =>
-  Math.min(high, Math.max(low, value));
-
 /** A curve whose points can be dragged. The sliders below do the same. */
 export function CurvePlot({
   label,
@@ -35,7 +34,10 @@ export function CurvePlot({
   const height = isLevel ? 60 : 100;
   /** How high in the plot, from 0 at the bottom to 1. */
   const heightOf = (value: number) =>
-    clamp(isLevel ? 0.5 + value / limit / 2 : value, 0, 1);
+    Num.clamp(isLevel ? 0.5 + value / limit / 2 : value, {
+      minimum: 0,
+      maximum: 1,
+    });
   const toY = (value: number) => (1 - heightOf(value)) * height;
   const path = Samples.map(
     (x) => `${x * 100},${toY(controlCurveAt(control, values, x))}`,
@@ -46,9 +48,17 @@ export function CurvePlot({
       if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
       const box = ref.current!.getBoundingClientRect();
       const share = (event.clientY - box.top) / box.height;
-      const y = clamp(1 - (share * (height + 8) - 4) / height, 0, 1);
+      const y = Num.clamp(1 - (share * (height + 8) - 4) / height, {
+        minimum: 0,
+        maximum: 1,
+      });
       const value = isLevel ? (y - 0.5) * 2 * limit : y - at;
-      onChange(param, Math.round(clamp(value, -limit, limit) * 100) / 100);
+      onChange(
+        param,
+        Math.round(
+          Num.clamp(value, { minimum: -limit, maximum: limit }) * 100,
+        ) / 100,
+      );
     };
 
   return (
@@ -57,8 +67,9 @@ export function CurvePlot({
       role="img"
       aria-label={label}
       {...{ axis, from, height }}
+      ground={control.ground}
     >
-      <path d={`M${path}`} stroke={color} strokeWidth={1.5} fill="none" />
+      <PlotLine path={`M${path}`} color={color} />
       {points.map(({ param, at }, i) => (
         <circle
           key={param}
@@ -67,6 +78,8 @@ export function CurvePlot({
           cy={toY(isLevel ? values[i]! : at + values[i]!)}
           r={3.5}
           fill={color}
+          stroke="black"
+          strokeWidth={0.75}
           className="cursor-ns-resize"
           onPointerDown={(event) => {
             event.currentTarget.setPointerCapture(event.pointerId);

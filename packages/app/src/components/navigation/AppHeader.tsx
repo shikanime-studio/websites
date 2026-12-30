@@ -1,4 +1,4 @@
-import type { StudioHeaderProps } from "@shikanime-studio/design";
+import type { StudioHeaderProps, StudioHome } from "@shikanime-studio/design";
 import type { SiteName } from "../../site";
 import { StudioHeader } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
@@ -13,7 +13,7 @@ export interface AppHeaderProps extends Pick<
   accountsSite: string;
   app: SiteName;
   /** The app's first page, and whether it is open. */
-  home: { href: string; active: boolean };
+  home: StudioHome;
   /** Opens their account, in Accounts itself. */
   onAccount?: () => void;
   settings?: string;

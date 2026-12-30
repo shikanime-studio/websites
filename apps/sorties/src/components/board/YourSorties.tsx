@@ -1,8 +1,10 @@
 import { useAtomRefresh, useAtomSuspense } from "@effect/atom-react";
 import { isFailure } from "effect/reactivity/AsyncResult";
+import { useOpenedAt } from "../../hooks/useMoment";
 import { sortiesAtom } from "../../lib/atoms";
 import { newSorties, sortiesWith } from "../../lib/changes";
 import { useChanges } from "../../lib/outbox";
+import { asOf } from "../../lib/sortie/moment";
 import { BoardFailed } from "./BoardFailed";
 import { SortieBoard } from "./SortieBoard";
 import { WaitingSorties } from "./WaitingSorties";
@@ -13,6 +15,7 @@ export function YourSorties() {
   const retry = useAtomRefresh(sortiesAtom);
   const changes = useChanges();
   const waiting = newSorties(changes);
+  const now = useOpenedAt();
   if (isFailure(result)) {
     return (
       <>
@@ -23,7 +26,9 @@ export function YourSorties() {
       </>
     );
   }
-  const sorties = sortiesWith(result.value, changes);
+  const sorties = sortiesWith(result.value, changes).map((sortie) =>
+    asOf(sortie, now),
+  );
   if (sorties.length === 0 && waiting.length === 0) return null;
   return <SortieBoard sorties={sorties} waiting={waiting} />;
 }

@@ -6,6 +6,7 @@ import { useWords } from "../../i18n/messages";
 import { ACCOUNTS_SITE } from "../../lib/config";
 import { settingsSectionsAtom } from "../../lib/plugins/plugin-atoms";
 import { Navbar } from "../navigation/Navbar";
+import { TabBar } from "../navigation/TabBar";
 
 /**
  * An address can lead to one section, as `#compatibility`. Plugins add them
@@ -27,7 +28,7 @@ export function SettingsPage({
   const t = useWords();
   const sections = useAtomValue(settingsSectionsAtom);
   return (
-    <StudioFrame header={<Navbar search={search} />}>
+    <StudioFrame header={<Navbar search={search} />} tabs={<TabBar />}>
       <AppSettings accountsSite={ACCOUNTS_SITE}>
         {sections.map(({ id, title, render }) => (
           <div

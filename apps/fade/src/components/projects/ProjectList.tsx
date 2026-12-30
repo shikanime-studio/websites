@@ -17,7 +17,7 @@ const styles = stylex.create({
 });
 
 /** The projects there are, the last one changed first. */
-export function ProjectList() {
+export function ProjectList({ focused }: { focused: string | undefined }) {
   const t = useWords();
   const result = useAtomValue(projectsAtom);
   if (AsyncResult.isFailure(result)) {
@@ -42,7 +42,7 @@ export function ProjectList() {
     >
       {result.value.map((project) => (
         <li key={project.id} className="min-w-0">
-          <ProjectCard project={project} />
+          <ProjectCard project={project} takesFocus={project.id === focused} />
         </li>
       ))}
     </ul>

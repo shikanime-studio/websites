@@ -1,0 +1,10 @@
+{
+  "color": { "vibrance": 0.2 },
+  "colorTone": {
+    "highlightsAmount": 0.3,
+    "highlightsHue": 0.08,
+    "shadowsAmount": 0.4,
+    "shadowsHue": 0.5
+  },
+  "light": { "contrast": 0.12 }
+}

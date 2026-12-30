@@ -1,7 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
 import { StudioSettingsGroup } from "@shikanime-studio/design/settings";
 import { useWords } from "../../i18n/messages";
+import { presetsAtom } from "../../lib/edits/presets";
 import { ownEffectsAtom } from "../../lib/effects/own-effect-atoms";
+import { AddedLook } from "./AddedLook";
 import { AddedPlugin } from "./AddedPlugin";
 import { BuiltInPlugins } from "./BuiltInPlugins";
 import { DrivePlugins } from "./DrivePlugins";
@@ -10,10 +12,13 @@ import { DrivePlugins } from "./DrivePlugins";
 export function InstalledPlugins() {
   const t = useWords();
   const effects = useAtomValue(ownEffectsAtom);
+  const looks = useAtomValue(presetsAtom).filter(
+    ({ origin }) => origin !== undefined,
+  );
   return (
     <>
       <StudioSettingsGroup title={t("plugins.added")}>
-        {effects.length === 0 ? (
+        {effects.length + looks.length === 0 ? (
           <p className="studio-setting__hint">{t("plugins.addedNone")}</p>
         ) : (
           <ul
@@ -22,6 +27,9 @@ export function InstalledPlugins() {
           >
             {effects.map((effect) => (
               <AddedPlugin key={effect.key} effect={effect} />
+            ))}
+            {looks.map((look) => (
+              <AddedLook key={look.id} look={look} />
             ))}
           </ul>
         )}
