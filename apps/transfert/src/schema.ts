@@ -6,7 +6,7 @@ import {
   users,
   verifications,
 } from "@shikanime-studio/foundation/auth/tables";
-import { EmailOutcome } from "@shikanime-studio/sdk/recipients";
+import { EmailOutcome } from "@shikanime-studio/transfert-sdk/recipients";
 import { relations, sql } from "drizzle-orm";
 import {
   index,

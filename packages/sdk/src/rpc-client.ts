@@ -15,9 +15,10 @@ const ownUrl =
   typeof window === "undefined" ? "http://server.invalid/rpc" : "/rpc";
 
 /**
- * How an app's pages talk to its own server: `Client` for atoms, `call` for other
- * effects, and `run` for loaders, which are outside of both. What a page shows is read with `kept` and
- * `runKept`, so that it is there without a connection too.
+ * How an app's pages talk to its own server: `Client` for atoms, `call` for
+ * other effects, and `run` for loaders, which are outside of both. What a page
+ * shows is read with `kept` and `runKept`, so that it is there without a
+ * connection too.
  *
  * A deployed Worker can't reach itself through its own address, so on the
  * server `send` has to go straight to the handlers. It carries no cookies
@@ -33,7 +34,9 @@ export function studioRpc<const Id extends string, Rpcs extends Rpc.Any>(
   url: string = ownUrl,
 ) {
   type Protocol =
-    RpcClient.Protocol | Rpc.MiddlewareClient<Rpcs> | Rpc.ServicesClient<Rpcs>;
+    | RpcClient.Protocol
+    | Rpc.MiddlewareClient<Rpcs>
+    | Rpc.ServicesClient<Rpcs>;
   type Calls = RpcClient.RpcClient.Flat<Rpcs, RpcClientError>;
 
   const protocol = RpcClient.layerProtocolHttp({ url }).pipe(
@@ -62,6 +65,7 @@ export function studioRpc<const Id extends string, Rpcs extends Rpc.Any>(
     );
 
   const run = <A, E>(use: (client: Calls) => Effect.Effect<A, E>): Promise<A> =>
+    // eslint-disable-next-line no-restricted-syntax -- a loader takes a promise
     Effect.runPromise(call(use));
 
   /** An atom that shows the copy on the device, then what the server says. */

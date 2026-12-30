@@ -46,7 +46,7 @@ const nameOf = (person: number) => `Person ${person}`;
 const callerWith = (can: Can) => (headers: Headers) => {
   const token = headers.get("authorization") ?? "";
   const [, app = "", subject = "", allowed] = token.split(/[ /]/);
-  return Promise.resolve(allowed === can ? { app, subject, token } : null);
+  return Effect.succeed(allowed === can ? { app, subject, token } : null);
 };
 const options = (): ProjectsServerOptions => ({
   db: fade.db,

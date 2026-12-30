@@ -1,4 +1,4 @@
-import type { Caller } from "@shikanime-studio/sdk/caller";
+import type { FindCaller } from "@shikanime-studio/sdk/caller";
 import type { RpcGroup } from "effect/rpc";
 import type { Schema } from "../../schema";
 import type { ProfileType } from "./person";
@@ -6,7 +6,8 @@ import type { SendingOptions } from "./sending-server";
 import { readdirSync, readFileSync } from "node:fs";
 import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
-import { addressesIn } from "@shikanime-studio/sdk/recipients";
+import { TooFast } from "@shikanime-studio/sdk/too-fast";
+import { addressesIn } from "@shikanime-studio/transfert-sdk/recipients";
 import {
   LinkGone,
   NoRoom,
@@ -14,9 +15,11 @@ import {
   sendingPath,
   SendingRpcs,
   StudioFull,
-} from "@shikanime-studio/sdk/sending";
-import { TooFast } from "@shikanime-studio/sdk/too-fast";
-import { fileUrl, MaxFileBytes } from "@shikanime-studio/sdk/transfer";
+} from "@shikanime-studio/transfert-sdk/sending";
+import {
+  fileUrl,
+  MaxFileBytes,
+} from "@shikanime-studio/transfert-sdk/transfer";
 import { drizzle } from "drizzle-orm/d1";
 import { Effect, Layer, Redacted, Result } from "effect";
 import { FetchHttpClient } from "effect/http";
@@ -52,10 +55,10 @@ beforeAll(async () => {
 }, 60_000);
 afterAll(() => platform.dispose());
 
-const callerOf = (headers: Headers): Promise<Caller | null> => {
+const callerOf: FindCaller = (headers) => {
   const token = headers.get("authorization") ?? "";
   const [app = "", subject = ""] = token.replace("Bearer ", "").split("/");
-  return Promise.resolve(app && subject ? { app, subject, token } : null);
+  return Effect.succeed(app && subject ? { app, subject, token } : null);
 };
 
 const profileFor = (subject: string): ProfileType => ({

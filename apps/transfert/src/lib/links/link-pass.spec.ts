@@ -1,7 +1,7 @@
 import {
   MAX_PASSWORD_LENGTH,
   MIN_PASSWORD_LENGTH,
-} from "@shikanime-studio/sdk/details";
+} from "@shikanime-studio/transfert-sdk/details";
 // @vitest-environment node
 import { hashPassword } from "better-auth/crypto";
 import { Redacted } from "effect";

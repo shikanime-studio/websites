@@ -1,4 +1,7 @@
-import { MaxFileBytes, MaxFiles } from "@shikanime-studio/sdk/transfer";
+import {
+  MaxFileBytes,
+  MaxFiles,
+} from "@shikanime-studio/transfert-sdk/transfer";
 import { Effect, Exit, Fiber } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";

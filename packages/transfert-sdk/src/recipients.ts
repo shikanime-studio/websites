@@ -21,14 +21,14 @@ export const EmailOutcome = Schema.Literals([
   /** The service did not take it now. Later it may. */
   "unavailable",
 ]);
-// eslint-disable-next-line ts/no-redeclare
+
 export type EmailOutcome = (typeof EmailOutcome)["Type"];
 
 export const Recipient = Schema.Struct({
   email: Schema.String,
   outcome: EmailOutcome,
 });
-// eslint-disable-next-line ts/no-redeclare
+
 export type Recipient = (typeof Recipient)["Type"];
 
 export const Addresses = Schema.Array(Email.Address).check(

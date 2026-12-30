@@ -1,4 +1,4 @@
-import type { Caller } from "@shikanime-studio/sdk/caller";
+import type { FindCaller } from "@shikanime-studio/sdk/caller";
 import type { Subject } from "@shikanime-studio/sdk/subjects";
 import type { SortieLine } from "@shikanime-studio/sorties-sdk/about";
 import type { Db } from "../database";
@@ -19,7 +19,7 @@ import { membersOf } from "../database";
 export interface SortiesServerOptions {
   readonly db: Db;
   /** Which app asks and for whom, if it may see their sorties. */
-  readonly callerOf: (headers: Headers) => Promise<Caller | null>;
+  readonly callerOf: FindCaller;
 }
 
 class SortiesServer extends Context.Service<
@@ -106,9 +106,7 @@ const Access = Layer.effect(
     ({ callerOf }) =>
       (answer, { headers }) =>
         Effect.gen(function* () {
-          const caller = yield* Effect.promise(() =>
-            callerOf(new Headers(headers)),
-          );
+          const caller = yield* Effect.orDie(callerOf(new Headers(headers)));
           if (!caller) return yield* new NotAuthorized();
           return yield* Effect.provideService(answer, AboutCaller, {
             app: caller.app,

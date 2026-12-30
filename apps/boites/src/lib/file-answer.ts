@@ -1,13 +1,13 @@
-import type { BoxCaller } from "@shikanime-studio/vfs/boites";
 import type { Layer } from "effect";
+import type { FindCaller } from "./boxes";
 import type { Store } from "./store";
+import { DriveBox } from "@shikanime-studio/boites-sdk/boxes";
 import { partOf } from "@shikanime-studio/preview/byte-range";
 import {
   downloadHeaders,
   previewHeaders,
 } from "@shikanime-studio/preview/file-headers";
-import { Denied, Unavailable } from "@shikanime-studio/vfs";
-import { DriveBox } from "@shikanime-studio/vfs/boites";
+import { Denied } from "@shikanime-studio/vfs";
 import { Effect, ErrorReporter, Stream } from "effect";
 import { openBox } from "./boxes";
 import { readContent } from "./contents";
@@ -15,9 +15,7 @@ import { findFile } from "./entries";
 
 export interface FileOptions {
   readonly store: Store;
-  readonly callerOf: (
-    headers: Headers,
-  ) => Promise<(typeof BoxCaller)["Service"] | null>;
+  readonly callerOf: FindCaller;
   readonly telemetry: Layer.Layer<never>;
 }
 
@@ -40,10 +38,7 @@ export const answerFile = (
   { store, callerOf, telemetry }: FileOptions,
 ): Promise<Response> =>
   Effect.gen(function* () {
-    const caller = yield* Effect.tryPromise({
-      try: () => callerOf(request.headers),
-      catch: () => new Unavailable({ message: "Nobody said who asks." }),
-    });
+    const caller = yield* callerOf(request.headers);
     if (!caller) return yield* new Denied();
     const box = yield* openBox(store, caller, DriveBox);
     const {

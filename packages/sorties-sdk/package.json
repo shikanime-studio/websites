@@ -20,6 +20,7 @@
     "@shikanime-studio/fade-sdk": "workspace:*",
     "@shikanime-studio/sdk": "workspace:*",
     "@shikanime-studio/std": "workspace:*",
+    "@shikanime-studio/transfert-sdk": "workspace:*",
     "effect": "catalog:runtime"
   },
   "devDependencies": {

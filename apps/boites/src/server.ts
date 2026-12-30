@@ -1,6 +1,6 @@
+import { RpcPath } from "@shikanime-studio/boites-sdk/boxes";
 import { limitApi } from "@shikanime-studio/foundation/limits/api-limit";
 import { bySession, byToken } from "@shikanime-studio/foundation/limits/askers";
-import { RpcPath } from "@shikanime-studio/vfs/boites";
 import start from "@tanstack/react-start/server-entry";
 import { env } from "cloudflare:workers";
 import { Effect, ErrorReporter } from "effect";
@@ -8,9 +8,9 @@ import { callerOf } from "./lib/callers";
 import { clean } from "./lib/clean";
 import { ACCOUNTS_SITE, PAGES, SITE } from "./lib/config";
 import { authSecret } from "./lib/secrets";
-import { boitesHttp } from "./lib/server";
 import { telemetry } from "./lib/telemetry";
 import { workerStore } from "./lib/worker-store";
+import { handleRpc } from "./rpc/server";
 
 const limit = {
   site: SITE,
@@ -32,7 +32,7 @@ export default {
   fetch: (request) =>
     limitApi(limit, request, () =>
       isCall(request)
-        ? boitesHttp(request, {
+        ? handleRpc(request, {
             ...workerStore(),
             callerOf,
             pages: PAGES,

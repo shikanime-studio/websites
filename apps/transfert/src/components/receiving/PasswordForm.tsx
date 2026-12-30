@@ -2,7 +2,7 @@ import type { WordKey } from "@shikanime-studio/design/i18n";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { MAX_PASSWORD_LENGTH } from "@shikanime-studio/sdk/details";
+import { MAX_PASSWORD_LENGTH } from "@shikanime-studio/transfert-sdk/details";
 import { Effect, Match } from "effect";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";

@@ -1,4 +1,4 @@
-import type { SiteName } from "./site";
+import type { SiteName } from "@shikanime-studio/sdk/site";
 import { cloned } from "@shikanime-studio/std/cloned";
 import { Schema, Struct } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";

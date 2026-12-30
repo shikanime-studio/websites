@@ -1,23 +1,14 @@
+import { SignedIn } from "@shikanime-studio/sdk/session";
+import { TooFast } from "@shikanime-studio/sdk/too-fast";
+import { Schema } from "effect";
+import { Rpc, RpcGroup } from "effect/rpc";
 import {
   LifetimeSchema,
   MAX_MESSAGE_LENGTH,
   MAX_TITLE_LENGTH,
-} from "@shikanime-studio/sdk/details";
-import {
-  LinkGone,
-  NoRoom,
-  OtherFiles,
-  StudioFull,
-} from "@shikanime-studio/sdk/sending";
-import { SignedIn } from "@shikanime-studio/sdk/session";
-import { TooFast } from "@shikanime-studio/sdk/too-fast";
-import {
-  NewTransfer,
-  OpenedTransfer,
-  TransferId,
-} from "@shikanime-studio/sdk/transfer";
-import { Schema } from "effect";
-import { Rpc, RpcGroup } from "effect/rpc";
+} from "./details";
+import { LinkGone, NoRoom, OtherFiles, StudioFull } from "./sending";
+import { NewTransfer, OpenedTransfer, TransferId } from "./transfer";
 
 /** Asking others for files: a link where anyone can send some, once or often. */
 
@@ -53,7 +44,7 @@ export const MyRequest = Schema.Struct({
   /** How often someone sent files. */
   answerCount: Schema.Int,
 });
-// eslint-disable-next-line ts/no-redeclare
+
 export type MyRequest = (typeof MyRequest)["Type"];
 
 /** Files that someone sent for a request. */
@@ -67,7 +58,7 @@ export const ReceivedRow = Schema.Struct({
   /** In milliseconds. */
   expiresAt: Schema.Int,
 });
-// eslint-disable-next-line ts/no-redeclare
+
 export type ReceivedRow = (typeof ReceivedRow)["Type"];
 
 export const Mine = Schema.Struct({
@@ -81,7 +72,7 @@ export const AskedFor = Schema.Struct({
   /** Who asks. */
   from: Schema.String,
 });
-// eslint-disable-next-line ts/no-redeclare
+
 export type AskedFor = (typeof AskedFor)["Type"];
 
 /** It was closed, its time is over, or it never was. */

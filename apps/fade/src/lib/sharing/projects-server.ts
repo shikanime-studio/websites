@@ -1,4 +1,4 @@
-import type { Caller } from "@shikanime-studio/sdk/caller";
+import type { Caller, FindCaller } from "@shikanime-studio/sdk/caller";
 import type { Database } from "./shared-projects";
 import {
   ProjectAccess,
@@ -18,8 +18,6 @@ import {
   removePerson,
   renameProject,
 } from "./shared-projects";
-
-type FindCaller = (headers: Headers) => Promise<Caller | null>;
 
 /** What someone is called, and their picture. */
 export interface Profile {
@@ -49,7 +47,7 @@ const Access = Layer.effect(
         Effect.gen(function* () {
           const asked = new Headers(headers);
           for (const can of ["make", "read"] as const) {
-            const caller = yield* Effect.promise(() => callers[can](asked));
+            const caller = yield* Effect.orDie(callers[can](asked));
             if (!caller) continue;
             return yield* Effect.provideService(answer, ProjectCaller, {
               ...caller,

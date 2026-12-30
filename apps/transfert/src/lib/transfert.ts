@@ -1,7 +1,13 @@
-import type { Lifetime } from "@shikanime-studio/sdk/details";
-import { DetailsSchema, USUAL_LIFETIME } from "@shikanime-studio/sdk/details";
-import { Addresses } from "@shikanime-studio/sdk/recipients";
-import { MaxFileBytes, MaxFiles } from "@shikanime-studio/sdk/transfer";
+import type { Lifetime } from "@shikanime-studio/transfert-sdk/details";
+import {
+  DetailsSchema,
+  USUAL_LIFETIME,
+} from "@shikanime-studio/transfert-sdk/details";
+import { Addresses } from "@shikanime-studio/transfert-sdk/recipients";
+import {
+  MaxFileBytes,
+  MaxFiles,
+} from "@shikanime-studio/transfert-sdk/transfer";
 import { Schema } from "effect";
 
 /** Hard cap per upload (bytes), for this site as for the other apps. */

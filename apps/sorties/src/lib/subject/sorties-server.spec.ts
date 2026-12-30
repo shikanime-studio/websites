@@ -91,7 +91,7 @@ const ask = (db: Db, key: string, caller: Caller | null) =>
     Effect.provideService(FetchHttpClient.Fetch, (input, init) =>
       answerSorties(new Request(input, init), {
         db,
-        callerOf: () => Promise.resolve(caller),
+        callerOf: () => Effect.succeed(caller),
       }),
     ),
     Effect.result,

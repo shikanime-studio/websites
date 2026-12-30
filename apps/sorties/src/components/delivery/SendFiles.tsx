@@ -1,7 +1,10 @@
 import { useLocale } from "@astryxdesign/core/i18n";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
-import { MaxFileBytes, MaxFiles } from "@shikanime-studio/sdk/transfer";
 import { FileSize } from "@shikanime-studio/std";
+import {
+  MaxFileBytes,
+  MaxFiles,
+} from "@shikanime-studio/transfert-sdk/transfer";
 import { useSendFiles } from "../../hooks/delivery/useSendFiles";
 import { useWords } from "../../i18n/messages";
 import { FileDrop } from "./FileDrop";

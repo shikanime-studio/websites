@@ -1,4 +1,4 @@
-import type { Caller } from "@shikanime-studio/sdk/caller";
+import type { FindCaller } from "@shikanime-studio/sdk/caller";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { Schema } from "../../schema";
 import {
@@ -16,7 +16,7 @@ import { findPeople, invitePerson } from "./people";
 export interface PeopleServerOptions {
   readonly db: DrizzleD1Database<Schema>;
   /** Which app asks and for whom, if it may look for people. */
-  readonly caller: (headers: Headers) => Promise<Caller | null>;
+  readonly caller: FindCaller;
   /** Where its logs and traces go. */
   readonly telemetry?: Layer.Layer<never>;
 }
@@ -32,14 +32,12 @@ const Access = Layer.effect(
     ({ db, caller: callerOf }) =>
       (answer, { headers }) =>
         Effect.gen(function* () {
-          const caller = yield* Effect.promise(async () => {
-            const caller = await callerOf(new Headers(headers));
-            return caller &&
-              (await isStillAllowed(db, caller, accessScopes.people))
-              ? caller
-              : null;
-          });
+          const caller = yield* Effect.orDie(callerOf(new Headers(headers)));
           if (!caller) return yield* new NotAuthorized();
+          const isAllowed = yield* Effect.promise(() =>
+            isStillAllowed(db, caller, accessScopes.people),
+          );
+          if (!isAllowed) return yield* new NotAuthorized();
           return yield* Effect.provideService(answer, PeopleCaller, {
             person: caller.subject,
           });
