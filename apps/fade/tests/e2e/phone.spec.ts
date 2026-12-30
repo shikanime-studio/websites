@@ -377,6 +377,13 @@ test("the tools fit the narrowest phone", async ({ page }) => {
     await expect(tab(page, workspace)).toHaveAttribute("aria-expanded", "true");
     await expectFitForPhone(page);
   }
+  // The most choices that a tool has.
+  await tab(page, "Color").tap();
+  await tool(page, "Curve").tap();
+  const last = page.getByRole("radio", { name: "Blue", exact: true });
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await expectFitForPhone(page);
 });
 
 for (const [language, projects] of [

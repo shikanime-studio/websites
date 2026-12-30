@@ -152,6 +152,32 @@ test("a tone curve is bent by points put anywhere on it", async ({ page }) => {
   );
 });
 
+test("the curve for brightness leaves how colorful the photo is", async ({
+  page,
+}) => {
+  await page
+    .getByRole("radiogroup", { name: "Curve group" })
+    .getByRole("radio", { name: "Brightness", exact: true })
+    .click();
+  const { points, drag } = await toneCurve(page);
+  const up = await spotIn("how far up", 8, 14);
+  await drag([0.5, 0.5], [0.5, 0.5 + up]);
+  await expect(points).toHaveCount(3);
+  await shows(page, (now) => brightness(now) > brightness(original) + 8);
+  // Far from white and black, what sets red, green and blue apart is the same.
+  const now = await settled(page);
+  const inside = now.flatMap((color, i) =>
+    color.every((value) => value > 0 && value < 255)
+      ? [[color, original[i]!] as const]
+      : [],
+  );
+  expect(inside.length).toBeGreaterThan(0);
+  for (const [[r, g, b], [red, green, blue]] of inside) {
+    expect(Math.abs(r - g - (red - green))).toBeLessThanOrEqual(2);
+    expect(Math.abs(b - g - (blue - green))).toBeLessThanOrEqual(2);
+  }
+});
+
 test("a tone curve is bent with the keyboard alone", async ({ page }) => {
   const { points } = await toneCurve(page);
   await page

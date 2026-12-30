@@ -41,6 +41,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Change brightness, keep the colors",
+        text: "The tone curve has a new choice, Brightness. It makes a photo lighter or darker and leaves how colorful it is.",
+      },
+      fr: {
+        title: "Changez la luminosité, gardez les couleurs",
+        text: "La courbe de tons a un nouveau choix, Lumière. Il éclaircit ou assombrit la photo sans changer l'intensité de ses couleurs.",
+      },
+      ja: {
+        title: "色はそのままで明るさを変える",
+        text: "トーンカーブに「明るさ」が加わりました。色の鮮やかさはそのままで、写真を明るく、または暗くできます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Pick a color for a curve",
         text: "Press Pick from the photo beside a curve, then a color in your photo. The curve gets a point for just that color.",
       },

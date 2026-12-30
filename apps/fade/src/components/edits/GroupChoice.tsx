@@ -27,6 +27,8 @@ export function GroupChoice({
       size="sm"
       value={value}
       onChange={onChange}
+      // Five words are too wide for the narrowest phone.
+      className="h-auto! flex-wrap pointer-coarse:[&>button]:min-h-10"
     >
       {groups.map((name) => (
         <SegmentedControlItem
