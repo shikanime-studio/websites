@@ -34,11 +34,12 @@ and this package puts the rest around it:
 | `./header`         | `AppHeader`: the header, with the bell, the settings and the user in it         |
 | `./root`           | `StudioDocument`, `StudioRoot`: the page, its look, words, links and session    |
 | `./copies`         | `Copies.device`, `Copies.deviceFirst`: what was read stays on the device        |
+| `./failed-change`  | `ChangeFailed`, `ChangeLost`: why a change of the outbox is not made            |
 | `./failure`        | `toWords`, `askAuth`, `nothingOwn`: errors with a type, and their words         |
 | `./failure-text`   | `FailureText`: says why something is not there, in its place                    |
 | `./use-failure`    | `useFailure`: the same words, for a toast                                       |
 | `./use-keep`       | `useKeep`: keeps what a loader read on the server                               |
-| `./outbox`         | `Outbox.ChangeRefused`: why a change could not be made                          |
+| `./outbox`         | `Outbox.ownedBy`: what waits of someone, for signing out                         |
 | `./outbox-atoms`   | `studioOutbox`, `usePerform`, `useWaiting`: changes made without a connection   |
 | `./send-changes`   | `SendChanges`: sends what waits, and says what was refused                      |
 | `./waiting-note`   | `WaitingNote`: says what is not sent yet, and takes it back                     |
@@ -164,7 +165,7 @@ const outbox = studioOutbox({
   runtime: Client.runtime,
   schema: Change, // a union of what can be changed
   deliver, // sends one change
-  refusalOf, // why the server will not have it, or null without an answer
+  refusal: Refusal, // a union of the errors that mean no
   touches, // what to read again after it
   session,
 });

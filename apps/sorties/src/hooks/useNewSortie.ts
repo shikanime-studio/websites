@@ -1,7 +1,6 @@
 import type { SortieDraft } from "../lib/draft";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom } from "@effect/atom-react";
-import * as Outbox from "@shikanime-studio/app/outbox";
 import { useNavigate } from "@tanstack/react-router";
 import { Cause, Exit, Result } from "effect";
 import { useState, useSyncExternalStore } from "react";
@@ -11,6 +10,7 @@ import { useChange } from "../lib/outbox";
 import { firstWindow } from "../lib/planner/planner";
 import { hasTitle, readDraft } from "../lib/sortie/request";
 import { createShareToken } from "../lib/sortie/sharing";
+import { ApiError } from "../rpc/contract";
 
 const STUDIO_ZONE = "Europe/Paris";
 const never = () => () => {};
@@ -70,8 +70,7 @@ export function useNewSortie() {
     if (Exit.isFailure(exit)) {
       const error = Cause.squash(exit.cause);
       refuse(
-        (error instanceof Outbox.ChangeRefused && error.reason) ||
-          t("form.createFailed"),
+        (error instanceof ApiError && error.message) || t("form.createFailed"),
       );
       return;
     }

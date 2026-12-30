@@ -1,6 +1,7 @@
 import type { Context, Schema } from "effect";
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import type { StudioSession } from "./auth/studio-session";
+import type { ChangeFailed, ChangeLost } from "./failed-change";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
@@ -9,6 +10,7 @@ import { getOrElse } from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { invalidate } from "effect/reactivity/Reactivity";
 import { useEffect, useEffectEvent } from "react";
+import { NotSignedIn } from "./auth/session";
 import { useStudioUser } from "./auth/use-session";
 import * as Outbox from "./outbox";
 import { CONNECTION_TOAST } from "./toast-ids";
@@ -20,7 +22,7 @@ const waitingKey = "studio-changes";
  * The changes of an app that can be made without a connection. Only what the
  * server can be told twice belongs here: see `Delivery`.
  */
-export function studioOutbox<C, I, E, R, ER>({
+export function studioOutbox<C, I, E, Refusal, RI, R, ER>({
   runtime,
   schema,
   deliver,
@@ -28,7 +30,7 @@ export function studioOutbox<C, I, E, R, ER>({
   session,
   store = Outbox.deviceStore,
   ...delivery
-}: Omit<Outbox.Delivery<C, E>, "deliver" | "whoAsks"> & {
+}: Omit<Outbox.Delivery<C, E, Refusal, RI>, "deliver" | "whoAsks"> & {
   /** Of the app's `Client`. */
   runtime: Atom.AtomRuntime<R, ER>;
   /** A change is read with it later on, maybe by a newer build of the app. */
@@ -73,7 +75,7 @@ export function studioOutbox<C, I, E, R, ER>({
           const user = yield* Effect.option(get.result(session.userAtom));
           const owner = Option.getOrNull(user)?.id;
           if (owner === undefined) {
-            return yield* new Outbox.ChangeRefused({ reason: "" });
+            return yield* new NotSignedIn();
           }
           const outcome = yield* (yield* box).perform(owner, change);
           if (outcome === "sent") yield* invalidate([...touches(change)]);
@@ -100,14 +102,14 @@ export function studioOutbox<C, I, E, R, ER>({
 }
 
 /** What the components below need of an app's outbox. */
-export interface StudioOutbox<C, E = unknown> {
+export interface StudioOutbox<C, R, E = unknown> {
   readonly waitingAtom: (
     owner: string,
-  ) => Atom.Atom<AsyncResult<readonly Outbox.Waiting<C>[], E>>;
+  ) => Atom.Atom<AsyncResult<readonly Outbox.Waiting<C, R>[], E>>;
   readonly performAtom: Atom.AtomResultFn<
     C,
     "sent" | "waiting",
-    Outbox.ChangeRefused | E
+    R | ChangeFailed | ChangeLost | NotSignedIn | E
   >;
   readonly sendAtom: Atom.AtomResultFn<string, void, E>;
   readonly dropAtom: Atom.AtomResultFn<string, void, E>;
@@ -119,9 +121,12 @@ const nobody = "";
 const useOwner = () => useStudioUser()?.id ?? nobody;
 
 /** The changes of who is signed in that the server has not taken yet. */
-export function useWaiting<C, E>({
+export function useWaiting<C, R, E>({
   waitingAtom,
-}: Pick<StudioOutbox<C, E>, "waitingAtom">): readonly Outbox.Waiting<C>[] {
+}: Pick<StudioOutbox<C, R, E>, "waitingAtom">): readonly Outbox.Waiting<
+  C,
+  R
+>[] {
   return getOrElse(useAtomValue(waitingAtom(useOwner())), () => []);
 }
 
@@ -129,9 +134,9 @@ export function useWaiting<C, E>({
  * Makes a change, now or as soon as it can be, and says so when it waits. It is
  * refused when nobody is signed in.
  */
-export function usePerform<C, E>({
+export function usePerform<C, R, E>({
   performAtom,
-}: Pick<StudioOutbox<C, E>, "performAtom">) {
+}: Pick<StudioOutbox<C, R, E>, "performAtom">) {
   const perform = useAtomSet(performAtom, { mode: "promiseExit" });
   const words = useStudioWords();
   const toast = useToast();
@@ -149,8 +154,8 @@ export function usePerform<C, E>({
 const pause = 60_000;
 
 /** Sends what waits: when the app opens, when it can again, and now and then. */
-export function useSending<C, E>(
-  outbox: Pick<StudioOutbox<C, E>, "sendAtom" | "waitingAtom">,
+export function useSending<C, R, E>(
+  outbox: Pick<StudioOutbox<C, R, E>, "sendAtom" | "waitingAtom">,
 ): void {
   const owner = useOwner();
   const sendFor = useAtomSet(outbox.sendAtom);

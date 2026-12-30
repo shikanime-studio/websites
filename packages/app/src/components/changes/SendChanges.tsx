@@ -11,11 +11,11 @@ import { useSending, useWaiting } from "../../outbox-atoms";
  * Sends the changes that wait, on every page of an app. One that the server
  * refuses is told in a toast, which stays until someone decides about it.
  */
-export function SendChanges<C, E>({
+export function SendChanges<C, R, E>({
   outbox,
   nameOf,
 }: {
-  outbox: Omit<StudioOutbox<C, E>, "performAtom">;
+  outbox: Omit<StudioOutbox<C, R, E>, "performAtom">;
   /** What a change is, in the words of the app. */
   nameOf: (change: C) => string;
 }) {
@@ -27,14 +27,14 @@ export function SendChanges<C, E>({
   );
 }
 
-function RefusedChange<C, E>({
+function RefusedChange<C, R, E>({
   id,
   name,
   outbox,
 }: {
   id: string;
   name: string;
-  outbox: Pick<StudioOutbox<C, E>, "againAtom" | "dropAtom">;
+  outbox: Pick<StudioOutbox<C, R, E>, "againAtom" | "dropAtom">;
 }) {
   const words = useStudioWords();
   const toast = useToast();

@@ -4,33 +4,29 @@ import { layerIndexedDb } from "@effect/platform-browser/BrowserKeyValueStore";
 import { layerWindow } from "@effect/platform-browser/IndexedDb";
 import { Clock, Effect, Layer, ManagedRuntime, Option, Schema } from "effect";
 import { KeyValueStore, toSchemaStore } from "effect/persistence/KeyValueStore";
+import { ChangeFailed, ChangeLost } from "./failed-change";
 
 /** A change that someone made and the server has not taken yet. */
-export interface Waiting<C> {
+export interface Waiting<C, R> {
   readonly id: string;
   readonly change: C;
   /** Why the server will not have it, or null while it can still be sent. */
-  readonly refusal: string | null;
+  readonly refusal: R | ChangeFailed | null;
 }
 
-/** The server answered, and will not have the change. */
-export class ChangeRefused extends Schema.TaggedError<ChangeRefused>()(
-  "ChangeRefused",
-  { reason: Schema.String },
-) {}
-
 /** The changes that wait on a device. Each belongs to who made it. */
-export interface Outbox<C> {
+export interface Outbox<C, R> {
   /**
    * Makes a change: now when the server can be reached, else as soon as it can.
    * It is on the device before it is sent, so closing the page never loses it.
+   * Fails with what the server refused it for.
    */
   readonly perform: (
     owner: string,
     change: C,
-  ) => Effect.Effect<"sent" | "waiting", ChangeRefused>;
+  ) => Effect.Effect<"sent" | "waiting", R | ChangeFailed | ChangeLost>;
   /** In the order they were made. */
-  readonly list: (owner: string) => Effect.Effect<readonly Waiting<C>[]>;
+  readonly list: (owner: string) => Effect.Effect<readonly Waiting<C, R>[]>;
   /** Sends what waits, in order, and gives what the server took. */
   readonly send: (owner: string) => Effect.Effect<readonly C[]>;
   /** Gives up on a change. */
@@ -39,14 +35,17 @@ export interface Outbox<C> {
   readonly again: (id: string) => Effect.Effect<void>;
 }
 
-export interface Delivery<C, E> {
+export interface Delivery<C, E, R, RI> {
   /**
    * Sends one change. An answer can get lost, so the server may see a change
    * twice, and has to make the same of it as of one.
    */
   readonly deliver: (change: C) => Effect.Effect<unknown, E>;
-  /** Why the server will not have it, or null when it only did not answer. */
-  readonly refusalOf: (error: E) => string | null;
+  /**
+   * The errors of a server that will not have the change. Any other one means
+   * that it did not answer, so the change is sent again.
+   */
+  readonly refusal: Schema.Codec<R, RI>;
   /** Who the server would take the changes to be from. */
   readonly whoAsks: Effect.Effect<string | null, unknown>;
   /**
@@ -58,11 +57,14 @@ export interface Delivery<C, E> {
   readonly patience?: Duration.Input;
 }
 
-const entryOf = <C, I>(change: Schema.Codec<C, I>) =>
+const entryOf = <C, I, R, RI>(
+  change: Schema.Codec<C, I>,
+  refusal: Schema.Codec<R, RI>,
+) =>
   Schema.Struct({
     owner: Schema.String,
     change,
-    refusal: Schema.NullOr(Schema.String),
+    refusal: Schema.NullOr(Schema.Union([ChangeFailed, refusal])),
   });
 
 type Store = Effect.Effect<KeyValueStore>;
@@ -113,7 +115,7 @@ const oneByOne: Turns = (step) =>
         (letGo) => Effect.sync(letGo),
       );
 
-export interface Options<C, I, E> extends Delivery<C, E> {
+export interface Options<C, I, E, R, RI> extends Delivery<C, E, R, RI> {
   /** Where the changes wait. */
   readonly store: Store;
   /** A change is read with it later on, maybe by a newer build of the app. */
@@ -122,17 +124,18 @@ export interface Options<C, I, E> extends Delivery<C, E> {
   readonly inTurn?: Turns;
 }
 
-export function make<C, I, E>({
+export function make<C, I, E, R, RI>({
   store,
   schema,
   deliver,
-  refusalOf,
+  refusal: refusals,
   whoAsks,
   release = () => Effect.void,
   patience = "15 seconds",
   inTurn = oneByOne,
-}: Options<C, I, E>): Outbox<C> {
-  const entry = entryOf(schema);
+}: Options<C, I, E, R, RI>): Outbox<C, R> {
+  const entry = entryOf(schema, refusals);
+  const isRefusal = Schema.is(refusals);
   const entries = Effect.map(store, (kvs) => toSchemaStore(kvs, entry));
   const noEntry = Option.none<(typeof entry)["Type"]>();
   // What can't be read is left alone. A later build may know what it is.
@@ -157,7 +160,7 @@ export function make<C, I, E>({
       Effect.catchCause(() => Effect.succeed([])),
     );
     const found = yield* Effect.forEach([...ids].sort(), (id) =>
-      Effect.map(read(id), (kept): Waiting<C>[] =>
+      Effect.map(read(id), (kept): Waiting<C, R>[] =>
         Option.isSome(kept) && kept.value.owner === owner
           ? [{ id, change: kept.value.change, refusal: kept.value.refusal }]
           : [],
@@ -166,16 +169,23 @@ export function make<C, I, E>({
     return found.flat();
   });
 
-  /** The refusal of one change, or null once it was taken. Fails without one. */
+  /**
+   * The refusal of one change, or null once it was taken. Fails without an
+   * answer.
+   */
   const attempt = (change: C) =>
     deliver(change).pipe(
       Effect.as(null),
-      Effect.catch((error) => {
-        const reason = refusalOf(error);
-        return reason === null ? Effect.fail(error) : Effect.succeed(reason);
-      }),
+      Effect.catch((error) =>
+        isRefusal(error) ? Effect.succeed(error) : Effect.fail(error),
+      ),
       // It would fail the same way next time, and hold up all the others.
-      Effect.catchDefect(() => Effect.succeed("")),
+      Effect.catchDefect((defect) =>
+        Effect.as(
+          Effect.logError("A change could not be sent", defect),
+          new ChangeFailed(),
+        ),
+      ),
       Effect.timeout(patience),
     );
 
@@ -207,11 +217,11 @@ export function make<C, I, E>({
   /** Without a place to keep it, a change is made now or not at all. */
   const sendAtOnce = (change: C) =>
     attempt(change).pipe(
-      Effect.catch(() => Effect.succeed("")),
-      Effect.flatMap((reason) =>
-        reason === null
+      Effect.mapError(() => new ChangeLost()),
+      Effect.flatMap((refusal) =>
+        refusal === null
           ? Effect.succeed("sent" as const)
-          : Effect.fail(new ChangeRefused({ reason })),
+          : Effect.fail(refusal),
       ),
     );
 
@@ -229,7 +239,7 @@ export function make<C, I, E>({
     if (refusal === null) return "waiting" as const;
     // Whoever made it is still there, and is told now.
     yield* drop(id);
-    return yield* new ChangeRefused({ reason: refusal });
+    return yield* Effect.fail(refusal);
   });
 
   return {
