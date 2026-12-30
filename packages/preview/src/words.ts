@@ -10,6 +10,8 @@ interface PreviewWords {
   next: string;
   download: string;
   downloadOf: (name: string) => string;
+  remove: string;
+  removeOf: (name: string) => string;
   none: string;
 }
 
@@ -23,6 +25,8 @@ const en: PreviewWords = {
   next: "Next file",
   download: "Download",
   downloadOf: (name) => `Download ${name}`,
+  remove: "Leave out",
+  removeOf: (name) => `Leave out ${name}`,
   none: "Preview not available for this file type",
 };
 
@@ -38,6 +42,8 @@ export const previewWords = {
     next: "Fichier suivant",
     download: "Télécharger",
     downloadOf: (name) => `Télécharger ${name}`,
+    remove: "Retirer",
+    removeOf: (name) => `Retirer ${name}`,
     none: "Pas d'aperçu pour ce type de fichier",
   },
   ja: {
@@ -50,6 +56,8 @@ export const previewWords = {
     next: "次のファイル",
     download: "ダウンロード",
     downloadOf: (name) => `${name} をダウンロード`,
+    remove: "外す",
+    removeOf: (name) => `${name} を外す`,
     none: "この種類のファイルはプレビューできません",
   },
 } satisfies Record<string, PreviewWords>;

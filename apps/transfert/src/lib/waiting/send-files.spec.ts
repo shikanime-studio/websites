@@ -1,4 +1,8 @@
-import type { SendFilesType, TransferServer } from "./send-files";
+import type {
+  SendFilesType,
+  SendingProgress,
+  TransferServer,
+} from "./send-files";
 import { Effect, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -81,6 +85,41 @@ describe("sendFiles", () => {
             files.map((text, at) => [`${id}/${String(at)}`, text]),
           );
           expect(uploads()).toBe(files.length);
+        },
+      ),
+    );
+  });
+
+  it("tells how much has gone, up to all of it", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        ...[transferId, contents, fates],
+        async (id, files, fates) => {
+          const { server } = unreliable([...fates]);
+          const told: SendingProgress[] = [];
+          const kept = files.map((text) => new Blob([text]));
+          const send = sendFiles(
+            {
+              ...server,
+              store: (id, position, file, onSent) =>
+                Effect.tap(server.store(id, position, file, onSent), () =>
+                  // With what is around the file on its way.
+                  Effect.sync(() => onSent(file.size + 100)),
+                ),
+            },
+            () => Effect.succeed(kept),
+            (progress) => told.push(progress),
+          );
+          const total = kept.reduce((sum, { size }) => sum + size, 0);
+          await Effect.runPromise(
+            Effect.retry(send(transferOf(id, files)), {
+              times: fates.length + 1,
+            }),
+          );
+          for (const { sentBytes, totalBytes } of told) {
+            expect(totalBytes).toBe(total);
+            expect(sentBytes).toBeLessThanOrEqual(total);
+          }
         },
       ),
     );
