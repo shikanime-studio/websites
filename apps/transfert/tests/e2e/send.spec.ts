@@ -3,6 +3,7 @@ import {
   chooseInNavbar,
   openSettings,
 } from "@shikanime-studio/config/settings-page";
+import { answerCalls } from "./calls";
 import { SampleId, samples } from "./sample";
 import { getLink, openSending } from "./sending";
 
@@ -21,14 +22,10 @@ test("chosen files can be looked at while and after they are sent", async ({
       },
     }),
   );
-  await page.route("**/api/transfers", (route) =>
-    route.fulfill({
-      json:
-        route.request().method() === "POST"
-          ? { url: `/t/${SampleId}`, arrived: [] }
-          : [],
-    }),
-  );
+  await answerCalls(page, {
+    createTransfer: () => ({ url: `/t/${SampleId}`, arrived: [] }),
+    listMyTransfers: () => [],
+  });
   let send = () => {};
   const isSent = new Promise<void>((resolve) => {
     send = resolve;

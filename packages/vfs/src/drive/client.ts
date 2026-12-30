@@ -1,19 +1,25 @@
+import type { Upload } from "../parts";
 import type { Contents, NewContents, NewFile } from "../vfs";
-import type { Upload } from "./contract";
 import { Effect, Exit, Layer, Schema, Stream } from "effect";
 import { FetchHttpClient, HttpClient } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
 import { ReadErrors } from "../errors";
-import { inParts, ownBytes } from "../parts";
-import { asReadError, asWriteError, patiently, unavailable } from "../requests";
+import {
+  asReadError,
+  asWriteError,
+  inParts,
+  ownBytes,
+  PartSize,
+  patiently,
+  Root,
+  unavailable,
+} from "../server";
 import { Vfs } from "../vfs";
 import {
   DriveApi,
   NotConnected,
-  PartSize,
   ProjectFoldersApi,
   projectPath,
-  Root,
 } from "./contract";
 
 /** Parts of one file on their way at once. */

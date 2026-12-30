@@ -1,6 +1,8 @@
 import type { OpenList } from "@shikanime-studio/plugins";
 import type { Near, ReadError } from "@shikanime-studio/vfs";
 import type { MessageKey } from "../../i18n/messages";
+import * as Boxes from "@shikanime-studio/boites-sdk/boxes";
+import * as Files from "@shikanime-studio/boites-sdk/files";
 import { Plugin } from "@shikanime-studio/plugins";
 import {
   makeTiers,
@@ -10,10 +12,8 @@ import {
   privateTier,
   Vfs,
 } from "@shikanime-studio/vfs";
-import { boitesApi, DriveBox, layerBoites } from "@shikanime-studio/vfs/boites";
 import { driveUsage, layerDrive } from "@shikanime-studio/vfs/drive";
 import { Context, Effect, Layer, Schema, Scope } from "effect";
-import { FetchHttpClient } from "effect/http";
 import { boitesPerson, boitesToken, hasBoitesAccess } from "../boites/access";
 import { openBoites } from "../boites/permission";
 import { BOITES_SITE, TRANSFERT_SITE } from "../config";
@@ -109,14 +109,14 @@ export const sharedDrive = (project: string): Drive => ({
 /** Nobody chose yet where their files in Boites go, or there is no room. */
 export class NoPlace extends Schema.TaggedError<NoPlace>()("NoPlace", {}) {}
 
-const boitesOptions = { url: BOITES_SITE, token: boitesToken };
+const boitesOptions = { site: BOITES_SITE, token: boitesToken };
 
 /** Its client works for as long as its scope is open, which is the page's. */
 const boitesFiles = Effect.runSync(
   Effect.cached(
     Effect.uninterruptible(
       Effect.map(
-        Layer.buildWithScope(layerBoites(boitesOptions), Scope.makeUnsafe()),
+        Layer.buildWithScope(Files.layer(boitesOptions), Scope.makeUnsafe()),
         (services) => Context.get(services, Vfs),
       ),
     ),
@@ -124,12 +124,11 @@ const boitesFiles = Effect.runSync(
 );
 
 const findPlace = Effect.gen(function* () {
-  const api = yield* boitesApi(boitesOptions);
-  const { quota } = yield* api.box({ box: DriveBox });
+  const api = yield* Boxes.Boxes;
+  const { quota } = yield* api.box({ box: Boxes.DriveBox });
   if (quota === 0) return yield* new NoPlace();
 }).pipe(
-  Effect.scoped,
-  Effect.provide(FetchHttpClient.layer),
+  Effect.provide(Boxes.layer(boitesOptions)),
   Effect.timeout("20 seconds"),
 );
 

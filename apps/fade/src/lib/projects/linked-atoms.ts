@@ -1,10 +1,10 @@
 import type { FnContext } from "effect/reactivity/Atom";
+import { studioRpc } from "@shikanime-studio/sdk/rpc-client";
 import {
   linkedFileUrl,
   LinkRpcs,
   linksPath,
-} from "@shikanime-studio/sdk/links";
-import { studioRpc } from "@shikanime-studio/sdk/rpc-client";
+} from "@shikanime-studio/transfert-sdk/links";
 import { Unavailable } from "@shikanime-studio/vfs";
 import { Effect, Layer, Option } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";

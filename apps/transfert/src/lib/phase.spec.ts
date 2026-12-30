@@ -1,4 +1,4 @@
-import { MaxFiles } from "@shikanime-studio/sdk/transfer";
+import { MaxFiles } from "@shikanime-studio/transfert-sdk/transfer";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { canSend, Phase, reduce, refusalOf } from "./phase";

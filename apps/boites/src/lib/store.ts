@@ -1,5 +1,5 @@
+import type { StorageKind } from "@shikanime-studio/boites-sdk/boxes";
 import type { Unavailable } from "@shikanime-studio/vfs";
-import type { StorageKind } from "@shikanime-studio/vfs/boites";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { Effect } from "effect";
 import type { Schema } from "../schema";

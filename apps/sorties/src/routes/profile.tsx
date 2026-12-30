@@ -13,13 +13,6 @@ function ProfileEditorPage() {
   const t = useWords();
   const user = useStudioUser();
   const form = useMyProfile();
-  if (user === null) {
-    return (
-      <div className="studio-shell py-16 text-center">
-        <p className="text-secondary text-sm">{t("profile.signIn")}</p>
-      </div>
-    );
-  }
   return (
     <div className="studio-shell max-w-2xl py-10">
       <header className="flex flex-col gap-1.5">
@@ -27,7 +20,9 @@ function ProfileEditorPage() {
         <h1 className="studio-title">{t("profile.title")}</h1>
         <p className="text-secondary text-sm">{t("profile.intro")}</p>
       </header>
-      {user === undefined || !form.isKnown ? (
+      {user === null ? (
+        <p className="text-secondary mt-6 text-sm">{t("profile.signIn")}</p>
+      ) : user === undefined || !form.isKnown ? (
         <div className="mt-6">
           <StudioContentLoading />
         </div>

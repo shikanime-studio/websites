@@ -1,0 +1,32 @@
+{
+  "name": "@shikanime-studio/boites-sdk",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./boxes": "./src/boxes.ts",
+    "./contract": "./src/contract.ts",
+    "./files": "./src/files.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@shikanime-studio/std": "workspace:*",
+    "@shikanime-studio/vfs": "workspace:*",
+    "effect": "catalog:runtime"
+  },
+  "devDependencies": {
+    "@shikanime-studio/config": "workspace:*",
+    "@types/node": "catalog:types",
+    "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
+    "typescript": "catalog:types",
+    "vite": "catalog:build",
+    "vitest": "catalog:test"
+  }
+}

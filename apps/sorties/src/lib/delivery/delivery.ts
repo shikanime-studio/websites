@@ -1,11 +1,11 @@
-import type { SentFile } from "@shikanime-studio/sdk/transfer";
+import type { SentFile } from "@shikanime-studio/transfert-sdk/transfer";
 import type { Delivery } from "../types";
 import type { DeliveredFile } from "./transfert";
-import { transferUrl } from "@shikanime-studio/sdk/transfer";
 import {
   NotAllowed,
   NotConnected,
 } from "@shikanime-studio/sorties-sdk/contract";
+import { transferUrl } from "@shikanime-studio/transfert-sdk/transfer";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import * as schema from "../../schema";

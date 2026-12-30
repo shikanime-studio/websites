@@ -1,7 +1,7 @@
 import type { Platform } from "./boites-fixture";
 import type { Held, Storage } from "./storage";
 import { Buffer } from "node:buffer";
-import { partCount, PartSize } from "@shikanime-studio/vfs/drive";
+import { partCount, PartSize } from "@shikanime-studio/vfs/server";
 import { Effect, Stream } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";

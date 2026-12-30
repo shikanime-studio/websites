@@ -1,10 +1,10 @@
-import type { TransferRow } from "../../rpc/contract";
+import type { TransferRow } from "@shikanime-studio/transfert-sdk/contract";
 import { Badge } from "@astryxdesign/core/Badge";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { useWindowInAddress } from "@shikanime-studio/design/router";
 import { copyLabel } from "@shikanime-studio/foundation/sending/words";
 import { useCopy } from "@shikanime-studio/foundation/use-copy";
-import { missedOf } from "@shikanime-studio/sdk/recipients";
+import { missedOf } from "@shikanime-studio/transfert-sdk/recipients";
 import { Check, Link2, Mail, Pencil, Trash2 } from "lucide-react";
 import { useDay } from "../../hooks/useDay";
 import { useWords } from "../../i18n/messages";

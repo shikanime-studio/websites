@@ -1,4 +1,4 @@
-import type { Lifetime } from "@shikanime-studio/sdk/details";
+import type { Lifetime } from "@shikanime-studio/transfert-sdk/details";
 import type { Draft } from "../../sending/draft";
 import { Selector } from "@astryxdesign/core/Selector";
 import { TextArea } from "@astryxdesign/core/TextArea";
@@ -8,7 +8,7 @@ import {
   MAX_MESSAGE_LENGTH,
   MAX_TITLE_LENGTH,
   MIN_PASSWORD_LENGTH,
-} from "@shikanime-studio/sdk/details";
+} from "@shikanime-studio/transfert-sdk/details";
 import { isPasswordShort } from "../../sending/draft";
 import { useSendingWords } from "../../sending/words";
 

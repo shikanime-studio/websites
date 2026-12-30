@@ -46,7 +46,7 @@ export function CardCarousel({
 
   return (
     <div
-      className="group relative aspect-video w-full overflow-hidden bg-surface"
+      className="group relative aspect-video w-full overflow-hidden bg-surface [container-type:size]"
       onScrollCapture={follow}
     >
       <RouterLink
@@ -67,7 +67,8 @@ export function CardCarousel({
             xstyle={styles.pictures}
           >
             {images.map((image, index) => (
-              <div key={image.src} className="h-full w-full">
+              // As large as the card, also before its picture is there.
+              <div key={image.src} className="h-[100cqh] w-[100cqw]">
                 <CardPicture title={title} image={image} number={index + 1} />
               </div>
             ))}

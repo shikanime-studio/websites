@@ -1,9 +1,9 @@
 // @vitest-environment node
-import type { ProjectRole } from "@shikanime-studio/sdk/project-roles";
+import type { ProjectRole } from "@shikanime-studio/fade-sdk/roles";
 import type { RpcClient, RpcClientError } from "effect/rpc";
 import type { TestDatabase } from "./projects-fixture";
 import type { ProjectsServerOptions } from "./projects-server";
-import { ProjectRpcs } from "@shikanime-studio/sdk/project-calls";
+import { ProjectRpcs } from "@shikanime-studio/fade-sdk/projects";
 import { Effect, Layer, Result } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { RpcClient as Client, RpcSerialization } from "effect/rpc";
@@ -46,7 +46,7 @@ const nameOf = (person: number) => `Person ${person}`;
 const callerWith = (can: Can) => (headers: Headers) => {
   const token = headers.get("authorization") ?? "";
   const [, app = "", subject = "", allowed] = token.split(/[ /]/);
-  return Promise.resolve(allowed === can ? { app, subject, token } : null);
+  return Effect.succeed(allowed === can ? { app, subject, token } : null);
 };
 const options = (): ProjectsServerOptions => ({
   db: fade.db,

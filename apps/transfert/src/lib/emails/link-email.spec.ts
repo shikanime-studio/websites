@@ -1,10 +1,10 @@
-import type { Details } from "@shikanime-studio/sdk/details";
-import type { EmailOutcome } from "@shikanime-studio/sdk/recipients";
+import type { Details } from "@shikanime-studio/transfert-sdk/details";
+import type { EmailOutcome } from "@shikanime-studio/transfert-sdk/recipients";
 import type { Schema } from "../../schema";
 import type { LinkSender } from "./link-email";
 import { readdirSync, readFileSync } from "node:fs";
 import { Email, Mailer } from "@shikanime-studio/email";
-import { LifetimesInDays } from "@shikanime-studio/sdk/details";
+import { LifetimesInDays } from "@shikanime-studio/transfert-sdk/details";
 import { drizzle } from "drizzle-orm/d1";
 import { Effect, Layer, Schema as S } from "effect";
 import * as fc from "fast-check";

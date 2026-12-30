@@ -669,7 +669,8 @@ a.studio-cell:hover {
 }
 
 /* The way in, or who is in, is known a moment after the page. Its place is kept,
-   so that the bell and the settings stay where they are. */
+   as wide for a short name as for a long one, so that the bell and the settings
+   stay where they are. */
 .studio-header__user {
   display: flex;
   justify-content: flex-end;
@@ -678,7 +679,18 @@ a.studio-cell:hover {
 
 @media (min-width: 900px) {
   .studio-header__user {
-    min-width: 7rem;
+    width: 9rem;
+  }
+
+  /* A long name ends in dots. The menu has it whole. */
+  .studio-header__user button {
+    max-width: 100%;
+  }
+}
+
+@media (min-width: 1240px) {
+  .studio-header__user {
+    width: 12rem;
   }
 }
 
@@ -1887,8 +1899,9 @@ a.studio-cell:hover {
 }
 
 /* Six share the width by the length of their names, or the long ones would not
-   fit the narrowest phone. */
-.studio-tabs:has(> :nth-child(6)) {
+   fit the narrowest phone. Only tabs count: a tooltip gets its place among them
+   once the page is alive, and none of them may move for that. */
+.studio-tabs:has(> :nth-child(6 of .studio-tab)) {
   grid-auto-columns: auto;
 }
 
@@ -2123,8 +2136,27 @@ a.studio-cell:hover {
   white-space: nowrap;
 }
 
-/* On a phone the app's name gives its room to the sign, and its logo stays. */
-@media (max-width: 479.98px) {
+/* The sign comes and goes, and its room stays, so that no key next to it moves
+   when it does. */
+.studio-attention {
+  display: flex;
+  min-width: var(--size-element-sm, 2.5rem);
+}
+
+@media (pointer: fine) {
+  .studio-attention {
+    min-width: 1.75rem;
+  }
+}
+
+/* A header without that much room has none to keep: the narrowest phones, and
+   any phone where the app has keys of its own. The app's name then gives way to
+   the sign, and its logo stays. */
+@media (max-width: 359.98px) {
+  .studio-attention {
+    min-width: 0;
+  }
+
   .studio-header:has(.studio-attention__key) .studio-brand {
     gap: 0.25rem;
   }
@@ -2134,6 +2166,35 @@ a.studio-cell:hover {
   }
 
   .studio-header:has(.studio-attention__key) .studio-apps__key > span {
+    display: none;
+  }
+}
+
+@media (max-width: 479.98px) {
+  .studio-header__actions:has(> :not(.studio-header__group):first-child)
+    .studio-attention {
+    min-width: 0;
+  }
+
+  .studio-header:has(
+      .studio-header__actions > :not(.studio-header__group):first-child
+    ):has(.studio-attention__key)
+    .studio-brand {
+    gap: 0.25rem;
+  }
+
+  .studio-header:has(
+      .studio-header__actions > :not(.studio-header__group):first-child
+    ):has(.studio-attention__key)
+    .studio-apps__key {
+    padding: 0 0.25rem;
+  }
+
+  .studio-header:has(
+      .studio-header__actions > :not(.studio-header__group):first-child
+    ):has(.studio-attention__key)
+    .studio-apps__key
+    > span {
     display: none;
   }
 }

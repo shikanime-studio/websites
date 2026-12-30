@@ -1,4 +1,4 @@
-import type { ProjectPage } from "../../rpc/contract";
+import type { ProjectPage } from "@shikanime-studio/fade-sdk/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtomSet } from "@effect/atom-react";

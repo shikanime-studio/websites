@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { SentFile } from "@shikanime-studio/sdk/transfer";
+import type { SentFile } from "@shikanime-studio/transfert-sdk/transfer";
 import type { SortieKind, SortieStatus } from "../../schema";
 import type { Permission } from "./transfert";
 import { accessProviderOf } from "@shikanime-studio/sdk/scopes";

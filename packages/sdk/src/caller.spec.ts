@@ -1,8 +1,18 @@
 // @vitest-environment node
+import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { appsOf, callersOf } from "./caller";
+import * as Callers from "./caller";
 import { accessScopes, isAccess, ownScopes } from "./scopes";
+
+const callersOf = (asked: Parameters<typeof Callers.callersOf>[0]) => {
+  const find = Callers.callersOf(asked);
+  return (headers: Headers) => Effect.runPromise(find(headers));
+};
+const appsOf = (asked: Parameters<typeof Callers.appsOf>[0]) => {
+  const find = Callers.appsOf(asked);
+  return (headers: Headers) => Effect.runPromise(find(headers));
+};
 
 const access = fc.constantFrom(...Object.keys(accessScopes).filter(isAccess));
 const site = fc.webUrl({ validSchemes: ["https"] });
@@ -197,7 +207,10 @@ describe("who asks an app for something", () => {
       fc.asyncProperty(request, async (asked) => {
         const away = { ...asked, accountsSite: "https://unreachable.test" };
         const token = await signed(claimsOf(away));
-        await expect(callersOf(away)(bearing(token))).rejects.toThrow();
+        const error = await Effect.runPromise(
+          Effect.flip(Callers.callersOf(away)(bearing(token))),
+        );
+        expect(error._tag).toBe("AppAway");
       }),
       { numRuns: 5 },
     );

@@ -1,7 +1,7 @@
 import type { DriveFolder } from "../../lib/projects/place";
 import { Dialog } from "@astryxdesign/core/Dialog";
 import { useAtomValue } from "@effect/atom-react";
-import { Root } from "@shikanime-studio/vfs/drive";
+import { Root } from "@shikanime-studio/vfs/server";
 import { useWords } from "../../i18n/messages";
 import { connectedDriveAtom } from "../../lib/drive/drive-atoms";
 import { FolderPicker } from "./FolderPicker";

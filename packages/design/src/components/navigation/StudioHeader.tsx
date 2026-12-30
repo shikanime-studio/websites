@@ -153,7 +153,9 @@ export function StudioHeader({
         <div className="studio-header__actions">
           {actions}
           <div className="studio-header__group">
-            {attention}
+            {attention ? (
+              <div className="studio-attention">{attention}</div>
+            ) : null}
             {news}
           </div>
           <div className="studio-header__group">

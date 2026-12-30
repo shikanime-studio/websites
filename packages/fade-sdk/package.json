@@ -1,0 +1,36 @@
+{
+  "name": "@shikanime-studio/fade-sdk",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contract": "./src/contract.ts",
+    "./project": "./src/project.ts",
+    "./projects": "./src/projects.ts",
+    "./releases": "./src/releases.ts",
+    "./roles": "./src/roles.ts",
+    "./take-link": "./src/take-link.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@shikanime-studio/sdk": "workspace:*",
+    "@shikanime-studio/transfert-sdk": "workspace:*",
+    "better-auth": "catalog:runtime",
+    "effect": "catalog:runtime"
+  },
+  "devDependencies": {
+    "@shikanime-studio/config": "workspace:*",
+    "@types/node": "catalog:types",
+    "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
+    "typescript": "catalog:types",
+    "vite": "catalog:build",
+    "vitest": "catalog:test"
+  }
+}

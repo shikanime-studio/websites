@@ -43,7 +43,7 @@ database, and answer for the API when they send some.
 | `VITE_SORTIES_SITE`      | build, optional                | the address of Sorties, which may use the folders of projects  |
 
 The limits of one transfer are constants in
-`packages/sdk/src/transfer.ts`. What a person may keep, behind links and
+`packages/transfert-sdk/src/transfer.ts`. What a person may keep, behind links and
 in the drive in R2, comes from their plan: see
 [`packages/flags`](https://github.com/shikanime-studio/websites/tree/main/packages/flags).
 On your computer everyone has the plan `standard`. How many links someone makes
@@ -73,7 +73,7 @@ of the studio:
 | --------- | ------------------------------------------------------------------------ |
 | Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind            |
 | Previews  | `@shikanime-studio/preview`, shared with Fade                            |
-| API       | Effect `HttpApi`, and plain routes for file contents                     |
+| API       | Effect RPC, and plain routes for file contents                     |
 | Data      | D1 through Drizzle, R2 for the files                                     |
 | Sign-in   | better-auth, with Accounts                                               |
 | Limits    | Cloudflare Flagship and rate limiting, through `@shikanime-studio/flags` |
@@ -82,7 +82,7 @@ of the studio:
 
 | Path                              | What it holds                                        |
 | --------------------------------- | ---------------------------------------------------- |
-| `src/rpc/contract.ts`             | the API as schemas, for the page and the server      |
+| `packages/transfert-sdk`          | the API as schemas, for the page and the server      |
 | `src/rpc/handlers.ts`             | what each request does                               |
 | `src/routes/api/t/$.ts`           | sending and receiving file contents                  |
 | `src/lib/emails/`                 | emailing a link, and how that went for each address  |
@@ -113,8 +113,8 @@ of the studio:
 
 ## Known pitfalls
 
-- `POST /api/transfers` answers 409 with a reason for what can't be sent. Any
-  other failure counts as no answer, and the page tries again later.
+- `createTransfer` answers `TransferRefused` for what can't be sent. Any other
+  failure counts as no answer, and the page tries again later.
 - The outbox gives a change 15 seconds. Files take longer, so here each request
   has a time that goes by its size: see `src/lib/waiting/outbox.ts`.
 - Every way to the contents of a link has to ask `mayOpen` first.

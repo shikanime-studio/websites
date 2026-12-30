@@ -1,43 +1,27 @@
-import { Effect, ErrorReporter, Layer } from "effect";
-import {
-  HttpRouter,
-  HttpServer,
-  HttpServerRequest,
-  HttpServerResponse,
-} from "effect/http";
-import { HttpApiBuilder } from "effect/http-api";
+import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
+import { TransfertRpcs } from "@shikanime-studio/transfert-sdk/contract";
+import { Layer } from "effect";
+import { identity } from "../lib/auth";
 import { telemetry } from "../lib/telemetry";
-import { TransfertApi } from "./contract";
-import { TransfertHandlers } from "./handlers";
+import { Browser, handlersLayer } from "./handlers";
 
-const ApiLayer = HttpApiBuilder.layer(TransfertApi).pipe(
-  Layer.provide(TransfertHandlers),
-  Layer.provide(HttpServer.layerServices),
-);
-
-/**
- * One web Request in, one web Response out.
- *
- * Mounted at the TanStack route /api/$, so incoming URLs carry the /api
- * prefix while the HttpApi paths (/session, /transfers/...) do not — strip
- * it by re-siting the request origin before handing it to the router.
- */
-export const apiHttp = (request: Request): Promise<Response> =>
-  Effect.gen(function* () {
-    const handler = yield* HttpRouter.toHttpEffect(ApiLayer);
-    const url = new URL(request.url);
-    const sited = new Request(
-      request.url.replace(`${url.origin}/api`, url.origin),
-      request,
-    );
-    const serverRequest = HttpServerRequest.fromWeb(sited);
-    return yield* handler.pipe(
-      Effect.provideService(HttpServerRequest.HttpServerRequest, serverRequest),
-    );
-  }).pipe(
-    Effect.tapCause(ErrorReporter.report),
-    Effect.map(HttpServerResponse.toWeb),
-    Effect.scoped,
-    Effect.provide(Layer.merge(HttpServer.layerServices, telemetry)),
-    Effect.runPromise,
+/** Answers one RPC request of a page of this app. */
+export async function handleRpc(request: Request): Promise<Response> {
+  const cookies: string[] = [];
+  const browser = Layer.succeed(Browser, {
+    headers: request.headers,
+    keep: (cookie) => {
+      cookies.push(cookie);
+    },
+  });
+  const handlers = Layer.provide(handlersLayer, browser);
+  const answer = await answerRpc(
+    TransfertRpcs,
+    Layer.mergeAll(handlers, identity.layer, telemetry),
+    request,
   );
+  // It is whole by now, so whoever keeps something has done it.
+  const headers = new Headers(answer.headers);
+  for (const cookie of cookies) headers.append("set-cookie", cookie);
+  return new Response(answer.body, { status: answer.status, headers });
+}

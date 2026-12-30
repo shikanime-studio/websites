@@ -1,7 +1,7 @@
 import * as Copies from "@shikanime-studio/sdk/copies";
+import { AskedFor, Mine } from "@shikanime-studio/transfert-sdk/requests";
 import { Effect, Schema } from "effect";
 import { family, make, withReactivity } from "effect/reactivity/Atom";
-import { AskedFor, Mine } from "../../rpc/requests";
 import { requestsClient } from "./requests-client";
 
 /** What has to be read again after a request is made or closed. */

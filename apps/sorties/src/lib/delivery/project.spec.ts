@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { ProjectRelease } from "@shikanime-studio/sdk/project-releases";
+import type { ProjectRelease } from "@shikanime-studio/fade-sdk/releases";
 import type { SortieKind } from "../../schema";
 import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 import {

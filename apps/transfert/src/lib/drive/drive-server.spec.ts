@@ -5,12 +5,9 @@ import type { DriveUser } from "./drive-owner";
 import type { DriveServerOptions } from "./drive-server";
 import { Buffer } from "node:buffer";
 import { contentsOf, StudioFull, Vfs } from "@shikanime-studio/vfs";
-import {
-  layerDrive,
-  NotConnected,
-  PartSize,
-} from "@shikanime-studio/vfs/drive";
+import { layerDrive, NotConnected } from "@shikanime-studio/vfs/drive";
 import { describeLaws } from "@shikanime-studio/vfs/laws-fixture";
+import { PartSize } from "@shikanime-studio/vfs/server";
 import { drizzle } from "drizzle-orm/d1";
 import { Effect, Stream } from "effect";
 import { FetchHttpClient } from "effect/http";

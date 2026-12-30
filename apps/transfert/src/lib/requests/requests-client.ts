@@ -1,9 +1,15 @@
+import type {
+  Answer,
+  NewRequest,
+} from "@shikanime-studio/transfert-sdk/requests";
 import type { RpcGroup } from "effect/rpc";
-import type { Answer, NewRequest } from "../../rpc/requests";
 import { NoAnswer } from "@shikanime-studio/foundation/sending/failures";
 import { askApp } from "@shikanime-studio/sdk/ask";
+import {
+  RequestRpcs,
+  requestsPath,
+} from "@shikanime-studio/transfert-sdk/requests";
 import { Effect } from "effect";
-import { RequestRpcs, requestsPath } from "../../rpc/requests";
 
 type Calls = RpcGroup.Rpcs<typeof RequestRpcs>;
 

@@ -1,6 +1,6 @@
 import { useAtomRefresh } from "@effect/atom-react";
 import { useLanguage } from "@shikanime-studio/design/i18n";
-import { addressesIn } from "@shikanime-studio/sdk/recipients";
+import { addressesIn } from "@shikanime-studio/transfert-sdk/recipients";
 import { transfersAtom } from "../lib/transfers-atoms";
 import { client } from "../rpc/client";
 import { useAttempt } from "./useAttempt";

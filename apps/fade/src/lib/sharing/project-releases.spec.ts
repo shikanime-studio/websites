@@ -2,7 +2,7 @@
 import type {
   ProjectRelease,
   SentRelease,
-} from "@shikanime-studio/sdk/project-releases";
+} from "@shikanime-studio/fade-sdk/releases";
 import type { TestDatabase, TestPerson } from "./projects-fixture";
 import { Effect, Result } from "effect";
 import * as fc from "fast-check";

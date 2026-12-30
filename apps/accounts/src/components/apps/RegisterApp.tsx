@@ -73,11 +73,6 @@ export function RegisterApp({
                 },
               })}
         />
-        {why !== null ? (
-          <Text color="accent" size="sm" weight="semibold" role="alert">
-            {why}
-          </Text>
-        ) : null}
         <Button
           type="submit"
           label={t("apps.register")}
@@ -87,6 +82,11 @@ export function RegisterApp({
             !name.trim() || addresses.length === 0 || refused.length > 0
           }
         />
+        {why !== null ? (
+          <Text color="accent" size="sm" weight="semibold" role="alert">
+            {why}
+          </Text>
+        ) : null}
       </form>
     </Card>
   );

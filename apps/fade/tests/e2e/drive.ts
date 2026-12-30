@@ -1,17 +1,17 @@
 import type { BrowserContext, Route } from "@playwright/test";
 import type { Entry, FileEntry, FolderEntry } from "@shikanime-studio/vfs";
-import type { Upload as What } from "@shikanime-studio/vfs/drive";
+import type { Upload as What } from "@shikanime-studio/vfs/server";
 import { Buffer } from "node:buffer";
-import { developmentSite } from "@shikanime-studio/design/ports";
-import { CurrentUser, SignedIn } from "@shikanime-studio/sdk/session";
-import { Changed, Denied, NameTaken, NotFound } from "@shikanime-studio/vfs";
 import {
   BoxAccess,
   BoxCaller,
-  boxGroup,
+  BoxRpcs,
   layerBoxSerialization,
   RpcPath,
-} from "@shikanime-studio/vfs/boites";
+} from "@shikanime-studio/boites-sdk/boxes";
+import { developmentSite } from "@shikanime-studio/design/ports";
+import { CurrentUser, SignedIn } from "@shikanime-studio/sdk/session";
+import { Changed, Denied, NameTaken, NotFound } from "@shikanime-studio/vfs";
 import { Effect, Layer, Stream } from "effect";
 import { BoitesAccessRpcs, NotAllowed } from "../../src/lib/boites/contract";
 import { answerCall } from "./calls";
@@ -191,7 +191,7 @@ export class FakeDrive {
       return route.fulfill({ status: 204, headers });
     }
     const answer = await answerCall(
-      ...([boxGroup, this.#boites, requestOf(route)] as const),
+      ...([BoxRpcs, this.#boites, requestOf(route)] as const),
       layerBoxSerialization,
     );
     return fulfill(route, answer, headers);
@@ -205,7 +205,7 @@ export class FakeDrive {
 
   /** Only what Fade asks for. */
   readonly #boites = Layer.merge(
-    boxGroup.toLayer({
+    BoxRpcs.toLayer({
       ...{ makeBox: unasked, apps: unasked, places: unasked },
       ...{ choosePlace: unasked, forgetGoogle: unasked, changes: unasked },
       ...{ move: unasked, bin: unasked, putBack: unasked, erase: unasked },

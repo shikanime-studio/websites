@@ -1,4 +1,4 @@
-import type { Project } from "@shikanime-studio/sdk/projects";
+import type { Project } from "@shikanime-studio/fade-sdk/project";
 import { useWords } from "../../i18n/messages";
 
 /** Whose project it is, and what who looks may do in it. */

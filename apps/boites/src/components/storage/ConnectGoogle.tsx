@@ -1,4 +1,4 @@
-import type { Places } from "@shikanime-studio/vfs/boites";
+import type { Places } from "@shikanime-studio/boites-sdk/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useConnectGoogle } from "../../hooks/useConnectGoogle";

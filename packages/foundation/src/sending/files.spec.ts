@@ -1,7 +1,7 @@
 import type { SendStep } from "./files";
 import type { StoreFile } from "./store-file";
-import { NoRoom } from "@shikanime-studio/sdk/sending";
-import { MaxFiles } from "@shikanime-studio/sdk/transfer";
+import { NoRoom } from "@shikanime-studio/transfert-sdk/sending";
+import { MaxFiles } from "@shikanime-studio/transfert-sdk/transfer";
 import { Effect, Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";

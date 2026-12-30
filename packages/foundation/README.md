@@ -467,7 +467,7 @@ yield* remember(id);
 window.location.assign(url);
 ```
 
-- An app that may do so is in `handingApps` of `packages/sdk/src/handover.ts`.
+- An app that may do so is in `handingApps` of `packages/transfert-sdk/src/handover.ts`.
 - A file is a name and an Effect that gives its contents. They are asked for one
   at a time, once Transfert has answered.
 - It takes no sign-in and no permission. The person signs in at Transfert if they
