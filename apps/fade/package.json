@@ -32,6 +32,7 @@
     "@shikanime-studio/effects": "workspace:*",
     "@shikanime-studio/fade-mcp": "workspace:*",
     "@shikanime-studio/guide": "workspace:*",
+    "@shikanime-studio/harness": "workspace:*",
     "@shikanime-studio/images": "workspace:*",
     "@shikanime-studio/people": "workspace:*",
     "@shikanime-studio/plugins": "workspace:*",

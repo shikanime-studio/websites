@@ -585,6 +585,13 @@ a.studio-cell:hover {
   .studio-header .studio-brand .studio-led {
     display: none;
   }
+
+  /* The keys keep the size of a finger, so the edges give way. */
+  .studio-header__bar {
+    gap: 0.25rem;
+    padding-right: max(0.5rem, env(safe-area-inset-right));
+    padding-left: max(0.5rem, env(safe-area-inset-left));
+  }
 }
 
 .studio-header .studio-brand {

@@ -12,6 +12,7 @@ import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, use, useEffect } from "react";
+import { AskBar } from "../components/ask/AskBar";
 import { LibraryBar } from "../components/library/LibraryBar";
 import { ChosenBar } from "../components/photos/ChosenBar";
 import { Filmstrip } from "../components/photos/Filmstrip";
@@ -133,6 +134,7 @@ function PhoneLayout() {
     <>
       {workspace === "library" && <LibraryBar />}
       {isBrowsing ? <PhotoGrid /> : <MainViewer />}
+      {!isBrowsing && <AskBar />}
       <ChosenBar isBrowsing={isBrowsing} />
       {workspace ? (
         <ToolSheet workspace={workspace} />

@@ -28,6 +28,7 @@ it, and how it is built. This file is the map.
 | [@shikanime-studio/devtools](packages/devtools) | The devtools of the libraries, in development only |
 | [@shikanime-studio/effects](packages/effects) | Turns effects that people write into shaders, sealed off |
 | [@shikanime-studio/fade-mcp](packages/fade-mcp) | Lets an assistant look at the photos open in fade          |
+| [@shikanime-studio/harness](packages/harness) | Lets an AI model use the tools of an app |
 | [@shikanime-studio/flags](packages/flags)       | Feature flags, usage plans and limits                      |
 | [@shikanime-studio/guide](packages/guide)       | Brings the guide of an app into it, from Markdown          |
 | [@shikanime-studio/icons](packages/icons)       | Draws the icons of every app from its mark                 |

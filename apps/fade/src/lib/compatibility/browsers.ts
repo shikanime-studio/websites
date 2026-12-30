@@ -78,4 +78,13 @@ export const support: Readonly<
     safari: no,
     safariIos: no,
   },
+  // Not in Edge, and only on computers with enough memory and room.
+  asking: {
+    chrome: { works: "some", since: 148 },
+    chromeAndroid: no,
+    firefox: no,
+    firefoxAndroid: no,
+    safari: no,
+    safariIos: no,
+  },
 };

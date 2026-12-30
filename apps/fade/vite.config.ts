@@ -14,6 +14,9 @@ export default defineConfig({
   // Found up front: the dev server reloads the page for one that it finds later.
   optimizeDeps: {
     include: [
+      "@shikanime-studio/harness > @agentclientprotocol/sdk/unstable",
+      "@shikanime-studio/harness > @earendil-works/pi-agent-core",
+      "@shikanime-studio/harness > @earendil-works/pi-ai",
       "@shikanime-studio/people > @litertjs/core",
       "@shikanime-studio/people > @litertjs/core/wasm/litert_wasm_compat_internal.js",
     ],

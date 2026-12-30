@@ -1,3 +1,4 @@
+import { AskBar } from "../ask/AskBar";
 import { ChosenBar } from "../photos/ChosenBar";
 import { MainViewer } from "../photos/MainViewer";
 
@@ -6,6 +7,7 @@ export function OnePhoto() {
   return (
     <>
       <MainViewer />
+      <AskBar />
       <ChosenBar isBrowsing={false} />
     </>
   );

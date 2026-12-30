@@ -571,6 +571,37 @@ The page tells the program which there are, again after each switch, and the
 program offers those and no others. It runs the same commands as `edit_photo`,
 and the page checks the range of each slider before anything changes.
 
+## Asking for an edit
+
+The field under the photo is an assistant that lives in the page. It has three
+parts, and [`packages/harness`](https://github.com/shikanime-studio/websites/tree/main/packages/harness)
+holds the first two, so that other apps can have it as well.
+
+```mermaid
+flowchart LR
+  FIELD[Field in Fade] -- ACP --> PI[Pi, the agent loop]
+  PI --> MODEL[Model of the browser]
+  PI -- MCP over ACP --> TOOLS[Tools of the modules]
+  TOOLS --> EDITS[Edit commands]
+```
+
+- **The loop** is Pi. It asks the model, runs the tools that it names, tells it
+  what came of them, and stops after six rounds.
+- **The model** is the one that Chrome brings, through its Prompt API. That API
+  knows no tools, so the harness describes them in the instructions and holds
+  the answer to a JSON Schema. It is not there in workers, so all of this runs in
+  the page. The code is only loaded when the field opens.
+- **The tools** are those of the modules, as above, without the photo and the
+  version, which Fade fills in. A model with little room gets only modules with
+  few sliders, and is told where the sliders are with each ask.
+
+Both sides talk over ACP though they share a page. The harness can then move to
+a server, or another agent can take its place, without a change in Fade.
+
+Every edit names the version that the one before it left. When the user edits the
+photo meanwhile, the next one is refused, and the ask ends there. Undo goes back
+to the version from before the ask.
+
 ## The server
 
 The server only sends the page and handles signing in. There is no database. The

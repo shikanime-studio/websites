@@ -46,6 +46,7 @@ flowchart LR
 | `packages/telemetry` | logs, failures and traces of a Worker, without private data | Accounts, Boites, Fade, Links, Reiya, Sorties, Transfert |
 | `packages/vfs`      | one way to files: folders, browser storage, the drive         | Transfert                         |
 | `packages/std`      | general helpers that Effect does not have: prints of files, sizes, names in order | Accounts, Fade, Sorties, Transfert |
+| `packages/harness` | lets an AI model use the tools of an app, over ACP | Fade |
 | `packages/fade-mcp` | lets an assistant look at the photos open in Fade             | Fade                              |
 
 Each has a page in [Libraries](./libraries/index.md), and the

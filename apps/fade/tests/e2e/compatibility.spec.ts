@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { giveModel } from "./browser-model";
 import {
   backToPhotos,
   fixture,
@@ -28,10 +29,11 @@ test("nothing is said where everything works, and the settings show it", async (
   page,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await giveModel(page, { state: "available", answers: [] });
   await page.goto("/settings");
-  await expect(features(page)).toHaveCount(6);
+  await expect(features(page)).toHaveCount(7);
   await expect(features(page).getByText("Works", { exact: true })).toHaveCount(
-    6,
+    7,
   );
   await expect(
     page.getByText(/^Photos keep up to [\d,]+ pixels/),
@@ -46,7 +48,7 @@ test("nothing is said where everything works, and the settings show it", async (
   ).toBeVisible();
   const report = await clipboard(page);
   expect(report).toContain(await page.evaluate(() => navigator.userAgent));
-  expect(report.match(/: yes/g)).toHaveLength(6);
+  expect(report.match(/: yes/g)).toHaveLength(7);
 
   // It was all tried by now, so a warning would be there.
   await toProjects(page);
@@ -100,7 +102,7 @@ test.describe("on a phone", () => {
     page,
   }) => {
     await page.goto("/settings");
-    await expect(features(page)).toHaveCount(6);
+    await expect(features(page)).toHaveCount(7);
     const table = page.getByRole("region", { name: "Other browsers" });
     const last = table.getByRole("columnheader", { name: "iPhone, iPad" });
     expect(await isInside(last, 320)).toBe(false);

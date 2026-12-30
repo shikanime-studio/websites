@@ -363,6 +363,27 @@ test("stopping an assistant is not undone by the same press", async ({
   expect((await call("list_photos")).isError).toBe(true);
 });
 
+test("on a narrow phone, a connected assistant takes the place of asking", async ({
+  page,
+}) => {
+  await openFolder(page, [fixture(names[0])]);
+  await connect(page, "Look only");
+  await call("list_photos");
+  await leaveSettings(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  const header = page.getByRole("banner");
+  await expect(
+    header.getByRole("link", { name: "Assistant connected" }),
+  ).toBeVisible();
+  await expect(
+    header.getByRole("button", { name: "Ask for an edit" }),
+  ).toHaveCount(0);
+  await expect(header.getByRole("button", { name: "Versions" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});
+
 test("another code connects nothing, and the user is told", async ({
   page,
 }) => {

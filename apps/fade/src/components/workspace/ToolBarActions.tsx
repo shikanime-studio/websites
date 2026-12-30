@@ -13,6 +13,7 @@ import { useWords } from "../../i18n/messages";
 import { isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
 import { WorkspaceIcons } from "../../lib/icons";
 import { isSearchingAtom } from "../../lib/workspace/sought-atoms";
+import { AskButton } from "../ask/AskButton";
 import { AssistantButton } from "../assistant/AssistantButton";
 import { LayoutsMenu } from "./LayoutsMenu";
 
@@ -40,7 +41,7 @@ export function ToolBarActions({
   const format = useFormatForDisplay();
 
   return (
-    <div className="flex items-center gap-1 sm:gap-2">
+    <div className="flex items-center sm:gap-2">
       {!isPhone && (
         <StudioIconButton
           icon={<Search className="h-4.5 w-4.5" />}
@@ -56,6 +57,7 @@ export function ToolBarActions({
         />
       )}
       {!isPhone && <LayoutsMenu />}
+      <AskButton />
       <AssistantButton href={`/settings${search}`} />
       {(isPhone || place === "library" || !hasVersions) && (
         <StudioIconButton

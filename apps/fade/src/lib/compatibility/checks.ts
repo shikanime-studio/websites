@@ -1,5 +1,6 @@
 import type { MessageKey } from "../../i18n/messages";
 import type { Feature } from "./features";
+import { BuiltInModel } from "@shikanime-studio/harness";
 import { NoGpu } from "@shikanime-studio/images";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { Effect } from "effect";
@@ -91,6 +92,12 @@ const checkWebp = Effect.tryPromise(async () => {
   Effect.map((isWebp) => (isWebp ? works : lacks("compat.webp.lacking"))),
 );
 
+/** One that is still to be downloaded counts: the field for it offers that. */
+const checkAsking = Effect.map(
+  BuiltInModel.availability({ languages: ["en"] }),
+  (state) => (state === "unavailable" ? lacks("compat.asking.lacking") : works),
+);
+
 export const checks: Readonly<
   Record<Feature, Effect.Effect<Finding, never, PhotoEngine>>
 > = {
@@ -100,4 +107,5 @@ export const checks: Readonly<
   projects: checkProjects,
   saving: whether(canChooseDestination, "compat.saving.lacking"),
   webp: checkWebp,
+  asking: checkAsking,
 };
