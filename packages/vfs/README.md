@@ -27,8 +27,10 @@ program.pipe(Effect.provide(layerDirectory(handle))); // or any other place
 | `layerPrivate(name)` | the browser's own storage for the site | no | yes | no |
 | `layerMemory` | the page, for tests | no | yes | yes |
 | `layerDrive({ url })` | the studio's drive in Transfert, for who is signed in | yes | no | yes |
+| `layerBoites({ url, token })` | a box in Boites, for an app that someone allowed | yes | no | yes |
 | `layerGoogle({ token })` | someone's Google Drive | yes | no | no |
 
+`layerBoites` is in `@shikanime-studio/vfs/boites`, and
 `layerDrive` is in `@shikanime-studio/vfs/drive`, with the contract that
 Transfert answers to. `layerGoogle` is in `@shikanime-studio/vfs/google`.
 

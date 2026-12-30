@@ -1,0 +1,15 @@
+import { siteOf } from "@shikanime-studio/app/site";
+
+export const SITE = siteOf("boites", import.meta.env.VITE_SITE);
+
+export const ACCOUNTS_SITE = siteOf(
+  "accounts",
+  import.meta.env.VITE_ACCOUNTS_SITE,
+);
+
+/** The apps whose pages ask from the browser. */
+export const PAGES = [
+  siteOf("fade", import.meta.env.VITE_FADE_SITE),
+  siteOf("sorties", import.meta.env.VITE_SORTIES_SITE),
+  siteOf("transfert", import.meta.env.VITE_TRANSFERT_SITE),
+];
