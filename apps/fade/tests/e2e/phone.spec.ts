@@ -236,7 +236,7 @@ test("a phone that can't open folders is only told where one is asked for", asyn
   await pageTab(page, "Library").tap();
   const add = button(page, "Add photos");
   await expect(add).toBeVisible();
-  const warning = page.locator("[aria-label^='Needs attention']");
+  const warning = page.locator("button[aria-label^='Needs attention']");
   await expect(warning).toHaveCount(0);
   await add.tap();
   await expect(
