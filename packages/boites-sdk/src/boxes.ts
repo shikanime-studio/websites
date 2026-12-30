@@ -1,21 +1,30 @@
+import type { Rpc } from "effect/rpc";
 import * as QuietRpc from "@shikanime-studio/std/rpc";
-import { Context, Schema } from "effect";
-import { RpcGroup, RpcMiddleware, RpcSerialization } from "effect/rpc";
-import { PartSize, UploadSchema } from "../drive/contract";
-import { EntrySchema, FileSchema, FolderSchema } from "../entry";
 import {
   BadName,
   Changed,
   Denied,
+  EntrySchema,
+  FileSchema,
+  FolderSchema,
   InsideItself,
   NameTaken,
   ReadErrors,
   Unavailable,
   WriteErrors,
-} from "../errors";
+} from "@shikanime-studio/vfs";
+import { PartSize, UploadSchema } from "@shikanime-studio/vfs/server";
+import { Context, Effect, Layer, Schema } from "effect";
+import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
+import {
+  RpcClient,
+  RpcGroup,
+  RpcMiddleware,
+  RpcSerialization,
+} from "effect/rpc";
 
 /**
- * What Boites can be asked. It keeps the files of every app, in boxes.
+ * What any app may ask Boites, for someone who let it. It keeps the files of every app, in boxes.
  *
  * Whatever makes something is asked with an id that the device chose. Asked
  * again with the same id, it makes nothing new and gives the same answer, so an
@@ -34,7 +43,7 @@ export const BoxId = Schema.String.check(Schema.isPattern(/^[\w-]{1,64}$/));
 /** An id in Accounts. */
 const Person = Schema.String.check(Schema.isPattern(/^[\w-]{1,64}$/));
 /** An app, as Accounts knows it. */
-const App = Person;
+export const App = Person;
 const NewId = Schema.String.check(Schema.isUUID());
 
 /** Where contents can be: the storage of the studio, or someone's own. */
@@ -51,19 +60,6 @@ export const BoxSchema = Schema.Struct({
   quota: Schema.NullOr(Count),
 });
 export type Box = typeof BoxSchema.Type;
-
-/** Where someone's new files can go, and where they go now. */
-export const PlacesSchema = Schema.Struct({
-  /**
-   * Their Google Drive: `unavailable` where nobody can connect one, `none`
-   * until they do, and `lost` when it does not let us in any more.
-   */
-  google: Schema.Literals(["unavailable", "none", "connected", "lost"]),
-  /** Whether they have room in our own storage. */
-  studio: Schema.Literals(["none", "room"]),
-  chosen: StorageSchema,
-});
-export type Places = typeof PlacesSchema.Type;
 
 /** An upload that waits for parts, or the file that it became. */
 export const BegunSchema = Schema.Union([
@@ -100,12 +96,6 @@ export const BinSchema = Schema.Struct({
 });
 export type Bin = typeof BinSchema.Type;
 
-/** The room that the boxes of each app take of someone's. */
-export const AppsSchema = Schema.Array(
-  Schema.Struct({ app: App, used: Count }),
-);
-export type Apps = typeof AppsSchema.Type;
-
 /** What happened in a box since someone last asked. */
 export const ChangesSchema = Schema.Union([
   Schema.Struct({
@@ -130,13 +120,13 @@ export type Changes = typeof ChangesSchema.Type;
 export class BoxCaller extends Context.Service<
   BoxCaller,
   { readonly app: string; readonly person: string | null }
->()("@shikanime-studio/vfs/BoxCaller") {}
+>()("@shikanime-studio/boites-sdk/BoxCaller") {}
 
 /** Refuses an app that nobody allowed to keep files. */
 export class BoxAccess extends RpcMiddleware.Service<
   BoxAccess,
   { provides: BoxCaller }
->()("@shikanime-studio/vfs/BoxAccess", {
+>()("@shikanime-studio/boites-sdk/BoxAccess", {
   error: Schema.Union([Denied, Unavailable]),
 }) {}
 
@@ -159,7 +149,7 @@ const some = {
   length: Schema.optional(Count),
 };
 
-export const boxGroup = RpcGroup.make(
+export class BoxRpcs extends RpcGroup.make(
   QuietRpc.make("box", {
     payload: inBox,
     success: BoxSchema,
@@ -174,17 +164,6 @@ export const boxGroup = RpcGroup.make(
     success: BoxSchema,
     error: ReadError,
   }),
-  // The next four are for the page of Boites only.
-  /** The apps that keep files for this person, and never what those are. */
-  QuietRpc.make("apps", { success: AppsSchema, error: ReadError }),
-  QuietRpc.make("places", { success: PlacesSchema, error: ReadError }),
-  /** Where new files go from now on. Those that are there stay. */
-  QuietRpc.make("choosePlace", {
-    payload: { storage: StorageSchema },
-    error: ReadError,
-  }),
-  /** Files in it stay there, and can't be read here until it is back. */
-  QuietRpc.make("forgetGoogle", { error: ReadError }),
   QuietRpc.make("changes", {
     payload: { ...inBox, since: Schema.optional(Schema.String) },
     success: ChangesSchema,
@@ -284,10 +263,63 @@ export const boxGroup = RpcGroup.make(
     error: ReadError,
     stream: true,
   }),
-).middleware(BoxAccess);
+).middleware(BoxAccess) {}
 
 /** Where Boites answers. */
 export const RpcPath = "/rpc";
 
 /** How both sides write a call: as bytes, since most of it is bytes. */
 export const layerBoxSerialization = RpcSerialization.layerSchemaBinary();
+
+export interface BoxesOptions {
+  /** Where Boites is. */
+  readonly site: string;
+  /**
+   * What Accounts gave the app to ask Boites for someone. It is run before each
+   * request, so it can renew it. Null when there is none.
+   */
+  readonly token: Effect.Effect<string | null>;
+}
+
+/** A client of Boites, for these calls. It works until its scope closes. */
+export const clientOf = <Rpcs extends Rpc.Any>(
+  group: RpcGroup.RpcGroup<Rpcs>,
+  { site, token }: BoxesOptions,
+) =>
+  RpcClient.make(group).pipe(
+    Effect.provide(
+      RpcClient.layerProtocolHttp({
+        url: `${site}${RpcPath}`,
+        transformClient: (client) =>
+          client.pipe(
+            HttpClient.mapRequestEffect((request) =>
+              Effect.map(token, (found) =>
+                found === null
+                  ? request
+                  : HttpClientRequest.bearerToken(request, found),
+              ),
+            ),
+            // The headers of a trace would need Boites to allow them.
+            HttpClient.transform((answer) =>
+              Effect.provideService(
+                answer,
+                HttpClient.TracerPropagationEnabled,
+                false,
+              ),
+            ),
+          ),
+      }).pipe(Layer.provide([FetchHttpClient.layer, layerBoxSerialization])),
+    ),
+  );
+
+const make = (options: BoxesOptions) => clientOf(BoxRpcs, options);
+
+/** All that an app may ask Boites. For files alone, `./files` is simpler. */
+export class Boxes extends Context.Service<
+  Boxes,
+  Effect.Success<ReturnType<typeof make>>
+>()("@shikanime-studio/boites-sdk/Boxes") {}
+
+/** Asks Boites, which is at `site`. */
+export const layer = (options: BoxesOptions) =>
+  Layer.effect(Boxes, make(options));

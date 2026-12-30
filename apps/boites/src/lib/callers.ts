@@ -1,4 +1,4 @@
-import type { BoitesOptions } from "./server";
+import type { BoitesOptions } from "../rpc/server";
 import { appsOf, callersOf } from "@shikanime-studio/sdk/caller";
 import { identity } from "./auth";
 import { Self } from "./boxes";

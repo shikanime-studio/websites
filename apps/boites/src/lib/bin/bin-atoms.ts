@@ -1,8 +1,8 @@
+import { BinSchema, DriveBox } from "@shikanime-studio/boites-sdk/boxes";
 import * as Copies from "@shikanime-studio/sdk/copies";
-import { BinSchema, DriveBox } from "@shikanime-studio/vfs/boites";
 import { Effect, Layer, Schema } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { askBoites } from "../files/ask-boites";
+import { askBoites } from "../../rpc/client";
 import { isUnavailable } from "../files/files-atoms";
 import { FilesKey } from "../files/files-outbox";
 import { ownerOf } from "../files/owner";
@@ -14,12 +14,12 @@ const runtime = Atom.runtime(Layer.empty);
 const Changes = { reactivityKeys: [FilesKey] };
 
 /** All that is in the bin, asked for a part at a time. */
-const readBin = askBoites((api) =>
+const readBin = askBoites((server) =>
   Effect.gen(function* () {
     const items: BinItem[] = [];
     let before: number | undefined;
     for (;;) {
-      const page = yield* api.bin({ box: DriveBox, before });
+      const page = yield* server.bin({ box: DriveBox, before });
       items.push(...page.items);
       if (page.next === null) return items;
       before = page.next;
@@ -38,13 +38,13 @@ export const binAtom = runtime
   .pipe(Atom.withReactivity([FilesKey]));
 
 export const putBackAtom = runtime.fn(
-  (id: string) => askBoites((api) => api.putBack({ box: DriveBox, id })),
+  (id: string) => askBoites((server) => server.putBack({ box: DriveBox, id })),
   { ...Changes, concurrent: true },
 );
 
 /** One thing for good, or all of it. */
 export const eraseAtom = runtime.fn(
   (id: string | undefined) =>
-    askBoites((api) => api.erase({ box: DriveBox, id })),
+    askBoites((server) => server.erase({ box: DriveBox, id })),
   Changes,
 );

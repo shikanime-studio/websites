@@ -1,4 +1,4 @@
-import type { StorageKind } from "@shikanime-studio/vfs/boites";
+import type { StorageKind } from "@shikanime-studio/boites-sdk/boxes";
 import type { Storage } from "./storage";
 import type { Store } from "./store";
 import { Unavailable } from "@shikanime-studio/vfs";

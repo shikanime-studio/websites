@@ -4,8 +4,8 @@ import type {
   FolderEntry,
   WriteError,
 } from "@shikanime-studio/vfs";
-import type { Upload } from "@shikanime-studio/vfs/drive";
 import type { GoogleContents } from "@shikanime-studio/vfs/google";
+import type { Upload } from "@shikanime-studio/vfs/server";
 import type { SQL } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { Schema } from "../../schema";
@@ -26,7 +26,7 @@ import {
   partLength,
   PartSize,
   Root,
-} from "@shikanime-studio/vfs/drive";
+} from "@shikanime-studio/vfs/server";
 import { and, asc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { Effect, Stream } from "effect";
 import { driveEntries, driveParts, driveUploads } from "../../schema";

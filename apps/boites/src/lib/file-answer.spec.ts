@@ -1,7 +1,7 @@
 import type { Platform } from "./boites-fixture";
 import { Buffer } from "node:buffer";
+import * as Files from "@shikanime-studio/boites-sdk/files";
 import { contentsOf, Vfs } from "@shikanime-studio/vfs";
-import { layerBoites } from "@shikanime-studio/vfs/boites";
 import { Effect, Layer } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
@@ -32,7 +32,7 @@ const keep = async (name: string, bytes: Uint8Array<ArrayBuffer>) => {
       const contents = contentsOf(new File([bytes], name));
       return yield* vfs.create({ folder: vfs.root, name, ...contents });
     }).pipe(
-      Effect.provide(layerBoites({ url: Site, token: tokenOf(person) })),
+      Effect.provide(Files.layer({ site: Site, token: tokenOf(person) })),
       provideServer(platform),
     ),
   );

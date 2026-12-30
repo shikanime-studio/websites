@@ -1,4 +1,5 @@
 import type { Near } from "@shikanime-studio/vfs";
+import * as Files from "@shikanime-studio/boites-sdk/files";
 import {
   copiesTier,
   forgetRead,
@@ -8,10 +9,9 @@ import {
   Unavailable,
   Vfs,
 } from "@shikanime-studio/vfs";
-import { layerBoites } from "@shikanime-studio/vfs/boites";
 import { Context, Effect, Layer, Scope } from "effect";
+import { self } from "../../rpc/client";
 import { session } from "../auth-client";
-import { self } from "./ask-boites";
 
 /** Bytes that the copies take in this browser. */
 const Room = 4 * 1024 ** 3;
@@ -25,7 +25,7 @@ const open = (owner: string) =>
   Effect.gen(function* () {
     // The client goes with its scope, and is needed as long as the page is.
     const scope = yield* Scope.make();
-    const context = yield* Layer.buildWithScope(layerBoites(self), scope);
+    const context = yield* Layer.buildWithScope(Files.layer(self), scope);
     const far = Context.get(context, Vfs);
     const tiers = yield* makeTiers([copiesTier(owner, Room)]);
     const near = yield* openNear({ far, name: owner, tiers });

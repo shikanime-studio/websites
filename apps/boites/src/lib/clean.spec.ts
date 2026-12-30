@@ -1,4 +1,4 @@
-import type { Changes } from "@shikanime-studio/vfs/boites";
+import type { Changes } from "@shikanime-studio/boites-sdk/boxes";
 import type { Platform } from "./boites-fixture";
 import { Effect } from "effect";
 import * as fc from "fast-check";
