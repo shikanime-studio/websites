@@ -4,6 +4,7 @@ import { slidersOf } from "@shikanime-studio/images";
 import { describe, expect, it } from "vitest";
 import { builtinPresets } from "../lib/edits/presets";
 import { plugins } from "../lib/plugins/plugins";
+import { explainMessages } from "./explain-messages";
 import { catalogs } from "./messages";
 import { moduleMessages } from "./module-messages";
 
@@ -43,4 +44,10 @@ describe("the names that come from elsewhere", () => {
     ];
     expect(catalogs.en).toMatchObject(Object.fromEntries(named));
   });
+});
+
+it("explains each module, so that none is only a name", () => {
+  const explained = Object.keys(explainMessages.en);
+  const modules = plugins.map(({ id }) => `explain.${id}`);
+  expect(explained).toEqual(expect.arrayContaining(modules));
 });

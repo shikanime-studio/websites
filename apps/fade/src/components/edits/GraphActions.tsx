@@ -6,6 +6,7 @@ import { memo } from "react";
 import { useStepActions } from "../../hooks/edits/useStepActions";
 import { useIsSmall } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
+import { Explain } from "../controls/Explain";
 
 type Actions = readonly StepAction[];
 
@@ -26,6 +27,7 @@ interface GraphActionsProps {
 export const GraphActions = memo(({ shape }: GraphActionsProps) => {
   const actions = useStepActions();
   const isSmall = useIsSmall();
+  const t = useWords();
   return (
     <div
       className={`border-border flex shrink-0 items-center p-1 ${
@@ -40,6 +42,8 @@ export const GraphActions = memo(({ shape }: GraphActionsProps) => {
           columns={shape === "wide" ? "grid-cols-5" : "grid-cols-9"}
         />
       )}
+      {/* A panel has it beside its title. */}
+      {!shape && <Explain id="steps" name={t("panel.steps")} />}
     </div>
   );
 });

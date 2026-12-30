@@ -425,7 +425,20 @@ that has its words only where there is room gives `isIconOnly`:
 - On a site without Astryx, `data-bubble="Settings"` on the key does the same.
   `StudioSettings.astro` brings the script.
 - A tap does what the key does, and shows no bubble. What a phone needs to know
-  is in words on the page.
+  is in words on the page, or behind a `StudioExplain`.
+
+## What a name does not explain
+
+`StudioExplain` is a question mark that opens a few sentences, with a tap, a
+click or the keyboard. It goes beside the title of what it explains:
+
+```tsx
+<StudioExplain label={t("explain", { name })} text={t("explain.curve")} />
+```
+
+Say first what the thing does, then how to go about it, each as a line of the
+text. Leave it out where the name says enough. A reason why something can't be
+used now is not for it: that stands beside the key.
 
 ## Rules
 

@@ -8,6 +8,7 @@ import { usePanelsOf } from "../../hooks/workspace/usePanelsOf";
 import { useWords } from "../../i18n/messages";
 import { frontOf, holdsPreview } from "../../lib/workspace/grid";
 import { heldPanelsAtom, nameIn } from "../../lib/workspace/panel-atoms";
+import { Explain } from "../controls/Explain";
 import { PanelTabs } from "./PanelTabs";
 
 /** The panel in front of a space, under its tab and those of the others. */
@@ -30,6 +31,10 @@ export function PanelFrame({ space, box }: { space: Space; box: Box }) {
     >
       <header className="border-border flex h-7 shrink-0 items-stretch border-b">
         <PanelTabs panels={panels} front={front} width={box.width} />
+        {/* In a group, each tool explains itself. */}
+        {front.within === undefined && (
+          <Explain id={front.was ?? front.id} name={title} />
+        )}
         {!holdsPreview(space) && (
           <StudioIconButton
             icon={<Minus className="h-3.5 w-3.5" />}

@@ -122,6 +122,7 @@ All paths are in
 | `src/hooks/workspace/useSearchEntries.ts` | everything the search can find and do          |
 | `src/i18n/messages.ts`     | every word of Fade, in each language                |
 | `src/i18n/module-messages.ts` | the names of the rendering modules and sliders   |
+| `src/i18n/explain-messages.ts` | what each tool and panel is for, behind its **?** |
 | `src/i18n/edit-words.ts`   | saved steps and versions, in the reader's language  |
 | `src/components/`          | a folder per subject, as in `lib` and `hooks`                          |
 | `tests/e2e/`                     | Playwright tests and their photos                   |

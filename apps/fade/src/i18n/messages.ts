@@ -1,10 +1,12 @@
 import type { WordKey } from "@shikanime-studio/design/i18n";
 import { defineCatalogs } from "@shikanime-studio/design/i18n";
+import { explainMessages } from "./explain-messages";
 import { moduleMessages } from "./module-messages";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
     ...moduleMessages.en,
+    ...explainMessages.en,
     "project.gone": "The photos are no longer there.",
     "fade.projects": "Projects",
     "fade.settings": "Settings",
@@ -951,6 +953,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
   },
   fr: {
     ...moduleMessages.fr,
+    ...explainMessages.fr,
     "project.gone": "Les photos ne sont plus là.",
     "fade.projects": "Projets",
     "fade.settings": "Réglages",
@@ -1933,6 +1936,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
   },
   ja: {
     ...moduleMessages.ja,
+    ...explainMessages.ja,
     "project.gone": "写真が見つかりません。",
     "fade.projects": "プロジェクト",
     "fade.settings": "設定",
