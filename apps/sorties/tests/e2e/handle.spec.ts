@@ -59,7 +59,9 @@ test("a page is at the handle that someone has in Accounts", async ({
   await visitor.goto(`/${second!}`);
   await expect(visitor.getByText(headline)).toBeVisible();
   await visitor.goto(`/${first!}`);
-  await expect(visitor.getByText("This page does not exist.")).toBeVisible();
+  await expect(
+    visitor.getByRole("heading", { name: "This page doesn't exist" }),
+  ).toBeVisible();
   await expect(visitor.getByText(headline)).toHaveCount(0);
 
   await savePage(other, "Someone else");

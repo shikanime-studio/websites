@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { signIn } from "./people";
+import { signIn, whenAlive } from "./people";
 import { test } from "./without-google";
 
 const handles = fc.stringMatching(/^[a-z0-9]{12}$/);
@@ -11,7 +11,8 @@ const field = (page: Page) => page.getByRole("textbox", { name: /^Handle/ });
 const save = (page: Page) => page.getByRole("button", { name: "Save handle" });
 
 async function openProfile(page: Page) {
-  await page.goto("/settings/profile", { waitUntil: "networkidle" });
+  await page.goto("/settings/profile");
+  await whenAlive(page);
   await expect(field(page)).toBeVisible();
 }
 
