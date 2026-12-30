@@ -1,5 +1,5 @@
 import type { SortieDetail } from "../../lib/types";
-import { PageShell, StudioLoading } from "@shikanime-studio/design";
+import { PageShell, StudioContentLoading } from "@shikanime-studio/design";
 import { WaitingNote } from "@shikanime-studio/foundation/waiting-note";
 import { useAsOfNow } from "../../hooks/useMoment";
 import { usePlan } from "../../hooks/usePlan";
@@ -26,8 +26,11 @@ export function Shoot({ sortie: read }: { sortie: SortieDetail }) {
           isAbout={(change) => isAboutSortie(change, sortie)}
           outbox={outbox}
         />
-        {isKnown ? null : <StudioLoading />}
-        <ShootParts plan={plan} sortie={sortie} />
+        {isKnown ? (
+          <ShootParts plan={plan} sortie={sortie} />
+        ) : (
+          <StudioContentLoading />
+        )}
       </PageShell>
     </>
   );

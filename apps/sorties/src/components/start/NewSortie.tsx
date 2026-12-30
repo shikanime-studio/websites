@@ -15,17 +15,20 @@ export function NewSortie() {
       onSubmit={submit}
     >
       <h1 className="studio-title">{t("start.title")}</h1>
-      <TextInput
-        isLabelHidden
-        label={t("form.fieldTitle")}
-        onChange={(title) => {
-          change({ title });
-        }}
-        placeholder={t("form.fieldTitlePlaceholder")}
-        size="lg"
-        {...titleStatus}
-        value={draft.title}
-      />
+      {/* With room for what is wrong with it, which would push the button. */}
+      <div className="-mb-3 min-h-19">
+        <TextInput
+          isLabelHidden
+          label={t("form.fieldTitle")}
+          onChange={(title) => {
+            change({ title });
+          }}
+          placeholder={t("form.fieldTitlePlaceholder")}
+          size="lg"
+          {...titleStatus}
+          value={draft.title}
+        />
+      </div>
       {draft.convention ? (
         <DraftLine
           label={t("convention.title")}

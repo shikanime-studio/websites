@@ -116,7 +116,6 @@ function AskForm({ onClose }: { onClose: () => void }) {
         value={String(days)}
         width="100%"
       />
-      <FailureNote failure={failure} />
       <Button
         clickAction={() =>
           Effect.runPromise(
@@ -134,6 +133,7 @@ function AskForm({ onClose }: { onClose: () => void }) {
         variant="primary"
         width="100%"
       />
+      <FailureNote failure={failure} />
     </div>
   );
 }

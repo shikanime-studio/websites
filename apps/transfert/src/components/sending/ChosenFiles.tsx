@@ -3,6 +3,7 @@ import type { Phase } from "../../lib/phase";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useLanguage } from "@shikanime-studio/design/i18n";
+import { intoView } from "@shikanime-studio/foundation/into-view";
 import { isReady } from "@shikanime-studio/foundation/sending/draft";
 import { LinkFields } from "@shikanime-studio/foundation/sending/link-fields";
 import { RecipientsField } from "@shikanime-studio/foundation/sending/recipients-field";
@@ -68,8 +69,15 @@ export function ChosenFiles({
           hint: t("details.passwordHint", { count: MIN_PASSWORD_LENGTH }),
         }}
       />
+      <Button
+        isDisabled={!canSend(phase) || !isReady(draft)}
+        label={t(draft.recipients.trim() ? "send.email" : "send.send")}
+        onClick={onSend}
+        variant="primary"
+        width="100%"
+      />
       {problem ? (
-        <div role="alert">
+        <div className="scroll-mb-20" ref={intoView} role="alert">
           <Text color="secondary">
             {t(`send.${problem.reason}`, {
               count: MaxFiles,
@@ -79,13 +87,6 @@ export function ChosenFiles({
           </Text>
         </div>
       ) : null}
-      <Button
-        isDisabled={!canSend(phase) || !isReady(draft)}
-        label={t(draft.recipients.trim() ? "send.email" : "send.send")}
-        onClick={onSend}
-        variant="primary"
-        width="100%"
-      />
     </div>
   );
 }

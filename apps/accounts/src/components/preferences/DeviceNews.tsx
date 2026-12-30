@@ -21,6 +21,7 @@ export function DeviceNews() {
   const user = useStudioUser();
   const userId = user?.id;
   const [state, setState] = useState<ThisDevice>();
+  const [hasAsked, setHasAsked] = useState(false);
 
   useEffect(() => {
     if (userId === undefined) return;
@@ -29,6 +30,7 @@ export function DeviceNews() {
       readThisDevice(language).pipe(
         Effect.tap((found) => Effect.sync(() => setState(found))),
         Effect.ignore({ log: "Debug" }),
+        Effect.andThen(Effect.sync(() => setHasAsked(true))),
       ),
     );
     return () => {
@@ -58,32 +60,37 @@ export function DeviceNews() {
           : undefined;
   const canChoose = Boolean(user) && (state === "on" || state === "off");
 
+  // A label beside the switch may say why it is greyed, and would push it aside.
+  const isKnown = user === null || hasAsked;
+
   return (
     <StudioSetting hint={words.newsDeviceHint} name={words.newsDevice}>
-      <Off
-        id="notifications"
-        reason={
-          isMissing
-            ? {
-                label: words.unsupported,
-                what: words.newsDeviceMissing,
-                help: words.newsDeviceMissingHelp,
-              }
-            : undefined
-        }
-      >
-        {/* The switch of Astryx takes the reason in words of its own. */}
-        {() => (
-          <Switch
-            changeAction={choose}
-            {...(reason === undefined ? {} : { disabledMessage: reason })}
-            isDisabled={!canChoose}
-            isLabelHidden
-            label={words.newsDevice}
-            value={canChoose && state === "on"}
-          />
-        )}
-      </Off>
+      {isKnown ? (
+        <Off
+          id="notifications"
+          reason={
+            isMissing
+              ? {
+                  label: words.unsupported,
+                  what: words.newsDeviceMissing,
+                  help: words.newsDeviceMissingHelp,
+                }
+              : undefined
+          }
+        >
+          {/* The switch of Astryx takes the reason in words of its own. */}
+          {() => (
+            <Switch
+              changeAction={choose}
+              {...(reason === undefined ? {} : { disabledMessage: reason })}
+              isDisabled={!canChoose}
+              isLabelHidden
+              label={words.newsDevice}
+              value={canChoose && state === "on"}
+            />
+          )}
+        </Off>
+      ) : null}
     </StudioSetting>
   );
 }
