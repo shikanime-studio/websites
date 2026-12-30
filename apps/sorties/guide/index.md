@@ -20,6 +20,7 @@ Open Sorties at [sorties.shikanime.studio](https://sorties.shikanime.studio).
 | Find each other on the day                  | [Find each other on the day](./find-each-other.md) |
 | Send files to everyone who came             | [Share files](./share-files.md)        |
 | Show your coming shoots and your work       | [Make a public page](./public-page.md) |
+| Plan with an assistant such as Claude       | [Connect an assistant](./assistant.md) |
 
 ## Outings and photoshoots
 

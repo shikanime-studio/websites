@@ -65,6 +65,10 @@ const newsAt = family((accountsSite: string) => {
   };
 });
 
+/** The news of who is signed in, for what is no part of a page. */
+export const newsAtomAt = (accountsSite: string) =>
+  newsAt(accountsSite).newsAtom;
+
 /** How long opening a page of another app may wait, in milliseconds. */
 const patience = 1500;
 

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { StudioFrame, StudioNotFound } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { AssistantLink } from "@shikanime-studio/foundation/assistant/link";
 import { studioHead } from "@shikanime-studio/foundation/head";
 import { hiddenPages } from "@shikanime-studio/foundation/public-page";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/foundation/root";
@@ -10,6 +11,7 @@ import appCss from "../assets/global.css?url";
 import { Navbar } from "../components/navigation/Navbar";
 import { TabBar } from "../components/navigation/TabBar";
 import { catalogs, useWords, wordIn } from "../i18n/messages";
+import { assistantLinkAtom } from "../lib/assistant/assistant-link";
 import { session } from "../lib/auth-client";
 import { ACCOUNTS_SITE, SITE } from "../lib/config";
 import { wordsFor } from "../lib/failures";
@@ -43,6 +45,7 @@ function RootComponent() {
       oneTap={{ accountsSite: ACCOUNTS_SITE, app: "boites" }}
       session={session}
     >
+      <AssistantLink link={assistantLinkAtom} />
       <SendFiles />
       <StudioFrame header={<Navbar />} tabs={<TabBar />}>
         <Outlet />

@@ -20,6 +20,7 @@ Open Transfert at
 | Get files from others, without an account | [Ask others for files](./ask-for-files.md)                                     |
 | Keep files that don't expire              | [Keep files in the drive](./drive.md)                                          |
 | Share files with the people of a project  | [Open the folder of a project](./project-folders.md)                           |
+| Look after your links with an assistant   | [Connect an assistant](./assistant.md)                                         |
 | Send the files of an outing or a shoot    | [Share files with Sorties](https://sorties.shikanime.studio/guide/share-files) |
 
 ## Receive files

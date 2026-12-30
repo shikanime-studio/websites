@@ -227,8 +227,11 @@ export async function plan(
     await page
       .getByRole("combobox", { name: "Who to invite" })
       .fill(sortie.guests);
-    await page.getByRole("button", { name: "Save the guests" }).click();
-    await expect(page.getByText(sortie.guests)).toBeVisible();
+    const save = page.getByRole("button", { name: "Save the guests" });
+    await save.click();
+    // The form closes by changing the address, which would stop another visit.
+    await expect(save).toBeHidden();
+    await expect(page.getByText(sortie.guests).first()).toBeVisible();
   }
   if (sortie.asks) {
     await expect(page.getByText("Requested").first()).toBeVisible();

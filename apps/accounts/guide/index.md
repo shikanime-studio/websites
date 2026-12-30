@@ -21,6 +21,7 @@ Open Accounts at [accounts.shikanime.studio](https://accounts.shikanime.studio).
 | Take an app's access away                       | [Remove an app](./manage-account.md#remove-an-app) |
 | See how much room you have, and how much you use | [See what you use](./manage-account.md#see-what-you-use) |
 | Choose which apps notify you                    | [Choose your notifications](./manage-account.md#choose-your-notifications) |
+| Hear your notifications from an assistant       | [Connect an assistant](./assistant.md)             |
 | Work on something with others                   | [Share a project](https://fade.shikanime.studio/guide/share-projects) |
 | Let your own app sign people in                 | [Register an app](https://docs.shikanime.studio/products/accounts/guides/register-an-app/)            |
 

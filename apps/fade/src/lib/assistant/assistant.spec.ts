@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { Reply } from "@shikanime-studio/fade-mcp";
+import type { Reply } from "@shikanime-studio/mcp";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import type { Step } from "../edits/edit-graph";
 import type { PhotoEdits } from "../edits/edits";

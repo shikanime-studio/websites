@@ -1,12 +1,13 @@
-import type { ToolInput, ToolName, tools } from "@shikanime-studio/fade-mcp";
+import type { Answered, CannotDo } from "@shikanime-studio/mcp/answers";
+import type { ToolInput, ToolName, tools } from "@shikanime-studio/mcp/fade";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { DraftCommand } from "../edits/edit-commands";
 import type { Graph } from "../edits/edit-graph";
 import type { Author, PhotoEdits } from "../edits/edits";
 import type { EditsStore } from "../edits/edits-store";
 import type { FileItem } from "../photos/fs";
-import type { Answered, CannotDo } from "./assistant-photos";
 import { crop } from "@shikanime-studio/images";
+import { cannot } from "@shikanime-studio/mcp/answers";
 import { Effect, Result, Schema } from "effect";
 import { changeEdits } from "../edits/change-edits";
 import { defaultPasteOptions, pasteInto } from "../edits/copied";
@@ -22,7 +23,7 @@ import { exporterOf } from "../export/exporters";
 import { exportersAtom, pluginIdsAtom } from "../plugins/plugin-atoms";
 import { findPlugin } from "../plugins/plugins";
 import { askToExportAtom } from "./assistant-export-atoms";
-import { cannot, editsOf, isEdited, keyOf, photoOf } from "./assistant-photos";
+import { editsOf, isEdited, keyOf, photoOf } from "./assistant-photos";
 
 /**
  * What an assistant can change. Each call adds one version to a photo, with the

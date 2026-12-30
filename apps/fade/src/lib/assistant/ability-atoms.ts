@@ -1,6 +1,6 @@
-import type { ToldTool } from "@shikanime-studio/fade-mcp";
+import type { ToldTool } from "@shikanime-studio/mcp";
 import type { Ability } from "./assistant-tools";
-import { ToldToolSchema } from "@shikanime-studio/fade-mcp";
+import { ToldToolSchema } from "@shikanime-studio/mcp";
 import { Schema } from "effect";
 import { make } from "effect/reactivity/Atom";
 import { assistantToolsAtom, pluginsAtom } from "../plugins/plugin-atoms";

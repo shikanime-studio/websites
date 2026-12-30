@@ -1,0 +1,19 @@
+{
+  "name": "shikanime-studio",
+  "version": "1.0.0",
+  "description": "Use the apps of Shikanime Studio that are open in your browser, such as the photos in Fade.",
+  "display_name": "Shikanime Studio",
+  "homepage": "https://shikanime.studio",
+  "manifest_version": "0.3",
+  "tools_generated": true,
+  "author": { "name": "Shikanime Studio", "url": "https://shikanime.studio" },
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": { "node": "\u003e=22" }
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "studio-mcp.js",
+    "mcp_config": { "args": ["${__dirname}/studio-mcp.js"], "command": "node" }
+  }
+}

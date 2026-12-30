@@ -35,6 +35,7 @@
     "@shikanime-studio/email": "workspace:*",
     "@shikanime-studio/foundation": "workspace:*",
     "@shikanime-studio/guide": "workspace:*",
+    "@shikanime-studio/mcp": "workspace:*",
     "@shikanime-studio/sdk": "workspace:*",
     "@shikanime-studio/std": "workspace:*",
     "@shikanime-studio/telemetry": "workspace:*",

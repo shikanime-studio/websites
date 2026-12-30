@@ -30,13 +30,13 @@ it, and how it is built. This file is the map.
 | [@shikanime-studio/devtools](packages/devtools) | The devtools of the libraries, in development only |
 | [@shikanime-studio/effects](packages/effects) | Turns effects that people write into shaders, sealed off |
 | [@shikanime-studio/email](packages/email)       | Writes an email of the studio and sends it once            |
-| [@shikanime-studio/fade-mcp](packages/fade-mcp) | Lets an assistant look at the photos open in fade          |
 | [@shikanime-studio/harness](packages/harness) | Lets an AI model use the tools of an app |
 | [@shikanime-studio/flags](packages/flags)       | Feature flags, usage plans and limits                      |
 | [@shikanime-studio/guide](packages/guide)       | Brings the guide of an app into it, from Markdown          |
 | [@shikanime-studio/icons](packages/icons)       | Draws the icons of every app from its mark                 |
 | [@shikanime-studio/encoders](packages/encoders) | JPEG XL and AVIF encoders for exports                      |
 | [@shikanime-studio/images](packages/images)     | Photo codec, byte-level editing and GPU rendering for fade |
+| [@shikanime-studio/mcp](packages/mcp) | Lets an assistant use the apps that are open, on one computer |
 | [@shikanime-studio/people](packages/people)     | Finds the people in a photo, and their parts, for fade     |
 | [@shikanime-studio/plugins](packages/plugins)   | Starts and stops the parts of an app while it runs         |
 | [@shikanime-studio/preview](packages/preview)   | Shows files of any kind, for fade and transfert            |

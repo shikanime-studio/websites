@@ -3,17 +3,20 @@ import type { ReactNode } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { StudioFrame, StudioKicker } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { AssistantLink } from "@shikanime-studio/foundation/assistant/link";
 import { studioHead } from "@shikanime-studio/foundation/head";
 import { hiddenPages } from "@shikanime-studio/foundation/public-page";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/foundation/root";
 import { SendChanges } from "@shikanime-studio/foundation/send-changes";
 import { createRootRoute, Outlet, useParams } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
+import { AssistantChanges } from "../components/assistant/AssistantChanges";
 import { Navbar } from "../components/navigation/Navbar";
 import { TabBar } from "../components/navigation/TabBar";
 import { NotFound } from "../components/pages/NotFound";
 import { changeName } from "../i18n/change-name";
 import { catalogs, useWords, wordIn } from "../i18n/messages";
+import { assistantLinkAtom } from "../lib/assistant/assistant-link";
 import { planAtom } from "../lib/atoms";
 import { session } from "../lib/auth-client";
 import { ACCOUNTS_SITE, SITE } from "../lib/config";
@@ -86,6 +89,8 @@ function RootComponent() {
       session={session}
     >
       <SendWaiting />
+      <AssistantLink link={assistantLinkAtom} />
+      <AssistantChanges />
       <StudioFrame header={<Navbar />} tabs={<TabBar />}>
         <Outlet />
       </StudioFrame>

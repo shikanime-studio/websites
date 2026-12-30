@@ -152,11 +152,11 @@ Everyone has to sign in to Fade once more. Projects and edits stay.
   and add it to `own-settings-sections.tsx` with its title, a hint, its icon,
   its group and its order. Lead to it with `sectionAddress` of
   `packages/design`.
-- **A new tool for assistants:** describe it in `packages/fade-mcp`, in
-  `src/tools.ts`, and answer it in `assistant.ts`, or in `assistant-edits.ts`
+- **A new tool for assistants:** describe it in `packages/mcp`, in
+  `src/apps/fade.ts`, and answer it in `assistant.ts`, or in `assistant-edits.ts`
   when it edits. It then has a switch of its own on the page of the plugins,
   named by `assistant.tool.…` in `src/i18n/messages.ts`. One that only a plugin
-  has says what it is in `told`, and needs nothing in `packages/fade-mcp`. The
+  has says what it is in `told`, and needs nothing in `packages/mcp`. The
   sliders of a module are a tool without any of this.
 - **After changing an edit command:** run `pnpm vitest run assistant-edits -u`,
   which updates what assistants are told about it.

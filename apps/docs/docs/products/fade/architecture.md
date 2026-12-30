@@ -627,19 +627,20 @@ values, as one version.
 
 ## Assistants
 
-An assistant reaches Fade through a program on the same computer,
-[`packages/fade-mcp`](https://github.com/shikanime-studio/websites/tree/main/packages/fade-mcp).
+An assistant reaches Fade through a program on the same computer, which is the
+same for every app:
+[`packages/mcp`](https://github.com/shikanime-studio/websites/tree/main/packages/mcp).
 A page can't be called from outside, so the page is the one that connects.
 
 ```mermaid
 sequenceDiagram
   participant A as Assistant
-  participant P as fade-mcp
+  participant P as studio-mcp
   participant F as Fade's tab
   F->>P: connect to 127.0.0.1
   Note over P,F: each proves that it knows the code
-  A->>P: view_photo, over MCP
-  P->>F: the same call
+  A->>P: fade_view_photo, over MCP
+  P->>F: view_photo
   F->>P: a preview, drawn by the worker
   P->>A: the preview
 ```

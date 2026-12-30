@@ -228,6 +228,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "problem.notFound": "It is not there any more.",
     "problem.unavailable": "The drive did not answer. Try again.",
     "problem.wrongSize": "The file changed while it was sent. Try again.",
+    "assistant.why":
+      "Let an assistant such as Claude see the links that you sent, and change what they say. The names of files, titles, messages and the links themselves go to the company that runs the assistant. The files and passwords do not, and it can't take a link back.",
+    "assistant.tool.list_transfers": "List sent files",
+    "assistant.tool.change_transfer": "Change a link",
   },
   fr: {
     ...sendingWords.fr,
@@ -472,6 +476,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "problem.notFound": "Il n'est plus là.",
     "problem.unavailable": "Le drive n'a pas répondu. Réessayez.",
     "problem.wrongSize": "Le fichier a changé pendant l'envoi. Réessayez.",
+    "assistant.why":
+      "Laissez un assistant comme Claude voir les liens que vous avez envoyés, et changer ce qu'ils disent. Les noms de fichiers, les titres, les messages et les liens eux-mêmes sont envoyés à l'entreprise qui gère l'assistant. Les fichiers et les mots de passe ne le sont pas, et il ne peut pas supprimer un lien.",
+    "assistant.tool.list_transfers": "Lister les fichiers envoyés",
+    "assistant.tool.change_transfer": "Modifier un lien",
   },
   ja: {
     ...sendingWords.ja,
@@ -705,6 +713,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "ドライブが応答しませんでした。もう一度お試しください。",
     "problem.wrongSize":
       "送信中にファイルが変更されました。もう一度お試しください。",
+    "assistant.why":
+      "Claude などのアシスタントが、送ったリンクを見て、その説明を変更できるようにします。ファイル名、タイトル、メッセージ、リンクは、アシスタントの運営会社に送られます。ファイルの中身とパスワードは送られません。リンクを取り消すこともできません。",
+    "assistant.tool.list_transfers": "送ったファイルを一覧表示",
+    "assistant.tool.change_transfer": "リンクを変更",
   },
 });
 
