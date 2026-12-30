@@ -11,7 +11,7 @@ access token of Accounts, meant for Accounts itself.
 
 ## People
 
-The contract is `@shikanime-studio/app/access/people`, and the scope is
+The contract is `@shikanime-studio/sdk/people`, and the scope is
 `accounts.people.find`.
 
 The calls are Effect RPC at `/rpc/people`:
@@ -28,9 +28,9 @@ who doesn't exist. Accents count: "lea" doesn't find "Léa".
 ## Handles
 
 A handle is the one name that someone chose for their addresses in every app.
-The contract is `@shikanime-studio/app/access/handles`, and the scope is
+The contract is `@shikanime-studio/sdk/handles`, and the scope is
 `accounts.handles.read`. An app asks in its own name, with a token that
-`@shikanime-studio/app/access/own-token` gets and keeps.
+`@shikanime-studio/sdk/own-token` gets and keeps.
 
 The calls are Effect RPC at `/rpc/handles`:
 
@@ -41,7 +41,7 @@ The calls are Effect RPC at `/rpc/handles`:
 
 A banned person is answered like someone who doesn't exist. What a handle may
 look like, and which ones nobody can take, is in
-`@shikanime-studio/app/access/handle`.
+`@shikanime-studio/sdk/handle`.
 
 ## Permissions
 

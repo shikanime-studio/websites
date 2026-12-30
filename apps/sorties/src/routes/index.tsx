@@ -1,7 +1,7 @@
-import { useStudioUser } from "@shikanime-studio/app/auth/client";
-import { publicHome } from "@shikanime-studio/app/public-page";
 import { PageShell, StudioContentLoading } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
+import { publicHome } from "@shikanime-studio/foundation/public-page";
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { FromReiya } from "../components/board/FromReiya";

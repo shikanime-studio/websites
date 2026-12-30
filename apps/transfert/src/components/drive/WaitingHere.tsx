@@ -1,6 +1,6 @@
-import { useWaiting } from "@shikanime-studio/app/outbox-atoms";
-import { WaitingNote } from "@shikanime-studio/app/waiting-note";
 import { useIsOnline } from "@shikanime-studio/design";
+import { useWaiting } from "@shikanime-studio/foundation/outbox-atoms";
+import { WaitingNote } from "@shikanime-studio/foundation/waiting-note";
 import { useWords } from "../../i18n/messages";
 import { driveOutbox } from "../../lib/drive/drive-outbox";
 import { useDrivePlace } from "../../lib/drive/drive-place";

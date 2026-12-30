@@ -1,7 +1,7 @@
-import type { ToldNews } from "@shikanime-studio/app/news";
+import type { ToldNews } from "@shikanime-studio/foundation/news";
 import type { Effect } from "effect";
 import type { MessageKey } from "../../i18n/messages";
-import { newsWords } from "@shikanime-studio/app/news/sender";
+import { newsWords } from "@shikanime-studio/foundation/news/sender";
 import { Context, Struct } from "effect";
 import { wordIn } from "../../i18n/messages";
 import { formatShootDate } from "../format";

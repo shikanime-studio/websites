@@ -6,8 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 import { setTimeout as sleep } from "node:timers/promises";
-import { accessProviderOf } from "@shikanime-studio/app/access/scopes";
 import { developmentSite } from "@shikanime-studio/design/ports";
+import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 
 const named = process.argv.slice(2);
 const wanted = (app) => named.length === 0 || named.includes(app);

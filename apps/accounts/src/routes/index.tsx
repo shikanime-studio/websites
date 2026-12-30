@@ -1,10 +1,10 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
-import { OneTapPrompt } from "@shikanime-studio/app/one-tap-prompt";
-import { publicHome } from "@shikanime-studio/app/public-page";
 import { StudioHero } from "@shikanime-studio/design";
 import { studioSite } from "@shikanime-studio/design/apps";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { OneTapPrompt } from "@shikanime-studio/foundation/one-tap-prompt";
+import { publicHome } from "@shikanime-studio/foundation/public-page";
 import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { AccountPreview } from "../components/home/AccountPreview";

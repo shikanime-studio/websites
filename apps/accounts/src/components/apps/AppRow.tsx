@@ -4,7 +4,7 @@ import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet } from "@effect/atom-react";
-import { nothingOwn } from "@shikanime-studio/app/failure";
+import { nothingOwn } from "@shikanime-studio/foundation/failure";
 import { Effect } from "effect";
 import { useState } from "react";
 import { useChange } from "../../hooks/useChange";

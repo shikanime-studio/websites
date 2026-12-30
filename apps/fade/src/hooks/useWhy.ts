@@ -1,6 +1,6 @@
 import type { Cause } from "effect";
 import type { Failure } from "../lib/failures";
-import { logDefect } from "@shikanime-studio/app/failure";
+import { logDefect } from "@shikanime-studio/foundation/failure";
 import { Effect } from "effect";
 import { useWords } from "../i18n/messages";
 import { failureOf } from "../lib/failures";

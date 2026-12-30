@@ -1,5 +1,5 @@
-import { HandleSchema } from "@shikanime-studio/app/access/handle";
-import { readEach } from "@shikanime-studio/app/read-each";
+import { readEach } from "@shikanime-studio/foundation/read-each";
+import { HandleSchema } from "@shikanime-studio/sdk/handle";
 import {
   DateTime,
   Effect,

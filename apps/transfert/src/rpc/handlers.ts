@@ -1,6 +1,6 @@
-import type { StudioUser } from "@shikanime-studio/app/auth/session";
+import type { StudioUser } from "@shikanime-studio/foundation/auth/session";
 import type { TransferRow } from "./contract";
-import { TooFast } from "@shikanime-studio/app/access/too-fast";
+import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { env as cloudflareEnv } from "cloudflare:workers";
 import { and, eq } from "drizzle-orm";
 import { Effect, Option, Schema } from "effect";

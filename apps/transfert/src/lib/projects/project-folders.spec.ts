@@ -1,5 +1,5 @@
-import type { ProjectRole } from "@shikanime-studio/app/access/project-roles";
-import type { Project } from "@shikanime-studio/app/access/projects";
+import type { ProjectRole } from "@shikanime-studio/sdk/project-roles";
+import type { Project } from "@shikanime-studio/sdk/projects";
 import type { Entry } from "@shikanime-studio/vfs";
 import type { Schema as Tables } from "../../schema";
 import type { Platform } from "../drive/drive-fixture";

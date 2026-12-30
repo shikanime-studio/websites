@@ -1,9 +1,9 @@
 import type {
   GivenRole,
   ProjectAction,
-} from "@shikanime-studio/app/access/project-roles";
+} from "@shikanime-studio/sdk/project-roles";
 import type { Asker, Database } from "./shared-projects";
-import { TooMany } from "@shikanime-studio/app/access/projects";
+import { TooMany } from "@shikanime-studio/sdk/projects";
 import { and, asc, desc, eq, exists, gt, lt, lte, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import {

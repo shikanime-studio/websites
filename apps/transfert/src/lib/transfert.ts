@@ -1,4 +1,4 @@
-import { MaxFileBytes, MaxFiles } from "@shikanime-studio/app/access/transfer";
+import { MaxFileBytes, MaxFiles } from "@shikanime-studio/sdk/transfer";
 import { Schema } from "effect";
 
 /** How many days a link can last, from when it is made or changed. */

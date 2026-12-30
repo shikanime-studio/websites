@@ -76,7 +76,7 @@ export const changes: readonly Change[] = [
   how it's built, and numbers of pull requests.
 - Leave out what nobody notices, and what is still switched off.
 - What changed in every app goes in
-  `packages/app/src/whats-new/everywhere.ts`, once.
+  `packages/foundation/src/whats-new/everywhere.ts`, once.
 
 A test refuses a day that doesn't exist, and words that a language misses.
 

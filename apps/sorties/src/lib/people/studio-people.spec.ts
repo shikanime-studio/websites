@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { NobodyFound } from "@shikanime-studio/app/access/people";
-import { accessProviderOf } from "@shikanime-studio/app/access/scopes";
+import { NobodyFound } from "@shikanime-studio/sdk/people";
+import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 import { Cause, Effect, Exit, Layer } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";

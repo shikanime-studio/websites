@@ -1,7 +1,7 @@
 import type { Delivery } from "../../lib/types";
 import { Button } from "@astryxdesign/core/Button";
 import { useLocale } from "@astryxdesign/core/i18n";
-import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { FileSize } from "@shikanime-studio/std";
 import { useRemoveDelivery } from "../../hooks/delivery/useRemoveDelivery";
 import { useWords } from "../../i18n/messages";

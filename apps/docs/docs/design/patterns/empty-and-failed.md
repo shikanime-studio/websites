@@ -16,7 +16,7 @@ EmptyAndFailed
 | nothing is there yet             | `EmptyState`, with the way to add the first               |
 | a search finds nothing           | `EmptyState`, with the way to clear it                    |
 | a part of a page can't be read   | `Banner` with `status="error"`, with a way to try again   |
-| a whole page can't be read       | `PageFailed` of `packages/app`, through the router        |
+| a whole page can't be read       | `PageFailed` of `packages/foundation`, through the router        |
 | the address has no page          | [`StudioNotFound`](../components/not-found.md)            |
 | this browser or device can't | [`StudioUnsupportedNotice`](../components/unsupported.md) |
 | an action failed                 | a toast, with `useToast`                                  |

@@ -1,6 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
-import { useFailure } from "@shikanime-studio/app/use-failure";
+import { useFailure } from "@shikanime-studio/foundation/use-failure";
 import { Effect } from "effect";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";

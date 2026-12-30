@@ -1,6 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
-import { askAuth, nothingOwn } from "@shikanime-studio/app/failure";
-import { useFailure } from "@shikanime-studio/app/use-failure";
+import { askAuth, nothingOwn } from "@shikanime-studio/foundation/failure";
+import { useFailure } from "@shikanime-studio/foundation/use-failure";
 import { Effect, Exit } from "effect";
 import { useSyncExternalStore } from "react";
 import { useWords } from "../../i18n/messages";

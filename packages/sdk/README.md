@@ -1,0 +1,38 @@
+# @shikanime-studio/sdk
+
+How to call our own services, for the pages and the servers of our apps, and for
+the packages above it. It shows nothing: what people see of it is in
+[`foundation`](../foundation), and general helpers are in [`std`](../std).
+
+A service is a contract in Effect RPC, so a call has its types from the server
+that answers it, its errors included. What someone lets an app do in another one
+is a scope, and it stays between those two.
+
+```ts
+import { askApp } from "@shikanime-studio/sdk/ask";
+import { PeopleRpcs } from "@shikanime-studio/sdk/people";
+```
+
+| Entry | Gives |
+| --- | --- |
+| `./site`           | `siteOf`: where an app lives, in development and deployed                       |
+| `./scopes`  | What an app can let the others do for someone, and the names of it              |
+| `./caller`  | `callersOf`: who allowed the app that calls, from its token                     |
+| `./ask`     | `askApp`: how the server of one app calls another, in Effect RPC                |
+| `./people`  | `PeopleRpcs`: finding people, in Accounts                                       |
+| `./handle`  | What a handle looks like, and which ones nobody can take                        |
+| `./handles` | `HandlesRpcs`: who has a handle, in Accounts                                    |
+| `./own-token` | `ownToken`: the token of an app that speaks in its own name                   |
+| `./sending` | `SendingRpcs`: sending files with Transfert                                     |
+| `./transfer` | What a transfer is, and its limits. For pages too                               |
+| `./rpc-server`     | `answerRpc`: answers a call with the app's handlers                             |
+| `./rpc-client`     | `studioRpc`: how the app's pages and loaders make that call                     |
+| `./copies`         | `Copies.device`, `Copies.deviceFirst`: what was read stays on the device        |
+| `./projects` | `ProjectsRpcs`: the projects of someone, and who is in them |
+| `./project-calls` | `ProjectCalls`: the projects that Fade keeps |
+| `./own-token` | `ownToken`: a token for what an app does in its own name |
+| `./accounts-client` | `AccountsClient`: how an app is known to Accounts |
+| `./not-authorized`, `./too-fast` | what any service can refuse with |
+
+`./rpc-server`, `./caller` and `./project-roles` are for servers. Don't import
+them in a page: they would end up in what browsers load.

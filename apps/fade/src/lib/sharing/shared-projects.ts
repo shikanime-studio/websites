@@ -1,13 +1,13 @@
-import type { NewPerson } from "@shikanime-studio/app/access/project-calls";
+import type { NewPerson } from "@shikanime-studio/sdk/project-calls";
 import type {
   GivenRole,
   ProjectAction,
-} from "@shikanime-studio/app/access/project-roles";
+} from "@shikanime-studio/sdk/project-roles";
 import type {
   NewProject,
   Project,
   ProjectWithPeople,
-} from "@shikanime-studio/app/access/projects";
+} from "@shikanime-studio/sdk/projects";
 import type { SQL } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
@@ -15,13 +15,13 @@ import type { Schema } from "../../schema";
 import {
   mayInProject,
   rolesThatMay,
-} from "@shikanime-studio/app/access/project-roles";
+} from "@shikanime-studio/sdk/project-roles";
 import {
   NotAllowedInProject,
   PersonNotFound,
   ProjectNotFound,
   TooMany,
-} from "@shikanime-studio/app/access/projects";
+} from "@shikanime-studio/sdk/projects";
 import {
   and,
   asc,

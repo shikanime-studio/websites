@@ -15,8 +15,8 @@ StudioHeader
 
 - Once in every app, in its root.
 - An app that people sign in to takes `AppHeader` of
-  [`packages/app`](../../../../../packages/app/README.md), which brings the bell,
-  the settings and the user by itself.
+  [`packages/foundation`](../../../../../packages/foundation/README.md), which
+  brings the bell, the settings and the user by itself.
 
 ## Options
 

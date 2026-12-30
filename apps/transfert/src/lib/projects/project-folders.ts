@@ -1,8 +1,8 @@
-import type { Project } from "@shikanime-studio/app/access/projects";
+import type { Project } from "@shikanime-studio/sdk/projects";
 import type { NotConnected, ProjectFolder } from "@shikanime-studio/vfs/drive";
 import type { Hosting } from "../drive/drive-host";
 import type { DriveFiles, DriveSpace } from "../drive/drive-store";
-import { mayInProject } from "@shikanime-studio/app/access/project-roles";
+import { mayInProject } from "@shikanime-studio/sdk/project-roles";
 import { Denied, Unavailable } from "@shikanime-studio/vfs";
 import { and, eq, sql } from "drizzle-orm";
 import { Effect } from "effect";

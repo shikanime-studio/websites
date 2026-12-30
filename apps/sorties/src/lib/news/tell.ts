@@ -1,4 +1,4 @@
-import { newsTeller } from "@shikanime-studio/app/news/teller";
+import { newsTeller } from "@shikanime-studio/foundation/news/teller";
 import { env, waitUntil } from "cloudflare:workers";
 import { accounts } from "../../schema";
 import { ACCOUNTS_SITE } from "../config";

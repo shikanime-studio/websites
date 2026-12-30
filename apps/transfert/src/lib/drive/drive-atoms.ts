@@ -1,5 +1,5 @@
 import type { Near } from "@shikanime-studio/vfs";
-import * as Copies from "@shikanime-studio/app/copies";
+import * as Copies from "@shikanime-studio/sdk/copies";
 import { NaturalOrder } from "@shikanime-studio/std";
 import {
   contentsOf,

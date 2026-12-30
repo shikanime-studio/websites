@@ -1,4 +1,4 @@
-import { WhatsNew } from "@shikanime-studio/app/whats-new";
+import { WhatsNew } from "@shikanime-studio/foundation/whats-new";
 import { createFileRoute } from "@tanstack/react-router";
 import { changes } from "../i18n/whats-new";
 

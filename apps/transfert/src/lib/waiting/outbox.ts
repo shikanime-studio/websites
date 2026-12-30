@@ -3,8 +3,8 @@ import type {
   SendingProgress,
   TransferServer,
 } from "./send-files";
-import { ChangeLost } from "@shikanime-studio/app/failed-change";
-import { studioOutbox } from "@shikanime-studio/app/outbox-atoms";
+import { ChangeLost } from "@shikanime-studio/foundation/failed-change";
+import { studioOutbox } from "@shikanime-studio/foundation/outbox-atoms";
 import { Effect, Layer, SubscriptionRef } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { invalidate } from "effect/reactivity/Reactivity";

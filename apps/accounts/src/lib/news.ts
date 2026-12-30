@@ -3,13 +3,16 @@ import type {
   NewsApp,
   NewsSwitch,
   NewsWords,
-} from "@shikanime-studio/app/news";
+} from "@shikanime-studio/foundation/news";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import type { Schema as Tables } from "../schema";
-import { accessScopes } from "@shikanime-studio/app/access/scopes";
-import { NewsAppSchema, NewsWordsSchema } from "@shikanime-studio/app/news";
-import { newsScope } from "@shikanime-studio/app/news/scope";
-import { siteOf } from "@shikanime-studio/app/site";
+import {
+  NewsAppSchema,
+  NewsWordsSchema,
+} from "@shikanime-studio/foundation/news";
+import { newsScope } from "@shikanime-studio/foundation/news/scope";
+import { accessScopes } from "@shikanime-studio/sdk/scopes";
+import { siteOf } from "@shikanime-studio/sdk/site";
 import { and, desc, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
 import { Option, Schema } from "effect";
 import { mutedApps, news, oauthConsents, users } from "../schema";

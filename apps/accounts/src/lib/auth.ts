@@ -1,8 +1,11 @@
 import { oauthProvider } from "@better-auth/oauth-provider";
-import { handlesScope } from "@shikanime-studio/app/access/handles-scope";
-import { ownScopes, studioScopes } from "@shikanime-studio/app/access/scopes";
-import { studioAuth, studioIdentity } from "@shikanime-studio/app/auth/server";
-import { newsScope } from "@shikanime-studio/app/news/scope";
+import {
+  studioAuth,
+  studioIdentity,
+} from "@shikanime-studio/foundation/auth/server";
+import { newsScope } from "@shikanime-studio/foundation/news/scope";
+import { handlesScope } from "@shikanime-studio/sdk/handles-scope";
+import { ownScopes, studioScopes } from "@shikanime-studio/sdk/scopes";
 import { betterAuth } from "better-auth";
 import {
   APIError,

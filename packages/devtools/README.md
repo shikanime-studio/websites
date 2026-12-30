@@ -3,9 +3,9 @@
 The devtools of the libraries that every app uses. They are there in
 development only: a build leaves them out.
 
-`StudioRoot` and `StudioSurface` of [`app`](../app) show them, so an app has
-nothing to do. `pnpm dev`, then press the palm tree at the right of the page, or
-`Ctrl` + `~`.
+`StudioRoot` and `StudioSurface` of [`foundation`](../foundation) show them, so
+an app has nothing to do. `pnpm dev`, then press the palm tree at the right of
+the page, or `Ctrl` + `~`.
 
 | Library          | Where                                                              |
 | ---------------- | ------------------------------------------------------------------ |

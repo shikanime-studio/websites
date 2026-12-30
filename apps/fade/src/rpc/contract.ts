@@ -1,7 +1,8 @@
+import { SignedIn } from "@shikanime-studio/foundation/auth/session";
 import {
   GivenRoleSchema,
   ProjectRoleSchema,
-} from "@shikanime-studio/app/access/project-roles";
+} from "@shikanime-studio/sdk/project-roles";
 import {
   NewProjectSchema,
   NotAllowedInProject,
@@ -12,8 +13,7 @@ import {
   ProjectSchema,
   ProjectWithPeopleSchema,
   TooMany,
-} from "@shikanime-studio/app/access/projects";
-import { SignedIn } from "@shikanime-studio/app/auth/session";
+} from "@shikanime-studio/sdk/projects";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { AlreadyInProject, InvitationNotFound } from "../lib/sharing/refusals";

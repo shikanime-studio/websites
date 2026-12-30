@@ -17,7 +17,8 @@ StudioSetting
 ## When to use it
 
 - `StudioSettings` once, at `/settings`. An app that people sign in to takes
-  `AppSettings` of [`packages/app`](../../../../../packages/app/README.md) instead.
+  `AppSettings` of
+  [`packages/foundation`](../../../../../packages/foundation/README.md) instead.
 - `StudioSettingsRows` around the settings of a section, and `StudioSetting` for
   each. `StudioSettingsGroup` gives several of them titles, with `level={3}`.
 - `StudioSettingWay` for a row that leads to another page.

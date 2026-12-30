@@ -1,4 +1,4 @@
-import { askAuth } from "@shikanime-studio/app/failure";
+import { askAuth } from "@shikanime-studio/foundation/failure";
 import { Effect, Schema } from "effect";
 import { family, make, setIdleTTL, swr } from "effect/reactivity/Atom";
 import { Client } from "../rpc/client";

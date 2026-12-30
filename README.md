@@ -22,7 +22,8 @@ it, and how it is built. This file is the map.
 
 | Package                                         | What                                                       |
 | ----------------------------------------------- | ---------------------------------------------------------- |
-| [@shikanime-studio/app](packages/app)           | How an app is wired: sign-in, calls, addresses, page root  |
+| [@shikanime-studio/foundation](packages/foundation) | What every app starts from: sign-in, header, settings, page root |
+| [@shikanime-studio/sdk](packages/sdk) | How to call our own services: contracts, tokens, addresses |
 | [@shikanime-studio/config](packages/config)     | How every workspace is built, checked and tested           |
 | [@shikanime-studio/design](packages/design)     | Shared design layer for the product apps                   |
 | [@shikanime-studio/devtools](packages/devtools) | The devtools of the libraries, in development only |

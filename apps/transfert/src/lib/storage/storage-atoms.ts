@@ -1,4 +1,4 @@
-import * as Copies from "@shikanime-studio/app/copies";
+import * as Copies from "@shikanime-studio/sdk/copies";
 import { Layer } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { askStorage, forgetGoogle, StorageSchema } from "./storage-api";

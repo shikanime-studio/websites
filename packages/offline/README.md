@@ -11,8 +11,8 @@ build, and it is what lets a browser install the app.
 | `./shell`    | how the worker asks a server for the page that fits every address |
 
 An app has nothing to do: `studioApp` and `studioSite` of
-[`config`](../config) add the plugin, and `StudioRoot` of [`app`](../app) starts
-the worker.
+[`config`](../config) add the plugin, and `StudioRoot` of
+[`foundation`](../foundation) starts the worker.
 
 ## What the worker does
 
@@ -24,7 +24,8 @@ the worker.
 | `/api`, `/rpc`, another origin | from the network only                                       |
 
 What a server answers to `/api` and `/rpc` is a person's own data. The worker
-never holds it: [`app`](../app) keeps it, and erases it when they sign out.
+never holds it: [`foundation`](../foundation) keeps it, and erases it when they
+sign out.
 
 A site has its pages in the build, and so does an app with
 `offline({ prerender: true })`. Any other app makes its pages on the server, so

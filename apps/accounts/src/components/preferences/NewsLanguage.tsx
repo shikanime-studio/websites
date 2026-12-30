@@ -1,7 +1,7 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { sectionInAddress } from "@shikanime-studio/design/settings";
+import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { useSearch } from "@tanstack/react-router";
 import { Effect, Fiber, Schema } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";

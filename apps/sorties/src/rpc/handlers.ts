@@ -1,8 +1,11 @@
-import type { StudioUser } from "@shikanime-studio/app/auth/session";
 import type { BooleanFlags } from "@shikanime-studio/flags";
+import type { StudioUser } from "@shikanime-studio/foundation/auth/session";
 import type { SortieStatus } from "../lib/sortie/sortie";
-import { HandleSchema } from "@shikanime-studio/app/access/handle";
-import { CurrentUser, Visitor } from "@shikanime-studio/app/auth/session";
+import {
+  CurrentUser,
+  Visitor,
+} from "@shikanime-studio/foundation/auth/session";
+import { HandleSchema } from "@shikanime-studio/sdk/handle";
 import { and, asc, desc, eq, inArray, ne, or, sql } from "drizzle-orm";
 import { Effect, Option, Schema } from "effect";
 import { Conventions } from "../lib/convention/convention";

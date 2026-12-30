@@ -1,8 +1,11 @@
-import { SignInButton, useStudioUser } from "@shikanime-studio/app/auth/client";
 import {
   StudioSetting,
   StudioSettingsRows,
 } from "@shikanime-studio/design/settings";
+import {
+  SignInButton,
+  useStudioUser,
+} from "@shikanime-studio/foundation/auth/client";
 import { useWords } from "../../i18n/messages";
 import { StorageState } from "./StorageState";
 

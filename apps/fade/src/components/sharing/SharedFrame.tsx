@@ -1,10 +1,13 @@
 import type { ReactNode } from "react";
-import { SignInButton, useStudioUser } from "@shikanime-studio/app/auth/client";
 import {
   PageShell,
   StudioFrame,
   StudioPageHeader,
 } from "@shikanime-studio/design";
+import {
+  SignInButton,
+  useStudioUser,
+} from "@shikanime-studio/foundation/auth/client";
 import { useWords } from "../../i18n/messages";
 import { Navbar } from "../navigation/Navbar";
 

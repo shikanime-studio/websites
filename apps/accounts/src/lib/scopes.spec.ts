@@ -1,4 +1,4 @@
-import { studioScopes } from "@shikanime-studio/app/access/scopes";
+import { studioScopes } from "@shikanime-studio/sdk/scopes";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { catalogs } from "../i18n/messages";

@@ -1,5 +1,5 @@
-import { limitApi } from "@shikanime-studio/app/limits/api-limit";
-import { bySession } from "@shikanime-studio/app/limits/askers";
+import { limitApi } from "@shikanime-studio/foundation/limits/api-limit";
+import { bySession } from "@shikanime-studio/foundation/limits/askers";
 import start from "@tanstack/react-start/server-entry";
 import { env } from "cloudflare:workers";
 import { Effect } from "effect";

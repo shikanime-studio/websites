@@ -1,6 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomRefresh } from "@effect/atom-react";
-import { askAuth, nothingOwn } from "@shikanime-studio/app/failure";
+import { askAuth, nothingOwn } from "@shikanime-studio/foundation/failure";
 import { Effect } from "effect";
 import { useChange } from "../../hooks/useChange";
 import { useWords } from "../../i18n/messages";

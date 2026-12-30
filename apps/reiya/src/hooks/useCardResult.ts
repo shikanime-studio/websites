@@ -1,11 +1,11 @@
-import type { Common } from "@shikanime-studio/app/failure";
+import type { Common } from "@shikanime-studio/foundation/failure";
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import type { Atom } from "effect/reactivity/Atom";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomValue } from "@effect/atom-react";
-import { nothingOwn } from "@shikanime-studio/app/failure";
-import { CONNECTION_TOAST } from "@shikanime-studio/app/toast-ids";
-import { useFailure } from "@shikanime-studio/app/use-failure";
+import { nothingOwn } from "@shikanime-studio/foundation/failure";
+import { CONNECTION_TOAST } from "@shikanime-studio/foundation/toast-ids";
+import { useFailure } from "@shikanime-studio/foundation/use-failure";
 import { Option } from "effect";
 import { initial, isFailure, value } from "effect/reactivity/AsyncResult";
 import { useEffect, useEffectEvent, useSyncExternalStore } from "react";

@@ -1,4 +1,7 @@
-import { studioAuth, studioIdentity } from "@shikanime-studio/app/auth/server";
+import {
+  studioAuth,
+  studioIdentity,
+} from "@shikanime-studio/foundation/auth/server";
 import { betterAuth } from "better-auth";
 import { env } from "cloudflare:workers";
 import * as schema from "../schema";

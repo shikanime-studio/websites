@@ -29,8 +29,8 @@ label: Export
 
 `Pages` has a file of its own as only what Vite builds can load it.
 
-An app shows it with the `GuidePage` of `@shikanime-studio/app/guide/page`, at the
-address `/guide`.
+An app shows it with the `GuidePage` of
+`@shikanime-studio/foundation/guide/page`, at the address `/guide`.
 
 - **Loaded one by one.** The list is in the app, and each text comes when it is
   opened. The pictures are files of the app, so its service worker keeps them.

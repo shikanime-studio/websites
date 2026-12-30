@@ -1,9 +1,9 @@
-import { GuideOffer } from "@shikanime-studio/app/guide/offer";
 import {
   StudioCells,
   StudioHero,
   StudioKicker,
 } from "@shikanime-studio/design";
+import { GuideOffer } from "@shikanime-studio/foundation/guide/offer";
 import { useWords } from "../../i18n/messages";
 import { SignInButton } from "../sign-in/SignInButton";
 

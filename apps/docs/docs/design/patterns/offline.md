@@ -15,5 +15,6 @@ working, and what they do is sent later.
 | a change that can wait             | keeps it, shows it, and says that it waits, with `WaitingNote`  |
 | a change that needs an answer      | greys its button with the reason, with `useOnlineOnly`          |
 
-These parts are in [`packages/app`](../../../../../packages/app/README.md), and what
+These parts are in
+[`packages/foundation`](../../../../../packages/foundation/README.md), and what
 keeps the pages is in `packages/offline`.

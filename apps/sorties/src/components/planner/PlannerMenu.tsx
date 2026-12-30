@@ -1,6 +1,6 @@
 import type { Plan } from "../../lib/types";
 import { MoreMenu } from "@astryxdesign/core/MoreMenu";
-import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useConnectGoogle } from "../../hooks/useConnectGoogle";
 import { useWords } from "../../i18n/messages";
 import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../../lib/scopes";

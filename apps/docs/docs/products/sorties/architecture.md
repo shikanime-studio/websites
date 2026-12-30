@@ -187,7 +187,7 @@ answer got lost:
 - the others say what something becomes, so the last one counts.
 
 `src/lib/outbox.ts` sends them. How they wait is in
-[`packages/app`](https://github.com/shikanime-studio/websites/tree/main/packages/app#changes-without-a-connection).
+[`packages/foundation`](https://github.com/shikanime-studio/websites/tree/main/packages/foundation#changes-without-a-connection).
 
 ## Conventions
 

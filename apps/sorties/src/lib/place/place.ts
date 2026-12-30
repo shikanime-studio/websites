@@ -1,4 +1,4 @@
-import { readEach } from "@shikanime-studio/app/read-each";
+import { readEach } from "@shikanime-studio/foundation/read-each";
 import { Option, Schema } from "effect";
 import { Latitude, Longitude } from "../inputs";
 

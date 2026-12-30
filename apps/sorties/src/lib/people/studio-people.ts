@@ -1,12 +1,12 @@
-import type { FoundPerson } from "@shikanime-studio/app/access/people";
+import type { FoundPerson } from "@shikanime-studio/sdk/people";
 import type { Permission } from "../delivery/transfert";
 import type { Guest } from "../sortie/sharing";
-import { askApp } from "@shikanime-studio/app/access/ask";
+import { askApp } from "@shikanime-studio/sdk/ask";
 import {
   NobodyFound,
   peoplePath,
   PeopleRpcs,
-} from "@shikanime-studio/app/access/people";
+} from "@shikanime-studio/sdk/people";
 import { and, eq, inArray } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { AccountsAway, NotConnected } from "../../rpc/contract";

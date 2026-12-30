@@ -1,7 +1,7 @@
 import type { ISODateTimeString } from "@astryxdesign/core/DateTimeInput";
 import { Button } from "@astryxdesign/core/Button";
 import { DateTimeInput } from "@astryxdesign/core/DateTimeInput";
-import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { instantAt } from "../../lib/planner/zone";

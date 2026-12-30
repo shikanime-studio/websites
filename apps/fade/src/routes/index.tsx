@@ -6,10 +6,10 @@ import {
   useAtomSuspense,
   useAtomValue,
 } from "@effect/atom-react";
-import { publicHome } from "@shikanime-studio/app/public-page";
 import { StudioLoading } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { studioWords } from "@shikanime-studio/design/i18n/studio-words";
+import { publicHome } from "@shikanime-studio/foundation/public-page";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, use, useEffect } from "react";

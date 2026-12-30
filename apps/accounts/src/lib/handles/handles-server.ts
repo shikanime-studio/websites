@@ -1,12 +1,9 @@
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { Schema } from "../../schema";
-import {
-  HandlesAccess,
-  HandlesRpcs,
-} from "@shikanime-studio/app/access/handles";
-import { handlesScope } from "@shikanime-studio/app/access/handles-scope";
-import { NotAuthorized } from "@shikanime-studio/app/access/not-authorized";
-import { answerRpc } from "@shikanime-studio/app/rpc-server";
+import { HandlesAccess, HandlesRpcs } from "@shikanime-studio/sdk/handles";
+import { handlesScope } from "@shikanime-studio/sdk/handles-scope";
+import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
+import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { Clock, Effect, Layer } from "effect";
 import { speakingApp } from "../own-name";
 import { handleOf, holderOf } from "./handles";

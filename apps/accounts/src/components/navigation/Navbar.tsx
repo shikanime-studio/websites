@@ -1,4 +1,4 @@
-import { AppHeader } from "@shikanime-studio/app/header";
+import { AppHeader } from "@shikanime-studio/foundation/header";
 import { useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { useOwnDevice } from "../../hooks/useOwnDevice";
 import { usePages } from "../../hooks/usePages";

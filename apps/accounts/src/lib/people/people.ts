@@ -1,7 +1,7 @@
-import type { FoundPerson } from "@shikanime-studio/app/access/people";
+import type { FoundPerson } from "@shikanime-studio/sdk/people";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { Schema } from "../../schema";
-import { NobodyFound } from "@shikanime-studio/app/access/people";
+import { NobodyFound } from "@shikanime-studio/sdk/people";
 import { and, asc, eq, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { users, userSettings } from "../../schema";

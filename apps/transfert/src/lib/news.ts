@@ -1,4 +1,4 @@
-import { newsWords } from "@shikanime-studio/app/news/sender";
+import { newsWords } from "@shikanime-studio/foundation/news/sender";
 import { wordIn } from "../i18n/messages";
 
 /** Tells who sent a link that someone has downloaded from it, the first time. */

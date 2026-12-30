@@ -1,10 +1,10 @@
-import type { AskedApp } from "@shikanime-studio/app/access/ask";
-import type { AccountsClient } from "@shikanime-studio/app/auth/server";
-import { askApp } from "@shikanime-studio/app/access/ask";
-import { handlesPath, HandlesRpcs } from "@shikanime-studio/app/access/handles";
-import { handlesScope } from "@shikanime-studio/app/access/handles-scope";
-import { NotAuthorized } from "@shikanime-studio/app/access/not-authorized";
-import { ownToken } from "@shikanime-studio/app/access/own-token";
+import type { AccountsClient } from "@shikanime-studio/sdk/accounts-client";
+import type { AskedApp } from "@shikanime-studio/sdk/ask";
+import { askApp } from "@shikanime-studio/sdk/ask";
+import { handlesPath, HandlesRpcs } from "@shikanime-studio/sdk/handles";
+import { handlesScope } from "@shikanime-studio/sdk/handles-scope";
+import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
+import { ownToken } from "@shikanime-studio/sdk/own-token";
 import { and, eq, ne } from "drizzle-orm";
 import { Context, Effect, Layer, Option } from "effect";
 import { AccountsAway } from "../../rpc/contract";

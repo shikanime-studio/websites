@@ -1,4 +1,4 @@
-import type { Caller } from "@shikanime-studio/app/access/caller";
+import type { Caller } from "@shikanime-studio/sdk/caller";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { Schema } from "../schema";
 import { and, eq } from "drizzle-orm";

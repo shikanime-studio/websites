@@ -1,7 +1,7 @@
-import { publicPage } from "@shikanime-studio/app/public-page";
-import { useKeep } from "@shikanime-studio/app/use-keep";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { formattingTag } from "@shikanime-studio/design/i18n/languages";
+import { publicPage } from "@shikanime-studio/foundation/public-page";
+import { useKeep } from "@shikanime-studio/foundation/use-keep";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { ConventionPage } from "../../components/convention/ConventionPage";
 import { SITE } from "../../lib/config";

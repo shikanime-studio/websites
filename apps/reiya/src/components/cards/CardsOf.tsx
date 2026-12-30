@@ -1,9 +1,9 @@
-import type { Common } from "@shikanime-studio/app/failure";
+import type { Common } from "@shikanime-studio/foundation/failure";
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import type { Atom } from "effect/reactivity/Atom";
 import type { ReactNode } from "react";
-import { nothingOwn } from "@shikanime-studio/app/failure";
-import { FailureText } from "@shikanime-studio/app/failure-text";
+import { nothingOwn } from "@shikanime-studio/foundation/failure";
+import { FailureText } from "@shikanime-studio/foundation/failure-text";
 import { Option } from "effect";
 import { isFailure, value } from "effect/reactivity/AsyncResult";
 import { useCardResult } from "../../hooks/useCardResult";
