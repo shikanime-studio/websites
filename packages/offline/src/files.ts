@@ -10,7 +10,7 @@ const picture = /\.(?:avif|jpe?g|png|webp)$/;
  * A slice of a typeface with thousands of characters, as Fontsource numbers
  * them. A page needs a few of the hundred, which are kept when first seen.
  */
-const slice = /-\d+-\d+-(?:normal|italic)\.[^/]*woff2$/;
+const slice = /-\d{1,3}-\d{3}-(?:normal|italic)\./;
 /** A larger one is kept when it is first seen. */
 const largestPicture = 200_000;
 const folderPage = /(^|\/)index\.html$/;
@@ -26,7 +26,8 @@ const unneeded = /^sw\.js$|(?:^|\/)(?:404\.html$|\.)/;
  * there, and a browser refuses a page that was led elsewhere.
  */
 export function addressOf({ path, size }: BuiltFile): string | undefined {
-  if (unneeded.test(path) || slice.test(path)) return undefined;
+  if (unneeded.test(path)) return undefined;
+  if (path.endsWith(".woff2") && slice.test(path)) return undefined;
   if (!needed.test(path) && !(picture.test(path) && size <= largestPicture)) {
     return undefined;
   }
